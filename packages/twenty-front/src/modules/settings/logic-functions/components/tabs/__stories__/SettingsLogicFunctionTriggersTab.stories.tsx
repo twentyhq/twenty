@@ -14,9 +14,6 @@ const FORM_VALUES_WITHOUT_TRIGGER: LogicFunctionFormValues = {
   description: '',
   timeoutSeconds: 300,
   sourceHandlerCode: '',
-  cronTriggerSettings: null,
-  databaseEventTriggerSettings: null,
-  httpRouteTriggerSettings: null,
   toolTriggerSettings: null,
   workflowActionTriggerSettings: null,
 };
@@ -26,6 +23,8 @@ const meta: Meta<typeof SettingsLogicFunctionTriggersTab> = {
   component: SettingsLogicFunctionTriggersTab,
   decorators: [ToastDecorator, ComponentDecorator],
   args: {
+    logicFunctionId: 'f0963829-6937-4777-aa8b-9e7e78e591f8',
+    triggers: [],
     formValues: FORM_VALUES_WITHOUT_TRIGGER,
     onChange: () => () => {},
     readonly: true,
@@ -46,12 +45,22 @@ export const InstalledAppWithoutTrigger: Story = {
 };
 
 export const InstalledAppWithServerRoute: Story = {
-  args: { serverRouteUrl: SERVER_ROUTE_URL },
+  args: { hasServerRouteTrigger: true, serverRouteUrl: SERVER_ROUTE_URL },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     expect(await canvas.findByText('Server route')).toBeVisible();
     expect(canvas.getByDisplayValue(SERVER_ROUTE_URL)).toBeVisible();
+    expect(canvas.queryByText('Bundled with Instagram')).toBeNull();
+  },
+};
+
+export const InstalledAppWithServerRouteOfUnknownUrl: Story = {
+  args: { hasServerRouteTrigger: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(await canvas.findByText('Server route')).toBeVisible();
     expect(canvas.queryByText('Bundled with Instagram')).toBeNull();
   },
 };

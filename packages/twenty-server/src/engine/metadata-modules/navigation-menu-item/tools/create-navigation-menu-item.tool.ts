@@ -130,7 +130,7 @@ const createNavigationMenuItemInputSchema = z.discriminatedUnion('type', [
     scope: navigationMenuItemScopeSchema,
     nativePageKey: z
       .enum(NATIVE_PAGE_KEYS)
-      .describe('Built-in page to pin: workflows or agents'),
+      .describe('Built-in page to pin: workflows, agents or functions'),
     name: derivedNameField,
     ...commonOptionalFields,
   }),

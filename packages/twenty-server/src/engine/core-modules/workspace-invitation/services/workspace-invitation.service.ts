@@ -205,7 +205,7 @@ export class WorkspaceInvitationService {
       );
     }
 
-    const isUserAlreadyInWorkspace = await this.userWorkspaceRepository.exists({
+    const existingUserWorkspace = await this.userWorkspaceRepository.findOne({
       where: {
         workspaceId: workspace.id,
         user: {
@@ -217,7 +217,17 @@ export class WorkspaceInvitationService {
       },
     });
 
-    if (isUserAlreadyInWorkspace) {
+    if (isDefined(existingUserWorkspace?.suspendedAt)) {
+      throw new WorkspaceInvitationException(
+        `${email} is suspended in the workspace`,
+        WorkspaceInvitationExceptionCode.USER_ALREADY_EXIST,
+        {
+          userFriendlyMessage: msg`This member is suspended. Reactivate them instead of sending an invitation.`,
+        },
+      );
+    }
+
+    if (isDefined(existingUserWorkspace)) {
       throw new WorkspaceInvitationException(
         `${email} is already in the workspace`,
         WorkspaceInvitationExceptionCode.USER_ALREADY_EXIST,

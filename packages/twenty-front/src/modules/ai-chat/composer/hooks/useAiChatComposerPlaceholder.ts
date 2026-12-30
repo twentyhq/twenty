@@ -21,7 +21,7 @@ export const useAiChatComposerPlaceholder = ({
   );
   const { displayName: assistantDisplayName } = useAiChatAssistantProfile();
   const isAssistantParticipant = useIsAiChatAssistantParticipant();
-  const { workspaceMembers } = useAiChatDraftParticipants();
+  const { channel, workspaceMembers } = useAiChatDraftParticipants();
 
   return i18n._(
     getAiChatComposerPlaceholder({
@@ -30,6 +30,7 @@ export const useAiChatComposerPlaceholder = ({
       isAssistantParticipant,
       workspaceMembers,
       assistantDisplayName,
+      channelName: channel?.name,
     }),
   );
 };

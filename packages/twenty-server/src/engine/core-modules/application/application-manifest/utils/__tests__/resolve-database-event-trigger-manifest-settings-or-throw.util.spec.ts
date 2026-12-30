@@ -124,8 +124,9 @@ describe('resolveDatabaseEventTriggerManifestSettingsOrThrow', () => {
         batchMode: true,
       }),
     ).toEqual({
-      eventName: 'opportunity.updated',
-      updatedFields: ['stage', 'companyId'],
+      objectMetadataUniversalIdentifier: OPPORTUNITY,
+      action: 'updated',
+      watchedFieldMetadataUniversalIdentifiers: [STAGE, COMPANY],
       conditionTree: {
         type: 'GROUP',
         logicalOperator: 'AND',
@@ -161,7 +162,8 @@ describe('resolveDatabaseEventTriggerManifestSettingsOrThrow', () => {
         condition: "status == 'NEW'",
       }),
     ).toEqual({
-      eventName: 'signal.created',
+      objectMetadataUniversalIdentifier: SIGNAL,
+      action: 'created',
       conditionTree: {
         type: 'COMPARISON',
         operator: 'EQUAL',
@@ -178,13 +180,14 @@ describe('resolveDatabaseEventTriggerManifestSettingsOrThrow', () => {
         conditionTree: { type: 'LITERAL', value: true },
         conditionBindings: { stage: STAGE },
       } as Parameters<typeof resolve>[0]),
-    ).toEqual({ eventName: 'opportunity.created' });
+    ).toEqual({
+      objectMetadataUniversalIdentifier: OPPORTUNITY,
+      action: 'created',
+    });
   });
 
   it('listens to every object when no object is given', () => {
-    expect(resolve({ on: 'recordEvent', action: '*' })).toEqual({
-      eventName: '*.*',
-    });
+    expect(resolve({ on: 'recordEvent', action: '*' })).toEqual({});
   });
 
   it('accepts what a trigger condition reads beyond the record: the event and a previous relation id', () => {
@@ -203,7 +206,8 @@ describe('resolveDatabaseEventTriggerManifestSettingsOrThrow', () => {
         condition: "isDefined(company) and company.name != 'Acme'",
       }),
     ).toEqual({
-      eventName: 'opportunity.created',
+      objectMetadataUniversalIdentifier: OPPORTUNITY,
+      action: 'created',
       conditionTree: {
         type: 'GROUP',
         logicalOperator: 'AND',
@@ -306,7 +310,8 @@ describe('resolveDatabaseEventTriggerManifestSettingsOrThrow built-in fields', (
         condition: 'isDefined(createdAt)',
       }),
     ).toEqual({
-      eventName: 'signal.created',
+      objectMetadataUniversalIdentifier: SIGNAL,
+      action: 'created',
       conditionTree: {
         type: 'FUNCTION_CALL',
         functionName: 'isDefined',

@@ -4,6 +4,7 @@ import { type ApplicationContentDTO } from 'src/engine/core-modules/application/
 import { countByKey } from 'src/engine/core-modules/application/application-content/utils/count-by-key.util';
 import { findByUniversalIdentifier } from 'src/engine/core-modules/application/application-content/utils/find-by-universal-identifier.util';
 import { getNavigationMenuItemContentLabel } from 'src/engine/core-modules/application/application-content/utils/get-navigation-menu-item-content-label.util';
+import { findFlatTriggersOfTarget } from 'src/engine/metadata-modules/flat-trigger/utils/find-flat-triggers-of-target.util';
 import { getLogicFunctionTriggerTag } from 'src/engine/core-modules/application/application-content/utils/get-logic-function-trigger-tag.util';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type SyncableFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-from.type';
@@ -26,6 +27,7 @@ export type ApplicationContentFlatEntityMaps = Pick<
   | 'flatWorkflowMaps'
   | 'flatWorkflowVersionMaps'
   | 'flatLogicFunctionMaps'
+  | 'flatTriggerMaps'
   | 'flatAgentMaps'
   | 'flatSkillMaps'
   | 'flatRoleMaps'
@@ -51,6 +53,7 @@ export const APPLICATION_CONTENT_FLAT_ENTITY_MAPS_KEYS = [
   'flatWorkflowMaps',
   'flatWorkflowVersionMaps',
   'flatLogicFunctionMaps',
+  'flatTriggerMaps',
   'flatAgentMaps',
   'flatSkillMaps',
   'flatRoleMaps',
@@ -362,7 +365,14 @@ export const buildApplicationContentFromFlatEntityMaps = ({
         universalIdentifier: logicFunction.universalIdentifier,
         label: logicFunction.name,
         description: logicFunction.description,
-        tag: getLogicFunctionTriggerTag(logicFunction),
+        tag: getLogicFunctionTriggerTag({
+          logicFunction,
+          triggerTypes: findFlatTriggersOfTarget({
+            flatTriggerMaps: flatEntityMaps.flatTriggerMaps,
+            targetUniversalForeignKey: 'logicFunctionUniversalIdentifier',
+            targetUniversalIdentifier: logicFunction.universalIdentifier,
+          }).map(({ type }) => type),
+        }),
         timeoutSeconds: logicFunction.timeoutSeconds,
       }),
     ),

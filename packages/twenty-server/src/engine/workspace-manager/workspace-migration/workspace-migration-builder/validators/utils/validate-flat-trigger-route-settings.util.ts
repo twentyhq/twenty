@@ -5,6 +5,7 @@ import { type UniversalTriggerSettings } from 'twenty-shared/application';
 import { HTTPMethod } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
+import { isCredentialRequestHeaderName } from 'src/engine/metadata-modules/logic-function/utils/is-credential-request-header-name.util';
 import { TriggerExceptionCode } from 'src/engine/metadata-modules/trigger/trigger.exception';
 import { type FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 
@@ -31,8 +32,10 @@ export const validateFlatTriggerRouteSettings = ({
     isAuthRequired,
     forwardedRequestHeaders,
   },
+  identityAssertionHeaderName,
 }: {
   universalSettings: UniversalTriggerSettings<'ROUTE'>;
+  identityAssertionHeaderName: string | undefined;
 }): FlatEntityValidationError<TriggerExceptionCode>[] => {
   const errors: FlatEntityValidationError<TriggerExceptionCode>[] = [];
 
@@ -67,17 +70,35 @@ export const validateFlatTriggerRouteSettings = ({
     });
   }
 
+  if (!isDefined(forwardedRequestHeaders)) {
+    return errors;
+  }
+
   if (
-    isDefined(forwardedRequestHeaders) &&
-    !(
-      Array.isArray(forwardedRequestHeaders) &&
-      forwardedRequestHeaders.every(isString)
-    )
+    !Array.isArray(forwardedRequestHeaders) ||
+    !forwardedRequestHeaders.every(isString)
   ) {
     errors.push({
       code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
       message: t`Route trigger forwardedRequestHeaders must be an array of strings`,
       userFriendlyMessage: msg`Forwarded request headers must be a list of header names`,
+    });
+
+    return errors;
+  }
+
+  const credentialHeaderNames = forwardedRequestHeaders.filter((headerName) =>
+    isCredentialRequestHeaderName({ headerName, identityAssertionHeaderName }),
+  );
+
+  if (isNonEmptyArray(credentialHeaderNames)) {
+    const headerNames = credentialHeaderNames.join(', ');
+
+    errors.push({
+      code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
+      message: t`Route trigger forwardedRequestHeaders cannot include credential headers: ${headerNames}`,
+      userFriendlyMessage: msg`Route triggers cannot forward credential headers`,
+      value: credentialHeaderNames,
     });
   }
 

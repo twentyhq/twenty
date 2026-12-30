@@ -35,6 +35,7 @@ export const SettingsDatabaseEventsForm = ({
   updateOperation,
   removeOperation,
   disabled = false,
+  dropdownIdSuffix = '',
 }: {
   events: { object: string | null; action: string; updatedFields?: string[] }[];
   updateOperation?: (
@@ -44,6 +45,7 @@ export const SettingsDatabaseEventsForm = ({
   ) => void;
   removeOperation?: (index: number) => void;
   disabled?: boolean;
+  dropdownIdSuffix?: string;
 }) => {
   const { t } = useLingui();
   const isMobile = useIsMobile();
@@ -80,7 +82,7 @@ export const SettingsDatabaseEventsForm = ({
           hasRemoveColumn={hasRemoveColumn}
         >
           <WebhookEntitySelect
-            dropdownId={`object-webhook-type-select-${index}`}
+            dropdownId={`object-webhook-type-select-${index}${dropdownIdSuffix}`}
             value={operation.object}
             onChange={(newValue) =>
               updateOperation?.(index, 'object', newValue)
@@ -88,7 +90,7 @@ export const SettingsDatabaseEventsForm = ({
             disabled={disabled}
           />
           <Select
-            dropdownId={`operation-webhook-type-select-${index}`}
+            dropdownId={`operation-webhook-type-select-${index}${dropdownIdSuffix}`}
             value={operation.action}
             options={getActionOptions(operation.updatedFields)}
             onChange={(newValue) =>

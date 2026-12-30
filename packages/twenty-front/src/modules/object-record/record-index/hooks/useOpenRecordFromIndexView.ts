@@ -77,7 +77,6 @@ export const useOpenRecordFromIndexView = () => {
       openRecordShowPage({
         objectNameSingular,
         recordId,
-        openRecordIn,
         onDestinationPageInitialization: setParentViewOn,
       });
     },

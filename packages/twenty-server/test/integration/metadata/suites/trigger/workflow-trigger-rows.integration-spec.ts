@@ -285,7 +285,7 @@ describe('trigger rows of a workflow', () => {
         type: 'DATABASE_EVENT',
         settings: {
           eventName: 'company.updated',
-          fields: ['employees', 'accountOwnerId'],
+          fields: ['employees', 'accountOwner', 'accountOwnerId'],
           filter: buildFilter({
             type: 'NUMBER',
             operand: 'GREATER_THAN_OR_EQUAL',

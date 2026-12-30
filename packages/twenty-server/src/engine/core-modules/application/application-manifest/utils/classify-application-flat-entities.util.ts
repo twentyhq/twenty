@@ -97,6 +97,14 @@ const classifyFlatEntity = ({
         status: ApplicationExportCoverageStatus.EXCLUDED,
         reason: 'workflow version, exported through its workflow',
       };
+    case 'trigger':
+      return ('workflowId' in flatEntity && isDefined(flatEntity.workflowId)) ||
+        ('inboxThreadId' in flatEntity && isDefined(flatEntity.inboxThreadId))
+        ? {
+            status: ApplicationExportCoverageStatus.EXCLUDED,
+            reason: 'trigger that belongs to a workflow or a conversation',
+          }
+        : { status: ApplicationExportCoverageStatus.UNSUPPORTED };
     case 'roleTarget':
       return ('userWorkspaceId' in flatEntity &&
         isDefined(flatEntity.userWorkspaceId)) ||

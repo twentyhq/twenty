@@ -490,10 +490,11 @@ Note: creating a new custom object via create_objects already auto-creates an OB
               "type": "string",
             },
             "nativePageKey": {
-              "description": "Built-in page to pin: workflows or agents",
+              "description": "Built-in page to pin: workflows, agents or functions",
               "enum": [
                 "workflows",
                 "agents",
+                "functions",
               ],
               "type": "string",
             },

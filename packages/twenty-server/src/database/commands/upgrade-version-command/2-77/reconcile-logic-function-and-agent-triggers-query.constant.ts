@@ -95,20 +95,24 @@ const LEGACY_TRIGGER_CTES = `
     ON "objectMetadata"."workspaceId" = "databaseEvent"."workspaceId"
     AND "objectMetadata"."nameSingular" = "databaseEvent"."objectName"
   LEFT JOIN LATERAL (
-    SELECT jsonb_agg(to_jsonb("fieldMetadata".id) ORDER BY "watchedFieldName".position) AS ids
-    FROM jsonb_array_elements_text("databaseEvent"."watchedFieldNames")
-      WITH ORDINALITY AS "watchedFieldName"(name, position)
-    JOIN "core"."fieldMetadata" "fieldMetadata"
-      ON "fieldMetadata"."objectMetadataId" = "objectMetadata".id
-      AND "fieldMetadata"."workspaceId" = "databaseEvent"."workspaceId"
-      AND "fieldMetadata".name = CASE
-        WHEN "fieldMetadata".type::text NOT IN ('RELATION', 'MORPH_RELATION')
-        THEN "watchedFieldName".name
-        WHEN "fieldMetadata".settings ->> 'relationType' = 'MANY_TO_ONE'
-          AND "fieldMetadata"."relationTargetObjectMetadataId" IS NOT NULL
-          AND right("watchedFieldName".name, 2) = 'Id'
-        THEN left("watchedFieldName".name, -2)
-      END
+    SELECT jsonb_agg(to_jsonb("watchedField".id) ORDER BY "watchedField".position) AS ids
+    FROM (
+      SELECT "fieldMetadata".id, MIN("watchedFieldName".position) AS position
+      FROM jsonb_array_elements_text("databaseEvent"."watchedFieldNames")
+        WITH ORDINALITY AS "watchedFieldName"(name, position)
+      JOIN "core"."fieldMetadata" "fieldMetadata"
+        ON "fieldMetadata"."objectMetadataId" = "objectMetadata".id
+        AND "fieldMetadata"."workspaceId" = "databaseEvent"."workspaceId"
+        AND CASE
+          WHEN "fieldMetadata".type::text NOT IN ('RELATION', 'MORPH_RELATION')
+          THEN "watchedFieldName".name = "fieldMetadata".name
+          -- 2.76 matched a relation by its own name as well as by its join column
+          ELSE "fieldMetadata".settings ->> 'relationType' = 'MANY_TO_ONE'
+            AND "fieldMetadata"."relationTargetObjectMetadataId" IS NOT NULL
+            AND "watchedFieldName".name IN ("fieldMetadata".name, "fieldMetadata".name || 'Id')
+        END
+      GROUP BY "fieldMetadata".id
+    ) "watchedField"
   ) watched ON true
   WHERE (
       "databaseEvent"."objectName" = '*'

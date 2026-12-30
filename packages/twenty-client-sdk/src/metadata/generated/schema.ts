@@ -43,7 +43,6 @@ export interface Agent {
     prompt: Scalars['String']
     responseFormat?: Scalars['JSON']
     roleId?: Scalars['UUID']
-    triggers: Scalars['JSON'][]
     universalIdentifier: Scalars['UUID']
     updatedAt: Scalars['DateTime']
     __typename: 'Agent'
@@ -1851,7 +1850,7 @@ export interface FeatureFlag {
     __typename: 'FeatureFlag'
 }
 
-export type FeatureFlagKey = 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_ALL_VIEWS_ENABLED' | 'IS_APPLICATION_GRANT_EDIT_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT'
+export type FeatureFlagKey = 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_ALL_VIEWS_ENABLED' | 'IS_APPLICATION_GRANT_EDIT_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_FUNCTIONS_PAGE_ENABLED' | 'IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT'
 
 export interface Field {
     applicationId: Scalars['UUID']
@@ -2371,12 +2370,9 @@ export interface LogicFunction {
     applicationId?: Scalars['UUID']
     canRunOnDemand?: Scalars['Boolean']
     createdAt: Scalars['DateTime']
-    cronTriggerSettings?: Scalars['JSON']
-    databaseEventTriggerSettings?: Scalars['JSON']
     description?: Scalars['String']
     executionMode: LogicFunctionExecutionMode
     handlerName: Scalars['String']
-    httpRouteTriggerSettings?: Scalars['JSON']
     id: Scalars['UUID']
     name: Scalars['String']
     runtime: Scalars['String']
@@ -2384,6 +2380,7 @@ export interface LogicFunction {
     sourceHandlerPath: Scalars['String']
     timeoutSeconds: Scalars['Float']
     toolTriggerSettings?: Scalars['JSON']
+    triggerTypes: TriggerType[]
     universalIdentifier?: Scalars['UUID']
     updatedAt: Scalars['DateTime']
     workflowActionTriggerSettings?: Scalars['JSON']
@@ -2802,6 +2799,7 @@ export interface Mutation {
     createSAMLIdentityProvider: SetupSso
     createSkill: Skill
     createSubscriptionPaymentIntent: BillingPaymentIntent
+    createTrigger: Trigger
     createUnsubscribeTopic: UnsubscribeTopic
     createUsageLimit: UsageLimit
     createValidationRule: ValidationRule
@@ -2842,6 +2840,7 @@ export interface Mutation {
     deleteRelatedRecordPath: RelatedRecordPath
     deleteSSOIdentityProvider: DeleteSso
     deleteSkill: Skill
+    deleteTrigger: Trigger
     deleteTwoFactorAuthenticationMethod: DeleteTwoFactorAuthenticationMethod
     deleteUnsubscribeTopic: Scalars['Boolean']
     deleteUsageLimit: Scalars['Boolean']
@@ -3034,6 +3033,7 @@ export interface Mutation {
     updateSkill: Skill
     updateTabPresence: Scalars['Boolean']
     updateTimelineActivityType: TimelineActivityType
+    updateTrigger: Trigger
     updateUnsubscribeTopic: UnsubscribeTopic
     updateUsageLimit: UsageLimit
     updateUserCreditsFallback: BillingCustomer
@@ -3750,6 +3750,8 @@ export interface Query {
     skill?: Skill
     skills: Skill[]
     timelineActivityTypes: TimelineActivityType[]
+    /** The triggers of one logic function, agent or workflow: pass exactly one id */
+    triggers: Trigger[]
     twoFactorAuthenticationBackupCodeStatus: TwoFactorAuthenticationBackupCodeStatus
     twoFactorAuthenticationRecoveryStatus: TwoFactorAuthenticationRecoveryStatus
     unsubscribeTopics: UnsubscribeTopic[]
@@ -4301,9 +4303,50 @@ export interface TransientToken {
     __typename: 'TransientToken'
 }
 
+export interface Trigger {
+    agentId?: Scalars['UUID']
+    applicationId: Scalars['UUID']
+    createdAt: Scalars['DateTime']
+    id: Scalars['UUID']
+    isActive: Scalars['Boolean']
+    logicFunctionId?: Scalars['UUID']
+    settings: TriggerSettings
+    /** How the target runs: instructions and conversation for an agent, null otherwise */
+    targetSettings?: Scalars['JSON']
+    type: TriggerType
+    universalIdentifier: Scalars['UUID']
+    updatedAt: Scalars['DateTime']
+    workflowId?: Scalars['UUID']
+    __typename: 'Trigger'
+}
+
 export interface TriggerAddPeopleToMessageListJobResult {
     jobId: Scalars['String']
     __typename: 'TriggerAddPeopleToMessageListJobResult'
+}
+
+export interface TriggerAppEventSettings {
+    condition?: Scalars['String']
+    connectedAccountId?: Scalars['UUID']
+    eventUniversalIdentifier: Scalars['UUID']
+    __typename: 'TriggerAppEventSettings'
+}
+
+export interface TriggerCronSettings {
+    pattern: Scalars['String']
+    spreadMs?: Scalars['Float']
+    __typename: 'TriggerCronSettings'
+}
+
+export interface TriggerDatabaseEventSettings {
+    /** Null for a trigger that listens to every action */
+    action?: Scalars['String']
+    batchMode?: Scalars['Boolean']
+    condition?: Scalars['String']
+    /** Null for a trigger that listens to every object */
+    objectMetadataId?: Scalars['UUID']
+    watchedFieldMetadataIds?: Scalars['UUID'][]
+    __typename: 'TriggerDatabaseEventSettings'
 }
 
 export interface TriggerInstallApplicationJobResult {
@@ -4315,6 +4358,19 @@ export interface TriggerInstallApplicationResult {
     jobId: Scalars['String']
     __typename: 'TriggerInstallApplicationResult'
 }
+
+export interface TriggerRouteSettings {
+    forwardedRequestHeaders?: Scalars['String'][]
+    httpMethods: Scalars['String'][]
+    isAuthRequired: Scalars['Boolean']
+    /** Null for a workflow, which is called at its own address */
+    path?: Scalars['String']
+    __typename: 'TriggerRouteSettings'
+}
+
+export type TriggerSettings = (TriggerAppEventSettings | TriggerCronSettings | TriggerDatabaseEventSettings | TriggerRouteSettings) & { __isUnion?: true }
+
+export type TriggerType = 'APP_EVENT' | 'CRON' | 'DATABASE_EVENT' | 'ROUTE'
 
 export interface TriggerUninstallApplicationJobResult {
     jobId: Scalars['String']
@@ -5090,7 +5146,6 @@ export interface AgentGenqlSelection{
     prompt?: boolean | number
     responseFormat?: boolean | number
     roleId?: boolean | number
-    triggers?: boolean | number
     universalIdentifier?: boolean | number
     updatedAt?: boolean | number
     __typename?: boolean | number
@@ -6729,7 +6784,7 @@ export interface ConnectionParametersInput {connectionSecurity?: (EmailConnectio
 
 export interface CreateAgentChatChannelInput {color?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),name: Scalars['String'],roleIds: Scalars['UUID'][]}
 
-export interface CreateAgentInput {avatarColor?: (Scalars['String'] | null),avatarFace?: (Scalars['String'] | null),avatarShape?: (Scalars['String'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),isPrivate?: (Scalars['Boolean'] | null),label: Scalars['String'],modelConfiguration?: (Scalars['JSON'] | null),modelId: Scalars['String'],name?: (Scalars['String'] | null),prompt: Scalars['String'],responseFormat?: (Scalars['JSON'] | null),roleId?: (Scalars['UUID'] | null),triggers?: (Scalars['JSON'][] | null)}
+export interface CreateAgentInput {avatarColor?: (Scalars['String'] | null),avatarFace?: (Scalars['String'] | null),avatarShape?: (Scalars['String'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),isPrivate?: (Scalars['Boolean'] | null),label: Scalars['String'],modelConfiguration?: (Scalars['JSON'] | null),modelId: Scalars['String'],name?: (Scalars['String'] | null),prompt: Scalars['String'],responseFormat?: (Scalars['JSON'] | null),roleId?: (Scalars['UUID'] | null)}
 
 export interface CreateApiKeyInput {expiresAt: Scalars['String'],name: Scalars['String'],revokedAt?: (Scalars['String'] | null),roleId: Scalars['UUID']}
 
@@ -6788,7 +6843,7 @@ export interface CreateIndexFieldInput {fieldMetadataId: Scalars['UUID'],subFiel
 
 export interface CreateIndexInput {fields: CreateIndexFieldInput[],indexType: IndexType,objectMetadataId: Scalars['UUID']}
 
-export interface CreateLogicFunctionFromSourceInput {cronTriggerSettings?: (Scalars['JSON'] | null),databaseEventTriggerSettings?: (Scalars['JSON'] | null),description?: (Scalars['String'] | null),httpRouteTriggerSettings?: (Scalars['JSON'] | null),id?: (Scalars['UUID'] | null),name: Scalars['String'],serverRouteTriggerSettings?: (Scalars['JSON'] | null),source?: (Scalars['JSON'] | null),timeoutSeconds?: (Scalars['Float'] | null),toolTriggerSettings?: (Scalars['JSON'] | null),universalIdentifier?: (Scalars['UUID'] | null),workflowActionTriggerSettings?: (Scalars['JSON'] | null)}
+export interface CreateLogicFunctionFromSourceInput {description?: (Scalars['String'] | null),id?: (Scalars['UUID'] | null),name: Scalars['String'],serverRouteTriggerSettings?: (Scalars['JSON'] | null),source?: (Scalars['JSON'] | null),timeoutSeconds?: (Scalars['Float'] | null),toolTriggerSettings?: (Scalars['JSON'] | null),universalIdentifier?: (Scalars['UUID'] | null),workflowActionTriggerSettings?: (Scalars['JSON'] | null)}
 
 export interface CreateMcpServerInput {connectionProviderId?: (Scalars['UUID'] | null),id?: (Scalars['UUID'] | null),isActive?: (Scalars['Boolean'] | null),label: Scalars['String'],name: Scalars['String'],signInScope?: (ConnectionProviderScope | null),url: Scalars['String']}
 
@@ -6823,6 +6878,8 @@ export interface CreateRoleInput {canAccessAllAgentChatChannels?: (Scalars['Bool
 canAccessAllApplications?: (Scalars['Boolean'] | null),canAccessAllInboxChannels?: (Scalars['Boolean'] | null),canAccessAllTools?: (Scalars['Boolean'] | null),canBeAssignedToAgents?: (Scalars['Boolean'] | null),canBeAssignedToApiKeys?: (Scalars['Boolean'] | null),canBeAssignedToUsers?: (Scalars['Boolean'] | null),canDestroyAllObjectRecords?: (Scalars['Boolean'] | null),canReadAllObjectRecords?: (Scalars['Boolean'] | null),canSoftDeleteAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllSettings?: (Scalars['Boolean'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),id?: (Scalars['String'] | null),label: Scalars['String']}
 
 export interface CreateSkillInput {content: Scalars['String'],description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),id?: (Scalars['UUID'] | null),label: Scalars['String'],name: Scalars['String']}
+
+export interface CreateTriggerInput {agentId?: (Scalars['UUID'] | null),isActive?: (Scalars['Boolean'] | null),logicFunctionId?: (Scalars['UUID'] | null),settings: Scalars['JSON'],targetSettings?: (Scalars['JSON'] | null),type: TriggerType}
 
 export interface CreateUnsubscribeTopicInput {description?: (Scalars['String'] | null),name: Scalars['String'],visibility?: (UnsubscribeTopicVisibility | null)}
 
@@ -6891,6 +6948,8 @@ export interface DeleteSsoGenqlSelection{
 }
 
 export interface DeleteSsoInput {identityProviderId: Scalars['UUID']}
+
+export interface DeleteTriggerInput {id: Scalars['UUID']}
 
 export interface DeleteTwoFactorAuthenticationMethodGenqlSelection{
     /** Boolean that confirms query was dispatched */
@@ -7754,12 +7813,9 @@ export interface LogicFunctionGenqlSelection{
     applicationId?: boolean | number
     canRunOnDemand?: boolean | number
     createdAt?: boolean | number
-    cronTriggerSettings?: boolean | number
-    databaseEventTriggerSettings?: boolean | number
     description?: boolean | number
     executionMode?: boolean | number
     handlerName?: boolean | number
-    httpRouteTriggerSettings?: boolean | number
     id?: boolean | number
     name?: boolean | number
     runtime?: boolean | number
@@ -7767,6 +7823,7 @@ export interface LogicFunctionGenqlSelection{
     sourceHandlerPath?: boolean | number
     timeoutSeconds?: boolean | number
     toolTriggerSettings?: boolean | number
+    triggerTypes?: boolean | number
     universalIdentifier?: boolean | number
     updatedAt?: boolean | number
     workflowActionTriggerSettings?: boolean | number
@@ -8186,6 +8243,7 @@ export interface MutationGenqlSelection{
     createSAMLIdentityProvider?: (SetupSsoGenqlSelection & { __args: {input: SetupSAMLSsoInput} })
     createSkill?: (SkillGenqlSelection & { __args: {input: CreateSkillInput} })
     createSubscriptionPaymentIntent?: (BillingPaymentIntentGenqlSelection & { __args: {idempotencyKey: Scalars['String'], plan: BillingPlanKey, recurringInterval: SubscriptionInterval, requirePaymentMethod: Scalars['Boolean'], successUrlPath?: (Scalars['String'] | null)} })
+    createTrigger?: (TriggerGenqlSelection & { __args: {input: CreateTriggerInput} })
     createUnsubscribeTopic?: (UnsubscribeTopicGenqlSelection & { __args: {input: CreateUnsubscribeTopicInput} })
     createUsageLimit?: (UsageLimitGenqlSelection & { __args: {input: CreateUsageLimitInput} })
     createValidationRule?: (ValidationRuleGenqlSelection & { __args: {input: CreateValidationRuleInput} })
@@ -8226,6 +8284,7 @@ export interface MutationGenqlSelection{
     deleteRelatedRecordPath?: (RelatedRecordPathGenqlSelection & { __args: {id: Scalars['UUID']} })
     deleteSSOIdentityProvider?: (DeleteSsoGenqlSelection & { __args: {input: DeleteSsoInput} })
     deleteSkill?: (SkillGenqlSelection & { __args: {id: Scalars['UUID']} })
+    deleteTrigger?: (TriggerGenqlSelection & { __args: {input: DeleteTriggerInput} })
     deleteTwoFactorAuthenticationMethod?: (DeleteTwoFactorAuthenticationMethodGenqlSelection & { __args: {twoFactorAuthenticationMethodId: Scalars['UUID']} })
     deleteUnsubscribeTopic?: { __args: {id: Scalars['String']} }
     deleteUsageLimit?: { __args: {usageLimitId: Scalars['UUID']} }
@@ -8418,6 +8477,7 @@ export interface MutationGenqlSelection{
     updateSkill?: (SkillGenqlSelection & { __args: {input: UpdateSkillInput} })
     updateTabPresence?: { __args: {input: UpdateTabPresenceInput} }
     updateTimelineActivityType?: (TimelineActivityTypeGenqlSelection & { __args: {input: UpdateTimelineActivityTypeInput} })
+    updateTrigger?: (TriggerGenqlSelection & { __args: {input: UpdateTriggerInput} })
     updateUnsubscribeTopic?: (UnsubscribeTopicGenqlSelection & { __args: {input: UpdateUnsubscribeTopicInput} })
     updateUsageLimit?: (UsageLimitGenqlSelection & { __args: {input: UpdateUsageLimitInput} })
     updateUserCreditsFallback?: (BillingCustomerGenqlSelection & { __args: {userCreditsFallback: UserCreditsFallback} })
@@ -9193,6 +9253,8 @@ export interface QueryGenqlSelection{
     skill?: (SkillGenqlSelection & { __args: {id: Scalars['UUID']} })
     skills?: SkillGenqlSelection
     timelineActivityTypes?: TimelineActivityTypeGenqlSelection
+    /** The triggers of one logic function, agent or workflow: pass exactly one id */
+    triggers?: (TriggerGenqlSelection & { __args?: {agentId?: (Scalars['UUID'] | null), logicFunctionId?: (Scalars['UUID'] | null), workflowId?: (Scalars['UUID'] | null)} })
     twoFactorAuthenticationBackupCodeStatus?: TwoFactorAuthenticationBackupCodeStatusGenqlSelection
     twoFactorAuthenticationRecoveryStatus?: (TwoFactorAuthenticationRecoveryStatusGenqlSelection & { __args: {userId: Scalars['UUID']} })
     unsubscribeTopics?: UnsubscribeTopicGenqlSelection
@@ -9828,10 +9890,55 @@ export interface TransientTokenGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface TriggerGenqlSelection{
+    agentId?: boolean | number
+    applicationId?: boolean | number
+    createdAt?: boolean | number
+    id?: boolean | number
+    isActive?: boolean | number
+    logicFunctionId?: boolean | number
+    settings?: TriggerSettingsGenqlSelection
+    /** How the target runs: instructions and conversation for an agent, null otherwise */
+    targetSettings?: boolean | number
+    type?: boolean | number
+    universalIdentifier?: boolean | number
+    updatedAt?: boolean | number
+    workflowId?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface TriggerAddPeopleToMessageListJobInput {messageListId: Scalars['UUID'],personFilter: Scalars['JSON']}
 
 export interface TriggerAddPeopleToMessageListJobResultGenqlSelection{
     jobId?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface TriggerAppEventSettingsGenqlSelection{
+    condition?: boolean | number
+    connectedAccountId?: boolean | number
+    eventUniversalIdentifier?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface TriggerCronSettingsGenqlSelection{
+    pattern?: boolean | number
+    spreadMs?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface TriggerDatabaseEventSettingsGenqlSelection{
+    /** Null for a trigger that listens to every action */
+    action?: boolean | number
+    batchMode?: boolean | number
+    condition?: boolean | number
+    /** Null for a trigger that listens to every object */
+    objectMetadataId?: boolean | number
+    watchedFieldMetadataIds?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -9850,6 +9957,24 @@ export interface TriggerInstallApplicationResultGenqlSelection{
     jobId?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
+}
+
+export interface TriggerRouteSettingsGenqlSelection{
+    forwardedRequestHeaders?: boolean | number
+    httpMethods?: boolean | number
+    isAuthRequired?: boolean | number
+    /** Null for a workflow, which is called at its own address */
+    path?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface TriggerSettingsGenqlSelection{
+    on_TriggerAppEventSettings?:TriggerAppEventSettingsGenqlSelection,
+    on_TriggerCronSettings?:TriggerCronSettingsGenqlSelection,
+    on_TriggerDatabaseEventSettings?:TriggerDatabaseEventSettingsGenqlSelection,
+    on_TriggerRouteSettings?:TriggerRouteSettingsGenqlSelection,
+    __typename?: boolean | number
 }
 
 export interface TriggerUninstallApplicationInput {universalIdentifier: Scalars['String']}
@@ -9934,7 +10059,7 @@ export interface UnsubscribeTopicGenqlSelection{
 
 export interface UpdateAgentChatChannelInput {color?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),name?: (Scalars['String'] | null),position?: (Scalars['Float'] | null),roleIds?: (Scalars['UUID'][] | null)}
 
-export interface UpdateAgentInput {avatarColor?: (Scalars['String'] | null),avatarFace?: (Scalars['String'] | null),avatarShape?: (Scalars['String'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],isActive?: (Scalars['Boolean'] | null),isPrivate?: (Scalars['Boolean'] | null),label?: (Scalars['String'] | null),modelConfiguration?: (Scalars['JSON'] | null),modelId?: (Scalars['String'] | null),name?: (Scalars['String'] | null),prompt?: (Scalars['String'] | null),responseFormat?: (Scalars['JSON'] | null),roleId?: (Scalars['UUID'] | null),triggers?: (Scalars['JSON'][] | null)}
+export interface UpdateAgentInput {avatarColor?: (Scalars['String'] | null),avatarFace?: (Scalars['String'] | null),avatarShape?: (Scalars['String'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],isActive?: (Scalars['Boolean'] | null),isPrivate?: (Scalars['Boolean'] | null),label?: (Scalars['String'] | null),modelConfiguration?: (Scalars['JSON'] | null),modelId?: (Scalars['String'] | null),name?: (Scalars['String'] | null),prompt?: (Scalars['String'] | null),responseFormat?: (Scalars['JSON'] | null),roleId?: (Scalars['UUID'] | null)}
 
 export interface UpdateApiKeyInput {expiresAt?: (Scalars['String'] | null),id: Scalars['UUID'],name?: (Scalars['String'] | null),revokedAt?: (Scalars['String'] | null)}
 
@@ -9984,7 +10109,7 @@ id: Scalars['UUID'],
 /** The logic function updates */
 update: UpdateLogicFunctionFromSourceInputUpdates}
 
-export interface UpdateLogicFunctionFromSourceInputUpdates {cronTriggerSettings?: (Scalars['JSON'] | null),databaseEventTriggerSettings?: (Scalars['JSON'] | null),description?: (Scalars['String'] | null),handlerName?: (Scalars['String'] | null),httpRouteTriggerSettings?: (Scalars['JSON'] | null),name?: (Scalars['String'] | null),sourceHandlerCode?: (Scalars['String'] | null),sourceHandlerPath?: (Scalars['String'] | null),timeoutSeconds?: (Scalars['Float'] | null),toolTriggerSettings?: (Scalars['JSON'] | null),workflowActionTriggerSettings?: (Scalars['JSON'] | null)}
+export interface UpdateLogicFunctionFromSourceInputUpdates {description?: (Scalars['String'] | null),handlerName?: (Scalars['String'] | null),name?: (Scalars['String'] | null),sourceHandlerCode?: (Scalars['String'] | null),sourceHandlerPath?: (Scalars['String'] | null),timeoutSeconds?: (Scalars['Float'] | null),toolTriggerSettings?: (Scalars['JSON'] | null),workflowActionTriggerSettings?: (Scalars['JSON'] | null)}
 
 export interface UpdateMcpServerInput {id: Scalars['UUID'],update: UpdateMcpServerInputUpdates}
 
@@ -10051,6 +10176,14 @@ export interface UpdateSkillInput {content?: (Scalars['String'] | null),descript
 export interface UpdateTabPresenceInput {status: TabPresenceStatus,tabId: Scalars['String']}
 
 export interface UpdateTimelineActivityTypeInput {icon?: (Scalars['String'] | null),id: Scalars['UUID'],isActive?: (Scalars['Boolean'] | null),label?: (Scalars['String'] | null),translations?: (MetadataTranslationOverrideInput[] | null)}
+
+export interface UpdateTriggerInput {id: Scalars['UUID'],update: UpdateTriggerInputUpdates}
+
+export interface UpdateTriggerInputUpdates {isActive?: (Scalars['Boolean'] | null),
+/** Replaces the settings of the trigger */
+settings?: (Scalars['JSON'] | null),
+/** Replaces how the target runs */
+targetSettings?: (Scalars['JSON'] | null)}
 
 export interface UpdateUnsubscribeTopicInput {description?: (Scalars['String'] | null),id: Scalars['String'],name?: (Scalars['String'] | null),visibility?: (UnsubscribeTopicVisibility | null)}
 
@@ -13680,10 +13813,42 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const Trigger_possibleTypes: string[] = ['Trigger']
+    export const isTrigger = (obj?: { __typename?: any } | null): obj is Trigger => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isTrigger"')
+      return Trigger_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const TriggerAddPeopleToMessageListJobResult_possibleTypes: string[] = ['TriggerAddPeopleToMessageListJobResult']
     export const isTriggerAddPeopleToMessageListJobResult = (obj?: { __typename?: any } | null): obj is TriggerAddPeopleToMessageListJobResult => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isTriggerAddPeopleToMessageListJobResult"')
       return TriggerAddPeopleToMessageListJobResult_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const TriggerAppEventSettings_possibleTypes: string[] = ['TriggerAppEventSettings']
+    export const isTriggerAppEventSettings = (obj?: { __typename?: any } | null): obj is TriggerAppEventSettings => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isTriggerAppEventSettings"')
+      return TriggerAppEventSettings_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const TriggerCronSettings_possibleTypes: string[] = ['TriggerCronSettings']
+    export const isTriggerCronSettings = (obj?: { __typename?: any } | null): obj is TriggerCronSettings => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isTriggerCronSettings"')
+      return TriggerCronSettings_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const TriggerDatabaseEventSettings_possibleTypes: string[] = ['TriggerDatabaseEventSettings']
+    export const isTriggerDatabaseEventSettings = (obj?: { __typename?: any } | null): obj is TriggerDatabaseEventSettings => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isTriggerDatabaseEventSettings"')
+      return TriggerDatabaseEventSettings_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -13700,6 +13865,22 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isTriggerInstallApplicationResult = (obj?: { __typename?: any } | null): obj is TriggerInstallApplicationResult => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isTriggerInstallApplicationResult"')
       return TriggerInstallApplicationResult_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const TriggerRouteSettings_possibleTypes: string[] = ['TriggerRouteSettings']
+    export const isTriggerRouteSettings = (obj?: { __typename?: any } | null): obj is TriggerRouteSettings => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isTriggerRouteSettings"')
+      return TriggerRouteSettings_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const TriggerSettings_possibleTypes: string[] = ['TriggerAppEventSettings','TriggerCronSettings','TriggerDatabaseEventSettings','TriggerRouteSettings']
+    export const isTriggerSettings = (obj?: { __typename?: any } | null): obj is TriggerSettings => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isTriggerSettings"')
+      return TriggerSettings_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -14653,6 +14834,7 @@ export const enumFeatureFlagKey = {
    IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED: 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' as const,
    IS_DASHBOARD_FILTERS_ENABLED: 'IS_DASHBOARD_FILTERS_ENABLED' as const,
    IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED: 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' as const,
+   IS_FUNCTIONS_PAGE_ENABLED: 'IS_FUNCTIONS_PAGE_ENABLED' as const,
    IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED: 'IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED' as const,
    IS_INTERNAL_IMPORT_COLUMN_ENABLED: 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' as const,
    IS_MCP_APPS_ENABLED: 'IS_MCP_APPS_ENABLED' as const,
@@ -15126,6 +15308,13 @@ export const enumSupportDriver = {
 export const enumTabPresenceStatus = {
    FOCUSED: 'FOCUSED' as const,
    OPEN: 'OPEN' as const
+}
+
+export const enumTriggerType = {
+   APP_EVENT: 'APP_EVENT' as const,
+   CRON: 'CRON' as const,
+   DATABASE_EVENT: 'DATABASE_EVENT' as const,
+   ROUTE: 'ROUTE' as const
 }
 
 export const enumUnsubscribeHostnameStatus = {

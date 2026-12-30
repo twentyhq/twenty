@@ -3,6 +3,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { Card } from 'twenty-ui/primitives/surfaces';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { compileRecordTriggerCondition } from '@/triggers/utils/compileRecordTriggerCondition';
 import { InputLabel } from '@/ui/input/components/internal/InputLabel/InputLabel';
 import { ValidationRuleExpressionEditor } from '@/validation-rules/components/ValidationRuleExpressionEditor';
 import { ValidationRuleExpressionText } from '@/validation-rules/components/ValidationRuleExpressionText';
@@ -42,6 +43,7 @@ export const CoreAgentTriggerConditionInput = ({
             fields={fields}
             editorFields={editorFields}
             onChange={onConditionChange}
+            compileExpression={compileRecordTriggerCondition}
           />
         </Card.Root>
       )}

@@ -2,13 +2,10 @@ import { useGetOneLogicFunction } from '@/logic-functions/hooks/useGetOneLogicFu
 import { type Dispatch, type SetStateAction, useEffect, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import {
-  type CronTriggerSettings,
-  type DatabaseEventTriggerSettings,
-  type HttpRouteTriggerSettings,
   type ToolTriggerSettings,
   type WorkflowActionTriggerSettings,
 } from 'twenty-shared/application';
-import { type LogicFunction } from '~/generated-metadata/graphql';
+import { type FindOneLogicFunctionQuery } from '~/generated-metadata/graphql';
 import { useGetLogicFunctionSourceCode } from '@/logic-functions/hooks/useGetLogicFunctionSourceCode';
 
 export type LogicFunctionFormValues = {
@@ -16,9 +13,6 @@ export type LogicFunctionFormValues = {
   description: string;
   timeoutSeconds: number;
   sourceHandlerCode: string;
-  cronTriggerSettings: CronTriggerSettings | null;
-  databaseEventTriggerSettings: DatabaseEventTriggerSettings | null;
-  httpRouteTriggerSettings: HttpRouteTriggerSettings | null;
   toolTriggerSettings: ToolTriggerSettings | null;
   workflowActionTriggerSettings: WorkflowActionTriggerSettings | null;
 };
@@ -35,7 +29,7 @@ export const useLogicFunctionUpdateFormState = ({
   shouldKeepSourceHandlerCode?: boolean;
 }): {
   formValues: LogicFunctionFormValues;
-  logicFunction: LogicFunction | null;
+  logicFunction: FindOneLogicFunctionQuery['findOneLogicFunction'] | null;
   setFormValues: SetLogicFunctionFormValues;
   loading: boolean;
 } => {
@@ -44,9 +38,6 @@ export const useLogicFunctionUpdateFormState = ({
     description: '',
     sourceHandlerCode: '',
     timeoutSeconds: 300,
-    cronTriggerSettings: null,
-    databaseEventTriggerSettings: null,
-    httpRouteTriggerSettings: null,
     toolTriggerSettings: null,
     workflowActionTriggerSettings: null,
   });
@@ -68,11 +59,6 @@ export const useLogicFunctionUpdateFormState = ({
         name: logicFunction.name || '',
         description: logicFunction.description || '',
         timeoutSeconds: logicFunction.timeoutSeconds ?? 300,
-        cronTriggerSettings: logicFunction.cronTriggerSettings ?? null,
-        databaseEventTriggerSettings:
-          logicFunction.databaseEventTriggerSettings ?? null,
-        httpRouteTriggerSettings:
-          logicFunction.httpRouteTriggerSettings ?? null,
         toolTriggerSettings: logicFunction.toolTriggerSettings ?? null,
         workflowActionTriggerSettings:
           logicFunction.workflowActionTriggerSettings ?? null,
