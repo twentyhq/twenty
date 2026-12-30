@@ -3,7 +3,7 @@ import { type QueryRunner } from 'typeorm';
 import { RegisteredInstanceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-instance-command.decorator';
 import { type FastInstanceCommand } from 'src/engine/core-modules/upgrade/interfaces/fast-instance-command.interface';
 
-@RegisteredInstanceCommand('2.78.0', 1798645044019)
+@RegisteredInstanceCommand('2.78.0', 1798657080475)
 export class AddAgentIdToRolePermissionFlagFastInstanceCommand implements FastInstanceCommand {
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query('ALTER TABLE "core"."rolePermissionFlag" DROP CONSTRAINT "CHK_role_permission_flag_scope_item"');
