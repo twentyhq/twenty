@@ -132,16 +132,12 @@ const LogicFunctionCoreIndexContent = () => {
         getItemKey={({ id }) => id}
         getItemLink={getCoreLogicFunctionLink}
         initialSort={CORE_LOGIC_FUNCTIONS_INITIAL_SORT}
-        selection={
-          canCreateCoreLogicFunction
-            ? {
-                selectedRowIds,
-                onToggleRow: toggleRow,
-                onToggleAllRows: selectRows,
-                isItemSelectable: getIsMetadataItemCustom,
-              }
-            : undefined
-        }
+        selection={{
+          selectedRowIds,
+          onToggleRow: toggleRow,
+          onToggleAllRows: selectRows,
+          isItemSelectable: getIsMetadataItemCustom,
+        }}
       />
       {canCreateCoreLogicFunction && (
         <CoreObjectTableAddNewRow

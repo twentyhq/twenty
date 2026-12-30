@@ -10,11 +10,9 @@ type CoreObjectsDeleteCommandProps = {
   commandId: string;
   dialogId: string;
   label: string;
-  confirmationContent: {
-    title: string;
-    subtitle: string;
-    confirmButtonText: string;
-  };
+  title: string;
+  subtitle: string;
+  confirmButtonText: string;
   onConfirm: () => Promise<unknown>;
 };
 
@@ -22,7 +20,9 @@ export const CoreObjectsDeleteCommand = ({
   commandId,
   dialogId,
   label,
-  confirmationContent,
+  title,
+  subtitle,
+  confirmButtonText,
   onConfirm,
 }: CoreObjectsDeleteCommandProps) => {
   const { closeSidePanelMenu } = useSidePanelMenu();
@@ -43,9 +43,9 @@ export const CoreObjectsDeleteCommand = ({
       />
       <ConfirmationDialog
         dialogId={dialogId}
-        title={confirmationContent.title}
-        subtitle={confirmationContent.subtitle}
-        confirmButtonText={confirmationContent.confirmButtonText}
+        title={title}
+        subtitle={subtitle}
+        confirmButtonText={confirmButtonText}
         onConfirmClick={handleConfirm}
       />
       <CoreObjectConfirmationDialogCleanupEffect dialogId={dialogId} />

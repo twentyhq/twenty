@@ -126,16 +126,12 @@ const AgentCoreIndexContent = () => {
         getItemKey={(agent) => agent.id}
         getItemLink={getCoreAgentItemLink}
         initialSort={CORE_AGENTS_INITIAL_SORT}
-        selection={
-          canCreateCoreAgent
-            ? {
-                selectedRowIds,
-                onToggleRow: toggleRow,
-                onToggleAllRows: selectRows,
-                isItemSelectable: getIsMetadataItemCustom,
-              }
-            : undefined
-        }
+        selection={{
+          selectedRowIds,
+          onToggleRow: toggleRow,
+          onToggleAllRows: selectRows,
+          isItemSelectable: getIsMetadataItemCustom,
+        }}
       />
       {canCreateCoreAgent && (
         <CoreObjectTableAddNewRow

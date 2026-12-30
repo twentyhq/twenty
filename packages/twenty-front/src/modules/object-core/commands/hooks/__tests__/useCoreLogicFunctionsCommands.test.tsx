@@ -78,7 +78,13 @@ const buildLogicFunction = (
   ...logicFunction,
 });
 
-const renderCommandsAt = (pathname: string, selectedRowIds: string[] = []) => {
+const renderCommandsAt = ({
+  pathname,
+  selectedRowIds = [],
+}: {
+  pathname: string;
+  selectedRowIds?: string[];
+}) => {
   const store = createStore();
 
   store.set(metadataStoreState.atomFamily('logicFunctions'), {
@@ -128,7 +134,7 @@ describe('useCoreLogicFunctionsCommands', () => {
   });
 
   it('offers creation and filters on the functions list', () => {
-    const commands = renderCommandsAt('/functions');
+    const commands = renderCommandsAt({ pathname: '/functions' });
 
     expect(commands.coreLogicFunctionsIndexCommandIds).toEqual([
       CORE_LOGIC_FUNCTIONS_CREATE_COMMAND_ID,
@@ -139,7 +145,10 @@ describe('useCoreLogicFunctionsCommands', () => {
   });
 
   it('offers testing and deletion of the only selected function', () => {
-    const commands = renderCommandsAt('/functions', [CUSTOM_FUNCTION_ID]);
+    const commands = renderCommandsAt({
+      pathname: '/functions',
+      selectedRowIds: [CUSTOM_FUNCTION_ID],
+    });
 
     expect(commands.coreLogicFunctionsSelectionCommandIds).toEqual([
       CORE_LOGIC_FUNCTION_TEST_COMMAND_ID,
@@ -152,7 +161,10 @@ describe('useCoreLogicFunctionsCommands', () => {
   });
 
   it('only offers deletion of several selected functions', () => {
-    const commands = renderCommandsAt('/functions', ['one', 'two']);
+    const commands = renderCommandsAt({
+      pathname: '/functions',
+      selectedRowIds: ['one', 'two'],
+    });
 
     expect(commands.coreLogicFunctionsSelectionCommandIds).toEqual([
       CORE_LOGIC_FUNCTIONS_DELETE_COMMAND_ID,
@@ -161,7 +173,9 @@ describe('useCoreLogicFunctionsCommands', () => {
   });
 
   it('offers testing and deletion on the page of a function the workspace wrote', () => {
-    const commands = renderCommandsAt(`/function/${CUSTOM_FUNCTION_ID}`);
+    const commands = renderCommandsAt({
+      pathname: `/function/${CUSTOM_FUNCTION_ID}`,
+    });
 
     expect(commands.coreLogicFunctionPageCommandIds).toEqual([
       CORE_LOGIC_FUNCTION_TEST_COMMAND_ID,
@@ -174,7 +188,7 @@ describe('useCoreLogicFunctionsCommands', () => {
 
   it('only offers testing of a function an app installed', () => {
     expect(
-      renderCommandsAt(`/function/${APP_FUNCTION_ID}`)
+      renderCommandsAt({ pathname: `/function/${APP_FUNCTION_ID}` })
         .coreLogicFunctionPageCommandIds,
     ).toEqual([CORE_LOGIC_FUNCTION_TEST_COMMAND_ID]);
   });
@@ -183,7 +197,7 @@ describe('useCoreLogicFunctionsCommands', () => {
     mockCanRunOnDemand.mockReturnValue(false);
 
     expect(
-      renderCommandsAt(`/function/${CUSTOM_FUNCTION_ID}`)
+      renderCommandsAt({ pathname: `/function/${CUSTOM_FUNCTION_ID}` })
         .coreLogicFunctionPageCommandIds,
     ).toEqual([CORE_LOGIC_FUNCTION_DELETE_CURRENT_COMMAND_ID]);
   });
@@ -196,7 +210,7 @@ describe('useCoreLogicFunctionsCommands', () => {
     );
 
     expect(
-      renderCommandsAt(`/function/${CUSTOM_FUNCTION_ID}`)
+      renderCommandsAt({ pathname: `/function/${CUSTOM_FUNCTION_ID}` })
         .coreLogicFunctionPageCommandIds,
     ).toEqual([CORE_LOGIC_FUNCTION_TEST_COMMAND_ID]);
   });
@@ -213,8 +227,10 @@ describe('useCoreLogicFunctionsCommands', () => {
           permissionFlag !== PermissionFlagType.LOGIC_FUNCTION_READ || canRead,
       );
 
-      const indexCommands = renderCommandsAt('/functions');
-      const pageCommands = renderCommandsAt(`/function/${CUSTOM_FUNCTION_ID}`);
+      const indexCommands = renderCommandsAt({ pathname: '/functions' });
+      const pageCommands = renderCommandsAt({
+        pathname: `/function/${CUSTOM_FUNCTION_ID}`,
+      });
 
       expect(indexCommands.coreLogicFunctionsIndexCommandIds).toEqual([]);
       expect(
@@ -231,14 +247,17 @@ describe('useCoreLogicFunctionsCommands', () => {
     mockHasPermission.mockReturnValue(false);
 
     expect(
-      renderCommandsAt('/functions', [CUSTOM_FUNCTION_ID])
-        .coreLogicFunctionsSelectionCommandIds,
+      renderCommandsAt({
+        pathname: '/functions',
+        selectedRowIds: [CUSTOM_FUNCTION_ID],
+      }).coreLogicFunctionsSelectionCommandIds,
     ).toEqual([]);
     expect(
-      renderCommandsAt('/functions').coreLogicFunctionsIndexCommandIds,
+      renderCommandsAt({ pathname: '/functions' })
+        .coreLogicFunctionsIndexCommandIds,
     ).toEqual([]);
     expect(
-      renderCommandsAt(`/function/${CUSTOM_FUNCTION_ID}`)
+      renderCommandsAt({ pathname: `/function/${CUSTOM_FUNCTION_ID}` })
         .coreLogicFunctionPageCommandIds,
     ).toEqual([]);
   });

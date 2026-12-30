@@ -14,14 +14,18 @@ export const CoreLogicFunctionsDeleteCommand = ({
   const { deleteSelectedCoreLogicFunctions, selectedCoreLogicFunctionIds } =
     useDeleteSelectedCoreLogicFunctions();
 
+  const deleteConfirmation = getDeleteCoreLogicFunctionsConfirmationContent(
+    selectedCoreLogicFunctionIds.length,
+  );
+
   return (
     <CoreObjectsDeleteCommand
       commandId={CORE_LOGIC_FUNCTIONS_DELETE_COMMAND_ID}
       dialogId={CORE_LOGIC_FUNCTIONS_DELETE_CONFIRMATION_DIALOG_ID}
       label={label}
-      confirmationContent={getDeleteCoreLogicFunctionsConfirmationContent(
-        selectedCoreLogicFunctionIds.length,
-      )}
+      title={deleteConfirmation.title}
+      subtitle={deleteConfirmation.subtitle}
+      confirmButtonText={deleteConfirmation.confirmButtonText}
       onConfirm={deleteSelectedCoreLogicFunctions}
     />
   );

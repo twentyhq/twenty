@@ -30,10 +30,13 @@ const buildNameRule = (value: string): StepFilter => ({
   stepFilterGroupId: 'group-1',
 });
 
-const buildTriggersRule = (
-  operand: ViewFilterOperand,
-  triggers: string[] = [],
-): StepFilter => ({
+const buildTriggersRule = ({
+  operand,
+  triggers = [],
+}: {
+  operand: ViewFilterOperand;
+  triggers?: string[];
+}): StepFilter => ({
   id: 'triggers-rule',
   type: 'MULTI_SELECT',
   stepOutputKey: 'TRIGGERS',
@@ -47,18 +50,30 @@ describe('isCoreLogicFunctionMatchingFilterSettings', () => {
     { rule: buildNameRule('LEAD'), expected: true },
     { rule: buildNameRule('invoice'), expected: false },
     {
-      rule: buildTriggersRule(ViewFilterOperand.CONTAINS, ['HTTP', 'AI_TOOL']),
+      rule: buildTriggersRule({
+        operand: ViewFilterOperand.CONTAINS,
+        triggers: ['HTTP', 'AI_TOOL'],
+      }),
       expected: true,
     },
     {
-      rule: buildTriggersRule(ViewFilterOperand.CONTAINS, ['HTTP']),
+      rule: buildTriggersRule({
+        operand: ViewFilterOperand.CONTAINS,
+        triggers: ['HTTP'],
+      }),
       expected: false,
     },
     {
-      rule: buildTriggersRule(ViewFilterOperand.DOES_NOT_CONTAIN, ['CRON']),
+      rule: buildTriggersRule({
+        operand: ViewFilterOperand.DOES_NOT_CONTAIN,
+        triggers: ['CRON'],
+      }),
       expected: false,
     },
-    { rule: buildTriggersRule(ViewFilterOperand.IS_EMPTY), expected: false },
+    {
+      rule: buildTriggersRule({ operand: ViewFilterOperand.IS_EMPTY }),
+      expected: false,
+    },
   ])(
     'matches $rule.stepOutputKey $rule.operand $rule.value: $expected',
     ({ rule, expected }) => {
@@ -76,7 +91,9 @@ describe('isCoreLogicFunctionMatchingFilterSettings', () => {
       isCoreLogicFunctionMatchingFilterSettings({
         logicFunction: untriggered,
         filterSettings: {
-          stepFilters: [buildTriggersRule(ViewFilterOperand.IS_EMPTY)],
+          stepFilters: [
+            buildTriggersRule({ operand: ViewFilterOperand.IS_EMPTY }),
+          ],
         },
       }),
     ).toBe(true);
@@ -95,7 +112,10 @@ describe('isCoreLogicFunctionMatchingFilterSettings', () => {
             stepFilterGroups: [{ id: 'group-1', logicalOperator }],
             stepFilters: [
               buildNameRule('lead'),
-              buildTriggersRule(ViewFilterOperand.CONTAINS, ['HTTP']),
+              buildTriggersRule({
+                operand: ViewFilterOperand.CONTAINS,
+                triggers: ['HTTP'],
+              }),
             ],
           },
         }),

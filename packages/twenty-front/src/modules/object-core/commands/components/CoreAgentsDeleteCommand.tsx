@@ -14,14 +14,18 @@ export const CoreAgentsDeleteCommand = ({
   const { deleteSelectedCoreAgents, selectedCoreAgentIds } =
     useDeleteSelectedCoreAgents();
 
+  const deleteConfirmation = getDeleteCoreAgentsConfirmationContent(
+    selectedCoreAgentIds.length,
+  );
+
   return (
     <CoreObjectsDeleteCommand
       commandId={CORE_AGENTS_DELETE_COMMAND_ID}
       dialogId={CORE_AGENTS_DELETE_CONFIRMATION_DIALOG_ID}
       label={label}
-      confirmationContent={getDeleteCoreAgentsConfirmationContent(
-        selectedCoreAgentIds.length,
-      )}
+      title={deleteConfirmation.title}
+      subtitle={deleteConfirmation.subtitle}
+      confirmButtonText={deleteConfirmation.confirmButtonText}
       onConfirm={deleteSelectedCoreAgents}
     />
   );

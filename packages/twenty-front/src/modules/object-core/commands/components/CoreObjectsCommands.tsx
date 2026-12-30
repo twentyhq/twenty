@@ -74,6 +74,9 @@ export const CoreObjectsCommands = ({ section }: CoreObjectsCommandsProps) => {
     }
   };
 
+  const coreWorkflowsDeleteConfirmation =
+    getDeleteCoreWorkflowsConfirmationContent(selectedCoreWorkflowIds.length);
+
   return (
     <>
       {section === 'THIS_OBJECT' && shouldDisplayCoreWorkflowFiltersCommand && (
@@ -93,9 +96,9 @@ export const CoreObjectsCommands = ({ section }: CoreObjectsCommandsProps) => {
           commandId={CORE_WORKFLOWS_DELETE_COMMAND_ID}
           dialogId={CORE_WORKFLOWS_DELETE_CONFIRMATION_DIALOG_ID}
           label={coreWorkflowsDeleteCommandLabel}
-          confirmationContent={getDeleteCoreWorkflowsConfirmationContent(
-            selectedCoreWorkflowIds.length,
-          )}
+          title={coreWorkflowsDeleteConfirmation.title}
+          subtitle={coreWorkflowsDeleteConfirmation.subtitle}
+          confirmButtonText={coreWorkflowsDeleteConfirmation.confirmButtonText}
           onConfirm={handleConfirmDeleteSelectedCoreWorkflows}
         />
       )}
