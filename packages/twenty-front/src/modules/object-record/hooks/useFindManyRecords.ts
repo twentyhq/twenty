@@ -145,16 +145,34 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
     });
 
   // TODO(@bosiraphael): remove with InboxThreadListReloadEffect, its only caller, unless live record lists reuse it
-  const reloadLoadedRecords = async () => {
+  const reloadLoadedRecords = async (): Promise<void> => {
+    const readLoadedRecordCount = () =>
+      apolloCoreClient.readQuery<RecordGqlOperationFindManyResult>({
+        query: findManyRecordsQuery,
+        variables: findManyRecordsVariables,
+      })?.[objectMetadataItem.namePlural]?.edges.length ?? 0;
+
+    const loadedRecordCountBeforeReload = readLoadedRecordCount();
+
     const { data: reloadedData } =
       await apolloCoreClient.query<RecordGqlOperationFindManyResult>({
         query: findManyRecordsQuery,
         variables: {
           ...findManyRecordsVariables,
-          limit: Math.min(Math.max(records.length, limit), QUERY_MAX_RECORDS),
+          limit: Math.min(
+            Math.max(loadedRecordCountBeforeReload, limit),
+            QUERY_MAX_RECORDS,
+          ),
         },
         fetchPolicy: 'no-cache',
       });
+
+    const hasLoadedMoreRecordsDuringReload =
+      readLoadedRecordCount() > loadedRecordCountBeforeReload;
+
+    if (hasLoadedMoreRecordsDuringReload) {
+      return reloadLoadedRecords();
+    }
 
     if (isDefined(reloadedData)) {
       apolloCoreClient.writeQuery({
