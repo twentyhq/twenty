@@ -28,6 +28,7 @@ type BaseRegularFieldManifest<
   > | null;
   isUIEditable?: boolean;
   disabledFieldPermissionActions?: FieldPermissionAction[];
+  /** @deprecated Use `defineIndex` with `isUnique` instead. */
   isUnique?: boolean;
   isLabelSyncedWithName?: boolean;
   isSearchable?: boolean;

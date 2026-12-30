@@ -87,6 +87,7 @@ export type ViewManifest = SyncableEntityOptions & {
   icon?: string;
   position?: number;
   isCompact?: boolean;
+  /** @deprecated No longer read. Use `openRecordIn` on the object instead. */
   openRecordIn?: ViewOpenRecordIn;
   mainGroupByFieldMetadataUniversalIdentifier?: string;
   shouldHideEmptyGroups?: boolean;

@@ -123,7 +123,7 @@ describe('defineLogicFunction', () => {
 
     expect(result.success).toBe(false);
     expect(result.errors).toContain(
-      "Database event trigger: declare an object and an action with eventTriggerSettings with on: 'recordEvent'",
+      "Database event trigger: declare an object and an action with an EVENT trigger with on: 'recordEvent'",
     );
   });
 
@@ -655,6 +655,48 @@ describe('defineLogicFunction', () => {
         'Logic function cannot have more than 20 triggers',
         'Logic function trigger universalIdentifiers must be unique',
       ]);
+    });
+  });
+
+  describe('deprecated trigger settings', () => {
+    const CONFIG = {
+      universalIdentifier: 'e56d363b-0bdc-4d8a-a393-6f0d1c75bdcf',
+      name: 'nightly-sweep',
+      handler: () => ({}),
+    };
+
+    it('should accept them and name each one in a single warning', () => {
+      const result = defineLogicFunction({
+        ...CONFIG,
+        cronTriggerSettings: { pattern: '0 3 * * *' },
+        httpRouteTriggerSettings: {
+          path: '/sweep',
+          httpMethod: 'POST',
+          isAuthRequired: true,
+        },
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.warnings).toEqual([
+        expect.stringContaining(
+          'Logic function "nightly-sweep" uses deprecated properties: cronTriggerSettings, httpRouteTriggerSettings.',
+        ),
+      ]);
+    });
+
+    it('should not warn about the triggers list', () => {
+      const result = defineLogicFunction({
+        ...CONFIG,
+        triggers: [
+          {
+            universalIdentifier: '5b0c8f3e-2a7d-4e1b-9c64-1f8a3d5e7b92',
+            type: 'CRON',
+            settings: { pattern: '0 3 * * *' },
+          },
+        ],
+      });
+
+      expect(result.warnings).toEqual([]);
     });
   });
 });
