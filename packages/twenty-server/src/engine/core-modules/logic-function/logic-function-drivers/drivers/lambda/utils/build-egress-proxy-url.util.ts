@@ -10,6 +10,7 @@ export const buildEgressProxyUrl = async ({
   workspaceId,
   logicFunctionId,
   allowedOutboundHosts,
+  allowsAnyPublicHost = false,
   timeoutMs,
 }: {
   egressProxyUrl: string;
@@ -17,6 +18,7 @@ export const buildEgressProxyUrl = async ({
   workspaceId: string;
   logicFunctionId: string;
   allowedOutboundHosts: string[];
+  allowsAnyPublicHost?: boolean;
   timeoutMs: number;
 }): Promise<string> => {
   const url = new URL(egressProxyUrl);
@@ -27,6 +29,8 @@ export const buildEgressProxyUrl = async ({
       workspaceId,
       logicFunctionId,
       allowedOutboundHosts,
+      // Sent only when true: the proxy treats any other value as an invalid token.
+      ...(allowsAnyPublicHost && { allowsAnyPublicHost: true as const }),
       exp:
         Math.floor(Date.now() / 1_000) +
         Math.ceil(timeoutMs / 1_000) +

@@ -36,6 +36,7 @@ export type LogicFunctionExecuteParams = {
   env?: Record<string, string>;
   timeoutMs?: number;
   proxiedOutboundHosts?: string[];
+  allowsAnyPublicHost?: boolean;
 };
 
 export type LogicFunctionEnsureExecutorUpToDateParams = {
@@ -51,6 +52,7 @@ export type LogicFunctionWarmUpParams = {
   env?: Record<string, string>;
   secretValues: string[];
   proxiedOutboundHosts?: string[];
+  allowsAnyPublicHost?: boolean;
 };
 
 export type LogicFunctionTranspileParams = {

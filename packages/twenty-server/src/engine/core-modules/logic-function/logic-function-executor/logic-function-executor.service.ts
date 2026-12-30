@@ -17,6 +17,7 @@ import {
   type LogicFunctionExecutionContext,
   type LogicFunctionRetryContext,
 } from 'twenty-shared/logic-function';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 import { v4 } from 'uuid';
@@ -296,6 +297,7 @@ export class LogicFunctionExecutorService {
       env,
       secretValues,
       proxiedOutboundHosts,
+      allowsAnyPublicHost,
     } = warmUpParams;
     const driver = this.logicFunctionDriverFactory.getCurrentDriver();
 
@@ -319,6 +321,7 @@ export class LogicFunctionExecutorService {
       env,
       secretValues,
       proxiedOutboundHosts,
+      allowsAnyPublicHost,
     });
   }
 
@@ -333,6 +336,7 @@ export class LogicFunctionExecutorService {
         env: Record<string, string>;
         secretValues: string[];
         proxiedOutboundHosts: string[] | undefined;
+        allowsAnyPublicHost: boolean;
       })
     | null
   > {
@@ -344,19 +348,24 @@ export class LogicFunctionExecutorService {
       } = await this.getFlatEntitiesOrThrow({ workspaceId, logicFunctionId });
 
       // The bundle's module scope may read process.env, and real executions reuse the warmed module.
-      const { envVariables, secretValues, allowedOutboundHosts } =
-        await this.getExecutionEnvVariables({
-          workspaceId,
-          flatApplication,
-          flatApplicationVariableMaps,
-        });
+      const {
+        envVariables,
+        secretValues,
+        proxiedOutboundHosts,
+        allowsAnyPublicHost,
+      } = await this.getExecutionEnvVariables({
+        workspaceId,
+        flatApplication,
+        flatApplicationVariableMaps,
+      });
 
       return {
         flatLogicFunction,
         flatApplication,
         env: envVariables,
         secretValues,
-        proxiedOutboundHosts: allowedOutboundHosts ?? undefined,
+        proxiedOutboundHosts,
+        allowsAnyPublicHost,
       };
     } catch (error) {
       this.logger.warn(
@@ -479,17 +488,21 @@ export class LogicFunctionExecutorService {
     retry = { retryCount: 0, maxRetries: 0 },
     withheldServerVariableNames,
   }: ExecutionArgs): Promise<LogicFunctionExecuteResult> {
-    const { envVariables, secretValues, allowedOutboundHosts } =
-      await this.getExecutionEnvVariables({
-        workspaceId,
-        flatApplication,
-        flatApplicationVariableMaps,
-        userId,
-        userWorkspaceId,
-        limits,
-        workspaceDeletionRequestTimestamp,
-        withheldServerVariableNames,
-      });
+    const {
+      envVariables,
+      secretValues,
+      proxiedOutboundHosts,
+      allowsAnyPublicHost,
+    } = await this.getExecutionEnvVariables({
+      workspaceId,
+      flatApplication,
+      flatApplicationVariableMaps,
+      userId,
+      userWorkspaceId,
+      limits,
+      workspaceDeletionRequestTimestamp,
+      withheldServerVariableNames,
+    });
 
     // A warm container can still hold another member's value from an earlier invocation.
     const getRedactionSecretValues = async (): Promise<string[] | null> => {
@@ -533,7 +546,8 @@ export class LogicFunctionExecutorService {
         context,
         env: envVariables,
         timeoutMs: flatLogicFunction.timeoutSeconds * 1_000,
-        proxiedOutboundHosts: allowedOutboundHosts ?? undefined,
+        proxiedOutboundHosts,
+        allowsAnyPublicHost,
       });
     } catch (error) {
       const redactionSecretValues = await getRedactionSecretValues();
@@ -794,8 +808,14 @@ export class LogicFunctionExecutorService {
       workspaceId,
       flatApplication,
     });
+    // Behind the flag, apps that declare nothing go through the proxy too, to any public host.
+    const allowsAnyPublicHost =
+      !isDefined(flatApplication.allowedOutboundHosts) &&
+      (await this.isEgressProxyForAllLogicFunctionsEnabled(workspaceId));
     const allowedOutboundHosts = buildAllowedOutboundHosts({
-      declaredAllowedOutboundHosts: flatApplication.allowedOutboundHosts,
+      declaredAllowedOutboundHosts: allowsAnyPublicHost
+        ? []
+        : flatApplication.allowedOutboundHosts,
       twentyUrls: [serverUrl, internalServerUrl, functionsBaseUrl],
       // File downloads redirect to presigned URLs and uploads go straight to them.
       twentyHostnames: [
@@ -861,7 +881,8 @@ export class LogicFunctionExecutorService {
         ? `${serverUrl}/${SERVER_ROUTE_PATH}/${flatApplication.applicationRegistrationId}`
         : '',
       APPLICATION_ID: flatApplication.id,
-      ...(isDefined(allowedOutboundHosts)
+      // Without a configured proxy, these runs stay unrestricted, as before the flag.
+      ...(isDefined(allowedOutboundHosts) && !allowsAnyPublicHost
         ? {
             [ALLOWED_OUTBOUND_HOSTS_ENV_VARIABLE_NAME]:
               JSON.stringify(allowedOutboundHosts),
@@ -890,8 +911,24 @@ export class LogicFunctionExecutorService {
       secretValues: Object.entries(envVariables)
         .filter(([key]) => secretKeys.has(key))
         .map(([, value]) => value),
-      allowedOutboundHosts,
+      proxiedOutboundHosts: allowedOutboundHosts ?? undefined,
+      allowsAnyPublicHost,
     };
+  }
+
+  private async isEgressProxyForAllLogicFunctionsEnabled(
+    workspaceId: string,
+  ): Promise<boolean> {
+    const { featureFlagsMap } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['featureFlagsMap'],
+    );
+
+    return (
+      featureFlagsMap[
+        FeatureFlagKey.IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED
+      ] === true
+    );
   }
 
   private async buildFunctionsBaseUrl({

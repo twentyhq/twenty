@@ -48,6 +48,7 @@ export class LambdaNetworkService {
     workspaceId: string;
     logicFunctionId: string;
     allowedOutboundHosts: string[];
+    allowsAnyPublicHost?: boolean;
     timeoutMs: number;
   }): Promise<string | undefined> {
     const egressProxyConfig = this.getEgressProxyConfig();
