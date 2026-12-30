@@ -46,9 +46,11 @@ const STANDARD_PERMISSION_FLAG_KEYS_BACKFILLED_IN_EXISTING_WORKSPACES = [
   'agent.update',
   'agent.delete',
   'agent.run',
+  'view.read',
   'view.create',
   'view.update',
   'view.delete',
+  'inboxChannel.open',
 ];
 
 describe('STANDARD_PERMISSION_FLAG_DEFINITIONS', () => {

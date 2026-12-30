@@ -72,10 +72,13 @@ const isArrayWithoutSpread = (node: any): boolean =>
   node.type === 'ArrayExpression' &&
   node.elements.every((element: any) => element?.type !== 'SpreadElement');
 
-const isInlineAccessPolicyValue = (
-  propertyName: string,
-  value: any,
-): boolean => {
+const isInlineAccessPolicyValue = ({
+  propertyName,
+  value,
+}: {
+  propertyName: string;
+  value: any;
+}): boolean => {
   switch (propertyName) {
     case 'authPrincipals':
       return isInlineAuthPrincipals(value);
@@ -93,7 +96,10 @@ const isInlineAccessPolicy = (node: any): boolean =>
       property.type === 'Property' &&
       !property.computed &&
       !property.shorthand &&
-      isInlineAccessPolicyValue(getPropertyName(property), property.value),
+      isInlineAccessPolicyValue({
+        propertyName: getPropertyName(property),
+        value: property.value,
+      }),
   ) &&
   getPropertyValue(node, 'authPrincipals')?.properties.length > 0 &&
   getPropertyValue(node, 'requiredPermissionFlags') !== undefined;

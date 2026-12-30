@@ -16,7 +16,9 @@ export const ItemPermissionFlag = {
   AGENT_UPDATE: 'agent.update',
   AGENT_DELETE: 'agent.delete',
   AGENT_RUN: 'agent.run',
+  VIEW_READ: 'view.read',
   VIEW_CREATE: 'view.create',
   VIEW_UPDATE: 'view.update',
   VIEW_DELETE: 'view.delete',
+  INBOX_CHANNEL_OPEN: 'inboxChannel.open',
 } as const;
