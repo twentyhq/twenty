@@ -2639,7 +2639,7 @@ msgstr "Lägg till ett reservvärde för att undvika tom anpassning"
 #. js-lingui-id: L4fgqZ
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Add a Function"
-msgstr ""
+msgstr "Lägg till en funktion"
 
 #. js-lingui-id: 7W8nJr
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
@@ -3326,7 +3326,7 @@ msgstr "Lägg till din första agent"
 #. js-lingui-id: gfvFO7
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Add your first Function"
-msgstr ""
+msgstr "Lägg till din första funktion"
 
 #. js-lingui-id: fcbR/4
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
@@ -9552,7 +9552,7 @@ msgstr "Skapa händelse"
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Create Function"
-msgstr ""
+msgstr "Skapa funktion"
 
 #. js-lingui-id: vY2Gfm
 #: src/modules/views/view-picker/components/ViewPickerCreateButton.tsx
@@ -11100,17 +11100,17 @@ msgstr "Ta bort mapp"
 #. js-lingui-id: EK7v7W
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog.tsx
 msgid "Delete function"
-msgstr ""
+msgstr "Ta bort funktion"
 
 #. js-lingui-id: FQsEIi
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
 msgid "Delete Function"
-msgstr ""
+msgstr "Ta bort funktion"
 
 #. js-lingui-id: 2Y1RfP
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog.tsx
 msgid "Delete function?"
-msgstr ""
+msgstr "Ta bort funktion?"
 
 #. js-lingui-id: k/RLDM
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
@@ -15951,7 +15951,7 @@ msgstr "Funktionsnamn"
 #. js-lingui-id: p7n73I
 #: src/pages/object-core/LogicFunctionCoreShowPage.tsx
 msgid "Function not found"
-msgstr ""
+msgstr "Funktion hittades inte"
 
 #. js-lingui-id: KBnkoU
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowRunStepLogsCodeDetail.tsx
@@ -15966,7 +15966,7 @@ msgstr "Funktionskörningar"
 #. js-lingui-id: RsP1mw
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
 msgid "Function sections"
-msgstr ""
+msgstr "Funktionsavsnitt"
 
 #. js-lingui-id: Tn94cL
 #: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowEditActionLogicFunction.tsx
@@ -15992,12 +15992,12 @@ msgstr "Funktioner - Inställningar"
 #. js-lingui-id: /0/Ryh
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
 msgid "Functions are not enabled for this workspace."
-msgstr ""
+msgstr "Funktioner är inte aktiverade för denna arbetsyta."
 
 #. js-lingui-id: dOkga/
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Functions page"
-msgstr ""
+msgstr "Funktionssida"
 
 #. js-lingui-id: arkG3W
 #: src/modules/settings/privacy/components/SettingsPrivacyCompliance.tsx
@@ -21633,7 +21633,7 @@ msgstr "Ny mapp"
 #. js-lingui-id: cvNP88
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "New Function"
-msgstr ""
+msgstr "Ny funktion"
 
 #. js-lingui-id: k+LZc0
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownAddRecordGroupContent.tsx
@@ -30234,7 +30234,7 @@ msgstr "Visa frontendkomponenter i AI-klienter som har stöd för MCP-appar, så
 #. js-lingui-id: Eo3BDq
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show Functions in the sidebar and the command menu, with a list and a page for each function."
-msgstr ""
+msgstr "Visa funktioner i sidofältet och kommandomenyn, med en lista och en sida för varje funktion."
 
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''
@@ -32090,13 +32090,13 @@ msgstr "Testmejl skickat till {0}"
 #. js-lingui-id: dIiGht
 #: src/modules/object-core/logic-functions/hooks/useOpenCoreLogicFunctionTestSidePanel.ts
 msgid "Test function"
-msgstr ""
+msgstr "Testa funktion"
 
 #. js-lingui-id: y92k37
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
 msgid "Test Function"
-msgstr ""
+msgstr "Testa funktion"
 
 #. js-lingui-id: XZcrB5
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestTestVariableInput.tsx
@@ -33237,7 +33237,7 @@ msgstr "Detta raderar den här agenten permanent. Den här åtgärden kan inte �
 #. js-lingui-id: Be2GwZ
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog.tsx
 msgid "This permanently deletes this function. Anything that calls it will stop working. This action cannot be undone."
-msgstr ""
+msgstr "Detta tar permanent bort den här funktionen. Allt som anropar den kommer att sluta fungera. Den här åtgärden kan inte ångras."
 
 #. js-lingui-id: riRzbk
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
@@ -37429,7 +37429,7 @@ msgstr "Redigera och ta bort {target}"
 #. js-lingui-id: A2wbMw
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Write code that runs from a workflow, an agent, a schedule or an HTTP request."
-msgstr ""
+msgstr "Skriv kod som körs från ett arbetsflöde, en agent, ett schema eller en HTTP-begäran."
 
 #. js-lingui-id: qJSzDh
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
@@ -37626,7 +37626,7 @@ msgstr "Du kan inte logga in som ditt eget konto"
 #. js-lingui-id: 5jrJWQ
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
 msgid "You do not have permission to access functions."
-msgstr ""
+msgstr "Du har inte behörighet att komma åt funktioner."
 
 #. js-lingui-id: eqUj2Z
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetForbiddenDisplay.tsx

@@ -2639,7 +2639,7 @@ msgstr "Lisää varavaihtoehto välttääksesi tyhjän personoinnin"
 #. js-lingui-id: L4fgqZ
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Add a Function"
-msgstr ""
+msgstr "Lisää funktio"
 
 #. js-lingui-id: 7W8nJr
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
@@ -3326,7 +3326,7 @@ msgstr "Lisää ensimmäinen agenttisi"
 #. js-lingui-id: gfvFO7
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Add your first Function"
-msgstr ""
+msgstr "Lisää ensimmäinen funktiosi"
 
 #. js-lingui-id: fcbR/4
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
@@ -9552,7 +9552,7 @@ msgstr "Luo tapahtuma"
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Create Function"
-msgstr ""
+msgstr "Luo funktio"
 
 #. js-lingui-id: vY2Gfm
 #: src/modules/views/view-picker/components/ViewPickerCreateButton.tsx
@@ -11100,17 +11100,17 @@ msgstr "Poista kansio"
 #. js-lingui-id: EK7v7W
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog.tsx
 msgid "Delete function"
-msgstr ""
+msgstr "Poista funktio"
 
 #. js-lingui-id: FQsEIi
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
 msgid "Delete Function"
-msgstr ""
+msgstr "Poista funktio"
 
 #. js-lingui-id: 2Y1RfP
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog.tsx
 msgid "Delete function?"
-msgstr ""
+msgstr "Poistetaanko funktio?"
 
 #. js-lingui-id: k/RLDM
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
@@ -15951,7 +15951,7 @@ msgstr "Funktion nimi"
 #. js-lingui-id: p7n73I
 #: src/pages/object-core/LogicFunctionCoreShowPage.tsx
 msgid "Function not found"
-msgstr ""
+msgstr "Funktiota ei löytynyt"
 
 #. js-lingui-id: KBnkoU
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowRunStepLogsCodeDetail.tsx
@@ -15966,7 +15966,7 @@ msgstr "Funktion ajot"
 #. js-lingui-id: RsP1mw
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
 msgid "Function sections"
-msgstr ""
+msgstr "Funktion osiot"
 
 #. js-lingui-id: Tn94cL
 #: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowEditActionLogicFunction.tsx
@@ -15992,12 +15992,12 @@ msgstr "Toiminnot - Asetukset"
 #. js-lingui-id: /0/Ryh
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
 msgid "Functions are not enabled for this workspace."
-msgstr ""
+msgstr "Funktiot eivät ole käytössä tässä työtilassa."
 
 #. js-lingui-id: dOkga/
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Functions page"
-msgstr ""
+msgstr "Funktiot-sivu"
 
 #. js-lingui-id: arkG3W
 #: src/modules/settings/privacy/components/SettingsPrivacyCompliance.tsx
@@ -21631,7 +21631,7 @@ msgstr ""
 #. js-lingui-id: cvNP88
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "New Function"
-msgstr ""
+msgstr "Uusi funktio"
 
 #. js-lingui-id: k+LZc0
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownAddRecordGroupContent.tsx
@@ -30230,7 +30230,7 @@ msgstr "Näytä käyttöliittymäkomponentit MCP-sovelluksia tukevissa tekoälya
 #. js-lingui-id: Eo3BDq
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show Functions in the sidebar and the command menu, with a list and a page for each function."
-msgstr ""
+msgstr "Näytä funktiot sivupalkissa ja komentovalikossa sekä luettelo ja sivu kullekin funktiolle."
 
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''
@@ -32084,13 +32084,13 @@ msgstr "Testisähköposti lähetetty osoitteeseen {0}"
 #. js-lingui-id: dIiGht
 #: src/modules/object-core/logic-functions/hooks/useOpenCoreLogicFunctionTestSidePanel.ts
 msgid "Test function"
-msgstr ""
+msgstr "Testaa funktiota"
 
 #. js-lingui-id: y92k37
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
 msgid "Test Function"
-msgstr ""
+msgstr "Testaa funktiota"
 
 #. js-lingui-id: XZcrB5
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestTestVariableInput.tsx
@@ -33229,7 +33229,7 @@ msgstr "Tämä poistaa tämän agentin pysyvästi. Tätä toimintoa ei voi peruu
 #. js-lingui-id: Be2GwZ
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog.tsx
 msgid "This permanently deletes this function. Anything that calls it will stop working. This action cannot be undone."
-msgstr ""
+msgstr "Tämä poistaa funktion pysyvästi. Kaikki sitä kutsuvat lakkaavat toimimasta. Tätä toimintoa ei voi kumota."
 
 #. js-lingui-id: riRzbk
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
@@ -37421,7 +37421,7 @@ msgstr "Kirjoita ja poista {target}"
 #. js-lingui-id: A2wbMw
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Write code that runs from a workflow, an agent, a schedule or an HTTP request."
-msgstr ""
+msgstr "Kirjoita koodia, joka suoritetaan työnkulusta, agentista, aikataulusta tai HTTP-pyynnöstä."
 
 #. js-lingui-id: qJSzDh
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
@@ -37618,7 +37618,7 @@ msgstr "Et voi esiintyä omana käyttäjätilinäsi"
 #. js-lingui-id: 5jrJWQ
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
 msgid "You do not have permission to access functions."
-msgstr ""
+msgstr "Sinulla ei ole lupaa käyttää funktioita."
 
 #. js-lingui-id: eqUj2Z
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetForbiddenDisplay.tsx

@@ -7711,13 +7711,13 @@ msgstr "El proveïdor de funcions està ocupat. Torna-ho a provar d'aquí a uns 
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Functions"
-msgstr ""
+msgstr "Funcions"
 
 #. js-lingui-id: PvBfj2
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Functions"
-msgstr ""
+msgstr "Funcions"
 
 #. js-lingui-id: xSrz+r
 #: src/engine/metadata-modules/logic-function/logic-function.exception.ts

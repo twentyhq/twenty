@@ -7711,13 +7711,13 @@ msgstr "Le fournisseur de fonctions est occupé. Réessayez dans quelques minute
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Functions"
-msgstr ""
+msgstr "Fonctions"
 
 #. js-lingui-id: PvBfj2
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Functions"
-msgstr ""
+msgstr "Fonctions"
 
 #. js-lingui-id: xSrz+r
 #: src/engine/metadata-modules/logic-function/logic-function.exception.ts
