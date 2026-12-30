@@ -229,6 +229,10 @@ export interface AgentRun {
     threadId?: Scalars['UUID']
     threadTitle?: Scalars['String']
     toolNames: Scalars['String'][]
+    /** Inbox channel whose members must answer before a waiting run continues */
+    waitingForInboxChannelId?: Scalars['UUID']
+    /** Member who must answer before a waiting run continues */
+    waitingForWorkspaceMemberId?: Scalars['UUID']
     __typename: 'AgentRun'
 }
 
@@ -5358,6 +5362,10 @@ export interface AgentRunGenqlSelection{
     threadId?: boolean | number
     threadTitle?: boolean | number
     toolNames?: boolean | number
+    /** Inbox channel whose members must answer before a waiting run continues */
+    waitingForInboxChannelId?: boolean | number
+    /** Member who must answer before a waiting run continues */
+    waitingForWorkspaceMemberId?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
