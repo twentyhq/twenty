@@ -16100,16 +16100,6 @@ msgstr "Λειτουργίες"
 msgid "Functions - Settings"
 msgstr "Λειτουργίες - Ρυθμίσεις"
 
-#. js-lingui-id: /0/Ryh
-#: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
-msgid "Functions are not enabled for this workspace."
-msgstr "Οι λειτουργίες δεν είναι ενεργοποιημένες για αυτόν τον χώρο εργασίας."
-
-#. js-lingui-id: dOkga/
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Functions page"
-msgstr "Σελίδα λειτουργιών"
-
 #. js-lingui-id: arkG3W
 #: src/modules/settings/privacy/components/SettingsPrivacyCompliance.tsx
 msgid "GDPR"
@@ -30467,11 +30457,6 @@ msgstr "Εμφάνιση πεδίου"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one."
 msgstr "Εμφάνιση στοιχείων διεπαφής μέσα σε προγράμματα-πελάτες AI που υποστηρίζουν εφαρμογές MCP, όπως τα Claude και ChatGPT, όταν τα εμφανίζει ένα εργαλείο."
-
-#. js-lingui-id: Eo3BDq
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Show Functions in the sidebar and the command menu, with a list and a page for each function."
-msgstr "Εμφάνιση των λειτουργιών στην πλευρική γραμμή και στο μενού εντολών, με μια λίστα και μια σελίδα για κάθε λειτουργία."
 
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''

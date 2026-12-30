@@ -16100,16 +16100,6 @@ msgstr "Funktiot"
 msgid "Functions - Settings"
 msgstr "Toiminnot - Asetukset"
 
-#. js-lingui-id: /0/Ryh
-#: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
-msgid "Functions are not enabled for this workspace."
-msgstr "Funktiot eivät ole käytössä tässä työtilassa."
-
-#. js-lingui-id: dOkga/
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Functions page"
-msgstr "Funktiot-sivu"
-
 #. js-lingui-id: arkG3W
 #: src/modules/settings/privacy/components/SettingsPrivacyCompliance.tsx
 msgid "GDPR"
@@ -30467,11 +30457,6 @@ msgstr "Näytä kenttä"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one."
 msgstr "Näytä käyttöliittymäkomponentit MCP-sovelluksia tukevissa tekoälyasiakkaissa, kuten Claudessa ja ChatGPT:ssä, kun työkalu näyttää sellaisen."
-
-#. js-lingui-id: Eo3BDq
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Show Functions in the sidebar and the command menu, with a list and a page for each function."
-msgstr "Näytä funktiot sivupalkissa ja komentovalikossa sekä luettelo ja sivu kullekin funktiolle."
 
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''

@@ -16100,16 +16100,6 @@ msgstr "Funkce"
 msgid "Functions - Settings"
 msgstr "Funkce - Nastavení"
 
-#. js-lingui-id: /0/Ryh
-#: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
-msgid "Functions are not enabled for this workspace."
-msgstr "Funkce nejsou pro tento pracovní prostor povoleny."
-
-#. js-lingui-id: dOkga/
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Functions page"
-msgstr "Stránka funkcí"
-
 #. js-lingui-id: arkG3W
 #: src/modules/settings/privacy/components/SettingsPrivacyCompliance.tsx
 msgid "GDPR"
@@ -30467,11 +30457,6 @@ msgstr "Zobrazit pole"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one."
 msgstr "Zobrazovat komponenty front-endu v klientech AI, které podporují aplikace MCP, jako jsou Claude a ChatGPT, když je nástroj zobrazí."
-
-#. js-lingui-id: Eo3BDq
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Show Functions in the sidebar and the command menu, with a list and a page for each function."
-msgstr "Zobrazit funkce v postranním panelu a nabídce příkazů se seznamem a stránkou pro každou funkci."
 
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''

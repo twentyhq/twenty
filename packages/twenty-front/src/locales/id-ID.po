@@ -16100,16 +16100,6 @@ msgstr "Fungsi"
 msgid "Functions - Settings"
 msgstr "Fungsi - Pengaturan"
 
-#. js-lingui-id: /0/Ryh
-#: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
-msgid "Functions are not enabled for this workspace."
-msgstr "Fungsi tidak diaktifkan untuk ruang kerja ini."
-
-#. js-lingui-id: dOkga/
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Functions page"
-msgstr "Halaman fungsi"
-
 #. js-lingui-id: arkG3W
 #: src/modules/settings/privacy/components/SettingsPrivacyCompliance.tsx
 msgid "GDPR"
@@ -30467,11 +30457,6 @@ msgstr "Tampilkan bidang"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one."
 msgstr "Tampilkan komponen front di klien AI yang mendukung MCP Apps, seperti Claude dan ChatGPT, saat alat menampilkannya."
-
-#. js-lingui-id: Eo3BDq
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Show Functions in the sidebar and the command menu, with a list and a page for each function."
-msgstr "Tampilkan Fungsi di bilah samping dan menu perintah, dengan daftar dan halaman untuk setiap fungsi."
 
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''

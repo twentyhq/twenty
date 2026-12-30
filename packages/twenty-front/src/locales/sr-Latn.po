@@ -16100,16 +16100,6 @@ msgstr "Funkcije"
 msgid "Functions - Settings"
 msgstr "Funkcije - Podešavanja"
 
-#. js-lingui-id: /0/Ryh
-#: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
-msgid "Functions are not enabled for this workspace."
-msgstr "Funkcije nisu omogućene za ovaj radni prostor."
-
-#. js-lingui-id: dOkga/
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Functions page"
-msgstr "Stranica funkcija"
-
 #. js-lingui-id: arkG3W
 #: src/modules/settings/privacy/components/SettingsPrivacyCompliance.tsx
 msgid "GDPR"
@@ -30467,11 +30457,6 @@ msgstr "Prikaži polje"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one."
 msgstr "Prikažite komponente interfejsa unutar AI klijenata koji podržavaju MCP aplikacije, kao što su Claude i ChatGPT, kada ih alat prikaže."
-
-#. js-lingui-id: Eo3BDq
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Show Functions in the sidebar and the command menu, with a list and a page for each function."
-msgstr "Prikažite funkcije na bočnoj traci i u meniju komandi, sa listom i stranicom za svaku funkciju."
 
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''

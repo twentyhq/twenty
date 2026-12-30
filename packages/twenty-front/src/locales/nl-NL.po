@@ -16100,16 +16100,6 @@ msgstr "Functies"
 msgid "Functions - Settings"
 msgstr "Functies - Instellingen"
 
-#. js-lingui-id: /0/Ryh
-#: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
-msgid "Functions are not enabled for this workspace."
-msgstr "Functies zijn niet ingeschakeld voor deze werkruimte."
-
-#. js-lingui-id: dOkga/
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Functions page"
-msgstr "Functiepagina"
-
 #. js-lingui-id: arkG3W
 #: src/modules/settings/privacy/components/SettingsPrivacyCompliance.tsx
 msgid "GDPR"
@@ -30467,11 +30457,6 @@ msgstr "Veld weergeven"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one."
 msgstr "Toon front-endcomponenten binnen AI-clients die MCP-apps ondersteunen, zoals Claude en ChatGPT, wanneer een tool er een weergeeft."
-
-#. js-lingui-id: Eo3BDq
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Show Functions in the sidebar and the command menu, with a list and a page for each function."
-msgstr "Toon functies in de zijbalk en het opdrachtmenu, met een lijst en een pagina voor elke functie."
 
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''
