@@ -11,7 +11,7 @@ export const buildMetadataSharing = ({
   isPrivate,
   ownerWorkspaceMemberId,
 }: {
-  metadataSharing: MetadataSharingFieldsFragment;
+  metadataSharing: Pick<MetadataSharingFieldsFragment, 'roles' | 'shares'>;
   isPrivate: boolean;
   ownerWorkspaceMemberId: string;
 }): Sharing<MetadataShareAccessLevel> => ({
