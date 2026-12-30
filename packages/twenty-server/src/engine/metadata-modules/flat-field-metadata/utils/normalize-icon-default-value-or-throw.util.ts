@@ -2,7 +2,7 @@ import { msg } from '@lingui/core/macro';
 import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import {
   type FieldMetadataDefaultValueAvatar,
-  type IconFieldValue,
+  type AvatarMetadata,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -20,7 +20,7 @@ export const normalizeIconDefaultValueOrThrow = ({
   defaultValue: unknown;
   fieldName: string;
 }):
-  | (FieldMetadataDefaultValueAvatar & Pick<IconFieldValue, 'files'>)
+  | (FieldMetadataDefaultValueAvatar & Pick<AvatarMetadata, 'files'>)
   | null => {
   if (!isDefined(defaultValue)) {
     return null;
