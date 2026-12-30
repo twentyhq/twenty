@@ -150,7 +150,7 @@ export const IconPickerInline = ({
           dropdownId={instanceId}
           sentinelRef={sentinelRef}
           scrollContainerRef={scrollContainerRef}
-          enabled={isLoadingMore}
+          isEnabled={isLoadingMore}
         />
       </StyledScrollContainer>
     </StyledContainer>

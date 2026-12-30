@@ -150,7 +150,7 @@ export const IconPickerMenu = ({
             dropdownId={dropdownId}
             sentinelRef={sentinelRef}
             scrollContainerRef={scrollContainerRef}
-            enabled={isLoadingMore}
+            isEnabled={isLoadingMore}
           />
         </Dropdown.Section>
       </Dropdown.SelectionGroup>
