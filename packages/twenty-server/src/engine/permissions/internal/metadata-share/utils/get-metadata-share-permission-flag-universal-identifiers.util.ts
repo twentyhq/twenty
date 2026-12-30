@@ -12,10 +12,10 @@ export const getMetadataSharePermissionFlagUniversalIdentifiers = ({
 }: {
   metadataName: ShareableMetadataName;
   accessLevel: MetadataShareAccessLevel;
-}): string[] =>
+}): string[] | undefined =>
   PERMISSION_FLAGS_BY_METADATA_SHARE_ACCESS_LEVEL[metadataName][
     accessLevel
-  ].map(
+  ]?.map(
     (permissionFlag) =>
       TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[permissionFlag],
   );

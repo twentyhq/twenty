@@ -8345,6 +8345,7 @@ export type ShareableMetadataInput = {
 
 export enum ShareableMetadataName {
   AGENT = 'AGENT',
+  VIEW = 'VIEW',
   WORKFLOW = 'WORKFLOW'
 }
 
@@ -9813,6 +9814,7 @@ export type View = {
   calendarEndFieldMetadataId?: Maybe<Scalars['UUID']['output']>;
   calendarFieldMetadataId?: Maybe<Scalars['UUID']['output']>;
   calendarLayout?: Maybe<ViewCalendarLayout>;
+  callerPermissions: ViewCallerPermissions;
   createdAt: Scalars['DateTime']['output'];
   createdByUserWorkspaceId?: Maybe<Scalars['UUID']['output']>;
   groupLoadLimit?: Maybe<Scalars['Int']['output']>;
@@ -9855,6 +9857,13 @@ export enum ViewCalendarLayout {
   MONTH = 'MONTH',
   WEEK = 'WEEK'
 }
+
+export type ViewCallerPermissions = {
+  __typename?: 'ViewCallerPermissions';
+  canDelete: Scalars['Boolean']['output'];
+  canShare: Scalars['Boolean']['output'];
+  canUpdate: Scalars['Boolean']['output'];
+};
 
 export type ViewConfiguration = {
   __typename?: 'ViewConfiguration';

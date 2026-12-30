@@ -21,7 +21,7 @@ export const findMetadataShareAccessLevel = ({
     getMetadataSharePermissionFlagUniversalIdentifiers({
       metadataName,
       accessLevel,
-    }).every((universalIdentifier) =>
+    })?.every((universalIdentifier) =>
       permissionFlagUniversalIdentifiers.includes(universalIdentifier),
     ),
   );

@@ -904,6 +904,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
       inboxChannelUniversalIdentifier:
         'the roles a channel is open to are written in the channel',
       agentUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
+      viewUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
     },
   },
   {
@@ -1085,7 +1086,6 @@ const EXPORTED_KINDS: ExportedKind[] = [
     renamedProperties: {},
     workspaceLocalProperties: [...WORKSPACE_LOCAL_PROPERTIES, 'isPrivate'],
     knownGaps: {
-      triggers: 'written from the trigger rows of the agent',
       modelConfiguration:
         'no manifest slot; an agent with one is reported as unsupported',
       isSystem:

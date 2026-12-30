@@ -11,6 +11,7 @@ const buildFlatRolePermissionFlagMaps = (
     | 'workflowUniversalIdentifier'
     | 'inboxChannelUniversalIdentifier'
     | 'agentUniversalIdentifier'
+    | 'viewUniversalIdentifier'
   >[],
 ) =>
   ({
@@ -37,6 +38,7 @@ describe('WorkspaceSharedItemUniversalIdentifiersByRoleIdCacheService', () => {
             workflowUniversalIdentifier: null,
             inboxChannelUniversalIdentifier: null,
             agentUniversalIdentifier: null,
+            viewUniversalIdentifier: null,
           },
           {
             universalIdentifier: 'on-workflow-1',
@@ -45,6 +47,7 @@ describe('WorkspaceSharedItemUniversalIdentifiersByRoleIdCacheService', () => {
             workflowUniversalIdentifier: 'workflow-1',
             inboxChannelUniversalIdentifier: null,
             agentUniversalIdentifier: null,
+            viewUniversalIdentifier: null,
           },
           {
             universalIdentifier: 'on-workflow-2',
@@ -53,6 +56,7 @@ describe('WorkspaceSharedItemUniversalIdentifiersByRoleIdCacheService', () => {
             workflowUniversalIdentifier: 'workflow-2',
             inboxChannelUniversalIdentifier: null,
             agentUniversalIdentifier: null,
+            viewUniversalIdentifier: null,
           },
           {
             universalIdentifier: 'on-workflow-1-for-role-2',
@@ -61,6 +65,7 @@ describe('WorkspaceSharedItemUniversalIdentifiersByRoleIdCacheService', () => {
             workflowUniversalIdentifier: 'workflow-1',
             inboxChannelUniversalIdentifier: null,
             agentUniversalIdentifier: null,
+            viewUniversalIdentifier: null,
           },
           {
             universalIdentifier: 'on-agent-1',
@@ -69,6 +74,16 @@ describe('WorkspaceSharedItemUniversalIdentifiersByRoleIdCacheService', () => {
             workflowUniversalIdentifier: null,
             inboxChannelUniversalIdentifier: null,
             agentUniversalIdentifier: 'agent-1',
+            viewUniversalIdentifier: null,
+          },
+          {
+            universalIdentifier: 'on-view-1',
+            roleId: 'role-1',
+            permissionFlagUniversalIdentifier: 'view-read',
+            workflowUniversalIdentifier: null,
+            inboxChannelUniversalIdentifier: null,
+            agentUniversalIdentifier: null,
+            viewUniversalIdentifier: 'view-1',
           },
         ]),
       ),
@@ -76,6 +91,7 @@ describe('WorkspaceSharedItemUniversalIdentifiersByRoleIdCacheService', () => {
       'role-1': {
         'workflow-read': ['workflow-1', 'workflow-2'],
         'agent-read': ['agent-1'],
+        'view-read': ['view-1'],
       },
       'role-2': { 'workflow-run': ['workflow-1'] },
     });
