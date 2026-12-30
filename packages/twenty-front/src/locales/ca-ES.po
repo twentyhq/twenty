@@ -2639,7 +2639,7 @@ msgstr "Afegeix un valor alternatiu per evitar una personalització buida"
 #. js-lingui-id: L4fgqZ
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Add a Function"
-msgstr ""
+msgstr "Afegeix una funció"
 
 #. js-lingui-id: 7W8nJr
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
@@ -3326,7 +3326,7 @@ msgstr "Afegeix el teu primer agent"
 #. js-lingui-id: gfvFO7
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Add your first Function"
-msgstr ""
+msgstr "Afegeix la teva primera funció"
 
 #. js-lingui-id: fcbR/4
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
@@ -9552,7 +9552,7 @@ msgstr "Crea un esdeveniment."
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Create Function"
-msgstr ""
+msgstr "Crea una funció"
 
 #. js-lingui-id: vY2Gfm
 #: src/modules/views/view-picker/components/ViewPickerCreateButton.tsx
@@ -11100,17 +11100,17 @@ msgstr "Elimina la carpeta"
 #. js-lingui-id: EK7v7W
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog.tsx
 msgid "Delete function"
-msgstr ""
+msgstr "Suprimeix la funció"
 
 #. js-lingui-id: FQsEIi
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
 msgid "Delete Function"
-msgstr ""
+msgstr "Suprimeix la funció"
 
 #. js-lingui-id: 2Y1RfP
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog.tsx
 msgid "Delete function?"
-msgstr ""
+msgstr "Voleu suprimir la funció?"
 
 #. js-lingui-id: k/RLDM
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
@@ -15951,7 +15951,7 @@ msgstr "Nom de la funció"
 #. js-lingui-id: p7n73I
 #: src/pages/object-core/LogicFunctionCoreShowPage.tsx
 msgid "Function not found"
-msgstr ""
+msgstr "Funció no trobada"
 
 #. js-lingui-id: KBnkoU
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowRunStepLogsCodeDetail.tsx
@@ -15966,7 +15966,7 @@ msgstr "Execucions de funcions"
 #. js-lingui-id: RsP1mw
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
 msgid "Function sections"
-msgstr ""
+msgstr "Seccions de funcions"
 
 #. js-lingui-id: Tn94cL
 #: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowEditActionLogicFunction.tsx
@@ -15992,12 +15992,12 @@ msgstr "Funcions - Configuració"
 #. js-lingui-id: /0/Ryh
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
 msgid "Functions are not enabled for this workspace."
-msgstr ""
+msgstr "Les funcions no estan activades per a aquest espai de treball."
 
 #. js-lingui-id: dOkga/
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Functions page"
-msgstr ""
+msgstr "Pàgina de funcions"
 
 #. js-lingui-id: arkG3W
 #: src/modules/settings/privacy/components/SettingsPrivacyCompliance.tsx
@@ -21631,7 +21631,7 @@ msgstr "Carpeta nova"
 #. js-lingui-id: cvNP88
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "New Function"
-msgstr ""
+msgstr "Funció nova"
 
 #. js-lingui-id: k+LZc0
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownAddRecordGroupContent.tsx
@@ -30230,7 +30230,7 @@ msgstr "Mostra components de front-end dins de clients d'IA compatibles amb les 
 #. js-lingui-id: Eo3BDq
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show Functions in the sidebar and the command menu, with a list and a page for each function."
-msgstr ""
+msgstr "Mostra les funcions a la barra lateral i al menú d'ordres, amb una llista i una pàgina per a cada funció."
 
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''
@@ -32084,13 +32084,13 @@ msgstr "S'ha enviat el correu electrònic de prova a {0}"
 #. js-lingui-id: dIiGht
 #: src/modules/object-core/logic-functions/hooks/useOpenCoreLogicFunctionTestSidePanel.ts
 msgid "Test function"
-msgstr ""
+msgstr "Prova la funció"
 
 #. js-lingui-id: y92k37
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
 msgid "Test Function"
-msgstr ""
+msgstr "Prova la funció"
 
 #. js-lingui-id: XZcrB5
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestTestVariableInput.tsx
@@ -33229,7 +33229,7 @@ msgstr "Això suprimeix permanentment aquest agent. Aquesta acció no es pot des
 #. js-lingui-id: Be2GwZ
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog.tsx
 msgid "This permanently deletes this function. Anything that calls it will stop working. This action cannot be undone."
-msgstr ""
+msgstr "Això suprimeix aquesta funció permanentment. Qualsevol element que la cridi deixarà de funcionar. Aquesta acció no es pot desfer."
 
 #. js-lingui-id: riRzbk
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
@@ -37421,7 +37421,7 @@ msgstr "Escriu i suprimeix {target}"
 #. js-lingui-id: A2wbMw
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Write code that runs from a workflow, an agent, a schedule or an HTTP request."
-msgstr ""
+msgstr "Escriu codi que s'executi des d'un flux de treball, un agent, una programació o una sol·licitud HTTP."
 
 #. js-lingui-id: qJSzDh
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
@@ -37618,7 +37618,7 @@ msgstr "No pots suplantar el teu propi compte"
 #. js-lingui-id: 5jrJWQ
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
 msgid "You do not have permission to access functions."
-msgstr ""
+msgstr "No tens permís per accedir a les funcions."
 
 #. js-lingui-id: eqUj2Z
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetForbiddenDisplay.tsx

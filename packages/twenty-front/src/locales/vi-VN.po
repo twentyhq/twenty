@@ -2639,7 +2639,7 @@ msgstr "Thêm giá trị dự phòng để tránh cá nhân hóa trống"
 #. js-lingui-id: L4fgqZ
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Add a Function"
-msgstr ""
+msgstr "Thêm Hàm"
 
 #. js-lingui-id: 7W8nJr
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
@@ -3326,7 +3326,7 @@ msgstr "Thêm tác nhân đầu tiên của bạn"
 #. js-lingui-id: gfvFO7
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Add your first Function"
-msgstr ""
+msgstr "Thêm Hàm đầu tiên của bạn"
 
 #. js-lingui-id: fcbR/4
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
@@ -9552,7 +9552,7 @@ msgstr "Tạo sự kiện"
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Create Function"
-msgstr ""
+msgstr "Tạo hàm"
 
 #. js-lingui-id: vY2Gfm
 #: src/modules/views/view-picker/components/ViewPickerCreateButton.tsx
@@ -11100,17 +11100,17 @@ msgstr "Xóa thư mục"
 #. js-lingui-id: EK7v7W
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog.tsx
 msgid "Delete function"
-msgstr ""
+msgstr "Xóa hàm"
 
 #. js-lingui-id: FQsEIi
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
 msgid "Delete Function"
-msgstr ""
+msgstr "Xóa hàm"
 
 #. js-lingui-id: 2Y1RfP
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog.tsx
 msgid "Delete function?"
-msgstr ""
+msgstr "Xóa hàm?"
 
 #. js-lingui-id: k/RLDM
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
@@ -15951,7 +15951,7 @@ msgstr "Tên hàm"
 #. js-lingui-id: p7n73I
 #: src/pages/object-core/LogicFunctionCoreShowPage.tsx
 msgid "Function not found"
-msgstr ""
+msgstr "Không tìm thấy hàm"
 
 #. js-lingui-id: KBnkoU
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowRunStepLogsCodeDetail.tsx
@@ -15966,7 +15966,7 @@ msgstr "Lần chạy hàm"
 #. js-lingui-id: RsP1mw
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
 msgid "Function sections"
-msgstr ""
+msgstr "Các phần của hàm"
 
 #. js-lingui-id: Tn94cL
 #: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowEditActionLogicFunction.tsx
@@ -15992,12 +15992,12 @@ msgstr "Cài đặt - Chức năng"
 #. js-lingui-id: /0/Ryh
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
 msgid "Functions are not enabled for this workspace."
-msgstr ""
+msgstr "Các hàm chưa được bật cho không gian làm việc này."
 
 #. js-lingui-id: dOkga/
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Functions page"
-msgstr ""
+msgstr "Trang hàm"
 
 #. js-lingui-id: arkG3W
 #: src/modules/settings/privacy/components/SettingsPrivacyCompliance.tsx
@@ -21631,7 +21631,7 @@ msgstr "Thư mục mới"
 #. js-lingui-id: cvNP88
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "New Function"
-msgstr ""
+msgstr "Hàm mới"
 
 #. js-lingui-id: k+LZc0
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownAddRecordGroupContent.tsx
@@ -30230,7 +30230,7 @@ msgstr "Hiển thị các thành phần giao diện bên trong các ứng dụng
 #. js-lingui-id: Eo3BDq
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show Functions in the sidebar and the command menu, with a list and a page for each function."
-msgstr ""
+msgstr "Hiển thị Hàm trong thanh bên và menu lệnh, với một danh sách và một trang cho mỗi hàm."
 
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''
@@ -32084,13 +32084,13 @@ msgstr "Email thử nghiệm đã được gửi tới {0}"
 #. js-lingui-id: dIiGht
 #: src/modules/object-core/logic-functions/hooks/useOpenCoreLogicFunctionTestSidePanel.ts
 msgid "Test function"
-msgstr ""
+msgstr "Kiểm tra hàm"
 
 #. js-lingui-id: y92k37
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
 msgid "Test Function"
-msgstr ""
+msgstr "Kiểm tra hàm"
 
 #. js-lingui-id: XZcrB5
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestTestVariableInput.tsx
@@ -33229,7 +33229,7 @@ msgstr "Thao tác này sẽ xóa vĩnh viễn tác nhân này. Không thể hoà
 #. js-lingui-id: Be2GwZ
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog.tsx
 msgid "This permanently deletes this function. Anything that calls it will stop working. This action cannot be undone."
-msgstr ""
+msgstr "Thao tác này sẽ xóa vĩnh viễn hàm này. Mọi thứ gọi hàm này sẽ ngừng hoạt động. Không thể hoàn tác thao tác này."
 
 #. js-lingui-id: riRzbk
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
@@ -37421,7 +37421,7 @@ msgstr "Ghi và xóa {target}"
 #. js-lingui-id: A2wbMw
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Write code that runs from a workflow, an agent, a schedule or an HTTP request."
-msgstr ""
+msgstr "Viết mã chạy từ một workflow, một agent, một lịch hoặc một yêu cầu HTTP."
 
 #. js-lingui-id: qJSzDh
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
@@ -37618,7 +37618,7 @@ msgstr "Bạn không thể mạo danh tài khoản của chính mình"
 #. js-lingui-id: 5jrJWQ
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
 msgid "You do not have permission to access functions."
-msgstr ""
+msgstr "Bạn không có quyền truy cập các hàm."
 
 #. js-lingui-id: eqUj2Z
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetForbiddenDisplay.tsx

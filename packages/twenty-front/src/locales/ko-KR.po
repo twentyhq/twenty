@@ -2639,7 +2639,7 @@ msgstr "비어 있는 개인화를 방지하려면 대체 값을 추가하세요
 #. js-lingui-id: L4fgqZ
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Add a Function"
-msgstr ""
+msgstr "함수 추가"
 
 #. js-lingui-id: 7W8nJr
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
@@ -3326,7 +3326,7 @@ msgstr "첫 번째 에이전트 추가"
 #. js-lingui-id: gfvFO7
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Add your first Function"
-msgstr ""
+msgstr "첫 번째 함수 추가"
 
 #. js-lingui-id: fcbR/4
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
@@ -9552,7 +9552,7 @@ msgstr "이벤트 생성"
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Create Function"
-msgstr ""
+msgstr "함수 만들기"
 
 #. js-lingui-id: vY2Gfm
 #: src/modules/views/view-picker/components/ViewPickerCreateButton.tsx
@@ -11100,17 +11100,17 @@ msgstr "폴더 삭제"
 #. js-lingui-id: EK7v7W
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog.tsx
 msgid "Delete function"
-msgstr ""
+msgstr "함수 삭제"
 
 #. js-lingui-id: FQsEIi
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
 msgid "Delete Function"
-msgstr ""
+msgstr "함수 삭제"
 
 #. js-lingui-id: 2Y1RfP
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog.tsx
 msgid "Delete function?"
-msgstr ""
+msgstr "함수를 삭제하시겠습니까?"
 
 #. js-lingui-id: k/RLDM
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
@@ -15951,7 +15951,7 @@ msgstr "함수 이름"
 #. js-lingui-id: p7n73I
 #: src/pages/object-core/LogicFunctionCoreShowPage.tsx
 msgid "Function not found"
-msgstr ""
+msgstr "함수를 찾을 수 없음"
 
 #. js-lingui-id: KBnkoU
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowRunStepLogsCodeDetail.tsx
@@ -15966,7 +15966,7 @@ msgstr "함수 실행"
 #. js-lingui-id: RsP1mw
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
 msgid "Function sections"
-msgstr ""
+msgstr "함수 섹션"
 
 #. js-lingui-id: Tn94cL
 #: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowEditActionLogicFunction.tsx
@@ -15992,12 +15992,12 @@ msgstr "기능 - 설정"
 #. js-lingui-id: /0/Ryh
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
 msgid "Functions are not enabled for this workspace."
-msgstr ""
+msgstr "이 워크스페이스에서는 함수를 사용할 수 없습니다."
 
 #. js-lingui-id: dOkga/
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Functions page"
-msgstr ""
+msgstr "함수 페이지"
 
 #. js-lingui-id: arkG3W
 #: src/modules/settings/privacy/components/SettingsPrivacyCompliance.tsx
@@ -21631,7 +21631,7 @@ msgstr "새 폴더"
 #. js-lingui-id: cvNP88
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "New Function"
-msgstr ""
+msgstr "새 함수"
 
 #. js-lingui-id: k+LZc0
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownAddRecordGroupContent.tsx
@@ -30230,7 +30230,7 @@ msgstr "도구가 하나를 표시할 때 Claude 및 ChatGPT와 같이 MCP 앱�
 #. js-lingui-id: Eo3BDq
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show Functions in the sidebar and the command menu, with a list and a page for each function."
-msgstr ""
+msgstr "사이드바와 명령 메뉴에 함수 목록 및 각 함수의 페이지를 표시합니다."
 
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''
@@ -32084,13 +32084,13 @@ msgstr "{0}(으)로 테스트 이메일을 전송했습니다"
 #. js-lingui-id: dIiGht
 #: src/modules/object-core/logic-functions/hooks/useOpenCoreLogicFunctionTestSidePanel.ts
 msgid "Test function"
-msgstr ""
+msgstr "함수 테스트"
 
 #. js-lingui-id: y92k37
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
 msgid "Test Function"
-msgstr ""
+msgstr "함수 테스트"
 
 #. js-lingui-id: XZcrB5
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestTestVariableInput.tsx
@@ -33229,7 +33229,7 @@ msgstr "이 에이전트가 영구적으로 삭제됩니다. 이 작업은 취�
 #. js-lingui-id: Be2GwZ
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog.tsx
 msgid "This permanently deletes this function. Anything that calls it will stop working. This action cannot be undone."
-msgstr ""
+msgstr "이 함수를 영구적으로 삭제합니다. 이 함수를 호출하는 모든 항목이 작동을 멈춥니다. 이 작업은 되돌릴 수 없습니다."
 
 #. js-lingui-id: riRzbk
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
@@ -37421,7 +37421,7 @@ msgstr "{target} 쓰기 및 삭제"
 #. js-lingui-id: A2wbMw
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Write code that runs from a workflow, an agent, a schedule or an HTTP request."
-msgstr ""
+msgstr "워크플로, 에이전트, 일정 또는 HTTP 요청에서 실행되는 코드를 작성하세요."
 
 #. js-lingui-id: qJSzDh
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
@@ -37618,7 +37618,7 @@ msgstr "자신의 계정을 가장할 수 없습니다."
 #. js-lingui-id: 5jrJWQ
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
 msgid "You do not have permission to access functions."
-msgstr ""
+msgstr "함수에 접근할 권한이 없습니다."
 
 #. js-lingui-id: eqUj2Z
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetForbiddenDisplay.tsx

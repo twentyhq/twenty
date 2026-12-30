@@ -7711,13 +7711,13 @@ msgstr "Provajder funkcije je zauzet. Pokušajte ponovo za nekoliko minuta."
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Functions"
-msgstr ""
+msgstr "Funkcije"
 
 #. js-lingui-id: PvBfj2
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Functions"
-msgstr ""
+msgstr "Funkcije"
 
 #. js-lingui-id: xSrz+r
 #: src/engine/metadata-modules/logic-function/logic-function.exception.ts

@@ -7711,13 +7711,13 @@ msgstr "함수 공급자가 사용 중입니다. 몇 분 후에 다시 시도하
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Functions"
-msgstr ""
+msgstr "기능"
 
 #. js-lingui-id: PvBfj2
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Functions"
-msgstr ""
+msgstr "기능"
 
 #. js-lingui-id: xSrz+r
 #: src/engine/metadata-modules/logic-function/logic-function.exception.ts
