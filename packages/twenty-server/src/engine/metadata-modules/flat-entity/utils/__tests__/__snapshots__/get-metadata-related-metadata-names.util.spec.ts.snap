@@ -196,6 +196,7 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
   "workflow",
   "agentChatChannel",
   "agent",
+  "view",
 ]
 `;
 

@@ -1,17 +1,19 @@
+import { InjectDataSource } from '@nestjs/typeorm';
+
 import { Command } from 'nest-commander';
-import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isNonEmptyArray } from 'twenty-shared/utils';
+import { DataSource } from 'typeorm';
 
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
-import { buildDatabaseEventTriggerConditionTreeConversions } from 'src/database/commands/upgrade-version-command/2-65/utils/build-database-event-trigger-condition-tree-conversions.util';
+import {
+  type AgentTriggersRow,
+  buildDatabaseEventTriggerConditionTreeConversions,
+  type LogicFunctionDatabaseEventTriggerRow,
+} from 'src/database/commands/upgrade-version-command/2-65/utils/build-database-event-trigger-condition-tree-conversions.util';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
-import { type FlatAgent } from 'src/engine/metadata-modules/flat-agent/types/flat-agent.type';
-import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
-import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 @RegisteredWorkspaceCommand('2.65.0', 1795720389116)
 @Command({
@@ -23,7 +25,8 @@ export class ConvertTriggerConditionsToTreesCommand extends ProvisionedWorkspace
   constructor(
     protected readonly workspaceIteratorService: WorkspaceIteratorService,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
+    @InjectDataSource()
+    private readonly coreDataSource: DataSource,
   ) {
     super(workspaceIteratorService);
   }
@@ -32,32 +35,31 @@ export class ConvertTriggerConditionsToTreesCommand extends ProvisionedWorkspace
     workspaceId,
     options,
   }: RunOnWorkspaceArgs): Promise<void> {
-    const {
-      flatAgentMaps,
-      flatLogicFunctionMaps,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'flatAgentMaps',
-      'flatLogicFunctionMaps',
-      'flatObjectMetadataMaps',
-      'flatFieldMetadataMaps',
-    ]);
+    const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatObjectMetadataMaps',
+        'flatFieldMetadataMaps',
+      ]);
 
-    const {
-      flatAgentsToUpdate,
-      flatLogicFunctionsToUpdate,
-      textConditionOwnerIds,
-    } = buildDatabaseEventTriggerConditionTreeConversions({
-      flatAgents: Object.values(flatAgentMaps.byUniversalIdentifier).filter(
-        isDefined,
-      ),
-      flatLogicFunctions: Object.values(
-        flatLogicFunctionMaps.byUniversalIdentifier,
-      ).filter(isDefined),
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-    });
+    // The entities stopped selecting and writing these columns in 2.78
+    const agents: AgentTriggersRow[] = await this.coreDataSource.query(
+      `SELECT id, triggers FROM core."agent" WHERE "workspaceId" = $1`,
+      [workspaceId],
+    );
+    const logicFunctions: LogicFunctionDatabaseEventTriggerRow[] =
+      await this.coreDataSource.query(
+        `SELECT id, "databaseEventTriggerSettings" FROM core."logicFunction"
+         WHERE "workspaceId" = $1 AND "databaseEventTriggerSettings" IS NOT NULL`,
+        [workspaceId],
+      );
+
+    const { agentsToUpdate, logicFunctionsToUpdate, textConditionOwnerIds } =
+      buildDatabaseEventTriggerConditionTreeConversions({
+        agents,
+        logicFunctions,
+        flatObjectMetadataMaps,
+        flatFieldMetadataMaps,
+      });
 
     if (isNonEmptyArray(textConditionOwnerIds)) {
       this.logger.warn(
@@ -66,95 +68,32 @@ export class ConvertTriggerConditionsToTreesCommand extends ProvisionedWorkspace
     }
 
     this.logger.log(
-      `${options.dryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: updating ${flatAgentsToUpdate.length} agent(s) and ${flatLogicFunctionsToUpdate.length} logic function(s)`,
+      `${options.dryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: updating ${agentsToUpdate.length} agent(s) and ${logicFunctionsToUpdate.length} logic function(s)`,
     );
 
     if (
       options.dryRun ||
-      (!isNonEmptyArray(flatAgentsToUpdate) &&
-        !isNonEmptyArray(flatLogicFunctionsToUpdate))
+      (!isNonEmptyArray(agentsToUpdate) &&
+        !isNonEmptyArray(logicFunctionsToUpdate))
     ) {
       return;
     }
 
-    await this.updateTriggerOwnersOrThrow({
-      workspaceId,
-      flatAgentsToUpdate,
-      flatLogicFunctionsToUpdate,
-    });
-  }
-
-  private async updateTriggerOwnersOrThrow({
-    workspaceId,
-    flatAgentsToUpdate,
-    flatLogicFunctionsToUpdate,
-  }: {
-    workspaceId: string;
-    flatAgentsToUpdate: FlatAgent[];
-    flatLogicFunctionsToUpdate: FlatLogicFunction[];
-  }): Promise<void> {
-    const applicationUniversalIdentifiers = [
-      ...new Set(
-        [...flatAgentsToUpdate, ...flatLogicFunctionsToUpdate].map(
-          ({ applicationUniversalIdentifier }) =>
-            applicationUniversalIdentifier,
-        ),
-      ),
-    ];
-
-    for (const applicationUniversalIdentifier of applicationUniversalIdentifiers) {
-      const migrationArgs = {
-        shouldDeferActions: false,
-        workspaceId,
-        isSystemBuild: true,
-        applicationUniversalIdentifier,
-        allFlatEntityOperationByMetadataName: {
-          agent: {
-            flatEntityToCreate: [],
-            flatEntityToDelete: [],
-            flatEntityToUpdate: flatAgentsToUpdate.filter(
-              (flatAgent) =>
-                flatAgent.applicationUniversalIdentifier ===
-                applicationUniversalIdentifier,
-            ),
-          },
-          logicFunction: {
-            flatEntityToCreate: [],
-            flatEntityToDelete: [],
-            flatEntityToUpdate: flatLogicFunctionsToUpdate.filter(
-              (flatLogicFunction) =>
-                flatLogicFunction.applicationUniversalIdentifier ===
-                applicationUniversalIdentifier,
-            ),
-          },
-        },
-      };
-
-      const result =
-        await this.validateBuildAndRunWorkspaceMigration(migrationArgs);
-
-      if (result.status === 'fail') {
-        throw new WorkspaceMigrationBuilderException(result);
-      }
-    }
-  }
-
-  private validateBuildAndRunWorkspaceMigration(
-    migrationArgs: Parameters<
-      WorkspaceMigrationValidateBuildAndRunService['validateBuildAndRunWorkspaceMigration']
-    >[0],
-  ) {
-    if (
-      migrationArgs.applicationUniversalIdentifier ===
-      TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER
-    ) {
-      return this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunLegacyWorkspaceMigration(
-        migrationArgs,
+    await this.coreDataSource.transaction(async (entityManager) => {
+      await entityManager.query(
+        `UPDATE core."agent" AS agent
+         SET triggers = conversion.triggers, "updatedAt" = now()
+         FROM jsonb_to_recordset($1::jsonb) AS conversion(id uuid, triggers jsonb)
+         WHERE agent.id = conversion.id`,
+        [JSON.stringify(agentsToUpdate)],
       );
-    }
-
-    return this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
-      migrationArgs,
-    );
+      await entityManager.query(
+        `UPDATE core."logicFunction" AS "logicFunction"
+         SET "databaseEventTriggerSettings" = conversion."databaseEventTriggerSettings", "updatedAt" = now()
+         FROM jsonb_to_recordset($1::jsonb) AS conversion(id uuid, "databaseEventTriggerSettings" jsonb)
+         WHERE "logicFunction".id = conversion.id`,
+        [JSON.stringify(logicFunctionsToUpdate)],
+      );
+    });
   }
 }

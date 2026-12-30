@@ -19,6 +19,7 @@ import { getRolePermissionFlagItemUniversalIdentifier } from 'src/engine/metadat
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatRolePermissionFlag } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
+import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
 import { ChannelVisibilityRuleSyncService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync.service';
 import {
@@ -42,7 +43,7 @@ import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 import { type UniversalFlatRolePermissionFlag } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role-permission-flag.type';
 
-type FlatShareableMetadata = FlatWorkflow | FlatAgent;
+type FlatShareableMetadata = FlatWorkflow | FlatAgent | FlatView;
 
 type MetadataSharingArgs = {
   metadata: ShareableMetadataInput;
@@ -100,6 +101,19 @@ export class MetadataSharingService {
       metadata,
       authContext,
     });
+    const permissionFlagUniversalIdentifiers =
+      getMetadataSharePermissionFlagUniversalIdentifiers({
+        metadataName: metadata.metadataName,
+        accessLevel,
+      });
+
+    if (!isDefined(permissionFlagUniversalIdentifiers)) {
+      throw new RecordShareException(
+        `A ${metadata.metadataName} cannot be shared as ${accessLevel}`,
+        RecordShareExceptionCode.INVALID_SHARE_WITH,
+        { userFriendlyMessage: msg`This access level is not available.` },
+      );
+    }
 
     const flatRole =
       (await this.findSharedFlatRole({ principal, authContext })) ??
@@ -110,11 +124,7 @@ export class MetadataSharingService {
       flatMetadata,
       flatRole,
       workspaceId,
-      permissionFlagUniversalIdentifiers:
-        getMetadataSharePermissionFlagUniversalIdentifiers({
-          metadataName: metadata.metadataName,
-          accessLevel,
-        }),
+      permissionFlagUniversalIdentifiers,
     });
 
     return this.findSharesOfMetadata({ metadata, flatMetadata, workspaceId });
@@ -342,6 +352,7 @@ export class MetadataSharingService {
           workflowUniversalIdentifier: null,
           inboxChannelUniversalIdentifier: null,
           agentUniversalIdentifier: null,
+          viewUniversalIdentifier: null,
           [itemUniversalForeignKey]: flatMetadata.universalIdentifier,
           createdAt: now,
           updatedAt: now,

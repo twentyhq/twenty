@@ -1,18 +1,26 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { type DatabaseEventTriggerSettings } from 'twenty-shared/application';
+import {
+  type AgentTrigger,
+  type DatabaseEventTriggerSettings,
+} from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { renameLegacyExpressionToCurrentFieldNames } from 'src/database/commands/upgrade-version-command/2-65/utils/rename-legacy-expression-to-current-field-names.util';
-import { type FlatAgent } from 'src/engine/metadata-modules/flat-agent/types/flat-agent.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 import { compileValidationRuleTree } from 'src/engine/metadata-modules/validation-rule/utils/compile-validation-rule-tree.util';
 import { buildDatabaseEventTriggerConditionFields } from 'src/engine/workspace-event-emitter/utils/build-database-event-trigger-condition-fields.util';
 
 type LegacyDatabaseEventTriggerSettings = DatabaseEventTriggerSettings & {
   conditionBindings?: Record<string, string>;
+};
+
+export type AgentTriggersRow = { id: string; triggers: AgentTrigger[] };
+
+export type LogicFunctionDatabaseEventTriggerRow = {
+  id: string;
+  databaseEventTriggerSettings: DatabaseEventTriggerSettings;
 };
 
 type ConditionMaps = {
@@ -67,25 +75,25 @@ const hasTextCondition = (settings: DatabaseEventTriggerSettings) =>
   isNonEmptyString(settings.condition) && !isDefined(settings.conditionTree);
 
 export const buildDatabaseEventTriggerConditionTreeConversions = ({
-  flatAgents,
-  flatLogicFunctions,
+  agents,
+  logicFunctions,
   flatObjectMetadataMaps,
   flatFieldMetadataMaps,
 }: ConditionMaps & {
-  flatAgents: FlatAgent[];
-  flatLogicFunctions: FlatLogicFunction[];
+  agents: AgentTriggersRow[];
+  logicFunctions: LogicFunctionDatabaseEventTriggerRow[];
 }): {
-  flatAgentsToUpdate: FlatAgent[];
-  flatLogicFunctionsToUpdate: FlatLogicFunction[];
+  agentsToUpdate: AgentTriggersRow[];
+  logicFunctionsToUpdate: LogicFunctionDatabaseEventTriggerRow[];
   textConditionOwnerIds: string[];
 } => {
   const maps = { flatObjectMetadataMaps, flatFieldMetadataMaps };
-  const flatAgentsToUpdate: FlatAgent[] = [];
-  const flatLogicFunctionsToUpdate: FlatLogicFunction[] = [];
+  const agentsToUpdate: AgentTriggersRow[] = [];
+  const logicFunctionsToUpdate: LogicFunctionDatabaseEventTriggerRow[] = [];
   const textConditionOwnerIds: string[] = [];
 
-  for (const flatAgent of flatAgents) {
-    const triggers = flatAgent.triggers.map((trigger) => {
+  for (const agent of agents) {
+    const triggers = agent.triggers.map((trigger) => {
       if (trigger.type !== 'DATABASE_EVENT') {
         return trigger;
       }
@@ -95,7 +103,7 @@ export const buildDatabaseEventTriggerConditionTreeConversions = ({
       return isDefined(settings) ? { ...trigger, settings } : trigger;
     });
     const hasConvertedTrigger = triggers.some(
-      (trigger, index) => trigger !== flatAgent.triggers[index],
+      (trigger, index) => trigger !== agent.triggers[index],
     );
 
     if (
@@ -104,20 +112,16 @@ export const buildDatabaseEventTriggerConditionTreeConversions = ({
           trigger.type === 'DATABASE_EVENT' && hasTextCondition(trigger.settings),
       )
     ) {
-      textConditionOwnerIds.push(flatAgent.id);
+      textConditionOwnerIds.push(agent.id);
     }
 
     if (hasConvertedTrigger) {
-      flatAgentsToUpdate.push({ ...flatAgent, triggers });
+      agentsToUpdate.push({ ...agent, triggers });
     }
   }
 
-  for (const flatLogicFunction of flatLogicFunctions) {
-    const { databaseEventTriggerSettings } = flatLogicFunction;
-
-    if (!isDefined(databaseEventTriggerSettings)) {
-      continue;
-    }
+  for (const logicFunction of logicFunctions) {
+    const { databaseEventTriggerSettings } = logicFunction;
 
     const settings = convertSettings({
       settings: databaseEventTriggerSettings,
@@ -125,18 +129,18 @@ export const buildDatabaseEventTriggerConditionTreeConversions = ({
     });
 
     if (isDefined(settings)) {
-      flatLogicFunctionsToUpdate.push({
-        ...flatLogicFunction,
+      logicFunctionsToUpdate.push({
+        ...logicFunction,
         databaseEventTriggerSettings: settings,
       });
     } else if (hasTextCondition(databaseEventTriggerSettings)) {
-      textConditionOwnerIds.push(flatLogicFunction.id);
+      textConditionOwnerIds.push(logicFunction.id);
     }
   }
 
   return {
-    flatAgentsToUpdate,
-    flatLogicFunctionsToUpdate,
+    agentsToUpdate,
+    logicFunctionsToUpdate,
     textConditionOwnerIds,
   };
 };

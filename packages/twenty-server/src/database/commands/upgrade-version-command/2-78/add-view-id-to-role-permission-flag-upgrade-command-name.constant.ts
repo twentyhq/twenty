@@ -1,0 +1,2 @@
+export const ADD_VIEW_ID_TO_ROLE_PERMISSION_FLAG_UPGRADE_COMMAND_NAME =
+  '2.78.0_AddViewIdToRolePermissionFlagFastInstanceCommand_1798657456522';

@@ -223,6 +223,9 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
     agent: {
       foreignKey: 'agentId',
     },
+    view: {
+      foreignKey: 'viewId',
+    },
   },
   roleApplication: {
     workspace: null,
