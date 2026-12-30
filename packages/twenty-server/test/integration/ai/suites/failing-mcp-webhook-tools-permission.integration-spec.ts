@@ -47,7 +47,6 @@ const webhookToolCallTestCases: EachTestingContext<WebhookToolCallTestContext>[]
     },
   ];
 
-// The seeded member role lacks webhook.read, which every webhook tool requires
 describe('MCP webhook tools for a member without webhook.read (integration)', () => {
   let webhookIdsBefore: string[];
 
