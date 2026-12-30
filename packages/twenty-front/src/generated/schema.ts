@@ -476,6 +476,8 @@ export type Mutation = {
   duplicateCoreWorkflowVersionStep: WorkflowVersionStepChanges;
   generateSignedDpa: GenerateSignedDpaResult;
   retryWorkflowRun: WorkflowRun;
+  /** Makes the automatic runs of this workflow act as the caller */
+  runCoreWorkflowAsMe: Scalars['Boolean']['output'];
   runCoreWorkflowVersion: RunWorkflowVersion;
   stopWorkflowRun: WorkflowRun;
   submitFormStep: Scalars['Boolean']['output'];
@@ -572,6 +574,11 @@ export type MutationGenerateSignedDpaArgs = {
 
 export type MutationRetryWorkflowRunArgs = {
   workflowRunId: Scalars['UUID']['input'];
+};
+
+
+export type MutationRunCoreWorkflowAsMeArgs = {
+  input: RunCoreWorkflowAsMeInput;
 };
 
 
@@ -828,6 +835,10 @@ export type QueryWorkflowCodeStepAvailablePackagesArgs = {
 
 export type QueryWorkflowStepConnectedAccountHandleArgs = {
   connectedAccountId: Scalars['UUID']['input'];
+};
+
+export type RunCoreWorkflowAsMeInput = {
+  coreWorkflowId: Scalars['UUID']['input'];
 };
 
 export type RunCoreWorkflowVersionInput = {

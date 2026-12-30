@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { type ReactNode } from 'react';
 
-import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { CoreObjectPermissionGate } from '@/object-core/components/CoreObjectPermissionGate';
 import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import {
@@ -20,9 +20,6 @@ export const CoreLogicFunctionsPermissionGate = ({
   const isFunctionsPageEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_FUNCTIONS_PAGE_ENABLED,
   );
-  const canReadLogicFunctions = useHasPermissionFlag(
-    PermissionFlagType.LOGIC_FUNCTION_READ,
-  );
 
   if (!isFunctionsPageEnabled) {
     return (
@@ -30,11 +27,12 @@ export const CoreLogicFunctionsPermissionGate = ({
     );
   }
 
-  if (!canReadLogicFunctions) {
-    return (
-      <WorkspaceRouteUnavailable>{t`You do not have permission to access functions.`}</WorkspaceRouteUnavailable>
-    );
-  }
-
-  return <>{children}</>;
+  return (
+    <CoreObjectPermissionGate
+      permissionFlag={PermissionFlagType.LOGIC_FUNCTION_READ}
+      deniedMessage={t`You do not have permission to access functions.`}
+    >
+      {children}
+    </CoreObjectPermissionGate>
+  );
 };
