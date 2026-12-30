@@ -22,4 +22,16 @@ export const PERMISSION_FLAGS_BY_METADATA_SHARE_ACCESS_LEVEL: Record<
       ItemPermissionFlag.WORKFLOW_UPDATE,
     ],
   },
+  [ShareableMetadataName.AGENT]: {
+    [MetadataShareAccessLevel.VIEWER]: [ItemPermissionFlag.AGENT_READ],
+    [MetadataShareAccessLevel.RUNNER]: [
+      ItemPermissionFlag.AGENT_READ,
+      ItemPermissionFlag.AGENT_RUN,
+    ],
+    [MetadataShareAccessLevel.EDITOR]: [
+      ItemPermissionFlag.AGENT_READ,
+      ItemPermissionFlag.AGENT_RUN,
+      ItemPermissionFlag.AGENT_UPDATE,
+    ],
+  },
 };

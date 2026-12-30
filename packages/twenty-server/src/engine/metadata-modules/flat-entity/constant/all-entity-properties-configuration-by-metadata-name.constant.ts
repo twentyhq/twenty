@@ -1853,6 +1853,11 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       toStringify: false,
       universalProperty: 'inboxChannelUniversalIdentifier',
     },
+    agentId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'agentUniversalIdentifier',
+    },
     flag: {
       toCompare: false,
       toStringify: false,

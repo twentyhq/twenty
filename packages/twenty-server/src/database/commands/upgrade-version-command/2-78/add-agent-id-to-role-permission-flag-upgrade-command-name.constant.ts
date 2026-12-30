@@ -1,0 +1,2 @@
+export const ADD_AGENT_ID_TO_ROLE_PERMISSION_FLAG_UPGRADE_COMMAND_NAME =
+  '2.78.0_AddAgentIdToRolePermissionFlagFastInstanceCommand_1798657080475';
