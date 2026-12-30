@@ -1,3 +1,4 @@
+import { getInboxThreadQuestionOwnerId } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type AgentRunDTO } from 'src/engine/metadata-modules/ai/ai-agent-runs/dtos/agent-run.dto';
@@ -30,15 +31,15 @@ export const getAgentRunAwaitedReviewer = ({
     };
   }
 
-  if (isDefined(thread.channelId) && !isDefined(thread.assigneeId)) {
-    return {
-      waitingForWorkspaceMemberId: null,
-      waitingForInboxChannelId: thread.channelId,
-    };
-  }
+  const questionOwnerId = getInboxThreadQuestionOwnerId({
+    assigneeId: thread.assigneeId,
+    ownerWorkspaceMemberId: thread.workspaceMemberId,
+  });
 
   return {
-    waitingForWorkspaceMemberId: thread.assigneeId ?? thread.workspaceMemberId,
-    waitingForInboxChannelId: null,
+    waitingForWorkspaceMemberId: questionOwnerId,
+    waitingForInboxChannelId: isDefined(questionOwnerId)
+      ? null
+      : thread.channelId,
   };
 };

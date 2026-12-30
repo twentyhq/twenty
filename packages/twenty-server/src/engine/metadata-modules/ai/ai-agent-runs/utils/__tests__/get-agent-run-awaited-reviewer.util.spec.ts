@@ -20,8 +20,8 @@ describe('getAgentRunAwaitedReviewer', () => {
       { ...NOBODY, waitingForWorkspaceMemberId: 'owner-id' },
     ],
     [
-      'the channel of an unassigned conversation',
-      { ...askingThread, channelId: 'channel-id' },
+      'the channel of a conversation nobody has taken',
+      { ...askingThread, channelId: 'channel-id', workspaceMemberId: null },
       { ...NOBODY, waitingForInboxChannelId: 'channel-id' },
     ],
     [
