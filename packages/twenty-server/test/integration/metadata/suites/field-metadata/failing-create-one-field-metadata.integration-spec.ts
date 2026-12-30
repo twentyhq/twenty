@@ -91,4 +91,30 @@ describe('Failing create field metadata tests suite', () => {
       expect(errorDetails).toContain(expectedMessage);
     },
   );
+
+  it('should refuse a default value on an ICON field', async () => {
+    const { data, errors } = await createOneFieldMetadata({
+      expectToFail: true,
+      input: {
+        objectMetadataId: createdObjectMetadataId,
+        type: FieldMetadataType.ICON,
+        name: 'iconFieldWithDefaultValue',
+        label: 'iconFieldWithDefaultValue',
+        isLabelSyncedWithName: false,
+        defaultValue: { emoji: '🚀' },
+      },
+      gqlFields: `
+        id
+        type
+        name
+        label
+      `,
+    });
+
+    expect(data).toBeNull();
+    expect(errors).toMatchSnapshot(extractRecordIdsAndDatesAsExpectAny(errors));
+    expect(JSON.stringify(errors[0].extensions.errors)).toContain(
+      'Icon field does not support a default value',
+    );
+  });
 });
