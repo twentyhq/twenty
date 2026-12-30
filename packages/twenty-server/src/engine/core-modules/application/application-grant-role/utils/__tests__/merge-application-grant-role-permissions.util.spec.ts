@@ -4,6 +4,11 @@ import {
   resolveEffectiveGrants,
   type RolePermissionGrants,
 } from 'twenty-shared/application';
+import {
+  ItemPermissionFlag,
+  PermissionFlagType,
+  TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+} from 'twenty-shared/constants';
 
 import { mergeApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/merge-application-grant-role-permissions.util';
 
@@ -226,5 +231,24 @@ describe('mergeApplicationGrantRolePermissions', () => {
       ),
     ).toEqual([COMPANY]);
     expect(merged.applicationPermissions).toEqual([]);
+  });
+
+  it('keeps an approved action while the broad flag that covers it is pending', () => {
+    const workflowRun =
+      TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[
+        ItemPermissionFlag.WORKFLOW_RUN
+      ];
+    const workflows =
+      TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[PermissionFlagType.WORKFLOWS];
+
+    const merged = merge({
+      previousRequestedPermissions: {
+        permissionFlagUniversalIdentifiers: [workflowRun],
+      },
+      requestedPermissions: { permissionFlagUniversalIdentifiers: [workflows] },
+      grantPermissions: { permissionFlagUniversalIdentifiers: [workflowRun] },
+    });
+
+    expect(merged.permissionFlagUniversalIdentifiers).toEqual([workflowRun]);
   });
 });

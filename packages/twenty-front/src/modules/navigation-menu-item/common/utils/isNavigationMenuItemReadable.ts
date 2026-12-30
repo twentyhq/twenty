@@ -1,10 +1,12 @@
-import { PermissionFlagType } from 'twenty-shared/constants';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 import {
   canAccessThroughAllRecordsOrRlsPermission,
   isDefined,
 } from 'twenty-shared/utils';
-import { type NavigationMenuItem } from '~/generated-metadata/graphql';
+import {
+  PermissionFlagType,
+  type NavigationMenuItem,
+} from '~/generated-metadata/graphql';
 
 import { hasNativePagePermission } from '@/navigation-menu-item/display/native-page/utils/hasNativePagePermission';
 import { getObjectMetadataForNavigationMenuItem } from '@/navigation-menu-item/display/object/utils/getObjectMetadataForNavigationMenuItem';
@@ -40,11 +42,11 @@ export const isNavigationMenuItemReadable = ({
   }
 
   if (itemType === NavigationMenuItemType.WORKFLOW) {
-    return permissionFlagMap[PermissionFlagType.WORKFLOWS] ?? false;
+    return permissionFlagMap[PermissionFlagType.WORKFLOW_READ] ?? false;
   }
 
   if (itemType === NavigationMenuItemType.AGENT) {
-    return permissionFlagMap[PermissionFlagType.AI] ?? false;
+    return permissionFlagMap[PermissionFlagType.AGENT_READ] ?? false;
   }
 
   if (itemType === NavigationMenuItemType.NATIVE_PAGE) {

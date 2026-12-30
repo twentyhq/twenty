@@ -24,10 +24,10 @@ export const AiChatAgentAuthorResolver = ({
   children,
 }: AiChatAgentAuthorResolverProps) => {
   const { t } = useLingui();
-  const hasAiPermission = useHasPermissionFlag(PermissionFlagType.AI);
+  const canReadAgents = useHasPermissionFlag(PermissionFlagType.AGENT_READ);
   const { data, error } = useQuery(FindChatMessageAgentDocument, {
     variables: { id: agentId },
-    skip: !hasAiPermission,
+    skip: !canReadAgents,
     fetchPolicy: 'cache-first',
   });
   const isAgentUnavailable =

@@ -344,11 +344,7 @@ export const SettingsApplicationDetails = () => {
         );
       case SETTINGS_ACCESS_TAB_ID:
         return isDefined(application.grantRoleId) ? (
-          <SettingsApplicationAccessTab
-            applicationName={displayName}
-            grantRoleId={application.grantRoleId}
-            requestedRoleId={application.requestedRoleId}
-          />
+          <SettingsApplicationAccessTab grantRoleId={application.grantRoleId} />
         ) : (
           <></>
         );

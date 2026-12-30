@@ -10,6 +10,7 @@ import {
 
 import { type ApplicationGrantRolePermissionsComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions-comparison.type';
 import { addOwnGrantsToGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/add-own-grants-to-grant-role-permissions.util';
+import { withGrantedPermissionFlags } from 'src/engine/core-modules/application/application-grant-role/utils/with-granted-permission-flags.util';
 
 const isRecordsGrant = (
   grant: RoleGrant,
@@ -53,7 +54,7 @@ export const mergeApplicationGrantRolePermissions = ({
       !isGranted({ effectiveGrants: requested, grant }));
 
   return buildGrantsFromPredicate({
-    requested: requestedPermissions,
+    requested: withGrantedPermissionFlags(comparison),
     // Only objects listed here get their own entry, and a new own object is in neither side yet
     granted: addOwnGrantsToGrantRolePermissions(comparison),
     isKept: (grant) =>

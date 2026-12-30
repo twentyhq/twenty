@@ -46,12 +46,22 @@ export const InstalledAppWithoutTrigger: Story = {
 };
 
 export const InstalledAppWithServerRoute: Story = {
-  args: { serverRouteUrl: SERVER_ROUTE_URL },
+  args: { hasServerRouteTrigger: true, serverRouteUrl: SERVER_ROUTE_URL },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     expect(await canvas.findByText('Server route')).toBeVisible();
     expect(canvas.getByDisplayValue(SERVER_ROUTE_URL)).toBeVisible();
+    expect(canvas.queryByText('Bundled with Instagram')).toBeNull();
+  },
+};
+
+export const InstalledAppWithServerRouteOfUnknownUrl: Story = {
+  args: { hasServerRouteTrigger: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(await canvas.findByText('Server route')).toBeVisible();
     expect(canvas.queryByText('Bundled with Instagram')).toBeNull();
   },
 };

@@ -9,6 +9,8 @@ import { CoreAgentTestCommand } from '@/object-core/commands/components/CoreAgen
 import { CoreAgentsDeleteCommand } from '@/object-core/commands/components/CoreAgentsDeleteCommand';
 import { CoreAgentsIndexCommands } from '@/object-core/commands/components/CoreAgentsIndexCommands';
 import { CoreAgentsSeeTurnsCommand } from '@/object-core/commands/components/CoreAgentsSeeTurnsCommand';
+import { CoreLogicFunctionPageCommands } from '@/object-core/commands/components/CoreLogicFunctionPageCommands';
+import { CoreLogicFunctionsIndexCommands } from '@/object-core/commands/components/CoreLogicFunctionsIndexCommands';
 import { CoreWorkflowsDeleteConfirmationDialogCleanupEffect } from '@/object-core/commands/components/CoreWorkflowsDeleteConfirmationDialogCleanupEffect';
 import { CORE_WORKFLOWS_DELETE_COMMAND_ID } from '@/object-core/commands/constants/CoreWorkflowsDeleteCommandId';
 import { CORE_WORKFLOWS_DELETE_CONFIRMATION_DIALOG_ID } from '@/object-core/commands/constants/CoreWorkflowsDeleteConfirmationDialogId';
@@ -104,6 +106,8 @@ export const CoreObjectsCommands = ({ section }: CoreObjectsCommandsProps) => {
         </SelectableListItem>
       )}
       {section === 'THIS_OBJECT' && <CoreAgentsIndexCommands />}
+      {section === 'THIS_OBJECT' && <CoreLogicFunctionsIndexCommands />}
+      {section === 'SELECTION' && <CoreLogicFunctionPageCommands />}
       {section === 'SELECTION' && shouldDisplayCoreWorkflowsDeleteCommand && (
         <>
           <SelectableListItem

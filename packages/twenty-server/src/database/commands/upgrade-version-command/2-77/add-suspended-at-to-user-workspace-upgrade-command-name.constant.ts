@@ -1,0 +1,2 @@
+export const ADD_SUSPENDED_AT_TO_USER_WORKSPACE_UPGRADE_COMMAND_NAME =
+  '2.77.0_AddSuspendedAtToUserWorkspaceSlowInstanceCommand_1798567499152';

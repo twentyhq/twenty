@@ -9,8 +9,8 @@ import { parseStoredExpressionTree } from 'twenty-shared/expression';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type DatabaseEventTriggerManifestLookup } from 'src/engine/core-modules/application/application-manifest/types/database-event-trigger-manifest-lookup.type';
-import { computeDatabaseEventWatchedFieldName } from 'src/engine/core-modules/application/application-manifest/utils/compute-database-event-watched-field-name.util';
 import { findDatabaseEventTriggerManifestObjectUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/find-database-event-trigger-manifest-object-universal-identifier.util';
+import { isDatabaseEventFieldWatchedAs } from 'src/engine/core-modules/application/application-manifest/utils/is-database-event-field-watched-as.util';
 import { listDatabaseEventTriggerManifestConditionFields } from 'src/engine/core-modules/application/application-manifest/utils/list-database-event-trigger-manifest-condition-fields.util';
 import { listDatabaseEventTriggerManifestObjectFields } from 'src/engine/core-modules/application/application-manifest/utils/list-database-event-trigger-manifest-object-fields.util';
 import { compileValidationRuleTree } from 'src/engine/metadata-modules/validation-rule/utils/compile-validation-rule-tree.util';
@@ -88,13 +88,13 @@ export const deriveUniversalTriggerDatabaseEventSettings = ({
     : [];
   const watchedFieldMetadataUniversalIdentifiers = watchedFieldNames.map(
     (watchedFieldName) =>
-      objectFields.find(
-        (field) =>
-          computeDatabaseEventWatchedFieldName(field) === watchedFieldName,
+      objectFields.find((field) =>
+        isDatabaseEventFieldWatchedAs({ field, watchedFieldName }),
       )?.universalIdentifier ?? null,
   );
-  const resolvedWatchedFieldMetadataUniversalIdentifiers =
-    watchedFieldMetadataUniversalIdentifiers.filter(isDefined);
+  const resolvedWatchedFieldMetadataUniversalIdentifiers = [
+    ...new Set(watchedFieldMetadataUniversalIdentifiers.filter(isDefined)),
+  ];
 
   const compilation =
     !isDefined(conditionTree) &&

@@ -1,7 +1,7 @@
 import { type TriggerDatabaseEventAction } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
-import { computeDatabaseEventWatchedFieldName } from 'src/engine/core-modules/application/application-manifest/utils/compute-database-event-watched-field-name.util';
+import { isDatabaseEventFieldWatchedAs } from 'src/engine/core-modules/application/application-manifest/utils/is-database-event-field-watched-as.util';
 import { toDatabaseEventTriggerManifestField } from 'src/engine/core-modules/application/application-manifest/utils/to-database-event-trigger-manifest-field.util';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -47,13 +47,10 @@ export const findWorkflowWatchedFieldMetadataIds = ({
       return false;
     }
 
-    const watchedFieldName = computeDatabaseEventWatchedFieldName(
-      toDatabaseEventTriggerManifestField(flatFieldMetadata),
-    );
+    const field = toDatabaseEventTriggerManifestField(flatFieldMetadata);
 
-    return (
-      isDefined(watchedFieldName) &&
-      watchedFieldNames.includes(watchedFieldName)
+    return watchedFieldNames.some((watchedFieldName) =>
+      isDatabaseEventFieldWatchedAs({ field, watchedFieldName }),
     );
   });
 };
