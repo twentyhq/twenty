@@ -30,6 +30,7 @@ describe('getPageLayoutTabListInitialActiveTabId', () => {
         defaultTabToFocusOnMobileAndSidePanelId: 'tab-3',
         isMobile: true,
         isInSidePanel: true,
+        isInNarrowPane: false,
       });
 
       expect(result).toBe('tab-2');
@@ -42,6 +43,7 @@ describe('getPageLayoutTabListInitialActiveTabId', () => {
         defaultTabToFocusOnMobileAndSidePanelId: 'tab-3',
         isMobile: false,
         isInSidePanel: false,
+        isInNarrowPane: false,
       });
 
       expect(result).toBe('tab-1');
@@ -57,6 +59,7 @@ describe('getPageLayoutTabListInitialActiveTabId', () => {
           defaultTabToFocusOnMobileAndSidePanelId: 'tab-3',
           isMobile: true,
           isInSidePanel: false,
+          isInNarrowPane: false,
         });
 
         expect(result).toBe('tab-3');
@@ -69,6 +72,20 @@ describe('getPageLayoutTabListInitialActiveTabId', () => {
           defaultTabToFocusOnMobileAndSidePanelId: 'tab-2',
           isMobile: false,
           isInSidePanel: true,
+          isInNarrowPane: false,
+        });
+
+        expect(result).toBe('tab-2');
+      });
+
+      it('should return defaultTabToFocusOnMobileAndSidePanelId when in a narrow pane and default exists', () => {
+        const result = getPageLayoutTabListInitialActiveTabId({
+          activeTabId: null,
+          tabs: mockTabs,
+          defaultTabToFocusOnMobileAndSidePanelId: 'tab-2',
+          isMobile: false,
+          isInSidePanel: false,
+          isInNarrowPane: true,
         });
 
         expect(result).toBe('tab-2');
@@ -81,6 +98,7 @@ describe('getPageLayoutTabListInitialActiveTabId', () => {
           defaultTabToFocusOnMobileAndSidePanelId: 'tab-1',
           isMobile: true,
           isInSidePanel: true,
+          isInNarrowPane: false,
         });
 
         expect(result).toBe('tab-1');
@@ -93,6 +111,7 @@ describe('getPageLayoutTabListInitialActiveTabId', () => {
           defaultTabToFocusOnMobileAndSidePanelId: 'non-existent-tab',
           isMobile: true,
           isInSidePanel: false,
+          isInNarrowPane: false,
         });
 
         expect(result).toBe('tab-1');
@@ -105,6 +124,7 @@ describe('getPageLayoutTabListInitialActiveTabId', () => {
           defaultTabToFocusOnMobileAndSidePanelId: undefined,
           isMobile: true,
           isInSidePanel: false,
+          isInNarrowPane: false,
         });
 
         expect(result).toBe('tab-1');
@@ -119,6 +139,7 @@ describe('getPageLayoutTabListInitialActiveTabId', () => {
           defaultTabToFocusOnMobileAndSidePanelId: 'tab-3',
           isMobile: false,
           isInSidePanel: false,
+          isInNarrowPane: false,
         });
 
         expect(result).toBe('tab-1');
@@ -131,6 +152,7 @@ describe('getPageLayoutTabListInitialActiveTabId', () => {
           defaultTabToFocusOnMobileAndSidePanelId: undefined,
           isMobile: false,
           isInSidePanel: false,
+          isInNarrowPane: false,
         });
 
         expect(result).toBe('tab-1');
@@ -146,6 +168,7 @@ describe('getPageLayoutTabListInitialActiveTabId', () => {
         defaultTabToFocusOnMobileAndSidePanelId: 'tab-1',
         isMobile: false,
         isInSidePanel: false,
+        isInNarrowPane: false,
       });
 
       expect(result).toBe(null);
@@ -158,6 +181,7 @@ describe('getPageLayoutTabListInitialActiveTabId', () => {
         defaultTabToFocusOnMobileAndSidePanelId: 'tab-1',
         isMobile: true,
         isInSidePanel: false,
+        isInNarrowPane: false,
       });
 
       expect(result).toBe(null);
@@ -170,6 +194,7 @@ describe('getPageLayoutTabListInitialActiveTabId', () => {
         defaultTabToFocusOnMobileAndSidePanelId: undefined,
         isMobile: false,
         isInSidePanel: false,
+        isInNarrowPane: false,
       });
 
       expect(result).toBe('tab-1');
@@ -184,6 +209,7 @@ describe('getPageLayoutTabListInitialActiveTabId', () => {
         defaultTabToFocusOnMobileAndSidePanelId: undefined,
         isMobile: false,
         isInSidePanel: false,
+        isInNarrowPane: false,
       });
 
       expect(result).toBe('only-tab');
@@ -198,6 +224,7 @@ describe('getPageLayoutTabListInitialActiveTabId', () => {
         defaultTabToFocusOnMobileAndSidePanelId: 'tab-2',
         isMobile: true,
         isInSidePanel: true,
+        isInNarrowPane: false,
       });
 
       expect(result).toBe('tab-1');
@@ -210,6 +237,7 @@ describe('getPageLayoutTabListInitialActiveTabId', () => {
         defaultTabToFocusOnMobileAndSidePanelId: 'tab-3',
         isMobile: true,
         isInSidePanel: false,
+        isInNarrowPane: false,
       });
 
       expect(result).toBe('tab-3');
@@ -222,6 +250,7 @@ describe('getPageLayoutTabListInitialActiveTabId', () => {
         defaultTabToFocusOnMobileAndSidePanelId: 'invalid-tab',
         isMobile: true,
         isInSidePanel: false,
+        isInNarrowPane: false,
       });
 
       expect(result).toBe('tab-1');

@@ -18,24 +18,16 @@ import { useSelectedCoreLogicFunctionIds } from '@/object-core/logic-functions/h
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { sidePanelSearchState } from '@/side-panel/states/sidePanelSearchState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import {
-  FeatureFlagKey,
-  PermissionFlagType,
-} from '~/generated-metadata/graphql';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 export const useCoreLogicFunctionsCommands = () => {
   const { t } = useLingui();
   const { isInPreviewMode } = useContext(CommandMenuContext);
   const sidePanelSearch = useAtomStateValue(sidePanelSearchState);
-  const isFunctionsPageEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_FUNCTIONS_PAGE_ENABLED,
-  );
   const canRead = useHasPermissionFlag(PermissionFlagType.LOGIC_FUNCTION_READ);
-  const arePagesAvailable = isFunctionsPageEnabled && canRead;
-  const isIndexPage = useIsCoreLogicFunctionsIndexPage() && arePagesAvailable;
+  const isIndexPage = useIsCoreLogicFunctionsIndexPage() && canRead;
   const matchedCoreLogicFunction = useCurrentCoreLogicFunction();
-  const currentCoreLogicFunction = arePagesAvailable
+  const currentCoreLogicFunction = canRead
     ? matchedCoreLogicFunction
     : undefined;
   const { logicFunction: currentLogicFunctionDetail } = useGetOneLogicFunction({
@@ -88,7 +80,7 @@ export const useCoreLogicFunctionsCommands = () => {
   const objectSectionContext: CommandMenuItemSectionContext | undefined =
     isIndexPage ? { icon, label: t`Functions` } : undefined;
 
-  const selectionSectionContext: CommandMenuItemSectionContext | undefined =
+  const pageSectionContext: CommandMenuItemSectionContext | undefined =
     isDefined(currentCoreLogicFunction)
       ? { icon, label: currentCoreLogicFunction.name }
       : undefined;
@@ -104,7 +96,7 @@ export const useCoreLogicFunctionsCommands = () => {
     deleteCurrentCommandLabel,
     shouldDisplayDeleteCurrentCommand,
     coreLogicFunctionsObjectSectionContext: objectSectionContext,
-    coreLogicFunctionSelectionSectionContext: selectionSectionContext,
+    coreLogicFunctionPageSectionContext: pageSectionContext,
     coreLogicFunctionsIndexCommandIds: [
       ...(shouldDisplayCreateCommand
         ? [CORE_LOGIC_FUNCTIONS_CREATE_COMMAND_ID]

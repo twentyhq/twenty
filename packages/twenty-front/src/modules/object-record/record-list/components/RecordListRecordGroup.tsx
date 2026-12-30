@@ -1,3 +1,4 @@
+import { InboxThreadListReloadEffect } from '@/inbox/components/InboxThreadListReloadEffect';
 import { useCurrentRecordGroupId } from '@/object-record/record-group/hooks/useCurrentRecordGroupId';
 import { isRecordGroupTabsDisplayedComponentSelector } from '@/object-record/record-group/states/selectors/isRecordGroupTabsDisplayedComponentSelector';
 import { useShouldHideRecordGroup } from '@/object-record/record-group/hooks/useShouldHideRecordGroup';
@@ -10,6 +11,7 @@ import { isRecordListGroupSectionToggledComponentState } from '@/object-record/r
 import { useAtomComponentFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateValue';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { styled } from '@linaria/react';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 const StyledSection = styled.div`
@@ -51,6 +53,10 @@ export const RecordListRecordGroup = () => {
         loading={loading}
         error={error}
       />
+      {/* TODO(@bosiraphael): remove once inbox thread lists use live record lists (https://github.com/twentyhq/core-team-issues/issues/3340) */}
+      {objectNameSingular === StandardObjectNameSingular.InboxThread && (
+        <InboxThreadListReloadEffect />
+      )}
       {isSectionDisplayed && (
         <StyledSection>
           {!isRecordGroupTabsDisplayed && <RecordListRecordGroupSection />}

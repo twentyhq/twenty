@@ -26,6 +26,7 @@ export class FlatFieldPermissionValidatorService {
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatFieldPermissionMaps: optimisticFlatFieldPermissionMaps,
       flatRoleMaps,
+      flatRoleTargetMaps,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
     },
@@ -87,6 +88,7 @@ export class FlatFieldPermissionValidatorService {
       validationResult.errors.push(
         ...getRoleNotEditableErrors({
           flatRole: referencedRole,
+          flatRoleTargetMaps,
           buildOptions,
           // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
           isRecordPermissionsChange: true,
@@ -180,6 +182,7 @@ export class FlatFieldPermissionValidatorService {
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatFieldPermissionMaps: optimisticFlatFieldPermissionMaps,
       flatRoleMaps,
+      flatRoleTargetMaps,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
     },
@@ -248,6 +251,7 @@ export class FlatFieldPermissionValidatorService {
       validationResult.errors.push(
         ...getRoleNotEditableErrors({
           flatRole: referencedRole,
+          flatRoleTargetMaps,
           buildOptions,
           // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
           isRecordPermissionsChange: true,
@@ -355,6 +359,7 @@ export class FlatFieldPermissionValidatorService {
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatFieldPermissionMaps: optimisticFlatFieldPermissionMaps,
       flatRoleMaps,
+      flatRoleTargetMaps,
     },
     buildOptions,
   }: UniversalFlatEntityValidationArgs<
@@ -390,6 +395,7 @@ export class FlatFieldPermissionValidatorService {
         validationResult.errors.push(
           ...getRoleNotEditableErrors({
             flatRole: referencedRole,
+            flatRoleTargetMaps,
             buildOptions,
             // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
             isRecordPermissionsChange: true,

@@ -13,7 +13,8 @@ const isJsonbFieldMetadataType = (
   fieldMetadataType: FieldMetadataType,
 ): boolean =>
   fieldMetadataType === FieldMetadataType.RAW_JSON ||
-  fieldMetadataType === FieldMetadataType.FILES;
+  fieldMetadataType === FieldMetadataType.FILES ||
+  fieldMetadataType === FieldMetadataType.ICON;
 
 // TypeORM's jsonb column transformer JSON.stringify-ed values on write. The v2
 // path binds straight to `pg`, which stringifies a plain object but encodes a JS

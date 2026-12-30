@@ -122,7 +122,7 @@ export class AccessPolicyService {
     request,
     permissionFlag,
   }: {
-    accessPolicy: AccessPolicy;
+    accessPolicy: Pick<AccessPolicy, 'acceptsPermissionOnOneItem'>;
     request: Request;
     permissionFlag: TwentyPermissionFlag;
   }): Promise<boolean> {
@@ -152,7 +152,7 @@ export class AccessPolicyService {
     authContext,
     permissionFlag,
   }: {
-    accessPolicy: AccessPolicy;
+    accessPolicy: Pick<AccessPolicy, 'acceptsPermissionOnOneItem'>;
     authContext: WorkspaceAuthContext | undefined;
     permissionFlag: TwentyPermissionFlag;
   }): Promise<boolean> {

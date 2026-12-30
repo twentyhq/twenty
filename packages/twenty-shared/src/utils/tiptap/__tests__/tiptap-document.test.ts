@@ -186,6 +186,26 @@ describe('TipTap document primitives', () => {
     ).toBe('Use [[skill:skill-id:Workflow building]]');
   });
 
+  it('projects tool tags to tool references in Markdown', () => {
+    expect(
+      tipTapDocumentToMarkdown({
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [
+              { type: 'text', text: 'Use ' },
+              {
+                type: 'toolTag',
+                attrs: { toolName: 'send_email', label: 'Send email' },
+              },
+            ],
+          },
+        ],
+      }),
+    ).toBe('Use [[tool:send_email:Send email]]');
+  });
+
   it('preserves nested list hierarchy in Markdown projections', () => {
     expect(
       tipTapDocumentToMarkdown({
