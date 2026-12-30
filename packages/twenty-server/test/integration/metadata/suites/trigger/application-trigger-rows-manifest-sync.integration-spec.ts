@@ -11,6 +11,7 @@ import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object
 import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
 import { backfillDeletedTriggerRows } from 'test/integration/metadata/suites/trigger/utils/backfill-deleted-trigger-rows.util';
 import { expectBackfillToRestoreTriggerRows } from 'test/integration/metadata/suites/trigger/utils/expect-backfill-to-restore-trigger-rows.util';
+import { restoreLegacyTriggerColumnsForSuite } from 'test/integration/metadata/suites/trigger/utils/restore-legacy-trigger-columns-for-suite.util';
 import { findTriggerRowsOfApplication } from 'test/integration/metadata/suites/trigger/utils/find-trigger-rows.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import {
@@ -313,6 +314,8 @@ describe('trigger rows of an application (e2e)', () => {
 
   // Releases up to 2.77 kept triggers on their target: these commands read what they left there
   describe('the upgrade commands', () => {
+    restoreLegacyTriggerColumnsForSuite();
+
     let restoreColumns: () => Promise<void>;
 
     beforeAll(async () => {

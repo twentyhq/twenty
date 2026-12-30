@@ -7,6 +7,7 @@ import { syncApplication } from 'test/integration/metadata/suites/application/ut
 import { uploadApplicationFile } from 'test/integration/metadata/suites/application/utils/upload-application-file.util';
 import { backfillDeletedTriggerRows } from 'test/integration/metadata/suites/trigger/utils/backfill-deleted-trigger-rows.util';
 import { expectBackfillToRestoreTriggerRows } from 'test/integration/metadata/suites/trigger/utils/expect-backfill-to-restore-trigger-rows.util';
+import { restoreLegacyTriggerColumnsForSuite } from 'test/integration/metadata/suites/trigger/utils/restore-legacy-trigger-columns-for-suite.util';
 import { findTriggerRowsOfApplication } from 'test/integration/metadata/suites/trigger/utils/find-trigger-rows.util';
 import {
   getLogicFunctionTriggerUniversalIdentifier,
@@ -181,6 +182,8 @@ describe('route trigger rows of an application (e2e)', () => {
 
   // Releases up to 2.77 kept the route on its function: these commands read what they left there
   describe('the upgrade commands', () => {
+    restoreLegacyTriggerColumnsForSuite();
+
     beforeAll(() => writeLegacyRouteColumn(HTTP_ROUTE_TRIGGER_SETTINGS));
 
     afterAll(() => writeLegacyRouteColumn(null));
