@@ -9,6 +9,7 @@ import { BackfillOAuthApplicationLogosCommand } from 'src/database/commands/upgr
 import { UpdateInboxObjectLabelsCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-workspace-command-1798553622962-update-inbox-object-labels.command';
 import { CreateItemPermissionFlagsCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-workspace-command-1798559772553-create-item-permission-flags.command';
 import { GateWorkflowCommandsOnActionsCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-workspace-command-1798563000000-gate-workflow-commands-on-actions.command';
+import { AddFunctionsToAutomationsNavigationCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-workspace-command-1798575501714-add-functions-to-automations-navigation.command';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { RoleTargetModule } from 'src/engine/metadata-modules/role-target/role-target.module';
@@ -33,6 +34,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     UpdateInboxObjectLabelsCommand,
     CreateItemPermissionFlagsCommand,
     GateWorkflowCommandsOnActionsCommand,
+    AddFunctionsToAutomationsNavigationCommand,
     provideWorkspaceScopedRepository(ApplicationEntity),
   ],
 })

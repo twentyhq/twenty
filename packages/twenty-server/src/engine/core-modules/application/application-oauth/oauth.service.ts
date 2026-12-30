@@ -268,7 +268,7 @@ export class OAuthService {
       },
     });
 
-    if (!userWorkspace) {
+    if (!isDefined(userWorkspace) || isDefined(userWorkspace.suspendedAt)) {
       return this.errorResponse(
         'invalid_grant',
         'User no longer has access to this workspace',
@@ -770,7 +770,7 @@ export class OAuthService {
       where: { userId, workspaceId },
     });
 
-    if (!userWorkspace) {
+    if (!isDefined(userWorkspace) || isDefined(userWorkspace.suspendedAt)) {
       return {
         error: this.errorResponse(
           'invalid_grant',
@@ -886,14 +886,23 @@ export class OAuthService {
     >;
     application: ApplicationEntity;
   }): Promise<boolean> {
-    return (
-      !isDefined(userWorkspaceId) ||
-      (await this.oAuthClientAccessService.canMemberUseApplication({
-        workspaceId,
-        userWorkspaceId,
-        application,
-      }))
-    );
+    if (!isDefined(userWorkspaceId)) {
+      return true;
+    }
+
+    const userWorkspace = await this.userWorkspaceRepository.findOne({
+      where: { id: userWorkspaceId, workspaceId },
+    });
+
+    if (isDefined(userWorkspace?.suspendedAt)) {
+      return false;
+    }
+
+    return this.oAuthClientAccessService.canMemberUseApplication({
+      workspaceId,
+      userWorkspaceId,
+      application,
+    });
   }
 
   // RFC 6749 §3.3: an empty scope means no scopes, not one blank one

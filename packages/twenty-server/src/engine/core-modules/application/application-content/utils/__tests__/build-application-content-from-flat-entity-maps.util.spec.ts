@@ -139,6 +139,7 @@ const buildApplicationContentFlatEntityMaps = ({
   flatWorkflowMaps: createEmptyFlatEntityMaps(),
   flatWorkflowVersionMaps: createEmptyFlatEntityMaps(),
   flatLogicFunctionMaps: createEmptyFlatEntityMaps(),
+  flatTriggerMaps: createEmptyFlatEntityMaps(),
   flatAgentMaps: createEmptyFlatEntityMaps(),
   flatSkillMaps: createEmptyFlatEntityMaps(),
   flatRoleMaps: createEmptyFlatEntityMaps(),

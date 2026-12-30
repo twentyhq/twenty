@@ -131,6 +131,7 @@ export const PinnedCommandMenuItemButtons = ({
             isPrimaryAction={
               item.engineComponentKey ===
                 EngineComponentKey.CREATE_NEW_RECORD ||
+              item.engineComponentKey === EngineComponentKey.NEW_AI_CHAT ||
               item.engineComponentKey === EngineComponentKey.COMPOSE_CAMPAIGN ||
               item.engineComponentKey ===
                 EngineComponentKey.SEND_MESSAGE_CAMPAIGN

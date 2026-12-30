@@ -11,7 +11,6 @@ export const toAgentSummary = (
     | 'prompt'
     | 'modelId'
     | 'roleId'
-    | 'triggers'
     | 'applicationId'
   >,
 ) => ({
@@ -23,6 +22,5 @@ export const toAgentSummary = (
   prompt: agent.prompt,
   modelId: agent.modelId,
   roleId: agent.roleId,
-  triggers: agent.triggers,
   applicationId: agent.applicationId,
 });

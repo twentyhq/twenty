@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { AGENT_TRIGGER_LIMITS } from 'twenty-shared/application';
+import { MAX_TRIGGERS_PER_TARGET } from 'twenty-shared/application';
 import { SidePanelPages } from 'twenty-shared/types';
 import { Section } from 'twenty-ui/components/layout';
 import { IconBolt, IconPlus } from 'twenty-ui/icon';
@@ -9,14 +9,14 @@ import { Button } from 'twenty-ui/primitives/input';
 import { CoreAgentSectionList } from '@/object-core/agents/components/CoreAgentSectionList';
 import { CoreAgentSectionBody } from '@/object-core/agents/components/CoreAgentSectionBody';
 import { CoreAgentTriggerTypeIcon } from '@/object-core/agents/components/CoreAgentTriggerTypeIcon';
-import { useCoreAgentDraft } from '@/object-core/agents/hooks/useCoreAgentDraft';
 import { useGetCoreAgentTriggerDescription } from '@/object-core/agents/hooks/useGetCoreAgentTriggerDescription';
 import { useOpenCoreAgentSidePanelPage } from '@/object-core/agents/hooks/useOpenCoreAgentSidePanelPage';
 import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
 import { type CoreAgentSectionListItem } from '@/object-core/agents/types/CoreAgentSectionListItem';
 import { getCoreAgentTriggerTypeLabelAndIcon } from '@/object-core/agents/utils/getCoreAgentTriggerTypeLabelAndIcon';
-import { parseCoreAgentTriggers } from '@/object-core/agents/utils/parseCoreAgentTriggers';
-import { removeCoreAgentTrigger } from '@/object-core/agents/utils/removeCoreAgentTrigger';
+import { TriggerPauseButton } from '@/triggers/components/TriggerPauseButton';
+import { usePersistTrigger } from '@/triggers/hooks/usePersistTrigger';
+import { useTriggersOfTarget } from '@/triggers/hooks/useTriggersOfTarget';
 
 type CoreAgentTriggersSectionProps = {
   agent: CoreAgent;
@@ -30,13 +30,12 @@ export const CoreAgentTriggersSection = ({
   const { t } = useLingui();
   const { getIcon } = useIcons();
   const { openCoreAgentSidePanelPage } = useOpenCoreAgentSidePanelPage();
-  const { draft, updateDraft } = useCoreAgentDraft(agent);
+  const { triggers, isLoading } = useTriggersOfTarget({ agentId: agent.id });
+  const { deleteTrigger } = usePersistTrigger();
   const { getCoreAgentTriggerDescription } =
     useGetCoreAgentTriggerDescription();
 
-  const items: CoreAgentSectionListItem[] = parseCoreAgentTriggers(
-    draft.triggers,
-  ).map((trigger) => {
+  const items: CoreAgentSectionListItem[] = triggers.map((trigger) => {
     const { label, icon } = getCoreAgentTriggerTypeLabelAndIcon(trigger);
     const description = getCoreAgentTriggerDescription(trigger);
 
@@ -45,6 +44,12 @@ export const CoreAgentTriggersSection = ({
       label,
       description,
       icon: <CoreAgentTriggerTypeIcon trigger={trigger} />,
+      leadingAction: (
+        <TriggerPauseButton
+          trigger={trigger}
+          triggerLabel={`${label}, ${description}`}
+        />
+      ),
       edit: isReadOnly
         ? undefined
         : {
@@ -62,14 +67,7 @@ export const CoreAgentTriggersSection = ({
         ? undefined
         : {
             label: t`Remove ${label}, ${description}`,
-            onClick: () =>
-              updateDraft((currentDraft) => ({
-                ...currentDraft,
-                triggers: removeCoreAgentTrigger({
-                  triggers: currentDraft.triggers,
-                  triggerId: trigger.id,
-                }),
-              })),
+            onClick: () => deleteTrigger(trigger.id),
           },
     };
   });
@@ -89,10 +87,7 @@ export const CoreAgentTriggersSection = ({
           <Button
             variant="outline"
             startIcon={<IconPlus />}
-            disabled={
-              draft.triggers.length >=
-              AGENT_TRIGGER_LIMITS.MAX_TRIGGERS_PER_AGENT
-            }
+            disabled={isLoading || triggers.length >= MAX_TRIGGERS_PER_TARGET}
             onClick={() =>
               openCoreAgentSidePanelPage({
                 agentId: agent.id,

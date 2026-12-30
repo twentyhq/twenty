@@ -1,5 +1,4 @@
 import { useLingui } from '@lingui/react/macro';
-import { type AgentTrigger } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { TimeFormat } from '@/localization/constants/TimeFormat';
@@ -7,8 +6,8 @@ import { useDateTimeFormat } from '@/localization/hooks/useDateTimeFormat';
 import { dateLocaleState } from '@/localization/states/dateLocaleState';
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { splitWorkflowTriggerEventName } from '@/workflow/utils/splitWorkflowTriggerEventName';
 import { useAppEvents } from '@/triggers/hooks/useAppEvents';
+import { type Trigger } from '@/triggers/types/Trigger';
 import { describeCronExpression } from '~/utils/cron-to-human/describeCronExpression';
 
 export const useGetCoreAgentTriggerDescription = () => {
@@ -18,56 +17,57 @@ export const useGetCoreAgentTriggerDescription = () => {
   const { objectMetadataItems } = useFilteredObjectMetadataItems();
   const { appEvents } = useAppEvents();
 
-  const getTriggerDetails = (trigger: AgentTrigger) => {
-    if (trigger.type === 'CRON') {
+  const getTriggerDetails = ({ settings }: Pick<Trigger, 'settings'>) => {
+    if (settings.__typename === 'TriggerCronSettings') {
       try {
         return describeCronExpression(
-          trigger.settings.pattern,
+          settings.pattern,
           { use24HourTimeFormat: timeFormat === TimeFormat.HOUR_24 },
           dateLocale.localeCatalog,
         );
       } catch {
-        return trigger.settings.pattern;
+        return settings.pattern;
       }
     }
 
-    if (trigger.type === 'APP_EVENT') {
+    if (settings.__typename === 'TriggerAppEventSettings') {
       return (
         appEvents.find(
           ({ universalIdentifier }) =>
-            universalIdentifier === trigger.settings.eventUniversalIdentifier,
+            universalIdentifier === settings.eventUniversalIdentifier,
         )?.label ?? t`An event emitted by this agent's app`
       );
     }
 
-    const { objectType } = splitWorkflowTriggerEventName(
-      trigger.settings.eventName,
-    );
+    if (settings.__typename === 'TriggerRouteSettings') {
+      return settings.path ?? '';
+    }
+
+    if (!isDefined(settings.objectMetadataId)) {
+      return t`All objects`;
+    }
+
     const objectMetadataItem = objectMetadataItems.find(
-      (item) => item.nameSingular === objectType,
+      ({ id }) => id === settings.objectMetadataId,
     );
 
     if (!isDefined(objectMetadataItem)) {
-      return trigger.settings.eventName;
+      return t`An object that no longer exists`;
     }
 
     const objectLabel = objectMetadataItem.labelPlural;
-    const fieldLabels = (trigger.settings.updatedFields ?? []).map(
-      (fieldName) =>
-        (
-          objectMetadataItem.fields.find(({ name }) => name === fieldName) ??
-          objectMetadataItem.fields.find(
-            ({ name }) => `${name}Id` === fieldName,
-          )
-        )?.label ?? fieldName,
-    );
+    const fieldLabels = objectMetadataItem.fields
+      .filter(({ id }) => settings.watchedFieldMetadataIds?.includes(id))
+      .map(({ label }) => label);
 
     return isNonEmptyArray(fieldLabels)
       ? `${objectLabel} · ${fieldLabels.join(', ')}`
       : objectLabel;
   };
 
-  const getCoreAgentTriggerDescription = (trigger: AgentTrigger) => {
+  const getCoreAgentTriggerDescription = (
+    trigger: Pick<Trigger, 'settings' | 'isActive'>,
+  ) => {
     const details = getTriggerDetails(trigger);
 
     return trigger.isActive ? details : t`${details} · Paused`;

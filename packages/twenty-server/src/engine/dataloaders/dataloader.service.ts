@@ -234,17 +234,11 @@ export class DataloaderService {
     const agentsByApplicationIdLoader =
       this.createFlatEntitiesByApplicationIdLoader({
         loadFlatEntityMaps: async (workspaceId) => {
-          const {
-            flatAgentMaps,
-            roleIdsByTarget,
-            flatObjectMetadataMaps,
-            flatFieldMetadataMaps,
-          } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-            'flatAgentMaps',
-            'roleIdsByTarget',
-            'flatObjectMetadataMaps',
-            'flatFieldMetadataMaps',
-          ]);
+          const { flatAgentMaps, roleIdsByTarget } =
+            await this.workspaceCacheService.getOrRecompute(workspaceId, [
+              'flatAgentMaps',
+              'roleIdsByTarget',
+            ]);
 
           const isVisibleToCaller =
             await this.metadataVisibilityService.buildIsVisibleToCaller({
@@ -257,12 +251,8 @@ export class DataloaderService {
             toDtos: (flatAgents: FlatAgent[]) =>
               flatAgents.filter(isVisibleToCaller).map((flatAgent) =>
                 fromFlatAgentWithRoleIdToAgentDto({
-                  flatAgentWithRoleId: {
-                    ...flatAgent,
-                    roleId: roleIdsByTarget.agentId[flatAgent.id]?.[0] ?? null,
-                  },
-                  flatObjectMetadataMaps,
-                  flatFieldMetadataMaps,
+                  ...flatAgent,
+                  roleId: roleIdsByTarget.agentId[flatAgent.id]?.[0] ?? null,
                 }),
               ),
           };
@@ -311,15 +301,10 @@ export class DataloaderService {
     const logicFunctionsByApplicationIdLoader =
       this.createFlatEntitiesByApplicationIdLoader({
         loadFlatEntityMaps: async (workspaceId) => {
-          const {
-            flatLogicFunctionMaps,
-            flatObjectMetadataMaps,
-            flatFieldMetadataMaps,
-          } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-            'flatLogicFunctionMaps',
-            'flatObjectMetadataMaps',
-            'flatFieldMetadataMaps',
-          ]);
+          const { flatLogicFunctionMaps } =
+            await this.workspaceCacheService.getOrRecompute(workspaceId, [
+              'flatLogicFunctionMaps',
+            ]);
 
           return {
             flatEntityMaps: flatLogicFunctionMaps,
@@ -330,11 +315,7 @@ export class DataloaderService {
                     !isDefined(flatLogicFunction.deletedAt),
                 )
                 .map((flatLogicFunction) =>
-                  fromFlatLogicFunctionToLogicFunctionDto({
-                    flatLogicFunction,
-                    flatObjectMetadataMaps,
-                    flatFieldMetadataMaps,
-                  }),
+                  fromFlatLogicFunctionToLogicFunctionDto(flatLogicFunction),
                 ),
           };
         },
@@ -1224,8 +1205,6 @@ export class DataloaderService {
           flatRoleTargetMaps,
           flatAgentMaps,
           flatApplicationMaps,
-          flatObjectMetadataMaps,
-          flatFieldMetadataMaps,
         } =
           await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
             {
@@ -1235,8 +1214,6 @@ export class DataloaderService {
                 'flatRoleTargetMaps',
                 'flatAgentMaps',
                 'flatApplicationMaps',
-                'flatObjectMetadataMaps',
-                'flatFieldMetadataMaps',
               ],
             },
           );
@@ -1272,11 +1249,7 @@ export class DataloaderService {
               isDefined(flatApplicationMaps.byId[flatAgent.applicationId]),
             )
             .map((flatAgent) =>
-              fromFlatAgentWithRoleIdToAgentDto({
-                flatAgentWithRoleId: { ...flatAgent, roleId },
-                flatObjectMetadataMaps,
-                flatFieldMetadataMaps,
-              }),
+              fromFlatAgentWithRoleIdToAgentDto({ ...flatAgent, roleId }),
             )
             .filter(isVisibleToCaller);
         });

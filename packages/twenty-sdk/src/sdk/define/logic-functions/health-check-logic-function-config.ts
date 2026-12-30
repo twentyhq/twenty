@@ -6,6 +6,7 @@ import type { LogicFunctionConfig } from '@/sdk/define/logic-functions/logic-fun
 
 type HealthCheckLogicFunctionConfigBase = Omit<
   LogicFunctionConfig,
+  | 'triggers'
   | 'cronTriggerSettings'
   | 'databaseEventTriggerSettings'
   | 'eventTriggerSettings'
