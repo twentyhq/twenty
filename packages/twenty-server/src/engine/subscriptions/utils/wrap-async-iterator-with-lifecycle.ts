@@ -62,7 +62,7 @@ export function wrapAsyncIteratorWithLifecycle<TValue>(
     if (
       heartbeatStarted ||
       signal.aborted ||
-      !isDefined(onHeartbeat) ||
+      (!isDefined(onHeartbeat) && !isDefined(shouldClose)) ||
       !isDefined(heartbeatIntervalMs)
     ) {
       return;
@@ -83,7 +83,7 @@ export function wrapAsyncIteratorWithLifecycle<TValue>(
             return false;
           }
 
-          return onHeartbeat();
+          return (await onHeartbeat?.()) ?? true;
         })
         .then((shouldContinue) => {
           if (!shouldContinue) {
