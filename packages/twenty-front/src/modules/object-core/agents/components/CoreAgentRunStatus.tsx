@@ -1,4 +1,5 @@
 import { Status } from 'twenty-ui/primitives/data-display';
+import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 
 import { useCoreAgentRunWaitingLabel } from '@/object-core/agents/hooks/useCoreAgentRunWaitingLabel';
 import { type CoreAgentRun } from '@/object-core/agents/types/CoreAgentRun';
@@ -18,7 +19,7 @@ export const CoreAgentRunStatus = ({ run }: CoreAgentRunStatusProps) => {
 
   return (
     <Status color={color} loading={run.status === AgentTurnStatus.RUNNING}>
-      {waitingLabel ?? label}
+      <OverflowingTextWithTooltip text={waitingLabel ?? label} />
     </Status>
   );
 };
