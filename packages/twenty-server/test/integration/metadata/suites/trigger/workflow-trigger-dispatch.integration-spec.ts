@@ -20,7 +20,6 @@ import {
   findTriggerRowsOfWorkflow,
   type TriggerRow,
 } from 'test/integration/metadata/suites/trigger/utils/find-trigger-rows.util';
-import { setTriggerRowsReconcilesRecorded } from 'test/integration/metadata/suites/trigger/utils/trigger-rows-reconcile-record.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
@@ -73,7 +72,6 @@ describe('workflows dispatched from their trigger rows (e2e)', () => {
   let recordId: string;
   let objectNameSingular = OBJECT_NAME_SINGULAR;
   const coreWorkflowIds: string[] = [];
-  let restoreTriggerRowsReconcileRecords: () => Promise<void>;
 
   const createActiveWorkflow = async (trigger: object) => {
     const { coreWorkflowId, coreWorkflowVersionId } = await createCoreWorkflow({
@@ -153,9 +151,6 @@ describe('workflows dispatched from their trigger rows (e2e)', () => {
 
   beforeAll(async () => {
     jest.useRealTimers();
-    restoreTriggerRowsReconcileRecords = await setTriggerRowsReconcilesRecorded(
-      { reconciles: ['WORKFLOW'], isRecorded: true },
-    );
 
     const {
       data: { createOneObject },
@@ -203,7 +198,6 @@ describe('workflows dispatched from their trigger rows (e2e)', () => {
 
   afterAll(async () => {
     await waitForAllJobsToFinish();
-    await restoreTriggerRowsReconcileRecords();
 
     if (coreWorkflowIds.length > 0) {
       await deleteCoreWorkflows({ coreWorkflowIds });

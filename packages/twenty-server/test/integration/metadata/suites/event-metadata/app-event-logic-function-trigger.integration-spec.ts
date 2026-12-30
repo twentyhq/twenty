@@ -141,18 +141,20 @@ describe('logic functions triggered by an app event (e2e)', () => {
     await markerServer.close();
   }, 120000);
 
-  it('stores the trigger on the logic function', async () => {
-    const [logicFunction] = await globalThis.testDataSource.query(
-      `SELECT "appEventTriggerSettings", "databaseEventTriggerSettings" FROM core."logicFunction" WHERE "universalIdentifier" = $1`,
+  it('stores the trigger as a row of the logic function', async () => {
+    const triggerRows = await globalThis.testDataSource.query(
+      `SELECT "trigger".type, "trigger".settings FROM core."trigger" "trigger"
+       JOIN core."logicFunction" "logicFunction" ON "logicFunction".id = "trigger"."logicFunctionId"
+       WHERE "logicFunction"."universalIdentifier" = $1`,
       [ON_MESSAGE_ADDED_FUNCTION_ID],
     );
 
-    expect(logicFunction).toEqual({
-      appEventTriggerSettings: {
-        eventUniversalIdentifier: MESSAGE_ADDED_EVENT_ID,
+    expect(triggerRows).toEqual([
+      {
+        type: 'APP_EVENT',
+        settings: { eventUniversalIdentifier: MESSAGE_ADDED_EVENT_ID },
       },
-      databaseEventTriggerSettings: null,
-    });
+    ]);
   });
 
   it('runs the logic function with the occurrence when the event is emitted', async () => {

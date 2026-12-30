@@ -14,9 +14,11 @@ const buildFollowableAppEvent = (
 
 const compute = (
   appEvent: Parameters<typeof computeAppEventSettingsOrThrow>[0]['appEvent'],
+  options: Partial<Parameters<typeof computeAppEventSettingsOrThrow>[0]> = {},
 ) =>
   computeAppEventSettingsOrThrow({
     appEvent,
+    isConnectedAccountRequired: true,
     followableAppEvents: [
       buildFollowableAppEvent('app-wide-event'),
       buildFollowableAppEvent('account-event', [
@@ -24,6 +26,7 @@ const compute = (
       ]),
       buildFollowableAppEvent('event-without-usable-account', []),
     ],
+    ...options,
   });
 
 describe('computeAppEventSettingsOrThrow', () => {
@@ -45,6 +48,30 @@ describe('computeAppEventSettingsOrThrow', () => {
       connectedAccountId: 'usable-account',
       conditionTree: expect.objectContaining({ type: expect.any(String) }),
     });
+  });
+
+  it('should follow every account when none has to be named', () => {
+    expect(
+      compute(
+        { eventUniversalIdentifier: 'account-event' },
+        { isConnectedAccountRequired: false },
+      ),
+    ).toEqual({ eventUniversalIdentifier: 'account-event' });
+  });
+
+  it('should keep a stored account the caller cannot use, but not switch to it', () => {
+    const appEvent = {
+      eventUniversalIdentifier: 'account-event',
+      connectedAccountId: 'account-of-someone-else',
+    };
+
+    expect(compute(appEvent, { storedSettings: appEvent })).toEqual(appEvent);
+    expect(() =>
+      compute(appEvent, {
+        storedSettings: { eventUniversalIdentifier: 'account-event' },
+        isConnectedAccountRequired: false,
+      }),
+    ).toThrow('needs the connectedAccountId');
   });
 
   it.each([

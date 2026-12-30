@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-shared/utils';
 import { type FindOptionsWhere } from 'typeorm';
 
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
@@ -8,8 +9,9 @@ export const buildConnectedAccountUsableByCallerWhere = ({
   userWorkspaceId,
 }: {
   baseWhere: FindOptionsWhere<ConnectedAccountEntity>;
-  userWorkspaceId: string;
+  userWorkspaceId: string | undefined;
 }): FindOptionsWhere<ConnectedAccountEntity>[] => [
   { ...baseWhere, scope: 'WORKSPACE' },
-  { ...baseWhere, userWorkspaceId },
+  // An undefined condition would match the accounts of every member
+  ...(isDefined(userWorkspaceId) ? [{ ...baseWhere, userWorkspaceId }] : []),
 ];

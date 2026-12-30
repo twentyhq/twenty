@@ -1,11 +1,10 @@
-import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { isNonEmptyString } from '@sniptt/guards';
+import { isDefined } from 'twenty-shared/utils';
 import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
-import { Heading, Text } from 'twenty-ui/primitives/typography';
-import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatDraftIntroAvatars } from '@/ai-chat/composer/components/AiChatDraftIntroAvatars';
+import { AiChatDraftIntroChannelLine } from '@/ai-chat/composer/components/AiChatDraftIntroChannelLine';
+import { AiChatDraftIntroLayout } from '@/ai-chat/composer/components/AiChatDraftIntroLayout';
 import { useAiChatDraftParticipants } from '@/ai-chat/composer/hooks/useAiChatDraftParticipants';
 import { formatAiChatParticipantNames } from '@/ai-chat/composer/utils/formatAiChatParticipantNames';
 import { getAiChatDraftIntroStatus } from '@/ai-chat/composer/utils/getAiChatDraftIntroStatus';
@@ -14,25 +13,10 @@ import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantPro
 import { onlineWorkspaceMemberIdsState } from '@/tab-presence/states/onlineWorkspaceMemberIdsState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
-const StyledIntro = styled.div`
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  gap: ${themeCssVariables.spacing[4]};
-  text-align: center;
-`;
-
-const StyledNames = styled.div`
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  gap: ${themeCssVariables.spacing[1]};
-`;
-
 export const AiChatDraftIntro = () => {
   const { i18n } = useLingui();
   const { displayName: assistantDisplayName } = useAiChatAssistantProfile();
-  const { isAssistantParticipant, workspaceMembers } =
+  const { channel, isAssistantParticipant, workspaceMembers } =
     useAiChatDraftParticipants();
   const onlineWorkspaceMemberIds = useAtomStateValue(
     onlineWorkspaceMemberIdsState,
@@ -55,14 +39,12 @@ export const AiChatDraftIntro = () => {
     .join(' · ');
 
   return (
-    <StyledIntro>
-      <AiChatDraftIntroAvatars />
-      <StyledNames>
-        <Heading level={2} size="lg">
-          {title}
-        </Heading>
-        {isNonEmptyString(status) && <Text color="tertiary">{status}</Text>}
-      </StyledNames>
-    </StyledIntro>
+    <AiChatDraftIntroLayout
+      visual={<AiChatDraftIntroAvatars />}
+      title={title}
+      status={status}
+    >
+      {isDefined(channel) && <AiChatDraftIntroChannelLine channel={channel} />}
+    </AiChatDraftIntroLayout>
   );
 };

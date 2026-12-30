@@ -4,6 +4,7 @@ import { SidePanelCoreAgentFiltersPage } from '@/object-core/agents/components/S
 import { SidePanelCoreAgentTestPage } from '@/object-core/agents/components/SidePanelCoreAgentTestPage';
 import { SidePanelCoreAgentPermissionsPage } from '@/object-core/agents/components/SidePanelCoreAgentPermissionsPage';
 import { SidePanelCoreAgentTriggerPage } from '@/object-core/agents/components/SidePanelCoreAgentTriggerPage';
+import { SidePanelCoreLogicFunctionTestPage } from '@/object-core/logic-functions/components/SidePanelCoreLogicFunctionTestPage';
 import { SidePanelCoreAgentTriggerTypePage } from '@/object-core/agents/components/SidePanelCoreAgentTriggerTypePage';
 import { SidePanelCoreWorkflowSettingsPage } from '@/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage';
 import { SidePanelCoreWorkflowFiltersPage } from '@/object-core/workflows/components/SidePanelCoreWorkflowFiltersPage';
@@ -144,6 +145,10 @@ export const SIDE_PANEL_PAGES_CONFIG = new Map<
   [SidePanelPages.AgentCoreDataAccess, <SidePanelCoreAgentPermissionsPage />],
   [SidePanelPages.AgentCoreTest, <SidePanelCoreAgentTestPage />],
   [SidePanelPages.WorkflowSettings, <SidePanelCoreWorkflowSettingsPage />],
+  [
+    SidePanelPages.LogicFunctionCoreTest,
+    <SidePanelCoreLogicFunctionTestPage />,
+  ],
   [SidePanelPages.WorkflowVersions, <SidePanelCoreWorkflowVersionsPage />],
   [SidePanelPages.WorkflowVersion, <SidePanelCoreWorkflowVersionPage />],
   [SidePanelPages.ShareRecord, <SidePanelShareRecordPage />],

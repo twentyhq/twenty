@@ -3,6 +3,7 @@ import { type LogicFunctionManifest } from 'twenty-shared/application';
 import { fromLogicFunctionManifestToUniversalFlatLogicFunction } from 'src/engine/core-modules/application/application-manifest/converters/from-logic-function-manifest-to-universal-flat-logic-function.util';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { CONNECTION_FLOW_LOGIC_FUNCTION_TIMEOUT_SECONDS } from 'src/engine/core-modules/application/connection-provider/constants/connection-flow-logic-function-timeout-seconds.constant';
+import { LEGACY_LOGIC_FUNCTION_TRIGGER_SETTINGS } from 'src/engine/metadata-modules/logic-function/constants/legacy-logic-function-trigger-settings.constant';
 import { LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 
 describe('fromLogicFunctionManifestToUniversalFlatLogicFunction', () => {
@@ -135,48 +136,16 @@ describe('fromLogicFunctionManifestToUniversalFlatLogicFunction', () => {
     expect(result.name).toBe('myHandler');
   });
 
-  it('stores an app event trigger and no database event trigger', () => {
+  it('leaves the triggers of the definition to their own rows', () => {
     const result = convert({
       logicFunctionManifest: buildLogicFunctionManifest({
-        eventTriggerSettings: {
-          on: 'appEvent',
-          eventUniversalIdentifier: '9b2c1d3e-4f5a-4b6c-8d7e-0f1a2b3c4d5e',
-        },
-      }),
-      applicationSourceType: ApplicationRegistrationSourceType.LOCAL,
-    });
-
-    expect(result).toEqual(
-      expect.objectContaining({
-        appEventTriggerSettings: {
-          eventUniversalIdentifier: '9b2c1d3e-4f5a-4b6c-8d7e-0f1a2b3c4d5e',
-        },
-        databaseEventTriggerSettings: null,
-      }),
-    );
-  });
-
-  it('stores a database event trigger and no app event trigger', () => {
-    const result = convert({
-      logicFunctionManifest: buildLogicFunctionManifest({
+        cronTriggerSettings: { pattern: '0 9 * * 1' },
         databaseEventTriggerSettings: { eventName: 'company.created' },
       }),
       applicationSourceType: ApplicationRegistrationSourceType.LOCAL,
     });
 
-    expect(result.appEventTriggerSettings).toBeNull();
-    expect(result.databaseEventTriggerSettings).toEqual(
-      expect.objectContaining({ eventName: 'company.created' }),
-    );
-  });
-
-  it('stores no event trigger when the manifest declares none', () => {
-    const result = convert({
-      applicationSourceType: ApplicationRegistrationSourceType.LOCAL,
-    });
-
-    expect(result.appEventTriggerSettings).toBeNull();
-    expect(result.databaseEventTriggerSettings).toBeNull();
+    expect(result).toMatchObject(LEGACY_LOGIC_FUNCTION_TRIGGER_SETTINGS);
   });
 
   it('stores the declaration order of workflow action inputs, which jsonb does not keep', () => {

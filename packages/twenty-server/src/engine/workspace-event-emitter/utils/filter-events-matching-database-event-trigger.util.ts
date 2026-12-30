@@ -1,4 +1,3 @@
-import { isNonEmptyString } from '@sniptt/guards';
 import {
   FieldMetadataType,
   RelationType,
@@ -7,13 +6,14 @@ import {
   type StoredExpressionTree,
   type ValidationRuleEvaluationResult,
 } from 'twenty-shared/types';
-import { EXPRESSION_EVENT_VARIABLE_NAME } from 'twenty-shared/constants';
+import {
+  DATABASE_EVENT_TRIGGER_CONDITION_COMPILE_OPTIONS,
+  EXPRESSION_EVENT_VARIABLE_NAME,
+} from 'twenty-shared/constants';
 import { parseStoredExpressionTree } from 'twenty-shared/expression';
 import {
-  compileValidationRuleExpression,
   compileValidationRuleExpressionNode,
   computeRelationGqlFieldJoinColumnName,
-  createValidationRuleEvaluator,
   createValidationRuleExpressionNodeEvaluator,
   getExpressionPreviousValueFieldPath,
   getValidationRuleRecordsFromDatabaseEvent,
@@ -22,7 +22,6 @@ import {
 
 import type { ObjectRecordEvent } from 'twenty-shared/database-events';
 
-import { DATABASE_EVENT_TRIGGER_CONDITION_COMPILE_OPTIONS } from 'src/engine/workspace-event-emitter/constants/database-event-trigger-condition-compile-options.constant';
 import { type DatabaseEventConditionRelation } from 'src/engine/workspace-event-emitter/types/database-event-condition-relation.type';
 import { type FindDatabaseEventRelatedRecords } from 'src/engine/workspace-event-emitter/types/find-database-event-related-records.type';
 import { filterEventsByUpdatedFields } from 'src/engine/workspace-event-emitter/utils/filter-events-by-updated-fields.util';
@@ -186,21 +185,6 @@ const buildTreeConditionEvaluator = ({
   };
 };
 
-// TODO(@FelixMalfait): drop once every trigger condition is stored as a tree
-const buildTextConditionEvaluator = ({
-  condition,
-  fields,
-}: {
-  condition: string;
-  fields: ExpressionFieldDescriptor[];
-}): ConditionEvaluator => ({
-  compilation: compileValidationRuleExpression({
-    expression: condition,
-    fields,
-  }),
-  evaluate: createValidationRuleEvaluator({ expression: condition, fields }),
-});
-
 // A condition that fails to evaluate matches nothing, and the caller logs why
 export const filterEventsMatchingDatabaseEventTrigger = async <
   TEvent extends ObjectRecordEvent,
@@ -208,7 +192,6 @@ export const filterEventsMatchingDatabaseEventTrigger = async <
   events,
   eventName,
   watchedFields,
-  condition: storedCondition,
   conditionTree,
   fields,
   findRelatedRecords,
@@ -216,7 +199,6 @@ export const filterEventsMatchingDatabaseEventTrigger = async <
   events: TEvent[];
   eventName: string;
   watchedFields?: string[];
-  condition?: string;
   conditionTree?: StoredExpressionTree;
   fields: ExpressionFieldDescriptor[];
   findRelatedRecords?: FindDatabaseEventRelatedRecords;
@@ -227,13 +209,14 @@ export const filterEventsMatchingDatabaseEventTrigger = async <
     watchedFields,
   });
 
-  if (!isDefined(conditionTree) && !isNonEmptyString(storedCondition)) {
+  if (!isDefined(conditionTree)) {
     return { events: eventsWithWatchedFields };
   }
 
-  const { compilation, evaluate } = isDefined(conditionTree)
-    ? buildTreeConditionEvaluator({ conditionTree, fields })
-    : buildTextConditionEvaluator({ condition: storedCondition ?? '', fields });
+  const { compilation, evaluate } = buildTreeConditionEvaluator({
+    conditionTree,
+    fields,
+  });
 
   if (!compilation.isValid) {
     return { events: [], conditionErrorMessage: compilation.errorMessage };

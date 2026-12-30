@@ -26,6 +26,7 @@ import { JWT_SUPPORTED_VERIFY_ALGORITHMS } from 'src/engine/core-modules/jwt/con
 import { JwtWrapperService } from 'src/engine/core-modules/jwt/services/jwt-wrapper.service';
 import { type FlatUserWorkspace } from 'src/engine/core-modules/user-workspace/types/flat-user-workspace.type';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
+import { assertUserWorkspaceIsNotSuspendedOrThrow } from 'src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { fromWorkspaceEntityToFlat } from 'src/engine/core-modules/workspace/utils/from-workspace-entity-to-flat.util';
 import { isWorkspaceDeletionRequestPending } from 'src/engine/core-modules/workspace/utils/is-workspace-deletion-request-pending.util';
@@ -244,6 +245,12 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
       return null;
     }
 
+    // The front signs out on UNAUTHENTICATED only
+    assertUserWorkspaceIsNotSuspendedOrThrow({
+      userWorkspace,
+      exceptionCode: AuthExceptionCode.UNAUTHENTICATED,
+    });
+
     return { user, userWorkspace };
   }
 
@@ -308,7 +315,14 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
       const { message, exceptionCode, userFriendlyMessage } =
         IMPERSONATION_DENIAL_BY_REASON[authorizationResult.reason];
 
-      throw new AuthException(message, exceptionCode, { userFriendlyMessage });
+      // The front only leaves a session that is no longer valid on UNAUTHENTICATED
+      throw new AuthException(
+        message,
+        authorizationResult.reason === 'MEMBER_SUSPENDED'
+          ? AuthExceptionCode.UNAUTHENTICATED
+          : exceptionCode,
+        { userFriendlyMessage },
+      );
     }
 
     return {
