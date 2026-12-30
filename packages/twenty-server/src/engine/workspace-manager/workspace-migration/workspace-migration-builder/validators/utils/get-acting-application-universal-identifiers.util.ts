@@ -10,7 +10,7 @@ export const getActingApplicationUniversalIdentifiers = ({
   flatApplicationMaps,
 }: {
   authContext: WorkspaceAuthContext;
-  flatApplicationMaps: FlatApplicationCacheMaps;
+  flatApplicationMaps: Pick<FlatApplicationCacheMaps, 'byId'>;
 }): string[] =>
   [
     getAuthContextApplication(authContext)?.id,

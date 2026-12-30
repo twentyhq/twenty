@@ -14,7 +14,6 @@ import { type FlatEntityValidationError } from 'src/engine/workspace-manager/wor
 import { type WorkspaceMigrationValidationBuildOptions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-builder-options.type';
 import { getActingApplicationUniversalIdentifiers } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-acting-application-universal-identifiers.util';
 
-// Invariant: an application may never edit its own grant, whatever role flag it holds.
 export const getApplicationEditingOwnGrantErrors = ({
   flatRole,
   flatRoleTargetMaps,
@@ -38,10 +37,12 @@ export const getApplicationEditingOwnGrantErrors = ({
     return [];
   }
 
-  const isActingAsGrantedApplication = getActingApplicationUniversalIdentifiers({
-    authContext,
-    flatApplicationMaps,
-  }).includes(grantedApplicationUniversalIdentifier);
+  const isActingAsGrantedApplication = getActingApplicationUniversalIdentifiers(
+    {
+      authContext,
+      flatApplicationMaps,
+    },
+  ).includes(grantedApplicationUniversalIdentifier);
 
   if (!isActingAsGrantedApplication) {
     return [];

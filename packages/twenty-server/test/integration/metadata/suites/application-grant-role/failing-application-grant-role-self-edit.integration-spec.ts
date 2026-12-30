@@ -43,8 +43,7 @@ type TestContext = {
   attempt: (setup: TestSetup) => Promise<{ errors: BaseGraphQLError[] }>;
 };
 
-// upsertPermissionFlags is the surface the grant-edit feature left open; the
-// others already go through assertCanEditRoleOrThrow and are here for regression.
+// upsertPermissionFlags was the open surface; the rest are regression cover.
 const testCases: EachTestingContext<TestContext>[] = [
   {
     title: 'upsertPermissionFlags',
@@ -140,9 +139,7 @@ describe('An application editing its own grant through its own token should fail
       expectToFail: false,
     });
 
-    // A session-bound admin application token: a user session, so it clears the
-    // ROLES-gated write policy a bare application token never would, yet it is
-    // still acting for the app and must be refused all the same.
+    // Session-bound admin token: a user session (clears the ROLES write policy) still acting for the app.
     const { applicationAccessToken } =
       await generateAppleAdminApplicationTokenPair({ applicationId });
 
