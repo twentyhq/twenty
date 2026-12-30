@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { WorkspaceIteratorModule } from 'src/database/commands/command-runners/workspace-iterator.module';
+import { AddShareWorkflowCommandMenuItemCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798641084232-add-share-workflow-command-menu-item.command';
 import { AddWorkflowSettingsCommandMenuItemCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798633216257-add-workflow-settings-command-menu-item.command';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
@@ -11,6 +12,9 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     WorkspaceIteratorModule,
     WorkspaceMigrationModule,
   ],
-  providers: [AddWorkflowSettingsCommandMenuItemCommand],
+  providers: [
+    AddWorkflowSettingsCommandMenuItemCommand,
+    AddShareWorkflowCommandMenuItemCommand,
+  ],
 })
 export class V2_78_UpgradeVersionCommandModule {}

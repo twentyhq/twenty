@@ -9,6 +9,7 @@ import { AVATAR_URL_MOCK, ComponentDecorator } from 'twenty-ui/testing';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
+import { RECORD_SHARE_ACCESS_LEVELS } from '@/object-record/record-sharing/constants/RecordShareAccessLevels';
 import { SidePanelShareRecordContent } from '@/side-panel/pages/share-record/components/SidePanelShareRecordContent';
 import {
   RecordShareAccessLevel,
@@ -149,6 +150,11 @@ const meta: Meta<typeof SidePanelShareRecordContent> = {
   args: {
     recordUrl: 'https://example.com/chat/shared-chat',
     objectLabelPlural: 'Inbox threads',
+    description:
+      "People you add get this record even if their role can't access Inbox threads. Field permissions still apply.",
+    readOnlyDescription:
+      'Only the creator of this record and people with full access to it can change who has access.',
+    accessLevels: RECORD_SHARE_ACCESS_LEVELS,
     sharingState: {
       sharing: SHARING,
       loading: false,
@@ -342,6 +348,9 @@ export const ChangeAccessWithoutMovingRecipients: Story = {
       <SidePanelShareRecordContent
         recordUrl={args.recordUrl}
         objectLabelPlural={args.objectLabelPlural}
+        description={args.description}
+        readOnlyDescription={args.readOnlyDescription}
+        accessLevels={args.accessLevels}
         sharingState={{
           ...args.sharingState,
           sharing,

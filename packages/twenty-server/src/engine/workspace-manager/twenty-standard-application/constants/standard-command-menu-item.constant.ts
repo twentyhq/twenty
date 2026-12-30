@@ -636,6 +636,26 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     engineComponentKey: EngineComponentKey.SEE_SETTINGS_WORKFLOW,
     hotKeys: null,
   },
+  shareWorkflow: {
+    universalIdentifier: 'af95cfb1-d556-4a66-bf65-fd028edaab34',
+    label: i18nLabel(
+      msg({ message: `Share Workflow`, context: 'commandMenuItem.label' }),
+    ),
+    icon: 'IconShare',
+    isPinned: false,
+    position: 31,
+    shortLabel: i18nLabel(
+      msg({ message: `Share`, context: 'commandMenuItem.shortLabel' }),
+    ),
+    availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
+    conditionalAvailabilityExpression:
+      'numberOfSelectedRecords == 1 and featureFlags.IS_METADATA_SHARING_ENABLED and noneDefined(selectedRecords, "deletedAt")',
+    availabilityObjectMetadataUniversalIdentifier: null,
+    availabilityNativePageKey: 'workflows',
+    frontComponentUniversalIdentifier: null,
+    engineComponentKey: EngineComponentKey.SHARE_WORKFLOW,
+    hotKeys: null,
+  },
   seeAllWorkflowRuns: {
     universalIdentifier: 'b7a3c1de-58f4-4e0b-8d26-94c5e17f3a60',
     label: i18nLabel(

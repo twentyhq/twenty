@@ -389,6 +389,10 @@ export class MetadataSharingService {
     ]);
 
     return {
+      roles: Object.values(flatRoleMaps.byUniversalIdentifier)
+        .filter(isDefined)
+        .filter(({ canBeAssignedToUsers }) => canBeAssignedToUsers)
+        .map(({ id, label }) => ({ id, label })),
       shares: buildMetadataShares({
         metadataName: metadata.metadataName,
         flatRolePermissionFlags,

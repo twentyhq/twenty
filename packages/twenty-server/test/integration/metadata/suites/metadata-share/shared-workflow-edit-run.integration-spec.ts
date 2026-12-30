@@ -14,6 +14,7 @@ import {
 import { createManualCoreWorkflowDraft } from 'test/integration/graphql/suites/workflow/utils/create-manual-core-workflow-draft.util';
 import { findCoreWorkflowById } from 'test/integration/graphql/suites/workflow/utils/find-core-workflow-by-id.util';
 import { updateCoreWorkflowIsPrivate } from 'test/integration/graphql/suites/workflow/utils/update-core-workflow-is-private.util';
+import { currentUser } from 'test/integration/graphql/suites/user-session/utils/current-user.util';
 import { arrangeMemberWithPermissionFlags } from 'test/integration/graphql/utils/arrange-member-with-permission-flags.util';
 import { findCommandMenuItems } from 'test/integration/metadata/suites/command-menu-item/utils/find-command-menu-items.util';
 import { shareWorkflowWithMember } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow-with-member.util';
@@ -230,6 +231,21 @@ describe('Editing and running a private workflow shared with a member', () => {
     afterAll(async () => {
       await deleteCoreWorkflows({ coreWorkflowIds: [workflow.coreWorkflowId] });
       await cleanupGrantee();
+    });
+
+    it('tells the grantee which workflow actions they can use', async () => {
+      await shareAs(MetadataShareAccessLevel.VIEWER);
+
+      const { data } = await currentUser({
+        token: granteeToken,
+        gqlFields: 'currentUserWorkspace { permissionFlags }',
+        expectToFail: false,
+      });
+      const permissionFlags =
+        data.currentUser.currentUserWorkspace?.permissionFlags;
+
+      expect(permissionFlags).toContain('WORKFLOW_READ');
+      expect(permissionFlags).not.toContain('WORKFLOW_RUN');
     });
 
     it('lets a viewer open it, not run or edit it', async () => {

@@ -8,16 +8,17 @@ import { ListItem } from 'twenty-ui/primitives/navigation';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { RecordSharingAccessLevelOptions } from '@/object-record/record-sharing/components/RecordSharingAccessLevelOptions';
-import { type useRecordSharing } from '@/object-record/record-sharing/hooks/useRecordSharing';
-import { getRecordShareAccessLevelLabel } from '@/object-record/record-sharing/utils/getRecordShareAccessLevelLabel';
+import { type Sharing } from '@/object-record/record-sharing/types/Sharing';
+import { type SharingAccessLevels } from '@/object-record/record-sharing/types/SharingAccessLevels';
+import { type SharingState } from '@/object-record/record-sharing/types/SharingState';
 import { getRecordShareRoleAccessNote } from '@/object-record/record-sharing/utils/getRecordShareRoleAccessNote';
+import { getSharingAccessLevelLabel } from '@/object-record/record-sharing/utils/getSharingAccessLevelLabel';
 import { type PartialWorkspaceMember } from '@/settings/roles/types/RoleWithPartialMembers';
 import { SidePanelShareRecordDropdownItem } from '@/side-panel/pages/share-record/components/SidePanelShareRecordDropdownItem';
 import { ListItemIconContainer } from '@/ui/navigation/list-item/components/ListItemIconContainer';
 import {
   RecordSharePrincipalType,
   RecordShareRowCause,
-  type RecordSharingFieldsFragment,
 } from '~/generated-metadata/graphql';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
@@ -28,18 +29,20 @@ const StyledRoleAccessNote = styled.div`
     ${themeCssVariables.spacing[8]};
 `;
 
-type SidePanelShareRecordRecipientProps = {
-  share: RecordSharingFieldsFragment['shares'][number];
+type SidePanelShareRecordRecipientProps<TAccessLevel extends string> = {
+  accessLevels: SharingAccessLevels<TAccessLevel>;
+  share: Sharing<TAccessLevel>['shares'][number];
   label: string;
   member: PartialWorkspaceMember | undefined;
-  roles: RecordSharingFieldsFragment['roles'];
+  roles: Sharing<TAccessLevel>['roles'];
   objectLabelPlural: string;
   isSaving: boolean;
-  setShare: ReturnType<typeof useRecordSharing>['setShare'];
-  removeShare: ReturnType<typeof useRecordSharing>['removeShare'];
+  setShare: SharingState<TAccessLevel>['setShare'];
+  removeShare: SharingState<TAccessLevel>['removeShare'];
 };
 
-export const SidePanelShareRecordRecipient = ({
+export const SidePanelShareRecordRecipient = <TAccessLevel extends string>({
+  accessLevels,
   share,
   label,
   member,
@@ -48,7 +51,7 @@ export const SidePanelShareRecordRecipient = ({
   isSaving,
   setShare,
   removeShare,
-}: SidePanelShareRecordRecipientProps) => {
+}: SidePanelShareRecordRecipientProps<TAccessLevel>) => {
   const { t } = useLingui();
   const theme = useTheme();
   const isRole = share.principalType === RecordSharePrincipalType.ROLE;
@@ -101,10 +104,14 @@ export const SidePanelShareRecordRecipient = ({
         label={label}
         Icon={Icon}
         LeftComponent={avatar}
-        description={getRecordShareAccessLevelLabel(share.accessLevel)}
+        description={getSharingAccessLevelLabel({
+          accessLevels,
+          value: share.accessLevel,
+        })}
         disabled={isSaving}
       >
         <RecordSharingAccessLevelOptions
+          options={accessLevels.options}
           value={share.accessLevel}
           onChange={(accessLevel) => {
             void setShare({ principal, accessLevel });

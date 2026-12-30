@@ -2741,6 +2741,7 @@ export enum EngineComponentKey {
   SEND_MESSAGE_CAMPAIGN = 'SEND_MESSAGE_CAMPAIGN',
   SEND_MESSAGE_CAMPAIGN_TEST = 'SEND_MESSAGE_CAMPAIGN_TEST',
   SHARE_RECORD = 'SHARE_RECORD',
+  SHARE_WORKFLOW = 'SHARE_WORKFLOW',
   SNOOZE_AI_CHAT = 'SNOOZE_AI_CHAT',
   STOP_WORKFLOW_RUN = 'STOP_WORKFLOW_RUN',
   SUBSCRIBE_TO_AI_CHAT = 'SUBSCRIBE_TO_AI_CHAT',
@@ -4049,7 +4050,14 @@ export type MetadataShareDto = {
 
 export type MetadataSharingDto = {
   __typename?: 'MetadataSharingDTO';
+  roles: Array<MetadataSharingRoleDto>;
   shares: Array<MetadataShareDto>;
+};
+
+export type MetadataSharingRoleDto = {
+  __typename?: 'MetadataSharingRoleDTO';
+  id: Scalars['UUID']['output'];
+  label: Scalars['String']['output'];
 };
 
 export type MetadataTranslation = {
