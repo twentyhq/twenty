@@ -4034,8 +4034,15 @@ export enum MetadataEventAction {
   UPDATED = 'UPDATED'
 }
 
+export enum MetadataShareAccessLevel {
+  EDITOR = 'EDITOR',
+  RUNNER = 'RUNNER',
+  VIEWER = 'VIEWER'
+}
+
 export type MetadataShareDto = {
   __typename?: 'MetadataShareDTO';
+  accessLevel: MetadataShareAccessLevel;
   id: Scalars['ID']['output'];
   principalId: Scalars['UUID']['output'];
   principalType: RecordSharePrincipalType;
@@ -5593,6 +5600,7 @@ export type MutationSetInboxAttentionPreferencesArgs = {
 
 
 export type MutationSetMetadataShareArgs = {
+  accessLevel: MetadataShareAccessLevel;
   metadata: ShareableMetadataInput;
   principal: RecordSharePrincipalInput;
 };

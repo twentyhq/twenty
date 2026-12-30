@@ -304,7 +304,7 @@ msgstr "{0, plural, one {# разрешение на уровне записи} 
 #. placeholder {0}: installRequests.length
 #: src/pages/settings/applications/SettingsApplications.tsx
 msgid "{0, plural, one {# request} other {# requests}}"
-msgstr ""
+msgstr "{0, plural, one {# запрос} few {# запроса} many {# запросов} other {# запроса}}"
 
 #. js-lingui-id: zHa4lw
 #. placeholder {0}: parts.length
@@ -751,7 +751,7 @@ msgstr "{applicationsCount} платных приложений"
 #. js-lingui-id: PYLkQz
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
 msgid "{appName} installed"
-msgstr ""
+msgstr "{appName} установлено"
 
 #. js-lingui-id: ST9xGf
 #: src/pages/settings/accounts/SettingsApplicationPreferencesDetail.tsx
@@ -2245,7 +2245,7 @@ msgid "A recorder will join when the meeting starts."
 msgstr "Запись начнется, когда начнется встреча."
 
 #. js-lingui-id: fdM8v5
-#: src/modules/settings/developers/validation-schemas/webhookFormSchema.ts
+#: src/modules/webhooks/validation-schemas/webhookFormSchema.ts
 msgid "A role is required"
 msgstr "Требуется роль"
 
@@ -2357,7 +2357,7 @@ msgstr "Акцентный цвет"
 #. js-lingui-id: g3UF2V
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
 msgid "Accept"
-msgstr ""
+msgstr "Принять"
 
 #. js-lingui-id: nJJAYH
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
@@ -2732,6 +2732,11 @@ msgstr "Добавить триггер"
 msgid "Add a video conferencing link"
 msgstr "Добавить ссылку для видеоконференции"
 
+#. js-lingui-id: nL9iOu
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "Add a Webhook"
+msgstr "Добавить вебхук"
+
 #. js-lingui-id: 9ZokcY
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
 msgid "Add a Workflow"
@@ -2924,7 +2929,7 @@ msgstr "Добавить файл"
 #: src/modules/ai-chat/composer/components/AiChatAddMenu.tsx
 #: src/modules/ai-chat/composer/components/AiChatAddMenu.tsx
 msgid "Add files, records, skills or tools"
-msgstr ""
+msgstr "Добавить файлы, записи, навыки или инструменты"
 
 #. js-lingui-id: vCSBPD
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelCreateRootFilterButton.tsx
@@ -3344,6 +3349,11 @@ msgstr "Добавьте первого агента"
 msgid "Add your first Function"
 msgstr "Добавьте свою первую функцию"
 
+#. js-lingui-id: 6K22l4
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "Add your first Webhook"
+msgstr "Добавить первый вебхук"
+
 #. js-lingui-id: fcbR/4
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
 msgid "Add your first Workflow"
@@ -3654,12 +3664,12 @@ msgstr "Агенты"
 #. js-lingui-id: pF5hLP
 #: src/modules/triggers/constants/AgentTriggerTargetDefinition.ts
 msgid "Agents can't answer HTTP requests"
-msgstr ""
+msgstr "Агенты не могут отвечать на HTTP-запросы"
 
 #. js-lingui-id: SzpZO6
 #: src/modules/triggers/constants/AgentTriggerTargetDefinition.ts
 msgid "Agents need a specific object and event"
-msgstr ""
+msgstr "Агентам необходимы определённые объект и событие"
 
 #. js-lingui-id: 3y9hVY
 #: src/modules/object-record/record-group/components/RecordGroupAggregateDropdown.tsx
@@ -3911,8 +3921,8 @@ msgstr "Выравнивание"
 #: src/modules/settings/billing/components/SettingsBillingLimitsFilterDropdown.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitsFilterDropdown.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitsFilterDropdown.tsx
-#: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
 #: src/modules/views/view-picker/components/ViewPickerDropdown.tsx
+#: src/modules/webhooks/components/WebhookEventsForm.tsx
 msgid "All"
 msgstr "Все"
 
@@ -3924,7 +3934,7 @@ msgstr "Все {objectLabelPlural}"
 #. js-lingui-id: Mxjwaz
 #: src/modules/triggers/components/TriggerAppEventForm.tsx
 msgid "All accounts"
-msgstr ""
+msgstr "Все аккаунты"
 
 #. js-lingui-id: cF7bEt
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
@@ -4049,7 +4059,7 @@ msgid "All messages"
 msgstr "Все сообщения"
 
 #. js-lingui-id: ypSiuQ
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 msgid "All Metadata"
 msgstr "Все метаданные"
 
@@ -4062,8 +4072,8 @@ msgid "All objects"
 msgstr "Все объекты"
 
 #. js-lingui-id: aFE/OW
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
 #: src/modules/settings/event-logs/components/EventLogFilters.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 msgid "All Objects"
 msgstr "Все объекты"
 
@@ -4083,6 +4093,11 @@ msgstr "Все разрешения"
 #: src/modules/settings/unsubscribers/components/filter-dropdown/SettingsUnsubscribersFilterDropdown.tsx
 msgid "All reasons"
 msgstr "Все причины"
+
+#. js-lingui-id: I5xeZa
+#: src/modules/object-core/webhooks/utils/getCoreWebhookEventsText.ts
+msgid "All record events"
+msgstr "Все события записи"
 
 #. js-lingui-id: RQWvR0
 #: src/modules/ai/permissions/components/AiPermissionsRecordAccessSection.tsx
@@ -4373,7 +4388,7 @@ msgstr "Сумма в микросах"
 #. js-lingui-id: 8arc24
 #: src/modules/applications/components/AuthorizeInstallRequest.tsx
 msgid "An admin declined your request to connect {appName}."
-msgstr ""
+msgstr "Администратор отклонил ваш запрос на подключение {appName}."
 
 #. js-lingui-id: cWvO4Z
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
@@ -4448,7 +4463,7 @@ msgstr "Произошла ошибка."
 #. js-lingui-id: 0oRqzh
 #: src/modules/triggers/hooks/useGetTriggerDescription.ts
 msgid "An event emitted by its app"
-msgstr ""
+msgstr "Событие, отправленное его приложением"
 
 #. js-lingui-id: RGEGJZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
@@ -4473,7 +4488,7 @@ msgstr "Объект «Счета», связанный с подписками 
 #. js-lingui-id: LDuFmO
 #: src/modules/triggers/hooks/useGetTriggerDescription.ts
 msgid "An object that no longer exists"
-msgstr ""
+msgstr "Объект, которого больше не существует"
 
 #. js-lingui-id: U+NKyj
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
@@ -4541,7 +4556,7 @@ msgstr "Любое поле {0}"
 #. js-lingui-id: mtxEEe
 #: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
 msgid "Any app"
-msgstr ""
+msgstr "Любое приложение"
 
 #. js-lingui-id: I8f+hC
 #: src/modules/views/components/AnyFieldSearchChip.tsx
@@ -4705,11 +4720,6 @@ msgstr "приложение"
 #: src/pages/settings/data-model/constants/SettingsObjectTableMetadata.ts
 msgid "App"
 msgstr "Приложение"
-
-#. js-lingui-id: MoTJs0
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "App access editing"
-msgstr "Редактирование доступа приложения"
 
 #. js-lingui-id: Y5ZsYw
 #: src/modules/settings/applications/components/SettingsApplicationsInstalledAppsSection.tsx
@@ -4993,7 +5003,7 @@ msgstr "Приложения, установленные в этом рабоч�
 #. js-lingui-id: TULpry
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
 msgid "Apps members asked to connect. Accepting one installs it for the workspace."
-msgstr ""
+msgstr "Приложения, которые участники запросили для подключения. Принятие запроса установит приложение для рабочего пространства."
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -5240,7 +5250,7 @@ msgstr "Попросить ИИ заполнить эту форму"
 #. js-lingui-id: BvMYtP
 #: src/modules/applications/components/AuthorizeInstallRequest.tsx
 msgid "Ask an admin"
-msgstr ""
+msgstr "Обратиться к администратору"
 
 #. js-lingui-id: IRCQfx
 #: src/modules/ai-chat/usage/components/AiChatQuotaLimitExhaustedMessage.tsx
@@ -5418,12 +5428,12 @@ msgid "At least one authentication method must be enabled"
 msgstr "Должен быть включен как минимум один метод аутентификации"
 
 #. js-lingui-id: bc0jgU
-#: src/modules/settings/developers/validation-schemas/webhookFormSchema.ts
+#: src/modules/webhooks/validation-schemas/webhookFormSchema.ts
 msgid "At least one complete operation is required"
 msgstr "Требуется как минимум одна завершённая операция"
 
 #. js-lingui-id: cm+jmT
-#: src/modules/settings/developers/validation-schemas/webhookFormSchema.ts
+#: src/modules/webhooks/validation-schemas/webhookFormSchema.ts
 msgid "At least one operation is required"
 msgstr "Требуется как минимум одна операция"
 
@@ -6681,7 +6691,7 @@ msgstr "Невозможно просмотреть ни в одной запи�
 #. js-lingui-id: bJoZ8f
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
 msgid "Can't run: nobody is set for it to run as"
-msgstr ""
+msgstr "Не удается запустить: не указан пользователь, от имени которого следует выполнить запуск"
 
 #. js-lingui-id: YXzPl1
 #: src/pages/settings/profile/SettingsTwoFactorAuthenticationMethod.tsx
@@ -9070,7 +9080,7 @@ msgid "Core"
 msgstr "Ядро"
 
 #. js-lingui-id: u9zl2y
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 msgid "Core Objects"
 msgstr "Основные объекты"
 
@@ -9134,7 +9144,7 @@ msgstr "Не удалось предложить"
 #. js-lingui-id: 9aT57j
 #: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
 msgid "Could not change who can see this workflow"
-msgstr ""
+msgstr "Не удалось изменить, кто может видеть этот рабочий процесс"
 
 #. js-lingui-id: T8ACay
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
@@ -9460,6 +9470,7 @@ msgid "create"
 msgstr "создать"
 
 #. js-lingui-id: hYgDIe
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemActions.ts
 #: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
@@ -9704,9 +9715,10 @@ msgstr "Создать событие как событие на весь ден
 msgid "Create view"
 msgstr "Создать представление"
 
-#. js-lingui-id: SiPp29
-#: src/pages/settings/developers/SettingsDevelopers.tsx
-msgid "Create webhook"
+#. js-lingui-id: dkAPxi
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "Create Webhook"
 msgstr "Создать Webhook"
 
 #. js-lingui-id: FdtSNC
@@ -9730,7 +9742,7 @@ msgstr "Создайте свое рабочее пространство"
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceDataExportSection.tsx
-#: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
+#: src/modules/webhooks/components/WebhookEventsForm.tsx
 #: src/pages/settings/admin-panel/SettingsAdminUserDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
@@ -10440,7 +10452,6 @@ msgstr "Ежедневно, хранится 30 дней"
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerDangerZone.tsx
 #: src/modules/settings/profile/constants/SettingsProfilePage.ts
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
@@ -10789,7 +10800,7 @@ msgstr "Решите, какие поля дополнительного адр�
 #. js-lingui-id: jbq7j2
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
 msgid "Decline"
-msgstr ""
+msgstr "Отклонить"
 
 #. js-lingui-id: NdfaZV
 #: src/modules/settings/components/SettingsCounter.tsx
@@ -10918,7 +10929,7 @@ msgstr "Отложено"
 #. js-lingui-id: 5IJNjO
 #: src/modules/triggers/components/TriggerCronSpreadField.tsx
 msgid "Delays the runs by a fixed time within this window, so that every workspace does not start at once"
-msgstr ""
+msgstr "Задерживает запуски на фиксированное время в пределах этого окна, чтобы все рабочие пространства не запускались одновременно"
 
 #. js-lingui-id: HNlEFZ
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -10932,6 +10943,7 @@ msgstr "удалить"
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhookContent.tsx
 #: src/modules/object-record/record-field-list/record-detail-section/relation/components/RecordDetailRelationRecordsListItem.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
@@ -10945,8 +10957,6 @@ msgstr "удалить"
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
 #: src/modules/settings/data-model/objects/components/SettingsObjectInactiveMenuDropDown.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
 #: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
 #: src/modules/settings/domains/components/SettingsCustomDomain.tsx
@@ -11004,7 +11014,12 @@ msgstr "Удалить {numberOfCoreAgents} агентов?"
 #. js-lingui-id: kt/xbb
 #: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
 msgid "Delete {numberOfCoreLogicFunctions} functions?"
-msgstr ""
+msgstr "Удалить {numberOfCoreLogicFunctions} функций?"
+
+#. js-lingui-id: Rhw/IF
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
+msgid "Delete {numberOfCoreWebhooks} webhooks?"
+msgstr "Удалить {numberOfCoreWebhooks} вебхуков?"
 
 #. js-lingui-id: DKQlby
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
@@ -11179,12 +11194,12 @@ msgstr "Удалить функцию?"
 #. js-lingui-id: JSfPXz
 #: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
 msgid "Delete functions"
-msgstr ""
+msgstr "Удалить функции"
 
 #. js-lingui-id: 8Z2FZq
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
 msgid "Delete Functions"
-msgstr ""
+msgstr "Удалить функции"
 
 #. js-lingui-id: k/RLDM
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
@@ -11333,11 +11348,6 @@ msgstr "Удалить эту роль и назначить новую роль
 msgid "Delete this rule?"
 msgstr "Удалить это правило?"
 
-#. js-lingui-id: KSOhjo
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
-msgid "Delete this webhook"
-msgstr "Удалить этот вебхук"
-
 #. js-lingui-id: jPvFKE
 #: src/modules/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod.tsx
 msgid "Delete Two-Factor Authentication Method"
@@ -11354,9 +11364,30 @@ msgid "Delete view"
 msgstr "Удалить представление"
 
 #. js-lingui-id: snMaH4
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
 msgid "Delete webhook"
 msgstr "Удалить вебхук"
+
+#. js-lingui-id: zdyslo
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+msgid "Delete Webhook"
+msgstr "Удалить вебхук"
+
+#. js-lingui-id: P2lres
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
+msgid "Delete webhook?"
+msgstr "Удалить вебхук?"
+
+#. js-lingui-id: aXeKxk
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
+msgid "Delete webhooks"
+msgstr "Удалить вебхуки"
+
+#. js-lingui-id: rkE8Pi
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+msgid "Delete Webhooks"
+msgstr "Удалить вебхуки"
 
 #. js-lingui-id: tWD0z0
 #: src/modules/side-panel/pages/page-layout/components/WidgetSettingsFooter.tsx
@@ -11406,7 +11437,7 @@ msgstr "Удалить всю вашу рабочую область"
 #: src/modules/object-record/record-group/components/RecordGroupRelationChip.tsx
 #: src/modules/object-record/record-index/hooks/useHandleToggleTrashColumnFilter.ts
 #: src/modules/object-record/record-show/utils/getRecordGroupByValueLabel.ts
-#: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
+#: src/modules/webhooks/components/WebhookEventsForm.tsx
 msgid "Deleted"
 msgstr "Удалено"
 
@@ -11517,6 +11548,8 @@ msgstr "Опишите, что вы хотите, чтобы сделал AI..."
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
 #: src/modules/logic-functions/components/tabs/LogicFunctionSettingsTab.tsx
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
+#: src/modules/object-core/webhooks/constants/CoreWebhookFilterFields.ts
+#: src/modules/object-core/webhooks/constants/CoreWebhookTableColumns.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentOverview.tsx
 #: src/modules/settings/applications/components/SettingsApplicationTableHeaderRow.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -11529,13 +11562,13 @@ msgstr "Опишите, что вы хотите, чтобы сделал AI..."
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 #: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
-#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsTable.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
 #: src/modules/validation-rules/constants/ValidationRuleFormDefinition.ts
+#: src/modules/webhooks/constants/WebhookFormDefinition.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
@@ -12406,7 +12439,7 @@ msgstr "Редактировать {objectLabel}"
 #. js-lingui-id: yD6PSA
 #: src/modules/triggers/components/TriggersSection.tsx
 msgid "Edit {triggerLabel}"
-msgstr ""
+msgstr "Редактировать {triggerLabel}"
 
 #. js-lingui-id: 9B436y
 #: src/pages/settings/accounts/SettingsAccountsEditImapSmtpCaldavConnection.tsx
@@ -12609,6 +12642,11 @@ msgstr "Редактор"
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
 msgid "Effort"
 msgstr "Уровень усилий"
+
+#. js-lingui-id: cb8OFP
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Egress proxy for all logic functions"
+msgstr "Исходящий прокси для всех логических функций"
 
 #. js-lingui-id: hpAStM
 #: src/modules/object-record/record-merge/utils/getPositionWordLabel.ts
@@ -13089,7 +13127,7 @@ msgstr "Конечная точка"
 
 #. js-lingui-id: T3juzf
 #: src/modules/log-console/constants/LogConsoleSources.tsx
-#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
+#: src/modules/webhooks/constants/WebhookFormDefinition.ts
 msgid "Endpoint URL"
 msgstr "URL-адрес конечной точки"
 
@@ -13198,7 +13236,7 @@ msgstr "Введите число от 1 до {QUERY_MAX_RECORDS_FROM_RELATION}"
 #. js-lingui-id: TzfKt6
 #: src/modules/triggers/components/TriggerRouteForm.tsx
 msgid "Enter a path"
-msgstr ""
+msgstr "Введите путь"
 
 #. js-lingui-id: 93ebCf
 #: src/modules/object-record/record-field/ui/form-types/components/FormUuidFieldInput.tsx
@@ -13275,7 +13313,7 @@ msgstr "Введите адреса электронной почты для с�
 #. js-lingui-id: 7YXnW/
 #: src/modules/triggers/components/TriggerCronSpreadField.tsx
 msgid "Enter between {minimum} and {maximum} minutes"
-msgstr ""
+msgstr "Введите от {minimum} до {maximum} минут"
 
 #. js-lingui-id: lcPZCR
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
@@ -13749,11 +13787,6 @@ msgstr "Ошибки"
 msgid "Escape"
 msgstr "Эскейп"
 
-#. js-lingui-id: JLxMta
-#: src/pages/settings/developers/SettingsDevelopers.tsx
-msgid "Establish Webhook endpoints for notifications on asynchronous events."
-msgstr "Создать конечные точки вебхука для уведомлений о асинхронных событиях."
-
 #. js-lingui-id: KBehd2
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "Estimate a probability"
@@ -13816,6 +13849,8 @@ msgid "Event visibility"
 msgstr "Видимость события"
 
 #. js-lingui-id: tst44n
+#: src/modules/object-core/webhooks/constants/CoreWebhookFilterFields.ts
+#: src/modules/object-core/webhooks/constants/CoreWebhookTableColumns.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringIssuesTable.tsx
 msgid "Events"
 msgstr "События"
@@ -14528,12 +14563,17 @@ msgstr "Не удалось создать рабочий процесс"
 #. js-lingui-id: TvR9zi
 #: src/modules/object-core/agents/hooks/useDeleteSelectedCoreAgents.ts
 msgid "Failed to delete {failedCount} of {selectedCount} agents"
-msgstr ""
+msgstr "Не удалось удалить {failedCount} из {selectedCount} агентов"
 
 #. js-lingui-id: uKruYw
 #: src/modules/object-core/logic-functions/hooks/useDeleteSelectedCoreLogicFunctions.ts
 msgid "Failed to delete {failedCount} of {selectedCount} functions"
-msgstr ""
+msgstr "Не удалось удалить {failedCount} из {selectedCount} функций"
+
+#. js-lingui-id: pxIyEj
+#: src/modules/object-core/webhooks/hooks/useDeleteSelectedCoreWebhooks.ts
+msgid "Failed to delete {failedCount} of {selectedCount} webhooks"
+msgstr "Не удалось удалить {failedCount} из {selectedCount} вебхуков"
 
 #. js-lingui-id: AXveCw
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -14711,7 +14751,7 @@ msgid "Failed to load usage limits."
 msgstr "Не удалось загрузить ограничения использования."
 
 #. js-lingui-id: nKkohy
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhookContent.tsx
 msgid "Failed to load webhook"
 msgstr "Не удалось загрузить webhook"
 
@@ -15079,12 +15119,12 @@ msgstr "поле"
 #. js-lingui-id: AXjA78
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterFieldSelect.tsx
 #: src/modules/settings/applications/constants/ApplicationContentFilterLabels.ts
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetLayoutDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutRecordPageWidgetTypeSelect.tsx
 #: src/modules/side-panel/pages/page-layout/utils/getFieldLabelWithSubField.ts
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowFormFieldSettingsSelect.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
@@ -15419,7 +15459,7 @@ msgstr "Фильтровать диалоги"
 #. js-lingui-id: lkhpm9
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
 msgid "Filter functions"
-msgstr ""
+msgstr "Фильтровать функции"
 
 #. js-lingui-id: /VmB4B
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterRecordFilterGroupOptionsDropdown.tsx
@@ -15456,6 +15496,11 @@ msgstr "Отфильтровать это представление, чтобы
 msgid "Filter timeline"
 msgstr "Фильтр временной шкалы"
 
+#. js-lingui-id: WZqzf4
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+msgid "Filter webhooks"
+msgstr "Фильтровать вебхуки"
+
 #. js-lingui-id: iTs6Ck
 #: src/modules/object-core/commands/hooks/useCoreObjectsCommands.ts
 msgid "Filter workflows"
@@ -15467,9 +15512,9 @@ msgid "filtering"
 msgstr "фильтрация"
 
 #. js-lingui-id: cSev+j
-#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
+#: src/modules/webhooks/constants/WebhookFormDefinition.ts
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Filters"
 msgstr "Фильтры"
@@ -16491,7 +16536,7 @@ msgstr "Название группы"
 #. js-lingui-id: OD7PbV
 #: src/modules/triggers/components/TriggerRecordEventForm.tsx
 msgid "Group records"
-msgstr ""
+msgstr "Группировать записи"
 
 #. js-lingui-id: 6JlTu+
 #: src/modules/object-record/record-group/components/RecordGroupReorderConfirmationModal.tsx
@@ -17067,7 +17112,7 @@ msgid "https://example.com/embed"
 msgstr "https://example.com/embed"
 
 #. js-lingui-id: 0yRnXS
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "https://example.com/webhook"
 msgstr "https://example.com/webhook"
 
@@ -17206,7 +17251,7 @@ msgstr "Если это неожиданно, проверьте ваши нас
 #. js-lingui-id: 96UzjV
 #: src/modules/workflow/run-identity/components/PublishWorkflowAsMeDialog.tsx
 msgid "If you publish it as yourself, its automatic runs will use your access from now on. Steps that need access you don't have will fail."
-msgstr ""
+msgstr "Если вы опубликуете его от своего имени, его автоматические запуски будут использовать ваш доступ. Шаги, для которых требуется доступ, которого у вас нет, завершатся сбоем."
 
 #. js-lingui-id: Yn4NZ1
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -17632,7 +17677,7 @@ msgstr "индекс"
 
 #. js-lingui-id: EIrE3l
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 msgid "Index"
 msgstr "Индекс"
 
@@ -17865,7 +17910,7 @@ msgstr "Установленные приложения как код"
 #. js-lingui-id: ZRGYoa
 #: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
 msgid "Installed apps stay allowed until an admin removes them"
-msgstr ""
+msgstr "Установленные приложения остаются разрешёнными, пока администратор не удалит их"
 
 #. js-lingui-id: yLPa3F
 #: src/modules/settings/applications/components/SettingsApplicationActionButton.tsx
@@ -19015,6 +19060,7 @@ msgstr "Последняя синхронизация: {lastSynced}"
 #. js-lingui-id: o1zvNS
 #: src/modules/object-core/agents/constants/CoreAgentTableColumns.tsx
 #: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTableColumns.tsx
+#: src/modules/object-core/webhooks/constants/CoreWebhookTableColumns.tsx
 #: src/modules/object-core/workflows/constants/CoreWorkflowFilterFields.ts
 #: src/modules/object-core/workflows/constants/WorkflowCoreTableColumns.tsx
 msgid "Last update"
@@ -19240,11 +19286,6 @@ msgstr "Разрешить {host} использовать ваш микрофо
 #: src/modules/marketplace/utils/buildApplicationIframeMediaPermissionSummary.ts
 msgid "Let {host} use your microphone and camera"
 msgstr "Разрешить {host} использовать ваш микрофон и камеру"
-
-#. js-lingui-id: c/H8B+
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let admins give an installed marketplace app record access beyond what it asks for, from the app's Access tab."
-msgstr "Разрешить администраторам предоставлять установленному приложению из маркетплейса доступ к записям сверх запрашиваемого им на вкладке «Доступ» приложения."
 
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -19828,7 +19869,7 @@ msgstr "Загрузка ветки"
 #. js-lingui-id: Paij1F
 #: src/modules/ai-chat/composer/components/AiChatAddMenuToolsPage.tsx
 msgid "Loading tools"
-msgstr ""
+msgstr "Загрузка инструментов"
 
 #. js-lingui-id: KOolcu
 #: src/modules/getting-started/components/GettingStartedPageContent.tsx
@@ -20497,7 +20538,7 @@ msgstr "Участники и приглашенные"
 #: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Members can connect"
-msgstr ""
+msgstr "Участники могут подключать"
 
 #. js-lingui-id: tajf6H
 #: src/modules/settings/applications/components/SettingsApplicationConnectedMembersSection.tsx
@@ -20655,8 +20696,8 @@ msgstr "поставщик сообщений"
 #. js-lingui-id: 6GBt0m
 #: src/modules/settings/accounts/components/SettingsAccountsCalendarVisibilitySettingsCard.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsMessageVisibilityCard.tsx
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
 #: src/modules/settings/developers/constants/SettingsPlaygroundFormSchemaSelectOptions.ts
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 #: src/modules/workflow/workflow-variables/utils/generate/computeStepOutputSchema.ts
 msgid "Metadata"
 msgstr "Метаданные"
@@ -21547,7 +21588,6 @@ msgstr "Никогда, ни Twenty, ни поставщиками"
 #: src/modules/ai-chat/messages/components/AiChatMessage.tsx
 #: src/modules/chat/components/ChatMessageDaySeparator.tsx
 #: src/modules/object-record/record-board/record-board-column/components/RecordBoardColumnNewRecordButton.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerNewForm.tsx
 #: src/modules/ui/navigation/navigation-drawer/components/NavigationDrawerItem.tsx
 #: src/pages/settings/accounts/SettingsNewAccount.tsx
@@ -21840,7 +21880,7 @@ msgstr "Новая задача"
 #. js-lingui-id: nj9wkk
 #: src/modules/ai-chat/composer/components/AiChatAddMenuToolsPage.tsx
 msgid "New tool"
-msgstr ""
+msgstr "Новый инструмент"
 
 #. js-lingui-id: DZ+rCl
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
@@ -21849,7 +21889,8 @@ msgid "New Unsubscribe Topic"
 msgstr "Новая тема отказа от подписки"
 
 #. js-lingui-id: U1DAok
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhookContent.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
 msgid "New Webhook"
 msgstr "Новый вебхук"
 
@@ -22446,12 +22487,12 @@ msgstr "За этот период не было запусков функций
 #. js-lingui-id: lYy+US
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "No Functions found"
-msgstr ""
+msgstr "Функции не найдены"
 
 #. js-lingui-id: jHDQ2X
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "No Functions match your filters. Try removing some of them."
-msgstr ""
+msgstr "Нет функций, соответствующих вашим фильтрам. Попробуйте удалить некоторые из них."
 
 #. js-lingui-id: 9kCSLK
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
@@ -22880,7 +22921,7 @@ msgstr "Речь не обнаружена, поэтому нечего сумм
 #. js-lingui-id: Wu+tiS
 #: src/modules/triggers/components/TriggerCronSpreadField.tsx
 msgid "No spread"
-msgstr ""
+msgstr "Без распределения"
 
 #. js-lingui-id: eeoVfm
 #: src/modules/activities/emails/components/CampaignSentEnvelope.tsx
@@ -22910,7 +22951,7 @@ msgstr "Нет инструментов"
 #. js-lingui-id: CPxEQr
 #: src/modules/ai-chat/composer/components/AiChatAddMenuToolsPage.tsx
 msgid "No tools found"
-msgstr ""
+msgstr "Инструменты не найдены"
 
 #. js-lingui-id: SCvh4h
 #: src/modules/ai/permissions/components/AiPermissionsApplicationAccess.tsx
@@ -23036,6 +23077,16 @@ msgstr "За этот период не сообщалось о версиях"
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 msgid "No view found"
 msgstr "Представления не найдены"
+
+#. js-lingui-id: 5a1RJu
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "No Webhooks found"
+msgstr "Вебхуки не найдены"
+
+#. js-lingui-id: Qs8Krg
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "No Webhooks match your filters. Try removing some of them."
+msgstr "Нет вебхуков, соответствующих вашим фильтрам. Попробуйте удалить некоторые из них."
 
 #. js-lingui-id: 0uWxPM
 #: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
@@ -23532,8 +23583,8 @@ msgstr "объект"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 #: src/modules/side-panel/components/SidePanelObjectFilterDropdownContent.tsx
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateRecord.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionDeleteRecord.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionUpdateRecord.tsx
@@ -23851,12 +23902,12 @@ msgstr "Только на приложения, опубликованные в 
 #. js-lingui-id: taAJRl
 #: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
 msgid "Only apps installed by an admin"
-msgstr ""
+msgstr "Только приложения, установленные администратором"
 
 #. js-lingui-id: nAaAL8
 #: src/modules/applications/components/AuthorizeInstallRequest.tsx
 msgid "Only apps installed by an admin can connect to this workspace. Ask an admin to install {appName}."
-msgstr ""
+msgstr "К этому рабочему пространству могут подключаться только приложения, установленные администратором. Попросите администратора установить {appName}."
 
 #. js-lingui-id: Bo34mz
 #: src/modules/applications/components/AuthorizeClientIdentityNotice.tsx
@@ -23943,7 +23994,7 @@ msgstr "Только создатель этой записи, люди с по�
 #. js-lingui-id: NsgZWG
 #: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
 msgid "Only the person who created this workflow can change this"
-msgstr ""
+msgstr "Только пользователь, создавший этот рабочий процесс, может изменить это"
 
 #. js-lingui-id: saaSLd
 #: src/modules/activities/emails/components/EmailThreadNotShared.tsx
@@ -24176,10 +24227,10 @@ msgstr "Открыть системные настройки"
 msgid "Open Twenty's official ChatGPT integration for your workspace."
 msgstr "Откройте официальную интеграцию Twenty с ChatGPT для вашего рабочего пространства."
 
-#. js-lingui-id: tirDue
+#. js-lingui-id: ooWvds
 #: src/modules/log-console/constants/LogConsoleSources.tsx
-msgid "Open webhook settings"
-msgstr "Открыть настройки вебхука"
+msgid "Open webhook"
+msgstr "Открыть вебхук"
 
 #. js-lingui-id: oL8AXI
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
@@ -24330,7 +24381,7 @@ msgid "Optional context shown to recipients on the preferences page."
 msgstr "Необязательный контекст, отображаемый получателям на странице настроек."
 
 #. js-lingui-id: hY8F2i
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "Optional secret used to compute the HMAC signature for webhook payloads"
 msgstr "Необязательный секрет, который используется для вычисления HMAC-подписи для данных вебхуков"
 
@@ -24930,7 +24981,7 @@ msgstr "Пауза"
 #. js-lingui-id: mVQyvm
 #: src/modules/triggers/components/TriggerPauseButton.tsx
 msgid "Pause {triggerLabel}"
-msgstr ""
+msgstr "Приостановить {triggerLabel}"
 
 #. js-lingui-id: 03eLh4
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -25166,7 +25217,7 @@ msgstr "ID контакта"
 #. js-lingui-id: FohTzx
 #: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
 msgid "Person who starts it"
-msgstr ""
+msgstr "Человек, который его запускает"
 
 #. js-lingui-id: 7MuXko
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
@@ -25433,8 +25484,8 @@ msgid "Please enter a valid http(s) URL"
 msgstr "Пожалуйста, введите корректный URL http(s)"
 
 #. js-lingui-id: jEw0Mr
-#: src/modules/settings/developers/validation-schemas/webhookFormSchema.ts
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardIframeSettings.tsx
+#: src/modules/webhooks/validation-schemas/webhookFormSchema.ts
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationRedirectURIsInput.tsx
 msgid "Please enter a valid URL"
 msgstr "Пожалуйста, введите корректный URL"
@@ -25468,11 +25519,6 @@ msgstr "Введите \"{confirmationValue}\", чтобы подтвердит�
 #: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 msgid "Please type \"{confirmationValue}\" to confirm you want to uninstall this application."
 msgstr ""
-
-#. js-lingui-id: GbtYRD
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
-msgid "Please type \"yes\" to confirm you want to delete this webhook."
-msgstr "Пожалуйста, введите \"yes\", чтобы подтвердить желание удалить этот вебхук."
 
 #. js-lingui-id: dzcUZq
 #: src/modules/settings/profile/components/DeleteAccount.tsx
@@ -25999,12 +26045,12 @@ msgstr "Публикация"
 #. js-lingui-id: vV4ELM
 #: src/modules/workflow/run-identity/components/PublishWorkflowAsMeDialog.tsx
 msgid "Publish and run as me"
-msgstr ""
+msgstr "Опубликовать и запускать от моего имени"
 
 #. js-lingui-id: pWnP/3
 #: src/modules/workflow/run-identity/components/PublishWorkflowAsMeDialog.tsx
 msgid "Publish and run as you?"
-msgstr ""
+msgstr "Опубликовать и запускать от вашего имени?"
 
 #. js-lingui-id: 8iG+CN
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
@@ -26810,7 +26856,7 @@ msgstr "URI перенаправления"
 #. js-lingui-id: +eWtCT
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
 msgid "Redirects to"
-msgstr ""
+msgstr "Перенаправляет на"
 
 #. js-lingui-id: lCF0wC
 #: src/modules/log-console/components/LogConsoleResults.tsx
@@ -26886,7 +26932,7 @@ msgstr "Зарегистрировано в Twenty как официальное
 #. js-lingui-id: p3jjjW
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
 msgid "Registered with Twenty as the official {name}"
-msgstr ""
+msgstr "Зарегистрировано в Twenty как официальное {name}"
 
 #. js-lingui-id: 1t/NnN
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
@@ -27091,7 +27137,7 @@ msgstr "Удалить {origin}"
 #. js-lingui-id: 76QaZG
 #: src/modules/triggers/components/TriggersSection.tsx
 msgid "Remove {triggerLabel}"
-msgstr ""
+msgstr "Удалить {triggerLabel}"
 
 #. js-lingui-id: kL4wuJ
 #: src/modules/object-record/record-sharing/components/RecordSharingAccessLevelOptions.tsx
@@ -27151,7 +27197,7 @@ msgstr "Удалить поле"
 
 #. js-lingui-id: rn2/2V
 #: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
-#: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
+#: src/modules/webhooks/components/WebhookEventsForm.tsx
 msgid "Remove filter"
 msgstr "Удалить фильтр"
 
@@ -27494,12 +27540,12 @@ msgstr "Форма запроса"
 #. js-lingui-id: AjOUps
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
 msgid "Request to connect {appName} declined"
-msgstr ""
+msgstr "Запрос на подключение {appName} отклонён"
 
 #. js-lingui-id: Wcv9QD
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
 msgid "Requested by"
-msgstr ""
+msgstr "Запрошено пользователем"
 
 #. js-lingui-id: taXrne
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
@@ -27811,7 +27857,7 @@ msgstr "Продолжить"
 #. js-lingui-id: 0JPPbl
 #: src/modules/triggers/components/TriggerPauseButton.tsx
 msgid "Resume {triggerLabel}"
-msgstr ""
+msgstr "Возобновить {triggerLabel}"
 
 #. js-lingui-id: nBz1I/
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
@@ -27975,9 +28021,9 @@ msgstr "роль"
 #. js-lingui-id: GDvlUT
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 #: src/modules/settings/developers/components/SettingsApiKeysTable.tsx
-#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
 #: src/modules/side-panel/pages/share-record/hooks/useSidePanelShareRecordInvitation.ts
+#: src/modules/webhooks/constants/WebhookFormDefinition.ts
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -28185,7 +28231,7 @@ msgstr "Выполнять код"
 #. js-lingui-id: Lafl5A
 #: src/modules/triggers/components/TriggerRecordEventForm.tsx
 msgid "Run once per batch of changes"
-msgstr ""
+msgstr "Запускать один раз для каждой группы изменений"
 
 #. js-lingui-id: gdJPPW
 #: src/modules/object-core/agents/components/CoreAgentTestForm.tsx
@@ -28272,32 +28318,32 @@ msgstr "Запуски появятся здесь после запуска э�
 #. js-lingui-id: +fCFAh
 #: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
 msgid "Runs as"
-msgstr ""
+msgstr "Запускается от имени"
 
 #. js-lingui-id: qJC3Gb
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
 msgid "Runs as {name}"
-msgstr ""
+msgstr "Запускается от имени {name}"
 
 #. js-lingui-id: PE7+aY
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
 msgid "Runs as {name}, no longer available"
-msgstr ""
+msgstr "Запускается от имени {name}, больше не доступен"
 
 #. js-lingui-id: gYOc7e
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
 msgid "Runs as someone who is no longer available"
-msgstr ""
+msgstr "Запускается от имени пользователя, который больше не доступен"
 
 #. js-lingui-id: 1AfLG9
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
 msgid "Runs as the API key {name}"
-msgstr ""
+msgstr "Запускается от имени ключа API {name}"
 
 #. js-lingui-id: +tFKmm
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
 msgid "Runs as the app {name}"
-msgstr ""
+msgstr "Запускается от имени приложения {name}"
 
 #. js-lingui-id: NQVS6K
 #: src/modules/object-core/agents/components/CoreAgentOverviewTab.tsx
@@ -28308,7 +28354,7 @@ msgstr "Запусков в день"
 #. js-lingui-id: +fFnC7
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
 msgid "Runs with the role {name}"
-msgstr ""
+msgstr "Запускается с ролью {name}"
 
 #. js-lingui-id: Y16LgE
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
@@ -28518,7 +28564,7 @@ msgstr "Запланированное техническое обслужива
 #. js-lingui-id: cvrcqJ
 #: src/modules/triggers/utils/getTriggerSampleInputHint.ts
 msgid "Schedules pass no payload, so your handler receives an empty object."
-msgstr ""
+msgstr "Расписания не передают полезную нагрузку, поэтому ваш обработчик получает пустой объект."
 
 #. js-lingui-id: QJ8HBJ
 #: src/modules/settings/developers/components/PlaygroundSetupForm.tsx
@@ -28586,7 +28632,6 @@ msgstr "SDK"
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 #: src/modules/settings/data-model/fields/forms/address/components/MultiSelectAddressFields.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentWorkspaceMemberPickerDropdown.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentWorkspaceMemberPickerDropdown.tsx
 #: src/modules/side-panel/components/SidePanelObjectFilterDropdownContent.tsx
@@ -28608,6 +28653,7 @@ msgstr "SDK"
 #: src/modules/ui/input/components/SelectInput.tsx
 #: src/modules/ui/layout/dropdown/components/DropdownMenuSearchInput.tsx
 #: src/modules/ui/layout/overlay/components/OverlayMenuListSearchRow.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 #: src/pages/settings/data-model/SettingsObjectSearch.tsx
 #: src/pages/settings/data-model/SettingsObjectSearch.tsx
 #: src/pages/settings/data-model/SettingsObjectSearch.tsx
@@ -28984,7 +29030,7 @@ msgstr "Поиск шагов и полей"
 #. js-lingui-id: mW8qA2
 #: src/modules/ai-chat/composer/components/AiChatAddMenuToolsPage.tsx
 msgid "Search tools"
-msgstr ""
+msgstr "Поиск инструментов"
 
 #. js-lingui-id: D4Stbw
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
@@ -28994,7 +29040,7 @@ msgstr "Поиск представлений"
 #. js-lingui-id: YIix5Y
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation/components/MainNavigationDrawerSearchField.tsx
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 msgid "Search..."
 msgstr "Поиск..."
 
@@ -29140,12 +29186,12 @@ msgid "Seconds"
 msgstr "Секунды"
 
 #. js-lingui-id: 8VEDbV
-#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
+#: src/modules/webhooks/constants/WebhookFormDefinition.ts
 msgid "Secret"
 msgstr "Секрет"
 
 #. js-lingui-id: e1v+J3
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "Secret (optional)"
 msgstr "Секрет (необязательно)"
 
@@ -29562,8 +29608,8 @@ msgid "Select date & time"
 msgstr "Выберите дату и время"
 
 #. js-lingui-id: hR/4+8
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 msgid "Select entity"
 msgstr "Выберите объект"
 
@@ -29683,7 +29729,7 @@ msgid "Select the default value for this boolean field"
 msgstr "Выберите значение по умолчанию для этого булевого поля"
 
 #. js-lingui-id: xraglu
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "Select the events you wish to send to this endpoint"
 msgstr "Выберите события, которые вы хотите отправить на этот endpoint"
 
@@ -29734,6 +29780,11 @@ msgstr "Выделение"
 #: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
 msgid "Send"
 msgstr "Отправить"
+
+#. js-lingui-id: BhPaw3
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "Send a request to your endpoint each time something changes in your workspace."
+msgstr "Отправляйте запрос к вашей конечной точке каждый раз, когда что-то меняется в вашей рабочей области."
 
 #. js-lingui-id: mjK8F3
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -29829,6 +29880,11 @@ msgstr "Отправить тестовое письмо"
 #: src/modules/side-panel/hooks/useOpenSendCampaignTestInSidePanel.ts
 msgid "Send Test Email"
 msgstr "Отправить тестовое письмо"
+
+#. js-lingui-id: w2gEyq
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Send the logic functions of apps that declare no outbound hosts, and workflow code steps, through the egress proxy too. Their runs can then reach public hosts only."
+msgstr "Также направлять через исходящий прокси логические функции приложений, не объявляющих исходящие хосты, и этапы кода Workflows. Тогда их запуски смогут обращаться только к общедоступным хостам."
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts
@@ -31090,7 +31146,7 @@ msgstr "Разделённый вид"
 #. js-lingui-id: GjA3Vt
 #: src/modules/triggers/components/TriggerCronSpreadField.tsx
 msgid "Spread over minutes (Optional)"
-msgstr ""
+msgstr "Распределение по минутам (необязательно)"
 
 #. js-lingui-id: vnS6Rf
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -32692,7 +32748,7 @@ msgid "The relation configuration could not be resolved."
 msgstr "Не удалось определить конфигурацию связи."
 
 #. js-lingui-id: baXgIX
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "The role attached to this webhook."
 msgstr "Роль, прикреплённая к этому вебхуку."
 
@@ -33059,12 +33115,12 @@ msgstr "Это приложение называет себя {appName}, но Tw
 #. js-lingui-id: sWOU2b
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
 msgid "This app calls itself {name}, but Twenty could not confirm it is."
-msgstr ""
+msgstr "Это приложение называет себя {name}, но Twenty не удалось это подтвердить."
 
 #. js-lingui-id: mUYBme
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
 msgid "This app chose its own name and logo. Check where it redirects."
-msgstr ""
+msgstr "Это приложение выбрало собственные название и логотип. Проверьте, куда оно перенаправляет."
 
 #. js-lingui-id: 3jroCi
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationMonitoring.tsx
@@ -33260,12 +33316,12 @@ msgstr "Предпросмотр файлов этого типа недосту
 #. js-lingui-id: pO9siE
 #: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
 msgid "This function has no trigger configured, so it can only be run with the Test button or called by other functions."
-msgstr ""
+msgstr "Для этой функции не настроен триггер, поэтому её можно запустить только с помощью кнопки «Тест» или вызвать из других функций."
 
 #. js-lingui-id: Qmwsag
 #: src/modules/triggers/constants/LogicFunctionTriggerTargetDefinition.ts
 msgid "This function only runs when a workflow, an agent, an app or a test calls it."
-msgstr ""
+msgstr "Эта функция запускается только тогда, когда её вызывает рабочий процесс, агент, приложение или тест."
 
 #. js-lingui-id: uH29XK
 #: src/modules/front-components/media-session/components/FrontComponentMediaPermissionModal.tsx
@@ -33387,7 +33443,12 @@ msgstr "Это приведет к безвозвратному удалению
 #. js-lingui-id: rrM6tz
 #: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
 msgid "This permanently deletes these {numberOfCoreLogicFunctions} functions. Anything that calls them will stop working. This action cannot be undone."
-msgstr ""
+msgstr "Это приведет к безвозвратному удалению этих {numberOfCoreLogicFunctions} функций. Все, что их вызывает, перестанет работать. Это действие нельзя отменить."
+
+#. js-lingui-id: R75LDK
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
+msgid "This permanently deletes these {numberOfCoreWebhooks} webhooks. Their endpoints will stop receiving events. This action cannot be undone."
+msgstr "Это безвозвратно удалит {numberOfCoreWebhooks} вебхуков. Их конечные точки перестанут получать события. Это действие нельзя отменить."
 
 #. js-lingui-id: uFl6b9
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
@@ -33403,6 +33464,11 @@ msgstr "Это приведет к безвозвратному удалению
 #: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
 msgid "This permanently deletes this function. Anything that calls it will stop working. This action cannot be undone."
 msgstr "Это навсегда удалит эту функцию. Всё, что вызывает её, перестанет работать. Это действие нельзя отменить."
+
+#. js-lingui-id: 3lxGad
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
+msgid "This permanently deletes this webhook. Its endpoint will stop receiving events. This action cannot be undone."
+msgstr "Это безвозвратно удалит этот вебхук. Его конечная точка перестанет получать события. Это действие нельзя отменить."
 
 #. js-lingui-id: riRzbk
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
@@ -33514,7 +33580,7 @@ msgstr "Этот инструмент больше не предоставляе
 #. js-lingui-id: 9tNxNO
 #: src/modules/triggers/components/TriggerSettingsLoader.tsx
 msgid "This trigger no longer exists."
-msgstr ""
+msgstr "Этот триггер больше не существует."
 
 #. js-lingui-id: MMGDfe
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableHelpText.tsx
@@ -35038,6 +35104,7 @@ msgstr "До {snoozedUntilDay}"
 #: src/modules/object-core/components/cells/CoreObjectNameCell.tsx
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhookContent.tsx
 #: src/modules/object-record/record-title-cell/components/RecordTitleCellTextFieldDisplay.tsx
 #: src/modules/object-record/record-title-cell/components/RecordTitleFullNameFieldDisplay.tsx
 #: src/modules/page-layout/hooks/usePageLayoutAddTabStrategy.ts
@@ -35122,7 +35189,7 @@ msgstr "Неиспользованные кредиты переходят на 
 #. js-lingui-id: VBTGXl
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
 msgid "Unverified"
-msgstr ""
+msgstr "Непроверенное"
 
 #. js-lingui-id: j5CWO4
 #: src/modules/settings/admin-panel/utils/getUpgradeHealthStatusBadge.ts
@@ -35244,7 +35311,7 @@ msgstr "обновлено"
 
 #. js-lingui-id: +b7T3G
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
-#: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
+#: src/modules/webhooks/components/WebhookEventsForm.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
@@ -35554,6 +35621,8 @@ msgstr "Требуется URI"
 #. js-lingui-id: IagCbF
 #: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemLinkEditor.tsx
+#: src/modules/object-core/webhooks/constants/CoreWebhookFilterFields.ts
+#: src/modules/object-core/webhooks/constants/CoreWebhookTableColumns.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormLinksFieldInput.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/LinksFieldEditInputs.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/LinksFieldInput.tsx
@@ -35561,7 +35630,6 @@ msgstr "Требуется URI"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm.tsx
-#: src/modules/settings/developers/components/SettingsWebhooksTable.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerFormFields.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersTable.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/WorkflowEditActionHttpRequest.tsx
@@ -35576,8 +35644,8 @@ msgid "URL copied to clipboard"
 msgstr "URL скопирован в буфер обмена"
 
 #. js-lingui-id: HtrFfw
-#: src/modules/settings/developers/validation-schemas/webhookFormSchema.ts
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
+#: src/modules/webhooks/validation-schemas/webhookFormSchema.ts
 msgid "URL is required"
 msgstr "Требуется URL"
 
@@ -36150,10 +36218,10 @@ msgstr "представление"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldDisabledActionDropdown.tsx
 #: src/modules/settings/data-model/objects/components/SettingsObjectInactiveMenuDropDown.tsx
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 #: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
 #: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "View"
 msgstr "Представление"
@@ -36161,7 +36229,7 @@ msgstr "Представление"
 #. js-lingui-id: rswoI3
 #: src/modules/triggers/components/TriggersSection.tsx
 msgid "View {triggerLabel}"
-msgstr ""
+msgstr "Просмотреть {triggerLabel}"
 
 #. js-lingui-id: noHthC
 #: src/modules/settings/usage/components/SettingsUsageAnalyticsSection.tsx
@@ -36191,7 +36259,7 @@ msgid "view field"
 msgstr "поле представления"
 
 #. js-lingui-id: cZPDyy
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 msgid "View Field"
 msgstr "Поле представления"
 
@@ -36423,7 +36491,7 @@ msgstr "Ожидание заполнения формы"
 #. js-lingui-id: /qW1bv
 #: src/modules/applications/components/AuthorizeInstallRequest.tsx
 msgid "Waiting for an admin to accept your request. Once they do, connect {appName} again."
-msgstr ""
+msgstr "Ожидание принятия вашего запроса администратором. После этого снова подключите {appName}."
 
 #. js-lingui-id: TdQd9Q
 #: src/modules/ai-chat/message-content/components/TerminalOutput.tsx
@@ -36626,12 +36694,12 @@ msgid "We will activate your paid plan. Do you want to proceed?"
 msgstr "Мы активируем ваш платный план. Хотите продолжить?"
 
 #. js-lingui-id: KIfYq0
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "We will send a POST request to this endpoint for each new event in application/json format"
 msgstr "Мы будем отправлять POST-запрос на этот эндпоинт для каждого нового события в формате application/json"
 
 #. js-lingui-id: K4HbuR
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "We will send a POST request to this endpoint for each new event in application/json format."
 msgstr "Мы будем отправлять POST-запрос на этот эндпоинт для каждого нового события в формате application/json."
 
@@ -36667,19 +36735,21 @@ msgid "webhook"
 msgstr "вебхук"
 
 #. js-lingui-id: TRDppN
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
 #: src/modules/object-record/object-filter-dropdown/constants/ActorSourceFilterOptions.ts
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "Webhook"
 msgstr "Вебхук"
 
 #. js-lingui-id: Tvdycs
-#: src/modules/settings/developers/hooks/useWebhookForm.ts
+#: src/modules/webhooks/hooks/useWebhookForm.ts
 msgid "Webhook {targetUrl} created successfully"
 msgstr "Webhook {targetUrl} успешно создан"
 
 #. js-lingui-id: otr01y
-#: src/modules/settings/developers/hooks/useWebhookForm.ts
+#: src/modules/webhooks/hooks/useWebhookForm.ts
 msgid "Webhook {targetUrl} updated successfully"
 msgstr "Webhook {targetUrl} успешно обновлён"
 
@@ -36689,7 +36759,7 @@ msgid "Webhook Call"
 msgstr "Вызов вебхука"
 
 #. js-lingui-id: 2X4ecw
-#: src/modules/settings/developers/hooks/useWebhookForm.ts
+#: src/modules/object-core/webhooks/components/CoreWebhookDeleteConfirmationDialog.tsx
 msgid "Webhook deleted successfully"
 msgstr "Webhook успешно удалён"
 
@@ -36698,21 +36768,26 @@ msgstr "Webhook успешно удалён"
 msgid "Webhook ID"
 msgstr "ID вебхука"
 
-#. js-lingui-id: 8bfORM
-#: src/modules/settings/developers/hooks/useWebhookForm.ts
-msgid "Webhook ID is required for deletion"
-msgstr "Для удаления необходим идентификатор Webhook"
-
 #. js-lingui-id: +Fb+7w
-#: src/modules/settings/developers/hooks/useWebhookForm.ts
+#: src/modules/webhooks/hooks/useWebhookForm.ts
 msgid "Webhook ID is required for updates"
 msgstr "Для обновления необходим идентификатор Webhook"
 
+#. js-lingui-id: mnANRQ
+#: src/modules/object-core/webhooks/components/CoreWebhookContent.tsx
+msgid "Webhook not found"
+msgstr "Вебхук не найден"
+
 #. js-lingui-id: v1kQyJ
 #: src/modules/log-console/constants/LogConsoleSources.tsx
+#: src/modules/navigation-menu-item/display/native-page/constants/NativePageNavigationMenuItemConfigs.ts
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+#: src/modules/object-core/webhooks/utils/getCoreWebhookBreadcrumbLinks.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
-#: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
 msgid "Webhooks"
 msgstr "Вебхуки"
 
@@ -36865,7 +36940,7 @@ msgid "What should change on this rule?"
 msgstr "Что следует изменить в этом правиле?"
 
 #. js-lingui-id: kel/zl
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
+#: src/modules/webhooks/components/WebhookFormAi.tsx
 msgid "What should change on this webhook?"
 msgstr "Что должно измениться в этом вебхуке?"
 
@@ -36900,7 +36975,7 @@ msgid "What should this skill teach agents?"
 msgstr "Чему этот навык должен обучать агентов?"
 
 #. js-lingui-id: EvWXkF
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
+#: src/modules/webhooks/components/WebhookFormAi.tsx
 msgid "What should this webhook send, and where?"
 msgstr "Что должен отправлять этот вебхук и куда?"
 
@@ -36968,7 +37043,7 @@ msgstr "Когда этот агент должен запускаться са�
 #. js-lingui-id: VFkYrD
 #: src/modules/triggers/constants/LogicFunctionTriggerTargetDefinition.ts
 msgid "When should this function run on its own"
-msgstr ""
+msgstr "Когда эта функция должна запускаться самостоятельно"
 
 #. js-lingui-id: 7pDj1C
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
@@ -37227,7 +37302,7 @@ msgstr "Разделы рабочего процесса"
 #. js-lingui-id: B18yOy
 #: src/modules/object-core/workflows/hooks/useOpenCoreWorkflowSettingsSidePanel.ts
 msgid "Workflow settings"
-msgstr ""
+msgstr "Настройки рабочего процесса"
 
 #. js-lingui-id: 1p/qH4
 #: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
@@ -37268,10 +37343,10 @@ msgstr "Версии рабочего процесса"
 msgid "Workflows"
 msgstr "Рабочие процессы"
 
-#. js-lingui-id: IEGx83
+#. js-lingui-id: xglCi1
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
-msgid "Workflows, agents, functions, views, settings pages and actions"
-msgstr "Рабочие процессы, агенты, функции, представления, страницы настроек и действия"
+msgid "Workflows, agents, functions, webhooks, views, settings pages and actions"
+msgstr "Рабочие процессы, агенты, функции, вебхуки, представления, страницы настроек и действия"
 
 #. js-lingui-id: H2Xc6F
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
@@ -37299,7 +37374,6 @@ msgstr "Рабочие процессы, функции, агенты и инс�
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/UsageLimitSpenderGroups.ts
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypeLabels.ts
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
 #: src/modules/settings/domains/components/SettingsCustomDomain.tsx
 #: src/modules/settings/domains/components/SettingsSubdomain.tsx
@@ -37558,9 +37632,9 @@ msgstr "Записывать {target}"
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldDescriptionForm.tsx
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleNameForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "Write a description"
 msgstr "Напишите описание"
@@ -37679,8 +37753,6 @@ msgstr "Жёлтый"
 
 #. js-lingui-id: 3d1wCB
 #: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDangerZone.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
@@ -37787,7 +37859,7 @@ msgstr "Вы не можете войти от имени собственной
 #. js-lingui-id: E+JkV1
 #: src/modules/object-core/agents/components/CoreAgentsPermissionGate.tsx
 msgid "You do not have permission to access agents."
-msgstr ""
+msgstr "У вас нет разрешения на доступ к агентам."
 
 #. js-lingui-id: 5jrJWQ
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
@@ -37798,6 +37870,11 @@ msgstr "У вас нет разрешения на доступ к функци�
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetForbiddenDisplay.tsx
 msgid "You do not have permission to access the {objectName} object"
 msgstr "У вас нет разрешения на доступ к объекту {objectName}"
+
+#. js-lingui-id: tHfzLX
+#: src/modules/object-core/webhooks/components/CoreWebhooksPermissionGate.tsx
+msgid "You do not have permission to access webhooks."
+msgstr "У вас нет разрешения на доступ к вебхукам."
 
 #. js-lingui-id: wOO/5N
 #: src/modules/object-core/workflows/components/CoreWorkflowsPermissionGate.tsx
@@ -37986,7 +38063,7 @@ msgstr "Ваша учётная запись GitHub не владеет орга
 #. js-lingui-id: bTE2M6
 #: src/modules/triggers/utils/getTriggerSampleInputHint.ts
 msgid "Your handler receives one entry in \"events\" per record changed. \"after\" holds the new state, \"before\" the previous one, and \"updatedFields\" the names of the fields that changed."
-msgstr ""
+msgstr "Ваш обработчик получает одну запись в \"events\" для каждой изменённой записи. \"after\" содержит новое состояние, \"before\" — предыдущее, а \"updatedFields\" — имена изменённых полей."
 
 #. js-lingui-id: leFkCA
 #: src/modules/triggers/utils/getTriggerSampleInputHint.ts
@@ -37996,7 +38073,7 @@ msgstr "Ваш обработчик получает этот объект со�
 #. js-lingui-id: ChCjRD
 #: src/modules/triggers/utils/getTriggerSampleInputHint.ts
 msgid "Your handler receives this event object. \"properties\" holds what the app sent with the event."
-msgstr ""
+msgstr "Ваш обработчик получает этот объект события. \"properties\" содержит данные, отправленные приложением вместе с событием."
 
 #. js-lingui-id: aNI1bz
 #: src/modules/triggers/utils/getTriggerSampleInputHint.ts

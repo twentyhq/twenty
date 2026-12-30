@@ -1,0 +1,25 @@
+/* @license Enterprise */
+
+import { type ItemPermissionFlagType } from 'twenty-shared/application';
+import { ItemPermissionFlag } from 'twenty-shared/constants';
+
+import { MetadataShareAccessLevel } from 'src/engine/permissions/metadata-share/enums/metadata-share-access-level.enum';
+import { ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
+
+export const PERMISSION_FLAGS_BY_METADATA_SHARE_ACCESS_LEVEL: Record<
+  ShareableMetadataName,
+  Record<MetadataShareAccessLevel, ItemPermissionFlagType[]>
+> = {
+  [ShareableMetadataName.WORKFLOW]: {
+    [MetadataShareAccessLevel.VIEWER]: [ItemPermissionFlag.WORKFLOW_READ],
+    [MetadataShareAccessLevel.RUNNER]: [
+      ItemPermissionFlag.WORKFLOW_READ,
+      ItemPermissionFlag.WORKFLOW_RUN,
+    ],
+    [MetadataShareAccessLevel.EDITOR]: [
+      ItemPermissionFlag.WORKFLOW_READ,
+      ItemPermissionFlag.WORKFLOW_RUN,
+      ItemPermissionFlag.WORKFLOW_UPDATE,
+    ],
+  },
+};

@@ -1,6 +1,6 @@
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { compileValidationRuleExpression } from '@/utils/validation-rule/compileValidationRuleExpression';
-import { createValidationRuleEvaluator } from '@/utils/validation-rule/createValidationRuleEvaluator';
+import { evaluateValidationRuleExpression } from '@/utils/validation-rule/evaluateValidationRuleExpression';
 
 const FIELDS = [
   {
@@ -14,6 +14,11 @@ const FIELDS = [
     universalIdentifier: 'close-date',
   },
 ];
+
+type EvaluationRecords = Pick<
+  Parameters<typeof evaluateValidationRuleExpression>[0],
+  'record' | 'now'
+>;
 
 describe('date functions in validation rule expressions', () => {
   it.each<[string, boolean]>([
@@ -65,10 +70,12 @@ describe('date functions in validation rule expressions', () => {
     ['true == true', true],
     ['2 > 1', true],
   ])('compares %s as %s', (expression, expected) => {
-    const evaluate = createValidationRuleEvaluator({
-      expression,
-      fields: [],
-    });
+    const evaluate = (records: EvaluationRecords) =>
+      evaluateValidationRuleExpression({
+        expression,
+        fields: [],
+        ...records,
+      });
 
     expect(evaluate({ record: {}, now: '2026-09-24T12:00:00Z' })).toEqual({
       status: expected ? 'passed' : 'failed',
@@ -86,10 +93,12 @@ describe('date functions in validation rule expressions', () => {
       errorCode,
     });
 
-    const evaluate = createValidationRuleEvaluator({
-      expression,
-      fields: FIELDS,
-    });
+    const evaluate = (records: EvaluationRecords) =>
+      evaluateValidationRuleExpression({
+        expression,
+        fields: FIELDS,
+        ...records,
+      });
 
     expect(evaluate({ record: {}, now: '2026-09-24T12:00:00Z' })).toMatchObject(
       {
@@ -100,10 +109,12 @@ describe('date functions in validation rule expressions', () => {
   });
 
   it('should measure from the evaluation now', () => {
-    const evaluate = createValidationRuleEvaluator({
-      expression: "dateDiff(createdAt, now, 'HOUR') < 24",
-      fields: FIELDS,
-    });
+    const evaluate = (records: EvaluationRecords) =>
+      evaluateValidationRuleExpression({
+        expression: "dateDiff(createdAt, now, 'HOUR') < 24",
+        fields: FIELDS,
+        ...records,
+      });
 
     expect(
       evaluate({
@@ -120,10 +131,12 @@ describe('date functions in validation rule expressions', () => {
   });
 
   it('should compare a moved date with a date field', () => {
-    const evaluate = createValidationRuleEvaluator({
-      expression: "closeDate <= dateAdd(createdAt, 30, 'DAY')",
-      fields: FIELDS,
-    });
+    const evaluate = (records: EvaluationRecords) =>
+      evaluateValidationRuleExpression({
+        expression: "closeDate <= dateAdd(createdAt, 30, 'DAY')",
+        fields: FIELDS,
+        ...records,
+      });
 
     expect(
       evaluate({

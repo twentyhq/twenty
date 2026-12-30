@@ -48,6 +48,7 @@ const listWorkflowsSchema = z.strictObject({
   accessPolicy: {
     authPrincipals: WORKFLOW_TOOL_AUTH_PRINCIPALS,
     requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_READ],
+    acceptsPermissionOnOneItem: true,
   },
   icon: 'IconSettingsAutomation',
   isReadOnly: true,

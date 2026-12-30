@@ -20,6 +20,10 @@ const authContext = buildUserAuthContext({
 });
 
 const PUBLIC_ITEM = { universalIdentifier: 'public', isPrivate: false };
+const SHARED_PUBLIC_ITEM = {
+  universalIdentifier: 'shared-public',
+  isPrivate: false,
+};
 const OWNED_ITEM = {
   universalIdentifier: 'owned',
   isPrivate: true,
@@ -31,20 +35,26 @@ const SHARED_ITEM = {
   createdByUserWorkspaceId: 'someone-else',
 };
 
-const findPermittedItems = async ({
-  permissionFlag = ItemPermissionFlag.WORKFLOW_UPDATE,
+const NOT_SHARED_ITEM = {
+  universalIdentifier: 'not-shared',
+  isPrivate: true,
+  createdByUserWorkspaceId: 'someone-else',
+};
+
+const buildService = ({
   isGrantedByRole,
   isWithinLimits,
+  sharedUniversalIdentifiers = [],
 }: {
-  permissionFlag?: Parameters<
-    typeof ItemAccessService.prototype.buildIsPermittedToCaller<'workflow'>
-  >[0]['permissionFlag'];
   isGrantedByRole: boolean;
   isWithinLimits: boolean;
-}) => {
-  const service = new ItemAccessService(
+  sharedUniversalIdentifiers?: string[];
+}) =>
+  new ItemAccessService(
     {
-      buildIsVisibleToCaller: jest.fn().mockResolvedValue(() => true),
+      findUniversalIdentifiersSharedWithCaller: jest
+        .fn()
+        .mockResolvedValue(new Set(sharedUniversalIdentifiers)),
     } as unknown as MetadataVisibilityService,
     {
       hasPermissionFlag: jest.fn().mockResolvedValue(isGrantedByRole),
@@ -52,21 +62,39 @@ const findPermittedItems = async ({
     } as unknown as SettingPermissionsService,
   );
 
-  const isPermittedToCaller = await service.buildIsPermittedToCaller({
+const findPermittedItems = async (
+  access: Pick<
+    Parameters<typeof buildService>[0],
+    'isGrantedByRole' | 'isWithinLimits'
+  >,
+) => {
+  const isPermittedToCaller = await buildService({
+    ...access,
+    sharedUniversalIdentifiers: [
+      SHARED_ITEM.universalIdentifier,
+      SHARED_PUBLIC_ITEM.universalIdentifier,
+    ],
+  }).buildIsPermittedToCaller({
     workspaceId: WORKSPACE_ID,
     metadataName: 'workflow',
-    permissionFlag,
+    permissionFlag: ItemPermissionFlag.WORKFLOW_UPDATE,
     authContext,
   });
 
-  return [PUBLIC_ITEM, OWNED_ITEM, SHARED_ITEM].filter(isPermittedToCaller);
+  return [
+    PUBLIC_ITEM,
+    SHARED_PUBLIC_ITEM,
+    OWNED_ITEM,
+    SHARED_ITEM,
+    NOT_SHARED_ITEM,
+  ].filter(isPermittedToCaller);
 };
 
 describe('ItemAccessService', () => {
-  it('should permit every item when the role grants the flag', async () => {
+  it('should permit public, owned and shared items when the role grants the flag', async () => {
     expect(
       await findPermittedItems({ isGrantedByRole: true, isWithinLimits: true }),
-    ).toEqual([PUBLIC_ITEM, OWNED_ITEM, SHARED_ITEM]);
+    ).toEqual([PUBLIC_ITEM, SHARED_PUBLIC_ITEM, OWNED_ITEM, SHARED_ITEM]);
   });
 
   it('should permit owned and shared items without the role flag', async () => {
@@ -75,7 +103,7 @@ describe('ItemAccessService', () => {
         isGrantedByRole: false,
         isWithinLimits: true,
       }),
-    ).toEqual([OWNED_ITEM, SHARED_ITEM]);
+    ).toEqual([SHARED_PUBLIC_ITEM, OWNED_ITEM, SHARED_ITEM]);
   });
 
   it('should refuse every item outside the caller limits', async () => {
@@ -87,13 +115,44 @@ describe('ItemAccessService', () => {
     ).toEqual([]);
   });
 
-  it('should not let a share carry deletion', async () => {
-    expect(
-      await findPermittedItems({
-        permissionFlag: ItemPermissionFlag.WORKFLOW_DELETE,
-        isGrantedByRole: true,
+  it.each([
+    {
+      title: 'the role grants it',
+      access: { isGrantedByRole: true, isWithinLimits: true },
+      expected: true,
+    },
+    {
+      title: 'only a share grants it',
+      access: {
+        isGrantedByRole: false,
         isWithinLimits: true,
-      }),
-    ).toEqual([PUBLIC_ITEM, OWNED_ITEM]);
-  });
+        sharedUniversalIdentifiers: [SHARED_ITEM.universalIdentifier],
+      },
+      expected: true,
+    },
+    {
+      title: 'a share grants it outside the caller limits',
+      access: {
+        isGrantedByRole: false,
+        isWithinLimits: false,
+        sharedUniversalIdentifiers: [SHARED_ITEM.universalIdentifier],
+      },
+      expected: false,
+    },
+    {
+      title: 'nothing grants it',
+      access: { isGrantedByRole: false, isWithinLimits: true },
+      expected: false,
+    },
+  ])(
+    'should answer $expected for the flag on any item when $title',
+    async ({ access, expected }) => {
+      expect(
+        await buildService(access).hasPermissionFlagOnAnyItem({
+          authContext,
+          permissionFlag: ItemPermissionFlag.WORKFLOW_RUN,
+        }),
+      ).toBe(expected);
+    },
+  );
 });
