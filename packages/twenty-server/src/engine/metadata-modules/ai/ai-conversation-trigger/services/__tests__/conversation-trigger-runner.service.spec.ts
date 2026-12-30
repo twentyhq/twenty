@@ -184,7 +184,9 @@ describe('ConversationTriggerRunnerService', () => {
         resolveAuthorizedConversation: jest
           .fn()
           .mockRejectedValue(
-            new MemberSuspendedException(AuthExceptionCode.UNAUTHENTICATED),
+            new MemberSuspendedException({
+              code: AuthExceptionCode.UNAUTHENTICATED,
+            }),
           ),
       });
 

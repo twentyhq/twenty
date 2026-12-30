@@ -20,6 +20,6 @@ export const assertUserWorkspaceIsNotSuspendedOrThrow = ({
   exceptionCode = AuthExceptionCode.FORBIDDEN_EXCEPTION,
 }: AssertUserWorkspaceIsNotSuspendedOrThrowArgs): void => {
   if (isDefined(userWorkspace.suspendedAt)) {
-    throw new MemberSuspendedException(exceptionCode);
+    throw new MemberSuspendedException({ code: exceptionCode });
   }
 };

@@ -10,7 +10,7 @@ export type MemberSuspendedExceptionCode =
   | typeof AuthExceptionCode.UNAUTHENTICATED;
 
 export class MemberSuspendedException extends AuthException {
-  constructor(code: MemberSuspendedExceptionCode) {
+  constructor({ code }: { code: MemberSuspendedExceptionCode }) {
     super('User is suspended in this workspace', code, {
       userFriendlyMessage: msg`Your access to this workspace is suspended. Contact a workspace admin.`,
     });

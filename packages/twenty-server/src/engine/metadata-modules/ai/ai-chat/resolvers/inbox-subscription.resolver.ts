@@ -16,6 +16,7 @@ import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorato
 import { type ApplicationCallerOperation } from 'src/engine/core-modules/application/types/application-caller-operation.type';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
+import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthWorkspaceMemberId } from 'src/engine/decorators/auth/auth-workspace-member-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai/interceptors/ai-graphql-api-exception.interceptor';
@@ -26,6 +27,7 @@ import { type InboxChannel } from 'src/engine/metadata-modules/ai/ai-chat/types/
 import { InboxEventDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-event.dto';
 import { InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 import { InboxStreamRecoveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-stream-recovery.service';
+import { SubscriberMembershipService } from 'src/engine/subscriptions/subscriber-membership.service';
 import { SubscriptionService } from 'src/engine/subscriptions/subscription.service';
 import { wrapAsyncIteratorWithLifecycle } from 'src/engine/subscriptions/utils/wrap-async-iterator-with-lifecycle';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
@@ -60,6 +62,7 @@ export class InboxSubscriptionResolver {
     private readonly subscriptionService: SubscriptionService,
     private readonly streamRecoveryService: InboxStreamRecoveryService,
     private readonly conversationAccessService: InboxConversationAccessService,
+    private readonly subscriberMembershipService: SubscriberMembershipService,
     @InjectAgentHistoryRepository('inboxThread')
     private readonly threadRepository: AgentHistoryRepository<InboxThreadWorkspaceEntity>,
   ) {}
@@ -72,6 +75,8 @@ export class InboxSubscriptionResolver {
     @AuthApplication({ allowUndefined: true })
     callerApplication: ApplicationCallerOperation['callingApplication'],
     @AuthWorkspaceMemberId() workspaceMemberId: string | undefined,
+    @AuthUserWorkspaceId({ allowUndefined: true })
+    userWorkspaceId: string | undefined,
   ) {
     let channel: InboxChannel = { kind: 'thread', channelId: '' };
     const authorize = createSubscriptionAuthorization({
@@ -126,6 +131,8 @@ export class InboxSubscriptionResolver {
       iterator: wrapAsyncIteratorWithLifecycle(() => iterator, {
         initialValue: keepalivePayload,
         heartbeatErrorBehavior: 'close',
+        shouldClose: () =>
+          this.subscriberMembershipService.hasEnded(userWorkspaceId),
         onHeartbeat: async () => {
           await authorize(true);
           if (
