@@ -53,7 +53,6 @@ import { ApplicationTranslationCatalogService } from 'src/engine/metadata-module
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { VIEW_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/view/constants/view-read-access-policy.constant';
 import { VIEW_WRITE_BY_VISIBILITY_ACCESS_POLICY } from 'src/engine/metadata-modules/view/constants/view-write-by-visibility-access-policy.constant';
-import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 
@@ -62,7 +61,6 @@ import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 export class ViewResolver {
   constructor(
     private readonly viewService: ViewService,
-    private readonly viewAccessService: ViewAccessService,
     private readonly viewWidgetUpsertService: ViewWidgetUpsertService,
     private readonly applicationTranslationCatalogService: ApplicationTranslationCatalogService,
   ) {}

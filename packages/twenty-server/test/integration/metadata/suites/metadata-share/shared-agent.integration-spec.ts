@@ -46,32 +46,38 @@ const createAgent = async ({
   return data.createOneAgent;
 };
 
-const deleteAgent = ({ id }: TestAgent) =>
+const deleteAgent = ({ id }: Pick<TestAgent, 'id'>) =>
   deleteOneAgent({
     expectToFail: false,
     input: { id },
     token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
   });
 
-const shareWithJony = (
-  { id }: TestAgent,
-  accessLevel: MetadataShareAccessLevel,
-) =>
+const shareWithJony = ({
+  agentId,
+  accessLevel,
+}: {
+  agentId: string;
+  accessLevel: MetadataShareAccessLevel;
+}) =>
   setMetadataShare({
     metadataName: 'AGENT',
-    metadataId: id,
+    metadataId: agentId,
     workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     accessLevel,
     token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
   });
 
-const runAgentErrorCode = async (
-  { universalIdentifier }: TestAgent,
-  token: string,
-): Promise<string | undefined> => {
+const runAgentErrorCode = async ({
+  agentUniversalIdentifier,
+  token,
+}: {
+  agentUniversalIdentifier: string;
+  token: string;
+}): Promise<string | undefined> => {
   const response = await makeMetadataApiRequest(
     runAgentQueryFactory({
-      agentUniversalIdentifier: universalIdentifier,
+      agentUniversalIdentifier,
       prompt: 'Hello',
     }),
     token,
@@ -91,10 +97,16 @@ const listAgentIds = async (token: string) => {
   return data.findManyAgents.map(({ id }) => id);
 };
 
-const findCallerPermissions = async ({ id }: TestAgent, token: string) => {
+const findCallerPermissions = async ({
+  agentId,
+  token,
+}: {
+  agentId: string;
+  token: string;
+}) => {
   const { data } = await findOneAgent({
     expectToFail: false,
-    input: { id },
+    input: { id: agentId },
     gqlFields: CALLER_PERMISSIONS_FIELDS,
     token,
   });
@@ -102,15 +114,17 @@ const findCallerPermissions = async ({ id }: TestAgent, token: string) => {
   return data.findOneAgent;
 };
 
-const updateErrorCode = async (
-  { id }: TestAgent,
-  token: string,
-  change: { label?: string; isPrivate?: boolean } = {
-    label: `Renamed ${randomUUID()}`,
-  },
-) => {
+const updateErrorCode = async ({
+  agentId,
+  token,
+  change = { label: `Renamed ${randomUUID()}` },
+}: {
+  agentId: string;
+  token: string;
+  change?: { label?: string; isPrivate?: boolean };
+}) => {
   const { errors } = await updateOneAgent({
-    input: { id, ...change },
+    input: { id: agentId, ...change },
     gqlFields: 'id',
     expectToFail: null,
     token,
@@ -165,9 +179,14 @@ describe('Sharing a private agent with a member', () => {
     });
 
     it('lets a viewer open it, not run or edit it', async () => {
-      await shareWithJony(agent, MetadataShareAccessLevel.VIEWER);
+      await shareWithJony({
+        agentId: agent.id,
+        accessLevel: MetadataShareAccessLevel.VIEWER,
+      });
 
-      expect(await findCallerPermissions(agent, granteeToken)).toEqual({
+      expect(
+        await findCallerPermissions({ agentId: agent.id, token: granteeToken }),
+      ).toEqual({
         id: agent.id,
         callerPermissions: {
           canUpdate: false,
@@ -176,35 +195,58 @@ describe('Sharing a private agent with a member', () => {
           canShare: false,
         },
       });
-      expect(await runAgentErrorCode(agent, granteeToken)).toBe(
-        ErrorCode.FORBIDDEN,
-      );
-      expect(await updateErrorCode(agent, granteeToken)).toBe(
-        ErrorCode.FORBIDDEN,
-      );
+      expect(
+        await runAgentErrorCode({
+          agentUniversalIdentifier: agent.universalIdentifier,
+          token: granteeToken,
+        }),
+      ).toBe(ErrorCode.FORBIDDEN);
+      expect(
+        await updateErrorCode({ agentId: agent.id, token: granteeToken }),
+      ).toBe(ErrorCode.FORBIDDEN);
     });
 
     it('lists the shared agent only', async () => {
-      await shareWithJony(agent, MetadataShareAccessLevel.VIEWER);
+      await shareWithJony({
+        agentId: agent.id,
+        accessLevel: MetadataShareAccessLevel.VIEWER,
+      });
 
       expect(await listAgentIds(granteeToken)).toEqual([agent.id]);
     });
 
     it('lets a runner run it, not edit it', async () => {
-      await shareWithJony(agent, MetadataShareAccessLevel.RUNNER);
+      await shareWithJony({
+        agentId: agent.id,
+        accessLevel: MetadataShareAccessLevel.RUNNER,
+      });
 
-      expect(await runAgentErrorCode(agent, granteeToken)).toBeUndefined();
-      expect(await updateErrorCode(agent, granteeToken)).toBe(
-        ErrorCode.FORBIDDEN,
-      );
+      expect(
+        await runAgentErrorCode({
+          agentUniversalIdentifier: agent.universalIdentifier,
+          token: granteeToken,
+        }),
+      ).toBeUndefined();
+      expect(
+        await updateErrorCode({ agentId: agent.id, token: granteeToken }),
+      ).toBe(ErrorCode.FORBIDDEN);
     });
 
     it('lets an editor edit it, not make it public or delete it', async () => {
-      await shareWithJony(agent, MetadataShareAccessLevel.EDITOR);
+      await shareWithJony({
+        agentId: agent.id,
+        accessLevel: MetadataShareAccessLevel.EDITOR,
+      });
 
-      expect(await updateErrorCode(agent, granteeToken)).toBeUndefined();
       expect(
-        await updateErrorCode(agent, granteeToken, { isPrivate: false }),
+        await updateErrorCode({ agentId: agent.id, token: granteeToken }),
+      ).toBeUndefined();
+      expect(
+        await updateErrorCode({
+          agentId: agent.id,
+          token: granteeToken,
+          change: { isPrivate: false },
+        }),
       ).toBe(ErrorCode.FORBIDDEN);
 
       const { errors } = await deleteOneAgent({
@@ -217,17 +259,26 @@ describe('Sharing a private agent with a member', () => {
     });
 
     it('does not open other agents', async () => {
-      await shareWithJony(agent, MetadataShareAccessLevel.EDITOR);
+      await shareWithJony({
+        agentId: agent.id,
+        accessLevel: MetadataShareAccessLevel.EDITOR,
+      });
 
-      expect(await updateErrorCode(publicAgent, granteeToken)).toBe(
-        ErrorCode.FORBIDDEN,
-      );
-      expect(await runAgentErrorCode(publicAgent, granteeToken)).toBe(
-        ErrorCode.FORBIDDEN,
-      );
-      expect(await updateErrorCode(otherPrivateAgent, granteeToken)).toBe(
-        ErrorCode.NOT_FOUND,
-      );
+      expect(
+        await updateErrorCode({ agentId: publicAgent.id, token: granteeToken }),
+      ).toBe(ErrorCode.FORBIDDEN);
+      expect(
+        await runAgentErrorCode({
+          agentUniversalIdentifier: publicAgent.universalIdentifier,
+          token: granteeToken,
+        }),
+      ).toBe(ErrorCode.FORBIDDEN);
+      expect(
+        await updateErrorCode({
+          agentId: otherPrivateAgent.id,
+          token: granteeToken,
+        }),
+      ).toBe(ErrorCode.NOT_FOUND);
     });
   });
 
@@ -251,13 +302,19 @@ describe('Sharing a private agent with a member', () => {
     });
 
     it('does not let them run a private agent that is not shared with them', async () => {
-      expect(await runAgentErrorCode(otherPrivateAgent, granteeToken)).toBe(
-        ErrorCode.NOT_FOUND,
-      );
+      expect(
+        await runAgentErrorCode({
+          agentUniversalIdentifier: otherPrivateAgent.universalIdentifier,
+          token: granteeToken,
+        }),
+      ).toBe(ErrorCode.NOT_FOUND);
     });
 
     it('does not let them delete the shared agent', async () => {
-      await shareWithJony(agent, MetadataShareAccessLevel.EDITOR);
+      await shareWithJony({
+        agentId: agent.id,
+        accessLevel: MetadataShareAccessLevel.EDITOR,
+      });
 
       const { errors } = await deleteOneAgent({
         expectToFail: true,

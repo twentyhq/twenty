@@ -25,7 +25,8 @@ import { FlatEntityMapsRestApiExceptionFilter } from 'src/engine/metadata-module
 import { PermissionsRestApiExceptionFilter } from 'src/engine/permissions/utils/permissions-rest-api-exception.filter';
 import { WEBHOOK_DELETE_ACCESS_POLICY } from 'src/engine/metadata-modules/webhook/constants/webhook-delete-access-policy.constant';
 import { WEBHOOK_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/webhook/constants/webhook-read-access-policy.constant';
-import { WEBHOOK_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/webhook/constants/webhook-write-access-policy.constant';
+import { WEBHOOK_CREATE_ACCESS_POLICY } from 'src/engine/metadata-modules/webhook/constants/webhook-create-access-policy.constant';
+import { WEBHOOK_UPDATE_ACCESS_POLICY } from 'src/engine/metadata-modules/webhook/constants/webhook-update-access-policy.constant';
 import { CreateWebhookInput } from 'src/engine/metadata-modules/webhook/dtos/create-webhook.input';
 import { UpdateWebhookInputUpdates } from 'src/engine/metadata-modules/webhook/dtos/update-webhook.input';
 import { type WebhookDTO } from 'src/engine/metadata-modules/webhook/dtos/webhook.dto';
@@ -68,7 +69,7 @@ export class WebhookController {
   }
 
   @Post()
-  @UseGuards(AccessPolicyGuard(WEBHOOK_WRITE_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(WEBHOOK_CREATE_ACCESS_POLICY))
   async create(
     @Body() createWebhookDto: CreateWebhookInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
@@ -80,7 +81,7 @@ export class WebhookController {
   }
 
   @Patch(':id')
-  @UseGuards(AccessPolicyGuard(WEBHOOK_WRITE_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(WEBHOOK_UPDATE_ACCESS_POLICY))
   async update(
     @Param('id') id: string,
     @Body() updateWebhookDto: UpdateWebhookInputUpdates,

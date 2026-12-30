@@ -104,6 +104,10 @@ describe('evaluateValidationRuleExpression', () => {
     ).toEqual({ status: 'passed' });
   });
 
+  it('should report an expression that does not parse as errored', () => {
+    expect(evaluate('stage ==', { stage: 'WON' }).status).toBe('errored');
+  });
+
   it('should treat a field missing from the record as null', () => {
     expect(evaluate('not isDefined(stage)', {})).toEqual({ status: 'passed' });
   });

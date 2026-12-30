@@ -47,6 +47,7 @@ module.exports = {
     './src/modules/activities/timeline-activities/graphql/**/*.{ts,tsx}',
     './src/modules/activities/emails/graphql/metadata-queries/**/*.{ts,tsx}',
 
+    './src/modules/webhooks/graphql/**/*.{ts,tsx}',
     './src/modules/dashboards/graphql/**/*.{ts,tsx}',
     './src/modules/page-layout/graphql/**/*.{ts,tsx}',
     './src/modules/marketplace/graphql/**/*.{ts,tsx}',

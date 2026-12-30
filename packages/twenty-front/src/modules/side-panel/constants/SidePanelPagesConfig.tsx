@@ -4,6 +4,7 @@ import { SidePanelCoreAgentFiltersPage } from '@/object-core/agents/components/S
 import { SidePanelCoreAgentTestPage } from '@/object-core/agents/components/SidePanelCoreAgentTestPage';
 import { SidePanelCoreAgentPermissionsPage } from '@/object-core/agents/components/SidePanelCoreAgentPermissionsPage';
 import { SidePanelCoreLogicFunctionFiltersPage } from '@/object-core/logic-functions/components/SidePanelCoreLogicFunctionFiltersPage';
+import { SidePanelCoreWebhookFiltersPage } from '@/object-core/webhooks/components/SidePanelCoreWebhookFiltersPage';
 import { SidePanelCoreLogicFunctionTestPage } from '@/object-core/logic-functions/components/SidePanelCoreLogicFunctionTestPage';
 import { SidePanelShareAgentPage } from '@/object-core/agents/components/SidePanelShareAgentPage';
 import { SidePanelShareViewPage } from '@/views/sharing/components/SidePanelShareViewPage';
@@ -157,6 +158,7 @@ export const SIDE_PANEL_PAGES_CONFIG = new Map<
     SidePanelPages.LogicFunctionCoreTest,
     <SidePanelCoreLogicFunctionTestPage />,
   ],
+  [SidePanelPages.WebhookCoreFilters, <SidePanelCoreWebhookFiltersPage />],
   [SidePanelPages.WorkflowVersions, <SidePanelCoreWorkflowVersionsPage />],
   [SidePanelPages.WorkflowVersion, <SidePanelCoreWorkflowVersionPage />],
   [SidePanelPages.ShareRecord, <SidePanelShareRecordPage />],

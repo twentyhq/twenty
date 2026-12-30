@@ -1,6 +1,6 @@
 /* @license Enterprise */
 
-import gql from 'graphql-tag';
+import { SET_METADATA_SHARE_MUTATION } from 'test/integration/metadata/suites/metadata-share/utils/set-metadata-share-mutation.constant';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 
 import { MetadataShareAccessLevel } from 'src/engine/permissions/metadata-share/enums/metadata-share-access-level.enum';
@@ -21,25 +21,7 @@ export const setMetadataShare = ({
 }) =>
   makeMetadataApiRequest(
     {
-      query: gql`
-        mutation SetMetadataShare(
-          $metadata: ShareableMetadataInput!
-          $principal: RecordSharePrincipalInput!
-          $accessLevel: MetadataShareAccessLevel!
-        ) {
-          setMetadataShare(
-            metadata: $metadata
-            principal: $principal
-            accessLevel: $accessLevel
-          ) {
-            shares {
-              principalType
-              principalId
-              accessLevel
-            }
-          }
-        }
-      `,
+      query: SET_METADATA_SHARE_MUTATION,
       variables: {
         metadata: { metadataName, metadataId },
         principal,

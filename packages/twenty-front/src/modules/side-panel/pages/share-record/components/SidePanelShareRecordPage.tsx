@@ -24,6 +24,12 @@ const SidePanelShareRecordPageContent = ({
   });
   const sharingState = useRecordSharing({ recordTarget: target });
   const { labelPlural } = objectMetadataItem;
+  const readOnlyDescription = isDefined(sharingState.sharing)
+    ? getRecordSharingReadOnlyDescription({
+        sharing: sharingState.sharing,
+        objectLabelPlural: labelPlural,
+      })
+    : undefined;
 
   return (
     <>
@@ -36,14 +42,7 @@ const SidePanelShareRecordPageContent = ({
         objectLabelPlural={labelPlural}
         description={t`People you add get this record even if their role can't access ${labelPlural}. Field permissions still apply.`}
         readOnlyDescription={
-          isDefined(sharingState.sharing)
-            ? t(
-                getRecordSharingReadOnlyDescription({
-                  sharing: sharingState.sharing,
-                  objectLabelPlural: labelPlural,
-                }),
-              )
-            : undefined
+          isDefined(readOnlyDescription) ? t(readOnlyDescription) : undefined
         }
         accessLevels={RECORD_SHARE_ACCESS_LEVELS}
         recordUrl={
