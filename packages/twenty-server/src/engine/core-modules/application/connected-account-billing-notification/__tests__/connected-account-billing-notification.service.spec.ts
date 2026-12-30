@@ -42,7 +42,7 @@ const buildMember = (name: string) => ({
   name: { firstName: name, lastName: 'Doe' },
 });
 
-const MEMBERS = ['jane', 'admin', 'viewer'].map(buildMember);
+const MEMBERS = ['jane', 'admin', 'suspended', 'viewer'].map(buildMember);
 
 const PERMISSION_FLAGS_BY_USER_WORKSPACE_ID: Record<
   string,
@@ -50,6 +50,10 @@ const PERMISSION_FLAGS_BY_USER_WORKSPACE_ID: Record<
 > = {
   'jane-user-workspace-id': [PermissionFlagType.BILLING, PermissionFlagType.AI],
   'admin-user-workspace-id': [
+    PermissionFlagType.BILLING,
+    PermissionFlagType.AI,
+  ],
+  'suspended-user-workspace-id': [
     PermissionFlagType.BILLING,
     PermissionFlagType.AI,
   ],
@@ -97,6 +101,7 @@ describe('ConnectedAccountBillingNotificationService', () => {
                     member.userId.replace('user-id', 'user-workspace-id'),
                   ]),
                 ),
+                suspendedUserWorkspaceIds: ['suspended-user-workspace-id'],
               },
               roleIdsByTarget: {
                 userWorkspaceId: Object.fromEntries(
@@ -129,7 +134,7 @@ describe('ConnectedAccountBillingNotificationService', () => {
     service = module.get(ConnectedAccountBillingNotificationService);
   });
 
-  it('notifies the other billing members in their inbox', async () => {
+  it('notifies the other active billing members in their inbox', async () => {
     await service.notifyBillingMembers(BILLED_CONNECTED_ACCOUNT);
 
     expect(sendMessage).toHaveBeenCalledWith({
