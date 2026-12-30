@@ -15954,7 +15954,7 @@ msgid "Function name"
 msgstr "Tên hàm"
 
 #. js-lingui-id: p7n73I
-#: src/pages/object-core/LogicFunctionCoreShowPage.tsx
+#: src/modules/object-core/logic-functions/components/CoreLogicFunctionShowContent.tsx
 msgid "Function not found"
 msgstr "Không tìm thấy hàm"
 
