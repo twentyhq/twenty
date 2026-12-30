@@ -12,6 +12,7 @@ import {
   type WorkspaceSurfaceContextValue,
 } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
+import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 
 const mockOpenRecordInSidePanel = jest.fn();
 jest.mock('@/side-panel/hooks/useOpenRecordInSidePanel', () => ({
@@ -41,9 +42,9 @@ const record = { objectNameSingular: 'company', recordId: 'company-id' };
 
 const setMemberPreference = (openRecordIn: OpenRecordIn) => {
   jotaiStore.set(currentWorkspaceMemberState.atom, {
-    id: 'member-id',
+    ...mockedWorkspaceMemberData,
     openRecordIn,
-  } as never);
+  });
 };
 
 const renderOpenRecord = (
