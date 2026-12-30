@@ -51,8 +51,7 @@ export const useLogicFunctionDetail = ({
     },
   );
   const application = data?.findOneApplication;
-  // Reading the whole application takes the Applications permission; members
-  // who only have function permissions still get its name.
+  // The query needs the Applications permission, the installed apps do not
   const applicationName =
     application?.name ??
     currentWorkspace?.installedApplications.find(
