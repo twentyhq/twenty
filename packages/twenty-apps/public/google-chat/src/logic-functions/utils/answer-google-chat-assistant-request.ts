@@ -21,6 +21,7 @@ export const answerGoogleChatAssistantRequest = async ({
   accessToken,
   replyTarget,
   messageName,
+  isDirectMessage,
   googleChatUserId,
   workspaceMemberId,
   requestText,
@@ -32,6 +33,7 @@ export const answerGoogleChatAssistantRequest = async ({
   accessToken: string;
   replyTarget: GoogleChatReplyTarget;
   messageName: string;
+  isDirectMessage: boolean;
   googleChatUserId: string;
   workspaceMemberId: string;
   requestText: string;
@@ -68,6 +70,7 @@ export const answerGoogleChatAssistantRequest = async ({
     accessToken,
     replyTarget,
     messageName,
+    isDirectMessage,
   });
   const request = { client, requestId, reply };
 

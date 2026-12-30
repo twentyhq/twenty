@@ -84,12 +84,13 @@ the match. A workspace admin can remove a match in the app settings.
 - **In a space, mention the app.** It replies in the thread of the message.
 - **Recent context only.** The app remembers the last 10 questions of a
   conversation.
-- **Live status.** While it works on an answer, the app shows Google Chat's
-  progress indicator with what it is doing, such as looking up companies, then
-  posts the answer. Where Google Chat does not stream replies, such as spaces
-  without threads, a message shows the status and is replaced by the answer.
-  Stop ends the reply within a few seconds, but not what the assistant had
-  already started: a change it was making may still go through.
+- **Live status.** While it works on an answer in a space, the app shows Google
+  Chat's progress indicator with what it is doing, such as looking up
+  companies, then posts the answer. Stop ends the reply within a few seconds,
+  but not what the assistant had already started: a change it was making may
+  still go through. In a direct message, and in spaces without threads, a
+  message shows the status and is replaced by the answer, with no Stop button:
+  Google Chat would otherwise fold a direct message answer into a thread.
 - **Slow answers arrive late.** After about three and a half minutes the app
   says it is still working, then sends the answer when the run ends, for up to
   30 minutes.
