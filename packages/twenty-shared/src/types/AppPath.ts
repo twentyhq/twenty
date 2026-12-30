@@ -30,6 +30,8 @@ export enum AppPath {
   WorkflowCoreShowPage = '/workflow/:coreWorkflowId',
   AgentIndexPage = '/agents',
   AgentShowPage = '/agent/:agentId',
+  LogicFunctionIndexPage = '/functions',
+  LogicFunctionShowPage = '/function/:logicFunctionId',
 
   Settings = `settings`,
   SettingsCatchAll = `/${Settings}/*`,

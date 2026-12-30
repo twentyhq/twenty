@@ -1,19 +1,19 @@
 import { CommandMenuContextProvider } from '@/command-menu-item/contexts/CommandMenuContextProvider';
 import { type CommandMenuItemContainerType } from '@/command-menu-item/types/CommandMenuItemContainerType';
 import { CommandMenuComponentInstanceContext } from '@/command-menu/states/contexts/CommandMenuComponentInstanceContext';
-import { CoreAgentPinnedCommandMenuItemButtons } from '@/object-core/commands/components/CoreAgentPinnedCommandMenuItemButtons';
+import { CoreObjectPinnedCommandMenuItemButtons } from '@/object-core/commands/components/CoreObjectPinnedCommandMenuItemButtons';
 
-type CoreAgentPinnedCommandMenuItemsProps = {
+type CoreObjectPinnedCommandMenuItemsProps = {
   commandMenuInstanceId: string;
   containerType:
     | CommandMenuItemContainerType.IndexPageHeader
     | CommandMenuItemContainerType.ShowPageHeader;
 };
 
-export const CoreAgentPinnedCommandMenuItems = ({
+export const CoreObjectPinnedCommandMenuItems = ({
   commandMenuInstanceId,
   containerType,
-}: CoreAgentPinnedCommandMenuItemsProps) => (
+}: CoreObjectPinnedCommandMenuItemsProps) => (
   <CommandMenuComponentInstanceContext.Provider
     value={{ instanceId: commandMenuInstanceId }}
   >
@@ -21,7 +21,7 @@ export const CoreAgentPinnedCommandMenuItems = ({
       displayType="button"
       containerType={containerType}
     >
-      <CoreAgentPinnedCommandMenuItemButtons />
+      <CoreObjectPinnedCommandMenuItemButtons />
     </CommandMenuContextProvider>
   </CommandMenuComponentInstanceContext.Provider>
 );
