@@ -18,7 +18,7 @@ import { updateCoreWorkflowIsPrivate } from 'test/integration/graphql/suites/wor
 import { currentUser } from 'test/integration/graphql/suites/user-session/utils/current-user.util';
 import { arrangeMemberWithPermissionFlags } from 'test/integration/graphql/utils/arrange-member-with-permission-flags.util';
 import { findCommandMenuItems } from 'test/integration/metadata/suites/command-menu-item/utils/find-command-menu-items.util';
-import { shareWorkflowWithMember } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow-with-member.util';
+import { shareWorkflow } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import {
   ItemPermissionFlag,
@@ -57,7 +57,7 @@ const createActiveManualWorkflowSharedWithJony =
       input: { coreWorkflowId, isPrivate: true },
       expectToFail: false,
     });
-    await shareWorkflowWithMember({
+    await shareWorkflow({
       coreWorkflowId,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     });
@@ -199,7 +199,7 @@ describe('Editing and running a private workflow shared with a member', () => {
     let workflow: SharedWorkflow;
 
     const shareAs = (accessLevel: MetadataShareAccessLevel) =>
-      shareWorkflowWithMember({
+      shareWorkflow({
         coreWorkflowId: workflow.coreWorkflowId,
         workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
         accessLevel,

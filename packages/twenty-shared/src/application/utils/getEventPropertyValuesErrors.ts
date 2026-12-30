@@ -81,14 +81,20 @@ export const getEventPropertyValuesErrors = ({
   values,
 }: {
   eventName: string;
-  schema: Pick<InputJsonSchema, 'properties' | 'required'>;
+  schema: Pick<
+    InputJsonSchema,
+    'properties' | 'required' | 'additionalProperties'
+  >;
   values: Record<string, unknown>;
 }): string[] => {
   const errors: string[] = [];
   const properties = schema.properties ?? {};
   const requiredNames = new Set(schema.required ?? []);
   for (const valueName of Object.keys(values)) {
-    if (!hasOwnKey(properties, valueName)) {
+    if (
+      schema.additionalProperties !== true &&
+      !hasOwnKey(properties, valueName)
+    ) {
       errors.push(`Event "${eventName}" has no property "${valueName}"`);
     }
   }

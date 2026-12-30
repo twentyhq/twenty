@@ -85,6 +85,22 @@ describe('getRoleItemActions', () => {
     ]);
   });
 
+  it('should include every webhook action in the Developers flag', () => {
+    const actions = getActions('webhook', {
+      permissionFlagUniversalIdentifiers: [
+        TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER.API_KEYS_AND_WEBHOOKS,
+      ],
+    });
+
+    expect(actions).toHaveLength(4);
+    expect(
+      actions.every(
+        ({ isGranted, includedInLabel }) =>
+          isGranted && includedInLabel === 'Developers',
+      ),
+    ).toBe(true);
+  });
+
   it('should include every action of a role that has all settings pages', () => {
     expect(
       getActions('logicFunction', { canUpdateAllSettings: true }).every(

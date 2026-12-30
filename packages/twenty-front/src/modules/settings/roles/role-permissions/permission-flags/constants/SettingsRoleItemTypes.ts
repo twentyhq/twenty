@@ -9,6 +9,7 @@ import {
   IconLego,
   IconSettingsAutomation,
   IconTable,
+  IconWebhook,
 } from 'twenty-ui/icon';
 
 export type SettingsRoleItemTypeAction = {
@@ -110,6 +111,29 @@ export const SETTINGS_ROLE_ITEM_TYPES: SettingsRoleItemType[] = [
       },
       {
         itemPermissionFlag: ItemPermissionFlag.LOGIC_FUNCTION_DELETE,
+        ...SETTINGS_ROLE_ITEM_ACTIONS.delete,
+      },
+    ],
+  },
+  {
+    key: 'webhook',
+    label: msg`Webhooks`,
+    Icon: IconWebhook,
+    actions: [
+      {
+        itemPermissionFlag: ItemPermissionFlag.WEBHOOK_READ,
+        ...SETTINGS_ROLE_ITEM_ACTIONS.read,
+      },
+      {
+        itemPermissionFlag: ItemPermissionFlag.WEBHOOK_UPDATE,
+        ...SETTINGS_ROLE_ITEM_ACTIONS.update,
+      },
+      {
+        itemPermissionFlag: ItemPermissionFlag.WEBHOOK_CREATE,
+        ...SETTINGS_ROLE_ITEM_ACTIONS.create,
+      },
+      {
+        itemPermissionFlag: ItemPermissionFlag.WEBHOOK_DELETE,
         ...SETTINGS_ROLE_ITEM_ACTIONS.delete,
       },
     ],

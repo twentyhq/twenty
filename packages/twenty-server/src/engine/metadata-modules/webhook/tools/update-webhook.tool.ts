@@ -6,7 +6,7 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { WEBHOOK_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/webhook/constants/webhook-write-access-policy.constant';
+import { WEBHOOK_UPDATE_ACCESS_POLICY } from 'src/engine/metadata-modules/webhook/constants/webhook-update-access-policy.constant';
 import { webhookOperationSchema } from 'src/engine/metadata-modules/webhook/tools/schemas/webhook-operation.schema';
 import { compileWebhookOperations } from 'src/engine/metadata-modules/webhook/tools/utils/compile-webhook-operations.util';
 import { WebhookService } from 'src/engine/metadata-modules/webhook/webhook.service';
@@ -33,7 +33,7 @@ const updateWebhookInputSchema = z.strictObject({
   name: 'update_webhook',
   isDestructive: true,
   category: ToolCategory.WEBHOOK,
-  accessPolicy: WEBHOOK_WRITE_ACCESS_POLICY,
+  accessPolicy: WEBHOOK_UPDATE_ACCESS_POLICY,
   description: `Update an existing webhook. Only the fields you pass are modified; everything else is preserved.`,
 })
 export class UpdateWebhookTool extends BaseTool<

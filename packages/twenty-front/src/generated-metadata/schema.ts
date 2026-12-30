@@ -8,21 +8,13 @@ export type Scalars = {
   Boolean: { input: boolean; output: boolean; }
   Int: { input: number; output: number; }
   Float: { input: number; output: number; }
-  /** The `BigInt` scalar type represents non-fractional signed whole numeric values. */
   BigInt: { input: any; output: any; }
-  /** Cursor for paging through collections */
   ConnectionCursor: { input: any; output: any; }
-  /** A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format. */
   DateTime: { input: string; output: string; }
-  /** The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf). */
   JSON: { input: any; output: any; }
-  /** The `JSONObject` scalar type represents JSON objects as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf). */
   JSONObject: { input: any; output: any; }
-  /** A role as an application manifest declares it */
   RoleManifest: { input: RoleManifest; output: RoleManifest; }
-  /** A UUID scalar type */
   UUID: { input: string; output: string; }
-  /** The `Upload` scalar type represents a file upload. */
   Upload: { input: any; output: any; }
 };
 
@@ -2951,6 +2943,7 @@ export enum FeatureFlagKey {
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED = 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED',
   IS_DASHBOARD_FILTERS_ENABLED = 'IS_DASHBOARD_FILTERS_ENABLED',
   IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED = 'IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED',
+  IS_EVENT_TYPES_ENABLED = 'IS_EVENT_TYPES_ENABLED',
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED = 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED',
   IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED = 'IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED',
   IS_INTERNAL_IMPORT_COLUMN_ENABLED = 'IS_INTERNAL_IMPORT_COLUMN_ENABLED',
@@ -6749,6 +6742,10 @@ export enum PermissionFlagType {
   VIEW_DELETE = 'VIEW_DELETE',
   VIEW_READ = 'VIEW_READ',
   VIEW_UPDATE = 'VIEW_UPDATE',
+  WEBHOOK_CREATE = 'WEBHOOK_CREATE',
+  WEBHOOK_DELETE = 'WEBHOOK_DELETE',
+  WEBHOOK_READ = 'WEBHOOK_READ',
+  WEBHOOK_UPDATE = 'WEBHOOK_UPDATE',
   WORKFLOWS = 'WORKFLOWS',
   WORKFLOW_CREATE = 'WORKFLOW_CREATE',
   WORKFLOW_CREATE_PRIVATE = 'WORKFLOW_CREATE_PRIVATE',

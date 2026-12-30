@@ -1478,6 +1478,26 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     hotKeys: ['G', 'F'],
     payload: { path: '/functions' },
   },
+  goToWebhooks: {
+    universalIdentifier: 'f56c1fcb-3fd9-4780-be06-114886dac3a4',
+    label: i18nLabel(
+      msg({ message: `Webhooks`, context: 'commandMenuItem.label' }),
+    ),
+    icon: 'IconWebhook',
+    isPinned: false,
+    position: 46.875,
+    shortLabel: i18nLabel(
+      msg({ message: `Webhooks`, context: 'commandMenuItem.shortLabel' }),
+    ),
+    availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
+    conditionalAvailabilityExpression:
+      'permissionFlags.API_KEYS_AND_WEBHOOKS or permissionFlags.WEBHOOK_READ',
+    availabilityObjectMetadataUniversalIdentifier: null,
+    frontComponentUniversalIdentifier: null,
+    engineComponentKey: EngineComponentKey.NAVIGATION,
+    hotKeys: null,
+    payload: { path: '/outgoing-webhooks' },
+  },
   goToSettings: {
     universalIdentifier: 'ef9aba44-0068-453e-930a-f8c182af18ee',
     label: i18nLabel(

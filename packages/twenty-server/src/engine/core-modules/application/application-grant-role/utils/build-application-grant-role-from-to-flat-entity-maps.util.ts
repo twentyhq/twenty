@@ -495,8 +495,15 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
 // A flat role only lists the permissions it holds on every item
 const findInboxChannelRolePermissionFlags = ({
   existingGrantRole,
-  flatEntityMaps: { flatRolePermissionFlagMaps },
-}: BuildApplicationGrantRoleFromToFlatEntityMapsArgs) =>
+  flatRolePermissionFlagMaps,
+}: Pick<
+  BuildApplicationGrantRoleFromToFlatEntityMapsArgs,
+  'existingGrantRole'
+> &
+  Pick<
+    BuildApplicationGrantRoleFromToFlatEntityMapsArgs['flatEntityMaps'],
+    'flatRolePermissionFlagMaps'
+  >) =>
   isDefined(existingGrantRole)
     ? Object.values(flatRolePermissionFlagMaps.byUniversalIdentifier)
         .filter(isDefined)
@@ -534,7 +541,11 @@ export const buildApplicationGrantRoleFromToFlatEntityMaps = (
         ...Object.values(
           from.flatRolePermissionFlagMaps.byUniversalIdentifier,
         ).filter(isDefined),
-        ...findInboxChannelRolePermissionFlags(args),
+        ...findInboxChannelRolePermissionFlags({
+          existingGrantRole: args.existingGrantRole,
+          flatRolePermissionFlagMaps:
+            args.flatEntityMaps.flatRolePermissionFlagMaps,
+        }),
       ]),
       to: to.flatRolePermissionFlagMaps,
     },

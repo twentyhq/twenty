@@ -14,6 +14,8 @@ import { CoreLogicFunctionPageCommands } from '@/object-core/commands/components
 import { CoreLogicFunctionsIndexCommands } from '@/object-core/commands/components/CoreLogicFunctionsIndexCommands';
 import { CoreObjectsDeleteCommand } from '@/object-core/commands/components/CoreObjectsDeleteCommand';
 import { CoreLogicFunctionsSelectionCommands } from '@/object-core/commands/components/CoreLogicFunctionsSelectionCommands';
+import { CoreWebhooksIndexCommands } from '@/object-core/commands/components/CoreWebhooksIndexCommands';
+import { CoreWebhooksSelectionCommands } from '@/object-core/commands/components/CoreWebhooksSelectionCommands';
 import { CORE_WORKFLOWS_DELETE_COMMAND_ID } from '@/object-core/commands/constants/CoreWorkflowsDeleteCommandId';
 import { CORE_WORKFLOWS_DELETE_CONFIRMATION_DIALOG_ID } from '@/object-core/commands/constants/CoreWorkflowsDeleteConfirmationDialogId';
 import { CORE_WORKFLOW_FILTERS_COMMAND_ID } from '@/object-core/commands/constants/CoreWorkflowFiltersCommandId';
@@ -92,8 +94,10 @@ export const CoreObjectsCommands = ({ section }: CoreObjectsCommandsProps) => {
       )}
       {section === 'THIS_OBJECT' && <CoreAgentsIndexCommands />}
       {section === 'THIS_OBJECT' && <CoreLogicFunctionsIndexCommands />}
+      {section === 'THIS_OBJECT' && <CoreWebhooksIndexCommands />}
       {section === 'SELECTION' && <CoreLogicFunctionPageCommands />}
       {section === 'SELECTION' && <CoreLogicFunctionsSelectionCommands />}
+      {section === 'SELECTION' && <CoreWebhooksSelectionCommands />}
       {section === 'SELECTION' && shouldDisplayCoreWorkflowsDeleteCommand && (
         <CoreObjectsDeleteCommand
           commandId={CORE_WORKFLOWS_DELETE_COMMAND_ID}

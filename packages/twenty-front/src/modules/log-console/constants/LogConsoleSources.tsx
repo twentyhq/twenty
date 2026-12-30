@@ -1,8 +1,8 @@
 import { msg, plural, t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { SettingsPath } from 'twenty-shared/types';
+import { AppPath } from 'twenty-shared/types';
 import {
-  getSettingsPath,
+  getAppPath,
   getUrlHostnameOrThrow,
   isDefined,
   isValidUrl,
@@ -15,6 +15,7 @@ import {
   IconApps,
   IconArrowUpRight,
   IconBox,
+  IconBrandTypescript,
   IconClock,
   IconCoins,
   IconEye,
@@ -40,6 +41,8 @@ import { LOG_CONSOLE_ACTOR_FILTER_FIELD } from '@/log-console/constants/LogConso
 import { LOG_CONSOLE_APPLICATION_LOG_APP_COLUMN } from '@/log-console/constants/LogConsoleApplicationLogAppColumn';
 import { LOG_CONSOLE_APPLICATION_LOG_COLUMNS } from '@/log-console/constants/LogConsoleApplicationLogColumns';
 import { LOG_CONSOLE_APPLICATION_LOG_FILTER_FIELDS } from '@/log-console/constants/LogConsoleApplicationLogFilterFields';
+import { LOG_CONSOLE_FUNCTION_RUN_COLUMNS } from '@/log-console/constants/LogConsoleFunctionRunColumns';
+import { LOG_CONSOLE_FUNCTION_RUN_STATUSES } from '@/log-console/constants/LogConsoleFunctionRunStatuses';
 import { LOG_CONSOLE_LEVELS } from '@/log-console/constants/LogConsoleLevels';
 import { LOG_CONSOLE_PAGE_VIEW_COLUMNS } from '@/log-console/constants/LogConsolePageViewColumns';
 import { LOG_CONSOLE_RECORD_ACTIONS } from '@/log-console/constants/LogConsoleRecordActions';
@@ -53,6 +56,7 @@ import { LOG_CONSOLE_WEBHOOK_COLUMNS } from '@/log-console/constants/LogConsoleW
 import { type LogConsoleDetailField } from '@/log-console/types/LogConsoleDetailField';
 import { type LogConsoleSource } from '@/log-console/types/LogConsoleSource';
 import { getLogConsoleApplicationLogEventIcon } from '@/log-console/utils/getLogConsoleApplicationLogEventIcon';
+import { getLogConsoleFunctionRunDuration } from '@/log-console/utils/getLogConsoleFunctionRunDuration';
 import { getLogConsoleRecordLabel } from '@/log-console/utils/getLogConsoleRecordLabel';
 import { getLogConsoleSecurityEvent } from '@/log-console/utils/getLogConsoleSecurityEvent';
 import { getApplicationLogFunctionOrEventLabel } from '@/settings/application-monitoring/utils/getApplicationLogFunctionOrEventLabel';
@@ -139,6 +143,9 @@ export const LOG_CONSOLE_SOURCES: LogConsoleSource[] = [
           'UserEmailChanged',
           'Custom Domain Activated',
           'Custom Domain Deactivated',
+          'WorkspaceDataExportRequested',
+          'Workspace Created',
+          'Payment Received',
         ]),
       },
     ],
@@ -186,6 +193,7 @@ export const LOG_CONSOLE_SOURCES: LogConsoleSource[] = [
         label: msg`App registration ID`,
         getId: (entry) => entry.properties?.applicationRegistrationId,
       },
+      { label: msg`Export ID`, getId: (entry) => entry.properties?.exportId },
     ],
     getSeverity: (entry) => getLogConsoleSecurityEvent(entry)?.severity,
     getDetailTitle: (entry) => {
@@ -266,6 +274,60 @@ export const LOG_CONSOLE_SOURCES: LogConsoleSource[] = [
       }),
   },
   {
+    id: 'function-runs',
+    label: msg`Function runs`,
+    Icon: IconBrandTypescript,
+    table: EventLogTable.WORKSPACE_EVENT,
+    fieldFilters: [
+      {
+        field: 'event',
+        operand: EventLogFilterOperand.IS,
+        values: [doNotTranslate('Logic Function Executed')],
+      },
+    ],
+    requiresAuditLogs: true,
+    columns: LOG_CONSOLE_FUNCTION_RUN_COLUMNS,
+    detailFields: [
+      {
+        label: msg`Status`,
+        Icon: IconStatusChange,
+        renderValue: (entry) => {
+          const status =
+            LOG_CONSOLE_FUNCTION_RUN_STATUSES[entry.properties?.status];
+
+          return isDefined(status) ? (
+            <Tag color={status.color}>{t(status.label)}</Tag>
+          ) : null;
+        },
+      },
+      TIME_DETAIL_FIELD,
+      {
+        label: msg`Duration`,
+        Icon: IconGauge,
+        renderValue: (entry) => getLogConsoleFunctionRunDuration(entry),
+      },
+      {
+        label: msg`Error`,
+        Icon: IconAlertCircle,
+        renderValue: (entry) => entry.properties?.errorType,
+      },
+    ],
+    idFields: [
+      {
+        label: msg`Function ID`,
+        getId: (entry) => entry.properties?.functionId,
+      },
+    ],
+    getSeverity: (entry) =>
+      LOG_CONSOLE_FUNCTION_RUN_STATUSES[entry.properties?.status]?.severity,
+    getCountLabel: ({ count, formattedCount }) =>
+      plural(count, {
+        one: `${formattedCount} run`,
+        other: `${formattedCount} runs`,
+      }),
+    getDetailTitle: (entry) => entry.properties?.functionName ?? entry.event,
+  },
+  {
     id: 'webhooks',
     label: msg`Webhooks`,
     Icon: IconWebhook,
@@ -317,12 +379,12 @@ export const LOG_CONSOLE_SOURCES: LogConsoleSource[] = [
       <NavigationButton
         size="sm"
         startIcon={<IconArrowUpRight />}
-        to={getSettingsPath(SettingsPath.WebhookDetail, {
+        to={getAppPath(AppPath.WebhookShowPage, {
           webhookId: entry.properties?.webhookId,
         })}
         style={{ alignSelf: 'flex-start' }}
       >
-        {t`Open webhook settings`}
+        {t`Open webhook`}
       </NavigationButton>
     ),
   },

@@ -1,11 +1,19 @@
 import { UseGuards, UseInterceptors, UseFilters } from '@nestjs/common';
-import { Args, Mutation, Parent, Query, ResolveField } from '@nestjs/graphql';
+import {
+  Args,
+  Context,
+  Mutation,
+  Parent,
+  Query,
+  ResolveField,
+} from '@nestjs/graphql';
 
 import { isNonEmptyString } from '@sniptt/guards';
 import { ItemPermissionFlag } from 'twenty-shared/constants';
 
 import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { type IDataloaders } from 'src/engine/dataloaders/dataloader.interface';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { ApplicationTargetArg } from 'src/engine/decorators/auth/application-target-arg.decorator';
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
@@ -68,13 +76,12 @@ export class AgentResolver {
   @UseGuards(NoPermissionGuard)
   async callerPermissions(
     @Parent() agent: AgentDTO,
+    @Context() context: { loaders: IDataloaders },
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
-    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<AgentCallerPermissionsDTO> {
-    return this.agentAccessService.findCallerPermissions({
-      agent,
+    return context.loaders.agentCallerPermissionsLoader.load({
       workspaceId,
-      authContext,
+      agent,
     });
   }
 
