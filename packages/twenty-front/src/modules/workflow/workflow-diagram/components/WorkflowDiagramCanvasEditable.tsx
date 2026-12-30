@@ -4,6 +4,7 @@ import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSe
 import { flowComponentState } from '@/workflow/states/flowComponentState';
 import { useWorkflowWithCurrentVersion } from '@/workflow/hooks/useWorkflowWithCurrentVersion';
 import { workflowVisualizerWorkflowIdComponentState } from '@/workflow/states/workflowVisualizerWorkflowIdComponentState';
+import { WorkflowRunIdentityWarning } from '@/workflow/run-identity/components/WorkflowRunIdentityWarning';
 import { WorkflowDiagramCanvasBase } from '@/workflow/workflow-diagram/components/WorkflowDiagramCanvasBase';
 import { WorkflowDiagramCanvasEditableEffect } from '@/workflow/workflow-diagram/components/WorkflowDiagramCanvasEditableEffect';
 import { useStartNodeCreation } from '@/workflow/workflow-diagram/hooks/useStartNodeCreation';
@@ -280,6 +281,12 @@ export const WorkflowDiagramCanvasEditable = () => {
         tagContainerTestId="workflow-visualizer-status"
         tagColor={tagProps.color}
         tagText={tagProps.text}
+        tagDescription={
+          <WorkflowRunIdentityWarning
+            coreWorkflowId={workflowWithCurrentVersion.id}
+            trigger={workflowWithCurrentVersion.currentVersion.trigger}
+          />
+        }
         onConnect={onConnect}
         onReconnect={onReconnect}
         onNodeDragStop={onNodeDragStop}

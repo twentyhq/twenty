@@ -4,6 +4,7 @@ import { SidePanelCoreAgentFiltersPage } from '@/object-core/agents/components/S
 import { SidePanelCoreAgentTestPage } from '@/object-core/agents/components/SidePanelCoreAgentTestPage';
 import { SidePanelCoreAgentPermissionsPage } from '@/object-core/agents/components/SidePanelCoreAgentPermissionsPage';
 import { SidePanelCoreLogicFunctionTestPage } from '@/object-core/logic-functions/components/SidePanelCoreLogicFunctionTestPage';
+import { SidePanelCoreWorkflowSettingsPage } from '@/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage';
 import { SidePanelTriggerPage } from '@/triggers/components/SidePanelTriggerPage';
 import { SidePanelTriggerTypePage } from '@/triggers/components/SidePanelTriggerTypePage';
 import { SidePanelCoreWorkflowFiltersPage } from '@/object-core/workflows/components/SidePanelCoreWorkflowFiltersPage';
@@ -143,6 +144,7 @@ export const SIDE_PANEL_PAGES_CONFIG = new Map<
   [SidePanelPages.Trigger, <SidePanelTriggerPage />],
   [SidePanelPages.AgentCoreDataAccess, <SidePanelCoreAgentPermissionsPage />],
   [SidePanelPages.AgentCoreTest, <SidePanelCoreAgentTestPage />],
+  [SidePanelPages.WorkflowSettings, <SidePanelCoreWorkflowSettingsPage />],
   [
     SidePanelPages.LogicFunctionCoreTest,
     <SidePanelCoreLogicFunctionTestPage />,

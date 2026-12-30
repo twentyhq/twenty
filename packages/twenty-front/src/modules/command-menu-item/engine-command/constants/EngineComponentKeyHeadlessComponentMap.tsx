@@ -57,6 +57,7 @@ import { DuplicateWorkflowSingleRecordCommand } from '@/command-menu-item/engine
 import { ToggleWorkflowVisibilitySingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/workflow/components/ToggleWorkflowVisibilitySingleRecordCommand';
 import { SeeActiveVersionWorkflowSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/workflow/components/SeeActiveVersionWorkflowSingleRecordCommand';
 import { SeeRunsWorkflowSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/workflow/components/SeeRunsWorkflowSingleRecordCommand';
+import { SeeSettingsWorkflowSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/workflow/components/SeeSettingsWorkflowSingleRecordCommand';
 import { SeeVersionsWorkflowSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/workflow/components/SeeVersionsWorkflowSingleRecordCommand';
 import { TestWorkflowSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/workflow/components/TestWorkflowSingleRecordCommand';
 import { TidyUpWorkflowSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/workflow/components/TidyUpWorkflowSingleRecordCommand';
@@ -239,6 +240,9 @@ export const ENGINE_COMPONENT_KEY_COMPONENT_MAP: Record<
   ),
   [EngineComponentKey.SEE_RUNS_WORKFLOW]: (
     <SeeRunsWorkflowSingleRecordCommand />
+  ),
+  [EngineComponentKey.SEE_SETTINGS_WORKFLOW]: (
+    <SeeSettingsWorkflowSingleRecordCommand />
   ),
   [EngineComponentKey.SEE_VERSIONS_WORKFLOW]: (
     <SeeVersionsWorkflowSingleRecordCommand />
