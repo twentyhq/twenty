@@ -3,21 +3,48 @@ import { msg } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type CoreLogicFunctionTableRow } from '@/object-core/logic-functions/types/CoreLogicFunctionTableRow';
+import { TriggerType } from '~/generated-metadata/graphql';
 
-const TRIGGER_LABELS = [
-  { settingsKey: 'httpRouteTriggerSettings', label: msg`HTTP` },
-  { settingsKey: 'serverRouteTriggerSettings', label: msg`Server route` },
-  { settingsKey: 'cronTriggerSettings', label: msg`Cron` },
-  { settingsKey: 'databaseEventTriggerSettings', label: msg`Database event` },
-  { settingsKey: 'toolTriggerSettings', label: msg`AI tool` },
-  { settingsKey: 'workflowActionTriggerSettings', label: msg`Workflow action` },
-] as const;
+type CoreLogicFunctionTriggers = Pick<
+  CoreLogicFunctionTableRow,
+  | 'triggerTypes'
+  | 'serverRouteTriggerSettings'
+  | 'toolTriggerSettings'
+  | 'workflowActionTriggerSettings'
+>;
 
-type TriggerSettingsKey = (typeof TRIGGER_LABELS)[number]['settingsKey'];
-
-export const getCoreLogicFunctionTriggerLabels = (
-  logicFunction: Pick<CoreLogicFunctionTableRow, TriggerSettingsKey>,
-): MessageDescriptor[] =>
-  TRIGGER_LABELS.filter(({ settingsKey }) =>
-    isDefined(logicFunction[settingsKey]),
-  ).map(({ label }) => label);
+export const getCoreLogicFunctionTriggerLabels = ({
+  triggerTypes,
+  serverRouteTriggerSettings,
+  toolTriggerSettings,
+  workflowActionTriggerSettings,
+}: CoreLogicFunctionTriggers): MessageDescriptor[] =>
+  [
+    {
+      isTriggeredBy: triggerTypes.includes(TriggerType.ROUTE),
+      label: msg`HTTP`,
+    },
+    {
+      isTriggeredBy: isDefined(serverRouteTriggerSettings),
+      label: msg`Server route`,
+    },
+    {
+      isTriggeredBy: triggerTypes.includes(TriggerType.CRON),
+      label: msg`Cron`,
+    },
+    {
+      isTriggeredBy: triggerTypes.includes(TriggerType.DATABASE_EVENT),
+      label: msg`Database event`,
+    },
+    {
+      isTriggeredBy: triggerTypes.includes(TriggerType.APP_EVENT),
+      label: msg`App event`,
+    },
+    { isTriggeredBy: isDefined(toolTriggerSettings), label: msg`AI tool` },
+    {
+      isTriggeredBy: isDefined(workflowActionTriggerSettings),
+      label: msg`Workflow action`,
+    },
+  ]
+    .filter(({ isTriggeredBy }) => isTriggeredBy)
+    .map(({ label }) => label);

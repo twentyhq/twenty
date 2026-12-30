@@ -10,14 +10,11 @@ import { findFlatRoleTargetFromForeignKey } from 'src/engine/metadata-modules/fl
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
-import { type AgentDTO } from 'src/engine/metadata-modules/ai/ai-agent/dtos/agent.dto';
 import { type CreateAgentInput } from 'src/engine/metadata-modules/ai/ai-agent/dtos/create-agent.input';
 import { type UpdateAgentInput } from 'src/engine/metadata-modules/ai/ai-agent/dtos/update-agent.input';
-import { addAgentTriggerConditionTreesOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/add-agent-trigger-condition-trees-or-throw.util';
 import { fromCreateAgentInputToFlatAgent } from 'src/engine/metadata-modules/ai/ai-agent/utils/from-create-agent-input-to-flat-agent.util';
 import { fromUpdateAgentInputToFlatAgentToUpdate } from 'src/engine/metadata-modules/ai/ai-agent/utils/from-update-agent-input-to-flat-agent-to-update.util';
 import { FlatAgentWithRoleId } from 'src/engine/metadata-modules/flat-agent/types/flat-agent.type';
-import { fromFlatAgentWithRoleIdToAgentDto } from 'src/engine/metadata-modules/flat-agent/utils/from-agent-entity-to-agent-dto.util';
 import { buildPermissionFlagDeniedException } from 'src/engine/guards/utils/build-permission-flag-denied-exception.util';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { resolveEffectiveAgent } from 'src/engine/metadata-modules/flat-agent/utils/resolve-effective-agent.util';
@@ -45,43 +42,6 @@ export class AgentService {
     private readonly metadataPublicationService: MetadataPublicationService,
     private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
-
-  async toAgentDtos({
-    flatAgentsWithRoleId,
-    workspaceId,
-  }: {
-    flatAgentsWithRoleId: FlatAgentWithRoleId[];
-    workspaceId: string;
-  }): Promise<AgentDTO[]> {
-    const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatObjectMetadataMaps',
-        'flatFieldMetadataMaps',
-      ]);
-
-    return flatAgentsWithRoleId.map((flatAgentWithRoleId) =>
-      fromFlatAgentWithRoleIdToAgentDto({
-        flatAgentWithRoleId,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps,
-      }),
-    );
-  }
-
-  async toAgentDto({
-    flatAgentWithRoleId,
-    workspaceId,
-  }: {
-    flatAgentWithRoleId: FlatAgentWithRoleId;
-    workspaceId: string;
-  }): Promise<AgentDTO> {
-    const [agentDto] = await this.toAgentDtos({
-      flatAgentsWithRoleId: [flatAgentWithRoleId],
-      workspaceId,
-    });
-
-    return agentDto;
-  }
 
   async findManyAgents({
     workspaceId,
@@ -160,23 +120,11 @@ export class AgentService {
       authContext,
     });
 
-    const {
-      flatApplicationMaps,
-      flatRoleMaps,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'flatApplicationMaps',
-      'flatRoleMaps',
-      'flatObjectMetadataMaps',
-      'flatFieldMetadataMaps',
-    ]);
-
-    const triggers = addAgentTriggerConditionTreesOrThrow({
-      triggers: input.triggers,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-    });
+    const { flatApplicationMaps, flatRoleMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatApplicationMaps',
+        'flatRoleMaps',
+      ]);
 
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -194,10 +142,7 @@ export class AgentService {
 
     const { flatAgentToCreate, flatRoleTargetToCreate } =
       fromCreateAgentInputToFlatAgent({
-        createAgentInput: {
-          ...input,
-          ...(isDefined(triggers) && { triggers }),
-        },
+        createAgentInput: input,
         workspaceId,
         userWorkspaceId: getUserWorkspaceIdFromAuthContext(authContext),
         flatApplication: resolvedFlatApplication,
@@ -280,29 +225,12 @@ export class AgentService {
         },
       );
 
-    const {
-      flatRoleTargetMaps,
-      flatAgentMaps,
-      flatRoleMaps,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'flatRoleTargetMaps',
-      'flatAgentMaps',
-      'flatRoleMaps',
-      'flatObjectMetadataMaps',
-      'flatFieldMetadataMaps',
-    ]);
-
-    const triggers = addAgentTriggerConditionTreesOrThrow({
-      triggers: input.triggers,
-      storedTriggers: findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: input.id,
-        flatEntityMaps: flatAgentMaps,
-      })?.triggers,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-    });
+    const { flatRoleTargetMaps, flatAgentMaps, flatRoleMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatRoleTargetMaps',
+        'flatAgentMaps',
+        'flatRoleMaps',
+      ]);
 
     const {
       flatAgentToUpdate,
@@ -310,7 +238,7 @@ export class AgentService {
       flatRoleTargetToDelete,
       flatRoleTargetToUpdate,
     } = fromUpdateAgentInputToFlatAgentToUpdate({
-      updateAgentInput: { ...input, ...(isDefined(triggers) && { triggers }) },
+      updateAgentInput: input,
       flatAgentMaps,
       flatRoleTargetMaps,
       flatRoleMaps,

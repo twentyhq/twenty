@@ -67,7 +67,7 @@ export const CoreLogicFunctionTestForm = ({
       <StyledContent>
         <SettingsLogicFunctionTestFields
           logicFunctionId={logicFunction.id}
-          triggerSettings={logicFunction}
+          toolTriggerSettings={logicFunction.toolTriggerSettings}
           isTesting={isExecuting}
         />
       </StyledContent>

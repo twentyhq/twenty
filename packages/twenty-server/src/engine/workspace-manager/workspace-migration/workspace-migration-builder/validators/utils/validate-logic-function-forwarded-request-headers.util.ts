@@ -9,10 +9,7 @@ import { type UniversalFlatLogicFunction } from 'src/engine/workspace-manager/wo
 import { type FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 
 type ValidateLogicFunctionForwardedRequestHeadersArgs = Partial<
-  Pick<
-    UniversalFlatLogicFunction,
-    'httpRouteTriggerSettings' | 'serverRouteTriggerSettings'
-  >
+  Pick<UniversalFlatLogicFunction, 'serverRouteTriggerSettings'>
 > & {
   identityAssertionHeaderName?: string;
 };
@@ -21,19 +18,13 @@ const isArrayOfStrings = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every(isString);
 
 export const validateLogicFunctionForwardedRequestHeaders = ({
-  httpRouteTriggerSettings,
   serverRouteTriggerSettings,
   identityAssertionHeaderName,
 }: ValidateLogicFunctionForwardedRequestHeadersArgs): FlatEntityValidationError<LogicFunctionExceptionCode>[] => {
-  const httpRouteForwardedRequestHeaders: unknown =
-    httpRouteTriggerSettings?.forwardedRequestHeaders ?? [];
-  const serverRouteForwardedRequestHeaders: unknown =
+  const forwardedRequestHeaders: unknown =
     serverRouteTriggerSettings?.forwardedRequestHeaders ?? [];
 
-  if (
-    !isArrayOfStrings(httpRouteForwardedRequestHeaders) ||
-    !isArrayOfStrings(serverRouteForwardedRequestHeaders)
-  ) {
+  if (!isArrayOfStrings(forwardedRequestHeaders)) {
     return [
       {
         code: LogicFunctionExceptionCode.INVALID_LOGIC_FUNCTION_INPUT,
@@ -43,23 +34,15 @@ export const validateLogicFunctionForwardedRequestHeaders = ({
     ];
   }
 
-  const forwardedCredentialHeaderNames = [
-    ...httpRouteForwardedRequestHeaders.filter((headerName) =>
+  const forwardedCredentialHeaderNames = forwardedRequestHeaders.filter(
+    (headerName) =>
       isCredentialRequestHeaderName({
         headerName,
         identityAssertionHeaderName,
-      }),
-    ),
-    ...serverRouteForwardedRequestHeaders.filter(
-      (headerName) =>
-        isCredentialRequestHeaderName({
-          headerName,
-          identityAssertionHeaderName,
-        }) &&
-        headerName.toLowerCase() !==
-          SERVER_ROUTE_FORWARDABLE_CREDENTIAL_HEADER_NAME,
-    ),
-  ];
+      }) &&
+      headerName.toLowerCase() !==
+        SERVER_ROUTE_FORWARDABLE_CREDENTIAL_HEADER_NAME,
+  );
 
   if (!isNonEmptyArray(forwardedCredentialHeaderNames)) {
     return [];

@@ -3,6 +3,7 @@ import type { PermissionsApprovalHandler } from '@/sdk/define/logic-functions/pe
 
 export type PermissionsApprovalLogicFunctionConfig = Omit<
   LogicFunctionConfig,
+  | 'triggers'
   | 'cronTriggerSettings'
   | 'databaseEventTriggerSettings'
   | 'eventTriggerSettings'

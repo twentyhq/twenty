@@ -15,6 +15,7 @@ export const SettingsLogicFunctionDetailTabContent = ({
     applicationName,
     applicationVariableKeys,
     formValues,
+    triggers,
     onChange,
     isReadonly,
     hasServerRouteTrigger,
@@ -46,6 +47,8 @@ export const SettingsLogicFunctionDetailTabContent = ({
     case 'triggers':
       return (
         <SettingsLogicFunctionTriggersTab
+          logicFunctionId={logicFunctionId}
+          triggers={triggers}
           formValues={formValues}
           onChange={onChange}
           readonly={isReadonly}

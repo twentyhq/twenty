@@ -1,43 +1,45 @@
-import { type AgentTrigger } from 'twenty-shared/application';
-
 import { CoreAgentCronTriggerForm } from '@/object-core/agents/components/CoreAgentCronTriggerForm';
 import { CoreAgentRecordTriggerForm } from '@/object-core/agents/components/CoreAgentRecordTriggerForm';
 import { TriggerAppEventFields } from '@/triggers/components/TriggerAppEventFields';
+import { type TriggerSettings } from '@/triggers/types/TriggerSettings';
 import { WorkflowStepBody } from '@/workflow/workflow-steps/components/WorkflowStepBody';
 import { APP_EVENT_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/AppEventTrigger';
 
 type CoreAgentTriggerFormProps = {
-  trigger: AgentTrigger;
+  triggerId: string;
+  settings: TriggerSettings;
   isReadOnly: boolean;
-  onTriggerChange: (nextTrigger: AgentTrigger) => void;
+  onSettingsChange: (nextSettings: TriggerSettings) => void;
 };
 
 export const CoreAgentTriggerForm = ({
-  trigger,
+  triggerId,
+  settings,
   isReadOnly,
-  onTriggerChange,
+  onSettingsChange,
 }: CoreAgentTriggerFormProps) => (
   <WorkflowStepBody>
-    {trigger.type === 'CRON' && (
+    {settings.__typename === 'TriggerCronSettings' && (
       <CoreAgentCronTriggerForm
-        trigger={trigger}
+        settings={settings}
         isReadOnly={isReadOnly}
-        onTriggerUpdate={onTriggerChange}
+        onSettingsChange={onSettingsChange}
       />
     )}
-    {trigger.type === 'APP_EVENT' && (
+    {settings.__typename === 'TriggerAppEventSettings' && (
       <TriggerAppEventFields
-        dropdownId={`core-agent-trigger-app-event-${trigger.id}`}
-        eventUniversalIdentifier={trigger.settings.eventUniversalIdentifier}
+        dropdownId={`core-agent-trigger-app-event-${triggerId}`}
+        eventUniversalIdentifier={settings.eventUniversalIdentifier}
         savedEventLabel={APP_EVENT_TRIGGER.defaultLabel}
         isReadOnly
       />
     )}
-    {trigger.type === 'DATABASE_EVENT' && (
+    {settings.__typename === 'TriggerDatabaseEventSettings' && (
       <CoreAgentRecordTriggerForm
-        trigger={trigger}
+        triggerId={triggerId}
+        settings={settings}
         isReadOnly={isReadOnly}
-        onTriggerUpdate={onTriggerChange}
+        onSettingsChange={onSettingsChange}
       />
     )}
   </WorkflowStepBody>

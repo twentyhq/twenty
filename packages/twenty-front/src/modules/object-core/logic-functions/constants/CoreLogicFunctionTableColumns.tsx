@@ -34,7 +34,7 @@ export const CORE_LOGIC_FUNCTION_TABLE_COLUMNS: CoreObjectTableColumn<CoreLogicF
       ),
     },
     {
-      fieldName: 'workflowActionTriggerSettings',
+      fieldName: 'triggerTypes',
       fieldLabel: msg`Triggers`,
       FieldIcon: IconBolt,
       align: 'left',
