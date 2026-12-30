@@ -12,6 +12,11 @@ export type TriggerDatabaseEventSettings = Extract<
   { __typename: 'TriggerDatabaseEventSettings' }
 >;
 
+export type TriggerAppEventSettings = Extract<
+  TriggerSettings,
+  { __typename: 'TriggerAppEventSettings' }
+>;
+
 export type TriggerRouteSettings = Extract<
   TriggerSettings,
   { __typename: 'TriggerRouteSettings' }

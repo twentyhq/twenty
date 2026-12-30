@@ -126,7 +126,7 @@ conditionalAvailability: `includes(currentRole.updatableObjectUniversalIdentifie
 
 Visibility rules only hide tabs and widgets. Use [roles](/developers/extend/apps/config/roles) to control access to the records themselves.
 
-If a widget declares both `conditionalAvailability` and legacy JSON Logic in `conditionalDisplay`, it uses the native rule. When the native rule matches the one derived from `conditionalDisplay`, `twenty app pull` writes only `conditionalDisplay`. Editing that rule and applying the app regenerates the native rule.
+`conditionalDisplay`, which holds JSON Logic, is deprecated: write the rule in `conditionalAvailability` instead. If a widget declares both, it uses the native rule. When the native rule matches the one derived from `conditionalDisplay`, `twenty app pull` writes only `conditionalDisplay`. Editing that rule and applying the app regenerates the native rule.
 
 ### Field widgets
 
