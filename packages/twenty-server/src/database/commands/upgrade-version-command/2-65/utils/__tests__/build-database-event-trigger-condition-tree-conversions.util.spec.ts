@@ -70,22 +70,26 @@ const buildFlatAgent = (settings: DatabaseEventTriggerSettings): FlatAgent => ({
       name: 'agent',
       label: 'Agent',
       prompt: 'Help the user.',
-      triggers: [
-        {
-          universalIdentifier: 'trigger',
-          type: 'DATABASE_EVENT',
-          settings,
-        },
-        {
-          universalIdentifier: 'cron-trigger',
-          type: 'CRON',
-          settings: { pattern: '0 9 * * 1' },
-        },
-      ],
     },
     applicationUniversalIdentifier: 'application',
     now: NOW,
   }),
+  triggers: [
+    {
+      id: 'trigger',
+      type: 'DATABASE_EVENT',
+      settings,
+      isActive: true,
+      instructions: null,
+    },
+    {
+      id: 'cron-trigger',
+      type: 'CRON',
+      settings: { pattern: '0 9 * * 1' },
+      isActive: true,
+      instructions: null,
+    },
+  ],
   id: 'agent-id',
   workspaceId: 'workspace-id',
   applicationId: 'application-id',

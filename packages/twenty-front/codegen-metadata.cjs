@@ -27,6 +27,7 @@ module.exports = {
     '!./src/modules/settings/legal/**/graphql/**/*.{ts,tsx}',
     './src/modules/logic-functions/graphql/**/*.{ts,tsx}',
     './src/modules/mcp-servers/graphql/**/*.{ts,tsx}',
+    './src/modules/triggers/graphql/**/*.{ts,tsx}',
 
     './src/modules/analytics/graphql/**/*.{ts,tsx}',
     './src/modules/object-metadata/graphql/**/*.{ts,tsx}',

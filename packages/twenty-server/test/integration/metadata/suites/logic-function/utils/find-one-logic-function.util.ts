@@ -16,7 +16,10 @@ export const findOneLogicFunction = async ({
   expectToFail = false,
   token,
 }: PerformMetadataQueryParams<FindOneLogicFunctionFactoryInput>): CommonResponseBody<{
-  findOneLogicFunction: LogicFunctionDTO & { canRunOnDemand?: boolean };
+  findOneLogicFunction: LogicFunctionDTO & {
+    canRunOnDemand?: boolean;
+    triggerTypes?: string[];
+  };
 }> => {
   const graphqlOperation = findOneLogicFunctionQueryFactory({
     input,

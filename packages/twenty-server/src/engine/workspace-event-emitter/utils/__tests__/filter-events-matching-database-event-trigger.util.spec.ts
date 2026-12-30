@@ -1,7 +1,9 @@
+import { type ExpressionNode } from 'twenty-shared/expression';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 
 import type { ObjectRecordEvent } from 'twenty-shared/database-events';
 
+import { compileValidationRuleTree } from 'src/engine/metadata-modules/validation-rule/utils/compile-validation-rule-tree.util';
 import { filterEventsMatchingDatabaseEventTrigger } from 'src/engine/workspace-event-emitter/utils/filter-events-matching-database-event-trigger.util';
 
 const FIELDS = [
@@ -35,6 +37,20 @@ const buildEvent = (
   recordId = 'record-1',
 ): ObjectRecordEvent => ({ recordId, properties }) as ObjectRecordEvent;
 
+const toConditionTree = (expression: string): ExpressionNode => {
+  const compilation = compileValidationRuleTree({
+    expression,
+    fields: FIELDS,
+    isParseOnly: true,
+  });
+
+  if (!compilation.isValid) {
+    throw new Error(compilation.errorMessage);
+  }
+
+  return compilation.tree;
+};
+
 describe('filterEventsMatchingDatabaseEventTrigger', () => {
   it('should keep every event when the trigger has no condition', async () => {
     const events = [buildEvent({ after: { stage: 'NEW' } })];
@@ -55,21 +71,20 @@ describe('filterEventsMatchingDatabaseEventTrigger', () => {
     const { events } = await filterEventsMatchingDatabaseEventTrigger({
       events: [wonEvent, newEvent],
       eventName: 'opportunity.created',
-      condition: 'stage == "WON"',
+      conditionTree: toConditionTree('stage == "WON"'),
       fields: FIELDS,
     });
 
     expect(events).toEqual([wonEvent]);
   });
 
-  it('should evaluate the stored tree with the current field names, ignoring the text', async () => {
+  it('should evaluate the stored tree with the current field names', async () => {
     const wonEvent = buildEvent({ after: { stage: 'WON' } }, 'won');
     const newEvent = buildEvent({ after: { stage: 'NEW' } }, 'new');
 
     const { events } = await filterEventsMatchingDatabaseEventTrigger({
       events: [wonEvent, newEvent],
       eventName: 'opportunity.created',
-      condition: 'status == "NEW"',
       conditionTree: {
         type: 'COMPARISON',
         operator: 'EQUAL',
@@ -133,7 +148,9 @@ describe('filterEventsMatchingDatabaseEventTrigger', () => {
     const { events } = await filterEventsMatchingDatabaseEventTrigger({
       events: [becameWon, stayedWon],
       eventName: 'opportunity.updated',
-      condition: 'stage == "WON" and previous.stage != "WON"',
+      conditionTree: toConditionTree(
+        'stage == "WON" and previous.stage != "WON"',
+      ),
       fields: FIELDS,
     });
 
@@ -155,7 +172,7 @@ describe('filterEventsMatchingDatabaseEventTrigger', () => {
         events: [stageChanged, nameChanged],
         eventName,
         watchedFields: ['stage'],
-        condition: 'stage == "WON"',
+        conditionTree: toConditionTree('stage == "WON"'),
         fields: FIELDS,
       });
 
@@ -172,7 +189,9 @@ describe('filterEventsMatchingDatabaseEventTrigger', () => {
     const { events } = await filterEventsMatchingDatabaseEventTrigger({
       events: [deletedWon],
       eventName: 'opportunity.deleted',
-      condition: 'stage == "WON" and not isDefined(previous.stage)',
+      conditionTree: toConditionTree(
+        'stage == "WON" and not isDefined(previous.stage)',
+      ),
       fields: FIELDS,
     });
 
@@ -187,7 +206,7 @@ describe('filterEventsMatchingDatabaseEventTrigger', () => {
     const { events } = await filterEventsMatchingDatabaseEventTrigger({
       events: [linked, unlinked],
       eventName: 'opportunity.created',
-      condition: 'company.id == "company-1"',
+      conditionTree: toConditionTree('company.id == "company-1"'),
       fields: FIELDS,
       findRelatedRecords,
     });
@@ -195,7 +214,7 @@ describe('filterEventsMatchingDatabaseEventTrigger', () => {
       await filterEventsMatchingDatabaseEventTrigger({
         events: [linked, unlinked],
         eventName: 'opportunity.created',
-        condition: 'not isDefined(company)',
+        conditionTree: toConditionTree('not isDefined(company)'),
         fields: FIELDS,
         findRelatedRecords,
       });
@@ -219,7 +238,7 @@ describe('filterEventsMatchingDatabaseEventTrigger', () => {
     const { events } = await filterEventsMatchingDatabaseEventTrigger({
       events: [bigCompany, smallCompany, sameBigCompany],
       eventName: 'opportunity.created',
-      condition: 'company.employees > 100',
+      conditionTree: toConditionTree('company.employees > 100'),
       fields: FIELDS,
       findRelatedRecords,
     });
@@ -239,7 +258,9 @@ describe('filterEventsMatchingDatabaseEventTrigger', () => {
     const { events } = await filterEventsMatchingDatabaseEventTrigger({
       events: [deletedCompany],
       eventName: 'opportunity.created',
-      condition: 'not isDefined(company) and not isDefined(company.employees)',
+      conditionTree: toConditionTree(
+        'not isDefined(company) and not isDefined(company.employees)',
+      ),
       fields: FIELDS,
       findRelatedRecords: jest.fn().mockResolvedValue({ relatedRecords: [] }),
     });
@@ -252,7 +273,7 @@ describe('filterEventsMatchingDatabaseEventTrigger', () => {
       await filterEventsMatchingDatabaseEventTrigger({
         events: [buildEvent({ after: { companyId: 'company-1' } })],
         eventName: 'opportunity.created',
-        condition: 'company.employees > 100',
+        conditionTree: toConditionTree('company.employees > 100'),
         fields: FIELDS,
         findRelatedRecords: jest
           .fn()
@@ -266,7 +287,7 @@ describe('filterEventsMatchingDatabaseEventTrigger', () => {
       await filterEventsMatchingDatabaseEventTrigger({
         events: [buildEvent({ after: { companyId: 'company-1' } })],
         eventName: 'opportunity.created',
-        condition: 'company.employees > 100',
+        conditionTree: toConditionTree('company.employees > 100'),
         fields: FIELDS,
         findRelatedRecords: jest
           .fn()
@@ -279,12 +300,12 @@ describe('filterEventsMatchingDatabaseEventTrigger', () => {
     });
   });
 
-  it('should reject previous values of a relation', async () => {
+  it('should reject previous values of the fields of a relation', async () => {
     const { events, conditionErrorMessage } =
       await filterEventsMatchingDatabaseEventTrigger({
         events: [buildEvent({ before: {}, after: {}, updatedFields: [] })],
         eventName: 'opportunity.updated',
-        condition: 'previous.company.id != company.id',
+        conditionTree: toConditionTree('previous.company.employees > 100'),
         fields: FIELDS,
       });
 
@@ -385,24 +406,12 @@ describe('filterEventsMatchingDatabaseEventTrigger', () => {
     expect(events).toEqual([byUser]);
   });
 
-  it('should match nothing and report why when the condition cannot be read', async () => {
-    const result = await filterEventsMatchingDatabaseEventTrigger({
-      events: [buildEvent({ after: { stage: 'WON' } })],
-      eventName: 'opportunity.created',
-      condition: 'stage ==',
-      fields: FIELDS,
-    });
-
-    expect(result.events).toEqual([]);
-    expect(result.conditionErrorMessage).toEqual(expect.any(String));
-  });
-
   it('should not match an object that does not have the condition field', async () => {
     expect(
       await filterEventsMatchingDatabaseEventTrigger({
         events: [buildEvent({ after: { stage: 'NEW' } })],
         eventName: '*.created',
-        condition: "status != 'DONE'",
+        conditionTree: toConditionTree("status != 'DONE'"),
         fields: FIELDS,
       }),
     ).toEqual({
@@ -418,7 +427,7 @@ describe('filterEventsMatchingDatabaseEventTrigger', () => {
       await filterEventsMatchingDatabaseEventTrigger({
         events: [withHiddenCompany],
         eventName: 'opportunity.created',
-        condition: 'not isDefined(company)',
+        conditionTree: toConditionTree('not isDefined(company)'),
         fields: FIELDS,
       }),
     ).toEqual({

@@ -41,8 +41,11 @@ export const CoreAgentSectionList = ({
           description={item.description}
           actionsPlacement="end"
           actions={
-            (isDefined(item.edit) || isDefined(item.remove)) && (
+            (isDefined(item.leadingAction) ||
+              isDefined(item.edit) ||
+              isDefined(item.remove)) && (
               <>
+                {item.leadingAction}
                 {isDefined(item.edit) && (
                   <LightIconButton
                     aria-label={item.edit.label}

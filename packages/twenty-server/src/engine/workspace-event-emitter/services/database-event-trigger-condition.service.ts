@@ -1,7 +1,5 @@
 import { Injectable } from '@nestjs/common';
 
-import { isNonEmptyString } from '@sniptt/guards';
-import { type DatabaseEventTriggerSettings } from 'twenty-shared/application';
 import {
   compositeTypeDefinitions,
   type StoredExpressionTree,
@@ -126,70 +124,7 @@ export class DatabaseEventTriggerConditionService {
       return { events: [] };
     }
 
-    return this.filterEventsMatchingWatchedFieldsAndCondition({
-      workspaceId,
-      objectMetadata,
-      events,
-      eventName,
-      watchedFields,
-      conditionTree,
-      application,
-      agentId,
-      memberAuthContext,
-    });
-  }
-
-  // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence. Legacy settings name their watched fields and may hold a condition as text
-  async filterEventsMatchingLegacySettings<TEvent extends ObjectRecordEvent>({
-    settings: { updatedFields, condition, conditionTree },
-    ...eventsToFilter
-  }: {
-    settings: Pick<
-      DatabaseEventTriggerSettings,
-      'updatedFields' | 'condition' | 'conditionTree'
-    >;
-    workspaceId: string;
-    objectMetadata: FlatObjectMetadata;
-    events: TEvent[];
-    eventName: string;
-    application: FlatApplication;
-    agentId?: string;
-    memberAuthContext?: UserWorkspaceAuthContext;
-  }) {
-    return this.filterEventsMatchingWatchedFieldsAndCondition({
-      ...eventsToFilter,
-      watchedFields: updatedFields,
-      condition,
-      conditionTree,
-    });
-  }
-
-  private async filterEventsMatchingWatchedFieldsAndCondition<
-    TEvent extends ObjectRecordEvent,
-  >({
-    workspaceId,
-    objectMetadata,
-    events,
-    eventName,
-    watchedFields,
-    condition,
-    conditionTree,
-    application,
-    agentId,
-    memberAuthContext,
-  }: {
-    workspaceId: string;
-    objectMetadata: FlatObjectMetadata;
-    events: TEvent[];
-    eventName: string;
-    watchedFields?: string[];
-    condition?: string;
-    conditionTree?: StoredExpressionTree;
-    application: FlatApplication;
-    agentId?: string;
-    memberAuthContext?: UserWorkspaceAuthContext;
-  }) {
-    if (!isDefined(conditionTree) && !isNonEmptyString(condition)) {
+    if (!isDefined(conditionTree)) {
       return filterEventsMatchingDatabaseEventTrigger({
         events,
         eventName,
@@ -198,10 +133,9 @@ export class DatabaseEventTriggerConditionService {
       });
     }
 
-    const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
+    const { flatObjectMetadataMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatObjectMetadataMaps',
-        'flatFieldMetadataMaps',
       ]);
 
     // Related records are read as the trigger's owner, so a condition sees no more than its handler could
@@ -295,7 +229,6 @@ export class DatabaseEventTriggerConditionService {
       events,
       eventName,
       watchedFields,
-      condition,
       conditionTree,
       fields: buildValidationRuleFieldDescriptors({
         objectMetadataId: objectMetadata.id,

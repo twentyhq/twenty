@@ -1,9 +1,8 @@
 import { isDefined } from 'twenty-shared/utils';
 import { HTTPMethod } from 'twenty-shared/types';
-import {
-  type DatabaseEventTriggerSettings,
-  type HttpRouteTriggerSettings,
-} from 'twenty-shared/application';
+
+import { type TriggerRecordEvent } from '@/settings/logic-functions/types/TriggerRecordEvent';
+import { type TriggerRouteSettings } from '@/triggers/types/TriggerSettings';
 
 export type TriggerKind = 'http' | 'cron' | 'databaseEvent' | 'tool';
 
@@ -44,17 +43,19 @@ export const buildToolPayloadFromSchema = (schema?: object): object => {
 };
 
 export const buildHttpPayload = (
-  settings: HttpRouteTriggerSettings,
+  settings: Pick<TriggerRouteSettings, 'httpMethods' | 'path'>,
 ): object => {
+  const httpMethod = settings.httpMethods.at(0);
+
   return {
     headers: {},
     queryStringParameters: {},
     pathParameters: {},
-    body: settings.httpMethod === HTTPMethod.GET ? null : {},
+    body: httpMethod === HTTPMethod.GET ? null : {},
     isBase64Encoded: false,
     requestContext: {
       http: {
-        method: settings.httpMethod,
+        method: httpMethod,
         path: `/s${settings.path}`,
       },
     },
@@ -62,16 +63,17 @@ export const buildHttpPayload = (
 };
 
 export const buildDatabaseEventPayload = (
-  settings: DatabaseEventTriggerSettings,
+  recordEvent: TriggerRecordEvent,
 ): object => {
-  const [object, action] = settings.eventName.split('.');
+  const { object, action, updatedFields } = recordEvent;
+
   return {
-    name: settings.eventName,
+    name: `${object}.${action}`,
     objectMetadata: { nameSingular: object },
     properties: {
       after: {},
       before: action === 'created' ? null : {},
-      updatedFields: settings.updatedFields ?? [],
+      updatedFields: updatedFields,
     },
   };
 };

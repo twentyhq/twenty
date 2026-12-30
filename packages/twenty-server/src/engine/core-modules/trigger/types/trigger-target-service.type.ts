@@ -36,9 +36,6 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
     workspaceId: string,
   ) => Promise<DispatchableTrigger<TTarget>[]>;
 
-  // None once every cron trigger of the target is a trigger row
-  findWorkspaceIdsHavingCronTriggersOutsideTriggerRows: () => Promise<string[]>;
-
   isApplicationReady?: (application: FlatApplication) => boolean;
 
   // Set when runs act as an agent, on top of the application
@@ -67,16 +64,6 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
     dispatchId: string | undefined;
   }) => Promise<void>;
 
-  // Hashed into the spread offset, so it never changes for a trigger that already runs
-  getCronSpreadIdentifier: (
-    trigger: DispatchableCronTrigger<TTarget>,
-  ) => string;
-
-  resolveCronDeduplicationKey: (args: {
-    workspaceId: string;
-    trigger: DispatchableCronTrigger<TTarget>;
-  }) => Promise<string>;
-
   enqueueCronRun: (
     args: TriggerWithApplication<DispatchableCronTrigger<TTarget>> & {
       workspaceId: string;
@@ -93,9 +80,6 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
   ) => Promise<void>;
 
   canListenToOtherApplications: boolean;
-
-  // Names the run of an occurrence, so a retried emission starts it once
-  getAppEventRunKey: (trigger: DispatchableAppEventTrigger<TTarget>) => string;
 
   // False when skipped, for a retry to try again. Throws when refused, so the emitter can report it
   enqueueAppEventRun: (

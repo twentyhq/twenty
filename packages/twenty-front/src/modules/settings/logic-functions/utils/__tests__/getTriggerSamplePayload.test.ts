@@ -44,8 +44,7 @@ describe('buildHttpPayload', () => {
     expect(
       buildHttpPayload({
         path: '/hello',
-        httpMethod: HTTPMethod.GET,
-        isAuthRequired: false,
+        httpMethods: [HTTPMethod.GET],
       }),
     ).toMatchObject({
       body: null,
@@ -57,8 +56,7 @@ describe('buildHttpPayload', () => {
     expect(
       buildHttpPayload({
         path: '/hello',
-        httpMethod: HTTPMethod.POST,
-        isAuthRequired: false,
+        httpMethods: [HTTPMethod.POST],
       }),
     ).toMatchObject({
       body: {},
@@ -70,7 +68,11 @@ describe('buildHttpPayload', () => {
 describe('buildDatabaseEventPayload', () => {
   it('returns null before for created events', () => {
     expect(
-      buildDatabaseEventPayload({ eventName: 'person.created' }),
+      buildDatabaseEventPayload({
+        object: 'person',
+        action: 'created',
+        updatedFields: [],
+      }),
     ).toMatchObject({
       name: 'person.created',
       objectMetadata: { nameSingular: 'person' },
@@ -80,7 +82,11 @@ describe('buildDatabaseEventPayload', () => {
 
   it('returns an empty before for non-created events', () => {
     expect(
-      buildDatabaseEventPayload({ eventName: 'person.updated' }),
+      buildDatabaseEventPayload({
+        object: 'person',
+        action: 'updated',
+        updatedFields: [],
+      }),
     ).toMatchObject({
       properties: { after: {}, before: {}, updatedFields: [] },
     });
@@ -89,7 +95,8 @@ describe('buildDatabaseEventPayload', () => {
   it('threads updatedFields through', () => {
     expect(
       buildDatabaseEventPayload({
-        eventName: 'person.updated',
+        object: 'person',
+        action: 'updated',
         updatedFields: ['name'],
       }),
     ).toMatchObject({ properties: { updatedFields: ['name'] } });

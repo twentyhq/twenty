@@ -1,44 +1,53 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
-import { type AgentTrigger } from 'twenty-shared/application';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { CoreAgentTriggerForm } from '@/object-core/agents/components/CoreAgentTriggerForm';
+import {
+  type TriggerCronSettings,
+  type TriggerDatabaseEventSettings,
+} from '@/triggers/types/TriggerSettings';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 import { WorkspaceDecorator } from '~/testing/decorators/WorkspaceDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
+import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
-const TRIGGER_BASE = {
-  id: '6f1b5a3e-3c3f-4f4a-9a43-0a7f5d6c2b11',
-  isActive: true,
-  instructions: null,
+const TRIGGER_ID = '6f1b5a3e-3c3f-4f4a-9a43-0a7f5d6c2b11';
+
+const personObjectMetadataItem = getMockObjectMetadataItemOrThrow('person');
+const companyObjectMetadataItem = getMockObjectMetadataItemOrThrow('company');
+
+const CRON_SETTINGS: TriggerCronSettings = {
+  __typename: 'TriggerCronSettings',
+  pattern: '30 9 */2 * *',
+  spreadMs: 120_000,
 };
 
-const CRON_TRIGGER: AgentTrigger = {
-  ...TRIGGER_BASE,
-  type: 'CRON',
-  settings: { pattern: '30 9 */2 * *' },
+const RECORD_SETTINGS: TriggerDatabaseEventSettings = {
+  __typename: 'TriggerDatabaseEventSettings',
+  objectMetadataId: personObjectMetadataItem.id,
+  action: 'updated',
+  watchedFieldMetadataIds: personObjectMetadataItem.fields
+    .filter(({ name }) => name === 'jobTitle')
+    .map(({ id }) => id),
+  batchMode: null,
+  condition: "jobTitle == 'CEO'",
 };
 
-const RECORD_TRIGGER: AgentTrigger = {
-  ...TRIGGER_BASE,
-  type: 'DATABASE_EVENT',
-  settings: {
-    eventName: 'person.updated',
-    updatedFields: ['jobTitle'],
-    condition: "jobTitle == 'CEO'",
-  },
-};
-
-const onTriggerChange = fn();
+const onSettingsChange = fn();
 
 const meta: Meta<typeof CoreAgentTriggerForm> = {
   title: 'Modules/ObjectCore/Agents/CoreAgentTriggerForm',
   component: CoreAgentTriggerForm,
   parameters: { msw: graphqlMocks },
-  args: { trigger: CRON_TRIGGER, isReadOnly: false, onTriggerChange },
+  args: {
+    triggerId: TRIGGER_ID,
+    settings: CRON_SETTINGS,
+    isReadOnly: false,
+    onSettingsChange,
+  },
   decorators: [
     ComponentDecorator,
     ObjectMetadataItemsDecorator,
@@ -47,7 +56,7 @@ const meta: Meta<typeof CoreAgentTriggerForm> = {
     WorkspaceDecorator,
   ],
   beforeEach: () => {
-    onTriggerChange.mockClear();
+    onSettingsChange.mockClear();
   },
 };
 
@@ -64,16 +73,16 @@ export const ChangeSchedule: Story = {
     await userEvent.type(hourInput, '7');
 
     await waitFor(() =>
-      expect(onTriggerChange).toHaveBeenLastCalledWith({
-        ...CRON_TRIGGER,
-        settings: { pattern: '30 7 */2 * *' },
+      expect(onSettingsChange).toHaveBeenLastCalledWith({
+        ...CRON_SETTINGS,
+        pattern: '30 7 */2 * *',
       }),
     );
   },
 };
 
 export const ChangeRecordType: Story = {
-  args: { trigger: RECORD_TRIGGER },
+  args: { settings: RECORD_SETTINGS },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -90,9 +99,11 @@ export const ChangeRecordType: Story = {
     await userEvent.keyboard('{Enter}');
 
     await waitFor(() =>
-      expect(onTriggerChange).toHaveBeenCalledWith({
-        ...RECORD_TRIGGER,
-        settings: { eventName: 'company.updated' },
+      expect(onSettingsChange).toHaveBeenCalledWith({
+        ...RECORD_SETTINGS,
+        objectMetadataId: companyObjectMetadataItem.id,
+        watchedFieldMetadataIds: null,
+        condition: null,
       }),
     );
   },
@@ -100,12 +111,11 @@ export const ChangeRecordType: Story = {
 
 export const AppEvent: Story = {
   args: {
-    trigger: {
-      ...TRIGGER_BASE,
-      type: 'APP_EVENT',
-      settings: {
-        eventUniversalIdentifier: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
-      },
+    settings: {
+      __typename: 'TriggerAppEventSettings',
+      eventUniversalIdentifier: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+      connectedAccountId: null,
+      condition: null,
     },
   },
   play: async ({ canvasElement }) => {

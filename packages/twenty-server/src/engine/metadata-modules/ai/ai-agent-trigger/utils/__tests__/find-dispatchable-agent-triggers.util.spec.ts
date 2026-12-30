@@ -1,8 +1,3 @@
-import {
-  type AgentTrigger,
-  getAgentTriggerUniversalIdentifier,
-} from 'twenty-shared/application';
-
 import { fromAgentManifestToUniversalFlatAgent } from 'src/engine/core-modules/application/utils/from-agent-manifest-to-universal-flat-agent.util';
 import { findDispatchableAgentTriggers } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/find-dispatchable-agent-triggers.util';
 import { type FlatAgent } from 'src/engine/metadata-modules/flat-agent/types/flat-agent.type';
@@ -10,21 +5,7 @@ import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types
 
 const APPLICATION_UNIVERSAL_IDENTIFIER = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const AGENT_UNIVERSAL_IDENTIFIER = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
-const AGENT_TRIGGER_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
-
-const TRIGGER_UNIVERSAL_IDENTIFIER = getAgentTriggerUniversalIdentifier({
-  applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
-  agentUniversalIdentifier: AGENT_UNIVERSAL_IDENTIFIER,
-  agentTriggerId: AGENT_TRIGGER_ID,
-});
-
-const STALE_AGENT_TRIGGER: AgentTrigger = {
-  id: AGENT_TRIGGER_ID,
-  type: 'CRON',
-  settings: { pattern: '0 0 1 1 *' },
-  isActive: false,
-  instructions: 'Stale instructions',
-};
+const TRIGGER_UNIVERSAL_IDENTIFIER = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 
 const buildFlatAgent = (overrides: Partial<FlatAgent> = {}): FlatAgent => ({
   ...fromAgentManifestToUniversalFlatAgent({
@@ -43,7 +24,6 @@ const buildFlatAgent = (overrides: Partial<FlatAgent> = {}): FlatAgent => ({
   navigationMenuItemIds: [],
   isActive: true,
   overrides: null,
-  triggers: [STALE_AGENT_TRIGGER],
   ...overrides,
 });
 
@@ -92,7 +72,7 @@ const findTriggers = ({
   });
 
 describe('findDispatchableAgentTriggers', () => {
-  it('should read the trigger from its row, and from the agent only the id its runs are keyed on', () => {
+  it('should read the trigger from its row alone', () => {
     expect(findTriggers({})).toEqual([
       {
         universalIdentifier: TRIGGER_UNIVERSAL_IDENTIFIER,
@@ -100,7 +80,6 @@ describe('findDispatchableAgentTriggers', () => {
         target: {
           type: 'AGENT',
           agentId: 'agent-id',
-          agentTriggerId: AGENT_TRIGGER_ID,
         },
         type: 'CRON',
         settings: { pattern: '0 9 * * 1', spreadMs: 600_000 },
@@ -144,18 +123,7 @@ describe('findDispatchableAgentTriggers', () => {
       'a row of another agent',
       { flatTrigger: buildFlatTrigger({ agentId: 'other-agent-id' }) },
     ],
-    [
-      'a row its agent no longer names',
-      { flatAgent: buildFlatAgent({ triggers: [] }) },
-    ],
-    [
-      'a row that is not there',
-      {
-        flatTrigger: buildFlatTrigger({
-          universalIdentifier: 'another-universal-identifier',
-        }),
-      },
-    ],
+    ['a row of no agent', { flatTrigger: buildFlatTrigger({ agentId: null }) }],
     ['an inactive agent', { flatAgent: buildFlatAgent({ isActive: false }) }],
     [
       'a deleted agent',

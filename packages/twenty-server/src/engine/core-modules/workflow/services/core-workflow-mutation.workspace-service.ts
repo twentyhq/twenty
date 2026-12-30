@@ -41,7 +41,6 @@ import { CoreWorkflowVersionWriteService } from 'src/engine/core-modules/workflo
 import { MetadataPublicationService } from 'src/engine/permissions/metadata-permissions/services/metadata-publication.service';
 import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
 import { WorkflowCoreSyncService } from 'src/engine/core-modules/workflow/services/workflow-core-sync.service';
-import { CoreWorkflowTriggerService } from 'src/engine/core-modules/workflow/services/core-workflow-trigger.service';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import {
@@ -72,7 +71,6 @@ export class CoreWorkflowMutationWorkspaceService {
     @InjectWorkspaceScopedRepository(WorkflowEntity)
     private readonly coreWorkflowRepository: WorkspaceScopedRepository<WorkflowEntity>,
     private readonly workflowCoreSyncService: WorkflowCoreSyncService,
-    private readonly coreWorkflowTriggerService: CoreWorkflowTriggerService,
     private readonly coreWorkflowAccessService: CoreWorkflowAccessService,
     private readonly metadataPublicationService: MetadataPublicationService,
     private readonly commandMenuItemService: CommandMenuItemService,
@@ -797,10 +795,6 @@ export class CoreWorkflowMutationWorkspaceService {
         },
       },
     });
-
-    await this.coreWorkflowTriggerService.invalidateAutomatedTriggerMaps(
-      workspaceId,
-    );
 
     return coreVersion.coreWorkflowId;
   }

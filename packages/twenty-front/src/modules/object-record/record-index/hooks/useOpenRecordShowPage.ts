@@ -3,18 +3,21 @@ import { type OnDestinationPageInitialization } from '@/app/types/OnDestinationP
 import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
 import { contextStoreCurrentPageTypeComponentState } from '@/context-store/states/contextStoreCurrentPageTypeComponentState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { type RecordShowPageDestination } from '@/object-record/record-index/types/RecordShowPageDestination';
 import { getRecordShowPagePath } from '@/object-record/record-index/utils/getRecordShowPagePath';
+import { resolveOpenRecordIn } from '@/object-record/record-index/utils/resolveOpenRecordIn';
 import { shouldOpenRecordInSecondPane } from '@/object-record/record-index/utils/shouldOpenRecordInSecondPane';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { isSplitViewOpenSelector } from '@/pane-page/states/selectors/isSplitViewOpenSelector';
+import { openRecordInPreferenceState } from '@/workspace-member/states/openRecordInPreferenceState';
 import { useStore } from 'jotai';
 import { useCallback, useContext } from 'react';
-import { type OpenRecordIn } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
+import { useIsMobile } from 'twenty-ui/utilities';
 
 type OpenRecordShowPageOptions = {
-  openRecordIn: OpenRecordIn;
+  objectNameSingular: string;
   onDestinationPageInitialization?: OnDestinationPageInitialization;
 } & RecordShowPageDestination;
 
@@ -23,15 +26,28 @@ export const useOpenRecordShowPage = () => {
   const appNavigator = useContext(AppNavigatorContext);
   const pane = useContext(PaneContext);
   const contextStoreInstanceId = useContextStoreInstanceId();
+  const isMobile = useIsMobile();
 
   const openRecordShowPage = useCallback(
     ({
-      openRecordIn,
       onDestinationPageInitialization,
       ...destination
     }: OpenRecordShowPageOptions) => {
       const recordShowPagePath = getRecordShowPagePath(destination);
       const options = { onDestinationPageInitialization };
+
+      const objectMetadataItem = store.get(
+        objectMetadataItemFamilySelector.selectorFamily({
+          objectName: destination.objectNameSingular,
+          objectNameType: 'singular',
+        }),
+      );
+
+      const openRecordIn = resolveOpenRecordIn({
+        objectOpenRecordIn: objectMetadataItem?.openRecordIn,
+        openRecordInPreference: store.get(openRecordInPreferenceState.atom),
+        isMobile,
+      });
 
       if (
         isDefined(pane) &&
@@ -56,7 +72,7 @@ export const useOpenRecordShowPage = () => {
       assertIsDefinedOrThrow(appNavigator);
       appNavigator.push(recordShowPagePath, undefined, options);
     },
-    [appNavigator, contextStoreInstanceId, pane, store],
+    [appNavigator, contextStoreInstanceId, isMobile, pane, store],
   );
 
   return { openRecordShowPage };

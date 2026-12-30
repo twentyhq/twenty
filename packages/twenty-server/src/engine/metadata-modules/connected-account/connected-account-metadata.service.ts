@@ -141,7 +141,7 @@ export class ConnectedAccountMetadataService {
   }: {
     applicationId: string;
     workspaceId: string;
-    userWorkspaceId: string;
+    userWorkspaceId: string | undefined;
   }): Promise<ConnectedAccountEntity[]> {
     return this.repository.find({
       where: buildConnectedAccountUsableByCallerWhere({
