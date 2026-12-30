@@ -1,18 +1,24 @@
 import { Status } from 'twenty-ui/primitives/data-display';
 
+import { useCoreAgentRunWaitingLabel } from '@/object-core/agents/hooks/useCoreAgentRunWaitingLabel';
+import { type CoreAgentRun } from '@/object-core/agents/types/CoreAgentRun';
 import { getCoreAgentRunStatusLabelAndColor } from '@/object-core/agents/utils/getCoreAgentRunStatusLabelAndColor';
 import { AgentTurnStatus } from '~/generated-metadata/graphql';
 
 type CoreAgentRunStatusProps = {
-  status: AgentTurnStatus;
+  run: Pick<
+    CoreAgentRun,
+    'status' | 'waitingForWorkspaceMemberId' | 'waitingForInboxChannelId'
+  >;
 };
 
-export const CoreAgentRunStatus = ({ status }: CoreAgentRunStatusProps) => {
-  const { label, color } = getCoreAgentRunStatusLabelAndColor(status);
+export const CoreAgentRunStatus = ({ run }: CoreAgentRunStatusProps) => {
+  const { label, color } = getCoreAgentRunStatusLabelAndColor(run.status);
+  const waitingLabel = useCoreAgentRunWaitingLabel(run);
 
   return (
-    <Status color={color} loading={status === AgentTurnStatus.RUNNING}>
-      {label}
+    <Status color={color} loading={run.status === AgentTurnStatus.RUNNING}>
+      {waitingLabel ?? label}
     </Status>
   );
 };

@@ -52,8 +52,8 @@ export const CoreAgentRunRow = ({
         tabIndex={0}
         ariaExpanded={canOpenConversation ? undefined : isExpanded}
       >
-        <TableCell>
-          <CoreAgentRunStatus status={run.status} />
+        <TableCell overflow="hidden">
+          <CoreAgentRunStatus run={run} />
         </TableCell>
         <TableCell color={themeCssVariables.font.color.tertiary}>
           {beautifyPastDateRelativeToNow(run.startedAt ?? run.createdAt)}

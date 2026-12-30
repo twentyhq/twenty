@@ -241,6 +241,12 @@ type AgentRun {
   threadId: UUID
   threadTitle: String
   toolNames: [String!]!
+
+  """Inbox channel whose members must answer before a waiting run continues"""
+  waitingForInboxChannelId: UUID
+
+  """Member who must answer before a waiting run continues"""
+  waitingForWorkspaceMemberId: UUID
 }
 
 type AgentRunInsights {
