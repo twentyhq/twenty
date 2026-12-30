@@ -508,7 +508,6 @@ export class BillingSubscriptionUpdateService {
       workspaceMemberCount,
     });
 
-    // Resolved before any Stripe write, so a missing price cannot leave the change half applied
     const toUpdateNextPrices = isDefined(nextPhase)
       ? await this.computeTargetSubscriptionPrices({
           subscriptionUpdate,
