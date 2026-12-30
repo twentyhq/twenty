@@ -414,6 +414,13 @@ export const ALL_MANY_TO_ONE_METADATA_RELATIONS = {
       isNullable: true,
       universalForeignKey: 'agentUniversalIdentifier',
     },
+    view: {
+      metadataName: 'view',
+      foreignKey: 'viewId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'viewUniversalIdentifier',
+    },
   },
   roleApplication: {
     workspace: null,

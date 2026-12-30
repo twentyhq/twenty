@@ -903,6 +903,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
       workflowUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
       inboxChannelUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
       agentUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
+      viewUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
     },
   },
   {

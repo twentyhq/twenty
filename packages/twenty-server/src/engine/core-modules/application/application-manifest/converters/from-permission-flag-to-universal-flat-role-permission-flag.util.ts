@@ -26,6 +26,7 @@ export const fromPermissionFlagToUniversalFlatRolePermissionFlag = ({
     workflowUniversalIdentifier: null,
     inboxChannelUniversalIdentifier: null,
     agentUniversalIdentifier: null,
+    viewUniversalIdentifier: null,
     createdAt: now,
     updatedAt: now,
   };
