@@ -2,4 +2,5 @@
 
 export enum ShareableMetadataName {
   WORKFLOW = 'workflow',
+  AGENT = 'agent',
 }

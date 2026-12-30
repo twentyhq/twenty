@@ -37,7 +37,7 @@ const EXTRA_DELETE_AFFECTED_METADATA_NAMES: Partial<
   rowLevelPermissionRule: ['fieldMetadata'],
   workflow: ['workflowVersion', 'trigger', 'rolePermissionFlag'],
   // Triggers have no inverse relation on their target, whose delete cascades to them
-  agent: ['trigger'],
+  agent: ['trigger', 'rolePermissionFlag'],
   logicFunction: ['trigger'],
 };
 

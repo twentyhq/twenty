@@ -21,7 +21,9 @@ const buildRolePermissionFlag = (): FlatRolePermissionFlag => ({
   workflowId: null,
   workflowUniversalIdentifier: null,
   inboxChannelId: null,
+  agentId: null,
   inboxChannelUniversalIdentifier: null,
+  agentUniversalIdentifier: null,
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
 });
