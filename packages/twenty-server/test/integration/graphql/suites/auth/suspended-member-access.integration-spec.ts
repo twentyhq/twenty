@@ -2,6 +2,7 @@ import crypto from 'crypto';
 
 import gql from 'graphql-tag';
 import request from 'supertest';
+import { In, Not } from 'typeorm';
 import { googleIdentityHandlers } from 'test/integration/google/mocks/google-identity-handlers.util';
 import { googleTokenHandlers } from 'test/integration/google/mocks/google-token-handlers.util';
 import { sendInvitations } from 'test/integration/graphql/suites/user-session/utils/send-invitations.util';
@@ -28,9 +29,11 @@ import {
   registerOAuthClient,
   requestOAuthAuthorizationCodeGrant,
 } from 'test/integration/oauth/utils/connect-oauth-client.util';
+import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
 import { setupHttpMock } from 'test/integration/utils/http-mock.util';
 import { mockConfigVariables } from 'test/integration/utils/mock-config-variables.util';
 
+import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import {
   SEED_APPLE_WORKSPACE_ID,
   SEED_YCOMBINATOR_WORKSPACE_ID,
@@ -316,15 +319,24 @@ describe('Suspended member access (integration)', () => {
           }),
         );
 
-      beforeAll(() => mockConfigVariables({ AUTH_MICROSOFT_ENABLED: true }));
+      const connectedAccountRepository = () =>
+        getCoreRepository<ConnectedAccountEntity>(ConnectedAccountEntity);
+      let initialConnectedAccounts: ConnectedAccountEntity[];
+
+      beforeAll(async () => {
+        mockConfigVariables({ AUTH_MICROSOFT_ENABLED: true });
+        initialConnectedAccounts = await connectedAccountRepository().findBy({
+          userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+        });
+      });
 
       afterAll(async () => {
         jest.restoreAllMocks();
-        await global.testDataSource.query(
-          `DELETE FROM core."connectedAccount"
-           WHERE handle = $1 AND provider = $2 AND "userWorkspaceId" = $3 AND "accessToken" IS NULL`,
-          [EMAIL, provider, USER_WORKSPACE_DATA_SEED_IDS.JONY],
-        );
+        await connectedAccountRepository().delete({
+          userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+          id: Not(In(initialConnectedAccounts.map(({ id }) => id))),
+        });
+        await connectedAccountRepository().save(initialConnectedAccounts);
       });
 
       it('refuses a suspended member, and lets them in once reactivated', async () => {
