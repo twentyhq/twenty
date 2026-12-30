@@ -12,9 +12,11 @@ import { ViewEntity } from 'src/engine/metadata-modules/view/entities/view.entit
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
 import { ApplicationTranslationCatalogModule } from 'src/engine/metadata-modules/application-translation-catalog/application-translation-catalog.module';
+import { MetadataVisibilityModule } from 'src/engine/permissions/metadata-permissions/metadata-visibility.module';
 
 @Module({
   imports: [
+    MetadataVisibilityModule,
     ViewPermissionsModule,
     ApplicationTranslationCatalogModule,
     TypeOrmModule.forFeature([ViewEntity]),

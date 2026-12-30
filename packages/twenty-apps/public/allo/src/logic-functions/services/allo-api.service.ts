@@ -347,23 +347,6 @@ export class AlloApiService {
     });
   }
 
-  async hasCompanyOrThrow(alloCompanyId: string): Promise<boolean> {
-    try {
-      await this.requestDataOrThrow({
-        method: 'GET',
-        path: `${ALLO_COMPANIES_PATH}/${encodeURIComponent(alloCompanyId)}`,
-      });
-
-      return true;
-    } catch (error) {
-      if (!isAlloNotFoundError(error)) {
-        throw error;
-      }
-
-      return false;
-    }
-  }
-
   // Allo filters names with "contains", so the exact matches are picked here
   async findCompanyIdsByNameOrThrow(name: string): Promise<string[]> {
     const request: AlloRequest = {

@@ -61,10 +61,7 @@ export const RecordTableCellHoveredPortalContent = () => {
 
   const isFieldInputOnly = useIsFieldInputOnly() && !isReadOnly;
 
-  const showButton =
-    !isFieldInputOnly &&
-    (!isReadOnly || isFirstColumn) &&
-    !(isMobile && isFirstColumn);
+  const showButton = !isFieldInputOnly && !(isMobile && isFirstColumn);
 
   const showInteractiveStyle = !isReadOnly || (isFirstColumn && showButton);
 

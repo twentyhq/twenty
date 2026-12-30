@@ -73,7 +73,8 @@ export const googleChatEventsResolverHandler = async (
   const { sender } = event;
 
   const acknowledgeWithNotice = async (text: string) => {
-    if (event.kind === 'MESSAGE') {
+    // A pasted link is not addressed to the app, so it gets no notice
+    if (event.kind === 'MESSAGE' && !isDefined(event.linkPreviewUrl)) {
       await sendGoogleChatNotice({
         credentials,
         replyTarget: event.replyTarget,

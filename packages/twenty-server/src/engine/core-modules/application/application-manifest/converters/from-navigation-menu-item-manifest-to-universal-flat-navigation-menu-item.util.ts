@@ -3,6 +3,7 @@ import {
   type NavigationMenuItemManifest,
 } from 'twenty-shared/application';
 
+import { fromConditionalAvailabilityExpressionToNodeOrThrow } from 'src/engine/core-modules/application/application-manifest/converters/from-conditional-availability-expression-to-node-or-throw.util';
 import { type UniversalFlatNavigationMenuItem } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-navigation-menu-item.type';
 
 export const fromNavigationMenuItemManifestToUniversalFlatNavigationMenuItem =
@@ -30,7 +31,14 @@ export const fromNavigationMenuItemManifestToUniversalFlatNavigationMenuItem =
       builtInSectionKey: navigationMenuItemManifest.builtInSectionKey ?? null,
       visibleItemLimit: navigationMenuItemManifest.visibleItemLimit ?? null,
       conditionalAvailability:
-        navigationMenuItemManifest.conditionalAvailability ?? null,
+        fromConditionalAvailabilityExpressionToNodeOrThrow({
+          expression: navigationMenuItemManifest.conditionalAvailability,
+          metadataName: 'navigationMenuItem',
+          fields: undefined,
+          entityLabel:
+            navigationMenuItemManifest.name ??
+            navigationMenuItemManifest.universalIdentifier,
+        }),
       parentUniversalIdentifier:
         normalizeNavigationMenuItemManifest(navigationMenuItemManifest)
           .parentUniversalIdentifier ?? null,

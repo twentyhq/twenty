@@ -11,6 +11,8 @@ import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/
 import { FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 import { getPermissionFlagNotFoundError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-permission-flag-not-found-error.util';
+import { findEditableApplicationGrant } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/find-editable-application-grant.util';
+import { getRequestedPermissionRemovedError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-requested-permission-removed-error.util';
 import { getRoleNotEditableErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-role-not-editable-errors.util';
 import { validateRoleBelongsToCallerApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-belongs-to-caller-application.util';
 
@@ -22,12 +24,15 @@ export class FlatRolePermissionFlagValidatorService {
       flatPermissionFlagMaps,
       flatRolePermissionFlagMaps: optimisticFlatRolePermissionFlagMaps,
       flatRoleMaps,
+      flatRoleTargetMaps,
     },
+    additionalCacheDataMaps: { featureFlagsMap },
     buildOptions,
   }: Pick<
     UniversalFlatEntityValidationArgs<
       typeof ALL_METADATA_NAME.rolePermissionFlag
     >,
+    | 'additionalCacheDataMaps'
     | 'buildOptions'
     | 'flatEntityToValidate'
     | 'optimisticFlatEntityMapsAndRelatedFlatEntityMaps'
@@ -79,7 +84,21 @@ export class FlatRolePermissionFlagValidatorService {
       );
 
       validationResult.errors.push(
-        ...getRoleNotEditableErrors({ flatRole: referencedRole, buildOptions }),
+        ...getRoleNotEditableErrors({
+          flatRole: referencedRole,
+          buildOptions,
+          isEditableGrantChange:
+            flatRolePermissionFlagToValidate.scope === 'ALL_ITEMS' &&
+            isDefined(
+              findEditableApplicationGrant({
+                flatRole: referencedRole,
+                flatRoleMaps,
+                flatRoleTargetMaps,
+                featureFlagsMap,
+                buildOptions,
+              }),
+            ),
+        }),
       );
     }
 
@@ -232,7 +251,9 @@ export class FlatRolePermissionFlagValidatorService {
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatRolePermissionFlagMaps: optimisticFlatRolePermissionFlagMaps,
       flatRoleMaps,
+      flatRoleTargetMaps,
     },
+    additionalCacheDataMaps: { featureFlagsMap },
     buildOptions,
   }: UniversalFlatEntityValidationArgs<
     typeof ALL_METADATA_NAME.rolePermissionFlag
@@ -264,12 +285,34 @@ export class FlatRolePermissionFlagValidatorService {
       });
 
       if (isDefined(referencedRole)) {
+        const editableGrant = findEditableApplicationGrant({
+          flatRole: referencedRole,
+          flatRoleMaps,
+          flatRoleTargetMaps,
+          featureFlagsMap,
+          buildOptions,
+        });
+
         validationResult.errors.push(
           ...getRoleNotEditableErrors({
             flatRole: referencedRole,
             buildOptions,
+            isEditableGrantChange: isDefined(editableGrant),
           }),
         );
+
+        const isPermissionFlagRequested =
+          editableGrant?.requestedFlatRole?.rolePermissionFlagUniversalIdentifiers.some(
+            (requestedUniversalIdentifier) =>
+              optimisticFlatRolePermissionFlagMaps.byUniversalIdentifier[
+                requestedUniversalIdentifier
+              ]?.permissionFlagUniversalIdentifier ===
+              existingFlatRolePermissionFlag.permissionFlagUniversalIdentifier,
+          ) ?? false;
+
+        if (isPermissionFlagRequested) {
+          validationResult.errors.push(getRequestedPermissionRemovedError());
+        }
       }
     }
 

@@ -16,11 +16,13 @@ import { mockedPublicWorkspaceDataBySubdomain } from '~/testing/mock-data/public
 import { mockedUserData } from '~/testing/mock-data/users';
 
 import { GET_PUBLIC_WORKSPACE_DATA_BY_DOMAIN } from '@/auth/graphql/queries/getPublicWorkspaceDataByDomain';
+import { GET_BILLING_APPLICATION_INCLUSIONS } from '@/settings/billing/graphql/queries/getBillingApplicationInclusions';
 import { BILLING_PARTNER_CODE } from '@/settings/billing/graphql/queries/billingPartnerCode';
 import { BILLING_PORTAL_SESSION } from '@/settings/billing/graphql/queries/billingPortalSession';
 import { GET_RESOURCE_CREDIT_USAGE } from '@/settings/billing/graphql/queries/getResourceCreditUsage';
 import { BILLING_PLANS } from '@/settings/billing/graphql/queries/billingPlans';
-import { GET_ROLE } from '@/settings/roles/graphql/queries/getRoleQuery';
+import { mockedPermissionFlags } from '~/testing/mock-data/permission-flags';
+import { GET_PERMISSION_FLAGS } from '@/settings/roles/graphql/queries/getPermissionFlagsQuery';
 import { GET_ROLES } from '@/settings/roles/graphql/queries/getRolesQuery';
 import { mockBillingPlans } from '~/testing/mock-data/billing-plans';
 import { mockedCompanyRecords } from '~/testing/mock-data/generated/data/companies/mock-companies-data';
@@ -521,16 +523,13 @@ export const graphqlMocks = {
       return HttpResponse.json({
         data: {
           getRoles: mockedRoles,
-          getPermissionFlags: [],
         },
       });
     }),
-    graphql.query(getOperationName(GET_ROLE) ?? '', ({ variables }) => {
-      const role = mockedRoles.find((role) => role.id === variables.id);
-
+    graphql.query(getOperationName(GET_PERMISSION_FLAGS) ?? '', () => {
       return HttpResponse.json({
         data: {
-          getRole: role ?? null,
+          getPermissionFlags: mockedPermissionFlags,
         },
       });
     }),
@@ -558,6 +557,10 @@ export const graphqlMocks = {
         },
       });
     }),
+    graphql.query(
+      getOperationName(GET_BILLING_APPLICATION_INCLUSIONS) ?? '',
+      () => HttpResponse.json({ data: { billingApplicationInclusions: [] } }),
+    ),
     graphql.query(getOperationName(BILLING_PARTNER_CODE) ?? '', () => {
       return HttpResponse.json({
         data: {

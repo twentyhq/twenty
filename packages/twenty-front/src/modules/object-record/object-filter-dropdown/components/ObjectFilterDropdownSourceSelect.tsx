@@ -1,35 +1,19 @@
 import { ACTOR_SOURCE_FILTER_OPTIONS } from '@/object-record/object-filter-dropdown/constants/ActorSourceFilterOptions';
 import { useApplyObjectFilterDropdownFilterValue } from '@/object-record/object-filter-dropdown/hooks/useApplyObjectFilterDropdownFilterValue';
-import { fieldMetadataItemUsedInDropdownComponentSelector } from '@/object-record/object-filter-dropdown/states/fieldMetadataItemUsedInDropdownComponentSelector';
 import { objectFilterDropdownCurrentRecordFilterComponentState } from '@/object-record/object-filter-dropdown/states/objectFilterDropdownCurrentRecordFilterComponentState';
-import { objectFilterDropdownSearchInputComponentState } from '@/object-record/object-filter-dropdown/states/objectFilterDropdownSearchInputComponentState';
 import { getActorSourceFilterDisplayValue } from '@/object-record/object-filter-dropdown/utils/getActorSourceFilterDisplayValue';
-import { getActorSourceMultiSelectOptions } from '@/object-record/object-filter-dropdown/utils/getActorSourceMultiSelectOptions';
-import { MultipleSelectDropdown } from '@/object-record/select/components/MultipleSelectDropdown';
-import { type SelectableItem } from '@/object-record/select/types/SelectableItem';
-import { LegacyDropdownContent } from '@/ui/layout/dropdown/components/LegacyDropdownContent';
-import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
-import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { isDefined, parseJson } from 'twenty-shared/utils';
-import { doNotTranslate } from 'twenty-shared/i18n';
+import { isNonEmptyArray, parseJson } from 'twenty-shared/utils';
+import { Dropdown } from 'twenty-ui/components/navigation';
+import { Avatar } from 'twenty-ui/primitives/data-display';
 import { z } from 'zod';
 
 export const EMPTY_FILTER_VALUE = '[]';
 
-export const ObjectFilterDropdownSourceSelect = ({
-  dropdownId,
-}: {
-  dropdownId: string;
-}) => {
-  const objectFilterDropdownSearchInput = useAtomComponentStateValue(
-    objectFilterDropdownSearchInputComponentState,
-  );
-
-  const fieldMetadataItemUsedInFilterDropdown = useAtomComponentSelectorValue(
-    fieldMetadataItemUsedInDropdownComponentSelector,
-  );
+export const ObjectFilterDropdownSourceSelect = () => {
+  const { t } = useLingui();
 
   const objectFilterDropdownCurrentRecordFilter = useAtomComponentStateValue(
     objectFilterDropdownCurrentRecordFilterComponentState,
@@ -47,60 +31,43 @@ export const ObjectFilterDropdownSourceSelect = ({
         .data ?? [])
     : [];
 
-  const sourceTypes = getActorSourceMultiSelectOptions(selectedSources);
-
-  const filteredSelectedItems = sourceTypes.filter((option) =>
-    selectedSources.includes(option.id),
-  );
-
-  const handleMultipleItemSelectChange = (
-    itemToSelect: SelectableItem,
-    newSelectedValue: boolean,
-  ) => {
-    const newSelectedItemIds = newSelectedValue
-      ? [...selectedSources, itemToSelect.id]
-      : selectedSources.filter((id) => id !== itemToSelect.id);
-
-    if (!isDefined(fieldMetadataItemUsedInFilterDropdown)) {
-      throw new Error(
-        doNotTranslate(
-          'Field metadata item used in filter dropdown should be defined',
-        ),
-      );
-    }
-
-    const selectedItemNames = ACTOR_SOURCE_FILTER_OPTIONS.filter((option) =>
-      newSelectedItemIds.includes(option.id),
+  const handleSelectedSourcesChange = (newSelectedSources: string[]) => {
+    const selectedSourceNames = ACTOR_SOURCE_FILTER_OPTIONS.filter((option) =>
+      newSelectedSources.includes(option.id),
     ).map((option) => option.name);
 
-    const filterDisplayValue =
-      getActorSourceFilterDisplayValue(selectedItemNames);
-
-    const newFilterValue =
-      newSelectedItemIds.length > 0
-        ? JSON.stringify(newSelectedItemIds)
-        : EMPTY_FILTER_VALUE;
-
-    applyObjectFilterDropdownFilterValue(newFilterValue, filterDisplayValue);
+    applyObjectFilterDropdownFilterValue(
+      isNonEmptyArray(newSelectedSources)
+        ? JSON.stringify(newSelectedSources)
+        : EMPTY_FILTER_VALUE,
+      getActorSourceFilterDisplayValue(selectedSourceNames),
+    );
   };
 
   return (
-    <LegacyDropdownContent
-      widthInPixels={GenericDropdownContentWidth.ExtraLarge}
-    >
-      <MultipleSelectDropdown
-        selectableListId="object-filter-source-select-id"
-        focusId={dropdownId}
-        itemsToSelect={sourceTypes.filter(
-          (item) =>
-            !filteredSelectedItems.some((selected) => selected.id === item.id),
-        )}
-        filteredSelectedItems={filteredSelectedItems}
-        selectedItems={filteredSelectedItems}
-        onChange={handleMultipleItemSelectChange}
-        searchFilter={objectFilterDropdownSearchInput}
-        loadingItems={false}
-      />
-    </LegacyDropdownContent>
+    <Dropdown.Section scrollable>
+      <Dropdown.SelectionGroup
+        multiple
+        aria-label={t`Sources`}
+        value={selectedSources}
+        onValueChange={handleSelectedSourcesChange}
+      >
+        {ACTOR_SOURCE_FILTER_OPTIONS.map((option) => {
+          const label = t(option.label);
+
+          return (
+            <Dropdown.OptionItem
+              key={option.id}
+              value={option.id}
+              startIcon={
+                <Avatar colorSeed={option.id} name={label} size="md" />
+              }
+            >
+              {label}
+            </Dropdown.OptionItem>
+          );
+        })}
+      </Dropdown.SelectionGroup>
+    </Dropdown.Section>
   );
 };

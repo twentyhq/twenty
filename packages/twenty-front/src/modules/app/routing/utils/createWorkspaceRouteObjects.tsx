@@ -60,6 +60,18 @@ const StandalonePageLayoutPage = lazy(() =>
   })),
 );
 
+const LogicFunctionCoreIndexPage = lazy(() =>
+  import('~/pages/object-core/LogicFunctionCoreIndexPage').then((module) => ({
+    default: module.LogicFunctionCoreIndexPage,
+  })),
+);
+
+const LogicFunctionCoreShowPage = lazy(() =>
+  import('~/pages/object-core/LogicFunctionCoreShowPage').then((module) => ({
+    default: module.LogicFunctionCoreShowPage,
+  })),
+);
+
 const FrontComponentPreviewPage = lazy(() =>
   import('~/pages/front-components/FrontComponentPreviewPage').then(
     (module) => ({
@@ -163,6 +175,22 @@ export const createWorkspaceRouteObjects = ({
       element: (
         <LazyRoute>
           <AgentCoreShowPage />
+        </LazyRoute>
+      ),
+    },
+    {
+      path: AppPath.LogicFunctionIndexPage,
+      element: (
+        <LazyRoute fallback={<RecordIndexSkeletonLoader />}>
+          <LogicFunctionCoreIndexPage />
+        </LazyRoute>
+      ),
+    },
+    {
+      path: AppPath.LogicFunctionShowPage,
+      element: (
+        <LazyRoute>
+          <LogicFunctionCoreShowPage />
         </LazyRoute>
       ),
     },

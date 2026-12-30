@@ -95,7 +95,6 @@ export const DashboardRelationFilterRecordPicker = ({
 
   return (
     <>
-      <Dropdown.Separator />
       <Dropdown.Search
         autoFocus
         value={searchFilter}

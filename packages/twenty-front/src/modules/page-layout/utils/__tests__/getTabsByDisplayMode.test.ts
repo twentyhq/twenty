@@ -47,7 +47,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: true,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
 
@@ -64,7 +64,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: true,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
 
@@ -79,7 +79,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: true,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
 
@@ -96,7 +96,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: true,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
 
@@ -105,7 +105,7 @@ describe('getTabsByDisplayMode', () => {
     });
   });
 
-  describe('when isInSplitView is true', () => {
+  describe('when isInNarrowPane is true', () => {
     it('should return all tabs in tabsToRenderInTabList, without a pinned tab', () => {
       const tabs = [createMockTab('tab-1'), createMockTab('tab-2')];
       const pageLayout = createMockPageLayout(tabs);
@@ -115,7 +115,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: false,
         isInSidePanel: false,
-        isInSplitView: true,
+        isInNarrowPane: true,
         isFirstTabPinned: true,
       });
 
@@ -138,7 +138,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: false,
         isInSidePanel: true,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
 
@@ -155,7 +155,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: false,
         isInSidePanel: true,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
 
@@ -170,7 +170,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: false,
         isInSidePanel: true,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
 
@@ -187,7 +187,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: false,
         isInSidePanel: true,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
 
@@ -210,7 +210,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: false,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
 
@@ -233,7 +233,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: false,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
 
@@ -249,7 +249,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: false,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
 
@@ -266,7 +266,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: false,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
 
@@ -283,7 +283,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: false,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
 
@@ -300,7 +300,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: false,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
 
@@ -320,7 +320,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: true,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
       const resultDesktop = getTabsByDisplayMode({
@@ -328,7 +328,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: false,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
 
@@ -348,7 +348,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: true,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
       const resultDesktop = getTabsByDisplayMode({
@@ -356,7 +356,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: false,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
 
@@ -377,7 +377,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: false,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
 
@@ -397,7 +397,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: false,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
 
@@ -418,7 +418,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: false,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
       const result2 = getTabsByDisplayMode({
@@ -426,7 +426,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: false,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
 
@@ -442,7 +442,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: true,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
       const desktopResult = getTabsByDisplayMode({
@@ -450,7 +450,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: false,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
 
@@ -470,7 +470,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: true,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
       const desktopResult = getTabsByDisplayMode({
@@ -478,7 +478,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: false,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
 
@@ -500,7 +500,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: true,
         isInSidePanel: true,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
       const resultOnlyMobile = getTabsByDisplayMode({
@@ -508,7 +508,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: true,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
       const resultOnlySidePanel = getTabsByDisplayMode({
@@ -516,7 +516,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: false,
         isInSidePanel: true,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
 
@@ -541,7 +541,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: pageLayout.type,
         isMobile: false,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: pageLayout.isFirstTabPinned,
       });
 
@@ -561,7 +561,7 @@ describe('getTabsByDisplayMode', () => {
         pageLayoutType: PageLayoutType.RECORD_PAGE,
         isMobile: false,
         isInSidePanel: false,
-        isInSplitView: false,
+        isInNarrowPane: false,
         isFirstTabPinned: true,
       });
 

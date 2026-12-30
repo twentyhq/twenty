@@ -1,15 +1,15 @@
 import { InlineBanner } from 'twenty-ui/components/feedback';
 import { AiChatInlineBanner } from '@/ai-chat/components/AiChatInlineBanner';
-import { useAiChatEndTrialPeriod } from '@/ai-chat/usage/hooks/useAiChatEndTrialPeriod';
-import { AddCreditCardModal } from '@/settings/billing/components/AddCreditCardModal';
-import { StartSubscriptionConfirmationModal } from '@/settings/billing/components/StartSubscriptionConfirmationModal';
-import { useCreditUpgradeAction } from '@/settings/billing/hooks/useCreditUpgradeAction';
+import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
+import { useOpenAskAiThread } from '@/ai-chat/threads/hooks/useOpenAskAiThread';
+import { buildAskAiThreadRedirectPath } from '@/ai-chat/utils/buildAskAiThreadRedirectPath';
+import { useCreditUpgradeDialog } from '@/settings/billing/hooks/useCreditUpgradeDialog';
+import { useEndTrialPeriodModal } from '@/settings/billing/hooks/useEndTrialPeriodModal';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
-import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
-import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { useSubscriptionStatus } from '@/workspace/hooks/useSubscriptionStatus';
 import { useLingui } from '@lingui/react/macro';
-import { isDefined } from 'twenty-shared/utils';
+import { isNonEmptyString } from '@sniptt/guards';
+import { useLocation } from 'react-router-dom';
 import {
   PermissionFlagType,
   SubscriptionStatus,
@@ -22,8 +22,9 @@ const AI_CHAT_UPGRADE_CREDIT_PLAN_MODAL_ID =
 export const AiChatWorkspaceCreditsExhaustedBanner = () => {
   const { t } = useLingui();
   const subscriptionStatus = useSubscriptionStatus();
-
-  const { openDialog } = useDialog();
+  const location = useLocation();
+  const { threadId } = useAiChatInstanceOrThrow();
+  const { openAskAiThread } = useOpenAskAiThread();
 
   const hasPermissionToManageBilling = useHasPermissionFlag(
     PermissionFlagType.BILLING,
@@ -32,21 +33,33 @@ export const AiChatWorkspaceCreditsExhaustedBanner = () => {
   const isTrialing = subscriptionStatus === SubscriptionStatus.Trialing;
 
   const {
-    endTrialPeriodFromAiChat,
-    startSubscriptionAfterPaymentMethodFromAiChat,
-    finalRedirectPath,
-    isEndTrialLoading,
-    hasPaymentMethod,
-  } = useAiChatEndTrialPeriod();
+    endTrialPeriodButtonTitle,
+    openEndTrialPeriodModal,
+    isEndTrialPeriodLoading,
+    endTrialPeriodModal,
+  } = useEndTrialPeriodModal({
+    modalInstanceId: AI_CHAT_END_TRIAL_PERIOD_MODAL_ID,
+    startSubscriptionButtonTitle: t`Subscribe Now`,
+    finalRedirectPath: buildAskAiThreadRedirectPath({
+      pathname: location.pathname,
+      search: location.search,
+      threadId,
+    }),
+    onSubscriptionStartedAfterPaymentMethodAdded: () => {
+      if (isNonEmptyString(threadId)) {
+        openAskAiThread(threadId);
+      }
+    },
+  });
 
   const {
-    nextPrice,
-    nextResourceCreditsAmount,
-    nextResourceCreditPrice,
-    nextTierInterval,
-    upgradeCreditPlan,
+    canUpgradeCreditPlan,
+    openCreditUpgradeDialog,
     isUpgrading,
-  } = useCreditUpgradeAction();
+    creditUpgradeDialog,
+  } = useCreditUpgradeDialog({
+    dialogId: AI_CHAT_UPGRADE_CREDIT_PLAN_MODAL_ID,
+  });
 
   if (!hasPermissionToManageBilling) {
     return (
@@ -54,67 +67,30 @@ export const AiChatWorkspaceCreditsExhaustedBanner = () => {
     );
   }
 
-  const buttonTitle = isTrialing
-    ? hasPaymentMethod === false
-      ? t`Add Credit Card`
-      : t`Subscribe Now`
-    : isDefined(nextPrice)
-      ? t`Upgrade`
-      : undefined;
-
-  const handleButtonClick = isTrialing
-    ? () => openDialog(AI_CHAT_END_TRIAL_PERIOD_MODAL_ID)
-    : isDefined(nextPrice)
-      ? () => openDialog(AI_CHAT_UPGRADE_CREDIT_PLAN_MODAL_ID)
-      : undefined;
+  const action = isTrialing ? (
+    <InlineBanner.Action
+      onClick={openEndTrialPeriodModal}
+      disabled={isEndTrialPeriodLoading}
+    >
+      {endTrialPeriodButtonTitle}
+    </InlineBanner.Action>
+  ) : canUpgradeCreditPlan ? (
+    <InlineBanner.Action
+      onClick={openCreditUpgradeDialog}
+      disabled={isUpgrading}
+    >
+      {t`Upgrade`}
+    </InlineBanner.Action>
+  ) : undefined;
 
   return (
     <>
-      <AiChatInlineBanner
-        action={
-          isDefined(buttonTitle) && isDefined(handleButtonClick) ? (
-            <InlineBanner.Action
-              onClick={handleButtonClick}
-              disabled={
-                (isTrialing && isEndTrialLoading) ||
-                (!isTrialing && isUpgrading)
-              }
-            >
-              {buttonTitle}
-            </InlineBanner.Action>
-          ) : undefined
-        }
-      >
-        {isTrialing || isDefined(nextPrice)
+      <AiChatInlineBanner action={action}>
+        {isTrialing || canUpgradeCreditPlan
           ? t`You’ve reached your AI usage limit.`
           : t`AI usage limit reached. Contact support to upgrade.`}
       </AiChatInlineBanner>
-      {isTrialing &&
-        (hasPaymentMethod === false ? (
-          <AddCreditCardModal
-            modalInstanceId={AI_CHAT_END_TRIAL_PERIOD_MODAL_ID}
-            finalRedirectPath={finalRedirectPath}
-            onPaymentMethodAdded={startSubscriptionAfterPaymentMethodFromAiChat}
-          />
-        ) : (
-          <StartSubscriptionConfirmationModal
-            modalInstanceId={AI_CHAT_END_TRIAL_PERIOD_MODAL_ID}
-            hasPaymentMethod={hasPaymentMethod}
-            onConfirmClick={endTrialPeriodFromAiChat}
-            loading={isEndTrialLoading}
-          />
-        ))}
-      {!isTrialing && (
-        <ConfirmationDialog
-          dialogId={AI_CHAT_UPGRADE_CREDIT_PLAN_MODAL_ID}
-          title={t`Get more credits`}
-          subtitle={t`Upgrade to ${nextResourceCreditsAmount ?? ''} credits for $${nextResourceCreditPrice ?? ''}/${nextTierInterval ?? ''}.`}
-          onConfirmClick={upgradeCreditPlan}
-          confirmButtonText={t`Upgrade`}
-          confirmButtonColor="accent"
-          loading={isUpgrading}
-        />
-      )}
+      {isTrialing ? endTrialPeriodModal : creditUpgradeDialog}
     </>
   );
 };

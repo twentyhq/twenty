@@ -135,11 +135,17 @@ export type UploadedFrontComponentFile = {
   mimeType: string;
 };
 
-export type UploadFileParams = {
-  // Must be a FILES field so the file attaches to a record; anything else would strand it as a temporary orphan
-  fieldMetadataId: string;
-  fileName?: string;
-};
+// The field must be a FILES field so the file attaches to a record; anything else would strand it as a temporary orphan
+export type UploadFileParams = { fileName?: string } & (
+  | { fieldMetadataUniversalIdentifier: string; fieldMetadataId?: never }
+  | {
+      /**
+       * @deprecated Use `fieldMetadataUniversalIdentifier` instead: a field's id differs in every workspace.
+       */
+      fieldMetadataId: string;
+      fieldMetadataUniversalIdentifier?: never;
+    }
+);
 
 export type UploadFileFailureReason = 'invalid-params' | 'upload-failed';
 

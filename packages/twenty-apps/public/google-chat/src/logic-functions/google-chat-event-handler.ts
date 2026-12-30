@@ -1,6 +1,7 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { defineLogicFunction } from 'twenty-sdk/define';
+import { kv } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { GOOGLE_CHAT_EVENT_HANDLER_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
@@ -16,12 +17,14 @@ import { GOOGLE_CHAT_NO_MATCHING_MEMBER_TEXT } from 'src/logic-functions/constan
 import { type GoogleChatEventHandlerResult } from 'src/logic-functions/types/google-chat-event-handler-result.type';
 import { type GoogleChatEventsDispatchPayload } from 'src/logic-functions/types/google-chat-events-dispatch-payload.type';
 import { answerGoogleChatAssistantRequest } from 'src/logic-functions/utils/answer-google-chat-assistant-request';
+import { buildGoogleChatStoppedStreamKvKey } from 'src/logic-functions/utils/build-google-chat-stopped-stream-kv-key';
 import { connectGoogleChatDomain } from 'src/logic-functions/utils/connect-google-chat-domain';
 import { forgetGoogleChatSpace } from 'src/logic-functions/utils/forget-google-chat-space';
 import { getGoogleChatAccessTokenOrThrow } from 'src/logic-functions/utils/get-google-chat-access-token-or-throw';
 import { getGoogleChatCredentialsOrThrow } from 'src/logic-functions/utils/get-google-chat-credentials-or-throw';
 import { isGoogleChatHelpRequest } from 'src/logic-functions/utils/is-google-chat-help-request';
 import { parseGoogleChatEvent } from 'src/logic-functions/utils/parse-google-chat-event';
+import { previewGoogleChatRecordLink } from 'src/logic-functions/utils/preview-google-chat-record-link';
 import { rememberGoogleChatSpace } from 'src/logic-functions/utils/remember-google-chat-space';
 import { resolveGoogleChatSenderWorkspaceMemberId } from 'src/logic-functions/utils/resolve-google-chat-sender-workspace-member-id';
 import { sendGoogleChatMessage } from 'src/logic-functions/utils/send-google-chat-message';
@@ -57,6 +60,16 @@ export const googleChatEventHandler = async (
     return { outcome: 'SPACE_FORGOTTEN' };
   }
 
+  if (event.kind === 'STREAM_STOPPED') {
+    // The run that streams the reply holds the token to end it, so it is told rather than overruled
+    await kv.set(
+      buildGoogleChatStoppedStreamKvKey(event.streamMessageName),
+      true,
+    );
+
+    return { outcome: 'STOP_REQUESTED' };
+  }
+
   const { sender, replyTarget } = event;
 
   if (!event.isDirectMessage && isNonEmptyString(sender.domainId)) {
@@ -67,6 +80,18 @@ export const googleChatEventHandler = async (
     }).catch((error: unknown) =>
       console.warn('[google-chat] could not remember the space', error),
     );
+  }
+
+  if (event.kind === 'MESSAGE' && isDefined(event.linkPreviewUrl)) {
+    const isPreviewed = await previewGoogleChatRecordLink({
+      client: new CoreApiClient({ runAs: 'application' }),
+      sender,
+      replyTarget,
+      messageName: event.messageName,
+      url: event.linkPreviewUrl,
+    });
+
+    return { outcome: isPreviewed ? 'LINK_PREVIEWED' : 'SKIPPED' };
   }
 
   const accessToken = await getGoogleChatAccessTokenOrThrow(
@@ -100,7 +125,7 @@ export const googleChatEventHandler = async (
     return { outcome: 'WELCOMED' };
   }
 
-  if (!isNonEmptyString(event.text) && event.hasAttachment) {
+  if (!isNonEmptyString(event.text) && isNonEmptyArray(event.attachments)) {
     await reply(GOOGLE_CHAT_ASSISTANT_UNSUPPORTED_MESSAGE_TEXT);
 
     return { outcome: 'UNSUPPORTED_MESSAGE' };
@@ -132,6 +157,7 @@ export const googleChatEventHandler = async (
     googleChatUserId: sender.googleChatUserId,
     workspaceMemberId,
     requestText: event.text,
+    attachments: event.attachments,
     agentDeadlineAtMs:
       startedAtMs + GOOGLE_CHAT_ASSISTANT_AGENT_BUDGET_SECONDS * 1000,
     deliveryDeadlineAtMs:
@@ -145,7 +171,7 @@ export default defineLogicFunction({
   universalIdentifier: GOOGLE_CHAT_EVENT_HANDLER_UNIVERSAL_IDENTIFIER,
   name: 'google-chat-event-handler',
   description:
-    'Receives a verified Google Chat event from the events route, in the workspace that connected the organization of its sender. Connects the organization when the message holds a valid connect code, welcomes a member who opens a direct message, forgets a space the app was removed from, and otherwise matches the sender to a workspace member by email, records the message as a Google Chat Assistant Request, once per message, runs the Google Chat Assistant agent as that member and posts the answer back to the conversation. Messages from senders no member matches are not stored.',
+    'Receives a verified Google Chat event from the events route, in the workspace that connected the organization of its sender. Connects the organization when the message holds a valid connect code, welcomes a member who opens a direct message, forgets a space the app was removed from, answers a link to a person, company or opportunity of the workspace pasted in a space by a matched member with a card that opens the record and shows none of its fields, and otherwise matches the sender to a workspace member by email, records the message as a Google Chat Assistant Request, once per message, runs the Google Chat Assistant agent as that member, with the PDF and image files uploaded with the message, and posts the answer back to the conversation. Messages from senders no member matches are not stored.',
   timeoutSeconds: GOOGLE_CHAT_ASSISTANT_REQUEST_TIMEOUT_SECONDS,
   handler: googleChatEventHandler,
 });

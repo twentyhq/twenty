@@ -31,8 +31,10 @@ import { isAlloKeyRejectedError } from 'src/logic-functions/utils/is-allo-key-re
 import { isAlloRecordRefusedError } from 'src/logic-functions/utils/is-allo-record-refused-error.util';
 import { isPermanentAlloError } from 'src/logic-functions/utils/is-permanent-allo-error.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
+import { resolveAlloSettings } from 'src/utils/resolve-allo-settings.util';
 
 type PersonWithCompany = PushablePersonRecord & {
+  alloContactId?: string | null;
   company?: PushableCompanyRecord | null;
 };
 
@@ -43,12 +45,13 @@ type AlloPushPeopleJobResult =
 const readPeopleOrThrow = async (
   personIds: string[],
 ): Promise<PersonWithCompany[]> => {
-  const { people } = await new CoreApiClient().query({
+  const { people } = await new CoreApiClient({ runAs: 'application' }).query({
     people: {
       __args: { filter: { id: { in: personIds } }, first: personIds.length },
       edges: {
         node: {
           id: true,
+          alloContactId: true,
           name: { firstName: true, lastName: true },
           jobTitle: true,
           emails: { primaryEmail: true, additionalEmails: true },
@@ -59,6 +62,7 @@ const readPeopleOrThrow = async (
           },
           company: {
             id: true,
+            alloCompanyId: true,
             name: true,
             domainName: { primaryLinkUrl: true },
           },
@@ -137,6 +141,7 @@ const findAlloCompanyIdUnlessRefusedOrThrow = async ({
   try {
     return await companyPushService.findOrCreateAlloCompanyIdOrThrow({
       companyId: company.id,
+      alloCompanyId: company.alloCompanyId ?? null,
       company: alloCompany,
     });
   } catch (error) {
@@ -187,6 +192,7 @@ const pushPersonUnlessRefusedOrThrow = async ({
 
     await personPushService.pushPersonOrThrow({
       personId: person.id,
+      alloContactId: person.alloContactId ?? null,
       person: {
         ...alloPerson,
         alloCompanyId,
@@ -230,17 +236,18 @@ export const alloPushPeopleJobHandler = async (
     return { success: false, error: 'Invalid Allo people push job' };
   }
 
+  if (!resolveAlloSettings(process.env).isContactSyncEnabled) {
+    return { success: true, pushedPersonCount: 0 };
+  }
+
   const { chainId, connectedAccountId, personIds, attempt } = payload;
   let pendingPersonIds = personIds;
   let pushedPersonCount = 0;
 
   try {
-    const connection = {
+    const alloApiService = await new AlloWebhookRegistrationService(
       connectedAccountId,
-      alloApiService: await new AlloWebhookRegistrationService(
-        connectedAccountId,
-      ).getAlloApiServiceOrThrow(),
-    };
+    ).getAlloApiServiceOrThrow();
     const people = await readPeopleOrThrow(personIds);
 
     if (!isNonEmptyArray(people)) {
@@ -248,11 +255,10 @@ export const alloPushPeopleJobHandler = async (
     }
 
     const pushServices = {
-      personPushService: new AlloPersonPushService(connection),
-      companyPushService: new AlloCompanyPushService(connection),
-      twentyLinkTarget: await findTwentyLinkTargetUnlessRefusedOrThrow(
-        connection.alloApiService,
-      ),
+      personPushService: new AlloPersonPushService(alloApiService),
+      companyPushService: new AlloCompanyPushService(alloApiService),
+      twentyLinkTarget:
+        await findTwentyLinkTargetUnlessRefusedOrThrow(alloApiService),
     };
 
     pendingPersonIds = people.map(({ id }) => id);

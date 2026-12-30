@@ -1,5 +1,6 @@
 import { defineApplication, FieldType } from 'twenty-sdk/define';
 
+import { SUPPORT_EMAIL } from 'src/constants/support-email';
 import { APPLICATION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { CHAT_ENABLED_APPLICATION_VARIABLE_KEY } from 'src/features/chat/constants/chat-enabled-application-variable-key';
 import { CHAT_ENABLED_APPLICATION_VARIABLE_UNIVERSAL_IDENTIFIER } from 'src/features/chat/constants/universal-identifiers';
@@ -22,7 +23,7 @@ export default defineApplication({
   websiteUrl:
     'https://github.com/twentyhq/twenty/tree/main/packages/twenty-apps/public/teams',
   termsUrl: 'https://www.twenty.com/terms',
-  emailSupport: 'contact@twenty.com',
+  emailSupport: SUPPORT_EMAIL,
   issueReportUrl: 'https://github.com/twentyhq/twenty/issues',
   applicationVariables: {
     [CHAT_ENABLED_APPLICATION_VARIABLE_KEY]: {

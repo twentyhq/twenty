@@ -1,0 +1,1 @@
+export const GOOGLE_CHAT_ATTACHMENT_MAX_COUNT = 10;

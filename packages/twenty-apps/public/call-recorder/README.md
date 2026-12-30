@@ -27,8 +27,8 @@ is already being recorded is never cut short for credits.
 AI summaries use workspace AI credits, billed on the model's token usage — the
 cost scales with how much was said in the meeting, typically **$0.02–$0.06 per
 meeting** on default models. Set the `CALL_RECORDER_SUMMARY_ENABLED` app
-variable to `false` to turn summaries off. Planning follow-up actions, when
-turned on, also uses AI credits, once per recording.
+variable to `false` to turn summaries off. Planning the follow-ups of inbox
+recaps, when turned on, also uses AI credits, once per recording.
 
 ## The Recording Bot field
 
@@ -43,20 +43,22 @@ Each member chooses which of their meetings are recorded under **Settings →
 Apps preferences → Call Recorder**: all of them (the default), only internal
 ones, only external ones, or none.
 
-## Recording message in the inbox
+## Recaps in the inbox
 
-When Inbox is turned on, each member gets a one-time message in their inbox
-when a recording of theirs has its summary, with a link to it. Members who turn
-on **Recaps in my inbox** get a recap after each of their recorded calls
-instead: a card for the meeting, with its title and attendees as they are
-allowed to see them, then the action items and the follow-up actions planned
-for them, such as an email to an attendee. Each action runs only once they
-approve it, with their own access and email account, and they can edit or
-discard it first. An agent plans these once per recording from the transcript
-and the notes, and the app keeps only the actions it can check. When none are
-planned, a recap with action items offers to prepare the follow-up instead.
-Follow-up actions start off: turn on **Follow-up actions** in the app
-settings, which needs **AI summaries** on, to plan them for the workspace.
+Recaps are on for the workspace by default. An admin can turn off **Send
+recaps and follow-ups to the inbox** in the app settings, which needs Inbox
+and **AI summaries** on. While it is off, members see no recap setting and
+nothing is sent.
+
+While it is on, each member gets a recap in their inbox after each of their
+recorded calls, unless they turn off **Recaps in my inbox**, which then sends
+them nothing and plans nothing for them: a card for the meeting, with its title
+and attendees as they are allowed to see them, then the summary and the
+follow-up actions planned for them, such as a task or an email to an attendee.
+Each action runs only once they approve it, with their own access and email
+account, and they can edit or discard it first. An agent plans these once per
+recording from the transcript and the notes, and the app keeps only the actions
+it can check. When none are planned, the recap is the summary alone.
 
 Messages are sent by the app, whoever generated the summary, so a member
 without access to AI who clicks **Generate summary** does not hold them up.

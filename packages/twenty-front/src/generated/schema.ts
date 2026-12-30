@@ -13,16 +13,10 @@ export type Scalars = {
 };
 
 export type AnswerToolCallInput = {
-  modelId?: InputMaybe<Scalars['String']['input']>;
   /** The answer, validated against what the tool call asked */
   response: Scalars['JSON']['input'];
   threadId: Scalars['UUID']['input'];
   toolCallId: Scalars['String']['input'];
-};
-
-export type AnswerToolCallResult = {
-  __typename?: 'AnswerToolCallResult';
-  streamId?: Maybe<Scalars['String']['output']>;
 };
 
 export enum CalendarChannelVisibility {
@@ -69,6 +63,9 @@ export type CoreWorkflowDto = {
   __typename?: 'CoreWorkflowDTO';
   applicationId?: Maybe<Scalars['UUID']['output']>;
   canChangeVisibility: Scalars['Boolean']['output'];
+  canDelete: Scalars['Boolean']['output'];
+  canRun: Scalars['Boolean']['output'];
+  canUpdate: Scalars['Boolean']['output'];
   createdAt: Scalars['String']['output'];
   id: Scalars['UUID']['output'];
   isPrivate: Scalars['Boolean']['output'];
@@ -460,7 +457,7 @@ export enum MessageChannelVisibility {
 export type Mutation = {
   __typename?: 'Mutation';
   activateCoreWorkflowVersion: Scalars['Boolean']['output'];
-  answerToolCall: AnswerToolCallResult;
+  answerToolCall: Scalars['Boolean']['output'];
   computeStepOutputSchema: Scalars['JSON']['output'];
   createCoreWorkflow: CoreWorkflowDto;
   createCoreWorkflowVersionEdge: WorkflowVersionStepChanges;

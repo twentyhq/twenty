@@ -60,6 +60,7 @@ const deriveAllMetadataEventsFromDeleteAction = ({
     case 'frontComponent':
     case 'navigationMenuItem':
     case 'rolePermissionFlag':
+    case 'roleApplication':
     case 'permissionFlag':
     case 'objectPermission':
     case 'fieldPermission':
@@ -71,6 +72,7 @@ const deriveAllMetadataEventsFromDeleteAction = ({
     case 'connectionProvider':
     case 'messagingProvider':
     case 'eventMetadata':
+    case 'trigger':
     case 'timelineActivityType':
     case 'agentChatChannel':
     case 'agentChatChannelRole':

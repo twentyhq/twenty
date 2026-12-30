@@ -104,4 +104,60 @@ describe('signUp with a pending personal invitation (integration)', () => {
     );
     expect(await findWorkspaceInvitationsByEmail({ email })).toHaveLength(0);
   });
+
+  it('lets a member sign in with an invitation link sent to someone else', async () => {
+    const response = await makeMetadataApiRequest(
+      signUpInWorkspaceOperationFactory({
+        email: 'tim@apple.dev',
+        password: 'tim@apple.dev',
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+        workspacePersonalInviteToken: inviteToken,
+      }),
+      undefined,
+    );
+
+    expect(response.body.errors).toBeUndefined();
+    expect(response.body.data.signUpInWorkspace.workspace.id).toBe(
+      SEED_APPLE_WORKSPACE_ID,
+    );
+    expect(await findWorkspaceInvitationsByEmail({ email })).toHaveLength(1);
+  });
+
+  it('joins a verified user through the invitation for their email when the link is outdated', async () => {
+    await testDataSource.query(
+      'UPDATE core."user" SET "isEmailVerified" = true WHERE email = $1',
+      [email],
+    );
+
+    const response = await makeMetadataApiRequest(
+      signUpInWorkspaceOperationFactory({
+        email,
+        password: PASSWORD,
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+        workspacePersonalInviteToken: `outdated-invite-token-${randomUUID()}`,
+      }),
+      undefined,
+    );
+
+    expect(response.body.errors).toBeUndefined();
+    expect(response.body.data.signUpInWorkspace.workspace.id).toBe(
+      SEED_APPLE_WORKSPACE_ID,
+    );
+    expect(await findWorkspaceInvitationsByEmail({ email })).toHaveLength(0);
+  });
+
+  it('does not join an unverified user when the link is outdated', async () => {
+    const response = await makeMetadataApiRequest(
+      signUpInWorkspaceOperationFactory({
+        email,
+        password: PASSWORD,
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+        workspacePersonalInviteToken: `outdated-invite-token-${randomUUID()}`,
+      }),
+      undefined,
+    );
+
+    expect(response.body.data?.signUpInWorkspace).toBeFalsy();
+    expect(await findWorkspaceInvitationsByEmail({ email })).toHaveLength(1);
+  });
 });

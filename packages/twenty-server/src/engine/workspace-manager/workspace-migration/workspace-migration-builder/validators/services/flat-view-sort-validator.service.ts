@@ -4,6 +4,8 @@ import { msg, t } from '@lingui/core/macro';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
+import { getEffectiveUniversalFlatEntityUpdate } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-effective-universal-flat-entity-update.util';
+import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { ViewSortExceptionCode } from 'src/engine/metadata-modules/view-sort/exceptions/view-sort.exception';
 import {
@@ -156,31 +158,31 @@ export class FlatViewSortValidatorService {
       ...flatEntityUpdate,
     };
 
-    if (
-      !isDefined(updatedFlatViewSort?.direction) ||
-      !(
-        updatedFlatViewSort.direction === ViewSortDirection.DESC ||
-        updatedFlatViewSort.direction === ViewSortDirection.ASC
-      )
-    ) {
-      validationResult.errors.push({
-        code: ViewSortExceptionCode.INVALID_VIEW_SORT_DATA,
-        message: t`Correct direction is required`,
-        userFriendlyMessage: msg`Correct direction is required`,
-      });
-    }
-
     validationResult.flatEntityMinimalInformation = {
       ...validationResult.flatEntityMinimalInformation,
       viewUniversalIdentifier: updatedFlatViewSort.viewUniversalIdentifier,
     };
 
-    validationResult.errors.push(
-      ...this.validateFieldMetadata({
-        flatViewSort: updatedFlatViewSort,
-        flatFieldMetadataMaps,
-      }),
+    const hasUpdatedColumns = Object.keys(flatEntityUpdate).some(
+      (property) => property !== 'universalOverrides',
     );
+    const effectiveUpdate = getEffectiveUniversalFlatEntityUpdate({
+      metadataName: 'viewSort',
+      existingUniversalFlatEntity: existingFlatViewSort,
+      flatEntityUpdate,
+    });
+
+    for (const flatViewSort of [
+      ...(hasUpdatedColumns ? [updatedFlatViewSort] : []),
+      ...(isDefined(effectiveUpdate)
+        ? [effectiveUpdate.effectiveUniversalFlatEntity]
+        : []),
+    ]) {
+      validationResult.errors.push(
+        ...this.validateDirection(flatViewSort),
+        ...this.validateFieldMetadata({ flatViewSort, flatFieldMetadataMaps }),
+      );
+    }
 
     const flatView = findFlatEntityByUniversalIdentifier({
       universalIdentifier: updatedFlatViewSort.viewUniversalIdentifier,
@@ -232,6 +234,28 @@ export class FlatViewSortValidatorService {
     }
 
     return validationResult;
+  }
+
+  private validateDirection({
+    direction,
+  }: Pick<
+    MetadataUniversalFlatEntity<'viewSort'>,
+    'direction'
+  >): FlatEntityValidationError<ViewSortExceptionCode>[] {
+    if (
+      direction === ViewSortDirection.ASC ||
+      direction === ViewSortDirection.DESC
+    ) {
+      return [];
+    }
+
+    return [
+      {
+        code: ViewSortExceptionCode.INVALID_VIEW_SORT_DATA,
+        message: t`Correct direction is required`,
+        userFriendlyMessage: msg`Correct direction is required`,
+      },
+    ];
   }
 
   private validateFieldMetadata({

@@ -25,7 +25,7 @@ import { resolveUnreadableFieldsOnMatchingRecords } from 'src/engine/permissions
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
-import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
+import { RecordAccessService } from 'src/engine/permissions/internal/record-access/services/record-access.service';
 import { RecordValuePermissionsReadService } from 'src/engine/permissions/record-value-permissions-read.service';
 import { type WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
 
@@ -49,7 +49,7 @@ export class RecordEventPermissionsReadService {
     private readonly recordShareRepository: RecordShareRepository,
     private readonly privateRecordRepository: PrivateRecordRepository,
     private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
-    private readonly recordPermissionsReadService: RecordPermissionsReadService,
+    private readonly recordAccessService: RecordAccessService,
     private readonly recordValuePermissionsReadService: RecordValuePermissionsReadService,
   ) {}
 
@@ -223,7 +223,7 @@ export class RecordEventPermissionsReadService {
       principals: PermissionsPrincipalsWithRolesContext,
     ) => {
       if (!isDestroyedRecordEventBatch) {
-        return this.recordPermissionsReadService.filterGrantedRecordIds({
+        return this.recordAccessService.findAccessibleRecordIds({
           principals,
           objectMetadataId: objectMetadata.id,
           operationType: 'read',

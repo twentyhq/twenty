@@ -11,6 +11,11 @@ const MEMBERS = [
     name: { firstName: 'Tim', lastName: 'Apple' },
     userEmail: 'tim@apple.dev',
   },
+  {
+    id: 'teammate-without-first-name',
+    name: { firstName: '', lastName: 'Cook' },
+    userEmail: 'cook@apple.dev',
+  },
 ];
 
 const getText = ({
@@ -28,10 +33,18 @@ const getText = ({
   });
 
 describe('getAiChatThreadPreviewText', () => {
-  it('names the member who wrote the last message', () => {
+  it('names the member who wrote the last message by first name', () => {
     expect(getText({ lastMessageSenderWorkspaceMemberId: 'teammate' })).toBe(
-      'Tim Apple: Legal is reviewing the terms',
+      'Tim: Legal is reviewing the terms',
     );
+  });
+
+  it('falls back to the full name of a member without a first name', () => {
+    expect(
+      getText({
+        lastMessageSenderWorkspaceMemberId: 'teammate-without-first-name',
+      }),
+    ).toBe('Cook: Legal is reviewing the terms');
   });
 
   it('reads the current member as You', () => {
@@ -40,9 +53,9 @@ describe('getAiChatThreadPreviewText', () => {
     );
   });
 
-  it('shows an agent reply as plain text', () => {
+  it('names the assistant when no member wrote the last message', () => {
     expect(getText({ lastMessageSenderWorkspaceMemberId: null })).toBe(
-      'Legal is reviewing the terms',
+      'Scout: Legal is reviewing the terms',
     );
   });
 
@@ -61,7 +74,7 @@ describe('getAiChatThreadPreviewText', () => {
         lastMessageSenderWorkspaceMemberId: null,
         lastMessageText: '2. Renewal for <customer-id> is *due*, see [[ in it',
       }),
-    ).toBe('2. Renewal for <customer-id> is *due*, see [[ in it');
+    ).toBe('Scout: 2. Renewal for <customer-id> is *due*, see [[ in it');
   });
 
   it('turns mentions left in older previews into names', () => {
@@ -71,7 +84,7 @@ describe('getAiChatThreadPreviewText', () => {
         lastMessageText:
           'Ask [[record:agentChatAssistant:agentChatAssistant:Ada]] to contact [[record:company:a1b2c3d4-e5f6-7890-abcd-ef1234567890:A$&B $$ Co]] next',
       }),
-    ).toBe('Ask @Scout to contact A$&B $$ Co next');
+    ).toBe('Scout: Ask @Scout to contact A$&B $$ Co next');
   });
 
   it('drops a reference cut short at the end of a stored preview', () => {
@@ -81,6 +94,6 @@ describe('getAiChatThreadPreviewText', () => {
         lastMessageText:
           'Ask [[record:workspaceMember:20202020-0000-4000-8000-000000000001:Jane Austen]] about [[record:company:20202020-0000-4000-8000-0000',
       }),
-    ).toBe('Ask Jane Austen about');
+    ).toBe('Scout: Ask Jane Austen about');
   });
 });

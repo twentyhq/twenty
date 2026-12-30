@@ -1,6 +1,11 @@
 import { useMemo } from 'react';
 import { matchRoutes, useLocation } from 'react-router-dom';
-import { AppPath, NavigationMenuItemType } from 'twenty-shared/types';
+import {
+  AppPath,
+  FeatureFlagKey,
+  NavigationMenuItemType,
+  StandardObjectNameSingular,
+} from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
 
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
@@ -13,6 +18,7 @@ import { getLinkNavigationMenuItemComputedLink } from '@/navigation-menu-item/co
 import { navigationMenuItemsSelector } from '@/navigation-menu-item/common/states/navigationMenuItemsSelector';
 import { isLinkNavigationMenuItemActive } from '@/navigation-menu-item/display/link/utils/isLinkNavigationMenuItemActive';
 import { isNativePageNavigationMenuItemActive } from '@/navigation-menu-item/display/native-page/utils/isNativePageNavigationMenuItemActive';
+import { useNavigationMenuBuiltInSectionAvailability } from '@/navigation-menu-item/display/hooks/useNavigationMenuBuiltInSectionAvailability';
 import { getObjectMetadataForNavigationMenuItem } from '@/navigation-menu-item/display/object/utils/getObjectMetadataForNavigationMenuItem';
 import { getNavigationMenuItemComputedLink } from '@/navigation-menu-item/display/utils/getNavigationMenuItemComputedLink';
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
@@ -20,8 +26,11 @@ import { focusedPanePositionState } from '@/pane-page/states/focusedPanePosition
 import { getPaneLocation } from '@/pane-page/utils/getPaneLocation';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { SINGLE_VIEW_SEARCH_PARAMETER } from '@/views/single-view/constants/SingleViewSearchParameter';
+import { useIsAllViewsEnabled } from '@/views/all-views/hooks/useIsAllViewsEnabled';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { lastVisitedViewPerObjectMetadataItemState } from '@/navigation/states/lastVisitedViewPerObjectMetadataItemState';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 
 export const useIdentifyActiveNavigationMenuItems = (): {
   activeNavigationMenuItemIds: string[];
@@ -69,6 +78,17 @@ export const useIdentifyActiveNavigationMenuItems = (): {
       }) + '/',
     );
 
+  const isAllViewsEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_ALL_VIEWS_ENABLED,
+  );
+  const isAllViewsEnabledOnCurrentObject = useIsAllViewsEnabled(
+    currentObjectMetadataItem?.nameSingular,
+  );
+  const shouldHighlightViews =
+    !isAllViewsEnabledOnCurrentObject ||
+    new URLSearchParams(currentSearch).get(SINGLE_VIEW_SEARCH_PARAMETER) ===
+      'true';
+
   const contextStoreCurrentViewId = useAtomComponentStateValue(
     contextStoreCurrentViewIdComponentState,
     MAIN_CONTEXT_STORE_INSTANCE_ID,
@@ -87,6 +107,7 @@ export const useIdentifyActiveNavigationMenuItems = (): {
               item: lastClickedItem,
               objectMetadataItems,
               views,
+              isAllViewsEnabled,
               lastVisitedViewPerObjectMetadataItem,
             });
           const lastClickedObjectMetadataId =
@@ -160,6 +181,7 @@ export const useIdentifyActiveNavigationMenuItems = (): {
               item,
               objectMetadataItems,
               views,
+              isAllViewsEnabled,
               lastVisitedViewPerObjectMetadataItem,
             });
             return link === currentPath;
@@ -199,6 +221,7 @@ export const useIdentifyActiveNavigationMenuItems = (): {
         .filter(
           (item) =>
             item.type === NavigationMenuItemType.VIEW &&
+            shouldHighlightViews &&
             isDefined(contextStoreCurrentViewId) &&
             item.viewId === contextStoreCurrentViewId,
         )
@@ -246,7 +269,25 @@ export const useIdentifyActiveNavigationMenuItems = (): {
       currentObjectMetadataItem,
       isOnRecordShowPage,
       contextStoreCurrentViewId,
+      isAllViewsEnabled,
+      shouldHighlightViews,
     ]);
 
-  return { activeNavigationMenuItemIds, objectMetadataIdForOpenedSection };
+  const { isBuiltInSectionAvailable } =
+    useNavigationMenuBuiltInSectionAvailability();
+
+  const isCurrentObjectRepresentedByInbox =
+    currentObjectMetadataItem?.nameSingular ===
+      StandardObjectNameSingular.InboxThread &&
+    isBuiltInSectionAvailable('aiChatInbox') &&
+    navigationMenuItems.some(
+      ({ builtInSectionKey }) => builtInSectionKey === 'aiChatInbox',
+    );
+
+  return {
+    activeNavigationMenuItemIds,
+    objectMetadataIdForOpenedSection: isCurrentObjectRepresentedByInbox
+      ? null
+      : objectMetadataIdForOpenedSection,
+  };
 };

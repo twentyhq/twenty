@@ -7,9 +7,11 @@ import { ViewFilterResolver } from 'src/engine/metadata-modules/view-filter/reso
 import { ViewFilterService } from 'src/engine/metadata-modules/view-filter/services/view-filter.service';
 import { ViewPermissionsModule } from 'src/engine/metadata-modules/view/view-permissions.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
+import { MetadataVisibilityModule } from 'src/engine/permissions/metadata-permissions/metadata-visibility.module';
 
 @Module({
   imports: [
+    MetadataVisibilityModule,
     ApplicationModule,
     WorkspaceMigrationModule,
     WorkspaceManyOrAllFlatEntityMapsCacheModule,

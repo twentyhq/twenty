@@ -2,10 +2,12 @@ import { DASHBOARD_FILTER_TYPE_ICONS } from '@/page-layout/dashboard-filters/con
 import { IconPicker } from '@/ui/input/components/IconPicker';
 import { type DashboardFilterBindingField } from '@/page-layout/dashboard-filters/types/DashboardFilterBindingField';
 import { type DashboardFilterKind } from '@/page-layout/dashboard-filters/types/DashboardFilterKind';
+import { DashboardFilterDefaultValueInput } from '@/side-panel/pages/page-layout/components/DashboardFilterDefaultValueInput';
 import { DashboardFilterCreateFormFocusEffect } from '@/side-panel/pages/page-layout/components/DashboardFilterCreateFormFocusEffect';
 import { useConnectDashboardFilter } from '@/side-panel/pages/page-layout/hooks/useConnectDashboardFilter';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
 import { dashboardFilterNewNameComponentFamilyState } from '@/side-panel/pages/page-layout/states/dashboardFilterNewNameComponentFamilyState';
+import { buildNewDashboardFilter } from '@/side-panel/pages/page-layout/utils/buildNewDashboardFilter';
 import { useAtomComponentFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyState';
 import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
@@ -13,9 +15,10 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 import { type FormEvent, useRef, useState } from 'react';
 import { IconButton } from 'twenty-ui/components/input';
-import { Button, Input } from 'twenty-ui/primitives/input';
+import { Button, Field, Input } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { v7 } from 'uuid';
+import { type PageLayoutFilterDefaultValue } from '~/generated-metadata/graphql';
 
 const StyledForm = styled.form`
   display: flex;
@@ -56,9 +59,19 @@ export const DashboardFilterCreateForm = ({
   const { connectDashboardFilter } = useConnectDashboardFilter();
   const nameInputRef = useRef<HTMLInputElement>(null);
   const [iconKey, setIconKey] = useState<string>();
+  const [filterId] = useState(() => v7());
+  const [defaultValue, setDefaultValue] =
+    useState<PageLayoutFilterDefaultValue>();
   const FilterTypeIcon = DASHBOARD_FILTER_TYPE_ICONS[filterKind.type];
 
   const label = dashboardFilterNewName.trim();
+  const previewedFilter = buildNewDashboardFilter({
+    filterId,
+    widgetId: '',
+    bindingField,
+    newFilter: { label, defaultValue, ...filterKind },
+    position: 0,
+  });
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -69,9 +82,10 @@ export const DashboardFilterCreateForm = ({
 
     connectDashboardFilter({
       dropdownId,
-      filterId: v7(),
+      filterId,
       label,
       icon: iconKey,
+      defaultValue,
       filterKind,
       bindingField,
       selectedFilterId,
@@ -101,6 +115,13 @@ export const DashboardFilterCreateForm = ({
           onChange={(event) => setDashboardFilterNewName(event.target.value)}
         />
       </StyledIconAndName>
+      <Field.Root>
+        <Field.Label>{t`Default value`}</Field.Label>
+        <DashboardFilterDefaultValueInput
+          filter={previewedFilter}
+          onChange={setDefaultValue}
+        />
+      </Field.Root>
       <Button
         type="submit"
         color="accent"

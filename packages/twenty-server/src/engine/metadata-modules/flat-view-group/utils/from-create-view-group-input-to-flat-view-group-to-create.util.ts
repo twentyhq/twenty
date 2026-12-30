@@ -40,6 +40,8 @@ export const fromCreateViewGroupInputToFlatViewGroupToCreate = ({
     createdAt,
     updatedAt: createdAt,
     deletedAt: null,
+    isActive: true,
+    overrides: null,
     universalIdentifier: createViewGroupInput.universalIdentifier ?? v4(),
     isVisible: createViewGroupInput.isVisible ?? true,
     fieldValue: createViewGroupInput.fieldValue,

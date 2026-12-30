@@ -16,6 +16,7 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
+import { findFlatRoleTargetFromForeignKey } from 'src/engine/metadata-modules/flat-role-target/utils/find-flat-role-target-from-foreign-key.util';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 
@@ -106,11 +107,15 @@ export class WorkflowCoreSyncService {
       return;
     }
 
-    const { flatWorkflowMaps, flatNavigationMenuItemMaps } =
+    const { flatWorkflowMaps, flatNavigationMenuItemMaps, flatRoleTargetMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatWorkflowMaps', 'flatNavigationMenuItemMaps'],
+          flatMapsKeys: [
+            'flatWorkflowMaps',
+            'flatNavigationMenuItemMaps',
+            'flatRoleTargetMaps',
+          ],
         },
       );
 
@@ -144,6 +149,16 @@ export class WorkflowCoreSyncService {
         }),
     );
 
+    const flatRoleTargetsToDelete = flatWorkflowsToDelete
+      .map((flatWorkflow) =>
+        findFlatRoleTargetFromForeignKey({
+          flatRoleTargetMaps,
+          targetMetadataForeignKey: 'workflowId',
+          targetId: flatWorkflow.id,
+        }),
+      )
+      .filter(isDefined);
+
     await this.runCoreWorkflowMigration({
       workspaceId,
       failureMessage:
@@ -157,6 +172,11 @@ export class WorkflowCoreSyncService {
         navigationMenuItem: {
           flatEntityToCreate: [],
           flatEntityToDelete: flatNavigationMenuItemsToDelete,
+          flatEntityToUpdate: [],
+        },
+        roleTarget: {
+          flatEntityToCreate: [],
+          flatEntityToDelete: flatRoleTargetsToDelete,
           flatEntityToUpdate: [],
         },
       },

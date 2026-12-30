@@ -1,9 +1,13 @@
+import { isString } from '@sniptt/guards';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createFakeAllo } from 'src/logic-functions/services/__tests__/create-fake-allo';
+import { createFakeTwenty } from 'src/logic-functions/services/__tests__/create-fake-twenty';
 import { fakeLogicFunctionSdk } from 'src/logic-functions/services/__tests__/fake-logic-function-sdk';
 import { AlloApiService } from 'src/logic-functions/services/allo-api.service';
 import { AlloPersonPushService } from 'src/logic-functions/services/allo-person-push.service';
+
+const mocks = vi.hoisted(() => ({ query: vi.fn(), mutation: vi.fn() }));
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
   const { fakeLogicFunctionSdk: fakeSdk } =
@@ -15,10 +19,15 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
   };
 });
 
+vi.mock('twenty-client-sdk/core', () => ({
+  CoreApiClient: class CoreApiClient {
+    query = mocks.query;
+    mutation = mocks.mutation;
+  },
+}));
+
 const API_KEY = 'ak_live_test_key';
-const CONNECTION_ID = 'connection-1';
 const PERSON_ID = 'person-1';
-const PERSON_KEY = `allo-person-id:${CONNECTION_ID}:${PERSON_ID}`;
 const PHONE_NUMBER = '+33612345678';
 const PERSON = {
   firstName: 'Jane',
@@ -30,12 +39,25 @@ const PERSON = {
 };
 
 const allo = { fake: createFakeAllo() };
+const twenty = { fake: createFakeTwenty() };
+
+const savedAlloContactId = (): string | null => {
+  const alloContactId = twenty.fake
+    .list('people')
+    .find(({ id }) => id === PERSON_ID)?.alloContactId;
+
+  return isString(alloContactId) ? alloContactId : null;
+};
+
+const createPersonPushService = () =>
+  new AlloPersonPushService(new AlloApiService(API_KEY));
 
 const pushPerson = () =>
-  new AlloPersonPushService({
-    connectedAccountId: CONNECTION_ID,
-    alloApiService: new AlloApiService(API_KEY),
-  }).pushPersonOrThrow({ personId: PERSON_ID, person: PERSON });
+  createPersonPushService().pushPersonOrThrow({
+    personId: PERSON_ID,
+    alloContactId: savedAlloContactId(),
+    person: PERSON,
+  });
 
 describe('AlloPersonPushService', () => {
   beforeEach(() => {
@@ -43,6 +65,13 @@ describe('AlloPersonPushService', () => {
     allo.fake = createFakeAllo();
     allo.fake.addApiKey({ apiKey: API_KEY, scopes: [], team: null });
     vi.stubGlobal('fetch', allo.fake.fetch);
+    twenty.fake = createFakeTwenty();
+    twenty.fake.seed({
+      collection: 'people',
+      records: [{ id: PERSON_ID }, { id: 'person-reception' }],
+    });
+    mocks.query.mockImplementation(twenty.fake.query);
+    mocks.mutation.mockImplementation(twenty.fake.mutation);
   });
 
   afterEach(() => {
@@ -56,7 +85,7 @@ describe('AlloPersonPushService', () => {
     expect(allo.fake.listPeople()).toEqual([
       expect.objectContaining({ id: 'per-created-1', name: 'Jane' }),
     ]);
-    expect(fakeLogicFunctionSdk.values.get(PERSON_KEY)).toBe('per-created-1');
+    expect(savedAlloContactId()).toBe('per-created-1');
   });
 
   it('should take over the Allo person who already has the number', async () => {
@@ -69,27 +98,28 @@ describe('AlloPersonPushService', () => {
     expect(allo.fake.listPeople()).toEqual([
       expect.objectContaining({ id: 'per-saved-in-allo', name: 'Jane' }),
     ]);
-    expect(fakeLogicFunctionSdk.values.get(PERSON_KEY)).toBe(
-      'per-saved-in-allo',
-    );
+    expect(savedAlloContactId()).toBe('per-saved-in-allo');
   });
 
   it('should create the person again when the Allo person was deleted', async () => {
-    fakeLogicFunctionSdk.values.set(PERSON_KEY, 'per-deleted');
+    twenty.fake.seed({
+      collection: 'people',
+      records: [{ id: PERSON_ID, alloContactId: 'per-deleted' }],
+    });
 
     await expect(pushPerson()).resolves.toBe('created');
 
-    expect(fakeLogicFunctionSdk.values.get(PERSON_KEY)).toBe('per-created-1');
+    expect(savedAlloContactId()).toBe('per-created-1');
   });
 
   it('should give a shared number its own Allo person when another Twenty person has it', async () => {
     allo.fake.addPeople([
       { id: 'per-switchboard', name: 'Reception', numbers: [PHONE_NUMBER] },
     ]);
-    fakeLogicFunctionSdk.values.set(
-      `allo-person-owner:${CONNECTION_ID}:per-switchboard`,
-      'person-reception',
-    );
+    twenty.fake.seed({
+      collection: 'people',
+      records: [{ id: 'person-reception', alloContactId: 'per-switchboard' }],
+    });
 
     await expect(pushPerson()).resolves.toBe('created');
 
@@ -97,7 +127,75 @@ describe('AlloPersonPushService', () => {
       expect.objectContaining({ id: 'per-switchboard', name: 'Reception' }),
       expect.objectContaining({ id: 'per-created-1', name: 'Jane' }),
     ]);
-    expect(fakeLogicFunctionSdk.values.get(PERSON_KEY)).toBe('per-created-1');
+    expect(savedAlloContactId()).toBe('per-created-1');
+  });
+
+  it('should not take over the Allo person of a person in the trash', async () => {
+    allo.fake.addPeople([
+      { id: 'per-switchboard', name: 'Reception', numbers: [PHONE_NUMBER] },
+    ]);
+    twenty.fake.seed({
+      collection: 'people',
+      records: [
+        {
+          id: 'person-reception',
+          alloContactId: 'per-switchboard',
+          deletedAt: '2026-12-21T10:00:00.000Z',
+        },
+      ],
+    });
+
+    await expect(pushPerson()).resolves.toBe('created');
+    expect(savedAlloContactId()).toBe('per-created-1');
+  });
+
+  it('should take over the Allo person it created when saving its id failed', async () => {
+    twenty.fake.runBeforeNextMutation({
+      mutationName: 'updatePeople',
+      run: () => {
+        throw new Error('Twenty is unavailable');
+      },
+    });
+
+    await expect(pushPerson()).rejects.toThrow('Twenty is unavailable');
+    await expect(pushPerson()).resolves.toBe('adopted');
+
+    expect(allo.fake.listPeople()).toEqual([
+      expect.objectContaining({ id: 'per-created-1' }),
+    ]);
+    expect(savedAlloContactId()).toBe('per-created-1');
+  });
+
+  it('should leave a person trashed during the push in the trash', async () => {
+    twenty.fake.runBeforeNextMutation({
+      mutationName: 'updatePeople',
+      run: () =>
+        twenty.fake.seed({
+          collection: 'people',
+          records: [{ id: PERSON_ID, deletedAt: '2026-12-21T10:00:00.000Z' }],
+        }),
+    });
+
+    await expect(pushPerson()).resolves.toBe('created');
+    expect(twenty.fake.list('people')).toContainEqual(
+      expect.objectContaining({
+        id: PERSON_ID,
+        deletedAt: '2026-12-21T10:00:00.000Z',
+        alloContactId: 'per-created-1',
+      }),
+    );
+  });
+
+  it('should not recreate a person destroyed during the push', async () => {
+    twenty.fake.runBeforeNextMutation({
+      mutationName: 'updatePeople',
+      run: () => twenty.fake.destroy({ collection: 'people', id: PERSON_ID }),
+    });
+
+    await expect(pushPerson()).resolves.toBe('created');
+    expect(twenty.fake.list('people').map(({ id }) => id)).toEqual([
+      'person-reception',
+    ]);
   });
 
   it('should leave other conflicts to the caller', async () => {
@@ -115,6 +213,6 @@ describe('AlloPersonPushService', () => {
       status: 409,
       code: 'OTHER_TRANSACTION_IN_PROGRESS',
     });
-    expect(fakeLogicFunctionSdk.values.has(PERSON_KEY)).toBe(false);
+    expect(savedAlloContactId()).toBeNull();
   });
 });

@@ -204,7 +204,7 @@ describe('The workspace custom application reads and triggers every application'
     );
 
     expect(response.body.errors?.[0]?.message).toBe(
-      `Agent ${agentUniversalIdentifier} belongs to another application`,
+      `Agent ${agentUniversalIdentifier} belongs to an application the caller cannot use`,
     );
   });
 });

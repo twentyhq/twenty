@@ -1,6 +1,6 @@
 import { isNonEmptyArray, isNonEmptyString, isNumber } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
-import { kv, RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
+import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import {
@@ -18,13 +18,13 @@ import {
   type AlloPushCompaniesJobPayload,
   enqueueAlloPushCompaniesJobsOrThrow,
 } from 'src/logic-functions/utils/enqueue-allo-push-companies-jobs-or-throw.util';
-import { getAlloCompanyIdKey } from 'src/logic-functions/utils/get-allo-company-id-key.util';
 import { getAlloPushRetryDelayMilliseconds } from 'src/logic-functions/utils/get-allo-push-retry-delay-milliseconds.util';
 import { isAlloKeyRejectedError } from 'src/logic-functions/utils/is-allo-key-rejected-error.util';
 import { isAlloRecordRefusedError } from 'src/logic-functions/utils/is-allo-record-refused-error.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
+import { resolveAlloSettings } from 'src/utils/resolve-allo-settings.util';
 
-type KnownCompany = { companyId: string; alloCompanyId: string };
+type KnownCompany = PushableCompanyRecord & { alloCompanyId: string };
 
 type AlloPushCompaniesJobResult =
   | { success: true; updatedCompanyCount: number }
@@ -42,39 +42,27 @@ const isAlloPushCompaniesJobPayload = (
   Number.isInteger(payload.attempt) &&
   payload.attempt >= 1;
 
-const findKnownCompaniesOrThrow = async ({
-  connectedAccountId,
-  companyIds,
-}: Pick<
-  AlloPushCompaniesJobPayload,
-  'connectedAccountId' | 'companyIds'
->): Promise<KnownCompany[]> => {
-  const knownCompanies: KnownCompany[] = [];
-
-  for (const companyId of companyIds) {
-    const alloCompanyId = await kv.get<string>(
-      getAlloCompanyIdKey({ connectedAccountId, companyId }),
-    );
-
-    if (isNonEmptyString(alloCompanyId)) {
-      knownCompanies.push({ companyId, alloCompanyId });
-    }
-  }
-
-  return knownCompanies;
-};
-
-const readCompaniesOrThrow = async (
+const readKnownCompaniesOrThrow = async (
   companyIds: string[],
-): Promise<Map<string, PushableCompanyRecord>> => {
-  const { companies } = await new CoreApiClient().query({
-    companies: {
-      __args: { filter: { id: { in: companyIds } }, first: companyIds.length },
-      edges: {
-        node: { id: true, name: true, domainName: { primaryLinkUrl: true } },
+): Promise<KnownCompany[]> => {
+  const { companies } = await new CoreApiClient({ runAs: 'application' }).query(
+    {
+      companies: {
+        __args: {
+          filter: { id: { in: companyIds }, alloCompanyId: { is: 'NOT_NULL' } },
+          first: companyIds.length,
+        },
+        edges: {
+          node: {
+            id: true,
+            alloCompanyId: true,
+            name: true,
+            domainName: { primaryLinkUrl: true },
+          },
+        },
       },
     },
-  });
+  );
 
   if (!isDefined(companies)) {
     throw new AlloSyncError({
@@ -82,50 +70,38 @@ const readCompaniesOrThrow = async (
     });
   }
 
-  return new Map(
-    companies.edges.map((edge: { node: PushableCompanyRecord }) => [
-      edge.node.id,
-      edge.node,
-    ]),
-  );
+  return companies.edges
+    .map((edge: { node: PushableCompanyRecord }) => edge.node)
+    .filter((company: PushableCompanyRecord): company is KnownCompany =>
+      isNonEmptyString(company.alloCompanyId),
+    );
 };
 
 const updateCompanyUnlessRefusedOrThrow = async ({
   companyPushService,
-  knownCompany,
   company,
 }: {
   companyPushService: AlloCompanyPushService;
-  knownCompany: KnownCompany;
-  company: PushableCompanyRecord | undefined;
+  company: KnownCompany;
 }): Promise<boolean> => {
-  if (!isDefined(company)) {
-    console.warn(
-      `[allo] Skipped company ${knownCompany.companyId}: deleted in Twenty`,
-    );
-
-    return false;
-  }
-
   const alloCompany = buildAlloCompany(company);
 
   if (!isDefined(alloCompany)) {
-    console.warn(
-      `[allo] Skipped company ${knownCompany.companyId}: it has no name`,
-    );
+    console.warn(`[allo] Skipped company ${company.id}: it has no name`);
 
     return false;
   }
 
   try {
     const outcome = await companyPushService.updateAlloCompanyOrThrow({
-      ...knownCompany,
+      companyId: company.id,
+      alloCompanyId: company.alloCompanyId,
       company: alloCompany,
     });
 
     if (outcome === 'not-in-allo') {
       console.warn(
-        `[allo] Skipped company ${knownCompany.companyId}: deleted in Allo, its next person push saves it again`,
+        `[allo] Skipped company ${company.id}: deleted in Allo, its next person push saves it again`,
       );
 
       return false;
@@ -138,7 +114,7 @@ const updateCompanyUnlessRefusedOrThrow = async ({
     }
 
     console.error(
-      `[allo] Allo refused company ${knownCompany.companyId}: ${toErrorMessage(error)}`,
+      `[allo] Allo refused company ${company.id}: ${toErrorMessage(error)}`,
     );
 
     return false;
@@ -152,37 +128,32 @@ export const alloPushCompaniesJobHandler = async (
     return { success: false, error: 'Invalid Allo company push job' };
   }
 
+  if (!resolveAlloSettings(process.env).isContactSyncEnabled) {
+    return { success: true, updatedCompanyCount: 0 };
+  }
+
   const { chainId, connectedAccountId, companyIds, attempt } = payload;
   let pendingCompanyIds = companyIds;
   let updatedCompanyCount = 0;
 
   try {
-    const knownCompanies = await findKnownCompaniesOrThrow({
-      connectedAccountId,
-      companyIds,
-    });
+    const knownCompanies = await readKnownCompaniesOrThrow(companyIds);
 
-    pendingCompanyIds = knownCompanies.map(({ companyId }) => companyId);
+    pendingCompanyIds = knownCompanies.map(({ id }) => id);
 
     if (!isNonEmptyArray(pendingCompanyIds)) {
       return { success: true, updatedCompanyCount };
     }
 
-    const companyPushService = new AlloCompanyPushService({
-      connectedAccountId,
-      alloApiService: await new AlloWebhookRegistrationService(
+    const companyPushService = new AlloCompanyPushService(
+      await new AlloWebhookRegistrationService(
         connectedAccountId,
       ).getAlloApiServiceOrThrow(),
-    });
-    const companies = await readCompaniesOrThrow(pendingCompanyIds);
+    );
 
-    for (const knownCompany of knownCompanies) {
+    for (const company of knownCompanies) {
       if (
-        await updateCompanyUnlessRefusedOrThrow({
-          companyPushService,
-          knownCompany,
-          company: companies.get(knownCompany.companyId),
-        })
+        await updateCompanyUnlessRefusedOrThrow({ companyPushService, company })
       ) {
         updatedCompanyCount += 1;
       }

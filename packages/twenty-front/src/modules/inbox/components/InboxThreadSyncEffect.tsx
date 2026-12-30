@@ -9,7 +9,6 @@ import { useListenToObjectRecordOperationBrowserEvent } from '@/browser-event/ho
 import { useAddInboxThread } from '@/inbox/hooks/useAddInboxThread';
 import { useHandleInboxThreadRecordOperation } from '@/inbox/hooks/useHandleInboxThreadRecordOperation';
 import { useInboxThreadSyncStatus } from '@/inbox/hooks/useInboxThreadSyncStatus';
-import { useRefreshShownInboxThreadList } from '@/inbox/hooks/useRefreshShownInboxThreadList';
 import { useReloadInboxThreads } from '@/inbox/hooks/useReloadInboxThreads';
 import { inboxRecentThreadsLoadingSelector } from '@/inbox/states/selectors/inboxRecentThreadsLoadingSelector';
 import { isMetadataStoreEntityUpToDateFamilySelector } from '@/metadata-store/states/isMetadataStoreEntityUpToDateFamilySelector';
@@ -46,7 +45,6 @@ export const InboxThreadSyncEffect = () => {
     { threadId: aiChatPageThreadId ?? null },
   );
 
-  const { refreshShownInboxThreadList } = useRefreshShownInboxThreadList();
   const { prependInboxThreadToRecentList } = useAddInboxThread();
   const { refreshRecentThreads, reloadThreads } = useReloadInboxThreads();
   const { handleInboxThreadRecordOperation } =
@@ -67,12 +65,7 @@ export const InboxThreadSyncEffect = () => {
     const refreshUntilLoaded = async () => {
       const inboxThreads = await refreshRecentThreads();
 
-      if (!isActive) {
-        return;
-      }
-
-      if (isDefined(inboxThreads)) {
-        refreshShownInboxThreadList();
+      if (!isActive || isDefined(inboxThreads)) {
         return;
       }
 
@@ -96,7 +89,6 @@ export const InboxThreadSyncEffect = () => {
     areFieldMetadataItemsLoaded,
     canLoadChatThreads,
     refreshRecentThreads,
-    refreshShownInboxThreadList,
   ]);
 
   useListenToEventsForQuery({

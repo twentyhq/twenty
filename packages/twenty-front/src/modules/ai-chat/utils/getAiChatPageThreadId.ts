@@ -13,25 +13,25 @@ export const getAiChatPageThreadId = ({
   pathname: string;
   newAiChatThreadId: string;
 }): string | null => {
-  const aiChatPageMatch = matchPath(AppPath.AiChat, pathname);
-  const urlThreadId = (
-    aiChatPageMatch ?? matchPath(AppPath.AiChatInbox, pathname)
-  )?.params.threadId;
-
-  if (isDefined(urlThreadId) && isValidUuid(urlThreadId)) {
-    return urlThreadId;
-  }
-
-  if (
-    isDefined(aiChatPageMatch) ||
-    urlThreadId === AI_CHAT_NEW_THREAD_PATH_SEGMENT
-  ) {
-    return newAiChatThreadId;
-  }
-
   for (const panePathname of Object.values(getPanePathnames(pathname)).filter(
     isDefined,
   )) {
+    const aiChatPageMatch = matchPath(AppPath.AiChat, panePathname);
+    const urlThreadId = (
+      aiChatPageMatch ?? matchPath(AppPath.AiChatInbox, panePathname)
+    )?.params.threadId;
+
+    if (isDefined(urlThreadId) && isValidUuid(urlThreadId)) {
+      return urlThreadId;
+    }
+
+    if (
+      isDefined(aiChatPageMatch) ||
+      urlThreadId === AI_CHAT_NEW_THREAD_PATH_SEGMENT
+    ) {
+      return newAiChatThreadId;
+    }
+
     const params = matchPath(AppPath.RecordShowPage, panePathname)?.params;
 
     if (

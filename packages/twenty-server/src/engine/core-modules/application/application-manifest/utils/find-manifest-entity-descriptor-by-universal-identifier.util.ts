@@ -309,8 +309,16 @@ export const MANIFEST_ENTITY_REGISTRY: Record<
     entityKind: 'role permission flag',
     getCandidates: () => NO_MANIFEST_CANDIDATES,
   },
+  roleApplication: {
+    entityKind: 'role application',
+    getCandidates: () => NO_MANIFEST_CANDIDATES,
+  },
   webhook: {
     entityKind: 'webhook',
+    getCandidates: () => NO_MANIFEST_CANDIDATES,
+  },
+  trigger: {
+    entityKind: 'trigger',
     getCandidates: () => NO_MANIFEST_CANDIDATES,
   },
   mcpServer: {

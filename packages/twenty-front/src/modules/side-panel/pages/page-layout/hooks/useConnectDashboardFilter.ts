@@ -4,6 +4,7 @@ import { type DashboardFilterKind } from '@/page-layout/dashboard-filters/types/
 import { useSetDashboardFilterBinding } from '@/side-panel/pages/page-layout/hooks/useSetDashboardFilterBinding';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { isDefined } from 'twenty-shared/utils';
+import { type PageLayoutFilterDefaultValue } from '~/generated-metadata/graphql';
 
 export const useConnectDashboardFilter = () => {
   const { closeDropdown } = useCloseDropdown();
@@ -15,6 +16,7 @@ export const useConnectDashboardFilter = () => {
     filterId,
     label,
     icon,
+    defaultValue,
     filterKind,
     bindingField,
     selectedFilterId,
@@ -24,6 +26,7 @@ export const useConnectDashboardFilter = () => {
     filterId: string;
     label: string;
     icon?: string;
+    defaultValue?: PageLayoutFilterDefaultValue;
     filterKind: DashboardFilterKind;
     bindingField: DashboardFilterBindingField;
     selectedFilterId?: string;
@@ -45,7 +48,7 @@ export const useConnectDashboardFilter = () => {
     const isConnected = setDashboardFilterBinding({
       filterId,
       bindingField,
-      newFilter: { label, icon, ...filterKind },
+      newFilter: { label, icon, defaultValue, ...filterKind },
     });
 
     if (!isConnected || !isDefined(recordFilterId)) {

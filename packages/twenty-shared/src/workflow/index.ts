@@ -12,6 +12,7 @@ export { CODE_STEP_SOURCE_MAX_LENGTH } from './constants/CodeStepSourceMaxLength
 export { CONTENT_TYPE_VALUES_HTTP_REQUEST } from './constants/ContentTypeValuesHttpRequest';
 export { OBJECTS_BLOCKED_FROM_AUTOMATION } from './constants/ObjectsBlockedFromAutomation';
 export { OBJECTS_SYNCED_FROM_CONNECTED_ACCOUNTS } from './constants/ObjectsSyncedFromConnectedAccounts';
+export { STEP_FILTER_EMPTINESS_OPERAND_BY_OPERAND } from './constants/StepFilterEmptinessOperandByOperand';
 export { STEP_RETRY_DELAYS_MS } from './constants/StepRetryDelaysMs';
 export { TRIGGER_STEP_ID } from './constants/TriggerStepId';
 export { WORKFLOW_ACTION_FEATURE_FLAGS } from './constants/WorkflowActionFeatureFlags';
@@ -139,6 +140,7 @@ export { workflowRunStepStatusSchema } from './schemas/workflow-run-step-status-
 export { workflowStepWaitSchema } from './schemas/workflow-step-wait-schema';
 export { workflowTriggerSchema } from './schemas/workflow-trigger-schema';
 export { workflowVariableReferenceSchema } from './schemas/workflow-variable-reference-schema';
+export { convertStepFiltersToExpressionNode } from './step-filter-expression/convertStepFiltersToExpressionNode';
 export type { EmailRecipients } from './types/EmailRecipients';
 export type { FunctionInput } from './types/FunctionInput';
 export type {
@@ -148,6 +150,11 @@ export type {
   InputSchemaProperty,
   InputSchema,
 } from './types/InputSchema';
+export type { StepFilterConversionEvent } from './types/StepFilterConversionEvent';
+export type { StepFilterConversionFailure } from './types/StepFilterConversionFailure';
+export type { StepFilterConversionFailureReason } from './types/StepFilterConversionFailureReason';
+export type { StepFilterConversionMode } from './types/StepFilterConversionMode';
+export type { StepFiltersToExpressionNodeConversion } from './types/StepFiltersToExpressionNodeConversion';
 export type { StepIfElseBranch } from './types/StepIfElseBranch';
 export { WorkflowActionType } from './types/WorkflowActionType';
 export type { WorkflowAttachment } from './types/WorkflowAttachment';
@@ -205,6 +212,7 @@ export type {
   ValidatableWorkflowTrigger,
   ValidatableWorkflow,
 } from './validation/types/WorkflowValidation';
+export type { WorkflowValidationBlockingLevelFilter } from './validation/types/WorkflowValidationBlockingLevelFilter';
 export type { WorkflowValidationIssueBlockingLevel } from './validation/types/WorkflowValidationIssueBlockingLevel';
 export type { WorkflowGraph } from './validation/utils/build-workflow-graph.util';
 export { buildWorkflowGraph } from './validation/utils/build-workflow-graph.util';
@@ -223,6 +231,8 @@ export { validateWorkflowGraph } from './validation/utils/validate-workflow-grap
 export { validateWorkflowStepParams } from './validation/utils/validate-workflow-step-params.util';
 export { validateWorkflowVariableReferences } from './validation/utils/validate-workflow-variable-references.util';
 export { validateWorkflowStructure } from './validation/validate-workflow-structure.util';
+export { OUTPUT_SCHEMA_MAX_COLLECTED_PATHS } from './workflow-schema/constants/OutputSchemaMaxCollectedPaths';
+export { VARIABLE_PATH_MAX_LENGTH } from './workflow-schema/constants/VariablePathMaxLength';
 export { isBaseOutputSchemaV2 } from './workflow-schema/guards/isBaseOutputSchemaV2';
 export type {
   LeafType,
@@ -251,6 +261,7 @@ export type {
 } from './workflow-schema/types/OutputSchema';
 export { buildAppEventTriggerOutputSchema } from './workflow-schema/utils/build-app-event-trigger-output-schema';
 export { buildManualTriggerMetadataNode } from './workflow-schema/utils/build-manual-trigger-metadata-node';
+export { canRunReadVariable } from './workflow-schema/utils/can-run-read-variable';
 export { collectOutputSchemaPaths } from './workflow-schema/utils/collect-output-schema-paths';
 export type { OutputSchemaPathFailure } from './workflow-schema/utils/find-output-schema-path-failure';
 export { findOutputSchemaPathFailure } from './workflow-schema/utils/find-output-schema-path-failure';
@@ -258,6 +269,8 @@ export {
   isFlattenedArrayOutputSchema,
   getCurrentItemSchemaFromFlattenedArrayOutputSchema,
 } from './workflow-schema/utils/flattened-array-output-schema';
+export { getCachedSortedSchemaKeys } from './workflow-schema/utils/get-cached-sorted-schema-keys';
+export { isOutputSchemaPersisted } from './workflow-schema/utils/is-output-schema-persisted';
 export { navigateOutputSchemaProperty } from './workflow-schema/utils/navigate-output-schema-property';
 export type { ResolvedVariable } from './workflow-schema/utils/resolve-variable-path-in-output-schema';
 export {

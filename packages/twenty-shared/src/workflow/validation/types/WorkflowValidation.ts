@@ -1,6 +1,7 @@
 import { type workflowIfElseActionSettingsSchema } from '@/workflow/schemas/if-else-action-settings-schema';
 import { type workflowIteratorActionSettingsSchema } from '@/workflow/schemas/iterator-action-settings-schema';
 import { type WORKFLOW_VALIDATION_ISSUE_BLOCKING_LEVEL_BY_CODE } from '@/workflow/validation/constants/workflow-validation-issue-blocking-level-by-code.constant';
+import { type MessageDescriptor } from '@lingui/core';
 import { type z } from 'zod';
 
 export type IfElseStepInput = z.infer<
@@ -19,6 +20,7 @@ export type WorkflowValidationIssue = {
   severity: WorkflowValidationSeverity;
   code: WorkflowValidationIssueCode;
   message: string;
+  userFriendlyMessage?: MessageDescriptor;
   stepId?: string;
   path?: string;
   hint?: string;

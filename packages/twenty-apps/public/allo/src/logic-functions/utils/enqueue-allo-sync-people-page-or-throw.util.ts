@@ -5,6 +5,7 @@ import { ALLO_SYNC_PEOPLE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/consta
 
 export type AlloSyncPeoplePage = {
   connectedAccountId: string;
+  runId: string;
   page: number;
   after?: string;
 };
@@ -21,7 +22,7 @@ export const enqueueAlloSyncPeoplePageOrThrow = async ({
     jobs: [
       {
         payload: syncPeoplePage,
-        jobId: `allo-sync-people-${syncPeoplePage.connectedAccountId}-${syncPeoplePage.page}`,
+        jobId: `allo-sync-people-${syncPeoplePage.runId}-${syncPeoplePage.page}`,
       },
     ],
   });

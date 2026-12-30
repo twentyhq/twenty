@@ -13,6 +13,7 @@ import {
   WorkflowVersionEntity,
   WorkflowVersionStatus,
 } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
+import { APPLICATION_RUN_IDENTITY } from 'src/engine/core-modules/run-identity/constants/application-run-identity.constant';
 import { WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import { AgentRunConversationService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-conversation.service';
 import { AgentRunSuspensionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-suspension.service';
@@ -24,6 +25,7 @@ import {
   AiException,
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
@@ -198,7 +200,7 @@ export class DevSeederWorkflowPendingInputWorkspaceService {
         responseFormat: { type: 'text' },
       },
       workspaceId,
-      authContext: undefined,
+      authContext: buildSystemAuthContext(workspaceId),
     });
 
     for (const agentWorkflow of AGENT_WORKFLOWS_TO_SEED) {
@@ -370,6 +372,13 @@ export class DevSeederWorkflowPendingInputWorkspaceService {
         ...INITIATORS[initiator],
         context: {},
       },
+      identity: {
+        authority: {
+          type: 'workspaceMember',
+          workspaceMemberId: INITIATORS[initiator].workspaceMemberId,
+        },
+        limits: [],
+      },
       status: WorkflowRunStatus.ENQUEUED,
       triggerPayload: {},
       workspaceId,
@@ -430,6 +439,7 @@ export class DevSeederWorkflowPendingInputWorkspaceService {
       ),
       applicationId,
       name,
+      runAs: APPLICATION_RUN_IDENTITY,
       lastPublishedCoreWorkflowVersionId: coreWorkflowVersionId,
     });
 

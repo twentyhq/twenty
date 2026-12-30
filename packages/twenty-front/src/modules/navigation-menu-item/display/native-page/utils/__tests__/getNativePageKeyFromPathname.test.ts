@@ -6,6 +6,8 @@ describe('getNativePageKeyFromPathname', () => {
     ['/workflow/0b8a5f2e-7d3c-4b8e-9f1a-2c6d4e8f0a1b', 'workflows'],
     ['/agents', 'agents'],
     ['/agent/2d1c4e8f-6a3b-4c5d-8e9f-0a1b2c3d4e5f', 'agents'],
+    ['/functions', 'functions'],
+    ['/function/5e4d3c2b-1a0f-4e9d-8c7b-6a5f4e3d2c1b', 'functions'],
   ])('resolves %s to %s', (pathname, nativePageKey) => {
     expect(getNativePageKeyFromPathname(pathname)).toBe(nativePageKey);
   });

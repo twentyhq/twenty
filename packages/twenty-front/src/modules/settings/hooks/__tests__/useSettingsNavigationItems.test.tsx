@@ -48,6 +48,7 @@ const mockBilling: Billing = {
   isBillingEnabled: false,
   billingUrl: '',
   trialPeriods: [],
+  sellablePlanKeys: [],
   __typename: 'Billing',
 };
 

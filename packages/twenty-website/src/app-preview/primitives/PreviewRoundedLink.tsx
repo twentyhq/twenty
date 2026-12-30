@@ -1,7 +1,6 @@
 import { styled } from '@linaria/react';
 
 import { THEME_LIGHT } from 'twenty-ui/theme';
-import { previewFontSize } from '@/app-preview/preview-font-size';
 import { APP_PREVIEW_CHROME } from '@/app-preview/app-preview-chrome';
 
 const LinkPill = styled.span`
@@ -12,7 +11,7 @@ const LinkPill = styled.span`
   color: ${THEME_LIGHT.font.color.primary};
   display: inline-flex;
   font-family: var(--font-product), sans-serif;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.regular};
   gap: ${APP_PREVIEW_CHROME.spacingBasePx}px;
   height: 20px;

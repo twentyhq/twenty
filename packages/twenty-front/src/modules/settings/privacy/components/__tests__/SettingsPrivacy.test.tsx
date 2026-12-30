@@ -85,6 +85,7 @@ const renderSettingsPrivacy = ({
   store.set(billingState.atom, {
     isBillingEnabled: isMultiWorkspaceEnabled,
     trialPeriods: [],
+    sellablePlanKeys: [],
   });
   store.set(aiModelsState.atom, aiModels);
   store.set(currentWorkspaceState.atom, {

@@ -14,7 +14,6 @@ import {
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import {
   EXECUTOR_CONFIGURATION_TIMEOUT_IN_SECONDS,
-  EXECUTOR_LAMBDA_MEMORY_MB,
   EXECUTOR_LAMBDA_TIMEOUT_SECONDS,
   LAMBDA_SDK_CLIENT_CHECKSUM_TAG,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
@@ -36,6 +35,7 @@ export class LambdaExecutorConfigurationService {
   constructor(
     private readonly awsClient: LambdaAwsClientService,
     private readonly layerManager: LambdaLayerManagerService,
+    private readonly memoryMb: number,
     private readonly vpcConfig?: LambdaVpcConfig,
   ) {}
 
@@ -49,6 +49,7 @@ export class LambdaExecutorConfigurationService {
     return (
       isLambdaFunctionSettled(lambdaExecutor.Configuration) &&
       lambdaExecutor.Configuration?.Runtime === LOGIC_FUNCTION_RUNTIME &&
+      lambdaExecutor.Configuration?.MemorySize === this.memoryMb &&
       this.isVpcConfigUpToDate({
         currentVpcConfig: lambdaExecutor.Configuration?.VpcConfig,
         isEgressProxied,
@@ -115,7 +116,7 @@ export class LambdaExecutorConfigurationService {
         Layers: [depsLayerArn, sdkLayerArn],
         Runtime: LOGIC_FUNCTION_RUNTIME,
         Timeout: EXECUTOR_LAMBDA_TIMEOUT_SECONDS,
-        MemorySize: EXECUTOR_LAMBDA_MEMORY_MB,
+        MemorySize: this.memoryMb,
         VpcConfig: this.buildVpcConfig({
           isEgressProxied: context.isEgressProxied,
           currentVpcConfig,

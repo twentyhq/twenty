@@ -15,7 +15,11 @@ export const stubGoogleChatApi = ({
   googleIdTokenKeys,
   nextFailureStatuses = [],
   tokenFailure,
+  mediaResponses = {},
+  fileUploadStatus = 200,
 }: {
+  fileUploadStatus?: number;
+  mediaResponses?: Record<string, () => Response>;
   googleIdTokenKeys?: JSONWebKeySet;
   nextFailureStatuses?: number[];
   tokenFailure?:
@@ -58,6 +62,17 @@ export const stubGoogleChatApi = ({
           };
         }
 
+        if (url.hostname === 'files.twenty.example') {
+          calls.push({
+            httpMethod: init.method,
+            path: url.pathname,
+            query: {},
+            body: {},
+          });
+
+          return new Response(null, { status: fileUploadStatus });
+        }
+
         const path = url.pathname.replace('/v1/', '');
 
         calls.push({
@@ -66,6 +81,14 @@ export const stubGoogleChatApi = ({
           query: Object.fromEntries(url.searchParams),
           body: isDefined(init.body) ? JSON.parse(String(init.body)) : {},
         });
+
+        const mediaResponse = Object.entries(mediaResponses).find(
+          ([mediaResourceName]) => path === `media/${mediaResourceName}`,
+        );
+
+        if (isDefined(mediaResponse)) {
+          return mediaResponse[1]();
+        }
 
         const failureStatus = pendingFailures.shift();
 
@@ -82,7 +105,10 @@ export const stubGoogleChatApi = ({
         return {
           ok: true,
           status: 200,
-          json: async () => ({ name: `${path}/reply-${calls.length}` }),
+          json: async () => ({
+            name: `${path}/reply-${calls.length}`,
+            nextChunkToken: `token-${calls.length}`,
+          }),
         };
       },
     ),

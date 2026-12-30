@@ -6,6 +6,7 @@ import { createKvFake } from 'src/__tests__/utils/create-kv-fake';
 import { createServiceAccountKey } from 'src/__tests__/utils/create-service-account-key';
 import {
   buildDirectMessageEvent,
+  buildLinkPreviewEvent,
   buildMentionEvent,
   buildRemovedFromSpaceEvent,
 } from 'src/__tests__/utils/google-chat-event-fixtures';
@@ -189,6 +190,17 @@ describe('Google Chat events', () => {
       );
 
       expect(sentTexts()).toEqual([GOOGLE_CHAT_WORK_ACCOUNT_REQUIRED_TEXT]);
+    });
+
+    it('stays silent when a link is pasted by a sender it cannot route', async () => {
+      const url = 'https://acme.twenty.example/object/person/1';
+
+      await receive({ event: buildLinkPreviewEvent({ url }) });
+      await receive({
+        event: buildLinkPreviewEvent({ url, user: { domainId: undefined } }),
+      });
+
+      expect(apiCalls).toHaveLength(0);
     });
 
     it('refuses a connect code no workspace created', async () => {

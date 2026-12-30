@@ -3,20 +3,18 @@ import { randomUUID } from 'node:crypto';
 import { isNonEmptyArray } from '@sniptt/guards';
 import {
   type DatabaseEventBatchPayload,
-  listConnections,
   type ObjectRecordCreateEvent,
   type ObjectRecordUpdateEvent,
-  RetryableLogicFunctionError,
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { ALLO_CONNECTION_PROVIDER_NAME } from 'src/constants/allo-connection-provider-name.constant';
 import {
   buildAlloPerson,
   type PushablePersonRecord,
 } from 'src/logic-functions/utils/build-allo-person.util';
 import { enqueueAlloPushPeopleJobsOrThrow } from 'src/logic-functions/utils/enqueue-allo-push-people-jobs-or-throw.util';
-import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
+import { listOneAlloConnectionPerTeamOrThrow } from 'src/logic-functions/utils/list-one-allo-connection-per-team-or-throw.util';
+import { resolveAlloSettings } from 'src/utils/resolve-allo-settings.util';
 
 export const alloPushPeopleHandler = async (
   batch: Pick<
@@ -30,6 +28,10 @@ export const alloPushPeopleHandler = async (
     'events'
   >,
 ): Promise<{ scheduledPersonCount: number }> => {
+  if (!resolveAlloSettings(process.env).isContactSyncEnabled) {
+    return { scheduledPersonCount: 0 };
+  }
+
   const personIds = batch.events
     .map((event) => event.properties.after)
     .filter((person) => isDefined(buildAlloPerson(person)))
@@ -39,13 +41,7 @@ export const alloPushPeopleHandler = async (
     return { scheduledPersonCount: 0 };
   }
 
-  const connections = await listConnections({
-    providerName: ALLO_CONNECTION_PROVIDER_NAME,
-  }).catch((error: unknown) => {
-    throw new RetryableLogicFunctionError(
-      `[allo] Could not list the Allo connections: ${toErrorMessage(error)}`,
-    );
-  });
+  const connections = await listOneAlloConnectionPerTeamOrThrow();
 
   for (const { id } of connections) {
     await enqueueAlloPushPeopleJobsOrThrow({

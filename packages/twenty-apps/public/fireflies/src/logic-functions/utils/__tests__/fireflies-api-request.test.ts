@@ -6,6 +6,7 @@ describe('firefliesApiRequest', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it.each([
@@ -84,6 +85,40 @@ describe('firefliesApiRequest', () => {
 
     expect(result).toEqual(expect.objectContaining({ ok: false, status: 500 }));
     expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('stops without retrying once the time limit has passed', async () => {
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValue(AbortSignal.abort());
+    const fetchMock = vi.fn().mockRejectedValue(new Error('aborted'));
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await firefliesApiRequest({
+      apiKey: 'api-key',
+      query: 'query Test { user { user_id } }',
+    });
+
+    expect(result).toEqual(expect.objectContaining({ ok: false, status: 408 }));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports a timeout when the response body stalls', async () => {
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValue(AbortSignal.abort());
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: vi.fn().mockRejectedValue(new Error('aborted')),
+      }),
+    );
+
+    const result = await firefliesApiRequest({
+      apiKey: 'api-key',
+      query: 'query Test { user { user_id } }',
+    });
+
+    expect(result).toEqual(expect.objectContaining({ ok: false, status: 408 }));
   });
 
   it('retries rate limiting using the shared retry policy', async () => {

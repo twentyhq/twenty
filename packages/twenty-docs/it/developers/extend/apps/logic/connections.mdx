@@ -26,7 +26,6 @@ export default defineConnectionProvider({
   universalIdentifier: '9c7d1f5e-6a0b-4d44-be0c-3f8b5a9d4e6f',
   name: 'linear',
   displayName: 'Linear',
-  icon: 'IconBrandLinear',
   // Optional: a logo bundled in your app's public/ folder, shown on the
   // "Connect with" row.
   logo: 'public/linear-logomark.svg',
@@ -576,7 +575,7 @@ await reportConnectionAuthFailure({
 
 Ciò imposta `authFailedAt` e il motivo facoltativo sulla connessione. La riga nelle impostazioni passa a **Riconnessione necessaria** con un pulsante Riconnetti, la pagina dei dettagli della connessione mostra il motivo e `getConnection` inizia a generare `AppConnectionAuthFailedError` per quella riga. Il flag e il motivo vengono cancellati automaticamente quando l'utente si riconnette. Un `reason` più lungo di 1000 caratteri viene rifiutato, quindi tronca i payload del provider prima di passarli.
 
-Segnala solo gli errori che una riconnessione risolverebbe effettivamente (un rifiuto della classe `invalid_auth` dal provider), mai errori di rete transitori. Un'app può indicare solo le proprie connessioni e un utente della richiesta può indicare solo le proprie credenziali personali.
+Segnala solo gli errori che una riconnessione risolverebbe effettivamente (un rifiuto della classe `invalid_auth` dal provider), mai errori di rete transitori. Un'app può segnalare solo le proprie connessioni. L'helper invia il token dell'applicazione, senza un utente: un token associato a un utente viene rifiutato, anche per la connessione personale di quell'utente.
 
 La mutazione alla base di questo helper è disponibile con Twenty 2.40.0, quindi chiamarla su un server meno recente non riesce. Se l'app la usa, dichiara la dipendenza nel tuo `package.json`: `"engines": { "twenty": ">=2.40.0" }`.
 

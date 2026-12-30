@@ -34,6 +34,7 @@ import { fromUpdateLogicFunctionFromSourceInputToFlatLogicFunctionToUpdate } fro
 import { computeDatabaseEventTriggerSettingsOrThrow } from 'src/engine/workspace-event-emitter/utils/compute-database-event-trigger-settings-or-throw.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 
 @Injectable()
 export class LogicFunctionFromSourceService {
@@ -233,19 +234,6 @@ export class LogicFunctionFromSourceService {
     const sourceHandlerCode =
       updateLogicFunctionFromSourceInput.update.sourceHandlerCode;
 
-    if (
-      isDefined(sourceHandlerCode) &&
-      flatLogicFunction.executionMode === LogicFunctionExecutionMode.PREBUILT
-    ) {
-      throw new LogicFunctionException(
-        'Cannot edit the source of a prebuilt logic function: create a draft of its workflow version and edit the draft step logic function instead',
-        LogicFunctionExceptionCode.INVALID_LOGIC_FUNCTION_INPUT,
-        {
-          userFriendlyMessage: msg`This code belongs to a published workflow version. Edit it from a draft.`,
-        },
-      );
-    }
-
     if (sourceHandlerCode) {
       await this.logicFunctionResourceService.uploadSourceFile({
         sourceHandlerPath: flatLogicFunction.sourceHandlerPath,
@@ -401,14 +389,12 @@ export class LogicFunctionFromSourceService {
     id,
     payload,
     workspaceId,
-    userId,
-    userWorkspaceId,
+    authContext,
   }: {
     id: string;
     payload: object;
     workspaceId: string;
-    userId?: string;
-    userWorkspaceId?: string;
+    authContext: WorkspaceAuthContext;
   }): Promise<LogicFunctionExecutionResultDTO> {
     const { flatLogicFunction } =
       await this.helperService.findLogicFunctionRunnableOnDemandOrThrow({
@@ -430,8 +416,7 @@ export class LogicFunctionFromSourceService {
       logicFunctionId: id,
       workspaceId,
       payload: resolvedPayload,
-      userId,
-      userWorkspaceId,
+      authContext,
     });
 
     return fromLogicFunctionExecuteResultToDTO(result);

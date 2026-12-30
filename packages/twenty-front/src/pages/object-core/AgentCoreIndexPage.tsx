@@ -21,7 +21,7 @@ import { useListenToCoreAgentEvents } from '@/object-core/agents/hooks/useListen
 import { coreAgentsFilterSettingsState } from '@/object-core/agents/states/coreAgentsFilterSettingsState';
 import { type CoreAgentTableRow } from '@/object-core/agents/types/CoreAgentTableRow';
 import { getCoreAgentLink } from '@/object-core/agents/utils/getCoreAgentLink';
-import { CoreAgentPinnedCommandMenuItems } from '@/object-core/commands/components/CoreAgentPinnedCommandMenuItems';
+import { CoreObjectPinnedCommandMenuItems } from '@/object-core/commands/components/CoreObjectPinnedCommandMenuItems';
 import { CORE_AGENTS_CREATE_COMMAND_ID } from '@/object-core/commands/constants/CoreAgentsCreateCommandId';
 import { CoreObjectIndexPageLayout } from '@/object-core/components/CoreObjectIndexPageLayout';
 import { CoreObjectTable } from '@/object-core/components/CoreObjectTable';
@@ -89,7 +89,7 @@ export const AgentCoreIndexPage = () => {
               isPrimaryAction
             />
           )}
-          <CoreAgentPinnedCommandMenuItems
+          <CoreObjectPinnedCommandMenuItems
             commandMenuInstanceId={getCommandMenuIdFromRecordIndexId(tableId)}
             containerType={CommandMenuItemContainerType.IndexPageHeader}
           />

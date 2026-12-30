@@ -1,10 +1,11 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { type ComponentProps, useState } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
-import { IconArrowUp } from 'twenty-ui/icon';
+import { IconArrowUp, IconCheck, IconX } from 'twenty-ui/icon';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { SettingsBillingPlanComparisonTable } from '@/settings/billing/components/internal/SettingsBillingPlanComparisonTable';
+import { SETTINGS_BILLING_PLAN_PRICE_FALLBACKS } from '@/settings/billing/constants/SettingsBillingPlanPriceFallbacks';
 import {
   BillingPlanKey,
   SubscriptionInterval,
@@ -45,24 +46,7 @@ const meta = {
         planKey: BillingPlanKey.ENTERPRISE,
       },
     ],
-    planPrices: {
-      [BillingPlanKey.PRO]: {
-        [SubscriptionInterval.Year]: 9,
-        [SubscriptionInterval.Month]: 12,
-      },
-      [BillingPlanKey.ENTERPRISE]: {
-        [SubscriptionInterval.Year]: 19,
-        [SubscriptionInterval.Month]: 25,
-      },
-      [BillingPlanKey.PRO_V2]: {
-        [SubscriptionInterval.Year]: 9,
-        [SubscriptionInterval.Month]: 12,
-      },
-      [BillingPlanKey.ORGANIZATION_V2]: {
-        [SubscriptionInterval.Year]: 19,
-        [SubscriptionInterval.Month]: 25,
-      },
-    },
+    planPrices: SETTINGS_BILLING_PLAN_PRICE_FALLBACKS,
   },
   render: (args) => <BillingComparison {...args} />,
 } satisfies Meta<typeof SettingsBillingPlanComparisonTable>;
@@ -140,6 +124,135 @@ export const WithLegacyPlan: Story = {
   },
 };
 
+const expectActionToFitInColumn = async (button: HTMLElement) => {
+  const column = button.parentElement?.parentElement;
+
+  await expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(
+    column?.getBoundingClientRect().right ?? 0,
+  );
+};
+
+export const ThreePlansOnSale: Story = {
+  parameters: { container: { width: 800 } },
+  args: {
+    comparedPlans: [
+      {
+        action: {
+          Icon: IconX,
+          title: 'Cancel the scheduled switch',
+          variant: 'outline',
+        },
+        planKey: BillingPlanKey.PRO_V2,
+      },
+      {
+        action: {
+          disabled: true,
+          Icon: IconCheck,
+          title: 'Current',
+          variant: 'outline',
+        },
+        planKey: BillingPlanKey.ORGANIZATION_V3,
+      },
+      {
+        action: {
+          color: 'accent',
+          Icon: IconArrowUp,
+          title: 'Upgrade',
+          variant: 'solid',
+        },
+        planKey: BillingPlanKey.ENTERPRISE_V2,
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    for (const title of ['Cancel the scheduled switch', 'Current', 'Upgrade']) {
+      await expectActionToFitInColumn(
+        canvas.getByRole('button', { name: title }),
+      );
+    }
+    await expect(canvas.queryByText('Early')).not.toBeInTheDocument();
+  },
+};
+
+const buildFourColumnPlans = (
+  switchTitle: string,
+): ComponentProps<
+  typeof SettingsBillingPlanComparisonTable
+>['comparedPlans'] => [
+  {
+    action: {
+      disabled: true,
+      Icon: IconCheck,
+      title: 'Current',
+      variant: 'outline',
+    },
+    isLegacy: true,
+    planKey: BillingPlanKey.ENTERPRISE,
+  },
+  {
+    action: { Icon: IconX, title: switchTitle, variant: 'outline' },
+    planKey: BillingPlanKey.PRO_V2,
+  },
+  {
+    action: {
+      color: 'accent',
+      Icon: IconArrowUp,
+      title: 'Upgrade',
+      variant: 'solid',
+    },
+    planKey: BillingPlanKey.ORGANIZATION_V3,
+  },
+  {
+    action: { title: 'Update payment', variant: 'outline' },
+    planKey: BillingPlanKey.ENTERPRISE_V2,
+  },
+];
+
+export const ThreePlansOnSaleWithLegacyPlan: Story = {
+  parameters: { container: { width: 800 } },
+  args: {
+    comparedPlans: buildFourColumnPlans('Cancel switch'),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const earlyPlanName = canvas.getAllByText('Organization')[0];
+
+    await expect(earlyPlanName.scrollWidth).toBeLessThanOrEqual(
+      earlyPlanName.clientWidth,
+    );
+    await expect(canvas.getAllByText('Early')[0]).toBeVisible();
+
+    for (const title of ['Current', 'Cancel switch', 'Upgrade']) {
+      const button = canvas.getByRole('button', { name: title });
+      const label = within(button).getByText(title);
+
+      await expectActionToFitInColumn(button);
+      await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+    }
+
+    await expectActionToFitInColumn(
+      canvas.getByRole('button', { name: 'Update payment' }),
+    );
+  },
+};
+
+export const ThreePlansOnSaleWithLongActionLabel: Story = {
+  parameters: { container: { width: 800 } },
+  args: {
+    comparedPlans: buildFourColumnPlans('Cancel the scheduled switch'),
+  },
+  play: async ({ canvasElement }) => {
+    await expectActionToFitInColumn(
+      within(canvasElement).getByRole('button', {
+        name: 'Cancel the scheduled switch',
+      }),
+    );
+  },
+};
+
 export const MobileBillingPeriod: Story = {
   play: async (context) => {
     const canvas = within(context.canvasElement);
@@ -157,6 +270,19 @@ export const MobileBillingPeriod: Story = {
     ).toBeLessThanOrEqual(headerCell?.getBoundingClientRect().right ?? 0);
 
     await playBillingPeriodToggle(context);
+  },
+  globals: { viewport: { value: 'mobile1' } },
+};
+
+export const MobileThreePlansOnSale: Story = {
+  parameters: { container: { width: 320 } },
+  args: ThreePlansOnSale.args,
+  play: async ({ canvasElement }) => {
+    const upgradeButton = within(canvasElement).getByRole('button', {
+      name: 'Upgrade',
+    });
+
+    await expect(upgradeButton.querySelector('svg')).toBeVisible();
   },
   globals: { viewport: { value: 'mobile1' } },
 };

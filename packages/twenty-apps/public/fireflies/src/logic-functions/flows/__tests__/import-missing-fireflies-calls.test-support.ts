@@ -82,6 +82,7 @@ export const serveFirefliesApi = (
 
 type StoredCallRecording = {
   id: string;
+  deletedAt?: string;
   status?: string;
   transcript?: unknown;
   summary?: { markdown: string } | null;

@@ -1,53 +1,82 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { kv } from 'twenty-sdk/logic-function';
+import { CoreApiClient } from 'twenty-client-sdk/core';
+import { isDefined } from 'twenty-sdk/utils';
 
 import {
   type AlloApiService,
   type AlloCompany,
 } from 'src/logic-functions/services/allo-api.service';
-import { getAlloCompanyIdKey } from 'src/logic-functions/utils/get-allo-company-id-key.util';
-import { getAlloCompanyOwnerKey } from 'src/logic-functions/utils/get-allo-company-owner-key.util';
+import { findAlloIdsSavedOnOtherRecordsOrThrow } from 'src/logic-functions/utils/find-allo-ids-saved-on-other-records-or-throw.util';
 import { isAlloNotFoundError } from 'src/logic-functions/utils/is-allo-not-found-error.util';
+import { isAlloRecordRefusedError } from 'src/logic-functions/utils/is-allo-record-refused-error.util';
+import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
 type AlloCompanyUpdateOutcome = 'updated' | 'not-in-allo';
 
-export class AlloCompanyPushService {
-  constructor(
-    private readonly connection: {
-      connectedAccountId: string;
-      alloApiService: AlloApiService;
+type AlloCompanyUpdate = {
+  companyId: string;
+  alloCompanyId: string;
+  company: Pick<AlloCompany, 'name' | 'website'>;
+};
+
+const setAlloCompanyIdOrThrow = ({
+  filter,
+  alloCompanyId,
+}: {
+  filter: Record<string, { eq: string }>;
+  alloCompanyId: string | null;
+}) =>
+  new CoreApiClient({ runAs: 'application' }).mutation({
+    updateCompanies: {
+      __args: { filter, data: { alloCompanyId } },
+      id: true,
     },
-  ) {}
+  });
+
+export class AlloCompanyPushService {
+  private readonly alloCompanyIdByCompanyId = new Map<string, string>();
+
+  constructor(private readonly alloApiService: AlloApiService) {}
 
   async findOrCreateAlloCompanyIdOrThrow({
     companyId,
+    alloCompanyId: readAlloCompanyId,
     company,
   }: {
     companyId: string;
+    alloCompanyId: string | null;
     company: AlloCompany;
   }): Promise<string> {
-    const { connectedAccountId, alloApiService } = this.connection;
-    const idKey = getAlloCompanyIdKey({ connectedAccountId, companyId });
-    const storedAlloCompanyId = await kv.get<string>(idKey);
+    const knownAlloCompanyId = this.alloCompanyIdByCompanyId.get(companyId);
+
+    if (isDefined(knownAlloCompanyId)) {
+      return knownAlloCompanyId;
+    }
 
     if (
-      isNonEmptyString(storedAlloCompanyId) &&
-      (await alloApiService.hasCompanyOrThrow(storedAlloCompanyId))
+      isNonEmptyString(readAlloCompanyId) &&
+      (await this.updateAlloCompanyUnlessRefusedOrThrow({
+        companyId,
+        alloCompanyId: readAlloCompanyId,
+        company,
+      })) !== 'not-in-allo'
     ) {
-      return storedAlloCompanyId;
+      this.alloCompanyIdByCompanyId.set(companyId, readAlloCompanyId);
+
+      return readAlloCompanyId;
     }
 
     const alloCompanyId =
       (await this.findUnclaimedAlloCompanyIdOrThrow({
         companyId,
         name: company.name,
-      })) ?? (await alloApiService.createCompanyOrThrow(company));
+      })) ?? (await this.alloApiService.createCompanyOrThrow(company));
 
-    await kv.set(
-      getAlloCompanyOwnerKey({ connectedAccountId, alloCompanyId }),
-      companyId,
-    );
-    await kv.set(idKey, alloCompanyId);
+    await setAlloCompanyIdOrThrow({
+      filter: { id: { eq: companyId } },
+      alloCompanyId,
+    });
+    this.alloCompanyIdByCompanyId.set(companyId, alloCompanyId);
 
     return alloCompanyId;
   }
@@ -56,13 +85,9 @@ export class AlloCompanyPushService {
     companyId,
     alloCompanyId,
     company,
-  }: {
-    companyId: string;
-    alloCompanyId: string;
-    company: Pick<AlloCompany, 'name' | 'website'>;
-  }): Promise<AlloCompanyUpdateOutcome> {
+  }: AlloCompanyUpdate): Promise<AlloCompanyUpdateOutcome> {
     try {
-      await this.connection.alloApiService.updateCompanyOrThrow({
+      await this.alloApiService.updateCompanyOrThrow({
         alloCompanyId,
         company,
       });
@@ -73,14 +98,31 @@ export class AlloCompanyPushService {
         throw error;
       }
 
-      await kv.delete(
-        getAlloCompanyIdKey({
-          connectedAccountId: this.connection.connectedAccountId,
-          companyId,
-        }),
-      );
+      await setAlloCompanyIdOrThrow({
+        filter: { id: { eq: companyId }, alloCompanyId: { eq: alloCompanyId } },
+        alloCompanyId: null,
+      });
 
       return 'not-in-allo';
+    }
+  }
+
+  // A refused edit leaves the company in Allo, so people can still be filed on it
+  private async updateAlloCompanyUnlessRefusedOrThrow(
+    update: AlloCompanyUpdate,
+  ): Promise<AlloCompanyUpdateOutcome | 'refused'> {
+    try {
+      return await this.updateAlloCompanyOrThrow(update);
+    } catch (error) {
+      if (!isAlloRecordRefusedError(error)) {
+        throw error;
+      }
+
+      console.error(
+        `[allo] Allo refused the update of company ${update.companyId}: ${toErrorMessage(error)}`,
+      );
+
+      return 'refused';
     }
   }
 
@@ -92,21 +134,25 @@ export class AlloCompanyPushService {
     name: string;
   }): Promise<string | null> {
     const alloCompanyIds =
-      await this.connection.alloApiService.findCompanyIdsByNameOrThrow(name);
+      await this.alloApiService.findCompanyIdsByNameOrThrow(name);
+    const alloCompanyIdsTakenInThisJob = new Set(
+      [...this.alloCompanyIdByCompanyId]
+        .filter(([otherCompanyId]) => otherCompanyId !== companyId)
+        .map(([, otherAlloCompanyId]) => otherAlloCompanyId),
+    );
+    const alloCompanyIdsTakenInTwenty =
+      await findAlloIdsSavedOnOtherRecordsOrThrow({
+        target: 'company',
+        recordIds: [companyId],
+        alloIds: alloCompanyIds,
+      });
 
-    for (const alloCompanyId of alloCompanyIds) {
-      const ownerId = await kv.get<string>(
-        getAlloCompanyOwnerKey({
-          connectedAccountId: this.connection.connectedAccountId,
-          alloCompanyId,
-        }),
-      );
-
-      if (!isNonEmptyString(ownerId) || ownerId === companyId) {
-        return alloCompanyId;
-      }
-    }
-
-    return null;
+    return (
+      alloCompanyIds.find(
+        (alloCompanyId) =>
+          !alloCompanyIdsTakenInThisJob.has(alloCompanyId) &&
+          !alloCompanyIdsTakenInTwenty.has(alloCompanyId),
+      ) ?? null
+    );
   }
 }

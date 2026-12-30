@@ -93,6 +93,31 @@ describe('getRecordDataIssues', () => {
     expect(getIssues({ assignee: { id: '{{trigger.id}}' } })).toEqual([]);
   });
 
+  it.each([
+    [null],
+    [{ id: null }],
+    [{ connect: { where: { id: 'member-1' } } }],
+    [{ disconnect: true }],
+    ['{{form.assignee}}'],
+  ])('accepts a relation set to %j', (assignee) => {
+    expect(getIssues({ assignee })).toEqual([]);
+  });
+
+  it.each([
+    ['member-1'],
+    ['member-{{trigger.id}}'],
+    [{ id: 'member-1', name: 'Tim' }],
+  ])('flags a relation the run refuses when set to %j', (assignee) => {
+    expect(getIssues({ assignee })).toEqual([
+      expect.objectContaining({
+        severity: 'error',
+        code: 'INVALID_SETTING_VALUE',
+        path: 'settings.input.objectRecord.assignee',
+        hint: 'Replace "assignee" with "assigneeId" set to the id of the related record.',
+      }),
+    ]);
+  });
+
   it('warns about a key the run ignores, with the closest field names', () => {
     expect(getIssues({ titel: 'Hello' })).toEqual([
       expect.objectContaining({

@@ -1,12 +1,9 @@
 import { type ConnectedAccount } from '@/accounts/types/ConnectedAccount';
+import { filterConnectedAccountsAbleToPerformEmailOperation } from '@/accounts/utils/filterConnectedAccountsAbleToPerformEmailOperation';
 import {
   type ConnectedAccountEmailFields,
   EmailOperation,
 } from 'twenty-shared/types';
-import {
-  canConnectedAccountPerformEmailOperation,
-  isDefined,
-} from 'twenty-shared/utils';
 
 export const filterConnectedAccountsAbleToSendEmail = <
   TConnectedAccount extends ConnectedAccountEmailFields &
@@ -14,11 +11,7 @@ export const filterConnectedAccountsAbleToSendEmail = <
 >(
   connectedAccounts: TConnectedAccount[],
 ): TConnectedAccount[] =>
-  connectedAccounts.filter(
-    (connectedAccount) =>
-      !isDefined(connectedAccount.archivedAt) &&
-      canConnectedAccountPerformEmailOperation({
-        connectedAccount,
-        operation: EmailOperation.SEND,
-      }),
-  );
+  filterConnectedAccountsAbleToPerformEmailOperation({
+    connectedAccounts,
+    operation: EmailOperation.SEND,
+  });

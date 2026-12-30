@@ -29,16 +29,16 @@ describe('getCronTriggerScheduleIssues', () => {
     ).toEqual([]);
   });
 
-  it.each(['', 'every monday'])(
-    'reports the custom pattern "%s"',
-    (pattern) => {
-      expect(getIssues({ type: 'CUSTOM', pattern, outputSchema: {} })).toEqual([
-        expect.objectContaining({
-          code: 'INVALID_SETTING_VALUE',
-          stepId: 'trigger',
-          path: 'settings.pattern',
-        }),
-      ]);
-    },
-  );
+  it.each([
+    ['', 'MISSING_SETTING'],
+    ['every monday', 'INVALID_SETTING_VALUE'],
+  ])('reports the custom pattern "%s" as %s', (pattern, code) => {
+    expect(getIssues({ type: 'CUSTOM', pattern, outputSchema: {} })).toEqual([
+      expect.objectContaining({
+        code,
+        stepId: 'trigger',
+        path: 'settings.pattern',
+      }),
+    ]);
+  });
 });

@@ -34,6 +34,15 @@ describe('getPaneTransitionType', () => {
     expect(getPaneTransitionType(navigation)).toBe('promote');
   });
 
+  it('restores the list beside the original record when closing a related record', () => {
+    expect(
+      getPaneTransitionType({
+        currentPanePageIds: { first: 'acme', second: 'jane' },
+        destinationPanePageIds: COMPANY_SPLIT_VIEW,
+      }),
+    ).toBe('restore');
+  });
+
   it.each([
     {
       name: 'replacing the record in the second pane',

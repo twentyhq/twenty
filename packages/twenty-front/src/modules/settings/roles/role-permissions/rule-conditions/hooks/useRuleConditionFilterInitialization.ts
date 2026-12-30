@@ -1,21 +1,22 @@
 /* @license Enterprise */
 
+import { isNonEmptyString } from '@sniptt/guards';
 import { useEffect, useMemo, useState } from 'react';
-import { isDefined } from 'twenty-shared/utils';
 
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type RecordFilterGroup } from '@/object-record/record-filter-group/types/RecordFilterGroup';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
-import {
-  convertPredicateGroupToRecordFilterGroup,
-  convertPredicateToRecordFilter,
-} from '@/settings/roles/role-permissions/rule-conditions/utils/rowLevelPermissionPredicateConversion';
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
+import { getRoleRule } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleRule';
+import { getRuleConditionFilters } from '@/settings/roles/role-permissions/rule-conditions/utils/getRuleConditionFilters';
+import { fieldMetadataIdByUniversalIdentifierSelector } from '@/object-metadata/states/fieldMetadataIdByUniversalIdentifierSelector';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { type RoleManifest } from 'twenty-shared/application';
 
 type UseRuleConditionFilterInitializationProps = {
   roleId: string;
   rowLevelPermissionRuleId: string;
-  settingsDraftRole: RoleWithPartialMembers;
+  objectUniversalIdentifier: string;
+  settingsDraftRole: RoleManifest;
   filterableFieldMetadataItems: FieldMetadataItem[];
   setCurrentRecordFilters: (filters: RecordFilter[]) => void;
   setCurrentRecordFilterGroups: (groups: RecordFilterGroup[]) => void;
@@ -27,6 +28,7 @@ type UseRuleConditionFilterInitializationProps = {
 export const useRuleConditionFilterInitialization = ({
   roleId,
   rowLevelPermissionRuleId,
+  objectUniversalIdentifier,
   settingsDraftRole,
   filterableFieldMetadataItems,
   setCurrentRecordFilters,
@@ -41,49 +43,44 @@ export const useRuleConditionFilterInitialization = ({
     setLastInitializedRowLevelPermissionRuleId,
   ] = useState<string>('');
 
-  const initialFilters = useMemo(() => {
-    const predicates = settingsDraftRole.rowLevelPermissionPredicates ?? [];
-    const rulePredicates = predicates.filter(
-      (predicate) =>
-        predicate.rowLevelPermissionRuleId === rowLevelPermissionRuleId &&
-        !isDefined(predicate.relationFieldMetadataId),
-    );
+  const fieldMetadataIdByUniversalIdentifier = useAtomStateValue(
+    fieldMetadataIdByUniversalIdentifierSelector,
+  );
 
-    return rulePredicates
-      .map((predicate) => {
-        const fieldMetadataItem = filterableFieldMetadataItems.find(
-          (fieldMetadataItemToFind) =>
-            fieldMetadataItemToFind.id === predicate.fieldMetadataId,
-        );
-        return convertPredicateToRecordFilter(predicate, fieldMetadataItem);
-      })
-      .filter(isDefined);
-  }, [
-    settingsDraftRole.rowLevelPermissionPredicates,
-    rowLevelPermissionRuleId,
-    filterableFieldMetadataItems,
-  ]);
+  const rule = getRoleRule({
+    role: settingsDraftRole,
+    objectUniversalIdentifier,
+    ruleUniversalIdentifier: rowLevelPermissionRuleId,
+  });
 
-  const initialFilterGroups = useMemo(
+  const {
+    recordFilters: initialFilters,
+    recordFilterGroups: initialFilterGroups,
+  } = useMemo(
     () =>
-      (settingsDraftRole.rowLevelPermissionPredicateGroups ?? [])
-        .filter(
-          (group) =>
-            group.rowLevelPermissionRuleId === rowLevelPermissionRuleId,
-        )
-        .map(convertPredicateGroupToRecordFilterGroup),
+      getRuleConditionFilters({
+        rule,
+        objectUniversalIdentifier,
+        fieldMetadataIdByUniversalIdentifier,
+        filterableFieldMetadataItems,
+      }),
     [
-      settingsDraftRole.rowLevelPermissionPredicateGroups,
-      rowLevelPermissionRuleId,
+      rule,
+      objectUniversalIdentifier,
+      fieldMetadataIdByUniversalIdentifier,
+      filterableFieldMetadataItems,
     ],
+  );
+
+  // The id of a role differs from its universal identifier, so only an empty draft is recognizable
+  const isDraftRolePopulated = isNonEmptyString(
+    settingsDraftRole.universalIdentifier,
   );
 
   useEffect(() => {
     const isRoleOrRuleChanged =
       lastInitializedRoleId !== roleId ||
       lastInitializedRowLevelPermissionRuleId !== rowLevelPermissionRuleId;
-
-    const isDraftRolePopulated = settingsDraftRole.id === roleId;
 
     const shouldInitialize =
       isDraftRolePopulated && (isRoleOrRuleChanged || !hasInitialized);
@@ -103,7 +100,7 @@ export const useRuleConditionFilterInitialization = ({
   }, [
     roleId,
     rowLevelPermissionRuleId,
-    settingsDraftRole.id,
+    isDraftRolePopulated,
     initialFilters,
     initialFilterGroups,
     hasInitialized,

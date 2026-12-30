@@ -1,26 +1,27 @@
-import { getRoleWithUpsertedObjectPermission } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithUpsertedObjectPermission';
-import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
+import { type RoleRecordsPermissionsManifest } from 'twenty-shared/application';
 
-export const getRoleWithObjectOperations = ({
+import { getRecordsGrantWithOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRecordsGrantWithOperations';
+import { getRoleWithUpdatedObject } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithUpdatedObject';
+
+export const getRoleWithObjectOperations = <
+  TRole extends { recordsPermissions?: RoleRecordsPermissionsManifest },
+>({
   role,
-  objectMetadataId,
-  operations,
+  objectUniversalIdentifier,
+  ...operationsUpdate
 }: {
-  role: RoleWithPartialMembers;
-  objectMetadataId: string;
-  operations: SettingsRoleObjectPermissionKey[];
-}): RoleWithPartialMembers =>
-  getRoleWithUpsertedObjectPermission(role, {
-    ...role.objectPermissions?.find(
-      (objectPermission) =>
-        objectPermission.objectMetadataId === objectMetadataId,
-    ),
-    objectMetadataId,
-    canReadObjectRecords: operations.includes('canReadObjectRecords'),
-    canUpdateObjectRecords: operations.includes('canUpdateObjectRecords'),
-    canSoftDeleteObjectRecords: operations.includes(
-      'canSoftDeleteObjectRecords',
-    ),
-    canDestroyObjectRecords: operations.includes('canDestroyObjectRecords'),
+  role: TRole;
+  objectUniversalIdentifier: string;
+} & Omit<
+  Parameters<typeof getRecordsGrantWithOperations>[0],
+  'recordsGrant'
+>): TRole =>
+  getRoleWithUpdatedObject({
+    role,
+    objectUniversalIdentifier,
+    getUpdatedObject: (object) =>
+      getRecordsGrantWithOperations({
+        recordsGrant: object,
+        ...operationsUpdate,
+      }),
   });

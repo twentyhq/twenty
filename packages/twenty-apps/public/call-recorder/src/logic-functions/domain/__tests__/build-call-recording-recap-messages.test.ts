@@ -60,7 +60,7 @@ describe('buildCallRecordingRecapMessages', () => {
     },
   );
 
-  it('ends the notes on the proposed actions, not the question', () => {
+  it('ends the notes on the proposed actions', () => {
     expect(
       buildRecap({
         summaryMarkdown:
@@ -84,14 +84,14 @@ describe('buildCallRecordingRecapMessages', () => {
     ).toHaveLength(10);
   });
 
-  it('keeps the question when no action is proposed', () => {
+  it('asks nothing when no action is proposed', () => {
     expect(
       buildRecap({
         summaryMarkdown:
           '## Gist\nGood call.\n\n## Action Items\n- Send the pricing',
         followUpProposals: [],
       })?.toolCalls,
-    ).toEqual([expect.objectContaining({ toolName: 'ask_question' })]);
+    ).toBeUndefined();
   });
 
   it('sends the actions alone when the summary has no gist and no action items', () => {

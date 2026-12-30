@@ -1,10 +1,17 @@
+import { type CoreApiClient } from 'twenty-client-sdk/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ALLO_APPLICATION_VARIABLE_KEYS } from 'src/constants/allo-application-variables.constant';
 import { createFakeAllo } from 'src/logic-functions/services/__tests__/create-fake-allo';
 import { createFakeTwenty } from 'src/logic-functions/services/__tests__/create-fake-twenty';
 import { fakeLogicFunctionSdk } from 'src/logic-functions/services/__tests__/fake-logic-function-sdk';
 
-const mocks = vi.hoisted(() => ({ query: vi.fn(), metadataQuery: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  coreApiClient: vi.fn(),
+  query: vi.fn(),
+  mutation: vi.fn(),
+  metadataQuery: vi.fn(),
+}));
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
   const { fakeLogicFunctionSdk: fakeSdk } =
@@ -17,8 +24,12 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
 });
 
 vi.mock('twenty-client-sdk/core', () => ({
-  CoreApiClient: class CoreApiClient {
+  CoreApiClient: class {
+    constructor(options: ConstructorParameters<typeof CoreApiClient>[0]) {
+      mocks.coreApiClient(options);
+    }
     query = mocks.query;
+    mutation = mocks.mutation;
   },
 }));
 
@@ -57,6 +68,7 @@ const enqueuedPayloads = () =>
 describe('alloPushPeopleJobHandler', () => {
   beforeEach(() => {
     fakeLogicFunctionSdk.reset();
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'true');
     fakeLogicFunctionSdk.setConnection({
       id: CONNECTION_ID,
       accessToken: API_KEY,
@@ -69,7 +81,13 @@ describe('alloPushPeopleJobHandler', () => {
       collection: 'people',
       records: [buildPerson(1), buildPerson(2)],
     });
+    twenty.fake.seed({
+      collection: 'companies',
+      records: [{ id: 'company-1' }],
+    });
+    mocks.coreApiClient.mockReset();
     mocks.query.mockImplementation(twenty.fake.query);
+    mocks.mutation.mockImplementation(twenty.fake.mutation);
     mocks.metadataQuery.mockReset();
     mocks.metadataQuery.mockResolvedValue({
       currentWorkspace: {
@@ -83,6 +101,7 @@ describe('alloPushPeopleJobHandler', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });
 
@@ -106,6 +125,17 @@ describe('alloPushPeopleJobHandler', () => {
     ]);
   });
 
+  it('should send people as the app, whatever the person who started it can see', async () => {
+    await runJob();
+
+    expect(mocks.coreApiClient).toHaveBeenCalled();
+    expect(
+      mocks.coreApiClient.mock.calls.every(
+        ([options]) => options?.runAs === 'application',
+      ),
+    ).toBe(true);
+  });
+
   it('should link each Allo contact to the person in Twenty', async () => {
     await runJob();
 
@@ -127,10 +157,10 @@ describe('alloPushPeopleJobHandler', () => {
     allo.fake.addPeople([
       { id: 'per-existing', name: 'Old', numbers: ['+33612345671'] },
     ]);
-    fakeLogicFunctionSdk.values.set(
-      `allo-person-id:${CONNECTION_ID}:person-1`,
-      'per-existing',
-    );
+    twenty.fake.seed({
+      collection: 'people',
+      records: [{ ...buildPerson(1), alloContactId: 'per-existing' }],
+    });
 
     await runJob();
 
@@ -154,13 +184,11 @@ describe('alloPushPeopleJobHandler', () => {
         company_id: 'com-1',
       },
     ]);
-    fakeLogicFunctionSdk.values.set(
-      `allo-person-id:${CONNECTION_ID}:person-1`,
-      'per-existing',
-    );
     twenty.fake.seed({
       collection: 'people',
-      records: [{ ...buildPerson(1), company: null }],
+      records: [
+        { ...buildPerson(1), alloContactId: 'per-existing', company: null },
+      ],
     });
 
     await runJob();
@@ -296,6 +324,33 @@ describe('alloPushPeopleJobHandler', () => {
     expect(allo.fake.listPeople()).toEqual([]);
   });
 
+  it('should file people on the company created for the first of them, even before Allo can find it', async () => {
+    const company = { id: 'company-1', name: 'Acme' };
+
+    twenty.fake.seed({
+      collection: 'people',
+      records: [
+        { ...buildPerson(1), company },
+        { ...buildPerson(2), company },
+      ],
+    });
+    allo.fake.answer({
+      method: 'POST',
+      path: '/v2/api/crm/companies/search',
+      respond: () => Response.json({ data: [] }),
+    });
+
+    await runJob();
+
+    expect(allo.fake.listCompanies()).toEqual([
+      expect.objectContaining({ id: 'com-created-1', name: 'Acme' }),
+    ]);
+    expect(allo.fake.listPeople()).toEqual([
+      expect.objectContaining({ company_id: 'com-created-1' }),
+      expect.objectContaining({ company_id: 'com-created-1' }),
+    ]);
+  });
+
   it('should file people on their Allo company, creating it once', async () => {
     const company = {
       id: 'company-1',
@@ -348,17 +403,50 @@ describe('alloPushPeopleJobHandler', () => {
     );
   });
 
+  it('should file people on the company already in Allo when Allo refuses its update', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const company = { id: 'company-1', alloCompanyId: 'com-1', name: 'Acme' };
+    const respond = vi.fn(() =>
+      Response.json({ error: { code: 'INVALID' } }, { status: 422 }),
+    );
+
+    allo.fake.addCompanies([{ id: 'com-1', name: 'Acme' }]);
+    twenty.fake.seed({
+      collection: 'people',
+      records: [
+        { ...buildPerson(1), company },
+        { ...buildPerson(2), company },
+      ],
+    });
+    allo.fake.answer({
+      method: 'PUT',
+      path: '/v2/api/crm/companies/com-1',
+      respond,
+    });
+
+    await runJob();
+
+    expect(allo.fake.listPeople()).toEqual([
+      expect.objectContaining({ name: 'Person 1', company_id: 'com-1' }),
+      expect.objectContaining({ name: 'Person 2', company_id: 'com-1' }),
+    ]);
+    expect(respond).toHaveBeenCalledOnce();
+  });
+
   it('should file the person on a new Allo company when the remembered one was deleted in Allo', async () => {
     twenty.fake.seed({
       collection: 'people',
       records: [
-        { ...buildPerson(1), company: { id: 'company-1', name: 'Acme' } },
+        {
+          ...buildPerson(1),
+          company: {
+            id: 'company-1',
+            alloCompanyId: 'com-deleted',
+            name: 'Acme',
+          },
+        },
       ],
     });
-    fakeLogicFunctionSdk.values.set(
-      `allo-company-id:${CONNECTION_ID}:company-1`,
-      'com-deleted',
-    );
 
     await runJob();
 
@@ -439,6 +527,12 @@ describe('alloPushPeopleJobHandler', () => {
     expect(allo.fake.listPeople()).toEqual([
       expect.objectContaining({ name: 'Person 1' }),
     ]);
+    expect(twenty.fake.list('people')).toContainEqual(
+      expect.objectContaining({
+        id: 'person-1',
+        alloContactId: 'per-created-1',
+      }),
+    );
     expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([
       expect.objectContaining({ delayMs: 15_000 }),
     ]);
@@ -510,5 +604,15 @@ describe('alloPushPeopleJobHandler', () => {
       success: true,
       pushedPersonCount: 1,
     });
+  });
+
+  it('should send nobody queued before the contact sync was turned off', async () => {
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'false');
+
+    await expect(runJob()).resolves.toEqual({
+      success: true,
+      pushedPersonCount: 0,
+    });
+    expect(allo.fake.listPeople()).toEqual([]);
   });
 });

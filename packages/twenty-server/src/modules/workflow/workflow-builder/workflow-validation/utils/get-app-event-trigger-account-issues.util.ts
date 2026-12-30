@@ -1,3 +1,4 @@
+import { msg } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 import {
   TRIGGER_STEP_ID,
@@ -37,6 +38,7 @@ export const getAppEventTriggerAccountIssues = ({
           severity: 'error',
           code: 'MISSING_SETTING',
           message: 'The app event trigger has no connected account.',
+          userFriendlyMessage: msg`Choose the account whose events start the workflow`,
           stepId: TRIGGER_STEP_ID,
           path: 'settings.connectedAccountId',
           hint: 'Set settings.connectedAccountId to the account whose events start the workflow.',

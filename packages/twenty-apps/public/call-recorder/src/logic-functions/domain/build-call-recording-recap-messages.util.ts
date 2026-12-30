@@ -17,18 +17,6 @@ type InboxToolCall = NonNullable<InboxMessage['toolCalls']>[number];
 
 const FOLLOW_UPS_TEXT = 'Here are the follow-ups from the call.';
 
-const FOLLOW_UP_QUESTION: InboxToolCall = {
-  toolName: 'ask_question',
-  input: {
-    header: 'Follow-up',
-    question: 'Do you want a hand with the follow-up?',
-    options: [
-      { label: 'Create the follow-up tasks' },
-      { label: 'Draft a follow-up email' },
-    ],
-  },
-};
-
 const buildProposalToolCalls = (
   followUpProposals: FollowUpProposal[],
 ): InboxToolCall[] =>
@@ -36,20 +24,6 @@ const buildProposalToolCalls = (
     toolName: 'propose_tool_call',
     input: followUpProposal,
   }));
-
-const buildRecapToolCalls = ({
-  followUpProposals,
-  hasActionItems,
-}: {
-  followUpProposals: FollowUpProposal[];
-  hasActionItems: boolean;
-}): InboxToolCall[] => {
-  if (isNonEmptyArray(followUpProposals)) {
-    return buildProposalToolCalls(followUpProposals);
-  }
-
-  return hasActionItems ? [FOLLOW_UP_QUESTION] : [];
-};
 
 export const buildCallRecordingRecapMessages = ({
   callRecordingId,
@@ -103,13 +77,9 @@ export const buildCallRecordingRecapMessages = ({
     isDefined(actionItems) ? `**Action items**\n\n${actionItems}` : undefined,
   ].filter(isDefined);
   // A conversation holds one message awaiting answers, so the rest could not follow.
-  const recapToolCalls = buildRecapToolCalls({
-    followUpProposals: followUpProposals.slice(
-      0,
-      INBOX_MESSAGE_TOOL_CALLS_MAX_COUNT,
-    ),
-    hasActionItems: isDefined(actionItems),
-  });
+  const recapToolCalls = buildProposalToolCalls(
+    followUpProposals.slice(0, INBOX_MESSAGE_TOOL_CALLS_MAX_COUNT),
+  );
 
   if (!isNonEmptyArray(notes) && !isNonEmptyArray(recapToolCalls)) {
     return [meetingCardMessage];

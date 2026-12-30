@@ -1,8 +1,8 @@
 import { type AgentTrigger } from 'twenty-shared/application';
 import { v4 } from 'uuid';
 
-import { convertScheduleToCronExpression } from '@/workflow/workflow-trigger/utils/convertScheduleToCronExpression';
-import { getCronTriggerDefaultSettings } from '@/workflow/workflow-trigger/utils/getCronTriggerDefaultSettings';
+import { convertScheduleToCronExpression } from '@/triggers/utils/convertScheduleToCronExpression';
+import { getDefaultTriggerSchedule } from '@/triggers/utils/getDefaultTriggerSchedule';
 
 export const buildDefaultCoreAgentTrigger = (
   trigger: { type: 'CRON' } | { type: 'DATABASE_EVENT'; eventName: string },
@@ -14,11 +14,9 @@ export const buildDefaultCoreAgentTrigger = (
       isActive: true,
       instructions: null,
       settings: {
-        pattern:
-          convertScheduleToCronExpression({
-            type: 'CRON',
-            settings: getCronTriggerDefaultSettings('DAYS'),
-          }) ?? '',
+        pattern: convertScheduleToCronExpression(
+          getDefaultTriggerSchedule('DAYS'),
+        ),
       },
     };
   }

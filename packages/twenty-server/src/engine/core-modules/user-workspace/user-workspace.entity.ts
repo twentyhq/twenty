@@ -1,10 +1,8 @@
 import { Field, ObjectType, registerEnumType } from '@nestjs/graphql';
 
 import { type InboxAttentionPreferences } from 'twenty-shared/ai';
-import {
-  PermissionFlagType,
-  PermissionsOnAllObjectRecords,
-} from 'twenty-shared/constants';
+import { type TwentyPermissionFlag } from 'twenty-shared/application';
+import { TWENTY_PERMISSION_FLAGS } from 'twenty-shared/constants';
 import { type APP_LOCALES, SOURCE_LOCALE } from 'twenty-shared/translations';
 import {
   Column,
@@ -23,6 +21,7 @@ import {
 import { ADD_USER_WORKSPACE_INBOX_NOTIFICATION_SETTINGS_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-61/add-user-workspace-inbox-notification-settings-upgrade-command-name.constant';
 import { ADD_USER_WORKSPACE_DEFAULT_AVATAR_FILE_ID_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-64/add-user-workspace-default-avatar-file-id-upgrade-command-name.constant';
 import { ADD_USER_WORKSPACE_INBOX_ATTENTION_PREFERENCES_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-72/add-user-workspace-inbox-attention-preferences-upgrade-command-name.constant';
+import { ADD_SUSPENDED_AT_TO_USER_WORKSPACE_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-77/add-suspended-at-to-user-workspace-upgrade-command-name.constant';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { TwoFactorAuthenticationMethodSummaryDTO } from 'src/engine/core-modules/two-factor-authentication/dto/two-factor-authentication-method.dto';
@@ -33,12 +32,8 @@ import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { ObjectRecordsPermissionsDTO } from 'src/engine/permissions/dtos/object-records-permissions.dto';
 import { WorkspaceRelatedEntity } from 'src/engine/workspace-manager/types/workspace-related-entity.type';
 
-registerEnumType(PermissionFlagType, {
+registerEnumType(TWENTY_PERMISSION_FLAGS, {
   name: 'PermissionFlagType',
-});
-
-registerEnumType(PermissionsOnAllObjectRecords, {
-  name: 'PermissionsOnAllObjectRecords',
 });
 
 @Entity({ name: 'userWorkspace', schema: 'core' })
@@ -123,6 +118,12 @@ export class UserWorkspaceEntity extends WorkspaceRelatedEntity {
   @Column({ nullable: false, default: {}, type: 'jsonb' })
   inboxAttentionPreferences: InboxAttentionPreferences;
 
+  @WasIntroducedInUpgrade({
+    upgradeCommandName: ADD_SUSPENDED_AT_TO_USER_WORKSPACE_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ nullable: true, type: 'timestamptz' })
+  suspendedAt: Date | null;
+
   @Field()
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
@@ -145,8 +146,8 @@ export class UserWorkspaceEntity extends WorkspaceRelatedEntity {
     TwoFactorAuthenticationMethodEntity[]
   >;
 
-  @Field(() => [PermissionFlagType], { nullable: true })
-  permissionFlags?: PermissionFlagType[];
+  @Field(() => [TWENTY_PERMISSION_FLAGS], { nullable: true })
+  permissionFlags?: TwentyPermissionFlag[];
 
   @Field(() => [ObjectRecordsPermissionsDTO], { nullable: true })
   objectRecordsPermissions?: ObjectRecordsPermissionsDTO[];

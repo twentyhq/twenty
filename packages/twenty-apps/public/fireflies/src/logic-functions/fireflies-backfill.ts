@@ -1,5 +1,5 @@
 import { defineLogicFunction, type RoutePayload } from 'twenty-sdk/define';
-import { enqueueJob } from 'twenty-sdk/logic-function';
+import { enqueueJobs } from 'twenty-sdk/logic-function';
 
 import {
   FIREFLIES_BACKFILL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
@@ -35,11 +35,15 @@ const firefliesBackfillRequestHandler = async (
     };
   }
 
-  await enqueueJob({
+  const enqueueResult = await enqueueJobs({
     logicFunctionUniversalIdentifier:
       FIREFLIES_BACKFILL_WORKER_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-    payload: { days: requestBodyParseResult.data.days },
+    jobs: [{ payload: { days: requestBodyParseResult.data.days } }],
   });
+
+  if (!enqueueResult.enqueued) {
+    throw new Error('Failed to enqueue the Fireflies backfill worker');
+  }
 
   return { outcome: FIREFLIES_BACKFILL_OUTCOME.STARTED };
 };

@@ -25,15 +25,13 @@ import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
 
 import { type RecordSharePrincipalInput } from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
-import { type RecordShareSystemWriteService } from 'src/engine/permissions/record-share/services/record-share-system-write.service';
+import { type PrivateRecordWriteService } from 'src/engine/permissions/private-record/services/private-record-write.service';
+import { type RecordSharingWriteService } from 'src/engine/permissions/record-share/services/record-sharing-write.service';
 import { type RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
-import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
-import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 const OBJECT_NAME = 'allRecordsAccessRecord';
@@ -127,6 +125,21 @@ describe('Access to all records and ownership transfer', () => {
         accessLevel,
         rowCause,
       }));
+
+  const transferRecordsToJane = async (removedWorkspaceMemberId: string) => {
+    const transfer = {
+      workspaceId,
+      removedWorkspaceMemberId,
+      successorWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+    };
+
+    await getAppProviderByClassName<RecordSharingWriteService>(
+      'RecordSharingWriteService',
+    ).transferRecordSharesToSuccessor(transfer);
+    await getAppProviderByClassName<PrivateRecordWriteService>(
+      'PrivateRecordWriteService',
+    ).grantPrivateRecordsToSuccessor(transfer);
+  };
 
   beforeAll(async () => {
     recordShareRepository = getAppProviderByClassName<RecordShareRepository>(
@@ -339,15 +352,7 @@ describe('Access to all records and ownership transfer', () => {
       token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
     });
 
-    await getAppProviderByClassName<RecordShareSystemWriteService>(
-      'RecordShareSystemWriteService',
-    ).transferRecordSharesToSuccessor({
-      removedUserWorkspace: await getCoreRepository<UserWorkspaceEntity>(
-        UserWorkspaceEntity,
-      ).findOneByOrFail({ id: USER_WORKSPACE_DATA_SEED_IDS.PHIL }),
-      removedWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.PHIL,
-      actingUserWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
-    });
+    await transferRecordsToJane(WORKSPACE_MEMBER_DATA_SEED_IDS.PHIL);
 
     expect(await findMemberGrants(WORKSPACE_MEMBER_DATA_SEED_IDS.PHIL)).toEqual(
       [],
@@ -365,15 +370,7 @@ describe('Access to all records and ownership transfer', () => {
       [],
     );
 
-    await getAppProviderByClassName<RecordShareSystemWriteService>(
-      'RecordShareSystemWriteService',
-    ).transferRecordSharesToSuccessor({
-      removedUserWorkspace: await getCoreRepository<UserWorkspaceEntity>(
-        UserWorkspaceEntity,
-      ).findOneByOrFail({ id: USER_WORKSPACE_DATA_SEED_IDS.JONY }),
-      removedWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      actingUserWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
-    });
+    await transferRecordsToJane(WORKSPACE_MEMBER_DATA_SEED_IDS.JONY);
 
     expect(await findRecordIds(APPLE_JANE_ADMIN_ACCESS_TOKEN)).toEqual(
       [RESTRICTED_RECORD_ID, SHARED_RECORD_ID].sort(),

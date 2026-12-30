@@ -1,31 +1,33 @@
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
-import { AppEventTriggerService } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/app-event/app-event-trigger.service';
+import { TriggerDispatchWorkspaceService } from 'src/engine/core-modules/trigger/services/trigger-dispatch.workspace-service';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
-import { AgentAppEventTriggerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-app-event-trigger.service';
 import { ApplicationEventEmitterService } from 'src/engine/metadata-modules/event-metadata/services/application-event-emitter.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { WorkflowAppEventTriggerWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/workspace-services/workflow-app-event-trigger.workspace-service';
 
 const APPLICATION_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const EVENT_UNIVERSAL_IDENTIFIER = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const CONNECTION_EVENT_UNIVERSAL_IDENTIFIER =
   'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 const CONNECTED_ACCOUNT_ID = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+const CONNECTED_ACCOUNT = {
+  id: CONNECTED_ACCOUNT_ID,
+  scope: 'WORKSPACE',
+  userWorkspaceId: 'user-workspace-id',
+  archivedAt: null,
+};
 
 describe('ApplicationEventEmitterService', () => {
-  let triggerLogicFunctions: jest.Mock;
-  let triggerAgents: jest.Mock;
-  let triggerWorkflows: jest.Mock;
-  let isConnectionOfApplication: jest.Mock;
+  let dispatchAppEventOccurrence: jest.Mock;
+  let findConnectionOfApplication: jest.Mock;
   let service: ApplicationEventEmitterService;
 
   beforeEach(async () => {
-    triggerLogicFunctions = jest.fn().mockResolvedValue(undefined);
-    triggerAgents = jest.fn().mockResolvedValue(undefined);
-    triggerWorkflows = jest.fn().mockResolvedValue(undefined);
-    isConnectionOfApplication = jest.fn().mockResolvedValue(true);
+    dispatchAppEventOccurrence = jest.fn().mockResolvedValue(undefined);
+    findConnectionOfApplication = jest
+      .fn()
+      .mockResolvedValue(CONNECTED_ACCOUNT);
 
     const module = await Test.createTestingModule({
       providers: [
@@ -73,17 +75,12 @@ describe('ApplicationEventEmitterService', () => {
           },
         },
         {
-          provide: AppEventTriggerService,
-          useValue: { triggerLogicFunctions },
-        },
-        { provide: AgentAppEventTriggerService, useValue: { triggerAgents } },
-        {
-          provide: WorkflowAppEventTriggerWorkspaceService,
-          useValue: { triggerWorkflows },
+          provide: TriggerDispatchWorkspaceService,
+          useValue: { dispatchAppEventOccurrence },
         },
         {
           provide: getRepositoryToken(ConnectedAccountEntity),
-          useValue: { exists: isConnectionOfApplication },
+          useValue: { findOne: findConnectionOfApplication },
         },
       ],
     }).compile();
@@ -99,30 +96,28 @@ describe('ApplicationEventEmitterService', () => {
       properties: { text: 'Hello' },
     });
 
-  it('should deliver the occurrence to every receiver', async () => {
-    const { id } = await emit();
+  it('should dispatch the occurrence once to the triggers of the workspace', async () => {
+    const { id, occurredAt } = await emit();
 
-    for (const trigger of [
-      triggerLogicFunctions,
-      triggerAgents,
-      triggerWorkflows,
-    ]) {
-      expect(trigger).toHaveBeenCalledWith(
-        expect.objectContaining({
-          eventUniversalIdentifier: EVENT_UNIVERSAL_IDENTIFIER,
-          occurrence: expect.objectContaining({ id, type: 'messageAdded' }),
-        }),
-      );
-    }
+    expect(dispatchAppEventOccurrence).toHaveBeenCalledTimes(1);
+    expect(dispatchAppEventOccurrence).toHaveBeenCalledWith({
+      workspaceId: 'workspace-id',
+      emittingApplicationId: APPLICATION_ID,
+      eventUniversalIdentifier: EVENT_UNIVERSAL_IDENTIFIER,
+      occurrence: {
+        id,
+        type: 'messageAdded',
+        occurredAt,
+        properties: { text: 'Hello' },
+      },
+      connectedAccount: undefined,
+    });
   });
 
-  it('should still reach agents and workflows when logic functions refuse, then fail', async () => {
-    triggerLogicFunctions.mockRejectedValue(new Error('Enqueue refused'));
+  it('should fail when the occurrence is refused', async () => {
+    dispatchAppEventOccurrence.mockRejectedValue(new Error('Enqueue refused'));
 
     await expect(emit()).rejects.toThrow('Enqueue refused');
-
-    expect(triggerAgents).toHaveBeenCalledTimes(1);
-    expect(triggerWorkflows).toHaveBeenCalledTimes(1);
   });
 
   const emitConnectionEvent = () =>
@@ -133,32 +128,38 @@ describe('ApplicationEventEmitterService', () => {
       properties: { connectedAccountId: CONNECTED_ACCOUNT_ID },
     });
 
-  it('should hand workflows the connection the occurrence belongs to', async () => {
+  it('should dispatch the occurrence with the connection the occurrence belongs to', async () => {
     await emitConnectionEvent();
 
-    expect(isConnectionOfApplication).toHaveBeenCalledTimes(1);
-    expect(isConnectionOfApplication).toHaveBeenCalledWith({
+    expect(findConnectionOfApplication).toHaveBeenCalledTimes(1);
+    expect(findConnectionOfApplication).toHaveBeenCalledWith({
       where: {
         id: CONNECTED_ACCOUNT_ID,
         workspaceId: 'workspace-id',
         applicationId: APPLICATION_ID,
       },
+      select: {
+        id: true,
+        scope: true,
+        userWorkspaceId: true,
+        archivedAt: true,
+      },
     });
-    expect(triggerWorkflows).toHaveBeenCalledTimes(1);
-    expect(triggerWorkflows).toHaveBeenCalledWith(
+    expect(dispatchAppEventOccurrence).toHaveBeenCalledTimes(1);
+    expect(dispatchAppEventOccurrence).toHaveBeenCalledWith(
       expect.objectContaining({
-        connectedAccountId: CONNECTED_ACCOUNT_ID,
+        connectedAccount: CONNECTED_ACCOUNT,
       }),
     );
   });
 
   it('should refuse a connection that is not one of the application', async () => {
-    isConnectionOfApplication.mockResolvedValue(false);
+    findConnectionOfApplication.mockResolvedValue(null);
 
     await expect(emitConnectionEvent()).rejects.toThrow(
       'must be a connection of this application',
     );
 
-    expect(triggerWorkflows).not.toHaveBeenCalled();
+    expect(dispatchAppEventOccurrence).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,5 @@
 import { useDeleteOneRecord } from '@/object-record/hooks/useDeleteOneRecord';
+import { RecordIndexScrollRestoration } from '@/object-record/record-index/components/RecordIndexScrollRestoration';
 import { useOpenRecordFromIndexView } from '@/object-record/record-index/hooks/useOpenRecordFromIndexView';
 import { RecordTable } from '@/object-record/record-table/components/RecordTable';
 import { RecordTableComponentInstance } from '@/object-record/record-table/components/RecordTableComponentInstance';
@@ -73,6 +74,7 @@ export const RecordTableWithWrappers = ({
             >
               <RecordTableRecordLimitReloadEffect />
               <RecordTable />
+              <RecordIndexScrollRestoration />
             </ScrollWrapper>
           </StyledRecordTablePrintBoundary>
         </EntityDeleteContext.Provider>

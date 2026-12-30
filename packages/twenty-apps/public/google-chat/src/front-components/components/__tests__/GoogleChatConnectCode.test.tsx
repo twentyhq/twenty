@@ -95,17 +95,19 @@ describe('GoogleChatConnection connect code', () => {
 
   it('shows the organization and drops the code once the code is used in Google Chat', async () => {
     const user = userEvent.setup();
+    // One clock read, or a tick between the two dates makes the connection look older than the code
+    const nowMs = Date.now();
 
     mockRoutes({
       connectionStatuses: [
         NOT_CONNECTED_STATUS,
         NOT_CONNECTED_STATUS,
-        buildConnectedStatus(new Date().toISOString()),
+        buildConnectedStatus(new Date(nowMs).toISOString()),
       ],
       connectCodeResult: {
         success: true,
         code: 'ABCD1234',
-        expiresAtMs: Date.now() + GOOGLE_CHAT_CONNECT_CODE_LIFETIME_MS,
+        expiresAtMs: nowMs + GOOGLE_CHAT_CONNECT_CODE_LIFETIME_MS,
       },
     });
 

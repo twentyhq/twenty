@@ -1,0 +1,1 @@
+export const ROLE_VISIBILITY_TABLE_GRID_TEMPLATE_COLUMNS = '1fr 1.1fr 1.2fr';

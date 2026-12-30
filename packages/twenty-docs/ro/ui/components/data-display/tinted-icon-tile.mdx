@@ -1,6 +1,6 @@
 ---
 title: Bloc de pictogramă nuanțată
-description: O pictogramă pe un fundal nuanțat derivat dintr-o culoare a temei.
+description: O pictogramă pe un fundal nuanțat derivat din culorile temei.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
@@ -11,7 +11,7 @@ import TintedIconTileReference from '/snippets/ui/generated/components/data-disp
 
 ## Prezentare generală {#overview}
 
-Transmiteți conținutul pictogramei prin slotul de nod `icon` cu litere mici. Dala își preia culoarea de fundal și culoarea moștenită de prim-plan din paleta temei. Conținutul pictogramei este decorativ. Păstrați o etichetă vizibilă lângă aceasta sau atribuiți rădăcinii `role="img"` și un nume accesibil pentru o imagine etichetată independentă.
+Transmiteți conținutul pictogramei prin slotul de nod `icon` cu litere mici. Placa își derivă fundalul din culoarea temei `backgroundColor` și prim-planul moștenit din `iconColor`, care are implicit valoarea `backgroundColor`. Conținutul pictogramei este decorativ. Păstrați o etichetă vizibilă lângă aceasta sau atribuiți rădăcinii `role="img"` și un nume accesibil pentru o imagine etichetată independentă.
 
 <StoryEmbed storyId="ui-components-data-display-tintedicontile--display" title="Pictograma companiei pe o dală nuanțată" height={100} />
 
@@ -24,7 +24,10 @@ import { Text } from 'twenty-ui/primitives/typography';
 
 export const CompanyLabel = () => (
   <Text style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-    <TintedIconTile icon={<IconBuildingSkyscraper size={16} />} color="blue" />
+    <TintedIconTile
+      icon={<IconBuildingSkyscraper size={16} />}
+      backgroundColor="blue"
+    />
     <Text>Companies</Text>
   </Text>
 );
@@ -32,7 +35,7 @@ export const CompanyLabel = () => (
 
 ## Geometrie și compoziție nativă {#geometry-and-native-composition}
 
-Dala are implicit 16px prin tokenul de spațiere și utilizează tokenul mic pentru raza bordurii. Setați dimensiunile și conturul pictogramei direct pe nod. `style` sau `className` de pe rădăcină controlează lățimea, înălțimea, bordura, forma și culorile dalei; stilurile explicite înlocuiesc valorile implicite ale paletei. Grafica personalizată trebuie să moștenească `currentColor` atunci când utilizează culoarea de prim-plan a paletei.
+`size` selectează dimensiunea dalei: `md` (16px, implicit) sau `lg` (24px). `shape` selectează `rounded-square` (implicit, tokenul mic pentru raza de bordură) sau `circle`. Setați dimensiunile pictogramei și conturul pe nodul însuși; dala nu îi redimensionează niciodată. `style` sau `className` al rădăcinii controlează orice altă lățime sau înălțime a dalei, precum și marginea, forma și culorile; stilurile explicite înlocuiesc valorile implicite ale paletei. Grafica personalizată trebuie să moștenească `currentColor` atunci când utilizează culoarea de prim-plan a paletei.
 
 ```tsx
 import { TintedIconTile } from 'twenty-ui/components/data-display';
@@ -44,7 +47,7 @@ export const CustomCompanyTile = () => (
         <path d="M2 2h16v16H2z" />
       </svg>
     }
-    color="blue"
+    backgroundColor="blue"
     role="img"
     aria-label="Companies"
     render={<span />}
@@ -55,7 +58,7 @@ export const CustomCompanyTile = () => (
 
 Atributele native, evenimentele, `className`, `style` și `ref` vizează elementul div exterior. `render` înlocuiește acea țintă prin compunerea Base UI, păstrând în același timp conținutul decorativ al pictogramei. Denumiți controlul înconjurător atunci când compuneți o dală într-o acțiune.
 
-Înlocuiți `Icon={CompanyIcon}` cu `icon={<CompanyIcon size={16} />}`. Mutați opțiunile anterioare `size` și `stroke` în nodul pictogramei și utilizați stiluri pe rădăcină pentru dimensiuni personalizate ale dalei.
+Înlocuiți `Icon={CompanyIcon}` cu `icon={<CompanyIcon size={16} />}`. Mutați opțiunile anterioare `size` și `stroke` în nodul pictogramei și utilizați stiluri pe rădăcină pentru dimensiuni personalizate ale dalei. Înlocuiți `color` cu `backgroundColor`.
 
 ## Proprietăți {#props}
 

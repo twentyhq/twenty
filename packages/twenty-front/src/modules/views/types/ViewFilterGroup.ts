@@ -6,4 +6,5 @@ export type ViewFilterGroup = {
   parentViewFilterGroupId?: string | null;
   logicalOperator: ViewFilterGroupLogicalOperator;
   positionInViewFilterGroup?: number | null;
+  isActive?: boolean;
 };

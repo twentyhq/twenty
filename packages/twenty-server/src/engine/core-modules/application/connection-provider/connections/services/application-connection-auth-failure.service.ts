@@ -8,13 +8,11 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { ConnectionProviderExceptionCode } from 'src/engine/core-modules/application/connection-provider/connection-provider-exception-code.enum';
 import { ConnectionProviderException } from 'src/engine/core-modules/application/connection-provider/connection-provider.exception';
-import { isConnectionHiddenFromRequestUser } from 'src/engine/core-modules/application/connection-provider/connections/utils/is-connection-hidden-from-request-user.util';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 
 type ReportAuthFailureArgs = {
   applicationId: string;
   workspaceId: string;
-  requestUserWorkspaceId: string | null;
   id: string;
   reason: string | null;
 };
@@ -29,7 +27,6 @@ export class ApplicationConnectionAuthFailureService {
   async reportAuthFailureOrThrow({
     applicationId,
     workspaceId,
-    requestUserWorkspaceId,
     id,
     reason,
   }: ReportAuthFailureArgs): Promise<void> {
@@ -45,10 +42,7 @@ export class ApplicationConnectionAuthFailureService {
       where: scopedWhere,
     });
 
-    if (
-      !isDefined(account) ||
-      isConnectionHiddenFromRequestUser({ account, requestUserWorkspaceId })
-    ) {
+    if (!isDefined(account)) {
       throw new ConnectionProviderException(
         `Connection ${id} not found`,
         ConnectionProviderExceptionCode.CONNECTION_NOT_FOUND,

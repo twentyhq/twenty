@@ -38,11 +38,11 @@ export default defineNavigationMenuItem({
   | `NavigationMenuItemType.FOLDER`      | Grupează elementele îmbricate sub o etichetă     | `name` (iar elementele copil fac referire la dosar prin `parentUniversalIdentifier`) |
   | `NavigationMenuItemType.OBJECT`      | Deschide pagina implicită de index a unui obiect | `targetObjectUniversalIdentifier`                                                    |
   | `NavigationMenuItemType.PAGE_LAYOUT` | Deschide un aranjament de pagină independent     | `pageLayoutUniversalIdentifier`                                                      |
-  | `NavigationMenuItemType.NATIVE_PAGE` | Deschide o pagină integrată                      | `nativePageKey`: `'workflows'` sau `'agents'`                                        |
+  | `NavigationMenuItemType.NATIVE_PAGE` | Deschide o pagină integrată                      | `nativePageKey`: `'workflows'`, `'agents'` sau `'functions'`                         |
 
 * `position` controlează ordonarea în bara laterală.
 
-* Un element `NATIVE_PAGE` este ascuns membrilor cărora le lipsește permisiunea paginii (Fluxuri de lucru pentru `'workflows'`, IA pentru `'agents'`).
+* Un element `NATIVE_PAGE` este ascuns membrilor care nu au permisiunea pentru pagină (citirea fluxurilor de lucru pentru `'workflows'`, funcțiilor pentru `'functions'`, agenților pentru `'agents'`). Pagina Functions este controlată de un indicator de funcționalitate, astfel că elementul său este ascuns și atunci când indicatorul este dezactivat.
 
 * Manifestele aplicației nu pot fixa înregistrări, canale de inbox, fluxuri de lucru sau agenți. Twenty utilizează `RECORD`, `AGENT_CHAT_CHANNEL`, `WORKFLOW` și `AGENT` pentru aceste elemente din bara laterală.
 
@@ -62,17 +62,9 @@ Setați `conditionalAvailability` pentru a afișa o intrare numai atunci când o
 
 ```ts
 import {
-  type ConditionalEvaluationNode,
   defineNavigationMenuItem,
   NavigationMenuItemType,
 } from 'twenty-sdk/define';
-
-const desktopOnly: ConditionalEvaluationNode = {
-  type: 'COMPARISON',
-  operator: 'EQUAL',
-  left: { type: 'VARIABLE', path: 'device' },
-  right: { type: 'LITERAL', value: 'DESKTOP' },
-};
 
 export default defineNavigationMenuItem({
   universalIdentifier: 'b6f0c5d2-2f43-4a8e-9a57-1c2d0e7f4b31',
@@ -81,7 +73,7 @@ export default defineNavigationMenuItem({
   position: 1,
   type: NavigationMenuItemType.LINK,
   link: 'https://example.com/reports',
-  conditionalAvailability: desktopOnly,
+  conditionalAvailability: 'device == "DESKTOP"',
 });
 ```
 

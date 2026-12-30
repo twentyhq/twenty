@@ -1,8 +1,5 @@
-import { DashboardFilterOperandSelect } from '@/page-layout/dashboard-filters/components/DashboardFilterOperandSelect';
-import { DashboardFilterDropdownHeader } from '@/page-layout/dashboard-filters/components/DashboardFilterDropdownHeader';
 import { fieldMetadataItemByIdSelector } from '@/object-metadata/states/fieldMetadataItemByIdSelector';
 import { filterSelectableFieldOptions } from '@/object-record/record-field/ui/utils/filterSelectableFieldOptions';
-import { DASHBOARD_SELECT_FILTER_OPERANDS } from '@/page-layout/dashboard-filters/constants/DashboardSelectFilterOperands';
 import { useSetDashboardFilterValue } from '@/page-layout/dashboard-filters/hooks/useSetDashboardFilterValue';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useLingui } from '@lingui/react/macro';
@@ -19,20 +16,18 @@ import { normalizeSearchText } from 'twenty-ui/utilities';
 import {
   type PageLayoutFilter,
   type PageLayoutFilterDefaultValue,
-  ViewFilterOperand,
 } from '~/generated-metadata/graphql';
 
 const NO_VALUE_OPTION_VALUE = '';
 
 type DashboardSelectFilterDropdownContentProps = {
-  selectFilter: Pick<
-    PageLayoutFilter,
-    'id' | 'label' | 'fieldMetadataId' | 'defaultValue'
-  >;
+  selectFilter: Pick<PageLayoutFilter, 'id' | 'label' | 'fieldMetadataId'>;
+  filterValue: PageLayoutFilterDefaultValue;
 };
 
 export const DashboardSelectFilterDropdownContent = ({
   selectFilter,
+  filterValue,
 }: DashboardSelectFilterDropdownContentProps) => {
   const { t } = useLingui();
   const { setDashboardFilterValue } = useSetDashboardFilterValue();
@@ -41,8 +36,6 @@ export const DashboardSelectFilterDropdownContent = ({
       fieldMetadataItemId: selectFilter.fieldMetadataId ?? '',
     });
 
-  const filterValue: PageLayoutFilterDefaultValue =
-    selectFilter.defaultValue ?? { operand: ViewFilterOperand.IS, value: '' };
   const selectedOptionValues =
     arrayOfStringsOrVariablesSchema.safeParse(filterValue.value).data ?? [];
   const [searchFilter, setSearchFilter] = useState('');
@@ -77,13 +70,6 @@ export const DashboardSelectFilterDropdownContent = ({
 
   return (
     <>
-      <DashboardFilterDropdownHeader label={selectFilter.label} />
-      <DashboardFilterOperandSelect
-        filterId={selectFilter.id}
-        operands={DASHBOARD_SELECT_FILTER_OPERANDS}
-        filterValue={filterValue}
-      />
-      <Dropdown.Separator />
       <Dropdown.Search
         autoFocus
         value={searchFilter}

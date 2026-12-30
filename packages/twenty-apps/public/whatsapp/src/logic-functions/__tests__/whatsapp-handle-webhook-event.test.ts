@@ -265,16 +265,27 @@ describe('whatsappHandleWebhookEventHandler', () => {
     });
   });
 
-  it('soft-deletes a deleted message', async () => {
+  it.each([
+    ['a delete event', MESSAGE_DELETE_EVENT],
+    [
+      'an update flagged as deleted',
+      buildMessageUpdateEvent({
+        sender_id: 'me',
+        is_sender: true,
+        is_deleted: true,
+        is_edited: false,
+      }),
+    ],
+  ])('soft-deletes a message deleted through %s', async (_, event) => {
     mocks.query.mockResolvedValue({
       messageChannelMessageAssociations: {
         edges: [{ node: { messageId: 'message-id' } }],
       },
     });
 
-    await expect(
-      whatsappHandleWebhookEventHandler(MESSAGE_DELETE_EVENT),
-    ).resolves.toEqual({ handled: true });
+    await expect(whatsappHandleWebhookEventHandler(event)).resolves.toEqual({
+      handled: true,
+    });
 
     expect(mocks.query).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({

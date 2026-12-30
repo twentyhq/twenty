@@ -650,6 +650,7 @@ const ticketPageLayout: PageLayoutManifest = {
       position: 0,
       icon: 'IconHome',
       layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+      conditionalAvailability: 'isNonEmptyString(currentRecord.title)',
       widgets: [
         {
           universalIdentifier: TICKET_PAGE_FIELDS_WIDGET_ID,
@@ -660,6 +661,8 @@ const ticketPageLayout: PageLayoutManifest = {
             layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
             index: 0,
           },
+          conditionalAvailability:
+            'isDefined(currentRecord.project.id) and (device == "DESKTOP")',
           configuration: {
             configurationType: 'FIELDS',
             viewUniversalIdentifier: OPEN_TICKETS_VIEW_ID,
@@ -767,6 +770,7 @@ const ticketsNavigationItem: NavigationMenuItemManifest = {
   type: NavigationMenuItemType.OBJECT,
   position: 41,
   icon: 'IconTicket',
+  conditionalAvailability: 'permissionFlags.WORKSPACE_MEMBERS',
   parentUniversalIdentifier: TICKETS_NAVIGATION_FOLDER_ID,
   targetObjectUniversalIdentifier: TICKET_OBJECT_ID,
 };
@@ -2278,26 +2282,21 @@ const GENERATE_STEP: AiAgentStepManifest = {
       },
     },
     scope: {
-      objectPermissions: [
-        {
-          objectUniversalIdentifier: AI_TICKET_OBJECT_ID,
-          canReadObjectRecords: true,
-          canUpdateObjectRecords: true,
-        },
-        {
-          objectUniversalIdentifier:
-            STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company,
-          canReadObjectRecords: true,
-        },
-      ],
-      fieldPermissions: [
-        {
-          objectUniversalIdentifier: AI_TICKET_OBJECT_ID,
-          fieldUniversalIdentifier: AI_TICKET_PRIORITY_FIELD_ID,
-          canReadFieldValue: true,
-          canUpdateFieldValue: false,
-        },
-      ],
+      recordsPermissions: {
+        objects: [
+          {
+            objectUniversalIdentifier: AI_TICKET_OBJECT_ID,
+            canReadAllRecords: true,
+            canUpdateAllRecords: true,
+            uneditableFields: [AI_TICKET_PRIORITY_FIELD_ID],
+          },
+          {
+            objectUniversalIdentifier:
+              STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company,
+            canReadAllRecords: true,
+          },
+        ],
+      },
       permissionFlagUniversalIdentifiers: [
         SystemPermissionFlag[PermissionFlagType.SEND_EMAIL_TOOL],
       ],
@@ -2520,12 +2519,14 @@ describe('Application export - agents, skills and AI workflow steps', () => {
           input: {
             ...GENERATE_STEP.input,
             scope: {
-              objectPermissions: [
-                {
-                  objectUniversalIdentifier: UNKNOWN_OBJECT_ID,
-                  canReadObjectRecords: true,
-                },
-              ],
+              recordsPermissions: {
+                objects: [
+                  {
+                    objectUniversalIdentifier: UNKNOWN_OBJECT_ID,
+                    canReadAllRecords: true,
+                  },
+                ],
+              },
             },
           },
         },

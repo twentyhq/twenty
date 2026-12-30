@@ -10,6 +10,7 @@ export const disableAutomaticTriggersOrThrow = async (
 ) => {
   const logicFunctions = manifest.logicFunctions.map((logicFunction) => ({
     ...logicFunction,
+    eventTriggerSettings: null,
     databaseEventTriggerSettings: null,
     cronTriggerSettings: null,
   }));

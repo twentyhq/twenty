@@ -1,7 +1,5 @@
-import { useDashboardFilterOverridesState } from '@/page-layout/dashboard-filters/hooks/useDashboardFilterOverridesState';
-import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
+import { useResetDashboardFilters } from '@/page-layout/dashboard-filters/hooks/useResetDashboardFilters';
 import { useLingui } from '@lingui/react/macro';
-import { isDefined } from 'twenty-shared/utils';
 import { LightButton } from 'twenty-ui/components/input';
 
 type DashboardFiltersResetButtonProps = {
@@ -12,31 +10,16 @@ export const DashboardFiltersResetButton = ({
   filterIds,
 }: DashboardFiltersResetButtonProps) => {
   const { t } = useLingui();
-  const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
-  const [dashboardFilterOverrides, setDashboardFilterOverrides] =
-    useDashboardFilterOverridesState();
+  const { resettableFilterCount, resetDashboardFilters } =
+    useResetDashboardFilters(filterIds);
 
-  const hasOverrides = filterIds.some((filterId) =>
-    isDefined(dashboardFilterOverrides[filterId]),
-  );
-
-  if (isPageLayoutInEditMode || !hasOverrides) {
+  if (resettableFilterCount < 2) {
     return null;
   }
 
-  const handleClick = () => {
-    setDashboardFilterOverrides((overrides) =>
-      Object.fromEntries(
-        Object.entries(overrides).filter(
-          ([filterId]) => !filterIds.includes(filterId),
-        ),
-      ),
-    );
-  };
-
   return (
-    <LightButton emphasis="subtle" onClick={handleClick}>
-      {t`Reset`}
+    <LightButton emphasis="subtle" onClick={resetDashboardFilters}>
+      {t`Reset all`}
     </LightButton>
   );
 };

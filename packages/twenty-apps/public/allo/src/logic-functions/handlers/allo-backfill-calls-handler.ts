@@ -54,7 +54,6 @@ const syncPastCallsOrThrow = async (
     await recordingSyncService.syncRecordingOrThrow({
       call,
       callId: getAlloCallId(call.id),
-      summary: call.summary,
       personName,
     });
     syncedCallCount += 1;
