@@ -2,7 +2,6 @@ import { activityTargetableEntityArrayState } from '@/activities/states/activity
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { type WorkspaceMember } from '@/workspace-member/types/WorkspaceMember';
 
-import { isUpsertingActivityInDBState } from '@/activities/states/isCreatingActivityInDBState';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { type ActivityTargetableObject } from '@/activities/types/ActivityTargetableEntity';
 import { type Note } from '@/activities/types/Note';
@@ -41,10 +40,6 @@ export const useOpenCreateActivityDrawer = ({
 
   const setActivityTargetableEntityArray = useSetAtomState(
     activityTargetableEntityArrayState,
-  );
-
-  const setIsUpsertingActivityInDB = useSetAtomState(
-    isUpsertingActivityInDBState,
   );
 
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
@@ -108,8 +103,6 @@ export const useOpenCreateActivityDrawer = ({
       objectNameSingular: activityObjectNameSingular,
       isNewRecord: true,
     });
-
-    setIsUpsertingActivityInDB(false);
   };
 
   return openCreateActivityDrawer;
