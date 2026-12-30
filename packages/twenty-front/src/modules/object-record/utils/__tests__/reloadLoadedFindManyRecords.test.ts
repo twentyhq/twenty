@@ -79,7 +79,13 @@ const buildApolloClient = ({
   return { apolloClient, requestedLimits };
 };
 
-const writeLoadedPeople = (apolloClient: ApolloClient, recordCount: number) =>
+const writeLoadedPeople = ({
+  apolloClient,
+  recordCount,
+}: {
+  apolloClient: ApolloClient;
+  recordCount: number;
+}) =>
   apolloClient.writeQuery({
     query: FIND_MANY_PEOPLE_QUERY,
     variables: FIND_MANY_PEOPLE_VARIABLES,
@@ -100,7 +106,7 @@ describe('reloadLoadedFindManyRecords', () => {
       onRequest: () => {},
     });
 
-    writeLoadedPeople(apolloClient, 5);
+    writeLoadedPeople({ apolloClient: apolloClient, recordCount: 5 });
 
     await reloadLoadedFindManyRecords({
       apolloClient,
@@ -117,12 +123,15 @@ describe('reloadLoadedFindManyRecords', () => {
     const { apolloClient, requestedLimits } = buildApolloClient({
       onRequest: (requestingApolloClient) => {
         if (requestedLimits.length === 1) {
-          writeLoadedPeople(requestingApolloClient, 4);
+          writeLoadedPeople({
+            apolloClient: requestingApolloClient,
+            recordCount: 4,
+          });
         }
       },
     });
 
-    writeLoadedPeople(apolloClient, 2);
+    writeLoadedPeople({ apolloClient: apolloClient, recordCount: 2 });
 
     await reloadLoadedFindManyRecords({
       apolloClient,
