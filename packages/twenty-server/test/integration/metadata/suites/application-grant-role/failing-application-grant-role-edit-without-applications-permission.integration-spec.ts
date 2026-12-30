@@ -17,7 +17,6 @@ import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/
 import { saveRole } from 'test/integration/metadata/suites/role/utils/save-role.util';
 import { updateOneRole } from 'test/integration/metadata/suites/role/utils/update-one-role.util';
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { type RoleManifest } from 'twenty-shared/application';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
@@ -25,7 +24,6 @@ import {
   type EachTestingContext,
   eachTestingContextFilter,
 } from 'twenty-shared/testing';
-import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { type BaseGraphQLError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -118,12 +116,6 @@ describe('Editing an application grant role without the Applications permission 
   beforeAll(async () => {
     jest.useRealTimers();
 
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
-      value: true,
-      expectToFail: false,
-    });
-
     const applicationId = await installGrantApprovalApplicationVersion({
       version: '1.0.0',
       applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
@@ -175,12 +167,6 @@ describe('Editing an application grant role without the Applications permission 
     await cleanupApplicationAndAppRegistration({
       applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
     });
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
-      value: false,
-      expectToFail: false,
-    });
-
     jest.useFakeTimers();
   });
 

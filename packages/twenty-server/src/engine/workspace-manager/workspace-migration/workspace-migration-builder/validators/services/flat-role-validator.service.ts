@@ -173,7 +173,6 @@ export class FlatRoleValidatorService {
       flatRoleMaps: optimisticFlatRoleMaps,
       flatRoleTargetMaps,
     },
-    additionalCacheDataMaps: { featureFlagsMap },
     buildOptions,
   }: FlatEntityUpdateValidationArgs<
     typeof ALL_METADATA_NAME.role
@@ -216,7 +215,6 @@ export class FlatRoleValidatorService {
       flatRole: fromFlatRole,
       flatRoleMaps: optimisticFlatRoleMaps,
       flatRoleTargetMaps,
-      featureFlagsMap,
       buildOptions,
     });
 

@@ -11,7 +11,6 @@ import {
   saveRoleManifest,
   withObjectRecordsPermissions,
 } from 'test/integration/metadata/suites/application-grant-role/utils/save-application-grant-role.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
 import {
@@ -25,7 +24,6 @@ import {
   TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
 } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
@@ -99,12 +97,6 @@ describe('Application grant role admin edits', () => {
   beforeAll(async () => {
     jest.useRealTimers();
 
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
-      value: true,
-      expectToFail: false,
-    });
-
     applicationId = await installVersion('1.0.0', [read(COMPANY)]);
 
     grantRoleId = (await findApplicationGrantRole({
@@ -122,11 +114,6 @@ describe('Application grant role admin edits', () => {
   });
 
   afterAll(async () => {
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
-      value: false,
-      expectToFail: false,
-    });
     await destroyOneOperation({
       objectMetadataSingularName: 'person',
       recordId: personId,
@@ -233,27 +220,6 @@ describe('Application grant role admin edits', () => {
     const grantRole = await findRoleManifest(grantRoleId);
 
     expect(canRead(grantRole, COMPANY)).toBe(false);
-    expect(canRead(grantRole, OPPORTUNITY)).toBe(true);
-    expect(canRead(grantRole, PERSON)).toBe(true);
-  });
-
-  it('keeps the admin additions on upgrade while the flag is off', async () => {
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
-      value: false,
-      expectToFail: false,
-    });
-
-    await installVersion('4.0.0', [read(OPPORTUNITY)]);
-
-    const grantRole = await findRoleManifest(grantRoleId);
-
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
-      value: true,
-      expectToFail: false,
-    });
-
     expect(canRead(grantRole, OPPORTUNITY)).toBe(true);
     expect(canRead(grantRole, PERSON)).toBe(true);
   });
