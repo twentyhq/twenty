@@ -1,0 +1,19 @@
+import { type Sharing } from '@/object-record/record-sharing/types/Sharing';
+import { type RecordSharePrincipalInput } from '~/generated-metadata/graphql';
+
+export type SharingState<TAccessLevel extends string> = {
+  sharing: Sharing<TAccessLevel> | undefined;
+  loading: boolean;
+  error: Error | undefined;
+  saving: boolean;
+  // Each change resolves to undefined when it failed
+  setPrivate: (isPrivate: boolean) => Promise<unknown>;
+  setShare: (share: {
+    principal: RecordSharePrincipalInput;
+    accessLevel: TAccessLevel;
+  }) => Promise<Sharing<TAccessLevel> | undefined>;
+  removeShare: (share: {
+    principal: RecordSharePrincipalInput;
+  }) => Promise<Sharing<TAccessLevel> | undefined>;
+  refetch: () => Promise<unknown>;
+};

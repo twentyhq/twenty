@@ -499,7 +499,7 @@ msgstr "Una funció lògica requereix un indicador de permís d'una altra aplica
 #. js-lingui-id: X5cJAL
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "A logic function, agent or workflow cannot have more than {MAX_TRIGGERS_PER_TARGET} triggers"
-msgstr ""
+msgstr "Una funció de lògica, un agent o un workflow no pot tenir més de {MAX_TRIGGERS_PER_TARGET} activadors"
 
 #. js-lingui-id: 0sxIdH
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
@@ -527,6 +527,30 @@ msgstr "Un rol d'aplicació del mercat només es pot assignar a agents"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-marketplace-application-role-assignability-errors.util.ts
 msgid "A marketplace application role can only be assigned to agents."
 msgstr "Un rol d'aplicació del mercat només es pot assignar a agents."
+
+#. js-lingui-id: akRaEO
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member confirmed a new email address"
+msgstr ""
+
+#. js-lingui-id: BE+k0u
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member requested an export of the workspace data"
+msgstr ""
+
+#. js-lingui-id: dePRtD
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member signed in or out, or a session was revoked"
+msgstr ""
+
+#. js-lingui-id: gUDzU1
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member's access to server administration changed"
+msgstr ""
 
 #. js-lingui-id: Ty4Tgr
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -657,6 +681,12 @@ msgstr "Un segment de camí conté caràcters no vàlids. Només es permeten car
 msgid "A path segment exceeds the maximum length of 255 characters"
 msgstr "Un segment de camí supera la longitud màxima de 255 caràcters"
 
+#. js-lingui-id: WWA/nx
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A payment for the workspace succeeded"
+msgstr ""
+
 #. js-lingui-id: W6LTzL
 #: src/engine/core-modules/billing/billing.exception.ts
 #: src/engine/core-modules/billing/utils/billing-graphql-api-exception-handler.util.ts
@@ -701,6 +731,42 @@ msgstr "Un esdeveniment de registre només pot supervisar relacions que apunten 
 msgctxt "objectMetadata.description"
 msgid "A record linked to an inbox thread"
 msgstr "Un registre vinculat a un fil de la safata d'entrada"
+
+#. js-lingui-id: mhbBYa
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was created on any object"
+msgstr ""
+
+#. js-lingui-id: /018U9
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was created, or updated when it already existed, on any object"
+msgstr ""
+
+#. js-lingui-id: WE4mCW
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was moved to trash on any object"
+msgstr ""
+
+#. js-lingui-id: gEfyQy
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was permanently deleted on any object"
+msgstr ""
+
+#. js-lingui-id: D2Zg2n
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was restored from trash on any object"
+msgstr ""
+
+#. js-lingui-id: f1KDOH
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was updated on any object"
+msgstr ""
 
 #. js-lingui-id: sieBE7
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
@@ -817,6 +883,12 @@ msgstr "Un filtre de selecció requereix un camp d'origen actiu"
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "A select filter source field must be a select or multi-select field"
 msgstr "Un camp d'origen de filtre de selecció ha de ser un camp de selecció o de selecció múltiple"
+
+#. js-lingui-id: 7QJiM1
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A server variable of an app changed. Its value is never included"
+msgstr ""
 
 #. js-lingui-id: 0o9ZVT
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -1151,6 +1223,12 @@ msgstr "Un visibleItemLimit ha de ser un nombre enter entre {NAVIGATION_MENU_ITE
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A watched field is not on the object of its trigger"
 msgstr "Un camp supervisat no es troba a l'objecte del seu disparador"
+
+#. js-lingui-id: ZKXaSu
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A webhook was called, whether or not the endpoint accepted it"
+msgstr ""
 
 #. js-lingui-id: SMhyGZ
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
@@ -1663,7 +1741,7 @@ msgstr "Una aplicació pot sol·licitar accés als mitjans d'un iframe per a un 
 #. js-lingui-id: iEFNBT
 #: src/engine/core-modules/application/application-manifest/converters/from-resolvable-trigger-manifest-to-universal-flat-trigger.util.ts
 msgid "An application event trigger in this application is invalid."
-msgstr ""
+msgstr "Un activador d'esdeveniment d'aplicació en aquesta aplicació no és vàlid."
 
 #. js-lingui-id: SC8Bk0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -1761,12 +1839,12 @@ msgstr "Una columna addicional no pot mostrar el nom del registre"
 #. js-lingui-id: 6Dfm2B
 #: src/engine/metadata-modules/flat-field-metadata/utils/normalize-icon-default-value-or-throw.util.ts
 msgid "An icon field cannot take an image as its default value."
-msgstr ""
+msgstr "Un camp d'icona no pot tenir una imatge com a valor per defecte."
 
 #. js-lingui-id: FKrjLS
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
 msgid "An icon field holds only one of an icon, an emoji or an image."
-msgstr ""
+msgstr "Un camp d'icona només conté una icona, una emoticona o una imatge."
 
 #. js-lingui-id: P/8dT5
 #: src/engine/metadata-modules/index-metadata/index-field-metadata.exception.ts
@@ -1887,7 +1965,7 @@ msgstr "S'acaba de generar un altre codi de recuperació per a aquest membre. Ac
 #. js-lingui-id: 2dAdgX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-is-unique.util.ts
 msgid "Another route trigger already answers this method and path"
-msgstr ""
+msgstr "Un altre activador de ruta ja respon a aquest mètode i camí"
 
 #. js-lingui-id: wsmbFt
 #. placeholder {0}: flatSettingsMenuItem.position
@@ -1926,7 +2004,7 @@ msgstr "Un altre tipus d'activitat de la línia de temps ja gestiona aquesta acc
 #. js-lingui-id: qWS95f
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-is-unique.util.ts
 msgid "Another trigger already answers this method and path"
-msgstr ""
+msgstr "Un altre activador ja respon a aquest mètode i camí"
 
 #. js-lingui-id: SmSZhy
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
@@ -1966,6 +2044,11 @@ msgstr "Apòstrof i punt"
 msgid "App event trigger connectedAccountId must be a UUID"
 msgstr "L'connectedAccountId del disparador d'esdeveniments de l'aplicació ha de ser un UUID"
 
+#. js-lingui-id: 1lYnF6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "App event trigger references event \"{eventUniversalIdentifier}\", which cannot start a trigger"
+msgstr ""
+
 #. js-lingui-id: m47YpU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "App event trigger references event \"{eventUniversalIdentifier}\", which its application does not declare"
@@ -1980,6 +2063,12 @@ msgstr "El disparador d'esdeveniment d'aplicació fa referència a l'esdevenimen
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "App installed"
 msgstr "Aplicació instal·lada"
+
+#. js-lingui-id: OLCuVi
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "App server variable updated"
+msgstr ""
 
 #. js-lingui-id: 5nw74G
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -4828,7 +4917,7 @@ msgstr "Crea vistes"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create webhooks"
-msgstr ""
+msgstr "Crea webhooks"
 
 #. js-lingui-id: f+tB/R
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5082,6 +5171,18 @@ msgstr "L'element de menú d'ordres personalitzat no es pot restablir als valors
 msgid "Custom connection provider is missing its authorize or callback logic function"
 msgstr "Al proveïdor de connexió personalitzat li falta la funció de lògica authorize o callback"
 
+#. js-lingui-id: g+rCf0
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Custom domain activated"
+msgstr ""
+
+#. js-lingui-id: uEsb3u
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Custom domain deactivated"
+msgstr ""
+
 #. js-lingui-id: 8vxOU0
 #: src/engine/core-modules/workspace/workspace.exception.ts
 msgid "Custom domain not found."
@@ -5175,6 +5276,12 @@ msgstr "Títol del tauler de comandament"
 msgctxt "objectMetadata.labelPlural"
 msgid "Dashboards"
 msgstr "Taulers de comandament"
+
+#. js-lingui-id: JhsYa6
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Data export requested"
+msgstr ""
 
 #. js-lingui-id: lJDD6I
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -5594,7 +5701,7 @@ msgstr "Esborra vistes"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete webhooks"
-msgstr ""
+msgstr "Suprimeix webhooks"
 
 #. js-lingui-id: 78JFFU
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -6033,7 +6140,7 @@ msgstr "Edita les vistes"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit webhooks"
-msgstr ""
+msgstr "Edita webhooks"
 
 #. js-lingui-id: SMfHYb
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -6102,6 +6209,12 @@ msgstr "Posició del registre de la campanya de correu electrònic"
 #. js-lingui-id: LT5dFi
 #: src/engine/core-modules/user/services/user.service.ts
 msgid "Email can only be updated when you belong to a single workspace."
+msgstr ""
+
+#. js-lingui-id: 5k0nlo
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Email changed"
 msgstr ""
 
 #. js-lingui-id: MYgdAv
@@ -7917,7 +8030,7 @@ msgstr "UID d'iCal"
 #. js-lingui-id: CsfZaW
 #: src/engine/metadata-modules/flat-field-metadata/services/flat-field-metadata-type-validator.service.ts
 msgid "Icon fields are not available yet."
-msgstr ""
+msgstr "Els camps d'icona encara no estan disponibles."
 
 #. js-lingui-id: 59damQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -8053,6 +8166,12 @@ msgstr "Usurpa"
 msgctxt "permissionFlag.description"
 msgid "Impersonate workspace users"
 msgstr "Simular usuaris d'espais de treball"
+
+#. js-lingui-id: 3mDlHp
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Impersonation"
+msgstr ""
 
 #. js-lingui-id: jTDnNG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -9219,7 +9338,7 @@ msgstr "Valor no vàlid per al text enriquit."
 #. js-lingui-id: v7a9G/
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
 msgid "Invalid value for the icon field."
-msgstr ""
+msgstr "Valor no vàlid per al camp d'icona."
 
 #. js-lingui-id: ZjemzY
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-uuid-field-or-throw.util.ts
@@ -10244,6 +10363,12 @@ msgctxt "fieldMetadata.label"
 msgid "Member field values"
 msgstr "Valors dels camps dels membres"
 
+#. js-lingui-id: g2P6R/
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Member signed up"
+msgstr ""
+
 #. js-lingui-id: ShvN1D
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -11223,7 +11348,7 @@ msgstr "No hi ha cap domini d’enviament verificat que coincideixi amb aquesta 
 #. js-lingui-id: t3bTBA
 #: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
 msgid "Nobody is set for this workflow to run as."
-msgstr ""
+msgstr "No s'ha establert ningú perquè aquest flux de treball s'executi com a aquesta persona."
 
 #. js-lingui-id: HoTzOf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-validator.service.ts
@@ -11728,7 +11853,7 @@ msgstr "Només un camp que enllaça amb un registre pot utilitzar un camp d'aque
 #. js-lingui-id: weGs8j
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Only a person or an API key can change whether a route requires authentication."
-msgstr ""
+msgstr "Només una persona o una clau d'API pot canviar si una ruta requereix autenticació."
 
 #. js-lingui-id: S/A6ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
@@ -11845,11 +11970,6 @@ msgstr "Només els camps de vista no canònics poden mostrar un camp de registre
 msgid "Only one full-height widget is allowed per tab"
 msgstr "Només es permet un giny d'alçada completa per pestanya"
 
-#. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
-msgid "Only private items can be shared."
-msgstr "Només es poden compartir elements privats."
-
 #. js-lingui-id: z5wmse
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Only the application that owns the target can change its triggers."
@@ -11919,7 +12039,7 @@ msgstr "Obre el xat"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Open inbox channels"
-msgstr ""
+msgstr "Obre els canals de la safata d'entrada"
 
 #. js-lingui-id: +ee5JG
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -12529,6 +12649,12 @@ msgstr "payload ha de contenir una propietat \"path\" no buida"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "Payload must contain a path"
 msgstr "El payload ha de contenir un camí"
+
+#. js-lingui-id: 5wIwTw
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Payment received"
+msgstr ""
 
 #. js-lingui-id: cY5kNG
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -13285,6 +13411,30 @@ msgstr "Destinataris"
 msgid "Reconnect {handle} in Settings to send from it."
 msgstr "Torneu a connectar {handle} a Configuració per enviar-hi."
 
+#. js-lingui-id: 9f/eo3
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record created"
+msgstr ""
+
+#. js-lingui-id: dt1+tA
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record created or updated"
+msgstr ""
+
+#. js-lingui-id: nslbXn
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record deleted"
+msgstr ""
+
+#. js-lingui-id: dOzRAj
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record destroyed"
+msgstr ""
+
 #. js-lingui-id: EESfI5
 #: src/engine/permissions/permissions.exception.ts
 msgid "Record does not satisfy security constraints."
@@ -13306,6 +13456,12 @@ msgstr "Registre no trobat"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Record not found."
 msgstr "Registre no trobat."
+
+#. js-lingui-id: 4T/sGW
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record restored"
+msgstr ""
 
 #. js-lingui-id: 9ZMtCZ
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -13349,6 +13505,12 @@ msgstr "Objectius de registre"
 msgctxt "fieldMetadata.description"
 msgid "Record the chat is attached to"
 msgstr "Registre al qual està adjunt el xat"
+
+#. js-lingui-id: ZYouix
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record updated"
+msgstr ""
 
 #. js-lingui-id: tsYhp1
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -14204,7 +14366,7 @@ msgstr "El camí de la ruta ja existeix."
 #. js-lingui-id: eNYNcl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger forwardedRequestHeaders cannot include credential headers: {headerNames}"
-msgstr ""
+msgstr "L'activador de ruta forwardedRequestHeaders no pot incloure capçaleres de credencials: {headerNames}"
 
 #. js-lingui-id: 0+zYLu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
@@ -14647,13 +14809,13 @@ msgstr "Veure l'historial de versions"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "See views"
-msgstr ""
+msgstr "Mostra les vistes"
 
 #. js-lingui-id: BAwZN3
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "See webhooks"
-msgstr ""
+msgstr "Consulta webhooks"
 
 #. js-lingui-id: gIacCF
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -14825,6 +14987,12 @@ msgstr "Setembre"
 #: src/engine/core-modules/admin-panel/services/admin-panel-server-admin.service.ts
 msgid "Server administrator access changed"
 msgstr "S'ha canviat l'accés d'administrador del servidor"
+
+#. js-lingui-id: PiUsHl
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Server administrator access updated"
+msgstr ""
 
 #. js-lingui-id: uK5uBy
 #: src/engine/core-modules/application/application-key-value/services/application-key-value.service.ts
@@ -15046,6 +15214,12 @@ msgstr "Inicieu la sessió per exportar registres."
 msgid "Sign up is disabled."
 msgstr "El registre està desactivat."
 
+#. js-lingui-id: px9m6M
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Sign-in and sessions"
+msgstr ""
+
 #. js-lingui-id: 4AomZC
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "Single sign-on authentication failed."
@@ -15157,6 +15331,18 @@ msgstr "Alguns dels permisos que has seleccionat no són vàlids. Si us plau, to
 #: src/engine/permissions/role-assignment/role-assignment-write.service.ts
 msgid "Some workspace memberships could not be found. They may no longer have access to this workspace."
 msgstr "No s'han pogut trobar algunes membresies de l'espai de treball. És possible que ja no tinguin accés a aquest espai de treball."
+
+#. js-lingui-id: VY/Z2v
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "Someone created their account"
+msgstr ""
+
+#. js-lingui-id: SV3mMe
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "Someone requested, started or ended the impersonation of a member"
+msgstr ""
 
 #. js-lingui-id: eAMUPx
 #: src/engine/core-modules/onboarding/onboarding.exception.ts
@@ -16243,6 +16429,18 @@ msgstr "El creador del registre"
 msgid "The current record cannot be selected on page layout filters."
 msgstr "El registre actual no es pot seleccionar en els filtres de disseny de pàgina."
 
+#. js-lingui-id: F9xFgx
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "The custom domain of the workspace became active"
+msgstr ""
+
+#. js-lingui-id: v4rA+q
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "The custom domain of the workspace stopped being active"
+msgstr ""
+
 #. js-lingui-id: Jx3FUl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -16273,7 +16471,7 @@ msgstr "No es pot trobar el rol predeterminat d'aquest espai de treball. Si us p
 #. js-lingui-id: iERw4Z
 #: src/engine/metadata-modules/flat-field-metadata/utils/normalize-icon-default-value-or-throw.util.ts
 msgid "The default value of an icon field must set an icon or an emoji."
-msgstr ""
+msgstr "El valor per defecte d'un camp d'icona ha d'establir una icona o una emoticona."
 
 #. js-lingui-id: mkzyoh
 #: src/engine/core-modules/enterprise/enterprise.exception.ts
@@ -16549,7 +16747,7 @@ msgstr "No s'ha trobat la funció de lògica, l'agent o el flux de treball d'un 
 #. js-lingui-id: NdbDwi
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "The logic function, agent or workflow of the trigger was not found."
-msgstr ""
+msgstr "No s'ha trobat la funció de lògica, l'agent o el workflow de l'activador."
 
 #. js-lingui-id: CzflYl
 #: src/engine/api/mcp/exceptions/mcp.exception.ts
@@ -16948,7 +17146,7 @@ msgstr "L'aplicació estàndard de Twenty no pot tenir una entrada d'aplicació 
 #. js-lingui-id: Yg4wFA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "The type and target of a trigger cannot change"
-msgstr ""
+msgstr "El tipus i l'objectiu d'un activador no poden canviar"
 
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -17479,6 +17677,11 @@ msgstr "Aquest endpoint s'ha desplaçat. Fes la crida a {publicFunctionUrl}."
 msgid "This endpoint is no longer available on /s/. Use the dedicated public domain URL instead."
 msgstr "Aquest endpoint ja no està disponible a /s/. Utilitza en canvi l'URL de domini públic dedicada."
 
+#. js-lingui-id: taSO4k
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "This event cannot start a trigger"
+msgstr ""
+
 #. js-lingui-id: jBNDRQ
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 msgid "This export belongs to another session. Please create a new export."
@@ -17889,7 +18092,7 @@ msgstr "Aquesta sol·licitud encara s'està preparant. Torna-ho a provar d'aquí
 #. js-lingui-id: SUUWf5
 #: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
 msgid "This request was already handled."
-msgstr ""
+msgstr "Aquesta sol·licitud ja s'ha gestionat."
 
 #. js-lingui-id: T6c4z3
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
@@ -17955,7 +18158,7 @@ msgstr "Aquesta clau de servidor ja està assignada a un altre espai de treball.
 #. js-lingui-id: 3FXaP8
 #: src/engine/core-modules/workspace/services/workspace.service.ts
 msgid "This setting is not available until the upgrade has completed."
-msgstr ""
+msgstr "Aquesta configuració no està disponible fins que l'actualització s'hagi completat."
 
 #. js-lingui-id: Dd6gl+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-settings-menu-item-validator.service.ts
@@ -18095,7 +18298,7 @@ msgstr "Aquest flux de treball està gestionat per una aplicació i és de nomé
 #. js-lingui-id: Mzz8Eq
 #: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
 msgid "This workflow runs as {name}. You can't publish as {name}."
-msgstr ""
+msgstr "Aquest flux de treball s'executa com a {name}. No pots publicar com a {name}."
 
 #. js-lingui-id: ZyyOUp
 #: src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception.ts
@@ -20145,6 +20348,12 @@ msgstr "Confirmarem l'hora per correu electrònic."
 msgid "We're {companyName}, a company in {industry}. Look at the data I imported and suggest the objects, fields and views we need to run our business. Ask me before creating anything."
 msgstr "Som {companyName}, una empresa del sector {industry}. Mira les dades que he importat i suggereix els objectes, camps i vistes que necessitem per gestionar el nostre negoci. Pregunta'm abans de crear res."
 
+#. js-lingui-id: yseoww
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Webhook delivered"
+msgstr ""
+
 #. js-lingui-id: mnANRQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-webhook-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-webhook-validator.service.ts
@@ -20162,13 +20371,13 @@ msgstr "Webhook no trobat."
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Webhooks"
-msgstr ""
+msgstr "Webhooks"
 
 #. js-lingui-id: HejG7E
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Webhooks"
-msgstr ""
+msgstr "Webhooks"
 
 #. js-lingui-id: VAcXNz
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -20589,7 +20798,7 @@ msgstr "Execucions de Flux de Treball"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Workflow Settings"
-msgstr ""
+msgstr "Configuració del flux de treball"
 
 #. js-lingui-id: dD9Vpa
 #: src/modules/workflow/common/exceptions/workflow-version-step.exception.ts
@@ -21143,7 +21352,7 @@ msgstr "No pots generar un codi de recuperació per a tu mateix. En lloc d'això
 #. js-lingui-id: aqEXEH
 #: src/modules/workflow/workflow-trigger/exceptions/workflow-trigger.exception.ts
 msgid "You can't publish a workflow that runs as someone else."
-msgstr ""
+msgstr "No pots publicar un flux de treball que s'executa com una altra persona."
 
 #. js-lingui-id: 1SQnFB
 #: src/engine/permissions/role-assignment/role-assignment-write.service.ts
@@ -21363,7 +21572,7 @@ msgstr "Heu arribat al nombre màxim de transferències de servidor permeses en 
 #. js-lingui-id: 1y2jzl
 #: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
 msgid "You have too many pending requests. Ask an admin to review them first."
-msgstr ""
+msgstr "Teniu massa sol·licituds pendents. Demaneu primer a un administrador que les revisi."
 
 #. js-lingui-id: GFlHFf
 #: src/modules/blocklist/utils/build-blocklist-mutation-context-or-throw.util.ts

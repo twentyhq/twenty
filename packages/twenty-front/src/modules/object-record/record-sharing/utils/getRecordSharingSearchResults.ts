@@ -4,13 +4,13 @@ import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
 
 import { type CurrentWorkspaceMember } from '@/auth/states/currentWorkspaceMemberState';
 import { type RecordSharingInvitationRecipient } from '@/object-record/record-sharing/types/RecordSharingInvitationRecipient';
+import { type Sharing } from '@/object-record/record-sharing/types/Sharing';
 import { getRecordShareLabel } from '@/object-record/record-sharing/utils/getRecordShareLabel';
 import { isSameRecordSharingInvitationRecipient } from '@/object-record/record-sharing/utils/isSameRecordSharingInvitationRecipient';
 import { type PartialWorkspaceMember } from '@/settings/roles/types/RoleWithPartialMembers';
 import {
   RecordSharePrincipalType,
   RecordShareRowCause,
-  type RecordSharingFieldsFragment,
 } from '~/generated-metadata/graphql';
 import { sortByAscString } from '~/utils/array/sortByAscString';
 
@@ -25,7 +25,7 @@ const hasMatchingSearchValue = ({
     .filter(isDefined)
     .some((value) => value.toLowerCase().includes(normalizedSearch));
 
-export const getRecordSharingSearchResults = ({
+export const getRecordSharingSearchResults = <TAccessLevel extends string>({
   search,
   sharing,
   workspaceMembers,
@@ -35,7 +35,7 @@ export const getRecordSharingSearchResults = ({
   generalAccess,
 }: {
   search: string;
-  sharing: Pick<RecordSharingFieldsFragment, 'shares' | 'roles'> | undefined;
+  sharing: Pick<Sharing<TAccessLevel>, 'shares' | 'roles'> | undefined;
   workspaceMembers: PartialWorkspaceMember[];
   currentWorkspaceMember: CurrentWorkspaceMember | null;
   recipients: RecordSharingInvitationRecipient[];

@@ -45,10 +45,8 @@ export const buildObjectEventEnvelope = <T extends TrackEventName>(
     table: 'objectEvent',
     row: {
       ...contextFields,
-      ...makeTrackEvent(
-        event,
-        restProperties as unknown as TrackEventProperties<T>,
-      ),
+      ...makeTrackEvent(event, properties),
+      properties: restProperties,
       recordId,
       objectMetadataId,
       isCustom,

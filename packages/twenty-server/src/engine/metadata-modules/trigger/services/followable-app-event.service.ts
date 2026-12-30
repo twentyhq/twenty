@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 
-import { getEventSchemaConnectionPropertyName } from 'twenty-shared/application';
+import {
+  getEventSchemaConnectionPropertyName,
+  TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+} from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { findActiveFlatApplicationById } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-id.util';
@@ -31,9 +34,14 @@ export class FollowableAppEventService {
       ]);
     const reachableFlatEventMetadatas =
       await this.applicationAccessService.filterReachable({
-        items: Object.values(
-          flatEventMetadataMaps.byUniversalIdentifier,
-        ).filter(isDefined),
+        // Twenty's own events are not dispatched to triggers yet
+        items: Object.values(flatEventMetadataMaps.byUniversalIdentifier)
+          .filter(isDefined)
+          .filter(
+            ({ applicationUniversalIdentifier }) =>
+              applicationUniversalIdentifier !==
+              TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+          ),
         authContext,
         callingApplication,
         operation: 'read',

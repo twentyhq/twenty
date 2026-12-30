@@ -27,6 +27,7 @@ type Agent {
   avatarColor: String
   avatarFace: String
   avatarShape: String
+  callerPermissions: AgentCallerPermissions!
   createdAt: DateTime!
   description: String
   icon: String
@@ -44,6 +45,13 @@ type Agent {
   roleId: UUID
   universalIdentifier: UUID!
   updatedAt: DateTime!
+}
+
+type AgentCallerPermissions {
+  canDelete: Boolean!
+  canRun: Boolean!
+  canShare: Boolean!
+  canUpdate: Boolean!
 }
 
 type AgentChatChannel {
@@ -2602,6 +2610,7 @@ enum EngineComponentKey {
   SEND_MESSAGE_CAMPAIGN
   SEND_MESSAGE_CAMPAIGN_TEST
   SHARE_RECORD
+  SHARE_WORKFLOW
   SNOOZE_AI_CHAT
   STOP_WORKFLOW_RUN
   SUBSCRIBE_TO_AI_CHAT
@@ -2785,6 +2794,7 @@ enum FeatureFlagKey {
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED
   IS_DASHBOARD_FILTERS_ENABLED
   IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED
+  IS_EVENT_TYPES_ENABLED
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED
   IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED
   IS_INTERNAL_IMPORT_COLUMN_ENABLED
@@ -3838,7 +3848,13 @@ type MetadataShareDTO {
 }
 
 type MetadataSharingDTO {
+  roles: [MetadataSharingRoleDTO!]!
   shares: [MetadataShareDTO!]!
+}
+
+type MetadataSharingRoleDTO {
+  id: UUID!
+  label: String!
 }
 
 type MetadataTranslation {
@@ -5734,6 +5750,7 @@ input ShareableMetadataInput {
 }
 
 enum ShareableMetadataName {
+  AGENT
   WORKFLOW
 }
 
