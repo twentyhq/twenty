@@ -181,13 +181,11 @@ describe('ConversationTriggerRunnerService', () => {
   it('should keep a trigger without posting while its member is suspended', async () => {
     const { service, queueMemberMessage, deleteConversationTriggers } =
       buildService({
-        resolveAuthorizedConversation: jest
-          .fn()
-          .mockRejectedValue(
-            new MemberSuspendedException({
-              code: AuthExceptionCode.UNAUTHENTICATED,
-            }),
-          ),
+        resolveAuthorizedConversation: jest.fn().mockRejectedValue(
+          new MemberSuspendedException({
+            code: AuthExceptionCode.UNAUTHENTICATED,
+          }),
+        ),
       });
 
     await service.run(JOB);
