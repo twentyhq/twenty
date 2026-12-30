@@ -9,7 +9,6 @@ describe('buildMetadataSharing', () => {
   it('should list the owner before the people they shared with', () => {
     const { shares } = buildMetadataSharing({
       metadataSharing: {
-        __typename: 'MetadataSharingDTO',
         roles: [],
         shares: [
           {
