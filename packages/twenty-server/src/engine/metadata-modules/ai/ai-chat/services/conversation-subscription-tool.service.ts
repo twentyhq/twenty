@@ -246,9 +246,11 @@ export class ConversationSubscriptionToolService {
         execute: () =>
           reportFailure(LIST_APP_EVENTS_TOOL_NAME, async () => {
             const followableAppEvents =
-              await this.followableAppEventService.findFollowableAppEvents(
+              await this.followableAppEventService.findFollowableAppEvents({
+                workspaceId: authContext.workspace.id,
                 authContext,
-              );
+                callingApplication: authContext.application,
+              });
 
             return {
               success: true,

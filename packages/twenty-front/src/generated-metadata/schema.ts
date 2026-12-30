@@ -63,7 +63,6 @@ export type Agent = {
   prompt: Scalars['String']['output'];
   responseFormat?: Maybe<Scalars['JSON']['output']>;
   roleId?: Maybe<Scalars['UUID']['output']>;
-  triggers: Array<Scalars['JSON']['output']>;
   universalIdentifier: Scalars['UUID']['output'];
   updatedAt: Scalars['DateTime']['output'];
 };
@@ -1970,7 +1969,6 @@ export type CreateAgentInput = {
   prompt: Scalars['String']['input'];
   responseFormat?: InputMaybe<Scalars['JSON']['input']>;
   roleId?: InputMaybe<Scalars['UUID']['input']>;
-  triggers?: InputMaybe<Array<Scalars['JSON']['input']>>;
 };
 
 export type CreateApiKeyInput = {
@@ -2129,10 +2127,7 @@ export type CreateIndexInput = {
 };
 
 export type CreateLogicFunctionFromSourceInput = {
-  cronTriggerSettings?: InputMaybe<Scalars['JSON']['input']>;
-  databaseEventTriggerSettings?: InputMaybe<Scalars['JSON']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
-  httpRouteTriggerSettings?: InputMaybe<Scalars['JSON']['input']>;
   id?: InputMaybe<Scalars['UUID']['input']>;
   name: Scalars['String']['input'];
   serverRouteTriggerSettings?: InputMaybe<Scalars['JSON']['input']>;
@@ -2271,6 +2266,15 @@ export type CreateSkillInput = {
   id?: InputMaybe<Scalars['UUID']['input']>;
   label: Scalars['String']['input'];
   name: Scalars['String']['input'];
+};
+
+export type CreateTriggerInput = {
+  agentId?: InputMaybe<Scalars['UUID']['input']>;
+  isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  logicFunctionId?: InputMaybe<Scalars['UUID']['input']>;
+  settings: Scalars['JSON']['input'];
+  targetSettings?: InputMaybe<Scalars['JSON']['input']>;
+  type: TriggerType;
 };
 
 export type CreateUnsubscribeTopicInput = {
@@ -2462,6 +2466,10 @@ export type DeleteSso = {
 
 export type DeleteSsoInput = {
   identityProviderId: Scalars['UUID']['input'];
+};
+
+export type DeleteTriggerInput = {
+  id: Scalars['UUID']['input'];
 };
 
 export type DeleteTwoFactorAuthenticationMethod = {
@@ -2725,6 +2733,7 @@ export enum EngineComponentKey {
   SEE_DELETED_RECORDS = 'SEE_DELETED_RECORDS',
   SEE_RUNS_WORKFLOW = 'SEE_RUNS_WORKFLOW',
   SEE_RUNS_WORKFLOW_VERSION = 'SEE_RUNS_WORKFLOW_VERSION',
+  SEE_SETTINGS_WORKFLOW = 'SEE_SETTINGS_WORKFLOW',
   SEE_VERSIONS_WORKFLOW = 'SEE_VERSIONS_WORKFLOW',
   SEE_VERSIONS_WORKFLOW_VERSION = 'SEE_VERSIONS_WORKFLOW_VERSION',
   SEE_WORKFLOW_WORKFLOW_RUN = 'SEE_WORKFLOW_WORKFLOW_RUN',
@@ -2926,7 +2935,6 @@ export enum FeatureFlagKey {
   IS_DASHBOARD_FILTERS_ENABLED = 'IS_DASHBOARD_FILTERS_ENABLED',
   IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED = 'IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED',
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED = 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED',
-  IS_FUNCTIONS_PAGE_ENABLED = 'IS_FUNCTIONS_PAGE_ENABLED',
   IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED = 'IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED',
   IS_INTERNAL_IMPORT_COLUMN_ENABLED = 'IS_INTERNAL_IMPORT_COLUMN_ENABLED',
   IS_MCP_APPS_ENABLED = 'IS_MCP_APPS_ENABLED',
@@ -3032,6 +3040,7 @@ export enum FieldMetadataType {
   EMAILS = 'EMAILS',
   FILES = 'FILES',
   FULL_NAME = 'FULL_NAME',
+  ICON = 'ICON',
   LINKS = 'LINKS',
   MORPH_RELATION = 'MORPH_RELATION',
   MULTI_SELECT = 'MULTI_SELECT',
@@ -3653,12 +3662,9 @@ export type LogicFunction = {
   applicationId?: Maybe<Scalars['UUID']['output']>;
   canRunOnDemand?: Maybe<Scalars['Boolean']['output']>;
   createdAt: Scalars['DateTime']['output'];
-  cronTriggerSettings?: Maybe<Scalars['JSON']['output']>;
-  databaseEventTriggerSettings?: Maybe<Scalars['JSON']['output']>;
   description?: Maybe<Scalars['String']['output']>;
   executionMode: LogicFunctionExecutionMode;
   handlerName: Scalars['String']['output'];
-  httpRouteTriggerSettings?: Maybe<Scalars['JSON']['output']>;
   id: Scalars['UUID']['output'];
   name: Scalars['String']['output'];
   runtime: Scalars['String']['output'];
@@ -3666,6 +3672,7 @@ export type LogicFunction = {
   sourceHandlerPath: Scalars['String']['output'];
   timeoutSeconds: Scalars['Float']['output'];
   toolTriggerSettings?: Maybe<Scalars['JSON']['output']>;
+  triggerTypes: Array<TriggerType>;
   universalIdentifier?: Maybe<Scalars['UUID']['output']>;
   updatedAt: Scalars['DateTime']['output'];
   workflowActionTriggerSettings?: Maybe<Scalars['JSON']['output']>;
@@ -4116,6 +4123,7 @@ export enum ModelFamily {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  acceptOAuthClientInstallRequest: Scalars['Boolean']['output'];
   activateSkill: Skill;
   activateWorkspace: Workspace;
   addAgentChatMessageReaction: Array<AgentMessageReactionSummary>;
@@ -4186,6 +4194,7 @@ export type Mutation = {
   createSAMLIdentityProvider: SetupSso;
   createSkill: Skill;
   createSubscriptionPaymentIntent: BillingPaymentIntent;
+  createTrigger: Trigger;
   createUnsubscribeTopic: UnsubscribeTopic;
   createUsageLimit: UsageLimit;
   createValidationRule: ValidationRule;
@@ -4198,6 +4207,7 @@ export type Mutation = {
   createViewSort: ViewSort;
   createWebhook: Webhook;
   deactivateSkill: Skill;
+  declineOAuthClientInstallRequest: Scalars['Boolean']['output'];
   deleteAgentChatChannel: Scalars['Boolean']['output'];
   deleteAppKeyValue: Scalars['Boolean']['output'];
   deleteAppMessageChannel: MessageChannel;
@@ -4226,6 +4236,7 @@ export type Mutation = {
   deleteRelatedRecordPath: RelatedRecordPath;
   deleteSSOIdentityProvider: DeleteSso;
   deleteSkill: Skill;
+  deleteTrigger: Trigger;
   deleteTwoFactorAuthenticationMethod: DeleteTwoFactorAuthenticationMethod;
   deleteUnsubscribeTopic: Scalars['Boolean']['output'];
   deleteUsageLimit: Scalars['Boolean']['output'];
@@ -4306,6 +4317,7 @@ export type Mutation = {
   /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
   reopenAgentChatThreadInChannel: Scalars['Boolean']['output'];
   reportAppConnectionAuthFailure: Scalars['Boolean']['output'];
+  requestOAuthClientInstall: OAuthClientInstallRequestStatus;
   resendEmailVerificationToken: ResendEmailVerificationToken;
   resendWorkspaceInvitation: SendInvitations;
   resetAiChatAssistantProfile: AiChatAssistantProfile;
@@ -4418,6 +4430,7 @@ export type Mutation = {
   updateSkill: Skill;
   updateTabPresence: Scalars['Boolean']['output'];
   updateTimelineActivityType: TimelineActivityType;
+  updateTrigger: Trigger;
   updateUnsubscribeTopic: UnsubscribeTopic;
   updateUsageLimit: UsageLimit;
   updateUserCreditsFallback: BillingCustomer;
@@ -4460,6 +4473,11 @@ export type Mutation = {
   verifyEmailAndGetWorkspaceAgnosticToken: AvailableWorkspacesAndAccessTokens;
   verifyEmailingDomain: EmailingDomain;
   verifyTwoFactorAuthenticationMethodForAuthenticatedUser: VerifyTwoFactorAuthenticationMethod;
+};
+
+
+export type MutationAcceptOAuthClientInstallRequestArgs = {
+  id: Scalars['UUID']['input'];
 };
 
 
@@ -4817,6 +4835,11 @@ export type MutationCreateSubscriptionPaymentIntentArgs = {
 };
 
 
+export type MutationCreateTriggerArgs = {
+  input: CreateTriggerInput;
+};
+
+
 export type MutationCreateUnsubscribeTopicArgs = {
   input: CreateUnsubscribeTopicInput;
 };
@@ -4873,6 +4896,11 @@ export type MutationCreateWebhookArgs = {
 
 
 export type MutationDeactivateSkillArgs = {
+  id: Scalars['UUID']['input'];
+};
+
+
+export type MutationDeclineOAuthClientInstallRequestArgs = {
   id: Scalars['UUID']['input'];
 };
 
@@ -5012,6 +5040,11 @@ export type MutationDeleteSsoIdentityProviderArgs = {
 
 export type MutationDeleteSkillArgs = {
   id: Scalars['UUID']['input'];
+};
+
+
+export type MutationDeleteTriggerArgs = {
+  input: DeleteTriggerInput;
 };
 
 
@@ -5367,6 +5400,11 @@ export type MutationReopenAgentChatThreadInChannelArgs = {
 
 export type MutationReportAppConnectionAuthFailureArgs = {
   input: ReportAppConnectionAuthFailureInput;
+};
+
+
+export type MutationRequestOAuthClientInstallArgs = {
+  clientId: Scalars['String']['input'];
 };
 
 
@@ -5942,6 +5980,11 @@ export type MutationUpdateTimelineActivityTypeArgs = {
 };
 
 
+export type MutationUpdateTriggerArgs = {
+  input: UpdateTriggerInput;
+};
+
+
 export type MutationUpdateUnsubscribeTopicArgs = {
   input: UpdateUnsubscribeTopicInput;
 };
@@ -6196,6 +6239,21 @@ export type NotesConfiguration = {
   __typename?: 'NotesConfiguration';
   configurationType: WidgetConfigurationType;
 };
+
+export type OAuthClientInstallRequest = {
+  __typename?: 'OAuthClientInstallRequest';
+  applicationRegistration: PublicApplicationRegistration;
+  id: Scalars['UUID']['output'];
+  redirectUris: Array<Scalars['String']['output']>;
+  userId: Scalars['UUID']['output'];
+};
+
+export enum OAuthClientInstallRequestStatus {
+  CAN_REQUEST = 'CAN_REQUEST',
+  DECLINED = 'DECLINED',
+  NOT_NEEDED = 'NOT_NEEDED',
+  PENDING = 'PENDING'
+}
 
 export type Object = {
   __typename?: 'Object';
@@ -6965,10 +7023,12 @@ export type Query = {
   myUserApplicationVariables: Array<WorkspaceMemberApplicationVariables>;
   navigationMenuItem?: Maybe<NavigationMenuItem>;
   navigationMenuItems: Array<NavigationMenuItem>;
+  oAuthClientInstallRequestStatus: OAuthClientInstallRequestStatus;
   object: Object;
   objectRecordCounts: Array<ObjectRecordCount>;
   objects: ObjectConnection;
   onlineWorkspaceMemberIds: Array<Scalars['UUID']['output']>;
+  pendingOAuthClientInstallRequests: Array<OAuthClientInstallRequest>;
   pieChartData: PieChartData;
   previewMessageCampaignAudience: CampaignAudiencePreviewDto;
   previewMessageCampaignSend: PreviewMessageCampaignSendOutputDto;
@@ -6981,6 +7041,8 @@ export type Query = {
   skill?: Maybe<Skill>;
   skills: Array<Skill>;
   timelineActivityTypes: Array<TimelineActivityType>;
+  /** The triggers of one logic function, agent or workflow: pass exactly one id */
+  triggers: Array<Trigger>;
   twoFactorAuthenticationBackupCodeStatus: TwoFactorAuthenticationBackupCodeStatus;
   twoFactorAuthenticationRecoveryStatus: TwoFactorAuthenticationRecoveryStatus;
   unsubscribeTopics: Array<UnsubscribeTopic>;
@@ -7514,6 +7576,11 @@ export type QueryNavigationMenuItemArgs = {
 };
 
 
+export type QueryOAuthClientInstallRequestStatusArgs = {
+  clientId: Scalars['String']['input'];
+};
+
+
 export type QueryObjectArgs = {
   id: Scalars['UUID']['input'];
 };
@@ -7557,6 +7624,13 @@ export type QueryRecordSharingArgs = {
 
 export type QuerySkillArgs = {
   id: Scalars['UUID']['input'];
+};
+
+
+export type QueryTriggersArgs = {
+  agentId?: InputMaybe<Scalars['UUID']['input']>;
+  logicFunctionId?: InputMaybe<Scalars['UUID']['input']>;
+  workflowId?: InputMaybe<Scalars['UUID']['input']>;
 };
 
 
@@ -8449,6 +8523,23 @@ export type TransientToken = {
   transientToken: AuthToken;
 };
 
+export type Trigger = {
+  __typename?: 'Trigger';
+  agentId?: Maybe<Scalars['UUID']['output']>;
+  applicationId: Scalars['UUID']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['UUID']['output'];
+  isActive: Scalars['Boolean']['output'];
+  logicFunctionId?: Maybe<Scalars['UUID']['output']>;
+  settings: TriggerSettings;
+  /** How the target runs: instructions and conversation for an agent, null otherwise */
+  targetSettings?: Maybe<Scalars['JSON']['output']>;
+  type: TriggerType;
+  universalIdentifier: Scalars['UUID']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+  workflowId?: Maybe<Scalars['UUID']['output']>;
+};
+
 export type TriggerAddPeopleToMessageListJobInput = {
   messageListId: Scalars['UUID']['input'];
   personFilter: Scalars['JSON']['input'];
@@ -8457,6 +8548,30 @@ export type TriggerAddPeopleToMessageListJobInput = {
 export type TriggerAddPeopleToMessageListJobResult = {
   __typename?: 'TriggerAddPeopleToMessageListJobResult';
   jobId: Scalars['String']['output'];
+};
+
+export type TriggerAppEventSettings = {
+  __typename?: 'TriggerAppEventSettings';
+  condition?: Maybe<Scalars['String']['output']>;
+  connectedAccountId?: Maybe<Scalars['UUID']['output']>;
+  eventUniversalIdentifier: Scalars['UUID']['output'];
+};
+
+export type TriggerCronSettings = {
+  __typename?: 'TriggerCronSettings';
+  pattern: Scalars['String']['output'];
+  spreadMs?: Maybe<Scalars['Float']['output']>;
+};
+
+export type TriggerDatabaseEventSettings = {
+  __typename?: 'TriggerDatabaseEventSettings';
+  /** Null for a trigger that listens to every action */
+  action?: Maybe<Scalars['String']['output']>;
+  batchMode?: Maybe<Scalars['Boolean']['output']>;
+  condition?: Maybe<Scalars['String']['output']>;
+  /** Null for a trigger that listens to every object */
+  objectMetadataId?: Maybe<Scalars['UUID']['output']>;
+  watchedFieldMetadataIds?: Maybe<Array<Scalars['UUID']['output']>>;
 };
 
 export type TriggerInstallApplicationInput = {
@@ -8476,6 +8591,24 @@ export type TriggerInstallApplicationResult = {
   __typename?: 'TriggerInstallApplicationResult';
   jobId: Scalars['String']['output'];
 };
+
+export type TriggerRouteSettings = {
+  __typename?: 'TriggerRouteSettings';
+  forwardedRequestHeaders?: Maybe<Array<Scalars['String']['output']>>;
+  httpMethods: Array<Scalars['String']['output']>;
+  isAuthRequired: Scalars['Boolean']['output'];
+  /** Null for a workflow, which is called at its own address */
+  path?: Maybe<Scalars['String']['output']>;
+};
+
+export type TriggerSettings = TriggerAppEventSettings | TriggerCronSettings | TriggerDatabaseEventSettings | TriggerRouteSettings;
+
+export enum TriggerType {
+  APP_EVENT = 'APP_EVENT',
+  CRON = 'CRON',
+  DATABASE_EVENT = 'DATABASE_EVENT',
+  ROUTE = 'ROUTE'
+}
 
 export type TriggerUninstallApplicationInput = {
   universalIdentifier: Scalars['String']['input'];
@@ -8604,7 +8737,6 @@ export type UpdateAgentInput = {
   prompt?: InputMaybe<Scalars['String']['input']>;
   responseFormat?: InputMaybe<Scalars['JSON']['input']>;
   roleId?: InputMaybe<Scalars['UUID']['input']>;
-  triggers?: InputMaybe<Array<Scalars['JSON']['input']>>;
 };
 
 export type UpdateApiKeyInput = {
@@ -8756,11 +8888,8 @@ export type UpdateLogicFunctionFromSourceInput = {
 };
 
 export type UpdateLogicFunctionFromSourceInputUpdates = {
-  cronTriggerSettings?: InputMaybe<Scalars['JSON']['input']>;
-  databaseEventTriggerSettings?: InputMaybe<Scalars['JSON']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   handlerName?: InputMaybe<Scalars['String']['input']>;
-  httpRouteTriggerSettings?: InputMaybe<Scalars['JSON']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   sourceHandlerCode?: InputMaybe<Scalars['String']['input']>;
   sourceHandlerPath?: InputMaybe<Scalars['String']['input']>;
@@ -8990,6 +9119,19 @@ export type UpdateTimelineActivityTypeInput = {
   translations?: InputMaybe<Array<MetadataTranslationOverrideInput>>;
 };
 
+export type UpdateTriggerInput = {
+  id: Scalars['UUID']['input'];
+  update: UpdateTriggerInputUpdates;
+};
+
+export type UpdateTriggerInputUpdates = {
+  isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  /** Replaces the settings of the trigger */
+  settings?: InputMaybe<Scalars['JSON']['input']>;
+  /** Replaces how the target runs */
+  targetSettings?: InputMaybe<Scalars['JSON']['input']>;
+};
+
 export type UpdateUnsubscribeTopicInput = {
   description?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['String']['input'];
@@ -9180,6 +9322,7 @@ export type UpdateWorkspaceInput = {
   isInternalMessagesImportEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   isMicrosoftAuthBypassEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   isMicrosoftAuthEnabled?: InputMaybe<Scalars['Boolean']['input']>;
+  isOAuthClientInstallRestricted?: InputMaybe<Scalars['Boolean']['input']>;
   isPasswordAuthBypassEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   isPasswordAuthEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   isPublicInviteLinkEnabled?: InputMaybe<Scalars['Boolean']['input']>;
@@ -10077,6 +10220,7 @@ export type Workspace = {
   isInternalMessagesImportEnabled: Scalars['Boolean']['output'];
   isMicrosoftAuthBypassEnabled: Scalars['Boolean']['output'];
   isMicrosoftAuthEnabled: Scalars['Boolean']['output'];
+  isOAuthClientInstallRestricted?: Maybe<Scalars['Boolean']['output']>;
   isPasswordAuthBypassEnabled: Scalars['Boolean']['output'];
   isPasswordAuthEnabled: Scalars['Boolean']['output'];
   isPublicInviteLinkEnabled: Scalars['Boolean']['output'];

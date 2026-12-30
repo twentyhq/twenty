@@ -1,10 +1,12 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
+import { isDefined } from 'twenty-shared/utils';
 import { MainButton } from 'twenty-ui/components/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 type AuthorizeActionButtonsProps = {
-  onAuthorize: () => void;
+  onAuthorize?: () => void;
+  authorizeLabel?: string;
   onCancel: () => void;
   isLoading?: boolean;
 };
@@ -12,16 +14,15 @@ type AuthorizeActionButtonsProps = {
 const StyledButtonContainer = styled.div`
   display: grid;
   gap: ${themeCssVariables.spacing[3]};
-  grid-template-columns: repeat(
-    2,
-    minmax(${themeCssVariables.spacing[0]}, 1fr)
-  );
+  grid-auto-columns: minmax(${themeCssVariables.spacing[0]}, 1fr);
+  grid-auto-flow: column;
   margin-top: ${themeCssVariables.spacing[8]};
   width: 100%;
 `;
 
 export const AuthorizeActionButtons = ({
   onAuthorize,
+  authorizeLabel,
   onCancel,
   isLoading,
 }: AuthorizeActionButtonsProps) => {
@@ -35,15 +36,19 @@ export const AuthorizeActionButtons = ({
         fullWidth
         disabled={isLoading}
         variant="outline"
-      >{t`Cancel`}</MainButton>
-      <MainButton
-        elevated={false}
-        onClick={onAuthorize}
-        disabled={isLoading}
-        fullWidth
       >
-        {isLoading ? t`Authorizing...` : t`Authorize`}
+        {isDefined(onAuthorize) ? t`Cancel` : t`Close`}
       </MainButton>
+      {isDefined(onAuthorize) && (
+        <MainButton
+          elevated={false}
+          onClick={onAuthorize}
+          disabled={isLoading}
+          fullWidth
+        >
+          {authorizeLabel ?? (isLoading ? t`Authorizing...` : t`Authorize`)}
+        </MainButton>
+      )}
     </StyledButtonContainer>
   );
 };

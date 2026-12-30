@@ -3,6 +3,7 @@ import { type EventTriggerManifestSettings } from '@/application/eventTriggerMan
 import { type ServerRouteTriggerSettings } from '@/application/serverRouteTriggerSettingsType';
 import { type SyncableEntityOptions } from '@/application/syncableEntityOptionsType';
 import { type ToolTriggerSettings } from '@/application/toolTriggerSettingsType';
+import { type LogicFunctionTriggerManifest } from '@/application/triggerManifestType';
 import { type WorkflowActionTriggerSettings } from '@/application/workflowActionTriggerSettingsType';
 import { type HTTPMethod, type StoredExpressionTree } from '@/types';
 
@@ -14,10 +15,14 @@ export type LogicFunctionManifest = SyncableEntityOptions & {
   jobFailureHandlerName?: string;
   // every flag must be granted to the caller's role; system flags or flags of the same application
   requiredPermissionFlagUniversalIdentifiers?: string[];
+  triggers?: LogicFunctionTriggerManifest[];
+  /** @deprecated Use `triggers` instead. */
   cronTriggerSettings?: CronTriggerSettings;
+  /** @deprecated Use `triggers` instead. */
   eventTriggerSettings?: EventTriggerManifestSettings;
-  /** @deprecated Use `eventTriggerSettings` instead. */
+  /** @deprecated Use `triggers` instead. */
   databaseEventTriggerSettings?: DatabaseEventTriggerSettings;
+  /** @deprecated Use `triggers` instead. */
   httpRouteTriggerSettings?: HttpRouteTriggerSettings;
   serverRouteTriggerSettings?: ServerRouteTriggerSettings;
   toolTriggerSettings?: ToolTriggerSettings;

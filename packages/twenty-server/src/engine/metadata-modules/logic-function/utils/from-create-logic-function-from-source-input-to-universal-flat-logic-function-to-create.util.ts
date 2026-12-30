@@ -1,6 +1,7 @@
 import { trimAndRemoveDuplicatedWhitespacesFromObjectStringProperties } from 'twenty-shared/utils';
 import { v4, v7 } from 'uuid';
 
+import { LEGACY_LOGIC_FUNCTION_TRIGGER_SETTINGS } from 'src/engine/metadata-modules/logic-function/constants/legacy-logic-function-trigger-settings.constant';
 import { LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { type CreateLogicFunctionFromSourceInput } from 'src/engine/metadata-modules/logic-function/dtos/create-logic-function-from-source.input';
 import { type UniversalFlatLogicFunction } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-logic-function.type';
@@ -49,12 +50,7 @@ export const fromCreateLogicFunctionFromSourceInputToUniversalFlatLogicFunctionT
       handlerName,
       sourceHandlerPath,
       builtHandlerPath,
-      cronTriggerSettings:
-        createLogicFunctionFromSourceInput.cronTriggerSettings ?? null,
-      databaseEventTriggerSettings:
-        createLogicFunctionFromSourceInput.databaseEventTriggerSettings ?? null,
-      httpRouteTriggerSettings:
-        createLogicFunctionFromSourceInput.httpRouteTriggerSettings ?? null,
+      ...LEGACY_LOGIC_FUNCTION_TRIGGER_SETTINGS,
       serverRouteTriggerSettings:
         createLogicFunctionFromSourceInput.serverRouteTriggerSettings ?? null,
       toolTriggerSettings:
@@ -62,7 +58,6 @@ export const fromCreateLogicFunctionFromSourceInputToUniversalFlatLogicFunctionT
       workflowActionTriggerSettings:
         createLogicFunctionFromSourceInput.workflowActionTriggerSettings ??
         null,
-      appEventTriggerSettings: null,
       createdAt: now,
       updatedAt: now,
       deletedAt: null,

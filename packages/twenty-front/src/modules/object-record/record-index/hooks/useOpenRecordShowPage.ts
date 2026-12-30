@@ -6,6 +6,7 @@ import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/st
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { type RecordShowPageDestination } from '@/object-record/record-index/types/RecordShowPageDestination';
 import { getRecordShowPagePath } from '@/object-record/record-index/utils/getRecordShowPagePath';
+import { keepActiveTabWhenReplacingSecondPaneRecord } from '@/object-record/record-index/utils/keepActiveTabWhenReplacingSecondPaneRecord';
 import { resolveOpenRecordIn } from '@/object-record/record-index/utils/resolveOpenRecordIn';
 import { shouldOpenRecordInSecondPane } from '@/object-record/record-index/utils/shouldOpenRecordInSecondPane';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
@@ -49,6 +50,8 @@ export const useOpenRecordShowPage = () => {
         isMobile,
       });
 
+      const isInSplitView = store.get(isSplitViewOpenSelector.atom);
+
       if (
         isDefined(pane) &&
         shouldOpenRecordInSecondPane({
@@ -56,7 +59,7 @@ export const useOpenRecordShowPage = () => {
           isLayoutCustomizationModeEnabled: store.get(
             isLayoutCustomizationModeEnabledState.atom,
           ),
-          isInSplitView: store.get(isSplitViewOpenSelector.atom),
+          isInSplitView,
           pageType: store.get(
             contextStoreCurrentPageTypeComponentState.atomFamily({
               instanceId: contextStoreInstanceId,
@@ -67,6 +70,14 @@ export const useOpenRecordShowPage = () => {
         pane.openInSecondPane({ to: recordShowPagePath, options });
 
         return;
+      }
+
+      if (isDefined(pane) && isInSplitView) {
+        keepActiveTabWhenReplacingSecondPaneRecord({
+          secondPaneLocation: pane.getLocation('second'),
+          destinationPath: recordShowPagePath,
+          store,
+        });
       }
 
       assertIsDefinedOrThrow(appNavigator);

@@ -41,10 +41,10 @@ jest.mock(
 );
 
 jest.mock(
-  '@/object-core/workflows/hooks/useOpenCoreWorkflowFiltersSidePanel',
+  '@/object-core/filters/hooks/useOpenCoreObjectFiltersSidePanel',
   () => ({
-    useOpenCoreWorkflowFiltersSidePanel: () => ({
-      openCoreWorkflowFiltersSidePanel: jest.fn(),
+    useOpenCoreObjectFiltersSidePanel: () => ({
+      openCoreObjectFiltersSidePanel: jest.fn(),
     }),
   }),
 );

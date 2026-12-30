@@ -6,6 +6,7 @@ describe('buildWidgetVisibilityContext', () => {
     const result = buildWidgetVisibilityContext({
       isMobile: true,
       isInSidePanel: false,
+      isInNarrowPane: false,
       currentUserContext: EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
     });
 
@@ -20,6 +21,7 @@ describe('buildWidgetVisibilityContext', () => {
     const result = buildWidgetVisibilityContext({
       isMobile: false,
       isInSidePanel: true,
+      isInNarrowPane: false,
       currentUserContext: EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
     });
 
@@ -30,10 +32,22 @@ describe('buildWidgetVisibilityContext', () => {
     });
   });
 
+  it('should return MOBILE device when isInNarrowPane is true', () => {
+    const result = buildWidgetVisibilityContext({
+      isMobile: false,
+      isInSidePanel: false,
+      isInNarrowPane: true,
+      currentUserContext: EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
+    });
+
+    expect(result.device).toBe('MOBILE');
+  });
+
   it('should return MOBILE device when both isMobile and isInSidePanel are true', () => {
     const result = buildWidgetVisibilityContext({
       isMobile: true,
       isInSidePanel: true,
+      isInNarrowPane: false,
       currentUserContext: EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
     });
 
@@ -48,6 +62,7 @@ describe('buildWidgetVisibilityContext', () => {
     const result = buildWidgetVisibilityContext({
       isMobile: false,
       isInSidePanel: false,
+      isInNarrowPane: false,
       currentUserContext: EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
     });
 
@@ -62,6 +77,7 @@ describe('buildWidgetVisibilityContext', () => {
     const result = buildWidgetVisibilityContext({
       isMobile: false,
       isInSidePanel: false,
+      isInNarrowPane: false,
       targetRecord: { id: 'a', status: 'DRAFT' },
       currentUserContext: EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
     });
@@ -78,6 +94,7 @@ describe('buildWidgetVisibilityContext', () => {
     const result = buildWidgetVisibilityContext({
       isMobile: false,
       isInSidePanel: false,
+      isInNarrowPane: false,
       currentUserContext: {
         ...EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
         featureFlags: { IS_AI_CHAT_INBOX_ENABLED: true },
@@ -91,6 +108,7 @@ describe('buildWidgetVisibilityContext', () => {
     const result = buildWidgetVisibilityContext({
       isMobile: false,
       isInSidePanel: false,
+      isInNarrowPane: false,
       targetRecord: undefined,
       currentUserContext: EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
     });

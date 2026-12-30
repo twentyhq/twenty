@@ -42,8 +42,18 @@ export const classifyWorkspaceAuthContext = (
     }
     case 'pendingActivationUser':
       return { kind: 'userSession', variant: 'standard' };
-    case 'apiKey':
-      return { kind: 'apiKey' };
+    case 'apiKey': {
+      // An API key only carries an application when it runs an agent of that application
+      if (isDefined(authContext.application)) {
+        return classifyApplicationPrincipal({
+          application: authContext.application,
+          variant: 'withoutUser',
+          withAgent: isDefined(authContext.agentId),
+        });
+      }
+
+      return isDefined(authContext.agentId) ? undefined : { kind: 'apiKey' };
+    }
     case 'application':
       return classifyApplicationPrincipal({
         application: authContext.application,

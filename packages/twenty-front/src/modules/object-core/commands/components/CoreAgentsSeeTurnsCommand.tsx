@@ -3,11 +3,10 @@ import { AppPath } from 'twenty-shared/types';
 import { getAppPath } from 'twenty-shared/utils';
 import { IconTerminal } from 'twenty-ui/icon';
 
-import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
+import { CoreObjectCommand } from '@/object-core/commands/components/CoreObjectCommand';
 import { CORE_AGENT_SHOW_PAGE_TABS } from '@/object-core/agents/constants/CoreAgentShowPageTabs';
 import { CORE_AGENTS_SEE_TURNS_COMMAND_ID } from '@/object-core/commands/constants/CoreAgentsSeeTurnsCommandId';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
-import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 
 type CoreAgentsSeeTurnsCommandProps = {
   agentId: string;
@@ -30,16 +29,11 @@ export const CoreAgentsSeeTurnsCommand = ({
   };
 
   return (
-    <SelectableListItem
-      itemId={CORE_AGENTS_SEE_TURNS_COMMAND_ID}
-      onEnter={handleSeeTurns}
-    >
-      <CommandMenuItem
-        id={CORE_AGENTS_SEE_TURNS_COMMAND_ID}
-        label={label}
-        Icon={IconTerminal}
-        onClick={handleSeeTurns}
-      />
-    </SelectableListItem>
+    <CoreObjectCommand
+      id={CORE_AGENTS_SEE_TURNS_COMMAND_ID}
+      label={label}
+      Icon={IconTerminal}
+      onClick={handleSeeTurns}
+    />
   );
 };

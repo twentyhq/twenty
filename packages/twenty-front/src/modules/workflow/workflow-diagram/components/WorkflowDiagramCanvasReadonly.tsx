@@ -6,11 +6,14 @@ import { getWorkflowVersionStatusTagProps } from '@/workflow/workflow-diagram/ut
 import { WorkflowDiagramEmptyTriggerReadonly } from '@/workflow/workflow-diagram/workflow-nodes/components/WorkflowDiagramEmptyTriggerReadonly';
 import { WorkflowDiagramStepNodeReadonly } from '@/workflow/workflow-diagram/workflow-nodes/components/WorkflowDiagramStepNodeReadonly';
 import { ReactFlowProvider } from '@xyflow/react';
+import { type ReactNode } from 'react';
 
 export const WorkflowDiagramCanvasReadonly = ({
   versionStatus,
+  tagDescription,
 }: {
   versionStatus: WorkflowVersionStatus;
+  tagDescription?: ReactNode;
 }) => {
   const tagProps = getWorkflowVersionStatusTagProps({
     workflowVersionStatus: versionStatus,
@@ -29,6 +32,7 @@ export const WorkflowDiagramCanvasReadonly = ({
         tagContainerTestId="workflow-visualizer-status"
         tagColor={tagProps.color}
         tagText={tagProps.text}
+        tagDescription={tagDescription}
       />
     </ReactFlowProvider>
   );

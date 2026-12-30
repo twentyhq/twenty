@@ -50,7 +50,7 @@ export const SettingsMcpServersTable = () => {
               <SettingsMcpServerTableRow
                 key={mcpServer.id}
                 mcpServer={mcpServer}
-                to={getSettingsPath(SettingsPath.AiMcpServerDetail, {
+                to={getSettingsPath(SettingsPath.McpServerDetail, {
                   mcpServerId: mcpServer.id,
                 })}
               />

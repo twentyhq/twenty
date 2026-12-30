@@ -1,6 +1,6 @@
 import { SettingsPath } from 'twenty-shared/types';
 
-import { SETTINGS_AI_TABS } from '@/settings/ai/constants/SettingsAiTabs';
+import { SETTINGS_APPLICATIONS_TABS } from '@/settings/applications/constants/SettingsApplicationsTabs';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 
 export const useNavigateToMcpServersList = () => {
@@ -8,11 +8,11 @@ export const useNavigateToMcpServersList = () => {
 
   const navigateToMcpServersList = () =>
     navigateSettings(
-      SettingsPath.AI,
+      SettingsPath.Applications,
       undefined,
       undefined,
       undefined,
-      SETTINGS_AI_TABS.TABS_IDS.TOOLS,
+      SETTINGS_APPLICATIONS_TABS.TABS_IDS.INSTALLED,
     );
 
   return { navigateToMcpServersList };

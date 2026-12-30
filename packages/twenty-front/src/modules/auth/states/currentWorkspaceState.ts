@@ -40,6 +40,7 @@ export type CurrentWorkspace = Pick<
   | 'customDomain'
   | 'workspaceUrls'
   | 'isTwoFactorAuthenticationEnforced'
+  | 'isOAuthClientInstallRestricted'
   | 'trashRetentionDays'
   | 'eventLogRetentionDays'
   | 'aiChatModelTier'

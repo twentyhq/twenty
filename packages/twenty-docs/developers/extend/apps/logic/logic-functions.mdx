@@ -9,6 +9,8 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Logic functions are server-side TypeScript functions that run on the Twenty platform. They can be triggered by HTTP requests, cron schedules, or database events — and can also be exposed as tools for AI agents.
 
+To see the functions of a workspace, open **Functions** in the **Automations** folder of the sidebar, or type **Functions** in the command menu (`Cmd + K` or `Ctrl + K`). From there you can read a function's code and triggers and test it. Functions installed by an app are read-only. You need a role with the **See** action on **Functions**.
+
 Keep inline work short and predictable. For bulk edits, long imports and
 rate-limited services, see [when to batch or queue work](/developers/extend/apps/guides/logic-and-performance).
 
@@ -42,25 +44,30 @@ export default defineLogicFunction({
   name: 'create-new-post-card',
   timeoutSeconds: 2,
   handler,
-  httpRouteTriggerSettings: {
-    path: '/post-card/create',
-    httpMethod: 'POST',
-    isAuthRequired: true,
-  },
+  triggers: [
+    {
+      universalIdentifier: 'c6a18e5f-3d94-4b72-a0e7-5d2f9b8c1e43',
+      type: 'ROUTE',
+      settings: {
+        path: '/post-card/create',
+        httpMethods: ['POST'],
+        isAuthRequired: true,
+      },
+    },
+  ],
 });
 ```
 
-Available trigger types:
-
-- **httpRoute**: Exposes your function on an HTTP path and method. In app code, prefix the route path with `/s/` when using `RestApiClient`; the deployed URL uses the injected `TWENTY_FUNCTIONS_URL` base (or `<server-url>/s` when it is not set).
+The `triggers` list says what starts the function: a schedule, a change to a record, an event of your app or an HTTP request. See [Triggers](/developers/extend/apps/logic/triggers) for the settings of each type.
 
 <Note>
 To invoke a route-triggered logic function from a (headless) front component, see [Calling a logic function](/developers/extend/apps/layout/front-components#calling-a-logic-function).
 </Note>
-- **cron**: Runs your function on a schedule using a CRON expression. Set `spreadMs` to keep every workspace from running it at the same minute. See [Spread a cron across workspaces](#spread-a-cron-across-workspaces).
-- **databaseEvent**: Runs when records of an object are created, updated, deleted, destroyed, restored or upserted. You can limit it to updates of some fields and to records that meet a condition. See [Database event payloads](#database-event-trigger-payload).
-- **appEvent**: Runs when your app emits one of the events it declares. The function receives the event occurrence. See [Triggering a logic function](/developers/extend/apps/logic/events#triggering-a-logic-function).
-- **serverRoute**: Exposes a single registration-scoped HTTP route. A **resolver** function (declared with `serverRouteTriggerSettings`) runs in the owner workspace and either returns a sync `Response` or the target workspace AND logic function to enqueue; on the enqueue path the platform acks with `202` and runs that **target** on the worker queue. See [Server route trigger](#server-route-trigger).
+
+A function can also be called in ways that are not in this list:
+
+- **A server route**: Exposes a single registration-scoped HTTP route. A **resolver** function (declared with `serverRouteTriggerSettings`) runs in the owner workspace and either returns a sync `Response` or the target workspace AND logic function to enqueue; on the enqueue path the platform acks with `202` and runs that **target** on the worker queue. See [Server route trigger](#server-route-trigger).
+- **An AI tool or a workflow action**: See [Exposing a function as an AI tool or workflow action](#exposing-a-function-as-an-ai-tool-or-workflow-action).
 
 <Note>
 You can also manually execute a function using the CLI:
@@ -130,12 +137,18 @@ export default defineLogicFunction({
   universalIdentifier: 'e56d363b-0bdc-4d8a-a393-6f0d1c75bdcf',
   name: 'webhook-handler',
   handler,
-  httpRouteTriggerSettings: {
-    path: '/webhook',
-    httpMethod: 'POST',
-    isAuthRequired: false,
-    forwardedRequestHeaders: ['x-webhook-signature', 'content-type'],
-  },
+  triggers: [
+    {
+      universalIdentifier: '3e8a6d2f-7c14-4b95-8f0a-1d5b9c7e4a28',
+      type: 'ROUTE',
+      settings: {
+        path: '/webhook',
+        httpMethods: ['POST'],
+        isAuthRequired: false,
+        forwardedRequestHeaders: ['x-webhook-signature', 'content-type'],
+      },
+    },
+  ],
 });
 ```
 
@@ -216,7 +229,7 @@ Beyond your handler's own responses, the platform answers route calls directly i
 
 #### Server route trigger
 
-`httpRouteTriggerSettings` exposes a function under `/s/` and resolves the workspace from the request host — which works when each workspace has its own domain. Third-party providers, however, deliver every tenant's events to **one** URL. For that case, use `serverRouteTriggerSettings`.
+A `ROUTE` trigger exposes a function under `/s/` and resolves the workspace from the request host — which works when each workspace has its own domain. Third-party providers, however, deliver every tenant's events to **one** URL. For that case, use `serverRouteTriggerSettings`.
 
 The trigger has two parts:
 
@@ -461,29 +474,12 @@ For soft deletes, `.deleted` follows the update-style shape because the record's
 For permanent deletes, use `.destroyed`.
 
 <Note>
-  `eventTriggerSettings.watchedFieldUniversalIdentifiers` filters which update
+  `watchedFieldUniversalIdentifiers` in the trigger's `settings` filters which update
   events trigger the function. `event.properties.updatedFields` tells you which fields
   actually changed on the current event.
 </Note>
 
-`eventTriggerSettings` with `on: 'recordEvent'` accepts:
-
-| Property                    | Description                                                                                                                                                              |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `on`                        | `'recordEvent'`: the trigger listens to record events.                                                                                                                   |
-| `objectUniversalIdentifier` | Optional object to listen on. Leave it out to listen on every object.                                                                                                    |
-| `action`                    | `created`, `updated`, `deleted`, `destroyed`, `restored`, `upserted`, or `*` for all of them.                                                                            |
-| `watchedFieldUniversalIdentifiers` | Optional list of fields of the object. On updates and upserts, only changes touching one of them trigger the function. Relations to many records cannot be listed.      |
-| `condition`                 | Optional [rule expression](/user-guide/data-model/capabilities/validation-rules#write-a-condition) the record must meet. `previous.<field>` reads it before an update. Needs `objectUniversalIdentifier`. |
-| `batchMode`                 | Optional boolean. When `true`, the handler is called once per batch of records instead of once per record. The server decides how many records a batch holds, up to 200. |
-
-The build fails when an object or field is unknown, or when the condition reads a field the object does not have. A condition reads the record the way the API returns it, like a validation rule: `company.id` for the related company, `company.employees > 100` for one of its fields. Related fields are read when the event is dispatched, with the application's permissions, so a related record the application cannot read counts as empty. `previous.` covers the record's own fields and the id of a record it pointed to, so `previous.company.id != company.id` is met when the company changed; no other field of a related record can be read as it was. `event` reads the event itself, such as `event.userId` or `event.properties.updatedFields`.
-
-<Note>
-  The earlier `databaseEventTriggerSettings`, with `eventName` (such as
-  `person.updated` or `*.created`) and `updatedFields` (field names), is still
-  accepted, but will be removed in a future release. Set one of the two, not both.
-</Note>
+See [Run when a record changes](/developers/extend/apps/logic/triggers#run-when-a-record-changes) for the settings of the trigger.
 
 Created event example:
 
@@ -525,29 +521,18 @@ const PERSON = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person;
 
 export default defineLogicFunction({
   ...,
-  eventTriggerSettings: {
-    on: 'recordEvent',
-    objectUniversalIdentifier: PERSON.universalIdentifier,
-    action: 'updated',
-    watchedFieldUniversalIdentifiers: [PERSON.fields.emails.universalIdentifier],
-  },
-});
-```
-
-Trigger only when an opportunity moves to the customer stage:
-
-```ts
-const OPPORTUNITY = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity;
-
-export default defineLogicFunction({
-  ...,
-  eventTriggerSettings: {
-    on: 'recordEvent',
-    objectUniversalIdentifier: OPPORTUNITY.universalIdentifier,
-    action: 'updated',
-    watchedFieldUniversalIdentifiers: [OPPORTUNITY.fields.stage.universalIdentifier],
-    condition: "stage == 'CUSTOMER' and previous.stage != 'CUSTOMER'",
-  },
+  triggers: [
+    {
+      universalIdentifier: '8d3f7b1a-5e92-4c06-9a4d-2f6c8e0b5d73',
+      type: 'EVENT',
+      settings: {
+        on: 'recordEvent',
+        objectUniversalIdentifier: PERSON.universalIdentifier,
+        action: 'updated',
+        watchedFieldUniversalIdentifiers: [PERSON.fields.emails.universalIdentifier],
+      },
+    },
+  ],
 });
 ```
 
@@ -607,13 +592,19 @@ export default defineLogicFunction({
   universalIdentifier: 'dea21374-eb9d-4c0a-b163-515051269ca2',
   name: 'on-person-email-updated',
   timeoutSeconds: 5,
-  eventTriggerSettings: {
-    on: 'recordEvent',
-    objectUniversalIdentifier: PERSON.universalIdentifier,
-    action: 'updated',
-    watchedFieldUniversalIdentifiers: [PERSON.fields.emails.universalIdentifier],
-    batchMode: true,
-  },
+  triggers: [
+    {
+      universalIdentifier: '1b9e4c6d-3a78-4f51-b2e7-8c0d5f7a9e34',
+      type: 'EVENT',
+      settings: {
+        on: 'recordEvent',
+        objectUniversalIdentifier: PERSON.universalIdentifier,
+        action: 'updated',
+        watchedFieldUniversalIdentifiers: [PERSON.fields.emails.universalIdentifier],
+        batchMode: true,
+      },
+    },
+  ],
   handler,
 });
 ```
@@ -710,7 +701,7 @@ Logic functions can be exposed on two surfaces, each with its own trigger:
 - **`toolTriggerSettings`** — makes the function discoverable by Twenty's AI features (chat, MCP, function calling). Uses standard JSON Schema, the format LLMs natively understand.
 - **`workflowActionTriggerSettings`** — makes the function appear as a step in the visual workflow builder. Uses Twenty's rich `InputSchema` so the builder can render proper field editors, variable pickers, and labels.
 
-A function can opt into one, the other, or both. They sit alongside `cronTriggerSettings`, `eventTriggerSettings`, and `httpRouteTriggerSettings` — same pattern, same shape.
+A function can opt into one, the other, or both. They sit alongside the function's `triggers`.
 
 <Note>
   **Relationship to the workflow Code action.** The built-in **Code** action in
@@ -1577,26 +1568,5 @@ It sends the body over `node:http` without buffering it, and throws `UploadFaile
 You do **not** need to pass these to the clients — they read from `process.env` automatically, and [Whose access a call uses](#whose-access-a-call-uses) covers picking between them. Your application's own permissions are determined by the role declared with `defineApplicationRole()` (or referenced via `defaultRoleUniversalIdentifier` in `application-config.ts`); a run acting as a person can never exceed that role, nor theirs.
 
 </Note>
-
-## Spread a cron across workspaces
-
-A cron pattern matches at the same minute in every workspace that installed your app. Add `spreadMs` to shift each workspace's runs by its own offset:
-
-```ts
-export default defineLogicFunction({
-  universalIdentifier: 'b7c2e4d1-0f5a-4c3e-9d8b-6a1f2e3c4d5b',
-  name: 'nightly-sweep',
-  cronTriggerSettings: { pattern: '0 3 * * *', spreadMs: 60 * 60 * 1000 },
-  handler,
-});
-```
-
-Each workspace gets an offset in `[0, spreadMs)`, rounded down to the minute and derived from the workspace and the function's `universalIdentifier`, so it stays the same from one run to the next. The pattern is evaluated that much later in the workspace: with the example above, a workspace with a 37 minute offset runs at 03:37 every day.
-
-- `spreadMs` is an integer between `120000` (2 minutes) and `86400000` (24 hours).
-- The offset shifts when the cron runs, not how often. A cron that runs every minute still runs every minute, and an hourly cron with a 24 hour `spreadMs` still runs once an hour in each workspace.
-- There is no minimum gap between workspaces and no cap on how many run in the same minute: offsets are spread, not coordinated.
-- Changing `spreadMs` changes the offset, so the run around the change can be skipped or happen twice.
-- Without `spreadMs`, the cron runs at the minute its pattern matches.
 
 <PageBanner illustration="card-page-logic-functions" />

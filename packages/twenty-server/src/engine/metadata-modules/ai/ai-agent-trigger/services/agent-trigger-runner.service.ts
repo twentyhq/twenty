@@ -6,12 +6,9 @@ import { z } from 'zod';
 
 import { buildCreatedByFromAgent } from 'src/engine/core-modules/actor/utils/build-created-by-from-agent.util';
 import { isApplicationAuthContext } from 'src/engine/core-modules/auth/guards/is-application-auth-context.guard';
-import { TriggerRowsReadinessService } from 'src/engine/core-modules/trigger/services/trigger-rows-readiness.service';
+import { APPLICATION_RUN_IDENTITY } from 'src/engine/core-modules/run-identity/constants/application-run-identity.constant';
 import { RunIdentityService } from 'src/engine/core-modules/run-identity/services/run-identity.service';
-import {
-  type RunIdentity,
-  runIdentitySchema,
-} from 'src/engine/core-modules/run-identity/types/run-identity.schema';
+import { runIdentitySchema } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
 import { buildAgentRunAuthContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-auth-context.util';
 import { AgentActorContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-actor-context.service';
 import { AgentRunCallerHandlerRegistryService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-caller-handler-registry.service';
@@ -38,17 +35,11 @@ import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
-// nobody asked for the run, so it acts as the agent's application
-const AGENT_TRIGGER_RUN_IDENTITY: RunIdentity = {
-  authority: { type: 'application' },
-  limits: [],
-};
-
 const agentTriggerCallerRefSchema = z.object({
   agentId: z.string(),
   triggerId: z.string(),
   // absent on runs suspended before identities were recorded
-  identity: runIdentitySchema.default(AGENT_TRIGGER_RUN_IDENTITY),
+  identity: runIdentitySchema.default(APPLICATION_RUN_IDENTITY),
   dispatchedRoleId: z.string().optional(),
 });
 
@@ -77,7 +68,6 @@ export class AgentTriggerRunnerService
     @InjectWorkspaceScopedRepository(AgentEntity)
     private readonly agentRepository: WorkspaceScopedRepository<AgentEntity>,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly triggerRowsReadinessService: TriggerRowsReadinessService,
   ) {}
 
   onModuleInit(): void {
@@ -93,7 +83,7 @@ export class AgentTriggerRunnerService
   }: {
     workspaceId: string;
     agent: Pick<TriggeredRun['agent'], 'id' | 'applicationId'>;
-    trigger: Pick<RunnableAgentTrigger, 'id' | 'conversation'>;
+    trigger: Pick<RunnableAgentTrigger, 'universalIdentifier' | 'conversation'>;
   }): Promise<{ threadId: string; isCreated: boolean }> {
     const buildThreadId = (threadKey: string) =>
       buildAgentRunThreadId({
@@ -102,7 +92,11 @@ export class AgentTriggerRunnerService
         threadKey,
       });
     const ownConversation = {
-      threadId: buildThreadId(buildAgentTriggerThreadKey({ id: trigger.id })),
+      threadId: buildThreadId(
+        buildAgentTriggerThreadKey({
+          universalIdentifier: trigger.universalIdentifier,
+        }),
+      ),
       isCreated: true,
     };
 
@@ -127,7 +121,7 @@ export class AgentTriggerRunnerService
   }: RunAgentTriggerJobData): Promise<void> {
     const ref: AgentTriggerCallerRef = {
       ...triggerRef,
-      identity: AGENT_TRIGGER_RUN_IDENTITY,
+      identity: APPLICATION_RUN_IDENTITY,
     };
     const activeTrigger = await this.findActiveTrigger({ workspaceId, ref });
 
@@ -225,19 +219,6 @@ export class AgentTriggerRunnerService
 
     const agent = resolveEffectiveAgent(agentRow);
 
-    // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
-    if (
-      !(await this.triggerRowsReadinessService.areTriggerRowsReady('AGENT'))
-    ) {
-      const trigger = agent.triggers.find(
-        (agentTrigger) => agentTrigger.id === triggerId,
-      );
-
-      return agent.isActive && isDefined(trigger) && trigger.isActive
-        ? { agent, trigger }
-        : null;
-    }
-
     const { flatTriggerMaps, flatApplicationMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatTriggerMaps',
@@ -245,7 +226,7 @@ export class AgentTriggerRunnerService
       ]);
     const trigger = findRunnableAgentTrigger({
       agent,
-      agentTriggerId: triggerId,
+      triggerId,
       applicationUniversalIdentifier:
         flatApplicationMaps.byId[agent.applicationId]?.universalIdentifier,
       flatTriggerMaps,
