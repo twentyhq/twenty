@@ -30,7 +30,6 @@ import {
   type SkillManifest,
   type StandalonePageLayoutWidgetManifest,
   type StandaloneViewFieldManifest,
-  type TriggerManifest,
   type WorkflowManifest,
 } from 'twenty-shared/application';
 
@@ -70,7 +69,6 @@ export type DefinableEntity =
   | PermissionFlagConfig
   | CommandMenuItemConfig
   | SettingsMenuItemConfig
-  | TriggerManifest
   | WorkflowManifest;
 
 export type DefineEntity<T extends DefinableEntity = DefinableEntity> = (

@@ -280,6 +280,7 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
     for (const triggerManifest of listResolvableTriggerManifests({
       manifest,
       applicationUniversalIdentifier,
+      existingFlatTriggerMaps: existingAllFlatEntityMaps.flatTriggerMaps,
     })) {
       const universalFlatTrigger =
         fromResolvableTriggerManifestToUniversalFlatTrigger({

@@ -8,10 +8,7 @@ import { expectEventually } from 'test/integration/utils/expect-eventually.util'
 import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
-import {
-  type EventManifest,
-  getAgentTriggerUniversalIdentifier,
-} from 'twenty-shared/application';
+import { type EventManifest } from 'twenty-shared/application';
 import { v4 as uuidv4 } from 'uuid';
 
 import { type AgentTriggerRunnerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-runner.service';
@@ -144,11 +141,7 @@ describe('agents triggered by an app event (e2e)', () => {
     await expectEventually(() => {
       expect(runSpy).toHaveBeenCalledWith(
         expect.objectContaining({
-          triggerId: getAgentTriggerUniversalIdentifier({
-            applicationUniversalIdentifier: TEST_APP_ID,
-            agentUniversalIdentifier: AGENT_ID,
-            agentTriggerId: TRIGGER_ID,
-          }),
+          triggerId: TRIGGER_ID,
           payload: {
             type: 'APP_EVENT',
             occurrence: {

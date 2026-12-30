@@ -1,7 +1,7 @@
 import { type LogicFunctionManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
-import { reconstructInlineLogicFunctionTriggers } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-inline-logic-function-triggers.util';
+import { reconstructLogicFunctionSingleTriggerSettings } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-logic-function-single-trigger-settings.util';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 
@@ -36,7 +36,7 @@ export const fromFlatLogicFunctionToLogicFunctionManifest = ({
     builtHandlerPath: logicFunction.builtHandlerPath,
     builtHandlerChecksum: logicFunction.checksum,
     handlerName: logicFunction.handlerName,
-    ...reconstructInlineLogicFunctionTriggers({
+    ...reconstructLogicFunctionSingleTriggerSettings({
       logicFunctionUniversalIdentifier: logicFunction.universalIdentifier,
       ...flatEntityMaps,
     }),

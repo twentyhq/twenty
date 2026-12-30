@@ -52,7 +52,6 @@ import {
   type InboxChannelManifest,
   type InstalledApplicationManifest,
   type IndexManifest,
-  type TriggerManifest,
   type ValidationRuleManifest,
   type LogicFunctionManifest,
   type Manifest,
@@ -122,7 +121,6 @@ export const buildManifest = async (
   const objects: ObjectManifest[] = [];
   const fields: FieldManifest[] = [];
   const indexes: IndexManifest[] = [];
-  const triggers: TriggerManifest[] = [];
   const validationRules: ValidationRuleManifest[] = [];
   const permissionFlags: PermissionFlagManifest[] = [];
   const roles: LegacyCompliantRoleManifest[] = [];
@@ -164,7 +162,6 @@ export const buildManifest = async (
   const objectsFilePaths: string[] = [];
   const fieldsFilePaths: string[] = [];
   const indexesFilePaths: string[] = [];
-  const triggersFilePaths: string[] = [];
   const validationRulesFilePaths: string[] = [];
   const permissionFlagsFilePaths: string[] = [];
   const rolesFilePaths: string[] = [];
@@ -611,19 +608,6 @@ export const buildManifest = async (
         indexesFilePaths.push(relativePath);
         break;
       }
-      case 'triggers': {
-        const extract = await extractManifestFromFile<TriggerManifest>({
-          appPath,
-          filePath,
-          bundledDefinitions,
-        });
-
-        triggers.push(extract.config);
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        triggersFilePaths.push(relativePath);
-        break;
-      }
       case 'validationRules': {
         const extract = await extractManifestFromFile<ValidationRuleManifest>({
           appPath,
@@ -930,7 +914,6 @@ export const buildManifest = async (
         commandMenuItems: commandMenuItems.sort(byId),
         timelineActivityTypes: timelineActivityTypes.sort(byId),
         settingsMenuItems: settingsMenuItems.sort(byId),
-        triggers: triggers.sort(byId),
         validationRules: validationRules.sort(byId),
         relatedRecordPaths: relatedRecordPaths.sort(byId),
         inboxChannels: inboxChannels.sort(byId),
@@ -942,7 +925,6 @@ export const buildManifest = async (
     objects: objectsFilePaths,
     fields: fieldsFilePaths,
     indexes: indexesFilePaths,
-    triggers: triggersFilePaths,
     validationRules: validationRulesFilePaths,
     permissionFlags: permissionFlagsFilePaths,
     roles: rolesFilePaths,

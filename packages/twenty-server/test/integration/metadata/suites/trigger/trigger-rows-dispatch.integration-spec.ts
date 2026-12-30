@@ -32,10 +32,7 @@ import { generateApplicationAccessToken } from 'test/integration/utils/generate-
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { startMarkerServer } from 'test/integration/utils/start-marker-server.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
-import {
-  type EventManifest,
-  getAgentTriggerUniversalIdentifier,
-} from 'twenty-shared/application';
+import { type EventManifest } from 'twenty-shared/application';
 import { WorkflowActionType } from 'twenty-shared/workflow';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -48,12 +45,6 @@ const TEST_ROLE_ID = uuidv4();
 const LOGIC_FUNCTION_ID = uuidv4();
 const AGENT_ID = uuidv4();
 const AGENT_TRIGGER_ID = uuidv4();
-const AGENT_TRIGGER_ROW_UNIVERSAL_IDENTIFIER =
-  getAgentTriggerUniversalIdentifier({
-    applicationUniversalIdentifier: TEST_APP_ID,
-    agentUniversalIdentifier: AGENT_ID,
-    agentTriggerId: AGENT_TRIGGER_ID,
-  });
 const MESSAGE_ADDED_EVENT_ID = uuidv4();
 const OBJECT_NAME_SINGULAR = 'triggerRowsGadget';
 const STEP_FILTER_GROUP_ID = uuidv4();
@@ -82,7 +73,7 @@ describe('triggers of logic functions, agents and workflows dispatched from thei
 
   const countAgentRuns = () =>
     runAgentTrigger.mock.calls.filter(
-      ([{ triggerId }]) => triggerId === AGENT_TRIGGER_ROW_UNIVERSAL_IDENTIFIER,
+      ([{ triggerId }]) => triggerId === AGENT_TRIGGER_ID,
     ).length;
 
   const countWorkflowRuns = async () =>

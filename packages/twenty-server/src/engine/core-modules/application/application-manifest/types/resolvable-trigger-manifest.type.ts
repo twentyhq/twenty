@@ -1,19 +1,29 @@
 import {
+  type AgentTriggerManifest,
   type DatabaseEventTriggerSettings,
   type EventTriggerManifestSettings,
-  type TriggerManifest,
   type TriggerManifestDefinition,
 } from 'twenty-shared/application';
 
-// A trigger to sync, declared with defineTrigger or inline on its target
-export type ResolvableTriggerManifest = Pick<
-  TriggerManifest,
-  | 'universalIdentifier'
-  | 'isActive'
-  | 'logicFunctionUniversalIdentifier'
-  | 'agentUniversalIdentifier'
-  | 'targetSettings'
-> & {
+type ResolvableTriggerManifestTarget =
+  | {
+      logicFunctionUniversalIdentifier: string;
+      agentUniversalIdentifier?: undefined;
+      targetSettings?: undefined;
+    }
+  | {
+      agentUniversalIdentifier: string;
+      logicFunctionUniversalIdentifier?: undefined;
+      targetSettings: Pick<
+        AgentTriggerManifest,
+        'instructions' | 'conversation'
+      >;
+    };
+
+// A trigger to sync, as its logic function or agent declares it
+export type ResolvableTriggerManifest = ResolvableTriggerManifestTarget & {
+  universalIdentifier: string;
+  isActive?: boolean;
   // Names the declaration in error messages
   subject: string;
   definition:

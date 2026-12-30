@@ -46,7 +46,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { fromFlatRowLevelPermissionRuleToRowLevelPermissionRuleManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-row-level-permission-rule-to-row-level-permission-rule-manifest.util';
 import { fromRowLevelPermissionRuleManifestToUniversalFlatRowLevelPermissionRule } from 'src/engine/core-modules/application/application-manifest/converters/from-row-level-permission-rule-manifest-to-universal-flat-row-level-permission-rule.util';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
-import { fromFlatTriggerToTriggerManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-trigger-to-trigger-manifest.util';
+import { fromFlatTriggerToAgentTriggerManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-trigger-to-agent-trigger-manifest.util';
 import { fromResolvableTriggerManifestToUniversalFlatTrigger } from 'src/engine/core-modules/application/application-manifest/converters/from-resolvable-trigger-manifest-to-universal-flat-trigger.util';
 import { listResolvableTriggerManifests } from 'src/engine/core-modules/application/application-manifest/utils/list-resolvable-trigger-manifests.util';
 import { fromFlatAgentToAgentManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-agent-to-agent-manifest.util';
@@ -472,19 +472,23 @@ const EXPORTED_AGENT_MANIFEST = fromFlatAgentToAgentManifest({
 
 const [RESOLVABLE_TRIGGER_MANIFEST] = listResolvableTriggerManifests({
   manifest: {
-    logicFunctions: [],
-    triggers: [
+    agents: [
       {
-        universalIdentifier: APP_UID,
-        agentUniversalIdentifier: OBJECT_UID,
-        targetSettings: { instructions: 'Rescore stale leads' },
-        type: 'CRON',
-        settings: { pattern: '0 9 * * 1' },
-        isActive: false,
+        ...AGENT_MANIFEST,
+        triggers: [
+          {
+            universalIdentifier: APP_UID,
+            instructions: 'Rescore stale leads',
+            type: 'CRON',
+            settings: { pattern: '0 9 * * 1' },
+            isActive: false,
+          },
+        ],
       },
     ],
   },
   applicationUniversalIdentifier: APP_UID,
+  existingFlatTriggerMaps: createEmptyFlatEntityMaps(),
 });
 
 const UNIVERSAL_FLAT_TRIGGER =
@@ -497,7 +501,7 @@ const UNIVERSAL_FLAT_TRIGGER =
   });
 
 const EXPORTED_TRIGGER_MANIFEST = isDefined(UNIVERSAL_FLAT_TRIGGER)
-  ? (fromFlatTriggerToTriggerManifest({
+  ? (fromFlatTriggerToAgentTriggerManifest({
       flatTrigger: {
         ...UNIVERSAL_FLAT_TRIGGER,
         id: 'trigger-id',
@@ -1058,11 +1062,15 @@ const EXPORTED_KINDS: ExportedKind[] = [
   {
     metadataName: 'trigger',
     emittedProperties: Object.keys(EXPORTED_TRIGGER_MANIFEST),
-    renamedProperties: { universalSettings: 'settings' },
+    renamedProperties: {
+      universalSettings: 'settings',
+      targetSettings: 'instructions',
+    },
     workspaceLocalProperties: ['isPrivate'],
     knownGaps: {
       logicFunctionUniversalIdentifier:
-        'written instead of agentUniversalIdentifier when the trigger runs a logic function',
+        'the trigger is written in the logic function it runs',
+      agentUniversalIdentifier: 'the trigger is written in the agent it runs',
       workflowUniversalIdentifier:
         'workflow triggers are exported with their workflow',
       inboxThreadId: 'conversation triggers are reported as excluded',
@@ -1075,7 +1083,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
     renamedProperties: {},
     workspaceLocalProperties: [...WORKSPACE_LOCAL_PROPERTIES, 'isPrivate'],
     knownGaps: {
-      triggers: 'written in the triggers of the application',
+      triggers: 'written from the trigger rows of the agent',
       modelConfiguration:
         'no manifest slot; an agent with one is reported as unsupported',
       isSystem:

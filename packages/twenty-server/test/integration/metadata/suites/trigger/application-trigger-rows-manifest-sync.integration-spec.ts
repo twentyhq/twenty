@@ -21,6 +21,7 @@ import {
   type LogicFunctionManifest,
 } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import { HTTPMethod } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -29,6 +30,7 @@ import { ReconcileLogicFunctionAndAgentTriggersSlowInstanceCommand } from 'src/d
 import { reconcileLogicFunctionAndAgentTriggers } from 'src/database/commands/upgrade-version-command/2-77/utils/reconcile-logic-function-and-agent-triggers.util';
 import { type ApplicationManifestMigrationService } from 'src/engine/core-modules/application/application-manifest/application-manifest-migration.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const TEST_APP_ID = uuidv4();
@@ -295,11 +297,7 @@ describe('trigger rows of an application (e2e)', () => {
           targetSettings: null,
         },
         {
-          universalIdentifier: getAgentTriggerUniversalIdentifier({
-            applicationUniversalIdentifier: TEST_APP_ID,
-            agentUniversalIdentifier: AGENT_ID,
-            agentTriggerId: AGENT_TRIGGER_ID,
-          }),
+          universalIdentifier: AGENT_TRIGGER_ID,
           targetUniversalIdentifier: AGENT_ID,
           type: 'APP_EVENT',
           settings: { eventUniversalIdentifier: MESSAGE_ADDED_EVENT_ID },
@@ -323,6 +321,22 @@ describe('trigger rows of an application (e2e)', () => {
       )?.settings.conditionTree;
 
       expect(conditionTree).toBeDefined();
+
+      // Those releases derived the identifier of an agent trigger, and its row keeps it from then on
+      await globalThis.testDataSource.query(
+        `UPDATE core."trigger" SET "universalIdentifier" = $2 WHERE "universalIdentifier" = $1`,
+        [
+          AGENT_TRIGGER_ID,
+          getAgentTriggerUniversalIdentifier({
+            applicationUniversalIdentifier: TEST_APP_ID,
+            agentUniversalIdentifier: AGENT_ID,
+            agentTriggerId: AGENT_TRIGGER_ID,
+          }),
+        ],
+      );
+      await getAppProviderByClassName<WorkspaceCacheService>(
+        'WorkspaceCacheService',
+      ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, ['flatTriggerMaps']);
 
       restoreColumns = await seedLegacyTriggerColumns({
         logicFunctionColumns: {
@@ -655,7 +669,7 @@ describe('trigger rows of an application (e2e)', () => {
     });
   });
 
-  it('changes nothing when the same manifest is synced again', async () => {
+  it('changes nothing when the same manifest is synced again, derived identifiers included', async () => {
     const rowsBefore = await findRows();
 
     const { data, errors } = await sync({
@@ -761,6 +775,71 @@ describe('trigger rows of an application (e2e)', () => {
         type: 'APP_EVENT',
       },
     ]);
+  });
+
+  it('creates one row per trigger a logic function lists, with the identifiers it declares', async () => {
+    const [morningTriggerId, eveningTriggerId, routeTriggerId] = [
+      uuidv4(),
+      uuidv4(),
+      uuidv4(),
+    ];
+    const { errors } = await sync({
+      logicFunctions: [
+        {
+          ...buildLogicFunction(SCHEDULED_FUNCTION_ID, 'scheduled'),
+          triggers: [
+            {
+              universalIdentifier: morningTriggerId,
+              type: 'CRON',
+              settings: { pattern: '0 9 * * *' },
+            },
+            {
+              universalIdentifier: eveningTriggerId,
+              type: 'CRON',
+              settings: { pattern: '0 18 * * *' },
+              isActive: false,
+            },
+            {
+              universalIdentifier: routeTriggerId,
+              type: 'ROUTE',
+              settings: {
+                path: `/${routeTriggerId}`,
+                httpMethods: [HTTPMethod.GET, HTTPMethod.POST],
+                isAuthRequired: true,
+              },
+            },
+          ],
+        },
+        ON_MESSAGE_ADDED_FUNCTION,
+      ],
+    });
+
+    expect(errors).toBeUndefined();
+
+    const rows = (await findRows()).filter(
+      ({ targetUniversalIdentifier }) =>
+        targetUniversalIdentifier === SCHEDULED_FUNCTION_ID,
+    );
+
+    expect(rows).toHaveLength(3);
+    expect(rows).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          universalIdentifier: morningTriggerId,
+          settings: { pattern: '0 9 * * *' },
+          isActive: true,
+        }),
+        expect.objectContaining({
+          universalIdentifier: eveningTriggerId,
+          settings: { pattern: '0 18 * * *' },
+          isActive: false,
+        }),
+        expect.objectContaining({
+          universalIdentifier: routeTriggerId,
+          type: 'ROUTE',
+        }),
+      ]),
+    );
   });
 
   it('deletes the rows of a logic function and an agent removed from the manifest', async () => {

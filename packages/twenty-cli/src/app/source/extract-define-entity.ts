@@ -34,7 +34,6 @@ export const DEFINE_ENTITY_KEYS = {
   defineCommandMenuItem: 'commandMenuItems',
   defineTimelineActivityType: 'timelineActivityTypes',
   defineSettingsMenuItem: 'settingsMenuItems',
-  defineTrigger: 'triggers',
   defineValidationRule: 'validationRules',
   defineRelatedRecordPath: 'relatedRecordPaths',
   defineInboxChannel: 'inboxChannels',

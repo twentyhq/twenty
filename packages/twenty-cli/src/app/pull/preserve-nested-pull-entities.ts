@@ -170,40 +170,8 @@ export const preserveNestedPullEntities = ({
         identifiers.has(universalIdentifier.toLowerCase()),
     );
 
-  const preservedPathByIdentifier = new Map(
-    [...skippedPaths].flatMap((relativePath) =>
-      [...(localIdentifiersByPath.get(relativePath) ?? [])].map(
-        (identifier) => [identifier, relativePath] as const,
-      ),
-    ),
-  );
-
-  // A preserved file still declares its nested definitions, so a new file would declare them twice
-  const isDeclaredByPreservedFile = (write: PullWrite) =>
-    !write.isRegeneration &&
-    preservedPathByIdentifier.has(write.universalIdentifier.toLowerCase());
-
-  for (const write of writes) {
-    if (
-      write.kind !== 'translation' &&
-      write.kind !== 'dependency' &&
-      write.kind !== 'publicAsset' &&
-      write.kind !== 'source' &&
-      !isPreserved(write) &&
-      isDeclaredByPreservedFile(write)
-    ) {
-      skipped.push({
-        kind: write.kind,
-        universalIdentifier: write.universalIdentifier,
-        reason: `preserving its definition in ${preservedPathByIdentifier.get(write.universalIdentifier.toLowerCase())}`,
-      });
-    }
-  }
-
   return {
-    writes: writes.filter(
-      (write) => !isPreserved(write) && !isDeclaredByPreservedFile(write),
-    ),
+    writes: writes.filter((write) => !isPreserved(write)),
     deletions: deletions.filter((deletion) => !isPreserved(deletion)),
     skipped,
   };

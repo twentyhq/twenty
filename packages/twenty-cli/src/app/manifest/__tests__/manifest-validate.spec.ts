@@ -1228,33 +1228,6 @@ describe('manifestValidate', () => {
     );
   });
 
-  it('should reject a trigger running something the app does not declare', () => {
-    const agent = {
-      universalIdentifier: '550e8400-e29b-41d4-a716-446655440111',
-      name: 'scorer',
-      label: 'Scorer',
-      prompt: 'Score.',
-    };
-    const manifest = {
-      ...validManifest,
-      triggers: [
-        {
-          universalIdentifier: '550e8400-e29b-41d4-a716-446655440110',
-          agentUniversalIdentifier: agent.universalIdentifier,
-          type: 'CRON' as const,
-          settings: { pattern: '0 9 * * 1' },
-        },
-      ],
-    };
-
-    expect(manifestValidate({ ...manifest, agents: [agent] }).errors).toEqual(
-      [],
-    );
-    expect(manifestValidate({ ...manifest, agents: [] }).errors).toEqual([
-      'Trigger "550e8400-e29b-41d4-a716-446655440110" runs a logic function or agent this app does not declare.',
-    ]);
-  });
-
   describe('validation rule validation', () => {
     const objectUniversalIdentifier = '550e8400-e29b-41d4-a716-446655440100';
     const rule: ValidationRuleManifest = {
