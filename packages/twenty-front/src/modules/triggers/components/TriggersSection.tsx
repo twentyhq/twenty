@@ -10,6 +10,7 @@ import { useGetTriggerDescription } from '@/triggers/hooks/useGetTriggerDescript
 import { useOpenTriggerSidePanelPage } from '@/triggers/hooks/useOpenTriggerSidePanelPage';
 import { usePersistTrigger } from '@/triggers/hooks/usePersistTrigger';
 import { useTriggersOfTarget } from '@/triggers/hooks/useTriggersOfTarget';
+import { type Trigger } from '@/triggers/types/Trigger';
 import { type TriggerTargetId } from '@/triggers/types/TriggerTargetId';
 import { getTriggerTargetDefinition } from '@/triggers/utils/getTriggerTargetDefinition';
 import { getTriggerTypeLabelAndIcon } from '@/triggers/utils/getTriggerTypeLabelAndIcon';
@@ -35,10 +36,32 @@ export const TriggersSection = ({
   const { sectionDescription, emptyMessage } =
     getTriggerTargetDefinition(targetId);
 
+  const getItemActions = ({
+    trigger,
+    triggerLabel,
+  }: {
+    trigger: Trigger;
+    triggerLabel: string;
+  }): Pick<SectionListItem, 'view' | 'edit' | 'remove'> => {
+    const openTrigger = () => openTriggerPage({ targetId, trigger });
+
+    if (isReadOnly) {
+      return { view: { label: t`View ${triggerLabel}`, onClick: openTrigger } };
+    }
+
+    return {
+      edit: { label: t`Edit ${triggerLabel}`, onClick: openTrigger },
+      remove: {
+        label: t`Remove ${triggerLabel}`,
+        onClick: () => deleteTrigger(trigger.id),
+      },
+    };
+  };
+
   const items: SectionListItem[] = triggers.map((trigger) => {
     const { label } = getTriggerTypeLabelAndIcon(trigger);
     const description = getTriggerDescription(trigger);
-    const openTrigger = () => openTriggerPage({ targetId, trigger });
+    const triggerLabel = `${label}, ${description}`;
 
     return {
       id: trigger.id,
@@ -46,28 +69,9 @@ export const TriggersSection = ({
       description,
       icon: <TriggerTypeIcon trigger={trigger} />,
       leadingAction: (
-        <TriggerPauseButton
-          trigger={trigger}
-          triggerLabel={`${label}, ${description}`}
-        />
+        <TriggerPauseButton trigger={trigger} triggerLabel={triggerLabel} />
       ),
-      ...(isReadOnly
-        ? {
-            view: {
-              label: t`View ${label}, ${description}`,
-              onClick: openTrigger,
-            },
-          }
-        : {
-            edit: {
-              label: t`Edit ${label}, ${description}`,
-              onClick: openTrigger,
-            },
-            remove: {
-              label: t`Remove ${label}, ${description}`,
-              onClick: () => deleteTrigger(trigger.id),
-            },
-          }),
+      ...getItemActions({ trigger, triggerLabel }),
     };
   });
 

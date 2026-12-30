@@ -31,7 +31,6 @@ vi.mock('@/input/prompt-in-terminal', () => ({
 vi.mock('@/input/confirm-in-terminal', () => ({ confirmInTerminal: vi.fn() }));
 
 const OBJECT_IDENTIFIER = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
-const TARGET_IDENTIFIER = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 
 describe('app add', () => {
   let root: string;
@@ -93,13 +92,6 @@ describe('app add', () => {
       options: [],
       path: 'src/logic-functions/send-invoice.ts',
       define: 'defineLogicFunction',
-    },
-    {
-      entity: 'trigger',
-      name: 'NightlySweep',
-      options: ['--logic-function', OBJECT_IDENTIFIER],
-      path: 'src/triggers/nightly-sweep.ts',
-      define: 'defineTrigger',
     },
     {
       entity: 'front-component',
@@ -375,51 +367,6 @@ describe('app add', () => {
       '--type',
       'RELATION',
     ],
-    ['trigger', '--name', 'sweep'],
-    ['trigger', '--name', 'sweep', '--logic-function', 'fill-later'],
-    [
-      'trigger',
-      '--name',
-      'sweep',
-      '--logic-function',
-      OBJECT_IDENTIFIER,
-      '--agent',
-      OBJECT_IDENTIFIER,
-    ],
-    [
-      'trigger',
-      '--name',
-      'sweep',
-      '--logic-function',
-      OBJECT_IDENTIFIER,
-      '--object',
-      OBJECT_IDENTIFIER,
-    ],
-    [
-      'trigger',
-      '--name',
-      'new-person',
-      '--type',
-      'EVENT',
-      '--logic-function',
-      OBJECT_IDENTIFIER,
-    ],
-    [
-      'trigger',
-      '--name',
-      'webhook',
-      '--type',
-      'ROUTE',
-      '--agent',
-      OBJECT_IDENTIFIER,
-    ],
-    [
-      'logic-function',
-      '--name',
-      'send-invoice',
-      '--logic-function',
-      OBJECT_IDENTIFIER,
-    ],
     ['view', '--name', 'invoices'],
     ['logic-function', '--name', '../..'],
     ['logic-function', '--name', 'send-invoice', '--name-plural', 'invoices'],
@@ -434,99 +381,6 @@ describe('app add', () => {
       expect(await readdir(appPath)).toEqual(['package.json']);
     },
   );
-
-  it.each([
-    {
-      options: ['--type', 'CRON', '--agent', OBJECT_IDENTIFIER],
-      expected: [
-        `agentUniversalIdentifier: '${OBJECT_IDENTIFIER}'`,
-        "type: 'CRON'",
-        "pattern: '0 0 * * *'",
-      ],
-    },
-    {
-      options: [
-        '--type',
-        'EVENT',
-        '--object',
-        TARGET_IDENTIFIER,
-        '--logic-function',
-        OBJECT_IDENTIFIER,
-      ],
-      expected: [
-        `logicFunctionUniversalIdentifier: '${OBJECT_IDENTIFIER}'`,
-        "on: 'recordEvent'",
-        `objectUniversalIdentifier: '${TARGET_IDENTIFIER}'`,
-      ],
-    },
-    {
-      options: [
-        '--type',
-        'EVENT',
-        '--event',
-        TARGET_IDENTIFIER,
-        '--agent',
-        OBJECT_IDENTIFIER,
-      ],
-      expected: [
-        "on: 'appEvent'",
-        `eventUniversalIdentifier: '${TARGET_IDENTIFIER}'`,
-      ],
-    },
-    {
-      options: ['--type', 'ROUTE', '--logic-function', OBJECT_IDENTIFIER],
-      expected: ["path: '/sync-people'", "'POST'", 'isAuthRequired: true'],
-    },
-  ])('creates a trigger from $options', async ({ options, expected }) => {
-    const result = await runJson([
-      'trigger',
-      '--name',
-      'SyncPeople',
-      ...options,
-    ]);
-
-    expect(result.exitCode, result.stdout).toBe(0);
-    const content = await readFile(
-      join(appPath, 'src/triggers/sync-people.ts'),
-      'utf8',
-    );
-
-    for (const line of expected) {
-      expect(content).toContain(line);
-    }
-  });
-
-  it('names a flag when the target prompt is left blank', async () => {
-    vi.stubEnv('CI', 'false');
-    vi.spyOn(process, 'stdin', 'get').mockReturnValue(
-      createStandardInputStub({ isTerminal: true }),
-    );
-    vi.mocked(promptInTerminal)
-      .mockResolvedValueOnce('')
-      .mockResolvedValueOnce('');
-
-    const result = await run(['trigger', '--name', 'sweep']);
-
-    expect(result.exitCode).toBe(2);
-    expect(result.stderr).toContain('Provide --logic-function.');
-  });
-
-  it('asks which target a trigger runs when no flag names it', async () => {
-    vi.stubEnv('CI', 'false');
-    vi.spyOn(process, 'stdin', 'get').mockReturnValue(
-      createStandardInputStub({ isTerminal: true }),
-    );
-    vi.mocked(promptInTerminal)
-      .mockResolvedValueOnce('')
-      .mockResolvedValueOnce('agent')
-      .mockResolvedValueOnce(OBJECT_IDENTIFIER);
-    const result = await run(['trigger', '--name', 'sweep']);
-
-    expect(result.exitCode, result.stderr).toBe(0);
-    expect(
-      await readFile(join(appPath, 'src/triggers/sweep.ts'), 'utf8'),
-    ).toContain(`agentUniversalIdentifier: '${OBJECT_IDENTIFIER}'`);
-  });
 
   it('retains relation endpoint identifiers and creates only the requested field', async () => {
     const targetObject = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';

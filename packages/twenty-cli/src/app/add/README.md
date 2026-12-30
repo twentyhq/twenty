@@ -1,31 +1,26 @@
 # App definition scaffolding
 
-The templates create object, field, logic-function, trigger, front-component
-and validation-rule definitions. Filenames and logic-function/front-component names
+The templates create object, field, logic-function, front-component and
+validation-rule definitions. Filenames and logic-function/front-component names
 use kebab-case. Object and field metadata names keep the entered spelling;
 display labels use the same helper as app init.
 
 ## Inputs and destinations
 
 `twenty app add [entity]` accepts `object`, `field`, `logic-function`,
-`trigger`, `front-component` and `validation-rule`. A human terminal can supply omitted
+`front-component` and `validation-rule`. A human terminal can supply omitted
 values interactively. JSON, CI, redirected stdin and `--no-input` never prompt;
 missing required or inapplicable options exit 2. Labels default to the name;
-fields default to `TEXT` and triggers to `CRON`.
+fields default to `TEXT`.
 
 `--path` selects an app, like the other CLI app commands. Files go under the
 selected app's `src/objects`, `src/fields`, `src/logic-functions`,
-`src/triggers`, `src/front-components` or `src/validation-rules`. Custom output directories are
+`src/front-components` or `src/validation-rules`. Custom output directories are
 not supported.
 
 Parent and relation endpoint identifiers must be valid universal UUIDs. No
 workspace lookup verifies ownership or existence. Relations require reviewing
 both endpoints; this generator creates only the requested standalone field.
-
-A trigger runs one target, named by `--logic-function` or `--agent`. An `EVENT`
-trigger also needs `--object` for its record events or `--event` for an event
-the app declares. The logic-function template has no trigger of its own: it only
-points to the command that adds one.
 
 ## Object companions
 

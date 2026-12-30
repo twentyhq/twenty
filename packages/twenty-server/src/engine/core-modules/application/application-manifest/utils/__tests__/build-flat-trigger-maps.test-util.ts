@@ -19,7 +19,7 @@ export const buildFlatTriggerMaps = ({
   allFlatEntityMaps = createEmptyAllFlatEntityMaps(),
   declaredEventUniversalIdentifiers = new Set(),
 }: {
-  manifest: Partial<Pick<Manifest, 'logicFunctions' | 'agents' | 'triggers'>>;
+  manifest: Partial<Pick<Manifest, 'logicFunctions' | 'agents'>>;
   applicationUniversalIdentifier: string;
   allFlatEntityMaps?: AllFlatEntityMaps;
   declaredEventUniversalIdentifiers?: ReadonlySet<string>;
@@ -28,6 +28,7 @@ export const buildFlatTriggerMaps = ({
     flatEntities: listResolvableTriggerManifests({
       manifest,
       applicationUniversalIdentifier,
+      existingFlatTriggerMaps: allFlatEntityMaps.flatTriggerMaps,
     })
       .map((triggerManifest) =>
         fromResolvableTriggerManifestToUniversalFlatTrigger({

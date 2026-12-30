@@ -13,6 +13,7 @@ import { type LogicFunctionConfig } from '@/sdk/define/logic-functions/logic-fun
 import { createValidationResult } from '@/sdk/define/common/utils/create-validation-result';
 import { getAppEventTriggerSettingsErrors } from '@/sdk/define/common/utils/get-app-event-trigger-settings-errors';
 import { getDatabaseEventTriggerSettingsErrors } from '@/sdk/define/common/utils/get-database-event-trigger-settings-errors';
+import { getLogicFunctionTriggersErrors } from '@/sdk/define/common/utils/get-logic-function-triggers-errors';
 import { getRecordEventTriggerSettingsErrors } from '@/sdk/define/common/utils/get-record-event-trigger-settings-errors';
 import type { DefineEntity } from '@/sdk/define/common/types/define-entity.type';
 
@@ -81,6 +82,10 @@ export const defineLogicFunction: DefineEntity<LogicFunctionConfig> = (
     errors.push(
       'Logic function requiredPermissionFlagUniversalIdentifiers must be a list of permission flag universal identifiers',
     );
+  }
+
+  if (isDefined(config.triggers)) {
+    errors.push(...getLogicFunctionTriggersErrors(config.triggers));
   }
 
   if (config.cronTriggerSettings) {

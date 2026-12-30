@@ -3,12 +3,12 @@ import { type LocalCommandDefinition } from '@/catalog/types/command-definition.
 export const APP_ADD_COMMAND_DEFINITION: LocalCommandDefinition = {
   path: ['app', 'add'],
   description:
-    'Add an object, field, logic function, trigger, front component or validation rule to an app',
+    'Add an object, field, logic function, front component or validation rule to an app',
   arguments: [
     {
       name: 'entity',
       description:
-        'object, field, logic-function, trigger, front-component or validation-rule (prompted when omitted)',
+        'object, field, logic-function, front-component or validation-rule (prompted when omitted)',
       required: false,
     },
   ],
@@ -49,26 +49,12 @@ export const APP_ADD_COMMAND_DEFINITION: LocalCommandDefinition = {
     {
       flags: '--type <type>',
       description:
-        'Field type, for example TEXT, NUMBER or RELATION (default: TEXT), or trigger type: CRON, EVENT or ROUTE (default: CRON)',
+        'Field type, for example TEXT, NUMBER or RELATION (default: TEXT)',
     },
     {
       flags: '--object <uuid>',
       description:
-        'Object universal identifier (field, validation rule or record event trigger)',
-    },
-    {
-      flags: '--logic-function <uuid>',
-      description: 'Logic function the trigger runs, by universal identifier',
-    },
-    {
-      flags: '--agent <uuid>',
-      description:
-        'Agent the trigger runs, by universal identifier (CRON or EVENT)',
-    },
-    {
-      flags: '--event <uuid>',
-      description:
-        'Event of this app the trigger listens to, by universal identifier',
+        'Parent object universal identifier (field or validation rule)',
     },
     { flags: '--description <text>', description: 'Field description' },
     {
@@ -96,8 +82,6 @@ export const APP_ADD_COMMAND_DEFINITION: LocalCommandDefinition = {
     'twenty app add object --name invoice --name-plural invoices --create-view --create-navigation-menu-item --create-page-layout --no-input',
     'twenty app add field --name amount --type NUMBER --object <object-universal-identifier> --json',
     'twenty app add logic-function --name send-invoice --no-input',
-    'twenty app add trigger --name nightly-sweep --type CRON --logic-function <logic-function-universal-identifier> --no-input',
-    'twenty app add trigger --name new-person --type EVENT --object <object-universal-identifier> --agent <agent-universal-identifier> --no-input',
     'twenty app add front-component --name invoice-panel --no-input',
   ],
   outputModes: ['human', 'json'],

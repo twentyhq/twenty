@@ -13,9 +13,9 @@ Keep inline work short and predictable. For bulk edits, long imports and
 rate-limited services, see [when to batch or queue work](/developers/extend/apps/guides/logic-and-performance).
 
 <AccordionGroup>
-<Accordion title="defineLogicFunction" description="Define logic functions and what they receive">
+<Accordion title="defineLogicFunction" description="Define logic functions and their triggers">
 
-Each function file uses `defineLogicFunction()` to export a configuration with a handler. What starts the function is a [trigger](/developers/extend/apps/logic/triggers), in its own file.
+Each function file uses `defineLogicFunction()` to export a configuration with a handler and optional triggers.
 
 ```ts src/logic-functions/createPostCard.logic-function.ts
 import { defineLogicFunction } from 'twenty-sdk/define';
@@ -42,35 +42,30 @@ export default defineLogicFunction({
   name: 'create-new-post-card',
   timeoutSeconds: 2,
   handler,
+  triggers: [
+    {
+      universalIdentifier: 'c6a18e5f-3d94-4b72-a0e7-5d2f9b8c1e43',
+      type: 'ROUTE',
+      settings: {
+        path: '/post-card/create',
+        httpMethods: ['POST'],
+        isAuthRequired: true,
+      },
+    },
+  ],
 });
 ```
 
-```ts src/triggers/create-post-card.trigger.ts
-import { defineTrigger, HTTPMethod } from 'twenty-sdk/define';
-
-export default defineTrigger({
-  universalIdentifier: 'c6a18e5f-3d94-4b72-a0e7-5d2f9b8c1e43',
-  logicFunctionUniversalIdentifier: 'e56d363b-0bdc-4d8a-a393-6f0d1c75bdcf',
-  type: 'ROUTE',
-  settings: {
-    path: '/post-card/create',
-    httpMethods: [HTTPMethod.POST],
-    isAuthRequired: true,
-  },
-});
-```
-
-[Triggers](/developers/extend/apps/logic/triggers) lists every setting. A function can run on:
-
-- **An HTTP route**: Exposes your function on an HTTP path and method. In app code, prefix the route path with `/s/` when using `RestApiClient`; the deployed URL uses the injected `TWENTY_FUNCTIONS_URL` base (or `<server-url>/s` when it is not set).
+The `triggers` list says what starts the function: a schedule, a change to a record, an event of your app or an HTTP request. See [Triggers](/developers/extend/apps/logic/triggers) for the settings of each type.
 
 <Note>
 To invoke a route-triggered logic function from a (headless) front component, see [Calling a logic function](/developers/extend/apps/layout/front-components#calling-a-logic-function).
 </Note>
-- **A schedule**: Runs your function when a cron expression matches. Set `spreadMs` to keep every workspace from running it at the same minute. See [Spread a cron across workspaces](/developers/extend/apps/logic/triggers#spread-a-cron-across-workspaces).
-- **A record event**: Runs when records of an object are created, updated, deleted, destroyed, restored or upserted. You can limit it to updates of some fields and to records that meet a condition. See [Database event payloads](#database-event-trigger-payload).
-- **An event of your app**: Runs when your app emits one of the events it declares. The function receives the event occurrence. See [Triggering a logic function](/developers/extend/apps/logic/events#triggering-a-logic-function).
-- **A server route**: Exposes a single registration-scoped HTTP route. It is not a `defineTrigger()` trigger: a **resolver** function (declared with `serverRouteTriggerSettings`) runs in the owner workspace and either returns a sync `Response` or the target workspace AND logic function to enqueue; on the enqueue path the platform acks with `202` and runs that **target** on the worker queue. See [Server route trigger](#server-route-trigger).
+
+A function can also be called in ways that are not in this list:
+
+- **A server route**: Exposes a single registration-scoped HTTP route. A **resolver** function (declared with `serverRouteTriggerSettings`) runs in the owner workspace and either returns a sync `Response` or the target workspace AND logic function to enqueue; on the enqueue path the platform acks with `202` and runs that **target** on the worker queue. See [Server route trigger](#server-route-trigger).
+- **An AI tool or a workflow action**: See [Exposing a function as an AI tool or workflow action](#exposing-a-function-as-an-ai-tool-or-workflow-action).
 
 <Note>
 You can also manually execute a function using the CLI:
@@ -133,19 +128,25 @@ The `RoutePayload` type has the following structure:
 #### forwardedRequestHeaders
 
 By default, HTTP headers from incoming requests are **not** passed to your logic function for security reasons.
-To access specific headers, list them in the `forwardedRequestHeaders` of the route trigger:
+To access specific headers, list them in the `forwardedRequestHeaders` array:
 
 ```ts
-export default defineTrigger({
-  universalIdentifier: '7d3f1b8a-5c26-4e90-b1a4-2e6c9f0d8b57',
-  logicFunctionUniversalIdentifier: WEBHOOK_HANDLER_UNIVERSAL_IDENTIFIER,
-  type: 'ROUTE',
-  settings: {
-    path: '/webhook',
-    httpMethods: [HTTPMethod.POST],
-    isAuthRequired: false,
-    forwardedRequestHeaders: ['x-webhook-signature', 'content-type'],
-  },
+export default defineLogicFunction({
+  universalIdentifier: 'e56d363b-0bdc-4d8a-a393-6f0d1c75bdcf',
+  name: 'webhook-handler',
+  handler,
+  triggers: [
+    {
+      universalIdentifier: '3e8a6d2f-7c14-4b95-8f0a-1d5b9c7e4a28',
+      type: 'ROUTE',
+      settings: {
+        path: '/webhook',
+        httpMethods: ['POST'],
+        isAuthRequired: false,
+        forwardedRequestHeaders: ['x-webhook-signature', 'content-type'],
+      },
+    },
+  ],
 });
 ```
 
@@ -432,7 +433,7 @@ When the caller must read the response body on the same request (challenge hands
 
 #### Database event trigger payload
 
-When a [record event trigger](/developers/extend/apps/logic/triggers#run-when-a-record-changes) invokes your logic function, it receives one `DatabaseEventPayload` per changed record (or a `DatabaseEventBatchPayload` covering several records when `batchMode` is enabled). The payload combines metadata about the source workspace and object with the record-level event.
+When a database event trigger invokes your logic function, it receives one `DatabaseEventPayload` per changed record (or a `DatabaseEventBatchPayload` covering several records when `batchMode` is enabled). The payload combines metadata about the source workspace and object with the record-level event.
 
 ```ts
 import type {
@@ -471,12 +472,12 @@ For soft deletes, `.deleted` follows the update-style shape because the record's
 For permanent deletes, use `.destroyed`.
 
 <Note>
-  `watchedFieldUniversalIdentifiers` on the trigger filters which update events
-  start the function. `event.properties.updatedFields` tells you which fields
+  `watchedFieldUniversalIdentifiers` in the trigger's `settings` filters which update
+  events trigger the function. `event.properties.updatedFields` tells you which fields
   actually changed on the current event.
 </Note>
 
-The [trigger's settings](/developers/extend/apps/logic/triggers#run-when-a-record-changes) say which object, action, fields and condition start the function.
+See [Run when a record changes](/developers/extend/apps/logic/triggers#run-when-a-record-changes) for the settings of the trigger.
 
 Created event example:
 
@@ -511,6 +512,28 @@ const handler = async (event: PersonUpdatedEvent) => {
 };
 ```
 
+Trigger only on email updates:
+
+```ts
+const PERSON = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person;
+
+export default defineLogicFunction({
+  ...,
+  triggers: [
+    {
+      universalIdentifier: '8d3f7b1a-5e92-4c06-9a4d-2f6c8e0b5d73',
+      type: 'EVENT',
+      settings: {
+        on: 'recordEvent',
+        objectUniversalIdentifier: PERSON.universalIdentifier,
+        action: 'updated',
+        watchedFieldUniversalIdentifiers: [PERSON.fields.emails.universalIdentifier],
+      },
+    },
+  ],
+});
+```
+
 Destroyed event example:
 
 ```ts
@@ -530,20 +553,25 @@ const handler = async (event: PersonDestroyedEvent) => {
 
 #### Batching database events
 
-A bulk write can update thousands of records at once. Set `batchMode` on the
-trigger to receive events together and watch the fields the handler uses. See [Queue enrichment
+A bulk write can update thousands of records at once. Set `batchMode` to receive
+events together and watch the fields the handler uses. See [Queue enrichment
 after a bulk edit](/developers/extend/apps/guides/logic-and-performance#queue-enrichment-after-a-bulk-edit)
 for a complete trigger that paces calls to an external provider.
 
 The handler receives a `DatabaseEventBatchPayload` with the same metadata
 as `DatabaseEventPayload` and an `events` array for the individual changes.
 
-```ts src/logic-functions/on-person-email-updated.ts
-import { defineLogicFunction } from 'twenty-sdk/define';
+```ts
+import {
+  defineLogicFunction,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
 import type {
   DatabaseEventBatchPayload,
   ObjectRecordUpdateEvent,
 } from 'twenty-sdk/logic-function';
+
+const PERSON = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person;
 
 type Person = { emails?: { primaryEmail?: string } };
 type PeopleUpdatedBatch = DatabaseEventBatchPayload<
@@ -562,31 +590,20 @@ export default defineLogicFunction({
   universalIdentifier: 'dea21374-eb9d-4c0a-b163-515051269ca2',
   name: 'on-person-email-updated',
   timeoutSeconds: 5,
+  triggers: [
+    {
+      universalIdentifier: '1b9e4c6d-3a78-4f51-b2e7-8c0d5f7a9e34',
+      type: 'EVENT',
+      settings: {
+        on: 'recordEvent',
+        objectUniversalIdentifier: PERSON.universalIdentifier,
+        action: 'updated',
+        watchedFieldUniversalIdentifiers: [PERSON.fields.emails.universalIdentifier],
+        batchMode: true,
+      },
+    },
+  ],
   handler,
-});
-```
-
-```ts src/triggers/person-email-updated.trigger.ts
-import {
-  defineTrigger,
-  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
-} from 'twenty-sdk/define';
-
-const PERSON = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person;
-
-export default defineTrigger({
-  universalIdentifier: '4a8e2c6d-9b13-4f75-8e0c-6d1b7a3f5c92',
-  logicFunctionUniversalIdentifier: 'dea21374-eb9d-4c0a-b163-515051269ca2',
-  type: 'EVENT',
-  settings: {
-    on: 'recordEvent',
-    objectUniversalIdentifier: PERSON.universalIdentifier,
-    action: 'updated',
-    watchedFieldUniversalIdentifiers: [
-      PERSON.fields.emails.universalIdentifier,
-    ],
-    batchMode: true,
-  },
 });
 ```
 
@@ -682,7 +699,7 @@ Logic functions can be exposed on two surfaces, each with its own trigger:
 - **`toolTriggerSettings`** — makes the function discoverable by Twenty's AI features (chat, MCP, function calling). Uses standard JSON Schema, the format LLMs natively understand.
 - **`workflowActionTriggerSettings`** — makes the function appear as a step in the visual workflow builder. Uses Twenty's rich `InputSchema` so the builder can render proper field editors, variable pickers, and labels.
 
-A function can opt into one, the other, or both. They stay on `defineLogicFunction()`, and the function can also have [triggers](/developers/extend/apps/logic/triggers) of its own.
+A function can opt into one, the other, or both. They sit alongside the function's `triggers`.
 
 <Note>
   **Relationship to the workflow Code action.** The built-in **Code** action in

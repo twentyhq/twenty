@@ -1,17 +1,17 @@
 import { type LogicFunctionManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
-import { fromFlatTriggerToTriggerManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-trigger-to-trigger-manifest.util';
-import { isInlineLogicFunctionTrigger } from 'src/engine/core-modules/application/application-manifest/utils/is-inline-logic-function-trigger.util';
+import { fromFlatTriggerToTriggerManifestDefinition } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-trigger-to-trigger-manifest-definition.util';
+import { isLogicFunctionSingleSettingTrigger } from 'src/engine/core-modules/application/application-manifest/utils/is-logic-function-single-setting-trigger.util';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { findFlatTriggersOfTarget } from 'src/engine/metadata-modules/flat-trigger/utils/find-flat-triggers-of-target.util';
 
-type InlineTriggerSettings = Pick<
+type SingleTriggerSettings = Pick<
   LogicFunctionManifest,
   'cronTriggerSettings' | 'eventTriggerSettings' | 'httpRouteTriggerSettings'
 >;
 
-export const reconstructInlineLogicFunctionTriggers = ({
+export const reconstructLogicFunctionSingleTriggerSettings = ({
   logicFunctionUniversalIdentifier,
   flatTriggerMaps,
   flatObjectMetadataMaps,
@@ -21,22 +21,22 @@ export const reconstructInlineLogicFunctionTriggers = ({
 } & Pick<
   AllFlatEntityMaps,
   'flatTriggerMaps' | 'flatObjectMetadataMaps' | 'flatFieldMetadataMaps'
->): InlineTriggerSettings =>
+>): SingleTriggerSettings =>
   findFlatTriggersOfTarget({
     flatTriggerMaps,
     targetUniversalForeignKey: 'logicFunctionUniversalIdentifier',
     targetUniversalIdentifier: logicFunctionUniversalIdentifier,
   })
-    .filter(isInlineLogicFunctionTrigger)
+    .filter(isLogicFunctionSingleSettingTrigger)
     .map((flatTrigger) =>
-      fromFlatTriggerToTriggerManifest({
+      fromFlatTriggerToTriggerManifestDefinition({
         flatTrigger,
         flatObjectMetadataMaps,
         flatFieldMetadataMaps,
       }),
     )
     .filter(isDefined)
-    .reduce<InlineTriggerSettings>((settings, trigger) => {
+    .reduce<SingleTriggerSettings>((settings, trigger) => {
       switch (trigger.type) {
         case 'CRON':
           return { ...settings, cronTriggerSettings: trigger.settings };

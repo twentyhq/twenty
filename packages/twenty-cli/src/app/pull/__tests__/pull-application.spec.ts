@@ -1926,92 +1926,70 @@ export const main = async () => ({});
     await expect(read(skillPath)).rejects.toMatchObject({ code: 'ENOENT' });
   });
 
-  describe('an agent declaring its triggers inline', () => {
+  it('keeps the trigger identifier an agent file declares when the server exports the one it derived', async () => {
     const agentPath = 'src/agents/pet-groomer.agent.ts';
-    const agent = {
+    const buildAgent = ({
+      triggerIdentifier,
+      prompt = 'Plan the grooming of new pets.',
+    }: {
+      triggerIdentifier: string;
+      prompt?: string;
+    }) => ({
       universalIdentifier: AGENT_IDENTIFIER,
       name: 'pet-groomer',
       label: 'Pet Groomer',
-      prompt: 'Plan the grooming of new pets.',
-    };
-    const exportedTriggerIdentifier = getAgentTriggerUniversalIdentifier({
+      prompt,
+      triggers: [
+        {
+          universalIdentifier: triggerIdentifier,
+          type: 'CRON',
+          settings: { pattern: '0 9 * * *' },
+        },
+      ],
+    });
+    const derivedIdentifier = getAgentTriggerUniversalIdentifier({
       applicationUniversalIdentifier: APPLICATION_IDENTIFIER,
       agentUniversalIdentifier: AGENT_IDENTIFIER,
       agentTriggerId: AGENT_TRIGGER_IDENTIFIER,
     });
-    const exported = createExport({ includeObject: false });
-    const exportWithStandaloneTrigger = {
-      ...exported,
-      manifest: {
-        ...exported.manifest,
-        agents: [agent],
-        triggers: [
-          {
-            universalIdentifier: exportedTriggerIdentifier,
-            agentUniversalIdentifier: AGENT_IDENTIFIER,
-            type: 'CRON',
-            settings: { pattern: '0 9 * * *' },
-          },
-        ],
-      },
-    };
-    const writeLocalAgent = async (triggerIdentifiers: string[]) => {
-      await mkdir(join(appPath, 'src/agents'), { recursive: true });
-      await writeFile(
-        join(appPath, agentPath),
-        `import { defineAgent } from 'twenty-sdk/define';
+    const exportAgent = (prompt?: string) => {
+      const exported = createExport({ includeObject: false });
 
-export default defineAgent(${JSON.stringify({
-          ...agent,
-          triggers: triggerIdentifiers.map((universalIdentifier) => ({
-            universalIdentifier,
-            type: 'CRON',
-            settings: { pattern: '0 9 * * *' },
-          })),
-        })});
+      return {
+        ...exported,
+        manifest: {
+          ...exported.manifest,
+          agents: [
+            buildAgent({ triggerIdentifier: derivedIdentifier, prompt }),
+          ],
+        },
+      };
+    };
+
+    await mkdir(join(appPath, 'src/agents'), { recursive: true });
+    await writeFile(
+      join(appPath, agentPath),
+      `import { defineAgent } from 'twenty-sdk/define';
+
+export default defineAgent(${JSON.stringify(
+        buildAgent({ triggerIdentifier: AGENT_TRIGGER_IDENTIFIER }),
+      )});
 `,
-      );
-    };
+    );
+    expect(requireSuccess(await pull(exportAgent())).skipped).toEqual([]);
 
-    it('moves the trigger to its own file on the first pull', async () => {
-      await writeLocalAgent([AGENT_TRIGGER_IDENTIFIER]);
+    const changed = requireSuccess(
+      await pull(exportAgent('Groom every pet weekly.')),
+    );
 
-      const result = requireSuccess(await pull(exportWithStandaloneTrigger));
-
-      expect(result.skipped).toEqual([]);
-      expect(result.writes).toContainEqual(
-        expect.objectContaining({
-          kind: 'trigger',
-          universalIdentifier: exportedTriggerIdentifier,
-        }),
-      );
-      expect(await read(agentPath)).not.toContain('triggers');
-      expect(
-        requireSuccess(await pull(exportWithStandaloneTrigger)).writes,
-      ).toEqual([]);
-    });
-
-    it('keeps every trigger inline while one of them only exists locally', async () => {
-      await writeLocalAgent([AGENT_TRIGGER_IDENTIFIER, OTHER_IDENTIFIER]);
-
-      const original = await read(agentPath);
-      const result = requireSuccess(await pull(exportWithStandaloneTrigger));
-
-      expect(await read(agentPath)).toBe(original);
-      expect(result.writes).not.toContainEqual(
-        expect.objectContaining({ kind: 'trigger' }),
-      );
-      expect(result.skipped).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({ universalIdentifier: AGENT_IDENTIFIER }),
-          expect.objectContaining({
-            universalIdentifier: exportedTriggerIdentifier,
-            reason: expect.stringContaining(agentPath),
-          }),
-        ]),
-      );
-    });
+    expect(changed.skipped).toEqual([]);
+    expect(await read(agentPath)).toContain(
+      "prompt: 'Groom every pet weekly.',",
+    );
+    expect(await read(agentPath)).toContain(AGENT_TRIGGER_IDENTIFIER);
+    expect(await read(agentPath)).not.toContain(derivedIdentifier);
   });
+
   it('retains a covered whole-file base until its remote deletion is confirmed', async () => {
     requireSuccess(await pull());
     const partialExport = createExport({

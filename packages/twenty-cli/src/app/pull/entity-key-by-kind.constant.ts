@@ -19,7 +19,6 @@ export const ENTITY_KEY_BY_KIND: Record<PullEntityKind, ManifestEntityKey> = {
   workflow: 'workflows',
   skill: 'skills',
   agent: 'agents',
-  trigger: 'triggers',
   validationRule: 'validationRules',
   relatedRecordPath: 'relatedRecordPaths',
   inboxChannel: 'inboxChannels',

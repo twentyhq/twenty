@@ -283,10 +283,7 @@ export const buildApplicationContentFromManifest = (
       description: logicFunction.description,
       tag: getLogicFunctionTriggerTag({
         logicFunction,
-        triggerTypes: listLogicFunctionManifestTriggerTypes({
-          logicFunctionManifest: logicFunction,
-          triggers: manifest.triggers,
-        }),
+        triggerTypes: listLogicFunctionManifestTriggerTypes(logicFunction),
       }),
       timeoutSeconds:
         logicFunction.timeoutSeconds ?? DEFAULT_LOGIC_FUNCTION_TIMEOUT_SECONDS,

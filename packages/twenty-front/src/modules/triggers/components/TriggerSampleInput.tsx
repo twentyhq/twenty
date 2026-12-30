@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { isDefined } from 'twenty-shared/utils';
 import { CodeEditor } from 'twenty-ui/components/code-editor';
 import { Field } from 'twenty-ui/primitives/input';
 
@@ -14,12 +15,17 @@ type TriggerSampleInputProps = {
 export const TriggerSampleInput = ({ settings }: TriggerSampleInputProps) => {
   const { t } = useLingui();
   const { buildTriggerSamplePayload } = useBuildTriggerSamplePayload();
+  const samplePayload = buildTriggerSamplePayload(settings);
+
+  if (!isDefined(samplePayload)) {
+    return null;
+  }
 
   return (
     <Field.Root>
       <InputLabel>{t`Sample input`}</InputLabel>
       <CodeEditor
-        value={JSON.stringify(buildTriggerSamplePayload(settings), null, 2)}
+        value={JSON.stringify(samplePayload, null, 2)}
         language="json"
         height={140}
         options={{ readOnly: true }}

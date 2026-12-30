@@ -1,12 +1,8 @@
 import { randomUUID } from 'node:crypto';
 
-import {
-  isValidUniversalIdentifier,
-  type TriggerManifestDefinition,
-} from 'twenty-shared/application';
+import { isValidUniversalIdentifier } from 'twenty-shared/application';
 import {
   FieldMetadataType,
-  HTTPMethod,
   RelationOnDeleteAction,
   RelationType,
 } from 'twenty-shared/types';
@@ -20,7 +16,6 @@ import { getFieldBaseFile } from '@/app/add/entity-field-template';
 import { getFrontComponentBaseFile } from '@/app/add/entity-front-component-template';
 import { getLogicFunctionBaseFile } from '@/app/add/entity-logic-function-template';
 import { getObjectBaseFile } from '@/app/add/entity-object-template';
-import { getTriggerBaseFile } from '@/app/add/entity-trigger-template';
 import { getValidationRuleBaseFile } from '@/app/add/entity-validation-rule-template';
 import { kebabCase } from '@/app/pull/kebab-case';
 import {
@@ -103,89 +98,6 @@ export const prepareAppAddFiles = async ({
 
     return value;
   };
-  const readOneIdentifier = async <TOption extends string>(
-    label: string,
-    choices: readonly { option: TOption; label: string }[],
-  ): Promise<{ option: TOption; universalIdentifier: string }> => {
-    const flags = choices.map(({ option }) => `--${kebabCase(option)}`);
-    const supplied = choices.filter(({ option }) => isDefined(options[option]));
-
-    if (supplied.length > 1 || (supplied.length === 0 && !interactive)) {
-      throw invalidInput(
-        `${supplied.length > 1 ? 'Conflicting' : 'Missing'} ${label.toLowerCase()}. Provide either ${flags.join(' or ')}.`,
-      );
-    }
-
-    let [selected] = supplied;
-
-    if (!isDefined(selected)) {
-      const answer = await readValue({
-        option: choices[0].option,
-        label,
-        choices: choices.map(({ option }) => kebabCase(option)),
-      });
-
-      [selected] = choices.filter(({ option }) => kebabCase(option) === answer);
-    }
-
-    return {
-      option: selected.option,
-      universalIdentifier: await readIdentifier(
-        selected.option,
-        selected.label,
-      ),
-    };
-  };
-  const readTriggerDefinition = async (
-    type: string,
-    fileName: string,
-  ): Promise<TriggerManifestDefinition> => {
-    if (type !== 'EVENT') {
-      rejectOptions(['object', 'event']);
-    }
-
-    switch (type) {
-      case 'CRON':
-        return { type, settings: { pattern: '0 0 * * *' } };
-      case 'ROUTE':
-        rejectOptions(['agent']);
-
-        return {
-          type,
-          settings: {
-            path: `/${fileName}`,
-            httpMethods: [HTTPMethod.POST],
-            isAuthRequired: true,
-          },
-        };
-      case 'EVENT': {
-        const { option, universalIdentifier } = await readOneIdentifier(
-          'Event source',
-          [
-            { option: 'object', label: 'Object universal identifier' },
-            { option: 'event', label: 'Event universal identifier' },
-          ],
-        );
-
-        return {
-          type,
-          settings:
-            option === 'object'
-              ? {
-                  on: 'recordEvent',
-                  objectUniversalIdentifier: universalIdentifier,
-                  action: 'created',
-                }
-              : {
-                  on: 'appEvent',
-                  eventUniversalIdentifier: universalIdentifier,
-                },
-        };
-      }
-      default:
-        throw invalidInput(`Invalid trigger type: ${type}.`);
-    }
-  };
   const entity = await readValue({
     option: 'entity',
     label: 'Entity',
@@ -220,14 +132,11 @@ export const prepareAppAddFiles = async ({
   if (entity !== 'field') {
     rejectOptions([
       ...fieldOptions.filter(
-        (option) =>
-          !(option === 'object' && entity === 'validation-rule') &&
-          !(['type', 'object'].includes(option) && entity === 'trigger'),
+        (option) => option !== 'object' || entity !== 'validation-rule',
       ),
       ...relationOptions,
     ]);
   }
-  if (entity !== 'trigger') rejectOptions(['logicFunction', 'agent', 'event']);
   if (entity !== 'object' && entity !== 'field') rejectOptions(['label']);
 
   const name = await readValue({ option: 'name', label: 'Name' });
@@ -388,41 +297,6 @@ export const prepareAppAddFiles = async ({
     case 'logic-function':
       content = getLogicFunctionBaseFile({ name });
       break;
-    case 'trigger': {
-      const type = await readValue({
-        option: 'type',
-        label: 'Trigger type',
-        defaultValue: 'CRON',
-        choices: ['CRON', 'EVENT', 'ROUTE'],
-      });
-      const definition = await readTriggerDefinition(type, fileName);
-      const logicFunctionChoice = {
-        option: 'logicFunction',
-        label: 'Logic function universal identifier',
-      } as const;
-      const { option, universalIdentifier } =
-        type === 'ROUTE'
-          ? {
-              option: logicFunctionChoice.option,
-              universalIdentifier: await readIdentifier(
-                logicFunctionChoice.option,
-                logicFunctionChoice.label,
-              ),
-            }
-          : await readOneIdentifier('Trigger target', [
-              logicFunctionChoice,
-              { option: 'agent', label: 'Agent universal identifier' },
-            ]);
-
-      content = getTriggerBaseFile({
-        target:
-          option === 'logicFunction'
-            ? { logicFunctionUniversalIdentifier: universalIdentifier }
-            : { agentUniversalIdentifier: universalIdentifier },
-        definition,
-      });
-      break;
-    }
     case 'front-component':
       content = getFrontComponentBaseFile({ name });
       break;

@@ -80,6 +80,7 @@ describe('TriggerTypeList', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /Webhook/ }));
 
+    expect(mockCreateTrigger).toHaveBeenCalledTimes(1);
     expect(mockCreateTrigger).toHaveBeenCalledWith({
       targetId: { logicFunctionId: 'function-1' },
       type: TriggerType.ROUTE,
@@ -88,6 +89,7 @@ describe('TriggerTypeList', () => {
         httpMethods: ['POST'],
       }),
     });
+    expect(mockOpenTriggerPage).toHaveBeenCalledTimes(1);
     expect(mockOpenTriggerPage).toHaveBeenCalledWith({
       targetId: { logicFunctionId: 'function-1' },
       trigger: { id: 'created' },
@@ -115,6 +117,7 @@ describe('TriggerTypeList', () => {
     expect(screen.queryByText('Message received')).not.toBeInTheDocument();
     await userEvent.click(screen.getByText('Order shipped'));
 
+    expect(mockCreateTrigger).toHaveBeenCalledTimes(1);
     expect(mockCreateTrigger).toHaveBeenCalledWith({
       targetId: { agentId: 'agent-1' },
       type: TriggerType.APP_EVENT,

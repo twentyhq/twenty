@@ -9,8 +9,9 @@ import {
 import { isDefined } from 'twenty-shared/utils';
 
 import { type ResolvableTriggerManifest } from 'src/engine/core-modules/application/application-manifest/types/resolvable-trigger-manifest.type';
+import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 
-const listInlineLogicFunctionTriggers = ({
+const listLogicFunctionTriggers = ({
   logicFunctionManifest: {
     universalIdentifier: logicFunctionUniversalIdentifier,
     name,
@@ -18,12 +19,14 @@ const listInlineLogicFunctionTriggers = ({
     eventTriggerSettings,
     databaseEventTriggerSettings,
     httpRouteTriggerSettings,
+    triggers = [],
   },
   applicationUniversalIdentifier,
 }: {
   logicFunctionManifest: LogicFunctionManifest;
   applicationUniversalIdentifier: string;
 }): ResolvableTriggerManifest[] => {
+  const subject = `Logic function ${name ?? logicFunctionUniversalIdentifier}`;
   const buildTrigger = ({
     triggerType,
     definition,
@@ -39,7 +42,7 @@ const listInlineLogicFunctionTriggers = ({
       triggerType,
     }),
     logicFunctionUniversalIdentifier,
-    subject: `Logic function ${name ?? logicFunctionUniversalIdentifier}`,
+    subject,
     definition,
   });
   // TODO: remove with the legacy databaseEventTriggerSettings / DATABASE_EVENT manifest form
@@ -81,19 +84,45 @@ const listInlineLogicFunctionTriggers = ({
           }),
         ]
       : []),
+    ...triggers.map((trigger) => ({
+      universalIdentifier: trigger.universalIdentifier,
+      isActive: trigger.isActive,
+      logicFunctionUniversalIdentifier,
+      subject,
+      definition: trigger,
+    })),
   ];
 };
 
-const listInlineAgentTriggers = ({
+// Agent triggers synced before 2.78 have a derived identifier, which their row keeps
+const resolveAgentTriggerUniversalIdentifier = ({
+  existingFlatTriggerMaps,
+  ...identifiers
+}: Parameters<typeof getAgentTriggerUniversalIdentifier>[0] & {
+  existingFlatTriggerMaps: AllFlatEntityMaps['flatTriggerMaps'];
+}): string => {
+  const derivedUniversalIdentifier =
+    getAgentTriggerUniversalIdentifier(identifiers);
+
+  return isDefined(
+    existingFlatTriggerMaps.byUniversalIdentifier[derivedUniversalIdentifier],
+  )
+    ? derivedUniversalIdentifier
+    : identifiers.agentTriggerId;
+};
+
+const listAgentTriggers = ({
   agentManifest: {
     universalIdentifier: agentUniversalIdentifier,
     name,
     triggers = [],
   },
   applicationUniversalIdentifier,
+  existingFlatTriggerMaps,
 }: {
   agentManifest: AgentManifest;
   applicationUniversalIdentifier: string;
+  existingFlatTriggerMaps: AllFlatEntityMaps['flatTriggerMaps'];
 }): ResolvableTriggerManifest[] =>
   triggers.map(
     ({
@@ -103,10 +132,11 @@ const listInlineAgentTriggers = ({
       conversation,
       ...trigger
     }) => ({
-      universalIdentifier: getAgentTriggerUniversalIdentifier({
+      universalIdentifier: resolveAgentTriggerUniversalIdentifier({
         applicationUniversalIdentifier,
         agentUniversalIdentifier,
         agentTriggerId: universalIdentifier,
+        existingFlatTriggerMaps,
       }),
       isActive,
       agentUniversalIdentifier,
@@ -119,26 +149,26 @@ const listInlineAgentTriggers = ({
     }),
   );
 
-// Inline declarations keep the identifiers their trigger rows were first created with
 export const listResolvableTriggerManifests = ({
   manifest,
   applicationUniversalIdentifier,
+  existingFlatTriggerMaps,
 }: {
-  manifest: Partial<Pick<Manifest, 'logicFunctions' | 'agents' | 'triggers'>>;
+  manifest: Partial<Pick<Manifest, 'logicFunctions' | 'agents'>>;
   applicationUniversalIdentifier: string;
+  existingFlatTriggerMaps: AllFlatEntityMaps['flatTriggerMaps'];
 }): ResolvableTriggerManifest[] => [
   ...(manifest.logicFunctions ?? []).flatMap((logicFunctionManifest) =>
-    listInlineLogicFunctionTriggers({
+    listLogicFunctionTriggers({
       logicFunctionManifest,
       applicationUniversalIdentifier,
     }),
   ),
   ...(manifest.agents ?? []).flatMap((agentManifest) =>
-    listInlineAgentTriggers({ agentManifest, applicationUniversalIdentifier }),
+    listAgentTriggers({
+      agentManifest,
+      applicationUniversalIdentifier,
+      existingFlatTriggerMaps,
+    }),
   ),
-  ...(manifest.triggers ?? []).map((triggerManifest) => ({
-    ...triggerManifest,
-    subject: `Trigger ${triggerManifest.universalIdentifier}`,
-    definition: triggerManifest,
-  })),
 ];

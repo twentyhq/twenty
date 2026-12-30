@@ -394,8 +394,6 @@ The path passed to `RestApiClient` is the `path` of the function's `ROUTE` trigg
 import { defineLogicFunction } from 'twenty-sdk/define';
 import type { RoutePayload } from 'twenty-sdk/logic-function';
 
-import { FETCH_PRS_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-
 const handler = async (event: RoutePayload) => {
   const { owner, repo } = (event.body ?? {}) as { owner: string; repo: string };
   // ...fetch from GitHub and persist records...
@@ -403,26 +401,20 @@ const handler = async (event: RoutePayload) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: FETCH_PRS_FUNCTION_UNIVERSAL_IDENTIFIER,
+  universalIdentifier: '...',
   name: 'fetch-prs',
   handler,
-});
-```
-
-```ts src/triggers/fetch-prs.trigger.ts
-import { defineTrigger, HTTPMethod } from 'twenty-sdk/define';
-
-import { FETCH_PRS_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-
-export default defineTrigger({
-  universalIdentifier: '...',
-  logicFunctionUniversalIdentifier: FETCH_PRS_FUNCTION_UNIVERSAL_IDENTIFIER,
-  type: 'ROUTE',
-  settings: {
-    path: '/github/fetch-prs',
-    httpMethods: [HTTPMethod.POST],
-    isAuthRequired: true,
-  },
+  triggers: [
+    {
+      universalIdentifier: '...',
+      type: 'ROUTE',
+      settings: {
+        path: '/github/fetch-prs',
+        httpMethods: ['POST'],
+        isAuthRequired: true,
+      },
+    },
+  ],
 });
 ```
 

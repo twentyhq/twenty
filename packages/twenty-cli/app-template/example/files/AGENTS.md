@@ -64,7 +64,7 @@ Read the [front component guide](https://docs.twenty.com/developers/extend/apps/
 ## Logic functions
 
 - Keep fast work inline when the caller needs its result. Batch reads and writes. For long or rate-limited work, use `enqueueJobs` from `twenty-sdk/logic-function` with bounded pages, small payloads and idempotent writes.
-- Declare what starts a logic function or an agent with `defineTrigger`, one file per trigger in `src/triggers`. See [Triggers](https://docs.twenty.com/developers/extend/apps/logic/triggers.md).
+- Declare what starts a logic function or an agent in its `triggers`. See [Triggers](https://docs.twenty.com/developers/extend/apps/logic/triggers.md).
 - Keep user actions under the default client's permissions. Scope record triggers to relevant changes and avoid triggering the same work with your own updates.
 - Report a queued action as accepted. Surface completion and terminal failures separately.
 
@@ -86,7 +86,6 @@ It's highly recommended to create new app entities using `twenty app add`. These
 | Object          | `twenty app add object`          | `src/objects/<name>.ts`           |
 | Field           | `twenty app add field`           | `src/fields/<name>.ts`            |
 | Logic function  | `twenty app add logic-function`  | `src/logic-functions/<name>.ts`   |
-| Trigger         | `twenty app add trigger`         | `src/triggers/<name>.ts`          |
 | Front component | `twenty app add front-component` | `src/front-components/<name>.tsx` |
 | Validation rule | `twenty app add validation-rule` | `src/validation-rules/<name>.ts`  |
 
