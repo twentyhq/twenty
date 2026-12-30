@@ -213,6 +213,7 @@ describe('agent runs that wait (integration)', () => {
     const { data } = await createOneAgent({
       expectToFail: false,
       input: {
+        humanReview: null,
         label: 'Waiting Agent',
         prompt: 'Follow up with leads',
         modelId: TEST_AI_MODEL_ID,
