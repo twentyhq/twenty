@@ -13,14 +13,18 @@ export const useCoreAgentRunWaitingLabel = ({
   'waitingForWorkspaceMemberId' | 'waitingForInboxChannelId'
 >): string | null => {
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
-  const workspaceMembers = useAtomStateValue(currentWorkspaceMembersState);
-  const channels = useAtomStateValue(aiChatAccessibleChannelsSelector);
+  const currentWorkspaceMembers = useAtomStateValue(
+    currentWorkspaceMembersState,
+  );
+  const aiChatAccessibleChannels = useAtomStateValue(
+    aiChatAccessibleChannelsSelector,
+  );
 
   return getCoreAgentRunWaitingLabel({
     waitingForWorkspaceMemberId,
     waitingForInboxChannelId,
     currentWorkspaceMemberId: currentWorkspaceMember?.id,
-    workspaceMembers,
-    channels,
+    workspaceMembers: currentWorkspaceMembers,
+    channels: aiChatAccessibleChannels,
   });
 };
