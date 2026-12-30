@@ -42,6 +42,7 @@ export enum SidePanelPages {
   SendCampaign = 'send-campaign',
   SendCampaignTest = 'send-campaign-test',
   AddToMessageList = 'add-to-message-list',
+  WorkflowSettings = 'workflow-settings',
   WorkflowVersions = 'workflow-versions',
   WorkflowVersion = 'workflow-version',
   EmailBlockSettings = 'email-block-settings',

@@ -82,7 +82,7 @@ Il server controlla le proprietà rispetto allo schema e rifiuta tutto ciò che 
 
 ## Attivazione di una funzione logica {#triggering-a-logic-function}
 
-Una funzione logica della tua app viene eseguita ogni volta che viene emesso uno degli eventi della tua app quando `eventTriggerSettings` indica l'evento:
+Una funzione logica della tua app viene eseguita ogni volta che viene emesso uno degli eventi della tua app quando uno dei suoi [trigger](/it/developers/extend/apps/logic/triggers#run-on-an-event-of-your-app) denomina l'evento:
 
 ```ts src/logic-functions/on-message-added.ts
 import { defineLogicFunction, type AppEventPayload } from 'twenty-sdk/define';
@@ -97,10 +97,16 @@ export default defineLogicFunction({
   universalIdentifier: '7a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5e',
   name: 'on-message-added',
   handler,
-  eventTriggerSettings: {
-    on: 'appEvent',
-    eventUniversalIdentifier: MESSAGE_ADDED_EVENT_UNIVERSAL_IDENTIFIER,
-  },
+  triggers: [
+    {
+      universalIdentifier: '2f7b9d1c-4e85-4c3a-b6d2-8a0e5f1c7b39',
+      type: 'EVENT',
+      settings: {
+        on: 'appEvent',
+        eventUniversalIdentifier: MESSAGE_ADDED_EVENT_UNIVERSAL_IDENTIFIER,
+      },
+    },
+  ],
 });
 ```
 

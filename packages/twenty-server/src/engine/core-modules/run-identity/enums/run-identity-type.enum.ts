@@ -1,0 +1,6 @@
+export enum RunIdentityType {
+  WORKSPACE_MEMBER = 'WORKSPACE_MEMBER',
+  API_KEY = 'API_KEY',
+  APPLICATION = 'APPLICATION',
+  ROLE = 'ROLE',
+}

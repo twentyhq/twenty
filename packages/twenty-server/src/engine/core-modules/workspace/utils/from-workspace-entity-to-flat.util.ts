@@ -15,6 +15,7 @@ export const fromWorkspaceEntityToFlat = (
   isPublicInviteLinkEnabled: entity.isPublicInviteLinkEnabled,
   isCampaignClickTrackingEnabled: entity.isCampaignClickTrackingEnabled,
   isCampaignOpenTrackingEnabled: entity.isCampaignOpenTrackingEnabled,
+  isOAuthClientInstallRestricted: entity.isOAuthClientInstallRestricted,
   workspaceDiscoverability: entity.workspaceDiscoverability,
   trashRetentionDays: entity.trashRetentionDays,
   eventLogRetentionDays: entity.eventLogRetentionDays,
