@@ -1016,10 +1016,10 @@ describe('TriggerDispatchWorkspaceService', () => {
   });
 
   describe('dispatchAppEventOccurrence, once per trigger', () => {
-    const dispatchOccurrence = (
+    const dispatchOccurrence = ({
       occurrence = OCCURRENCE,
       workspaceId = WORKSPACE_ID,
-    ) =>
+    } = {}) =>
       service.dispatchAppEventOccurrence({
         workspaceId,
         emittingApplicationId: APPLICATION_ID,
@@ -1043,7 +1043,9 @@ describe('TriggerDispatchWorkspaceService', () => {
 
         expect(enqueueAppEventRun).toHaveBeenCalledTimes(1);
 
-        await dispatchOccurrence({ ...OCCURRENCE, id: 'other-occurrence-id' });
+        await dispatchOccurrence({
+          occurrence: { ...OCCURRENCE, id: 'other-occurrence-id' },
+        });
 
         expect(enqueueAppEventRun).toHaveBeenCalledTimes(2);
       },
@@ -1055,7 +1057,7 @@ describe('TriggerDispatchWorkspaceService', () => {
       findTriggers.mockResolvedValue([buildAppEventTrigger()]);
 
       await dispatchOccurrence();
-      await dispatchOccurrence(OCCURRENCE, 'other-workspace-id');
+      await dispatchOccurrence({ workspaceId: 'other-workspace-id' });
 
       const runIds = enqueueAppEventRun.mock.calls.map(([{ runId }]) => runId);
 
