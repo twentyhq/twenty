@@ -58,8 +58,8 @@ describe('copyRecordPageActiveTabId', () => {
 
     copyRecordPageActiveTabId({
       objectNameSingular: 'company',
-      fromRecordId: 'company-1',
-      toRecordId: 'company-2',
+      sourceRecordId: 'company-1',
+      destinationRecordId: 'company-2',
       store,
     });
 
@@ -75,8 +75,8 @@ describe('copyRecordPageActiveTabId', () => {
 
     copyRecordPageActiveTabId({
       objectNameSingular: 'company',
-      fromRecordId: 'company-1',
-      toRecordId: 'company-2',
+      sourceRecordId: 'company-1',
+      destinationRecordId: 'company-2',
       store,
     });
 

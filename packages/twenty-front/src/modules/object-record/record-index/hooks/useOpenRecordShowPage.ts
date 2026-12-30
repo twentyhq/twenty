@@ -5,7 +5,7 @@ import { contextStoreCurrentPageTypeComponentState } from '@/context-store/state
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { type RecordShowPageDestination } from '@/object-record/record-index/types/RecordShowPageDestination';
-import { getRecordPageTabCarryInSecondPane } from '@/object-record/record-index/utils/getRecordPageTabCarryInSecondPane';
+import { getRecordsToCopyActiveTabBetweenInSecondPane } from '@/object-record/record-index/utils/getRecordsToCopyActiveTabBetweenInSecondPane';
 import { getRecordShowPagePath } from '@/object-record/record-index/utils/getRecordShowPagePath';
 import { resolveOpenRecordIn } from '@/object-record/record-index/utils/resolveOpenRecordIn';
 import { shouldOpenRecordInSecondPane } from '@/object-record/record-index/utils/shouldOpenRecordInSecondPane';
@@ -73,16 +73,16 @@ export const useOpenRecordShowPage = () => {
         return;
       }
 
-      const tabCarry =
+      const recordsToCopyActiveTabBetween =
         isDefined(pane) && isInSplitView
-          ? getRecordPageTabCarryInSecondPane({
+          ? getRecordsToCopyActiveTabBetweenInSecondPane({
               secondPaneLocation: pane.getLocation('second'),
               destinationPath: recordShowPagePath,
             })
           : null;
 
-      if (isDefined(tabCarry)) {
-        copyRecordPageActiveTabId({ ...tabCarry, store });
+      if (isDefined(recordsToCopyActiveTabBetween)) {
+        copyRecordPageActiveTabId({ ...recordsToCopyActiveTabBetween, store });
       }
 
       assertIsDefinedOrThrow(appNavigator);

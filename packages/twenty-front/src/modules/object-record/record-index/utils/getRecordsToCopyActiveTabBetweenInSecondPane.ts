@@ -4,7 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { getRecordShowParamsFromPath } from '@/side-panel/routing/utils/getRecordShowParamsFromPath';
 
-export const getRecordPageTabCarryInSecondPane = ({
+export const getRecordsToCopyActiveTabBetweenInSecondPane = ({
   secondPaneLocation,
   destinationPath,
 }: {
@@ -33,7 +33,7 @@ export const getRecordPageTabCarryInSecondPane = ({
 
   return {
     objectNameSingular: destinationRecord.objectNameSingular,
-    fromRecordId: displayedRecord.objectRecordId,
-    toRecordId: destinationRecord.objectRecordId,
+    sourceRecordId: displayedRecord.objectRecordId,
+    destinationRecordId: destinationRecord.objectRecordId,
   };
 };

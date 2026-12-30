@@ -7,17 +7,17 @@ import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTab
 
 export const copyRecordPageActiveTabId = ({
   objectNameSingular,
-  fromRecordId,
-  toRecordId,
+  sourceRecordId,
+  destinationRecordId,
   store,
 }: {
   objectNameSingular: string;
-  fromRecordId: string;
-  toRecordId: string;
+  sourceRecordId: string;
+  destinationRecordId: string;
   store: ReturnType<typeof getDefaultStore>;
 }) => {
   const sourceTabListInstanceId = getRecordPageTabListInstanceId({
-    recordId: fromRecordId,
+    recordId: sourceRecordId,
     objectNameSingular,
     store,
   });
@@ -37,7 +37,7 @@ export const copyRecordPageActiveTabId = ({
   }
 
   setRecordPageActiveTabId({
-    recordId: toRecordId,
+    recordId: destinationRecordId,
     objectNameSingular,
     tabId: activeTabId,
     store,
