@@ -221,6 +221,7 @@ export class FlatRoleValidatorService {
     validationResult.errors.push(
       ...getRoleNotEditableErrors({
         flatRole: fromFlatRole,
+        flatRoleTargetMaps,
         buildOptions,
         isRecordPermissionsChange: isRoleWideRecordPermissionsUpdate,
         isEditableGrantChange:

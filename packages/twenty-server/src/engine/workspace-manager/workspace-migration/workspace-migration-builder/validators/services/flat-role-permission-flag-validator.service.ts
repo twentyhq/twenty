@@ -12,7 +12,6 @@ import { FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/wor
 import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 import { getPermissionFlagNotFoundError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-permission-flag-not-found-error.util';
 import { findEditableApplicationGrant } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/find-editable-application-grant.util';
-import { getApplicationEditingOwnGrantErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-application-editing-own-grant-errors.util';
 import { getRequestedPermissionRemovedError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-requested-permission-removed-error.util';
 import { getRoleNotEditableErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-role-not-editable-errors.util';
 import { validateRoleBelongsToCallerApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-belongs-to-caller-application.util';
@@ -87,6 +86,7 @@ export class FlatRolePermissionFlagValidatorService {
       validationResult.errors.push(
         ...getRoleNotEditableErrors({
           flatRole: referencedRole,
+          flatRoleTargetMaps,
           buildOptions,
           isEditableGrantChange:
             flatRolePermissionFlagToValidate.scope === 'ALL_ITEMS' &&
@@ -99,14 +99,6 @@ export class FlatRolePermissionFlagValidatorService {
                 buildOptions,
               }),
             ),
-        }),
-      );
-
-      validationResult.errors.push(
-        ...getApplicationEditingOwnGrantErrors({
-          flatRole: referencedRole,
-          flatRoleTargetMaps,
-          buildOptions,
         }),
       );
     }
@@ -305,16 +297,9 @@ export class FlatRolePermissionFlagValidatorService {
         validationResult.errors.push(
           ...getRoleNotEditableErrors({
             flatRole: referencedRole,
-            buildOptions,
-            isEditableGrantChange: isDefined(editableGrant),
-          }),
-        );
-
-        validationResult.errors.push(
-          ...getApplicationEditingOwnGrantErrors({
-            flatRole: referencedRole,
             flatRoleTargetMaps,
             buildOptions,
+            isEditableGrantChange: isDefined(editableGrant),
           }),
         );
 

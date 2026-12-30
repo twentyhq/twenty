@@ -225,6 +225,7 @@ export class RoleResolver {
     return this.roleService.updateRole({
       input: updateRoleInput,
       workspaceId: workspace.id,
+      authContext,
       actingRoleIds: await this.getActingRoleIds({
         workspaceId: workspace.id,
         actingUserWorkspaceId,
@@ -250,6 +251,7 @@ export class RoleResolver {
     return this.roleService.saveRole({
       roleManifest: role,
       workspaceId: workspace.id,
+      authContext,
       actingRoleIds: await this.getActingRoleIds({
         workspaceId: workspace.id,
         actingUserWorkspaceId,
@@ -318,6 +320,7 @@ export class RoleResolver {
     const flatObjectPermissions =
       await this.objectPermissionService.upsertObjectPermissions({
         workspaceId: workspace.id,
+        authContext,
         input: upsertObjectPermissionsInput,
       });
 
