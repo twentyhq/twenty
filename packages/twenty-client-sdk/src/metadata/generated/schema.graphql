@@ -2602,6 +2602,7 @@ enum EngineComponentKey {
   SEND_MESSAGE_CAMPAIGN
   SEND_MESSAGE_CAMPAIGN_TEST
   SHARE_RECORD
+  SHARE_WORKFLOW
   SNOOZE_AI_CHAT
   STOP_WORKFLOW_RUN
   SUBSCRIBE_TO_AI_CHAT
@@ -3838,7 +3839,13 @@ type MetadataShareDTO {
 }
 
 type MetadataSharingDTO {
+  roles: [MetadataSharingRoleDTO!]!
   shares: [MetadataShareDTO!]!
+}
+
+type MetadataSharingRoleDTO {
+  id: UUID!
+  label: String!
 }
 
 type MetadataTranslation {
