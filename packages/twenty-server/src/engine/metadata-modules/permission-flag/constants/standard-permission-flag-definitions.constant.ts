@@ -504,6 +504,18 @@ const ITEM_PERMISSION_FLAG_LABELS: Record<ItemPermissionFlagType, string> = {
   [ItemPermissionFlag.AGENT_RUN]: i18nLabel(
     msg({ message: 'Run agents', context: 'permissionFlag.label' }),
   ),
+  [ItemPermissionFlag.WEBHOOK_READ]: i18nLabel(
+    msg({ message: 'See webhooks', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.WEBHOOK_CREATE]: i18nLabel(
+    msg({ message: 'Create webhooks', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.WEBHOOK_UPDATE]: i18nLabel(
+    msg({ message: 'Edit webhooks', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.WEBHOOK_DELETE]: i18nLabel(
+    msg({ message: 'Delete webhooks', context: 'permissionFlag.label' }),
+  ),
   [ItemPermissionFlag.VIEW_READ]: i18nLabel(
     msg({ message: 'See views', context: 'permissionFlag.label' }),
   ),

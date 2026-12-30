@@ -53,6 +53,7 @@ import { WorkspaceMigrationGraphqlApiExceptionInterceptor } from 'src/engine/wor
       application: false,
     },
     requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_UPDATE],
+    acceptsPermissionOnOneItem: true,
   }),
 )
 @UseFilters(

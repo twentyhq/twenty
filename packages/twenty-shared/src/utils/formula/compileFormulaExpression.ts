@@ -4,7 +4,7 @@ import { type FieldMetadataFormulaEvaluation } from '@/types/FieldMetadataFormul
 import { type ExpressionCompilationResult } from '@/types/ExpressionCompilationResult';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { compileExpression } from '@/utils/expression/compileExpression';
-import { createExpressionEvaluator } from '@/utils/expression/createExpressionEvaluator';
+import { evaluateExpression } from '@/utils/expression/evaluateExpression';
 import { getFormulaEvaluationFromBindings } from '@/utils/formula/getFormulaEvaluationFromBindings';
 import { isFormulaEvaluationWrittenToColumn } from '@/utils/formula/isFormulaEvaluationWrittenToColumn';
 import { isDefined } from '@/utils/validation/isDefined';
@@ -168,10 +168,12 @@ export const compileFormulaExpression = ({
     };
   }
 
-  const emptyRecordEvaluation = createExpressionEvaluator({
+  const emptyRecordEvaluation = evaluateExpression({
     expression,
     fields,
-  })({ record: {}, now: new Date().toISOString() });
+    record: {},
+    now: new Date().toISOString(),
+  });
 
   if (emptyRecordEvaluation.status === 'errored') {
     return {

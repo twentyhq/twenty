@@ -42,10 +42,13 @@ describe('tools of an agent run by an API key', () => {
   let roleId: string;
   let agentId: string;
 
-  const findToolNames = async (
-    authority: RunAuthority,
-    agentIdOfRun: string | undefined = agentId,
-  ) => {
+  const findToolNames = async ({
+    authority,
+    agentIdOfRun = agentId,
+  }: {
+    authority: RunAuthority;
+    agentIdOfRun?: string;
+  }) => {
     const catalog = await getToolRegistryService().getCatalog(
       await buildAiRunToolContext({ authority, agentId: agentIdOfRun }),
     );
@@ -99,7 +102,7 @@ describe('tools of an agent run by an API key', () => {
         .map(({ name }) => name),
     ).toEqual(expect.arrayContaining(TOOL_NAMES_CLOSED_TO_AGENTS));
 
-    const toolNames = await findToolNames(API_KEY);
+    const toolNames = await findToolNames({ authority: API_KEY });
 
     expect(toolNames).toContain('update_trigger');
     expect(
@@ -109,8 +112,8 @@ describe('tools of an agent run by an API key', () => {
 
   it('are all available when a member runs the same agent', async () => {
     const [toolNamesOfApiKeyRun, toolNamesOfMemberRun] = await Promise.all([
-      findToolNames(API_KEY),
-      findToolNames(MEMBER),
+      findToolNames({ authority: API_KEY }),
+      findToolNames({ authority: MEMBER }),
     ]);
 
     expect(

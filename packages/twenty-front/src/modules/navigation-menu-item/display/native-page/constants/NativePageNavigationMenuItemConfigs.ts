@@ -8,6 +8,7 @@ import {
   IconBrandTypescript,
   IconLego,
   IconSettingsAutomation,
+  IconWebhook,
 } from 'twenty-ui/icon';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 
@@ -47,5 +48,16 @@ export const NATIVE_PAGE_NAVIGATION_MENU_ITEM_CONFIGS: Record<
       AppPath.LogicFunctionShowPage,
     ],
     requiredPermissionFlag: PermissionFlagType.LOGIC_FUNCTION_READ,
+  },
+  webhooks: {
+    label: msg`Webhooks`,
+    Icon: IconWebhook,
+    path: getAppPath(AppPath.WebhookIndexPage),
+    activePathPatterns: [
+      AppPath.WebhookIndexPage,
+      AppPath.WebhookNewPage,
+      AppPath.WebhookShowPage,
+    ],
+    requiredPermissionFlag: PermissionFlagType.WEBHOOK_READ,
   },
 };

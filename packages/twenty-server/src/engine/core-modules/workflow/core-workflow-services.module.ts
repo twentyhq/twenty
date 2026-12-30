@@ -13,6 +13,7 @@ import { CoreWorkflowAccessModule } from 'src/engine/core-modules/workflow/core-
 import { CoreWorkflowLifecycleWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service';
 import { CoreWorkflowListService } from 'src/engine/core-modules/workflow/services/core-workflow-list.service';
 import { CoreWorkflowMutationWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service';
+import { CoreWorkflowRunAccessWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-run-access.workspace-service';
 import { CoreWorkflowRunIdentityService } from 'src/engine/core-modules/workflow/services/core-workflow-run-identity.service';
 import { CoreWorkflowRunInsightsService } from 'src/engine/core-modules/workflow/services/core-workflow-run-insights.service';
 import { CoreWorkflowRunSummaryService } from 'src/engine/core-modules/workflow/services/core-workflow-run-summary.service';
@@ -31,6 +32,7 @@ import { WorkflowCommonModule } from 'src/modules/workflow/common/workflow-commo
 import { WorkflowMetadataReadModule } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.module';
 import { WorkflowBuilderModule } from 'src/modules/workflow/workflow-builder/workflow-builder.module';
 import { WorkflowVersionValidationModule } from 'src/modules/workflow/workflow-builder/workflow-validation/workflow-version-validation.module';
+import { WorkflowRunModule } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run.module';
 import { WorkflowRunnerModule } from 'src/modules/workflow/workflow-runner/workflow-runner.module';
 import { AutomatedTriggerModule } from 'src/modules/workflow/workflow-trigger/automated-trigger/automated-trigger.module';
 
@@ -50,6 +52,7 @@ import { AutomatedTriggerModule } from 'src/modules/workflow/workflow-trigger/au
     WorkflowCommonModule,
     WorkflowCoreModule,
     WorkflowMetadataReadModule,
+    WorkflowRunModule,
     WorkflowRunnerModule,
     WorkflowVersionCoreModule,
     WorkflowVersionValidationModule,
@@ -62,6 +65,7 @@ import { AutomatedTriggerModule } from 'src/modules/workflow/workflow-trigger/au
     CoreWorkflowListService,
     CoreWorkflowMutationWorkspaceService,
     CoreWorkflowRunSummaryService,
+    CoreWorkflowRunAccessWorkspaceService,
     CoreWorkflowRunIdentityService,
     CoreWorkflowRunInsightsService,
     CoreWorkflowVersionListService,
@@ -72,6 +76,7 @@ import { AutomatedTriggerModule } from 'src/modules/workflow/workflow-trigger/au
     provideWorkspaceScopedRepository(WorkflowEntity),
   ],
   exports: [
+    CoreWorkflowRunAccessWorkspaceService,
     CoreWorkflowRunIdentityService,
     CoreWorkflowLifecycleWorkspaceService,
     CoreWorkflowListService,

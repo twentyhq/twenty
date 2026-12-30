@@ -4033,8 +4033,15 @@ export enum MetadataEventAction {
   UPDATED = 'UPDATED'
 }
 
+export enum MetadataShareAccessLevel {
+  EDITOR = 'EDITOR',
+  RUNNER = 'RUNNER',
+  VIEWER = 'VIEWER'
+}
+
 export type MetadataShareDto = {
   __typename?: 'MetadataShareDTO';
+  accessLevel: MetadataShareAccessLevel;
   id: Scalars['ID']['output'];
   principalId: Scalars['UUID']['output'];
   principalType: RecordSharePrincipalType;
@@ -5592,6 +5599,7 @@ export type MutationSetInboxAttentionPreferencesArgs = {
 
 
 export type MutationSetMetadataShareArgs = {
+  accessLevel: MetadataShareAccessLevel;
   metadata: ShareableMetadataInput;
   principal: RecordSharePrincipalInput;
 };
@@ -6716,6 +6724,10 @@ export enum PermissionFlagType {
   VIEW_DELETE = 'VIEW_DELETE',
   VIEW_READ = 'VIEW_READ',
   VIEW_UPDATE = 'VIEW_UPDATE',
+  WEBHOOK_CREATE = 'WEBHOOK_CREATE',
+  WEBHOOK_DELETE = 'WEBHOOK_DELETE',
+  WEBHOOK_READ = 'WEBHOOK_READ',
+  WEBHOOK_UPDATE = 'WEBHOOK_UPDATE',
   WORKFLOWS = 'WORKFLOWS',
   WORKFLOW_CREATE = 'WORKFLOW_CREATE',
   WORKFLOW_CREATE_PRIVATE = 'WORKFLOW_CREATE_PRIVATE',

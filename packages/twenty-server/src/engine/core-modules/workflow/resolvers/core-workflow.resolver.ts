@@ -78,6 +78,7 @@ const CORE_WORKFLOW_WRITE_AUTH_PRINCIPALS: AuthPrincipalGuardConfig = {
 const CORE_WORKFLOW_UPDATE_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: CORE_WORKFLOW_WRITE_AUTH_PRINCIPALS,
   requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_UPDATE],
+  acceptsPermissionOnOneItem: true,
 };
 
 const CORE_WORKFLOW_CREATE_ACCESS_POLICY: AccessPolicy = {
@@ -103,6 +104,7 @@ const CORE_WORKFLOW_READ_ACCESS_POLICY: AccessPolicy = {
     application: true,
   },
   requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_READ],
+  acceptsPermissionOnOneItem: true,
 };
 
 @CoreResolver()
