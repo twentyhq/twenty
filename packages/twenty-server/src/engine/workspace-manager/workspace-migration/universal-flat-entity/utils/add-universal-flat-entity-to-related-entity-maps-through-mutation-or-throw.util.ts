@@ -1,5 +1,6 @@
 import { type AllMetadataName } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
+import { z } from 'zod';
 
 import { ALL_MANY_TO_ONE_METADATA_RELATIONS } from 'src/engine/metadata-modules/flat-entity/constant/all-many-to-one-metadata-relations.constant';
 import { ALL_ONE_TO_MANY_METADATA_RELATIONS } from 'src/engine/metadata-modules/flat-entity/constant/all-one-to-many-metadata-relations.constant';
@@ -83,9 +84,14 @@ export const addUniversalFlatEntityToRelatedEntityMapsThroughMutationOrThrow = <
         MetadataUniversalFlatEntity<typeof relatedMetadataName>
       >;
 
-    const universalForeignKeyValue = (
-      universalFlatEntity as unknown as Record<string, string | undefined>
-    )[universalForeignKey];
+    const universalForeignKeyValue = z
+      .string()
+      .nullish()
+      .parse(
+        z.record(z.string(), z.unknown()).parse(universalFlatEntity)[
+          universalForeignKey
+        ],
+      );
 
     if (!isDefined(universalForeignKeyValue)) {
       continue;
@@ -132,9 +138,14 @@ export const addUniversalFlatEntityToRelatedEntityMapsThroughMutationOrThrow = <
     const updatedRelatedEntity = {
       ...relatedUniversalFlatEntity,
       [universalFlatEntityForeignKeyAggregator]: [
-        ...((relatedUniversalFlatEntity as unknown as Record<string, string[]>)[
-          universalFlatEntityForeignKeyAggregator
-        ] ?? []),
+        ...(z
+          .array(z.string())
+          .nullish()
+          .parse(
+            z.record(z.string(), z.unknown()).parse(relatedUniversalFlatEntity)[
+              universalFlatEntityForeignKeyAggregator
+            ],
+          ) ?? []),
         universalFlatEntity.universalIdentifier,
       ],
     };
