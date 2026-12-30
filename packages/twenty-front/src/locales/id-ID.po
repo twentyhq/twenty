@@ -4706,11 +4706,6 @@ msgstr "aplikasi"
 msgid "App"
 msgstr "Aplikasi"
 
-#. js-lingui-id: MoTJs0
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "App access editing"
-msgstr "Pengeditan akses aplikasi"
-
 #. js-lingui-id: Y5ZsYw
 #: src/modules/settings/applications/components/SettingsApplicationsInstalledAppsSection.tsx
 msgid "App configuration could not be loaded. Check your connection and try again."
@@ -19245,11 +19240,6 @@ msgstr "Izinkan {host} menggunakan mikrofon Anda"
 #: src/modules/marketplace/utils/buildApplicationIframeMediaPermissionSummary.ts
 msgid "Let {host} use your microphone and camera"
 msgstr "Izinkan {host} menggunakan mikrofon dan kamera Anda"
-
-#. js-lingui-id: c/H8B+
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let admins give an installed marketplace app record access beyond what it asks for, from the app's Access tab."
-msgstr "Izinkan admin memberikan akses rekaman aplikasi marketplace yang terinstal melebihi yang dimintanya, dari tab Akses aplikasi."
 
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
