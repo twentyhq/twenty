@@ -5759,6 +5759,7 @@ input ShareableMetadataInput {
 
 enum ShareableMetadataName {
   AGENT
+  VIEW
   WORKFLOW
 }
 
@@ -7197,6 +7198,7 @@ type View {
   calendarEndFieldMetadataId: UUID
   calendarFieldMetadataId: UUID
   calendarLayout: ViewCalendarLayout
+  callerPermissions: ViewCallerPermissions!
   createdAt: DateTime!
   createdByUserWorkspaceId: UUID
   groupLoadLimit: Int
@@ -7236,6 +7238,12 @@ enum ViewCalendarLayout {
   DAY
   MONTH
   WEEK
+}
+
+type ViewCallerPermissions {
+  canDelete: Boolean!
+  canShare: Boolean!
+  canUpdate: Boolean!
 }
 
 type ViewConfiguration {

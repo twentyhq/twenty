@@ -1,3 +1,4 @@
+import { type View } from '@/views/types/View';
 import { type AggregateOperations } from '@/object-record/record-table/constants/AggregateOperations';
 import { type ViewField } from '@/views/types/ViewField';
 import { type ViewFilter } from '@/views/types/ViewFilter';
@@ -40,5 +41,6 @@ export type GraphQLView = {
   listPinnedFieldMetadataId?: string | null;
   isPrivate: boolean;
   createdByUserWorkspaceId?: string | null;
+  callerPermissions?: View['callerPermissions'];
   applicationId?: string;
 };

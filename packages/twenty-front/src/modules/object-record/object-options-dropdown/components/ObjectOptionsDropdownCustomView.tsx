@@ -19,6 +19,8 @@ import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { viewsFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/viewsFromObjectMetadataItemFamilySelector';
+import { useCanShareView } from '@/views/sharing/hooks/useCanShareView';
+import { useOpenShareViewSidePanel } from '@/views/sharing/hooks/useOpenShareViewSidePanel';
 import { ViewKey } from '@/views/types/ViewKey';
 import {
   ViewType,
@@ -58,6 +60,8 @@ export const ObjectOptionsDropdownCustomView = ({
   } = useObjectOptionsDropdown();
 
   const { currentView } = useGetCurrentViewOnly();
+  const canShareView = useCanShareView(currentView);
+  const { openShareViewSidePanel } = useOpenShareViewSidePanel();
 
   const customViewData = currentView
     ? {
@@ -116,6 +120,14 @@ export const ObjectOptionsDropdownCustomView = ({
     onBackToDefault?.();
   };
 
+  const handleShare = () => {
+    if (!isDefined(currentView)) {
+      return;
+    }
+    openShareViewSidePanel(currentView.id);
+    closeDropdown();
+  };
+
   const selectableItemIdArray = [
     doNotTranslate('Layout'),
     doNotTranslate('Visibility'),
@@ -137,6 +149,18 @@ export const ObjectOptionsDropdownCustomView = ({
   if (!customViewData) {
     return null;
   }
+
+  const visibilityMenuItem = canShareView
+    ? {
+        label: t`Share`,
+        description: customViewData.isPrivate ? t`Restricted` : t`Everyone`,
+        onClick: handleShare,
+      }
+    : {
+        label: t`Visibility`,
+        description: customViewData.isPrivate ? t`Unlisted` : t`Workspace`,
+        onClick: () => onContentChange('visibility'),
+      };
 
   return (
     <LegacyDropdownContent widthInPixels={GenericDropdownContentWidth.Large}>
@@ -169,18 +193,18 @@ export const ObjectOptionsDropdownCustomView = ({
           </SelectableListItem>
           <SelectableListItem
             itemId="Visibility"
-            onEnter={() => onContentChange('visibility')}
+            onEnter={visibilityMenuItem.onClick}
           >
             <ListItemButton
               focused={selectedItemId === 'Visibility'}
-              onClick={() => onContentChange('visibility')}
+              onClick={visibilityMenuItem.onClick}
               startIcon={<IconShare />}
-              description={
-                customViewData?.isPrivate ? t`Unlisted` : t`Workspace`
-              }
+              description={visibilityMenuItem.description}
               descriptionPlacement="end"
               hasSubmenu
-            >{t`Visibility`}</ListItemButton>
+            >
+              {visibilityMenuItem.label}
+            </ListItemButton>
           </SelectableListItem>
         </DropdownMenuItemsContainer>
         <DropdownMenuSeparator />

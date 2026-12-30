@@ -167,8 +167,16 @@ export class AgentEntity
   @WasIntroducedInUpgrade({
     upgradeCommandName: ADD_TRIGGERS_TO_AGENT_UPGRADE_COMMAND_NAME,
   })
-  @Column({ nullable: false, type: 'jsonb', default: [] })
-  triggers: JsonbProperty<AgentTrigger[]>;
+  // Triggers have their own table; nothing reads this column through the entity, dropped in 2.79
+  @Column({
+    type: 'jsonb',
+    nullable: false,
+    default: [],
+    select: false,
+    insert: false,
+    update: false,
+  })
+  triggers: WasRemovedInUpgrade<JsonbProperty<AgentTrigger[]>>;
 
   @OneToMany(
     () => NavigationMenuItemEntity,

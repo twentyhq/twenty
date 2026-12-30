@@ -83,7 +83,6 @@ export const fromCreateAgentInputToFlatAgent = ({
       createAgentInput.humanReview === undefined
         ? buildCreatorHumanReview(creatorWorkspaceMemberId)
         : createAgentInput.humanReview,
-    triggers: [],
     isPrivate,
     createdByUserWorkspaceId: userWorkspaceId ?? null,
     navigationMenuItemIds: [],

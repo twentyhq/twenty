@@ -903,6 +903,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
       workflowUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
       inboxChannelUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
       agentUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
+      viewUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
     },
   },
   {
@@ -1088,7 +1089,6 @@ const EXPORTED_KINDS: ExportedKind[] = [
       'humanReview',
     ],
     knownGaps: {
-      triggers: 'written from the trigger rows of the agent',
       modelConfiguration:
         'no manifest slot; an agent with one is reported as unsupported',
       isSystem:

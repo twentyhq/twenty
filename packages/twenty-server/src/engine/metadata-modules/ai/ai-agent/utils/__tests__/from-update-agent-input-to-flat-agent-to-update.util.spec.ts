@@ -27,7 +27,6 @@ const appAgent: FlatAgent = {
   responseFormat: { type: 'text' },
   modelConfiguration: null,
   humanReview: null,
-  triggers: [],
   isSystem: true,
   isActive: true,
   isPrivate: false,

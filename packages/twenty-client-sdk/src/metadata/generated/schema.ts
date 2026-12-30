@@ -4203,7 +4203,7 @@ export interface SetupSso {
     __typename: 'SetupSso'
 }
 
-export type ShareableMetadataName = 'AGENT' | 'WORKFLOW'
+export type ShareableMetadataName = 'AGENT' | 'VIEW' | 'WORKFLOW'
 
 export interface SignUp {
     isEmailVerified: Scalars['Boolean']
@@ -4731,6 +4731,7 @@ export interface View {
     calendarEndFieldMetadataId?: Scalars['UUID']
     calendarFieldMetadataId?: Scalars['UUID']
     calendarLayout?: ViewCalendarLayout
+    callerPermissions: ViewCallerPermissions
     createdAt: Scalars['DateTime']
     createdByUserWorkspaceId?: Scalars['UUID']
     groupLoadLimit?: Scalars['Int']
@@ -4770,6 +4771,13 @@ export interface View {
 }
 
 export type ViewCalendarLayout = 'DAY' | 'MONTH' | 'WEEK'
+
+export interface ViewCallerPermissions {
+    canDelete: Scalars['Boolean']
+    canShare: Scalars['Boolean']
+    canUpdate: Scalars['Boolean']
+    __typename: 'ViewCallerPermissions'
+}
 
 export interface ViewConfiguration {
     configurationType: WidgetConfigurationType
@@ -10665,6 +10673,7 @@ export interface ViewGenqlSelection{
     calendarEndFieldMetadataId?: boolean | number
     calendarFieldMetadataId?: boolean | number
     calendarLayout?: boolean | number
+    callerPermissions?: ViewCallerPermissionsGenqlSelection
     createdAt?: boolean | number
     createdByUserWorkspaceId?: boolean | number
     groupLoadLimit?: boolean | number
@@ -10700,6 +10709,14 @@ export interface ViewGenqlSelection{
     viewGroups?: ViewGroupGenqlSelection
     viewSorts?: ViewSortGenqlSelection
     workspaceId?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface ViewCallerPermissionsGenqlSelection{
+    canDelete?: boolean | number
+    canShare?: boolean | number
+    canUpdate?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -14252,6 +14269,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const ViewCallerPermissions_possibleTypes: string[] = ['ViewCallerPermissions']
+    export const isViewCallerPermissions = (obj?: { __typename?: any } | null): obj is ViewCallerPermissions => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isViewCallerPermissions"')
+      return ViewCallerPermissions_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const ViewConfiguration_possibleTypes: string[] = ['ViewConfiguration']
     export const isViewConfiguration = (obj?: { __typename?: any } | null): obj is ViewConfiguration => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isViewConfiguration"')
@@ -15406,6 +15431,7 @@ export const enumSettingsMenuItemScope = {
 
 export const enumShareableMetadataName = {
    AGENT: 'AGENT' as const,
+   VIEW: 'VIEW' as const,
    WORKFLOW: 'WORKFLOW' as const
 }
 
