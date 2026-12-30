@@ -15595,6 +15595,11 @@ msgstr "Ամփոփում"
 msgid "Sunday"
 msgstr "Կիրակի"
 
+#. js-lingui-id: 1ext81
+#: src/engine/core-modules/impersonation/constants/impersonation-denial-by-reason.constant.ts
+msgid "Suspended members cannot impersonate or be impersonated."
+msgstr ""
+
 #. js-lingui-id: uHrdjd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -17668,6 +17673,11 @@ msgstr "Այս անդամը չի կարող հեռացվել. չի մնացել 
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
 msgid "This member hasn't set up two-factor authentication, so there is nothing to recover."
 msgstr "Այս անդամը չի կարգավորել երկգործոն նույնականացումը, ուստի վերականգնելու ոչինչ չկա։"
+
+#. js-lingui-id: dk//KJ
+#: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
+msgid "This member is suspended. Reactivate them instead of sending an invitation."
+msgstr ""
 
 #. js-lingui-id: NW6Nmf
 #: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
@@ -21323,6 +21333,11 @@ msgstr "Այս գործողությունը կատարելու համար դու
 #: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
 msgid "You need the Applications permission to change what an app can access."
 msgstr "Ձեզ անհրաժեշտ է Հավելվածներ թույլտվությունը՝ հավելվածի հասանելիությունը փոխելու համար։"
+
+#. js-lingui-id: 3LlswU
+#: src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util.ts
+msgid "Your access to this workspace is suspended. Contact a workspace admin."
+msgstr ""
 
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts
