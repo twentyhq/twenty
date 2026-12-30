@@ -5,7 +5,6 @@ import { WorkspaceEventSinkService } from 'src/engine/core-modules/event-logs/in
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
 import { DispatchRecordEventTriggersJob } from 'src/engine/core-modules/trigger/jobs/dispatch-record-event-triggers.job';
-import { TriggerRowsReadinessService } from 'src/engine/core-modules/trigger/services/trigger-rows-readiness.service';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { ObjectRecordEventPublisher } from 'src/engine/subscriptions/object-record-event/object-record-event-publisher';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -58,12 +57,6 @@ describe('EntityEventsToDbListener', () => {
         { provide: TimelineActivityRoutingPlanService, useValue: {} },
         { provide: WorkspaceCacheService, useValue: { getOrRecompute } },
         { provide: WorkspaceEventSinkService, useValue: {} },
-        {
-          provide: TriggerRowsReadinessService,
-          useValue: {
-            findTargetTypesWithoutReadyTriggerRows: async () => [],
-          },
-        },
       ],
     }).compile();
 

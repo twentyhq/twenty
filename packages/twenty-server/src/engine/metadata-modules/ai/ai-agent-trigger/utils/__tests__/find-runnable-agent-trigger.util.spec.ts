@@ -27,6 +27,7 @@ const AGENT: FindRunnableAgentTriggerArgs['agent'] = {
 };
 
 const FLAT_TRIGGER: FlatTriggerToRun = {
+  universalIdentifier: TRIGGER_UNIVERSAL_IDENTIFIER,
   isActive: true,
   agentId: 'agent-id',
   targetSettings: {
@@ -36,13 +37,13 @@ const FLAT_TRIGGER: FlatTriggerToRun = {
 };
 
 const findTrigger = ({
-  agentTriggerId = AGENT_TRIGGER_ID,
+  triggerId = TRIGGER_UNIVERSAL_IDENTIFIER,
   agent = AGENT,
   applicationUniversalIdentifier = APPLICATION_UNIVERSAL_IDENTIFIER,
   flatTriggerUniversalIdentifier = TRIGGER_UNIVERSAL_IDENTIFIER,
   flatTrigger = FLAT_TRIGGER,
 }: {
-  agentTriggerId?: string;
+  triggerId?: string;
   agent?: FindRunnableAgentTriggerArgs['agent'];
   applicationUniversalIdentifier?: string | null;
   flatTriggerUniversalIdentifier?: string;
@@ -50,7 +51,7 @@ const findTrigger = ({
 }) =>
   findRunnableAgentTrigger({
     agent,
-    agentTriggerId,
+    triggerId,
     applicationUniversalIdentifier: applicationUniversalIdentifier ?? undefined,
     flatTriggerMaps: {
       byUniversalIdentifier: { [flatTriggerUniversalIdentifier]: flatTrigger },
@@ -58,19 +59,17 @@ const findTrigger = ({
   });
 
 describe('findRunnableAgentTrigger', () => {
-  it('should read what a run needs from the row, under the id the agent gives the trigger', () => {
+  it('should read what a run needs from the row', () => {
     expect(findTrigger({})).toEqual({
-      id: AGENT_TRIGGER_ID,
+      universalIdentifier: TRIGGER_UNIVERSAL_IDENTIFIER,
       instructions: 'Summarize the week',
       conversation: { scope: 'TRIGGER' },
     });
   });
 
-  it('should also find the row by its own identifier', () => {
-    expect(
-      findTrigger({ agentTriggerId: TRIGGER_UNIVERSAL_IDENTIFIER }),
-    ).toEqual({
-      id: TRIGGER_UNIVERSAL_IDENTIFIER,
+  it('should find the row of a run queued or suspended under the id the agent gives the trigger', () => {
+    expect(findTrigger({ triggerId: AGENT_TRIGGER_ID })).toEqual({
+      universalIdentifier: TRIGGER_UNIVERSAL_IDENTIFIER,
       instructions: 'Summarize the week',
       conversation: { scope: 'TRIGGER' },
     });

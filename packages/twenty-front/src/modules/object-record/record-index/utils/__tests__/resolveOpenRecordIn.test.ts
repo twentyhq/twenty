@@ -12,6 +12,15 @@ const resolve = (
   });
 
 describe('resolveOpenRecordIn', () => {
+  it('follows the member preference when the object is not loaded', () => {
+    expect(
+      resolve({
+        objectOpenRecordIn: undefined,
+        openRecordInPreference: OpenRecordIn.SPLIT_VIEW,
+      }),
+    ).toBe(OpenRecordIn.SPLIT_VIEW);
+  });
+
   describe('when the object leaves the choice to the member', () => {
     it.each(Object.values(OpenRecordIn))(
       'follows the member preference (%s)',

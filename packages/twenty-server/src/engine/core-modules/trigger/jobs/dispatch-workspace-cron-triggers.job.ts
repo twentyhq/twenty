@@ -15,12 +15,10 @@ export class DispatchWorkspaceCronTriggersJob {
   async handle({
     workspaceId,
     firedAt,
-    targetTypes,
   }: DispatchWorkspaceCronTriggersJobData): Promise<void> {
     await this.triggerDispatchWorkspaceService.dispatchDueCronTriggers({
       workspaceId,
       firedAt: new Date(firedAt),
-      targetTypes,
     });
   }
 }

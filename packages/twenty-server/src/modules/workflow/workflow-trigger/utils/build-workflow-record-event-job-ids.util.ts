@@ -1,19 +1,19 @@
-// A record can be in a batch more than once, so each of its events of a workflow takes the next index
+// A record can be in a batch more than once, so each of its events of a trigger takes the next index
 export const buildWorkflowRecordEventJobIds = ({
   dispatchId,
   runs,
 }: {
   dispatchId: string;
-  runs: { workflowId: string; recordId: string }[];
+  runs: { triggerUniversalIdentifier: string; recordId: string }[];
 }): string[] => {
-  const runCountByWorkflowAndRecord = new Map<string, number>();
+  const runCountByTriggerAndRecord = new Map<string, number>();
 
-  return runs.map(({ workflowId, recordId }) => {
-    const workflowAndRecord = `${workflowId}.${recordId}`;
-    const runIndex = runCountByWorkflowAndRecord.get(workflowAndRecord) ?? 0;
+  return runs.map(({ triggerUniversalIdentifier, recordId }) => {
+    const triggerAndRecord = `${triggerUniversalIdentifier}.${recordId}`;
+    const runIndex = runCountByTriggerAndRecord.get(triggerAndRecord) ?? 0;
 
-    runCountByWorkflowAndRecord.set(workflowAndRecord, runIndex + 1);
+    runCountByTriggerAndRecord.set(triggerAndRecord, runIndex + 1);
 
-    return `${dispatchId}.${workflowAndRecord}.${runIndex}`;
+    return `${dispatchId}.${triggerAndRecord}.${runIndex}`;
   });
 };

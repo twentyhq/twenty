@@ -11,9 +11,6 @@ type SettingsLogicFunctionTriggerSectionProps = {
   children?: ReactNode;
 };
 
-// Common scaffolding for the four trigger toggles on a logic function. Hides
-// the section entirely when an installed app function doesn't use this trigger
-// (read-only + disabled = nothing to show).
 export const SettingsLogicFunctionTriggerSection = ({
   title,
   description,
@@ -32,7 +29,7 @@ export const SettingsLogicFunctionTriggerSection = ({
         title={title}
         description={description}
         actions={
-          readonly ? undefined : (
+          !readonly && (
             <Switch
               aria-label={title}
               checked={enabled}
