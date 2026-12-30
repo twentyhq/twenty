@@ -29,7 +29,10 @@ export const TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER = {
   [ItemPermissionFlag.AGENT_UPDATE]: '47e9c802-7b63-4a94-aedc-d2ab7f9212ef',
   [ItemPermissionFlag.AGENT_DELETE]: '950b2421-acbe-4182-956d-d9d0daf083c9',
   [ItemPermissionFlag.AGENT_RUN]: '17f4de98-dbdc-4c94-9d3d-893ca2cc0163',
+  [ItemPermissionFlag.VIEW_READ]: 'cbb3265e-3551-4f80-8253-1bb787239363',
   [ItemPermissionFlag.VIEW_CREATE]: '615ec978-158a-4a72-8683-af9198c14ab5',
   [ItemPermissionFlag.VIEW_UPDATE]: '8b77ca29-c2b5-4cae-9847-8a797e0a779b',
   [ItemPermissionFlag.VIEW_DELETE]: '14ce880d-be63-4690-abc6-96cfefe5d89c',
+  [ItemPermissionFlag.INBOX_CHANNEL_OPEN]:
+    '78be9e3a-37f8-4597-ae8f-fded2dca1a7a',
 } as const satisfies Record<TwentyPermissionFlag, string>;

@@ -69,13 +69,18 @@ export const isTwentyPermissionFlagGrantedByRoleAccess = ({
   permissionFlag: TwentyPermissionFlag;
 }): boolean => {
   const permissionFlagType = getGrantingPermissionFlagType(permissionFlag);
+  const isHeldByRole = (heldPermissionFlag: TwentyPermissionFlag) =>
+    roleAccess.permissionFlagUniversalIdentifiers.includes(
+      TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[heldPermissionFlag],
+    );
+
+  if (!isDefined(permissionFlagType)) {
+    return isHeldByRole(permissionFlag);
+  }
 
   return (
-    [permissionFlag, permissionFlagType].some((grantingPermissionFlag) =>
-      roleAccess.permissionFlagUniversalIdentifiers.includes(
-        TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[grantingPermissionFlag],
-      ),
-    ) ||
+    isHeldByRole(permissionFlag) ||
+    isHeldByRole(permissionFlagType) ||
     isGrantedByRoleWideSwitch({
       roleAccess,
       permissionType: TOOL_PERMISSION_FLAGS.includes(permissionFlagType)
