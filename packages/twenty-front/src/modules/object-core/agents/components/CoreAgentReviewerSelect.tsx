@@ -8,6 +8,8 @@ import { Avatar } from 'twenty-ui/primitives/data-display';
 import { AiChatChannelIcon } from '@/ai-chat/threads/components/AiChatChannelIcon';
 import { aiChatAccessibleChannelsSelector } from '@/ai-chat/threads/states/selectors/aiChatAccessibleChannelsSelector';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
+import { useCoreAgentDraft } from '@/object-core/agents/hooks/useCoreAgentDraft';
+import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
 import { Select } from '@/ui/input/components/Select';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -21,18 +23,18 @@ const getReviewerId = (reviewer: AgentReviewer): string =>
     : reviewer.workspaceMemberId;
 
 type CoreAgentReviewerSelectProps = {
-  reviewer: AgentReviewer | null;
-  onChange: (reviewer: AgentReviewer | null) => void;
-  disabled: boolean;
+  agent: CoreAgent;
+  isReadOnly: boolean;
 };
 
 export const CoreAgentReviewerSelect = ({
-  reviewer,
-  onChange,
-  disabled,
+  agent,
+  isReadOnly,
 }: CoreAgentReviewerSelectProps) => {
   const { t } = useLingui();
   const dropdownId = useId();
+  const { draft, updateDraft } = useCoreAgentDraft(agent);
+  const reviewer = draft.humanReview?.reviewer;
   const currentWorkspaceMembers = useAtomStateValue(
     currentWorkspaceMembersState,
   );
@@ -74,6 +76,19 @@ export const CoreAgentReviewerSelect = ({
     })),
   ];
 
+  const handleReviewerChange = (selectedId: string | null) => {
+    const selectedReviewer = reviewerOptions.find(
+      ({ value }) => value === selectedId,
+    )?.reviewer;
+
+    updateDraft((currentDraft) => ({
+      ...currentDraft,
+      humanReview: isDefined(selectedReviewer)
+        ? { ...currentDraft.humanReview, reviewer: selectedReviewer }
+        : null,
+    }));
+  };
+
   return (
     <Select<string | null>
       dropdownId={dropdownId}
@@ -82,17 +97,12 @@ export const CoreAgentReviewerSelect = ({
       pinnedOption={{ value: null, label: t`No one, the agent never asks` }}
       emptyOption={{ value: '', label: t`Reviewer not available` }}
       options={reviewerOptions}
-      onChange={(selectedId) =>
-        onChange(
-          reviewerOptions.find(({ value }) => value === selectedId)?.reviewer ??
-            null,
-        )
-      }
+      onChange={handleReviewerChange}
       dropdownWidth={GenericDropdownContentWidth.ExtraLarge}
       withSearchInput
       needIconCheck
       fullWidth
-      disabled={disabled}
+      disabled={isReadOnly}
     />
   );
 };

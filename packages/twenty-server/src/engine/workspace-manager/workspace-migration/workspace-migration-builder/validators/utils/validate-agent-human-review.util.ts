@@ -7,14 +7,19 @@ import { type FlatEntityValidationError } from 'src/engine/workspace-manager/wor
 
 export const validateAgentHumanReview = (
   humanReview: unknown,
-): FlatEntityValidationError<AiExceptionCode>[] =>
-  !isDefined(humanReview) ||
-  agentHumanReviewSchema.safeParse(humanReview).success
-    ? []
-    : [
-        {
-          code: AiExceptionCode.INVALID_AGENT_INPUT,
-          message: t`Human review must name a workspace member or an inbox channel as reviewer`,
-          userFriendlyMessage: msg`Invalid reviewer`,
-        },
-      ];
+): FlatEntityValidationError<AiExceptionCode>[] => {
+  if (
+    !isDefined(humanReview) ||
+    agentHumanReviewSchema.safeParse(humanReview).success
+  ) {
+    return [];
+  }
+
+  return [
+    {
+      code: AiExceptionCode.INVALID_AGENT_INPUT,
+      message: t`Human review must name a workspace member or an inbox channel as reviewer`,
+      userFriendlyMessage: msg`Invalid reviewer`,
+    },
+  ];
+};

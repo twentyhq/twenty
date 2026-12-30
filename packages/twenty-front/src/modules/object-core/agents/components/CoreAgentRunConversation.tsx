@@ -44,7 +44,11 @@ export const CoreAgentRunConversation = ({
       tabIndex={0}
     >
       <TableCell overflow="hidden">
-        <CoreAgentRunStatus run={latestRun} />
+        <CoreAgentRunStatus
+          status={latestRun.status}
+          waitingForWorkspaceMemberId={latestRun.waitingForWorkspaceMemberId}
+          waitingForInboxChannelId={latestRun.waitingForInboxChannelId}
+        />
       </TableCell>
       <TableCell color={themeCssVariables.font.color.tertiary}>
         {beautifyPastDateRelativeToNow(

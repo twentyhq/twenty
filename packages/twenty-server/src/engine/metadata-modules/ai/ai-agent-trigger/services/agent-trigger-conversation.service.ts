@@ -37,7 +37,6 @@ export class AgentTriggerConversationService {
     private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
-  // The reviewer comes back only when they can be asked, so a run never waits on someone who cannot answer
   async openConversation(args: OpenAgentTriggerConversationArgs): Promise<{
     conversation: AgentRunConversation;
     humanReview: AgentHumanReview | null;
@@ -72,7 +71,6 @@ export class AgentTriggerConversationService {
     };
   }
 
-  // Keyed by reviewer, so a new reviewer is not handed the conversation of the one before
   private async openReviewedConversation({
     workspaceId,
     agent,

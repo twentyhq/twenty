@@ -53,11 +53,7 @@ export const CoreAgentSettingsContent = ({
         />
       </Section.Root>
       {areTriggersEnabled && (
-        <CoreAgentHumanReviewSection
-          humanReview={formValues.humanReview}
-          onChange={(humanReview) => onFieldChange('humanReview', humanReview)}
-          isReadOnly={isReadOnly}
-        />
+        <CoreAgentHumanReviewSection agent={agent} isReadOnly={isReadOnly} />
       )}
       <CoreAgentPermissionsSection agent={agent} isReadOnly={isReadOnly} />
       <CoreAgentModelSection

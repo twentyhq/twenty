@@ -44,7 +44,7 @@ export class InboxChannelAccessService {
     authContext,
     channelId,
   }: {
-    authContext: AgentInboxCallerAuthContext;
+    authContext: PermissionsAuthContext;
     channelId: string;
   }): Promise<FlatInboxChannelWithRoleIds> {
     const [channel, callerRoles] = await Promise.all([

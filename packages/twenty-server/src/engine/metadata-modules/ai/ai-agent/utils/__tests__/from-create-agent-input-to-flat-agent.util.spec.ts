@@ -1,9 +1,7 @@
 import { type AgentHumanReview } from 'twenty-shared/ai';
 
-import {
-  type FromCreateAgentInputToFlatAgentArgs,
-  fromCreateAgentInputToFlatAgent,
-} from 'src/engine/metadata-modules/ai/ai-agent/utils/from-create-agent-input-to-flat-agent.util';
+import { fromCreateAgentInputToFlatAgent } from 'src/engine/metadata-modules/ai/ai-agent/utils/from-create-agent-input-to-flat-agent.util';
+import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 
 const buildHumanReview = ({
   humanReview,
@@ -18,15 +16,15 @@ const buildHumanReview = ({
       prompt: 'Qualify leads',
       modelId: 'model-id',
       humanReview,
-    } as FromCreateAgentInputToFlatAgentArgs['createAgentInput'],
+    },
     workspaceId: 'workspace-id',
     userWorkspaceId: undefined,
     creatorWorkspaceMemberId,
     flatApplication: {
       id: 'application-id',
       universalIdentifier: 'application-universal-identifier',
-    } as FromCreateAgentInputToFlatAgentArgs['flatApplication'],
-    flatRoleMaps: {} as FromCreateAgentInputToFlatAgentArgs['flatRoleMaps'],
+    },
+    flatRoleMaps: createEmptyFlatEntityMaps(),
   }).flatAgentToCreate.humanReview;
 
 describe('fromCreateAgentInputToFlatAgent', () => {

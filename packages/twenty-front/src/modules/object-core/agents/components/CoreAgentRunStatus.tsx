@@ -6,19 +6,24 @@ import { type CoreAgentRun } from '@/object-core/agents/types/CoreAgentRun';
 import { getCoreAgentRunStatusLabelAndColor } from '@/object-core/agents/utils/getCoreAgentRunStatusLabelAndColor';
 import { AgentTurnStatus } from '~/generated-metadata/graphql';
 
-type CoreAgentRunStatusProps = {
-  run: Pick<
-    CoreAgentRun,
-    'status' | 'waitingForWorkspaceMemberId' | 'waitingForInboxChannelId'
-  >;
-};
+type CoreAgentRunStatusProps = Pick<
+  CoreAgentRun,
+  'status' | 'waitingForWorkspaceMemberId' | 'waitingForInboxChannelId'
+>;
 
-export const CoreAgentRunStatus = ({ run }: CoreAgentRunStatusProps) => {
-  const { label, color } = getCoreAgentRunStatusLabelAndColor(run.status);
-  const waitingLabel = useCoreAgentRunWaitingLabel(run);
+export const CoreAgentRunStatus = ({
+  status,
+  waitingForWorkspaceMemberId,
+  waitingForInboxChannelId,
+}: CoreAgentRunStatusProps) => {
+  const { label, color } = getCoreAgentRunStatusLabelAndColor(status);
+  const waitingLabel = useCoreAgentRunWaitingLabel({
+    waitingForWorkspaceMemberId,
+    waitingForInboxChannelId,
+  });
 
   return (
-    <Status color={color} loading={run.status === AgentTurnStatus.RUNNING}>
+    <Status color={color} loading={status === AgentTurnStatus.RUNNING}>
       <OverflowingTextWithTooltip text={waitingLabel ?? label} />
     </Status>
   );

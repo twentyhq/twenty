@@ -14,12 +14,12 @@ import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/
 import { resolveEntityRelationUniversalIdentifiers } from 'src/engine/metadata-modules/flat-entity/utils/resolve-entity-relation-universal-identifiers.util';
 import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target.type';
 
-export type FromCreateAgentInputToFlatAgentArgs = {
+type FromCreateAgentInputToFlatAgentArgs = {
   createAgentInput: CreateAgentInput;
   workspaceId: string;
   userWorkspaceId: string | undefined;
   creatorWorkspaceMemberId: string | undefined;
-  flatApplication: FlatApplication;
+  flatApplication: Pick<FlatApplication, 'id' | 'universalIdentifier'>;
   flatRoleMaps: AllFlatEntityMaps['flatRoleMaps'];
 };
 

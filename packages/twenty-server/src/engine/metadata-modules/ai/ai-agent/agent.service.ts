@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
 import {
+  agentHumanReviewSchema,
+  type AgentHumanReview,
+} from 'twenty-shared/ai';
+import {
   ItemPermissionFlag,
   PermissionFlagType,
 } from 'twenty-shared/constants';
@@ -32,6 +36,8 @@ import {
 } from 'src/engine/metadata-modules/ai/ai.exception';
 import { MetadataPublicationService } from 'src/engine/permissions/metadata-permissions/services/metadata-publication.service';
 import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
+import { InboxChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-access.service';
+import { throwInboxChannelNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-inbox-channel-not-found.util';
 
 @Injectable()
 export class AgentService {
@@ -42,6 +48,7 @@ export class AgentService {
     private readonly settingPermissionsService: SettingPermissionsService,
     private readonly metadataPublicationService: MetadataPublicationService,
     private readonly metadataVisibilityService: MetadataVisibilityService,
+    private readonly inboxChannelAccessService: InboxChannelAccessService,
   ) {}
 
   async findManyAgents({
@@ -154,6 +161,12 @@ export class AgentService {
         flatRoleMaps,
       });
 
+    await this.assertCanAskReviewerOrThrow({
+      from: null,
+      to: flatAgentToCreate.humanReview,
+      authContext,
+    });
+
     await this.metadataPublicationService.assertCanBecomePublicOrThrow({
       from: undefined,
       to: resolveEffectiveAgent(flatAgentToCreate),
@@ -253,14 +266,23 @@ export class AgentService {
         workspaceCustomFlatApplication.universalIdentifier,
     });
 
+    const currentAgent = resolveEffectiveAgent(
+      findFlatEntityByIdInFlatEntityMapsOrThrow({
+        flatEntityId: input.id,
+        flatEntityMaps: flatAgentMaps,
+      }),
+    );
+    const updatedEffectiveAgent = resolveEffectiveAgent(flatAgentToUpdate);
+
+    await this.assertCanAskReviewerOrThrow({
+      from: currentAgent.humanReview,
+      to: updatedEffectiveAgent.humanReview,
+      authContext,
+    });
+
     await this.metadataPublicationService.assertCanBecomePublicOrThrow({
-      from: resolveEffectiveAgent(
-        findFlatEntityByIdInFlatEntityMapsOrThrow({
-          flatEntityId: input.id,
-          flatEntityMaps: flatAgentMaps,
-        }),
-      ),
-      to: resolveEffectiveAgent(flatAgentToUpdate),
+      from: currentAgent,
+      to: updatedEffectiveAgent,
       createPermissionFlag: ItemPermissionFlag.AGENT_CREATE,
       authContext,
     });
@@ -466,5 +488,40 @@ export class AgentService {
     ) {
       throw buildPermissionFlagDeniedException();
     }
+  }
+
+  private async assertCanAskReviewerOrThrow({
+    from,
+    to,
+    authContext,
+  }: {
+    from: AgentHumanReview | null;
+    to: AgentHumanReview | null;
+    authContext: WorkspaceAuthContext | undefined;
+  }): Promise<void> {
+    if (
+      !agentHumanReviewSchema.safeParse(to).success ||
+      to?.reviewer.type !== 'INBOX_CHANNEL'
+    ) {
+      return;
+    }
+
+    const { inboxChannelId } = to.reviewer;
+    const isReviewerUnchanged =
+      from?.reviewer.type === 'INBOX_CHANNEL' &&
+      from.reviewer.inboxChannelId === inboxChannelId;
+
+    if (isReviewerUnchanged) {
+      return;
+    }
+
+    if (!isDefined(authContext)) {
+      return throwInboxChannelNotFound();
+    }
+
+    await this.inboxChannelAccessService.assertCallerChannelAccessOrThrow({
+      authContext,
+      channelId: inboxChannelId,
+    });
   }
 }
