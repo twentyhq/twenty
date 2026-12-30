@@ -112,14 +112,33 @@ export class LogicFunctionEntity
   })
   executionMode: LogicFunctionExecutionMode;
 
-  @Column({ nullable: true, type: 'jsonb' })
-  cronTriggerSettings: JsonbProperty<CronTriggerSettings> | null;
+  // Triggers have their own table; nothing reads these four columns through the entity, dropped in 2.79
+  @Column({
+    type: 'jsonb',
+    nullable: true,
+    select: false,
+    insert: false,
+    update: false,
+  })
+  cronTriggerSettings: WasRemovedInUpgrade<JsonbProperty<CronTriggerSettings> | null>;
 
-  @Column({ nullable: true, type: 'jsonb' })
-  databaseEventTriggerSettings: JsonbProperty<DatabaseEventTriggerSettings> | null;
+  @Column({
+    type: 'jsonb',
+    nullable: true,
+    select: false,
+    insert: false,
+    update: false,
+  })
+  databaseEventTriggerSettings: WasRemovedInUpgrade<JsonbProperty<DatabaseEventTriggerSettings> | null>;
 
-  @Column({ nullable: true, type: 'jsonb' })
-  httpRouteTriggerSettings: JsonbProperty<HttpRouteTriggerSettings> | null;
+  @Column({
+    type: 'jsonb',
+    nullable: true,
+    select: false,
+    insert: false,
+    update: false,
+  })
+  httpRouteTriggerSettings: WasRemovedInUpgrade<JsonbProperty<HttpRouteTriggerSettings> | null>;
 
   @Column({ nullable: true, type: 'jsonb' })
   serverRouteTriggerSettings: JsonbProperty<ServerRouteTriggerSettings> | null;
@@ -134,8 +153,14 @@ export class LogicFunctionEntity
     upgradeCommandName:
       ADD_APP_EVENT_TRIGGER_SETTINGS_TO_LOGIC_FUNCTION_UPGRADE_COMMAND_NAME,
   })
-  @Column({ nullable: true, type: 'jsonb' })
-  appEventTriggerSettings: JsonbProperty<AppEventTriggerSettings> | null;
+  @Column({
+    type: 'jsonb',
+    nullable: true,
+    select: false,
+    insert: false,
+    update: false,
+  })
+  appEventTriggerSettings: WasRemovedInUpgrade<JsonbProperty<AppEventTriggerSettings> | null>;
 
   @WasIntroducedInUpgrade({
     upgradeCommandName:

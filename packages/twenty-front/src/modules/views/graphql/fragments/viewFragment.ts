@@ -41,6 +41,11 @@ export const VIEW_FRAGMENT = gql`
     applicationId
     universalIdentifier
     isActive
+    callerPermissions {
+      canUpdate
+      canDelete
+      canShare
+    }
     viewFields {
       ...ViewFieldFragment
     }

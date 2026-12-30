@@ -63,6 +63,8 @@ import { type VisibilityCandidate } from 'src/engine/permissions/metadata-permis
 import { isPrivatableEntityOwnedByCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-owned-by-caller.util';
 import { type AgentCallerPermissionsDTO } from 'src/engine/metadata-modules/ai/ai-agent/dtos/agent-caller-permissions.dto';
 import { type AgentPermissionFlag } from 'src/engine/metadata-modules/ai/ai-agent/types/agent-permission-flag.type';
+import { type ViewPermissionFlag } from 'src/engine/metadata-modules/view/types/view-permission-flag.type';
+import { type ViewCallerPermissionsDTO } from 'src/engine/metadata-modules/view/dtos/view-caller-permissions.dto';
 import { type AgentDTO } from 'src/engine/metadata-modules/ai/ai-agent/dtos/agent.dto';
 import { fromFlatAgentWithRoleIdToAgentDto } from 'src/engine/metadata-modules/flat-agent/utils/from-agent-entity-to-agent-dto.util';
 import { fromFlatRowLevelPermissionPredicateGroupToDto } from 'src/engine/metadata-modules/flat-row-level-permission-predicate/utils/from-flat-row-level-permission-predicate-group-to-dto.util';
@@ -142,6 +144,11 @@ export type ViewFiltersByViewIdLoaderPayload = {
 export type AgentCallerPermissionsLoaderPayload = {
   workspaceId: string;
   agent: VisibilityCandidate;
+};
+
+export type ViewCallerPermissionsLoaderPayload = {
+  workspaceId: string;
+  view: VisibilityCandidate;
 };
 
 export type ViewSortsByViewIdLoaderPayload = {
@@ -241,6 +248,8 @@ export class DataloaderService {
     const viewFiltersByViewIdLoader = this.createViewFiltersByViewIdLoader();
     const agentCallerPermissionsLoader =
       this.createAgentCallerPermissionsLoader();
+    const viewCallerPermissionsLoader =
+      this.createViewCallerPermissionsLoader();
     const viewSortsByViewIdLoader = this.createViewSortsByViewIdLoader();
     const viewGroupsByViewIdLoader = this.createViewGroupsByViewIdLoader();
     const viewFilterGroupsByViewIdLoader =
@@ -394,6 +403,7 @@ export class DataloaderService {
       viewFieldsByViewIdLoader,
       viewFiltersByViewIdLoader,
       agentCallerPermissionsLoader,
+      viewCallerPermissionsLoader,
       viewSortsByViewIdLoader,
       viewGroupsByViewIdLoader,
       viewFilterGroupsByViewIdLoader,
@@ -954,6 +964,30 @@ export class DataloaderService {
         canDelete: isDeletable(agent),
         canRun: isRunnable(agent),
         canShare: isPrivatableEntityOwnedByCaller({ privatableEntity: agent }),
+      }));
+    });
+  }
+
+  private createViewCallerPermissionsLoader() {
+    return new DataLoader<
+      ViewCallerPermissionsLoaderPayload,
+      ViewCallerPermissionsDTO
+    >(async (dataLoaderParams) => {
+      const buildIsPermitted = (permissionFlag: ViewPermissionFlag) =>
+        this.itemAccessService.buildIsPermittedToCaller({
+          workspaceId: dataLoaderParams[0].workspaceId,
+          metadataName: 'view',
+          permissionFlag,
+        });
+      const [isUpdatable, isDeletable] = await Promise.all([
+        buildIsPermitted(ItemPermissionFlag.VIEW_UPDATE),
+        buildIsPermitted(ItemPermissionFlag.VIEW_DELETE),
+      ]);
+
+      return dataLoaderParams.map(({ view }) => ({
+        canUpdate: isUpdatable(view),
+        canDelete: isDeletable(view),
+        canShare: isPrivatableEntityOwnedByCaller({ privatableEntity: view }),
       }));
     });
   }
