@@ -616,6 +616,27 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     engineComponentKey: EngineComponentKey.SEE_RUNS_WORKFLOW,
     hotKeys: null,
   },
+  seeAllWorkflowRuns: {
+    universalIdentifier: 'b7a3c1de-58f4-4e0b-8d26-94c5e17f3a60',
+    label: i18nLabel(
+      msg({ message: `See Runs`, context: 'commandMenuItem.label' }),
+    ),
+    icon: 'IconHistoryToggle',
+    isPinned: true,
+    position: 28.5,
+    shortLabel: i18nLabel(
+      msg({ message: `See Runs`, context: 'commandMenuItem.shortLabel' }),
+    ),
+    availabilityType: CommandMenuItemAvailabilityType.GLOBAL_OBJECT_CONTEXT,
+    conditionalAvailabilityExpression:
+      'pageType == "INDEX_PAGE" and numberOfSelectedRecords == 0 and targetObjectReadPermissions.workflowRun',
+    availabilityObjectMetadataUniversalIdentifier: null,
+    availabilityNativePageKey: 'workflows',
+    frontComponentUniversalIdentifier: null,
+    engineComponentKey: EngineComponentKey.NAVIGATION,
+    hotKeys: null,
+    payload: { path: '/objects/workflowRuns' },
+  },
   seeVersionsWorkflow: {
     universalIdentifier: '92781d24-b875-4282-8cdb-d127f04a5c7d',
     label: i18nLabel(
@@ -1396,6 +1417,26 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     engineComponentKey: EngineComponentKey.NAVIGATION,
     hotKeys: ['G', 'A'],
     payload: { path: '/agents' },
+  },
+  goToFunctions: {
+    universalIdentifier: '6f0c5d0e-3b0a-4c57-9a63-2f1f7e0b8c94',
+    label: i18nLabel(
+      msg({ message: `Functions`, context: 'commandMenuItem.label' }),
+    ),
+    icon: 'IconBrandTypescript',
+    isPinned: false,
+    position: 46.75,
+    shortLabel: i18nLabel(
+      msg({ message: `Functions`, context: 'commandMenuItem.shortLabel' }),
+    ),
+    availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
+    conditionalAvailabilityExpression:
+      'featureFlags.IS_FUNCTIONS_PAGE_ENABLED and (permissionFlags.WORKFLOWS or permissionFlags.LOGIC_FUNCTION_READ)',
+    availabilityObjectMetadataUniversalIdentifier: null,
+    frontComponentUniversalIdentifier: null,
+    engineComponentKey: EngineComponentKey.NAVIGATION,
+    hotKeys: ['G', 'F'],
+    payload: { path: '/functions' },
   },
   goToSettings: {
     universalIdentifier: 'ef9aba44-0068-453e-930a-f8c182af18ee',
