@@ -1451,7 +1451,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     ),
     availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
     conditionalAvailabilityExpression:
-      'featureFlags.IS_FUNCTIONS_PAGE_ENABLED and (permissionFlags.WORKFLOWS or permissionFlags.LOGIC_FUNCTION_READ)',
+      'permissionFlags.WORKFLOWS or permissionFlags.LOGIC_FUNCTION_READ',
     availabilityObjectMetadataUniversalIdentifier: null,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.NAVIGATION,

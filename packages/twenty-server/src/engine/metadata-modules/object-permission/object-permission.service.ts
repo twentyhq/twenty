@@ -4,6 +4,7 @@ import { msg } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatObjectPermission } from 'src/engine/metadata-modules/flat-object-permission/types/flat-object-permission.type';
@@ -32,9 +33,11 @@ export class ObjectPermissionService {
 
   public async upsertObjectPermissions({
     workspaceId,
+    authContext,
     input,
   }: {
     workspaceId: string;
+    authContext?: WorkspaceAuthContext;
     input: UpsertObjectPermissionsInput;
   }): Promise<FlatObjectPermission[]> {
     const { flatObjectPermissionMaps, flatRoleMaps, flatObjectMetadataMaps } =
@@ -224,6 +227,7 @@ export class ObjectPermissionService {
             },
           },
           workspaceId,
+          authContext,
           isSystemBuild: false,
           applicationUniversalIdentifier: flatApplication.universalIdentifier,
         },

@@ -8,7 +8,6 @@ import {
 import { runCoreWorkflowAsMe } from 'test/integration/graphql/suites/workflow/utils/run-core-workflow-as-me.util';
 import { findApplicationIdByUniversalIdentifier } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-grant-role.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { clearOAuthRateLimits } from 'test/integration/oauth/utils/clear-oauth-rate-limits.util';
 import {
   connectOAuthClient,
@@ -17,7 +16,6 @@ import {
 import { saveOAuthClientRecordsPermissions } from 'test/integration/oauth/utils/save-oauth-client-records-permissions.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { buildRecordsPermissions } from 'twenty-shared/application';
-import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -142,12 +140,6 @@ describe('Publishing a workflow that runs as someone else (e2e)', () => {
 
   it('refuses a limited OAuth client that edits a workflow running as its member without that limit', async () => {
     await clearOAuthRateLimits();
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
-      value: true,
-      expectToFail: false,
-    });
-
     const { clientId, applicationUniversalIdentifier } =
       await registerOAuthClient('Publish identity client');
 
@@ -216,11 +208,6 @@ describe('Publishing a workflow that runs as someone else (e2e)', () => {
       );
       await cleanupApplicationAndAppRegistration({
         applicationUniversalIdentifier,
-      });
-      await updateFeatureFlag({
-        featureFlag: FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
-        value: false,
-        expectToFail: false,
       });
     }
   });

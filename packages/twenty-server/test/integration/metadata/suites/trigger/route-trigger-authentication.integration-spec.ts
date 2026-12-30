@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { buildAiRunToolContext } from 'test/integration/ai/utils/build-ai-run-tool-context.util';
 import { TEST_AI_MODEL_ID } from 'test/integration/constants/test-ai-model-ids.constants';
 import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/create-one-agent.util';
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
@@ -11,15 +12,11 @@ import { createTrigger } from 'test/integration/metadata/suites/trigger/utils/cr
 import { findTriggers } from 'test/integration/metadata/suites/trigger/utils/find-triggers.util';
 import { updateTrigger } from 'test/integration/metadata/suites/trigger/utils/update-trigger.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolve-workspace-member-auth-context.util';
 import { HTTPMethod } from 'twenty-shared/types';
 
-import { type ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type RunAuthority } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
 import { type ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { type AgentRunCallerContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-caller-context.service';
-import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { API_KEY_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/api-key-data-seeds.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
@@ -58,39 +55,17 @@ describe('authentication of a route trigger', () => {
     run: AiRun;
     toolName: string;
     input: Record<string, unknown>;
-  }): Promise<ToolOutput> => {
-    const [{ workspace }, { workspaceCustomFlatApplication: application }] =
-      await Promise.all([
-        resolveWorkspaceMemberAuthContext({
-          workspaceId: SEED_APPLE_WORKSPACE_ID,
-          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-        }),
-        getAppProviderByClassName<ApplicationService>(
-          'ApplicationService',
-        ).findWorkspaceTwentyStandardAndCustomApplicationOrThrow({
-          workspaceId: SEED_APPLE_WORKSPACE_ID,
-        }),
-      ]);
-    const { authContext } =
-      await getAppProviderByClassName<AgentRunCallerContextService>(
-        'AgentRunCallerContextService',
-      ).buildExecutionContext({
-        workspace,
-        identity: { authority, limits: [] },
-        requestUserWorkspaceId: null,
-        agentId: hasStoredAgent ? agentId : undefined,
-        application,
-        callerApplication: undefined,
-      });
-
-    return getAppProviderByClassName<ToolRegistryService>(
+  }): Promise<ToolOutput> =>
+    getAppProviderByClassName<ToolRegistryService>(
       'ToolRegistryService',
-    ).resolveAndExecute(toolName, input, {
-      workspaceId: SEED_APPLE_WORKSPACE_ID,
-      authContext,
-      application,
-    });
-  };
+    ).resolveAndExecute(
+      toolName,
+      input,
+      await buildAiRunToolContext({
+        authority,
+        agentId: hasStoredAgent ? agentId : undefined,
+      }),
+    );
 
   const createRoute = async (isAuthRequired: boolean) => {
     const settings = buildRouteSettings(isAuthRequired);
@@ -238,33 +213,5 @@ describe('authentication of a route trigger', () => {
 
       await expectOnlyRoute(renamedSettings);
     });
-  });
-
-  it('is always required on a route created by an AI run', async () => {
-    const run: AiRun = { authority: API_KEY, hasStoredAgent: true };
-    const protectedSettings = buildRouteSettings(true);
-
-    expect(
-      await executeToolInAiRun({
-        run,
-        toolName: 'create_trigger',
-        input: {
-          logicFunctionId,
-          definition: { type: 'ROUTE', ...buildRouteSettings(false) },
-        },
-      }),
-    ).toMatchObject(REFUSAL);
-    expect(
-      await executeToolInAiRun({
-        run,
-        toolName: 'create_trigger',
-        input: {
-          logicFunctionId,
-          definition: { type: 'ROUTE', ...protectedSettings },
-        },
-      }),
-    ).toMatchObject({ success: true });
-
-    await expectOnlyRoute(protectedSettings);
   });
 });

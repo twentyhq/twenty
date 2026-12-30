@@ -10,7 +10,6 @@ import {
   FieldMetadataException,
   FieldMetadataExceptionCode,
 } from 'src/engine/metadata-modules/field-metadata/field-metadata.exception';
-import { isCompositeFieldMetadataType } from 'src/engine/metadata-modules/field-metadata/utils/is-composite-field-metadata-type.util';
 import {
   FLAT_FIELD_METADATA_EDITABLE_PROPERTIES,
   FLAT_FIELD_METADATA_SYSTEM_SIDE_EFFECT_EDITABLE_PROPERTIES,
@@ -20,7 +19,7 @@ import { resolveFlatFieldMetadataOptions } from 'src/engine/metadata-modules/fla
 import { type FlatFieldMetadataEditableProperties } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-editable-properties.constant';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { normalizeUpdatedFieldMetadataOptions } from 'src/engine/metadata-modules/flat-field-metadata/utils/normalize-updated-field-metadata-options.util';
-import { nullifyEmptyCompositeDefaultValue } from 'src/engine/metadata-modules/flat-field-metadata/utils/nullify-empty-composite-default-value.util';
+import { normalizeFieldDefaultValue } from 'src/engine/metadata-modules/flat-field-metadata/utils/normalize-field-default-value.util';
 import { sanitizeSelectOptions } from 'src/engine/metadata-modules/flat-field-metadata/utils/sanitize-select-options.util';
 import { belongsToTwentyStandardApp } from 'src/engine/metadata-modules/utils/belongs-to-twenty-standard-app.util';
 import { dispatchUpdateToAuthoredOverride } from 'src/engine/metadata-modules/overrides/utils/dispatch-update-to-authored-override.util';
@@ -105,15 +104,11 @@ export const sanitizeRawUpdateFieldInput = ({
       : normalizedOptions;
   }
 
-  if (
-    updatedEditableFieldProperties.defaultValue !== undefined &&
-    isCompositeFieldMetadataType(existingFlatFieldMetadata.type)
-  ) {
-    updatedEditableFieldProperties.defaultValue =
-      nullifyEmptyCompositeDefaultValue({
-        defaultValue: updatedEditableFieldProperties.defaultValue,
-        fieldType: existingFlatFieldMetadata.type,
-      });
+  if (updatedEditableFieldProperties.defaultValue !== undefined) {
+    updatedEditableFieldProperties.defaultValue = normalizeFieldDefaultValue({
+      defaultValue: updatedEditableFieldProperties.defaultValue,
+      fieldType: existingFlatFieldMetadata.type,
+    });
   }
 
   const translationEntries = rawUpdateFieldInput.translations ?? [];

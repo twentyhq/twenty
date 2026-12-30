@@ -9,10 +9,7 @@ import {
   IconLego,
   IconSettingsAutomation,
 } from 'twenty-ui/icon';
-import {
-  FeatureFlagKey,
-  PermissionFlagType,
-} from '~/generated-metadata/graphql';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 export const NATIVE_PAGE_NAVIGATION_MENU_ITEM_CONFIGS: Record<
   NativePageKey,
@@ -22,7 +19,6 @@ export const NATIVE_PAGE_NAVIGATION_MENU_ITEM_CONFIGS: Record<
     path: string;
     activePathPatterns: string[];
     requiredPermissionFlag?: PermissionFlagType;
-    requiredFeatureFlag?: FeatureFlagKey;
   }
 > = {
   workflows: {
@@ -51,6 +47,5 @@ export const NATIVE_PAGE_NAVIGATION_MENU_ITEM_CONFIGS: Record<
       AppPath.LogicFunctionShowPage,
     ],
     requiredPermissionFlag: PermissionFlagType.LOGIC_FUNCTION_READ,
-    requiredFeatureFlag: FeatureFlagKey.IS_FUNCTIONS_PAGE_ENABLED,
   },
 };
