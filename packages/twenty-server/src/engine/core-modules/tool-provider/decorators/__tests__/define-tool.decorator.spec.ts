@@ -9,7 +9,7 @@ import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { WEBHOOK_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/webhook/constants/webhook-write-access-policy.constant';
+import { WEBHOOK_UPDATE_ACCESS_POLICY } from 'src/engine/metadata-modules/webhook/constants/webhook-update-access-policy.constant';
 
 const renameWebhookInputSchema = z.object({ id: z.uuid() });
 
@@ -17,7 +17,7 @@ const RENAME_WEBHOOK_OPTIONS = {
   name: 'rename_webhook',
   category: ToolCategory.WEBHOOK,
   description: 'Rename a webhook.',
-  accessPolicy: WEBHOOK_WRITE_ACCESS_POLICY,
+  accessPolicy: WEBHOOK_UPDATE_ACCESS_POLICY,
 };
 
 describe('DefineTool', () => {

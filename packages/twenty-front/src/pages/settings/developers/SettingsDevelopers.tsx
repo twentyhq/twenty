@@ -10,7 +10,6 @@ import PlaygroundCoverDark from '@/settings/developers/assets/cover-dark.png';
 import PlaygroundCoverLight from '@/settings/developers/assets/cover-light.png';
 import { PlaygroundSetupForm } from '@/settings/developers/components/PlaygroundSetupForm';
 import { SettingsApiKeysTable } from '@/settings/developers/components/SettingsApiKeysTable';
-import { SettingsWebhooksTable } from '@/settings/developers/components/SettingsWebhooksTable';
 import { SETTINGS_DEVELOPERS_PAGE } from '@/settings/developers/constants/SettingsDevelopersPage';
 import { SETTINGS_DEVELOPERS_SECTION_IDS } from '@/settings/developers/constants/SettingsDevelopersSectionIds';
 import { SETTINGS_DEVELOPERS_TABS } from '@/settings/developers/constants/SettingsDevelopersTabs';
@@ -37,9 +36,6 @@ const SETTINGS_DEVELOPERS_HERO_INSTANCE_ID_PREFIX = 'settings-developers-hero';
 
 const API_SECTIONS =
   SETTINGS_DEVELOPERS_PAGE.tabs[SETTINGS_DEVELOPERS_TABS.TABS_IDS.API].sections;
-
-const WEBHOOKS_TAB =
-  SETTINGS_DEVELOPERS_PAGE.tabs[SETTINGS_DEVELOPERS_TABS.TABS_IDS.WEBHOOKS];
 
 const StyledTabContent = styled.div`
   display: flex;
@@ -160,28 +156,6 @@ export const SettingsDevelopers = () => {
             </SettingsSectionAnchor>
 
             <SettingsDevelopersLogsSection />
-          </StyledTabContent>
-        )}
-
-        {activeTab === SETTINGS_DEVELOPERS_TABS.TABS_IDS.WEBHOOKS && (
-          <StyledTabContent>
-            <Section.Root>
-              <Section.Header
-                title={t(WEBHOOKS_TAB.label)}
-                description={t`Establish Webhook endpoints for notifications on asynchronous events.`}
-              />
-              <StyledTableContainer isMobile={isMobile}>
-                <SettingsWebhooksTable />
-                <TableFooter>
-                  <NavigationButton
-                    startIcon={<IconPlus />}
-                    size="sm"
-                    to={getSettingsPath(SettingsPath.NewWebhook)}
-                    variant="outline"
-                  >{t`Create webhook`}</NavigationButton>
-                </TableFooter>
-              </StyledTableContainer>
-            </Section.Root>
           </StyledTabContent>
         )}
 

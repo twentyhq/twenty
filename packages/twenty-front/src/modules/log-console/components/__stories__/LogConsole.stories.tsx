@@ -519,7 +519,7 @@ export const WebhookFailureDetail: Story = {
 
     await canvas.findByRole('button', { name: 'Close details' });
     await canvas.findByText('person.created → ingest.northwind-data.io');
-    await canvas.findByRole('link', { name: 'Open webhook settings' });
+    await canvas.findByRole('link', { name: 'Open webhook' });
   },
 };
 
