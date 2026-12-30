@@ -188,6 +188,7 @@ export class FlatRoleApplicationValidatorService {
       validationResult.errors.push(
         ...getRoleNotEditableErrors({
           flatRole: referencedRole,
+          flatRoleTargetMaps,
           buildOptions,
           isEditableGrantChange: isDefined(editableGrant),
         }),
@@ -252,6 +253,7 @@ export class FlatRoleApplicationValidatorService {
         }),
         ...getRoleNotEditableErrors({
           flatRole: referencedRole,
+          flatRoleTargetMaps,
           buildOptions,
           isEditableGrantChange: isDefined(editableGrant),
         }),
