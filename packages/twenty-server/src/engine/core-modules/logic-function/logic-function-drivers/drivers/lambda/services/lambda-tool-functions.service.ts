@@ -326,7 +326,7 @@ export class LambdaToolFunctionsService {
     const vpcConfig = isEgressProxied
       ? this.systemFunctionVpcConfig
       : undefined;
-    const lambdaRequest: HttpEgressLambdaPayload = {
+    const lambdaRequest: HttpEgressRequest = {
       ...request,
       limits: {
         ...request.limits,
@@ -335,31 +335,40 @@ export class LambdaToolFunctionsService {
           HTTP_EGRESS_LAMBDA_MAX_PAYLOAD_SIZE_BYTES,
         ),
       },
-      // Lists none of Twenty's private hosts, as the SSRF-safe client used outside the proxy allows none.
-      ...(isEgressProxied && {
-        egressProxyUrl:
-          await this.options.lambdaNetworkService.getEgressProxyUrl({
-            workspaceId: request.context.workspaceId,
-            logicFunctionId: HTTP_EGRESS_FUNCTION_NAME_PREFIX,
-            allowedOutboundHosts: ANY_PUBLIC_HOST,
-            timeoutMs: invokeTimeoutMs,
-          }),
-      }),
     };
-
-    const payload = JSON.stringify(lambdaRequest);
-
-    if (
-      Buffer.byteLength(payload) > HTTP_EGRESS_LAMBDA_MAX_INVOKE_PAYLOAD_BYTES
-    ) {
-      return buildHttpEgressRequestTooLargeResponse(startedAt);
-    }
 
     let functionName: string | undefined;
     let result: InvokeCommandOutput;
 
     try {
       functionName = await this.ensureHttpEgressLambdaIsActive(vpcConfig);
+
+      // Signed only now: creating the Lambda can outlast the token.
+      const egressProxyUrl = isEgressProxied
+        ? await this.options.lambdaNetworkService.getEgressProxyUrl({
+            workspaceId: request.context.workspaceId,
+            logicFunctionId: HTTP_EGRESS_FUNCTION_NAME_PREFIX,
+            allowedOutboundHosts: ANY_PUBLIC_HOST,
+            timeoutMs: invokeTimeoutMs,
+          })
+        : undefined;
+
+      if (isEgressProxied && !isDefined(egressProxyUrl)) {
+        throw new Error('The egress proxy is no longer configured');
+      }
+
+      const lambdaPayload: HttpEgressLambdaPayload = {
+        ...lambdaRequest,
+        egressProxyUrl,
+      };
+      const payload = JSON.stringify(lambdaPayload);
+
+      if (
+        Buffer.byteLength(payload) > HTTP_EGRESS_LAMBDA_MAX_INVOKE_PAYLOAD_BYTES
+      ) {
+        return buildHttpEgressRequestTooLargeResponse(startedAt);
+      }
+
       result = await this.invokeHttpEgressLambda({
         functionName,
         payload,
