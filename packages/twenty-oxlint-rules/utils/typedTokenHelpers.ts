@@ -72,6 +72,20 @@ const isArrayWithoutSpread = (node: any): boolean =>
   node.type === 'ArrayExpression' &&
   node.elements.every((element: any) => element?.type !== 'SpreadElement');
 
+const isInlineAccessPolicyValue = (
+  propertyName: string,
+  value: any,
+): boolean => {
+  switch (propertyName) {
+    case 'authPrincipals':
+      return isInlineAuthPrincipals(value);
+    case 'acceptsPermissionOnOneItem':
+      return isBooleanLiteral(value);
+    default:
+      return isArrayWithoutSpread(value);
+  }
+};
+
 const isInlineAccessPolicy = (node: any): boolean =>
   node.type === 'ObjectExpression' &&
   node.properties.every(
@@ -79,9 +93,7 @@ const isInlineAccessPolicy = (node: any): boolean =>
       property.type === 'Property' &&
       !property.computed &&
       !property.shorthand &&
-      (getPropertyName(property) === 'authPrincipals'
-        ? isInlineAuthPrincipals(property.value)
-        : isArrayWithoutSpread(property.value)),
+      isInlineAccessPolicyValue(getPropertyName(property), property.value),
   ) &&
   getPropertyValue(node, 'authPrincipals')?.properties.length > 0 &&
   getPropertyValue(node, 'requiredPermissionFlags') !== undefined;

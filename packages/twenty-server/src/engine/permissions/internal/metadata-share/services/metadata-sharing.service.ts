@@ -10,7 +10,12 @@ import { v7 } from 'uuid';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { NotFoundError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
+import {
+  buildWorkspaceLockKey,
+  WORKSPACE_LOCK_OPTIONS,
+} from 'src/engine/core-modules/workspace/constants/workspace-lock.constant';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatRolePermissionFlag } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
@@ -47,10 +52,19 @@ type MetadataShareArgs = MetadataSharingArgs & {
   principal: RecordSharePrincipalInput;
 };
 
+type ReplacePermissionFlagsArgs = {
+  metadata: ShareableMetadataInput;
+  flatMetadata: FlatWorkflow;
+  flatRole: FlatRole;
+  workspaceId: string;
+  permissionFlagUniversalIdentifiers: string[];
+};
+
 @Injectable()
 export class MetadataSharingService {
   constructor(
     private readonly applicationService: ApplicationService,
+    private readonly cacheLockService: CacheLockService,
     private readonly channelVisibilityRuleSyncService: ChannelVisibilityRuleSyncService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
@@ -257,19 +271,24 @@ export class MetadataSharingService {
     return flatRole;
   }
 
-  private async replacePermissionFlagsOnMetadata({
+  // Two overlapping changes would otherwise leave a mix of both access levels
+  private async replacePermissionFlagsOnMetadata(
+    args: ReplacePermissionFlagsArgs,
+  ): Promise<void> {
+    await this.cacheLockService.withLock(
+      () => this.replacePermissionFlagsOnMetadataWithLock(args),
+      buildWorkspaceLockKey(args.workspaceId),
+      WORKSPACE_LOCK_OPTIONS,
+    );
+  }
+
+  private async replacePermissionFlagsOnMetadataWithLock({
     metadata,
     flatMetadata,
     flatRole,
     workspaceId,
     permissionFlagUniversalIdentifiers,
-  }: {
-    metadata: ShareableMetadataInput;
-    flatMetadata: FlatWorkflow;
-    flatRole: FlatRole;
-    workspaceId: string;
-    permissionFlagUniversalIdentifiers: string[];
-  }): Promise<void> {
+  }: ReplacePermissionFlagsArgs): Promise<void> {
     const [
       { workspaceCustomFlatApplication },
       flatRolePermissionFlagsOnMetadata,

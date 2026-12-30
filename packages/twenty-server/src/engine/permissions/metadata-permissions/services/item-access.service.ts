@@ -66,7 +66,19 @@ export class ItemAccessService {
           : isPermittedByRole));
   }
 
-  // Endpoints ask this before they know the item, which is then checked on its own
+  async hasPermissionFlagOnEveryItem({
+    authContext,
+    permissionFlag,
+  }: {
+    authContext: WorkspaceAuthContext | undefined;
+    permissionFlag: TwentyPermissionFlag;
+  }): Promise<boolean> {
+    return this.settingPermissionsService.hasPermissionFlag({
+      authContext,
+      permissionFlag,
+    });
+  }
+
   async hasPermissionFlagOnAnyItem({
     authContext,
     permissionFlag,
@@ -75,10 +87,7 @@ export class ItemAccessService {
     permissionFlag: TwentyPermissionFlag;
   }): Promise<boolean> {
     if (
-      await this.settingPermissionsService.hasPermissionFlag({
-        authContext,
-        permissionFlag,
-      })
+      await this.hasPermissionFlagOnEveryItem({ authContext, permissionFlag })
     ) {
       return true;
     }

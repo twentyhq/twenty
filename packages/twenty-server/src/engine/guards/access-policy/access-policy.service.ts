@@ -67,7 +67,11 @@ export class AccessPolicyService {
 
     for (const permissionFlag of accessPolicy.requiredPermissionFlags) {
       if (
-        !(await this.isSettingsPermissionGranted({ request, permissionFlag }))
+        !(await this.isSettingsPermissionGranted({
+          accessPolicy,
+          request,
+          permissionFlag,
+        }))
       ) {
         throw buildPermissionFlagDeniedException();
       }
@@ -97,7 +101,8 @@ export class AccessPolicyService {
 
     const permissionFlagGrants = await Promise.all(
       accessPolicy.requiredPermissionFlags.map((permissionFlag) =>
-        this.itemAccessService.hasPermissionFlagOnAnyItem({
+        this.isPermissionFlagGranted({
+          accessPolicy,
           authContext,
           permissionFlag,
         }),
@@ -113,9 +118,11 @@ export class AccessPolicyService {
   }
 
   private async isSettingsPermissionGranted({
+    accessPolicy,
     request,
     permissionFlag,
   }: {
+    accessPolicy: AccessPolicy;
     request: Request;
     permissionFlag: TwentyPermissionFlag;
   }): Promise<boolean> {
@@ -133,10 +140,31 @@ export class AccessPolicyService {
       return true;
     }
 
-    return this.itemAccessService.hasPermissionFlagOnAnyItem({
+    return this.isPermissionFlagGranted({
+      accessPolicy,
       authContext: buildWorkspaceAuthContextFromRequest(request),
-      permissionFlag: permissionFlag,
+      permissionFlag,
     });
+  }
+
+  private async isPermissionFlagGranted({
+    accessPolicy: { acceptsPermissionOnOneItem },
+    authContext,
+    permissionFlag,
+  }: {
+    accessPolicy: AccessPolicy;
+    authContext: WorkspaceAuthContext | undefined;
+    permissionFlag: TwentyPermissionFlag;
+  }): Promise<boolean> {
+    return acceptsPermissionOnOneItem
+      ? this.itemAccessService.hasPermissionFlagOnAnyItem({
+          authContext,
+          permissionFlag,
+        })
+      : this.itemAccessService.hasPermissionFlagOnEveryItem({
+          authContext,
+          permissionFlag,
+        });
   }
 
   private isAuthPrincipalAccepted({

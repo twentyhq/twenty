@@ -17,6 +17,7 @@ import { type CoreWorkflowPermissionFlag } from 'src/engine/core-modules/workflo
 import { type CoreWorkflowReadCaller } from 'src/engine/core-modules/workflow/types/core-workflow-read-caller.type';
 import { buildCoreWorkflowNotPermittedException } from 'src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util';
 import { buildCoreWorkflowNotFoundException } from 'src/engine/core-modules/workflow/utils/build-core-workflow-not-found-exception.util';
+import { buildPermissionFlagDeniedException } from 'src/engine/guards/utils/build-permission-flag-denied-exception.util';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatWorkflowVersion } from 'src/engine/metadata-modules/flat-workflow-version/types/flat-workflow-version.type';
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
@@ -360,6 +361,41 @@ export class CoreWorkflowAccessService {
     });
   }
 
+  async assertCoreWorkflowOfRunIsPermittedOrThrow({
+    workspaceId,
+    coreWorkflowId,
+    permissionFlag,
+    authContext = workspaceAuthContextStorage.getStore(),
+  }: {
+    workspaceId: string;
+    coreWorkflowId: string | null;
+    permissionFlag: CoreWorkflowPermissionFlag;
+    authContext?: WorkspaceAuthContext;
+  }): Promise<void> {
+    const coreWorkflows = await this.findFlatWorkflows({
+      workspaceId,
+      coreWorkflowIds: isDefined(coreWorkflowId) ? [coreWorkflowId] : [],
+    });
+
+    // A run outlives its workflow, and no share covers it then
+    if (
+      coreWorkflows.length === 0 &&
+      !(await this.itemAccessService.hasPermissionFlagOnEveryItem({
+        authContext,
+        permissionFlag,
+      }))
+    ) {
+      throw buildPermissionFlagDeniedException();
+    }
+
+    await this.assertLoadedCoreWorkflowsArePermittedOrThrow({
+      workspaceId,
+      coreWorkflows,
+      permissionFlag,
+      authContext,
+    });
+  }
+
   // The command menu lists every member's manual triggers in one read, so the rule comes back as a filter.
   async findNonRunnableWorkflowVersionIds({
     workspaceId,
@@ -565,6 +601,7 @@ export class CoreWorkflowAccessService {
     workspaceId,
     coreWorkflows,
     permissionFlag,
+    authContext,
   }: {
     workspaceId: string;
     coreWorkflows: Pick<
@@ -572,6 +609,7 @@ export class CoreWorkflowAccessService {
       'id' | 'universalIdentifier' | 'isPrivate' | 'createdByUserWorkspaceId'
     >[];
     permissionFlag: CoreWorkflowPermissionFlag;
+    authContext?: WorkspaceAuthContext;
   }): Promise<void> {
     // Read comes first, so a workflow the caller cannot see is always reported as missing.
     for (const requiredPermissionFlag of new Set<CoreWorkflowPermissionFlag>([
@@ -583,6 +621,7 @@ export class CoreWorkflowAccessService {
           workspaceId,
           metadataName: 'workflow',
           permissionFlag: requiredPermissionFlag,
+          authContext,
         });
 
       const refusedCoreWorkflow = coreWorkflows.find(
