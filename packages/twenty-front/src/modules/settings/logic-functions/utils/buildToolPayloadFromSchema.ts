@@ -1,10 +1,6 @@
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
-type ToolInputSchemaShape = {
-  properties?: Record<string, { type?: string; default?: unknown }>;
-};
-
-const sampleValueForType = (type?: string): unknown => {
+const sampleValueForType = (type: unknown): unknown => {
   switch (type) {
     case 'string':
       return '';
@@ -23,15 +19,22 @@ const sampleValueForType = (type?: string): unknown => {
 };
 
 export const buildToolPayloadFromSchema = (schema?: object): object => {
-  const properties = (schema as ToolInputSchemaShape | undefined)?.properties;
-  if (!isDefined(properties)) {
+  if (!isPlainObject(schema) || !isPlainObject(schema.properties)) {
     return {};
   }
-  const payload: Record<string, unknown> = {};
-  for (const [key, prop] of Object.entries(properties)) {
-    payload[key] = isDefined(prop.default)
-      ? prop.default
-      : sampleValueForType(prop.type);
-  }
-  return payload;
+
+  return Object.fromEntries(
+    Object.entries(schema.properties).map(([key, property]) => {
+      if (!isPlainObject(property)) {
+        return [key, null];
+      }
+
+      return [
+        key,
+        isDefined(property.default)
+          ? property.default
+          : sampleValueForType(property.type),
+      ];
+    }),
+  );
 };

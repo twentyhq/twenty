@@ -21,7 +21,7 @@ type SampleInput = {
   id: string;
   label: string;
   Icon: IconComponent;
-  buildPayload: () => object;
+  payload: object;
 };
 
 const StyledInputsContainer = styled.div`
@@ -73,15 +73,23 @@ export const SettingsLogicFunctionTestTab = ({
   const { toolTriggerSettings } = formValues;
 
   const sampleInputs: SampleInput[] = [
-    ...triggers.map((trigger) => {
+    ...triggers.flatMap((trigger) => {
+      const payload = buildTriggerSamplePayload(trigger.settings);
+
+      if (!isDefined(payload)) {
+        return [];
+      }
+
       const { label, icon } = getTriggerTypeLabelAndIcon(trigger);
 
-      return {
-        id: trigger.id,
-        label: `${label} · ${getTriggerDescription({ ...trigger, isActive: true })}`,
-        Icon: getIcon(icon),
-        buildPayload: () => buildTriggerSamplePayload(trigger.settings),
-      };
+      return [
+        {
+          id: trigger.id,
+          label: `${label} · ${getTriggerDescription({ ...trigger, isActive: true })}`,
+          Icon: getIcon(icon),
+          payload,
+        },
+      ];
     }),
     ...(isDefined(toolTriggerSettings)
       ? [
@@ -89,8 +97,9 @@ export const SettingsLogicFunctionTestTab = ({
             id: 'tool',
             label: t`AI tool`,
             Icon: IconTool,
-            buildPayload: () =>
-              buildToolPayloadFromSchema(toolTriggerSettings.inputSchema),
+            payload: buildToolPayloadFromSchema(
+              toolTriggerSettings.inputSchema,
+            ),
           },
         ]
       : []),
@@ -119,12 +128,12 @@ export const SettingsLogicFunctionTestTab = ({
           <div>
             <StyledTriggerLabel>{t`Fill with sample input from`}</StyledTriggerLabel>
             <StyledTriggerButtonRow>
-              {sampleInputs.map(({ id, label, Icon, buildPayload }) => (
+              {sampleInputs.map(({ id, label, Icon, payload }) => (
                 <Button
                   key={id}
                   startIcon={<Icon />}
                   size="sm"
-                  onClick={() => updateLogicFunctionInput(buildPayload())}
+                  onClick={() => updateLogicFunctionInput(payload)}
                   variant="outline"
                 >
                   {label}

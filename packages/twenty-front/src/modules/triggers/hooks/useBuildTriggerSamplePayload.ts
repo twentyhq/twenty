@@ -1,3 +1,5 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { useAppEvents } from '@/triggers/hooks/useAppEvents';
 import { type TriggerSettings } from '@/triggers/types/TriggerSettings';
@@ -10,7 +12,9 @@ export const useBuildTriggerSamplePayload = () => {
   const { objectMetadataItems } = useFilteredObjectMetadataItems();
   const { appEvents } = useAppEvents();
 
-  const buildTriggerSamplePayload = (settings: TriggerSettings): object => {
+  const buildTriggerSamplePayload = (
+    settings: TriggerSettings,
+  ): object | undefined => {
     switch (settings.__typename) {
       case 'TriggerCronSettings':
         return {};
@@ -21,13 +25,16 @@ export const useBuildTriggerSamplePayload = () => {
           recordEvent: getTriggerRecordEvent({ settings, objectMetadataItems }),
           isBatched: settings.batchMode ?? false,
         });
-      case 'TriggerAppEventSettings':
-        return getAppEventTestPayload(
-          appEvents.find(
-            ({ universalIdentifier }) =>
-              universalIdentifier === settings.eventUniversalIdentifier,
-          ) ?? { name: '', schema: {} },
+      case 'TriggerAppEventSettings': {
+        const appEvent = appEvents.find(
+          ({ universalIdentifier }) =>
+            universalIdentifier === settings.eventUniversalIdentifier,
         );
+
+        return isDefined(appEvent)
+          ? getAppEventTestPayload(appEvent)
+          : undefined;
+      }
     }
   };
 
