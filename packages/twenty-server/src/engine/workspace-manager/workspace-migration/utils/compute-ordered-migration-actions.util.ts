@@ -92,9 +92,7 @@ export const computeOrderedMigrationActions = (
     ...aggregatedOrchestratorActionsReport.rolePermissionFlag.delete,
     ...aggregatedOrchestratorActionsReport.permissionFlag.delete,
     ...aggregatedOrchestratorActionsReport.permissionFlag.create,
-    ...aggregatedOrchestratorActionsReport.rolePermissionFlag.create,
     ...aggregatedOrchestratorActionsReport.permissionFlag.update,
-    ...aggregatedOrchestratorActionsReport.rolePermissionFlag.update,
 
     ...aggregatedOrchestratorActionsReport.roleApplication.create,
     ...aggregatedOrchestratorActionsReport.roleApplication.update,
@@ -108,6 +106,10 @@ export const computeOrderedMigrationActions = (
     ...aggregatedOrchestratorActionsReport.agentChatChannel.update,
     ...aggregatedOrchestratorActionsReport.agentChatChannelRole.create,
     ...aggregatedOrchestratorActionsReport.agentChatChannelRole.update,
+
+    // A permission on one item points to a workflow, an agent or an inbox channel
+    ...aggregatedOrchestratorActionsReport.rolePermissionFlag.create,
+    ...aggregatedOrchestratorActionsReport.rolePermissionFlag.update,
 
     // Menu items CASCADE on frontComponentId, so a repointed item would be lost if its old component were deleted first:
     // dropped items go first, then new components, then item repoints, and unreferenced components last

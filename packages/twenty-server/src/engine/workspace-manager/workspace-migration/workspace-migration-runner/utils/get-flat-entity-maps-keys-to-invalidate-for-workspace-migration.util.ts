@@ -38,6 +38,7 @@ const EXTRA_DELETE_AFFECTED_METADATA_NAMES: Partial<
   workflow: ['workflowVersion', 'trigger', 'rolePermissionFlag'],
   // Triggers have no inverse relation on their target, whose delete cascades to them
   agent: ['trigger', 'rolePermissionFlag'],
+  agentChatChannel: ['rolePermissionFlag'],
   logicFunction: ['trigger'],
 };
 

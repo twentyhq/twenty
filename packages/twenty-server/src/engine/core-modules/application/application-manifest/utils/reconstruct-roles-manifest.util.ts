@@ -213,6 +213,11 @@ export const reconstructRolesManifest = ({
   for (const flatRolePermissionFlag of sortFlatEntitiesByUniversalIdentifier(
     applicationAllFlatEntityMaps.flatRolePermissionFlagMaps,
   )) {
+    // Inbox channels are exported with the roles they are open to
+    if (isDefined(flatRolePermissionFlag.inboxChannelUniversalIdentifier)) {
+      continue;
+    }
+
     const unresolvablePermissionFlagReason = getUnresolvableReferenceReason({
       metadataName: 'rolePermissionFlag',
       referenceMetadataName: 'permissionFlag',
