@@ -28,13 +28,13 @@ export const registerOAuthClient = async (
   };
 };
 
-export const connectOAuthClient = async ({
+export const requestOAuthAuthorizationCodeGrant = async ({
   clientId,
   token,
 }: {
   clientId: string;
   token: string;
-}): Promise<string> => {
+}) => {
   const codeVerifier = crypto.randomBytes(32).toString('hex');
   const { data } = await authorizeApp({
     input: {
@@ -47,15 +47,25 @@ export const connectOAuthClient = async ({
     token,
   });
 
+  return {
+    grant_type: 'authorization_code',
+    code: new URL(data.authorizeApp.redirectUrl).searchParams.get('code'),
+    client_id: clientId,
+    code_verifier: codeVerifier,
+    redirect_uri: REDIRECT_URI,
+  };
+};
+
+export const connectOAuthClient = async ({
+  clientId,
+  token,
+}: {
+  clientId: string;
+  token: string;
+}): Promise<string> => {
   const { body } = await request(getBaseUrl())
     .post('/oauth/token')
-    .send({
-      grant_type: 'authorization_code',
-      code: new URL(data.authorizeApp.redirectUrl).searchParams.get('code'),
-      client_id: clientId,
-      code_verifier: codeVerifier,
-      redirect_uri: REDIRECT_URI,
-    })
+    .send(await requestOAuthAuthorizationCodeGrant({ clientId, token }))
     .expect(200);
 
   return body.access_token;

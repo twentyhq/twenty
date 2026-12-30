@@ -83,6 +83,17 @@ const recordOrForgetReconcile = async ({
   forgetReadiness();
 };
 
+const findRecordedAt = async (
+  reconcile: TriggerRowsReconcile,
+): Promise<string | undefined> => {
+  const [record] = await globalThis.testDataSource.query(
+    `SELECT "createdAt"::text AS "recordedAt" FROM core."upgradeMigration" WHERE name = $1`,
+    [TRIGGER_ROWS_RECONCILES[reconcile].upgradeCommandName],
+  );
+
+  return record?.recordedAt;
+};
+
 // Returns how to put the records back as they were before the suite
 export const setTriggerRowsReconcilesRecorded = async ({
   reconciles,
@@ -91,19 +102,31 @@ export const setTriggerRowsReconcilesRecorded = async ({
   reconciles: TriggerRowsReconcile[];
   isRecorded: boolean;
 }): Promise<() => Promise<void>> => {
-  const recordsBefore: TriggerRowsReconcileRecord[] = [];
+  const recordsBefore: (TriggerRowsReconcileRecord & {
+    recordedAt: string | undefined;
+  })[] = [];
 
   for (const reconcile of reconciles) {
     recordsBefore.push({
       reconcile,
       isRecorded: await isTriggerRowsReconcileRecorded(reconcile),
+      recordedAt: await findRecordedAt(reconcile),
     });
     await recordOrForgetReconcile({ reconcile, isRecorded });
   }
 
   return async () => {
-    for (const recordBefore of recordsBefore) {
+    for (const { recordedAt, ...recordBefore } of recordsBefore) {
       await recordOrForgetReconcile(recordBefore);
+
+      // The latest record gives the server version, so a restored one must not become the latest
+      await globalThis.testDataSource.query(
+        `UPDATE core."upgradeMigration" SET "createdAt" = $2::timestamptz WHERE name = $1 AND $2::timestamptz IS NOT NULL`,
+        [
+          TRIGGER_ROWS_RECONCILES[recordBefore.reconcile].upgradeCommandName,
+          recordedAt ?? null,
+        ],
+      );
     }
   };
 };
