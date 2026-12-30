@@ -34,7 +34,7 @@ export const RecordListBody = () => {
         loading={loading}
         error={error}
       />
-      {/* TODO: remove once inbox thread lists use live record lists (https://github.com/twentyhq/core-team-issues/issues/3340) */}
+      {/* TODO(@bosiraphael): remove once inbox thread lists use live record lists (https://github.com/twentyhq/core-team-issues/issues/3340) */}
       {objectNameSingular === StandardObjectNameSingular.InboxThread && (
         <InboxThreadListReloadEffect
           reloadInboxThreadList={reloadLoadedRecords}
