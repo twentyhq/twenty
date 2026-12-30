@@ -26,7 +26,7 @@ export const validateFlatTriggerAppEventSettings = ({
     'eventUniversalIdentifier' | 'connectedAccountId' | 'conditionTree'
   >;
   triggerApplicationUniversalIdentifier: string;
-  // Workflows and conversations receive the events of another application, and every target Twenty's own
+  // Workflows and conversations receive the events of another application
   canListenToOtherApplications: boolean;
   flatEventMetadataMaps: MetadataUniversalFlatEntityMaps<'eventMetadata'>;
 }): FlatEntityValidationError<TriggerExceptionCode>[] => {

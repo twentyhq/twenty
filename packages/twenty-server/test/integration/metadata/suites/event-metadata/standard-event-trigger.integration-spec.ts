@@ -64,7 +64,7 @@ const findEventListeners = async (token?: string) => {
   return response.body.data.eventListeners;
 };
 
-const findEventTypesByName = async (token?: string) => {
+const buildTriggerSupportByEventName = async (token?: string) => {
   const response = await makeMetadataApiRequest(
     {
       query: gql`
@@ -252,7 +252,7 @@ describe("triggers on Twenty's own events (e2e)", () => {
     expect(await findEventListeners()).toEqual([
       { name: agentLabel, isActive: true, agentId, workflowId: null },
     ]);
-    expect(await findEventTypesByName()).toMatchObject({
+    expect(await buildTriggerSupportByEventName()).toMatchObject({
       authSession: { supportsTriggers: true, canStartTrigger: true },
       recordCreated: { supportsTriggers: false, canStartTrigger: false },
     });
@@ -360,7 +360,7 @@ describe("triggers on Twenty's own events (e2e)", () => {
     it('refuses the trigger although they may change the agent', async () => {
       const token = APPLE_JONY_MEMBER_ACCESS_TOKEN;
 
-      expect(await findEventTypesByName(token)).toMatchObject({
+      expect(await buildTriggerSupportByEventName(token)).toMatchObject({
         authSession: { supportsTriggers: true, canStartTrigger: false },
       });
 
