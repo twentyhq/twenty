@@ -19,6 +19,9 @@ Object.defineProperty(globalThis, 'JSON', {
 const outboundHostGuard = claimOutboundHostGuardOrThrow();
 
 const EGRESS_RELAY_HOST = '127.0.0.1';
+// Read by the server from the invocation's log tail; must match EXECUTOR_SOCKET_USAGE_LOG_PREFIX.
+const SOCKET_USAGE_LOG_PREFIX = 'TWENTY_EXECUTOR_SOCKET_USAGE ';
+const writeToStdout = process.stdout.write.bind(process.stdout);
 
 let egressRelay = null;
 
@@ -72,8 +75,22 @@ const routeEgress = async (env) => {
     : [EGRESS_RELAY_HOST];
 };
 
+const reportSocketUsage = () => {
+  const socketUsage = outboundHostGuard.takeSocketUsage();
+
+  if (
+    socketUsage.rawTcpConnections > 0 ||
+    socketUsage.udpSends > 0 ||
+    socketUsage.dnsQueries > 0
+  ) {
+    writeToStdout(`${SOCKET_USAGE_LOG_PREFIX}${JSON.stringify(socketUsage)}\n`);
+  }
+};
+
 export const handler = async (event) => {
   const { code, params, context, env, handlerName, isWarmUp } = event;
+  const isUnrestricted =
+    !env?.TWENTY_EGRESS_PROXY_URL && !env?.TWENTY_ALLOWED_OUTBOUND_HOSTS;
 
   // oxlint-disable-next-line no-undef
   const oldProcessEnv = { ...process.env };
@@ -100,6 +117,8 @@ export const handler = async (event) => {
       outboundHostGuard.lift();
     }
 
+    outboundHostGuard.takeSocketUsage();
+
     const mainFile = code
       ? await loadFromPayload(code)
       : await import('./prebuilt-logic-function.mjs');
@@ -116,6 +135,11 @@ export const handler = async (event) => {
   } catch (error) {
     throw appendCausesToErrorMessage(error);
   } finally {
+    // The relay's own sockets would count as raw, and it outlives the run that started it.
+    if (isUnrestricted && !isWarmUp && egressRelay === null) {
+      reportSocketUsage();
+    }
+
     await egressRelay?.closeConnections();
 
     // oxlint-disable-next-line no-undef

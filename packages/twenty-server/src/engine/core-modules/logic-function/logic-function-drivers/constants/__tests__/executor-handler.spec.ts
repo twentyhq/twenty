@@ -5,11 +5,17 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 
 import { PREBUILT_BUNDLE_FILE_NAME } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
+import { extractExecutorSocketUsage } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/extract-executor-socket-usage.util';
 
 // This spec lives outside executor/ because that folder is copied whole into the Lambda zip.
 const EXECUTOR_DIRECTORY_PATH = join(__dirname, '..', 'executor');
 
 const PREBUILT_BUNDLE = `
+import dgram from 'node:dgram';
+import dns from 'node:dns';
+import http from 'node:http';
+import net from 'node:net';
+
 globalThis.bundleEvaluationCount = (globalThis.bundleEvaluationCount ?? 0) + 1;
 globalThis.handlerCallCount = 0;
 
@@ -27,6 +33,65 @@ export const fetchUndeclaredHost = async () => {
 
 export const fetchUndeclaredHostOverPlainHttp = async () =>
   (await fetch('http://undeclared.example.com/')).status;
+
+const ignoreFailure = async (attempt) => {
+  try {
+    await attempt();
+  } catch {
+    // The scenario only counts attempts.
+  }
+};
+
+const openAndDestroy = (...connectArguments) =>
+  ignoreFailure(() => {
+    const socket = net.connect(...connectArguments);
+
+    socket.on('error', () => {});
+    socket.destroy();
+  });
+
+// 192.0.2.1 is a documentation address: connections are attempted, never answered.
+export const useSockets = async () => {
+  await openAndDestroy({ host: '192.0.2.1', port: 5432 });
+  await openAndDestroy(25, '192.0.2.1');
+  await openAndDestroy({ host: '127.0.0.1', port: 9 });
+  await ignoreFailure(() =>
+    fetch('http://192.0.2.1:9/', { signal: AbortSignal.timeout(50) }),
+  );
+  await ignoreFailure(() => {
+    http.get('http://192.0.2.1:9/').on('error', () => {}).destroy();
+  });
+  await openAndDestroy({ host: '192.0.2.1', port: 6379 });
+  const udpSocket = dgram.createSocket('udp4');
+  const sendMetric = (address) =>
+    new Promise((resolve, reject) =>
+      udpSocket.send('metric:1|c', 8125, address, (error) =>
+        error ? reject(error) : resolve(),
+      ),
+    );
+
+  await ignoreFailure(() => sendMetric('192.0.2.1'));
+  await ignoreFailure(() => sendMetric('127.0.0.1'));
+  udpSocket.close();
+  await ignoreFailure(() => {
+    const resolver = new dns.promises.Resolver({ timeout: 50, tries: 1 });
+
+    resolver.setServers(['127.0.0.1:9']);
+
+    return resolver.resolve4('example.invalid');
+  });
+
+  return null;
+};
+`;
+
+const SOCKET_USAGE_SCENARIO = `
+import { handler } from './index.mjs';
+
+for (const env of [{}, { TWENTY_ALLOWED_OUTBOUND_HOSTS: JSON.stringify(['192.0.2.1']) }]) {
+  await handler({ params: {}, context: {}, env, handlerName: 'useSockets' });
+  process.stdout.write('RUN DONE\\n');
+}
 `;
 
 const SCENARIO = `
@@ -145,6 +210,10 @@ describe('executor handler', () => {
       join(executorDirectory, 'warm-relay-scenario.mjs'),
       WARM_RELAY_SCENARIO,
     );
+    await fs.writeFile(
+      join(executorDirectory, 'socket-usage-scenario.mjs'),
+      SOCKET_USAGE_SCENARIO,
+    );
   });
 
   afterEach(async () => {
@@ -212,5 +281,26 @@ describe('executor handler', () => {
         ),
       ]),
     );
+  });
+  it('reports raw TCP, UDP and DNS queries outside fetch and the http modules, for unrestricted runs only', async () => {
+    const { stdout } = await promisify(execFile)(
+      process.execPath,
+      ['socket-usage-scenario.mjs'],
+      { cwd: executorDirectory },
+    );
+
+    const [unrestrictedRunLogs, restrictedRunLogs] = stdout.split('RUN DONE');
+
+    expect(extractExecutorSocketUsage(unrestrictedRunLogs).socketUsage).toEqual(
+      {
+        rawTcpConnections: 3,
+        rawTcpPorts: [25, 5432, 6379],
+        udpSends: 1,
+        dnsQueries: 1,
+      },
+    );
+    expect(
+      extractExecutorSocketUsage(restrictedRunLogs).socketUsage,
+    ).toBeNull();
   });
 });

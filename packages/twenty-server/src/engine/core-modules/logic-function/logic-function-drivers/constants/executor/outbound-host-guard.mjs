@@ -1,6 +1,9 @@
 // In-process only: it stops naive exfiltration, not a determined attacker (see docs).
+import { AsyncLocalStorage } from 'node:async_hooks';
 import dgram from 'node:dgram';
 import dns from 'node:dns';
+import http from 'node:http';
+import https from 'node:https';
 import { syncBuiltinESMExports } from 'node:module';
 import net from 'node:net';
 import { promisify } from 'node:util';
@@ -11,6 +14,9 @@ const objectCreate = Object.create;
 const { isArray } = Array;
 const ErrorConstructor = Error;
 const PromiseReject = Promise.reject.bind(Promise);
+const NumberConstructor = Number;
+const { run: runInContext, getStore: getContextStore } =
+  AsyncLocalStorage.prototype;
 const processNextTick = process.nextTick.bind(process);
 const stringToLowerCase = String.prototype.toLowerCase;
 const stringStartsWith = String.prototype.startsWith;
@@ -25,6 +31,22 @@ const EGRESS_PROXY_HINT =
 let allowedHostPatterns = null;
 let notAllowedHint = null;
 let isInstalled = false;
+
+const MAX_RECORDED_RAW_TCP_PORTS = 20;
+
+const createSocketUsage = () => ({
+  rawTcpConnections: 0,
+  rawTcpPorts: objectCreate(null),
+  rawTcpPortCount: 0,
+  udpSends: 0,
+  dnsQueries: 0,
+});
+
+let socketUsage = createSocketUsage();
+
+// Behind the egress proxy only fetch and the http and https modules reach the network, so their sockets aren't counted.
+const httpClientContext = new AsyncLocalStorage();
+let httpClientDepth = 0;
 
 const normalizeHost = (host) => {
   let normalizedHost = apply(stringToLowerCase, host, []);
@@ -78,6 +100,147 @@ const isHostAllowed = (host) => {
   }
 
   return false;
+};
+
+const isLoopbackHost = (host) => {
+  const normalizedHost = normalizeHost(host);
+
+  return (
+    normalizedHost === 'localhost' ||
+    normalizedHost === '::1' ||
+    apply(stringStartsWith, normalizedHost, ['127.'])
+  );
+};
+
+const toPort = (value) => {
+  const port = NumberConstructor(value);
+
+  return port >= 0 && port <= 65535 && port % 1 === 0 ? port : 0;
+};
+
+// Reads the target without touching the arguments, so an unrestricted connect runs exactly as before.
+const readConnectTarget = (connectArguments) => {
+  const effectiveArguments = isArray(connectArguments[0])
+    ? connectArguments[0]
+    : connectArguments;
+  const firstArgument = effectiveArguments[0];
+
+  if (typeof firstArgument === 'object' && firstArgument !== null) {
+    return typeof firstArgument.path === 'string'
+      ? null
+      : {
+          host:
+            typeof firstArgument.host === 'string'
+              ? firstArgument.host
+              : 'localhost',
+          port: toPort(firstArgument.port),
+        };
+  }
+
+  if (typeof firstArgument === 'string' && !isDigitsOnly(firstArgument)) {
+    return null;
+  }
+
+  return {
+    host:
+      typeof effectiveArguments[1] === 'string'
+        ? effectiveArguments[1]
+        : 'localhost',
+    port: toPort(firstArgument),
+  };
+};
+
+const recordRawTcpConnection = (connectArguments) => {
+  if (
+    httpClientDepth > 0 ||
+    apply(getContextStore, httpClientContext, []) === true
+  ) {
+    return;
+  }
+
+  const target = readConnectTarget(connectArguments);
+
+  if (target === null || isLoopbackHost(target.host)) {
+    return;
+  }
+
+  socketUsage.rawTcpConnections += 1;
+
+  if (
+    socketUsage.rawTcpPorts[target.port] === undefined &&
+    socketUsage.rawTcpPortCount < MAX_RECORDED_RAW_TCP_PORTS
+  ) {
+    socketUsage.rawTcpPorts[target.port] = true;
+    socketUsage.rawTcpPortCount += 1;
+  }
+};
+
+// An unbound socket queues the send and calls send again once bound, so only that call is counted.
+const isBoundUdpSocket = (socket) => {
+  try {
+    socket.address();
+
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const recordUdpSend = ({ socket, sendArguments }) => {
+  if (!isBoundUdpSocket(socket)) {
+    return;
+  }
+
+  for (let index = 1; index < sendArguments.length; index++) {
+    if (typeof sendArguments[index] === 'string') {
+      if (isLoopbackHost(sendArguments[index])) {
+        return;
+      }
+
+      break;
+    }
+  }
+
+  socketUsage.udpSends += 1;
+};
+
+// Telemetry never changes what the call does, even if app code broke the objects it reads.
+const recordSafely = (record) => {
+  try {
+    record();
+  } catch {
+    // Ignored on purpose.
+  }
+};
+
+const markHttpClientConnections = () => {
+  const agentPrototypes = [http.Agent.prototype, https.Agent.prototype];
+
+  for (let index = 0; index < agentPrototypes.length; index++) {
+    const agentPrototype = agentPrototypes[index];
+    const createConnection = agentPrototype.createConnection;
+
+    agentPrototype.createConnection = function (...connectionArguments) {
+      httpClientDepth += 1;
+
+      try {
+        return apply(createConnection, this, connectionArguments);
+      } finally {
+        httpClientDepth -= 1;
+      }
+    };
+  }
+
+  const originalFetch = globalThis.fetch;
+
+  if (typeof originalFetch === 'function') {
+    globalThis.fetch = function fetch(...fetchArguments) {
+      return apply(runInContext, httpClientContext, [
+        true,
+        () => apply(originalFetch, undefined, fetchArguments),
+      ]);
+    };
+  }
 };
 
 const buildNotAllowedError = (target) => {
@@ -295,6 +458,8 @@ const install = () => {
     (getConnect) =>
       function (...connectArguments) {
         if (allowedHostPatterns === null) {
+          recordSafely(() => recordRawTcpConnection(connectArguments));
+
           return apply(getConnect(), this, connectArguments);
         }
 
@@ -365,6 +530,10 @@ const install = () => {
         methodName,
         (getMethod) =>
           function (...methodArguments) {
+            if (allowedHostPatterns === null) {
+              socketUsage.dnsQueries += 1;
+            }
+
             if (!isHostAllowed(methodArguments[0])) {
               const error = buildNotAllowedError(methodArguments[0]);
               const callback = methodArguments[methodArguments.length - 1];
@@ -389,9 +558,13 @@ const install = () => {
           throw buildNotAllowedError('a UDP destination');
         }
 
+        recordSafely(() => recordUdpSend({ socket: this, sendArguments }));
+
         return apply(getSend(), this, sendArguments);
       },
   );
+
+  markHttpClientConnections();
 
   // Named imports such as `import { lookup } from 'node:dns'` otherwise keep the originals.
   syncBuiltinESMExports();
@@ -436,6 +609,29 @@ export const claimOutboundHostGuardOrThrow = () => {
     },
     lift: () => {
       allowedHostPatterns = null;
+    },
+    // Raw TCP, UDP and resolver queries an unrestricted run made, which fail once it runs behind the egress proxy.
+    takeSocketUsage: () => {
+      const { rawTcpConnections, rawTcpPorts, udpSends, dnsQueries } =
+        socketUsage;
+      const recordedRawTcpPorts = [];
+
+      for (const port in rawTcpPorts) {
+        defineValue({
+          target: recordedRawTcpPorts,
+          key: recordedRawTcpPorts.length,
+          value: NumberConstructor(port),
+        });
+      }
+
+      socketUsage = createSocketUsage();
+
+      return {
+        rawTcpConnections,
+        rawTcpPorts: recordedRawTcpPorts,
+        udpSends,
+        dnsQueries,
+      };
     },
   };
 };

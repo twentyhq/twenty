@@ -30,6 +30,7 @@ import { HTTP_EGRESS_UNAVAILABLE_ERROR_CODE } from 'src/engine/core-modules/logi
 import { isLambdaRequestTimeout } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/is-lambda-request-timeout.util';
 import { buildLogicFunctionTimeoutResult } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-logic-function-timeout-result.util';
 import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
+import { extractExecutorSocketUsage } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/extract-executor-socket-usage.util';
 import { parseLambdaLogResult } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/parse-lambda-log-result.util';
 import {
   type LogicFunctionDeleteApplicationResourcesParams,
@@ -340,12 +341,20 @@ export class LambdaDriver implements LogicFunctionDriver {
         : {};
 
       const {
-        logs,
+        logs: logsWithSocketUsage,
         initDurationMs,
         billedDurationMs: awsBilledDurationMs,
         reportDurationMs,
         coldStart,
       } = parseLambdaLogResult(result.LogResult);
+      const { logs, socketUsage } =
+        extractExecutorSocketUsage(logsWithSocketUsage);
+
+      if (isDefined(socketUsage)) {
+        this.logger.log(
+          `[logic-function-socket-usage] workspaceId=${flatLogicFunction.workspaceId} applicationId=${flatApplication.id} applicationUniversalIdentifier=${flatApplication.universalIdentifier} logicFunctionId=${flatLogicFunction.id} rawTcpConnections=${socketUsage.rawTcpConnections} rawTcpPorts=${socketUsage.rawTcpPorts.join(',')} udpSends=${socketUsage.udpSends} dnsQueries=${socketUsage.dnsQueries}`,
+        );
+      }
 
       const duration = Date.now() - invokeFlowStart;
 
