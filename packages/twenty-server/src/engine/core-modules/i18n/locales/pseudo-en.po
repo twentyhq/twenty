@@ -11176,6 +11176,11 @@ msgstr ""
 msgid "No verified sending domain matches this from address."
 msgstr ""
 
+#. js-lingui-id: t3bTBA
+#: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
+msgid "Nobody is set for this workflow to run as."
+msgstr ""
+
 #. js-lingui-id: HoTzOf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-validator.service.ts
 msgid "Non-canonical view fields are not supported in widget views"
@@ -11674,6 +11679,11 @@ msgstr ""
 #. js-lingui-id: FnGPJ0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 msgid "Only a field linking to one record can use a field of that record"
+msgstr ""
+
+#. js-lingui-id: weGs8j
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "Only a person or an API key can change whether a route requires authentication."
 msgstr ""
 
 #. js-lingui-id: S/A6ts
@@ -18015,6 +18025,11 @@ msgstr ""
 msgid "This workflow is managed by an application and is read-only"
 msgstr ""
 
+#. js-lingui-id: Mzz8Eq
+#: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
+msgid "This workflow runs as {name}. You can't publish as {name}."
+msgstr ""
+
 #. js-lingui-id: ZyyOUp
 #: src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception.ts
 msgid "This workflow step is not allowed with the permissions of the workflow."
@@ -21044,6 +21059,11 @@ msgstr ""
 #. js-lingui-id: hZGogC
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
 msgid "You can't generate a recovery code for yourself. Reset two-factor authentication from your profile instead."
+msgstr ""
+
+#. js-lingui-id: aqEXEH
+#: src/modules/workflow/workflow-trigger/exceptions/workflow-trigger.exception.ts
+msgid "You can't publish a workflow that runs as someone else."
 msgstr ""
 
 #. js-lingui-id: 1SQnFB
