@@ -1,10 +1,13 @@
 import { Injectable } from '@nestjs/common';
 
-import { type ItemPermissionFlagType } from 'twenty-shared/application';
+import {
+  type ItemPermissionFlagType,
+  type TwentyPermissionFlag,
+} from 'twenty-shared/application';
+import { isDefined } from 'twenty-shared/utils';
 
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { SHAREABLE_ITEM_PERMISSION_FLAGS } from 'src/engine/permissions/metadata-permissions/constants/shareable-item-permission-flags.constant';
 import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 import { type PrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/types/privatable-metadata-name.type';
 import { type VisibilityCandidate } from 'src/engine/permissions/metadata-permissions/types/visibility-candidate.type';
@@ -32,50 +35,82 @@ export class ItemAccessService {
     >;
     authContext?: WorkspaceAuthContext;
   }): Promise<(item: VisibilityCandidate) => boolean> {
-    const [isPermittedByRole, isWithinLimits, isReachedByCaller] =
+    const [
+      isPermittedByRole,
+      isWithinLimits,
+      universalIdentifiersSharedWithCaller,
+    ] = await Promise.all([
+      this.settingPermissionsService.hasPermissionFlag({
+        authContext,
+        permissionFlag,
+      }),
+      this.settingPermissionsService.isPermissionFlagWithinLimits({
+        authContext,
+        permissionFlag,
+      }),
+      this.metadataVisibilityService.findUniversalIdentifiersSharedWithCaller({
+        workspaceId,
+        permissionFlag,
+        authContext,
+      }),
+    ]);
+
+    return (item) =>
+      isWithinLimits &&
+      (universalIdentifiersSharedWithCaller.has(item.universalIdentifier) ||
+        (item.isPrivate
+          ? isPrivatableEntityOwnedByCaller({
+              privatableEntity: item,
+              authContext,
+            })
+          : isPermittedByRole));
+  }
+
+  async hasPermissionFlagOnEveryItem({
+    authContext,
+    permissionFlag,
+  }: {
+    authContext: WorkspaceAuthContext | undefined;
+    permissionFlag: TwentyPermissionFlag;
+  }): Promise<boolean> {
+    return this.settingPermissionsService.hasPermissionFlag({
+      authContext,
+      permissionFlag,
+    });
+  }
+
+  async hasPermissionFlagOnAnyItem({
+    authContext,
+    permissionFlag,
+  }: {
+    authContext: WorkspaceAuthContext | undefined;
+    permissionFlag: TwentyPermissionFlag;
+  }): Promise<boolean> {
+    if (
+      await this.hasPermissionFlagOnEveryItem({ authContext, permissionFlag })
+    ) {
+      return true;
+    }
+
+    if (!isDefined(authContext)) {
+      return false;
+    }
+
+    const [isWithinLimits, universalIdentifiersSharedWithCaller] =
       await Promise.all([
-        this.settingPermissionsService.hasPermissionFlag({
-          authContext,
-          permissionFlag,
-        }),
         this.settingPermissionsService.isPermissionFlagWithinLimits({
           authContext,
           permissionFlag,
         }),
-        this.buildIsReachedByCaller({
-          workspaceId,
-          metadataName,
-          permissionFlag,
-          authContext,
-        }),
+        this.metadataVisibilityService.findUniversalIdentifiersSharedWithCaller(
+          {
+            workspaceId: authContext.workspace.id,
+            permissionFlag,
+            authContext,
+          },
+        ),
       ]);
 
-    return (item) =>
-      item.isPrivate
-        ? isWithinLimits && isReachedByCaller(item)
-        : isPermittedByRole;
-  }
-
-  private async buildIsReachedByCaller({
-    workspaceId,
-    metadataName,
-    permissionFlag,
-    authContext,
-  }: {
-    workspaceId: string;
-    metadataName: PrivatableMetadataName;
-    permissionFlag: ItemPermissionFlagType;
-    authContext: WorkspaceAuthContext | undefined;
-  }): Promise<(item: VisibilityCandidate) => boolean> {
-    if (SHAREABLE_ITEM_PERMISSION_FLAGS.includes(permissionFlag)) {
-      return this.metadataVisibilityService.buildIsVisibleToCaller({
-        workspaceId,
-        metadataName,
-        authContext,
-      });
-    }
-
-    return (item) =>
-      isPrivatableEntityOwnedByCaller({ privatableEntity: item, authContext });
+    return isWithinLimits && universalIdentifiersSharedWithCaller.size > 0;
   }
 }

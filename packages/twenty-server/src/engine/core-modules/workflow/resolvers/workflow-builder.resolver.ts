@@ -47,6 +47,7 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
       application: { withUser: true, withoutUser: false },
     },
     requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_UPDATE],
+    acceptsPermissionOnOneItem: true,
   }),
 )
 @UsePipes(ResolverValidationPipe)

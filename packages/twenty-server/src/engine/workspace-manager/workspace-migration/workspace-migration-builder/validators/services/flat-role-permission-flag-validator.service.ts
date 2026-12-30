@@ -5,6 +5,8 @@ import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
+import { getRolePermissionFlagItemUniversalIdentifier } from 'src/engine/metadata-modules/role-permission-flag/utils/get-role-permission-flag-item-universal-identifier.util';
+import { isRolePermissionFlagOnOneItem } from 'src/engine/metadata-modules/role-permission-flag/utils/is-role-permission-flag-on-one-item.util';
 import { PermissionsExceptionCode } from 'src/engine/permissions/permissions.exception';
 import { FailedFlatEntityValidation } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
@@ -74,12 +76,15 @@ export class FlatRolePermissionFlagValidatorService {
         userFriendlyMessage: msg`Role not found`,
       });
     } else {
-      validationResult.errors.push(
-        ...validateRoleBelongsToCallerApplication({
-          referencedRole,
-          buildOptions,
-        }),
-      );
+      // Who may use one item is up to its owner, whichever application the role comes from
+      if (!isRolePermissionFlagOnOneItem(flatRolePermissionFlagToValidate)) {
+        validationResult.errors.push(
+          ...validateRoleBelongsToCallerApplication({
+            referencedRole,
+            buildOptions,
+          }),
+        );
+      }
 
       validationResult.errors.push(
         ...getRoleNotEditableErrors({
@@ -87,7 +92,7 @@ export class FlatRolePermissionFlagValidatorService {
           flatRoleTargetMaps,
           buildOptions,
           isEditableGrantChange:
-            flatRolePermissionFlagToValidate.scope === 'ALL_ITEMS' &&
+            !isRolePermissionFlagOnOneItem(flatRolePermissionFlagToValidate) &&
             isDefined(
               findEditableApplicationGrant({
                 flatRole: referencedRole,
@@ -123,6 +128,10 @@ export class FlatRolePermissionFlagValidatorService {
           flatRolePermissionFlagToValidate.roleUniversalIdentifier &&
         pf.permissionFlagUniversalIdentifier ===
           flatRolePermissionFlagToValidate.permissionFlagUniversalIdentifier &&
+        getRolePermissionFlagItemUniversalIdentifier(pf) ===
+          getRolePermissionFlagItemUniversalIdentifier(
+            flatRolePermissionFlagToValidate,
+          ) &&
         pf.universalIdentifier !==
           flatRolePermissionFlagToValidate.universalIdentifier,
     );
@@ -235,6 +244,10 @@ export class FlatRolePermissionFlagValidatorService {
           updatedFlatRolePermissionFlag.roleUniversalIdentifier &&
         pf.permissionFlagUniversalIdentifier ===
           updatedFlatRolePermissionFlag.permissionFlagUniversalIdentifier &&
+        getRolePermissionFlagItemUniversalIdentifier(pf) ===
+          getRolePermissionFlagItemUniversalIdentifier(
+            updatedFlatRolePermissionFlag,
+          ) &&
         pf.universalIdentifier !== universalIdentifier,
     );
 

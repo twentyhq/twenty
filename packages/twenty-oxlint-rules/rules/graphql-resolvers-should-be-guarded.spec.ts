@@ -64,6 +64,16 @@ ruleTester.run(RULE_NAME, rule, {
     },
     {
       code: `
+        class TestResolver {
+          @Mutation()
+          @UseGuards(AccessPolicyGuard({ authPrincipals: { userSession: true, apiKey: false, oauthClient: false, application: false }, requiredPermissionFlags: [], acceptsPermissionOnOneItem: true }))
+          testMutation() {}
+        }
+      `,
+      filename: 'test.tsx',
+    },
+    {
+      code: `
         @UseGuards(${ACCEPT_EVERY_PRINCIPAL})
         class TestResolver {
           @Mutation(() => String)
@@ -197,6 +207,7 @@ ruleTester.run(RULE_NAME, rule, {
       'AccessPolicyGuard({ authPrincipals: { userSession: USER_SESSION_VARIANTS, apiKey: false, oauthClient: false, application: false }, requiredPermissionFlags: [] })',
       'AccessPolicyGuard({ authPrincipals: { userSession: false, apiKey: true, oauthClient: false, application: false }, requiredPermissionFlags: [...VIEW_FLAGS] })',
       'AccessPolicyGuard({ authPrincipals: { userSession: false, apiKey: true, oauthClient: false, application: false }, requiredPermissionFlags: VIEW_FLAGS })',
+      'AccessPolicyGuard({ authPrincipals: { userSession: true, apiKey: false, oauthClient: false, application: false }, requiredPermissionFlags: [], acceptsPermissionOnOneItem: IS_ACCEPTED })',
       'AccessPolicyGuard(VIEW_POLICY)',
       'AccessPolicyGuard()',
     ].map((accessPolicyGuard) => ({
