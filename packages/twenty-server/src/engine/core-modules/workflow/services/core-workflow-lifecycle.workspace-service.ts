@@ -21,6 +21,7 @@ import {
 } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { type WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
+import { CoreWorkflowRunIdentityService } from 'src/engine/core-modules/workflow/services/core-workflow-run-identity.service';
 import { buildCoreWorkflowNotFoundException } from 'src/engine/core-modules/workflow/utils/build-core-workflow-not-found-exception.util';
 import { getCoreWorkflowVersionEditLockKey } from 'src/engine/core-modules/workflow/utils/get-core-workflow-version-edit-lock-key.util';
 import { CommandMenuItemService } from 'src/engine/metadata-modules/command-menu-item/command-menu-item.service';
@@ -58,6 +59,7 @@ export class CoreWorkflowLifecycleWorkspaceService {
     private readonly coreDataSource: DataSource,
     private readonly postgresAdvisoryLockService: PostgresAdvisoryLockService,
     private readonly coreWorkflowAccessService: CoreWorkflowAccessService,
+    private readonly coreWorkflowRunIdentityService: CoreWorkflowRunIdentityService,
     private readonly workflowMetadataReadService: WorkflowMetadataReadService,
     private readonly workflowVersionValidationWorkspaceService: WorkflowVersionValidationWorkspaceService,
     private readonly commandMenuItemService: CommandMenuItemService,
@@ -131,6 +133,13 @@ export class CoreWorkflowLifecycleWorkspaceService {
         steps,
       },
     );
+
+    if (trigger?.type !== WorkflowTriggerType.MANUAL) {
+      await this.coreWorkflowRunIdentityService.assertHeldByCallerOrThrow({
+        workspaceId,
+        coreWorkflowId: coreWorkflow.id,
+      });
+    }
 
     assertVersionStatusIsActivableOrThrow({
       status: coreWorkflowVersion.status,

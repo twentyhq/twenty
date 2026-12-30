@@ -66,6 +66,7 @@ export const mergeFieldValues = (
       );
 
     case FieldMetadataType.AVATAR:
+    case FieldMetadataType.ICON:
       return defaultMergeFieldValue(
         recordsWithValues,
         priorityRecordId,

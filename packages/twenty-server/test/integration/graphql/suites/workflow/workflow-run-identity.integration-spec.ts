@@ -23,7 +23,6 @@ import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delet
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { upsertPermissionFlags } from 'test/integration/metadata/suites/role-permission-flag/utils/upsert-permission-flags.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { clearOAuthRateLimits } from 'test/integration/oauth/utils/clear-oauth-rate-limits.util';
 import {
   connectOAuthClient,
@@ -37,7 +36,6 @@ import {
   DEFAULT_APP_APPLICATION_ACCESS_TOKEN_NAME,
 } from 'twenty-shared/application-runtime';
 import { PermissionFlagType } from 'twenty-shared/constants';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type RunIdentity } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
@@ -569,12 +567,6 @@ describe('identity of a workflow run (integration)', () => {
 
     beforeAll(async () => {
       await clearOAuthRateLimits();
-      await updateFeatureFlag({
-        featureFlag: FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
-        value: true,
-        expectToFail: false,
-      });
-
       ({ clientId, applicationUniversalIdentifier } = await registerOAuthClient(
         'Run identity client',
       ));
@@ -594,11 +586,6 @@ describe('identity of a workflow run (integration)', () => {
       );
       await cleanupApplicationAndAppRegistration({
         applicationUniversalIdentifier,
-      });
-      await updateFeatureFlag({
-        featureFlag: FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
-        value: false,
-        expectToFail: false,
       });
     });
 

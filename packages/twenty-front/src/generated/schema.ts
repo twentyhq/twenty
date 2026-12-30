@@ -7,11 +7,8 @@ export type Scalars = {
   Boolean: { input: boolean; output: boolean; }
   Int: { input: number; output: number; }
   Float: { input: number; output: number; }
-  /** A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format. */
   DateTime: { input: string; output: string; }
-  /** The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf). */
   JSON: { input: any; output: any; }
-  /** A UUID scalar type */
   UUID: { input: any; output: any; }
 };
 
@@ -479,6 +476,8 @@ export type Mutation = {
   duplicateCoreWorkflowVersionStep: WorkflowVersionStepChanges;
   generateSignedDpa: GenerateSignedDpaResult;
   retryWorkflowRun: WorkflowRun;
+  /** Makes the automatic runs of this workflow act as the caller */
+  runCoreWorkflowAsMe: Scalars['Boolean']['output'];
   runCoreWorkflowVersion: RunWorkflowVersion;
   stopWorkflowRun: WorkflowRun;
   submitFormStep: Scalars['Boolean']['output'];
@@ -575,6 +574,11 @@ export type MutationGenerateSignedDpaArgs = {
 
 export type MutationRetryWorkflowRunArgs = {
   workflowRunId: Scalars['UUID']['input'];
+};
+
+
+export type MutationRunCoreWorkflowAsMeArgs = {
+  input: RunCoreWorkflowAsMeInput;
 };
 
 
@@ -831,6 +835,10 @@ export type QueryWorkflowCodeStepAvailablePackagesArgs = {
 
 export type QueryWorkflowStepConnectedAccountHandleArgs = {
   connectedAccountId: Scalars['UUID']['input'];
+};
+
+export type RunCoreWorkflowAsMeInput = {
+  coreWorkflowId: Scalars['UUID']['input'];
 };
 
 export type RunCoreWorkflowVersionInput = {

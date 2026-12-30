@@ -107,6 +107,7 @@ export class FlatRoleValidatorService {
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatRoleMaps: optimisticFlatRoleMaps,
+      flatRoleTargetMaps,
     },
     buildOptions,
   }: UniversalFlatEntityValidationArgs<
@@ -139,6 +140,7 @@ export class FlatRoleValidatorService {
     validationResult.errors.push(
       ...getRoleNotEditableErrors({
         flatRole: existingRole,
+        flatRoleTargetMaps,
         buildOptions,
       }),
     );
@@ -171,7 +173,6 @@ export class FlatRoleValidatorService {
       flatRoleMaps: optimisticFlatRoleMaps,
       flatRoleTargetMaps,
     },
-    additionalCacheDataMaps: { featureFlagsMap },
     buildOptions,
   }: FlatEntityUpdateValidationArgs<
     typeof ALL_METADATA_NAME.role
@@ -214,13 +215,13 @@ export class FlatRoleValidatorService {
       flatRole: fromFlatRole,
       flatRoleMaps: optimisticFlatRoleMaps,
       flatRoleTargetMaps,
-      featureFlagsMap,
       buildOptions,
     });
 
     validationResult.errors.push(
       ...getRoleNotEditableErrors({
         flatRole: fromFlatRole,
+        flatRoleTargetMaps,
         buildOptions,
         isRecordPermissionsChange: isRoleWideRecordPermissionsUpdate,
         isEditableGrantChange:

@@ -46,7 +46,7 @@ export const SettingsMcpServerConnectionsSection = ({
           canStartAuthorization={canStartAuthorization}
           isLoading={loading}
           connectTitle={t`Connect with ${connectionProvider.displayName}`}
-          redirectLocation={getSettingsPath(SettingsPath.AiMcpServerDetail, {
+          redirectLocation={getSettingsPath(SettingsPath.McpServerDetail, {
             mcpServerId,
           })}
         />

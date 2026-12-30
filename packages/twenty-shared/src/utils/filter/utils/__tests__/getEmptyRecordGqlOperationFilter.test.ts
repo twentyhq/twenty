@@ -309,6 +309,14 @@ describe('getEmptyRecordGqlOperationFilter', () => {
       });
     });
 
+    it('should check that the value is null for ICON type', () => {
+      const result = getEmptyRecordGqlOperationFilter(
+        makeParams(FieldMetadataType.ICON),
+      );
+
+      expect(result).toEqual({ or: [{ testField: { is: 'NULL' } }] });
+    });
+
     it('should handle PHONES type without subfield', () => {
       const result = getEmptyRecordGqlOperationFilter(
         makeParams(FieldMetadataType.PHONES),
