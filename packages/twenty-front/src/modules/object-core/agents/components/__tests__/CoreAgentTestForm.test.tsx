@@ -42,6 +42,14 @@ const agent: CoreAgent = {
   applicationId: null,
   isSystem: false,
   isActive: true,
+  isPrivate: false,
+  callerPermissions: {
+    __typename: 'AgentCallerPermissions',
+    canUpdate: true,
+    canDelete: true,
+    canRun: true,
+    canShare: true,
+  },
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
 };

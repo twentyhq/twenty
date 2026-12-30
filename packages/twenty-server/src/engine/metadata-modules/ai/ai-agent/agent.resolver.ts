@@ -1,10 +1,19 @@
 import { UseGuards, UseInterceptors, UseFilters } from '@nestjs/common';
-import { Args, Mutation, Parent, Query, ResolveField } from '@nestjs/graphql';
+import {
+  Args,
+  Context,
+  Mutation,
+  Parent,
+  Query,
+  ResolveField,
+} from '@nestjs/graphql';
 
 import { isNonEmptyString } from '@sniptt/guards';
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 
 import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { type IDataloaders } from 'src/engine/dataloaders/dataloader.interface';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { ApplicationTargetArg } from 'src/engine/decorators/auth/application-target-arg.decorator';
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
@@ -21,6 +30,7 @@ import { IS_CUSTOM_DEPRECATION_REASON } from 'src/engine/metadata-modules/utils/
 import { AgentService } from './agent.service';
 
 import { AgentIdInput } from './dtos/agent-id.input';
+import { AgentCallerPermissionsDTO } from './dtos/agent-caller-permissions.dto';
 import { AgentDTO } from './dtos/agent.dto';
 import { CreateAgentInput } from './dtos/create-agent.input';
 import { UpdateAgentInput } from './dtos/update-agent.input';
@@ -32,6 +42,7 @@ import { AGENT_CREATE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-ag
 import { AGENT_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-read-access-policy.constant';
 import { AGENT_DELETE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-delete-access-policy.constant';
 import { AGENT_UPDATE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-update-access-policy.constant';
+import { AgentAccessService } from 'src/engine/metadata-modules/ai/ai-agent/services/agent-access.service';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 
@@ -43,6 +54,7 @@ import { ApplicationAccessService } from 'src/engine/permissions/application-acc
 @UseFilters(ApplicationExceptionFilter, AuthGraphqlApiExceptionFilter)
 export class AgentResolver {
   constructor(
+    private readonly agentAccessService: AgentAccessService,
     private readonly agentService: AgentService,
     private readonly aiModelRegistryService: AiModelRegistryService,
     private readonly workspaceAiDataPolicyService: WorkspaceAiDataPolicyService,
@@ -60,6 +72,19 @@ export class AgentResolver {
     return agent.applicationId === workspace.workspaceCustomApplicationId;
   }
 
+  @ResolveField(() => AgentCallerPermissionsDTO)
+  @UseGuards(NoPermissionGuard)
+  async callerPermissions(
+    @Parent() agent: AgentDTO,
+    @Context() context: { loaders: IDataloaders },
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+  ): Promise<AgentCallerPermissionsDTO> {
+    return context.loaders.agentCallerPermissionsLoader.load({
+      workspaceId,
+      agent,
+    });
+  }
+
   @Query(() => [AgentDTO])
   @UseGuards(AccessPolicyGuard(AGENT_READ_ACCESS_POLICY))
   async findManyAgents(
@@ -70,7 +95,12 @@ export class AgentResolver {
   ): Promise<AgentDTO[]> {
     const flatAgentsWithRoleId =
       await this.applicationAccessService.filterReachable({
-        items: await this.agentService.findManyAgents({ workspaceId }),
+        items: await this.agentAccessService.filterPermittedAgents({
+          agents: await this.agentService.findManyAgents({ workspaceId }),
+          workspaceId,
+          permissionFlag: ItemPermissionFlag.AGENT_READ,
+          authContext,
+        }),
         authContext,
         callingApplication,
         operation: 'read',
@@ -93,7 +123,15 @@ export class AgentResolver {
     })
     { id }: AgentIdInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<AgentDTO> {
+    await this.agentAccessService.findPermittedAgentOrThrow({
+      agentId: id,
+      workspaceId,
+      permissionFlag: ItemPermissionFlag.AGENT_READ,
+      authContext,
+    });
+
     const fatAgentWithRoleId = await this.agentService.findOneAgentById({
       workspaceId,
       id,

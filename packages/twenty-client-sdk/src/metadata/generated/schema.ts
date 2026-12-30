@@ -27,6 +27,7 @@ export interface Agent {
     avatarColor?: Scalars['String']
     avatarFace?: Scalars['String']
     avatarShape?: Scalars['String']
+    callerPermissions: AgentCallerPermissions
     createdAt: Scalars['DateTime']
     description?: Scalars['String']
     icon?: Scalars['String']
@@ -46,6 +47,14 @@ export interface Agent {
     universalIdentifier: Scalars['UUID']
     updatedAt: Scalars['DateTime']
     __typename: 'Agent'
+}
+
+export interface AgentCallerPermissions {
+    canDelete: Scalars['Boolean']
+    canRun: Scalars['Boolean']
+    canShare: Scalars['Boolean']
+    canUpdate: Scalars['Boolean']
+    __typename: 'AgentCallerPermissions'
 }
 
 export interface AgentChatChannel {
@@ -4189,7 +4198,7 @@ export interface SetupSso {
     __typename: 'SetupSso'
 }
 
-export type ShareableMetadataName = 'WORKFLOW'
+export type ShareableMetadataName = 'AGENT' | 'WORKFLOW'
 
 export interface SignUp {
     isEmailVerified: Scalars['Boolean']
@@ -5156,6 +5165,7 @@ export interface AgentGenqlSelection{
     avatarColor?: boolean | number
     avatarFace?: boolean | number
     avatarShape?: boolean | number
+    callerPermissions?: AgentCallerPermissionsGenqlSelection
     createdAt?: boolean | number
     description?: boolean | number
     icon?: boolean | number
@@ -5174,6 +5184,15 @@ export interface AgentGenqlSelection{
     roleId?: boolean | number
     universalIdentifier?: boolean | number
     updatedAt?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface AgentCallerPermissionsGenqlSelection{
+    canDelete?: boolean | number
+    canRun?: boolean | number
+    canShare?: boolean | number
+    canUpdate?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -11095,6 +11114,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const AgentCallerPermissions_possibleTypes: string[] = ['AgentCallerPermissions']
+    export const isAgentCallerPermissions = (obj?: { __typename?: any } | null): obj is AgentCallerPermissions => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isAgentCallerPermissions"')
+      return AgentCallerPermissions_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const AgentChatChannel_possibleTypes: string[] = ['AgentChatChannel']
     export const isAgentChatChannel = (obj?: { __typename?: any } | null): obj is AgentChatChannel => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isAgentChatChannel"')
@@ -15368,6 +15395,7 @@ export const enumSettingsMenuItemScope = {
 }
 
 export const enumShareableMetadataName = {
+   AGENT: 'AGENT' as const,
    WORKFLOW: 'WORKFLOW' as const
 }
 

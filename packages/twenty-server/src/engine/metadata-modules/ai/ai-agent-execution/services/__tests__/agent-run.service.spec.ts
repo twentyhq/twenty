@@ -65,6 +65,7 @@ const buildService = (overrides: Record<string, unknown>) => {
   const agentRunnerService = { start: jest.fn().mockResolvedValue(undefined) };
 
   const service = new AgentRunService(
+    { findPermittedAgentOrThrow: async () => agentRow } as never,
     agentActorContextService as never,
     agentRunnerService as never,
     {} as never,
