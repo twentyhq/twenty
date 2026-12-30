@@ -213,22 +213,24 @@ export const reconstructRolesManifest = ({
   for (const flatRolePermissionFlag of sortFlatEntitiesByUniversalIdentifier(
     applicationAllFlatEntityMaps.flatRolePermissionFlagMaps,
   )) {
+    const unresolvablePermissionFlagReason = getUnresolvableReferenceReason({
+      metadataName: 'rolePermissionFlag',
+      referenceMetadataName: 'permissionFlag',
+      referenceUniversalIdentifier:
+        flatRolePermissionFlag.permissionFlagUniversalIdentifier,
+      applicationAllFlatEntityMaps,
+      allFlatEntityMaps,
+      resolvableReferenceUniversalIdentifiers:
+        exportedPermissionFlagUniversalIdentifiers,
+    });
+
     if (
       decideRoleChild({
         metadataName: 'rolePermissionFlag',
         flatEntity: flatRolePermissionFlag,
         unsupportedReason: isRolePermissionFlagOnOneItem(flatRolePermissionFlag)
           ? 'Permissions limited to one item are not exported'
-          : getUnresolvableReferenceReason({
-              metadataName: 'rolePermissionFlag',
-              referenceMetadataName: 'permissionFlag',
-              referenceUniversalIdentifier:
-                flatRolePermissionFlag.permissionFlagUniversalIdentifier,
-              applicationAllFlatEntityMaps,
-              allFlatEntityMaps,
-              resolvableReferenceUniversalIdentifiers:
-                exportedPermissionFlagUniversalIdentifiers,
-            }),
+          : unresolvablePermissionFlagReason,
       }) === 'nested'
     ) {
       childrenOf(
