@@ -1,3 +1,6 @@
+import * as http from 'http';
+import * as https from 'https';
+
 import axios, {
   type AxiosInstance,
   type CreateAxiosDefaults,
@@ -66,8 +69,13 @@ export const createSsrfSafeAxiosClient = ({
               httpAgent: createSsrfSafeAgent('http', allowedInternalHosts),
               httpsAgent: createSsrfSafeAgent('https', allowedInternalHosts),
             }
-          : // The proxy resolves each target itself and refuses private and metadata addresses.
-            { proxy: buildAxiosEgressProxyConfig(egressProxyUrl) }),
+          : {
+              // The proxy resolves each target itself and refuses private and metadata addresses.
+              proxy: buildAxiosEgressProxyConfig(egressProxyUrl),
+              // Node's global agents keep connections open, and requests of two workspaces must never share one.
+              httpAgent: new http.Agent({ keepAlive: false }),
+              httpsAgent: new https.Agent({ keepAlive: false }),
+            }),
         maxRedirects: Math.min(
           axiosConfig.maxRedirects ?? MAX_REDIRECTS,
           MAX_REDIRECTS,

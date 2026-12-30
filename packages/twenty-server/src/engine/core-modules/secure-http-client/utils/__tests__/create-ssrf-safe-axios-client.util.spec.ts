@@ -1,5 +1,6 @@
 import { once } from 'events';
-import { type AddressInfo, createServer } from 'net';
+import { createServer as createHttpServer } from 'http';
+import { type AddressInfo, createServer, type Socket } from 'net';
 
 import { createSsrfSafeAxiosClient } from 'src/engine/core-modules/secure-http-client/utils/create-ssrf-safe-axios-client.util';
 
@@ -57,4 +58,35 @@ describe('createSsrfSafeAxiosClient with an egress proxy', () => {
       }
     },
   );
+
+  it('never sends the requests of two workspaces over the same connection', async () => {
+    const sockets = new Set<Socket>();
+    const egressProxy = createHttpServer((request, response) => {
+      sockets.add(request.socket);
+      response.end('ok');
+    });
+
+    egressProxy.listen(0, '127.0.0.1');
+    await once(egressProxy, 'listening');
+
+    const { port } = egressProxy.address() as AddressInfo;
+
+    try {
+      for (const token of ['first-workspace-token', 'second-workspace-token']) {
+        const httpClient = createSsrfSafeAxiosClient({
+          allowedInternalHosts: [],
+          egressProxyUrl: `http://twenty:${token}@127.0.0.1:${port}`,
+        });
+
+        expect((await httpClient.get('http://api.example.com/')).data).toBe(
+          'ok',
+        );
+      }
+
+      expect(sockets.size).toBe(2);
+    } finally {
+      egressProxy.closeAllConnections();
+      egressProxy.close();
+    }
+  });
 });
