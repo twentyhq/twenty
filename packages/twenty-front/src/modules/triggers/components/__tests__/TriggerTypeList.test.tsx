@@ -40,7 +40,13 @@ jest.mock('@/object-metadata/hooks/useGetIsMetadataItemCustom', () => ({
 
 jest.mock('@/triggers/hooks/useAppEvents', () => ({
   useAppEvents: () => ({
-    appEvents: [
+    twentyStandardApplicationId: 'twenty-application',
+    selectableAppEvents: [
+      {
+        universalIdentifier: 'twenty-event',
+        applicationId: 'twenty-application',
+        label: 'Data export requested',
+      },
       {
         universalIdentifier: 'own-event',
         applicationId: 'workspace-application',
@@ -111,10 +117,11 @@ describe('TriggerTypeList', () => {
     expect(mockCreateTrigger).not.toHaveBeenCalled();
   });
 
-  it('offers only the events of the workspace application', async () => {
+  it('offers the events of the workspace application and of Twenty', async () => {
     renderList({ agentId: 'agent-1' });
 
     expect(screen.queryByText('Message received')).not.toBeInTheDocument();
+    expect(screen.getByText('Data export requested')).toBeVisible();
     await userEvent.click(screen.getByText('Order shipped'));
 
     expect(mockCreateTrigger).toHaveBeenCalledTimes(1);

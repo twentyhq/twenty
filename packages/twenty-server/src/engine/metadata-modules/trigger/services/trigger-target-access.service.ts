@@ -23,6 +23,7 @@ type AccessibleTriggerTarget = {
   id: string;
   universalIdentifier: string;
   applicationId: string;
+  name: string | null;
 };
 
 const PERMISSION_FLAG_BY_TARGET_KIND = {
@@ -56,21 +57,25 @@ export class TriggerTargetAccessService {
     operation: TriggerTargetOperation;
     caller: TriggerCaller;
   }): Promise<AccessibleTriggerTarget> {
-    const accessibleTarget = await this.findPermittedTargetOrThrow({
+    if (target.kind === 'workflow' && operation === 'update') {
+      throw new TriggerException({
+        message:
+          'The trigger of a workflow is part of its version: edit the workflow instead',
+        code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
+      });
+    }
+
+    if (!(await this.hasTargetPermissionFlag({ target, operation, caller }))) {
+      throw buildPermissionFlagDeniedException();
+    }
+
+    const accessibleTarget = await this.findReachableTarget({
       target,
       operation,
       caller,
     });
 
-    if (
-      !isDefined(accessibleTarget) ||
-      !(await this.applicationAccessService.isReachable({
-        authContext: caller.authContext,
-        callingApplication: caller.callingApplication,
-        operation: operation === 'read' ? 'read' : 'manage',
-        applicationId: accessibleTarget.applicationId,
-      }))
-    ) {
+    if (!isDefined(accessibleTarget)) {
       throw new TriggerException({
         message: 'Trigger target not found',
         code: TriggerExceptionCode.TRIGGER_TARGET_NOT_FOUND,
@@ -80,7 +85,23 @@ export class TriggerTargetAccessService {
     return accessibleTarget;
   }
 
-  private async findPermittedTargetOrThrow({
+  async findReadableTarget({
+    target,
+    caller,
+  }: {
+    target: TriggerTarget;
+    caller: TriggerCaller;
+  }): Promise<AccessibleTriggerTarget | undefined> {
+    return (await this.hasTargetPermissionFlag({
+      target,
+      operation: 'read',
+      caller,
+    }))
+      ? this.findReachableTarget({ target, operation: 'read', caller })
+      : undefined;
+  }
+
+  private async findReachableTarget({
     target,
     operation,
     caller,
@@ -89,14 +110,28 @@ export class TriggerTargetAccessService {
     operation: TriggerTargetOperation;
     caller: TriggerCaller;
   }): Promise<AccessibleTriggerTarget | undefined> {
+    const visibleTarget = await this.findVisibleTarget({ target, caller });
+
+    return isDefined(visibleTarget) &&
+      (await this.applicationAccessService.isReachable({
+        authContext: caller.authContext,
+        callingApplication: caller.callingApplication,
+        operation: operation === 'read' ? 'read' : 'manage',
+        applicationId: visibleTarget.applicationId,
+      }))
+      ? visibleTarget
+      : undefined;
+  }
+
+  private async findVisibleTarget({
+    target,
+    caller,
+  }: {
+    target: TriggerTarget;
+    caller: TriggerCaller;
+  }): Promise<AccessibleTriggerTarget | undefined> {
     switch (target.kind) {
       case 'logicFunction': {
-        await this.assertHasPermissionFlagOrThrow({
-          caller,
-          permissionFlag:
-            PERMISSION_FLAG_BY_TARGET_KIND.logicFunction[operation],
-        });
-
         const { flatLogicFunctionMaps } =
           await this.workspaceCacheService.getOrRecompute(caller.workspaceId, [
             'flatLogicFunctionMaps',
@@ -108,11 +143,6 @@ export class TriggerTargetAccessService {
         });
       }
       case 'agent': {
-        await this.assertHasPermissionFlagOrThrow({
-          caller,
-          permissionFlag: PERMISSION_FLAG_BY_TARGET_KIND.agent[operation],
-        });
-
         const [{ flatAgentMaps }, isVisibleToCaller] = await Promise.all([
           this.workspaceCacheService.getOrRecompute(caller.workspaceId, [
             'flatAgentMaps',
@@ -129,18 +159,10 @@ export class TriggerTargetAccessService {
         });
 
         return isDefined(flatAgent) && isVisibleToCaller(flatAgent)
-          ? flatAgent
+          ? { ...flatAgent, name: flatAgent.label }
           : undefined;
       }
       case 'workflow': {
-        if (operation === 'update') {
-          throw new TriggerException({
-            message:
-              'The trigger of a workflow is part of its version: edit the workflow instead',
-            code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
-          });
-        }
-
         const [{ flatWorkflowMaps }, isReadableByCaller] = await Promise.all([
           this.workspaceCacheService.getOrRecompute(caller.workspaceId, [
             'flatWorkflowMaps',
@@ -166,20 +188,22 @@ export class TriggerTargetAccessService {
     }
   }
 
-  private async assertHasPermissionFlagOrThrow({
+  // What a workflow lets its caller read is decided per workflow
+  private async hasTargetPermissionFlag({
+    target,
+    operation,
     caller,
-    permissionFlag,
   }: {
+    target: TriggerTarget;
+    operation: TriggerTargetOperation;
     caller: TriggerCaller;
-    permissionFlag: (typeof PERMISSION_FLAG_BY_TARGET_KIND)[keyof typeof PERMISSION_FLAG_BY_TARGET_KIND][TriggerTargetOperation];
-  }): Promise<void> {
-    if (
-      !(await this.settingPermissionsService.hasPermissionFlag({
+  }): Promise<boolean> {
+    return (
+      target.kind === 'workflow' ||
+      this.settingPermissionsService.hasPermissionFlag({
         authContext: caller.authContext,
-        permissionFlag,
-      }))
-    ) {
-      throw buildPermissionFlagDeniedException();
-    }
+        permissionFlag: PERMISSION_FLAG_BY_TARGET_KIND[target.kind][operation],
+      })
+    );
   }
 }

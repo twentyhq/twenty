@@ -50,6 +50,8 @@ import { ConversationTriggerTargetService } from 'src/engine/metadata-modules/ai
 import { AgentTriggerTargetService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-target.service';
 import { type OccurrenceConnectedAccount } from 'src/engine/core-modules/trigger/types/occurrence-connected-account.type';
 import { isConnectedAccountUsableByCaller } from 'src/engine/metadata-modules/connected-account/utils/is-connected-account-usable-by-caller.util';
+import { StandardEventAccessService } from 'src/engine/metadata-modules/event-metadata/services/standard-event-access.service';
+import { isStandardTriggerEvent } from 'src/engine/metadata-modules/event-metadata/utils/is-standard-trigger-event.util';
 import { runOncePerAppEventOccurrence } from 'src/engine/metadata-modules/event-metadata/utils/run-once-per-app-event-occurrence.util';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { RecordEventPermissionsReadService } from 'src/engine/permissions/record-event-permissions-read.service';
@@ -78,6 +80,7 @@ export class TriggerDispatchWorkspaceService {
     private readonly userWorkspaceAuthContextService: UserWorkspaceAuthContextService,
     private readonly recordEventPermissionsReadService: RecordEventPermissionsReadService,
     private readonly applicationAccessService: ApplicationAccessService,
+    private readonly standardEventAccessService: StandardEventAccessService,
     private readonly databaseEventTriggerConditionService: DatabaseEventTriggerConditionService,
     private readonly cronTriggerDeduplicationService: CronTriggerDeduplicationService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
@@ -147,6 +150,8 @@ export class TriggerDispatchWorkspaceService {
     occurrence: EventOccurrence;
     connectedAccount?: OccurrenceConnectedAccount;
   }): Promise<void> {
+    const isStandardEvent = isStandardTriggerEvent(eventUniversalIdentifier);
+
     await this.runForEachTargetService({
       workspaceId,
       run: async (targetService, triggers) => {
@@ -161,7 +166,7 @@ export class TriggerDispatchWorkspaceService {
                 connectedAccountId: connectedAccount?.id,
               },
               canListenToOtherApplications:
-                targetService.canListenToOtherApplications,
+                isStandardEvent || targetService.canListenToOtherApplications,
             }) &&
             this.isAppEventOccurrenceMatchingCondition({
               trigger,
@@ -180,6 +185,7 @@ export class TriggerDispatchWorkspaceService {
             !(await this.canMemberFollowAppEventOccurrence({
               member: { ...member, workspaceId },
               emittingApplicationId,
+              isStandardEvent,
               connectedAccount,
             }))
           ) {
@@ -459,10 +465,12 @@ export class TriggerDispatchWorkspaceService {
   private async canMemberFollowAppEventOccurrence({
     member,
     emittingApplicationId,
+    isStandardEvent,
     connectedAccount,
   }: {
     member: TriggerActingMember & { workspaceId: string };
     emittingApplicationId: string;
+    isStandardEvent: boolean;
     connectedAccount: OccurrenceConnectedAccount | undefined;
   }): Promise<boolean> {
     if (
@@ -477,6 +485,15 @@ export class TriggerDispatchWorkspaceService {
     }
 
     const authContext = await this.findMemberAuthContext(member);
+
+    if (
+      isStandardEvent &&
+      !(await this.standardEventAccessService.canFollowStandardEvents(
+        authContext ?? undefined,
+      ))
+    ) {
+      return false;
+    }
 
     return (
       isDefined(authContext) &&

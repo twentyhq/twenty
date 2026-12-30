@@ -481,7 +481,7 @@ export class SignInUpService {
         workspaceId: savedUser.currentWorkspace?.id,
         userId: savedUser.id,
       })
-      .insertWorkspaceEvent(USER_SIGNUP_EVENT, {});
+      .emitWorkspaceEvent(USER_SIGNUP_EVENT, {});
 
     void this.metricsService.incrementCounterForEvent({
       key: MetricsKeys.SignUpSuccess,

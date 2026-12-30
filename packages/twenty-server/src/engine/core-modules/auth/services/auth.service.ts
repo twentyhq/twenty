@@ -508,7 +508,7 @@ export class AuthService {
       userId: _impersonatorUserId,
     });
 
-    void eventLogContext.insertWorkspaceEvent(IMPERSONATION_EVENT, {
+    void eventLogContext.emitWorkspaceEvent(IMPERSONATION_EVENT, {
       level: impersonationLevel,
       action: 'attempted',
       message: `correlationId=${correlationId}; impersonatorUserWorkspaceId=${impersonatorUserWorkspaceId}; targetUserWorkspaceId=${impersonatedUserWorkspaceId}; workspaceId=${workspaceId}`,
@@ -523,7 +523,7 @@ export class AuthService {
       impersonatedUserWorkspaceId,
     });
 
-    void eventLogContext.insertWorkspaceEvent(IMPERSONATION_EVENT, {
+    void eventLogContext.emitWorkspaceEvent(IMPERSONATION_EVENT, {
       level: impersonationLevel,
       action: 'issued',
       message: `correlationId=${correlationId}; impersonatorUserWorkspaceId=${impersonatorUserWorkspaceId}; targetUserWorkspaceId=${impersonatedUserWorkspaceId}; workspaceId=${workspaceId}`,

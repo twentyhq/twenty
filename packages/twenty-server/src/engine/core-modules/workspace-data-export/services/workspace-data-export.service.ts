@@ -92,7 +92,7 @@ export class WorkspaceDataExportService {
 
     void this.eventLogEmitterService
       .createContext({ workspaceId, userId: actorUserId })
-      .insertWorkspaceEvent(WORKSPACE_DATA_EXPORT_REQUESTED_EVENT, {
+      .emitWorkspaceEvent(WORKSPACE_DATA_EXPORT_REQUESTED_EVENT, {
         exportId,
         actorUserId,
       });

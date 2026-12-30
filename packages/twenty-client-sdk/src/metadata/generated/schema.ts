@@ -1796,6 +1796,16 @@ export interface EnterpriseSubscriptionStatusDTO {
     __typename: 'EnterpriseSubscriptionStatusDTO'
 }
 
+export interface EventListener {
+    agentId?: Scalars['UUID']
+    isActive: Scalars['Boolean']
+    logicFunctionId?: Scalars['UUID']
+    name?: Scalars['String']
+    triggerId: Scalars['UUID']
+    workflowId?: Scalars['UUID']
+    __typename: 'EventListener'
+}
+
 export type EventLogFilterOperand = 'IS' | 'IS_NOT'
 
 export interface EventLogPageInfo {
@@ -1826,6 +1836,8 @@ export type EventLogTable = 'APPLICATION_LOG' | 'OBJECT_EVENT' | 'PAGEVIEW' | 'U
 
 export interface EventMetadata {
     applicationId: Scalars['UUID']
+    /** Whether the caller may add a trigger that listens to it */
+    canStartTrigger: Scalars['Boolean']
     description?: Scalars['String']
     icon?: Scalars['String']
     id: Scalars['UUID']
@@ -3652,6 +3664,8 @@ export interface Query {
     enterpriseCheckoutSession?: Scalars['String']
     enterprisePortalSession?: Scalars['String']
     enterpriseSubscriptionStatus?: EnterpriseSubscriptionStatusDTO
+    /** The logic functions, agents and workflows an event starts, among those the caller may read */
+    eventListeners: EventListener[]
     eventLogs: EventLogQueryResult
     exportApplication: ApplicationExport
     field: Field
@@ -7184,6 +7198,17 @@ export interface EnterpriseSubscriptionStatusDTOGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface EventListenerGenqlSelection{
+    agentId?: boolean | number
+    isActive?: boolean | number
+    logicFunctionId?: boolean | number
+    name?: boolean | number
+    triggerId?: boolean | number
+    workflowId?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface EventLogDateRangeInput {end?: (Scalars['DateTime'] | null),start?: (Scalars['DateTime'] | null)}
 
 export interface EventLogFieldFilterInput {field: Scalars['String'],operand: EventLogFilterOperand,values: Scalars['String'][]}
@@ -7221,6 +7246,8 @@ export interface EventLogRecordGenqlSelection{
 
 export interface EventMetadataGenqlSelection{
     applicationId?: boolean | number
+    /** Whether the caller may add a trigger that listens to it */
+    canStartTrigger?: boolean | number
     description?: boolean | number
     icon?: boolean | number
     id?: boolean | number
@@ -9158,6 +9185,8 @@ export interface QueryGenqlSelection{
     enterpriseCheckoutSession?: { __args: {billingInterval?: (Scalars['String'] | null)} } | boolean | number
     enterprisePortalSession?: { __args: {returnUrlPath?: (Scalars['String'] | null)} } | boolean | number
     enterpriseSubscriptionStatus?: EnterpriseSubscriptionStatusDTOGenqlSelection
+    /** The logic functions, agents and workflows an event starts, among those the caller may read */
+    eventListeners?: (EventListenerGenqlSelection & { __args: {eventUniversalIdentifier: Scalars['UUID']} })
     eventLogs?: (EventLogQueryResultGenqlSelection & { __args: {input: EventLogQueryInput} })
     exportApplication?: (ApplicationExportGenqlSelection & { __args: {shouldIncludeDependencies?: (Scalars['Boolean'] | null), shouldIncludeLogicFunctionSources?: (Scalars['Boolean'] | null), shouldIncludePublicAssets?: (Scalars['Boolean'] | null), shouldIncludeSourceDependencies?: (Scalars['Boolean'] | null), shouldIncludeSourceFiles?: (Scalars['Boolean'] | null), universalIdentifier: Scalars['UUID']} })
     field?: (FieldGenqlSelection & { __args: {
@@ -12360,6 +12389,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isEnterpriseSubscriptionStatusDTO = (obj?: { __typename?: any } | null): obj is EnterpriseSubscriptionStatusDTO => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isEnterpriseSubscriptionStatusDTO"')
       return EnterpriseSubscriptionStatusDTO_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const EventListener_possibleTypes: string[] = ['EventListener']
+    export const isEventListener = (obj?: { __typename?: any } | null): obj is EventListener => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isEventListener"')
+      return EventListener_possibleTypes.includes(obj.__typename)
     }
     
 

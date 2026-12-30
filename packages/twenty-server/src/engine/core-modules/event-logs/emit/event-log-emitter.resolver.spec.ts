@@ -45,6 +45,7 @@ describe('EventLogEmitterResolver', () => {
       .mockResolvedValue('Pageview created');
 
     auditService.createContext.mockReturnValue({
+      emitWorkspaceEvent: jest.fn(),
       createPageviewEvent: mockInsertPageviewEvent,
       insertWorkspaceEvent: jest.fn(),
       createObjectEvent: jest.fn(),
@@ -75,6 +76,7 @@ describe('EventLogEmitterResolver', () => {
       .mockResolvedValue('Track created');
 
     auditService.createContext.mockReturnValue({
+      emitWorkspaceEvent: jest.fn(),
       insertWorkspaceEvent: mockInsertWorkspaceEvent,
       createObjectEvent: jest.fn(),
       createPageviewEvent: jest.fn(),
@@ -108,6 +110,7 @@ describe('EventLogEmitterResolver', () => {
       .mockResolvedValue('Object event created');
 
     auditService.createContext.mockReturnValue({
+      emitWorkspaceEvent: jest.fn(),
       insertWorkspaceEvent: jest.fn(),
       createObjectEvent: mockInsertObjectEvent,
       createPageviewEvent: jest.fn(),

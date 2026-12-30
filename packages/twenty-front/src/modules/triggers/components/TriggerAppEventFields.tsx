@@ -18,7 +18,7 @@ type TriggerAppEventFieldsProps = {
   dropdownId: string;
   eventUniversalIdentifier: string;
   savedEventLabel?: string;
-  // Agents and functions only receive the events of their own application
+  // Agents and functions only receive the events of their own application and Twenty's
   emittingApplicationId?: string;
   noAccountLabel?: string;
   connectedAccountId?: string;
@@ -39,7 +39,8 @@ export const TriggerAppEventFields = ({
   onConnectedAccountIdChange,
 }: TriggerAppEventFieldsProps) => {
   const { t } = useLingui();
-  const { appEvents } = useAppEvents();
+  const { appEvents, selectableAppEvents, twentyStandardApplicationId } =
+    useAppEvents();
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
 
   const selectedAppEvent = appEvents.find(
@@ -66,22 +67,30 @@ export const TriggerAppEventFields = ({
 
   const eventOptions = getAppEventSelectOptions({
     appEvents: isDefined(emittingApplicationId)
-      ? appEvents.filter(
-          ({ applicationId }) => applicationId === emittingApplicationId,
+      ? selectableAppEvents.filter(
+          ({ applicationId }) =>
+            applicationId === emittingApplicationId ||
+            applicationId === twentyStandardApplicationId,
         )
-      : appEvents,
+      : selectableAppEvents,
     currentWorkspace,
   }).map(({ applicationId, ...option }) => ({
     ...option,
     LeftComponent: <AppMenuItemIcon applicationId={applicationId} />,
   }));
 
-  // Keep a saved event visible while events load or after its app is removed
+  // Keep a saved event visible while events load, after its app is removed or when this member may not select it
+  const isSelectedEventListed = eventOptions.some(
+    ({ value }) => value === eventUniversalIdentifier,
+  );
   const selectedEventOptions =
-    isNonEmptyString(eventUniversalIdentifier) && !isDefined(selectedAppEvent)
+    isNonEmptyString(eventUniversalIdentifier) && !isSelectedEventListed
       ? [
           {
-            label: savedEventLabel ?? eventUniversalIdentifier,
+            label:
+              selectedAppEvent?.label ??
+              savedEventLabel ??
+              eventUniversalIdentifier,
             value: eventUniversalIdentifier,
           },
         ]

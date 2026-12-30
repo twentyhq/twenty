@@ -221,7 +221,7 @@ export class ApplicationRegistrationVariableService {
 
     await this.eventLogEmitterService
       .createContext({ workspaceId, userId })
-      .insertWorkspaceEvent(APPLICATION_REGISTRATION_VARIABLE_UPDATED_EVENT, {
+      .emitWorkspaceEvent(APPLICATION_REGISTRATION_VARIABLE_UPDATED_EVENT, {
         applicationRegistrationId: updatedVariable.applicationRegistrationId,
         variableId: updatedVariable.id,
         key: updatedVariable.key,

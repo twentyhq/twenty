@@ -142,7 +142,7 @@ export class ImpersonationService {
       userId: impersonatorUserWorkspace.userId,
     });
 
-    void eventLogContext.insertWorkspaceEvent(IMPERSONATION_EVENT, {
+    void eventLogContext.emitWorkspaceEvent(IMPERSONATION_EVENT, {
       level: impersonationContext.level,
       action: 'ended',
       message: `Impersonation ended by impersonatorUserWorkspaceId=${impersonationContext.impersonatorUserWorkspaceId}; workspaceId=${workspaceId}`,
@@ -220,14 +220,14 @@ export class ImpersonationService {
       userId: impersonatorUserWorkspace.userId,
     });
 
-    void eventLogContext.insertWorkspaceEvent(IMPERSONATION_EVENT, {
+    void eventLogContext.emitWorkspaceEvent(IMPERSONATION_EVENT, {
       level: impersonationLevel,
       action: 'attempt',
       message: `Impersonation attempt: targetUserId=${toImpersonateUserWorkspace.user.id}, workspaceId=${toImpersonateUserWorkspace.workspace.id}, impersonatorUserId=${impersonatorUserWorkspace.user.id}`,
     });
 
     try {
-      void eventLogContext.insertWorkspaceEvent(IMPERSONATION_EVENT, {
+      void eventLogContext.emitWorkspaceEvent(IMPERSONATION_EVENT, {
         level: impersonationLevel,
         action: 'login_token_attempt',
         message: `Impersonation token generation attempt for user ${toImpersonateUserWorkspace.user.id}`,
@@ -242,7 +242,7 @@ export class ImpersonationService {
         },
       );
 
-      void eventLogContext.insertWorkspaceEvent(IMPERSONATION_EVENT, {
+      void eventLogContext.emitWorkspaceEvent(IMPERSONATION_EVENT, {
         level: impersonationLevel,
         action: 'login_token_generated',
         message: `Impersonation token generated successfully for user ${toImpersonateUserWorkspace.user.id}`,
@@ -258,7 +258,7 @@ export class ImpersonationService {
         loginToken,
       };
     } catch {
-      void eventLogContext.insertWorkspaceEvent(IMPERSONATION_EVENT, {
+      void eventLogContext.emitWorkspaceEvent(IMPERSONATION_EVENT, {
         level: impersonationLevel,
         action: 'login_token_failed',
         message: `Impersonation token generation failed for targetUserId=${toImpersonateUserWorkspace.user.id}`,

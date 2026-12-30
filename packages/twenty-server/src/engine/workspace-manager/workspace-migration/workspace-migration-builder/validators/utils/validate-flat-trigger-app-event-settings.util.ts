@@ -1,12 +1,11 @@
 import { msg, t } from '@lingui/core/macro';
 import { isString } from '@sniptt/guards';
-import {
-  TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
-  type UniversalTriggerSettings,
-} from 'twenty-shared/application';
+import { type UniversalTriggerSettings } from 'twenty-shared/application';
 import { parseStoredExpressionTree } from 'twenty-shared/expression';
 import { isDefined, isValidUuid } from 'twenty-shared/utils';
 
+import { canEventStartTrigger } from 'src/engine/metadata-modules/event-metadata/utils/can-event-start-trigger.util';
+import { isStandardTriggerEvent } from 'src/engine/metadata-modules/event-metadata/utils/is-standard-trigger-event.util';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { TriggerExceptionCode } from 'src/engine/metadata-modules/trigger/trigger.exception';
 import { type MetadataUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/metadata-universal-flat-entity-maps.type';
@@ -27,7 +26,7 @@ export const validateFlatTriggerAppEventSettings = ({
     'eventUniversalIdentifier' | 'connectedAccountId' | 'conditionTree'
   >;
   triggerApplicationUniversalIdentifier: string;
-  // Workflows and conversations receive the events of another application
+  // Workflows and conversations receive the events of another application, and every target Twenty's own
   canListenToOtherApplications: boolean;
   flatEventMetadataMaps: MetadataUniversalFlatEntityMaps<'eventMetadata'>;
 }): FlatEntityValidationError<TriggerExceptionCode>[] => {
@@ -48,10 +47,7 @@ export const validateFlatTriggerAppEventSettings = ({
       userFriendlyMessage: msg`An app event trigger references an event that does not exist`,
       value: eventUniversalIdentifier,
     });
-  } else if (
-    flatEventMetadata.applicationUniversalIdentifier ===
-    TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER
-  ) {
+  } else if (!canEventStartTrigger(flatEventMetadata)) {
     errors.push({
       code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
       message: t`App event trigger references event "${eventUniversalIdentifier}", which cannot start a trigger`,
@@ -60,6 +56,7 @@ export const validateFlatTriggerAppEventSettings = ({
     });
   } else if (
     !canListenToOtherApplications &&
+    !isStandardTriggerEvent(flatEventMetadata.universalIdentifier) &&
     flatEventMetadata.applicationUniversalIdentifier !==
       triggerApplicationUniversalIdentifier
   ) {

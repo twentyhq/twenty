@@ -11,9 +11,11 @@ import { ApplicationService } from 'src/engine/core-modules/application/applicat
 import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
+import { isFlatTriggerOfType } from 'src/engine/metadata-modules/flat-trigger/utils/is-flat-trigger-of-type.util';
 import { fromFlatTriggerToTriggerDto } from 'src/engine/metadata-modules/flat-trigger/utils/from-flat-trigger-to-trigger-dto.util';
 import { fromTriggerSettingsToUniversalTriggerSettings } from 'src/engine/metadata-modules/flat-trigger/utils/from-trigger-settings-to-universal-trigger-settings.util';
 import { type CreateTriggerInput } from 'src/engine/metadata-modules/trigger/dtos/create-trigger.input';
+import { type EventListenerDTO } from 'src/engine/metadata-modules/trigger/dtos/event-listener.dto';
 import { type TriggerDTO } from 'src/engine/metadata-modules/trigger/dtos/trigger.dto';
 import { type UpdateTriggerInput } from 'src/engine/metadata-modules/trigger/dtos/update-trigger.input';
 import { FollowableAppEventService } from 'src/engine/metadata-modules/trigger/services/followable-app-event.service';
@@ -70,6 +72,50 @@ export class TriggerService {
       .sort((first, second) => first.createdAt.localeCompare(second.createdAt))
       .map((flatTrigger) =>
         fromFlatTriggerToTriggerDto({ flatTrigger, ...maps }),
+      );
+  }
+
+  // Triggers of conversations are private to their member, so they are left out
+  async findEventListeners({
+    eventUniversalIdentifier,
+    caller,
+  }: {
+    eventUniversalIdentifier: string;
+    caller: TriggerCaller;
+  }): Promise<EventListenerDTO[]> {
+    const { flatTriggerMaps } = await this.loadMaps(caller.workspaceId);
+    const listeningFlatTriggers = Object.values(
+      flatTriggerMaps.byUniversalIdentifier,
+    )
+      .filter(isDefined)
+      .filter(
+        (flatTrigger) =>
+          !isDefined(flatTrigger.inboxThreadId) &&
+          isFlatTriggerOfType(flatTrigger, 'APP_EVENT') &&
+          flatTrigger.universalSettings.eventUniversalIdentifier ===
+            eventUniversalIdentifier,
+      );
+    const eventListeners = await Promise.all(
+      listeningFlatTriggers.map(
+        async ({ id, isActive, logicFunctionId, agentId, workflowId }) => {
+          const targetIds = { logicFunctionId, agentId, workflowId };
+          const target =
+            await this.triggerTargetAccessService.findReadableTarget({
+              target: getTriggerTargetOrThrow(targetIds),
+              caller,
+            });
+
+          return isDefined(target)
+            ? { triggerId: id, isActive, name: target.name, ...targetIds }
+            : undefined;
+        },
+      ),
+    );
+
+    return eventListeners
+      .filter(isDefined)
+      .sort((first, second) =>
+        (first.name ?? '').localeCompare(second.name ?? ''),
       );
   }
 

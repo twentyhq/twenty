@@ -11,6 +11,7 @@ import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { ApplicationTargetArg } from 'src/engine/decorators/auth/application-target-arg.decorator';
@@ -23,6 +24,7 @@ import { ConnectedAccountGraphqlApiExceptionInterceptor } from 'src/engine/metad
 import { TRIGGER_ACCESS_POLICY } from 'src/engine/metadata-modules/trigger/constants/trigger-access-policy.constant';
 import { TRIGGER_CREATE_DELETE_ACCESS_POLICY } from 'src/engine/metadata-modules/trigger/constants/trigger-create-delete-access-policy.constant';
 import { CreateTriggerInput } from 'src/engine/metadata-modules/trigger/dtos/create-trigger.input';
+import { EventListenerDTO } from 'src/engine/metadata-modules/trigger/dtos/event-listener.dto';
 import { DeleteTriggerInput } from 'src/engine/metadata-modules/trigger/dtos/delete-trigger.input';
 import { TriggerTargetArgs } from 'src/engine/metadata-modules/trigger/dtos/trigger-target.args';
 import { TriggerDTO } from 'src/engine/metadata-modules/trigger/dtos/trigger.dto';
@@ -61,6 +63,25 @@ export class TriggerResolver {
   ): Promise<TriggerDTO[]> {
     return this.triggerService.findTriggersOfTarget({
       targetIds,
+      caller: { workspaceId, authContext, callingApplication },
+    });
+  }
+
+  @Query(() => [EventListenerDTO], {
+    description:
+      'The logic functions, agents and workflows an event starts, among those the caller may read',
+  })
+  @UseGuards(AccessPolicyGuard(TRIGGER_ACCESS_POLICY))
+  async eventListeners(
+    @Args('eventUniversalIdentifier', { type: () => UUIDScalarType })
+    eventUniversalIdentifier: string,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
+    @AuthApplication({ allowUndefined: true })
+    callingApplication: FlatApplication | undefined,
+  ): Promise<EventListenerDTO[]> {
+    return this.triggerService.findEventListeners({
+      eventUniversalIdentifier,
       caller: { workspaceId, authContext, callingApplication },
     });
   }

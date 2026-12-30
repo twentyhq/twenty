@@ -24,6 +24,7 @@ const buildEventType = ({
   label,
   description: null,
   icon: null,
+  canStartTrigger: true,
   schema: { type: 'object', properties: { action: { type: 'string' } } },
 });
 

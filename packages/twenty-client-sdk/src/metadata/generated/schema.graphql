@@ -2679,6 +2679,15 @@ type EnterpriseSubscriptionStatusDTO {
   status: String!
 }
 
+type EventListener {
+  agentId: UUID
+  isActive: Boolean!
+  logicFunctionId: UUID
+  name: String
+  triggerId: UUID!
+  workflowId: UUID
+}
+
 input EventLogDateRangeInput {
   end: DateTime
   start: DateTime
@@ -2742,6 +2751,9 @@ enum EventLogTable {
 
 type EventMetadata {
   applicationId: UUID!
+
+  """Whether the caller may add a trigger that listens to it"""
+  canStartTrigger: Boolean!
   description: String
   icon: String
   id: UUID!
@@ -4961,6 +4973,11 @@ type Query {
   enterpriseCheckoutSession(billingInterval: String): String
   enterprisePortalSession(returnUrlPath: String): String
   enterpriseSubscriptionStatus: EnterpriseSubscriptionStatusDTO
+
+  """
+  The logic functions, agents and workflows an event starts, among those the caller may read
+  """
+  eventListeners(eventUniversalIdentifier: UUID!): [EventListener!]!
   eventLogs(input: EventLogQueryInput!): EventLogQueryResult!
   exportApplication(shouldIncludeDependencies: Boolean = false, shouldIncludeLogicFunctionSources: Boolean = false, shouldIncludePublicAssets: Boolean = false, shouldIncludeSourceDependencies: Boolean = false, shouldIncludeSourceFiles: Boolean = false, universalIdentifier: UUID!): ApplicationExport!
   field(
