@@ -1,3 +1,5 @@
+import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
+
 import { fromEventManifestToUniversalFlatEventMetadata } from 'src/engine/core-modules/application/application-manifest/converters/from-event-manifest-to-universal-flat-event-metadata.util';
 import { type MetadataUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/metadata-universal-flat-entity-maps.type';
 import { validateFlatTriggerAppEventSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util';
@@ -60,6 +62,30 @@ describe('validateFlatTriggerAppEventSettings', () => {
         triggerApplicationUniversalIdentifier: 'other-application',
         canListenToOtherApplications: false,
         flatEventMetadataMaps,
+      }),
+    ).toHaveLength(1);
+  });
+
+  it("should reject one of Twenty's own events", () => {
+    const flatEventMetadata =
+      flatEventMetadataMaps.byUniversalIdentifier[EVENT_UNIVERSAL_IDENTIFIER]!;
+
+    expect(
+      validateFlatTriggerAppEventSettings({
+        universalSettings: {
+          eventUniversalIdentifier: EVENT_UNIVERSAL_IDENTIFIER,
+        },
+        triggerApplicationUniversalIdentifier: 'other-application',
+        canListenToOtherApplications: true,
+        flatEventMetadataMaps: {
+          byUniversalIdentifier: {
+            [EVENT_UNIVERSAL_IDENTIFIER]: {
+              ...flatEventMetadata,
+              applicationUniversalIdentifier:
+                TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+            },
+          },
+        },
       }),
     ).toHaveLength(1);
   });
