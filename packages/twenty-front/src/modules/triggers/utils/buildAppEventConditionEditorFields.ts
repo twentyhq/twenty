@@ -1,4 +1,5 @@
 import { EXPRESSION_EVENT_VARIABLE_NAME } from 'twenty-shared/constants';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { type InputJsonSchema } from 'twenty-shared/logic-function';
 import { FieldMetadataType } from 'twenty-shared/types';
 
@@ -37,7 +38,7 @@ export const buildAppEventConditionEditorFields = (appEvent: {
     }),
     buildField({
       path: PROPERTIES_PATH,
-      label: 'properties',
+      label: doNotTranslate('properties'),
       type: FieldMetadataType.RAW_JSON,
       hasMembers: true,
     }),
