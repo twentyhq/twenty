@@ -1,21 +1,16 @@
 import { captureException } from '@sentry/react';
 import { useCallback } from 'react';
-import {
-  QUERY_DEFAULT_LIMIT_RECORDS,
-  QUERY_MAX_RECORDS,
-} from 'twenty-shared/constants';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
-import { capitalize, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { useDebouncedCallback } from 'use-debounce';
 
 import { useListenToObjectRecordOperationBrowserEvent } from '@/browser-event/hooks/useListenToObjectRecordOperationBrowserEvent';
 import { type ObjectRecordOperationBrowserEventDetail } from '@/browser-event/types/ObjectRecordOperationBrowserEventDetail';
-import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
+import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { type ObjectRecordOperation } from '@/object-record/types/ObjectRecordOperation';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 const INBOX_THREAD_LIST_RELOAD_DEBOUNCE_MS = 1000;
 const INBOX_THREAD_LIST_RELOAD_MAX_WAIT_MS = 5000;
@@ -46,15 +41,15 @@ const isReadTrackingOnlyOperation = (operation: ObjectRecordOperation) => {
   );
 };
 
-export const InboxThreadListReloadEffect = () => {
-  const apolloCoreClient = useApolloCoreClient();
-  const inboxThreadObjectMetadataItem = useAtomFamilySelectorValue(
-    objectMetadataItemFamilySelector,
-    {
-      objectName: StandardObjectNameSingular.InboxThread,
-      objectNameType: 'singular',
-    },
-  );
+type InboxThreadListReloadEffectProps = {
+  reloadInboxThreadList: () => Promise<void>;
+};
+
+export const InboxThreadListReloadEffect = ({
+  reloadInboxThreadList,
+}: InboxThreadListReloadEffectProps) => {
+  const { objectMetadataItem: inboxThreadObjectMetadataItem } =
+    useRecordIndexContextOrThrow();
   const inboxThreadParticipantObjectMetadataItem = useAtomFamilySelectorValue(
     objectMetadataItemFamilySelector,
     {
@@ -62,48 +57,14 @@ export const InboxThreadListReloadEffect = () => {
       objectNameType: 'singular',
     },
   );
-  const inboxThreadNamePlural = inboxThreadObjectMetadataItem?.namePlural ?? '';
 
-  const reloadOpenInboxThreadLists = useDebouncedCallback(
+  const reloadInboxThreadListDebounced = useDebouncedCallback(
     async () => {
-      const inboxThreadListQueryName = `FindMany${capitalize(inboxThreadNamePlural)}`;
-      const openInboxThreadListQueries = [
-        ...apolloCoreClient.getObservableQueries('active'),
-      ].filter(
-        ({ queryName, variables }) =>
-          queryName === inboxThreadListQueryName &&
-          variables?.limit === QUERY_DEFAULT_LIMIT_RECORDS,
-      );
-
       try {
-        await Promise.all(
-          openInboxThreadListQueries.map((openInboxThreadListQuery) => {
-            const variablesBeforeReload = openInboxThreadListQuery.variables;
-            const loadedInboxThreadCount =
-              openInboxThreadListQuery.getCurrentResult().data?.[
-                inboxThreadNamePlural
-              ]?.edges?.length ?? 0;
-
-            return openInboxThreadListQuery.fetchMore({
-              variables: {
-                limit: Math.min(
-                  Math.max(loadedInboxThreadCount, QUERY_DEFAULT_LIMIT_RECORDS),
-                  QUERY_MAX_RECORDS,
-                ),
-              },
-              updateQuery: (previousResult, { fetchMoreResult }) =>
-                isDeeplyEqual(
-                  openInboxThreadListQuery.variables,
-                  variablesBeforeReload,
-                )
-                  ? fetchMoreResult
-                  : previousResult,
-            });
-          }),
-        );
+        await reloadInboxThreadList();
       } catch (error) {
         captureException(
-          new Error(doNotTranslate('Failed to reload inbox thread lists'), {
+          new Error(doNotTranslate('Failed to reload inbox thread list'), {
             cause: error,
           }),
         );
@@ -116,16 +77,15 @@ export const InboxThreadListReloadEffect = () => {
   const handleInboxThreadParticipantOperation = useCallback(
     ({ operation }: ObjectRecordOperationBrowserEventDetail) => {
       if (!isReadTrackingOnlyOperation(operation)) {
-        void reloadOpenInboxThreadLists();
+        void reloadInboxThreadListDebounced();
       }
     },
-    [reloadOpenInboxThreadLists],
+    [reloadInboxThreadListDebounced],
   );
 
   useListenToObjectRecordOperationBrowserEvent({
-    onObjectRecordOperationBrowserEvent: reloadOpenInboxThreadLists,
-    objectMetadataItemId: inboxThreadObjectMetadataItem?.id,
-    enabled: isDefined(inboxThreadObjectMetadataItem),
+    onObjectRecordOperationBrowserEvent: reloadInboxThreadListDebounced,
+    objectMetadataItemId: inboxThreadObjectMetadataItem.id,
   });
 
   useListenToObjectRecordOperationBrowserEvent({

@@ -24,7 +24,10 @@ import {
   type RecordGqlOperationVariables,
 } from 'twenty-shared/types';
 
-import { QUERY_DEFAULT_LIMIT_RECORDS } from 'twenty-shared/constants';
+import {
+  QUERY_DEFAULT_LIMIT_RECORDS,
+  QUERY_MAX_RECORDS,
+} from 'twenty-shared/constants';
 
 export type UseFindManyRecordsParams<T> = ObjectMetadataItemIdentifier &
   RecordGqlOperationVariables & {
@@ -100,16 +103,18 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
     operationType: 'read',
   });
 
+  const findManyRecordsVariables = {
+    filter: withSoftDeleteFilter,
+    orderBy,
+    lastCursor: cursorFilter?.cursor ?? undefined,
+    limit,
+    ...relationsWithArgumentsVariables,
+  };
+
   const { data, loading, error, fetchMore, refetch } =
     useQuery<RecordGqlOperationFindManyResult>(findManyRecordsQuery, {
       skip: skip || !isDefined(objectMetadataItem) || !hasReadPermission,
-      variables: {
-        filter: withSoftDeleteFilter,
-        orderBy,
-        lastCursor: cursorFilter?.cursor ?? undefined,
-        limit,
-        ...relationsWithArgumentsVariables,
-      },
+      variables: findManyRecordsVariables,
       fetchPolicy: fetchPolicy,
       client: apolloCoreClient,
     });
@@ -139,6 +144,26 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
       objectMetadataItem,
     });
 
+  const reloadLoadedRecords = async () => {
+    const { data: reloadedData } =
+      await apolloCoreClient.query<RecordGqlOperationFindManyResult>({
+        query: findManyRecordsQuery,
+        variables: {
+          ...findManyRecordsVariables,
+          limit: Math.min(Math.max(records.length, limit), QUERY_MAX_RECORDS),
+        },
+        fetchPolicy: 'no-cache',
+      });
+
+    if (isDefined(reloadedData)) {
+      apolloCoreClient.writeQuery({
+        query: findManyRecordsQuery,
+        variables: findManyRecordsVariables,
+        data: reloadedData,
+      });
+    }
+  };
+
   const pageInfo = data?.[objectMetadataItem.namePlural]?.pageInfo;
 
   const totalCount = data?.[objectMetadataItem.namePlural]?.totalCount;
@@ -154,5 +179,6 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
     hasNextPage,
     pageInfo,
     refetch,
+    reloadLoadedRecords,
   };
 };
