@@ -21,6 +21,7 @@ import {
 } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { type WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
+import { type RunIdentity } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
 import { CoreWorkflowRunIdentityService } from 'src/engine/core-modules/workflow/services/core-workflow-run-identity.service';
 import { buildCoreWorkflowNotFoundException } from 'src/engine/core-modules/workflow/utils/build-core-workflow-not-found-exception.util';
 import { getCoreWorkflowVersionEditLockKey } from 'src/engine/core-modules/workflow/utils/get-core-workflow-version-edit-lock-key.util';
@@ -134,12 +135,12 @@ export class CoreWorkflowLifecycleWorkspaceService {
       },
     );
 
-    if (trigger?.type !== WorkflowTriggerType.MANUAL) {
-      await this.coreWorkflowRunIdentityService.assertHeldByCallerOrThrow({
-        workspaceId,
-        coreWorkflowId: coreWorkflow.id,
-      });
-    }
+    const runAs =
+      trigger?.type === WorkflowTriggerType.MANUAL
+        ? undefined
+        : await this.coreWorkflowRunIdentityService.findIdentityHeldByCallerOrThrow(
+            { workspaceId, coreWorkflowId: coreWorkflow.id },
+          );
 
     assertVersionStatusIsActivableOrThrow({
       status: coreWorkflowVersion.status,
@@ -238,6 +239,7 @@ export class CoreWorkflowLifecycleWorkspaceService {
           coreWorkflowUpdate: {
             coreWorkflowId: coreWorkflow.id,
             lastPublishedCoreWorkflowVersionId: coreWorkflowVersion.id,
+            runAs,
           },
         });
 
@@ -393,6 +395,7 @@ export class CoreWorkflowLifecycleWorkspaceService {
     coreWorkflowUpdate?: {
       coreWorkflowId: string;
       lastPublishedCoreWorkflowVersionId: string | null;
+      runAs?: RunIdentity;
     };
   }): Promise<void> {
     const { flatWorkflowVersionMaps, flatWorkflowMaps } =
@@ -422,6 +425,9 @@ export class CoreWorkflowLifecycleWorkspaceService {
             }),
             lastPublishedCoreWorkflowVersionId:
               coreWorkflowUpdate.lastPublishedCoreWorkflowVersionId,
+            ...(isDefined(coreWorkflowUpdate.runAs)
+              ? { runAs: coreWorkflowUpdate.runAs }
+              : {}),
           },
         ]
       : [];
