@@ -76,7 +76,9 @@ const insertProductWithPrices = async (
                   interval,
                 ),
               }
-            : {},
+            : productKey === 'RESOURCE_CREDIT'
+              ? { credit_amount: '1000000' }
+              : {},
         ),
       ],
     );
@@ -88,6 +90,8 @@ describe('Suspended seat billing (integration)', () => {
   let billingSubscriptionId: string;
   let updateSubscriptionSpy: jest.SpyInstance;
   let updateScheduleSpy: jest.SpyInstance;
+  let loadSubscriptionScheduleSpy: jest.SpyInstance;
+  let subscriptionWithSchedule: SubscriptionWithSchedule;
   let spies: jest.SpyInstance[];
 
   const updateSubscription = (subscriptionUpdate: SubscriptionUpdate) =>
@@ -213,15 +217,18 @@ describe('Suspended seat billing (integration)', () => {
         id: SCHEDULE_ID,
       } as unknown as Stripe.Response<Stripe.SubscriptionSchedule>);
 
+    subscriptionWithSchedule =
+      stripeSubscription as unknown as SubscriptionWithSchedule;
+    loadSubscriptionScheduleSpy = jest
+      .spyOn(stripeSubscriptionScheduleService, 'loadSubscriptionSchedule')
+      .mockResolvedValue({
+        subscription: subscriptionWithSchedule,
+      });
+
     spies = [
       updateSubscriptionSpy,
       updateScheduleSpy,
-      jest
-        .spyOn(stripeSubscriptionScheduleService, 'loadSubscriptionSchedule')
-        .mockResolvedValue({
-          subscription:
-            stripeSubscription as unknown as SubscriptionWithSchedule,
-        }),
+      loadSubscriptionScheduleSpy,
       jest
         .spyOn(stripeSubscriptionScheduleService, 'createSubscriptionSchedule')
         .mockResolvedValue({
@@ -258,6 +265,7 @@ describe('Suspended seat billing (integration)', () => {
       newInterval: SubscriptionInterval.Year,
     });
 
+    expect(updateSubscriptionSpy).toHaveBeenCalledTimes(1);
     expect(updateSubscriptionSpy).toHaveBeenCalledWith(
       TEST_STRIPE_SUBSCRIPTION_ID,
       expect.objectContaining({
@@ -290,6 +298,8 @@ describe('Suspended seat billing (integration)', () => {
       newPlan: BillingPlanKey.PRO,
     });
 
+    expect(updateScheduleSpy).toHaveBeenCalledTimes(1);
+
     const [currentPhase, nextPhase] = updateScheduleSpy.mock.calls[0][1].phases;
 
     expect(currentPhase.items).toContainEqual({
@@ -308,6 +318,7 @@ describe('Suspended seat billing (integration)', () => {
       newSeats: 4,
     });
 
+    expect(updateSubscriptionSpy).toHaveBeenCalledTimes(1);
     expect(updateSubscriptionSpy).toHaveBeenCalledWith(
       TEST_STRIPE_SUBSCRIPTION_ID,
       expect.objectContaining({
@@ -344,5 +355,36 @@ describe('Suspended seat billing (integration)', () => {
     ).rejects.toThrow('No active suspended seat price for base price');
 
     expect(updateSubscriptionSpy).not.toHaveBeenCalled();
+  }, 120000);
+
+  it('changes nothing in Stripe when only the scheduled phase has no half price', async () => {
+    loadSubscriptionScheduleSpy.mockResolvedValue({
+      subscription: subscriptionWithSchedule,
+      schedule: { id: SCHEDULE_ID },
+      currentPhase: { start_date: CURRENT_PERIOD_START, items: [] },
+      nextPhase: {
+        start_date: CURRENT_PERIOD_END,
+        items: (
+          ['BASE_PRODUCT', 'RESOURCE_CREDIT', 'SUSPENDED_SEAT'] as const
+        ).map((productKey) => ({
+          price: buildPriceId(BillingPlanKey.PRO, productKey, 'month'),
+          quantity: 1,
+        })),
+      },
+    });
+    await query(
+      `UPDATE core."billingPrice" SET active = false WHERE "stripePriceId" = $1`,
+      [buildPriceId(BillingPlanKey.PRO, 'SUSPENDED_SEAT', 'year')],
+    );
+
+    await expect(
+      updateSubscription({
+        type: SubscriptionUpdateType.INTERVAL,
+        newInterval: SubscriptionInterval.Year,
+      }),
+    ).rejects.toThrow('No active suspended seat price for base price');
+
+    expect(updateSubscriptionSpy).not.toHaveBeenCalled();
+    expect(updateScheduleSpy).not.toHaveBeenCalled();
   }, 120000);
 });

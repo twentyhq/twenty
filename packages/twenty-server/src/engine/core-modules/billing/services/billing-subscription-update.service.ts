@@ -508,6 +508,16 @@ export class BillingSubscriptionUpdateService {
       workspaceMemberCount,
     });
 
+    // Resolved before any Stripe write, so a missing price cannot leave the change half applied
+    const toUpdateNextPrices = isDefined(nextPhase)
+      ? await this.computeTargetSubscriptionPrices({
+          subscriptionUpdate,
+          prices: await this.getSubscriptionPricesFromItems(nextPhase.items),
+          targetApplicationProducts: updateApplicationProducts,
+          workspaceMemberCount,
+        })
+      : undefined;
+
     const shouldUpdateAtPeriodEnd =
       await this.shouldUpdateAtSubscriptionPeriodEnd(
         subscription,
@@ -531,18 +541,8 @@ export class BillingSubscriptionUpdateService {
         });
       } else {
         assertIsDefinedOrThrow(nextPhase);
+        assertIsDefinedOrThrow(toUpdateNextPrices);
         assertIsDefinedOrThrow(currentPhase);
-
-        const nextPhasePrices = await this.getSubscriptionPricesFromItems(
-          nextPhase.items,
-        );
-
-        const toUpdateNextPrices = await this.computeTargetSubscriptionPrices({
-          subscriptionUpdate,
-          prices: nextPhasePrices,
-          targetApplicationProducts: updateApplicationProducts,
-          workspaceMemberCount,
-        });
 
         await this.runSubscriptionScheduleUpdate({
           stripeScheduleId: schedule.id,
@@ -571,7 +571,7 @@ export class BillingSubscriptionUpdateService {
           })
         : undefined;
 
-      if (isDefined(nextPhase)) {
+      if (isDefined(nextPhase) && isDefined(toUpdateNextPrices)) {
         assertIsDefinedOrThrow(schedule);
         const { currentPhase: refreshedCurrentPhase } =
           await this.stripeSubscriptionScheduleService.loadSubscriptionSchedule(
@@ -579,16 +579,6 @@ export class BillingSubscriptionUpdateService {
           );
 
         assertIsDefinedOrThrow(refreshedCurrentPhase);
-
-        const nextPhasePrices = await this.getSubscriptionPricesFromItems(
-          nextPhase.items,
-        );
-        const toUpdateNextPrices = await this.computeTargetSubscriptionPrices({
-          subscriptionUpdate,
-          prices: nextPhasePrices,
-          targetApplicationProducts: updateApplicationProducts,
-          workspaceMemberCount,
-        });
 
         await this.runSubscriptionScheduleUpdate({
           stripeScheduleId: schedule.id,
