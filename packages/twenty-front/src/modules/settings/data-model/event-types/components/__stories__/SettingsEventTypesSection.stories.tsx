@@ -6,6 +6,7 @@ import { SettingsEventTypesSection } from '@/settings/data-model/event-types/com
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
+import { mockedApolloClient } from '~/testing/mockedApolloClient';
 
 const buildEventType = ({
   id,
@@ -92,6 +93,10 @@ export const FilteredBySearch: Story = {
 };
 
 export const LoadError: Story = {
+  // Stories share one Apollo cache, and cached event types would hide the error
+  beforeEach: async () => {
+    await mockedApolloClient.clearStore();
+  },
   parameters: {
     msw: {
       handlers: [
