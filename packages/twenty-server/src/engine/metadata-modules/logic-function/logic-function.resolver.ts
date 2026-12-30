@@ -15,6 +15,7 @@ import {
 } from '@nestjs/graphql';
 
 import graphqlTypeJson from 'graphql-type-json';
+import { type TriggerType } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
@@ -46,6 +47,7 @@ import { LogicFunctionFromSourceService } from 'src/engine/metadata-modules/logi
 import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 import { findFlatLogicFunctionOrThrow } from 'src/engine/metadata-modules/logic-function/utils/find-flat-logic-function-or-throw.util';
 import { fromFlatLogicFunctionToLogicFunctionDto } from 'src/engine/metadata-modules/logic-function/utils/from-flat-logic-function-to-logic-function-dto.util';
+import { GraphqlTriggerType } from 'src/engine/metadata-modules/trigger/enums/graphql-trigger-type.enum';
 import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 import { logicFunctionGraphQLApiExceptionHandler } from 'src/engine/metadata-modules/logic-function/utils/logic-function-graphql-api-exception-handler.utils';
 import { APPLICATION_KEEPALIVE_INTERVAL_MS } from 'src/engine/subscriptions/constants/application-keepalive-interval-ms.constant';
@@ -161,19 +163,11 @@ export class LogicFunctionResolver {
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<LogicFunctionDTO> {
     try {
-      const {
-        flatLogicFunctionMaps,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps,
-      } =
+      const { flatLogicFunctionMaps } =
         await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
           {
             workspaceId,
-            flatMapsKeys: [
-              'flatLogicFunctionMaps',
-              'flatObjectMetadataMaps',
-              'flatFieldMetadataMaps',
-            ],
+            flatMapsKeys: ['flatLogicFunctionMaps'],
           },
         );
 
@@ -182,11 +176,7 @@ export class LogicFunctionResolver {
         flatLogicFunctionMaps,
       });
 
-      return fromFlatLogicFunctionToLogicFunctionDto({
-        flatLogicFunction,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps,
-      });
+      return fromFlatLogicFunctionToLogicFunctionDto(flatLogicFunction);
     } catch (error) {
       return logicFunctionGraphQLApiExceptionHandler(error);
     }
@@ -202,19 +192,11 @@ export class LogicFunctionResolver {
     callingApplication: FlatApplication | undefined,
   ): Promise<LogicFunctionDTO[]> {
     try {
-      const {
-        flatLogicFunctionMaps,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps,
-      } =
+      const { flatLogicFunctionMaps } =
         await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
           {
             workspaceId,
-            flatMapsKeys: [
-              'flatLogicFunctionMaps',
-              'flatObjectMetadataMaps',
-              'flatFieldMetadataMaps',
-            ],
+            flatMapsKeys: ['flatLogicFunctionMaps'],
           },
         );
 
@@ -233,11 +215,7 @@ export class LogicFunctionResolver {
         });
 
       return flatLogicFunctions.map((flatLogicFunction) =>
-        fromFlatLogicFunctionToLogicFunctionDto({
-          flatLogicFunction,
-          flatObjectMetadataMaps,
-          flatFieldMetadataMaps,
-        }),
+        fromFlatLogicFunctionToLogicFunctionDto(flatLogicFunction),
       );
     } catch (error) {
       return logicFunctionGraphQLApiExceptionHandler(error);
@@ -257,6 +235,27 @@ export class LogicFunctionResolver {
     } catch (error) {
       return logicFunctionGraphQLApiExceptionHandler(error);
     }
+  }
+
+  @ResolveField(() => [GraphqlTriggerType])
+  @UseGuards(NoPermissionGuard)
+  async triggerTypes(
+    @Parent() { id }: Pick<LogicFunctionDTO, 'id'>,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+  ): Promise<TriggerType[]> {
+    const { flatTriggerMaps } =
+      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        { workspaceId, flatMapsKeys: ['flatTriggerMaps'] },
+      );
+
+    return [
+      ...new Set(
+        Object.values(flatTriggerMaps.byUniversalIdentifier)
+          .filter(isDefined)
+          .filter(({ logicFunctionId }) => logicFunctionId === id)
+          .map(({ type }) => type),
+      ),
+    ];
   }
 
   @Query(() => graphqlTypeJson)

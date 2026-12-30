@@ -16,6 +16,7 @@ import {
   type WorkflowManifest,
 } from 'twenty-shared/application';
 import { HTTPMethod } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
 
 import { backfillRouteTriggers } from 'src/database/commands/upgrade-version-command/2-76/utils/backfill-route-triggers.util';
@@ -87,9 +88,11 @@ const WORKFLOW_ROUTE_IDENTIFIER = getWorkflowTriggerUniversalIdentifier({
 const sync = ({
   logicFunctions = [ROUTE_FUNCTION],
   workflows = [WEBHOOK_WORKFLOW],
+  expectToFail = false,
 }: {
   logicFunctions?: LogicFunctionManifest[];
   workflows?: WorkflowManifest[];
+  expectToFail?: boolean;
 } = {}) =>
   syncApplication({
     manifest: buildBaseManifest({
@@ -97,6 +100,7 @@ const sync = ({
       roleId: TEST_ROLE_ID,
       overrides: { logicFunctions, workflows },
     }),
+    expectToFail,
   });
 
 const findRows = () => findTriggerRowsOfApplication(TEST_APP_ID);
@@ -106,17 +110,17 @@ const findRow = async (universalIdentifier: string) =>
     (row) => row.universalIdentifier === universalIdentifier,
   );
 
-const seedLegacyRouteColumn = async (httpRouteTriggerSettings: object) => {
-  const writeColumn = (settings: object) =>
-    globalThis.testDataSource.query(
-      `UPDATE core."logicFunction" SET "httpRouteTriggerSettings" = $2::jsonb, "updatedAt" = now() WHERE "universalIdentifier" = $1`,
-      [ROUTE_FUNCTION_ID, JSON.stringify(settings)],
-    );
+const writeLegacyRouteColumn = (settings: object | null) =>
+  globalThis.testDataSource.query(
+    `UPDATE core."logicFunction" SET "httpRouteTriggerSettings" = $2::jsonb, "updatedAt" = now() WHERE "universalIdentifier" = $1`,
+    [ROUTE_FUNCTION_ID, isDefined(settings) ? JSON.stringify(settings) : null],
+  );
 
-  await writeColumn(httpRouteTriggerSettings);
+const seedLegacyRouteColumn = async (httpRouteTriggerSettings: object) => {
+  await writeLegacyRouteColumn(httpRouteTriggerSettings);
 
   return async () => {
-    await writeColumn(HTTP_ROUTE_TRIGGER_SETTINGS);
+    await writeLegacyRouteColumn(HTTP_ROUTE_TRIGGER_SETTINGS);
   };
 };
 
@@ -175,45 +179,58 @@ describe('route trigger rows of an application (e2e)', () => {
     });
   });
 
-  it('gets from the upgrade backfill the rows the engine writes', async () => {
-    await expectBackfillToRestoreTriggerRows({
-      findTriggerRows: findRows,
-      backfill: backfillRouteTriggers,
-    });
-  });
+  // Releases up to 2.77 kept the route on its function: these commands read what they left there
+  describe('the upgrade commands', () => {
+    beforeAll(() => writeLegacyRouteColumn(HTTP_ROUTE_TRIGGER_SETTINGS));
 
-  it('gets from the upgrade backfill the row of a function that does not say whether it requires authentication', async () => {
-    const { path, httpMethod } = HTTP_ROUTE_TRIGGER_SETTINGS;
+    afterAll(() => writeLegacyRouteColumn(null));
 
-    const { errors } = await sync({
-      logicFunctions: [
-        {
-          ...ROUTE_FUNCTION,
-          httpRouteTriggerSettings: JSON.parse(
-            JSON.stringify({ path, httpMethod }),
-          ),
-        },
-      ],
+    it('gets from the upgrade backfill the rows the engine writes', async () => {
+      await expectBackfillToRestoreTriggerRows({
+        findTriggerRows: findRows,
+        backfill: backfillRouteTriggers,
+      });
     });
 
-    expect(errors).toBeUndefined();
-    expect((await findRow(LOGIC_FUNCTION_ROUTE_IDENTIFIER))?.settings).toEqual({
-      path,
-      httpMethods: [httpMethod],
-      isAuthRequired: false,
+    it('gets from the upgrade backfill the row of a function that does not say whether it requires authentication', async () => {
+      const { path, httpMethod } = HTTP_ROUTE_TRIGGER_SETTINGS;
+
+      const { errors } = await sync({
+        logicFunctions: [
+          {
+            ...ROUTE_FUNCTION,
+            httpRouteTriggerSettings: JSON.parse(
+              JSON.stringify({ path, httpMethod }),
+            ),
+          },
+        ],
+      });
+
+      expect(errors).toBeUndefined();
+      expect(
+        (await findRow(LOGIC_FUNCTION_ROUTE_IDENTIFIER))?.settings,
+      ).toEqual({
+        path,
+        httpMethods: [httpMethod],
+        isAuthRequired: false,
+      });
+
+      await expectBackfillToRestoreTriggerRows({
+        findTriggerRows: findRows,
+        backfill: backfillRouteTriggers,
+        seedLegacyStores: () => seedLegacyRouteColumn({ path, httpMethod }),
+      });
+
+      expect((await sync()).errors).toBeUndefined();
     });
 
-    await expectBackfillToRestoreTriggerRows({
-      findTriggerRows: findRows,
-      backfill: backfillRouteTriggers,
-    });
-
-    expect((await sync()).errors).toBeUndefined();
-  });
-
-  it('gets no row from the upgrade backfill for a route the engine gives no row', async () => {
-    const { engineRows, backfilledRows, backfillResult, secondBackfillResult } =
-      await backfillDeletedTriggerRows({
+    it('gets no row from the upgrade backfill for a route the engine gives no row', async () => {
+      const {
+        engineRows,
+        backfilledRows,
+        backfillResult,
+        secondBackfillResult,
+      } = await backfillDeletedTriggerRows({
         findTriggerRows: findRows,
         backfill: backfillRouteTriggers,
         seedLegacyStores: () =>
@@ -223,62 +240,63 @@ describe('route trigger rows of an application (e2e)', () => {
           }),
       });
 
-    expect(backfilledRows).toEqual(
-      engineRows.filter(
-        ({ universalIdentifier }) =>
-          universalIdentifier === WORKFLOW_ROUTE_IDENTIFIER,
-      ),
-    );
-    expect(
-      backfillResult.skippedRouteCountByReason.get(
-        'UNMATCHABLE_LOGIC_FUNCTION_ROUTE',
-      ),
-    ).toBeGreaterThanOrEqual(1);
-    expect(backfillResult.workspaceIdsOfSkippedRoutes).toContain(
-      SEED_APPLE_WORKSPACE_ID,
-    );
-    expect(
-      secondBackfillResult.insertedTriggerCountByWorkspaceId.get(
+      expect(backfilledRows).toEqual(
+        engineRows.filter(
+          ({ universalIdentifier }) =>
+            universalIdentifier === WORKFLOW_ROUTE_IDENTIFIER,
+        ),
+      );
+      expect(
+        backfillResult.skippedRouteCountByReason.get(
+          'UNMATCHABLE_LOGIC_FUNCTION_ROUTE',
+        ),
+      ).toBeGreaterThanOrEqual(1);
+      expect(backfillResult.workspaceIdsOfSkippedRoutes).toContain(
         SEED_APPLE_WORKSPACE_ID,
-      ),
-    ).toBe(1);
-  });
-
-  it('keeps through the 2.77 reconciliation the rows the engine wrote', async () => {
-    const rowsBefore = await findRows();
-
-    await reconcileLogicFunctionAndAgentTriggers(globalThis.testDataSource);
-
-    expect(await findRows()).toEqual(rowsBefore);
-  });
-
-  it('gets from the 2.77 reconciliation the row of a route an older release changed', async () => {
-    const rowBefore = await findRow(LOGIC_FUNCTION_ROUTE_IDENTIFIER);
-    const restoreLegacyRouteColumn = await seedLegacyRouteColumn({
-      path: '/route-trigger-rows/invoices',
-      httpMethod: HTTPMethod.GET,
-      isAuthRequired: false,
+      );
+      expect(
+        secondBackfillResult.insertedTriggerCountByWorkspaceId.get(
+          SEED_APPLE_WORKSPACE_ID,
+        ),
+      ).toBe(1);
     });
 
-    try {
+    it('keeps through the 2.77 reconciliation the rows the engine wrote', async () => {
+      const rowsBefore = await findRows();
+
       await reconcileLogicFunctionAndAgentTriggers(globalThis.testDataSource);
+
+      expect(await findRows()).toEqual(rowsBefore);
+    });
+
+    it('gets from the 2.77 reconciliation the row of a route an older release changed', async () => {
+      const rowBefore = await findRow(LOGIC_FUNCTION_ROUTE_IDENTIFIER);
+      const restoreLegacyRouteColumn = await seedLegacyRouteColumn({
+        path: '/route-trigger-rows/invoices',
+        httpMethod: HTTPMethod.GET,
+        isAuthRequired: false,
+      });
+
+      try {
+        await reconcileLogicFunctionAndAgentTriggers(globalThis.testDataSource);
+
+        expect(await findRow(LOGIC_FUNCTION_ROUTE_IDENTIFIER)).toMatchObject({
+          id: rowBefore?.id,
+          settings: {
+            path: '/route-trigger-rows/invoices',
+            httpMethods: ['GET'],
+            isAuthRequired: false,
+          },
+        });
+      } finally {
+        await restoreLegacyRouteColumn();
+        await reconcileLogicFunctionAndAgentTriggers(globalThis.testDataSource);
+      }
 
       expect(await findRow(LOGIC_FUNCTION_ROUTE_IDENTIFIER)).toMatchObject({
         id: rowBefore?.id,
-        settings: {
-          path: '/route-trigger-rows/invoices',
-          httpMethods: ['GET'],
-          isAuthRequired: false,
-        },
+        settings: rowBefore?.settings,
       });
-    } finally {
-      await restoreLegacyRouteColumn();
-      await reconcileLogicFunctionAndAgentTriggers(globalThis.testDataSource);
-    }
-
-    expect(await findRow(LOGIC_FUNCTION_ROUTE_IDENTIFIER)).toMatchObject({
-      id: rowBefore?.id,
-      settings: rowBefore?.settings,
     });
   });
 
@@ -323,8 +341,10 @@ describe('route trigger rows of an application (e2e)', () => {
     });
   });
 
-  it('deletes the row of a route no request can match, and keeps the function', async () => {
+  it('refuses a route no request can match', async () => {
+    const rowBefore = await findRow(LOGIC_FUNCTION_ROUTE_IDENTIFIER);
     const { errors } = await sync({
+      expectToFail: true,
       logicFunctions: [
         {
           ...ROUTE_FUNCTION,
@@ -336,17 +356,11 @@ describe('route trigger rows of an application (e2e)', () => {
       ],
     });
 
-    expect(errors).toBeUndefined();
-    expect(await findRow(LOGIC_FUNCTION_ROUTE_IDENTIFIER)).toBeUndefined();
-    expect(
-      await globalThis.testDataSource.query(
-        `SELECT id FROM core."logicFunction" WHERE "universalIdentifier" = $1 AND "deletedAt" IS NULL`,
-        [ROUTE_FUNCTION_ID],
-      ),
-    ).toHaveLength(1);
-
-    expect((await sync()).errors).toBeUndefined();
-    expect(await findRow(LOGIC_FUNCTION_ROUTE_IDENTIFIER)).toBeDefined();
+    expect(errors?.[0].extensions.summary).toEqual({
+      totalErrors: 1,
+      trigger: 1,
+    });
+    expect(await findRow(LOGIC_FUNCTION_ROUTE_IDENTIFIER)).toEqual(rowBefore);
   });
 
   it('deletes the row of a route removed from its logic function', async () => {

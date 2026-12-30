@@ -2,18 +2,19 @@ import { useGetCoreAgentTriggerDescription } from '@/object-core/agents/hooks/us
 import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
 import { getCoreAgentTestHint } from '@/object-core/agents/utils/getCoreAgentTestHint';
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
+import { useTriggersOfTarget } from '@/triggers/hooks/useTriggersOfTarget';
 
-export const useCoreAgentTestHint = (agent: Pick<CoreAgent, 'triggers'>) => {
+export const useCoreAgentTestHint = (agent: Pick<CoreAgent, 'id'>) => {
   const { getCoreAgentTriggerDescription } =
     useGetCoreAgentTriggerDescription();
   const { objectMetadataItems } = useFilteredObjectMetadataItems();
+  const { triggers } = useTriggersOfTarget({ agentId: agent.id });
 
   return getCoreAgentTestHint({
-    triggers: agent.triggers,
+    triggers,
     getTriggerDetails: getCoreAgentTriggerDescription,
-    getObjectLabelSingular: (objectNameSingular) =>
-      objectMetadataItems.find(
-        ({ nameSingular }) => nameSingular === objectNameSingular,
-      )?.labelSingular,
+    getObjectLabelSingular: (objectMetadataId) =>
+      objectMetadataItems.find(({ id }) => id === objectMetadataId)
+        ?.labelSingular,
   });
 };

@@ -16,6 +16,7 @@ import { useExecuteLogicFunction } from '@/logic-functions/hooks/useExecuteLogic
 import { useLogicFunctionForm } from '@/logic-functions/hooks/useLogicFunctionForm';
 import { getLogicFunctionServerRouteUrl } from '@/logic-functions/utils/getLogicFunctionServerRouteUrl';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { useTriggersOfTarget } from '@/triggers/hooks/useTriggersOfTarget';
 import { useTabListActiveTabId } from '@/ui/layout/tab-list/hooks/useTabListActiveTabId';
 import { type SingleTabProps } from '@/ui/layout/tab-list/types/SingleTabProps';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -71,6 +72,10 @@ export const useLogicFunctionDetail = ({
     loading: logicFunctionLoading,
     onChange,
   } = useLogicFunctionForm({ logicFunctionId });
+
+  const { triggers, isLoading: triggersLoading } = useTriggersOfTarget({
+    logicFunctionId,
+  });
 
   const { executeLogicFunction, isExecuting } = useExecuteLogicFunction({
     logicFunctionId,
@@ -133,8 +138,9 @@ export const useLogicFunctionDetail = ({
       application?.applicationVariables?.map(({ key }) => key) ?? [],
     formValues,
     logicFunction,
+    triggers,
     onChange,
-    loading: logicFunctionLoading || applicationLoading,
+    loading: logicFunctionLoading || applicationLoading || triggersLoading,
     isReadonly,
     hasServerRouteTrigger,
     serverRouteUrl,

@@ -26,7 +26,7 @@ export const SettingsLogicFunctionTestTab = ({
       />
       <SettingsLogicFunctionTestFields
         logicFunctionId={logicFunctionId}
-        triggerSettings={formValues}
+        toolTriggerSettings={formValues.toolTriggerSettings}
         isTesting={isTesting}
         inputHeaderAction={
           <Button

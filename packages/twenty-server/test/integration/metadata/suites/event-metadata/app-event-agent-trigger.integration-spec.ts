@@ -8,10 +8,7 @@ import { expectEventually } from 'test/integration/utils/expect-eventually.util'
 import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
-import {
-  type EventManifest,
-  getAgentTriggerUniversalIdentifier,
-} from 'twenty-shared/application';
+import { type EventManifest } from 'twenty-shared/application';
 import { v4 as uuidv4 } from 'uuid';
 
 import { type AgentTriggerRunnerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-runner.service';
@@ -100,18 +97,20 @@ describe('agents triggered by an app event (e2e)', () => {
   }, 120000);
 
   it('stores the trigger as an app event trigger', async () => {
-    const [agent] = await globalThis.testDataSource.query(
-      `SELECT triggers FROM core."agent" WHERE "universalIdentifier" = $1`,
+    const triggerRows = await globalThis.testDataSource.query(
+      `SELECT "trigger".type, "trigger"."isActive", "trigger".settings, "trigger"."targetSettings"
+       FROM core."trigger" "trigger"
+       JOIN core."agent" agent ON agent.id = "trigger"."agentId"
+       WHERE agent."universalIdentifier" = $1`,
       [AGENT_ID],
     );
 
-    expect(agent.triggers).toEqual([
+    expect(triggerRows).toEqual([
       {
-        id: TRIGGER_ID,
         type: 'APP_EVENT',
         isActive: true,
-        instructions: 'Reply to this message',
         settings: { eventUniversalIdentifier: MESSAGE_ADDED_EVENT_ID },
+        targetSettings: { instructions: 'Reply to this message' },
       },
     ]);
   });
@@ -142,11 +141,7 @@ describe('agents triggered by an app event (e2e)', () => {
     await expectEventually(() => {
       expect(runSpy).toHaveBeenCalledWith(
         expect.objectContaining({
-          triggerId: getAgentTriggerUniversalIdentifier({
-            applicationUniversalIdentifier: TEST_APP_ID,
-            agentUniversalIdentifier: AGENT_ID,
-            agentTriggerId: TRIGGER_ID,
-          }),
+          triggerId: TRIGGER_ID,
           payload: {
             type: 'APP_EVENT',
             occurrence: {

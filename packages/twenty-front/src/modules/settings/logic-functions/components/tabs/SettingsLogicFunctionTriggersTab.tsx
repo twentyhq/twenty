@@ -1,18 +1,23 @@
 import { type LogicFunctionFormValues } from '@/logic-functions/hooks/useLogicFunctionUpdateFormState';
-import { SettingsLogicFunctionCronTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection';
-import { SettingsLogicFunctionDatabaseEventTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection';
-import { SettingsLogicFunctionHttpTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection';
 import { SettingsLogicFunctionTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionTriggerSection';
 import { SettingsLogicFunctionToolTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionToolTriggerSection';
+import { SettingsLogicFunctionTriggerTypeSections } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionTriggerTypeSections';
 import { SettingsLogicFunctionWorkflowActionTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionWorkflowActionTriggerSection';
+import { type Trigger } from '@/triggers/types/Trigger';
+import { buildDefaultCronTriggerSettings } from '@/triggers/utils/buildDefaultCronTriggerSettings';
+import { buildDefaultRecordEventTriggerSettings } from '@/triggers/utils/buildDefaultRecordEventTriggerSettings';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { isDefined } from 'twenty-shared/utils';
+import { HTTPMethod } from 'twenty-shared/types';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Callout } from 'twenty-ui/components/feedback';
 import { IconCopy, IconInfoCircle } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
+import { TriggerType } from '~/generated-metadata/graphql';
 import { useCopyToClipboard } from '~/hooks/useCopyToClipboard';
+
+const DEFAULT_CRON_PATTERN = '0 */1 * * *';
 
 const StyledEmptyState = styled.div`
   background-color: ${themeCssVariables.background.secondary};
@@ -29,6 +34,8 @@ const StyledCalloutWrapper = styled.div`
 `;
 
 export const SettingsLogicFunctionTriggersTab = ({
+  logicFunctionId,
+  triggers,
   formValues,
   onChange,
   readonly = false,
@@ -36,6 +43,8 @@ export const SettingsLogicFunctionTriggersTab = ({
   hasServerRouteTrigger = false,
   serverRouteUrl,
 }: {
+  logicFunctionId: string;
+  triggers: Trigger[];
   formValues: LogicFunctionFormValues;
   onChange: <TKey extends keyof LogicFunctionFormValues>(
     key: TKey,
@@ -49,10 +58,8 @@ export const SettingsLogicFunctionTriggersTab = ({
   const { copyToClipboard } = useCopyToClipboard();
 
   const hasAnyTrigger =
-    isDefined(formValues.httpRouteTriggerSettings) ||
+    isNonEmptyArray(triggers) ||
     hasServerRouteTrigger ||
-    isDefined(formValues.cronTriggerSettings) ||
-    isDefined(formValues.databaseEventTriggerSettings) ||
     isDefined(formValues.toolTriggerSettings) ||
     isDefined(formValues.workflowActionTriggerSettings);
 
@@ -81,9 +88,19 @@ export const SettingsLogicFunctionTriggersTab = ({
 
   return (
     <>
-      <SettingsLogicFunctionHttpTriggerSection
-        value={formValues.httpRouteTriggerSettings}
-        onChange={onChange('httpRouteTriggerSettings')}
+      <SettingsLogicFunctionTriggerTypeSections
+        logicFunctionId={logicFunctionId}
+        type={TriggerType.ROUTE}
+        title={t`HTTP`}
+        description={t`Triggers the function with an HTTP request`}
+        triggers={triggers}
+        defaultSettings={{
+          __typename: 'TriggerRouteSettings',
+          path: `/${logicFunctionId}`,
+          httpMethods: [HTTPMethod.POST],
+          isAuthRequired: false,
+          forwardedRequestHeaders: null,
+        }}
         readonly={readonly}
       />
       {hasServerRouteTrigger && (
@@ -110,14 +127,25 @@ export const SettingsLogicFunctionTriggersTab = ({
           )}
         </SettingsLogicFunctionTriggerSection>
       )}
-      <SettingsLogicFunctionCronTriggerSection
-        value={formValues.cronTriggerSettings}
-        onChange={onChange('cronTriggerSettings')}
+      <SettingsLogicFunctionTriggerTypeSections
+        logicFunctionId={logicFunctionId}
+        type={TriggerType.CRON}
+        title={t`Cron`}
+        description={t`Triggers the function at regular intervals`}
+        triggers={triggers}
+        defaultSettings={buildDefaultCronTriggerSettings(DEFAULT_CRON_PATTERN)}
         readonly={readonly}
       />
-      <SettingsLogicFunctionDatabaseEventTriggerSection
-        value={formValues.databaseEventTriggerSettings}
-        onChange={onChange('databaseEventTriggerSettings')}
+      <SettingsLogicFunctionTriggerTypeSections
+        logicFunctionId={logicFunctionId}
+        type={TriggerType.DATABASE_EVENT}
+        title={t`Database event`}
+        description={t`Triggers the function when a record changes`}
+        triggers={triggers}
+        defaultSettings={buildDefaultRecordEventTriggerSettings({
+          objectMetadataId: null,
+          action: 'created',
+        })}
         readonly={readonly}
       />
       <SettingsLogicFunctionToolTriggerSection

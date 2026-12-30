@@ -13,7 +13,6 @@ const DEFAULT_AGENT_GQL_FIELDS = `
   roleId
   applicationId
   modelConfiguration
-  triggers
   createdAt
   updatedAt
 `;

@@ -42,7 +42,6 @@ type Agent {
   prompt: String!
   responseFormat: JSON
   roleId: UUID
-  triggers: [JSON!]!
   universalIdentifier: UUID!
   updatedAt: DateTime!
 }
@@ -1833,7 +1832,6 @@ input CreateAgentInput {
   prompt: String!
   responseFormat: JSON
   roleId: UUID
-  triggers: [JSON!]
 }
 
 input CreateApiKeyInput {
@@ -1989,10 +1987,7 @@ input CreateIndexInput {
 }
 
 input CreateLogicFunctionFromSourceInput {
-  cronTriggerSettings: JSON
-  databaseEventTriggerSettings: JSON
   description: String
-  httpRouteTriggerSettings: JSON
   id: UUID
   name: String!
   serverRouteTriggerSettings: JSON
@@ -2136,6 +2131,15 @@ input CreateSkillInput {
   id: UUID
   label: String!
   name: String!
+}
+
+input CreateTriggerInput {
+  agentId: UUID
+  isActive: Boolean
+  logicFunctionId: UUID
+  settings: JSON!
+  targetSettings: JSON
+  type: TriggerType!
 }
 
 input CreateUnsubscribeTopicInput {
@@ -2336,6 +2340,10 @@ type DeleteSso {
 
 input DeleteSsoInput {
   identityProviderId: UUID!
+}
+
+input DeleteTriggerInput {
+  id: UUID!
 }
 
 type DeleteTwoFactorAuthenticationMethod {
@@ -3462,12 +3470,9 @@ type LogicFunction {
   applicationId: UUID
   canRunOnDemand: Boolean
   createdAt: DateTime!
-  cronTriggerSettings: JSON
-  databaseEventTriggerSettings: JSON
   description: String
   executionMode: LogicFunctionExecutionMode!
   handlerName: String!
-  httpRouteTriggerSettings: JSON
   id: UUID!
   name: String!
   runtime: String!
@@ -3475,6 +3480,7 @@ type LogicFunction {
   sourceHandlerPath: String!
   timeoutSeconds: Float!
   toolTriggerSettings: JSON
+  triggerTypes: [TriggerType!]!
   universalIdentifier: UUID
   updatedAt: DateTime!
   workflowActionTriggerSettings: JSON
@@ -3972,6 +3978,7 @@ type Mutation {
   createSAMLIdentityProvider(input: SetupSAMLSsoInput!): SetupSso!
   createSkill(input: CreateSkillInput!): Skill!
   createSubscriptionPaymentIntent(idempotencyKey: String!, plan: BillingPlanKey!, recurringInterval: SubscriptionInterval!, requirePaymentMethod: Boolean! = true, successUrlPath: String): BillingPaymentIntent!
+  createTrigger(input: CreateTriggerInput!): Trigger!
   createUnsubscribeTopic(input: CreateUnsubscribeTopicInput!): UnsubscribeTopic!
   createUsageLimit(input: CreateUsageLimitInput!): UsageLimit!
   createValidationRule(input: CreateValidationRuleInput!): ValidationRule!
@@ -4012,6 +4019,7 @@ type Mutation {
   deleteRelatedRecordPath(id: UUID!): RelatedRecordPath!
   deleteSSOIdentityProvider(input: DeleteSsoInput!): DeleteSso!
   deleteSkill(id: UUID!): Skill!
+  deleteTrigger(input: DeleteTriggerInput!): Trigger!
   deleteTwoFactorAuthenticationMethod(twoFactorAuthenticationMethodId: UUID!): DeleteTwoFactorAuthenticationMethod!
   deleteUnsubscribeTopic(id: String!): Boolean!
   deleteUsageLimit(usageLimitId: UUID!): Boolean!
@@ -4196,6 +4204,7 @@ type Mutation {
   updateSkill(input: UpdateSkillInput!): Skill!
   updateTabPresence(input: UpdateTabPresenceInput!): Boolean!
   updateTimelineActivityType(input: UpdateTimelineActivityTypeInput!): TimelineActivityType!
+  updateTrigger(input: UpdateTriggerInput!): Trigger!
   updateUnsubscribeTopic(input: UpdateUnsubscribeTopicInput!): UnsubscribeTopic!
   updateUsageLimit(input: UpdateUsageLimitInput!): UsageLimit!
   updateUserCreditsFallback(userCreditsFallback: UserCreditsFallback!): BillingCustomer!
@@ -5056,6 +5065,11 @@ type Query {
   skill(id: UUID!): Skill
   skills: [Skill!]!
   timelineActivityTypes: [TimelineActivityType!]!
+
+  """
+  The triggers of one logic function, agent or workflow: pass exactly one id
+  """
+  triggers(agentId: UUID, logicFunctionId: UUID, workflowId: UUID): [Trigger!]!
   twoFactorAuthenticationBackupCodeStatus: TwoFactorAuthenticationBackupCodeStatus!
   twoFactorAuthenticationRecoveryStatus(userId: UUID!): TwoFactorAuthenticationRecoveryStatus!
   unsubscribeTopics: [UnsubscribeTopic!]!
@@ -5848,6 +5862,25 @@ type TransientToken {
   transientToken: AuthToken!
 }
 
+type Trigger {
+  agentId: UUID
+  applicationId: UUID!
+  createdAt: DateTime!
+  id: UUID!
+  isActive: Boolean!
+  logicFunctionId: UUID
+  settings: TriggerSettings!
+
+  """
+  How the target runs: instructions and conversation for an agent, null otherwise
+  """
+  targetSettings: JSON
+  type: TriggerType!
+  universalIdentifier: UUID!
+  updatedAt: DateTime!
+  workflowId: UUID
+}
+
 input TriggerAddPeopleToMessageListJobInput {
   messageListId: UUID!
   personFilter: JSON!
@@ -5855,6 +5888,28 @@ input TriggerAddPeopleToMessageListJobInput {
 
 type TriggerAddPeopleToMessageListJobResult {
   jobId: String!
+}
+
+type TriggerAppEventSettings {
+  condition: String
+  connectedAccountId: UUID
+  eventUniversalIdentifier: UUID!
+}
+
+type TriggerCronSettings {
+  pattern: String!
+  spreadMs: Float
+}
+
+type TriggerDatabaseEventSettings {
+  """Null for a trigger that listens to every action"""
+  action: String
+  batchMode: Boolean
+  condition: String
+
+  """Null for a trigger that listens to every object"""
+  objectMetadataId: UUID
+  watchedFieldMetadataIds: [UUID!]
 }
 
 input TriggerInstallApplicationInput {
@@ -5871,6 +5926,24 @@ type TriggerInstallApplicationJobResult {
 
 type TriggerInstallApplicationResult {
   jobId: String!
+}
+
+type TriggerRouteSettings {
+  forwardedRequestHeaders: [String!]
+  httpMethods: [String!]!
+  isAuthRequired: Boolean!
+
+  """Null for a workflow, which is called at its own address"""
+  path: String
+}
+
+union TriggerSettings = TriggerAppEventSettings | TriggerCronSettings | TriggerDatabaseEventSettings | TriggerRouteSettings
+
+enum TriggerType {
+  APP_EVENT
+  CRON
+  DATABASE_EVENT
+  ROUTE
 }
 
 input TriggerUninstallApplicationInput {
@@ -5993,7 +6066,6 @@ input UpdateAgentInput {
   prompt: String
   responseFormat: JSON
   roleId: UUID
-  triggers: [JSON!]
 }
 
 input UpdateApiKeyInput {
@@ -6148,11 +6220,8 @@ input UpdateLogicFunctionFromSourceInput {
 }
 
 input UpdateLogicFunctionFromSourceInputUpdates {
-  cronTriggerSettings: JSON
-  databaseEventTriggerSettings: JSON
   description: String
   handlerName: String
-  httpRouteTriggerSettings: JSON
   name: String
   sourceHandlerCode: String
   sourceHandlerPath: String
@@ -6387,6 +6456,21 @@ input UpdateTimelineActivityTypeInput {
   isActive: Boolean
   label: String
   translations: [MetadataTranslationOverrideInput!]
+}
+
+input UpdateTriggerInput {
+  id: UUID!
+  update: UpdateTriggerInputUpdates!
+}
+
+input UpdateTriggerInputUpdates {
+  isActive: Boolean
+
+  """Replaces the settings of the trigger"""
+  settings: JSON
+
+  """Replaces how the target runs"""
+  targetSettings: JSON
 }
 
 input UpdateUnsubscribeTopicInput {

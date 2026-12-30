@@ -18,7 +18,6 @@ export const AGENT_FRAGMENT = gql`
     isSystem
     isActive
     modelConfiguration
-    triggers
     applicationId
     createdAt
     updatedAt

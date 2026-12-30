@@ -3,7 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { useCoreAgentRole } from '@/object-core/agents/hooks/useCoreAgentRole';
 import { coreAgentDraftFamilyState } from '@/object-core/agents/states/coreAgentDraftFamilyState';
 import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
-import { buildCoreAgentDraft } from '@/object-core/agents/utils/buildCoreAgentDraft';
+import { getCoreAgentInitialFormValues } from '@/object-core/agents/utils/getCoreAgentInitialFormValues';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
@@ -20,7 +20,7 @@ export const useCoreAgentDirtyState = (agent: CoreAgent | undefined) => {
   const isDraftDirty =
     isDefined(agent) &&
     isDefined(coreAgentDraft) &&
-    !isDeeplyEqual(coreAgentDraft, buildCoreAgentDraft(agent));
+    !isDeeplyEqual(coreAgentDraft, getCoreAgentInitialFormValues(agent));
 
   return {
     isDraftDirty,

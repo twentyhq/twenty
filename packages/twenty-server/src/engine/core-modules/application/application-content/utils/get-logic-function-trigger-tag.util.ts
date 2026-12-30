@@ -1,47 +1,35 @@
 import {
-  type AppEventTriggerSettings,
-  isAppEventTriggerManifestSettings,
   type LogicFunctionManifest,
+  type TriggerType,
 } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
-type LogicFunctionTriggerSettingsKey =
-  | 'cronTriggerSettings'
-  | 'databaseEventTriggerSettings'
-  | 'eventTriggerSettings'
-  | 'httpRouteTriggerSettings'
+type LogicFunctionExposureSettingsKey =
   | 'serverRouteTriggerSettings'
   | 'toolTriggerSettings'
   | 'workflowActionTriggerSettings';
 
 // Installed logic functions store missing settings as null, manifests omit them
-type LogicFunctionTriggerSettings = {
-  [Key in LogicFunctionTriggerSettingsKey]?: LogicFunctionManifest[Key] | null;
-} & {
-  appEventTriggerSettings?: AppEventTriggerSettings | null;
+type LogicFunctionExposureSettings = {
+  [Key in LogicFunctionExposureSettingsKey]?: LogicFunctionManifest[Key] | null;
 };
 
-export const getLogicFunctionTriggerTag = (
-  logicFunction: LogicFunctionTriggerSettings,
-): string | null => {
-  const { eventTriggerSettings } = logicFunction;
-
-  if (
-    isDefined(logicFunction.appEventTriggerSettings) ||
-    (isDefined(eventTriggerSettings) &&
-      isAppEventTriggerManifestSettings(eventTriggerSettings))
-  ) {
+export const getLogicFunctionTriggerTag = ({
+  logicFunction,
+  triggerTypes,
+}: {
+  logicFunction: LogicFunctionExposureSettings;
+  triggerTypes: TriggerType[];
+}): string | null => {
+  if (triggerTypes.includes('APP_EVENT')) {
     return 'APP_EVENT';
   }
 
-  if (
-    isDefined(logicFunction.databaseEventTriggerSettings) ||
-    isDefined(eventTriggerSettings)
-  ) {
+  if (triggerTypes.includes('DATABASE_EVENT')) {
     return 'DATABASE_EVENT';
   }
 
-  if (isDefined(logicFunction.httpRouteTriggerSettings)) {
+  if (triggerTypes.includes('ROUTE')) {
     return 'HTTP_ROUTE';
   }
 
@@ -49,7 +37,7 @@ export const getLogicFunctionTriggerTag = (
     return 'SERVER_ROUTE';
   }
 
-  if (isDefined(logicFunction.cronTriggerSettings)) {
+  if (triggerTypes.includes('CRON')) {
     return 'CRON';
   }
 

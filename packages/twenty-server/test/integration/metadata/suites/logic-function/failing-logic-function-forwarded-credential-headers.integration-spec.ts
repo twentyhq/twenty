@@ -30,8 +30,11 @@ const buildLogicFunction = <TOverrides extends object>(
   ...overrides,
 });
 
-const buildHttpRouteTriggerSettings = (forwardedRequestHeaders: unknown) => ({
-  path: '/forwarded-headers',
+const buildHttpRouteTriggerSettings = (
+  forwardedRequestHeaders: unknown,
+  path = '/created-forwarded-headers',
+) => ({
+  path,
   httpMethod: HTTPMethod.POST,
   isAuthRequired: false,
   forwardedRequestHeaders,
@@ -42,6 +45,7 @@ const buildExistingLogicFunction = (forwardedRequestHeaders: string[]) =>
     universalIdentifier: EXISTING_LOGIC_FUNCTION_ID,
     httpRouteTriggerSettings: buildHttpRouteTriggerSettings(
       forwardedRequestHeaders,
+      '/existing-forwarded-headers',
     ),
   });
 
