@@ -46,6 +46,8 @@ describe('Application grant role admin edits that must fail', () => {
       applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
       requestedRoleUniversalIdentifier: REQUESTED_ROLE_UNIVERSAL_IDENTIFIER,
       request: {
+        canAccessAllTools: true,
+        permissionFlagUniversalIdentifiers: [SystemPermissionFlag.VIEWS],
         recordsPermissions: {
           canReadAllRecords: true,
           objects: [
@@ -146,16 +148,27 @@ describe('Application grant role admin edits that must fail', () => {
     );
   });
 
-  it('refuses edits beyond record permissions', async () => {
+  it('refuses to turn off settings and actions the app requests', async () => {
     const { errors: flagErrors } = await saveRoleManifest({
       ...grantRole,
-      permissionFlagUniversalIdentifiers: [SystemPermissionFlag.VIEWS],
+      permissionFlagUniversalIdentifiers: [],
     });
 
     expect(findValidationErrorCodes(flagErrors)).toContain(
-      PermissionsExceptionCode.ROLE_NOT_EDITABLE,
+      PermissionsExceptionCode.CANNOT_REMOVE_REQUESTED_APPLICATION_PERMISSION,
     );
 
+    const { errors: switchErrors } = await saveRoleManifest({
+      ...grantRole,
+      canAccessAllTools: false,
+    });
+
+    expect(findValidationErrorCodes(switchErrors)).toContain(
+      PermissionsExceptionCode.CANNOT_REMOVE_REQUESTED_APPLICATION_PERMISSION,
+    );
+  });
+
+  it('refuses edits beyond permissions', async () => {
     const { errors: labelErrors } = await saveRoleManifest({
       ...grantRole,
       label: 'Renamed grant',

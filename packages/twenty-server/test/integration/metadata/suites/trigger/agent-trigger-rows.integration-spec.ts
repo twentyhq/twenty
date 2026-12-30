@@ -28,7 +28,7 @@ const DATABASE_EVENT_TRIGGER: AgentTrigger = {
   instructions: 'Qualify the company',
   settings: {
     eventName: 'company.updated',
-    updatedFields: ['employees', 'accountOwnerId'],
+    updatedFields: ['employees', 'accountOwner', 'accountOwnerId'],
     condition: 'employees > 100 and previous.employees <= 100',
   },
 };

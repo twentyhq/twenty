@@ -202,10 +202,10 @@ describe('Editing and running a private workflow shared with a member', () => {
       await cleanupGrantee();
     });
 
-    it('lists its manual trigger in the grantee command menu, like a workflow that is not private', async () => {
+    it('does not list its manual trigger in the grantee command menu', async () => {
       expect(
         await listCommandMenuCoreWorkflowVersionIds(granteeToken),
-      ).toContain(workflow.coreWorkflowVersionId);
+      ).not.toContain(workflow.coreWorkflowVersionId);
     });
 
     it('does not let the grantee run it', async () => {

@@ -16,7 +16,7 @@ export const getRoleNotEditableErrors = ({
   flatRole,
   buildOptions,
   isRecordPermissionsChange = false,
-  isGrantRecordPermissionsChange = false,
+  isEditableGrantChange = false,
 }: {
   flatRole: UniversalFlatRole;
   buildOptions: Pick<
@@ -30,11 +30,11 @@ export const getRoleNotEditableErrors = ({
       >
     >;
   isRecordPermissionsChange?: boolean;
-  isGrantRecordPermissionsChange?: boolean;
+  isEditableGrantChange?: boolean;
 }): FlatEntityValidationError[] => {
   const errors: FlatEntityValidationError[] = [];
 
-  if (isGrantRecordPermissionsChange) {
+  if (isEditableGrantChange) {
     return errors;
   }
 

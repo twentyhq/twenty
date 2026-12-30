@@ -1,13 +1,12 @@
-import { PermissionFlagType } from 'twenty-shared/constants';
-
 import { hasNativePagePermission } from '@/navigation-menu-item/display/native-page/utils/hasNativePagePermission';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 describe('hasNativePagePermission', () => {
   it('allows a native page when the member has its permission', () => {
     expect(
       hasNativePagePermission({
         item: { nativePageKey: 'agents' },
-        permissionFlagMap: { [PermissionFlagType.AI]: true },
+        permissionFlagMap: { [PermissionFlagType.AGENT_READ]: true },
       }),
     ).toBe(true);
   });
@@ -16,7 +15,7 @@ describe('hasNativePagePermission', () => {
     expect(
       hasNativePagePermission({
         item: { nativePageKey: 'agents' },
-        permissionFlagMap: { [PermissionFlagType.WORKFLOWS]: true },
+        permissionFlagMap: { [PermissionFlagType.WORKFLOW_READ]: true },
       }),
     ).toBe(false);
   });

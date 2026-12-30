@@ -4,6 +4,7 @@ import { isString } from '@sniptt/guards';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { InboxThreadConversationType } from 'twenty-shared/ai';
+import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import {
   assertIsDefinedOrThrow,
   isDefined,
@@ -13,10 +14,7 @@ import { In, IsNull, Not } from 'typeorm';
 
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
-import {
-  type UserWorkspaceAuthContext,
-  type WorkspaceAuthContext,
-} from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { InboxAssistantParticipationService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-assistant-participation.service';
 import { InboxChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-access.service';
 import { InboxParticipantWriterService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-participant-writer.service';
@@ -566,17 +564,26 @@ export class InboxThreadService {
     threadIds,
     assigneeWorkspaceMemberId,
   }: {
-    authContext: UserWorkspaceAuthContext;
+    authContext: AgentInboxCallerAuthContext;
     threadIds: string[];
     assigneeWorkspaceMemberId: string | null;
   }): Promise<number> {
+    const uniqueThreadIds = [...new Set(threadIds)];
+
+    if (uniqueThreadIds.length > QUERY_MAX_RECORDS) {
+      throw new AiException(
+        `Cannot assign more than ${QUERY_MAX_RECORDS} threads at once`,
+        AiExceptionCode.TOO_MANY_CHAT_THREADS_TO_ASSIGN,
+      );
+    }
+
     const writableThreads = await this.sharingService.findCallerWritableThreads(
       {
         authContext,
-        threadIds,
+        threadIds: uniqueThreadIds,
       },
     );
-    const skippedForCaller = threadIds.length - writableThreads.length;
+    const skippedForCaller = uniqueThreadIds.length - writableThreads.length;
     const skippedForAssignee = await this.assignWritableThreads({
       authContext,
       threads: writableThreads,

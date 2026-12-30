@@ -1,11 +1,15 @@
-import { PermissionFlagType } from 'twenty-shared/constants';
+import {
+  ItemPermissionFlag,
+  PermissionFlagType,
+  TWENTY_PERMISSION_FLAGS,
+} from 'twenty-shared/constants';
 
 import { GETTING_STARTED_STEP_ACTION_KEYS_BY_PROFILE } from 'src/engine/core-modules/getting-started/constants/getting-started-step-action-keys-by-profile.constant';
 import { GettingStartedStepActionKey } from 'src/engine/core-modules/getting-started/enums/getting-started-step-action-key.enum';
 import { filterGettingStartedStepActionKeys } from 'src/engine/core-modules/getting-started/utils/filter-getting-started-step-action-keys.util';
 
 const ALL_PERMISSION_FLAGS = Object.fromEntries(
-  Object.values(PermissionFlagType).map((permissionFlag) => [
+  Object.values(TWENTY_PERMISSION_FLAGS).map((permissionFlag) => [
     permissionFlag,
     true,
   ]),
@@ -109,7 +113,7 @@ describe('filterGettingStartedStepActionKeys', () => {
         stepActionKeys: GETTING_STARTED_STEP_ACTION_KEYS_BY_PROFILE.TEAM,
         permissionFlags: {
           ...ALL_PERMISSION_FLAGS,
-          [PermissionFlagType.WORKFLOWS]: false,
+          [ItemPermissionFlag.WORKFLOW_CREATE]: false,
         },
         hasSendingMailbox: true,
         hasFeaturedApp: true,

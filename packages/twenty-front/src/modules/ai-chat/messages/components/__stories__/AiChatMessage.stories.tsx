@@ -667,7 +667,7 @@ const AiChatMessagesSetterEffect = ({
     store.set(currentWorkspaceMemberState.atom, mockedWorkspaceMemberData);
     store.set(currentUserWorkspaceState.atom, {
       ...mockedUserData.currentUserWorkspace,
-      permissionFlags: [PermissionFlagType.AI],
+      permissionFlags: [PermissionFlagType.AI, PermissionFlagType.AGENT_READ],
     });
     store.set(currentWorkspaceMembersState.atom, [
       mockedWorkspaceMemberData,

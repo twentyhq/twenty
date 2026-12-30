@@ -616,6 +616,12 @@ export class CoreWorkflowMutationWorkspaceService {
       throw error;
     }
 
+    const getCallerPermissions =
+      await this.coreWorkflowAccessService.buildGetCallerPermissions({
+        workspaceId,
+        authContext,
+      });
+
     return {
       id: coreWorkflow.id,
       name: coreWorkflow.name,
@@ -627,6 +633,10 @@ export class CoreWorkflowMutationWorkspaceService {
       canChangeVisibility: isPrivatableEntityOwnedByCaller({
         privatableEntity: coreWorkflow,
         authContext,
+      }),
+      ...getCallerPermissions({
+        ...coreWorkflow,
+        applicationId: workspaceCustomFlatApplication.id,
       }),
       createdAt: coreWorkflow.createdAt,
       updatedAt: coreWorkflow.updatedAt,
