@@ -15130,6 +15130,7 @@ msgstr "Beberapa aplikasi mendeklarasikan rute server ini. Gunakan URL pendaftar
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "Bagikan"
@@ -15158,6 +15159,12 @@ msgstr "Persentase penerima terkirim yang membuka email, tidak termasuk pembukaa
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "Bagikan dengan Ruang Kerja"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr ""
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts

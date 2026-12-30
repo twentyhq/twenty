@@ -15130,6 +15130,7 @@ msgstr "Mai multe aplicații declară această rută de server. Utilizați în s
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "Distribuie"
@@ -15158,6 +15159,12 @@ msgstr "Proporția destinatarilor cărora li s-a livrat mesajul și care au desc
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "Partajați cu spațiul de lucru"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr ""
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts

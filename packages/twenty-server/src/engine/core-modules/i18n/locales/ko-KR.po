@@ -15130,6 +15130,7 @@ msgstr "여러 애플리케이션이 이 서버 경로를 선언합니다. 대�
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "공유"
@@ -15158,6 +15159,12 @@ msgstr "Apple Mail 개인정보 보호 열람을 제외하고 이메일을 연 �
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "워크스페이스와 공유"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr ""
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts

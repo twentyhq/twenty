@@ -15130,6 +15130,7 @@ msgstr "Verskeie toepassings verklaar hierdie bedienerroete. Gebruik eerder die 
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "Deel"
@@ -15158,6 +15159,12 @@ msgstr "Aandeel afgelewerde ontvangers wat die e-pos oopgemaak het, uitgesonderd
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "Deel met werksruimte"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr ""
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts

@@ -15130,6 +15130,7 @@ msgstr "چندین برنامه این مسیر سرور را اعلام می‌
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "اشتراک‌گذاری"
@@ -15158,6 +15159,12 @@ msgstr "سهم گیرندگان تحویل‌گرفته که ایمیل را ب�
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "اشتراک‌گذاری با فضای کاری"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr ""
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts

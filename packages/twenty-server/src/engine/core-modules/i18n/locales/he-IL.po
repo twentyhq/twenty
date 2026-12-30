@@ -15130,6 +15130,7 @@ msgstr "כמה יישומים מגדירים נתיב שרת זה. השתמשו 
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "שתף"
@@ -15158,6 +15159,12 @@ msgstr "שיעור הנמענים שקיבלו את ההודעה ופתחו את
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "שתף עם המרחב"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr ""
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts

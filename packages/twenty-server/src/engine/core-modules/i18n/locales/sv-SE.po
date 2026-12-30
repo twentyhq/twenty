@@ -15134,6 +15134,7 @@ msgstr "Flera applikationer deklarerar denna serverrutt. Använd URL:en för app
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "Dela"
@@ -15162,6 +15163,12 @@ msgstr "Andel levererade mottagare som öppnade e-postmeddelandet, exklusive int
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "Dela med arbetsytan"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr ""
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts

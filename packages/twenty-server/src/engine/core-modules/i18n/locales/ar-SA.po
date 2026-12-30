@@ -15130,6 +15130,7 @@ msgstr "تُعرّف عدة تطبيقات مسار الخادم هذا. است�
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "شارك"
@@ -15158,6 +15159,12 @@ msgstr "نسبة المستلمين الذين تم تسليم الرسالة إ
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "المشاركة مع مساحة العمل"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr ""
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts

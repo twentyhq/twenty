@@ -15130,6 +15130,7 @@ msgstr "Birden fazla uygulama bu sunucu rotasını bildiriyor. Bunun yerine uygu
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "Paylaş"
@@ -15158,6 +15159,12 @@ msgstr "Apple Mail gizlilik açmaları hariç, e-postayı açan teslim edilmiş 
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "Çalışma alanıyla paylaş"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr ""
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts

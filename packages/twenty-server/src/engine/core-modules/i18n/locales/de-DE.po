@@ -15130,6 +15130,7 @@ msgstr "Mehrere Anwendungen deklarieren diese Serverroute. Verwenden Sie stattde
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "Teilen"
@@ -15158,6 +15159,12 @@ msgstr "Anteil der zugestellten Empfänger, die die E-Mail geöffnet haben, ohne
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "Mit dem Arbeitsbereich teilen"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr ""
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts

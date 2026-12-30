@@ -15130,6 +15130,7 @@ msgstr "多个应用程序声明了此服务器路由。请改用应用程序注
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "分享"
@@ -15158,6 +15159,12 @@ msgstr "已送达收件人中打开电子邮件的占比，不包括 Apple Mail 
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "与工作区共享"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr ""
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts

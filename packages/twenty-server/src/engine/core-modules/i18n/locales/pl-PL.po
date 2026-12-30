@@ -15130,6 +15130,7 @@ msgstr "Kilka aplikacji deklaruje tę trasę serwera. Zamiast tego użyj adresu 
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "Udostępnij"
@@ -15158,6 +15159,12 @@ msgstr "Odsetek dostarczonych odbiorców, którzy otworzyli e-mail, z wyłączen
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "Udostępnij w przestrzeni roboczej"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr ""
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts

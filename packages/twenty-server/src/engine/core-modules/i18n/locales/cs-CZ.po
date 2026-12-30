@@ -15130,6 +15130,7 @@ msgstr "Tuto trasu serveru deklaruje několik aplikací. Místo toho použijte r
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "Sdílet"
@@ -15158,6 +15159,12 @@ msgstr "Podíl doručených příjemců, kteří otevřeli e-mail, s výjimkou o
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "Sdílet s pracovním prostorem"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr ""
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts

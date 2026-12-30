@@ -15130,6 +15130,7 @@ msgstr "Một số ứng dụng khai báo tuyến máy chủ này. Hãy dùng UR
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "Chia sẻ"
@@ -15158,6 +15159,12 @@ msgstr "Tỷ lệ người nhận đã được gửi thành công mở email, k
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "Chia sẻ với không gian làm việc"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr ""
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts

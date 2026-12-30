@@ -15130,6 +15130,7 @@ msgstr "Πολλές εφαρμογές δηλώνουν αυτήν τη δια�
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "Κοινοποίηση"
@@ -15158,6 +15159,12 @@ msgstr "Ποσοστό παραδομένων παραληπτών που άνο
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "Κοινή χρήση με τον χώρο εργασίας"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr ""
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts

@@ -15130,6 +15130,7 @@ msgstr "Meerdere applicaties declareren deze serverroute. Gebruik in plaats daar
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "Delen"
@@ -15158,6 +15159,12 @@ msgstr "Aandeel afgeleverde ontvangers dat de e-mail heeft geopend, exclusief pr
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "Delen met werkruimte"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr ""
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts

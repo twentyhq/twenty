@@ -15130,6 +15130,7 @@ msgstr "Bir nechta ilova ushbu server yo'nalishini e'lon qiladi. Buning o'rniga 
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "Ulashish"
@@ -15158,6 +15159,12 @@ msgstr "Apple Mail maxfiylik sababli ochishlarini hisobga olmagan holda, elektro
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "Ish maydoni bilan ulashing"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr ""
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts

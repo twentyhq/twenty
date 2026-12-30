@@ -15130,6 +15130,7 @@ msgstr "Մի քանի հավելվածներ հայտարարում են սեր�
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "Կիսվել"
@@ -15158,6 +15159,12 @@ msgstr "Առաքված ստացողների մասնաբաժինը, որոնք �
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "Կիսվել աշխատանքային տարածքի հետ"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr ""
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
