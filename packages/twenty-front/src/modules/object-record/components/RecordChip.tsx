@@ -89,7 +89,8 @@ export const RecordChip = ({
     }
 
     if (openRecordIn === OpenRecordIn.SPLIT_VIEW && !isDefined(to)) {
-      return () => openRecordShowPage({ recordShowPagePath, openRecordIn });
+      return () =>
+        openRecordShowPage({ recordShowPagePath, objectNameSingular });
     }
   };
 

@@ -1,4 +1,4 @@
-import { PermissionFlagType } from 'twenty-shared/constants';
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 import { GETTING_STARTED_STEP_PERMISSION_FLAGS } from 'src/engine/core-modules/getting-started/constants/getting-started-step-permission-flags.constant';
@@ -41,9 +41,12 @@ describe('buildGettingStartedWorkflowContent', () => {
           (manifestStep) => manifestStep.universalIdentifier,
         ),
       );
-      expect(GETTING_STARTED_STEP_PERMISSION_FLAGS[stepActionKey]).toEqual([
-        PermissionFlagType.WORKFLOWS,
-      ]);
+      expect(GETTING_STARTED_STEP_PERMISSION_FLAGS[stepActionKey]).toEqual(
+        expect.arrayContaining([
+          ItemPermissionFlag.WORKFLOW_CREATE,
+          ItemPermissionFlag.WORKFLOW_UPDATE,
+        ]),
+      );
     },
   );
 

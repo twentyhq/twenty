@@ -34,6 +34,7 @@ export const SettingsLogicFunctionTriggersTab = ({
   onChange,
   readonly = false,
   applicationName,
+  hasServerRouteTrigger = false,
   serverRouteUrl,
 }: {
   logicFunctionId: string;
@@ -44,6 +45,7 @@ export const SettingsLogicFunctionTriggersTab = ({
   ) => (value: LogicFunctionFormValues[TKey]) => void;
   readonly?: boolean;
   applicationName?: string;
+  hasServerRouteTrigger?: boolean;
   serverRouteUrl?: string;
 }) => {
   const { t } = useLingui();
@@ -51,7 +53,7 @@ export const SettingsLogicFunctionTriggersTab = ({
 
   const hasAnyTrigger =
     isNonEmptyArray(triggers) ||
-    isDefined(serverRouteUrl) ||
+    hasServerRouteTrigger ||
     isDefined(formValues.toolTriggerSettings) ||
     isDefined(formValues.workflowActionTriggerSettings);
 
@@ -83,7 +85,7 @@ export const SettingsLogicFunctionTriggersTab = ({
       {(!readonly || isNonEmptyArray(triggers)) && (
         <TriggersSection targetId={{ logicFunctionId }} isReadOnly={readonly} />
       )}
-      {isDefined(serverRouteUrl) && (
+      {hasServerRouteTrigger && (
         <SettingsLogicFunctionTriggerSection
           title={t`Server route`}
           description={t`Triggers the function with an HTTP request on the server`}
@@ -91,18 +93,20 @@ export const SettingsLogicFunctionTriggersTab = ({
           onEnabledChange={() => {}}
           readonly
         >
-          <SettingsTextInput
-            instanceId="logic-function-server-route-trigger-url"
-            label={t`URL`}
-            value={serverRouteUrl}
-            onChange={() => {}}
-            readOnly
-            fullWidth
-            RightIcon={IconCopy}
-            onRightIconClick={() =>
-              copyToClipboard(serverRouteUrl, t`URL copied to clipboard`)
-            }
-          />
+          {isDefined(serverRouteUrl) && (
+            <SettingsTextInput
+              instanceId="logic-function-server-route-trigger-url"
+              label={t`URL`}
+              value={serverRouteUrl}
+              onChange={() => {}}
+              readOnly
+              fullWidth
+              RightIcon={IconCopy}
+              onRightIconClick={() =>
+                copyToClipboard(serverRouteUrl, t`URL copied to clipboard`)
+              }
+            />
+          )}
         </SettingsLogicFunctionTriggerSection>
       )}
       <SettingsLogicFunctionToolTriggerSection

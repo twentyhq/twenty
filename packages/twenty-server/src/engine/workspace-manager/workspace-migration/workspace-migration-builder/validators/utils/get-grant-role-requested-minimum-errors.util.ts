@@ -1,10 +1,9 @@
-import { msg, t } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
-import { PermissionsExceptionCode } from 'src/engine/permissions/permissions.exception';
 import { type UniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-entity-maps.type';
 import { type UniversalFlatObjectPermission } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-object-permission.type';
 import { type UniversalFlatRole } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role.type';
+import { getRequestedPermissionRemovedError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-requested-permission-removed-error.util';
 import { type FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 
 const ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN = {
@@ -32,12 +31,6 @@ type ObjectRecordsPermissions = Pick<
   ObjectPermissionColumn
 >;
 
-const getRequestedPermissionRemovedError = (): FlatEntityValidationError => ({
-  code: PermissionsExceptionCode.CANNOT_REMOVE_REQUESTED_APPLICATION_PERMISSION,
-  message: t`Cannot remove a permission the application requests`,
-  userFriendlyMessage: msg`The app asks for this permission, so it can't be turned off.`,
-});
-
 export const getGrantRoleRequestedMinimumErrors = ({
   requestedFlatRole,
   flatObjectPermissionMaps,
@@ -47,7 +40,7 @@ export const getGrantRoleRequestedMinimumErrors = ({
   fromObjectRecordsPermissions,
   toObjectRecordsPermissions,
 }: {
-  requestedFlatRole: UniversalFlatRole;
+  requestedFlatRole: UniversalFlatRole | undefined;
   flatObjectPermissionMaps?: UniversalFlatEntityMaps<UniversalFlatObjectPermission>;
   fromRoleRecordsSwitches: RoleRecordsSwitches;
   toRoleRecordsSwitches: RoleRecordsSwitches;
@@ -55,6 +48,10 @@ export const getGrantRoleRequestedMinimumErrors = ({
   fromObjectRecordsPermissions?: ObjectRecordsPermissions;
   toObjectRecordsPermissions?: ObjectRecordsPermissions;
 }): FlatEntityValidationError[] => {
+  if (!isDefined(requestedFlatRole)) {
+    return [];
+  }
+
   const requestedObjectPermission =
     isDefined(objectUniversalIdentifier) && isDefined(flatObjectPermissionMaps)
       ? requestedFlatRole.objectPermissionUniversalIdentifiers

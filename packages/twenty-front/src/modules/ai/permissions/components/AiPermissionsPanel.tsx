@@ -61,8 +61,7 @@ export const AiPermissionsPanel = <TGrants extends RolePermissionGrants>({
   );
 
   const applications = useAiPermissionsApplications(grants);
-  const toolPermissions = useTwentyPermissionFlags('tool');
-  const settingsPermissions = useTwentyPermissionFlags('settings');
+  const { toolPermissions, settingsPermissions } = useTwentyPermissionFlags();
   const { objectMetadataItemsThatCanHavePermission } =
     useObjectMetadataItemsThatCanHavePermission();
 

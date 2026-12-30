@@ -78,11 +78,24 @@ describe('deriveUniversalTriggerDatabaseEventSettings', () => {
     );
   });
 
+  it('resolves a relation watched by its own name, once', () => {
+    expect(
+      derive({
+        eventName: 'company.updated',
+        updatedFields: ['accountOwner', 'accountOwnerId'],
+      }),
+    ).toEqual({
+      objectMetadataUniversalIdentifier: COMPANY,
+      action: 'updated',
+      watchedFieldMetadataUniversalIdentifiers: [COMPANY_ACCOUNT_OWNER],
+    });
+  });
+
   it('drops a watched name no field has while another one resolves', () => {
     expect(
       derive({
         eventName: 'company.upserted',
-        updatedFields: ['name', 'deletedField', 'people', 'accountOwner'],
+        updatedFields: ['name', 'deletedField', 'people'],
       }),
     ).toEqual({
       objectMetadataUniversalIdentifier: COMPANY,

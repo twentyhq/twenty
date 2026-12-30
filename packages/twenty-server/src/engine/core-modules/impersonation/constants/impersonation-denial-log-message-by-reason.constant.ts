@@ -20,4 +20,6 @@ export const IMPERSONATION_DENIAL_LOG_MESSAGE_BY_REASON: Record<
     `Impersonation not allowed for ${targetUserEmail} by userId ${impersonatorUserId}`,
   TARGET_HAS_ADMIN_PRIVILEGES: ({ targetUserEmail, impersonatorUserId }) =>
     `Impersonation of admin user ${targetUserEmail} denied for non-admin userId ${impersonatorUserId}`,
+  MEMBER_SUSPENDED: ({ targetUserEmail, impersonatorUserId }) =>
+    `Impersonation of ${targetUserEmail} by userId ${impersonatorUserId} denied because one of them is suspended`,
 };

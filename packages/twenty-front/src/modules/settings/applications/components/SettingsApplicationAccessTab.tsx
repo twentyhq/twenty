@@ -2,40 +2,27 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { SettingsSectionSkeletonLoader } from '@/settings/components/SettingsSectionSkeletonLoader';
 import { SettingsRolesQueryEffect } from '@/settings/roles/components/SettingsRolesQueryEffect';
-import { SettingsRolePermissionsObjectsSection } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection';
-import { SettingsRoleDraftSyncEffect } from '@/settings/roles/role/components/SettingsRoleDraftSyncEffect';
-import { useSettingsPersistedRoleManifest } from '@/settings/roles/hooks/useSettingsPersistedRoleManifest';
+import { useEditableApplicationGrant } from '@/settings/roles/hooks/useEditableApplicationGrant';
+import { SettingsRolePermissions } from '@/settings/roles/role-permissions/components/SettingsRolePermissions';
 
 type SettingsApplicationAccessTabProps = {
-  applicationName: string;
   grantRoleId: string;
-  requestedRoleId: string | null | undefined;
 };
 
 export const SettingsApplicationAccessTab = ({
-  applicationName,
   grantRoleId,
-  requestedRoleId,
 }: SettingsApplicationAccessTabProps) => {
-  const grantRoleManifest = useSettingsPersistedRoleManifest(grantRoleId);
-  const requestedRoleManifest = useSettingsPersistedRoleManifest(
-    requestedRoleId ?? '',
-  );
+  const editableApplicationGrant = useEditableApplicationGrant(grantRoleId);
 
   return (
     <>
       <SettingsRolesQueryEffect />
-      <SettingsRoleDraftSyncEffect roleId={grantRoleId} />
-      {isDefined(grantRoleManifest) &&
-      (!isDefined(requestedRoleId) || isDefined(requestedRoleManifest)) ? (
-        <SettingsRolePermissionsObjectsSection
+      {isDefined(editableApplicationGrant) ? (
+        <SettingsRolePermissions
           roleId={grantRoleId}
-          isEditable
-          applicationGrantConstraints={{
-            requestedRole: requestedRoleManifest ?? {},
-            grantedRole: grantRoleManifest,
-            applicationName,
-          }}
+          areRecordPermissionsEditable
+          arePermissionFlagsEditable
+          applicationGrantConstraints={editableApplicationGrant.constraints}
         />
       ) : (
         <SettingsSectionSkeletonLoader />

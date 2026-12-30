@@ -6,6 +6,7 @@ import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAto
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 import { TableRow } from '@/ui/layout/table/components/TableRow';
 import { styled } from '@linaria/react';
+import { useLingui } from '@lingui/react/macro';
 import { Checkbox } from 'twenty-ui/primitives/input';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
@@ -28,6 +29,8 @@ type SettingsRolePermissionsSettingsTableRowProps = {
   permission: SettingsRolePermissionsSettingPermission;
   isEditable: boolean;
   hasAllAccess: boolean;
+  isRequired?: boolean;
+  requestingApplicationName?: string;
 };
 
 export const SettingsRolePermissionsSettingsTableRow = ({
@@ -35,7 +38,10 @@ export const SettingsRolePermissionsSettingsTableRow = ({
   permission,
   isEditable,
   hasAllAccess,
+  isRequired = false,
+  requestingApplicationName,
 }: SettingsRolePermissionsSettingsTableRowProps) => {
+  const { t } = useLingui();
   const theme = useTheme();
   const settingsDraftRole = useAtomFamilyStateValue(
     settingsDraftRoleFamilyState,
@@ -52,7 +58,7 @@ export const SettingsRolePermissionsSettingsTableRow = ({
     ) ?? false;
 
   const isChecked = isPermissionEnabled || hasAllAccess;
-  const isDisabled = !isEditable || hasAllAccess;
+  const isDisabled = !isEditable || hasAllAccess || isRequired;
 
   const handleChange = (isGranted: boolean) =>
     setSettingsDraftRole((currentSettingsDraftRole) =>
@@ -90,7 +96,11 @@ export const SettingsRolePermissionsSettingsTableRow = ({
         <StyledName>{permission.label}</StyledName>
       </TableCell>
       <TableCell gap={themeCssVariables.spacing[2]}>
-        <StyledDescription>{permission.description}</StyledDescription>
+        <StyledDescription>
+          {isRequired
+            ? t`Requested by ${requestingApplicationName}`
+            : permission.description}
+        </StyledDescription>
       </TableCell>
       <TableCell
         align="right"
