@@ -40,6 +40,7 @@ import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twent
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
+import { moveFullSeatItemFirst } from 'src/engine/core-modules/billing/utils/move-full-seat-item-first.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 @Injectable()
 // oxlint-disable-next-line twenty/inject-workspace-repository
@@ -108,7 +109,15 @@ export class BillingSubscriptionService {
       );
     }
 
-    return notCanceledSubscriptions[0];
+    const [currentSubscription] = notCanceledSubscriptions;
+
+    if (isDefined(currentSubscription)) {
+      currentSubscription.billingSubscriptionItems = moveFullSeatItemFirst(
+        currentSubscription.billingSubscriptionItems,
+      );
+    }
+
+    return currentSubscription;
   }
 
   async getCurrentBillingSubscriptionOrThrow(criteria: {

@@ -4,7 +4,9 @@ import {
   BillingException,
   BillingExceptionCode,
 } from 'src/engine/core-modules/billing/billing.exception';
-import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
+import { type BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
+import { type BillingSeatType } from 'src/engine/core-modules/billing/enums/billing-seat-type.enum';
+import { isFullSeatProduct } from 'src/engine/core-modules/billing/utils/is-full-seat-product.util';
 import { isSellableCatalogPrice } from 'src/engine/core-modules/billing/utils/is-sellable-catalog-price.util';
 
 type SellableBaseProductPrice = {
@@ -13,7 +15,11 @@ type SellableBaseProductPrice = {
   metadata?: { isLegacy?: string | null } | null;
   billingProduct?: {
     active: boolean;
-    metadata: { productKey: BillingProductKey; isLegacy?: string | null };
+    metadata: {
+      productKey: BillingProductKey;
+      seatType?: BillingSeatType;
+      isLegacy?: string | null;
+    };
   } | null;
 };
 
@@ -25,8 +31,8 @@ export const findSellableBaseProductPriceOrThrow = <
 ): TPrice => {
   const sellableBasePrices = billingPrices.filter(
     (billingPrice) =>
-      billingPrice.billingProduct?.metadata.productKey ===
-        BillingProductKey.BASE_PRODUCT && isSellableCatalogPrice(billingPrice),
+      isFullSeatProduct(billingPrice.billingProduct?.metadata) &&
+      isSellableCatalogPrice(billingPrice),
   );
 
   if (sellableBasePrices.length === 0) {

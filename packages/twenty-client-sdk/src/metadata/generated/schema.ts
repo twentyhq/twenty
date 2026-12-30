@@ -1188,6 +1188,7 @@ export interface BillingProductMetadata {
     isLegacy?: Scalars['String']
     planKey?: BillingPlanKey
     productKey: BillingProductKey
+    seatType?: BillingSeatType
     __typename: 'BillingProductMetadata'
 }
 
@@ -1205,6 +1206,10 @@ export interface BillingResourceCreditUsage {
     workspaceCreditsUsed: Scalars['Float']
     __typename: 'BillingResourceCreditUsage'
 }
+
+
+/** The different kinds of seats a base product can bill */
+export type BillingSeatType = 'FULL' | 'SUSPENDED'
 
 export interface BillingSession {
     url?: Scalars['String']
@@ -6396,6 +6401,7 @@ export interface BillingProductMetadataGenqlSelection{
     isLegacy?: boolean | number
     planKey?: boolean | number
     productKey?: boolean | number
+    seatType?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -14737,6 +14743,11 @@ export const enumBillingProductKey = {
    APPLICATION: 'APPLICATION' as const,
    BASE_PRODUCT: 'BASE_PRODUCT' as const,
    RESOURCE_CREDIT: 'RESOURCE_CREDIT' as const
+}
+
+export const enumBillingSeatType = {
+   FULL: 'FULL' as const,
+   SUSPENDED: 'SUSPENDED' as const
 }
 
 export const enumBillingSubscriptionCollectionMethod = {

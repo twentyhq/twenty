@@ -4,6 +4,7 @@ import type Stripe from 'stripe';
 
 import { BillingPlanKey } from 'src/engine/core-modules/billing/enums/billing-plan-key.enum';
 import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
+import { BillingSeatType } from 'src/engine/core-modules/billing/enums/billing-seat-type.enum';
 import { isStripeValidProductMetadata } from 'src/engine/core-modules/billing/utils/is-stripe-valid-product-metadata.util';
 describe('isStripeValidProductMetadata', () => {
   it('should return true if metadata is empty', () => {
@@ -49,6 +50,26 @@ describe('isStripeValidProductMetadata', () => {
     };
 
     expect(isStripeValidProductMetadata(metadata)).toBe(true);
+  });
+
+  it('should return true for a suspended seat product of a plan', () => {
+    const metadata: Stripe.Metadata = {
+      planKey: BillingPlanKey.PRO,
+      productKey: BillingProductKey.BASE_PRODUCT,
+      seatType: BillingSeatType.SUSPENDED,
+    };
+
+    expect(isStripeValidProductMetadata(metadata)).toBe(true);
+  });
+
+  it('should return false for an unknown seat type', () => {
+    const metadata: Stripe.Metadata = {
+      planKey: BillingPlanKey.PRO,
+      productKey: BillingProductKey.BASE_PRODUCT,
+      seatType: 'invalid',
+    };
+
+    expect(isStripeValidProductMetadata(metadata)).toBe(false);
   });
 
   it('should return false for an application product with an unknown plan key', () => {

@@ -33,6 +33,7 @@ export const CURRENT_BILLING_SUBSCRIPTION_FRAGMENT = gql`
         images
         metadata {
           productKey
+          seatType
           planKey
           isLegacy
         }

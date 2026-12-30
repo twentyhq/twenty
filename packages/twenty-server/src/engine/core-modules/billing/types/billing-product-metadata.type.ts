@@ -4,6 +4,7 @@ import { Field, ObjectType } from '@nestjs/graphql';
 
 import { BillingPlanKey } from 'src/engine/core-modules/billing/enums/billing-plan-key.enum';
 import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
+import { BillingSeatType } from 'src/engine/core-modules/billing/enums/billing-seat-type.enum';
 
 @ObjectType()
 export class BillingProductMetadata {
@@ -12,6 +13,9 @@ export class BillingProductMetadata {
 
   @Field(() => BillingProductKey)
   productKey: BillingProductKey;
+
+  @Field(() => BillingSeatType, { nullable: true })
+  seatType?: BillingSeatType;
 
   // Superseded packaging: still billable for the subscriptions on it, never sold again.
   @Field(() => String, { nullable: true })

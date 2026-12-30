@@ -1,18 +1,21 @@
 import { BillingException } from 'src/engine/core-modules/billing/billing.exception';
 import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
+import { BillingSeatType } from 'src/engine/core-modules/billing/enums/billing-seat-type.enum';
 import { findSellableBaseProductPriceOrThrow } from 'src/engine/core-modules/billing/utils/find-sellable-base-product-price-or-throw.util';
 
 const buildProduct = ({
   productKey = BillingProductKey.BASE_PRODUCT,
   active = true,
   isLegacy,
+  seatType,
 }: {
+  seatType?: BillingSeatType;
   productKey?: BillingProductKey;
   active?: boolean;
   isLegacy?: string;
 } = {}) => ({
   active,
-  metadata: { productKey, ...(isLegacy ? { isLegacy } : {}) },
+  metadata: { productKey, seatType, ...(isLegacy ? { isLegacy } : {}) },
 });
 
 const buildPrice = ({
@@ -47,6 +50,18 @@ describe('findSellableBaseProductPriceOrThrow', () => {
         }),
       ]),
     ).toBe(price);
+  });
+
+  it('skips the suspended seat product of the plan', () => {
+    const current = buildPrice({ stripePriceId: 'price_current' });
+    const suspended = buildPrice({
+      stripePriceId: 'price_suspended',
+      billingProduct: buildProduct({ seatType: BillingSeatType.SUSPENDED }),
+    });
+
+    expect(findSellableBaseProductPriceOrThrow([suspended, current])).toBe(
+      current,
+    );
   });
 
   it('skips a price on a product marked legacy', () => {

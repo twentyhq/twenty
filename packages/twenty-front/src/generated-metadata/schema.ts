@@ -1451,6 +1451,7 @@ export type BillingProductMetadata = {
   isLegacy?: Maybe<Scalars['String']['output']>;
   planKey?: Maybe<BillingPlanKey>;
   productKey: BillingProductKey;
+  seatType?: Maybe<BillingSeatType>;
 };
 
 export type BillingResourceCreditUsage = {
@@ -1467,6 +1468,12 @@ export type BillingResourceCreditUsage = {
   workspaceCreditsTotalGranted: Scalars['Float']['output'];
   workspaceCreditsUsed: Scalars['Float']['output'];
 };
+
+/** The different kinds of seats a base product can bill */
+export enum BillingSeatType {
+  FULL = 'FULL',
+  SUSPENDED = 'SUSPENDED'
+}
 
 export type BillingSession = {
   __typename?: 'BillingSession';

@@ -11,5 +11,7 @@ export class BillingPriceMetadata {
   @Field(() => String, { nullable: true })
   isLegacy?: string;
 
+  baseProductPriceId?: string;
+
   [key: string]: string | undefined;
 }

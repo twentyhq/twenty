@@ -15,7 +15,7 @@ type SubscriptionItemToUpdate = Pick<
   'stripeSubscriptionItemId'
 > & {
   billingProduct?: {
-    metadata?: Pick<BillingProductMetadata, 'productKey'> | null;
+    metadata?: Pick<BillingProductMetadata, 'productKey' | 'seatType'> | null;
   } | null;
 };
 
@@ -35,7 +35,7 @@ export const buildSubscriptionItemsUpdate = ({
   const managedItems = billingSubscriptionItems.flatMap(
     ({ stripeSubscriptionItemId, billingProduct }) => {
       const managedPrice = resolveManagedItemPrice({
-        productKey: billingProduct?.metadata?.productKey,
+        productMetadata: billingProduct?.metadata,
         toUpdatePrices,
       });
 

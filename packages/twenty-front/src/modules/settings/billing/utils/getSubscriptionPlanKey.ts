@@ -1,6 +1,7 @@
 import {
   type BillingPlanKey,
   type BillingProductKey,
+  type BillingSeatType,
 } from '~/generated-metadata/graphql';
 
 import { findBaseProductSubscriptionItem } from '@/settings/billing/utils/findBaseProductSubscriptionItem';
@@ -11,6 +12,7 @@ type SubscriptionWithPlan = {
         billingProduct: {
           metadata: {
             productKey: BillingProductKey;
+            seatType?: BillingSeatType | null;
             planKey?: BillingPlanKey | null;
           };
         };

@@ -2,6 +2,7 @@ import { getSubscriptionPlanKey } from '@/settings/billing/utils/getSubscription
 import {
   BillingPlanKey,
   BillingProductKey,
+  BillingSeatType,
 } from '~/generated-metadata/graphql';
 
 const subscriptionItem = (
@@ -18,6 +19,28 @@ describe('getSubscriptionPlanKey', () => {
             BillingProductKey.RESOURCE_CREDIT,
             BillingPlanKey.PRO,
           ),
+          subscriptionItem(
+            BillingProductKey.BASE_PRODUCT,
+            BillingPlanKey.ENTERPRISE,
+          ),
+        ],
+      }),
+    ).toBe(BillingPlanKey.ENTERPRISE);
+  });
+
+  it('ignores suspended seats, whatever their position', () => {
+    expect(
+      getSubscriptionPlanKey({
+        billingSubscriptionItems: [
+          {
+            billingProduct: {
+              metadata: {
+                productKey: BillingProductKey.BASE_PRODUCT,
+                planKey: BillingPlanKey.PRO,
+                seatType: BillingSeatType.SUSPENDED,
+              },
+            },
+          },
           subscriptionItem(
             BillingProductKey.BASE_PRODUCT,
             BillingPlanKey.ENTERPRISE,

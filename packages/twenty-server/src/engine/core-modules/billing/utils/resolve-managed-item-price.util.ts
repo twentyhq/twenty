@@ -1,24 +1,42 @@
 /* @license Enterprise */
 
 import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
+import { type BillingProductMetadata } from 'src/engine/core-modules/billing/types/billing-product-metadata.type';
 import { type SubscriptionStripePrices } from 'src/engine/core-modules/billing/types/subscription-stripe-prices.type';
+import { isFullSeatProduct } from 'src/engine/core-modules/billing/utils/is-full-seat-product.util';
+import { isSuspendedSeatProduct } from 'src/engine/core-modules/billing/utils/is-suspended-seat-product.util';
+import { isDefined } from 'twenty-shared/utils';
 
 export const resolveManagedItemPrice = ({
-  productKey,
+  productMetadata,
   toUpdatePrices,
 }: {
-  productKey: BillingProductKey | undefined | null;
+  productMetadata:
+    | Pick<BillingProductMetadata, 'productKey' | 'seatType'>
+    | null
+    | undefined;
   toUpdatePrices: SubscriptionStripePrices;
 }): { price: string; quantity: number } | undefined => {
-  switch (productKey) {
-    case BillingProductKey.BASE_PRODUCT:
-      return {
-        price: toUpdatePrices.baseProductPriceId,
-        quantity: toUpdatePrices.seats,
-      };
-    case BillingProductKey.RESOURCE_CREDIT:
-      return { price: toUpdatePrices.resourceCreditPriceId, quantity: 1 };
-    default:
-      return undefined;
+  if (isFullSeatProduct(productMetadata)) {
+    return {
+      price: toUpdatePrices.baseProductPriceId,
+      quantity: toUpdatePrices.seats,
+    };
   }
+
+  if (
+    isSuspendedSeatProduct(productMetadata) &&
+    isDefined(toUpdatePrices.suspendedSeatItem)
+  ) {
+    return {
+      price: toUpdatePrices.suspendedSeatItem.stripePriceId,
+      quantity: toUpdatePrices.suspendedSeatItem.quantity,
+    };
+  }
+
+  if (productMetadata?.productKey === BillingProductKey.RESOURCE_CREDIT) {
+    return { price: toUpdatePrices.resourceCreditPriceId, quantity: 1 };
+  }
+
+  return undefined;
 };

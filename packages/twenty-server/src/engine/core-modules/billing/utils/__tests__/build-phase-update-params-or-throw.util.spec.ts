@@ -1,15 +1,17 @@
 /* @license Enterprise */
 
 import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
+import { BillingSeatType } from 'src/engine/core-modules/billing/enums/billing-seat-type.enum';
+import { type BillingProductMetadata } from 'src/engine/core-modules/billing/types/billing-product-metadata.type';
 import { buildPhaseUpdateParamsOrThrow } from 'src/engine/core-modules/billing/utils/build-phase-update-params-or-throw.util';
 
 const BASE_PRICE_ID = 'price_base_month';
 const CREDIT_PRICE_ID = 'price_credit_month';
 const ADD_ON_PRICE_ID = 'price_add_on_month';
 
-const productKeyByPriceId = new Map([
-  [BASE_PRICE_ID, BillingProductKey.BASE_PRODUCT],
-  [CREDIT_PRICE_ID, BillingProductKey.RESOURCE_CREDIT],
+const productMetadataByPriceId = new Map([
+  [BASE_PRICE_ID, { productKey: BillingProductKey.BASE_PRODUCT }],
+  [CREDIT_PRICE_ID, { productKey: BillingProductKey.RESOURCE_CREDIT }],
 ]);
 
 const toUpdatePrices = {
@@ -36,7 +38,7 @@ describe('buildPhaseUpdateParamsOrThrow', () => {
         { price: CREDIT_PRICE_ID, quantity: 1 },
         { price: ADD_ON_PRICE_ID, quantity: 1 },
       ]),
-      productKeyByPriceId,
+      productMetadataByPriceId,
       toUpdatePrices,
       startDate: NEW_START,
       endDate: undefined,
@@ -58,10 +60,16 @@ describe('buildPhaseUpdateParamsOrThrow', () => {
         { price: CREDIT_PRICE_ID, quantity: 1 },
         { price: 'price_application_month', quantity: 4 },
       ]),
-      productKeyByPriceId: new Map([
-        ...productKeyByPriceId,
-        ['price_application_month', BillingProductKey.APPLICATION],
-        ['price_uninstalled_application_month', BillingProductKey.APPLICATION],
+      productMetadataByPriceId: new Map([
+        ...productMetadataByPriceId,
+        [
+          'price_application_month',
+          { productKey: BillingProductKey.APPLICATION },
+        ],
+        [
+          'price_uninstalled_application_month',
+          { productKey: BillingProductKey.APPLICATION },
+        ],
       ]),
       toUpdatePrices: {
         ...toUpdatePrices,
@@ -97,7 +105,7 @@ describe('buildPhaseUpdateParamsOrThrow', () => {
         { price: BASE_PRICE_ID, quantity: 3 },
         { price: CREDIT_PRICE_ID, quantity: 1 },
       ]),
-      productKeyByPriceId,
+      productMetadataByPriceId,
       toUpdatePrices,
       startDate: NEW_START,
       endDate: undefined,
@@ -113,7 +121,7 @@ describe('buildPhaseUpdateParamsOrThrow', () => {
         { price: CREDIT_PRICE_ID, quantity: 1 },
         { price: 'price_never_synced', quantity: 2 },
       ]),
-      productKeyByPriceId,
+      productMetadataByPriceId,
       toUpdatePrices,
       startDate: NEW_START,
       endDate: undefined,
@@ -132,8 +140,8 @@ describe('buildPhaseUpdateParamsOrThrow', () => {
           { price: BASE_PRICE_ID, quantity: 3 },
           { price: CREDIT_PRICE_ID, quantity: 1 },
         ]),
-        productKeyByPriceId: new Map([
-          [BASE_PRICE_ID, BillingProductKey.BASE_PRODUCT],
+        productMetadataByPriceId: new Map([
+          [BASE_PRICE_ID, { productKey: BillingProductKey.BASE_PRODUCT }],
         ]),
         toUpdatePrices,
         startDate: NEW_START,
@@ -142,11 +150,35 @@ describe('buildPhaseUpdateParamsOrThrow', () => {
     ).toThrow('Subscription schedule phase has no resource credit item');
   });
 
+  it('does not take suspended seats for the base product item', () => {
+    expect(() =>
+      buildPhaseUpdateParamsOrThrow({
+        currentPhase: buildPhase([
+          { price: 'price_suspended_month', quantity: 2 },
+          { price: CREDIT_PRICE_ID, quantity: 1 },
+        ]),
+        productMetadataByPriceId: new Map<string, BillingProductMetadata>([
+          ...productMetadataByPriceId,
+          [
+            'price_suspended_month',
+            {
+              productKey: BillingProductKey.BASE_PRODUCT,
+              seatType: BillingSeatType.SUSPENDED,
+            },
+          ],
+        ]),
+        toUpdatePrices,
+        startDate: NEW_START,
+        endDate: undefined,
+      }),
+    ).toThrow('Subscription schedule phase has no base product item');
+  });
+
   it('throws when the phase carries no base product item', () => {
     expect(() =>
       buildPhaseUpdateParamsOrThrow({
         currentPhase: buildPhase([{ price: CREDIT_PRICE_ID, quantity: 1 }]),
-        productKeyByPriceId,
+        productMetadataByPriceId,
         toUpdatePrices,
         startDate: NEW_START,
         endDate: undefined,
@@ -161,7 +193,7 @@ describe('buildPhaseUpdateParamsOrThrow', () => {
           { price: BASE_PRICE_ID, quantity: 3 },
           { price: CREDIT_PRICE_ID, quantity: 1 },
         ]),
-        productKeyByPriceId: new Map(),
+        productMetadataByPriceId: new Map(),
         toUpdatePrices,
         startDate: NEW_START,
         endDate: undefined,
@@ -177,7 +209,7 @@ describe('buildPhaseUpdateParamsOrThrow', () => {
 
     const withoutEndDate = buildPhaseUpdateParamsOrThrow({
       currentPhase,
-      productKeyByPriceId,
+      productMetadataByPriceId,
       toUpdatePrices,
       startDate: NEW_START,
       endDate: undefined,
@@ -185,7 +217,7 @@ describe('buildPhaseUpdateParamsOrThrow', () => {
 
     const withEndDate = buildPhaseUpdateParamsOrThrow({
       currentPhase,
-      productKeyByPriceId,
+      productMetadataByPriceId,
       toUpdatePrices,
       startDate: NEW_START,
       endDate: 1_800_000_000,

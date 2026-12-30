@@ -11,9 +11,9 @@ const PENDING_ONLY_PRICE_ID = 'price_pending_only_month';
 
 const PERIOD_END = 1_800_000_000;
 
-const productKeyByPriceId = new Map([
-  [BASE_PRICE_ID, BillingProductKey.BASE_PRODUCT],
-  [CREDIT_PRICE_ID, BillingProductKey.RESOURCE_CREDIT],
+const productMetadataByPriceId = new Map([
+  [BASE_PRICE_ID, { productKey: BillingProductKey.BASE_PRODUCT }],
+  [CREDIT_PRICE_ID, { productKey: BillingProductKey.RESOURCE_CREDIT }],
 ]);
 
 const toUpdateNextPrices = {
@@ -54,7 +54,7 @@ describe('buildSchedulePhasesUpdate', () => {
     const { toUpdateNextPhase } = buildSchedulePhasesUpdate({
       currentPhase,
       nextPhase,
-      productKeyByPriceId,
+      productMetadataByPriceId,
       toUpdateCurrentPrices: undefined,
       toUpdateNextPrices,
       subscriptionCurrentPeriodEnd: PERIOD_END,
@@ -86,7 +86,7 @@ describe('buildSchedulePhasesUpdate', () => {
         1_700_000_000,
       ),
       nextPhase,
-      productKeyByPriceId,
+      productMetadataByPriceId,
       toUpdateCurrentPrices: undefined,
       toUpdateNextPrices,
       subscriptionCurrentPeriodEnd: PERIOD_END,
@@ -102,7 +102,7 @@ describe('buildSchedulePhasesUpdate', () => {
     const { toUpdateNextPhase } = buildSchedulePhasesUpdate({
       currentPhase,
       nextPhase: undefined,
-      productKeyByPriceId,
+      productMetadataByPriceId,
       toUpdateCurrentPrices: undefined,
       toUpdateNextPrices,
       subscriptionCurrentPeriodEnd: PERIOD_END,
@@ -119,7 +119,7 @@ describe('buildSchedulePhasesUpdate', () => {
     const { toUpdateCurrentPhase } = buildSchedulePhasesUpdate({
       currentPhase,
       nextPhase: undefined,
-      productKeyByPriceId,
+      productMetadataByPriceId,
       toUpdateCurrentPrices: undefined,
       toUpdateNextPrices,
       subscriptionCurrentPeriodEnd: PERIOD_END,

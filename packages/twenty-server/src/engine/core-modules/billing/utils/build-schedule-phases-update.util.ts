@@ -4,21 +4,24 @@ import { isDefined } from 'twenty-shared/utils';
 
 import type Stripe from 'stripe';
 
-import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
+import { type BillingProductMetadata } from 'src/engine/core-modules/billing/types/billing-product-metadata.type';
 import { type SubscriptionStripePrices } from 'src/engine/core-modules/billing/types/subscription-stripe-prices.type';
 import { buildPhaseUpdateParamsOrThrow } from 'src/engine/core-modules/billing/utils/build-phase-update-params-or-throw.util';
 
 export const buildSchedulePhasesUpdate = ({
   currentPhase,
   nextPhase,
-  productKeyByPriceId,
+  productMetadataByPriceId,
   toUpdateCurrentPrices,
   toUpdateNextPrices,
   subscriptionCurrentPeriodEnd,
 }: {
   currentPhase: Stripe.SubscriptionScheduleUpdateParams.Phase;
   nextPhase: Stripe.SubscriptionScheduleUpdateParams.Phase | undefined;
-  productKeyByPriceId: Map<string, BillingProductKey>;
+  productMetadataByPriceId: Map<
+    string,
+    Pick<BillingProductMetadata, 'productKey' | 'seatType'>
+  >;
   toUpdateCurrentPrices: SubscriptionStripePrices | undefined;
   toUpdateNextPrices: SubscriptionStripePrices;
   subscriptionCurrentPeriodEnd: number;
@@ -29,7 +32,7 @@ export const buildSchedulePhasesUpdate = ({
   toUpdateCurrentPhase: isDefined(toUpdateCurrentPrices)
     ? buildPhaseUpdateParamsOrThrow({
         currentPhase,
-        productKeyByPriceId,
+        productMetadataByPriceId,
         toUpdatePrices: toUpdateCurrentPrices,
         endDate: subscriptionCurrentPeriodEnd,
         startDate: currentPhase.start_date,
@@ -37,7 +40,7 @@ export const buildSchedulePhasesUpdate = ({
     : { ...currentPhase, end_date: subscriptionCurrentPeriodEnd },
   toUpdateNextPhase: buildPhaseUpdateParamsOrThrow({
     currentPhase: nextPhase ?? currentPhase,
-    productKeyByPriceId,
+    productMetadataByPriceId,
     toUpdatePrices: toUpdateNextPrices,
     startDate: subscriptionCurrentPeriodEnd,
     endDate: undefined,

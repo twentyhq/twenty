@@ -1,7 +1,15 @@
-import { BillingProductKey } from '~/generated-metadata/graphql';
+import {
+  BillingProductKey,
+  BillingSeatType,
+} from '~/generated-metadata/graphql';
 
 type BaseProductSubscriptionItem = {
-  billingProduct: { metadata: { productKey: BillingProductKey } };
+  billingProduct: {
+    metadata: {
+      productKey: BillingProductKey;
+      seatType?: BillingSeatType | null;
+    };
+  };
 };
 
 export const findBaseProductSubscriptionItem = <
@@ -10,7 +18,7 @@ export const findBaseProductSubscriptionItem = <
   billingSubscriptionItems: TItem[] | null | undefined,
 ): TItem | undefined =>
   billingSubscriptionItems?.find(
-    (billingSubscriptionItem) =>
-      billingSubscriptionItem.billingProduct.metadata.productKey ===
-      BillingProductKey.BASE_PRODUCT,
+    ({ billingProduct: { metadata } }) =>
+      metadata.productKey === BillingProductKey.BASE_PRODUCT &&
+      metadata.seatType !== BillingSeatType.SUSPENDED,
   );

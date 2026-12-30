@@ -1351,6 +1351,7 @@ type BillingProductMetadata {
   isLegacy: String
   planKey: BillingPlanKey
   productKey: BillingProductKey!
+  seatType: BillingSeatType
 }
 
 type BillingResourceCreditUsage {
@@ -1365,6 +1366,12 @@ type BillingResourceCreditUsage {
   workspaceCreditsSeats: Int!
   workspaceCreditsTotalGranted: Float!
   workspaceCreditsUsed: Float!
+}
+
+"""The different kinds of seats a base product can bill"""
+enum BillingSeatType {
+  FULL
+  SUSPENDED
 }
 
 type BillingSession {

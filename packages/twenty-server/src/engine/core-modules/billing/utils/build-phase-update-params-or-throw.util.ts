@@ -10,33 +10,38 @@ import {
   BillingExceptionCode,
 } from 'src/engine/core-modules/billing/billing.exception';
 import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
+import { type BillingProductMetadata } from 'src/engine/core-modules/billing/types/billing-product-metadata.type';
 import { type SubscriptionStripePrices } from 'src/engine/core-modules/billing/types/subscription-stripe-prices.type';
+import { isFullSeatProduct } from 'src/engine/core-modules/billing/utils/is-full-seat-product.util';
 import { resolveManagedItemPrice } from 'src/engine/core-modules/billing/utils/resolve-managed-item-price.util';
 
 export const buildPhaseUpdateParamsOrThrow = ({
   currentPhase,
-  productKeyByPriceId,
+  productMetadataByPriceId,
   toUpdatePrices,
   startDate,
   endDate,
 }: {
   currentPhase: Stripe.SubscriptionScheduleUpdateParams.Phase;
-  productKeyByPriceId: Map<string, BillingProductKey>;
+  productMetadataByPriceId: Map<
+    string,
+    Pick<BillingProductMetadata, 'productKey' | 'seatType'>
+  >;
   toUpdatePrices: SubscriptionStripePrices;
   startDate: Stripe.SubscriptionScheduleUpdateParams.Phase['start_date'];
   endDate: number | undefined;
 }): Stripe.SubscriptionScheduleUpdateParams.Phase => {
   const currentItems = currentPhase.items ?? [];
 
-  const getProductKey = (price: string | undefined) =>
-    isDefined(price) ? productKeyByPriceId.get(price) : undefined;
+  const getProductMetadata = (price: string | undefined) =>
+    isDefined(price) ? productMetadataByPriceId.get(price) : undefined;
 
-  const resolvedProductKeys = currentItems.map(({ price }) =>
-    getProductKey(price),
+  const resolvedProductMetadata = currentItems.map(({ price }) =>
+    getProductMetadata(price),
   );
 
-  const assertPhaseHolds = (productKey: BillingProductKey, label: string) => {
-    if (resolvedProductKeys.includes(productKey)) {
+  const assertPhaseHolds = (isHeld: boolean, label: string) => {
+    if (isHeld) {
       return;
     }
 
@@ -49,8 +54,16 @@ export const buildPhaseUpdateParamsOrThrow = ({
     );
   };
 
-  assertPhaseHolds(BillingProductKey.BASE_PRODUCT, 'base product');
-  assertPhaseHolds(BillingProductKey.RESOURCE_CREDIT, 'resource credit');
+  assertPhaseHolds(
+    resolvedProductMetadata.some(isFullSeatProduct),
+    'base product',
+  );
+  assertPhaseHolds(
+    resolvedProductMetadata.some(
+      (metadata) => metadata?.productKey === BillingProductKey.RESOURCE_CREDIT,
+    ),
+    'resource credit',
+  );
 
   return {
     start_date: startDate,
@@ -58,13 +71,16 @@ export const buildPhaseUpdateParamsOrThrow = ({
     proration_behavior: 'none',
     items: [
       ...currentItems.flatMap((item, index) => {
-        if (resolvedProductKeys[index] === BillingProductKey.APPLICATION) {
+        if (
+          resolvedProductMetadata[index]?.productKey ===
+          BillingProductKey.APPLICATION
+        ) {
           return [];
         }
 
         return [
           resolveManagedItemPrice({
-            productKey: resolvedProductKeys[index],
+            productMetadata: resolvedProductMetadata[index],
             toUpdatePrices,
           }) ?? item,
         ];

@@ -1,6 +1,7 @@
 /* @license Enterprise */
 
 import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
+import { BillingSeatType } from 'src/engine/core-modules/billing/enums/billing-seat-type.enum';
 import { resolveManagedItemPrice } from 'src/engine/core-modules/billing/utils/resolve-managed-item-price.util';
 
 const toUpdatePrices = {
@@ -14,7 +15,7 @@ describe('resolveManagedItemPrice', () => {
   it('prices the base product at the seat count', () => {
     expect(
       resolveManagedItemPrice({
-        productKey: BillingProductKey.BASE_PRODUCT,
+        productMetadata: { productKey: BillingProductKey.BASE_PRODUCT },
         toUpdatePrices,
       }),
     ).toEqual({ price: 'price_base_year', quantity: 7 });
@@ -23,15 +24,33 @@ describe('resolveManagedItemPrice', () => {
   it('prices the resource credit at a single unit', () => {
     expect(
       resolveManagedItemPrice({
-        productKey: BillingProductKey.RESOURCE_CREDIT,
+        productMetadata: { productKey: BillingProductKey.RESOURCE_CREDIT },
         toUpdatePrices,
       }),
     ).toEqual({ price: 'price_credit_year', quantity: 1 });
   });
 
+  it('prices suspended seats at their own price and quantity', () => {
+    expect(
+      resolveManagedItemPrice({
+        productMetadata: {
+          productKey: BillingProductKey.BASE_PRODUCT,
+          seatType: BillingSeatType.SUSPENDED,
+        },
+        toUpdatePrices: {
+          ...toUpdatePrices,
+          suspendedSeatItem: {
+            stripePriceId: 'price_suspended_year',
+            quantity: 2,
+          },
+        },
+      }),
+    ).toEqual({ price: 'price_suspended_year', quantity: 2 });
+  });
+
   it('leaves an unresolved product key unmanaged', () => {
     expect(
-      resolveManagedItemPrice({ productKey: undefined, toUpdatePrices }),
+      resolveManagedItemPrice({ productMetadata: undefined, toUpdatePrices }),
     ).toBeUndefined();
   });
 });
