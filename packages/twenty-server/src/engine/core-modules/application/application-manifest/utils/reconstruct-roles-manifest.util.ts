@@ -28,6 +28,7 @@ import { getUnresolvableReferenceReason } from 'src/engine/core-modules/applicat
 import { reconstructLegacyRowLevelPermissionPredicatesManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-legacy-row-level-permission-predicates-manifest.util';
 import { sortFlatEntitiesByUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/sort-flat-entities-by-universal-identifier.util';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
+import { isRolePermissionFlagOnOneItem } from 'src/engine/metadata-modules/role-permission-flag/utils/is-role-permission-flag-on-one-item.util';
 import { type UniversalFlatFieldPermission } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-permission.type';
 import { type UniversalFlatObjectPermission } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-object-permission.type';
 import { type UniversalFlatRoleApplication } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role-application.type';
@@ -216,16 +217,18 @@ export const reconstructRolesManifest = ({
       decideRoleChild({
         metadataName: 'rolePermissionFlag',
         flatEntity: flatRolePermissionFlag,
-        unsupportedReason: getUnresolvableReferenceReason({
-          metadataName: 'rolePermissionFlag',
-          referenceMetadataName: 'permissionFlag',
-          referenceUniversalIdentifier:
-            flatRolePermissionFlag.permissionFlagUniversalIdentifier,
-          applicationAllFlatEntityMaps,
-          allFlatEntityMaps,
-          resolvableReferenceUniversalIdentifiers:
-            exportedPermissionFlagUniversalIdentifiers,
-        }),
+        unsupportedReason: isRolePermissionFlagOnOneItem(flatRolePermissionFlag)
+          ? 'Permissions limited to one item are not exported'
+          : getUnresolvableReferenceReason({
+              metadataName: 'rolePermissionFlag',
+              referenceMetadataName: 'permissionFlag',
+              referenceUniversalIdentifier:
+                flatRolePermissionFlag.permissionFlagUniversalIdentifier,
+              applicationAllFlatEntityMaps,
+              allFlatEntityMaps,
+              resolvableReferenceUniversalIdentifiers:
+                exportedPermissionFlagUniversalIdentifiers,
+            }),
       }) === 'nested'
     ) {
       childrenOf(

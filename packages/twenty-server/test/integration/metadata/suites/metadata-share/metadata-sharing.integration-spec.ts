@@ -12,16 +12,21 @@ import { shareWorkflow } from 'test/integration/metadata/suites/metadata-share/u
 import { shareWorkflowWithMember } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow-with-member.util';
 import { unshareWorkflow } from 'test/integration/metadata/suites/metadata-share/utils/unshare-workflow.util';
 import { unshareWorkflowWithMember } from 'test/integration/metadata/suites/metadata-share/utils/unshare-workflow-with-member.util';
+import { upsertPermissionFlags } from 'test/integration/metadata/suites/role-permission-flag/utils/upsert-permission-flags.util';
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
 import { createRoleWithPermissionFlags } from 'test/integration/metadata/suites/role/utils/create-role-with-permission-flags.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
+import { PermissionFlagType } from 'twenty-shared/constants';
 import { FeatureFlagKey, RecordSharePrincipalType } from 'twenty-shared/types';
+
+import { MetadataShareAccessLevel } from 'src/engine/permissions/metadata-share/enums/metadata-share-access-level.enum';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 const JONY_SHARE = {
   principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
   principalId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+  accessLevel: MetadataShareAccessLevel.EDITOR,
 };
 
 const setMetadataSharingEnabled = (value: boolean) =>
@@ -122,6 +127,36 @@ describe('Metadata sharing', () => {
     expect(sharing.body.data.metadataSharing.shares).toEqual([JONY_SHARE]);
   });
 
+  it.each([
+    {
+      from: MetadataShareAccessLevel.VIEWER,
+      to: MetadataShareAccessLevel.EDITOR,
+    },
+    {
+      from: MetadataShareAccessLevel.EDITOR,
+      to: MetadataShareAccessLevel.RUNNER,
+    },
+  ])(
+    'lets the creator move a share from $from to $to',
+    async ({ from, to }) => {
+      const share = (accessLevel: MetadataShareAccessLevel) =>
+        shareWorkflowWithMember({
+          coreWorkflowId: privateWorkflowId,
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+          accessLevel,
+        });
+
+      await share(from);
+
+      const response = await share(to);
+
+      expect(response.body.errors).toBeUndefined();
+      expect(response.body.data.setMetadataShare.shares).toEqual([
+        { ...JONY_SHARE, accessLevel: to },
+      ]);
+    },
+  );
+
   it('lets the creator remove a share', async () => {
     await shareWorkflowWithMember({
       coreWorkflowId: privateWorkflowId,
@@ -141,6 +176,7 @@ describe('Metadata sharing', () => {
     const roleShare = {
       principalType: RecordSharePrincipalType.ROLE,
       principalId: memberRoleId,
+      accessLevel: MetadataShareAccessLevel.EDITOR,
     };
 
     await shareWorkflowWithMember({
@@ -167,6 +203,28 @@ describe('Metadata sharing', () => {
     expect(unshareResponse.body.errors).toBeUndefined();
     expect(unshareResponse.body.data.removeMetadataShare.shares).toEqual([
       JONY_SHARE,
+    ]);
+  });
+
+  it('keeps the share of a role whose permissions are saved', async () => {
+    await shareWorkflow({
+      coreWorkflowId: privateWorkflowId,
+      roleId: memberRoleId,
+    });
+    await upsertPermissionFlags({
+      input: {
+        roleId: memberRoleId,
+        permissionFlagKeys: [PermissionFlagType.VIEWS],
+      },
+      expectToFail: false,
+    });
+
+    const response = await findWorkflowSharing({
+      coreWorkflowId: privateWorkflowId,
+    });
+
+    expect(response.body.data.metadataSharing.shares).toEqual([
+      expect.objectContaining({ principalId: memberRoleId }),
     ]);
   });
 

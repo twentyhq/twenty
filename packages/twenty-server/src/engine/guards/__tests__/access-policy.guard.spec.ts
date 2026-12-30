@@ -35,6 +35,8 @@ import {
   PermissionsException,
   PermissionsExceptionCode,
 } from 'src/engine/permissions/permissions.exception';
+import { ItemAccessService } from 'src/engine/permissions/metadata-permissions/services/item-access.service';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
@@ -378,10 +380,17 @@ const buildHttpContext = (request: unknown): ExecutionContext =>
   buildExecutionContextMock({ request });
 
 const buildAccessPolicyService = (
-  settingPermissionsService = {} as SettingPermissionsService,
+  itemAccessService = {} as ItemAccessService,
   featureFlagService = {} as FeatureFlagService,
 ): AccessPolicyService =>
-  new AccessPolicyService(settingPermissionsService, featureFlagService);
+  new AccessPolicyService(itemAccessService, featureFlagService);
+
+const NOTHING_SHARED_PROVIDER = {
+  provide: MetadataVisibilityService,
+  useValue: {
+    findUniversalIdentifiersSharedWithCaller: async () => new Set(),
+  },
+};
 
 const buildAccessPolicyServiceWithMocks = async ({
   settingPermissionsService,
@@ -393,9 +402,14 @@ const buildAccessPolicyServiceWithMocks = async ({
   const module = await Test.createTestingModule({
     providers: [
       AccessPolicyService,
+      ItemAccessService,
+      NOTHING_SHARED_PROVIDER,
       {
         provide: SettingPermissionsService,
-        useValue: settingPermissionsService,
+        useValue: {
+          isPermissionFlagWithinLimits: async () => true,
+          ...settingPermissionsService,
+        },
       },
       { provide: FeatureFlagService, useValue: featureFlagService },
     ],
@@ -1175,6 +1189,8 @@ describe('AccessPolicyGuard', () => {
 
       const module = await Test.createTestingModule({
         providers: [
+          ItemAccessService,
+          NOTHING_SHARED_PROVIDER,
           SettingPermissionsService,
           PrincipalPermissionsReadService,
           ApplicationGrantRoleLookupService,
@@ -1194,7 +1210,7 @@ describe('AccessPolicyGuard', () => {
       }).compile();
 
       accessPolicyService = buildAccessPolicyService(
-        module.get(SettingPermissionsService),
+        module.get(ItemAccessService),
       );
     });
 

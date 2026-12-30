@@ -14,6 +14,7 @@ import { WorkflowVersionValidationGraphqlApiExceptionFilter } from 'src/engine/c
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
+import { WorkflowRunWorkspaceService } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run.workspace-service';
 import { WorkflowRunnerWorkspaceService } from 'src/modules/workflow/workflow-runner/workspace-services/workflow-runner.workspace-service';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 
@@ -46,6 +47,7 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 export class WorkflowTriggerResolver {
   constructor(
     private readonly workflowRunnerWorkspaceService: WorkflowRunnerWorkspaceService,
+    private readonly workflowRunWorkspaceService: WorkflowRunWorkspaceService,
   ) {}
 
   @Mutation(() => WorkflowRunDTO)
@@ -54,6 +56,10 @@ export class WorkflowTriggerResolver {
     @Args('workflowRunId', { type: () => UUIDScalarType })
     workflowRunId: string,
   ) {
+    await this.workflowRunWorkspaceService.assertWorkflowRunIsReadableByRequesterOrThrow(
+      { workflowRunId },
+    );
+
     return this.workflowRunnerWorkspaceService.stopWorkflowRun(
       workspace.id,
       workflowRunId,
@@ -66,6 +72,10 @@ export class WorkflowTriggerResolver {
     @Args('workflowRunId', { type: () => UUIDScalarType })
     workflowRunId: string,
   ) {
+    await this.workflowRunWorkspaceService.assertWorkflowRunIsReadableByRequesterOrThrow(
+      { workflowRunId },
+    );
+
     return this.workflowRunnerWorkspaceService.retryWorkflowRun(
       workspace.id,
       workflowRunId,

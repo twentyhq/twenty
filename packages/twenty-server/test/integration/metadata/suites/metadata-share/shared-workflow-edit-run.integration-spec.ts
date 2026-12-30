@@ -12,6 +12,7 @@ import {
   updateCoreWorkflow,
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
 import { createManualCoreWorkflowDraft } from 'test/integration/graphql/suites/workflow/utils/create-manual-core-workflow-draft.util';
+import { findCoreWorkflowById } from 'test/integration/graphql/suites/workflow/utils/find-core-workflow-by-id.util';
 import { updateCoreWorkflowIsPrivate } from 'test/integration/graphql/suites/workflow/utils/update-core-workflow-is-private.util';
 import { arrangeMemberWithPermissionFlags } from 'test/integration/graphql/utils/arrange-member-with-permission-flags.util';
 import { findCommandMenuItems } from 'test/integration/metadata/suites/command-menu-item/utils/find-command-menu-items.util';
@@ -20,10 +21,11 @@ import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { FeatureFlagKey } from 'twenty-shared/types';
 
+import { MetadataShareAccessLevel } from 'src/engine/permissions/metadata-share/enums/metadata-share-access-level.enum';
 import { PermissionsExceptionMessage } from 'src/engine/permissions/permissions.exception';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
-const PRIVATE_WORKFLOW_REFUSAL = "'workflow.read' is not permitted";
+const NOT_READABLE_REFUSAL = "'workflow.read' is not permitted";
 
 type SharedWorkflow = {
   coreWorkflowId: string;
@@ -164,31 +166,59 @@ describe('Editing and running a private workflow shared with a member', () => {
 
       try {
         await expect(renameAsGrantee(workflow.coreWorkflowId)).rejects.toThrow(
-          PRIVATE_WORKFLOW_REFUSAL,
+          NOT_READABLE_REFUSAL,
         );
         await expect(
           runCoreWorkflowVersion({
             coreWorkflowVersionId: workflow.coreWorkflowVersionId,
             token: granteeToken,
           }),
-        ).rejects.toThrow(PRIVATE_WORKFLOW_REFUSAL);
+        ).rejects.toThrow(NOT_READABLE_REFUSAL);
         await expect(
           testWorkflowCodeStep({
             coreWorkflowVersionId: workflow.coreWorkflowVersionId,
             code: 'export const main = async () => ({});',
             token: granteeToken,
           }),
-        ).rejects.toThrow(PRIVATE_WORKFLOW_REFUSAL);
+        ).rejects.toThrow(NOT_READABLE_REFUSAL);
       } finally {
         await setMetadataSharingEnabled(true);
       }
     });
   });
 
-  describe('when the grantee cannot manage workflows', () => {
+  describe('when the grantee role gives no workflow access', () => {
     let granteeToken: string;
     let cleanupGrantee: () => Promise<void>;
     let workflow: SharedWorkflow;
+
+    const shareAs = (accessLevel: MetadataShareAccessLevel) =>
+      shareWorkflowWithMember({
+        coreWorkflowId: workflow.coreWorkflowId,
+        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+        accessLevel,
+      });
+
+    const findAsGrantee = () =>
+      findCoreWorkflowById({
+        input: { coreWorkflowId: workflow.coreWorkflowId },
+        token: granteeToken,
+      });
+
+    const runAsGrantee = () =>
+      runCoreWorkflowVersion({
+        coreWorkflowVersionId: workflow.coreWorkflowVersionId,
+        token: granteeToken,
+      });
+
+    const renameAsGrantee = () =>
+      updateCoreWorkflow({
+        input: {
+          coreWorkflowId: workflow.coreWorkflowId,
+          name: `Renamed by grantee ${randomUUID()}`,
+        },
+        token: granteeToken,
+      });
 
     beforeAll(async () => {
       ({ token: granteeToken, cleanup: cleanupGrantee } =
@@ -202,19 +232,67 @@ describe('Editing and running a private workflow shared with a member', () => {
       await cleanupGrantee();
     });
 
-    it('does not list its manual trigger in the grantee command menu', async () => {
+    it('lets a viewer open it, not run or edit it', async () => {
+      await shareAs(MetadataShareAccessLevel.VIEWER);
+
+      const { data } = await findAsGrantee();
+
+      expect(data.coreWorkflowById?.id).toBe(workflow.coreWorkflowId);
       expect(
         await listCommandMenuCoreWorkflowVersionIds(granteeToken),
       ).not.toContain(workflow.coreWorkflowVersionId);
+      await expect(runAsGrantee()).rejects.toThrow(
+        PermissionsExceptionMessage.PERMISSION_DENIED,
+      );
+      await expect(renameAsGrantee()).rejects.toThrow(
+        PermissionsExceptionMessage.PERMISSION_DENIED,
+      );
     });
 
-    it('does not let the grantee run it', async () => {
+    it('lets a runner run it from the command menu, not edit it', async () => {
+      await shareAs(MetadataShareAccessLevel.RUNNER);
+
+      expect(
+        await listCommandMenuCoreWorkflowVersionIds(granteeToken),
+      ).toContain(workflow.coreWorkflowVersionId);
+      await expect(runAsGrantee()).resolves.toEqual(expect.any(String));
+      await expect(renameAsGrantee()).rejects.toThrow(
+        PermissionsExceptionMessage.PERMISSION_DENIED,
+      );
+    });
+
+    it('lets an editor edit it, not delete it', async () => {
+      await shareAs(MetadataShareAccessLevel.EDITOR);
+
+      await expect(renameAsGrantee()).resolves.toBeDefined();
       await expect(
-        runCoreWorkflowVersion({
-          coreWorkflowVersionId: workflow.coreWorkflowVersionId,
+        deleteCoreWorkflows({
+          coreWorkflowIds: [workflow.coreWorkflowId],
           token: granteeToken,
         }),
       ).rejects.toThrow(PermissionsExceptionMessage.PERMISSION_DENIED);
+    });
+
+    it('does not open other workflows to the grantee', async () => {
+      const otherWorkflow = await createManualCoreWorkflowDraft({
+        name: `Not shared ${randomUUID()}`,
+      });
+
+      try {
+        await expect(
+          updateCoreWorkflow({
+            input: {
+              coreWorkflowId: otherWorkflow.coreWorkflowId,
+              name: 'Renamed',
+            },
+            token: granteeToken,
+          }),
+        ).rejects.toThrow(NOT_READABLE_REFUSAL);
+      } finally {
+        await deleteCoreWorkflows({
+          coreWorkflowIds: [otherWorkflow.coreWorkflowId],
+        });
+      }
     });
   });
 });

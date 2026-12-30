@@ -25,7 +25,6 @@ import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scope
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { ItemAccessService } from 'src/engine/permissions/metadata-permissions/services/item-access.service';
 import { type VisibilityCandidate } from 'src/engine/permissions/metadata-permissions/types/visibility-candidate.type';
-import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import {
   WorkflowQueryValidationException,
   WorkflowQueryValidationExceptionCode,
@@ -43,7 +42,6 @@ export class CoreWorkflowAccessService {
     private readonly coreWorkflowVersionRepository: WorkspaceScopedRepository<WorkflowVersionEntity>,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly itemAccessService: ItemAccessService,
-    private readonly settingPermissionsService: SettingPermissionsService,
   ) {}
 
   async filterFlatWorkflowsVisibleToCaller({
@@ -510,7 +508,7 @@ export class CoreWorkflowAccessService {
       applicationId !== twentyStandardFlatApplication.id;
   }
 
-  // Endpoints ask the role for the action before looking at the item, so a private item needs both
+  // Endpoints refuse an action the caller holds on no item, even to the owner of a private one
   private async buildIsAllowedToCaller({
     workspaceId,
     permissionFlag,
@@ -520,9 +518,9 @@ export class CoreWorkflowAccessService {
     permissionFlag: CoreWorkflowPermissionFlag;
     authContext?: WorkspaceAuthContext;
   }): Promise<(coreWorkflow: VisibilityCandidate) => boolean> {
-    const [isGrantedByRole, isReadableByCaller, isPermittedToCaller] =
+    const [isHeldOnAnyItem, isReadableByCaller, isPermittedToCaller] =
       await Promise.all([
-        this.settingPermissionsService.hasPermissionFlag({
+        this.itemAccessService.hasPermissionFlagOnAnyItem({
           authContext,
           permissionFlag,
         }),
@@ -541,7 +539,7 @@ export class CoreWorkflowAccessService {
       ]);
 
     return (coreWorkflow) =>
-      isGrantedByRole &&
+      isHeldOnAnyItem &&
       isReadableByCaller(coreWorkflow) &&
       isPermittedToCaller(coreWorkflow);
   }

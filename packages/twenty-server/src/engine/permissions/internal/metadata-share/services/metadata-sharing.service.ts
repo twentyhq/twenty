@@ -3,31 +3,40 @@
 import { Injectable } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
+import { getRolePermissionFlagUniversalIdentifier } from 'twenty-shared/application';
 import { RecordSharePrincipalType } from 'twenty-shared/types';
 import { assertUnreachable, isDefined } from 'twenty-shared/utils';
+import { v7 } from 'uuid';
 
+import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { NotFoundError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
-import { MetadataShareEntity } from 'src/engine/core-modules/metadata-share/metadata-share.entity';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { type PrivatableEntity } from 'src/engine/permissions/metadata-permissions/types/privatable-entity.type';
+import { type FlatRolePermissionFlag } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag.type';
+import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
+import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
+import { ChannelVisibilityRuleSyncService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync.service';
 import {
-  type ShareableMetadataInput,
   type MetadataSharingDTO,
+  type ShareableMetadataInput,
 } from 'src/engine/permissions/internal/metadata-share/dtos/metadata-sharing.dto';
-import { ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
-import { resolveMetadataSharePrincipal } from 'src/engine/permissions/internal/metadata-share/utils/resolve-metadata-share-principal.util';
+import { buildMetadataShares } from 'src/engine/permissions/internal/metadata-share/utils/build-metadata-shares.util';
+import { getMetadataSharePermissionFlagUniversalIdentifiers } from 'src/engine/permissions/internal/metadata-share/utils/get-metadata-share-permission-flag-universal-identifiers.util';
 import { type RecordSharePrincipalInput } from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
 import { assertRecordSharePrincipalExistsOrThrow } from 'src/engine/permissions/internal/record-share/utils/assert-record-share-principal-exists-or-throw.util';
 import { resolveRecordSharePrincipalOrThrow } from 'src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util';
 import { resolveRecordSharePrincipalUserWorkspaceId } from 'src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-user-workspace-id.util';
+import { type MetadataShareAccessLevel } from 'src/engine/permissions/metadata-share/enums/metadata-share-access-level.enum';
+import { ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
+import { findPrincipalBaseAccessFlatRole } from 'src/engine/permissions/principal-base-access-role/utils/find-principal-base-access-flat-role.util';
 import {
   RecordShareException,
   RecordShareExceptionCode,
 } from 'src/engine/permissions/record-share/record-share.exception';
-import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
-import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
+import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
+import { type UniversalFlatRolePermissionFlag } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role-permission-flag.type';
 
 type MetadataSharingArgs = {
   metadata: ShareableMetadataInput;
@@ -38,16 +47,13 @@ type MetadataShareArgs = MetadataSharingArgs & {
   principal: RecordSharePrincipalInput;
 };
 
-type SharedWithIds =
-  | { sharedWithUserWorkspaceId: string }
-  | { sharedWithRoleId: string };
-
 @Injectable()
 export class MetadataSharingService {
   constructor(
-    @InjectWorkspaceScopedRepository(MetadataShareEntity)
-    private readonly metadataShareRepository: WorkspaceScopedRepository<MetadataShareEntity>,
+    private readonly applicationService: ApplicationService,
+    private readonly channelVisibilityRuleSyncService: ChannelVisibilityRuleSyncService,
     private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
   ) {}
 
   async findMetadataSharing({
@@ -66,14 +72,17 @@ export class MetadataSharingService {
     metadata,
     authContext,
     principal,
-  }: MetadataShareArgs): Promise<MetadataSharingDTO> {
+    accessLevel,
+  }: MetadataShareArgs & {
+    accessLevel: MetadataShareAccessLevel;
+  }): Promise<MetadataSharingDTO> {
     const workspaceId = authContext.workspace.id;
-    const manageableMetadata = await this.findManageableMetadataOrThrow({
+    const flatMetadata = await this.findManageableMetadataOrThrow({
       metadata,
       authContext,
     });
 
-    if (!manageableMetadata.isPrivate) {
+    if (!flatMetadata.isPrivate) {
       throw new RecordShareException(
         `${metadata.metadataName} ${metadata.metadataId} is not private`,
         RecordShareExceptionCode.INVALID_SHARE_WITH,
@@ -81,41 +90,21 @@ export class MetadataSharingService {
       );
     }
 
-    const sharedWithIds = await this.resolveSharedWithIdsOrThrow({
-      principal,
+    const flatRole =
+      (await this.findSharedFlatRole({ principal, authContext })) ??
+      (await this.createSharedFlatRoleOrThrow({ principal, authContext }));
+
+    await this.replacePermissionFlagsOnMetadata({
+      metadata,
+      flatMetadata,
+      flatRole,
       workspaceId,
+      permissionFlagUniversalIdentifiers:
+        getMetadataSharePermissionFlagUniversalIdentifiers({
+          metadataName: metadata.metadataName,
+          accessLevel,
+        }),
     });
-
-    await this.assertCanBeSharedWithOrThrow({
-      sharedWithIds,
-      authContext,
-    });
-
-    await this.metadataShareRepository.upsert(
-      workspaceId,
-      {
-        metadataName: metadata.metadataName,
-        metadataId: metadata.metadataId,
-        ...sharedWithIds,
-        applicationId: authContext.workspace.workspaceCustomApplicationId,
-        createdByUserWorkspaceId: authContext.userWorkspaceId,
-      },
-      {
-        conflictPaths: [
-          'workspaceId',
-          'metadataName',
-          'metadataId',
-          'sharedWithRoleId' in sharedWithIds
-            ? 'sharedWithRoleId'
-            : 'sharedWithUserWorkspaceId',
-        ],
-        skipUpdateIfNoValuesChanged: true,
-      },
-    );
-
-    await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
-      'flatMetadataShareMaps',
-    ]);
 
     return this.findSharesOfMetadata({ metadata, workspaceId });
   }
@@ -126,23 +115,21 @@ export class MetadataSharingService {
     principal,
   }: MetadataShareArgs): Promise<MetadataSharingDTO> {
     const workspaceId = authContext.workspace.id;
-
-    await this.findManageableMetadataOrThrow({ metadata, authContext });
-
-    const sharedWithIds = await this.resolveSharedWithIdsOrThrow({
-      principal,
-      workspaceId,
+    const flatMetadata = await this.findManageableMetadataOrThrow({
+      metadata,
+      authContext,
     });
+    const flatRole = await this.findSharedFlatRole({ principal, authContext });
 
-    await this.metadataShareRepository.delete(workspaceId, {
-      metadataName: metadata.metadataName,
-      metadataId: metadata.metadataId,
-      ...sharedWithIds,
-    });
-
-    await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
-      'flatMetadataShareMaps',
-    ]);
+    if (isDefined(flatRole)) {
+      await this.replacePermissionFlagsOnMetadata({
+        metadata,
+        flatMetadata,
+        flatRole,
+        workspaceId,
+        permissionFlagUniversalIdentifiers: [],
+      });
+    }
 
     return this.findSharesOfMetadata({ metadata, workspaceId });
   }
@@ -150,15 +137,15 @@ export class MetadataSharingService {
   private async findManageableMetadataOrThrow({
     metadata,
     authContext,
-  }: MetadataSharingArgs): Promise<PrivatableEntity> {
-    const shareableMetadata = await this.findShareableMetadata({
+  }: MetadataSharingArgs): Promise<FlatWorkflow> {
+    const flatMetadata = await this.findShareableMetadata({
       metadata,
       workspaceId: authContext.workspace.id,
     });
 
     if (
-      !isDefined(shareableMetadata) ||
-      shareableMetadata.createdByUserWorkspaceId !== authContext.userWorkspaceId
+      !isDefined(flatMetadata) ||
+      flatMetadata.createdByUserWorkspaceId !== authContext.userWorkspaceId
     ) {
       throw new NotFoundError(
         `${metadata.metadataName} ${metadata.metadataId} not found`,
@@ -166,7 +153,7 @@ export class MetadataSharingService {
       );
     }
 
-    return shareableMetadata;
+    return flatMetadata;
   }
 
   private async findShareableMetadata({
@@ -175,7 +162,7 @@ export class MetadataSharingService {
   }: {
     metadata: ShareableMetadataInput;
     workspaceId: string;
-  }): Promise<PrivatableEntity | undefined> {
+  }): Promise<FlatWorkflow | undefined> {
     switch (metadata.metadataName) {
       case ShareableMetadataName.WORKFLOW: {
         const { flatWorkflowMaps } =
@@ -193,18 +180,19 @@ export class MetadataSharingService {
     }
   }
 
-  private async resolveSharedWithIdsOrThrow({
+  // A share with a member sits on the role only they hold
+  private async findSharedFlatRole({
     principal: principalInput,
-    workspaceId,
-  }: Pick<MetadataShareArgs, 'principal'> & {
-    workspaceId: string;
-  }): Promise<SharedWithIds> {
+    authContext,
+  }: Pick<MetadataShareArgs, 'principal' | 'authContext'>): Promise<
+    FlatRole | undefined
+  > {
     const principal = resolveRecordSharePrincipalOrThrow(principalInput);
     const { flatWorkspaceMemberMaps, flatRoleMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatWorkspaceMemberMaps',
-        'flatRoleMaps',
-      ]);
+      await this.workspaceCacheService.getOrRecompute(
+        authContext.workspace.id,
+        ['flatWorkspaceMemberMaps', 'flatRoleMaps'],
+      );
 
     assertRecordSharePrincipalExistsOrThrow({
       principal,
@@ -213,62 +201,180 @@ export class MetadataSharingService {
     });
 
     if (principal.principalType === RecordSharePrincipalType.ROLE) {
-      return { sharedWithRoleId: principal.principalId };
-    }
-
-    const sharedWithUserWorkspaceId =
-      resolveRecordSharePrincipalUserWorkspaceId({
-        principal,
-        flatWorkspaceMemberMaps,
+      const flatRole = findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId: principal.principalId,
+        flatEntityMaps: flatRoleMaps,
       });
 
-    if (!isDefined(sharedWithUserWorkspaceId)) {
+      if (!flatRole?.canBeAssignedToUsers) {
+        throw new RecordShareException(
+          `Role ${principal.principalId} cannot be held by a member`,
+          RecordShareExceptionCode.INVALID_SHARE_WITH,
+          { userFriendlyMessage: msg`No member can have this role.` },
+        );
+      }
+
+      return flatRole;
+    }
+
+    const userWorkspaceId = resolveRecordSharePrincipalUserWorkspaceId({
+      principal,
+      flatWorkspaceMemberMaps,
+    });
+
+    if (!isDefined(userWorkspaceId)) {
       throw new RecordShareException(
         `Workspace member ${principal.principalId} has no user workspace`,
         RecordShareExceptionCode.INVALID_SHARE_WITH,
       );
     }
 
-    return { sharedWithUserWorkspaceId };
+    if (userWorkspaceId === authContext.userWorkspaceId) {
+      throw new RecordShareException(
+        'Metadata cannot be shared with its creator',
+        RecordShareExceptionCode.INVALID_SHARE_WITH,
+        { userFriendlyMessage: msg`It is already yours.` },
+      );
+    }
+
+    return findPrincipalBaseAccessFlatRole({
+      flatRoleMaps,
+      principal: { type: 'userWorkspace', userWorkspaceId },
+      workspaceCustomApplicationId:
+        authContext.workspace.workspaceCustomApplicationId,
+    });
   }
 
-  private async assertCanBeSharedWithOrThrow({
-    sharedWithIds,
+  private async createSharedFlatRoleOrThrow({
+    principal,
     authContext,
-  }: {
-    sharedWithIds: SharedWithIds;
-    authContext: UserWorkspaceAuthContext;
-  }): Promise<void> {
-    if ('sharedWithUserWorkspaceId' in sharedWithIds) {
-      if (
-        sharedWithIds.sharedWithUserWorkspaceId === authContext.userWorkspaceId
-      ) {
-        throw new RecordShareException(
-          'Metadata cannot be shared with its creator',
-          RecordShareExceptionCode.INVALID_SHARE_WITH,
-          { userFriendlyMessage: msg`It is already yours.` },
-        );
-      }
+  }: Pick<MetadataShareArgs, 'principal' | 'authContext'>): Promise<FlatRole> {
+    await this.channelVisibilityRuleSyncService.syncWorkspace(
+      authContext.workspace.id,
+    );
 
+    const flatRole = await this.findSharedFlatRole({ principal, authContext });
+
+    if (!isDefined(flatRole)) {
+      throw new RecordShareException(
+        `Workspace member ${principal.workspaceMemberId} has no individual role`,
+        RecordShareExceptionCode.INVALID_SHARE_WITH,
+      );
+    }
+
+    return flatRole;
+  }
+
+  private async replacePermissionFlagsOnMetadata({
+    metadata,
+    flatMetadata,
+    flatRole,
+    workspaceId,
+    permissionFlagUniversalIdentifiers,
+  }: {
+    metadata: ShareableMetadataInput;
+    flatMetadata: FlatWorkflow;
+    flatRole: FlatRole;
+    workspaceId: string;
+    permissionFlagUniversalIdentifiers: string[];
+  }): Promise<void> {
+    const [
+      { workspaceCustomFlatApplication },
+      flatRolePermissionFlagsOnMetadata,
+    ] = await Promise.all([
+      this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId },
+      ),
+      this.findFlatRolePermissionFlagsOnMetadata({ metadata, workspaceId }),
+    ]);
+    const existingFlatRolePermissionFlags =
+      flatRolePermissionFlagsOnMetadata.filter(
+        ({ roleId }) => roleId === flatRole.id,
+      );
+    const flatEntityToDelete = existingFlatRolePermissionFlags.filter(
+      ({ permissionFlagUniversalIdentifier }) =>
+        !permissionFlagUniversalIdentifiers.includes(
+          permissionFlagUniversalIdentifier,
+        ),
+    );
+    const now = new Date().toISOString();
+    const flatEntityToCreate = permissionFlagUniversalIdentifiers
+      .filter(
+        (permissionFlagUniversalIdentifier) =>
+          !existingFlatRolePermissionFlags.some(
+            (flatRolePermissionFlag) =>
+              flatRolePermissionFlag.permissionFlagUniversalIdentifier ===
+              permissionFlagUniversalIdentifier,
+          ),
+      )
+      .map(
+        (
+          permissionFlagUniversalIdentifier,
+        ): UniversalFlatRolePermissionFlag & { id: string } => ({
+          id: v7(),
+          universalIdentifier: getRolePermissionFlagUniversalIdentifier({
+            applicationUniversalIdentifier:
+              workspaceCustomFlatApplication.universalIdentifier,
+            roleUniversalIdentifier: flatRole.universalIdentifier,
+            permissionFlagUniversalIdentifier,
+            itemUniversalIdentifier: flatMetadata.universalIdentifier,
+          }),
+          applicationUniversalIdentifier:
+            workspaceCustomFlatApplication.universalIdentifier,
+          roleUniversalIdentifier: flatRole.universalIdentifier,
+          permissionFlagUniversalIdentifier,
+          scope: 'ONE_ITEM',
+          workflowUniversalIdentifier: flatMetadata.universalIdentifier,
+          inboxChannelUniversalIdentifier: null,
+          createdAt: now,
+          updatedAt: now,
+        }),
+      );
+
+    if (flatEntityToCreate.length === 0 && flatEntityToDelete.length === 0) {
       return;
     }
 
-    const { flatRoleMaps } = await this.workspaceCacheService.getOrRecompute(
-      authContext.workspace.id,
-      ['flatRoleMaps'],
-    );
-    const flatRole = findFlatEntityByIdInFlatEntityMaps({
-      flatEntityId: sharedWithIds.sharedWithRoleId,
-      flatEntityMaps: flatRoleMaps,
-    });
+    const result =
+      await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
+        {
+          workspaceId,
+          isSystemBuild: true,
+          applicationUniversalIdentifier:
+            workspaceCustomFlatApplication.universalIdentifier,
+          allFlatEntityOperationByMetadataName: {
+            rolePermissionFlag: {
+              flatEntityToCreate,
+              flatEntityToDelete,
+              flatEntityToUpdate: [],
+            },
+          },
+        },
+      );
 
-    if (!flatRole?.canBeAssignedToUsers) {
-      throw new RecordShareException(
-        `Role ${sharedWithIds.sharedWithRoleId} cannot be held by a member`,
-        RecordShareExceptionCode.INVALID_SHARE_WITH,
-        { userFriendlyMessage: msg`No member can have this role.` },
+    if (result.status === 'fail') {
+      throw new WorkspaceMigrationBuilderException(
+        result,
+        'Validation errors occurred while sharing metadata',
       );
     }
+  }
+
+  private async findFlatRolePermissionFlagsOnMetadata({
+    metadata,
+    workspaceId,
+  }: {
+    metadata: ShareableMetadataInput;
+    workspaceId: string;
+  }): Promise<FlatRolePermissionFlag[]> {
+    const { flatRolePermissionFlagMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatRolePermissionFlagMaps',
+      ]);
+
+    return Object.values(flatRolePermissionFlagMaps.byUniversalIdentifier)
+      .filter(isDefined)
+      .filter(({ workflowId }) => workflowId === metadata.metadataId);
   }
 
   private async findSharesOfMetadata({
@@ -278,29 +384,25 @@ export class MetadataSharingService {
     metadata: ShareableMetadataInput;
     workspaceId: string;
   }): Promise<MetadataSharingDTO> {
-    const [metadataShares, { flatWorkspaceMemberMaps }] = await Promise.all([
-      this.metadataShareRepository.find(workspaceId, {
-        where: {
-          metadataName: metadata.metadataName,
-          metadataId: metadata.metadataId,
-        },
-        order: { createdAt: 'ASC' },
-      }),
+    const [
+      flatRolePermissionFlags,
+      { flatRoleMaps, flatRoleTargetMaps, flatWorkspaceMemberMaps },
+    ] = await Promise.all([
+      this.findFlatRolePermissionFlagsOnMetadata({ metadata, workspaceId }),
       this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatRoleMaps',
+        'flatRoleTargetMaps',
         'flatWorkspaceMemberMaps',
       ]),
     ]);
 
     return {
-      shares: metadataShares.flatMap((metadataShare) => {
-        const principal = resolveMetadataSharePrincipal({
-          metadataShare,
-          flatWorkspaceMemberMaps,
-        });
-
-        return isDefined(principal)
-          ? [{ id: metadataShare.id, ...principal }]
-          : [];
+      shares: buildMetadataShares({
+        metadataName: metadata.metadataName,
+        flatRolePermissionFlags,
+        flatRoleMaps,
+        flatRoleTargetMaps,
+        flatWorkspaceMemberMaps,
       }),
     };
   }

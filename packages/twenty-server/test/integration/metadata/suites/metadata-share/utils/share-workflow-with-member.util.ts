@@ -2,17 +2,11 @@
 
 import { shareWorkflow } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow.util';
 
-export const shareWorkflowWithMember = ({
-  coreWorkflowId,
-  workspaceMemberId,
-  token,
-}: {
+import { type MetadataShareAccessLevel } from 'src/engine/permissions/metadata-share/enums/metadata-share-access-level.enum';
+
+export const shareWorkflowWithMember = (input: {
   coreWorkflowId: string;
   workspaceMemberId: string;
+  accessLevel?: MetadataShareAccessLevel;
   token?: string;
-}) =>
-  shareWorkflow({
-    coreWorkflowId,
-    workspaceMemberId,
-    token,
-  });
+}) => shareWorkflow(input);
