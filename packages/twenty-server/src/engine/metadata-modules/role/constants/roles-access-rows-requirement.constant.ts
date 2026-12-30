@@ -7,7 +7,10 @@ export const ROLES_ACCESS_ROWS_REQUIREMENT = {
     'canAccessAllTools',
     'canAccessAllApplications',
   ],
-  rolePermissionFlag: { columns: true, groupBy: ['roleId'] },
+  rolePermissionFlag: {
+    columns: ['id', 'flag', 'permissionFlagId', 'scope'],
+    groupBy: ['roleId'],
+  },
   permissionFlag: ['id', 'universalIdentifier'],
   roleApplication: { columns: true, groupBy: ['roleId'] },
   application: ['id', 'universalIdentifier'],

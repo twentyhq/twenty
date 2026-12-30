@@ -9,25 +9,29 @@ import { createCoreWorkflowOwnedBy } from 'test/integration/graphql/suites/workf
 import { signUpInWorkspaceAndGetAccessToken } from 'test/integration/graphql/utils/sign-up-in-workspace-and-get-access-token.util';
 import { findWorkflowSharing } from 'test/integration/metadata/suites/metadata-share/utils/find-workflow-sharing.util';
 import { shareWorkflow } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow.util';
-import { shareWorkflowWithMember } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow-with-member.util';
 import { createRoleWithPermissionFlags } from 'test/integration/metadata/suites/role/utils/create-role-with-permission-flags.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { FeatureFlagKey, RecordSharePrincipalType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { MetadataShareAccessLevel } from 'src/engine/permissions/metadata-share/enums/metadata-share-access-level.enum';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
-type MetadataShareRow = {
-  metadataId: string;
-  sharedWithUserWorkspaceId: string;
+type WorkflowShareRow = {
+  workflowId: string;
+  userWorkspaceId: string;
 };
 
-const findMetadataShareRows = (): Promise<MetadataShareRow[]> =>
+const findWorkflowShareRows = (): Promise<WorkflowShareRow[]> =>
   global.testDataSource.query(
-    `SELECT "metadataId", "sharedWithUserWorkspaceId" FROM core."metadataShare" WHERE "workspaceId" = $1`,
+    `SELECT DISTINCT "rolePermissionFlag"."workflowId", "roleTarget"."userWorkspaceId"
+     FROM core."rolePermissionFlag"
+     INNER JOIN core."roleTarget" ON "roleTarget"."roleId" = "rolePermissionFlag"."roleId"
+     WHERE "rolePermissionFlag"."workspaceId" = $1
+     AND "rolePermissionFlag"."workflowId" IS NOT NULL`,
     [SEED_APPLE_WORKSPACE_ID],
   );
 
@@ -59,20 +63,20 @@ describe('Metadata share cleanup', () => {
       USER_WORKSPACE_DATA_SEED_IDS.JANE,
     );
 
-    await shareWorkflowWithMember({
+    await shareWorkflow({
       coreWorkflowId,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     });
 
-    expect(await findMetadataShareRows()).toContainEqual({
-      metadataId: coreWorkflowId,
-      sharedWithUserWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+    expect(await findWorkflowShareRows()).toContainEqual({
+      workflowId: coreWorkflowId,
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
     });
 
     await deleteCoreWorkflows({ coreWorkflowIds: [coreWorkflowId] });
 
-    expect(await findMetadataShareRows()).not.toContainEqual(
-      expect.objectContaining({ metadataId: coreWorkflowId }),
+    expect(await findWorkflowShareRows()).not.toContainEqual(
+      expect.objectContaining({ workflowId: coreWorkflowId }),
     );
   });
 
@@ -91,7 +95,11 @@ describe('Metadata share cleanup', () => {
       });
 
       expect(shareResponse.body.data.setMetadataShare.shares).toEqual([
-        { principalType: RecordSharePrincipalType.ROLE, principalId: roleId },
+        {
+          principalType: RecordSharePrincipalType.ROLE,
+          principalId: roleId,
+          accessLevel: MetadataShareAccessLevel.EDITOR,
+        },
       ]);
 
       await deleteOneRole({
@@ -139,25 +147,25 @@ describe('Metadata share cleanup', () => {
         leavingUserWorkspaceId,
       );
 
-      await shareWorkflowWithMember({
+      await shareWorkflow({
         coreWorkflowId: janeWorkflowId,
         workspaceMemberId: data.currentUser.workspaceMember.id,
       });
-      await shareWorkflowWithMember({
+      await shareWorkflow({
         coreWorkflowId: leavingMemberWorkflowId,
         workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
         token: leavingMemberAccessToken,
       });
 
-      expect(await findMetadataShareRows()).toEqual(
+      expect(await findWorkflowShareRows()).toEqual(
         expect.arrayContaining([
           {
-            metadataId: janeWorkflowId,
-            sharedWithUserWorkspaceId: leavingUserWorkspaceId,
+            workflowId: janeWorkflowId,
+            userWorkspaceId: leavingUserWorkspaceId,
           },
           {
-            metadataId: leavingMemberWorkflowId,
-            sharedWithUserWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+            workflowId: leavingMemberWorkflowId,
+            userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
           },
         ]),
       );
@@ -178,9 +186,9 @@ describe('Metadata share cleanup', () => {
     });
 
     it('removes the shares they received', async () => {
-      expect(await findMetadataShareRows()).not.toContainEqual(
+      expect(await findWorkflowShareRows()).not.toContainEqual(
         expect.objectContaining({
-          sharedWithUserWorkspaceId: leavingUserWorkspaceId,
+          userWorkspaceId: leavingUserWorkspaceId,
         }),
       );
     });
