@@ -76,7 +76,7 @@ describe('fromFlatAgentToAgentManifest', () => {
       ],
     });
 
-    expect(flatAgent.triggers).toEqual([]);
+    expect(flatAgent).not.toHaveProperty('triggers');
     expect(fromFlatAgentToAgentManifest({ flatAgent })).not.toHaveProperty(
       'triggers',
     );

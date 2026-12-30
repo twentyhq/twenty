@@ -29,7 +29,6 @@ export const fromAgentManifestToUniversalFlatAgent = ({
       AUTO_SELECT_WORKSPACE_DEFAULT_MODEL_ID,
     responseFormat: agentManifest.responseFormat ?? { type: 'text' },
     modelConfiguration: agentManifest.modelConfiguration ?? null,
-    triggers: [],
     isSystem: agentManifest.isSystem ?? false,
     isActive: true,
     isPrivate: false,

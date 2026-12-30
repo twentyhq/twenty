@@ -52,6 +52,7 @@ const buildCreationArgs = (permissionFlagUniversalIdentifier: string) => ({
     workflowUniversalIdentifier: null,
     inboxChannelUniversalIdentifier: null,
     agentUniversalIdentifier: null,
+    viewUniversalIdentifier: null,
     applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
     createdAt: '2024-01-01T00:00:00.000Z',
     updatedAt: '2024-01-01T00:00:00.000Z',
@@ -62,6 +63,7 @@ const buildCreationArgs = (permissionFlagUniversalIdentifier: string) => ({
     flatWorkflowMaps: { byUniversalIdentifier: {} },
     flatAgentChatChannelMaps: { byUniversalIdentifier: {} },
     flatAgentMaps: { byUniversalIdentifier: {} },
+    flatViewMaps: { byUniversalIdentifier: {} },
     flatRoleTargetMaps: { byUniversalIdentifier: {} },
     flatRoleMaps: {
       byUniversalIdentifier: { [ROLE_UNIVERSAL_IDENTIFIER]: FLAT_ROLE },
