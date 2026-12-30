@@ -474,6 +474,10 @@ describe('Logic functions on the Lambda driver (integration)', () => {
         });
 
         await setDeclaredHosts(null);
+
+        // Building after the proxy is set would leave a builder in the VPC for the next test.
+        expect(await runAndGetSubnetIds(logicFunctionId)).toEqual([]);
+
         await setConfigVariables(egressProxyConfigVariables);
 
         expect(await runAndGetSubnetIds(logicFunctionId)).toEqual([]);
