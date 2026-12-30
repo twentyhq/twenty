@@ -11,7 +11,7 @@ import { buildApiKeyAuthContext } from 'src/engine/core-modules/auth/utils/build
 import { buildSystemAuthContext } from 'src/engine/core-modules/auth/utils/build-system-auth-context.util';
 import { buildUserAuthContext } from 'src/engine/core-modules/auth/utils/build-user-auth-context.util';
 import { isUniversalFlatEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-universal-flat-entity-visible-to-caller.util';
-import { type MetadataShareCacheDataMaps } from 'src/engine/permissions/metadata-share/utils/find-universal-identifiers-shared-with-caller.util';
+import { type MetadataShareCacheDataMaps } from 'src/engine/permissions/metadata-share/types/metadata-share-cache-data-maps.type';
 
 const CREATOR_USER_WORKSPACE_ID = 'creator-user-workspace';
 const OTHER_USER_WORKSPACE_ID = 'other-user-workspace';

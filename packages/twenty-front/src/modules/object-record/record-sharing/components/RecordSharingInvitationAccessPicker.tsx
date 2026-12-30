@@ -6,35 +6,40 @@ import { useTheme } from 'twenty-ui/theme';
 
 import { RecordSharingAccessLevelOptions } from '@/object-record/record-sharing/components/RecordSharingAccessLevelOptions';
 import { RECORD_SHARING_ACCESS_MENU_SIDE_OFFSET_IN_PX } from '@/object-record/record-sharing/constants/RecordSharingAccessMenuSideOffsetInPx';
-import { getRecordShareAccessLevelLabel } from '@/object-record/record-sharing/utils/getRecordShareAccessLevelLabel';
+import { type SharingAccessLevels } from '@/object-record/record-sharing/types/SharingAccessLevels';
+import { getSharingAccessLevelLabel } from '@/object-record/record-sharing/utils/getSharingAccessLevelLabel';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { ListItemIconContainer } from '@/ui/navigation/list-item/components/ListItemIconContainer';
-import { type RecordShareAccessLevel } from '~/generated-metadata/graphql';
 
-type RecordSharingInvitationAccessPickerProps = {
-  value: RecordShareAccessLevel;
+type RecordSharingInvitationAccessPickerProps<TAccessLevel extends string> = {
+  accessLevels: SharingAccessLevels<TAccessLevel>;
+  value: TAccessLevel;
   hasEveryoneRecipient: boolean;
   disabled: boolean;
-  onChange: (value: RecordShareAccessLevel) => void;
+  onChange: (value: TAccessLevel) => void;
 };
 
-export const RecordSharingInvitationAccessPicker = ({
+export const RecordSharingInvitationAccessPicker = <
+  TAccessLevel extends string,
+>({
+  accessLevels,
   value,
   hasEveryoneRecipient,
   disabled,
   onChange,
-}: RecordSharingInvitationAccessPickerProps) => {
+}: RecordSharingInvitationAccessPickerProps<TAccessLevel>) => {
   const { t } = useLingui();
   const theme = useTheme();
   const dropdownId = useId();
+  const accessLevelLabel = getSharingAccessLevelLabel({ accessLevels, value });
 
   return (
     <DropdownRoot dropdownId={dropdownId} type="menu">
       <Dropdown.Trigger
         disabled={disabled}
-        aria-label={t`Invite as ${getRecordShareAccessLevelLabel(value)}`}
+        aria-label={t`Invite as ${accessLevelLabel}`}
         render={
           <ListItemButton
             startIcon={
@@ -45,7 +50,7 @@ export const RecordSharingInvitationAccessPicker = ({
                 />
               </ListItemIconContainer>
             }
-            description={getRecordShareAccessLevelLabel(value)}
+            description={accessLevelLabel}
             descriptionPlacement="end"
             endIcon={<IconChevronRight />}
           >
@@ -60,9 +65,13 @@ export const RecordSharingInvitationAccessPicker = ({
         width={GenericDropdownContentWidth.Narrow}
       >
         <RecordSharingAccessLevelOptions
+          options={accessLevels.options.filter(
+            (option) =>
+              !hasEveryoneRecipient ||
+              option.value === accessLevels.everyoneValue,
+          )}
           value={value}
           onChange={onChange}
-          shouldExcludeFullAccess={hasEveryoneRecipient}
         />
       </DropdownContent>
     </DropdownRoot>
