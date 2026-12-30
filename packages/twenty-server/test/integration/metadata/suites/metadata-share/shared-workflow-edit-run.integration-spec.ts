@@ -291,6 +291,8 @@ describe('Editing and running a private workflow shared with a member', () => {
     });
 
     it('does not open other workflows to the grantee', async () => {
+      await shareAs(MetadataShareAccessLevel.EDITOR);
+
       const otherWorkflow = await createManualCoreWorkflowDraft({
         name: `Not shared ${randomUUID()}`,
       });
