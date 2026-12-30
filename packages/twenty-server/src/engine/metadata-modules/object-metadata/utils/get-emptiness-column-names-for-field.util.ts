@@ -53,6 +53,7 @@ export const getEmptinessColumnNamesForField = (
     case FieldMetadataType.ARRAY:
     case FieldMetadataType.RAW_JSON:
     case FieldMetadataType.FILES:
+    case FieldMetadataType.ICON:
       return [flatFieldMetadata.name];
     case FieldMetadataType.CURRENCY:
     case FieldMetadataType.PHONES:

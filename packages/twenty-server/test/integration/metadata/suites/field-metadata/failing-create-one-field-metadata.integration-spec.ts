@@ -45,6 +45,11 @@ describe('Failing create field metadata tests suite', () => {
       expectedMessage: 'NUMERIC',
     },
     {
+      type: FieldMetadataType.ICON,
+      name: 'iconField',
+      expectedMessage: 'ICON',
+    },
+    {
       type: FieldMetadataType.POSITION,
       name: 'positionField',
       expectedMessage: 'POSITION',
@@ -86,4 +91,63 @@ describe('Failing create field metadata tests suite', () => {
       expect(errorDetails).toContain(expectedMessage);
     },
   );
+
+  it.each([
+    {
+      title: 'two kinds set together',
+      defaultValue: { iconName: 'IconBug', emoji: '🚀' },
+      expectedMessage: 'holds only one of an icon, an emoji or an image',
+    },
+    {
+      title: 'an unknown property',
+      defaultValue: { emoji: '🚀', size: 'large' },
+      expectedMessage: 'Invalid subfield size',
+    },
+    {
+      title: 'colors without an icon or an emoji',
+      defaultValue: { iconColor: 'blue' },
+      expectedMessage: 'must set an icon or an emoji',
+    },
+  ])(
+    'should refuse an ICON default value with $title',
+    async ({ defaultValue, expectedMessage }) => {
+      const { errors } = await createOneFieldMetadata({
+        expectToFail: true,
+        input: {
+          objectMetadataId: createdObjectMetadataId,
+          type: FieldMetadataType.ICON,
+          name: 'iconFieldWithDefaultValue',
+          label: 'iconFieldWithDefaultValue',
+          isLabelSyncedWithName: false,
+          defaultValue,
+        },
+        gqlFields: 'id',
+      });
+
+      expect(JSON.stringify(errors[0].extensions.errors)).toContain(
+        expectedMessage,
+      );
+    },
+  );
+
+  it('should accept a valid ICON default value', async () => {
+    const { errors } = await createOneFieldMetadata({
+      expectToFail: true,
+      input: {
+        objectMetadataId: createdObjectMetadataId,
+        type: FieldMetadataType.ICON,
+        name: 'iconFieldWithDefaultValue',
+        label: 'iconFieldWithDefaultValue',
+        isLabelSyncedWithName: false,
+        defaultValue: { emoji: '🚀', backgroundColor: 'blue' },
+      },
+      gqlFields: 'id',
+    });
+
+    expect(
+      errors[0].extensions.errors.fieldMetadata[0].errors.map(
+        ({ message }: { message: string }) => message,
+      ),
+    ).toEqual(['Field type ICON is not available yet.']);
+  });
 });

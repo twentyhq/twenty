@@ -16100,16 +16100,6 @@ msgstr "Funksiyalar"
 msgid "Functions - Settings"
 msgstr "Funksiyalar - Sozlamalar"
 
-#. js-lingui-id: /0/Ryh
-#: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
-msgid "Functions are not enabled for this workspace."
-msgstr "Bu ish maydoni uchun funksiyalar yoqilmagan."
-
-#. js-lingui-id: dOkga/
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Functions page"
-msgstr "Funksiyalar sahifasi"
-
 #. js-lingui-id: arkG3W
 #: src/modules/settings/privacy/components/SettingsPrivacyCompliance.tsx
 msgid "GDPR"
@@ -30467,11 +30457,6 @@ msgstr "Maydonni ko‘rsatish"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one."
 msgstr "Asbob komponentni ko‘rsatganda, uni Claude va ChatGPT kabi MCP Apps’ni qo‘llab-quvvatlaydigan AI mijozlari ichida ko‘rsating."
-
-#. js-lingui-id: Eo3BDq
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Show Functions in the sidebar and the command menu, with a list and a page for each function."
-msgstr "Funksiyalarni yon panelda va buyruqlar menyusida, har bir funksiya uchun ro‘yxat va sahifa bilan ko‘rsatish."
 
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''

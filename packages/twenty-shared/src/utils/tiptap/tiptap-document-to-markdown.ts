@@ -1,5 +1,6 @@
 import { formatRecordReference } from '@/ai/utils/format-record-reference.util';
 import { formatSkillReference } from '@/ai/utils/format-skill-reference.util';
+import { formatToolReference } from '@/ai/utils/format-tool-reference.util';
 import { isDefined } from '@/utils/validation';
 
 import { parseTipTapJsonDocument } from './parse-tiptap-json-document';
@@ -127,16 +128,39 @@ const renderMention = (node: TipTapNode): string => {
   return '';
 };
 
-const renderSkillTag = (node: TipTapNode): string => {
-  const skillId = node.attrs?.skillId;
-  const label = node.attrs?.label;
-
-  if (typeof skillId === 'string' && typeof label === 'string') {
-    return formatSkillReference({ skillId, label });
+const renderReferenceTag = ({
+  identifier,
+  label,
+  formatReference,
+}: {
+  identifier: unknown;
+  label: unknown;
+  formatReference: (reference: { identifier: string; label: string }) => string;
+}): string => {
+  if (typeof label !== 'string') {
+    return '';
   }
 
-  return typeof label === 'string' ? label : '';
+  return typeof identifier === 'string'
+    ? formatReference({ identifier, label })
+    : label;
 };
+
+const renderSkillTag = (node: TipTapNode): string =>
+  renderReferenceTag({
+    identifier: node.attrs?.skillId,
+    label: node.attrs?.label,
+    formatReference: ({ identifier, label }) =>
+      formatSkillReference({ skillId: identifier, label }),
+  });
+
+const renderToolTag = (node: TipTapNode): string =>
+  renderReferenceTag({
+    identifier: node.attrs?.toolName,
+    label: node.attrs?.label,
+    formatReference: ({ identifier, label }) =>
+      formatToolReference({ toolName: identifier, label }),
+  });
 
 const renderListItem = (
   item: TipTapNode,
@@ -185,6 +209,8 @@ const renderTipTapNodeToMarkdown = (node: TipTapNode): string => {
       return renderMention(node);
     case TIPTAP_NODE_TYPES.SKILL_TAG:
       return renderSkillTag(node);
+    case TIPTAP_NODE_TYPES.TOOL_TAG:
+      return renderToolTag(node);
     case TIPTAP_NODE_TYPES.HEADING: {
       const level =
         typeof node.attrs?.level === 'number' ? node.attrs.level : 1;

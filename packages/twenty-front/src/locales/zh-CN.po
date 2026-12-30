@@ -16100,16 +16100,6 @@ msgstr "功能"
 msgid "Functions - Settings"
 msgstr "功能 - 设置"
 
-#. js-lingui-id: /0/Ryh
-#: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
-msgid "Functions are not enabled for this workspace."
-msgstr "此工作区未启用函数。"
-
-#. js-lingui-id: dOkga/
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Functions page"
-msgstr "函数页面"
-
 #. js-lingui-id: arkG3W
 #: src/modules/settings/privacy/components/SettingsPrivacyCompliance.tsx
 msgid "GDPR"
@@ -30467,11 +30457,6 @@ msgstr "显示字段"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one."
 msgstr "当工具显示前端组件时，在支持 MCP Apps 的 AI 客户端（如 Claude 和 ChatGPT）中显示这些组件。"
-
-#. js-lingui-id: Eo3BDq
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Show Functions in the sidebar and the command menu, with a list and a page for each function."
-msgstr "在侧边栏和命令菜单中显示函数，并提供函数列表及每个函数的页面。"
 
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''

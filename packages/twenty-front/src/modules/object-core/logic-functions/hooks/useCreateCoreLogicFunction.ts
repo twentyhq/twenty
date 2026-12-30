@@ -3,11 +3,14 @@ import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { usePersistLogicFunction } from '@/logic-functions/hooks/usePersistLogicFunction';
+import { NEW_LOGIC_FUNCTION_INPUT } from '@/object-core/logic-functions/constants/NewLogicFunctionInput';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 
-export const useCreateCoreLogicFunction = () => {
+export const useCreateCoreLogicFunction = (
+  input = NEW_LOGIC_FUNCTION_INPUT,
+) => {
   const canCreateCoreLogicFunction = useHasPermissionFlag(
     PermissionFlagType.LOGIC_FUNCTION_CREATE,
   );
@@ -23,9 +26,7 @@ export const useCreateCoreLogicFunction = () => {
 
     setIsCreatingCoreLogicFunction(true);
 
-    const result = await createLogicFunction({
-      input: { name: 'new-function' },
-    });
+    const result = await createLogicFunction({ input });
 
     setIsCreatingCoreLogicFunction(false);
 
@@ -39,6 +40,7 @@ export const useCreateCoreLogicFunction = () => {
   }, [
     canCreateCoreLogicFunction,
     createLogicFunction,
+    input,
     isCreatingCoreLogicFunction,
     navigate,
   ]);
