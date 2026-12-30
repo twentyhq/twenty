@@ -27,7 +27,7 @@ export const useTriggerSettingsDraft = <TSettings extends TriggerSettings>({
 
   useEffect(() => () => void saveSettings.flush(), [saveSettings]);
 
-  const updateSettings = (update: Partial<TSettings>) => {
+  const updateSettings = (update: Partial<TSettings>): TSettings => {
     const nextSettings = { ...settings, ...update };
 
     setEditedSettings((previous) => ({ ...previous, ...update }));
@@ -44,6 +44,8 @@ export const useTriggerSettingsDraft = <TSettings extends TriggerSettings>({
     ) {
       saveSettings({ id: triggerId, settings: nextSettings });
     }
+
+    return nextSettings;
   };
 
   return { settings, updateSettings };

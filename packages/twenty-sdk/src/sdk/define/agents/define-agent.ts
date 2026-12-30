@@ -220,6 +220,12 @@ export const defineAgent: DefineEntity<AgentManifest> = (config) => {
       }),
     );
 
+    if (trigger.type === 'DATABASE_EVENT') {
+      warnings.push(
+        `Agent '${config.name}' uses a deprecated DATABASE_EVENT trigger. Use an EVENT trigger with on: 'recordEvent' instead. It keeps working and will be removed in a future version.`,
+      );
+    }
+
     if (isDefined(trigger.isActive) && !isBoolean(trigger.isActive)) {
       errors.push(
         `Agent '${config.name}' trigger isActive must be true or false`,

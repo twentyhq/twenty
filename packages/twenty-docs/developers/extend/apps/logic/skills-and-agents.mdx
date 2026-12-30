@@ -112,7 +112,7 @@ export default defineAgent({
 });
 ```
 
-See [Triggers](/developers/extend/apps/logic/triggers) for the settings of each type, what an agent accepts, and [`instructions` and `conversation`](/developers/extend/apps/logic/triggers#agent-triggers). The earlier `DATABASE_EVENT` trigger with an `eventName` is still accepted.
+See [Triggers](/developers/extend/apps/logic/triggers) for the settings of each type, what an agent accepts, and [`instructions` and `conversation`](/developers/extend/apps/logic/triggers#agent-triggers). The earlier `DATABASE_EVENT` trigger with an `eventName` is deprecated: it still works, but the build warns about it.
 
 By default an agent returns free-form text. To get structured output, set `responseFormat` to `{ type: 'json' }` and provide a `schema`:
 

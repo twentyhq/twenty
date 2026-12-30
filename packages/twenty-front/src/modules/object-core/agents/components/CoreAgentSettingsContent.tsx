@@ -3,9 +3,9 @@ import { Section } from 'twenty-ui/components/layout';
 
 import { CoreAgentModelSection } from '@/object-core/agents/components/CoreAgentModelSection';
 import { CoreAgentPermissionsSection } from '@/object-core/agents/components/CoreAgentPermissionsSection';
-import { CoreAgentTriggersSection } from '@/object-core/agents/components/CoreAgentTriggersSection';
 import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
 import { type CoreAgentFormValues } from '@/object-core/agents/validation-schemas/coreAgentFormSchema';
+import { TriggersSection } from '@/triggers/components/TriggersSection';
 import { TextArea } from '@/ui/input/components/TextArea';
 
 type CoreAgentSettingsContentProps = {
@@ -31,7 +31,10 @@ export const CoreAgentSettingsContent = ({
   return (
     <>
       {areTriggersEnabled && (
-        <CoreAgentTriggersSection agent={agent} isReadOnly={isReadOnly} />
+        <TriggersSection
+          targetId={{ agentId: agent.id }}
+          isReadOnly={isReadOnly}
+        />
       )}
       <Section.Root>
         <Section.Header
