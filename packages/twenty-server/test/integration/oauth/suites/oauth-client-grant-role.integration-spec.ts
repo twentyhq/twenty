@@ -16,7 +16,6 @@ import { upsertPermissionFlags } from 'test/integration/metadata/suites/role-per
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { saveRole } from 'test/integration/metadata/suites/role/utils/save-role.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { clearOAuthRateLimits } from 'test/integration/oauth/utils/clear-oauth-rate-limits.util';
 import {
   connectOAuthClient,
@@ -38,7 +37,6 @@ import {
   SystemPermissionFlag,
 } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type BackfillOAuthClientGrantRolesCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-workspace-command-1798564042398-backfill-oauth-client-grant-roles.command';
@@ -153,12 +151,6 @@ describe('Role of an OAuth client', () => {
   beforeAll(async () => {
     jest.useRealTimers();
     await clearOAuthRateLimits();
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
-      value: true,
-      expectToFail: false,
-    });
-
     ({ clientId, applicationUniversalIdentifier } =
       await registerOAuthClient(CLIENT_NAME));
 
@@ -194,11 +186,6 @@ describe('Role of an OAuth client', () => {
     );
     await cleanupApplicationAndAppRegistration({
       applicationUniversalIdentifier,
-    });
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
-      value: false,
-      expectToFail: false,
     });
   });
 
