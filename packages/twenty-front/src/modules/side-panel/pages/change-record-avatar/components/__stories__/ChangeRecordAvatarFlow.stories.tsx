@@ -456,6 +456,7 @@ export const KeepsTheSavedIconWhenChangingItsColor: Story = {
         expect.objectContaining({ iconName: 'IconRocket', iconColor: 'blue' }),
       ),
     );
+    expect(updatePersonAvatar).toHaveBeenCalledTimes(1);
   },
 };
 
