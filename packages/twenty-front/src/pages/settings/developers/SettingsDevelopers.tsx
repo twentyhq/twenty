@@ -10,14 +10,14 @@ import PlaygroundCoverDark from '@/settings/developers/assets/cover-dark.png';
 import PlaygroundCoverLight from '@/settings/developers/assets/cover-light.png';
 import { PlaygroundSetupForm } from '@/settings/developers/components/PlaygroundSetupForm';
 import { SettingsApiKeysTable } from '@/settings/developers/components/SettingsApiKeysTable';
-import { SettingsWebhooksTable } from '@/settings/developers/components/SettingsWebhooksTable';
 import { SETTINGS_DEVELOPERS_PAGE } from '@/settings/developers/constants/SettingsDevelopersPage';
 import { SETTINGS_DEVELOPERS_SECTION_IDS } from '@/settings/developers/constants/SettingsDevelopersSectionIds';
 import { SETTINGS_DEVELOPERS_TABS } from '@/settings/developers/constants/SettingsDevelopersTabs';
 import { TableFooter } from '@/ui/layout/table/components/TableFooter';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { SettingsPath } from 'twenty-shared/types';
+import { Navigate, useLocation } from 'react-router-dom';
+import { AppPath, SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
 import { IconPlus, IconSparkle2 } from 'twenty-ui/icon';
@@ -38,9 +38,6 @@ const SETTINGS_DEVELOPERS_HERO_INSTANCE_ID_PREFIX = 'settings-developers-hero';
 const API_SECTIONS =
   SETTINGS_DEVELOPERS_PAGE.tabs[SETTINGS_DEVELOPERS_TABS.TABS_IDS.API].sections;
 
-const WEBHOOKS_TAB =
-  SETTINGS_DEVELOPERS_PAGE.tabs[SETTINGS_DEVELOPERS_TABS.TABS_IDS.WEBHOOKS];
-
 const StyledTabContent = styled.div`
   display: flex;
   flex-direction: column;
@@ -56,6 +53,7 @@ const StyledTableContainer = styled.div<{ isMobile?: boolean }>`
 export const SettingsDevelopers = () => {
   const isMobile = useIsMobile();
   const { t } = useLingui();
+  const location = useLocation();
 
   const pageLabel = t(SETTINGS_DEVELOPERS_PAGE.label);
 
@@ -71,6 +69,11 @@ export const SettingsDevelopers = () => {
 
   const isAppsTab = activeTab === SETTINGS_DEVELOPERS_TABS.TABS_IDS.APPS;
   const isCliTab = activeTab === SETTINGS_DEVELOPERS_TABS.TABS_IDS.CLI;
+
+  // The Webhooks tab moved to its own page
+  if (location.hash === '#webhooks') {
+    return <Navigate to={AppPath.WebhookIndexPage} replace />;
+  }
 
   return (
     <SettingsPageLayout
@@ -160,28 +163,6 @@ export const SettingsDevelopers = () => {
             </SettingsSectionAnchor>
 
             <SettingsDevelopersLogsSection />
-          </StyledTabContent>
-        )}
-
-        {activeTab === SETTINGS_DEVELOPERS_TABS.TABS_IDS.WEBHOOKS && (
-          <StyledTabContent>
-            <Section.Root>
-              <Section.Header
-                title={t(WEBHOOKS_TAB.label)}
-                description={t`Establish Webhook endpoints for notifications on asynchronous events.`}
-              />
-              <StyledTableContainer isMobile={isMobile}>
-                <SettingsWebhooksTable />
-                <TableFooter>
-                  <NavigationButton
-                    startIcon={<IconPlus />}
-                    size="sm"
-                    to={getSettingsPath(SettingsPath.NewWebhook)}
-                    variant="outline"
-                  >{t`Create webhook`}</NavigationButton>
-                </TableFooter>
-              </StyledTableContainer>
-            </Section.Root>
           </StyledTabContent>
         )}
 

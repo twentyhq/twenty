@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { Fragment, lazy, Suspense } from 'react';
 import {
   createRoutesFromElements,
   Navigate,
@@ -20,8 +20,8 @@ import { APP_PREFERENCES_PATH_BY_LEGACY_ACCOUNTS_PATH } from '@/settings/app-pre
 import { SettingsProtectedRouteWrapper } from '@/settings/components/SettingsProtectedRouteWrapper';
 import { SettingsSkeletonLoader } from '@/settings/components/SettingsSkeletonLoader';
 import { SettingPublicDomain } from '@/settings/domains/components/SettingPublicDomain';
-import { SettingsPath } from 'twenty-shared/types';
-import { getSettingsPath } from 'twenty-shared/utils';
+import { AppPath, SettingsPath } from 'twenty-shared/types';
+import { getAppPath, getSettingsPath, isDefined } from 'twenty-shared/utils';
 import {
   FeatureFlagKey,
   PermissionFlagType,
@@ -50,9 +50,12 @@ const LEGACY_DEVELOPERS_SETTINGS_PATHS = [
   { suffix: '', to: SettingsPath.Developers },
   { suffix: '/apis/new', to: SettingsPath.NewApiKey },
   { suffix: '/apis/:apiKeyId', to: SettingsPath.ApiKeyDetail },
-  { suffix: '/webhooks/new', to: SettingsPath.NewWebhook },
-  { suffix: '/webhooks/:webhookId', to: SettingsPath.WebhookDetail },
 ] as const;
+
+const LEGACY_WEBHOOKS_SETTINGS_PATHS = [
+  'developers/webhooks',
+  `${LEGACY_DEVELOPERS_SETTINGS_PATH_PREFIX}/webhooks`,
+];
 
 const LEGACY_APPLICATION_REGISTRATION_DETAIL_PATH =
   'applications/registrations/:applicationRegistrationId';
@@ -73,10 +76,6 @@ const getLegacySettingsPathRedirectPathname = (
       return getSettingsPath(SettingsPath.ApiKeyDetail, {
         apiKeyId: params.apiKeyId ?? null,
       });
-    case SettingsPath.WebhookDetail:
-      return getSettingsPath(SettingsPath.WebhookDetail, {
-        webhookId: params.webhookId ?? null,
-      });
     case SettingsPath.ApplicationRegistrationDetail:
       return getSettingsPath(SettingsPath.ApplicationRegistrationDetail, {
         applicationRegistrationId: params.applicationRegistrationId ?? null,
@@ -87,7 +86,6 @@ const getLegacySettingsPathRedirectPathname = (
       });
     case SettingsPath.Developers:
     case SettingsPath.NewApiKey:
-    case SettingsPath.NewWebhook:
       return getSettingsPath(to);
   }
 };
@@ -109,6 +107,21 @@ function LegacySettingsPathRedirect({ to }: LegacySettingsPathRedirectProps) {
 
   return (
     <Navigate to={`${pathname}${location.search}${location.hash}`} replace />
+  );
+}
+
+function LegacyWebhookPathRedirect() {
+  const { webhookId } = useParams();
+
+  return (
+    <Navigate
+      to={
+        isDefined(webhookId)
+          ? getAppPath(AppPath.WebhookShowPage, { webhookId })
+          : AppPath.WebhookIndexPage
+      }
+      replace
+    />
   );
 }
 
@@ -570,22 +583,6 @@ const SettingsObjects = lazy(() =>
   import('~/pages/settings/data-model/SettingsObjects').then((module) => ({
     default: module.SettingsObjects,
   })),
-);
-
-const SettingsDevelopersWebhookNew = lazy(() =>
-  import('~/pages/settings/developers/webhooks/components/SettingsDevelopersWebhookNew').then(
-    (module) => ({
-      default: module.SettingsDevelopersWebhookNew,
-    }),
-  ),
-);
-
-const SettingsDevelopersWebhookDetail = lazy(() =>
-  import('~/pages/settings/developers/webhooks/components/SettingsDevelopersWebhookDetail').then(
-    (module) => ({
-      default: module.SettingsDevelopersWebhookDetail,
-    }),
-  ),
 );
 
 const SettingsAiMcpServerNew = lazy(() =>
@@ -1180,6 +1177,18 @@ const createSettingsRouteElements = ({
           element={<LegacySettingsPathRedirect to={to} />}
         />
       ))}
+      {LEGACY_WEBHOOKS_SETTINGS_PATHS.map((path) => (
+        <Fragment key={path}>
+          <Route
+            path={`${path}/new`}
+            element={<Navigate to={AppPath.WebhookNewPage} replace />}
+          />
+          <Route
+            path={`${path}/:webhookId`}
+            element={<LegacyWebhookPathRedirect />}
+          />
+        </Fragment>
+      ))}
       <Route path={SettingsPath.Developers} element={<SettingsDevelopers />} />
       <Route
         path={SettingsPath.ApplicationRegistrationDetail}
@@ -1220,14 +1229,6 @@ const createSettingsRouteElements = ({
       <Route
         path={SettingsPath.ApiKeyDetail}
         element={<SettingsDevelopersApiKeyDetail />}
-      />
-      <Route
-        path={SettingsPath.NewWebhook}
-        element={<SettingsDevelopersWebhookNew />}
-      />
-      <Route
-        path={SettingsPath.WebhookDetail}
-        element={<SettingsDevelopersWebhookDetail />}
       />
     </Route>
     <Route
