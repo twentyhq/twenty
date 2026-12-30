@@ -14,7 +14,6 @@ import {
   MessageQueueExceptionCode,
 } from 'src/engine/core-modules/message-queue/message-queue.exception';
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
-import { TriggerRowsReadinessService } from 'src/engine/core-modules/trigger/services/trigger-rows-readiness.service';
 import {
   type DispatchableAppEventTrigger,
   type DispatchableCronTrigger,
@@ -22,9 +21,7 @@ import {
 } from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
 import { type WorkflowTriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
 import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
-import { AutomatedTriggerType } from 'src/engine/core-modules/workflow/enums/automated-trigger-type.enum';
 import { CoreWorkflowTriggerService } from 'src/engine/core-modules/workflow/services/core-workflow-trigger.service';
-import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
@@ -141,8 +138,6 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
   let findCoreWorkflowByIdOrWorkspaceWorkflowId: jest.Mock;
   let findCoreWorkflowById: jest.Mock;
   let getWorkspace: jest.Mock;
-  let areTriggerRowsReady: jest.Mock;
-  let findWorkspaceIdsHavingActiveCronTrigger: jest.Mock;
   let service: WorkflowTriggerTargetWorkspaceService;
 
   const buildService = async (
@@ -162,7 +157,6 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
           useValue: {
             findCoreWorkflowByIdOrWorkspaceWorkflowId,
             findCoreWorkflowById,
-            findWorkspaceIdsHavingActiveCronTrigger,
           },
         },
         {
@@ -177,10 +171,6 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
           },
         },
         { provide: CoreEntityCacheService, useValue: { get: getWorkspace } },
-        {
-          provide: TriggerRowsReadinessService,
-          useValue: { areTriggerRowsReady },
-        },
       ],
     }).compile();
 
@@ -189,8 +179,6 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
 
   beforeEach(async () => {
     getOrRecompute = jest.fn();
-    areTriggerRowsReady = jest.fn().mockResolvedValue(true);
-    findWorkspaceIdsHavingActiveCronTrigger = jest.fn();
     enqueueTriggerOrFailRun = jest.fn().mockResolvedValue(true);
     enqueueTriggersOrFailRuns = jest.fn().mockResolvedValue(undefined);
     enrich = jest.fn().mockResolvedValue({
@@ -277,61 +265,6 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
         'flatWorkflowMaps',
         'coreWorkflowVersionsByCoreWorkflowId',
       ]);
-      expect(areTriggerRowsReady).toHaveBeenCalledWith('WORKFLOW');
-    });
-
-    it('should read the triggers of the active versions, with their step filter, until the trigger rows are ready', async () => {
-      const filter = { stepFilterGroups: [], stepFilters: [] };
-
-      areTriggerRowsReady.mockResolvedValue(false);
-      getOrRecompute.mockResolvedValue({
-        workflowAutomatedTriggerMaps: {
-          byWorkflowId: {
-            'workflow-id': {
-              workflowId: 'workflow-id',
-              coreWorkflowVersionId: 'workflow-id-version-id',
-              applicationId: STANDARD_APPLICATION_ID,
-              type: AutomatedTriggerType.DATABASE_EVENT,
-              settings: { eventName: '*.created', filter },
-            },
-          },
-        },
-        flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
-        flatFieldMetadataMaps: createEmptyFlatEntityMaps(),
-      });
-
-      await expect(service.findTriggers(WORKSPACE_ID)).resolves.toEqual([
-        {
-          universalIdentifier: 'workflow-id',
-          applicationId: STANDARD_APPLICATION_ID,
-          target: buildTarget(),
-          type: 'DATABASE_EVENT',
-          settings: { action: 'created', filter },
-        },
-      ]);
-      expect(getOrRecompute).toHaveBeenCalledWith(WORKSPACE_ID, [
-        'workflowAutomatedTriggerMaps',
-        'flatObjectMetadataMaps',
-        'flatFieldMetadataMaps',
-      ]);
-    });
-  });
-
-  describe('findWorkspaceIdsHavingCronTriggersOutsideTriggerRows', () => {
-    it('should name no workspace once the trigger rows are ready', async () => {
-      await expect(
-        service.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows(),
-      ).resolves.toEqual([]);
-      expect(findWorkspaceIdsHavingActiveCronTrigger).not.toHaveBeenCalled();
-    });
-
-    it('should name the workspaces having an active version triggered by a cron until the trigger rows are ready', async () => {
-      areTriggerRowsReady.mockResolvedValue(false);
-      findWorkspaceIdsHavingActiveCronTrigger.mockResolvedValue([WORKSPACE_ID]);
-
-      await expect(
-        service.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows(),
-      ).resolves.toEqual([WORKSPACE_ID]);
     });
   });
 

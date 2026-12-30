@@ -1,20 +1,16 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { InjectDataSource } from '@nestjs/typeorm';
 
 import chunk from 'lodash.chunk';
-import { DataSource } from 'typeorm';
 
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
-import { TriggerRowsReadinessService } from 'src/engine/core-modules/trigger/services/trigger-rows-readiness.service';
 import { type TriggerTargetService } from 'src/engine/core-modules/trigger/types/trigger-target-service.type';
 import { type AgentTriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
 import { AGENT_TRIGGER_RUN_LIMITS } from 'src/engine/metadata-modules/ai/ai-agent-trigger/constants/agent-trigger-run-limits.constant';
 import { RunAgentTriggerJob } from 'src/engine/metadata-modules/ai/ai-agent-trigger/jobs/run-agent-trigger.job';
 import { AgentTriggerThrottlerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-throttler.service';
 import { type RunAgentTriggerJobData } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/run-agent-trigger-job-data.type';
-import { collectAgentTriggers } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/collect-agent-triggers.util';
 import { getAgentTriggerCronSpreadIdentifier } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/get-agent-trigger-cron-spread-identifier.util';
 import { findDispatchableAgentTriggers } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/find-dispatchable-agent-triggers.util';
 import { isDatabaseEventCausedByAgent } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/is-database-event-caused-by-agent.util';
@@ -36,9 +32,6 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
     private readonly messageQueueService: MessageQueueService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly agentTriggerThrottlerService: AgentTriggerThrottlerService,
-    private readonly triggerRowsReadinessService: TriggerRowsReadinessService,
-    @InjectDataSource()
-    private readonly dataSource: DataSource,
   ) {}
 
   getActingAgentId: AgentTriggerTargetServiceContract['getActingAgentId'] = (
@@ -48,18 +41,6 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
   findTriggers: AgentTriggerTargetServiceContract['findTriggers'] = async (
     workspaceId,
   ) => {
-    // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
-    if (
-      !(await this.triggerRowsReadinessService.areTriggerRowsReady('AGENT'))
-    ) {
-      const { flatAgentMaps } = await this.workspaceCacheService.getOrRecompute(
-        workspaceId,
-        ['flatAgentMaps'],
-      );
-
-      return collectAgentTriggers(flatAgentMaps);
-    }
-
     const { flatTriggerMaps, flatAgentMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatTriggerMaps',
@@ -68,23 +49,6 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
 
     return findDispatchableAgentTriggers({ flatTriggerMaps, flatAgentMaps });
   };
-
-  // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
-  findWorkspaceIdsHavingCronTriggersOutsideTriggerRows: AgentTriggerTargetServiceContract['findWorkspaceIdsHavingCronTriggersOutsideTriggerRows'] =
-    async () => {
-      if (await this.triggerRowsReadinessService.areTriggerRowsReady('AGENT')) {
-        return [];
-      }
-
-      const workspaces = await this.dataSource.query<{ id: string }[]>(
-        `SELECT DISTINCT "agent"."workspaceId" AS id
-        FROM "core"."agent" "agent"
-        WHERE "agent"."triggers" @> '[{"type": "CRON"}]'
-          AND "agent"."deletedAt" IS NULL`,
-      );
-
-      return workspaces.map(({ id }) => id);
-    };
 
   // Masking can drop the actor fields, so the agent's own writes are skipped before permissions apply
   prepareRecordEventBatch: AgentTriggerTargetServiceContract['prepareRecordEventBatch'] =
