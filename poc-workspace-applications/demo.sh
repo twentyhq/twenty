@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# demo.sh <step>...   Steps, in order: create edit records pull promote plan-apply check roundtrip
+# demo.sh <step>...   Steps, in order: create edit records pull pull-custom promote plan-apply check roundtrip
 cd "$(dirname "$0")" && . ./env.sh
 SALES_A=5a1e5000-0000-4000-8000-00000000000a
 SALES_B=5a1e5000-0000-4000-8000-00000000000b
@@ -24,6 +24,17 @@ pull() {
     in_a ./cli.sh a "$PROJECTS/a/$app" app pull --no-input 2>&1 | tail -n +3
     (cd "$PROJECTS/a/$app" && find src -type f | sort)
   done
+}
+# The workspace custom application: everything created without a target.
+pull-custom() {
+  local identifier
+  identifier=$(psql "$PG_DATABASE_URL" -Atc "select a.\"universalIdentifier\" from core.workspace w join core.application a on a.id = w.\"workspaceCustomApplicationId\" where w.id = '$WORKSPACE_A'")
+  rm -rf "$PROJECTS/a/custom"
+  ./create-project.sh "$PROJECTS/a/custom" Custom "$identifier" unused
+  rm "$PROJECTS/a/custom/src/default-role.ts"
+  # The seeded workflow code steps have untyped parameters.
+  sed -i.bak 's/"noImplicitAny": true/"noImplicitAny": false/' "$PROJECTS/a/custom/tsconfig.json" && rm "$PROJECTS/a/custom/tsconfig.json.bak"
+  in_a ./cli.sh a "$PROJECTS/a/custom" app pull --no-input 2>&1 | tail -n +3
 }
 promote() {
   rm -rf "$PROJECTS/b" && mkdir -p "$PROJECTS/b"

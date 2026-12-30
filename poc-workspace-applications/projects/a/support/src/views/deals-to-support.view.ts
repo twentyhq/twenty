@@ -6,9 +6,9 @@ import {
 } from 'twenty-sdk/define';
 
 export default defineView({
-  universalIdentifier: 'd3c9272a-a42c-4b90-a683-3e271c4fb273',
+  universalIdentifier: '20df6918-072c-4dcd-97f4-aec07dfe256e',
   name: 'Deals to support',
-  objectUniversalIdentifier: '86ef29e7-9fbd-4251-883c-e19d1052c2c1',
+  objectUniversalIdentifier: '1ca8a65b-431e-400d-b0ff-30bfc82146cf',
   type: ViewType.TABLE,
   icon: 'IconLifebuoy',
   position: 0,
@@ -19,28 +19,17 @@ export default defineView({
   groupLoadLimit: 8,
   fields: [
     {
-      universalIdentifier: '2e54e285-9d02-41bb-9021-5b5923f8a8dc',
-      fieldMetadataUniversalIdentifier: '49d9f83a-1bd1-4310-9646-1bd21e847615',
-      position: 2,
+      universalIdentifier: '04ba2f08-47c5-4e83-98d1-f5bf8eaaf8f5',
+      fieldMetadataUniversalIdentifier: '10bb3d27-ed13-404c-be79-73132ec6e1f8',
+      position: 3,
       isVisible: true,
       size: 150,
     },
     {
-      universalIdentifier: '5a8d2773-86e8-42c6-a657-e08faa7cb7d4',
+      universalIdentifier: '4a345f4e-c753-4578-b221-02335f7bef6d',
       fieldMetadataUniversalIdentifier: getFieldUniversalIdentifier({
         applicationUniversalIdentifier: process.env.SALES_APPLICATION_IDENTIFIER ?? '',
-        objectUniversalIdentifier: '86ef29e7-9fbd-4251-883c-e19d1052c2c1',
-        name: 'createdAt',
-      }),
-      position: 1,
-      isVisible: true,
-      size: 150,
-    },
-    {
-      universalIdentifier: '6fa0aeb4-6671-4567-b79b-953e098430ae',
-      fieldMetadataUniversalIdentifier: getFieldUniversalIdentifier({
-        applicationUniversalIdentifier: process.env.SALES_APPLICATION_IDENTIFIER ?? '',
-        objectUniversalIdentifier: '86ef29e7-9fbd-4251-883c-e19d1052c2c1',
+        objectUniversalIdentifier: '1ca8a65b-431e-400d-b0ff-30bfc82146cf',
         name: 'name',
       }),
       position: 0,
@@ -48,9 +37,20 @@ export default defineView({
       size: 150,
     },
     {
-      universalIdentifier: '972919d9-9bb3-4cb0-9cac-5ced9e21edcb',
-      fieldMetadataUniversalIdentifier: '6c0c9a42-c1bb-4d54-a6b7-46cfa7f9014b',
-      position: 3,
+      universalIdentifier: 'bc379a91-968f-45f5-8ae1-a9c0abf2db66',
+      fieldMetadataUniversalIdentifier: getFieldUniversalIdentifier({
+        applicationUniversalIdentifier: process.env.SALES_APPLICATION_IDENTIFIER ?? '',
+        objectUniversalIdentifier: '1ca8a65b-431e-400d-b0ff-30bfc82146cf',
+        name: 'createdAt',
+      }),
+      position: 1,
+      isVisible: true,
+      size: 150,
+    },
+    {
+      universalIdentifier: 'ee7ccefc-d3fe-4755-88a3-9f13a3b0b606',
+      fieldMetadataUniversalIdentifier: 'b6702dc0-e762-4484-aedf-e81cd35b17ae',
+      position: 2,
       isVisible: true,
       size: 150,
     },
