@@ -13912,6 +13912,11 @@ msgstr "Everyone"
 msgid "Everyone in {workspaceName}"
 msgstr "Everyone in {workspaceName}"
 
+#. js-lingui-id: oWqLzP
+#: src/modules/ai-chat/composer/constants/AiChatChannelAccessDescription.ts
+msgid "Everyone with access can read and reply"
+msgstr "Everyone with access can read and reply"
+
 #. js-lingui-id: 2/si3Y
 #: src/modules/object-record/record-sharing/utils/getRecordSharingGeneralAccess.ts
 msgid "Everyone with access to {objectLabelPlural}"
