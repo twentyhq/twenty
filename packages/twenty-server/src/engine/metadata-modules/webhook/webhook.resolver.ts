@@ -8,7 +8,8 @@ import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorato
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { WEBHOOK_DELETE_ACCESS_POLICY } from 'src/engine/metadata-modules/webhook/constants/webhook-delete-access-policy.constant';
 import { WEBHOOK_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/webhook/constants/webhook-read-access-policy.constant';
-import { WEBHOOK_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/webhook/constants/webhook-write-access-policy.constant';
+import { WEBHOOK_CREATE_ACCESS_POLICY } from 'src/engine/metadata-modules/webhook/constants/webhook-create-access-policy.constant';
+import { WEBHOOK_UPDATE_ACCESS_POLICY } from 'src/engine/metadata-modules/webhook/constants/webhook-update-access-policy.constant';
 import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 import { RoleDTO } from 'src/engine/metadata-modules/role/dtos/role.dto';
 import { CreateWebhookInput } from 'src/engine/metadata-modules/webhook/dtos/create-webhook.input';
@@ -47,7 +48,7 @@ export class WebhookResolver {
   }
 
   @Mutation(() => WebhookDTO)
-  @UseGuards(AccessPolicyGuard(WEBHOOK_WRITE_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(WEBHOOK_CREATE_ACCESS_POLICY))
   async createWebhook(
     @Args('input') input: CreateWebhookInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
@@ -59,7 +60,7 @@ export class WebhookResolver {
   }
 
   @Mutation(() => WebhookDTO)
-  @UseGuards(AccessPolicyGuard(WEBHOOK_WRITE_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(WEBHOOK_UPDATE_ACCESS_POLICY))
   async updateWebhook(
     @Args('input') input: UpdateWebhookInput,
     @AuthWorkspace() workspace: WorkspaceEntity,

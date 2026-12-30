@@ -162,8 +162,15 @@ export class AgentEntity
   @WasRemovedInUpgrade({
     upgradeCommandName: DROP_LEGACY_TRIGGER_COLUMNS_UPGRADE_COMMAND_NAME,
   })
-  @Column({ nullable: false, type: 'jsonb', default: [] })
-  triggers: JsonbProperty<AgentTrigger[]>;
+  @Column({
+    type: 'jsonb',
+    nullable: false,
+    default: [],
+    select: false,
+    insert: false,
+    update: false,
+  })
+  triggers: WasRemovedInUpgrade<JsonbProperty<AgentTrigger[]>>;
 
   @OneToMany(
     () => NavigationMenuItemEntity,

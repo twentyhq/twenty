@@ -1,8 +1,8 @@
 import { msg, plural, t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { SettingsPath } from 'twenty-shared/types';
+import { AppPath } from 'twenty-shared/types';
 import {
-  getSettingsPath,
+  getAppPath,
   getUrlHostnameOrThrow,
   isDefined,
   isValidUrl,
@@ -317,12 +317,12 @@ export const LOG_CONSOLE_SOURCES: LogConsoleSource[] = [
       <NavigationButton
         size="sm"
         startIcon={<IconArrowUpRight />}
-        to={getSettingsPath(SettingsPath.WebhookDetail, {
+        to={getAppPath(AppPath.WebhookShowPage, {
           webhookId: entry.properties?.webhookId,
         })}
         style={{ alignSelf: 'flex-start' }}
       >
-        {t`Open webhook settings`}
+        {t`Open webhook`}
       </NavigationButton>
     ),
   },

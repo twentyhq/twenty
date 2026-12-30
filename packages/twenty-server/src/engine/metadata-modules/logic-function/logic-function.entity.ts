@@ -116,19 +116,37 @@ export class LogicFunctionEntity
   @WasRemovedInUpgrade({
     upgradeCommandName: DROP_LEGACY_TRIGGER_COLUMNS_UPGRADE_COMMAND_NAME,
   })
-  @Column({ nullable: true, type: 'jsonb' })
+  @Column({
+    type: 'jsonb',
+    nullable: true,
+    select: false,
+    insert: false,
+    update: false,
+  })
   cronTriggerSettings: WasRemovedInUpgrade<JsonbProperty<CronTriggerSettings> | null>;
 
   @WasRemovedInUpgrade({
     upgradeCommandName: DROP_LEGACY_TRIGGER_COLUMNS_UPGRADE_COMMAND_NAME,
   })
-  @Column({ nullable: true, type: 'jsonb' })
+  @Column({
+    type: 'jsonb',
+    nullable: true,
+    select: false,
+    insert: false,
+    update: false,
+  })
   databaseEventTriggerSettings: WasRemovedInUpgrade<JsonbProperty<DatabaseEventTriggerSettings> | null>;
 
   @WasRemovedInUpgrade({
     upgradeCommandName: DROP_LEGACY_TRIGGER_COLUMNS_UPGRADE_COMMAND_NAME,
   })
-  @Column({ nullable: true, type: 'jsonb' })
+  @Column({
+    type: 'jsonb',
+    nullable: true,
+    select: false,
+    insert: false,
+    update: false,
+  })
   httpRouteTriggerSettings: WasRemovedInUpgrade<JsonbProperty<HttpRouteTriggerSettings> | null>;
 
   @Column({ nullable: true, type: 'jsonb' })
@@ -147,7 +165,13 @@ export class LogicFunctionEntity
   @WasRemovedInUpgrade({
     upgradeCommandName: DROP_LEGACY_TRIGGER_COLUMNS_UPGRADE_COMMAND_NAME,
   })
-  @Column({ nullable: true, type: 'jsonb' })
+  @Column({
+    type: 'jsonb',
+    nullable: true,
+    select: false,
+    insert: false,
+    update: false,
+  })
   appEventTriggerSettings: WasRemovedInUpgrade<JsonbProperty<AppEventTriggerSettings> | null>;
 
   @WasIntroducedInUpgrade({

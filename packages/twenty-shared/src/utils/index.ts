@@ -124,8 +124,8 @@ export { buildExpressionEvaluationContext } from './expression/buildExpressionEv
 export { buildExpressionFieldPrinter } from './expression/buildExpressionFieldPrinter';
 export { compileExpression } from './expression/compileExpression';
 export { compileExpressionNode } from './expression/compileExpressionNode';
-export { createExpressionEvaluator } from './expression/createExpressionEvaluator';
 export { createExpressionNodeEvaluator } from './expression/createExpressionNodeEvaluator';
+export { evaluateExpression } from './expression/evaluateExpression';
 export { expressionParser } from './expression/expressionParser';
 export {
   expressionNullPlaceholders,
@@ -505,7 +505,6 @@ export { validateRedirectUri } from './url/validateRedirectUri';
 export { uuidToBase36 } from './uuidToBase36';
 export { compileValidationRuleExpression } from './validation-rule/compileValidationRuleExpression';
 export { compileValidationRuleExpressionNode } from './validation-rule/compileValidationRuleExpressionNode';
-export { createValidationRuleEvaluator } from './validation-rule/createValidationRuleEvaluator';
 export { createValidationRuleExpressionNodeEvaluator } from './validation-rule/createValidationRuleExpressionNodeEvaluator';
 export { evaluateValidationRuleExpression } from './validation-rule/evaluateValidationRuleExpression';
 export { getValidationRuleRecordsFromDatabaseEvent } from './validation-rule/getValidationRuleRecordsFromDatabaseEvent';
