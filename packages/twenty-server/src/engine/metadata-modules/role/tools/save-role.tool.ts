@@ -1,6 +1,6 @@
 import { type RoleManifest } from 'twenty-shared/application';
 import { ToolCategory } from 'twenty-shared/ai';
-import { isDefined } from 'twenty-shared/utils';
+import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -9,6 +9,7 @@ import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/type
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { ROLE_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/role/constants/role-write-access-policy.constant';
+import { ApplicationGrantRoleEditService } from 'src/engine/metadata-modules/role/services/application-grant-role-edit.service';
 import { RoleService } from 'src/engine/metadata-modules/role/role.service';
 import {
   saveRoleInputSchema,
@@ -53,6 +54,7 @@ export class SaveRoleTool extends BaseTool<typeof saveRoleInputSchema> {
     private readonly roleService: RoleService,
     private readonly roleToolDocumentService: RoleToolDocumentService,
     private readonly rolePermissionsService: RolePermissionsService,
+    private readonly applicationGrantRoleEditService: ApplicationGrantRoleEditService,
   ) {
     super();
   }
@@ -61,18 +63,28 @@ export class SaveRoleTool extends BaseTool<typeof saveRoleInputSchema> {
     input,
     context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof saveRoleInputSchema>): Promise<ToolOutput> {
+    assertIsDefinedOrThrow(authContext);
+
     const documents = await this.roleToolDocumentService.load(workspaceId);
+
+    const roleManifest = applySaveRoleInputOrThrow({
+      input,
+      roleManifest: this.findStoredOrNewRoleManifestOrThrow({
+        input,
+        documents,
+      }),
+      flatEntityMaps: documents.flatEntityMaps,
+    });
+
+    await this.applicationGrantRoleEditService.assertCanEditRoleOrThrow({
+      workspace: authContext.workspace,
+      authContext,
+      roleUniversalIdentifier: roleManifest.universalIdentifier,
+    });
 
     const savedRole = await this.roleService.saveRole({
       workspaceId,
-      roleManifest: applySaveRoleInputOrThrow({
-        input,
-        roleManifest: this.findStoredOrNewRoleManifestOrThrow({
-          input,
-          documents,
-        }),
-        flatEntityMaps: documents.flatEntityMaps,
-      }),
+      roleManifest,
       actingRoleIds: await this.rolePermissionsService.findRoleIds({
         authContext,
       }),

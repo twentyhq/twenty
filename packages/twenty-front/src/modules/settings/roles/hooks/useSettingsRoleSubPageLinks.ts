@@ -1,5 +1,7 @@
 import { getCoreAgentBreadcrumbLinks } from '@/object-core/agents/utils/getCoreAgentBreadcrumbLinks';
 import { getCoreAgentLink } from '@/object-core/agents/utils/getCoreAgentLink';
+import { SETTINGS_ACCESS_TAB_ID } from 'twenty-shared/application';
+import { useEditableApplicationGrant } from '@/settings/roles/hooks/useEditableApplicationGrant';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { type BreadcrumbProps } from '@/ui/navigation/bread-crumb/types/BreadcrumbProps';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
@@ -22,6 +24,8 @@ export const useSettingsRoleSubPageLinks = ({
   const [searchParams] = useSearchParams();
   const fromAgentId = searchParams.get('fromAgent');
 
+  const editableApplicationGrant = useEditableApplicationGrant(roleId);
+
   const settingsDraftRole = useAtomFamilyStateValue(
     settingsDraftRoleFamilyState,
     roleId,
@@ -43,6 +47,27 @@ export const useSettingsRoleSubPageLinks = ({
         { children: agent.label, href: getCoreAgentLink(agent.id) },
         ...links,
       ]),
+    };
+  }
+
+  if (isDefined(editableApplicationGrant)) {
+    const accessTabPath = getSettingsPath(
+      SettingsPath.ApplicationDetail,
+      { applicationId: editableApplicationGrant.applicationId },
+      undefined,
+      SETTINGS_ACCESS_TAB_ID,
+    );
+
+    return {
+      finishPath: accessTabPath,
+      breadcrumbLinks: [
+        { children: t`Apps`, href: getSettingsPath(SettingsPath.Applications) },
+        {
+          children: editableApplicationGrant.constraints.applicationName,
+          href: accessTabPath,
+        },
+        ...links,
+      ],
     };
   }
 

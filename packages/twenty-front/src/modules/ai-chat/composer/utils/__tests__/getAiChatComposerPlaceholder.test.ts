@@ -27,11 +27,13 @@ const WORKSPACE_MEMBERS = [
 ].map(buildWorkspaceMember);
 
 const getPlaceholder = ({
+  channelName,
   firstNames = [],
   hasApprovalComposer = false,
   isAssistantParticipant = false,
   isDirectMessage = false,
 }: {
+  channelName?: string;
   firstNames?: string[];
   hasApprovalComposer?: boolean;
   isAssistantParticipant?: boolean;
@@ -46,6 +48,7 @@ const getPlaceholder = ({
         firstNames.includes(name.firstName),
       ),
       assistantDisplayName: 'Ada',
+      channelName,
     }),
   );
 
@@ -81,6 +84,19 @@ describe('getAiChatComposerPlaceholder', () => {
         firstNames: WORKSPACE_MEMBERS.map(({ name }) => name.firstName),
       }),
     ).toBe('Message Aaron, Adam, Jane, and 4 others');
+  });
+
+  it('addresses the channel when nobody else is in the draft', () => {
+    expect(getPlaceholder({ channelName: 'General' })).toBe('Message General');
+  });
+
+  it('keeps addressing the participants of a channel draft', () => {
+    expect(
+      getPlaceholder({ channelName: 'General', isAssistantParticipant: true }),
+    ).toBe('Ask, search or make anything...');
+    expect(
+      getPlaceholder({ channelName: 'General', firstNames: ['Jony'] }),
+    ).toBe('Message Jony');
   });
 
   it('keeps the direct message placeholder', () => {

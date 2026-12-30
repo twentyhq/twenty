@@ -1,6 +1,8 @@
 import { ItemPermissionFlag } from '@/constants/ItemPermissionFlag';
 import { isTwentyPermissionFlagGrantedByRoleAccess } from '@/application/utils/resolveRoleAccess';
+import { PermissionFlagType } from '@/constants/PermissionFlagType';
 import { SystemPermissionFlag } from '@/constants/SystemPermissionFlag';
+import { TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER } from '@/constants/TwentyPermissionFlagUniversalIdentifier';
 
 const NO_ACCESS = {
   canUpdateAllSettings: false,
@@ -16,6 +18,24 @@ describe('isTwentyPermissionFlagGrantedByRoleAccess with an item action', () => 
         permissionFlagUniversalIdentifiers: [SystemPermissionFlag.WORKFLOWS],
       },
       true,
+    ],
+    [
+      'the action itself',
+      {
+        permissionFlagUniversalIdentifiers: [
+          TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER['workflow.update'],
+        ],
+      },
+      true,
+    ],
+    [
+      'another action on the same type',
+      {
+        permissionFlagUniversalIdentifiers: [
+          TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER['workflow.run'],
+        ],
+      },
+      false,
     ],
     ['all settings', { canUpdateAllSettings: true }, true],
     ['all tools only', { canAccessAllTools: true }, false],
@@ -33,5 +53,19 @@ describe('isTwentyPermissionFlagGrantedByRoleAccess with an item action', () => 
         permissionFlag: ItemPermissionFlag.WORKFLOW_UPDATE,
       }),
     ).toBe(expected);
+  });
+
+  it('does not grant the broad flag through one of its actions', () => {
+    expect(
+      isTwentyPermissionFlagGrantedByRoleAccess({
+        roleAccess: {
+          ...NO_ACCESS,
+          permissionFlagUniversalIdentifiers: [
+            TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER['workflow.update'],
+          ],
+        },
+        permissionFlag: PermissionFlagType.WORKFLOWS,
+      }),
+    ).toBe(false);
   });
 });

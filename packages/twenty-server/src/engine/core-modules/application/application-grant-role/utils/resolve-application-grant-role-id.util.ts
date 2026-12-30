@@ -16,15 +16,15 @@ export const resolveApplicationGrantRoleId = ({
   workspaceCustomApplicationId: string;
   roleIdsByTarget: Pick<RoleIdsByTarget, 'targetApplicationId'>;
 }): string | undefined => {
-  if (
-    isOAuthOnlyApplication(flatApplication) ||
-    !isDefined(flatApplication.requestedRoleId)
-  ) {
-    return undefined;
+  if (flatApplication.id === workspaceCustomApplicationId) {
+    return flatApplication.requestedRoleId ?? undefined;
   }
 
-  if (flatApplication.id === workspaceCustomApplicationId) {
-    return flatApplication.requestedRoleId;
+  if (
+    !isDefined(flatApplication.requestedRoleId) &&
+    !isOAuthOnlyApplication(flatApplication)
+  ) {
+    return undefined;
   }
 
   return roleIdsByTarget.targetApplicationId[flatApplication.id]?.[0];

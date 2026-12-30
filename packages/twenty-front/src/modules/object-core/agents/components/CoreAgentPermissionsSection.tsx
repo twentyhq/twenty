@@ -48,8 +48,7 @@ export const CoreAgentPermissionsSection = ({
   const { openCoreAgentSidePanelPage } = useOpenCoreAgentSidePanelPage();
   const { role, updateRole, canEditRole } = useCoreAgentRole(agent);
   const applications = useAiPermissionsApplications(role ?? {});
-  const toolPermissions = useTwentyPermissionFlags('tool');
-  const settingsPermissions = useTwentyPermissionFlags('settings');
+  const { toolPermissions, settingsPermissions } = useTwentyPermissionFlags();
   const { objectMetadataItemsThatCanHavePermission } =
     useObjectMetadataItemsThatCanHavePermission();
 

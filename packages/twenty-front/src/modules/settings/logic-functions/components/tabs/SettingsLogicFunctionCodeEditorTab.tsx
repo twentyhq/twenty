@@ -26,7 +26,7 @@ export const SettingsLogicFunctionCodeEditorTab = ({
   applicationVariableKeys,
 }: {
   files: SettingsLogicFunctionCodeEditorFile[];
-  handleExecute: () => void;
+  handleExecute?: () => void;
   onChange: (value: string) => void;
   isTesting?: boolean;
   applicationVariableKeys?: string[];
@@ -36,7 +36,7 @@ export const SettingsLogicFunctionCodeEditorTab = ({
     activeTabIdComponentState,
     SETTINGS_LOGIC_FUNCTION_TAB_LIST_COMPONENT_ID,
   );
-  const TestButton = (
+  const TestButton = isDefined(handleExecute) ? (
     <Button
       size="sm"
       startIcon={<IconPlayerPlay />}
@@ -45,7 +45,7 @@ export const SettingsLogicFunctionCodeEditorTab = ({
       variant="solid"
       color="accent"
     >{t`Test`}</Button>
-  );
+  ) : undefined;
 
   const HeaderTabList = (
     <StyledTabListContainer>

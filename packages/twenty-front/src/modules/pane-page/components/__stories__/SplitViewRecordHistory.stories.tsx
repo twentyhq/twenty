@@ -201,6 +201,25 @@ export const RelatedRecords: StoryObj<typeof SplitViewRecordHistory> = {
       try {
         await userEvent.click(closeButton);
         await expect(startViewTransition).toHaveBeenCalledOnce();
+
+        const [result] = startViewTransition.mock.results;
+        const transition = result.type === 'return' ? result.value : undefined;
+
+        assertIsDefinedOrThrow(transition);
+        await transition.ready;
+
+        const getSnapshotStyle = (snapshot: string) =>
+          getComputedStyle(document.documentElement, snapshot);
+        const exitDirection = getSnapshotStyle(
+          '::view-transition-old(incoming-pane)',
+        ).animationDirection;
+        const sharedPaneAnimations = [
+          getSnapshotStyle('::view-transition-old(second-pane)').animationName,
+          getSnapshotStyle('::view-transition-new(second-pane)').animationName,
+        ];
+
+        await expect(exitDirection).toBe('reverse');
+        await expect(sharedPaneAnimations).toEqual(['none', 'none']);
       } finally {
         startViewTransition.mockRestore();
       }

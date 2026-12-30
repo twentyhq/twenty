@@ -5,6 +5,7 @@ import { createStore, Provider } from 'jotai';
 import { type ReactNode, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
+import { AiChatComposerActionsRowContext } from '@/ai-chat/contexts/AiChatComposerActionsRowContext';
 import { AiChatContextUsageButton } from '@/ai-chat/usage/components/AiChatContextUsageButton';
 import { AiChatContextUsageDetails } from '@/ai-chat/usage/components/AiChatContextUsageDetails';
 import {
@@ -108,6 +109,22 @@ const UsageStory = ({
         </MockedProvider>
       </AiChatTestInstance>
     </Provider>
+  );
+};
+
+const ComposerRow = () => {
+  const [row, setRow] = useState<HTMLDivElement | null>(null);
+
+  return (
+    <div
+      ref={setRow}
+      data-testid="composer-row"
+      style={{ marginLeft: 40, marginTop: 400, width: 300 }}
+    >
+      <AiChatComposerActionsRowContext.Provider value={row}>
+        <AiChatContextUsageButton />
+      </AiChatComposerActionsRowContext.Provider>
+    </div>
   );
 };
 
@@ -289,4 +306,54 @@ export const Details: Story = {
       <AiChatContextUsageDetails />
     </UsageStory>
   ),
+};
+
+export const InterfaceScale: Story = {
+  render: () => (
+    <UsageStory usage={USAGE}>
+      <ComposerRow />
+    </UsageStory>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    const rootStyle = canvasElement.ownerDocument.documentElement.style;
+    const previousZoom = rootStyle.getPropertyValue('zoom');
+    const previousScale = rootStyle.getPropertyValue('--t-zoom');
+    const trigger = canvas.getByRole('button', { name: /^Context and usage/ });
+
+    try {
+      for (const scale of [0.9, 1, 1.25]) {
+        rootStyle.setProperty('--t-zoom', String(scale));
+        rootStyle.setProperty('zoom', 'var(--t-zoom)');
+
+        await userEvent.click(trigger);
+        const card = await page.findByRole('dialog');
+
+        await waitFor(() => {
+          const triggerBounds = trigger.getBoundingClientRect();
+          const cardBounds = card.getBoundingClientRect();
+          const rowBounds = canvas
+            .getByTestId('composer-row')
+            .getBoundingClientRect();
+
+          expect(Math.abs(cardBounds.left - triggerBounds.left)).toBeLessThan(
+            1,
+          );
+          expect(
+            Math.abs(cardBounds.bottom - (triggerBounds.top - 8)),
+          ).toBeLessThan(1);
+          expect(Math.abs(cardBounds.width - rowBounds.width)).toBeLessThan(1);
+        });
+
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() =>
+          expect(page.queryByRole('dialog')).not.toBeInTheDocument(),
+        );
+      }
+    } finally {
+      rootStyle.setProperty('zoom', previousZoom);
+      rootStyle.setProperty('--t-zoom', previousScale);
+    }
+  },
 };

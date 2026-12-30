@@ -4,7 +4,6 @@ import { styled } from '@linaria/react';
 
 import { APP_PREVIEW_MOTION } from '@/tokens/app-preview/app-preview-motion';
 import { THEME_LIGHT } from 'twenty-ui/theme';
-import { previewFontSize } from '@/app-preview/preview-font-size';
 import { APP_PREVIEW_CHROME } from '@/app-preview/app-preview-chrome';
 import { APP_PREVIEW_TONES } from '@/tokens/app-preview/app-preview-tones';
 
@@ -95,7 +94,7 @@ const ItemLabel = styled.span<{ $active?: boolean }>`
       ? THEME_LIGHT.font.color.primary
       : THEME_LIGHT.font.color.secondary};
   font-family: var(--font-product), sans-serif;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.medium};
   line-height: 1.4;
   min-width: 0;
@@ -107,7 +106,7 @@ const ItemLabel = styled.span<{ $active?: boolean }>`
 const ItemMeta = styled.span`
   color: ${THEME_LIGHT.font.color.light};
   font-family: var(--font-product), sans-serif;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.medium};
   line-height: 1.4;
   min-width: 0;
