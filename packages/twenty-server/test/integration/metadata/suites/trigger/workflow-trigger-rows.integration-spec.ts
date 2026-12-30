@@ -14,6 +14,7 @@ import { syncApplication } from 'test/integration/metadata/suites/application/ut
 import { backfillDeletedTriggerRows } from 'test/integration/metadata/suites/trigger/utils/backfill-deleted-trigger-rows.util';
 import { expectBackfillToRestoreTriggerRows } from 'test/integration/metadata/suites/trigger/utils/expect-backfill-to-restore-trigger-rows.util';
 import { findTriggerRowsOfWorkflow } from 'test/integration/metadata/suites/trigger/utils/find-trigger-rows.util';
+import { restoreLegacyTriggerColumnsForSuite } from 'test/integration/metadata/suites/trigger/utils/restore-legacy-trigger-columns-for-suite.util';
 import {
   type EventManifest,
   getWorkflowTriggerUniversalIdentifier,
@@ -164,6 +165,8 @@ const WEBHOOK_ROUTE_SETTINGS = {
 };
 
 describe('trigger rows of a workflow', () => {
+  restoreLegacyTriggerColumnsForSuite();
+
   let companyObjectMetadataId: string;
   let companyFieldMetadataIdByName: Record<string, string>;
   let coreWorkflowIds: string[] = [];

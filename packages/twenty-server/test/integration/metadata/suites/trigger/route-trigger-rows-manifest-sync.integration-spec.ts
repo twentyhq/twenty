@@ -126,6 +126,8 @@ const seedLegacyRouteColumn = async (httpRouteTriggerSettings: object) => {
 };
 
 describe('route trigger rows of an application (e2e)', () => {
+  restoreLegacyTriggerColumnsForSuite();
+
   beforeAll(async () => {
     await setupApplicationForSync({
       applicationUniversalIdentifier: TEST_APP_ID,
@@ -182,8 +184,6 @@ describe('route trigger rows of an application (e2e)', () => {
 
   // Releases up to 2.77 kept the route on its function: these commands read what they left there
   describe('the upgrade commands', () => {
-    restoreLegacyTriggerColumnsForSuite();
-
     beforeAll(() => writeLegacyRouteColumn(HTTP_ROUTE_TRIGGER_SETTINGS));
 
     afterAll(() => writeLegacyRouteColumn(null));

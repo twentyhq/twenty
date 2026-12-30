@@ -208,6 +208,8 @@ const findRowSummaries = async () =>
   }));
 
 describe('trigger rows of an application (e2e)', () => {
+  restoreLegacyTriggerColumnsForSuite();
+
   beforeAll(async () => {
     await setupApplicationForSync({
       applicationUniversalIdentifier: TEST_APP_ID,
@@ -314,8 +316,6 @@ describe('trigger rows of an application (e2e)', () => {
 
   // Releases up to 2.77 kept triggers on their target: these commands read what they left there
   describe('the upgrade commands', () => {
-    restoreLegacyTriggerColumnsForSuite();
-
     let restoreColumns: () => Promise<void>;
 
     beforeAll(async () => {
