@@ -4,6 +4,7 @@ import isEqual from 'lodash.isequal';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
+import { ApplicationGrantRoleLookupService } from 'src/engine/core-modules/application/application-grant-role-lookup/services/application-grant-role-lookup.service';
 import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type RunIdentity } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
@@ -18,9 +19,9 @@ export class RunIdentityHolderService {
   constructor(
     private readonly settingPermissionsService: SettingPermissionsService,
     private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly applicationGrantRoleLookupService: ApplicationGrantRoleLookupService,
   ) {}
 
-  // The identity to publish with, or null when the caller does not hold it
   async findIdentityHeldByCaller({
     workspaceId,
     identity,
@@ -80,14 +81,24 @@ export class RunIdentityHolderService {
     workspaceId: string;
     applicationId: string;
   }): Promise<boolean> {
-    const { flatApplicationMaps, flatRoleMaps, roleIdsByTarget } =
+    const { flatApplicationMaps, flatRoleMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatApplicationMaps',
         'flatRoleMaps',
-        'roleIdsByTarget',
       ]);
     const flatApplication = flatApplicationMaps.byId[applicationId];
-    const roleId = roleIdsByTarget.targetApplicationId[applicationId]?.[0];
+
+    if (
+      !isDefined(flatApplication) ||
+      !isOAuthOnlyApplication(flatApplication) ||
+      isDefined(flatApplication.requestedRoleId)
+    ) {
+      return false;
+    }
+
+    const roleId = await this.applicationGrantRoleLookupService.findGrantRoleId(
+      { workspaceId, flatApplication },
+    );
     const flatRole = isDefined(roleId)
       ? findFlatEntityByIdInFlatEntityMaps({
           flatEntityId: roleId,
@@ -95,12 +106,6 @@ export class RunIdentityHolderService {
         })
       : undefined;
 
-    return (
-      isDefined(flatApplication) &&
-      isOAuthOnlyApplication(flatApplication) &&
-      !isDefined(flatApplication.requestedRoleId) &&
-      isDefined(flatRole) &&
-      isFullAccessFlatRole(flatRole)
-    );
+    return isDefined(flatRole) && isFullAccessFlatRole(flatRole);
   }
 }

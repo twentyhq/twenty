@@ -1,5 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { type ApplicationGrantRoleLookupService } from 'src/engine/core-modules/application/application-grant-role-lookup/services/application-grant-role-lookup.service';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { RunIdentityHolderService } from 'src/engine/core-modules/run-identity/services/run-identity-holder.service';
@@ -59,15 +60,15 @@ const findHeld = ({
         flatApplicationMaps: {
           byId: { [CLIENT.id]: { ...CLIENT, requestedRoleId: null } },
         },
-        roleIdsByTarget: {
-          targetApplicationId: { [CLIENT.id]: ['client-role'] },
-        },
         flatRoleMaps: {
           byUniversalIdentifier: { 'client-role': clientRole },
           universalIdentifierById: { 'client-role': 'client-role' },
         },
       }),
     } as unknown as WorkspaceCacheService,
+    {
+      findGrantRoleId: async () => 'client-role',
+    } as unknown as ApplicationGrantRoleLookupService,
   ).findIdentityHeldByCaller({
     workspaceId: 'workspace-id',
     identity,

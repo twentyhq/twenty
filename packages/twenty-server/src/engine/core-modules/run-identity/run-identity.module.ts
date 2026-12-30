@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { ApiKeyModule } from 'src/engine/core-modules/api-key/api-key.module';
+import { ApplicationGrantRoleLookupModule } from 'src/engine/core-modules/application/application-grant-role-lookup/application-grant-role-lookup.module';
 import { RunIdentityDescriptionService } from 'src/engine/core-modules/run-identity/services/run-identity-description.service';
 import { RunIdentityHolderService } from 'src/engine/core-modules/run-identity/services/run-identity-holder.service';
 import { RunIdentityService } from 'src/engine/core-modules/run-identity/services/run-identity.service';
@@ -11,6 +12,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
 @Module({
   imports: [
     ApiKeyModule,
+    ApplicationGrantRoleLookupModule,
     PermissionsModule,
     UserWorkspaceModule,
     WorkspaceCacheModule,

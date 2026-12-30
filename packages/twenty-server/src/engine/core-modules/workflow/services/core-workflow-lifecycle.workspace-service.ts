@@ -176,10 +176,27 @@ export class CoreWorkflowLifecycleWorkspaceService {
         }
 
         const [lockedCoreWorkflow] = await this.coreDataSource.query(
-          `SELECT "lastPublishedCoreWorkflowVersionId" FROM core."workflow"
-             WHERE "id" = $1 AND "workspaceId" = $2`,
-          [coreWorkflow.id, workspaceId],
+          `SELECT "lastPublishedCoreWorkflowVersionId",
+                  "runAs" IS NOT DISTINCT FROM $3::jsonb AS "isRunAsUnchanged"
+             FROM core."workflow" WHERE "id" = $1 AND "workspaceId" = $2`,
+          [
+            coreWorkflow.id,
+            workspaceId,
+            isDefined(coreWorkflow.runAs)
+              ? JSON.stringify(coreWorkflow.runAs)
+              : null,
+          ],
         );
+
+        if (isDefined(runAs) && lockedCoreWorkflow?.isRunAsUnchanged !== true) {
+          throw new WorkflowTriggerException(
+            'Who the workflow runs as changed during activation',
+            WorkflowTriggerExceptionCode.INVALID_INPUT,
+            {
+              userFriendlyMessage: msg`Who this workflow runs as changed, please reload and retry`,
+            },
+          );
+        }
 
         const activeVersions = await this.coreDataSource.query(
           `SELECT id FROM core."workflowVersion" WHERE "coreWorkflowId" = $1 AND "workspaceId" = $2 AND status = 'ACTIVE'`,
