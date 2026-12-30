@@ -304,7 +304,7 @@ msgstr "{0, plural, other {# quyền ở cấp bản ghi}}"
 #. placeholder {0}: installRequests.length
 #: src/pages/settings/applications/SettingsApplications.tsx
 msgid "{0, plural, one {# request} other {# requests}}"
-msgstr ""
+msgstr "{0, plural, other {# yêu cầu}}"
 
 #. js-lingui-id: zHa4lw
 #. placeholder {0}: parts.length
@@ -751,7 +751,7 @@ msgstr "{applicationsCount} ứng dụng trả phí"
 #. js-lingui-id: PYLkQz
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
 msgid "{appName} installed"
-msgstr ""
+msgstr "Đã cài đặt {appName}"
 
 #. js-lingui-id: ST9xGf
 #: src/pages/settings/accounts/SettingsApplicationPreferencesDetail.tsx
@@ -844,6 +844,11 @@ msgstr ""
 #. js-lingui-id: wtKNU8
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "{count, plural, one {{formattedCount} page view} other {{formattedCount} page views}}"
+msgstr ""
+
+#. js-lingui-id: TR+MX+
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "{count, plural, one {{formattedCount} run} other {{formattedCount} runs}}"
 msgstr ""
 
 #. js-lingui-id: JBM5me
@@ -2245,7 +2250,7 @@ msgid "A recorder will join when the meeting starts."
 msgstr "Trình ghi sẽ tham gia khi cuộc họp bắt đầu."
 
 #. js-lingui-id: fdM8v5
-#: src/modules/settings/developers/validation-schemas/webhookFormSchema.ts
+#: src/modules/webhooks/validation-schemas/webhookFormSchema.ts
 msgid "A role is required"
 msgstr "Vai trò là bắt buộc"
 
@@ -2357,7 +2362,7 @@ msgstr "Màu nhấn"
 #. js-lingui-id: g3UF2V
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
 msgid "Accept"
-msgstr ""
+msgstr "Chấp nhận"
 
 #. js-lingui-id: nJJAYH
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
@@ -2732,6 +2737,11 @@ msgstr "Thêm một Trình kích hoạt"
 msgid "Add a video conferencing link"
 msgstr "Thêm liên kết họp video"
 
+#. js-lingui-id: nL9iOu
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "Add a Webhook"
+msgstr "Thêm một Webhook"
+
 #. js-lingui-id: 9ZokcY
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
 msgid "Add a Workflow"
@@ -2924,7 +2934,7 @@ msgstr "Thêm tệp"
 #: src/modules/ai-chat/composer/components/AiChatAddMenu.tsx
 #: src/modules/ai-chat/composer/components/AiChatAddMenu.tsx
 msgid "Add files, records, skills or tools"
-msgstr ""
+msgstr "Thêm tệp, bản ghi, kỹ năng hoặc công cụ"
 
 #. js-lingui-id: vCSBPD
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelCreateRootFilterButton.tsx
@@ -3344,6 +3354,11 @@ msgstr "Thêm tác nhân đầu tiên của bạn"
 msgid "Add your first Function"
 msgstr "Thêm Hàm đầu tiên của bạn"
 
+#. js-lingui-id: 6K22l4
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "Add your first Webhook"
+msgstr "Thêm Webhook đầu tiên của bạn"
+
 #. js-lingui-id: fcbR/4
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
 msgid "Add your first Workflow"
@@ -3654,12 +3669,12 @@ msgstr "Đại lý"
 #. js-lingui-id: pF5hLP
 #: src/modules/triggers/constants/AgentTriggerTargetDefinition.ts
 msgid "Agents can't answer HTTP requests"
-msgstr ""
+msgstr "Tác nhân không thể trả lời các yêu cầu HTTP"
 
 #. js-lingui-id: SzpZO6
 #: src/modules/triggers/constants/AgentTriggerTargetDefinition.ts
 msgid "Agents need a specific object and event"
-msgstr ""
+msgstr "Tác nhân cần một đối tượng và sự kiện cụ thể"
 
 #. js-lingui-id: 3y9hVY
 #: src/modules/object-record/record-group/components/RecordGroupAggregateDropdown.tsx
@@ -3911,8 +3926,8 @@ msgstr "Căn chỉnh"
 #: src/modules/settings/billing/components/SettingsBillingLimitsFilterDropdown.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitsFilterDropdown.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitsFilterDropdown.tsx
-#: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
 #: src/modules/views/view-picker/components/ViewPickerDropdown.tsx
+#: src/modules/webhooks/components/WebhookEventsForm.tsx
 msgid "All"
 msgstr "Tất cả"
 
@@ -3924,7 +3939,7 @@ msgstr "Tất cả {objectLabelPlural}"
 #. js-lingui-id: Mxjwaz
 #: src/modules/triggers/components/TriggerAppEventForm.tsx
 msgid "All accounts"
-msgstr ""
+msgstr "Tất cả tài khoản"
 
 #. js-lingui-id: cF7bEt
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
@@ -4049,7 +4064,7 @@ msgid "All messages"
 msgstr "Tất cả tin nhắn"
 
 #. js-lingui-id: ypSiuQ
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 msgid "All Metadata"
 msgstr "Tất cả siêu dữ liệu"
 
@@ -4062,8 +4077,8 @@ msgid "All objects"
 msgstr "Tất cả đối tượng"
 
 #. js-lingui-id: aFE/OW
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
 #: src/modules/settings/event-logs/components/EventLogFilters.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 msgid "All Objects"
 msgstr "Tất cả đối tượng"
 
@@ -4083,6 +4098,11 @@ msgstr "Tất cả quyền"
 #: src/modules/settings/unsubscribers/components/filter-dropdown/SettingsUnsubscribersFilterDropdown.tsx
 msgid "All reasons"
 msgstr "Tất cả lý do"
+
+#. js-lingui-id: I5xeZa
+#: src/modules/object-core/webhooks/utils/getCoreWebhookEventsText.ts
+msgid "All record events"
+msgstr "Tất cả sự kiện bản ghi"
 
 #. js-lingui-id: RQWvR0
 #: src/modules/ai/permissions/components/AiPermissionsRecordAccessSection.tsx
@@ -4373,7 +4393,7 @@ msgstr "Số tiền (micro)"
 #. js-lingui-id: 8arc24
 #: src/modules/applications/components/AuthorizeInstallRequest.tsx
 msgid "An admin declined your request to connect {appName}."
-msgstr ""
+msgstr "Một quản trị viên đã từ chối yêu cầu kết nối {appName} của bạn."
 
 #. js-lingui-id: cWvO4Z
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
@@ -4448,7 +4468,7 @@ msgstr "Đã xảy ra lỗi."
 #. js-lingui-id: 0oRqzh
 #: src/modules/triggers/hooks/useGetTriggerDescription.ts
 msgid "An event emitted by its app"
-msgstr ""
+msgstr "Một sự kiện do ứng dụng của nó phát ra"
 
 #. js-lingui-id: RGEGJZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
@@ -4473,7 +4493,7 @@ msgstr "Một đối tượng Hóa đơn được liên kết với Gói đăng 
 #. js-lingui-id: LDuFmO
 #: src/modules/triggers/hooks/useGetTriggerDescription.ts
 msgid "An object that no longer exists"
-msgstr ""
+msgstr "Một đối tượng không còn tồn tại"
 
 #. js-lingui-id: U+NKyj
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
@@ -4541,7 +4561,7 @@ msgstr "Bất kỳ trường {0} nào"
 #. js-lingui-id: mtxEEe
 #: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
 msgid "Any app"
-msgstr ""
+msgstr "Mọi ứng dụng"
 
 #. js-lingui-id: I8f+hC
 #: src/modules/views/components/AnyFieldSearchChip.tsx
@@ -4705,11 +4725,6 @@ msgstr "ứng dụng"
 #: src/pages/settings/data-model/constants/SettingsObjectTableMetadata.ts
 msgid "App"
 msgstr "Ứng dụng"
-
-#. js-lingui-id: MoTJs0
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "App access editing"
-msgstr "Chỉnh sửa quyền truy cập ứng dụng"
 
 #. js-lingui-id: Y5ZsYw
 #: src/modules/settings/applications/components/SettingsApplicationsInstalledAppsSection.tsx
@@ -4993,7 +5008,7 @@ msgstr "Các ứng dụng được cài đặt trong không gian làm việc nà
 #. js-lingui-id: TULpry
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
 msgid "Apps members asked to connect. Accepting one installs it for the workspace."
-msgstr ""
+msgstr "Các ứng dụng mà thành viên đã yêu cầu kết nối. Việc chấp nhận một ứng dụng sẽ cài đặt ứng dụng đó cho không gian làm việc."
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -5240,7 +5255,7 @@ msgstr "Yêu cầu AI điền biểu mẫu này"
 #. js-lingui-id: BvMYtP
 #: src/modules/applications/components/AuthorizeInstallRequest.tsx
 msgid "Ask an admin"
-msgstr ""
+msgstr "Hỏi quản trị viên"
 
 #. js-lingui-id: IRCQfx
 #: src/modules/ai-chat/usage/components/AiChatQuotaLimitExhaustedMessage.tsx
@@ -5418,12 +5433,12 @@ msgid "At least one authentication method must be enabled"
 msgstr "Ít nhất một phương thức xác thực phải được bật"
 
 #. js-lingui-id: bc0jgU
-#: src/modules/settings/developers/validation-schemas/webhookFormSchema.ts
+#: src/modules/webhooks/validation-schemas/webhookFormSchema.ts
 msgid "At least one complete operation is required"
 msgstr "Cần ít nhất một thao tác hoàn chỉnh"
 
 #. js-lingui-id: cm+jmT
-#: src/modules/settings/developers/validation-schemas/webhookFormSchema.ts
+#: src/modules/webhooks/validation-schemas/webhookFormSchema.ts
 msgid "At least one operation is required"
 msgstr "Cần ít nhất một thao tác"
 
@@ -6681,7 +6696,7 @@ msgstr "Không thể xem trong bất kỳ bản ghi nào"
 #. js-lingui-id: bJoZ8f
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
 msgid "Can't run: nobody is set for it to run as"
-msgstr ""
+msgstr "Không thể chạy: chưa đặt người dùng để chạy dưới danh nghĩa"
 
 #. js-lingui-id: YXzPl1
 #: src/pages/settings/profile/SettingsTwoFactorAuthenticationMethod.tsx
@@ -9070,7 +9085,7 @@ msgid "Core"
 msgstr "Lõi"
 
 #. js-lingui-id: u9zl2y
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 msgid "Core Objects"
 msgstr "Đối tượng cốt lõi"
 
@@ -9134,7 +9149,7 @@ msgstr "Không thể đề xuất"
 #. js-lingui-id: 9aT57j
 #: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
 msgid "Could not change who can see this workflow"
-msgstr ""
+msgstr "Không thể thay đổi người có thể xem quy trình làm việc này"
 
 #. js-lingui-id: T8ACay
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
@@ -9460,6 +9475,7 @@ msgid "create"
 msgstr "tạo"
 
 #. js-lingui-id: hYgDIe
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemActions.ts
 #: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
@@ -9704,9 +9720,10 @@ msgstr "Tạo sự kiện này dưới dạng sự kiện cả ngày"
 msgid "Create view"
 msgstr "Tạo chế độ xem"
 
-#. js-lingui-id: SiPp29
-#: src/pages/settings/developers/SettingsDevelopers.tsx
-msgid "Create webhook"
+#. js-lingui-id: dkAPxi
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "Create Webhook"
 msgstr "Tạo Webhook"
 
 #. js-lingui-id: FdtSNC
@@ -9730,7 +9747,7 @@ msgstr "Tạo không gian làm việc của bạn"
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceDataExportSection.tsx
-#: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
+#: src/modules/webhooks/components/WebhookEventsForm.tsx
 #: src/pages/settings/admin-panel/SettingsAdminUserDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
@@ -10440,7 +10457,6 @@ msgstr "Hằng ngày, lưu giữ 30 ngày"
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerDangerZone.tsx
 #: src/modules/settings/profile/constants/SettingsProfilePage.ts
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
@@ -10524,6 +10540,12 @@ msgstr "Dữ liệu và hiển thị"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceDataExportSection.tsx
 msgid "Data export"
 msgstr "Xuất dữ liệu"
+
+#. js-lingui-id: it5WsF
+#: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
+#: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
+msgid "Data export requested"
+msgstr ""
 
 #. js-lingui-id: xpZXLn
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
@@ -10789,7 +10811,7 @@ msgstr "Quyết định các trường Phân nhóm địa chỉ mà bạn muốn
 #. js-lingui-id: jbq7j2
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
 msgid "Decline"
-msgstr ""
+msgstr "Từ chối"
 
 #. js-lingui-id: NdfaZV
 #: src/modules/settings/components/SettingsCounter.tsx
@@ -10918,7 +10940,7 @@ msgstr "Đã trì hoãn"
 #. js-lingui-id: 5IJNjO
 #: src/modules/triggers/components/TriggerCronSpreadField.tsx
 msgid "Delays the runs by a fixed time within this window, so that every workspace does not start at once"
-msgstr ""
+msgstr "Trì hoãn các lần chạy trong một khoảng thời gian cố định trong cửa sổ này để mọi không gian làm việc không bắt đầu cùng lúc"
 
 #. js-lingui-id: HNlEFZ
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -10932,6 +10954,7 @@ msgstr "xóa"
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhookContent.tsx
 #: src/modules/object-record/record-field-list/record-detail-section/relation/components/RecordDetailRelationRecordsListItem.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
@@ -10945,8 +10968,6 @@ msgstr "xóa"
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
 #: src/modules/settings/data-model/objects/components/SettingsObjectInactiveMenuDropDown.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
 #: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
 #: src/modules/settings/domains/components/SettingsCustomDomain.tsx
@@ -11004,7 +11025,12 @@ msgstr "Xóa {numberOfCoreAgents} tác nhân?"
 #. js-lingui-id: kt/xbb
 #: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
 msgid "Delete {numberOfCoreLogicFunctions} functions?"
-msgstr ""
+msgstr "Xóa {numberOfCoreLogicFunctions} hàm?"
+
+#. js-lingui-id: Rhw/IF
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
+msgid "Delete {numberOfCoreWebhooks} webhooks?"
+msgstr "Xóa {numberOfCoreWebhooks} Webhooks?"
 
 #. js-lingui-id: DKQlby
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
@@ -11179,12 +11205,12 @@ msgstr "Xóa hàm?"
 #. js-lingui-id: JSfPXz
 #: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
 msgid "Delete functions"
-msgstr ""
+msgstr "Xóa các hàm"
 
 #. js-lingui-id: 8Z2FZq
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
 msgid "Delete Functions"
-msgstr ""
+msgstr "Xóa các hàm"
 
 #. js-lingui-id: k/RLDM
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
@@ -11333,11 +11359,6 @@ msgstr "Xóa vai trò này và chỉ định một vai trò mới cho các thàn
 msgid "Delete this rule?"
 msgstr "Xóa quy tắc này?"
 
-#. js-lingui-id: KSOhjo
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
-msgid "Delete this webhook"
-msgstr "Xóa webhooks này"
-
 #. js-lingui-id: jPvFKE
 #: src/modules/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod.tsx
 msgid "Delete Two-Factor Authentication Method"
@@ -11354,8 +11375,29 @@ msgid "Delete view"
 msgstr "Xóa chế độ xem"
 
 #. js-lingui-id: snMaH4
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
 msgid "Delete webhook"
+msgstr "Xóa Webhooks"
+
+#. js-lingui-id: zdyslo
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+msgid "Delete Webhook"
+msgstr "Xóa Webhook"
+
+#. js-lingui-id: P2lres
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
+msgid "Delete webhook?"
+msgstr "Xóa Webhooks?"
+
+#. js-lingui-id: aXeKxk
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
+msgid "Delete webhooks"
+msgstr "Xóa Webhooks"
+
+#. js-lingui-id: rkE8Pi
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+msgid "Delete Webhooks"
 msgstr "Xóa Webhooks"
 
 #. js-lingui-id: tWD0z0
@@ -11406,7 +11448,7 @@ msgstr "Xóa toàn bộ không gian làm việc của bạn"
 #: src/modules/object-record/record-group/components/RecordGroupRelationChip.tsx
 #: src/modules/object-record/record-index/hooks/useHandleToggleTrashColumnFilter.ts
 #: src/modules/object-record/record-show/utils/getRecordGroupByValueLabel.ts
-#: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
+#: src/modules/webhooks/components/WebhookEventsForm.tsx
 msgid "Deleted"
 msgstr "Đã xóa"
 
@@ -11517,6 +11559,8 @@ msgstr "Mô tả điều bạn muốn AI làm gì..."
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
 #: src/modules/logic-functions/components/tabs/LogicFunctionSettingsTab.tsx
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
+#: src/modules/object-core/webhooks/constants/CoreWebhookFilterFields.ts
+#: src/modules/object-core/webhooks/constants/CoreWebhookTableColumns.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentOverview.tsx
 #: src/modules/settings/applications/components/SettingsApplicationTableHeaderRow.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -11529,13 +11573,13 @@ msgstr "Mô tả điều bạn muốn AI làm gì..."
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 #: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
-#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsTable.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
 #: src/modules/validation-rules/constants/ValidationRuleFormDefinition.ts
+#: src/modules/webhooks/constants/WebhookFormDefinition.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
@@ -12229,6 +12273,8 @@ msgid "Duplicate widget"
 msgstr ""
 
 #. js-lingui-id: lkz6PL
+#: src/modules/log-console/constants/LogConsoleFunctionRunColumns.tsx
+#: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
 #: src/modules/object-core/workflows/components/CoreWorkflowRunsTab.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsAiAgentDetail.tsx
@@ -12406,7 +12452,7 @@ msgstr "Chỉnh sửa {objectLabel}"
 #. js-lingui-id: yD6PSA
 #: src/modules/triggers/components/TriggersSection.tsx
 msgid "Edit {triggerLabel}"
-msgstr ""
+msgstr "Chỉnh sửa {triggerLabel}"
 
 #. js-lingui-id: 9B436y
 #: src/pages/settings/accounts/SettingsAccountsEditImapSmtpCaldavConnection.tsx
@@ -12609,6 +12655,11 @@ msgstr "Trình soạn thảo"
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
 msgid "Effort"
 msgstr "Mức nỗ lực"
+
+#. js-lingui-id: cb8OFP
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Egress proxy for all logic functions"
+msgstr "Proxy đầu ra cho tất cả các hàm logic"
 
 #. js-lingui-id: hpAStM
 #: src/modules/object-record/record-merge/utils/getPositionWordLabel.ts
@@ -13089,7 +13140,7 @@ msgstr "Điểm cuối"
 
 #. js-lingui-id: T3juzf
 #: src/modules/log-console/constants/LogConsoleSources.tsx
-#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
+#: src/modules/webhooks/constants/WebhookFormDefinition.ts
 msgid "Endpoint URL"
 msgstr "URL điểm cuối"
 
@@ -13198,7 +13249,7 @@ msgstr "Nhập một số từ 1 đến {QUERY_MAX_RECORDS_FROM_RELATION}"
 #. js-lingui-id: TzfKt6
 #: src/modules/triggers/components/TriggerRouteForm.tsx
 msgid "Enter a path"
-msgstr ""
+msgstr "Nhập một đường dẫn"
 
 #. js-lingui-id: 93ebCf
 #: src/modules/object-record/record-field/ui/form-types/components/FormUuidFieldInput.tsx
@@ -13275,7 +13326,7 @@ msgstr "Nhập email BCC, phân tách bằng dấu phẩy"
 #. js-lingui-id: 7YXnW/
 #: src/modules/triggers/components/TriggerCronSpreadField.tsx
 msgid "Enter between {minimum} and {maximum} minutes"
-msgstr ""
+msgstr "Nhập từ {minimum} đến {maximum} phút"
 
 #. js-lingui-id: lcPZCR
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
@@ -13555,7 +13606,10 @@ msgid "Erasure of soft-deleted records"
 msgstr "Xóa vĩnh viễn các bản ghi đã xóa mềm"
 
 #. js-lingui-id: SlfejT
+#: src/modules/log-console/constants/LogConsoleFunctionRunColumns.tsx
+#: src/modules/log-console/constants/LogConsoleFunctionRunStatuses.ts
 #: src/modules/log-console/constants/LogConsoleLevels.ts
+#: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleWebhookColumns.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunDetails.tsx
 #: src/modules/object-core/workflows/components/CoreWorkflowRecentFailedRuns.tsx
@@ -13749,11 +13803,6 @@ msgstr "Lỗi"
 msgid "Escape"
 msgstr "Phím Esc"
 
-#. js-lingui-id: JLxMta
-#: src/pages/settings/developers/SettingsDevelopers.tsx
-msgid "Establish Webhook endpoints for notifications on asynchronous events."
-msgstr "Thiết lập điểm cuối Webhooks để nhận thông báo về các sự kiện không đồng bộ."
-
 #. js-lingui-id: KBehd2
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "Estimate a probability"
@@ -13816,6 +13865,8 @@ msgid "Event visibility"
 msgstr "Hiển thị sự kiện"
 
 #. js-lingui-id: tst44n
+#: src/modules/object-core/webhooks/constants/CoreWebhookFilterFields.ts
+#: src/modules/object-core/webhooks/constants/CoreWebhookTableColumns.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringIssuesTable.tsx
 msgid "Events"
 msgstr "Sự kiện"
@@ -14294,6 +14345,11 @@ msgstr "Khám phá dữ liệu của bạn"
 msgid "Export data"
 msgstr "Xuất dữ liệu"
 
+#. js-lingui-id: tUuWJD
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "Export ID"
+msgstr ""
+
 #. js-lingui-id: ciTEKZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
 msgid "Exported arrow function should be named \"main\""
@@ -14528,12 +14584,17 @@ msgstr "Tạo quy trình công việc thất bại"
 #. js-lingui-id: TvR9zi
 #: src/modules/object-core/agents/hooks/useDeleteSelectedCoreAgents.ts
 msgid "Failed to delete {failedCount} of {selectedCount} agents"
-msgstr ""
+msgstr "Không thể xóa {failedCount} trong số {selectedCount} tác nhân"
 
 #. js-lingui-id: uKruYw
 #: src/modules/object-core/logic-functions/hooks/useDeleteSelectedCoreLogicFunctions.ts
 msgid "Failed to delete {failedCount} of {selectedCount} functions"
-msgstr ""
+msgstr "Không thể xóa {failedCount} trong số {selectedCount} hàm"
+
+#. js-lingui-id: pxIyEj
+#: src/modules/object-core/webhooks/hooks/useDeleteSelectedCoreWebhooks.ts
+msgid "Failed to delete {failedCount} of {selectedCount} webhooks"
+msgstr "Không thể xóa {failedCount} trong số {selectedCount} Webhooks"
 
 #. js-lingui-id: AXveCw
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -14711,7 +14772,7 @@ msgid "Failed to load usage limits."
 msgstr "Không thể tải các giới hạn sử dụng."
 
 #. js-lingui-id: nKkohy
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhookContent.tsx
 msgid "Failed to load webhook"
 msgstr "Không tải được webhook"
 
@@ -15079,12 +15140,12 @@ msgstr "trường"
 #. js-lingui-id: AXjA78
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterFieldSelect.tsx
 #: src/modules/settings/applications/constants/ApplicationContentFilterLabels.ts
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetLayoutDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutRecordPageWidgetTypeSelect.tsx
 #: src/modules/side-panel/pages/page-layout/utils/getFieldLabelWithSubField.ts
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowFormFieldSettingsSelect.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
@@ -15419,7 +15480,7 @@ msgstr "Lọc cuộc trò chuyện"
 #. js-lingui-id: lkhpm9
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
 msgid "Filter functions"
-msgstr ""
+msgstr "Lọc các hàm"
 
 #. js-lingui-id: /VmB4B
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterRecordFilterGroupOptionsDropdown.tsx
@@ -15456,6 +15517,11 @@ msgstr "Lọc chế độ xem này để chỉ hiển thị "
 msgid "Filter timeline"
 msgstr "Lọc dòng thời gian"
 
+#. js-lingui-id: WZqzf4
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+msgid "Filter webhooks"
+msgstr "Lọc Webhooks"
+
 #. js-lingui-id: iTs6Ck
 #: src/modules/object-core/commands/hooks/useCoreObjectsCommands.ts
 msgid "Filter workflows"
@@ -15467,9 +15533,9 @@ msgid "filtering"
 msgstr "lọc"
 
 #. js-lingui-id: cSev+j
-#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
+#: src/modules/webhooks/constants/WebhookFormDefinition.ts
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Filters"
 msgstr "\"Bộ lọc\""
@@ -15999,6 +16065,7 @@ msgstr "Tùy chỉnh hoàn toàn"
 #. js-lingui-id: YMZBxa
 #: src/modules/log-console/constants/LogConsoleApplicationLogColumns.tsx
 #: src/modules/log-console/constants/LogConsoleApplicationLogFilterFields.tsx
+#: src/modules/log-console/constants/LogConsoleFunctionRunColumns.tsx
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
@@ -16016,6 +16083,11 @@ msgstr "Hàm / sự kiện"
 msgid "Function files"
 msgstr "Tệp hàm"
 
+#. js-lingui-id: 5K/eZn
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "Function ID"
+msgstr ""
+
 #. js-lingui-id: p7n73I
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionShowContent.tsx
 msgid "Function not found"
@@ -16027,6 +16099,7 @@ msgid "Function run"
 msgstr "Lần chạy hàm"
 
 #. js-lingui-id: CpTy3p
+#: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringKpis.tsx
 msgid "Function runs"
 msgstr "Lần chạy hàm"
@@ -16491,7 +16564,7 @@ msgstr "Tên nhóm"
 #. js-lingui-id: OD7PbV
 #: src/modules/triggers/components/TriggerRecordEventForm.tsx
 msgid "Group records"
-msgstr ""
+msgstr "Nhóm bản ghi"
 
 #. js-lingui-id: 6JlTu+
 #: src/modules/object-record/record-group/components/RecordGroupReorderConfirmationModal.tsx
@@ -17067,7 +17140,7 @@ msgid "https://example.com/embed"
 msgstr "https://example.com/embed"
 
 #. js-lingui-id: 0yRnXS
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "https://example.com/webhook"
 msgstr "https://example.com/webhook"
 
@@ -17178,6 +17251,11 @@ msgstr "Nhà Cung Cấp Định Danh"
 msgid "Identity Provider Metadata XML"
 msgstr "XML Metadata Nhà Cung Cấp Định Danh"
 
+#. js-lingui-id: QSzGDE
+#: src/modules/log-console/constants/LogConsoleFunctionRunStatuses.ts
+msgid "Idle"
+msgstr ""
+
 #. js-lingui-id: 5Iw/up
 #: src/modules/settings/security/utils/parseSamlMetadataFromXmlFile.ts
 msgid "IDPSSODescriptor element is missing"
@@ -17206,7 +17284,7 @@ msgstr "Nếu điều này không mong đợi, vui lòng kiểm tra lại cài �
 #. js-lingui-id: 96UzjV
 #: src/modules/workflow/run-identity/components/PublishWorkflowAsMeDialog.tsx
 msgid "If you publish it as yourself, its automatic runs will use your access from now on. Steps that need access you don't have will fail."
-msgstr ""
+msgstr "Nếu bạn xuất bản với tư cách là chính mình, các lần chạy tự động của nó từ bây giờ sẽ sử dụng quyền truy cập của bạn. Các bước cần quyền truy cập mà bạn không có sẽ thất bại."
 
 #. js-lingui-id: Yn4NZ1
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -17632,7 +17710,7 @@ msgstr "chỉ mục"
 
 #. js-lingui-id: EIrE3l
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 msgid "Index"
 msgstr "Chỉ mục"
 
@@ -17865,7 +17943,7 @@ msgstr "Các ứng dụng đã cài đặt dưới dạng mã"
 #. js-lingui-id: ZRGYoa
 #: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
 msgid "Installed apps stay allowed until an admin removes them"
-msgstr ""
+msgstr "Các ứng dụng đã cài đặt vẫn được cho phép cho đến khi quản trị viên gỡ bỏ chúng"
 
 #. js-lingui-id: yLPa3F
 #: src/modules/settings/applications/components/SettingsApplicationActionButton.tsx
@@ -19015,6 +19093,7 @@ msgstr "Đồng bộ lần cuối {lastSynced}"
 #. js-lingui-id: o1zvNS
 #: src/modules/object-core/agents/constants/CoreAgentTableColumns.tsx
 #: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTableColumns.tsx
+#: src/modules/object-core/webhooks/constants/CoreWebhookTableColumns.tsx
 #: src/modules/object-core/workflows/constants/CoreWorkflowFilterFields.ts
 #: src/modules/object-core/workflows/constants/WorkflowCoreTableColumns.tsx
 msgid "Last update"
@@ -19240,11 +19319,6 @@ msgstr "Cho phép {host} sử dụng micrô của bạn"
 #: src/modules/marketplace/utils/buildApplicationIframeMediaPermissionSummary.ts
 msgid "Let {host} use your microphone and camera"
 msgstr "Cho phép {host} sử dụng micrô và camera của bạn"
-
-#. js-lingui-id: c/H8B+
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let admins give an installed marketplace app record access beyond what it asks for, from the app's Access tab."
-msgstr "Cho phép quản trị viên cấp cho một ứng dụng marketplace đã cài đặt quyền truy cập bản ghi vượt ngoài những gì ứng dụng yêu cầu, từ thẻ Quyền truy cập của ứng dụng."
 
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -19828,7 +19902,7 @@ msgstr "Đang tải chuỗi"
 #. js-lingui-id: Paij1F
 #: src/modules/ai-chat/composer/components/AiChatAddMenuToolsPage.tsx
 msgid "Loading tools"
-msgstr ""
+msgstr "Đang tải công cụ"
 
 #. js-lingui-id: KOolcu
 #: src/modules/getting-started/components/GettingStartedPageContent.tsx
@@ -20497,7 +20571,7 @@ msgstr "Thành viên & người được mời"
 #: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Members can connect"
-msgstr ""
+msgstr "Thành viên có thể kết nối"
 
 #. js-lingui-id: tajf6H
 #: src/modules/settings/applications/components/SettingsApplicationConnectedMembersSection.tsx
@@ -20655,8 +20729,8 @@ msgstr "nhà cung cấp dịch vụ nhắn tin"
 #. js-lingui-id: 6GBt0m
 #: src/modules/settings/accounts/components/SettingsAccountsCalendarVisibilitySettingsCard.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsMessageVisibilityCard.tsx
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
 #: src/modules/settings/developers/constants/SettingsPlaygroundFormSchemaSelectOptions.ts
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 #: src/modules/workflow/workflow-variables/utils/generate/computeStepOutputSchema.ts
 msgid "Metadata"
 msgstr "Siêu dữ liệu"
@@ -21547,7 +21621,6 @@ msgstr "Không bao giờ, bởi Twenty hoặc nhà cung cấp"
 #: src/modules/ai-chat/messages/components/AiChatMessage.tsx
 #: src/modules/chat/components/ChatMessageDaySeparator.tsx
 #: src/modules/object-record/record-board/record-board-column/components/RecordBoardColumnNewRecordButton.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerNewForm.tsx
 #: src/modules/ui/navigation/navigation-drawer/components/NavigationDrawerItem.tsx
 #: src/pages/settings/accounts/SettingsNewAccount.tsx
@@ -21840,7 +21913,7 @@ msgstr "Nhiệm vụ mới"
 #. js-lingui-id: nj9wkk
 #: src/modules/ai-chat/composer/components/AiChatAddMenuToolsPage.tsx
 msgid "New tool"
-msgstr ""
+msgstr "Công cụ mới"
 
 #. js-lingui-id: DZ+rCl
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
@@ -21849,7 +21922,8 @@ msgid "New Unsubscribe Topic"
 msgstr "Chủ đề hủy đăng ký mới"
 
 #. js-lingui-id: U1DAok
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhookContent.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
 msgid "New Webhook"
 msgstr "Webhook mới"
 
@@ -22446,12 +22520,12 @@ msgstr "Không có hàm nào chạy trong giai đoạn này"
 #. js-lingui-id: lYy+US
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "No Functions found"
-msgstr ""
+msgstr "Không tìm thấy hàm nào"
 
 #. js-lingui-id: jHDQ2X
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "No Functions match your filters. Try removing some of them."
-msgstr ""
+msgstr "Không có hàm nào khớp với bộ lọc của bạn. Hãy thử xóa một số bộ lọc."
 
 #. js-lingui-id: 9kCSLK
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
@@ -22880,7 +22954,7 @@ msgstr "Không phát hiện lời nói, nên không có gì để tóm tắt."
 #. js-lingui-id: Wu+tiS
 #: src/modules/triggers/components/TriggerCronSpreadField.tsx
 msgid "No spread"
-msgstr ""
+msgstr "Không phân tán"
 
 #. js-lingui-id: eeoVfm
 #: src/modules/activities/emails/components/CampaignSentEnvelope.tsx
@@ -22910,7 +22984,7 @@ msgstr "Không có công cụ"
 #. js-lingui-id: CPxEQr
 #: src/modules/ai-chat/composer/components/AiChatAddMenuToolsPage.tsx
 msgid "No tools found"
-msgstr ""
+msgstr "Không tìm thấy công cụ"
 
 #. js-lingui-id: SCvh4h
 #: src/modules/ai/permissions/components/AiPermissionsApplicationAccess.tsx
@@ -23036,6 +23110,16 @@ msgstr "Không có phiên bản nào được báo cáo trong giai đoạn này"
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 msgid "No view found"
 msgstr "Không tìm thấy chế độ xem nào"
+
+#. js-lingui-id: 5a1RJu
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "No Webhooks found"
+msgstr "Không tìm thấy Webhooks"
+
+#. js-lingui-id: Qs8Krg
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "No Webhooks match your filters. Try removing some of them."
+msgstr "Không có Webhooks nào khớp với bộ lọc của bạn. Hãy thử xóa một số bộ lọc."
 
 #. js-lingui-id: 0uWxPM
 #: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
@@ -23532,8 +23616,8 @@ msgstr "đối tượng"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 #: src/modules/side-panel/components/SidePanelObjectFilterDropdownContent.tsx
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateRecord.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionDeleteRecord.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionUpdateRecord.tsx
@@ -23851,12 +23935,12 @@ msgstr "Chỉ những ứng dụng được phát hành lên npm mới có thể
 #. js-lingui-id: taAJRl
 #: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
 msgid "Only apps installed by an admin"
-msgstr ""
+msgstr "Chỉ các ứng dụng do quản trị viên cài đặt"
 
 #. js-lingui-id: nAaAL8
 #: src/modules/applications/components/AuthorizeInstallRequest.tsx
 msgid "Only apps installed by an admin can connect to this workspace. Ask an admin to install {appName}."
-msgstr ""
+msgstr "Chỉ các ứng dụng do quản trị viên cài đặt mới có thể kết nối với không gian làm việc này. Hãy yêu cầu quản trị viên cài đặt {appName}."
 
 #. js-lingui-id: Bo34mz
 #: src/modules/applications/components/AuthorizeClientIdentityNotice.tsx
@@ -23943,7 +24027,7 @@ msgstr "Chỉ người tạo bản ghi này, những người có toàn quyền 
 #. js-lingui-id: NsgZWG
 #: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
 msgid "Only the person who created this workflow can change this"
-msgstr ""
+msgstr "Chỉ người đã tạo quy trình làm việc này mới có thể thay đổi điều này"
 
 #. js-lingui-id: saaSLd
 #: src/modules/activities/emails/components/EmailThreadNotShared.tsx
@@ -24176,10 +24260,10 @@ msgstr "Mở cài đặt hệ thống"
 msgid "Open Twenty's official ChatGPT integration for your workspace."
 msgstr "Mở tích hợp ChatGPT chính thức của Twenty cho không gian làm việc của bạn."
 
-#. js-lingui-id: tirDue
+#. js-lingui-id: ooWvds
 #: src/modules/log-console/constants/LogConsoleSources.tsx
-msgid "Open webhook settings"
-msgstr "Mở cài đặt webhook"
+msgid "Open webhook"
+msgstr "Mở Webhook"
 
 #. js-lingui-id: oL8AXI
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
@@ -24330,7 +24414,7 @@ msgid "Optional context shown to recipients on the preferences page."
 msgstr "Ngữ cảnh tùy chọn được hiển thị cho người nhận trên trang tùy chọn."
 
 #. js-lingui-id: hY8F2i
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "Optional secret used to compute the HMAC signature for webhook payloads"
 msgstr "Bí mật tùy chọn dùng để tính toán chữ ký HMAC cho tải trọng webhook"
 
@@ -24930,7 +25014,7 @@ msgstr "Tạm dừng"
 #. js-lingui-id: mVQyvm
 #: src/modules/triggers/components/TriggerPauseButton.tsx
 msgid "Pause {triggerLabel}"
-msgstr ""
+msgstr "Tạm dừng {triggerLabel}"
 
 #. js-lingui-id: 03eLh4
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -24967,6 +25051,12 @@ msgstr "Đã thêm phương thức thanh toán."
 #: src/modules/settings/billing/components/UpdatePaymentMethodModal.tsx
 msgid "Payment method added. Retrying your payment..."
 msgstr "Đã thêm phương thức thanh toán. Đang thử lại khoản thanh toán của bạn..."
+
+#. js-lingui-id: 8Lx2X7
+#: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
+#: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
+msgid "Payment received"
+msgstr ""
 
 #. js-lingui-id: OvqmUS
 #: src/modules/settings/billing/hooks/useWaitForPaymentRecovery.tsx
@@ -25166,7 +25256,7 @@ msgstr "ID người"
 #. js-lingui-id: FohTzx
 #: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
 msgid "Person who starts it"
-msgstr ""
+msgstr "Người bắt đầu"
 
 #. js-lingui-id: 7MuXko
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
@@ -25433,8 +25523,8 @@ msgid "Please enter a valid http(s) URL"
 msgstr "Vui lòng nhập URL http(s) hợp lệ"
 
 #. js-lingui-id: jEw0Mr
-#: src/modules/settings/developers/validation-schemas/webhookFormSchema.ts
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardIframeSettings.tsx
+#: src/modules/webhooks/validation-schemas/webhookFormSchema.ts
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationRedirectURIsInput.tsx
 msgid "Please enter a valid URL"
 msgstr "Vui lòng nhập đường dẫn URL hợp lệ"
@@ -25468,11 +25558,6 @@ msgstr "Vui lòng nhập \"{confirmationValue}\" để xác nhận bạn muốn 
 #: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 msgid "Please type \"{confirmationValue}\" to confirm you want to uninstall this application."
 msgstr ""
-
-#. js-lingui-id: GbtYRD
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
-msgid "Please type \"yes\" to confirm you want to delete this webhook."
-msgstr "Vui lòng nhập \"yes\" để xác nhận bạn muốn xóa webhook này."
 
 #. js-lingui-id: dzcUZq
 #: src/modules/settings/profile/components/DeleteAccount.tsx
@@ -25999,12 +26084,12 @@ msgstr "Xuất bản"
 #. js-lingui-id: vV4ELM
 #: src/modules/workflow/run-identity/components/PublishWorkflowAsMeDialog.tsx
 msgid "Publish and run as me"
-msgstr ""
+msgstr "Xuất bản và chạy với tư cách là tôi"
 
 #. js-lingui-id: pWnP/3
 #: src/modules/workflow/run-identity/components/PublishWorkflowAsMeDialog.tsx
 msgid "Publish and run as you?"
-msgstr ""
+msgstr "Xuất bản và chạy với tư cách là bạn?"
 
 #. js-lingui-id: 8iG+CN
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
@@ -26810,7 +26895,7 @@ msgstr "URI Chuyển Hướng"
 #. js-lingui-id: +eWtCT
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
 msgid "Redirects to"
-msgstr ""
+msgstr "Chuyển hướng đến"
 
 #. js-lingui-id: lCF0wC
 #: src/modules/log-console/components/LogConsoleResults.tsx
@@ -26886,7 +26971,7 @@ msgstr "Đã đăng ký với Twenty là {appName} chính thức"
 #. js-lingui-id: p3jjjW
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
 msgid "Registered with Twenty as the official {name}"
-msgstr ""
+msgstr "Được đăng ký với Twenty dưới tên {name} chính thức"
 
 #. js-lingui-id: 1t/NnN
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
@@ -27091,7 +27176,7 @@ msgstr "Xóa {origin}"
 #. js-lingui-id: 76QaZG
 #: src/modules/triggers/components/TriggersSection.tsx
 msgid "Remove {triggerLabel}"
-msgstr ""
+msgstr "Xóa {triggerLabel}"
 
 #. js-lingui-id: kL4wuJ
 #: src/modules/object-record/record-sharing/components/RecordSharingAccessLevelOptions.tsx
@@ -27151,7 +27236,7 @@ msgstr "Gỡ bỏ trường"
 
 #. js-lingui-id: rn2/2V
 #: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
-#: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
+#: src/modules/webhooks/components/WebhookEventsForm.tsx
 msgid "Remove filter"
 msgstr "Gỡ bỏ bộ lọc"
 
@@ -27494,12 +27579,12 @@ msgstr "Biểu mẫu yêu cầu"
 #. js-lingui-id: AjOUps
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
 msgid "Request to connect {appName} declined"
-msgstr ""
+msgstr "Yêu cầu kết nối {appName} đã bị từ chối"
 
 #. js-lingui-id: Wcv9QD
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
 msgid "Requested by"
-msgstr ""
+msgstr "Được yêu cầu bởi"
 
 #. js-lingui-id: taXrne
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
@@ -27811,7 +27896,7 @@ msgstr "Tiếp tục"
 #. js-lingui-id: 0JPPbl
 #: src/modules/triggers/components/TriggerPauseButton.tsx
 msgid "Resume {triggerLabel}"
-msgstr ""
+msgstr "Tiếp tục {triggerLabel}"
 
 #. js-lingui-id: nBz1I/
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
@@ -27975,9 +28060,9 @@ msgstr "vai trò"
 #. js-lingui-id: GDvlUT
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 #: src/modules/settings/developers/components/SettingsApiKeysTable.tsx
-#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
 #: src/modules/side-panel/pages/share-record/hooks/useSidePanelShareRecordInvitation.ts
+#: src/modules/webhooks/constants/WebhookFormDefinition.ts
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -28185,7 +28270,7 @@ msgstr "Chạy mã"
 #. js-lingui-id: Lafl5A
 #: src/modules/triggers/components/TriggerRecordEventForm.tsx
 msgid "Run once per batch of changes"
-msgstr ""
+msgstr "Chạy một lần cho mỗi lô thay đổi"
 
 #. js-lingui-id: gdJPPW
 #: src/modules/object-core/agents/components/CoreAgentTestForm.tsx
@@ -28272,32 +28357,32 @@ msgstr "Các lượt chạy sẽ xuất hiện ở đây khi quy trình này đ�
 #. js-lingui-id: +fCFAh
 #: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
 msgid "Runs as"
-msgstr ""
+msgstr "Chạy với tư cách"
 
 #. js-lingui-id: qJC3Gb
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
 msgid "Runs as {name}"
-msgstr ""
+msgstr "Chạy với tư cách {name}"
 
 #. js-lingui-id: PE7+aY
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
 msgid "Runs as {name}, no longer available"
-msgstr ""
+msgstr "Chạy với tư cách {name}, không còn khả dụng"
 
 #. js-lingui-id: gYOc7e
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
 msgid "Runs as someone who is no longer available"
-msgstr ""
+msgstr "Chạy với tư cách một người không còn khả dụng"
 
 #. js-lingui-id: 1AfLG9
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
 msgid "Runs as the API key {name}"
-msgstr ""
+msgstr "Chạy với tư cách khóa API {name}"
 
 #. js-lingui-id: +tFKmm
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
 msgid "Runs as the app {name}"
-msgstr ""
+msgstr "Chạy với tư cách ứng dụng {name}"
 
 #. js-lingui-id: NQVS6K
 #: src/modules/object-core/agents/components/CoreAgentOverviewTab.tsx
@@ -28308,7 +28393,7 @@ msgstr "Lượt chạy mỗi ngày"
 #. js-lingui-id: +fFnC7
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
 msgid "Runs with the role {name}"
-msgstr ""
+msgstr "Chạy với vai trò {name}"
 
 #. js-lingui-id: Y16LgE
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
@@ -28518,7 +28603,7 @@ msgstr "Bảo trì theo lịch: {startFormatted} — {endFormatted}"
 #. js-lingui-id: cvrcqJ
 #: src/modules/triggers/utils/getTriggerSampleInputHint.ts
 msgid "Schedules pass no payload, so your handler receives an empty object."
-msgstr ""
+msgstr "Lịch biểu không truyền payload, vì vậy trình xử lý của bạn nhận một đối tượng rỗng."
 
 #. js-lingui-id: QJ8HBJ
 #: src/modules/settings/developers/components/PlaygroundSetupForm.tsx
@@ -28586,7 +28671,6 @@ msgstr "SDK"
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 #: src/modules/settings/data-model/fields/forms/address/components/MultiSelectAddressFields.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentWorkspaceMemberPickerDropdown.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentWorkspaceMemberPickerDropdown.tsx
 #: src/modules/side-panel/components/SidePanelObjectFilterDropdownContent.tsx
@@ -28608,6 +28692,7 @@ msgstr "SDK"
 #: src/modules/ui/input/components/SelectInput.tsx
 #: src/modules/ui/layout/dropdown/components/DropdownMenuSearchInput.tsx
 #: src/modules/ui/layout/overlay/components/OverlayMenuListSearchRow.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 #: src/pages/settings/data-model/SettingsObjectSearch.tsx
 #: src/pages/settings/data-model/SettingsObjectSearch.tsx
 #: src/pages/settings/data-model/SettingsObjectSearch.tsx
@@ -28984,7 +29069,7 @@ msgstr "Tìm kiếm các bước và trường"
 #. js-lingui-id: mW8qA2
 #: src/modules/ai-chat/composer/components/AiChatAddMenuToolsPage.tsx
 msgid "Search tools"
-msgstr ""
+msgstr "Tìm kiếm công cụ"
 
 #. js-lingui-id: D4Stbw
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
@@ -28994,7 +29079,7 @@ msgstr "Tìm kiếm chế độ xem"
 #. js-lingui-id: YIix5Y
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation/components/MainNavigationDrawerSearchField.tsx
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 msgid "Search..."
 msgstr "Tìm kiếm..."
 
@@ -29140,12 +29225,12 @@ msgid "Seconds"
 msgstr "Giây"
 
 #. js-lingui-id: 8VEDbV
-#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
+#: src/modules/webhooks/constants/WebhookFormDefinition.ts
 msgid "Secret"
 msgstr "Bí mật"
 
 #. js-lingui-id: e1v+J3
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "Secret (optional)"
 msgstr "Bí mật (tùy chọn)"
 
@@ -29562,8 +29647,8 @@ msgid "Select date & time"
 msgstr "Chọn ngày & giờ"
 
 #. js-lingui-id: hR/4+8
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 msgid "Select entity"
 msgstr "Chọn thực thể"
 
@@ -29683,7 +29768,7 @@ msgid "Select the default value for this boolean field"
 msgstr "Chọn giá trị mặc định cho trường boolean này"
 
 #. js-lingui-id: xraglu
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "Select the events you wish to send to this endpoint"
 msgstr "Chọn các sự kiện bạn muốn gửi đến điểm cuối này"
 
@@ -29734,6 +29819,11 @@ msgstr "Lựa chọn"
 #: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
 msgid "Send"
 msgstr "Gửi"
+
+#. js-lingui-id: BhPaw3
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "Send a request to your endpoint each time something changes in your workspace."
+msgstr "Gửi yêu cầu đến điểm cuối của bạn mỗi khi có thay đổi trong không gian làm việc của bạn."
 
 #. js-lingui-id: mjK8F3
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -29829,6 +29919,11 @@ msgstr "Gửi email thử nghiệm"
 #: src/modules/side-panel/hooks/useOpenSendCampaignTestInSidePanel.ts
 msgid "Send Test Email"
 msgstr "Gửi email thử nghiệm"
+
+#. js-lingui-id: w2gEyq
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Send the logic functions of apps that declare no outbound hosts, and workflow code steps, through the egress proxy too. Their runs can then reach public hosts only."
+msgstr "Cũng gửi các hàm logic của ứng dụng không khai báo máy chủ đầu ra và các bước mã Workflow qua proxy đầu ra. Khi đó, các lần chạy của chúng chỉ có thể truy cập máy chủ công khai."
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts
@@ -31090,7 +31185,7 @@ msgstr "Chế độ xem chia đôi"
 #. js-lingui-id: GjA3Vt
 #: src/modules/triggers/components/TriggerCronSpreadField.tsx
 msgid "Spread over minutes (Optional)"
-msgstr ""
+msgstr "Phân tán trong nhiều phút (Tùy chọn)"
 
 #. js-lingui-id: vnS6Rf
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -31297,6 +31392,8 @@ msgid "Statistics"
 msgstr "Thống kê"
 
 #. js-lingui-id: uAQUqI
+#: src/modules/log-console/constants/LogConsoleFunctionRunColumns.tsx
+#: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleWebhookStatusColumn.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
@@ -31677,6 +31774,7 @@ msgid "subtitle"
 msgstr ""
 
 #. js-lingui-id: zzDlyQ
+#: src/modules/log-console/constants/LogConsoleFunctionRunStatuses.ts
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
 #: src/modules/ui/feedback/toast/utils/getLocalizedToastProps.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowRunStepLogsCodeDetail.tsx
@@ -32692,7 +32790,7 @@ msgid "The relation configuration could not be resolved."
 msgstr "Không thể phân giải cấu hình quan hệ."
 
 #. js-lingui-id: baXgIX
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "The role attached to this webhook."
 msgstr "Vai trò được gắn với webhook này."
 
@@ -33059,12 +33157,12 @@ msgstr "Ứng dụng này tự gọi mình là {appName}, nhưng Twenty không t
 #. js-lingui-id: sWOU2b
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
 msgid "This app calls itself {name}, but Twenty could not confirm it is."
-msgstr ""
+msgstr "Ứng dụng này tự xưng là {name}, nhưng Twenty không thể xác nhận điều đó."
 
 #. js-lingui-id: mUYBme
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
 msgid "This app chose its own name and logo. Check where it redirects."
-msgstr ""
+msgstr "Ứng dụng này đã tự chọn tên và biểu trưng. Hãy kiểm tra nơi ứng dụng chuyển hướng đến."
 
 #. js-lingui-id: 3jroCi
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationMonitoring.tsx
@@ -33260,12 +33358,12 @@ msgstr "Loại tệp này không thể xem trước. Vui lòng tải tệp xuố
 #. js-lingui-id: pO9siE
 #: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
 msgid "This function has no trigger configured, so it can only be run with the Test button or called by other functions."
-msgstr ""
+msgstr "Hàm này không có trình kích hoạt được cấu hình, vì vậy chỉ có thể được chạy bằng nút Kiểm thử hoặc được gọi bởi các hàm khác."
 
 #. js-lingui-id: Qmwsag
 #: src/modules/triggers/constants/LogicFunctionTriggerTargetDefinition.ts
 msgid "This function only runs when a workflow, an agent, an app or a test calls it."
-msgstr ""
+msgstr "Hàm này chỉ chạy khi một workflow, một agent, một ứng dụng hoặc một kiểm thử gọi nó."
 
 #. js-lingui-id: uH29XK
 #: src/modules/front-components/media-session/components/FrontComponentMediaPermissionModal.tsx
@@ -33387,7 +33485,12 @@ msgstr "Thao tác này sẽ xóa vĩnh viễn {numberOfCoreAgents} tác nhân n�
 #. js-lingui-id: rrM6tz
 #: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
 msgid "This permanently deletes these {numberOfCoreLogicFunctions} functions. Anything that calls them will stop working. This action cannot be undone."
-msgstr ""
+msgstr "Thao tác này sẽ xóa vĩnh viễn {numberOfCoreLogicFunctions} hàm này. Mọi thứ gọi chúng sẽ ngừng hoạt động. Không thể hoàn tác hành động này."
+
+#. js-lingui-id: R75LDK
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
+msgid "This permanently deletes these {numberOfCoreWebhooks} webhooks. Their endpoints will stop receiving events. This action cannot be undone."
+msgstr "Thao tác này sẽ xóa vĩnh viễn {numberOfCoreWebhooks} Webhooks này. Các điểm cuối của chúng sẽ ngừng nhận sự kiện. Không thể hoàn tác thao tác này."
 
 #. js-lingui-id: uFl6b9
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
@@ -33403,6 +33506,11 @@ msgstr "Thao tác này sẽ xóa vĩnh viễn tác nhân này. Không thể hoà
 #: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
 msgid "This permanently deletes this function. Anything that calls it will stop working. This action cannot be undone."
 msgstr "Thao tác này sẽ xóa vĩnh viễn hàm này. Mọi thứ gọi hàm này sẽ ngừng hoạt động. Không thể hoàn tác thao tác này."
+
+#. js-lingui-id: 3lxGad
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
+msgid "This permanently deletes this webhook. Its endpoint will stop receiving events. This action cannot be undone."
+msgstr "Thao tác này sẽ xóa vĩnh viễn Webhook này. Điểm cuối của nó sẽ ngừng nhận sự kiện. Không thể hoàn tác thao tác này."
 
 #. js-lingui-id: riRzbk
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
@@ -33514,7 +33622,7 @@ msgstr "Công cụ này không còn được máy chủ MCP của nó cung cấp
 #. js-lingui-id: 9tNxNO
 #: src/modules/triggers/components/TriggerSettingsLoader.tsx
 msgid "This trigger no longer exists."
-msgstr ""
+msgstr "Trình kích hoạt này không còn tồn tại."
 
 #. js-lingui-id: MMGDfe
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableHelpText.tsx
@@ -35038,6 +35146,7 @@ msgstr "Đến {snoozedUntilDay}"
 #: src/modules/object-core/components/cells/CoreObjectNameCell.tsx
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhookContent.tsx
 #: src/modules/object-record/record-title-cell/components/RecordTitleCellTextFieldDisplay.tsx
 #: src/modules/object-record/record-title-cell/components/RecordTitleFullNameFieldDisplay.tsx
 #: src/modules/page-layout/hooks/usePageLayoutAddTabStrategy.ts
@@ -35122,7 +35231,7 @@ msgstr "Tín dụng chưa sử dụng sẽ được cộng dồn, tối đa gấ
 #. js-lingui-id: VBTGXl
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
 msgid "Unverified"
-msgstr ""
+msgstr "Chưa xác minh"
 
 #. js-lingui-id: j5CWO4
 #: src/modules/settings/admin-panel/utils/getUpgradeHealthStatusBadge.ts
@@ -35244,7 +35353,7 @@ msgstr "đã cập nhật"
 
 #. js-lingui-id: +b7T3G
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
-#: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
+#: src/modules/webhooks/components/WebhookEventsForm.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
@@ -35554,6 +35663,8 @@ msgstr "URI là bắt buộc"
 #. js-lingui-id: IagCbF
 #: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemLinkEditor.tsx
+#: src/modules/object-core/webhooks/constants/CoreWebhookFilterFields.ts
+#: src/modules/object-core/webhooks/constants/CoreWebhookTableColumns.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormLinksFieldInput.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/LinksFieldEditInputs.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/LinksFieldInput.tsx
@@ -35561,7 +35672,6 @@ msgstr "URI là bắt buộc"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm.tsx
-#: src/modules/settings/developers/components/SettingsWebhooksTable.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerFormFields.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersTable.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/WorkflowEditActionHttpRequest.tsx
@@ -35576,8 +35686,8 @@ msgid "URL copied to clipboard"
 msgstr "Đã sao chép URL vào bảng tạm"
 
 #. js-lingui-id: HtrFfw
-#: src/modules/settings/developers/validation-schemas/webhookFormSchema.ts
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
+#: src/modules/webhooks/validation-schemas/webhookFormSchema.ts
 msgid "URL is required"
 msgstr "URL là bắt buộc"
 
@@ -36150,10 +36260,10 @@ msgstr "xem"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldDisabledActionDropdown.tsx
 #: src/modules/settings/data-model/objects/components/SettingsObjectInactiveMenuDropDown.tsx
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 #: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
 #: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "View"
 msgstr "Xem"
@@ -36161,7 +36271,7 @@ msgstr "Xem"
 #. js-lingui-id: rswoI3
 #: src/modules/triggers/components/TriggersSection.tsx
 msgid "View {triggerLabel}"
-msgstr ""
+msgstr "Xem {triggerLabel}"
 
 #. js-lingui-id: noHthC
 #: src/modules/settings/usage/components/SettingsUsageAnalyticsSection.tsx
@@ -36191,7 +36301,7 @@ msgid "view field"
 msgstr "trường xem"
 
 #. js-lingui-id: cZPDyy
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 msgid "View Field"
 msgstr "Trường chế độ xem"
 
@@ -36423,7 +36533,7 @@ msgstr "Đang chờ biểu mẫu được điền"
 #. js-lingui-id: /qW1bv
 #: src/modules/applications/components/AuthorizeInstallRequest.tsx
 msgid "Waiting for an admin to accept your request. Once they do, connect {appName} again."
-msgstr ""
+msgstr "Đang chờ quản trị viên chấp nhận yêu cầu của bạn. Sau khi họ chấp nhận, hãy kết nối lại {appName}."
 
 #. js-lingui-id: TdQd9Q
 #: src/modules/ai-chat/message-content/components/TerminalOutput.tsx
@@ -36626,12 +36736,12 @@ msgid "We will activate your paid plan. Do you want to proceed?"
 msgstr "Chúng tôi sẽ kích hoạt gói thanh toán của bạn. Bạn có muốn tiếp tục không?"
 
 #. js-lingui-id: KIfYq0
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "We will send a POST request to this endpoint for each new event in application/json format"
 msgstr "Chúng tôi sẽ gửi một yêu cầu POST đến điểm cuối này cho mỗi sự kiện mới dưới định dạng application/json"
 
 #. js-lingui-id: K4HbuR
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "We will send a POST request to this endpoint for each new event in application/json format."
 msgstr "Chúng tôi sẽ gửi một yêu cầu POST đến điểm cuối này cho mỗi sự kiện mới dưới định dạng application/json."
 
@@ -36667,19 +36777,21 @@ msgid "webhook"
 msgstr "webhook"
 
 #. js-lingui-id: TRDppN
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
 #: src/modules/object-record/object-filter-dropdown/constants/ActorSourceFilterOptions.ts
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "Webhook"
 msgstr "Webhook"
 
 #. js-lingui-id: Tvdycs
-#: src/modules/settings/developers/hooks/useWebhookForm.ts
+#: src/modules/webhooks/hooks/useWebhookForm.ts
 msgid "Webhook {targetUrl} created successfully"
 msgstr "Tạo thành công Webhook {targetUrl}"
 
 #. js-lingui-id: otr01y
-#: src/modules/settings/developers/hooks/useWebhookForm.ts
+#: src/modules/webhooks/hooks/useWebhookForm.ts
 msgid "Webhook {targetUrl} updated successfully"
 msgstr "Cập nhật thành công Webhook {targetUrl}"
 
@@ -36689,7 +36801,7 @@ msgid "Webhook Call"
 msgstr "Lệnh gọi webhook"
 
 #. js-lingui-id: 2X4ecw
-#: src/modules/settings/developers/hooks/useWebhookForm.ts
+#: src/modules/object-core/webhooks/components/CoreWebhookDeleteConfirmationDialog.tsx
 msgid "Webhook deleted successfully"
 msgstr "Đã xóa thành công Webhook"
 
@@ -36698,21 +36810,26 @@ msgstr "Đã xóa thành công Webhook"
 msgid "Webhook ID"
 msgstr "ID webhook"
 
-#. js-lingui-id: 8bfORM
-#: src/modules/settings/developers/hooks/useWebhookForm.ts
-msgid "Webhook ID is required for deletion"
-msgstr "Webhook ID cần thiết để xóa"
-
 #. js-lingui-id: +Fb+7w
-#: src/modules/settings/developers/hooks/useWebhookForm.ts
+#: src/modules/webhooks/hooks/useWebhookForm.ts
 msgid "Webhook ID is required for updates"
 msgstr "Webhook ID cần thiết để cập nhật"
 
+#. js-lingui-id: mnANRQ
+#: src/modules/object-core/webhooks/components/CoreWebhookContent.tsx
+msgid "Webhook not found"
+msgstr "Không tìm thấy webhook"
+
 #. js-lingui-id: v1kQyJ
 #: src/modules/log-console/constants/LogConsoleSources.tsx
+#: src/modules/navigation-menu-item/display/native-page/constants/NativePageNavigationMenuItemConfigs.ts
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+#: src/modules/object-core/webhooks/utils/getCoreWebhookBreadcrumbLinks.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
-#: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
 msgid "Webhooks"
 msgstr "Webhooks"
 
@@ -36865,7 +36982,7 @@ msgid "What should change on this rule?"
 msgstr "Điều gì cần thay đổi trong quy tắc này?"
 
 #. js-lingui-id: kel/zl
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
+#: src/modules/webhooks/components/WebhookFormAi.tsx
 msgid "What should change on this webhook?"
 msgstr "Webhook này nên thay đổi như thế nào?"
 
@@ -36900,7 +37017,7 @@ msgid "What should this skill teach agents?"
 msgstr "Kỹ năng này nên dạy các tác nhân điều gì?"
 
 #. js-lingui-id: EvWXkF
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
+#: src/modules/webhooks/components/WebhookFormAi.tsx
 msgid "What should this webhook send, and where?"
 msgstr "Webhook này nên gửi gì và gửi đến đâu?"
 
@@ -36968,7 +37085,7 @@ msgstr "Khi nào tác nhân này nên tự chạy"
 #. js-lingui-id: VFkYrD
 #: src/modules/triggers/constants/LogicFunctionTriggerTargetDefinition.ts
 msgid "When should this function run on its own"
-msgstr ""
+msgstr "Khi nào hàm này nên tự chạy"
 
 #. js-lingui-id: 7pDj1C
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
@@ -37227,7 +37344,7 @@ msgstr "Các phần của quy trình"
 #. js-lingui-id: B18yOy
 #: src/modules/object-core/workflows/hooks/useOpenCoreWorkflowSettingsSidePanel.ts
 msgid "Workflow settings"
-msgstr ""
+msgstr "Cài đặt Workflow"
 
 #. js-lingui-id: 1p/qH4
 #: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
@@ -37268,10 +37385,10 @@ msgstr "Các phiên bản quy trình công việc"
 msgid "Workflows"
 msgstr "Quy Trình Làm Việc"
 
-#. js-lingui-id: IEGx83
+#. js-lingui-id: xglCi1
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
-msgid "Workflows, agents, functions, views, settings pages and actions"
-msgstr "Workflows, tác nhân, hàm, chế độ xem, trang cài đặt và hành động"
+msgid "Workflows, agents, functions, webhooks, views, settings pages and actions"
+msgstr "Workflows, tác nhân, hàm, Webhooks, chế độ xem, trang cài đặt và hành động"
 
 #. js-lingui-id: H2Xc6F
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
@@ -37299,7 +37416,6 @@ msgstr "Quy trình làm việc, hàm, tác tử và công cụ hoạt động ch
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/UsageLimitSpenderGroups.ts
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypeLabels.ts
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
 #: src/modules/settings/domains/components/SettingsCustomDomain.tsx
 #: src/modules/settings/domains/components/SettingsSubdomain.tsx
@@ -37374,6 +37490,12 @@ msgstr "Quyền truy cập không gian làm việc cũng được quản lý b�
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
 msgid "Workspace communications"
 msgstr "Thông tin liên lạc của không gian làm việc"
+
+#. js-lingui-id: tPe+ak
+#: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
+#: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
+msgid "Workspace created"
+msgstr ""
 
 #. js-lingui-id: fQ8teq
 #: src/modules/auth/sign-in-up/hooks/useSignUpInNewWorkspace.ts
@@ -37558,9 +37680,9 @@ msgstr "Ghi {target}"
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldDescriptionForm.tsx
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleNameForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "Write a description"
 msgstr "Viết mô tả"
@@ -37679,8 +37801,6 @@ msgstr "Vàng"
 
 #. js-lingui-id: 3d1wCB
 #: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDangerZone.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
@@ -37787,7 +37907,7 @@ msgstr "Bạn không thể mạo danh tài khoản của chính mình"
 #. js-lingui-id: E+JkV1
 #: src/modules/object-core/agents/components/CoreAgentsPermissionGate.tsx
 msgid "You do not have permission to access agents."
-msgstr ""
+msgstr "Bạn không có quyền truy cập tác nhân."
 
 #. js-lingui-id: 5jrJWQ
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
@@ -37798,6 +37918,11 @@ msgstr "Bạn không có quyền truy cập các hàm."
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetForbiddenDisplay.tsx
 msgid "You do not have permission to access the {objectName} object"
 msgstr "Bạn không có quyền truy cập đối tượng {objectName}"
+
+#. js-lingui-id: tHfzLX
+#: src/modules/object-core/webhooks/components/CoreWebhooksPermissionGate.tsx
+msgid "You do not have permission to access webhooks."
+msgstr "Bạn không có quyền truy cập Webhooks."
 
 #. js-lingui-id: wOO/5N
 #: src/modules/object-core/workflows/components/CoreWorkflowsPermissionGate.tsx
@@ -37986,7 +38111,7 @@ msgstr "Tài khoản GitHub của bạn không sở hữu tổ chức xuất b�
 #. js-lingui-id: bTE2M6
 #: src/modules/triggers/utils/getTriggerSampleInputHint.ts
 msgid "Your handler receives one entry in \"events\" per record changed. \"after\" holds the new state, \"before\" the previous one, and \"updatedFields\" the names of the fields that changed."
-msgstr ""
+msgstr "Trình xử lý của bạn nhận một mục trong \"events\" cho mỗi bản ghi được thay đổi. \"after\" chứa trạng thái mới, \"before\" chứa trạng thái trước đó và \"updatedFields\" chứa tên các trường đã thay đổi."
 
 #. js-lingui-id: leFkCA
 #: src/modules/triggers/utils/getTriggerSampleInputHint.ts
@@ -37996,7 +38121,7 @@ msgstr "Trình xử lý của bạn nhận đối tượng sự kiện này. \"a
 #. js-lingui-id: ChCjRD
 #: src/modules/triggers/utils/getTriggerSampleInputHint.ts
 msgid "Your handler receives this event object. \"properties\" holds what the app sent with the event."
-msgstr ""
+msgstr "Trình xử lý của bạn nhận đối tượng sự kiện này. \"properties\" chứa nội dung mà ứng dụng đã gửi kèm theo sự kiện."
 
 #. js-lingui-id: aNI1bz
 #: src/modules/triggers/utils/getTriggerSampleInputHint.ts

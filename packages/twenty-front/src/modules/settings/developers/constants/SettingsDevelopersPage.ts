@@ -1,12 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import { SettingsPath } from 'twenty-shared/types';
-import {
-  IconApi,
-  IconApps,
-  IconCode,
-  IconTerminal2,
-  IconWebhook,
-} from 'twenty-ui/icon';
+import { IconApi, IconApps, IconCode, IconTerminal2 } from 'twenty-ui/icon';
 
 import { SETTINGS_DEVELOPERS_SECTION_IDS } from '@/settings/developers/constants/SettingsDevelopersSectionIds';
 import { SETTINGS_DEVELOPERS_TABS } from '@/settings/developers/constants/SettingsDevelopersTabs';
@@ -29,10 +23,6 @@ export const SETTINGS_DEVELOPERS_PAGE = {
           keywords: [msg`tokens`, msg`authentication`],
         },
       },
-    },
-    [SETTINGS_DEVELOPERS_TABS.TABS_IDS.WEBHOOKS]: {
-      label: msg`Webhooks`,
-      Icon: IconWebhook,
     },
     [SETTINGS_DEVELOPERS_TABS.TABS_IDS.APPS]: {
       label: msg`Apps`,

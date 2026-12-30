@@ -499,7 +499,7 @@ msgstr "ロジック関数が別のアプリケーションの権限フラグを
 #. js-lingui-id: X5cJAL
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "A logic function, agent or workflow cannot have more than {MAX_TRIGGERS_PER_TARGET} triggers"
-msgstr ""
+msgstr "ロジック関数、エージェント、またはワークフローに設定できるトリガーは {MAX_TRIGGERS_PER_TARGET} 個までです"
 
 #. js-lingui-id: 0sxIdH
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
@@ -527,6 +527,30 @@ msgstr "マーケットプレイスアプリケーションのロールはエー
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-marketplace-application-role-assignability-errors.util.ts
 msgid "A marketplace application role can only be assigned to agents."
 msgstr "マーケットプレイスアプリケーションのロールはエージェントにのみ割り当てることができます。"
+
+#. js-lingui-id: akRaEO
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member confirmed a new email address"
+msgstr ""
+
+#. js-lingui-id: BE+k0u
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member requested an export of the workspace data"
+msgstr ""
+
+#. js-lingui-id: dePRtD
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member signed in or out, or a session was revoked"
+msgstr ""
+
+#. js-lingui-id: gUDzU1
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member's access to server administration changed"
+msgstr ""
 
 #. js-lingui-id: Ty4Tgr
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -657,6 +681,12 @@ msgstr "パスセグメントに無効な文字が含まれています。使用
 msgid "A path segment exceeds the maximum length of 255 characters"
 msgstr "パスセグメントが最大長 255 文字を超えています"
 
+#. js-lingui-id: WWA/nx
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A payment for the workspace succeeded"
+msgstr ""
+
 #. js-lingui-id: W6LTzL
 #: src/engine/core-modules/billing/billing.exception.ts
 #: src/engine/core-modules/billing/utils/billing-graphql-api-exception-handler.util.ts
@@ -701,6 +731,42 @@ msgstr "レコードイベントでは、単一のレコードを指すリレー
 msgctxt "objectMetadata.description"
 msgid "A record linked to an inbox thread"
 msgstr "受信トレイのスレッドにリンクされたレコード"
+
+#. js-lingui-id: mhbBYa
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was created on any object"
+msgstr ""
+
+#. js-lingui-id: /018U9
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was created, or updated when it already existed, on any object"
+msgstr ""
+
+#. js-lingui-id: WE4mCW
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was moved to trash on any object"
+msgstr ""
+
+#. js-lingui-id: gEfyQy
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was permanently deleted on any object"
+msgstr ""
+
+#. js-lingui-id: D2Zg2n
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was restored from trash on any object"
+msgstr ""
+
+#. js-lingui-id: f1KDOH
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was updated on any object"
+msgstr ""
 
 #. js-lingui-id: sieBE7
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
@@ -817,6 +883,12 @@ msgstr "選択フィルターには有効なソースフィールドが必要で
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "A select filter source field must be a select or multi-select field"
 msgstr "選択フィルターのソースフィールドは、選択または複数選択フィールドである必要があります"
+
+#. js-lingui-id: 7QJiM1
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A server variable of an app changed. Its value is never included"
+msgstr ""
 
 #. js-lingui-id: 0o9ZVT
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -1151,6 +1223,12 @@ msgstr "visibleItemLimit は {NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MIN} か�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A watched field is not on the object of its trigger"
 msgstr "監視対象フィールドがトリガーのオブジェクトにありません"
+
+#. js-lingui-id: ZKXaSu
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A webhook was called, whether or not the endpoint accepted it"
+msgstr ""
 
 #. js-lingui-id: SMhyGZ
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
@@ -1626,6 +1704,7 @@ msgstr "この名前のエージェントはすでに存在します."
 
 #. js-lingui-id: 3fi2Kw
 #: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-application-editing-own-grant-errors.util.ts
 msgid "An app can't change its own access. Do it from the app's settings."
 msgstr "アプリは自身のアクセスを変更できません。アプリの設定から変更してください。"
 
@@ -1662,7 +1741,7 @@ msgstr "アプリケーションは最大 {MAX_ALLOWED_IFRAME_ORIGINS} 個のオ
 #. js-lingui-id: iEFNBT
 #: src/engine/core-modules/application/application-manifest/converters/from-resolvable-trigger-manifest-to-universal-flat-trigger.util.ts
 msgid "An application event trigger in this application is invalid."
-msgstr ""
+msgstr "このアプリケーションのアプリケーションイベントトリガーは無効です。"
 
 #. js-lingui-id: SC8Bk0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -1760,12 +1839,12 @@ msgstr "追加列にレコード名を表示することはできません"
 #. js-lingui-id: 6Dfm2B
 #: src/engine/metadata-modules/flat-field-metadata/utils/normalize-icon-default-value-or-throw.util.ts
 msgid "An icon field cannot take an image as its default value."
-msgstr ""
+msgstr "アイコンフィールドのデフォルト値に画像を設定することはできません。"
 
 #. js-lingui-id: FKrjLS
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
 msgid "An icon field holds only one of an icon, an emoji or an image."
-msgstr ""
+msgstr "アイコンフィールドには、アイコン、絵文字、または画像のいずれかのみを設定できます。"
 
 #. js-lingui-id: P/8dT5
 #: src/engine/metadata-modules/index-metadata/index-field-metadata.exception.ts
@@ -1886,7 +1965,7 @@ msgstr "このメンバー用の別のリカバリーコードが生成されま
 #. js-lingui-id: 2dAdgX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-is-unique.util.ts
 msgid "Another route trigger already answers this method and path"
-msgstr ""
+msgstr "別のルートトリガーがすでにこのメソッドとパスに応答しています"
 
 #. js-lingui-id: wsmbFt
 #. placeholder {0}: flatSettingsMenuItem.position
@@ -1925,7 +2004,7 @@ msgstr "別のタイムラインアクティビティタイプが、このアク
 #. js-lingui-id: qWS95f
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-is-unique.util.ts
 msgid "Another trigger already answers this method and path"
-msgstr ""
+msgstr "別のトリガーがすでにこのメソッドとパスに応答しています"
 
 #. js-lingui-id: SmSZhy
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
@@ -1965,6 +2044,11 @@ msgstr "アポストロフィとドット"
 msgid "App event trigger connectedAccountId must be a UUID"
 msgstr "アプリイベントトリガーのconnectedAccountIdはUUIDである必要があります"
 
+#. js-lingui-id: 1lYnF6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "App event trigger references event \"{eventUniversalIdentifier}\", which cannot start a trigger"
+msgstr ""
+
 #. js-lingui-id: m47YpU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "App event trigger references event \"{eventUniversalIdentifier}\", which its application does not declare"
@@ -1979,6 +2063,12 @@ msgstr "アプリイベントトリガーが、見つからなかったイベン
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "App installed"
 msgstr "アプリをインストールしました"
+
+#. js-lingui-id: OLCuVi
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "App server variable updated"
+msgstr ""
 
 #. js-lingui-id: 5nw74G
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -4823,6 +4913,12 @@ msgctxt "permissionFlag.label"
 msgid "Create views"
 msgstr "ビューを作成"
 
+#. js-lingui-id: 3eIg/6
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create webhooks"
+msgstr "Webhookを作成"
+
 #. js-lingui-id: f+tB/R
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -5075,6 +5171,18 @@ msgstr "カスタムコマンドメニュー項目はデフォルトにリセッ
 msgid "Custom connection provider is missing its authorize or callback logic function"
 msgstr "カスタム接続プロバイダーに authorize または callback ロジック関数がありません"
 
+#. js-lingui-id: g+rCf0
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Custom domain activated"
+msgstr ""
+
+#. js-lingui-id: uEsb3u
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Custom domain deactivated"
+msgstr ""
+
 #. js-lingui-id: 8vxOU0
 #: src/engine/core-modules/workspace/workspace.exception.ts
 msgid "Custom domain not found."
@@ -5168,6 +5276,12 @@ msgstr "ダッシュボードのタイトル"
 msgctxt "objectMetadata.labelPlural"
 msgid "Dashboards"
 msgstr "ダッシュボード"
+
+#. js-lingui-id: JhsYa6
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Data export requested"
+msgstr ""
 
 #. js-lingui-id: lJDD6I
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -5582,6 +5696,12 @@ msgstr "リレーションフィールドをその対象とともに削除する
 msgctxt "permissionFlag.label"
 msgid "Delete views"
 msgstr "ビューを削除"
+
+#. js-lingui-id: O1z4FL
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete webhooks"
+msgstr "Webhookを削除"
 
 #. js-lingui-id: 78JFFU
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -6016,6 +6136,12 @@ msgctxt "permissionFlag.label"
 msgid "Edit views"
 msgstr "ビューを編集"
 
+#. js-lingui-id: D4FQT7
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit webhooks"
+msgstr "Webhookを編集"
+
 #. js-lingui-id: SMfHYb
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
@@ -6084,6 +6210,12 @@ msgstr "メールキャンペーンレコード位置"
 #: src/engine/core-modules/user/services/user.service.ts
 msgid "Email can only be updated when you belong to a single workspace."
 msgstr "メールアドレスは単一のワークスペースに所属している場合のみ更新できます。"
+
+#. js-lingui-id: 5k0nlo
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Email changed"
+msgstr ""
 
 #. js-lingui-id: MYgdAv
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
@@ -7898,7 +8030,7 @@ msgstr "iCal UID"
 #. js-lingui-id: CsfZaW
 #: src/engine/metadata-modules/flat-field-metadata/services/flat-field-metadata-type-validator.service.ts
 msgid "Icon fields are not available yet."
-msgstr ""
+msgstr "アイコンフィールドはまだ利用できません。"
 
 #. js-lingui-id: 59damQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -8034,6 +8166,12 @@ msgstr "偽装"
 msgctxt "permissionFlag.description"
 msgid "Impersonate workspace users"
 msgstr "ワークスペースのユーザーになりすます"
+
+#. js-lingui-id: 3mDlHp
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Impersonation"
+msgstr ""
 
 #. js-lingui-id: jTDnNG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -9200,7 +9338,7 @@ msgstr "リッチテキストの値が無効です。"
 #. js-lingui-id: v7a9G/
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
 msgid "Invalid value for the icon field."
-msgstr ""
+msgstr "アイコンフィールドの値が無効です。"
 
 #. js-lingui-id: ZjemzY
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-uuid-field-or-throw.util.ts
@@ -10225,6 +10363,12 @@ msgctxt "fieldMetadata.label"
 msgid "Member field values"
 msgstr "メンバーフィールド値"
 
+#. js-lingui-id: g2P6R/
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Member signed up"
+msgstr ""
+
 #. js-lingui-id: ShvN1D
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -11204,7 +11348,7 @@ msgstr "このFromアドレスに一致する認証済み送信ドメインが�
 #. js-lingui-id: t3bTBA
 #: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
 msgid "Nobody is set for this workflow to run as."
-msgstr ""
+msgstr "このワークフローを実行するユーザーが設定されていません。"
 
 #. js-lingui-id: HoTzOf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-validator.service.ts
@@ -11709,7 +11853,7 @@ msgstr "単一のレコードにリンクするフィールドでのみ、その
 #. js-lingui-id: weGs8j
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Only a person or an API key can change whether a route requires authentication."
-msgstr ""
+msgstr "ルートで認証が必要かどうかを変更できるのは、ユーザーまたは API キーのみです。"
 
 #. js-lingui-id: S/A6ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
@@ -11826,11 +11970,6 @@ msgstr "非正規ビュー フィールドのみが関連レコードフィー�
 msgid "Only one full-height widget is allowed per tab"
 msgstr "タブごとに許可される全高ウィジェットは一つのみです"
 
-#. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
-msgid "Only private items can be shared."
-msgstr "共有できるのは非公開の項目のみです。"
-
 #. js-lingui-id: z5wmse
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Only the application that owns the target can change its triggers."
@@ -11895,6 +12034,12 @@ msgstr "チャットを開く"
 msgctxt "commandMenuItem.shortLabel"
 msgid "Open chat"
 msgstr "チャットを開く"
+
+#. js-lingui-id: jRlwBx
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Open inbox channels"
+msgstr "受信トレイのチャネルを開く"
 
 #. js-lingui-id: +ee5JG
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -12504,6 +12649,12 @@ msgstr "payload には空でない \"path\" プロパティが含まれている
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "Payload must contain a path"
 msgstr "Payload には path が含まれている必要があります"
+
+#. js-lingui-id: 5wIwTw
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Payment received"
+msgstr ""
 
 #. js-lingui-id: cY5kNG
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -13260,6 +13411,30 @@ msgstr "宛先"
 msgid "Reconnect {handle} in Settings to send from it."
 msgstr "{handle} から送信するには、設定で再接続してください。"
 
+#. js-lingui-id: 9f/eo3
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record created"
+msgstr ""
+
+#. js-lingui-id: dt1+tA
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record created or updated"
+msgstr ""
+
+#. js-lingui-id: nslbXn
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record deleted"
+msgstr ""
+
+#. js-lingui-id: dOzRAj
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record destroyed"
+msgstr ""
+
 #. js-lingui-id: EESfI5
 #: src/engine/permissions/permissions.exception.ts
 msgid "Record does not satisfy security constraints."
@@ -13281,6 +13456,12 @@ msgstr "レコードが見つかりません"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Record not found."
 msgstr "レコードが見つかりません。"
+
+#. js-lingui-id: 4T/sGW
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record restored"
+msgstr ""
 
 #. js-lingui-id: 9ZMtCZ
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -13324,6 +13505,12 @@ msgstr "レコードの対象"
 msgctxt "fieldMetadata.description"
 msgid "Record the chat is attached to"
 msgstr "チャットの添付先レコード"
+
+#. js-lingui-id: ZYouix
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record updated"
+msgstr ""
 
 #. js-lingui-id: tsYhp1
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -14179,7 +14366,7 @@ msgstr "ルートパスはすでに存在します."
 #. js-lingui-id: eNYNcl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger forwardedRequestHeaders cannot include credential headers: {headerNames}"
-msgstr ""
+msgstr "ルートトリガーの forwardedRequestHeaders に認証情報ヘッダーを含めることはできません: {headerNames}"
 
 #. js-lingui-id: 0+zYLu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
@@ -14618,6 +14805,18 @@ msgctxt "commandMenuItem.label"
 msgid "See Versions History"
 msgstr "バージョン履歴を見る"
 
+#. js-lingui-id: Mdf9Pq
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See views"
+msgstr "ビューを表示"
+
+#. js-lingui-id: BAwZN3
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See webhooks"
+msgstr "Webhookを表示"
+
 #. js-lingui-id: gIacCF
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -14788,6 +14987,12 @@ msgstr "9月"
 #: src/engine/core-modules/admin-panel/services/admin-panel-server-admin.service.ts
 msgid "Server administrator access changed"
 msgstr "サーバー管理者アクセスが変更されました"
+
+#. js-lingui-id: PiUsHl
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Server administrator access updated"
+msgstr ""
 
 #. js-lingui-id: uK5uBy
 #: src/engine/core-modules/application/application-key-value/services/application-key-value.service.ts
@@ -15009,6 +15214,12 @@ msgstr "レコードをエクスポートするにはサインインしてくだ
 msgid "Sign up is disabled."
 msgstr "サインアップは無効です。"
 
+#. js-lingui-id: px9m6M
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Sign-in and sessions"
+msgstr ""
+
 #. js-lingui-id: 4AomZC
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "Single sign-on authentication failed."
@@ -15120,6 +15331,18 @@ msgstr "選択した権限の一部が無効です。 有効な権限設定を�
 #: src/engine/permissions/role-assignment/role-assignment-write.service.ts
 msgid "Some workspace memberships could not be found. They may no longer have access to this workspace."
 msgstr "一部のワークスペースメンバーシップが見つかりませんでした。このワークスペースへのアクセス権がなくなった可能性があります。"
+
+#. js-lingui-id: VY/Z2v
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "Someone created their account"
+msgstr ""
+
+#. js-lingui-id: SV3mMe
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "Someone requested, started or ended the impersonation of a member"
+msgstr ""
 
 #. js-lingui-id: eAMUPx
 #: src/engine/core-modules/onboarding/onboarding.exception.ts
@@ -16206,6 +16429,18 @@ msgstr "レコードの作成者"
 msgid "The current record cannot be selected on page layout filters."
 msgstr "ページレイアウトフィルターでは現在のレコードを選択できません。"
 
+#. js-lingui-id: F9xFgx
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "The custom domain of the workspace became active"
+msgstr ""
+
+#. js-lingui-id: v4rA+q
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "The custom domain of the workspace stopped being active"
+msgstr ""
+
 #. js-lingui-id: Jx3FUl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -16236,7 +16471,7 @@ msgstr "このワークスペースのデフォルトロールが見つかりま
 #. js-lingui-id: iERw4Z
 #: src/engine/metadata-modules/flat-field-metadata/utils/normalize-icon-default-value-or-throw.util.ts
 msgid "The default value of an icon field must set an icon or an emoji."
-msgstr ""
+msgstr "アイコンフィールドのデフォルト値には、アイコンまたは絵文字を設定する必要があります。"
 
 #. js-lingui-id: mkzyoh
 #: src/engine/core-modules/enterprise/enterprise.exception.ts
@@ -16512,7 +16747,7 @@ msgstr "トリガーのロジック関数、エージェント、またはワー
 #. js-lingui-id: NdbDwi
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "The logic function, agent or workflow of the trigger was not found."
-msgstr ""
+msgstr "トリガーのロジック関数、エージェント、またはワークフローが見つかりませんでした。"
 
 #. js-lingui-id: CzflYl
 #: src/engine/api/mcp/exceptions/mcp.exception.ts
@@ -16911,7 +17146,7 @@ msgstr "Twentyの標準アプリケーションにはロールアプリケーシ
 #. js-lingui-id: Yg4wFA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "The type and target of a trigger cannot change"
-msgstr ""
+msgstr "トリガーのタイプとターゲットは変更できません"
 
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -17442,6 +17677,11 @@ msgstr "このエンドポイントは移動しました。代わりに {publicF
 msgid "This endpoint is no longer available on /s/. Use the dedicated public domain URL instead."
 msgstr "このエンドポイントは /s/ では利用できなくなりました。代わりに専用のパブリックドメイン URL を使用してください。"
 
+#. js-lingui-id: taSO4k
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "This event cannot start a trigger"
+msgstr ""
+
 #. js-lingui-id: jBNDRQ
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 msgid "This export belongs to another session. Please create a new export."
@@ -17852,7 +18092,7 @@ msgstr "このリクエストはまだ準備中です。しばらくしてから
 #. js-lingui-id: SUUWf5
 #: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
 msgid "This request was already handled."
-msgstr ""
+msgstr "このリクエストはすでに処理されています。"
 
 #. js-lingui-id: T6c4z3
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
@@ -17918,7 +18158,7 @@ msgstr "このサーバーキーはすでに別のワークスペースによっ
 #. js-lingui-id: 3FXaP8
 #: src/engine/core-modules/workspace/services/workspace.service.ts
 msgid "This setting is not available until the upgrade has completed."
-msgstr ""
+msgstr "アップグレードが完了するまで、この設定は利用できません。"
 
 #. js-lingui-id: Dd6gl+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-settings-menu-item-validator.service.ts
@@ -18058,7 +18298,7 @@ msgstr "このワークフローはアプリケーションによって管理さ
 #. js-lingui-id: Mzz8Eq
 #: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
 msgid "This workflow runs as {name}. You can't publish as {name}."
-msgstr ""
+msgstr "このワークフローは{name}として実行されます。{name}として公開することはできません。"
 
 #. js-lingui-id: ZyyOUp
 #: src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception.ts
@@ -20108,6 +20348,12 @@ msgstr "メールで時間を確認します。"
 msgid "We're {companyName}, a company in {industry}. Look at the data I imported and suggest the objects, fields and views we need to run our business. Ask me before creating anything."
 msgstr "私たちは{industry}の企業、{companyName}です。インポートしたデータを確認し、ビジネスの運営に必要なオブジェクト、フィールド、ビューを提案してください。何かを作成する前に、確認してください。"
 
+#. js-lingui-id: yseoww
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Webhook delivered"
+msgstr ""
+
 #. js-lingui-id: mnANRQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-webhook-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-webhook-validator.service.ts
@@ -20120,6 +20366,18 @@ msgstr "Webhook が見つかりません。"
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
 msgid "Webhook not found."
 msgstr "Webhook が見つかりません。"
+
+#. js-lingui-id: W89v4A
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Webhooks"
+msgstr "ウェブフック"
+
+#. js-lingui-id: HejG7E
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Webhooks"
+msgstr "ウェブフック"
 
 #. js-lingui-id: VAcXNz
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -20540,7 +20798,7 @@ msgstr "ワークフロー実行"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Workflow Settings"
-msgstr ""
+msgstr "ワークフロー設定"
 
 #. js-lingui-id: dD9Vpa
 #: src/modules/workflow/common/exceptions/workflow-version-step.exception.ts
@@ -21094,7 +21352,7 @@ msgstr "自分自身のリカバリーコードを生成することはできま
 #. js-lingui-id: aqEXEH
 #: src/modules/workflow/workflow-trigger/exceptions/workflow-trigger.exception.ts
 msgid "You can't publish a workflow that runs as someone else."
-msgstr ""
+msgstr "他のユーザーとして実行されるワークフローを公開することはできません。"
 
 #. js-lingui-id: 1SQnFB
 #: src/engine/permissions/role-assignment/role-assignment-write.service.ts
@@ -21314,7 +21572,7 @@ msgstr "この組織キーについて、過去30日間に許可されている�
 #. js-lingui-id: 1y2jzl
 #: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
 msgid "You have too many pending requests. Ask an admin to review them first."
-msgstr ""
+msgstr "保留中のリクエストが多すぎます。まず管理者に確認を依頼してください。"
 
 #. js-lingui-id: GFlHFf
 #: src/modules/blocklist/utils/build-blocklist-mutation-context-or-throw.util.ts

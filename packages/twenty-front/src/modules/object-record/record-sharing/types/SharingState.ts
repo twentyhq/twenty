@@ -14,6 +14,6 @@ export type SharingState<TAccessLevel extends string> = {
   }) => Promise<Sharing<TAccessLevel> | undefined>;
   removeShare: (share: {
     principal: RecordSharePrincipalInput;
-  }) => Promise<unknown>;
+  }) => Promise<Sharing<TAccessLevel> | undefined>;
   refetch: () => Promise<unknown>;
 };

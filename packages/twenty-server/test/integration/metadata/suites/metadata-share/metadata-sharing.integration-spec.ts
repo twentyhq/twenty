@@ -9,9 +9,7 @@ import {
 import { updateCoreWorkflowIsPrivate } from 'test/integration/graphql/suites/workflow/utils/update-core-workflow-is-private.util';
 import { findWorkflowSharing } from 'test/integration/metadata/suites/metadata-share/utils/find-workflow-sharing.util';
 import { shareWorkflow } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow.util';
-import { shareWorkflowWithMember } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow-with-member.util';
 import { unshareWorkflow } from 'test/integration/metadata/suites/metadata-share/utils/unshare-workflow.util';
-import { unshareWorkflowWithMember } from 'test/integration/metadata/suites/metadata-share/utils/unshare-workflow-with-member.util';
 import { upsertPermissionFlags } from 'test/integration/metadata/suites/role-permission-flag/utils/upsert-permission-flags.util';
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
 import { createRoleWithPermissionFlags } from 'test/integration/metadata/suites/role/utils/create-role-with-permission-flags.util';
@@ -76,7 +74,7 @@ describe('Metadata sharing', () => {
   });
 
   afterEach(async () => {
-    await unshareWorkflowWithMember({
+    await unshareWorkflow({
       coreWorkflowId: privateWorkflowId,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     });
@@ -102,12 +100,12 @@ describe('Metadata sharing', () => {
   });
 
   it('lets the creator share a private workflow with a member once', async () => {
-    await shareWorkflowWithMember({
+    await shareWorkflow({
       coreWorkflowId: privateWorkflowId,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     });
 
-    const response = await shareWorkflowWithMember({
+    const response = await shareWorkflow({
       coreWorkflowId: privateWorkflowId,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     });
@@ -136,7 +134,7 @@ describe('Metadata sharing', () => {
     'lets the creator move a share from $from to $to',
     async ({ from, to }) => {
       const share = (accessLevel: MetadataShareAccessLevel) =>
-        shareWorkflowWithMember({
+        shareWorkflow({
           coreWorkflowId: privateWorkflowId,
           workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
           accessLevel,
@@ -154,12 +152,12 @@ describe('Metadata sharing', () => {
   );
 
   it('lets the creator remove a share', async () => {
-    await shareWorkflowWithMember({
+    await shareWorkflow({
       coreWorkflowId: privateWorkflowId,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     });
 
-    const response = await unshareWorkflowWithMember({
+    const response = await unshareWorkflow({
       coreWorkflowId: privateWorkflowId,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     });
@@ -175,7 +173,7 @@ describe('Metadata sharing', () => {
       accessLevel: MetadataShareAccessLevel.EDITOR,
     };
 
-    await shareWorkflowWithMember({
+    await shareWorkflow({
       coreWorkflowId: privateWorkflowId,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     });
@@ -236,7 +234,7 @@ describe('Metadata sharing', () => {
     {
       operation: 'share',
       request: () =>
-        shareWorkflowWithMember({
+        shareWorkflow({
           coreWorkflowId: privateWorkflowId,
           workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.PHIL,
           token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
@@ -245,7 +243,7 @@ describe('Metadata sharing', () => {
     {
       operation: 'unshare',
       request: () =>
-        unshareWorkflowWithMember({
+        unshareWorkflow({
           coreWorkflowId: privateWorkflowId,
           workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
           token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
@@ -254,7 +252,7 @@ describe('Metadata sharing', () => {
   ])(
     'answers not found when a member who is not the creator tries to $operation the workflow',
     async ({ request }) => {
-      await shareWorkflowWithMember({
+      await shareWorkflow({
         coreWorkflowId: privateWorkflowId,
         workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
       });
@@ -266,7 +264,7 @@ describe('Metadata sharing', () => {
   );
 
   it('answers not found for a workflow that does not exist', async () => {
-    const response = await shareWorkflowWithMember({
+    const response = await shareWorkflow({
       coreWorkflowId: randomUUID(),
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     });

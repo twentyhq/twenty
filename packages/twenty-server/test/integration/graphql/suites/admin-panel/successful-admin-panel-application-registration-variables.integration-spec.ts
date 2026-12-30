@@ -15,10 +15,8 @@ import {
   type SeededRegistration,
 } from 'test/integration/graphql/suites/admin-panel/utils/seed-registration-with-variables.util';
 
-import {
-  APPLICATION_REGISTRATION_VARIABLE_UPDATED_EVENT,
-  type ApplicationRegistrationVariableUpdatedTrackEvent,
-} from 'src/engine/core-modules/event-logs/emit/events/workspace-event/application-registration-variable/application-registration-variable-updated';
+import { type TrackEventProperties } from 'src/engine/core-modules/event-logs/emit/events.type';
+import { APPLICATION_REGISTRATION_VARIABLE_UPDATED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/application-registration-variable/application-registration-variable-updated';
 
 describe('Admin panel application registration variables should succeed', () => {
   let registration: SeededRegistration;
@@ -105,7 +103,9 @@ describe('Admin panel application registration variables should succeed', () => 
 
   it('should record which admin set which key, without the value', async () => {
     const events = await findWorkspaceEvents<
-      ApplicationRegistrationVariableUpdatedTrackEvent['properties']
+      TrackEventProperties<
+        typeof APPLICATION_REGISTRATION_VARIABLE_UPDATED_EVENT
+      >
     >({ event: APPLICATION_REGISTRATION_VARIABLE_UPDATED_EVENT });
 
     const variableEvents = events.filter(

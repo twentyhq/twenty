@@ -458,6 +458,36 @@ export const mockedEventLogRecordsByTable: Partial<
   ],
   [EventLogTable.WORKSPACE_EVENT]: [
     buildWorkspaceEventRecord({
+      event: 'WorkspaceDataExportRequested',
+      timestamp: '2026-09-24T12:03:12.418Z',
+      userId: PRIYA_NAIR.userId,
+      properties: {
+        exportId: 'd1f6b0de-5a1c-4a53-9a0e-0c2b8a4f7e15',
+        actorUserId: PRIYA_NAIR.userId,
+      },
+    }),
+    buildWorkspaceEventRecord({
+      event: 'Logic Function Executed',
+      timestamp: '2026-09-24T12:03:01.207Z',
+      properties: {
+        duration: 819,
+        status: 'SUCCESS',
+        functionId: '5b0c7c2e-7f0b-4f0e-9d7b-2f1f6f0c9a11',
+        functionName: 'enrich-company',
+      },
+    }),
+    buildWorkspaceEventRecord({
+      event: 'Logic Function Executed',
+      timestamp: '2026-09-24T12:01:47.963Z',
+      properties: {
+        duration: 2140,
+        status: 'ERROR',
+        errorType: 'TypeError',
+        functionId: '8e3a4d56-1c2b-4e8f-a6d7-3b9c0e1f2a44',
+        functionName: 'sync-stripe-invoices',
+      },
+    }),
+    buildWorkspaceEventRecord({
       event: 'Webhook Response',
       timestamp: '2026-09-24T12:02:54.034Z',
       properties: {

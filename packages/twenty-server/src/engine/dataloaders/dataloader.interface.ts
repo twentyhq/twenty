@@ -4,6 +4,7 @@ import { type ApplicationBilling } from 'twenty-shared/application';
 import { type FieldMetadataConnectionLoaderPayload } from 'src/engine/dataloaders/factories/field-metadata-connection-loader.factory';
 import { type IndexMetadataConnectionLoaderPayload } from 'src/engine/dataloaders/factories/index-metadata-connection-loader.factory';
 import {
+  type AgentCallerPermissionsLoaderPayload,
   type AgentsByRoleIdLoaderPayload,
   type FlatEntitiesByApplicationIdLoaderPayload,
   type ApiKeysByRoleIdLoaderPayload,
@@ -36,6 +37,7 @@ import { type FlatApplicationVariable } from 'src/engine/metadata-modules/flat-a
 import { type FrontComponentDTO } from 'src/engine/metadata-modules/front-component/dtos/front-component.dto';
 import { type LogicFunctionDTO } from 'src/engine/metadata-modules/logic-function/dtos/logic-function.dto';
 import { type SettingsMenuItemDTO } from 'src/engine/metadata-modules/settings-menu-item/dtos/settings-menu-item.dto';
+import { type AgentCallerPermissionsDTO } from 'src/engine/metadata-modules/ai/ai-agent/dtos/agent-caller-permissions.dto';
 import { type AgentDTO } from 'src/engine/metadata-modules/ai/ai-agent/dtos/agent.dto';
 import { type ApplicationAuthorIdentifiers } from 'src/engine/metadata-modules/application-translation-catalog/types/application-author-identifiers.type';
 import { type FieldMetadataDTO } from 'src/engine/metadata-modules/field-metadata/dtos/field-metadata.dto';
@@ -57,6 +59,11 @@ import { type ViewGroupDTO } from 'src/engine/metadata-modules/view-group/dtos/v
 import { type ViewSortDTO } from 'src/engine/metadata-modules/view-sort/dtos/view-sort.dto';
 
 export interface IDataloaders {
+  agentCallerPermissionsLoader: DataLoader<
+    AgentCallerPermissionsLoaderPayload,
+    AgentCallerPermissionsDTO
+  >;
+
   relationLoader: DataLoader<RelationLoaderPayload, RelationDTO | null>;
 
   morphRelationLoader: DataLoader<

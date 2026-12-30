@@ -12,10 +12,8 @@ import { type PrivatableEntity } from 'src/engine/permissions/metadata-permissio
 import { type PrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/types/privatable-metadata-name.type';
 import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 import { isPrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-metadata-name.util';
-import {
-  findUniversalIdentifiersSharedWithCaller,
-  type MetadataShareCacheDataMaps,
-} from 'src/engine/permissions/metadata-share/utils/find-universal-identifiers-shared-with-caller.util';
+import { type MetadataShareCacheDataMaps } from 'src/engine/permissions/metadata-share/types/metadata-share-cache-data-maps.type';
+import { findUniversalIdentifiersSharedWithCaller } from 'src/engine/permissions/metadata-share/utils/find-universal-identifiers-shared-with-caller.util';
 
 type UniversalFlatEntity = {
   universalIdentifier: string;

@@ -81,4 +81,8 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Installed apps as code`,
     description: msg`Alpha. Export the installed apps with the workspace custom app, and check them when it is applied from code.`,
   },
+  [FeatureFlagKey.IS_EVENT_TYPES_ENABLED]: {
+    label: msg`Event types`,
+    description: msg`Event types tab in the data model settings`,
+  },
 };

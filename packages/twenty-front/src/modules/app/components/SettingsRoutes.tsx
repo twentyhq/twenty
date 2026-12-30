@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { Fragment, lazy, Suspense } from 'react';
 import {
   createRoutesFromElements,
   Navigate,
@@ -55,9 +55,12 @@ const LEGACY_DEVELOPERS_SETTINGS_PATHS = [
   { suffix: '', to: SettingsPath.Developers },
   { suffix: '/apis/new', to: SettingsPath.NewApiKey },
   { suffix: '/apis/:apiKeyId', to: SettingsPath.ApiKeyDetail },
-  { suffix: '/webhooks/new', to: SettingsPath.NewWebhook },
-  { suffix: '/webhooks/:webhookId', to: SettingsPath.WebhookDetail },
 ] as const;
+
+const LEGACY_WEBHOOKS_SETTINGS_PATHS = [
+  'developers/webhooks',
+  `${LEGACY_DEVELOPERS_SETTINGS_PATH_PREFIX}/webhooks`,
+];
 
 const LEGACY_LOGIC_FUNCTION_DETAIL_PATHS = [
   'functions/:logicFunctionId',
@@ -91,10 +94,6 @@ const getLegacySettingsPathRedirectPathname = (
       return getSettingsPath(SettingsPath.ApiKeyDetail, {
         apiKeyId: params.apiKeyId ?? null,
       });
-    case SettingsPath.WebhookDetail:
-      return getSettingsPath(SettingsPath.WebhookDetail, {
-        webhookId: params.webhookId ?? null,
-      });
     case SettingsPath.McpServerDetail:
       return getSettingsPath(SettingsPath.McpServerDetail, {
         mcpServerId: params.mcpServerId ?? null,
@@ -109,7 +108,6 @@ const getLegacySettingsPathRedirectPathname = (
       });
     case SettingsPath.Developers:
     case SettingsPath.NewApiKey:
-    case SettingsPath.NewWebhook:
     case SettingsPath.NewMcpServer:
       return getSettingsPath(to);
   }
@@ -132,6 +130,31 @@ function LegacySettingsPathRedirect({ to }: LegacySettingsPathRedirectProps) {
 
   return (
     <Navigate to={`${pathname}${location.search}${location.hash}`} replace />
+  );
+}
+
+function LegacyWebhooksTabRedirect() {
+  const { hash } = useLocation();
+
+  return hash === '#webhooks' ? (
+    <Navigate to={AppPath.WebhookIndexPage} replace />
+  ) : (
+    <Outlet />
+  );
+}
+
+function LegacyWebhookPathRedirect() {
+  const { webhookId } = useParams();
+
+  return (
+    <Navigate
+      to={
+        isDefined(webhookId)
+          ? getAppPath(AppPath.WebhookShowPage, { webhookId })
+          : AppPath.WebhookIndexPage
+      }
+      replace
+    />
   );
 }
 
@@ -212,6 +235,14 @@ const SettingsObjectDetailPage = lazy(() =>
   import('~/pages/settings/data-model/SettingsObjectDetailPage').then(
     (module) => ({
       default: module.SettingsObjectDetailPage,
+    }),
+  ),
+);
+
+const SettingsEventTypeDetail = lazy(() =>
+  import('~/pages/settings/data-model/SettingsEventTypeDetail').then(
+    (module) => ({
+      default: module.SettingsEventTypeDetail,
     }),
   ),
 );
@@ -608,22 +639,6 @@ const SettingsObjects = lazy(() =>
   import('~/pages/settings/data-model/SettingsObjects').then((module) => ({
     default: module.SettingsObjects,
   })),
-);
-
-const SettingsDevelopersWebhookNew = lazy(() =>
-  import('~/pages/settings/developers/webhooks/components/SettingsDevelopersWebhookNew').then(
-    (module) => ({
-      default: module.SettingsDevelopersWebhookNew,
-    }),
-  ),
-);
-
-const SettingsDevelopersWebhookDetail = lazy(() =>
-  import('~/pages/settings/developers/webhooks/components/SettingsDevelopersWebhookDetail').then(
-    (module) => ({
-      default: module.SettingsDevelopersWebhookDetail,
-    }),
-  ),
 );
 
 const SettingsApplicationsMcpServerNew = lazy(() =>
@@ -1095,6 +1110,20 @@ const createSettingsRouteElements = ({
       element={
         <SettingsProtectedRouteWrapper
           settingsPermission={PermissionFlagType.DATA_MODEL}
+          requiredFeatureFlag={FeatureFlagKey.IS_EVENT_TYPES_ENABLED}
+        />
+      }
+    >
+      <Route
+        path={SettingsPath.EventTypeDetail}
+        element={<SettingsEventTypeDetail />}
+        handle={EXPANDABLE_SETTINGS_ROUTE_HANDLE}
+      />
+    </Route>
+    <Route
+      element={
+        <SettingsProtectedRouteWrapper
+          settingsPermission={PermissionFlagType.DATA_MODEL}
         />
       }
     >
@@ -1211,69 +1240,78 @@ const createSettingsRouteElements = ({
         handle={MAIN_AND_SIDE_PANEL_SETTINGS_ROUTE_HANDLE}
       />
     </Route>
-    <Route
-      element={
-        <SettingsProtectedRouteWrapper
-          settingsPermission={PermissionFlagType.API_KEYS_AND_WEBHOOKS}
-        />
-      }
-    >
-      {LEGACY_DEVELOPERS_SETTINGS_PATHS.map(({ suffix, to }) => (
+    {LEGACY_WEBHOOKS_SETTINGS_PATHS.map((path) => (
+      <Fragment key={path}>
         <Route
-          key={suffix}
-          path={`${LEGACY_DEVELOPERS_SETTINGS_PATH_PREFIX}${suffix}`}
-          element={<LegacySettingsPathRedirect to={to} />}
+          path={`${path}/new`}
+          element={<Navigate to={AppPath.WebhookNewPage} replace />}
         />
-      ))}
-      <Route path={SettingsPath.Developers} element={<SettingsDevelopers />} />
+        <Route
+          path={`${path}/:webhookId`}
+          element={<LegacyWebhookPathRedirect />}
+        />
+      </Fragment>
+    ))}
+    <Route element={<LegacyWebhooksTabRedirect />}>
       <Route
-        path={SettingsPath.ApplicationRegistrationDetail}
-        element={<SettingsApplicationRegistrationDetails />}
-      />
-      <Route
-        path={SettingsPath.ApplicationRegistrationMonitoring}
-        element={<SettingsApplicationRegistrationMonitoring />}
-      />
-      <Route
-        path={SettingsPath.ApplicationRegistrationNewPrice}
-        element={<SettingsApplicationRegistrationPrice />}
-      />
-      <Route
-        path={SettingsPath.ApplicationRegistrationPriceDetail}
-        element={<SettingsApplicationRegistrationPrice />}
-      />
-      <Route
-        path={LEGACY_APPLICATION_REGISTRATION_DETAIL_PATH}
         element={
-          <LegacySettingsPathRedirect
-            to={SettingsPath.ApplicationRegistrationDetail}
+          <SettingsProtectedRouteWrapper
+            settingsPermission={PermissionFlagType.API_KEYS_AND_WEBHOOKS}
           />
         }
-      />
-      <Route
-        path={`${SettingsPath.GraphQLPlayground}`}
-        element={<SettingsGraphQLPlayground />}
-      />
-      <Route
-        path={`${SettingsPath.RestPlayground}/*`}
-        element={<SettingsRestPlayground />}
-      />
-      <Route
-        path={SettingsPath.NewApiKey}
-        element={<SettingsDevelopersApiKeysNew />}
-      />
-      <Route
-        path={SettingsPath.ApiKeyDetail}
-        element={<SettingsDevelopersApiKeyDetail />}
-      />
-      <Route
-        path={SettingsPath.NewWebhook}
-        element={<SettingsDevelopersWebhookNew />}
-      />
-      <Route
-        path={SettingsPath.WebhookDetail}
-        element={<SettingsDevelopersWebhookDetail />}
-      />
+      >
+        {LEGACY_DEVELOPERS_SETTINGS_PATHS.map(({ suffix, to }) => (
+          <Route
+            key={suffix}
+            path={`${LEGACY_DEVELOPERS_SETTINGS_PATH_PREFIX}${suffix}`}
+            element={<LegacySettingsPathRedirect to={to} />}
+          />
+        ))}
+        <Route
+          path={SettingsPath.Developers}
+          element={<SettingsDevelopers />}
+        />
+        <Route
+          path={SettingsPath.ApplicationRegistrationDetail}
+          element={<SettingsApplicationRegistrationDetails />}
+        />
+        <Route
+          path={SettingsPath.ApplicationRegistrationMonitoring}
+          element={<SettingsApplicationRegistrationMonitoring />}
+        />
+        <Route
+          path={SettingsPath.ApplicationRegistrationNewPrice}
+          element={<SettingsApplicationRegistrationPrice />}
+        />
+        <Route
+          path={SettingsPath.ApplicationRegistrationPriceDetail}
+          element={<SettingsApplicationRegistrationPrice />}
+        />
+        <Route
+          path={LEGACY_APPLICATION_REGISTRATION_DETAIL_PATH}
+          element={
+            <LegacySettingsPathRedirect
+              to={SettingsPath.ApplicationRegistrationDetail}
+            />
+          }
+        />
+        <Route
+          path={`${SettingsPath.GraphQLPlayground}`}
+          element={<SettingsGraphQLPlayground />}
+        />
+        <Route
+          path={`${SettingsPath.RestPlayground}/*`}
+          element={<SettingsRestPlayground />}
+        />
+        <Route
+          path={SettingsPath.NewApiKey}
+          element={<SettingsDevelopersApiKeysNew />}
+        />
+        <Route
+          path={SettingsPath.ApiKeyDetail}
+          element={<SettingsDevelopersApiKeyDetail />}
+        />
+      </Route>
     </Route>
     <Route
       element={
