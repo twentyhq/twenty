@@ -56,6 +56,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Breaking Changes
 
+- **`SidePanelPages.AgentCoreTriggerType` and `SidePanelPages.AgentCoreTrigger` are now `TriggerType` and `Trigger`.** These side panel pages now open the triggers of a logic function too.
+
+- **Twenty 2.78 refuses to sync an app with an invalid trigger.** An invalid cron pattern, an unknown event, a route path that can never match, or two routes with the same method and path now fail the sync. The errors are reported under `trigger`, no longer under `logicFunction` or `agent`.
+
+- **From Twenty 2.78, syncing the workspace Custom application deletes the triggers missing from its manifest.** This includes triggers added in Twenty or through the API. Run `twenty app pull` before you apply: it writes an agent's triggers to its file, and names each trigger of a logic function you have to add to the function's `triggers` yourself.
+
+- **Triggers left the logic function and agent types of the metadata API in Twenty 2.78.** `cronTriggerSettings`, `databaseEventTriggerSettings` and `httpRouteTriggerSettings` are gone from the logic function output and inputs, and `triggers` from the agent ones. Use the `triggers` query and the `createTrigger`, `updateTrigger` and `deleteTrigger` mutations.
+
 - **`defineRole` writes `canAccessAllInboxChannels` as you set it, no longer copied to `canAccessAllAgentChatChannels`.** Servers older than Twenty 2.74 only read the old key, so an app built with this version gets no access to all inbox channels there. `canAccessAllAgentChatChannels` still works, with a deprecation warning, and `canAccessAllInboxChannels` wins when a role sets both. `PermissionsApprovalPayload` now carries only `canAccessAllInboxChannels`.
 
 - **Visibility rules on tabs, widgets, navigation menu items and view fields no longer take a `ConditionalEvaluationNode` tree.** Write the same rule as text or with `ruleExpression`, for example `conditionalAvailability: 'device == "DESKTOP"'`. Twenty 2.75 ignores a tree sent in a manifest.
