@@ -1,12 +1,10 @@
 import { act, renderHook } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
 
-import { useCoreWorkflowsSelection } from '@/object-core/workflows/hooks/useCoreWorkflowsSelection';
+import { EMPTY_CORE_OBJECTS_SELECTION } from '@/object-core/constants/EmptyCoreObjectsSelection';
+import { useCoreObjectsSelection } from '@/object-core/hooks/useCoreObjectsSelection';
 import { coreWorkflowsFilterSettingsState } from '@/object-core/workflows/states/coreWorkflowsFilterSettingsState';
-import {
-  EMPTY_CORE_WORKFLOWS_SELECTION,
-  coreWorkflowsSelectionState,
-} from '@/object-core/workflows/states/coreWorkflowsSelectionState';
+import { coreWorkflowsSelectionState } from '@/object-core/workflows/states/coreWorkflowsSelectionState';
 import { type CoreWorkflow } from '@/object-core/workflows/types/CoreWorkflow';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 
@@ -24,16 +22,20 @@ const Wrapper = ({ children }: { children: React.ReactNode }) => (
 
 const renderSelection = () =>
   renderHook(
-    (props: { coreWorkflows: CoreWorkflowRow[] }) =>
-      useCoreWorkflowsSelection(props),
-    { wrapper: Wrapper, initialProps: { coreWorkflows } },
+    (props: { items: CoreWorkflowRow[] }) =>
+      useCoreObjectsSelection({
+        ...props,
+        selectionState: coreWorkflowsSelectionState,
+        filterSettingsState: coreWorkflowsFilterSettingsState,
+      }),
+    { wrapper: Wrapper, initialProps: { items: coreWorkflows } },
   );
 
-describe('useCoreWorkflowsSelection', () => {
+describe('useCoreObjectsSelection', () => {
   beforeEach(() => {
     jotaiStore.set(
       coreWorkflowsSelectionState.atom,
-      EMPTY_CORE_WORKFLOWS_SELECTION,
+      EMPTY_CORE_OBJECTS_SELECTION,
     );
     jotaiStore.set(coreWorkflowsFilterSettingsState.atom, {});
   });
@@ -61,7 +63,7 @@ describe('useCoreWorkflowsSelection', () => {
     unmount();
 
     expect(jotaiStore.get(coreWorkflowsSelectionState.atom)).toEqual(
-      EMPTY_CORE_WORKFLOWS_SELECTION,
+      EMPTY_CORE_OBJECTS_SELECTION,
     );
   });
 
@@ -74,7 +76,7 @@ describe('useCoreWorkflowsSelection', () => {
   it('preserves selected records that are not in the currently loaded page', () => {
     const { result, rerender } = renderSelection();
     act(() => result.current.toggleRow('core-1'));
-    rerender({ coreWorkflows: coreWorkflows.slice(1) });
+    rerender({ items: coreWorkflows.slice(1) });
     expect(result.current.selectedRowIds).toEqual([]);
     expect(result.current.selectedRowCount).toBe(1);
     expect(jotaiStore.get(coreWorkflowsSelectionState.atom).rowIds).toEqual([
@@ -86,10 +88,6 @@ describe('useCoreWorkflowsSelection', () => {
     expect(jotaiStore.get(coreWorkflowsSelectionState.atom).rowIds).toEqual([
       'core-1',
       'core-2',
-    ]);
-    expect(result.current.displayedCoreWorkflows.map(({ id }) => id)).toEqual([
-      'core-2',
-      'core-3',
     ]);
   });
 
@@ -116,12 +114,12 @@ describe('useCoreWorkflowsSelection', () => {
 
     act(() => result.current.toggleRow('core-2'));
 
-    const selectedCoreWorkflows = result.current.selectedCoreWorkflows;
+    const selectedItems = result.current.selectedItems;
 
-    rerender({ coreWorkflows });
+    rerender({ items: coreWorkflows });
 
-    expect(selectedCoreWorkflows).toEqual([coreWorkflows[1]]);
-    expect(result.current.selectedCoreWorkflows).toBe(selectedCoreWorkflows);
+    expect(selectedItems).toEqual([coreWorkflows[1]]);
+    expect(result.current.selectedItems).toBe(selectedItems);
   });
 
   it('should deselect a row that is toggled twice', () => {

@@ -16,7 +16,12 @@ import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { CORE_LOGIC_FUNCTION_DELETE_CURRENT_COMMAND_ID } from '@/object-core/commands/constants/CoreLogicFunctionDeleteCurrentCommandId';
 import { CORE_LOGIC_FUNCTION_TEST_COMMAND_ID } from '@/object-core/commands/constants/CoreLogicFunctionTestCommandId';
 import { CORE_LOGIC_FUNCTIONS_CREATE_COMMAND_ID } from '@/object-core/commands/constants/CoreLogicFunctionsCreateCommandId';
+import { CORE_LOGIC_FUNCTIONS_DELETE_COMMAND_ID } from '@/object-core/commands/constants/CoreLogicFunctionsDeleteCommandId';
+import { CORE_LOGIC_FUNCTIONS_FILTERS_COMMAND_ID } from '@/object-core/commands/constants/CoreLogicFunctionsFiltersCommandId';
 import { useCoreLogicFunctionsCommands } from '@/object-core/commands/hooks/useCoreLogicFunctionsCommands';
+import { useCoreLogicFunctionsSelectionCommands } from '@/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands';
+import { coreLogicFunctionsFilterSettingsState } from '@/object-core/logic-functions/states/coreLogicFunctionsFilterSettingsState';
+import { coreLogicFunctionsSelectionState } from '@/object-core/logic-functions/states/coreLogicFunctionsSelectionState';
 
 i18n.load({ [SOURCE_LOCALE]: messages });
 i18n.activate(SOURCE_LOCALE);
@@ -73,7 +78,7 @@ const buildLogicFunction = (
   ...logicFunction,
 });
 
-const renderCommandsAt = (pathname: string) => {
+const renderCommandsAt = (pathname: string, selectedRowIds: string[] = []) => {
   const store = createStore();
 
   store.set(metadataStoreState.atomFamily('logicFunctions'), {
@@ -93,6 +98,11 @@ const renderCommandsAt = (pathname: string) => {
     status: 'up-to-date',
   });
 
+  store.set(coreLogicFunctionsSelectionState.atom, {
+    filterSettings: store.get(coreLogicFunctionsFilterSettingsState.atom),
+    rowIds: selectedRowIds,
+  });
+
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <JotaiProvider store={store}>
       <I18nProvider i18n={i18n}>
@@ -101,8 +111,13 @@ const renderCommandsAt = (pathname: string) => {
     </JotaiProvider>
   );
 
-  return renderHook(useCoreLogicFunctionsCommands, { wrapper: Wrapper }).result
-    .current;
+  return renderHook(
+    () => ({
+      ...useCoreLogicFunctionsCommands(),
+      ...useCoreLogicFunctionsSelectionCommands(),
+    }),
+    { wrapper: Wrapper },
+  ).result.current;
 };
 
 describe('useCoreLogicFunctionsCommands', () => {
@@ -112,13 +127,37 @@ describe('useCoreLogicFunctionsCommands', () => {
     mockIsFunctionsPageEnabled.mockReturnValue(true);
   });
 
-  it('offers creation on the functions list', () => {
+  it('offers creation and filters on the functions list', () => {
     const commands = renderCommandsAt('/functions');
 
     expect(commands.coreLogicFunctionsIndexCommandIds).toEqual([
       CORE_LOGIC_FUNCTIONS_CREATE_COMMAND_ID,
+      CORE_LOGIC_FUNCTIONS_FILTERS_COMMAND_ID,
     ]);
+    expect(commands.coreLogicFunctionsSelectionCommandIds).toEqual([]);
     expect(commands.coreLogicFunctionPageCommandIds).toEqual([]);
+  });
+
+  it('offers testing and deletion of the only selected function', () => {
+    const commands = renderCommandsAt('/functions', [CUSTOM_FUNCTION_ID]);
+
+    expect(commands.coreLogicFunctionsSelectionCommandIds).toEqual([
+      CORE_LOGIC_FUNCTION_TEST_COMMAND_ID,
+      CORE_LOGIC_FUNCTIONS_DELETE_COMMAND_ID,
+    ]);
+    expect(commands.deleteCommandLabel).toBe('Delete Function');
+    expect(commands.coreLogicFunctionsIndexCommandIds).toEqual([
+      CORE_LOGIC_FUNCTIONS_FILTERS_COMMAND_ID,
+    ]);
+  });
+
+  it('only offers deletion of several selected functions', () => {
+    const commands = renderCommandsAt('/functions', ['one', 'two']);
+
+    expect(commands.coreLogicFunctionsSelectionCommandIds).toEqual([
+      CORE_LOGIC_FUNCTIONS_DELETE_COMMAND_ID,
+    ]);
+    expect(commands.deleteCommandLabel).toBe('Delete Functions');
   });
 
   it('offers testing and deletion on the page of a function the workspace wrote', () => {
@@ -191,6 +230,10 @@ describe('useCoreLogicFunctionsCommands', () => {
   it('offers nothing without permissions on functions', () => {
     mockHasPermission.mockReturnValue(false);
 
+    expect(
+      renderCommandsAt('/functions', [CUSTOM_FUNCTION_ID])
+        .coreLogicFunctionsSelectionCommandIds,
+    ).toEqual([]);
     expect(
       renderCommandsAt('/functions').coreLogicFunctionsIndexCommandIds,
     ).toEqual([]);

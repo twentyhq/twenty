@@ -3,6 +3,7 @@ import { SidePanelCommandMenuItemEditPage } from '@/command-menu-item/edit/compo
 import { SidePanelCoreAgentFiltersPage } from '@/object-core/agents/components/SidePanelCoreAgentFiltersPage';
 import { SidePanelCoreAgentTestPage } from '@/object-core/agents/components/SidePanelCoreAgentTestPage';
 import { SidePanelCoreAgentPermissionsPage } from '@/object-core/agents/components/SidePanelCoreAgentPermissionsPage';
+import { SidePanelCoreLogicFunctionFiltersPage } from '@/object-core/logic-functions/components/SidePanelCoreLogicFunctionFiltersPage';
 import { SidePanelCoreLogicFunctionTestPage } from '@/object-core/logic-functions/components/SidePanelCoreLogicFunctionTestPage';
 import { SidePanelTriggerPage } from '@/triggers/components/SidePanelTriggerPage';
 import { SidePanelTriggerTypePage } from '@/triggers/components/SidePanelTriggerTypePage';
@@ -143,6 +144,10 @@ export const SIDE_PANEL_PAGES_CONFIG = new Map<
   [SidePanelPages.Trigger, <SidePanelTriggerPage />],
   [SidePanelPages.AgentCoreDataAccess, <SidePanelCoreAgentPermissionsPage />],
   [SidePanelPages.AgentCoreTest, <SidePanelCoreAgentTestPage />],
+  [
+    SidePanelPages.LogicFunctionCoreFilters,
+    <SidePanelCoreLogicFunctionFiltersPage />,
+  ],
   [
     SidePanelPages.LogicFunctionCoreTest,
     <SidePanelCoreLogicFunctionTestPage />,
