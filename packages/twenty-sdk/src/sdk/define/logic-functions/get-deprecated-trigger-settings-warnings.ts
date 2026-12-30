@@ -19,7 +19,7 @@ export const getDeprecatedTriggerSettingsWarnings = (
 
   return deprecatedKeys.length > 0
     ? [
-        `Logic function "${config.name ?? config.universalIdentifier}" uses deprecated properties: ${deprecatedKeys.join(', ')}. Declare them in its triggers list instead, which needs Twenty 2.78 or later. They keep working and will be removed in a future version.`,
+        `Logic function "${config.name ?? config.universalIdentifier}" uses deprecated properties: ${deprecatedKeys.join(', ')}. Move them to its triggers list, which needs Twenty 2.78 or later. Remove each one you move, or the function runs twice. They keep working and will be removed in a future version.`,
       ]
     : [];
 };
