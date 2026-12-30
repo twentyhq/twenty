@@ -27,7 +27,6 @@ export class FlatObjectPermissionValidatorService {
       flatRoleTargetMaps,
       flatObjectMetadataMaps,
     },
-    additionalCacheDataMaps: { featureFlagsMap },
     buildOptions,
   }: UniversalFlatEntityValidationArgs<
     typeof ALL_METADATA_NAME.objectPermission
@@ -74,7 +73,6 @@ export class FlatObjectPermissionValidatorService {
         flatRole: referencedRole,
         flatRoleMaps,
         flatRoleTargetMaps,
-        featureFlagsMap,
         buildOptions,
       });
 
@@ -173,7 +171,6 @@ export class FlatObjectPermissionValidatorService {
       flatRoleTargetMaps,
       flatObjectMetadataMaps,
     },
-    additionalCacheDataMaps: { featureFlagsMap },
     buildOptions,
   }: FlatEntityUpdateValidationArgs<
     typeof ALL_METADATA_NAME.objectPermission
@@ -222,7 +219,6 @@ export class FlatObjectPermissionValidatorService {
         flatRole: referencedRole,
         flatRoleMaps,
         flatRoleTargetMaps,
-        featureFlagsMap,
         buildOptions,
       });
 
@@ -329,7 +325,6 @@ export class FlatObjectPermissionValidatorService {
       flatRoleMaps,
       flatRoleTargetMaps,
     },
-    additionalCacheDataMaps: { featureFlagsMap },
     buildOptions,
   }: UniversalFlatEntityValidationArgs<
     typeof ALL_METADATA_NAME.objectPermission
@@ -365,7 +360,6 @@ export class FlatObjectPermissionValidatorService {
           flatRole: referencedRole,
           flatRoleMaps,
           flatRoleTargetMaps,
-          featureFlagsMap,
           buildOptions,
         });
 

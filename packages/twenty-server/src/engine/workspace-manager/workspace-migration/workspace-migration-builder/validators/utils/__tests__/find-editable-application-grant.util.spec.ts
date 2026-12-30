@@ -1,8 +1,5 @@
-import { FeatureFlagKey } from 'twenty-shared/types';
-
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { type FeatureFlagMap } from 'src/engine/core-modules/feature-flag/interfaces/feature-flag-map.interface';
 import { type UniversalFlatRoleTarget } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role-target.type';
 import { type UniversalFlatRole } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role.type';
 import { findEditableApplicationGrant } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/find-editable-application-grant.util';
@@ -13,12 +10,10 @@ const REQUESTED_ROLE = {
 
 const findEditableGrant = ({
   roleTargetUniversalIdentifiers = ['agent-target', 'application-target'],
-  isFlagEnabled = true,
   isSystemBuild = false,
   applicationOverrides = {},
 }: {
   roleTargetUniversalIdentifiers?: string[];
-  isFlagEnabled?: boolean;
   isSystemBuild?: boolean;
   applicationOverrides?: Partial<FlatApplication>;
 } = {}) =>
@@ -37,9 +32,6 @@ const findEditableGrant = ({
         } as UniversalFlatRoleTarget,
       },
     },
-    featureFlagsMap: {
-      [FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED]: isFlagEnabled,
-    } as FeatureFlagMap,
     buildOptions: {
       isSystemBuild,
       workspaceCustomApplicationUniversalIdentifier: 'custom-application',
@@ -80,7 +72,6 @@ describe('findEditableApplicationGrant', () => {
       'the role is not assigned to an application',
       { roleTargetUniversalIdentifiers: ['agent-target'] },
     ],
-    ['the feature flag is off', { isFlagEnabled: false }],
     ['the change comes from the system', { isSystemBuild: true }],
     [
       'the application is LOCAL',

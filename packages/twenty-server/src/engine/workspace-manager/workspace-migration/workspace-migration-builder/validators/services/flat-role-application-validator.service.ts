@@ -18,7 +18,6 @@ import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/
 import { FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 import { type WorkspaceMigrationValidationBuildOptions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-builder-options.type';
-import { type FeatureFlagMap } from 'src/engine/core-modules/feature-flag/interfaces/feature-flag-map.interface';
 import { findEditableApplicationGrant } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/find-editable-application-grant.util';
 import { getGrantRoleRequestedApplicationAccessErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-application-access-errors.util';
 import { getRoleNotEditableErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-role-not-editable-errors.util';
@@ -33,11 +32,9 @@ export class FlatRoleApplicationValidatorService {
       flatRoleMaps,
       flatRoleTargetMaps,
     },
-    additionalCacheDataMaps: { featureFlagsMap },
     buildOptions,
   }: Pick<
     UniversalFlatEntityValidationArgs<typeof ALL_METADATA_NAME.roleApplication>,
-    | 'additionalCacheDataMaps'
     | 'buildOptions'
     | 'flatEntityToValidate'
     | 'optimisticFlatEntityMapsAndRelatedFlatEntityMaps'
@@ -74,7 +71,6 @@ export class FlatRoleApplicationValidatorService {
         flatRoleApplicationMaps: optimisticFlatRoleApplicationMaps,
         flatRoleMaps,
         flatRoleTargetMaps,
-        featureFlagsMap,
         buildOptions,
       }),
     );
@@ -90,7 +86,6 @@ export class FlatRoleApplicationValidatorService {
       flatRoleMaps,
       flatRoleTargetMaps,
     },
-    additionalCacheDataMaps: { featureFlagsMap },
     buildOptions,
   }: FlatEntityUpdateValidationArgs<
     typeof ALL_METADATA_NAME.roleApplication
@@ -128,7 +123,6 @@ export class FlatRoleApplicationValidatorService {
         flatRoleApplicationMaps: optimisticFlatRoleApplicationMaps,
         flatRoleMaps,
         flatRoleTargetMaps,
-        featureFlagsMap,
         buildOptions,
       }),
     );
@@ -143,7 +137,6 @@ export class FlatRoleApplicationValidatorService {
       flatRoleMaps,
       flatRoleTargetMaps,
     },
-    additionalCacheDataMaps: { featureFlagsMap },
     buildOptions,
   }: UniversalFlatEntityValidationArgs<
     typeof ALL_METADATA_NAME.roleApplication
@@ -181,7 +174,6 @@ export class FlatRoleApplicationValidatorService {
         flatRole: referencedRole,
         flatRoleMaps,
         flatRoleTargetMaps,
-        featureFlagsMap,
         buildOptions,
       });
 
@@ -212,7 +204,6 @@ export class FlatRoleApplicationValidatorService {
     flatRoleApplicationMaps,
     flatRoleMaps,
     flatRoleTargetMaps,
-    featureFlagsMap,
     buildOptions,
   }: {
     flatRoleApplication: UniversalFlatRoleApplication;
@@ -220,7 +211,6 @@ export class FlatRoleApplicationValidatorService {
     flatRoleApplicationMaps: MetadataUniversalFlatEntityMaps<'roleApplication'>;
     flatRoleMaps: MetadataUniversalFlatEntityMaps<'role'>;
     flatRoleTargetMaps: MetadataUniversalFlatEntityMaps<'roleTarget'>;
-    featureFlagsMap: FeatureFlagMap;
     buildOptions: WorkspaceMigrationValidationBuildOptions;
   }): FlatEntityValidationError[] {
     const errors: FlatEntityValidationError[] = [];
@@ -241,7 +231,6 @@ export class FlatRoleApplicationValidatorService {
         flatRole: referencedRole,
         flatRoleMaps,
         flatRoleTargetMaps,
-        featureFlagsMap,
         buildOptions,
       });
 

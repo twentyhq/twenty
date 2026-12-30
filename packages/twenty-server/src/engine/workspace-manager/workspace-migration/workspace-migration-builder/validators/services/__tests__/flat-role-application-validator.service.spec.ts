@@ -2,7 +2,6 @@ import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { PermissionsExceptionCode } from 'src/engine/permissions/permissions.exception';
-import { type WorkspaceMigrationBuilderAdditionalCacheDataMaps } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-builder-additional-cache-data-maps.type';
 import { type UniversalFlatRole } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role.type';
 import { type UniversalFlatRoleApplication } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role-application.type';
 import { FlatRoleApplicationValidatorService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service';
@@ -95,11 +94,6 @@ const buildCreationArgs = ({
         flatRoles.map((flatRole) => [flatRole.universalIdentifier, flatRole]),
       ),
     },
-  },
-  additionalCacheDataMaps: {
-    featureFlagsMap:
-      {} as WorkspaceMigrationBuilderAdditionalCacheDataMaps['featureFlagsMap'],
-    billingEntitlements: {},
   },
   buildOptions: {
     isSystemBuild: false,

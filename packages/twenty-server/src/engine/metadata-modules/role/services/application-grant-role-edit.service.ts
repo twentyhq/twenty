@@ -2,13 +2,11 @@ import { Injectable } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
 import { PermissionFlagType } from 'twenty-shared/constants';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { getAuthContextApplication } from 'src/engine/core-modules/auth/utils/get-auth-context-application.util';
 import { getAuthContextLimits } from 'src/engine/core-modules/auth/utils/get-auth-context-limits.util';
-import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
@@ -24,7 +22,6 @@ import { SettingPermissionsService } from 'src/engine/permissions/setting-permis
 @Injectable()
 export class ApplicationGrantRoleEditService {
   constructor(
-    private readonly featureFlagService: FeatureFlagService,
     private readonly settingPermissionsService: SettingPermissionsService,
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly workspaceCacheService: WorkspaceCacheService,
@@ -118,16 +115,6 @@ export class ApplicationGrantRoleEditService {
     workspace: Pick<WorkspaceEntity, 'id' | 'workspaceCustomApplicationId'>;
     roleUniversalIdentifier: string;
   }): Promise<string | undefined> {
-    // With the flag off, the validators refuse every grant edit on their own
-    if (
-      !(await this.featureFlagService.isFeatureEnabled(
-        FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
-        workspace.id,
-      ))
-    ) {
-      return undefined;
-    }
-
     const { flatRoleMaps, flatRoleTargetMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
