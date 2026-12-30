@@ -3,6 +3,7 @@ import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objec
 import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
 import { useOpenRecordShowPage } from '@/object-record/record-index/hooks/useOpenRecordShowPage';
 import { resolveOpenRecordIn } from '@/object-record/record-index/utils/resolveOpenRecordIn';
+import { getRecordOpeningDestination } from '@/object-record/utils/getRecordOpeningDestination';
 import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
@@ -11,11 +12,6 @@ import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { openRecordInPreferenceState } from '@/workspace-member/states/openRecordInPreferenceState';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import {
-  ObjectOpenRecordIn,
-  OpenRecordIn,
-  SidePanelPages,
-} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { useIsMobile } from 'twenty-ui/utilities';
 
@@ -52,21 +48,24 @@ export const useOpenRecord = () => {
       );
 
       const openRecordIn = resolveOpenRecordIn({
-        objectOpenRecordIn:
-          objectMetadataItem?.openRecordIn ?? ObjectOpenRecordIn.USER_CHOICE,
+        objectOpenRecordIn: objectMetadataItem?.openRecordIn,
         openRecordInPreference: store.get(openRecordInPreferenceState.atom),
         isMobile,
       });
 
-      const isInSidePanel = workspaceSurface.type === 'side-panel';
+      const destination = getRecordOpeningDestination({
+        openRecordIn,
+        isInSidePanel: workspaceSurface.type === 'side-panel',
+        shouldResetSidePanelNavigationStack,
+        currentSidePanelPage: store.get(sidePanelPageInfoSelector.atom).page,
+      });
 
-      if (isInSidePanel || openRecordIn === OpenRecordIn.SIDE_PANEL) {
+      if (destination.type === 'side-panel') {
         openRecordInSidePanel({
           recordId,
           objectNameSingular,
           isNewRecord,
-          resetNavigationStack:
-            shouldResetSidePanelNavigationStack && !isInSidePanel,
+          resetNavigationStack: destination.shouldResetNavigationStack,
           onDestinationPageInitialization,
         });
 
@@ -84,10 +83,7 @@ export const useOpenRecord = () => {
         });
       }
 
-      const isSidePanelAiChat =
-        store.get(sidePanelPageInfoSelector.atom).page === SidePanelPages.AskAI;
-
-      if (!isSidePanelAiChat) {
+      if (destination.shouldCloseSidePanel) {
         closeSidePanelMenu();
       }
 

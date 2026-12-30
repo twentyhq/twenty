@@ -24,7 +24,6 @@ import { type AppLocale } from 'twenty-shared/translations';
 import {
   AppPath,
   FieldMetadataType,
-  ObjectOpenRecordIn,
   OpenRecordIn,
   SidePanelPages,
   type EnqueueSnackbarParams,
@@ -352,8 +351,7 @@ export const useFrontComponentExecutionContext = ({
         );
 
         const resolvedOpenRecordIn = resolveOpenRecordIn({
-          objectOpenRecordIn:
-            objectMetadataItem?.openRecordIn ?? ObjectOpenRecordIn.USER_CHOICE,
+          objectOpenRecordIn: objectMetadataItem?.openRecordIn,
           openRecordInPreference: store.get(openRecordInPreferenceState.atom),
           isMobile,
         });
