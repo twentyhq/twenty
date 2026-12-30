@@ -4,7 +4,9 @@ import { WorkspaceIteratorModule } from 'src/database/commands/command-runners/w
 import { AddWorkflowSettingsCommandMenuItemCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798633216257-add-workflow-settings-command-menu-item.command';
 import { RemoveFunctionsPageFlagCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798637405290-remove-functions-page-flag.command';
 import { CreateViewAndInboxChannelPermissionFlagsCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798643301739-create-view-and-inbox-channel-permission-flags.command';
-import { CreateStandardEventMetadataCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798647290586-create-standard-event-metadata.command';
+import { AddWebhooksToAutomationsNavigationCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798647439260-add-webhooks-to-automations-navigation.command';
+import { CreateWebhookPermissionFlagsCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798647499260-create-webhook-permission-flags.command';
+import { CreateStandardEventMetadataCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798651667677-create-standard-event-metadata.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
@@ -20,6 +22,8 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     AddWorkflowSettingsCommandMenuItemCommand,
     RemoveFunctionsPageFlagCommand,
     CreateViewAndInboxChannelPermissionFlagsCommand,
+    AddWebhooksToAutomationsNavigationCommand,
+    CreateWebhookPermissionFlagsCommand,
     CreateStandardEventMetadataCommand,
   ],
 })

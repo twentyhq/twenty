@@ -81,8 +81,6 @@ export enum SettingsPath {
   GraphQLPlayground = 'playground/graphql/:schema',
   NewApiKey = 'developers/apis/new',
   ApiKeyDetail = 'developers/apis/:apiKeyId',
-  NewWebhook = 'developers/webhooks/new',
-  WebhookDetail = 'developers/webhooks/:webhookId',
   Integrations = 'integrations',
   Security = 'general#security',
   Logs = 'general#logs',
