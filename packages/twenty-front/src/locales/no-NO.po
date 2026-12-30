@@ -24056,12 +24056,12 @@ msgstr "Bare oppretteren av denne oppføringen, personer med full tilgang til de
 #. js-lingui-id: TNCKsh
 #: src/modules/object-core/agents/components/SidePanelShareAgentPage.tsx
 msgid "Only the person who created this agent can change who has access."
-msgstr ""
+msgstr "Bare personen som opprettet denne agenten, kan endre hvem som har tilgang."
 
 #. js-lingui-id: 6eceoO
 #: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
 msgid "Only the person who created this view can change who has access."
-msgstr ""
+msgstr "Bare personen som opprettet denne visningen, kan endre hvem som har tilgang."
 
 #. js-lingui-id: NsgZWG
 #: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
@@ -25150,7 +25150,7 @@ msgstr "Personer jeg har sendt e-poster til."
 #. js-lingui-id: MCcFDr
 #: src/modules/object-core/agents/components/SidePanelShareAgentPage.tsx
 msgid "People you add get this agent even if their role can't access Agents."
-msgstr ""
+msgstr "Personer du legger til, får denne agenten selv om rollen deres ikke har tilgang til agenter."
 
 #. js-lingui-id: WNsVMJ
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordPage.tsx
@@ -25165,7 +25165,7 @@ msgstr "Personer du legger til, får tilgang til denne arbeidsflyten selv om rol
 #. js-lingui-id: j1MFtm
 #: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
 msgid "People you add see this view, with only the records their role gives them."
-msgstr ""
+msgstr "Personene du legger til, ser denne visningen, med bare postene som rollen deres gir dem tilgang til."
 
 #. js-lingui-id: VloFYI
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
@@ -30367,7 +30367,7 @@ msgstr "Del"
 #: src/modules/object-core/commands/hooks/useCoreAgentPageCommands.ts
 #: src/modules/object-core/commands/hooks/useCoreAgentsSelectionCommands.ts
 msgid "Share Agent"
-msgstr ""
+msgstr "Del agent"
 
 #. js-lingui-id: ErsUGa
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
@@ -35112,7 +35112,7 @@ msgstr "Ulisteført"
 #. js-lingui-id: /qdA5N
 #: src/modules/views/view-picker/components/ViewPickerListContent.tsx
 msgid "Unlisted views"
-msgstr ""
+msgstr "Ulistede visninger"
 
 #. js-lingui-id: 8vc1Dy
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx

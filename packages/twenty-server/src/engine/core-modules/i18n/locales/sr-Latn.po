@@ -17323,7 +17323,7 @@ msgstr "Ova dva relaciona polja ne upućuju na isti objekat"
 #. js-lingui-id: Qy7+Ia
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "This access level is not available."
-msgstr ""
+msgstr "Ovaj nivo pristupa nije dostupan."
 
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts

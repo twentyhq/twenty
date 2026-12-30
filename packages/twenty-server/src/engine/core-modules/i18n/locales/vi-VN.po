@@ -17323,7 +17323,7 @@ msgstr "Hai trường quan hệ này không trỏ đến cùng một đối tư�
 #. js-lingui-id: Qy7+Ia
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "This access level is not available."
-msgstr ""
+msgstr "Cấp độ truy cập này không khả dụng."
 
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts

@@ -17323,7 +17323,7 @@ msgstr "Այս երկու կապի դաշտերը չեն մատնանշում ն
 #. js-lingui-id: Qy7+Ia
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "This access level is not available."
-msgstr ""
+msgstr "Մուտքի այս մակարդակը հասանելի չէ։"
 
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts

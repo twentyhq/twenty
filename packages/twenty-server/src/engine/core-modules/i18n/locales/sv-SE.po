@@ -17329,7 +17329,7 @@ msgstr "Dessa två relationsfält pekar inte på samma objekt"
 #. js-lingui-id: Qy7+Ia
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "This access level is not available."
-msgstr ""
+msgstr "Den här åtkomstnivån är inte tillgänglig."
 
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts

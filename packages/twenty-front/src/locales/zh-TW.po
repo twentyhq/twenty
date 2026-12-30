@@ -24056,12 +24056,12 @@ msgstr "只有此記錄的建立者、擁有完整存取權的人員及管理員
 #. js-lingui-id: TNCKsh
 #: src/modules/object-core/agents/components/SidePanelShareAgentPage.tsx
 msgid "Only the person who created this agent can change who has access."
-msgstr ""
+msgstr "只有建立此代理的人可以變更存取者。"
 
 #. js-lingui-id: 6eceoO
 #: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
 msgid "Only the person who created this view can change who has access."
-msgstr ""
+msgstr "只有建立此檢視的人可以變更誰能存取。"
 
 #. js-lingui-id: NsgZWG
 #: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
@@ -25150,7 +25150,7 @@ msgstr "我發送電子郵件的人。"
 #. js-lingui-id: MCcFDr
 #: src/modules/object-core/agents/components/SidePanelShareAgentPage.tsx
 msgid "People you add get this agent even if their role can't access Agents."
-msgstr ""
+msgstr "您新增的人員即使其角色無法存取代理，也能取得此代理。"
 
 #. js-lingui-id: WNsVMJ
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordPage.tsx
@@ -25165,7 +25165,7 @@ msgstr "即使其角色無法存取 Workflows，您新增的人員仍可取得�
 #. js-lingui-id: j1MFtm
 #: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
 msgid "People you add see this view, with only the records their role gives them."
-msgstr ""
+msgstr "您新增的人員可以查看此檢視，但只能看到其角色允許他們查看的記錄。"
 
 #. js-lingui-id: VloFYI
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
@@ -30367,7 +30367,7 @@ msgstr "分享"
 #: src/modules/object-core/commands/hooks/useCoreAgentPageCommands.ts
 #: src/modules/object-core/commands/hooks/useCoreAgentsSelectionCommands.ts
 msgid "Share Agent"
-msgstr ""
+msgstr "分享代理"
 
 #. js-lingui-id: ErsUGa
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
@@ -35112,7 +35112,7 @@ msgstr "未列出"
 #. js-lingui-id: /qdA5N
 #: src/modules/views/view-picker/components/ViewPickerListContent.tsx
 msgid "Unlisted views"
-msgstr ""
+msgstr "未列出檢視"
 
 #. js-lingui-id: 8vc1Dy
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx

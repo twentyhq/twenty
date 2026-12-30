@@ -24056,12 +24056,12 @@ msgstr "רק היוצר של רשומה זו, אנשים עם גישה מלאה 
 #. js-lingui-id: TNCKsh
 #: src/modules/object-core/agents/components/SidePanelShareAgentPage.tsx
 msgid "Only the person who created this agent can change who has access."
-msgstr ""
+msgstr "רק האדם שיצר סוכן זה יכול לשנות למי יש גישה."
 
 #. js-lingui-id: 6eceoO
 #: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
 msgid "Only the person who created this view can change who has access."
-msgstr ""
+msgstr "רק האדם שיצר תצוגה זו יכול לשנות למי יש גישה."
 
 #. js-lingui-id: NsgZWG
 #: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
@@ -25150,7 +25150,7 @@ msgstr "אנשים ששלחתי אליהם דוא\"ל."
 #. js-lingui-id: MCcFDr
 #: src/modules/object-core/agents/components/SidePanelShareAgentPage.tsx
 msgid "People you add get this agent even if their role can't access Agents."
-msgstr ""
+msgstr "אנשים שתוסיפו יקבלו סוכן זה גם אם לתפקיד שלהם אין גישה לסוכנים."
 
 #. js-lingui-id: WNsVMJ
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordPage.tsx
@@ -25165,7 +25165,7 @@ msgstr "האנשים שתוסיף יקבלו תהליך עבודה זה גם א�
 #. js-lingui-id: j1MFtm
 #: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
 msgid "People you add see this view, with only the records their role gives them."
-msgstr ""
+msgstr "האנשים שתוסיפו יראו תצוגה זו, עם הרשומות שהתפקיד שלהם מאפשר להם לראות בלבד."
 
 #. js-lingui-id: VloFYI
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
@@ -30367,7 +30367,7 @@ msgstr "שתף"
 #: src/modules/object-core/commands/hooks/useCoreAgentPageCommands.ts
 #: src/modules/object-core/commands/hooks/useCoreAgentsSelectionCommands.ts
 msgid "Share Agent"
-msgstr ""
+msgstr "שיתוף סוכן"
 
 #. js-lingui-id: ErsUGa
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
@@ -35112,7 +35112,7 @@ msgstr "לא מופיע ברשימה"
 #. js-lingui-id: /qdA5N
 #: src/modules/views/view-picker/components/ViewPickerListContent.tsx
 msgid "Unlisted views"
-msgstr ""
+msgstr "תצוגות לא-מפורסמות"
 
 #. js-lingui-id: 8vc1Dy
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx

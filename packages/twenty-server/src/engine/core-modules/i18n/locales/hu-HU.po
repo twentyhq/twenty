@@ -17323,7 +17323,7 @@ msgstr "Ez a két kapcsolati mező nem ugyanarra az objektumra mutat"
 #. js-lingui-id: Qy7+Ia
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "This access level is not available."
-msgstr ""
+msgstr "Ez a hozzáférési szint nem érhető el."
 
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts

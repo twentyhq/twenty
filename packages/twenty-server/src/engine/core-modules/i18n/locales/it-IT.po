@@ -17323,7 +17323,7 @@ msgstr "Questi due campi di relazione non puntano allo stesso oggetto"
 #. js-lingui-id: Qy7+Ia
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "This access level is not available."
-msgstr ""
+msgstr "Questo livello di accesso non è disponibile."
 
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
