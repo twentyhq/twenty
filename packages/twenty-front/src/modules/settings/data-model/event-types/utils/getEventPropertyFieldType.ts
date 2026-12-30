@@ -17,6 +17,10 @@ export const getEventPropertyFieldType = ({
     return FieldMetadataType.RAW_JSON;
   }
 
+  if (type === 'record') {
+    return FieldMetadataType.UUID;
+  }
+
   switch (format) {
     case 'date-time':
       return FieldMetadataType.DATE_TIME;

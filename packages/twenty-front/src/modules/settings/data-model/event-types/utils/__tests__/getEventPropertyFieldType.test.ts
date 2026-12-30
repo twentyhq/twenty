@@ -11,7 +11,7 @@ describe('getEventPropertyFieldType', () => {
     [{ type: 'string', format: 'uuid' }, FieldMetadataType.UUID],
     [{ type: 'integer' }, FieldMetadataType.NUMBER],
     [{ type: 'boolean' }, FieldMetadataType.BOOLEAN],
-    [{ type: 'record' }, FieldMetadataType.RAW_JSON],
+    [{ type: 'record' }, FieldMetadataType.UUID],
     [{ type: 'array' }, FieldMetadataType.ARRAY],
     [{ label: 'Changes' }, FieldMetadataType.RAW_JSON],
   ])('should show %j as %s', (propertySchema, fieldType) => {
