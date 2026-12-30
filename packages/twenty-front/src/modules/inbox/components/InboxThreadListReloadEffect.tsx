@@ -9,6 +9,7 @@ import { useListenToObjectRecordOperationBrowserEvent } from '@/browser-event/ho
 import { type ObjectRecordOperationBrowserEventDetail } from '@/browser-event/types/ObjectRecordOperationBrowserEventDetail';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
+import { useRecordIndexTableQuery } from '@/object-record/record-index/hooks/useRecordIndexTableQuery';
 import { type ObjectRecordOperation } from '@/object-record/types/ObjectRecordOperation';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 
@@ -41,16 +42,15 @@ const isReadTrackingOnlyOperation = (operation: ObjectRecordOperation) => {
   );
 };
 
-type InboxThreadListReloadEffectProps = {
-  reloadInboxThreadList: () => Promise<void>;
-};
-
 // TODO(@bosiraphael): remove once inbox thread lists use live record lists (https://github.com/twentyhq/core-team-issues/issues/3340)
-export const InboxThreadListReloadEffect = ({
-  reloadInboxThreadList,
-}: InboxThreadListReloadEffectProps) => {
-  const { objectMetadataItem: inboxThreadObjectMetadataItem } =
-    useRecordIndexContextOrThrow();
+export const InboxThreadListReloadEffect = () => {
+  const {
+    objectMetadataItem: inboxThreadObjectMetadataItem,
+    objectNameSingular,
+  } = useRecordIndexContextOrThrow();
+  const { reloadLoadedRecords } = useRecordIndexTableQuery({
+    objectNameSingular,
+  });
   const inboxThreadParticipantObjectMetadataItem = useAtomFamilySelectorValue(
     objectMetadataItemFamilySelector,
     {
@@ -62,7 +62,7 @@ export const InboxThreadListReloadEffect = ({
   const reloadInboxThreadListDebounced = useDebouncedCallback(
     async () => {
       try {
-        await reloadInboxThreadList();
+        await reloadLoadedRecords();
       } catch (error) {
         captureException(
           new Error(doNotTranslate('Failed to reload inbox thread list'), {

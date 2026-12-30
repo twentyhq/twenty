@@ -16,14 +16,8 @@ const StyledBody = styled.div`
 export const RecordListBody = () => {
   const { objectNameSingular } = useRecordIndexContextOrThrow();
 
-  const {
-    records,
-    loading,
-    error,
-    hasNextPage,
-    fetchMoreRecords,
-    reloadLoadedRecords,
-  } = useRecordIndexTableQuery({ objectNameSingular });
+  const { records, loading, error, hasNextPage, fetchMoreRecords } =
+    useRecordIndexTableQuery({ objectNameSingular });
 
   const isEmpty = !loading && !isDefined(error) && records.length === 0;
 
@@ -36,9 +30,7 @@ export const RecordListBody = () => {
       />
       {/* TODO(@bosiraphael): remove once inbox thread lists use live record lists (https://github.com/twentyhq/core-team-issues/issues/3340) */}
       {objectNameSingular === StandardObjectNameSingular.InboxThread && (
-        <InboxThreadListReloadEffect
-          reloadInboxThreadList={reloadLoadedRecords}
-        />
+        <InboxThreadListReloadEffect />
       )}
       {isEmpty ? (
         <RecordListEmptyState />

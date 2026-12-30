@@ -27,14 +27,8 @@ export const RecordListRecordGroup = () => {
 
   const shouldHideRecordGroup = useShouldHideRecordGroup(currentRecordGroupId);
 
-  const {
-    records,
-    loading,
-    error,
-    hasNextPage,
-    fetchMoreRecords,
-    reloadLoadedRecords,
-  } = useRecordIndexTableQuery({ objectNameSingular });
+  const { records, loading, error, hasNextPage, fetchMoreRecords } =
+    useRecordIndexTableQuery({ objectNameSingular });
 
   const isRecordListGroupSectionToggled = useAtomComponentFamilyStateValue(
     isRecordListGroupSectionToggledComponentState,
@@ -61,9 +55,7 @@ export const RecordListRecordGroup = () => {
       />
       {/* TODO(@bosiraphael): remove once inbox thread lists use live record lists (https://github.com/twentyhq/core-team-issues/issues/3340) */}
       {objectNameSingular === StandardObjectNameSingular.InboxThread && (
-        <InboxThreadListReloadEffect
-          reloadInboxThreadList={reloadLoadedRecords}
-        />
+        <InboxThreadListReloadEffect />
       )}
       {isSectionDisplayed && (
         <StyledSection>
