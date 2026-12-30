@@ -13,6 +13,7 @@ import {
   ShareableMetadataInput,
 } from 'src/engine/permissions/internal/metadata-share/dtos/metadata-sharing.dto';
 import { MetadataSharingService } from 'src/engine/permissions/internal/metadata-share/services/metadata-sharing.service';
+import { MetadataShareAccessLevel } from 'src/engine/permissions/metadata-share/enums/metadata-share-access-level.enum';
 import { RecordSharePrincipalInput } from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
 import { runSharingRequest } from 'src/engine/permissions/internal/record-share/utils/run-sharing-request.util';
 
@@ -54,11 +55,14 @@ export class MetadataSharingResolver {
   setMetadataShare(
     @Args('metadata') metadata: ShareableMetadataInput,
     @Args('principal') principal: RecordSharePrincipalInput,
+    @Args('accessLevel', { type: () => MetadataShareAccessLevel })
+    accessLevel: MetadataShareAccessLevel,
   ) {
     return runSharingRequest((authContext) =>
       this.metadataSharingService.setMetadataShare({
         metadata,
         principal,
+        accessLevel,
         authContext,
       }),
     );

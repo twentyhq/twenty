@@ -1,4 +1,3 @@
-import { isRolePermissionFlagOnOneItem } from 'src/engine/metadata-modules/role-permission-flag/utils/is-role-permission-flag-on-one-item.util';
 import { Injectable } from '@nestjs/common';
 
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
@@ -53,10 +52,6 @@ export class WorkspaceFlatRolePermissionFlagMapCacheService extends MetadataFlat
     const flatRolePermissionFlagMaps = createEmptyFlatEntityMaps();
 
     for (const rolePermissionFlagEntity of rolePermissionFlags) {
-      if (isRolePermissionFlagOnOneItem(rolePermissionFlagEntity)) {
-        continue;
-      }
-
       const flatRolePermissionFlag =
         fromRolePermissionFlagEntityToFlatRolePermissionFlag({
           entity: rolePermissionFlagEntity,
