@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { GOOGLE_CHAT_ASSISTANT_STATUS_WRITE_TIMEOUT_MS } from 'src/logic-functions/constants/google-chat-assistant-status-write-timeout-ms';
@@ -14,18 +15,14 @@ export const openGoogleChatAssistantReply = async ({
   accessToken,
   replyTarget,
   messageName,
-  isDirectMessage,
 }: {
   accessToken: string;
   replyTarget: GoogleChatReplyTarget;
   messageName: string;
-  isDirectMessage: boolean;
 }): Promise<GoogleChatReply> => {
-  // A stream is a reply to a message, which a direct message folds into a thread that hides the answer.
-  // Google Chat does not stream everywhere either, so a placeholder message stands in for both.
-  const streamMessage = isDirectMessage
-    ? undefined
-    : await startGoogleChatStreamMessage({
+  // A stream lands in the thread of its message and is not available everywhere, so a placeholder message stands in
+  const streamMessage = isNonEmptyString(replyTarget.threadName)
+    ? await startGoogleChatStreamMessage({
         accessToken,
         spaceName: replyTarget.spaceName,
         referencedMessageName: messageName,
@@ -36,7 +33,8 @@ export const openGoogleChatAssistantReply = async ({
         console.warn('[google-chat] could not start a stream', error);
 
         return undefined;
-      });
+      })
+    : undefined;
 
   if (isDefined(streamMessage)) {
     return {

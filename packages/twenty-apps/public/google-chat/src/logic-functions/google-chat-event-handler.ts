@@ -154,7 +154,6 @@ export const googleChatEventHandler = async (
     accessToken,
     replyTarget,
     messageName: event.messageName,
-    isDirectMessage: event.isDirectMessage,
     googleChatUserId: sender.googleChatUserId,
     workspaceMemberId,
     requestText: event.text,
