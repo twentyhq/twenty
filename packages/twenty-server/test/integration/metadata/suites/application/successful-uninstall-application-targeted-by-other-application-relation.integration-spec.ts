@@ -29,6 +29,8 @@ const DEAL_TICKETS_FIELD_ID = uuidv4();
 const TICKET_SUBJECT_MORPH_ID = uuidv4();
 const TICKET_SUBJECT_DEAL_FIELD_ID = uuidv4();
 const DEAL_SUBJECT_TICKETS_FIELD_ID = uuidv4();
+const TICKET_DEAL_INDEX_ID = uuidv4();
+const TICKET_DEAL_INDEX_FIELD_ID = uuidv4();
 
 const WORKSPACE_SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
 const TICKET_TABLE = '_uninstallTicket';
@@ -134,6 +136,18 @@ const SUPPORT_MANIFEST: Manifest = buildBaseManifest({
         universalSettings: { relationType: RelationType.ONE_TO_MANY },
       },
     ],
+    indexes: [
+      {
+        universalIdentifier: TICKET_DEAL_INDEX_ID,
+        objectUniversalIdentifier: TICKET_OBJECT_ID,
+        fields: [
+          {
+            universalIdentifier: TICKET_DEAL_INDEX_FIELD_ID,
+            fieldUniversalIdentifier: TICKET_DEAL_FIELD_ID,
+          },
+        ],
+      },
+    ],
   },
 });
 
@@ -199,17 +213,15 @@ const findTicketRelationFieldNames = async (): Promise<string[]> => {
   return fields.map(({ name }) => name);
 };
 
-const findFieldLessTicketIndexes = (): Promise<{ name: string }[]> =>
-  globalThis.testDataSource.query(
-    `SELECT index.name FROM core."indexMetadata" index
-     JOIN core."objectMetadata" object ON object.id = index."objectMetadataId"
-     WHERE index."workspaceId" = $1 AND object."universalIdentifier" = $2
-       AND NOT EXISTS (
-         SELECT 1 FROM core."indexFieldMetadata" indexed
-         WHERE indexed."indexMetadataId" = index.id
-       )`,
-    [SEED_APPLE_WORKSPACE_ID, TICKET_OBJECT_ID],
+const countTicketDealIndexes = async (): Promise<number> => {
+  const indexes: unknown[] = await globalThis.testDataSource.query(
+    `SELECT id FROM core."indexMetadata"
+     WHERE "workspaceId" = $1 AND "universalIdentifier" = $2`,
+    [SEED_APPLE_WORKSPACE_ID, TICKET_DEAL_INDEX_ID],
   );
+
+  return indexes.length;
+};
 
 const findTicketIds = async (): Promise<string[]> => {
   const tickets: { id: string }[] = await globalThis.testDataSource.query(
@@ -217,6 +229,21 @@ const findTicketIds = async (): Promise<string[]> => {
   );
 
   return tickets.map(({ id }) => id);
+};
+
+const createTicket = async (): Promise<string> => {
+  const { data } = await createOneOperation({
+    objectMetadataSingularName: 'uninstallTicket',
+    input: {},
+  });
+
+  return data.createOneResponse.id;
+};
+
+const expectSupportRelationsToBeRemoved = async () => {
+  expect(await findTicketJoinColumns()).toEqual([]);
+  expect(await findTicketRelationFieldNames()).toEqual([]);
+  expect(await countTicketDealIndexes()).toBe(0);
 };
 
 const expectSupportSyncToRestoreRelations = async () => {
@@ -227,6 +254,7 @@ const expectSupportSyncToRestoreRelations = async () => {
 
   expect(errors).toBeUndefined();
   expect(await findTicketJoinColumns()).toEqual(TICKET_JOIN_COLUMNS);
+  expect(await countTicketDealIndexes()).toBe(1);
 
   await waitForDeferredWorkspaceOperationsOrThrow();
 
@@ -238,7 +266,7 @@ const expectSupportSyncToRestoreRelations = async () => {
   expect(data.syncApplication.actions).toEqual([]);
 };
 
-describe('Uninstall an application whose object is targeted by relations of another application', () => {
+describe('Remove an application object targeted by relations of another application', () => {
   beforeEach(async () => {
     await installSales();
     await installSupport();
@@ -256,23 +284,35 @@ describe('Uninstall an application whose object is targeted by relations of anot
   it('drops the dependent join columns, keeps the dependent records and lets both applications be applied again', async () => {
     expect(await findTicketJoinColumns()).toEqual(TICKET_JOIN_COLUMNS);
 
-    const { data: ticketData } = await createOneOperation({
-      objectMetadataSingularName: 'uninstallTicket',
-      input: {},
-    });
-    const ticketId = ticketData.createOneResponse.id;
+    expect(await countTicketDealIndexes()).toBe(1);
+
+    const ticketId = await createTicket();
 
     await uninstall(SALES_APP_ID);
 
-    expect(await findTicketJoinColumns()).toEqual([]);
-    expect(await findTicketRelationFieldNames()).toEqual([]);
-    expect(await findFieldLessTicketIndexes()).toEqual([]);
+    await expectSupportRelationsToBeRemoved();
     expect(await findTicketIds()).toEqual([ticketId]);
 
     await installSales();
     await expectSupportSyncToRestoreRelations();
 
     expect(await findTicketIds()).toEqual([ticketId]);
+  }, 90000);
+
+  it('does the same when the target object is removed from its manifest', async () => {
+    const ticketId = await createTicket();
+
+    const { errors } = await syncApplication({
+      manifest: { ...SALES_MANIFEST, objects: [] },
+      expectToFail: false,
+    });
+
+    expect(errors).toBeUndefined();
+    await expectSupportRelationsToBeRemoved();
+    expect(await findTicketIds()).toEqual([ticketId]);
+
+    await syncApplication({ manifest: SALES_MANIFEST, expectToFail: false });
+    await expectSupportSyncToRestoreRelations();
   }, 90000);
 
   it('lets both applications be reinstalled after both are uninstalled', async () => {
