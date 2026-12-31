@@ -2,6 +2,7 @@ import type * as SharedApplication from 'twenty-shared/application';
 import type * as SharedTypes from 'twenty-shared/types';
 
 import { type ApplicationConfig as StrictApplicationConfig } from '@/sdk/define/application/application-config';
+import { type WorkspaceApplicationConfig as StrictWorkspaceApplicationConfig } from '@/sdk/define/application/workspace-application-config';
 import { type CommandMenuItemConfig as StrictCommandMenuItemConfig } from '@/sdk/define/command-menu-items/command-menu-item-config';
 import { type LooseEnumValues } from '@/sdk/define/common/types/loose-enum-values.type';
 import { type FrontComponentConfig as StrictFrontComponentConfig } from '@/sdk/define/front-component/front-component-config';
@@ -102,3 +103,5 @@ export type ViewSortManifest =
   LooseEnumValues<SharedApplication.ViewSortManifest>;
 export type WorkflowManifest =
   LooseEnumValues<SharedApplication.WorkflowManifest>;
+export type WorkspaceApplicationConfig =
+  LooseEnumValues<StrictWorkspaceApplicationConfig>;

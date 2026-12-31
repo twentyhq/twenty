@@ -151,6 +151,7 @@ export { TRIGGER_TYPES } from './constants/TriggerTypes';
 export { TWENTY_PUBLIC_APP_UNIVERSAL_IDENTIFIERS } from './constants/TwentyPublicAppUniversalIdentifiers';
 export { TWENTY_STANDARD_APPLICATION_NAME } from './constants/TwentyStandardApplicationName';
 export { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from './constants/TwentyStandardApplicationUniversalIdentifier';
+export { WORKSPACE_APPLICATION_UNIVERSAL_IDENTIFIER_ENVIRONMENT_VARIABLE } from './constants/WorkspaceApplicationUniversalIdentifierEnvironmentVariable';
 export type {
   AuthorizeConnectionPayload,
   AuthorizeConnectionResult,

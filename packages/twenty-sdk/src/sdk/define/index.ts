@@ -1,7 +1,12 @@
 export { defineAgent } from '@/sdk/define/agents/define-agent';
 
-export type { ApplicationConfig } from '@/sdk/define/common/types/loose-shared-types.type';
+export type {
+  ApplicationConfig,
+  WorkspaceApplicationConfig,
+} from '@/sdk/define/common/types/loose-shared-types.type';
 export { defineApplication } from '@/sdk/define/application/define-application';
+export { defineWorkspaceApplication } from '@/sdk/define/application/define-workspace-application';
+export { getWorkspaceApplicationUniversalIdentifier } from '@/sdk/define/application/get-workspace-application-universal-identifier';
 
 export type {
   DefinableEntity,
