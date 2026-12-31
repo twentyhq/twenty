@@ -19,7 +19,7 @@ import { getGrantsWithRecordOperation } from '@/ai/permissions/utils/getGrantsWi
 import { getGrantedSettingsPermissions } from '@/ai/permissions/utils/getGrantedSettingsPermissions';
 import { getGrantedToolFlags } from '@/ai/permissions/utils/getGrantedToolFlags';
 import { getGrantsWithToolFlags } from '@/ai/permissions/utils/getGrantsWithToolFlags';
-import { CommandMenuItemSectionGroup } from '@/command-menu-item/display/components/CommandMenuItemSectionGroup';
+import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { CommandMenuItemSwitch } from '@/command-menu/components/CommandMenuItemSwitch';
 import { SETTINGS_ROLE_OBJECT_PERMISSION_KEYS } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionKeys';
 import { useObjectMetadataItemsThatCanHavePermission } from '@/settings/roles/role-permissions/object-overrides/hooks/useObjectMetadataItemsThatCanHavePermission';
@@ -182,7 +182,7 @@ export const AiPermissionsPanel = <TGrants extends RolePermissionGrants>({
           noResultsText={t`No permissions match your search`}
         >
           {isNonEmptyArray(matchingToolPermissions) && (
-            <CommandMenuItemSectionGroup heading={t`Tools`} Icon={IconTool}>
+            <SidePanelGroup heading={t`Tools`} Icon={IconTool}>
               {matchingToolPermissions.map(
                 ({ universalIdentifier, label, Icon }) => (
                   <SelectableListItem
@@ -207,7 +207,7 @@ export const AiPermissionsPanel = <TGrants extends RolePermissionGrants>({
                   </SelectableListItem>
                 ),
               )}
-            </CommandMenuItemSectionGroup>
+            </SidePanelGroup>
           )}
           {isNonEmptyArray(matchingApplications) && (
             <AiPermissionsApplicationsSection
@@ -225,10 +225,7 @@ export const AiPermissionsPanel = <TGrants extends RolePermissionGrants>({
             />
           )}
           {isNonEmptyArray(grantedSettingsPermissions) && (
-            <CommandMenuItemSectionGroup
-              heading={t`Settings`}
-              Icon={IconSettings}
-            >
+            <SidePanelGroup heading={t`Settings`} Icon={IconSettings}>
               {grantedSettingsPermissions.map(({ id, label, Icon }) => (
                 <ListItem
                   key={id}
@@ -241,7 +238,7 @@ export const AiPermissionsPanel = <TGrants extends RolePermissionGrants>({
                   {label}
                 </ListItem>
               ))}
-            </CommandMenuItemSectionGroup>
+            </SidePanelGroup>
           )}
           {!isSearching && (
             <AiPermissionsRecordAccessSection

@@ -4,7 +4,7 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { IconWebhook } from 'twenty-ui/icon';
 
 import { CommandMenuContext } from '@/command-menu-item/contexts/CommandMenuContext';
-import { type CommandMenuItemSectionContext } from '@/command-menu-item/types/CommandMenuItemSectionContext';
+import { type SidePanelGroupContext } from '@/side-panel/types/SidePanelGroupContext';
 import { getSelectedRecordsCountLabel } from '@/command-menu-item/utils/getSelectedRecordsCountLabel';
 import { CORE_WEBHOOK_DELETE_CURRENT_COMMAND_ID } from '@/object-core/commands/constants/CoreWebhookDeleteCurrentCommandId';
 import { CORE_WEBHOOKS_CREATE_COMMAND_ID } from '@/object-core/commands/constants/CoreWebhooksCreateCommandId';
@@ -55,13 +55,10 @@ export const useCoreWebhooksCommands = () => {
 
   const icon = <IconWebhook size={16} />;
 
-  const coreWebhooksObjectSectionContext:
-    | CommandMenuItemSectionContext
-    | undefined = isIndexPage ? { icon, label: t`Webhooks` } : undefined;
+  const coreWebhooksObjectSectionContext: SidePanelGroupContext | undefined =
+    isIndexPage ? { icon, label: t`Webhooks` } : undefined;
 
-  const getSelectionSectionContext = ():
-    | CommandMenuItemSectionContext
-    | undefined => {
+  const getSelectionSectionContext = (): SidePanelGroupContext | undefined => {
     if (isShowPage) {
       return { icon, label: t`Webhook` };
     }
