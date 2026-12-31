@@ -32,6 +32,9 @@ import {
   getInitialViewUniversalIdentifier,
   getInitialViewFieldUniversalIdentifier,
   getAgentTriggerUniversalIdentifier,
+  getSystemViewFieldUniversalIdentifier,
+  getSystemViewUniversalIdentifier,
+  SYSTEM_VIEW_KEYS,
 } from 'twenty-shared/application';
 import { collectSourceFingerprints } from '@/app/pull/collect-source-fingerprints';
 import { pullApplication } from '@/app/pull/pull-application';
@@ -1578,11 +1581,24 @@ export const main = async () => ({});
         fieldMetadataUniversalIdentifier: createdAt,
       });
 
-      return { createdAt, initialView, viewField };
+      const systemView = getSystemViewUniversalIdentifier({
+        objectMetadataApplicationUniversalIdentifier:
+          applicationUniversalIdentifier,
+        objectUniversalIdentifier: OBJECT_IDENTIFIER,
+        viewKey: SYSTEM_VIEW_KEYS.INDEX,
+      });
+      const systemViewField = getSystemViewFieldUniversalIdentifier({
+        fieldMetadataApplicationUniversalIdentifier:
+          applicationUniversalIdentifier,
+        viewUniversalIdentifier: systemView,
+        fieldMetadataUniversalIdentifier: createdAt,
+      });
+
+      return { createdAt, initialView, viewField, systemView, systemViewField };
     };
     const source = deriveViewIdentifiers(APPLICATION_IDENTIFIER);
     const exported = createExport();
-    const withInitialView = {
+    const withDerivedIdentifiers = {
       ...exported,
       manifest: {
         ...exported.manifest,
@@ -1601,10 +1617,18 @@ export const main = async () => ({});
             ],
           },
         ],
+        viewFields: [
+          {
+            universalIdentifier: source.systemViewField,
+            viewUniversalIdentifier: source.systemView,
+            fieldMetadataUniversalIdentifier: source.createdAt,
+            position: 0,
+          },
+        ],
       },
     };
 
-    const pulled = requireSuccess(await pull(withInitialView));
+    const pulled = requireSuccess(await pull(withDerivedIdentifiers));
     const viewWrite = pulled.writes.find(
       (write) => write.universalIdentifier === source.initialView,
     );
@@ -1617,6 +1641,19 @@ export const main = async () => ({});
     expect(viewSource).not.toContain(APPLICATION_IDENTIFIER);
     expect(viewSource).not.toContain(source.createdAt);
 
+    const systemViewFieldWrite = pulled.writes.find(
+      (write) => write.universalIdentifier === source.systemViewField,
+    );
+    assert(systemViewFieldWrite);
+    const systemViewFieldSource = await read(systemViewFieldWrite.relativePath);
+
+    expect(systemViewFieldSource).toContain(
+      'getSystemViewFieldUniversalIdentifier({',
+    );
+    expect(systemViewFieldSource).not.toContain(APPLICATION_IDENTIFIER);
+    expect(systemViewFieldSource).not.toContain(source.systemView);
+    expect(systemViewFieldSource).not.toContain(source.createdAt);
+
     const sourceBuild = await buildManifest(appPath);
     expect(sourceBuild.errors).toEqual([]);
     expect(sourceBuild.manifest?.views).toMatchObject([
@@ -1628,6 +1665,13 @@ export const main = async () => ({});
             fieldMetadataUniversalIdentifier: source.createdAt,
           },
         ],
+      },
+    ]);
+    expect(sourceBuild.manifest?.viewFields).toMatchObject([
+      {
+        universalIdentifier: source.systemViewField,
+        viewUniversalIdentifier: source.systemView,
+        fieldMetadataUniversalIdentifier: source.createdAt,
       },
     ]);
 
@@ -1652,6 +1696,13 @@ export const main = async () => ({});
             fieldMetadataUniversalIdentifier: target.createdAt,
           },
         ],
+      },
+    ]);
+    expect(targetBuild.manifest?.viewFields).toMatchObject([
+      {
+        universalIdentifier: target.systemViewField,
+        viewUniversalIdentifier: target.systemView,
+        fieldMetadataUniversalIdentifier: target.createdAt,
       },
     ]);
   });
