@@ -521,3 +521,24 @@ export const CountryOpensWithEnter: Story = {
     });
   },
 };
+
+export const TabsFromPostCodeToCountry: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Address details' }),
+    );
+
+    await userEvent.click(canvas.getByRole('textbox', { name: 'Post Code' }));
+    await userEvent.keyboard('{Tab}');
+
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Country' })).toHaveFocus(),
+    );
+    expect(tabJestFn).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{Tab}');
+
+    await waitFor(() => expect(tabJestFn).toHaveBeenCalledTimes(1));
+  },
+};

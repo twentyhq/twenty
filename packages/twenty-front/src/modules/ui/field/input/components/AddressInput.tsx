@@ -70,6 +70,7 @@ export const AddressInput = ({
   const addressCityInputRef = useRef<HTMLInputElement>(null);
   const addressStateInputRef = useRef<HTMLInputElement>(null);
   const addressPostcodeInputRef = useRef<HTMLInputElement>(null);
+  const addressCountryInputRef = useRef<HTMLButtonElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   const inputRefs = useMemo(
@@ -79,6 +80,7 @@ export const AddressInput = ({
       addressCity: addressCityInputRef,
       addressState: addressStateInputRef,
       addressPostcode: addressPostcodeInputRef,
+      addressCountry: addressCountryInputRef,
     }),
     [],
   );
@@ -322,8 +324,10 @@ export const AddressInput = ({
           )}
           {isFieldInputInSubFieldsAddress('addressCountry') && (
             <CountrySelect
+              ref={inputRefs.addressCountry}
               label={t`Country`}
               onChange={getChangeHandler('addressCountry')}
+              onFocus={getFocusHandler('addressCountry')}
               selectedCountryName={internalValue.addressCountry ?? ''}
             />
           )}
