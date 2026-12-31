@@ -65,26 +65,41 @@ export const RecordIndexPaneBlurCleanupEffect = () => {
   const { unfocusRecordListRow } = useFocusedRecordListRow(recordIndexId);
 
   useEffect(() => {
+    const getTableRowRecordIdToRestore = () => {
+      const tableRowIndex =
+        store.get(focusedRecordTableRowIndex) ??
+        store.get(activeRecordTableRowIndex);
+
+      if (!isDefined(tableRowIndex)) {
+        return null;
+      }
+
+      return store.get(recordIndexAllRecordIds)[tableRowIndex] ?? null;
+    };
+
+    const getBoardCardRecordIdToRestore = () => {
+      const boardCardIndexes =
+        store.get(focusedRecordBoardCardIndexes) ??
+        store.get(activeRecordBoardCardIndexes);
+
+      if (!isDefined(boardCardIndexes)) {
+        return null;
+      }
+
+      const recordIdsOfColumn = store.get(recordBoardRecordIdsByColumn)[
+        boardCardIndexes.columnIndex
+      ];
+
+      return recordIdsOfColumn?.[boardCardIndexes.rowIndex] ?? null;
+    };
+
     const leaveFocusWhenPaneIsUnfocused = () => {
       if (!isDefined(pane) || pane.isFocused()) {
         return;
       }
 
-      const tableRowIndex =
-        store.get(focusedRecordTableRowIndex) ??
-        store.get(activeRecordTableRowIndex);
-      const boardCardIndexes =
-        store.get(focusedRecordBoardCardIndexes) ??
-        store.get(activeRecordBoardCardIndexes);
-
-      const tableRowRecordId = isDefined(tableRowIndex)
-        ? (store.get(recordIndexAllRecordIds)[tableRowIndex] ?? null)
-        : null;
-      const boardCardRecordId = isDefined(boardCardIndexes)
-        ? (store.get(recordBoardRecordIdsByColumn)[
-            boardCardIndexes.columnIndex
-          ]?.[boardCardIndexes.rowIndex] ?? null)
-        : null;
+      const tableRowRecordId = getTableRowRecordIdToRestore();
+      const boardCardRecordId = getBoardCardRecordIdToRestore();
       const listRowRecordId = store.get(focusedRecordListRowRecordId);
 
       if (
