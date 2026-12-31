@@ -9,7 +9,7 @@ import { useGlobalHotkeys } from '@/ui/utilities/hotkey/hooks/useGlobalHotkeys';
 import { useHotkeysOnFocusedElement } from '@/ui/utilities/hotkey/hooks/useHotkeysOnFocusedElement';
 import { Key } from 'ts-key-enum';
 
-export const useCommandMenuHotKeys = () => {
+export const CommandMenuHotkeysEffect = () => {
   const { toggleSidePanelMenu } = useSidePanelMenu();
 
   const { openRecordsSearchPage } = useOpenRecordsSearchPageInSidePanel();
@@ -72,4 +72,6 @@ export const useCommandMenuHotKeys = () => {
       enableOnFormTags: false,
     },
   });
+
+  return null;
 };
