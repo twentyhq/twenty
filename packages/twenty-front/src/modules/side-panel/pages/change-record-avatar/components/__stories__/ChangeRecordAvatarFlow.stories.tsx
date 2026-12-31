@@ -85,6 +85,11 @@ const EMPTY_PERSON_AVATAR = {
   files: [],
 };
 
+const EMPTY_PERSON_AVATAR_BY_FIELD_TYPE = {
+  [FieldMetadataType.AVATAR]: EMPTY_PERSON_AVATAR,
+  [FieldMetadataType.ICON]: null,
+};
+
 const changeRecordAvatarCommandMenuItem = {
   ...mockedCommandMenuItems[0],
   id: '20202020-3c1f-4b7e-8d2a-5e9f1a6c4b70',
@@ -151,6 +156,7 @@ const ChangeRecordAvatarSidePanel = () => {
 type ChangeRecordAvatarFlowProps = {
   isCommandScopedToSelectedRecordObject: boolean;
   isAvatarInRecordStore: boolean;
+  avatarFieldType: FieldMetadataType.AVATAR | FieldMetadataType.ICON;
 };
 
 type ChangeRecordAvatarFlowSetupEffectProps = ChangeRecordAvatarFlowProps & {
@@ -160,6 +166,7 @@ type ChangeRecordAvatarFlowSetupEffectProps = ChangeRecordAvatarFlowProps & {
 const ChangeRecordAvatarFlowSetupEffect = ({
   isCommandScopedToSelectedRecordObject,
   isAvatarInRecordStore,
+  avatarFieldType,
   onSetupDone,
 }: ChangeRecordAvatarFlowSetupEffectProps) => {
   const store = useStore();
@@ -169,7 +176,7 @@ const ChangeRecordAvatarFlowSetupEffect = ({
   useEffect(() => {
     addToDraft({
       key: 'fieldMetadataItems',
-      items: [personAvatarFieldMetadataItem],
+      items: [{ ...personAvatarFieldMetadataItem, type: avatarFieldType }],
     });
     addToDraft({
       key: 'objectMetadataItems',
@@ -191,7 +198,9 @@ const ChangeRecordAvatarFlowSetupEffect = ({
     applyChanges();
     store.set(recordStoreFamilyState.atomFamily(personRecord.id), {
       ...personRecord,
-      ...(isAvatarInRecordStore ? { mark: EMPTY_PERSON_AVATAR } : {}),
+      ...(isAvatarInRecordStore
+        ? { mark: EMPTY_PERSON_AVATAR_BY_FIELD_TYPE[avatarFieldType] }
+        : {}),
     });
     store.set(
       contextStoreCurrentObjectMetadataItemIdComponentState.atomFamily(
@@ -221,6 +230,7 @@ const ChangeRecordAvatarFlowSetupEffect = ({
   }, [
     addToDraft,
     applyChanges,
+    avatarFieldType,
     isAvatarInRecordStore,
     isCommandScopedToSelectedRecordObject,
     onSetupDone,
@@ -234,6 +244,7 @@ const ChangeRecordAvatarFlowSetupEffect = ({
 const ChangeRecordAvatarFlow = ({
   isCommandScopedToSelectedRecordObject,
   isAvatarInRecordStore,
+  avatarFieldType,
 }: ChangeRecordAvatarFlowProps) => {
   const [isReady, setIsReady] = useState(false);
 
@@ -244,6 +255,7 @@ const ChangeRecordAvatarFlow = ({
           isCommandScopedToSelectedRecordObject
         }
         isAvatarInRecordStore={isAvatarInRecordStore}
+        avatarFieldType={avatarFieldType}
         onSetupDone={() => setIsReady(true)}
       />
     );
@@ -282,6 +294,29 @@ const updatePersonAvatarHandler = graphql.mutation(
           mark: {
             ...EMPTY_PERSON_AVATAR,
             iconName: variables.input.mark.iconName,
+          },
+        },
+      },
+    });
+  },
+);
+
+const updatePersonIconHandler = graphql.mutation(
+  'UpdateOnePerson',
+  ({ variables }) => {
+    updatePersonAvatar(variables.input.mark);
+
+    return HttpResponse.json({
+      data: {
+        updatePerson: {
+          ...mockedPersonRecords[0],
+          mark: {
+            __typename: 'IconObject',
+            iconName: variables.input.mark.iconName,
+            iconColor: null,
+            emoji: null,
+            backgroundColor: null,
+            files: null,
           },
         },
       },
@@ -376,6 +411,7 @@ const meta = {
   args: {
     isCommandScopedToSelectedRecordObject: true,
     isAvatarInRecordStore: true,
+    avatarFieldType: FieldMetadataType.AVATAR,
   },
   parameters: {
     container: { width: 420, height: 600 },
@@ -419,6 +455,45 @@ export const PicksAnIconFromTheCommand: Story = {
       ),
     );
     expect(body.queryByRole('dialog')).not.toBeInTheDocument();
+  },
+};
+
+export const PicksAnIconOnAnIconField: Story = {
+  args: { avatarFieldType: FieldMetadataType.ICON },
+  parameters: {
+    msw: {
+      handlers: [updatePersonIconHandler, ...graphqlMocks.handlers],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(await body.findByText('Change avatar'));
+
+    await userEvent.type(
+      await body.findByRole('searchbox', { name: 'Search icon' }),
+      'Rocket',
+    );
+    await userEvent.click(
+      await body.findByRole('button', { name: 'Icon Rocket' }),
+    );
+
+    await waitFor(() =>
+      expect(updatePersonAvatar).toHaveBeenCalledWith({
+        iconName: 'IconRocket',
+        iconColor: null,
+        emoji: null,
+        backgroundColor: null,
+        files: null,
+      }),
+    );
+    expect(updatePersonAvatar).toHaveBeenCalledTimes(1);
+    await waitFor(() =>
+      expect(body.getByRole('button', { name: 'Icon Rocket' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      ),
+    );
   },
 };
 

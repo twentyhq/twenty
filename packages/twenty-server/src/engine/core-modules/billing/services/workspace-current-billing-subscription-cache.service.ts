@@ -12,7 +12,7 @@ import { BillingWorkspaceCreditAllowanceService } from 'src/engine/core-modules/
 import { NO_BILLING_SUBSCRIPTION } from 'src/engine/core-modules/billing/constants/no-billing-subscription.constant';
 import { UserCreditsFallback } from 'src/engine/core-modules/billing/enums/billing-user-credits-fallback.enum';
 import { type CurrentBillingSubscription } from 'src/engine/core-modules/billing/types/flat-billing-subscription.type';
-import { isBaseProductSubscriptionItem } from 'src/engine/core-modules/billing/utils/is-base-product-subscription-item.util';
+import { getSubscriptionPlanProduct } from 'src/engine/core-modules/billing/utils/get-subscription-plan-product.util';
 import { WorkspaceCache } from 'src/engine/workspace-cache/decorators/workspace-cache.decorator';
 import { WorkspaceCacheProvider } from 'src/engine/workspace-cache/interfaces/workspace-cache-provider.service';
 import { type WorkspaceCacheProviderContext } from 'src/engine/workspace-cache/types/workspace-cache-provider-context.type';
@@ -70,9 +70,8 @@ export class WorkspaceCurrentBillingSubscriptionCacheService extends WorkspaceCa
       ...this.billingUsageService.getPlanAllowance(subscription),
       workspaceCreditAllowances,
       planKey:
-        subscription.billingSubscriptionItems.find(
-          isBaseProductSubscriptionItem,
-        )?.billingProduct?.metadata.planKey ?? null,
+        getSubscriptionPlanProduct(subscription.billingSubscriptionItems)
+          ?.metadata.planKey ?? null,
       userCreditsFallback:
         billingCustomer?.userCreditsFallback ??
         UserCreditsFallback.WORKSPACE_CREDITS,

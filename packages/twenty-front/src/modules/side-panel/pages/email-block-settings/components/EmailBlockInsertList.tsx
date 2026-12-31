@@ -18,7 +18,7 @@ import { getPositionAfterCurrentBlock } from '@/advanced-text-editor/utils/getPo
 import { insertUploadingImage } from '@/advanced-text-editor/utils/insertUploadingImage';
 import { EmailImageInsertItem } from '@/side-panel/pages/email-block-settings/components/EmailImageInsertItem';
 import { StyledEmailInsertList } from '@/side-panel/pages/email-block-settings/components/StyledEmailInsertList';
-import { CommandMenuItemSectionGroup } from '@/command-menu-item/display/components/CommandMenuItemSectionGroup';
+import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 
 const LAYOUT_NODE_TYPES: string[] = [
@@ -115,21 +115,21 @@ export const EmailBlockInsertList = ({ editor }: EmailBlockInsertListProps) => {
 
   return (
     <StyledEmailInsertList>
-      <CommandMenuItemSectionGroup heading={t`Text`}>
+      <SidePanelGroup heading={t`Text`}>
         {renderInsertionItems({
           items: ADVANCED_TEXT_EDITOR_TEXT_INSERTION_ITEMS,
           iconColor: themeCssVariables.color.gray9,
         })}
-      </CommandMenuItemSectionGroup>
-      <CommandMenuItemSectionGroup heading={t`Layout`}>
+      </SidePanelGroup>
+      <SidePanelGroup heading={t`Layout`}>
         {renderInsertionItems({
           items: ADVANCED_TEXT_EDITOR_BLOCK_INSERTION_RECIPES.filter(
             ({ nodeType }) => LAYOUT_NODE_TYPES.includes(nodeType),
           ),
           iconColor: themeCssVariables.color.green9,
         })}
-      </CommandMenuItemSectionGroup>
-      <CommandMenuItemSectionGroup heading={t`Content`}>
+      </SidePanelGroup>
+      <SidePanelGroup heading={t`Content`}>
         <EmailImageInsertItem onImageFilePicked={handleImageFilePicked} />
         {renderInsertionItems({
           items: ADVANCED_TEXT_EDITOR_BLOCK_INSERTION_RECIPES.filter(
@@ -137,9 +137,9 @@ export const EmailBlockInsertList = ({ editor }: EmailBlockInsertListProps) => {
           ),
           iconColor: themeCssVariables.color.orange9,
         })}
-      </CommandMenuItemSectionGroup>
+      </SidePanelGroup>
       {isNonEmptyArray(variablesWithExistingFallback) && (
-        <CommandMenuItemSectionGroup heading={t`Variables`}>
+        <SidePanelGroup heading={t`Variables`}>
           {variablesWithExistingFallback.map(
             ({ label, name, rawTemplateVariable }) =>
               renderDraggableItem({
@@ -153,7 +153,7 @@ export const EmailBlockInsertList = ({ editor }: EmailBlockInsertListProps) => {
                 },
               }),
           )}
-        </CommandMenuItemSectionGroup>
+        </SidePanelGroup>
       )}
     </StyledEmailInsertList>
   );

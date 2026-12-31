@@ -9,6 +9,7 @@ Deploy Twenty CRM on Kubernetes with server, worker, PostgreSQL, and Redis compo
 - Ingress with configurable annotations, hosts, and TLS.
 - Database readiness and migrations handled by server/worker init containers by default.
 – Standard Kubernetes Jobs for DB creation/user and migrations have been removed to simplify installs. Readiness and migrations run in init containers.
+- Workers wait for a server on the same release, which answers only after its migrations. The wait is skipped when `worker.image` differs from the server image or the server is disabled.
 
 ## Quick Start
 

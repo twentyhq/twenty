@@ -145,30 +145,34 @@ Avvia il flusso di lavoro quando viene ricevuta una richiesta GET o POST da un s
 L'URL inizia solo una volta che il flusso di lavoro è attivato. Prima di questo, utilizzare **Test** per eseguire il flusso di lavoro. Per il POST, la prova utilizza il corpo previsto come dati di campione.
 </Note>
 
-## Evento dell'app {#app-event}
+## Evento {#event}
 
-Avvia il workflow quando un'app installata segnala uno dei suoi eventi, ad esempio la ricezione di un messaggio. Gli eventi di ogni app sono elencati in **App** nel selettore dei trigger e vengono visualizzati solo quando un'app installata dichiara degli eventi.
+Avvia il workflow quando un'app installata o Twenty stesso segnala un evento. Il selettore dei trigger li elenca in due sezioni:
+
+* **App**: eventi dalle app installate, ad esempio la ricezione di un messaggio. La sezione viene visualizzata solo quando un'app installata dichiara degli eventi.
+* **Eventi di sistema**: eventi provenienti da Twenty stesso, come un accesso o una richiesta di esportazione dei dati. La sezione è compressa per impostazione predefinita e appare solo se il tuo ruolo dispone dell'autorizzazione Sicurezza. Ti serve inoltre tale autorizzazione per attivare un workflow che ne utilizza uno.
 
 **Configurazione:**:
 
-* Seleziona l'evento. Ogni opzione mostra l'app da cui proviene.
+* Seleziona l'evento. Gli eventi dell'app mostrano l'app da cui provengono.
 * Le proprietà dell'evento sono disponibili per i passaggi successivi come variabili, ad esempio `{{trigger.properties.text}}`, insieme a `{{trigger.occurredAt}}`.
 
 <Note>
-**Test** esegue il workflow con un evento di esempio creato dalle proprietà dichiarate dall'app.
+**Test** esegue il workflow con un evento di esempio creato a partire dalle proprietà dell'evento.
 </Note>
 
 ## Scegliere l'attivatore giusto {#choosing-the-right-trigger}
 
-| Caso d'uso                                    | Attivatore consigliato                |
-| --------------------------------------------- | ------------------------------------- |
-| Nuovi lead da elaborare                       | Record Creato                         |
-| Modifiche ai dati da sincronizzare            | Record Aggiornato                     |
-| Gestione dati da importazione/manuale         | Il record è stato creato o aggiornato |
-| Pulizia dopo l'eliminazione                   | Record Eliminato                      |
-| Azione avviata dall'utente                    | Avvia Manualmente                     |
-| Report ricorrenti                             | Su pianificazione                     |
-| Integrazione esterna                          | Webhook o Su pianificazione           |
-| Si è verificato qualcosa in un'app installata | Evento dell'app                       |
+| Caso d'uso                                                 | Attivatore consigliato                |
+| ---------------------------------------------------------- | ------------------------------------- |
+| Nuovi lead da elaborare                                    | Record Creato                         |
+| Modifiche ai dati da sincronizzare                         | Record Aggiornato                     |
+| Gestione dati da importazione/manuale                      | Il record è stato creato o aggiornato |
+| Pulizia dopo l'eliminazione                                | Record Eliminato                      |
+| Azione avviata dall'utente                                 | Avvia Manualmente                     |
+| Report ricorrenti                                          | Su pianificazione                     |
+| Integrazione esterna                                       | Webhook o Su pianificazione           |
+| Si è verificato qualcosa in un'app installata              | Evento                                |
+| Accesso, esportazione dei dati o altra attività di sistema | Evento                                |
 
 <PageBanner illustration="section-apps-logic" />
