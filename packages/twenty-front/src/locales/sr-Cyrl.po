@@ -1744,7 +1744,7 @@ msgstr "{typeLabel} поље"
 #. js-lingui-id: gtt3B7
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "{typeLabel}, paused"
-msgstr ""
+msgstr "{typeLabel}, паузирано"
 
 #. js-lingui-id: fzpQ2b
 #: src/modules/ui/input/components/internal/date/components/RelativeDatePickerHeader.tsx
@@ -12253,7 +12253,7 @@ msgstr "Превуците да бисте преместили, кликнит�
 #. js-lingui-id: xMqVIU
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Drop an image here"
-msgstr ""
+msgstr "Превуците слику овде"
 
 #. js-lingui-id: VIbDgE
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupEditor.tsx
@@ -23503,7 +23503,7 @@ msgstr "Ништа се неће извршити док се не одгово�
 #. js-lingui-id: MUHj8o
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "Nothing starts on this event yet"
-msgstr ""
+msgstr "Још ништа не покреће овај догађај"
 
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
@@ -24090,7 +24090,7 @@ msgstr "само на {remainingDays} и {lastDay}"
 #. js-lingui-id: S+7+ew
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Only one image can be used as an avatar"
-msgstr ""
+msgstr "Само једна слика може да се користи као аватар"
 
 #. js-lingui-id: YSJayJ
 #: src/modules/object-record/record-sharing/utils/getRecordSharingReadOnlyDescription.ts
@@ -24559,7 +24559,7 @@ msgstr "Или"
 #. js-lingui-id: wmk9D1
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "or pick one from your computer"
-msgstr ""
+msgstr "или изаберите једну са свог рачунара"
 
 #. js-lingui-id: LB8WVl
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
@@ -33106,7 +33106,7 @@ msgstr "Цео радни простор"
 #. js-lingui-id: gxZzAK
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "The workflows, agents and functions this event starts"
-msgstr ""
+msgstr "Токови рада, агенти и функције које овај догађај покреће"
 
 #. js-lingui-id: bEXHAZ
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
@@ -34484,7 +34484,7 @@ msgstr "Окидачи"
 #. js-lingui-id: qS1txF
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "Triggers could not be loaded. Check your connection and try again."
-msgstr ""
+msgstr "Окидачи нису могли да се учитају. Проверите везу и покушајте поново."
 
 #. js-lingui-id: jejLb4
 #: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
@@ -36458,7 +36458,7 @@ msgstr "Преглед"
 #. js-lingui-id: W3w/Rf
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "View {label}"
-msgstr ""
+msgstr "Прикажи {label}"
 
 #. js-lingui-id: rswoI3
 #: src/modules/triggers/components/TriggersSection.tsx
