@@ -2,6 +2,7 @@ import {
   type ObjectManifest,
   type ObjectPermissionAction,
 } from 'twenty-shared/application';
+import { ObjectOpenRecordIn } from 'twenty-shared/types';
 
 import { fromObjectManifestToUniversalFlatObjectMetadata } from 'src/engine/core-modules/application/application-manifest/converters/from-object-manifest-to-universal-flat-object-metadata.util';
 
@@ -137,6 +138,20 @@ describe('fromObjectManifestToUniversalFlatObjectMetadata', () => {
       expect(result.imageIdentifierFieldMetadataUniversalIdentifier).toBe(
         'image-field-universal-identifier',
       );
+    });
+  });
+
+  describe('openRecordIn', () => {
+    it('should store split view for an app that still declares the side panel', () => {
+      const result = fromObjectManifestToUniversalFlatObjectMetadata({
+        objectManifest: buildObjectManifest({
+          openRecordIn: ObjectOpenRecordIn.SIDE_PANEL,
+        }),
+        applicationUniversalIdentifier: APP_UID,
+        now: NOW,
+      });
+
+      expect(result.openRecordIn).toBe(ObjectOpenRecordIn.SPLIT_VIEW);
     });
   });
 });

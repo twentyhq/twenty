@@ -1,4 +1,7 @@
-import { extractAndSanitizeObjectStringFields } from 'twenty-shared/utils';
+import {
+  extractAndSanitizeObjectStringFields,
+  isDefined,
+} from 'twenty-shared/utils';
 
 import { FLAT_OBJECT_METADATA_EDITABLE_PROPERTIES } from 'src/engine/metadata-modules/flat-object-metadata/constants/flat-object-metadata-editable-properties.constant';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
@@ -7,6 +10,7 @@ import {
   ObjectMetadataException,
   ObjectMetadataExceptionCode,
 } from 'src/engine/metadata-modules/object-metadata/object-metadata.exception';
+import { replaceSidePanelOpenRecordInWithSplitView } from 'src/engine/metadata-modules/object-metadata/utils/replace-side-panel-open-record-in-with-split-view.util';
 import { belongsToTwentyStandardApp } from 'src/engine/metadata-modules/utils/belongs-to-twenty-standard-app.util';
 import { dispatchUpdateToAuthoredOverride } from 'src/engine/metadata-modules/overrides/utils/dispatch-update-to-authored-override.util';
 import { findInvalidTranslationOverrideProperties } from 'src/engine/metadata-modules/overrides/utils/find-invalid-translation-override-properties.util';
@@ -31,15 +35,23 @@ export const sanitizeRawUpdateObjectInput = ({
   const isStandardObject = belongsToTwentyStandardApp(
     existingFlatObjectMetadata,
   );
-  const updatedEditableObjectProperties = extractAndSanitizeObjectStringFields(
-    rawUpdateObjectInput.update,
-    [
+  const sanitizedEditableObjectProperties =
+    extractAndSanitizeObjectStringFields(rawUpdateObjectInput.update, [
       ...new Set([
         ...FLAT_OBJECT_METADATA_EDITABLE_PROPERTIES.standard,
         ...FLAT_OBJECT_METADATA_EDITABLE_PROPERTIES.custom,
       ]),
-    ],
-  );
+    ]);
+  const updatedEditableObjectProperties = isDefined(
+    sanitizedEditableObjectProperties.openRecordIn,
+  )
+    ? {
+        ...sanitizedEditableObjectProperties,
+        openRecordIn: replaceSidePanelOpenRecordInWithSplitView(
+          sanitizedEditableObjectProperties.openRecordIn,
+        ),
+      }
+    : sanitizedEditableObjectProperties;
   const translationEntries = rawUpdateObjectInput.update.translations ?? [];
   const invalidTranslationProperties = findInvalidTranslationOverrideProperties(
     translationEntries,

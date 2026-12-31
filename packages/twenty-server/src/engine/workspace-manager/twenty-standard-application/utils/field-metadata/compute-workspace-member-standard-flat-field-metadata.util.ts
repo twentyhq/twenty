@@ -250,7 +250,7 @@ export const buildWorkspaceMemberStandardFlatFieldMetadatas = ({
       isSystem: true,
       isNullable: false,
       isUIEditable: false,
-      defaultValue: `'${OpenRecordIn.SIDE_PANEL}'`,
+      defaultValue: `'${OpenRecordIn.SPLIT_VIEW}'`,
     },
     standardObjectMetadataRelatedEntityIds,
     dependencyFlatEntityMaps,

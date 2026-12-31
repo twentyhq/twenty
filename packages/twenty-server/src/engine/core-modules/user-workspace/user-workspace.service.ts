@@ -309,7 +309,7 @@ export class UserWorkspaceService {
         },
         colorScheme: 'System',
         uiScale: 'Default',
-        openRecordIn: OpenRecordIn.SIDE_PANEL,
+        openRecordIn: OpenRecordIn.SPLIT_VIEW,
         userId: user.id,
         userEmail: user.email,
         avatarUrl: isDefined(userWorkspace.defaultAvatarFileId)

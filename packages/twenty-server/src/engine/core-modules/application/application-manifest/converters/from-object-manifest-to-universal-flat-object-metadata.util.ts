@@ -4,6 +4,7 @@ import {
 } from 'twenty-shared/application';
 import { ObjectOpenRecordIn } from 'twenty-shared/types';
 
+import { replaceSidePanelOpenRecordInWithSplitView } from 'src/engine/metadata-modules/object-metadata/utils/replace-side-panel-open-record-in-with-split-view.util';
 import { type UniversalFlatObjectMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-object-metadata.type';
 
 // Disabling update has always blocked creating too, and manifests only declare it from here on
@@ -32,7 +33,9 @@ export const fromObjectManifestToUniversalFlatObjectMetadata = ({
     labelSingular: objectManifest.labelSingular,
     labelPlural: objectManifest.labelPlural,
     color: objectManifest.color ?? null,
-    openRecordIn: objectManifest.openRecordIn ?? ObjectOpenRecordIn.USER_CHOICE,
+    openRecordIn: replaceSidePanelOpenRecordInWithSplitView(
+      objectManifest.openRecordIn ?? ObjectOpenRecordIn.USER_CHOICE,
+    ),
     description: objectManifest.description ?? null,
     icon: objectManifest.icon ?? null,
     overrides: null,

@@ -65,7 +65,7 @@ describe('fromFlatObjectMetadataToObjectManifest', () => {
         'canUpdateObjectRecords',
         'canCreateObjectRecords',
       ],
-      openRecordIn: ObjectOpenRecordIn.SIDE_PANEL,
+      openRecordIn: ObjectOpenRecordIn.SPLIT_VIEW,
       labelIdentifierFieldMetadataUniversalIdentifier: LABEL_FIELD_UID,
       imageIdentifierFieldMetadataUniversalIdentifier: null,
     });
