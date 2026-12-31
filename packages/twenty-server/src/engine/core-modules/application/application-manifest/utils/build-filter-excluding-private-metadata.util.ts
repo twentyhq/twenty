@@ -6,6 +6,7 @@ import { type PrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-
 import { ALL_MANY_TO_ONE_METADATA_RELATIONS } from 'src/engine/metadata-modules/flat-entity/constant/all-many-to-one-metadata-relations.constant';
 import { type MetadataFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity.type';
 import { getWidgetViewUniversalIdentifier } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/get-widget-view-universal-identifier.util';
+import { resolveEffectiveUniversalFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-universal-flat-entity-property.util';
 import { isPrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-metadata-name.util';
 
 export const buildFilterExcludingPrivateMetadata = ({
@@ -21,21 +22,46 @@ export const buildFilterExcludingPrivateMetadata = ({
 
   if (
     metadataName === 'pageLayoutWidget' &&
-    privateUniversalIdentifiersByMetadataName.view.size > 0
+    (privateUniversalIdentifiersByMetadataName.view.size > 0 ||
+      privateUniversalIdentifiersByMetadataName.pageLayoutTab.size > 0)
   ) {
     return (flatEntity: MetadataFlatEntity<AllMetadataName>) => {
       const viewUniversalIdentifier =
         'universalConfiguration' in flatEntity
           ? getWidgetViewUniversalIdentifier(flatEntity.universalConfiguration)
           : undefined;
+      const isInPrivatePage =
+        'pageLayoutTabUniversalIdentifier' in flatEntity &&
+        privateUniversalIdentifiersByMetadataName.pageLayoutTab.has(
+          resolveEffectiveUniversalFlatEntityProperty({
+            metadataName,
+            universalFlatEntity: flatEntity,
+            property: 'pageLayoutTabUniversalIdentifier',
+          }),
+        );
 
       return (
-        !isDefined(viewUniversalIdentifier) ||
-        !privateUniversalIdentifiersByMetadataName.view.has(
-          viewUniversalIdentifier,
-        )
+        !isInPrivatePage &&
+        (!isDefined(viewUniversalIdentifier) ||
+          !privateUniversalIdentifiersByMetadataName.view.has(
+            viewUniversalIdentifier,
+          ))
       );
     };
+  }
+
+  if (
+    metadataName === 'pageLayoutFilterBinding' &&
+    privateUniversalIdentifiersByMetadataName.pageLayoutFilter.size > 0
+  ) {
+    return (flatEntity: MetadataFlatEntity<AllMetadataName>) =>
+      !(
+        'pageLayoutFilterUniversalIdentifier' in flatEntity &&
+        isNonEmptyString(flatEntity.pageLayoutFilterUniversalIdentifier) &&
+        privateUniversalIdentifiersByMetadataName.pageLayoutFilter.has(
+          flatEntity.pageLayoutFilterUniversalIdentifier,
+        )
+      );
   }
 
   const privateIdentifiers = isPrivatableMetadataName(metadataName)

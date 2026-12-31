@@ -2225,6 +2225,7 @@ export type CreateOneObjectInput = {
 };
 
 export type CreatePageLayoutInput = {
+  isPrivate?: InputMaybe<Scalars['Boolean']['input']>;
   name: Scalars['String']['input'];
   objectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   type?: InputMaybe<PageLayoutType>;
@@ -6535,11 +6536,13 @@ export type PageLayout = {
   __typename?: 'PageLayout';
   applicationId: Scalars['UUID']['output'];
   createdAt: Scalars['DateTime']['output'];
+  createdByUserWorkspaceId?: Maybe<Scalars['UUID']['output']>;
   defaultTabToFocusOnMobileAndSidePanelId?: Maybe<Scalars['UUID']['output']>;
   deletedAt?: Maybe<Scalars['DateTime']['output']>;
   filters: Array<PageLayoutFilter>;
   id: Scalars['UUID']['output'];
   isFirstTabPinned: Scalars['Boolean']['output'];
+  isPrivate: Scalars['Boolean']['output'];
   isSystemSideEffect: Scalars['Boolean']['output'];
   name: Scalars['String']['output'];
   objectMetadataId?: Maybe<Scalars['UUID']['output']>;
@@ -9077,6 +9080,7 @@ export type UpdatePageLayoutFilterInput = {
 };
 
 export type UpdatePageLayoutInput = {
+  isPrivate?: InputMaybe<Scalars['Boolean']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   objectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   type?: InputMaybe<PageLayoutType>;

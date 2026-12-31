@@ -10,6 +10,9 @@ import { MessageQueueService } from 'src/engine/core-modules/message-queue/servi
 import { type MetadataEventBatch } from 'src/engine/subscriptions/metadata-event/types/metadata-event-batch.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatWebhook } from 'src/engine/metadata-modules/flat-webhook/types/flat-webhook.type';
+import { PAGE_LAYOUT_LINK_METADATA_NAMES } from 'src/engine/metadata-modules/page-layout-access/constants/page-layout-link-metadata-names.constant';
+import { PAGE_LAYOUT_PART_METADATA_NAMES } from 'src/engine/metadata-modules/page-layout-access/constants/page-layout-part-metadata-names.constant';
+import { findPageLayoutOfPart } from 'src/engine/metadata-modules/page-layout-access/utils/find-page-layout-of-part.util';
 import { VIEW_CHILD_METADATA_NAMES } from 'src/engine/metadata-modules/view/constants/view-child-metadata-names.constant';
 import { CallWebhookJob } from 'src/engine/metadata-modules/webhook/jobs/call-webhook.job';
 import { type CallMetadataWebhookJobData } from 'src/engine/metadata-modules/webhook/types/webhook-job-data.type';
@@ -137,6 +140,51 @@ export class CallWebhookJobsForMetadataJob {
           : undefined;
 
         return isDefined(parentFlatView) && parentFlatView.isPrivate === false;
+      });
+    }
+
+    if (metadataName === 'pageLayout') {
+      return events.filter(
+        (event) => getWebhookEventRecord(event)?.isPrivate === false,
+      );
+    }
+
+    if (PAGE_LAYOUT_PART_METADATA_NAMES.includes(metadataName)) {
+      const pageLayoutMaps = await this.workspaceCacheService.getOrRecompute(
+        workspaceId,
+        [
+          'flatPageLayoutMaps',
+          'flatPageLayoutTabMaps',
+          'flatPageLayoutFilterMaps',
+        ],
+      );
+
+      return events.filter((event) => {
+        const part = getWebhookEventRecord(event);
+
+        return (
+          isDefined(part) &&
+          findPageLayoutOfPart({ part, ...pageLayoutMaps })?.isPrivate === false
+        );
+      });
+    }
+
+    if (PAGE_LAYOUT_LINK_METADATA_NAMES.includes(metadataName)) {
+      const { flatPageLayoutMaps } =
+        await this.workspaceCacheService.getOrRecompute(workspaceId, [
+          'flatPageLayoutMaps',
+        ]);
+
+      return events.filter((event) => {
+        const pageLayoutId = getWebhookEventRecord(event)?.pageLayoutId;
+
+        return (
+          !isNonEmptyString(pageLayoutId) ||
+          findFlatEntityByIdInFlatEntityMaps({
+            flatEntityMaps: flatPageLayoutMaps,
+            flatEntityId: pageLayoutId,
+          })?.isPrivate !== true
+        );
       });
     }
 

@@ -85,8 +85,26 @@ const buildService = ({
     {
       filterGrantedRecordIds: async () => new Set(updatableDashboardIds),
     } as never,
-    { buildIsPermittedToCaller: async () => () => canUpdateViews } as never,
-    { buildIsVisibleToCaller: async () => () => canSeeViews } as never,
+    {
+      buildIsPermittedToCaller:
+        async ({
+          metadataName,
+          permissionFlag,
+        }: {
+          metadataName: string;
+          permissionFlag: string;
+        }) =>
+        () =>
+          metadataName === 'view'
+            ? canUpdateViews
+            : permissionFlags.includes(permissionFlag),
+    } as never,
+    {
+      buildIsVisibleToCaller:
+        async ({ metadataName }: { metadataName: string }) =>
+        () =>
+          metadataName !== 'view' || canSeeViews,
+    } as never,
     {
       getOrRecomputeManyOrAllFlatEntityMaps: async () => FLAT_ENTITY_MAPS,
     } as never,
