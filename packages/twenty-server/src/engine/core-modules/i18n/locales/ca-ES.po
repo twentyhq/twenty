@@ -3713,6 +3713,12 @@ msgctxt "fieldMetadata.label"
 msgid "Cc"
 msgstr "Cc"
 
+#. js-lingui-id: t+u9vD
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Change avatar"
+msgstr "Canvia l'avatar"
+
 #. js-lingui-id: abq5Mk
 #: src/engine/core-modules/workspace/workspace.exception.ts
 msgid "Changing log retention requires an Organization subscription."
@@ -8018,7 +8024,7 @@ msgstr "Sol·licitud HTTP"
 #. js-lingui-id: 9YSfmO
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
 msgid "Human review must name a workspace member or an inbox channel as reviewer"
-msgstr ""
+msgstr "La revisió humana ha d'indicar un membre de l'espai de treball o un canal de safata d'entrada com a revisor"
 
 #. js-lingui-id: 9fdUrJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
@@ -9138,7 +9144,7 @@ msgstr "Tipus de format de resposta no vàlid"
 #. js-lingui-id: mOEpAE
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
 msgid "Invalid reviewer"
-msgstr ""
+msgstr "Revisor no vàlid"
 
 #. js-lingui-id: ppA1Aq
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
@@ -20270,6 +20276,21 @@ msgstr "Hi ha un problema temporal amb la nostra base de dades. Si us plau, torn
 msgid "We could not complete the connection. Please try again."
 msgstr "No hem pogut completar la connexió. Torna-ho a provar."
 
+#. js-lingui-id: wE7fAf
+#: src/engine/core-modules/application/connection-provider/__tests__/connection-provider-flow-redirect.service.spec.ts
+msgid "We could not connect to {providerName}."
+msgstr "No ens hem pogut connectar a {providerName}."
+
+#. js-lingui-id: k0fj6s
+#: src/engine/core-modules/application/connection-provider/oauth-client/drivers/discovered-oauth-client.driver.ts
+msgid "We could not connect to {providerName}. Try again, or contact support if it keeps failing."
+msgstr "No ens hem pogut connectar a {providerName}. Torneu-ho a provar o poseu-vos en contacte amb el servei d'assistència si continua fallant."
+
+#. js-lingui-id: 1Xa8hF
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "We could not connect to this provider. Try again, or contact support if it keeps failing."
+msgstr "No ens hem pogut connectar a aquest proveïdor. Torneu-ho a provar o poseu-vos en contacte amb el servei d'assistència si continua fallant."
+
 #. js-lingui-id: SO+/3j
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not identify the account you authorized. Please try again."
@@ -20576,7 +20597,7 @@ msgstr "Qui rep l'accés"
 #. js-lingui-id: R/Az/P
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Who this workflow runs as changed, please reload and retry"
-msgstr ""
+msgstr "Ha canviat amb quin usuari s'executa aquest flux de treball; torneu a carregar la pàgina i torneu-ho a provar"
 
 #. js-lingui-id: /paixI
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -21359,6 +21380,11 @@ msgstr "Només podeu assignar fins a {QUERY_MAX_RECORDS} xats alhora."
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
 msgid "You can only update one record with files field at once."
 msgstr "Només pots actualitzar un sol registre amb el camp de fitxers alhora."
+
+#. js-lingui-id: Emstmp
+#: src/engine/twenty-orm/repository/workspace-repository.ts
+msgid "You can only update one record with icon field at once."
+msgstr "Només pots actualitzar un sol registre amb el camp d'icona alhora."
 
 #. js-lingui-id: 4ysDL0
 #: src/engine/twenty-orm/repository/workspace-repository.ts

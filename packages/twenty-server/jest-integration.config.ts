@@ -1,3 +1,5 @@
+/** @jest-config-loader ts-node */
+
 import dotenv from 'dotenv';
 import { type JestConfigWithTsJest, pathsToModuleNameMapper } from 'ts-jest';
 
@@ -22,7 +24,6 @@ const isSsoSuiteEnabled =
 const tsConfig = require('./tsconfig.json');
 
 const jestConfig: JestConfigWithTsJest = {
-  // Prettier v3 is only supported from jest v30 (https://github.com/jestjs/jest/releases/tag/v30.0.0-alpha.1)
   prettierPath: null,
   silent: false,
   errorOnDeprecated: true,

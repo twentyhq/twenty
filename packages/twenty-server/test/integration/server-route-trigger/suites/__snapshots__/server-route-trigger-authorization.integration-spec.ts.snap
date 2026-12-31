@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`ServerRouteTrigger authorization (integration) GET /webhooks/server/:universalIdentifier (public, unauthenticated) answers 404, not 405, for an identifier that resolves to nothing 1`] = `
 {

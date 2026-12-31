@@ -3713,6 +3713,12 @@ msgctxt "fieldMetadata.label"
 msgid "Cc"
 msgstr "Cc"
 
+#. js-lingui-id: t+u9vD
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Change avatar"
+msgstr "アバターを変更する"
+
 #. js-lingui-id: abq5Mk
 #: src/engine/core-modules/workspace/workspace.exception.ts
 msgid "Changing log retention requires an Organization subscription."
@@ -8018,7 +8024,7 @@ msgstr "HTTPリクエスト"
 #. js-lingui-id: 9YSfmO
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
 msgid "Human review must name a workspace member or an inbox channel as reviewer"
-msgstr ""
+msgstr "人によるレビューでは、レビュー担当者としてワークスペースメンバーまたは受信トレイチャネルを指定する必要があります"
 
 #. js-lingui-id: 9fdUrJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
@@ -9138,7 +9144,7 @@ msgstr "レスポンス形式の種類が無効です"
 #. js-lingui-id: mOEpAE
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
 msgid "Invalid reviewer"
-msgstr ""
+msgstr "無効なレビュー担当者"
 
 #. js-lingui-id: ppA1Aq
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
@@ -20270,6 +20276,21 @@ msgstr "データベースに一時的な問題が発生しています。しば
 msgid "We could not complete the connection. Please try again."
 msgstr "接続を完了できませんでした。もう一度お試しください。"
 
+#. js-lingui-id: wE7fAf
+#: src/engine/core-modules/application/connection-provider/__tests__/connection-provider-flow-redirect.service.spec.ts
+msgid "We could not connect to {providerName}."
+msgstr "{providerName} に接続できませんでした。"
+
+#. js-lingui-id: k0fj6s
+#: src/engine/core-modules/application/connection-provider/oauth-client/drivers/discovered-oauth-client.driver.ts
+msgid "We could not connect to {providerName}. Try again, or contact support if it keeps failing."
+msgstr "{providerName} に接続できませんでした。もう一度お試しいただくか、問題が解決しない場合はサポートにお問い合わせください。"
+
+#. js-lingui-id: 1Xa8hF
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "We could not connect to this provider. Try again, or contact support if it keeps failing."
+msgstr "このプロバイダーに接続できませんでした。もう一度お試しいただくか、問題が解決しない場合はサポートにお問い合わせください。"
+
 #. js-lingui-id: SO+/3j
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not identify the account you authorized. Please try again."
@@ -20576,7 +20597,7 @@ msgstr "アクセスを受け取るユーザー"
 #. js-lingui-id: R/Az/P
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Who this workflow runs as changed, please reload and retry"
-msgstr ""
+msgstr "このワークフローの実行者が変更されました。再読み込みして、もう一度お試しください"
 
 #. js-lingui-id: /paixI
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -21359,6 +21380,11 @@ msgstr "一度に割り当てられるチャットは最大{QUERY_MAX_RECORDS}�
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
 msgid "You can only update one record with files field at once."
 msgstr "ファイルフィールドを含むレコードは一度に一件しか更新できません。"
+
+#. js-lingui-id: Emstmp
+#: src/engine/twenty-orm/repository/workspace-repository.ts
+msgid "You can only update one record with icon field at once."
+msgstr "アイコンフィールドを含むレコードは一度に1件しか更新できません。"
 
 #. js-lingui-id: 4ysDL0
 #: src/engine/twenty-orm/repository/workspace-repository.ts

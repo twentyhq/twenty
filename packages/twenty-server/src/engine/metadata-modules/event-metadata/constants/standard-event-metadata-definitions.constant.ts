@@ -1,8 +1,9 @@
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
+import { PermissionFlagType } from 'twenty-shared/constants';
 import { type InputJsonSchema } from 'twenty-shared/logic-function';
 
-type StandardEventMetadataDefinition = {
+export type StandardEventMetadataDefinition = {
   universalIdentifier: string;
   // Stored in ClickHouse rows, so it cannot change
   logName: string;
@@ -10,6 +11,8 @@ type StandardEventMetadataDefinition = {
   description: MessageDescriptor;
   icon: string;
   schema: InputJsonSchema;
+  // What it takes to start a trigger from it, unset when it cannot: record events have a trigger type of their own
+  triggerPermissionFlag?: PermissionFlagType;
 };
 
 const defineStandardEventMetadata = <
@@ -114,6 +117,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   authSession: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-000000000007',
     logName: 'AuthSession',
+    triggerPermissionFlag: PermissionFlagType.SECURITY,
     label: msg({
       message: `Sign-in and sessions`,
       context: 'eventMetadata.label',
@@ -140,6 +144,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   impersonation: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-000000000008',
     logName: 'Impersonation',
+    triggerPermissionFlag: PermissionFlagType.SECURITY,
     label: msg({ message: `Impersonation`, context: 'eventMetadata.label' }),
     description: msg({
       message: `Someone requested, started or ended the impersonation of a member`,
@@ -179,6 +184,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   serverAdminAccessChanged: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-000000000009',
     logName: 'ServerAdminAccessChanged',
+    triggerPermissionFlag: PermissionFlagType.SECURITY,
     label: msg({
       message: `Server administrator access updated`,
       context: 'eventMetadata.label',
@@ -206,6 +212,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   applicationRegistrationVariableUpdated: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-00000000000a',
     logName: 'ApplicationRegistrationVariableUpdated',
+    triggerPermissionFlag: PermissionFlagType.SECURITY,
     label: msg({
       message: `App server variable updated`,
       context: 'eventMetadata.label',
@@ -247,6 +254,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   userSignedUp: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-00000000000b',
     logName: 'User Signup',
+    triggerPermissionFlag: PermissionFlagType.SECURITY,
     label: msg({
       message: `Member signed up`,
       context: 'eventMetadata.label',
@@ -266,6 +274,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   userEmailChanged: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-00000000000c',
     logName: 'UserEmailChanged',
+    triggerPermissionFlag: PermissionFlagType.SECURITY,
     label: msg({ message: `Email changed`, context: 'eventMetadata.label' }),
     description: msg({
       message: `A member confirmed a new email address`,
@@ -285,6 +294,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   customDomainActivated: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-00000000000d',
     logName: 'Custom Domain Activated',
+    triggerPermissionFlag: PermissionFlagType.SECURITY,
     label: msg({
       message: `Custom domain activated`,
       context: 'eventMetadata.label',
@@ -299,6 +309,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   customDomainDeactivated: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-00000000000e',
     logName: 'Custom Domain Deactivated',
+    triggerPermissionFlag: PermissionFlagType.SECURITY,
     label: msg({
       message: `Custom domain deactivated`,
       context: 'eventMetadata.label',
@@ -313,6 +324,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   workspaceDataExportRequested: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-00000000000f',
     logName: 'WorkspaceDataExportRequested',
+    triggerPermissionFlag: PermissionFlagType.SECURITY,
     label: msg({
       message: `Data export requested`,
       context: 'eventMetadata.label',
@@ -334,6 +346,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   paymentReceived: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-000000000010',
     logName: 'Payment Received',
+    triggerPermissionFlag: PermissionFlagType.SECURITY,
     label: msg({
       message: `Payment received`,
       context: 'eventMetadata.label',
@@ -358,6 +371,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   webhookDelivered: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-000000000011',
     logName: 'Webhook Response',
+    triggerPermissionFlag: PermissionFlagType.SECURITY,
     label: msg({
       message: `Webhook delivered`,
       context: 'eventMetadata.label',

@@ -4,7 +4,6 @@ const require = createRequire(import.meta.url);
 const isCI = process.env.CI === 'true';
 
 const jestConfig = {
-  // Prettier v3 is only supported from jest v30 (https://github.com/jestjs/jest/releases/tag/v30.0.0-alpha.1)
   prettierPath: null,
   // to enable logs, comment out the following line
   silent: true,

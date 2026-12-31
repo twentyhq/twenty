@@ -3713,6 +3713,12 @@ msgctxt "fieldMetadata.label"
 msgid "Cc"
 msgstr "참조"
 
+#. js-lingui-id: t+u9vD
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Change avatar"
+msgstr "아바타 변경"
+
 #. js-lingui-id: abq5Mk
 #: src/engine/core-modules/workspace/workspace.exception.ts
 msgid "Changing log retention requires an Organization subscription."
@@ -8018,7 +8024,7 @@ msgstr "HTTP 요청"
 #. js-lingui-id: 9YSfmO
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
 msgid "Human review must name a workspace member or an inbox channel as reviewer"
-msgstr ""
+msgstr "사람 검토에서는 검토자로 워크스페이스 구성원 또는 받은편지함 채널을 지정해야 합니다"
 
 #. js-lingui-id: 9fdUrJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
@@ -9138,7 +9144,7 @@ msgstr "응답 형식 유형이 잘못되었습니다."
 #. js-lingui-id: mOEpAE
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
 msgid "Invalid reviewer"
-msgstr ""
+msgstr "잘못된 검토자"
 
 #. js-lingui-id: ppA1Aq
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
@@ -20270,6 +20276,21 @@ msgstr "현재 데이터베이스에 일시적인 문제가 발생했습니다. 
 msgid "We could not complete the connection. Please try again."
 msgstr "연결을 완료할 수 없습니다. 다시 시도하세요."
 
+#. js-lingui-id: wE7fAf
+#: src/engine/core-modules/application/connection-provider/__tests__/connection-provider-flow-redirect.service.spec.ts
+msgid "We could not connect to {providerName}."
+msgstr "{providerName}에 연결할 수 없습니다."
+
+#. js-lingui-id: k0fj6s
+#: src/engine/core-modules/application/connection-provider/oauth-client/drivers/discovered-oauth-client.driver.ts
+msgid "We could not connect to {providerName}. Try again, or contact support if it keeps failing."
+msgstr "{providerName}에 연결할 수 없습니다. 다시 시도하거나, 계속 실패하면 지원팀에 문의하세요."
+
+#. js-lingui-id: 1Xa8hF
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "We could not connect to this provider. Try again, or contact support if it keeps failing."
+msgstr "이 제공업체에 연결할 수 없습니다. 다시 시도하거나, 계속 실패하면 지원팀에 문의하세요."
+
 #. js-lingui-id: SO+/3j
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not identify the account you authorized. Please try again."
@@ -20576,7 +20597,7 @@ msgstr "액세스를 받는 대상"
 #. js-lingui-id: R/Az/P
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Who this workflow runs as changed, please reload and retry"
-msgstr ""
+msgstr "이 워크플로가 실행되는 주체가 변경되었습니다. 새로고침한 후 다시 시도하세요"
 
 #. js-lingui-id: /paixI
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -21359,6 +21380,11 @@ msgstr "한 번에 최대 {QUERY_MAX_RECORDS}개의 채팅을 할당할 수 있�
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
 msgid "You can only update one record with files field at once."
 msgstr "파일 필드가 있는 레코드는 한 번에 하나만 업데이트할 수 있습니다."
+
+#. js-lingui-id: Emstmp
+#: src/engine/twenty-orm/repository/workspace-repository.ts
+msgid "You can only update one record with icon field at once."
+msgstr "아이콘 필드가 있는 레코드는 한 번에 하나만 업데이트할 수 있습니다."
 
 #. js-lingui-id: 4ysDL0
 #: src/engine/twenty-orm/repository/workspace-repository.ts

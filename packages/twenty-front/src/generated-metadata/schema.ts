@@ -2688,6 +2688,7 @@ export enum EngineComponentKey {
   ASSIGN_AI_CHAT = 'ASSIGN_AI_CHAT',
   CANCEL_DASHBOARD_LAYOUT = 'CANCEL_DASHBOARD_LAYOUT',
   CANCEL_MESSAGE_CAMPAIGN = 'CANCEL_MESSAGE_CAMPAIGN',
+  CHANGE_RECORD_AVATAR = 'CHANGE_RECORD_AVATAR',
   COMPOSE_CAMPAIGN = 'COMPOSE_CAMPAIGN',
   COMPOSE_EMAIL = 'COMPOSE_EMAIL',
   CREATE_NEW_RECORD = 'CREATE_NEW_RECORD',
@@ -2905,6 +2906,8 @@ export enum EventLogTable {
 export type EventMetadata = {
   __typename?: 'EventMetadata';
   applicationId: Scalars['UUID']['output'];
+  /** Whether the caller may add a trigger that listens to it */
+  canStartTrigger: Scalars['Boolean']['output'];
   description?: Maybe<Scalars['String']['output']>;
   icon?: Maybe<Scalars['String']['output']>;
   id: Scalars['UUID']['output'];
@@ -2951,7 +2954,6 @@ export enum FeatureFlagKey {
   IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED = 'IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED',
   IS_EVENT_TYPES_ENABLED = 'IS_EVENT_TYPES_ENABLED',
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED = 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED',
-  IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED = 'IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED',
   IS_INTERNAL_IMPORT_COLUMN_ENABLED = 'IS_INTERNAL_IMPORT_COLUMN_ENABLED',
   IS_MCP_APPS_ENABLED = 'IS_MCP_APPS_ENABLED',
   IS_MCP_SERVERS_ENABLED = 'IS_MCP_SERVERS_ENABLED',
@@ -7080,6 +7082,8 @@ export type Query = {
   timelineActivityTypes: Array<TimelineActivityType>;
   /** The triggers of one logic function, agent or workflow: pass exactly one id */
   triggers: Array<Trigger>;
+  /** The triggers an event starts, among those whose target the caller may read */
+  triggersOfEvent: Array<Trigger>;
   twoFactorAuthenticationBackupCodeStatus: TwoFactorAuthenticationBackupCodeStatus;
   twoFactorAuthenticationRecoveryStatus: TwoFactorAuthenticationRecoveryStatus;
   unsubscribeTopics: Array<UnsubscribeTopic>;
@@ -7668,6 +7672,11 @@ export type QueryTriggersArgs = {
   agentId?: InputMaybe<Scalars['UUID']['input']>;
   logicFunctionId?: InputMaybe<Scalars['UUID']['input']>;
   workflowId?: InputMaybe<Scalars['UUID']['input']>;
+};
+
+
+export type QueryTriggersOfEventArgs = {
+  eventUniversalIdentifier: Scalars['UUID']['input'];
 };
 
 
@@ -8571,6 +8580,7 @@ export type Trigger = {
   isActive: Scalars['Boolean']['output'];
   logicFunctionId?: Maybe<Scalars['UUID']['output']>;
   settings: TriggerSettings;
+  targetName?: Maybe<Scalars['String']['output']>;
   /** How the target runs: instructions and conversation for an agent, null otherwise */
   targetSettings?: Maybe<Scalars['JSON']['output']>;
   type: TriggerType;

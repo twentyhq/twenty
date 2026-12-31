@@ -3713,6 +3713,12 @@ msgctxt "fieldMetadata.label"
 msgid "Cc"
 msgstr "Копія"
 
+#. js-lingui-id: t+u9vD
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Change avatar"
+msgstr "Змінити аватар"
+
 #. js-lingui-id: abq5Mk
 #: src/engine/core-modules/workspace/workspace.exception.ts
 msgid "Changing log retention requires an Organization subscription."
@@ -8018,7 +8024,7 @@ msgstr "HTTP-запит"
 #. js-lingui-id: 9YSfmO
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
 msgid "Human review must name a workspace member or an inbox channel as reviewer"
-msgstr ""
+msgstr "Для перевірки людиною як рецензента потрібно вказати учасника робочого простору або канал вхідних повідомлень"
 
 #. js-lingui-id: 9fdUrJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
@@ -9138,7 +9144,7 @@ msgstr "Неприпустимий тип формату відповіді"
 #. js-lingui-id: mOEpAE
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
 msgid "Invalid reviewer"
-msgstr ""
+msgstr "Некоректний рецензент"
 
 #. js-lingui-id: ppA1Aq
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
@@ -20270,6 +20276,21 @@ msgstr "Ми тимчасово маємо проблему з нашою баз
 msgid "We could not complete the connection. Please try again."
 msgstr "Не вдалося завершити підключення. Спробуйте ще раз."
 
+#. js-lingui-id: wE7fAf
+#: src/engine/core-modules/application/connection-provider/__tests__/connection-provider-flow-redirect.service.spec.ts
+msgid "We could not connect to {providerName}."
+msgstr "Не вдалося підключитися до {providerName}."
+
+#. js-lingui-id: k0fj6s
+#: src/engine/core-modules/application/connection-provider/oauth-client/drivers/discovered-oauth-client.driver.ts
+msgid "We could not connect to {providerName}. Try again, or contact support if it keeps failing."
+msgstr "Не вдалося підключитися до {providerName}. Спробуйте ще раз або зверніться до служби підтримки, якщо помилка повторюється."
+
+#. js-lingui-id: 1Xa8hF
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "We could not connect to this provider. Try again, or contact support if it keeps failing."
+msgstr "Не вдалося підключитися до цього постачальника. Спробуйте ще раз або зверніться до служби підтримки, якщо помилка повторюється."
+
 #. js-lingui-id: SO+/3j
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not identify the account you authorized. Please try again."
@@ -20576,7 +20597,7 @@ msgstr "Хто отримує доступ"
 #. js-lingui-id: R/Az/P
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Who this workflow runs as changed, please reload and retry"
-msgstr ""
+msgstr "Користувача, від імені якого запускається цей робочий процес, змінено. Перезавантажте сторінку та повторіть спробу"
 
 #. js-lingui-id: /paixI
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -21359,6 +21380,11 @@ msgstr "Ви можете призначити лише до {QUERY_MAX_RECORDS}
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
 msgid "You can only update one record with files field at once."
 msgstr "Ви можете оновити лише один запис з полем для файлів за один раз."
+
+#. js-lingui-id: Emstmp
+#: src/engine/twenty-orm/repository/workspace-repository.ts
+msgid "You can only update one record with icon field at once."
+msgstr "Ви можете оновити лише один запис із полем значка за раз."
 
 #. js-lingui-id: 4ysDL0
 #: src/engine/twenty-orm/repository/workspace-repository.ts

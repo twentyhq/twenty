@@ -8,8 +8,9 @@ import { AddWebhooksToAutomationsNavigationCommand } from 'src/database/commands
 import { CreateWebhookPermissionFlagsCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798647499260-create-webhook-permission-flags.command';
 import { CreateStandardEventMetadataCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798651667677-create-standard-event-metadata.command';
 import { AddShareWorkflowCommandMenuItemCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798655722767-add-share-workflow-command-menu-item.command';
-import { BackfillChatMembersCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798705713214-backfill-chat-members.command';
-import { RemoveChatParticipantAccessRuleCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798705731842-remove-chat-participant-access-rule.command';
+import { AddChangeRecordAvatarCommandMenuItemCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798711501920-add-change-record-avatar-command-menu-item.command';
+import { BackfillChatMembersCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798720685558-backfill-chat-members.command';
+import { RemoveChatParticipantAccessRuleCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798720704175-remove-chat-participant-access-rule.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { InboxThreadModule } from 'src/engine/metadata-modules/ai/ai-chat/inbox-thread.module';
 import { InboxThreadAccessModule } from 'src/engine/permissions/inbox-thread-access/inbox-thread-access.module';
@@ -35,6 +36,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     CreateWebhookPermissionFlagsCommand,
     CreateStandardEventMetadataCommand,
     AddShareWorkflowCommandMenuItemCommand,
+    AddChangeRecordAvatarCommandMenuItemCommand,
     BackfillChatMembersCommand,
     RemoveChatParticipantAccessRuleCommand,
   ],

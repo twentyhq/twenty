@@ -140,7 +140,7 @@ describe('EventLogEmitterResolver', () => {
 
     await expect(
       resolver.createObjectEvent(input, undefined, undefined),
-    ).rejects.toThrowError(
+    ).rejects.toThrow(
       new EventLogEmitterException(
         'Missing workspace',
         EventLogEmitterExceptionCode.INVALID_INPUT,

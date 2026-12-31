@@ -37,7 +37,7 @@ export const TriggerTypeList = ({ targetId }: TriggerTypeListProps) => {
   const { openTriggerPage } = useOpenTriggerSidePanelPage();
   const { objectMetadataItems } = useFilteredObjectMetadataItems();
   const getIsMetadataItemCustom = useGetIsMetadataItemCustom();
-  const { appEvents } = useAppEvents();
+  const { selectableAppEvents, twentyStandardApplicationId } = useAppEvents();
   const [defaultRoutePath] = useState(() => `/${v4()}`);
 
   const {
@@ -51,8 +51,12 @@ export const TriggerTypeList = ({ targetId }: TriggerTypeListProps) => {
     objectMetadataItems: objectMetadataItems.filter(({ isActive }) => isActive),
   });
 
-  // Triggers are only added to the workspace's own targets, which receive the events of its own application
-  const workspaceAppEvents = appEvents.filter(getIsMetadataItemCustom);
+  // Triggers are only added to the workspace's own targets, which receive the events of its own application and Twenty's
+  const workspaceAppEvents = selectableAppEvents.filter(
+    (appEvent) =>
+      getIsMetadataItemCustom(appEvent) ||
+      appEvent.applicationId === twentyStandardApplicationId,
+  );
 
   const addTrigger = async (trigger: Pick<Trigger, 'type' | 'settings'>) => {
     if (isPersistingTriggerList) {
@@ -122,7 +126,7 @@ export const TriggerTypeList = ({ targetId }: TriggerTypeListProps) => {
         />
       </CommandMenuItemSectionGroup>
       {isNonEmptyArray(workspaceAppEvents) && (
-        <CommandMenuItemSectionGroup heading={t`Apps`}>
+        <CommandMenuItemSectionGroup heading={t`Events`}>
           {workspaceAppEvents.map(
             ({ universalIdentifier, applicationId, label }) => (
               <AppMenuItem

@@ -1,19 +1,9 @@
 import {
   getFieldUniversalIdentifier,
   type Manifest,
+  SYSTEM_FIELD_NAMES,
 } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
-
-const ENGINE_FIELD_NAMES = [
-  'id',
-  'createdAt',
-  'createdBy',
-  'updatedAt',
-  'updatedBy',
-  'deletedAt',
-  'position',
-  'searchVector',
-];
 
 export const getUnresolvedLabelIdentifierWarnings = (
   manifest: Manifest,
@@ -35,7 +25,7 @@ export const getUnresolvedLabelIdentifierWarnings = (
             object.universalIdentifier.toLowerCase(),
         )
         .map((field) => field.universalIdentifier.toLowerCase()),
-      ...ENGINE_FIELD_NAMES.map((name) =>
+      ...SYSTEM_FIELD_NAMES.map((name) =>
         getFieldUniversalIdentifier({
           applicationUniversalIdentifier:
             manifest.application.universalIdentifier,

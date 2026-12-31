@@ -10,7 +10,6 @@ import { TRIGGER_ACCESS_POLICY } from 'src/engine/metadata-modules/trigger/const
 import { TriggerService } from 'src/engine/metadata-modules/trigger/services/trigger.service';
 import { agentTriggerRunSchema } from 'src/engine/metadata-modules/trigger/tools/schemas/agent-trigger-run.schema';
 import { triggerDefinitionSchema } from 'src/engine/metadata-modules/trigger/tools/schemas/trigger-definition.schema';
-import { TriggerToolAccessService } from 'src/engine/metadata-modules/trigger/tools/services/trigger-tool-access.service';
 import { TriggerToolDefinitionService } from 'src/engine/metadata-modules/trigger/tools/services/trigger-tool-definition.service';
 import { getTriggerCallerFromToolContext } from 'src/engine/metadata-modules/trigger/tools/utils/get-trigger-caller-from-tool-context.util';
 import { throwInvalidTriggerInput } from 'src/engine/metadata-modules/trigger/utils/throw-invalid-trigger-input.util';
@@ -49,7 +48,6 @@ export class UpdateTriggerTool extends BaseTool<
 
   constructor(
     private readonly triggerService: TriggerService,
-    private readonly triggerToolAccessService: TriggerToolAccessService,
     private readonly triggerToolDefinitionService: TriggerToolDefinitionService,
   ) {
     super();
@@ -63,13 +61,6 @@ export class UpdateTriggerTool extends BaseTool<
     const caller = getTriggerCallerFromToolContext(context);
     const { flatTrigger } =
       await this.triggerService.findEditableTriggerOrThrow({ id, caller });
-
-    await this.triggerToolAccessService.assertAgentToolsEnabledForTargetOrThrow(
-      {
-        agentId: flatTrigger.agentId,
-        workspaceId,
-      },
-    );
 
     if (isDefined(definition) && definition.type !== flatTrigger.type) {
       return throwInvalidTriggerInput(

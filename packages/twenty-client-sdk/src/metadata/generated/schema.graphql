@@ -2550,6 +2550,7 @@ enum EngineComponentKey {
   ASSIGN_AI_CHAT
   CANCEL_DASHBOARD_LAYOUT
   CANCEL_MESSAGE_CAMPAIGN
+  CHANGE_RECORD_AVATAR
   COMPOSE_CAMPAIGN
   COMPOSE_EMAIL
   CREATE_NEW_RECORD
@@ -2759,6 +2760,9 @@ enum EventLogTable {
 
 type EventMetadata {
   applicationId: UUID!
+
+  """Whether the caller may add a trigger that listens to it"""
+  canStartTrigger: Boolean!
   description: String
   icon: String
   id: UUID!
@@ -2804,7 +2808,6 @@ enum FeatureFlagKey {
   IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED
   IS_EVENT_TYPES_ENABLED
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED
-  IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED
   IS_INTERNAL_IMPORT_COLUMN_ENABLED
   IS_MCP_APPS_ENABLED
   IS_MCP_SERVERS_ENABLED
@@ -5127,6 +5130,11 @@ type Query {
   The triggers of one logic function, agent or workflow: pass exactly one id
   """
   triggers(agentId: UUID, logicFunctionId: UUID, workflowId: UUID): [Trigger!]!
+
+  """
+  The triggers an event starts, among those whose target the caller may read
+  """
+  triggersOfEvent(eventUniversalIdentifier: UUID!): [Trigger!]!
   twoFactorAuthenticationBackupCodeStatus: TwoFactorAuthenticationBackupCodeStatus!
   twoFactorAuthenticationRecoveryStatus(userId: UUID!): TwoFactorAuthenticationRecoveryStatus!
   unsubscribeTopics: [UnsubscribeTopic!]!
@@ -5929,6 +5937,7 @@ type Trigger {
   isActive: Boolean!
   logicFunctionId: UUID
   settings: TriggerSettings!
+  targetName: String
 
   """
   How the target runs: instructions and conversation for an agent, null otherwise

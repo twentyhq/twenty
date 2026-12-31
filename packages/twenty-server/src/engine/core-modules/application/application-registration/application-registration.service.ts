@@ -125,6 +125,7 @@ export type ApplicationRegistrationCatalogCard = {
   id: string;
   universalIdentifier: string;
   name: string;
+  sourceType: ApplicationRegistrationSourceType;
   sourcePackage: string | null;
   isListed: boolean;
   description: string | null;
@@ -1302,6 +1303,7 @@ export class ApplicationRegistrationService {
       id: registration.id,
       universalIdentifier: registration.universalIdentifier,
       name: registration.name,
+      sourceType: registration.sourceType,
       sourcePackage: registration.sourcePackage,
       isListed: registration.isListed,
       description: registration.description,

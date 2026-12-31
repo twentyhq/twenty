@@ -35,7 +35,11 @@ jest.mock('@/triggers/hooks/useOpenTriggerSidePanelPage', () => ({
 }));
 
 jest.mock('@/triggers/hooks/useAppEvents', () => ({
-  useAppEvents: () => ({ appEvents: [], isLoading: false }),
+  useAppEvents: () => ({
+    appEvents: [],
+    selectableAppEvents: [],
+    isLoading: false,
+  }),
 }));
 
 const FUNCTION_TARGET_ID: TriggerTargetId = { logicFunctionId: 'function-1' };

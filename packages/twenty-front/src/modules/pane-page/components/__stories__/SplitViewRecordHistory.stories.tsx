@@ -344,3 +344,86 @@ export const OpenSecondPaneInFullPage: StoryObj<typeof SplitViewRecordHistory> =
       await canvas.findByRole('button', { name: 'Close split view' });
     },
   };
+
+export const EscapeClosesFocusedSecondPane: StoryObj<
+  typeof SplitViewRecordHistory
+> = {
+  args: {
+    initialPath: `/object/company/${mockedCompanyRecords[0].id}/split/object/person/jane`,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const firstPaneRecordLink = await canvas.findByRole('link', {
+      name: 'Jane Doe',
+    });
+    const secondPaneRecordLink = await canvas.findByRole('link', {
+      name: 'Deal',
+    });
+    const pressEscape = () =>
+      fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' });
+
+    fireEvent.pointerDown(firstPaneRecordLink);
+    const isEscapeLeftUnhandled = pressEscape();
+    await expect(isEscapeLeftUnhandled).toBe(true);
+    await expect(
+      canvas.getByRole('button', { name: 'Close split view' }),
+    ).toBeInTheDocument();
+
+    const secondPaneTextInput = document.createElement('input');
+    secondPaneRecordLink.after(secondPaneTextInput);
+    fireEvent.pointerDown(secondPaneTextInput);
+    const isEscapeLeftToTextInput = fireEvent.keyDown(secondPaneTextInput, {
+      key: 'Escape',
+      code: 'Escape',
+    });
+    await expect(isEscapeLeftToTextInput).toBe(true);
+
+    pressEscape();
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole('button', { name: 'Close split view' }),
+      ).not.toBeInTheDocument(),
+    );
+    await expect(
+      await canvas.findByRole('link', { name: 'Jane Doe' }),
+    ).toBeInTheDocument();
+  },
+};
+
+export const FullPageShortcutFollowsFocusedPane: StoryObj<
+  typeof SplitViewRecordHistory
+> = {
+  args: {
+    initialPath: `/object/company/${mockedCompanyRecords[0].id}/split/object/person/jane`,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const firstPaneRecordLink = await canvas.findByRole('link', {
+      name: 'Jane Doe',
+    });
+    const secondPaneRecordLink = await canvas.findByRole('link', {
+      name: 'Deal',
+    });
+    const pressFullPageShortcut = () =>
+      fireEvent.keyDown(document.body, {
+        key: 'Enter',
+        code: 'Enter',
+        metaKey: true,
+      });
+
+    fireEvent.pointerDown(firstPaneRecordLink);
+    const isShortcutLeftUnhandled = pressFullPageShortcut();
+    await expect(isShortcutLeftUnhandled).toBe(true);
+
+    fireEvent.pointerDown(secondPaneRecordLink);
+    pressFullPageShortcut();
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole('link', { name: 'Jane Doe' }),
+      ).not.toBeInTheDocument(),
+    );
+    await expect(
+      await canvas.findByRole('link', { name: 'Deal' }),
+    ).toBeInTheDocument();
+  },
+};

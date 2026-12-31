@@ -5,7 +5,7 @@ description: Dichiara l'identità della tua app, il ruolo predefinito, le variab
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica {#overview}
+## Panoramica
 
 Ogni app deve avere esattamente una chiamata a `defineApplication`. Dichiara:
 
@@ -58,7 +58,7 @@ Note:
 * Twenty imposta questi nomi per ogni esecuzione di funzione logica, pertanto sono riservati: `TWENTY_API_URL`, `TWENTY_INTERNAL_API_URL` (solo quando l'operatore imposta `SERVER_INTERNAL_URL`), `TWENTY_APP_ACCESS_TOKEN`, `TWENTY_APP_APPLICATION_ACCESS_TOKEN`, `TWENTY_API_KEY`, `TWENTY_FUNCTIONS_URL`, `TWENTY_SERVER_ROUTES_URL` e `APPLICATION_ID`. Anche ogni altro nome che inizia con `TWENTY_` è riservato, per le variabili che Twenty aggiunge in seguito. Un manifesto che dichiara un nome riservato come variabile dell'applicazione o del server viene rifiutato quando l'app viene sincronizzata o pubblicata.
 * Per aggiungere le tue voci al menu delle impostazioni dell'app (al posto della pagina **Variables** generata), dichiara un front component e configura un [`defineSettingsMenuItem()`](/it/developers/extend/apps/layout/front-components#settings-menu-items) affinché punti a esso, in un proprio file. Dichiarane quanti te ne servono e ordinali con `position`; `scope` colloca un elemento nelle impostazioni del workspace o nelle impostazioni personali di ciascun membro. L'elemento **Panoramica** gestito dal sistema (aggiornamento automatico, URL app, connessioni) viene sempre al primo posto, e l'URL dell'app mostra solo quando l'app ha funzioni HTTP attivate.
 
-## Funzionalità multimediali richieste {#requested-media-capabilities}
+## Funzionalità multimediali richieste
 
 Imposta `requestedCapabilities` quando un componente front usa `navigator.mediaDevices.getUserMedia()`. L'array facoltativo accetta `'microphone'`, `'camera'` o entrambi. Omettilo o usa un array vuoto quando l'app non necessita di acquisizione multimediale.
 
@@ -79,7 +79,7 @@ Un'app installata senza l'autorizzazione richiesta mette in pausa l'acquisizione
 
 Consulta [Acquisizione multimediale](/it/developers/extend/apps/layout/front-components#media-capture) per il comportamento dell'acquisizione e gli indicatori di registrazione.
 
-## Accesso ai contenuti multimediali di siti web incorporati {#embedded-website-media-access}
+## Accesso ai contenuti multimediali di siti web incorporati
 
 Imposta `requestedIframeMediaPermissions` quando un componente front o un widget di layout della pagina `IFRAME` incorpora un sito web che necessita del microfono o della fotocamera, ad esempio uno strumento telefonico o video. Elenca fino a 20 siti web, ciascuno come origine HTTPS esatta, con l'accesso al microfono e alla fotocamera impostato separatamente. Le origini devono essere univoche, non contenere percorsi o caratteri jolly e richiedere l'accesso ad almeno uno tra microfono e fotocamera.
 
@@ -102,7 +102,7 @@ Gli aggiornamenti alle app pubblicate mantengono le autorizzazioni esistenti e n
 
 Consulta [Siti web incorporati con accesso ai contenuti multimediali](/it/developers/extend/apps/layout/front-components#embedded-websites-with-media-access) per i requisiti dell'iframe.
 
-## Host in uscita {#outbound-hosts}
+## Host in uscita
 
 Imposta `allowedOutboundHosts` per definire l'elenco degli host chiamati dalle tue funzioni di logica. Una volta impostato, una funzione può solo aprire connessioni, eseguire query DNS e inviare dati agli host nell'elenco, oltre a Twenty stesso, che l'SDK raggiunge. Qualsiasi altra operazione non riesce con `ERR_OUTBOUND_HOST_NOT_ALLOWED`. UDP è completamente rifiutato e una connessione che effettua una propria `lookup` DNS può raggiungere solo gli indirizzi nell'elenco.
 
@@ -125,7 +125,7 @@ Il controllo viene eseguito all'interno del processo Node.js della funzione e co
 La lista ferma una dipendenza che invia i dati fuori il modo ordinario. Non protegge i tuoi segreti dal codice scritto per aggirare esso. Il codice nello stesso processo può avviare un thread operaio, un processo figlio o un addon nativo che il controllo non vede. Venti sono sempre raggiungibili, quindi il codice che tiene premuto la chiave API di qualcun altro potrebbe inviare dati in un altro spazio di lavoro Twenty . Mantieni i segreti fuori dalle funzioni logiche che eseguono il codice che non ti fidi.
 </Warning>
 
-## Tipi di variabili {#variable-types}
+## Tipi di variabili
 
 Sia `applicationVariables` che `serverVariables` accettano un `type` opzionale (e, per `SELECT` / `MULTI_SELECT`, un elenco di `options`). Tipi supportati: `TEXT` (predefinito), `BOOLEAN`, `NUMBER`, `NUMERIC`, `DATE`, `DATE_TIME`, `SELECT`, `MULTI_SELECT`, `ARRAY`, `RAW_JSON`, `RICH_TEXT`.
 
@@ -178,7 +178,7 @@ const config = JSON.parse(process.env.PROVIDER_CONFIG ?? '{}'); // '{"retries":3
 
 Lo stesso vale per i componenti front-end che leggono i valori tramite `getApplicationVariable('VARIABLE_NAME')`: il valore restituito è una stringa; analizzalo secondo le necessità.
 
-## Variabili dello spazio di lavoro e dell'utente {#workspace-and-user-variables}
+## Variabili dello spazio di lavoro e dell'utente
 
 Ogni variabile dell'applicazione ha un `scope`:
 
@@ -239,7 +239,7 @@ I valori sono stringhe, nello stesso formato di `process.env` (consulta [Tipi di
 
 Non richiede l'autorizzazione Workspace Apps, ma richiede User Apps: nel ruolo del membro e, quando il token dell'app effettua la chiamata, anche nel ruolo predefinito dell'app, se ne dichiara uno. Se l'app salva variabili utente, aggiungi `SystemPermissionFlag.USER_APPS` a `permissionFlagUniversalIdentifiers` nel suo [ruolo](/it/developers/extend/apps/config/roles).
 
-## Ruolo funzione predefinito {#default-function-role}
+## Ruolo funzione predefinito
 
 Il ruolo dichiarato con [`defineApplicationRole()`](/it/developers/extend/apps/config/roles) controlla a cosa possono accedere le funzioni di logica e i componenti di interfaccia dell'app:
 
@@ -249,45 +249,7 @@ Il ruolo dichiarato con [`defineApplicationRole()`](/it/developers/extend/apps/c
 
 Quando si impatta una nuova app, il CLI crea un file ruolo iniziale in `src/default-role.ts`. Per la documentazione completa, vedi [Ruoli e autorizzazioni](/it/developers/extend/apps/config/roles).
 
-## Applicazioni installate dell'applicazione Custom del workspace {#installed-applications-of-the-workspace-custom-application}
-
-<Warning>
-  `defineInstalledApplication()` è in **alpha** e soggetta a modifiche che possono causare incompatibilità: i suoi campi, i file che pull scrive e ciò che `plan` e `apply` fanno con essi possono cambiare in qualsiasi versione. Funziona solo nei workspace in cui un amministratore del server ha attivato il flag di funzionalità `IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED`. Senza di esso, pull non scrive alcun file e il server rifiuta un'applicazione dichiarata.
-</Warning>
-
-L'applicazione Custom del workspace, il progetto che `twenty app pull` crea per un workspace, può elencare le altre applicazioni installate in quel workspace. Ognuna ha il proprio file:
-
-```ts src/installed-applications/last-contact.installed-application.ts
-import { defineInstalledApplication } from 'twenty-sdk/define';
-
-export default defineInstalledApplication({
-  universalIdentifier: '3d1f6a2e-8b4c-4e7a-9c2d-5f6a7b8c9d0e',
-  name: 'Last contact',
-  version: '1.2.0',
-});
-```
-
-| Campo                 | Descrizione                                                                                                                                                     |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `universalIdentifier` | L'`universalIdentifier` dell'applicazione installata. Obbligatorio                                                                                              |
-| `name`                | Etichetta facoltativa. Pull la usa per assegnare un nome al file; non viene mai confrontata con il workspace                                                    |
-| `versione`            | Versione esatta facoltativa, ad esempio `1.2.0`. Gli intervalli come `^1.2.0` vengono rifiutati. Omettila per verificare solo che l'applicazione sia installata |
-
-`twenty app pull` scrive questi file per te. Esclude l'applicazione standard di Twenty e i client OAuth, come la CLI di Twenty o un client MCP connesso.
-
-`plan`, `apply` e `dev` confrontano i file con il workspace e si interrompono con `INSTALLED_APPLICATIONS_MISMATCH` quando un'applicazione dichiarata manca o è installata con un'altra versione. Non installano, aggiornano né disinstallano applicazioni. Un'applicazione installata che non ha alcun file viene lasciata invariata.
-
-Per risolvere una mancata corrispondenza:
-
-* esegui `twenty app pull` quando il workspace è corretto, ad esempio dopo che un'applicazione si è aggiornata da sola;
-* installa o aggiorna l'applicazione quando i file sono corretti;
-* elimina il file di un'applicazione che non usi più, se pull lo ha mantenuto.
-
-<Note>
-Solo l'applicazione Custom del workspace può usare `defineInstalledApplication()`. Il server rifiuta qualsiasi altra applicazione che ne dichiari una, quando esegue la sincronizzazione e quando viene installata.
-</Note>
-
-## Metadati del marketplace {#marketplace-metadata}
+## Metadati del marketplace
 
 Se prevedi di [pubblicare la tua app](/it/developers/extend/apps/operations/publishing), questi campi opzionali controllano come appare nel marketplace:
 
