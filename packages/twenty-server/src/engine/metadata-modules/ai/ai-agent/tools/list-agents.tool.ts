@@ -1,6 +1,5 @@
 import { ToolCategory } from 'twenty-shared/ai';
 import { ItemPermissionFlag } from 'twenty-shared/constants';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -20,10 +19,7 @@ const listAgentsInputSchema = z.strictObject({});
   name: 'list_agents',
   isReadOnly: true,
   category: ToolCategory.AGENT,
-  accessPolicy: {
-    ...AGENT_READ_ACCESS_POLICY,
-    requiredFeatureFlags: [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED],
-  },
+  accessPolicy: AGENT_READ_ACCESS_POLICY,
   description: `List the AI agents of the workspace with their prompt, model and role. Use list_triggers to see what starts one. System agents, such as those backing workflow AI steps, and archived agents are not included. Agents installed by an application are listed, but only that application can change them.`,
 })
 export class ListAgentsTool extends BaseTool<typeof listAgentsInputSchema> {

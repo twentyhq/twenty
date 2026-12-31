@@ -180,7 +180,11 @@ export class AgentTriggerConversationService {
     workspaceId,
     agent,
     trigger,
-  }: OpenAgentTriggerConversationArgs): Promise<AgentRunConversation> {
+  }: {
+    workspaceId: string;
+    agent: Pick<AgentEntity, 'id' | 'applicationId'>;
+    trigger: OpenAgentTriggerConversationArgs['trigger'];
+  }): Promise<AgentRunConversation> {
     const buildThreadId = (threadKey: string) =>
       buildAgentRunThreadId({
         applicationId: agent.applicationId,

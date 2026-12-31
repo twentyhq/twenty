@@ -3,7 +3,6 @@ import {
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
 import { ToolCategory } from 'twenty-shared/ai';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
@@ -29,10 +28,7 @@ const runAgentInputSchema = z.strictObject({
 @DefineTool({
   name: 'run_agent',
   category: ToolCategory.AGENT,
-  accessPolicy: {
-    ...AGENT_RUN_ACCESS_POLICY,
-    requiredFeatureFlags: [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED],
-  },
+  accessPolicy: AGENT_RUN_ACCESS_POLICY,
   isDestructive: true,
   isOpenWorld: true,
   description:

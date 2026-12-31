@@ -6,6 +6,7 @@ import { isNonEmptyArray } from 'twenty-shared/utils';
 import { CommandMenuContext } from '@/command-menu-item/contexts/CommandMenuContext';
 import { useQuery } from '@apollo/client/react';
 
+import { useCanReadCoreAgentRuns } from '@/object-core/agents/hooks/useCanReadCoreAgentRuns';
 import { useCanTestCoreAgent } from '@/object-core/agents/hooks/useCanTestCoreAgent';
 import { useSelectedCoreAgentIds } from '@/object-core/agents/hooks/useSelectedCoreAgentIds';
 import { CORE_AGENT_SHARE_COMMAND_ID } from '@/object-core/commands/constants/CoreAgentShareCommandId';
@@ -25,9 +26,7 @@ export const useCoreAgentsSelectionCommands = () => {
   const { t } = useLingui();
   const { isInPreviewMode } = useContext(CommandMenuContext);
   const sidePanelSearch = useAtomStateValue(sidePanelSearchState);
-  const isAiChatInboxEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
-  );
+  const canReadCoreAgentRuns = useCanReadCoreAgentRuns();
   const isMetadataSharingEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_METADATA_SHARING_ENABLED,
   );
@@ -60,7 +59,7 @@ export const useCoreAgentsSelectionCommands = () => {
   const seeTurnsCommandLabel = t`See Turns`;
   const shouldDisplaySeeTurnsCommand =
     selectedCoreAgentIds.length === 1 &&
-    isAiChatInboxEnabled &&
+    canReadCoreAgentRuns &&
     !isInPreviewMode &&
     isMatchingSidePanelSearch({ label: seeTurnsCommandLabel, sidePanelSearch });
 
