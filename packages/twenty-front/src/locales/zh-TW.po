@@ -30020,10 +30020,10 @@ msgstr "發送測試電子郵件"
 msgid "Send Test Email"
 msgstr "發送測試電子郵件"
 
-#. js-lingui-id: w2gEyq
+#. js-lingui-id: uWY2W3
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Send the logic functions of apps that declare no outbound hosts, and workflow code steps, through the egress proxy too. Their runs can then reach public hosts only."
-msgstr "也將未宣告任何對外主機的應用程式邏輯函式和工作流程程式碼步驟透過輸出代理伺服器傳送。如此一來，其執行作業只能連線至公開主機。"
+msgid "Send the logic functions of apps that declare no outbound hosts, workflow code steps and HTTP requests through the egress proxy too. Their runs can then reach public hosts only."
+msgstr ""
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts

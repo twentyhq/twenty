@@ -30020,10 +30020,10 @@ msgstr "Pošalji test imejl"
 msgid "Send Test Email"
 msgstr "Pošalji test imejl"
 
-#. js-lingui-id: w2gEyq
+#. js-lingui-id: uWY2W3
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Send the logic functions of apps that declare no outbound hosts, and workflow code steps, through the egress proxy too. Their runs can then reach public hosts only."
-msgstr "Pošaljite i logičke funkcije aplikacija koje ne navode nijedan izlazni host, kao i korake koda radnog toka, kroz izlazni proksi. Njihova pokretanja tada mogu doseći samo javne hostove."
+msgid "Send the logic functions of apps that declare no outbound hosts, workflow code steps and HTTP requests through the egress proxy too. Their runs can then reach public hosts only."
+msgstr ""
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts

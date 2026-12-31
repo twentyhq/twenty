@@ -30020,10 +30020,10 @@ msgstr "테스트 이메일 보내기"
 msgid "Send Test Email"
 msgstr "테스트 이메일 보내기"
 
-#. js-lingui-id: w2gEyq
+#. js-lingui-id: uWY2W3
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Send the logic functions of apps that declare no outbound hosts, and workflow code steps, through the egress proxy too. Their runs can then reach public hosts only."
-msgstr "아웃바운드 호스트를 선언하지 않는 앱의 로직 함수와 워크플로 코드 단계도 이그레스 프록시를 통해 전송합니다. 그러면 해당 실행은 공개 호스트에만 연결할 수 있습니다."
+msgid "Send the logic functions of apps that declare no outbound hosts, workflow code steps and HTTP requests through the egress proxy too. Their runs can then reach public hosts only."
+msgstr ""
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts
