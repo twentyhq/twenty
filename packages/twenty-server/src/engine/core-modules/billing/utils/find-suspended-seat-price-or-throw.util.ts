@@ -11,7 +11,7 @@ type LinkedPrice = {
   billingProduct?: { metadata: { productKey: BillingProductKey } } | null;
 };
 
-export const findSuspendedSeatPrice = <TPrice extends LinkedPrice>({
+export const findSuspendedSeatPriceOrThrow = <TPrice extends LinkedPrice>({
   fullSeatPriceId,
   linkedPrices,
 }: {

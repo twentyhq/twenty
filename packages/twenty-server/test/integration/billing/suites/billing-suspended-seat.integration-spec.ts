@@ -166,12 +166,9 @@ describe('Suspended seat billing (integration)', () => {
       [PRICE_PREFIX],
     );
     await query(
-      `DELETE FROM core."billingProduct" WHERE starts_with("stripeProductId", $1)`,
-      [PRODUCT_PREFIX],
-    );
-    await query(
-      `DELETE FROM core."billingProduct" WHERE starts_with("stripeProductId", $1)`,
-      [`suspended_seat_${PRODUCT_PREFIX}`],
+      `DELETE FROM core."billingProduct"
+       WHERE starts_with("stripeProductId", $1) OR starts_with("stripeProductId", $2)`,
+      [PRODUCT_PREFIX, `suspended_seat_${PRODUCT_PREFIX}`],
     );
   };
 

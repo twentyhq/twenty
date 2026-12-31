@@ -1,7 +1,7 @@
 /* @license Enterprise */
 
 import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
-import { findSuspendedSeatPrice } from 'src/engine/core-modules/billing/utils/find-suspended-seat-price.util';
+import { findSuspendedSeatPriceOrThrow } from 'src/engine/core-modules/billing/utils/find-suspended-seat-price-or-throw.util';
 
 const buildLinkedPrice = ({
   stripePriceId,
@@ -11,14 +11,14 @@ const buildLinkedPrice = ({
   productKey?: BillingProductKey;
 }) => ({ stripePriceId, billingProduct: { metadata: { productKey } } });
 
-describe('findSuspendedSeatPrice', () => {
+describe('findSuspendedSeatPriceOrThrow', () => {
   it('returns the suspended seat price and ignores prices of other products', () => {
     const suspendedSeatPrice = buildLinkedPrice({
       stripePriceId: 'price_suspended',
     });
 
     expect(
-      findSuspendedSeatPrice({
+      findSuspendedSeatPriceOrThrow({
         fullSeatPriceId: 'price_full',
         linkedPrices: [
           buildLinkedPrice({
@@ -33,7 +33,7 @@ describe('findSuspendedSeatPrice', () => {
 
   it('returns nothing when no suspended seat price is linked to the full seat price', () => {
     expect(
-      findSuspendedSeatPrice({
+      findSuspendedSeatPriceOrThrow({
         fullSeatPriceId: 'price_full',
         linkedPrices: [],
       }),
@@ -42,7 +42,7 @@ describe('findSuspendedSeatPrice', () => {
 
   it('throws rather than picking one of several linked prices', () => {
     expect(() =>
-      findSuspendedSeatPrice({
+      findSuspendedSeatPriceOrThrow({
         fullSeatPriceId: 'price_full',
         linkedPrices: [
           buildLinkedPrice({ stripePriceId: 'price_first' }),

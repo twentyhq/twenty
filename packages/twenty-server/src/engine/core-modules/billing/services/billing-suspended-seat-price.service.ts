@@ -16,7 +16,7 @@ import { StripeProductService } from 'src/engine/core-modules/billing/stripe/ser
 import { buildBillingSuspendedSeatProductLockKey } from 'src/engine/core-modules/billing/utils/build-billing-suspended-seat-product-lock-key.util';
 import { buildSuspendedSeatStripePriceParamsOrThrow } from 'src/engine/core-modules/billing/utils/build-suspended-seat-stripe-price-params-or-throw.util';
 import { buildSuspendedSeatStripeProductId } from 'src/engine/core-modules/billing/utils/build-suspended-seat-stripe-product-id.util';
-import { findSuspendedSeatPrice } from 'src/engine/core-modules/billing/utils/find-suspended-seat-price.util';
+import { findSuspendedSeatPriceOrThrow } from 'src/engine/core-modules/billing/utils/find-suspended-seat-price-or-throw.util';
 import { transformStripePriceToDatabasePrice } from 'src/engine/core-modules/billing/utils/transform-stripe-price-to-database-price.util';
 import { transformStripeProductToDatabaseProduct } from 'src/engine/core-modules/billing/utils/transform-stripe-product-to-database-product.util';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
@@ -61,7 +61,7 @@ export class BillingSuspendedSeatPriceService {
       relations: ['billingProduct'],
     });
 
-    return findSuspendedSeatPrice({ fullSeatPriceId, linkedPrices });
+    return findSuspendedSeatPriceOrThrow({ fullSeatPriceId, linkedPrices });
   }
 
   private async createPrice({
