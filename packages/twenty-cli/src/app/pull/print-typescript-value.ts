@@ -90,15 +90,17 @@ export const printTypescriptValue = ({
 
     const resolvedValue = resolveStringValue?.(value);
 
-    return isDefined(resolvedValue)
-      ? printTypescriptValue({
-          value: resolvedValue,
-          depth,
-          path,
-          resolveEnumSymbol,
-          resolveStringValue,
-        })
-      : printString(value);
+    if (!isDefined(resolvedValue)) {
+      return printString(value);
+    }
+
+    return printTypescriptValue({
+      value: resolvedValue,
+      depth,
+      path,
+      resolveEnumSymbol,
+      resolveStringValue,
+    });
   }
 
   if (typeof value === 'number' || typeof value === 'boolean') {

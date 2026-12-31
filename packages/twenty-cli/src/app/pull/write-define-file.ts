@@ -372,22 +372,24 @@ export const writeDefineFile = ({
     if (value === derivedUniversalIdentifiers.applicationUniversalIdentifier) {
       const { kind, path } =
         derivedUniversalIdentifiers.applicationIdentifierImport;
-      const [importClause, expression] =
-        kind === 'constant'
-          ? [
-              `{ ${APPLICATION_UNIVERSAL_IDENTIFIER_CONSTANT_NAME} }`,
-              APPLICATION_UNIVERSAL_IDENTIFIER_CONSTANT_NAME,
-            ]
-          : [
-              APPLICATION_IMPORT_NAME,
-              `${APPLICATION_IMPORT_NAME}.config.universalIdentifier`,
-            ];
+
+      if (kind === 'constant') {
+        localImportStatements.add(
+          `import { ${APPLICATION_UNIVERSAL_IDENTIFIER_CONSTANT_NAME} } from ${printString(path)};`,
+        );
+
+        return typescriptExpression(
+          APPLICATION_UNIVERSAL_IDENTIFIER_CONSTANT_NAME,
+        );
+      }
 
       localImportStatements.add(
-        `import ${importClause} from ${printString(path)};`,
+        `import ${APPLICATION_IMPORT_NAME} from ${printString(path)};`,
       );
 
-      return typescriptExpression(expression);
+      return typescriptExpression(
+        `${APPLICATION_IMPORT_NAME}.config.universalIdentifier`,
+      );
     }
 
     const call =
