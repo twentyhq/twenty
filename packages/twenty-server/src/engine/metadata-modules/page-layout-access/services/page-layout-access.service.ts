@@ -257,6 +257,7 @@ export class PageLayoutAccessService {
         widgets: this.findWidgetsUsingViews({ viewIds, maps }),
         maps,
       }),
+      workspaceId,
       authContext,
     });
     await this.assertCanUpdateSharedViewsOrThrow({
@@ -285,7 +286,10 @@ export class PageLayoutAccessService {
 
       return true;
     } catch (error) {
-      if (error instanceof PermissionsException) {
+      if (
+        error instanceof PermissionsException ||
+        error instanceof PageLayoutException
+      ) {
         return false;
       }
 
