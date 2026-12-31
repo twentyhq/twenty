@@ -980,7 +980,7 @@ dependencies automatically.
   `twenty-sdk/define` and `twenty-sdk/front-component` exports.
 - The SDK must also expose the authoring APIs used by the generated files.
   Missing APIs fail with `SDK_SOURCE_UNSUPPORTED`; install a compatible version
-  (2.50.0 or later).
+  (2.67.0 or later).
 - Pull does not need a project TypeScript compiler. Run `twenty app typecheck`
   afterwards to validate generated definitions against the installed SDK.
 
