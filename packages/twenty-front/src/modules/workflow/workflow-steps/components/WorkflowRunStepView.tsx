@@ -4,11 +4,9 @@ import { SidePanelWorkflowRunStepContentComponentInstanceContext } from '@/side-
 import { getIsInputTabDisabled } from '@/side-panel/pages/workflow/step/view-run/utils/getIsInputTabDisabled';
 import { getIsOutputTabDisabled } from '@/side-panel/pages/workflow/step/view-run/utils/getIsOutputTabDisabled';
 import { getShouldFocusNodeTab } from '@/side-panel/pages/workflow/step/view-run/utils/getShouldFocusNodeTab';
-import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { TabList } from '@/ui/layout/tab-list/components/TabList';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { type SingleTabProps } from '@/ui/layout/tab-list/types/SingleTabProps';
-import { useComponentInstanceStateContext } from '@/ui/utilities/state/component-state/hooks/useComponentInstanceStateContext';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useFlowOrThrow } from '@/workflow/hooks/useFlowOrThrow';
 import { useWorkflowRun } from '@/workflow/hooks/useWorkflowRun';
@@ -26,9 +24,7 @@ import {
 import { getWorkflowRunStepExecutionStatus } from '@/workflow/workflow-steps/utils/getWorkflowRunStepExecutionStatus';
 import { WorkflowIteratorSubStepSwitcher } from '@/workflow/workflow-steps/workflow-actions/iterator-action/components/WorkflowIteratorSubStepSwitcher';
 import { styled } from '@linaria/react';
-import { isNull } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
-import { doNotTranslate } from 'twenty-shared/i18n';
 import {
   IconLogin2,
   IconLogout,
@@ -51,7 +47,13 @@ const StyledTabListContainer = styled.div`
 
 type TabId = WorkflowRunTabIdType;
 
-export const SidePanelWorkflowRunViewStepContent = () => {
+type WorkflowRunStepViewProps = {
+  tabListComponentInstanceId: string;
+};
+
+export const WorkflowRunStepView = ({
+  tabListComponentInstanceId,
+}: WorkflowRunStepViewProps) => {
   const { t } = useLingui();
   const flow = useFlowOrThrow();
   const workflowSelectedNode = useAtomComponentStateValue(
@@ -61,20 +63,9 @@ export const SidePanelWorkflowRunViewStepContent = () => {
 
   const workflowRun = useWorkflowRun({ workflowRunId });
 
-  const sidePanelPageComponentInstance = useComponentInstanceStateContext(
-    SidePanelPageComponentInstanceContext,
-  );
-  if (isNull(sidePanelPageComponentInstance)) {
-    throw new Error(
-      doNotTranslate(
-        'SidePanelPageComponentInstanceContext is not defined. This component should be used within SidePanelPageComponentInstanceContext.',
-      ),
-    );
-  }
-
   const activeTabId = useAtomComponentStateValue(
     activeTabIdComponentState,
-    sidePanelPageComponentInstance.instanceId,
+    tabListComponentInstanceId,
   );
 
   if (!isDefined(workflowRun) || !isDefined(workflowSelectedNode)) {
@@ -147,15 +138,13 @@ export const SidePanelWorkflowRunViewStepContent = () => {
             stepExecutionStatus={stepExecutionStatus}
           />
         ) : (
-          <TabListRoot
-            componentInstanceId={sidePanelPageComponentInstance.instanceId}
-          >
+          <TabListRoot componentInstanceId={tabListComponentInstanceId}>
             <StyledTabListContainer>
               <TabList
                 aria-label={t`Workflow step results`}
                 tabs={tabs}
                 behaveAsLinks={false}
-                componentInstanceId={sidePanelPageComponentInstance.instanceId}
+                componentInstanceId={tabListComponentInstanceId}
               />
             </StyledTabListContainer>
 

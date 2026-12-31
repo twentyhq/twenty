@@ -1,6 +1,6 @@
-import { SIDE_PANEL_FOCUS_ID } from '@/side-panel/constants/SidePanelFocusId';
-import { useHotkeysOnFocusedElement } from '@/ui/utilities/hotkey/hooks/useHotkeysOnFocusedElement';
-import { Key } from 'ts-key-enum';
+import { useIsWorkflowRunStepShownInPane } from '@/workflow/workflow-diagram/hooks/useIsWorkflowRunStepShownInPane';
+import { WorkflowStepCmdEnterInPaneShortcutEffect } from '@/workflow/workflow-steps/components/WorkflowStepCmdEnterInPaneShortcutEffect';
+import { WorkflowStepCmdEnterInSidePanelShortcutEffect } from '@/workflow/workflow-steps/components/WorkflowStepCmdEnterInSidePanelShortcutEffect';
 import { Button } from 'twenty-ui/primitives/input';
 
 export const WorkflowStepCmdEnterButton = ({
@@ -12,23 +12,25 @@ export const WorkflowStepCmdEnterButton = ({
   onClick: () => void;
   disabled?: boolean;
 }) => {
-  useHotkeysOnFocusedElement({
-    keys: [`${Key.Control}+${Key.Enter}`, `${Key.Meta}+${Key.Enter}`],
-    callback: () => onClick(),
-    focusId: SIDE_PANEL_FOCUS_ID,
-    dependencies: [onClick],
-  });
+  const isWorkflowRunStepShownInPane = useIsWorkflowRunStepShownInPane();
 
   return (
-    <Button
-      size="sm"
-      onClick={onClick}
-      disabled={disabled}
-      shortcut={['Mod', 'Enter']}
-      variant={disabled ? 'outline' : 'solid'}
-      color="accent"
-    >
-      {title}
-    </Button>
+    <>
+      {isWorkflowRunStepShownInPane ? (
+        <WorkflowStepCmdEnterInPaneShortcutEffect onCmdEnter={onClick} />
+      ) : (
+        <WorkflowStepCmdEnterInSidePanelShortcutEffect onCmdEnter={onClick} />
+      )}
+      <Button
+        size="sm"
+        onClick={onClick}
+        disabled={disabled}
+        shortcut={['Mod', 'Enter']}
+        variant={disabled ? 'outline' : 'solid'}
+        color="accent"
+      >
+        {title}
+      </Button>
+    </>
   );
 };
