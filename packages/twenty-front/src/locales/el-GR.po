@@ -30023,7 +30023,7 @@ msgstr "Αποστολή δοκιμαστικού email"
 #. js-lingui-id: uWY2W3
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Send the logic functions of apps that declare no outbound hosts, workflow code steps and HTTP requests through the egress proxy too. Their runs can then reach public hosts only."
-msgstr ""
+msgstr "Στείλτε επίσης μέσω του διακομιστή μεσολάβησης εξερχόμενης κίνησης τις συναρτήσεις λογικής των εφαρμογών που δεν δηλώνουν εξερχόμενους κεντρικούς υπολογιστές, τα βήματα κώδικα Workflows και τα αιτήματα HTTP. Οι εκτελέσεις τους μπορούν τότε να προσεγγίσουν μόνο δημόσιους κεντρικούς υπολογιστές."
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts

@@ -30023,7 +30023,7 @@ msgstr "שליחת הודעת בדיקה"
 #. js-lingui-id: uWY2W3
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Send the logic functions of apps that declare no outbound hosts, workflow code steps and HTTP requests through the egress proxy too. Their runs can then reach public hosts only."
-msgstr ""
+msgstr "שלח גם את פונקציות הלוגיקה של אפליקציות שאינן מצהירות על מארחים יוצאים, שלבי קוד של זרימת עבודה ובקשות HTTP דרך פרוקסי היציאה. ההרצות שלהן יכולות להגיע רק למארחים ציבוריים."
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts

@@ -30023,7 +30023,7 @@ msgstr "Ուղարկել փորձնական էլ․ նամակ"
 #. js-lingui-id: uWY2W3
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Send the logic functions of apps that declare no outbound hosts, workflow code steps and HTTP requests through the egress proxy too. Their runs can then reach public hosts only."
-msgstr ""
+msgstr "Ելքային հոսթեր չհայտարարող հավելվածների տրամաբանական ֆունկցիաները, workflow-ների կոդի քայլերը և HTTP հարցումները նույնպես ուղարկեք ելքային պրոքսիի միջոցով։ Այդ դեպքում դրանց գործարկումները կարող են հասնել միայն հանրային հոսթերի։"
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts

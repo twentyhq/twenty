@@ -30023,7 +30023,7 @@ msgstr "Stuur toets-e-pos"
 #. js-lingui-id: uWY2W3
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Send the logic functions of apps that declare no outbound hosts, workflow code steps and HTTP requests through the egress proxy too. Their runs can then reach public hosts only."
-msgstr ""
+msgstr "Stuur ook die logikafunksies van programme wat geen uitgaande gashere, werkvloeikodestappe en HTTP-versoeke verklaar nie, deur die uitgaande instaanbediener. Hul uitvoerings kan dan slegs openbare gashere bereik."
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts
