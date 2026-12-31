@@ -2,23 +2,33 @@ import crypto from 'crypto';
 
 import request from 'supertest';
 import { authorizeApp } from 'test/integration/graphql/suites/user-session/utils/authorize-app.util';
+import {
+  createCoreWorkflow,
+  deleteCoreWorkflows,
+} from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
 import { clearOAuthRateLimits } from 'test/integration/oauth/utils/clear-oauth-rate-limits.util';
+import { connectOAuthClient } from 'test/integration/oauth/utils/connect-oauth-client.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { base64UrlEncode } from 'twenty-shared/utils';
+import { type QueryRunner } from 'typeorm';
 
 import { type DeleteUnreachableOAuthApplicationsCommand } from 'src/database/commands/oauth-application-cleanup/delete-unreachable-oauth-applications.command';
 import { type MoveOAuthRegistrationsToStoreCardsCommand } from 'src/database/commands/oauth-application-cleanup/move-oauth-registrations-to-store-cards.command';
 import { MARKETPLACE_CONNECT_LISTING_UNIVERSAL_IDENTIFIERS } from 'src/engine/core-modules/application/application-marketplace/constants/marketplace-connect-listing-universal-identifiers.constant';
 import { type ClientIdMetadataDocumentService } from 'src/engine/core-modules/application/application-oauth/client-id-metadata-document/services/client-id-metadata-document.service';
-import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import {
+  SEED_APPLE_WORKSPACE_ID,
+  SEED_YCOMBINATOR_WORKSPACE_ID,
+} from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const CLAUDE_CLIENT_ID = 'https://claude.ai/oauth/mcp-oauth-client-metadata';
 const CLAUDE_CODE_CLIENT_ID =
   'https://claude.ai/oauth/claude-code-client-metadata';
 const PER_URL_CLIENT_IDS = [CLAUDE_CLIENT_ID, CLAUDE_CODE_CLIENT_ID];
 const REDIRECT_URI = 'https://example.com/callback';
+const WORKFLOW_NAME = 'OAuth application cleanup';
 const CLAUDE_CARD_IDENTIFIER =
   MARKETPLACE_CONNECT_LISTING_UNIVERSAL_IDENTIFIERS.CLAUDE;
 const AUTHORIZATION_TABLE_COMMAND_NAME =
@@ -285,6 +295,82 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
         workspaceId: new Set([SEED_APPLE_WORKSPACE_ID]),
       });
 
+    const runDeleteDuring = async (
+      change: (queryRunner: QueryRunner) => Promise<unknown>,
+    ) => {
+      const queryRunner = global.testDataSource.createQueryRunner();
+
+      await queryRunner.startTransaction();
+
+      try {
+        await change(queryRunner);
+
+        const deletion = runDelete();
+
+        await expectEventually(async () => {
+          const waitingQueries = await global.testDataSource.query(
+            `SELECT 1 FROM pg_stat_activity
+             WHERE datname = current_database() AND wait_event_type = 'Lock'
+               AND query LIKE '%applicationAuthorization%'`,
+          );
+
+          expect(waitingQueries).toHaveLength(1);
+        });
+        await queryRunner.commitTransaction();
+        await deletion;
+      } finally {
+        if (queryRunner.isTransactionActive) {
+          await queryRunner.rollbackTransaction();
+        }
+        await queryRunner.release();
+      }
+    };
+
+    const insertWorkflow = ({
+      applicationId,
+      workspaceId,
+      queryRunner,
+    }: {
+      applicationId: string;
+      workspaceId: string;
+      queryRunner?: QueryRunner;
+    }) =>
+      (queryRunner ?? global.testDataSource).query(
+        `INSERT INTO core."workflow" ("workspaceId", "universalIdentifier", "applicationId", name, "runAs")
+         SELECT id, gen_random_uuid(), "workspaceCustomApplicationId", $2, $3::jsonb
+         FROM core."workspace" WHERE id = $1`,
+        [
+          workspaceId,
+          WORKFLOW_NAME,
+          JSON.stringify({
+            authority: { type: 'application' },
+            limits: [{ type: 'application', applicationId }],
+          }),
+        ],
+      );
+
+    const insertConversationTrigger = async ({
+      applicationId,
+      workspaceId,
+    }: {
+      applicationId: string;
+      workspaceId: string;
+    }): Promise<string> => {
+      const [{ id }] = await global.testDataSource.query(
+        `INSERT INTO core."trigger"
+           ("workspaceId", "universalIdentifier", "applicationId", type, settings, "inboxThreadId", "targetSettings")
+         SELECT id, gen_random_uuid(), "workspaceCustomApplicationId", 'CRON', '{"pattern":"0 9 * * 1"}', gen_random_uuid(), $2::jsonb
+         FROM core."workspace" WHERE id = $1
+         RETURNING id`,
+        [
+          workspaceId,
+          JSON.stringify({ instructions: 'Follow up', applicationId }),
+        ],
+      );
+
+      return id;
+    };
+
     beforeAll(async () => {
       [{ createdAt: authorizationTableCreatedAt }] =
         await global.testDataSource.query(
@@ -298,6 +384,10 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
       await global.testDataSource.query(
         `UPDATE core."upgradeMigration" SET "createdAt" = $2::timestamptz WHERE name = $1 AND "workspaceId" IS NULL`,
         [AUTHORIZATION_TABLE_COMMAND_NAME, authorizationTableCreatedAt],
+      );
+      await global.testDataSource.query(
+        `DELETE FROM core."workflow" WHERE name = $1`,
+        [WORKFLOW_NAME],
       );
       await global.testDataSource.query(
         `DELETE FROM core."application" application
@@ -379,35 +469,106 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
 
       await age(applicationId);
 
-      const signIn = global.testDataSource.createQueryRunner();
-
-      await signIn.startTransaction();
-
-      try {
-        await signIn.query(
+      await runDeleteDuring((queryRunner) =>
+        queryRunner.query(
           `UPDATE core."applicationAuthorization" SET "lastUsedAt" = now() WHERE "applicationId" = $1`,
           [applicationId],
-        );
+        ),
+      );
 
-        const deletion = runDelete();
+      expect(await findRemainingIds([applicationId])).toEqual([applicationId]);
+    });
 
-        await expectEventually(async () => {
-          const waitingQueries = await global.testDataSource.query(
-            `SELECT 1 FROM pg_stat_activity
-             WHERE datname = current_database() AND wait_event_type = 'Lock'
-               AND query LIKE '%applicationAuthorization%'`,
-          );
+    it('keeps an application only while a workflow of its workspace runs through it', async () => {
+      await setAuthorizationTableAge('90 days');
 
-          expect(waitingQueries).toHaveLength(1);
-        });
-        await signIn.commitTransaction();
-        await deletion;
-      } finally {
-        if (signIn.isTransactionActive) {
-          await signIn.rollbackTransaction();
-        }
-        await signIn.release();
+      const author = await connectSelfRegisteredClient();
+      const unused = await connectSelfRegisteredClient();
+      const namedElsewhere = await connectSelfRegisteredClient();
+      const applicationIds = [author, unused, namedElsewhere].map(
+        ({ applicationId }) => applicationId,
+      );
+      const { coreWorkflowId } = await createCoreWorkflow({
+        name: WORKFLOW_NAME,
+        token: await connectOAuthClient({
+          clientId: author.clientId,
+          token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+        }),
+      });
+
+      await insertWorkflow({
+        applicationId: namedElsewhere.applicationId,
+        workspaceId: SEED_YCOMBINATOR_WORKSPACE_ID,
+      });
+
+      for (const applicationId of applicationIds) {
+        await age(applicationId);
       }
+
+      await runDelete();
+      expect(await findRemainingIds(applicationIds)).toEqual([
+        author.applicationId,
+      ]);
+
+      await deleteCoreWorkflows({ coreWorkflowIds: [coreWorkflowId] });
+      await runDelete();
+      expect(await findRemainingIds(applicationIds)).toEqual([]);
+    });
+
+    it('keeps an application only while a conversation trigger of its workspace runs through it', async () => {
+      await setAuthorizationTableAge('90 days');
+
+      const subscribed = await connectSelfRegisteredClient();
+      const subscribedElsewhere = await connectSelfRegisteredClient();
+      const applicationIds = [subscribed, subscribedElsewhere].map(
+        ({ applicationId }) => applicationId,
+      );
+      const triggerId = await insertConversationTrigger({
+        applicationId: subscribed.applicationId,
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+      });
+      const otherWorkspaceTriggerId = await insertConversationTrigger({
+        applicationId: subscribedElsewhere.applicationId,
+        workspaceId: SEED_YCOMBINATOR_WORKSPACE_ID,
+      });
+
+      try {
+        for (const applicationId of applicationIds) {
+          await age(applicationId);
+        }
+
+        await runDelete();
+        expect(await findRemainingIds(applicationIds)).toEqual([
+          subscribed.applicationId,
+        ]);
+      } finally {
+        await global.testDataSource.query(
+          `DELETE FROM core."trigger" WHERE id = ANY($1)`,
+          [[triggerId, otherWorkspaceTriggerId]],
+        );
+      }
+
+      await runDelete();
+      expect(await findRemainingIds(applicationIds)).toEqual([]);
+    });
+
+    it('keeps an application a workflow names while the command runs', async () => {
+      await setAuthorizationTableAge('90 days');
+
+      const { applicationId } = await connectSelfRegisteredClient();
+
+      await age(applicationId);
+      await runDeleteDuring(async (queryRunner) => {
+        await queryRunner.query(
+          `SELECT id FROM core."applicationAuthorization" WHERE "applicationId" = $1 FOR UPDATE`,
+          [applicationId],
+        );
+        await insertWorkflow({
+          applicationId,
+          workspaceId: SEED_APPLE_WORKSPACE_ID,
+          queryRunner,
+        });
+      });
 
       expect(await findRemainingIds([applicationId])).toEqual([applicationId]);
     });
