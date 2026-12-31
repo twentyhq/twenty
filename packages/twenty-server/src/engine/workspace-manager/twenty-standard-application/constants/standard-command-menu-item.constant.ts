@@ -1222,6 +1222,24 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     engineComponentKey: EngineComponentKey.SHARE_RECORD,
     hotKeys: null,
   },
+  changeRecordAvatar: {
+    universalIdentifier: 'b8bb4e06-0df9-4983-b89c-7f91572f1c4f',
+    label: i18nLabel(
+      msg({ message: `Change avatar`, context: 'commandMenuItem.label' }),
+    ),
+    icon: 'IconUserCircle',
+    isPinned: false,
+    position: 3.5,
+    shortLabel: null,
+    availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
+    conditionalAvailabilityExpression:
+      'numberOfSelectedRecords == 1 and not isSelectAll and not isLayoutCustomizationModeEnabled and objectPermissions.canUpdateObjectRecords and not includes(objectPermissions.uneditableFields, objectMetadataItem.imageIdentifierFieldMetadataId) and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)',
+    availabilityObjectMetadataUniversalIdentifier:
+      STANDARD_OBJECTS.inboxThread.universalIdentifier,
+    frontComponentUniversalIdentifier: null,
+    engineComponentKey: EngineComponentKey.CHANGE_RECORD_AVATAR,
+    hotKeys: null,
+  },
   replyToEmailThread: {
     universalIdentifier: '8f015cbd-c764-434e-a6c6-bb7581b4be44',
     label: i18nLabel(
