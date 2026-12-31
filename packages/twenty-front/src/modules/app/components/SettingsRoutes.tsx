@@ -1083,19 +1083,14 @@ const createSettingsRouteElements = ({
     <Route
       element={
         <SettingsProtectedRouteWrapper
-          settingsPermission={PermissionFlagType.NAVIGATION_UPDATE}
+          settingsPermission={[
+            PermissionFlagType.NAVIGATION_UPDATE,
+            PermissionFlagType.RECORD_LAYOUT_UPDATE,
+          ]}
         />
       }
     >
-      <Route
-        element={
-          <SettingsProtectedRouteWrapper
-            settingsPermission={PermissionFlagType.RECORD_LAYOUT_UPDATE}
-          />
-        }
-      >
-        <Route path={SettingsPath.Layout} element={<SettingsLayout />} />
-      </Route>
+      <Route path={SettingsPath.Layout} element={<SettingsLayout />} />
     </Route>
     <Route
       element={

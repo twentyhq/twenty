@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 const LazyNavigationMenuTabReorderEffect = lazy(() =>
@@ -10,11 +10,11 @@ const LazyNavigationMenuTabReorderEffect = lazy(() =>
 );
 
 export const MainNavigationDrawerTabReorder = () => {
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
 
-  if (!isLayoutCustomizationModeEnabled) {
+  if (!isNavigationCustomizationEnabled) {
     return null;
   }
 

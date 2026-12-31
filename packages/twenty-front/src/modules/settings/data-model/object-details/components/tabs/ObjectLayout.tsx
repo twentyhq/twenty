@@ -7,7 +7,6 @@ import { IconAddressBook, IconPencil, IconReload } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { useCanCustomizeLayout } from '@/layout-customization/hooks/useCanCustomizeLayout';
 import { useEnterLayoutCustomizationMode } from '@/layout-customization/hooks/useEnterLayoutCustomizationMode';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
@@ -50,7 +49,6 @@ export const ObjectLayout = ({ objectMetadataItem }: ObjectLayoutProps) => {
   const { t } = useLingui();
   const navigateApp = useNavigateApp();
   const { enterLayoutCustomizationMode } = useEnterLayoutCustomizationMode();
-  const canCustomizeLayout = useCanCustomizeLayout();
   const canUpdateRecordLayouts = useHasPermissionFlag(
     PermissionFlagType.RECORD_LAYOUT_UPDATE,
   );
@@ -71,7 +69,7 @@ export const ObjectLayout = ({ objectMetadataItem }: ObjectLayoutProps) => {
   const firstRecord = records[0];
 
   const handleCustomizeRecordPage = () => {
-    if (!canCustomizeLayout || !isDefined(firstRecord)) {
+    if (!canUpdateRecordLayouts || !isDefined(firstRecord)) {
       return;
     }
 
@@ -135,7 +133,9 @@ export const ObjectLayout = ({ objectMetadataItem }: ObjectLayoutProps) => {
                     size="sm"
                     startIcon={<IconPencil />}
                     onClick={handleCustomizeRecordPage}
-                    disabled={!canCustomizeLayout || !isDefined(firstRecord)}
+                    disabled={
+                      !canUpdateRecordLayouts || !isDefined(firstRecord)
+                    }
                     variant="solid"
                     color="accent"
                   >{t`Customize`}</Button>

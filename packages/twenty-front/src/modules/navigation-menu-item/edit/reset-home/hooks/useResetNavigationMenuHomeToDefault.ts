@@ -7,7 +7,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
 import { objectColorsDraftState } from '@/layout-customization/states/objectColorsDraftState';
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { isLayoutCustomizationSavingState } from '@/layout-customization/states/isLayoutCustomizationSavingState';
 import { useMetadataErrorHandler } from '@/metadata-error-handler/hooks/useMetadataErrorHandler';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
@@ -48,7 +48,7 @@ export const useResetNavigationMenuHomeToDefault = () => {
       ]);
       applyChanges();
 
-      if (!store.get(isLayoutCustomizationModeEnabledState.atom)) {
+      if (!store.get(isNavigationCustomizationEnabledSelector.atom)) {
         return;
       }
 
@@ -85,7 +85,7 @@ export const useResetNavigationMenuHomeToDefault = () => {
       );
 
       const stopFollowingEditModeExit = store.sub(
-        isLayoutCustomizationModeEnabledState.atom,
+        isNavigationCustomizationEnabledSelector.atom,
         stopFollowingStore,
       );
     } catch (error) {

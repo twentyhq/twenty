@@ -8,9 +8,11 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { Provider as JotaiProvider } from 'jotai';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { ContextStoreDecorator } from '~/testing/decorators/ContextStoreDecorator';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
+import { mockedUserData } from '~/testing/mock-data/users';
 
 const meta: Meta<typeof CommandMenuItemEditButton> = {
   title: 'Modules/CommandMenu/CommandMenuItemEditButton',
@@ -32,6 +34,12 @@ const meta: Meta<typeof CommandMenuItemEditButton> = {
     ObjectMetadataItemsDecorator,
     MemoryRouterDecorator,
   ],
+  parameters: {
+    currentUserWorkspace: {
+      ...mockedUserData.currentUserWorkspace,
+      permissionFlags: [PermissionFlagType.NAVIGATION_UPDATE],
+    },
+  },
 };
 
 export default meta;
