@@ -5929,7 +5929,7 @@ msgstr "BCC"
 #. js-lingui-id: DoYRAs
 #: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
 msgid "Before emailing a customer. Leave empty to let the agent decide."
-msgstr ""
+msgstr "Voordat jy 'n kliënt e-pos. Laat leeg sodat die agent kan besluit."
 
 #. js-lingui-id: 0RN/5C
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
@@ -17190,7 +17190,7 @@ msgstr "Menslike Invoer"
 #. js-lingui-id: O4Vcwk
 #: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
 msgid "Human review"
-msgstr ""
+msgstr "Menslike hersiening"
 
 #. js-lingui-id: mkWad2
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -22731,7 +22731,7 @@ msgstr "Geen objekte gevind nie"
 #. js-lingui-id: Y9ukrA
 #: src/modules/object-core/agents/components/CoreAgentReviewerSelect.tsx
 msgid "No one, the agent never asks"
-msgstr ""
+msgstr "Niemand nie, die agent vra nooit"
 
 #. js-lingui-id: XIpopT
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartAggregateOperationSelectionDropdownContent.tsx
@@ -28075,12 +28075,12 @@ msgstr "Hersien deur Twenty"
 #. js-lingui-id: Ipfhs6
 #: src/modules/object-core/agents/components/CoreAgentReviewerSelect.tsx
 msgid "Reviewer"
-msgstr ""
+msgstr "Hersiener"
 
 #. js-lingui-id: U1uGfC
 #: src/modules/object-core/agents/components/CoreAgentReviewerSelect.tsx
 msgid "Reviewer not available"
-msgstr ""
+msgstr "Hersiener nie beskikbaar nie"
 
 #. js-lingui-id: GXsAby
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantRowDropdownMenu.tsx
@@ -36657,12 +36657,12 @@ msgstr "Wagende Kinders"
 #. js-lingui-id: UfzKo2
 #: src/modules/object-core/agents/utils/getCoreAgentRunWaitingLabel.ts
 msgid "Waiting for {channelName}"
-msgstr ""
+msgstr "Wag vir {channelName}"
 
 #. js-lingui-id: dbeEf9
 #: src/modules/object-core/agents/utils/getCoreAgentRunWaitingLabel.ts
 msgid "Waiting for {memberName}"
-msgstr ""
+msgstr "Wag vir {memberName}"
 
 #. js-lingui-id: 7YxIQV
 #: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
@@ -36687,7 +36687,7 @@ msgstr "Wag op toestemming"
 #. js-lingui-id: N6oHir
 #: src/modules/object-core/agents/utils/getCoreAgentRunWaitingLabel.ts
 msgid "Waiting for you"
-msgstr ""
+msgstr "Wag vir jou"
 
 #. js-lingui-id: oEVtpW
 #: src/modules/ai-chat/messages/components/AiChatMessageWaitingStatus.tsx
@@ -37264,7 +37264,7 @@ msgstr "Wanneer die waarde van hierdie formule bereken word"
 #. js-lingui-id: 2RWuMa
 #: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
 msgid "When to ask"
-msgstr ""
+msgstr "Wanneer om te vra"
 
 #. js-lingui-id: kKHjOh
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -37330,7 +37330,7 @@ msgstr "Wie wat kan sien en doen."
 #. js-lingui-id: h49Gbc
 #: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
 msgid "Who can the agent ask in the inbox when it runs on its own?"
-msgstr ""
+msgstr "Wie kan die agent in die inkassie vra wanneer dit op sy eie loop?"
 
 #. js-lingui-id: 9y+sLE
 #: src/modules/workflow/workflow-variables/utils/getWorkflowVariableSpecialItems.ts
