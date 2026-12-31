@@ -10260,11 +10260,6 @@ msgstr "İş akışlarını yönet"
 msgid "Manage your apps in settings."
 msgstr "Uygulamalarınızı ayarlardan yönetin."
 
-#. js-lingui-id: Ff72+G
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "Managing applications is required."
-msgstr "Uygulamaları yönetme izni gereklidir."
-
 #. js-lingui-id: paJTob
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -21780,6 +21775,11 @@ msgstr "Satın aldığınız krediler eklenemedi. Lütfen destek ekibiyle ileti�
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Your records are in, organized around how you work."
 msgstr "Kayıtlarınız eklendi ve çalışma şeklinize göre düzenlendi."
+
+#. js-lingui-id: Ej8rkE
+#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+msgid "Your role cannot create components."
+msgstr ""
 
 #. js-lingui-id: vAscP2
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
