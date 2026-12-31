@@ -9,6 +9,8 @@ import {
   widgetConfigurationSchema,
   widgetTypeSchema,
 } from 'src/engine/metadata-modules/page-layout/tools/schemas/widget.schema';
+import { PageLayoutAccessService } from 'src/engine/metadata-modules/page-layout-access/services/page-layout-access.service';
+import { getWidgetViewReferences } from 'src/engine/metadata-modules/page-layout-access/utils/get-widget-view-references.util';
 import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service';
 import { RecordPositionService } from 'src/engine/core-modules/record-position/services/record-position.service';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -127,6 +129,7 @@ export class CreateCompleteDashboardTool extends BaseTool<
     private readonly pageLayoutWidgetService: PageLayoutWidgetService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly recordPositionService: RecordPositionService,
+    private readonly pageLayoutAccessService: PageLayoutAccessService,
   ) {
     super();
   }
@@ -149,6 +152,13 @@ export class CreateCompleteDashboardTool extends BaseTool<
     try {
       const tabTitle = parameters.tabTitle ?? 'Main';
       const widgets = parameters.widgets ?? [];
+
+      await this.pageLayoutAccessService.assertCanUseViewsOrThrow({
+        workspaceId: context.workspaceId,
+        viewReferences: getWidgetViewReferences(widgets),
+        authContext: context.authContext,
+      });
+
       const identifierMaps =
         widgets.length > 0
           ? await this.pageLayoutToolService.computePageLayoutIdentifierMaps(
