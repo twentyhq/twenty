@@ -298,7 +298,15 @@ export class FrontComponentResolver {
   async createFrontComponent(
     @Args('input') input: CreateFrontComponentInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<FrontComponentDTO> {
+    await this.applicationAccessService.assertApplicationsAreReachableOrThrow({
+      applicationIds: [workspace.workspaceCustomApplicationId],
+      authContext,
+      callingApplication: undefined,
+      operation: 'read',
+    });
+
     const flatFrontComponent = await this.frontComponentService.createOne({
       input,
       workspaceId: workspace.id,

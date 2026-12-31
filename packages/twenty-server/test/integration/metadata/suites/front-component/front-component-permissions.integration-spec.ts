@@ -1,3 +1,4 @@
+import { createFrontComponent } from 'test/integration/metadata/suites/front-component/utils/create-front-component.util';
 import { deleteFrontComponent } from 'test/integration/metadata/suites/front-component/utils/delete-front-component.util';
 import { findFrontComponent } from 'test/integration/metadata/suites/front-component/utils/find-front-component.util';
 import { findFrontComponents } from 'test/integration/metadata/suites/front-component/utils/find-front-components.util';
@@ -132,6 +133,27 @@ describe('Front component permissions', () => {
 
     const { errors } = await deleteFrontComponent({
       input: { id: frontComponent.id },
+      token,
+      expectToFail: true,
+    });
+
+    expect(errors?.[0]?.extensions?.code).toBe(ErrorCode.FORBIDDEN);
+  });
+
+  it('should refuse to create a component when the role cannot access the workspace application', async () => {
+    await giveJonyARole({
+      permissionFlagKeys: [ItemPermissionFlag.FRONT_COMPONENT_CREATE],
+      canAccessAllApplications: false,
+    });
+
+    const { errors } = await createFrontComponent({
+      input: {
+        name: 'Unreachable component',
+        componentName: 'UnreachableComponent',
+        sourceComponentPath: 'src/front-components/unreachable.tsx',
+        builtComponentPath: 'src/front-components/unreachable.mjs',
+        builtComponentChecksum: 'checksum',
+      },
       token,
       expectToFail: true,
     });
