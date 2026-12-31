@@ -4,6 +4,7 @@ import { ApplicationLookupModule } from 'src/engine/core-modules/application/app
 import { ApplicationRegistrationLookupModule } from 'src/engine/core-modules/application/application-registration/application-registration-lookup/application-registration-lookup.module';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { AiAgentModule } from 'src/engine/metadata-modules/ai/ai-agent/ai-agent.module';
+import { EventTriggerAccessModule } from 'src/engine/metadata-modules/event-metadata/event-trigger-access.module';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
 import { ConversationTriggerModule } from 'src/engine/metadata-modules/trigger/conversation-trigger.module';
 import { TriggerTargetAccessService } from 'src/engine/metadata-modules/trigger/services/trigger-target-access.service';
@@ -21,6 +22,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     ApplicationModule,
     ApplicationRegistrationLookupModule,
     ConversationTriggerModule,
+    EventTriggerAccessModule,
     ItemAccessModule,
     PermissionsModule,
     WorkspaceCacheModule,

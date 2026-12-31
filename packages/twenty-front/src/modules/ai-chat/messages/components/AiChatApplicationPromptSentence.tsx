@@ -21,7 +21,7 @@ export const AiChatApplicationPromptSentence = ({
     case 'APP_EVENT': {
       const { eventName } = triggerDetails;
 
-      return <Trans>Started by the {eventName} app event</Trans>;
+      return <Trans>Started by the {eventName} event</Trans>;
     }
     case 'DATABASE_EVENT':
       return (
