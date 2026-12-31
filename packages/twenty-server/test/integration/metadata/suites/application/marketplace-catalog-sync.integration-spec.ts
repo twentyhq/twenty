@@ -35,7 +35,7 @@ const MARKETPLACE_QUERY = `
       description
       author
       sourcePackage
-      category
+      categories
       logoUrl
       isListed
     }
@@ -251,7 +251,7 @@ describe('Marketplace Catalog Sync (integration)', () => {
 
       expect(curatedApp).toBeDefined();
       expect(curatedApp.name).toBe('Data Enrichment');
-      expect(curatedApp.category).toBe('Data');
+      expect(curatedApp.categories).toEqual(['Data & enrichment']);
     });
 
     it('should not list apps whose required server version the server does not satisfy', async () => {

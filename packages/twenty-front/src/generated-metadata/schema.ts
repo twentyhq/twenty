@@ -3757,6 +3757,8 @@ export type MarkAppChannelThreadAsReadInput = {
 export type MarketplaceApp = {
   __typename?: 'MarketplaceApp';
   author: Scalars['String']['output'];
+  categories: Array<Scalars['String']['output']>;
+  /** @deprecated Use categories instead */
   category: Scalars['String']['output'];
   connectUrl?: Maybe<Scalars['String']['output']>;
   description: Scalars['String']['output'];
@@ -3774,6 +3776,8 @@ export type MarketplaceAppDetail = {
   author?: Maybe<Scalars['String']['output']>;
   billingPrices: Array<ApplicationBillingPrice>;
   billsCredits: Scalars['Boolean']['output'];
+  categories: Array<Scalars['String']['output']>;
+  /** @deprecated Use categories instead */
   category?: Maybe<Scalars['String']['output']>;
   connectUrl?: Maybe<Scalars['String']['output']>;
   content?: Maybe<ApplicationContent>;
