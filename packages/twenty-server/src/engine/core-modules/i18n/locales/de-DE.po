@@ -4883,17 +4883,35 @@ msgstr "Kampagne erstellen"
 msgid "Create File Upload"
 msgstr "Datei-Upload erstellen"
 
+#. js-lingui-id: Al0FB2
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create front components"
+msgstr ""
+
 #. js-lingui-id: 9mkKqT
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create functions"
 msgstr "Funktionen erstellen"
 
+#. js-lingui-id: H5C2R6
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create pages"
+msgstr ""
+
 #. js-lingui-id: XpC2Gp
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create private agents"
 msgstr "Private Agenten erstellen"
+
+#. js-lingui-id: TUyCsy
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create private pages"
+msgstr ""
 
 #. js-lingui-id: b0Usph
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -5230,6 +5248,18 @@ msgstr "Kunde"
 msgctxt "permissionFlag.description"
 msgid "Customize page layouts and UI structure"
 msgstr "Seitenlayouts und UI-Struktur anpassen"
+
+#. js-lingui-id: HBkbxM
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Customize record pages and forms"
+msgstr ""
+
+#. js-lingui-id: Y2zSwp
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Customize the workspace navigation"
+msgstr ""
 
 #. js-lingui-id: gmoxtb
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5681,11 +5711,23 @@ msgctxt "permissionFlag.label"
 msgid "Delete agents"
 msgstr "Agenten löschen"
 
+#. js-lingui-id: cciNOB
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete front components"
+msgstr ""
+
 #. js-lingui-id: GncdyH
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete functions"
 msgstr "Funktionen löschen"
+
+#. js-lingui-id: 8r1vR4
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete pages"
+msgstr ""
 
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
@@ -6106,6 +6148,12 @@ msgctxt "permissionFlag.description"
 msgid "Edit data structure and fields"
 msgstr "Datenstruktur und Felder bearbeiten"
 
+#. js-lingui-id: 9T6C5F
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit front components"
+msgstr ""
+
 #. js-lingui-id: RiarkX
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
@@ -6129,6 +6177,12 @@ msgstr "Layout bearbeiten"
 msgctxt "permissionFlag.description"
 msgid "Edit own profile information"
 msgstr "Eigene Profilinformationen bearbeiten"
+
+#. js-lingui-id: DhGezF
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit pages"
+msgstr ""
 
 #. js-lingui-id: YIPW8n
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -14795,6 +14849,12 @@ msgctxt "permissionFlag.label"
 msgid "See functions"
 msgstr "Funktionen anzeigen"
 
+#. js-lingui-id: J9U03L
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See pages"
+msgstr ""
+
 #. js-lingui-id: VGVS7x
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -16293,11 +16353,6 @@ msgstr "Die Produktionsabhängigkeiten der Anwendung sind zu groß, um installie
 #: src/engine/core-modules/application/application-install/application-iframe-media-permission.service.ts
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "Die von der Anwendung angeforderten Berechtigungen haben sich geändert. Überprüfen Sie sie erneut, bevor Sie zustimmen."
-
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "Die in diesem Arbeitsbereich installierten Anwendungen stimmen nicht mit den im Code deklarierten überein. Rufen Sie die neueste Version ab, installieren Sie die fehlenden Anwendungen oder löschen Sie die Dateien derjenigen, die Sie nicht mehr verwenden."
 
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts

@@ -21,6 +21,7 @@ import { MARKETPLACE_CONNECT_LISTINGS } from 'src/engine/core-modules/applicatio
 import { findMarketplaceConnectListing } from 'src/engine/core-modules/application/application-marketplace/utils/find-marketplace-connect-listing.util';
 import { toMarketplaceConnectListingAppDetailDTO } from 'src/engine/core-modules/application/application-marketplace/utils/to-marketplace-connect-listing-app-detail-dto.util';
 import { toMarketplaceConnectListingAppDTO } from 'src/engine/core-modules/application/application-marketplace/utils/to-marketplace-connect-listing-app-dto.util';
+import { resolveMarketplaceApplicationCategories } from 'src/engine/core-modules/application/application-marketplace/utils/resolve-marketplace-application-categories.util';
 import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
 import { MarketplaceAppDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app.dto';
 import { MarketplaceAppDetailDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app-detail.dto';
@@ -205,6 +206,12 @@ export class MarketplaceQueryService {
         registration.universalIdentifier,
       );
 
+    const categories = resolveMarketplaceApplicationCategories({
+      universalIdentifier: registration.universalIdentifier,
+      category: registration.category,
+      manifestApplication: manifest?.application,
+    });
+
     return {
       id: registration.id,
       universalIdentifier: registration.universalIdentifier,
@@ -221,10 +228,8 @@ export class MarketplaceQueryService {
         getApplicationAuthorDisplayName(
           registration.author ?? registration.manifest?.application?.author,
         ) ?? undefined,
-      category:
-        registration.category ??
-        registration.manifest?.application?.category ??
-        undefined,
+      category: categories[0],
+      categories,
       logoUrl:
         this.applicationRegistrationAssetUrlService.buildLogoUrl(
           registration,

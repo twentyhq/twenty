@@ -20,6 +20,7 @@ export const CORE_ENTITY_CACHE_KEYS: Record<CoreEntityCacheKeyName, string> = {
   user: 'user',
   userWorkspaceEntity: 'user-workspace',
   signingKeyPublicKey: 'signing-key-public-key',
-  marketplaceCatalog: 'marketplace-catalog',
+  // Renamed when cached cards gained `categories`, so older entries are not read
+  marketplaceCatalog: 'marketplace-catalog-v2',
   applicationAuthorization: 'application-authorization',
 };

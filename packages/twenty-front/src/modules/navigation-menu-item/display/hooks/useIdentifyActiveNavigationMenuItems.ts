@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { matchRoutes, useLocation } from 'react-router-dom';
+import { matchRoutes } from 'react-router-dom';
 import {
   AppPath,
   FeatureFlagKey,
@@ -22,8 +22,7 @@ import { useNavigationMenuBuiltInSectionAvailability } from '@/navigation-menu-i
 import { getObjectMetadataForNavigationMenuItem } from '@/navigation-menu-item/display/object/utils/getObjectMetadataForNavigationMenuItem';
 import { getNavigationMenuItemComputedLink } from '@/navigation-menu-item/display/utils/getNavigationMenuItemComputedLink';
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
-import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
-import { getPaneLocation } from '@/pane-page/utils/getPaneLocation';
+import { useFocusedPaneLocation } from '@/pane-page/hooks/useFocusedPaneLocation';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { SINGLE_VIEW_SEARCH_PARAMETER } from '@/views/single-view/constants/SingleViewSearchParameter';
@@ -47,12 +46,7 @@ export const useIdentifyActiveNavigationMenuItems = (): {
   const { activeObjectMetadataItems, objectMetadataItems } =
     useFilteredObjectMetadataItems();
 
-  const location = useLocation();
-  const focusedPanePosition = useAtomStateValue(focusedPanePositionState);
-  const focusedPaneLocation = getPaneLocation({
-    location,
-    panePosition: focusedPanePosition,
-  });
+  const focusedPaneLocation = useFocusedPaneLocation();
   const routeObjects = useWorkspaceRouteObjects();
   const {
     objectNamePlural: currentObjectNamePlural,

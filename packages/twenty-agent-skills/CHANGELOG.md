@@ -10,6 +10,7 @@ Entries reference the canonical skills (`create-app`, `develop-app`, `manage-app
 
 ### Changed
 
+- `publish-app`: `defineApplication()` now takes `categories`, one or two marketplace sections. `category` is deprecated and still works.
 - `develop-app`: a logic function now declares what starts it in `triggers`, like an agent. The settings per kind of trigger are deprecated and still work.
 - `develop-app`: documented `conditionalAvailability` on manual workflow triggers created through the core API, for showing the button only on some records.
 - `develop-app`: the Unipile example for reconnecting a custom connection now uses Hosted Auth v2 (`account_id` on `POST /v2/auth/link`) instead of the v1 `reconnect_account`.

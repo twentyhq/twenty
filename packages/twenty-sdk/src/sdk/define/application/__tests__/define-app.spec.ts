@@ -88,23 +88,46 @@ describe('defineApplication', () => {
     expect(warnings[0]).toMatch(/defineApplicationRole/);
   });
 
-  it('should warn when category is not a known ApplicationCategory', () => {
+  it('should accept up to two known categories', () => {
     const result = defineApplication({
       universalIdentifier: 'a9faf5f8-cf7e-4f24-9d37-fd523c30febe',
       displayName: 'My App',
       description: 'My app description',
-      category: 'NotARealCategory',
+      categories: ['Messaging channels', 'Talk to Twenty'],
     });
 
-    const warnings = result.warnings ?? [];
-
     expect(result.success).toBe(true);
-    expect(
-      warnings.some((warning) => warning.includes('NotARealCategory')),
-    ).toBe(true);
+    expect(result.warnings ?? []).toEqual([]);
   });
 
-  it('should not warn when category is a known ApplicationCategory', () => {
+  it('should reject more than two categories', () => {
+    const result = defineApplication({
+      universalIdentifier: 'a9faf5f8-cf7e-4f24-9d37-fd523c30febe',
+      displayName: 'My App',
+      description: 'My app description',
+      categories: ['Messaging channels', 'Talk to Twenty', 'Productivity'],
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.errors).toEqual([
+      'An application can declare up to 2 categories',
+    ]);
+  });
+
+  it('should reject an unknown category', () => {
+    const result = defineApplication({
+      universalIdentifier: 'a9faf5f8-cf7e-4f24-9d37-fd523c30febe',
+      displayName: 'My App',
+      description: 'My app description',
+      // @ts-expect-error an app written in JavaScript can declare any string
+      categories: ['NotARealCategory'],
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.errors[0]).toContain('NotARealCategory');
+  });
+
+  it('should warn that category is deprecated', () => {
     const result = defineApplication({
       universalIdentifier: 'a9faf5f8-cf7e-4f24-9d37-fd523c30febe',
       displayName: 'My App',
@@ -112,7 +135,10 @@ describe('defineApplication', () => {
       category: 'Data',
     });
 
-    expect(result.warnings ?? []).toEqual([]);
+    expect(result.success).toBe(true);
+    expect(result.warnings).toEqual([
+      '`category` on defineApplication() is deprecated. Use `categories` instead.',
+    ]);
   });
 
   it('should warn when a server variable is both required and deprecated', () => {

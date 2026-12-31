@@ -3,7 +3,7 @@ import {
   type BillingProductKey,
 } from '~/generated-metadata/graphql';
 
-import { findBaseProductSubscriptionItem } from '@/settings/billing/utils/findBaseProductSubscriptionItem';
+import { findFullSeatSubscriptionItem } from '@/settings/billing/utils/findFullSeatSubscriptionItem';
 
 type SubscriptionWithPlan = {
   billingSubscriptionItems?:
@@ -22,5 +22,5 @@ type SubscriptionWithPlan = {
 export const getSubscriptionPlanKey = (
   billingSubscription: SubscriptionWithPlan | null | undefined,
 ): BillingPlanKey | undefined =>
-  findBaseProductSubscriptionItem(billingSubscription?.billingSubscriptionItems)
+  findFullSeatSubscriptionItem(billingSubscription?.billingSubscriptionItems)
     ?.billingProduct.metadata.planKey ?? undefined;

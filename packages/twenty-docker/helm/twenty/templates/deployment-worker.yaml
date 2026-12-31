@@ -62,10 +62,27 @@ spec:
                 sleep 2
               done
               echo "Database socket is ready!"
+        {{- $img := include "twenty.worker.image" . }}
+        {{- $image := printf "%s:%s" (include "twenty.image.repository" $img) (include "twenty.image.tag" $img) }}
+        {{- $serverImg := include "twenty.server.image" . }}
+        {{- $serverImage := printf "%s:%s" (include "twenty.image.repository" $serverImg) (include "twenty.image.tag" $serverImg) }}
+        {{- if and .Values.server.enabled (eq $image $serverImage) }}
+        # A server answers only once its migrations are done; a worker started earlier caches rows without the new columns
+        - name: wait-for-server
+          image: {{ $image }}
+          imagePullPolicy: {{ include "twenty.image.pullPolicy" $img }}
+          command:
+            - sh
+            - -c
+            - |
+              until curl -fsk --max-time 5 "{http,https}://{{ include "twenty.fullname" . }}-server:{{ .Values.server.service.port | default 3000 }}/client-config" | grep -qF "${APP_VERSION:+\"appVersion\":\"$APP_VERSION\"}"; do
+                echo "Waiting for a server on release ${APP_VERSION}. If the server runs another release, redeploy it with this image."
+                sleep 5
+              done
+        {{- end }}
       containers:
         - name: worker
-          {{- $img := include "twenty.worker.image" . }}
-          image: {{ include "twenty.image.repository" $img }}:{{ include "twenty.image.tag" $img }}
+          image: {{ $image }}
           imagePullPolicy: {{ include "twenty.image.pullPolicy" $img }}
           command:
 {{- toYaml .Values.worker.command | nindent 12 }}

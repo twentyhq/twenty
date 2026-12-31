@@ -11,7 +11,7 @@ export const MARKETPLACE_APP_DETAIL_FRAGMENT = gql`
     isListed
     description
     author
-    category
+    categories
     logoUrl
     websiteUrl
     connectUrl
