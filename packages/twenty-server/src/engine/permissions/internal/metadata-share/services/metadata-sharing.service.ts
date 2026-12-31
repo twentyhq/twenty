@@ -17,6 +17,7 @@ import { ALL_MANY_TO_ONE_METADATA_RELATIONS } from 'src/engine/metadata-modules/
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { getRolePermissionFlagItemUniversalIdentifier } from 'src/engine/metadata-modules/role-permission-flag/utils/get-role-permission-flag-item-universal-identifier.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { type FlatPageLayout } from 'src/engine/metadata-modules/flat-page-layout/types/flat-page-layout.type';
 import { type FlatRolePermissionFlag } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
@@ -43,7 +44,11 @@ import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 import { type UniversalFlatRolePermissionFlag } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role-permission-flag.type';
 
-type FlatShareableMetadata = FlatWorkflow | FlatAgent | FlatView;
+type FlatShareableMetadata =
+  | FlatWorkflow
+  | FlatAgent
+  | FlatView
+  | FlatPageLayout;
 
 type MetadataSharingArgs = {
   metadata: ShareableMetadataInput;
@@ -353,6 +358,7 @@ export class MetadataSharingService {
           inboxChannelUniversalIdentifier: null,
           agentUniversalIdentifier: null,
           viewUniversalIdentifier: null,
+          pageLayoutUniversalIdentifier: null,
           [itemUniversalForeignKey]: flatMetadata.universalIdentifier,
           createdAt: now,
           updatedAt: now,

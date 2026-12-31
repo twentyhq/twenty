@@ -1344,6 +1344,7 @@ type BillingProduct {
 enum BillingProductKey {
   APPLICATION
   BASE_PRODUCT
+  FULL_SEAT
   RESOURCE_CREDIT
 }
 
@@ -2086,6 +2087,7 @@ input CreateOneObjectInput {
 }
 
 input CreatePageLayoutInput {
+  isPrivate: Boolean
   name: String!
   objectMetadataId: UUID
   type: PageLayoutType = RECORD_PAGE
@@ -3568,7 +3570,8 @@ input MarkAppChannelThreadAsReadInput {
 
 type MarketplaceApp {
   author: String!
-  category: String!
+  categories: [String!]!
+  category: String! @deprecated(reason: "Use categories instead")
   connectUrl: String
   description: String!
   hasMcpServers: Boolean!
@@ -3584,7 +3587,8 @@ type MarketplaceAppDetail {
   author: String
   billingPrices: [ApplicationBillingPrice!]!
   billsCredits: Boolean!
-  category: String
+  categories: [String!]!
+  category: String @deprecated(reason: "Use categories instead")
   connectUrl: String
   content: ApplicationContent
   defaultRole: RoleManifest
@@ -4583,11 +4587,13 @@ type PageInfo {
 type PageLayout {
   applicationId: UUID!
   createdAt: DateTime!
+  createdByUserWorkspaceId: UUID
   defaultTabToFocusOnMobileAndSidePanelId: UUID
   deletedAt: DateTime
   filters: [PageLayoutFilter!]!
   id: UUID!
   isFirstTabPinned: Boolean!
+  isPrivate: Boolean!
   isSystemSideEffect: Boolean!
   name: String!
   objectMetadataId: UUID
@@ -4764,6 +4770,9 @@ enum PermissionFlagType {
   DATA_MODEL
   DOWNLOAD_FILE
   EXPORT_CSV
+  FRONT_COMPONENT_CREATE
+  FRONT_COMPONENT_DELETE
+  FRONT_COMPONENT_UPDATE
   HTTP_REQUEST_TOOL
   IMPERSONATE
   IMPORT_CSV
@@ -4775,8 +4784,15 @@ enum PermissionFlagType {
   LOGIC_FUNCTION_RUN
   LOGIC_FUNCTION_UPDATE
   MARKETPLACE_APPS
+  NAVIGATION_UPDATE
+  PAGE_CREATE
+  PAGE_CREATE_PRIVATE
+  PAGE_DELETE
+  PAGE_READ
+  PAGE_UPDATE
   PROFILE_INFORMATION
   READ_PRIVATE_CHANNELS
+  RECORD_LAYOUT_UPDATE
   ROLES
   SECURITY
   SEND_EMAIL_TOOL
@@ -5767,6 +5783,7 @@ input ShareableMetadataInput {
 
 enum ShareableMetadataName {
   AGENT
+  PAGE_LAYOUT
   VIEW
   WORKFLOW
 }
@@ -6416,6 +6433,7 @@ input UpdatePageLayoutFilterInput {
 }
 
 input UpdatePageLayoutInput {
+  isPrivate: Boolean
   name: String
   objectMetadataId: UUID
   type: PageLayoutType

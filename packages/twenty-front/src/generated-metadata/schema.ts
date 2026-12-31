@@ -1443,6 +1443,7 @@ export type BillingProduct = {
 export enum BillingProductKey {
   APPLICATION = 'APPLICATION',
   BASE_PRODUCT = 'BASE_PRODUCT',
+  FULL_SEAT = 'FULL_SEAT',
   RESOURCE_CREDIT = 'RESOURCE_CREDIT'
 }
 
@@ -2224,6 +2225,7 @@ export type CreateOneObjectInput = {
 };
 
 export type CreatePageLayoutInput = {
+  isPrivate?: InputMaybe<Scalars['Boolean']['input']>;
   name: Scalars['String']['input'];
   objectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   type?: InputMaybe<PageLayoutType>;
@@ -3756,6 +3758,8 @@ export type MarkAppChannelThreadAsReadInput = {
 export type MarketplaceApp = {
   __typename?: 'MarketplaceApp';
   author: Scalars['String']['output'];
+  categories: Array<Scalars['String']['output']>;
+  /** @deprecated Use categories instead */
   category: Scalars['String']['output'];
   connectUrl?: Maybe<Scalars['String']['output']>;
   description: Scalars['String']['output'];
@@ -3773,6 +3777,8 @@ export type MarketplaceAppDetail = {
   author?: Maybe<Scalars['String']['output']>;
   billingPrices: Array<ApplicationBillingPrice>;
   billsCredits: Scalars['Boolean']['output'];
+  categories: Array<Scalars['String']['output']>;
+  /** @deprecated Use categories instead */
   category?: Maybe<Scalars['String']['output']>;
   connectUrl?: Maybe<Scalars['String']['output']>;
   content?: Maybe<ApplicationContent>;
@@ -6530,11 +6536,13 @@ export type PageLayout = {
   __typename?: 'PageLayout';
   applicationId: Scalars['UUID']['output'];
   createdAt: Scalars['DateTime']['output'];
+  createdByUserWorkspaceId?: Maybe<Scalars['UUID']['output']>;
   defaultTabToFocusOnMobileAndSidePanelId?: Maybe<Scalars['UUID']['output']>;
   deletedAt?: Maybe<Scalars['DateTime']['output']>;
   filters: Array<PageLayoutFilter>;
   id: Scalars['UUID']['output'];
   isFirstTabPinned: Scalars['Boolean']['output'];
+  isPrivate: Scalars['Boolean']['output'];
   isSystemSideEffect: Scalars['Boolean']['output'];
   name: Scalars['String']['output'];
   objectMetadataId?: Maybe<Scalars['UUID']['output']>;
@@ -6727,6 +6735,9 @@ export enum PermissionFlagType {
   DATA_MODEL = 'DATA_MODEL',
   DOWNLOAD_FILE = 'DOWNLOAD_FILE',
   EXPORT_CSV = 'EXPORT_CSV',
+  FRONT_COMPONENT_CREATE = 'FRONT_COMPONENT_CREATE',
+  FRONT_COMPONENT_DELETE = 'FRONT_COMPONENT_DELETE',
+  FRONT_COMPONENT_UPDATE = 'FRONT_COMPONENT_UPDATE',
   HTTP_REQUEST_TOOL = 'HTTP_REQUEST_TOOL',
   IMPERSONATE = 'IMPERSONATE',
   IMPORT_CSV = 'IMPORT_CSV',
@@ -6738,8 +6749,15 @@ export enum PermissionFlagType {
   LOGIC_FUNCTION_RUN = 'LOGIC_FUNCTION_RUN',
   LOGIC_FUNCTION_UPDATE = 'LOGIC_FUNCTION_UPDATE',
   MARKETPLACE_APPS = 'MARKETPLACE_APPS',
+  NAVIGATION_UPDATE = 'NAVIGATION_UPDATE',
+  PAGE_CREATE = 'PAGE_CREATE',
+  PAGE_CREATE_PRIVATE = 'PAGE_CREATE_PRIVATE',
+  PAGE_DELETE = 'PAGE_DELETE',
+  PAGE_READ = 'PAGE_READ',
+  PAGE_UPDATE = 'PAGE_UPDATE',
   PROFILE_INFORMATION = 'PROFILE_INFORMATION',
   READ_PRIVATE_CHANNELS = 'READ_PRIVATE_CHANNELS',
+  RECORD_LAYOUT_UPDATE = 'RECORD_LAYOUT_UPDATE',
   ROLES = 'ROLES',
   SECURITY = 'SECURITY',
   SEND_EMAIL_TOOL = 'SEND_EMAIL_TOOL',
@@ -8360,6 +8378,7 @@ export type ShareableMetadataInput = {
 
 export enum ShareableMetadataName {
   AGENT = 'AGENT',
+  PAGE_LAYOUT = 'PAGE_LAYOUT',
   VIEW = 'VIEW',
   WORKFLOW = 'WORKFLOW'
 }
@@ -9062,6 +9081,7 @@ export type UpdatePageLayoutFilterInput = {
 };
 
 export type UpdatePageLayoutInput = {
+  isPrivate?: InputMaybe<Scalars['Boolean']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   objectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   type?: InputMaybe<PageLayoutType>;

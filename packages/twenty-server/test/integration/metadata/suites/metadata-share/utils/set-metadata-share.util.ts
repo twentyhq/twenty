@@ -12,7 +12,7 @@ export const setMetadataShare = ({
   accessLevel = MetadataShareAccessLevel.EDITOR,
   ...principal
 }: {
-  metadataName: 'WORKFLOW' | 'AGENT' | 'VIEW';
+  metadataName: 'WORKFLOW' | 'AGENT' | 'VIEW' | 'PAGE_LAYOUT';
   metadataId: string;
   token?: string;
   accessLevel?: MetadataShareAccessLevel;

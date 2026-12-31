@@ -1182,7 +1182,7 @@ export interface BillingProduct {
 
 
 /** The different billing products available */
-export type BillingProductKey = 'APPLICATION' | 'BASE_PRODUCT' | 'RESOURCE_CREDIT'
+export type BillingProductKey = 'APPLICATION' | 'BASE_PRODUCT' | 'FULL_SEAT' | 'RESOURCE_CREDIT'
 
 export interface BillingProductMetadata {
     isLegacy?: Scalars['String']
@@ -2438,6 +2438,8 @@ export interface LoginToken {
 
 export interface MarketplaceApp {
     author: Scalars['String']
+    categories: Scalars['String'][]
+    /** @deprecated Use categories instead */
     category: Scalars['String']
     connectUrl?: Scalars['String']
     description: Scalars['String']
@@ -2455,6 +2457,8 @@ export interface MarketplaceAppDetail {
     author?: Scalars['String']
     billingPrices: ApplicationBillingPrice[]
     billsCredits: Scalars['Boolean']
+    categories: Scalars['String'][]
+    /** @deprecated Use categories instead */
     category?: Scalars['String']
     connectUrl?: Scalars['String']
     content?: ApplicationContent
@@ -3342,11 +3346,13 @@ export interface PageInfo {
 export interface PageLayout {
     applicationId: Scalars['UUID']
     createdAt: Scalars['DateTime']
+    createdByUserWorkspaceId?: Scalars['UUID']
     defaultTabToFocusOnMobileAndSidePanelId?: Scalars['UUID']
     deletedAt?: Scalars['DateTime']
     filters: PageLayoutFilter[]
     id: Scalars['UUID']
     isFirstTabPinned: Scalars['Boolean']
+    isPrivate: Scalars['Boolean']
     isSystemSideEffect: Scalars['Boolean']
     name: Scalars['String']
     objectMetadataId?: Scalars['UUID']
@@ -3492,7 +3498,7 @@ export interface PermissionFlag {
     __typename: 'PermissionFlag'
 }
 
-export type PermissionFlagType = 'AGENT_CREATE' | 'AGENT_CREATE_PRIVATE' | 'AGENT_DELETE' | 'AGENT_READ' | 'AGENT_RUN' | 'AGENT_UPDATE' | 'AI' | 'AI_SETTINGS' | 'API_KEYS_AND_WEBHOOKS' | 'APPLICATIONS' | 'BILLING' | 'CODE_INTERPRETER_TOOL' | 'CONNECTED_ACCOUNTS' | 'CREATE_CALENDAR_EVENT_TOOL' | 'DATA_MODEL' | 'DOWNLOAD_FILE' | 'EXPORT_CSV' | 'HTTP_REQUEST_TOOL' | 'IMPERSONATE' | 'IMPORT_CSV' | 'INBOX_CHANNEL_OPEN' | 'LAYOUTS' | 'LOGIC_FUNCTION_CREATE' | 'LOGIC_FUNCTION_DELETE' | 'LOGIC_FUNCTION_READ' | 'LOGIC_FUNCTION_RUN' | 'LOGIC_FUNCTION_UPDATE' | 'MARKETPLACE_APPS' | 'PROFILE_INFORMATION' | 'READ_PRIVATE_CHANNELS' | 'ROLES' | 'SECURITY' | 'SEND_EMAIL_TOOL' | 'SSO_BYPASS' | 'UPLOAD_FILE' | 'VIEWS' | 'VIEW_CREATE' | 'VIEW_DELETE' | 'VIEW_READ' | 'VIEW_UPDATE' | 'WEBHOOK_CREATE' | 'WEBHOOK_DELETE' | 'WEBHOOK_READ' | 'WEBHOOK_UPDATE' | 'WORKFLOWS' | 'WORKFLOW_CREATE' | 'WORKFLOW_CREATE_PRIVATE' | 'WORKFLOW_DELETE' | 'WORKFLOW_READ' | 'WORKFLOW_RUN' | 'WORKFLOW_UPDATE' | 'WORKSPACE' | 'WORKSPACE_MEMBERS'
+export type PermissionFlagType = 'AGENT_CREATE' | 'AGENT_CREATE_PRIVATE' | 'AGENT_DELETE' | 'AGENT_READ' | 'AGENT_RUN' | 'AGENT_UPDATE' | 'AI' | 'AI_SETTINGS' | 'API_KEYS_AND_WEBHOOKS' | 'APPLICATIONS' | 'BILLING' | 'CODE_INTERPRETER_TOOL' | 'CONNECTED_ACCOUNTS' | 'CREATE_CALENDAR_EVENT_TOOL' | 'DATA_MODEL' | 'DOWNLOAD_FILE' | 'EXPORT_CSV' | 'FRONT_COMPONENT_CREATE' | 'FRONT_COMPONENT_DELETE' | 'FRONT_COMPONENT_UPDATE' | 'HTTP_REQUEST_TOOL' | 'IMPERSONATE' | 'IMPORT_CSV' | 'INBOX_CHANNEL_OPEN' | 'LAYOUTS' | 'LOGIC_FUNCTION_CREATE' | 'LOGIC_FUNCTION_DELETE' | 'LOGIC_FUNCTION_READ' | 'LOGIC_FUNCTION_RUN' | 'LOGIC_FUNCTION_UPDATE' | 'MARKETPLACE_APPS' | 'NAVIGATION_UPDATE' | 'PAGE_CREATE' | 'PAGE_CREATE_PRIVATE' | 'PAGE_DELETE' | 'PAGE_READ' | 'PAGE_UPDATE' | 'PROFILE_INFORMATION' | 'READ_PRIVATE_CHANNELS' | 'RECORD_LAYOUT_UPDATE' | 'ROLES' | 'SECURITY' | 'SEND_EMAIL_TOOL' | 'SSO_BYPASS' | 'UPLOAD_FILE' | 'VIEWS' | 'VIEW_CREATE' | 'VIEW_DELETE' | 'VIEW_READ' | 'VIEW_UPDATE' | 'WEBHOOK_CREATE' | 'WEBHOOK_DELETE' | 'WEBHOOK_READ' | 'WEBHOOK_UPDATE' | 'WORKFLOWS' | 'WORKFLOW_CREATE' | 'WORKFLOW_CREATE_PRIVATE' | 'WORKFLOW_DELETE' | 'WORKFLOW_READ' | 'WORKFLOW_RUN' | 'WORKFLOW_UPDATE' | 'WORKSPACE' | 'WORKSPACE_MEMBERS'
 
 export interface PieChartConfiguration {
     aggregateFieldMetadataId: Scalars['UUID']
@@ -4207,7 +4213,7 @@ export interface SetupSso {
     __typename: 'SetupSso'
 }
 
-export type ShareableMetadataName = 'AGENT' | 'VIEW' | 'WORKFLOW'
+export type ShareableMetadataName = 'AGENT' | 'PAGE_LAYOUT' | 'VIEW' | 'WORKFLOW'
 
 export interface SignUp {
     isEmailVerified: Scalars['Boolean']
@@ -6933,7 +6939,7 @@ export interface CreateOneObjectInput {
 /** The object to create */
 object: CreateObjectInput}
 
-export interface CreatePageLayoutInput {name: Scalars['String'],objectMetadataId?: (Scalars['UUID'] | null),type?: (PageLayoutType | null)}
+export interface CreatePageLayoutInput {isPrivate?: (Scalars['Boolean'] | null),name: Scalars['String'],objectMetadataId?: (Scalars['UUID'] | null),type?: (PageLayoutType | null)}
 
 export interface CreatePageLayoutTabInput {conditionalAvailability?: (Scalars['JSON'] | null),layoutMode?: (PageLayoutTabLayoutMode | null),pageLayoutId: Scalars['UUID'],position?: (Scalars['Float'] | null),title: Scalars['String']}
 
@@ -7941,6 +7947,8 @@ export interface MarkAppChannelThreadAsReadInput {messageChannelId: Scalars['UUI
 
 export interface MarketplaceAppGenqlSelection{
     author?: boolean | number
+    categories?: boolean | number
+    /** @deprecated Use categories instead */
     category?: boolean | number
     connectUrl?: boolean | number
     description?: boolean | number
@@ -7959,6 +7967,8 @@ export interface MarketplaceAppDetailGenqlSelection{
     author?: boolean | number
     billingPrices?: ApplicationBillingPriceGenqlSelection
     billsCredits?: boolean | number
+    categories?: boolean | number
+    /** @deprecated Use categories instead */
     category?: boolean | number
     connectUrl?: boolean | number
     content?: ApplicationContentGenqlSelection
@@ -8857,11 +8867,13 @@ export interface PageInfoGenqlSelection{
 export interface PageLayoutGenqlSelection{
     applicationId?: boolean | number
     createdAt?: boolean | number
+    createdByUserWorkspaceId?: boolean | number
     defaultTabToFocusOnMobileAndSidePanelId?: boolean | number
     deletedAt?: boolean | number
     filters?: PageLayoutFilterGenqlSelection
     id?: boolean | number
     isFirstTabPinned?: boolean | number
+    isPrivate?: boolean | number
     isSystemSideEffect?: boolean | number
     name?: boolean | number
     objectMetadataId?: boolean | number
@@ -10245,7 +10257,7 @@ export interface UpdatePageLayoutFilterBindingInput {fieldMetadataId: Scalars['U
 
 export interface UpdatePageLayoutFilterInput {bindings?: (UpdatePageLayoutFilterBindingInput[] | null),defaultValue?: (PageLayoutFilterDefaultValueInput | null),fieldMetadataId?: (Scalars['UUID'] | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],label: Scalars['String'],position: Scalars['Float'],targetObjectMetadataId?: (Scalars['UUID'] | null),type: PageLayoutFilterType}
 
-export interface UpdatePageLayoutInput {name?: (Scalars['String'] | null),objectMetadataId?: (Scalars['UUID'] | null),type?: (PageLayoutType | null)}
+export interface UpdatePageLayoutInput {isPrivate?: (Scalars['Boolean'] | null),name?: (Scalars['String'] | null),objectMetadataId?: (Scalars['UUID'] | null),type?: (PageLayoutType | null)}
 
 export interface UpdatePageLayoutTabInput {conditionalAvailability?: (Scalars['JSON'] | null),icon?: (Scalars['String'] | null),layoutMode?: (PageLayoutTabLayoutMode | null),position?: (Scalars['Float'] | null),title?: (Scalars['String'] | null)}
 
@@ -14746,6 +14758,7 @@ export const enumBillingPlanKey = {
 export const enumBillingProductKey = {
    APPLICATION: 'APPLICATION' as const,
    BASE_PRODUCT: 'BASE_PRODUCT' as const,
+   FULL_SEAT: 'FULL_SEAT' as const,
    RESOURCE_CREDIT: 'RESOURCE_CREDIT' as const
 }
 
@@ -15325,6 +15338,9 @@ export const enumPermissionFlagType = {
    DATA_MODEL: 'DATA_MODEL' as const,
    DOWNLOAD_FILE: 'DOWNLOAD_FILE' as const,
    EXPORT_CSV: 'EXPORT_CSV' as const,
+   FRONT_COMPONENT_CREATE: 'FRONT_COMPONENT_CREATE' as const,
+   FRONT_COMPONENT_DELETE: 'FRONT_COMPONENT_DELETE' as const,
+   FRONT_COMPONENT_UPDATE: 'FRONT_COMPONENT_UPDATE' as const,
    HTTP_REQUEST_TOOL: 'HTTP_REQUEST_TOOL' as const,
    IMPERSONATE: 'IMPERSONATE' as const,
    IMPORT_CSV: 'IMPORT_CSV' as const,
@@ -15336,8 +15352,15 @@ export const enumPermissionFlagType = {
    LOGIC_FUNCTION_RUN: 'LOGIC_FUNCTION_RUN' as const,
    LOGIC_FUNCTION_UPDATE: 'LOGIC_FUNCTION_UPDATE' as const,
    MARKETPLACE_APPS: 'MARKETPLACE_APPS' as const,
+   NAVIGATION_UPDATE: 'NAVIGATION_UPDATE' as const,
+   PAGE_CREATE: 'PAGE_CREATE' as const,
+   PAGE_CREATE_PRIVATE: 'PAGE_CREATE_PRIVATE' as const,
+   PAGE_DELETE: 'PAGE_DELETE' as const,
+   PAGE_READ: 'PAGE_READ' as const,
+   PAGE_UPDATE: 'PAGE_UPDATE' as const,
    PROFILE_INFORMATION: 'PROFILE_INFORMATION' as const,
    READ_PRIVATE_CHANNELS: 'READ_PRIVATE_CHANNELS' as const,
+   RECORD_LAYOUT_UPDATE: 'RECORD_LAYOUT_UPDATE' as const,
    ROLES: 'ROLES' as const,
    SECURITY: 'SECURITY' as const,
    SEND_EMAIL_TOOL: 'SEND_EMAIL_TOOL' as const,
@@ -15441,6 +15464,7 @@ export const enumSettingsMenuItemScope = {
 
 export const enumShareableMetadataName = {
    AGENT: 'AGENT' as const,
+   PAGE_LAYOUT: 'PAGE_LAYOUT' as const,
    VIEW: 'VIEW' as const,
    WORKFLOW: 'WORKFLOW' as const
 }

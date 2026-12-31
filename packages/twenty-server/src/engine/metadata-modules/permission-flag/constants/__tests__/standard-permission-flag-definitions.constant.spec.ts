@@ -54,6 +54,16 @@ const STANDARD_PERMISSION_FLAG_KEYS_BACKFILLED_IN_EXISTING_WORKSPACES = [
   'view.create',
   'view.update',
   'view.delete',
+  'page.read',
+  'page.create',
+  'page.createPrivate',
+  'page.update',
+  'page.delete',
+  'recordLayout.update',
+  'navigation.update',
+  'frontComponent.create',
+  'frontComponent.update',
+  'frontComponent.delete',
   'inboxChannel.open',
 ];
 

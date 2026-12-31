@@ -13,7 +13,7 @@ import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/type
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { PageLayoutService } from 'src/engine/metadata-modules/page-layout/services/page-layout.service';
-import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-tool-access-policy.constant';
+import { DASHBOARD_READ_TOOL_ACCESS_POLICY } from 'src/modules/dashboard/tools/constants/dashboard-read-tool-access-policy.constant';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildResolvedGroupBy } from 'src/engine/metadata-modules/page-layout/tools/utils/build-resolved-group-by.util';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
@@ -26,7 +26,7 @@ const getDashboardSchema = z.strictObject({
   name: 'get_dashboard',
   description: `Get a dashboard with its full layout structure including tabs and widgets.`,
   category: ToolCategory.PAGE_LAYOUT,
-  accessPolicy: PAGE_LAYOUT_TOOL_ACCESS_POLICY,
+  accessPolicy: DASHBOARD_READ_TOOL_ACCESS_POLICY,
   icon: 'IconAppWindow',
   isReadOnly: true,
 })

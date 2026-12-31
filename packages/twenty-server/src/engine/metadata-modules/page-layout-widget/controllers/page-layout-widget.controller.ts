@@ -1,3 +1,6 @@
+import { getWidgetViewReferences } from 'src/engine/metadata-modules/page-layout-access/utils/get-widget-view-references.util';
+import { CustomPermissionGuard } from 'src/engine/guards/custom-permission.guard';
+import { PageLayoutAccessService } from 'src/engine/metadata-modules/page-layout-access/services/page-layout-access.service';
 import {
   Body,
   Controller,
@@ -12,7 +15,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import { isDefined } from 'class-validator';
+import { isDefined } from 'twenty-shared/utils';
 import { ApiPath } from 'twenty-shared/types';
 import { type APP_LOCALES } from 'twenty-shared/translations';
 
@@ -51,6 +54,7 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 )
 export class PageLayoutWidgetController {
   constructor(
+    private readonly pageLayoutAccessService: PageLayoutAccessService,
     private readonly pageLayoutWidgetService: PageLayoutWidgetService,
     private readonly applicationTranslationCatalogService: ApplicationTranslationCatalogService,
   ) {}
@@ -119,11 +123,20 @@ export class PageLayoutWidgetController {
   }
 
   @Post()
-  @UseGuards(AccessPolicyGuard(PAGE_LAYOUT_WIDGET_WRITE_ACCESS_POLICY))
+  @UseGuards(
+    AccessPolicyGuard(PAGE_LAYOUT_WIDGET_WRITE_ACCESS_POLICY),
+    CustomPermissionGuard,
+  )
   async create(
     @Body() input: CreatePageLayoutWidgetInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<PageLayoutWidgetDTO> {
+    await this.pageLayoutAccessService.assertCanUpdateOrThrow({
+      workspaceId: workspace.id,
+      pageLayoutTabIds: [input.pageLayoutTabId],
+      viewReferences: getWidgetViewReferences([input]),
+    });
+
     return this.pageLayoutWidgetService.create({
       input,
       workspaceId: workspace.id,
@@ -131,12 +144,26 @@ export class PageLayoutWidgetController {
   }
 
   @Patch(':id')
-  @UseGuards(AccessPolicyGuard(PAGE_LAYOUT_WIDGET_WRITE_ACCESS_POLICY))
+  @UseGuards(
+    AccessPolicyGuard(PAGE_LAYOUT_WIDGET_WRITE_ACCESS_POLICY),
+    CustomPermissionGuard,
+  )
   async update(
     @Param('id') id: string,
     @Body() input: UpdatePageLayoutWidgetInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<PageLayoutWidgetDTO> {
+    await this.pageLayoutAccessService.assertCanUpdateOrThrow({
+      workspaceId: workspace.id,
+      pageLayoutTabIds: isDefined(input.pageLayoutTabId)
+        ? [input.pageLayoutTabId]
+        : [],
+      pageLayoutWidgetIds: [id],
+      viewReferences: getWidgetViewReferences([
+        { id, configuration: input.configuration },
+      ]),
+    });
+
     return this.pageLayoutWidgetService.update({
       id,
       workspaceId: workspace.id,
@@ -145,11 +172,19 @@ export class PageLayoutWidgetController {
   }
 
   @Delete(':id')
-  @UseGuards(AccessPolicyGuard(PAGE_LAYOUT_WIDGET_WRITE_ACCESS_POLICY))
+  @UseGuards(
+    AccessPolicyGuard(PAGE_LAYOUT_WIDGET_WRITE_ACCESS_POLICY),
+    CustomPermissionGuard,
+  )
   async destroy(
     @Param('id') id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<boolean> {
+    await this.pageLayoutAccessService.assertCanUpdateOrThrow({
+      workspaceId: workspace.id,
+      pageLayoutWidgetIds: [id],
+    });
+
     return this.pageLayoutWidgetService.destroy({
       id,
       workspaceId: workspace.id,

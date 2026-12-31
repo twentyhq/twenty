@@ -43,6 +43,7 @@ import { validateRichTextWidgetBodyOrThrow } from 'src/engine/metadata-modules/p
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 import { DashboardSyncService } from 'src/modules/dashboard-sync/services/dashboard-sync.service';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 
 @Injectable()
 export class PageLayoutWidgetService {
@@ -51,6 +52,7 @@ export class PageLayoutWidgetService {
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
     private readonly dashboardSyncService: DashboardSyncService,
+    private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
 
   async findWidgetApplication({
@@ -72,6 +74,31 @@ export class PageLayoutWidgetService {
       workspaceCustomApplicationId,
       callingApplication,
     });
+  }
+
+  private async isTabVisibleToCaller({
+    pageLayoutTabId,
+    workspaceId,
+  }: {
+    pageLayoutTabId: string;
+    workspaceId: string;
+  }): Promise<boolean> {
+    const [{ flatPageLayoutTabMaps }, isPageLayoutVisibleToCaller] =
+      await Promise.all([
+        this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+          { workspaceId, flatMapsKeys: ['flatPageLayoutTabMaps'] },
+        ),
+        this.metadataVisibilityService.buildIsPageLayoutVisibleToCaller({
+          workspaceId,
+        }),
+      ]);
+
+    return isPageLayoutVisibleToCaller(
+      findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId: pageLayoutTabId,
+        flatEntityMaps: flatPageLayoutTabMaps,
+      })?.pageLayoutId,
+    );
   }
 
   private async getFlatPageLayoutWidgetMaps(
@@ -232,6 +259,10 @@ export class PageLayoutWidgetService {
     workspaceId: string;
     pageLayoutTabId: string;
   }): Promise<PageLayoutWidgetDTO[]> {
+    if (!(await this.isTabVisibleToCaller({ pageLayoutTabId, workspaceId }))) {
+      return [];
+    }
+
     const flatPageLayoutWidgetMaps =
       await this.getFlatPageLayoutWidgetMaps(workspaceId);
 
@@ -270,7 +301,18 @@ export class PageLayoutWidgetService {
       flatEntityMaps: flatPageLayoutWidgetMaps,
     });
 
-    if (!isDefined(flatWidget) || isDefined(flatWidget.deletedAt)) {
+    if (
+      !isDefined(flatWidget) ||
+      isDefined(flatWidget.deletedAt) ||
+      !(await this.isTabVisibleToCaller({
+        pageLayoutTabId: resolveEffectiveFlatEntityProperty({
+          metadataName: 'pageLayoutWidget',
+          flatEntity: flatWidget,
+          property: 'pageLayoutTabId',
+        }),
+        workspaceId,
+      }))
+    ) {
       throw new PageLayoutWidgetException(
         generatePageLayoutWidgetExceptionMessage(
           PageLayoutWidgetExceptionMessageKey.PAGE_LAYOUT_WIDGET_NOT_FOUND,

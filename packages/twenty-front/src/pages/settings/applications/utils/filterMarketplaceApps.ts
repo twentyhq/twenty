@@ -2,7 +2,7 @@ type SearchableMarketplaceApp = {
   name: string;
   description: string;
   author: string;
-  category: string;
+  categories: string[];
 };
 
 export const filterMarketplaceApps = <
@@ -25,7 +25,7 @@ export const filterMarketplaceApps = <
       marketplaceApp.name,
       marketplaceApp.description,
       marketplaceApp.author,
-      marketplaceApp.category,
+      ...marketplaceApp.categories,
     ].some((value) => value.toLowerCase().includes(normalizedSearchTerm)),
   );
 };

@@ -1,3 +1,4 @@
+import { PageLayoutAccessService } from 'src/engine/metadata-modules/page-layout-access/services/page-layout-access.service';
 import { ToolCategory } from 'twenty-shared/ai';
 import { z } from 'zod';
 
@@ -27,6 +28,7 @@ export class DeletePageLayoutWidgetTool extends BaseTool<
   readonly inputSchema = deletePageLayoutWidgetSchema;
 
   constructor(
+    private readonly pageLayoutAccessService: PageLayoutAccessService,
     private readonly pageLayoutWidgetService: PageLayoutWidgetService,
   ) {
     super();
@@ -39,6 +41,12 @@ export class DeletePageLayoutWidgetTool extends BaseTool<
     typeof deletePageLayoutWidgetSchema
   >): Promise<ToolOutput> {
     try {
+      await this.pageLayoutAccessService.assertCanUpdateOrThrow({
+        workspaceId: context.workspaceId,
+        pageLayoutWidgetIds: [parameters.id],
+        authContext: context.authContext,
+      });
+
       const widget = await this.pageLayoutWidgetService.findByIdOrThrow({
         id: parameters.id,
         workspaceId: context.workspaceId,

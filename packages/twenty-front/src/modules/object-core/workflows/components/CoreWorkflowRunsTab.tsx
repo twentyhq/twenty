@@ -18,11 +18,13 @@ import { CoreObjectTableFetchMoreTrigger } from '@/object-core/components/CoreOb
 import { CORE_WORKFLOW_RUNS_GRID_TEMPLATE_COLUMNS } from '@/object-core/workflows/constants/CoreWorkflowRunsGridTemplateColumns';
 import { useCoreWorkflowRuns } from '@/object-core/workflows/hooks/useCoreWorkflowRuns';
 import { handleCoreObjectTableRowKeyDown } from '@/object-core/utils/handleCoreObjectTableRowKeyDown';
+import { useOpenRecordShowPage } from '@/object-record/record-index/hooks/useOpenRecordShowPage';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { AnimatedPlaceholder } from '@/ui/feedback/empty-state/components/AnimatedPlaceholder/AnimatedPlaceholder';
 import { EmptyState } from '@/ui/feedback/empty-state/components/EmptyState';
 import { TableSkeletonRows } from '@/ui/layout/table/components/TableSkeletonRows';
 import { DateTimeDisplay } from '@/ui/field/display/components/DateTimeDisplay';
+import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { Table } from '@/ui/layout/table/components/Table';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
 import { TableHeader } from '@/ui/layout/table/components/TableHeader';
@@ -44,6 +46,8 @@ export const CoreWorkflowRunsTab = ({
 }: CoreWorkflowRunsTabProps) => {
   const { t } = useLingui();
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
+  const { openRecordShowPage } = useOpenRecordShowPage();
+  const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
   const { runs, loading, error, hasNextPage, fetchMoreRuns } =
     useCoreWorkflowRuns(coreWorkflowId);
 
@@ -121,11 +125,23 @@ export const CoreWorkflowRunsTab = ({
             const { color, text } = getWorkflowRunStatusTagProps({
               workflowRunStatus: run.status,
             });
-            const openRun = () =>
-              openRecordInSidePanel({
+            const openRun = () => {
+              const workflowRunRecord = {
                 recordId: run.id,
                 objectNameSingular: StandardObjectNameSingular.WorkflowRun,
+              };
+
+              if (isInSidePanel) {
+                openRecordInSidePanel(workflowRunRecord);
+
+                return;
+              }
+
+              openRecordShowPage({
+                ...workflowRunRecord,
+                shouldOpenBesideCurrentPage: true,
               });
+            };
             const durationInMs =
               isDefined(run.startedAt) && isDefined(run.endedAt)
                 ? new Date(run.endedAt).getTime() -

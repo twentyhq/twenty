@@ -18,6 +18,7 @@ const FLAT_ROLE_PERMISSION_FLAG_ROWS_REQUIREMENT = {
   agentChatChannel: ['id', 'universalIdentifier'],
   agent: ['id', 'universalIdentifier'],
   view: ['id', 'universalIdentifier'],
+  pageLayout: ['id', 'universalIdentifier'],
 } as const;
 
 @Injectable()
@@ -40,6 +41,7 @@ export class WorkspaceFlatRolePermissionFlagMapCacheService extends MetadataFlat
       agentChatChannel: inboxChannels,
       agent: agents,
       view: views,
+      pageLayout: pageLayouts,
     } = rows;
 
     const applicationIdToUniversalIdentifierMap =
@@ -56,6 +58,8 @@ export class WorkspaceFlatRolePermissionFlagMapCacheService extends MetadataFlat
       createIdToUniversalIdentifierMap(agents);
     const viewIdToUniversalIdentifierMap =
       createIdToUniversalIdentifierMap(views);
+    const pageLayoutIdToUniversalIdentifierMap =
+      createIdToUniversalIdentifierMap(pageLayouts);
 
     const flatRolePermissionFlagMaps = createEmptyFlatEntityMaps();
 
@@ -70,6 +74,7 @@ export class WorkspaceFlatRolePermissionFlagMapCacheService extends MetadataFlat
           agentChatChannelIdToUniversalIdentifierMap,
           agentIdToUniversalIdentifierMap,
           viewIdToUniversalIdentifierMap,
+          pageLayoutIdToUniversalIdentifierMap,
         });
 
       addFlatEntityToFlatEntityMapsThroughMutationOrThrow({

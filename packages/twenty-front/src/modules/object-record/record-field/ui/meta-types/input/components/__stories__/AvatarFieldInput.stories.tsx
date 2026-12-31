@@ -11,9 +11,10 @@ import {
   FieldInputEventContext,
   type FieldInputEvent,
 } from '@/object-record/record-field/ui/contexts/FieldInputEventContext';
-import { AvatarFieldDisplay } from '@/object-record/record-field/ui/meta-types/display/components/AvatarFieldDisplay';
-import { AvatarFieldInput } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInput';
+import { FieldDisplay } from '@/object-record/record-field/ui/components/FieldDisplay';
+import { FieldInput } from '@/object-record/record-field/ui/components/FieldInput';
 import { recordStoreFamilySelector } from '@/object-record/record-store/states/selectors/recordStoreFamilySelector';
+import { FieldMetadataType } from '~/generated-metadata/graphql';
 import { FieldInputAnchorDecorator } from '~/testing/decorators/FieldInputAnchorDecorator';
 import { getAvatarFieldDecorator } from '~/testing/decorators/getAvatarFieldDecorator';
 import { IconsProviderDecorator } from '~/testing/decorators/IconsProviderDecorator';
@@ -55,9 +56,9 @@ const AvatarFieldInputExample = ({
         },
       }}
     >
-      {isOpen && <AvatarFieldInput />}
+      {isOpen && <FieldInput />}
       <div data-testid="persisted-avatar">
-        <AvatarFieldDisplay />
+        <FieldDisplay />
       </div>
       <Button>Outside picker</Button>
     </FieldInputEventContext.Provider>
@@ -83,7 +84,10 @@ const SHARED_DECORATORS = [
 ];
 
 export const PickColorsThenIcon: Story = {
-  decorators: [getAvatarFieldDecorator({}), ...SHARED_DECORATORS],
+  decorators: [
+    getAvatarFieldDecorator({ fieldValue: {} }),
+    ...SHARED_DECORATORS,
+  ],
   play: async ({ canvasElement, args }) => {
     const body = within(canvasElement.ownerDocument.body);
     const popup = await body.findByRole('dialog', { name: 'Avatar' });
@@ -153,9 +157,52 @@ export const PickColorsThenIcon: Story = {
   },
 };
 
+export const PickIconOnEmptyIconField: Story = {
+  decorators: [
+    getAvatarFieldDecorator({
+      fieldValue: null,
+      fieldType: FieldMetadataType.ICON,
+    }),
+    ...SHARED_DECORATORS,
+  ],
+  play: async ({ canvasElement, args }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const popup = await body.findByRole('dialog', { name: 'Avatar' });
+
+    await userEvent.type(
+      within(popup).getByRole('searchbox', { name: 'Search icon' }),
+      'rocket',
+    );
+    await userEvent.click(
+      await within(popup).findByRole('option', { name: 'Icon Rocket' }),
+    );
+
+    await waitFor(() => {
+      expect(args.onSubmit).toHaveBeenLastCalledWith({
+        newValue: {
+          iconName: 'IconRocket',
+          iconColor: null,
+          emoji: null,
+          backgroundColor: null,
+          files: null,
+        },
+      });
+      expect(body.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(args.onSubmit).toHaveBeenCalledTimes(1);
+    expect(
+      within(canvasElement)
+        .getByTestId('persisted-avatar')
+        .querySelector('svg'),
+    ).toBeInTheDocument();
+  },
+};
+
 export const ReplaceIconWithEmoji: Story = {
   decorators: [
-    getAvatarFieldDecorator({ iconName: 'IconRocket', iconColor: 'blue' }),
+    getAvatarFieldDecorator({
+      fieldValue: { iconName: 'IconRocket', iconColor: 'blue' },
+    }),
     ...SHARED_DECORATORS,
   ],
   play: async ({ canvasElement, args }) => {
@@ -196,7 +243,9 @@ export const ReplaceIconWithEmoji: Story = {
 
 export const UploadImage: Story = {
   decorators: [
-    getAvatarFieldDecorator({ emoji: '👍', backgroundColor: 'green' }),
+    getAvatarFieldDecorator({
+      fieldValue: { emoji: '👍', backgroundColor: 'green' },
+    }),
     ...SHARED_DECORATORS,
   ],
   beforeEach: () => {
@@ -294,7 +343,9 @@ export const UploadImage: Story = {
 
 export const Remove: Story = {
   decorators: [
-    getAvatarFieldDecorator({ iconName: 'IconRocket', iconColor: 'blue' }),
+    getAvatarFieldDecorator({
+      fieldValue: { iconName: 'IconRocket', iconColor: 'blue' },
+    }),
     ...SHARED_DECORATORS,
   ],
   play: async ({ canvasElement, args }) => {
@@ -326,7 +377,10 @@ export const Remove: Story = {
 };
 
 export const OutsidePress: Story = {
-  decorators: [getAvatarFieldDecorator({}), ...SHARED_DECORATORS],
+  decorators: [
+    getAvatarFieldDecorator({ fieldValue: {} }),
+    ...SHARED_DECORATORS,
+  ],
   play: async ({ canvasElement, args }) => {
     const body = within(canvasElement.ownerDocument.body);
 

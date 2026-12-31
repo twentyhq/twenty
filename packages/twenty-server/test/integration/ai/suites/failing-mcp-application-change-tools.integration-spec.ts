@@ -16,6 +16,7 @@ const publishComponentArguments = {
 
 type ApplicationChangeTestContext = {
   toolName: string;
+  permissionLabel: string;
   toolArguments: Record<string, unknown>;
 };
 
@@ -25,6 +26,7 @@ const applicationChangeTestCases: EachTestingContext<ApplicationChangeTestContex
       title: 'publish_front_component',
       context: {
         toolName: 'publish_front_component',
+        permissionLabel: 'Create front components',
         toolArguments: publishComponentArguments,
       },
     },
@@ -32,6 +34,7 @@ const applicationChangeTestCases: EachTestingContext<ApplicationChangeTestContex
       title: 'install_application',
       context: {
         toolName: 'install_application',
+        permissionLabel: 'Workspace Apps',
         toolArguments: { universalIdentifier: UNKNOWN_UNIVERSAL_IDENTIFIER },
       },
     },
@@ -39,6 +42,7 @@ const applicationChangeTestCases: EachTestingContext<ApplicationChangeTestContex
       title: 'uninstall_application',
       context: {
         toolName: 'uninstall_application',
+        permissionLabel: 'Workspace Apps',
         toolArguments: { universalIdentifier: UNKNOWN_UNIVERSAL_IDENTIFIER },
       },
     },
@@ -46,6 +50,7 @@ const applicationChangeTestCases: EachTestingContext<ApplicationChangeTestContex
       title: 'update_application_variable',
       context: {
         toolName: 'update_application_variable',
+        permissionLabel: 'Workspace Apps',
         toolArguments: {
           universalIdentifier: UNKNOWN_UNIVERSAL_IDENTIFIER,
           key: 'DEFAULT_CHANNEL',
@@ -57,8 +62,8 @@ const applicationChangeTestCases: EachTestingContext<ApplicationChangeTestContex
 
 describe('MCP application change tools refusals (integration)', () => {
   it.each(eachTestingContextFilter(applicationChangeTestCases))(
-    'should refuse $title to a member without the Workspace Apps permission',
-    async ({ context: { toolName, toolArguments } }) => {
+    'should refuse $title to a member without the permission it needs',
+    async ({ context: { toolName, permissionLabel, toolArguments } }) => {
       const result = await callMcpTool({
         toolName: 'execute_tool',
         toolArguments: { toolName, arguments: toolArguments },
@@ -69,7 +74,7 @@ describe('MCP application change tools refusals (integration)', () => {
       expect(JSON.parse(result.content[0].text)).toMatchObject({
         success: false,
         message: expect.stringContaining(
-          `Tool "${toolName}" needs the "Workspace Apps"`,
+          `Tool "${toolName}" needs the "${permissionLabel}"`,
         ),
       });
     },

@@ -17,7 +17,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { useIsMobile } from 'twenty-ui/utilities';
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { FOLDER_ICON_DEFAULT } from '@/navigation-menu-item/common/constants/FolderIconDefault';
 import { DEFAULT_NAVIGATION_MENU_ITEM_COLOR_FOLDER } from '@/navigation-menu-item/common/constants/NavigationMenuItemDefaultColorFolder';
 import { NAVIGATION_MENU_ITEM_SECTION_DROPPABLE_CONFIG } from '@/navigation-menu-item/common/constants/NavigationMenuItemSectionDroppableConfig';
@@ -161,8 +161,8 @@ export const NavigationMenuItemFolderDnd = ({
     navigationMenuItems,
   });
 
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
   const isFolderEditHighlighted = useIsNavigationMenuItemEditHighlighted({
     id: folderId,
@@ -192,7 +192,7 @@ export const NavigationMenuItemFolderDnd = ({
   const isSelectedInEditMode = editModeProps?.isSelectedInEditMode ?? false;
   const shouldUseEditModeClick =
     isWorkspace &&
-    isLayoutCustomizationModeEnabled &&
+    isNavigationCustomizationEnabled &&
     isDefined(editModeProps?.onEditModeClick);
 
   const handleHeaderClick = shouldUseEditModeClick
@@ -283,12 +283,12 @@ export const NavigationMenuItemFolderDnd = ({
   );
 
   const isCompact = isWorkspace
-    ? isLayoutCustomizationModeEnabled || navigationMenuItems.length === 0
+    ? isNavigationCustomizationEnabled || navigationMenuItems.length === 0
     : true;
 
   const showAddMenuItem = isEditInPlace
     ? navigationMenuItems.length === 0
-    : isLayoutCustomizationModeEnabled;
+    : isNavigationCustomizationEnabled;
   const folderContentLength =
     navigationMenuItems.length +
     (showAddMenuItem && !isAddingFavoriteFolderItem ? 1 : 0) +
@@ -367,7 +367,7 @@ export const NavigationMenuItemFolderDnd = ({
                   group={folderContentDroppableId}
                   disabled={
                     isWorkspace
-                      ? !isLayoutCustomizationModeEnabled || dropDisabled
+                      ? !isNavigationCustomizationEnabled || dropDisabled
                       : dropDisabled
                   }
                 >

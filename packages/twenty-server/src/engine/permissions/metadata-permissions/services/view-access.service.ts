@@ -1,9 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import {
-  ItemPermissionFlag,
-  PermissionFlagType,
-} from 'twenty-shared/constants';
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined, isRecordTableWidgetViewType } from 'twenty-shared/utils';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
@@ -103,16 +100,14 @@ export class ViewAccessService {
     viewId,
     authContext,
     permissionFlag,
-    isLayoutsPermissionEnoughForWidgetView,
+    isPagePermissionEnoughForWidgetView,
     nextIsPrivate,
   }: {
     viewId: string;
     authContext: WorkspaceAuthContext | undefined;
     permissionFlag: ViewPermissionFlag;
     // A widget view is part of its page layout, as upsertViewWidget treats it
-    isLayoutsPermissionEnoughForWidgetView?: (
-      view: ViewDTO,
-    ) => Promise<boolean>;
+    isPagePermissionEnoughForWidgetView?: (view: ViewDTO) => Promise<boolean>;
     nextIsPrivate?: boolean;
   }): Promise<ViewDTO> {
     if (!isDefined(authContext)) {
@@ -139,13 +134,9 @@ export class ViewAccessService {
     }
 
     if (
-      isDefined(isLayoutsPermissionEnoughForWidgetView) &&
+      isDefined(isPagePermissionEnoughForWidgetView) &&
       isRecordTableWidgetViewType(view.type) &&
-      (await this.settingPermissionsService.hasPermissionFlag({
-        authContext,
-        permissionFlag: PermissionFlagType.LAYOUTS,
-      })) &&
-      (await isLayoutsPermissionEnoughForWidgetView(view))
+      (await isPagePermissionEnoughForWidgetView(view))
     ) {
       return view;
     }

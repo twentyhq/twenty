@@ -20,6 +20,9 @@ import { updateOneViewFilter } from 'test/integration/metadata/suites/view-filte
 import { createOneViewGroup } from 'test/integration/metadata/suites/view-group/utils/create-one-view-group.util';
 import { destroyOneViewGroup } from 'test/integration/metadata/suites/view-group/utils/destroy-one-view-group.util';
 import { updateOneViewGroup } from 'test/integration/metadata/suites/view-group/utils/update-one-view-group.util';
+import { createRoleWithPermissionFlags } from 'test/integration/metadata/suites/role/utils/create-role-with-permission-flags.util';
+import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
+import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { getViewNonCreatorCallers } from 'test/integration/metadata/suites/view-permissions/utils/get-view-non-creator-callers.util';
 import { createOneViewSort } from 'test/integration/metadata/suites/view-sort/utils/create-one-view-sort.util';
 import { destroyOneViewSort } from 'test/integration/metadata/suites/view-sort/utils/destroy-one-view-sort.util';
@@ -32,6 +35,8 @@ import { updateOneView } from 'test/integration/metadata/suites/view/utils/updat
 import { upsertViewWidget } from 'test/integration/metadata/suites/view/utils/upsert-view-widget.util';
 import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
 import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
+import { findUserWorkspaceRoleTargets } from 'test/integration/utils/find-user-workspace-role-targets.util';
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import {
   PageLayoutTabLayoutMode,
   ViewFilterGroupLogicalOperator,
@@ -45,6 +50,8 @@ import {
   ErrorCode,
 } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
+import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
+import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 const UNLISTED_VIEW_NAME = 'Guest private opportunities mutations';
 
@@ -224,6 +231,38 @@ const VIEW_CHILD_MUTATIONS: ViewChildMutations[] = [
 const getErrorCode = ({ errors }: { errors: BaseGraphQLError[] }) =>
   errors?.[0]?.extensions?.code;
 
+// Only the creator of a private view can place it in a widget, and guests cannot edit pages
+const runWithGuestEditingPages = async <TResult>(
+  run: () => Promise<TResult>,
+): Promise<TResult> => {
+  const [{ roleId: guestRoleId }] = await findUserWorkspaceRoleTargets({
+    userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.PHIL,
+  });
+  const pageEditorRoleId = await createRoleWithPermissionFlags({
+    permissionFlagKeys: [
+      ItemPermissionFlag.PAGE_UPDATE,
+      ItemPermissionFlag.RECORD_LAYOUT_UPDATE,
+    ],
+  });
+  const assignRole = (roleId: string) =>
+    updateWorkspaceMemberRole({
+      input: { workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.PHIL, roleId },
+      expectToFail: false,
+    });
+
+  try {
+    await assignRole(pageEditorRoleId);
+
+    return await run();
+  } finally {
+    await assignRole(guestRoleId);
+    await deleteOneRole({
+      input: { idToDelete: pageEditorRoleId },
+      expectToFail: false,
+    });
+  }
+};
+
 describe('unlisted view mutation visibility (integration)', () => {
   let unlistedViewId: string;
   let childIdByChildName: Record<string, string>;
@@ -256,26 +295,29 @@ describe('unlisted view mutation visibility (integration)', () => {
 
     pageLayoutTabId = pageLayoutTabData.createPageLayoutTab.id;
 
-    const { data: widgetData } = await createOnePageLayoutWidget({
-      expectToFail: false,
-      input: {
-        title: 'Private view widget',
-        type: WidgetType.RECORD_TABLE,
-        pageLayoutTabId,
-        objectMetadataId,
-        position: {
-          layoutMode: PageLayoutTabLayoutMode.GRID,
-          row: 0,
-          column: 0,
-          rowSpan: 1,
-          columnSpan: 1,
+    const { data: widgetData } = await runWithGuestEditingPages(() =>
+      createOnePageLayoutWidget({
+        expectToFail: false,
+        token: APPLE_PHIL_GUEST_ACCESS_TOKEN,
+        input: {
+          title: 'Private view widget',
+          type: WidgetType.RECORD_TABLE,
+          pageLayoutTabId,
+          objectMetadataId,
+          position: {
+            layoutMode: PageLayoutTabLayoutMode.GRID,
+            row: 0,
+            column: 0,
+            rowSpan: 1,
+            columnSpan: 1,
+          },
+          configuration: {
+            configurationType: WidgetConfigurationType.RECORD_TABLE,
+            viewId: unlistedViewId,
+          },
         },
-        configuration: {
-          configurationType: WidgetConfigurationType.RECORD_TABLE,
-          viewId: unlistedViewId,
-        },
-      },
-    });
+      }),
+    );
 
     widgetId = widgetData.createPageLayoutWidget.id;
 

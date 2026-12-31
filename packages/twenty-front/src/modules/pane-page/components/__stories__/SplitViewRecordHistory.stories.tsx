@@ -5,6 +5,7 @@ import {
   createMemoryRouter,
   Outlet,
   RouterProvider,
+  useLocation,
   useParams,
 } from 'react-router-dom';
 import {
@@ -25,6 +26,7 @@ import {
 } from 'twenty-shared/utils';
 
 import { AppNavigatorProvider } from '@/app/components/AppNavigatorProvider';
+import { MainAppLayoutWithSidePanel } from '@/app/components/MainAppLayoutWithSidePanel';
 import { PageChangeEffect } from '@/app/effect-components/PageChangeEffect';
 import { WorkspaceRouteObjectsProvider } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
@@ -36,7 +38,6 @@ import { recordStoreFamilyState } from '@/object-record/record-store/states/reco
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { getSplitViewRecordHistoryMocks } from '@/pane-page/components/__stories__/getSplitViewRecordHistoryMocks';
 import { PanePageHistoryEffect } from '@/pane-page/components/PanePageHistoryEffect';
-import { Panes } from '@/pane-page/components/Panes';
 import { canAnimateSplitView } from '@/pane-page/utils/canAnimateSplitView';
 import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
@@ -100,15 +101,40 @@ const RecordPageWithRelatedRecordLink = () => {
   );
 };
 
+const onPaneRouteRender = fn();
+
+const PaneRouteRenderEffect = () => {
+  const { pathname } = useLocation();
+
+  useLayoutEffect(() => {
+    onPaneRouteRender(pathname);
+  });
+
+  return null;
+};
+
 const routeObjects = [
-  { path: AppPath.RecordIndexPage, element: <RecordIndexPage /> },
+  {
+    path: AppPath.RecordIndexPage,
+    element: (
+      <>
+        <PaneRouteRenderEffect />
+        <RecordIndexPage />
+      </>
+    ),
+  },
   {
     path: AppPath.RecordShowPage,
-    element: <RecordPageWithRelatedRecordLink />,
+    element: (
+      <>
+        <PaneRouteRenderEffect />
+        <RecordPageWithRelatedRecordLink />
+      </>
+    ),
   },
 ];
 
-const PanesWithPageChangeEffect = () => (
+const MainAppLayoutWithPageChangeEffect = () => (
   <>
     <Outlet />
     <PageChangeEffect />
@@ -155,8 +181,10 @@ const SplitViewRecordHistory = ({
           ),
           children: [
             {
-              element: <PanesWithPageChangeEffect />,
-              children: [{ path: '*', element: <Panes /> }],
+              element: <MainAppLayoutWithPageChangeEffect />,
+              children: [
+                { path: '*', element: <MainAppLayoutWithSidePanel /> },
+              ],
             },
           ],
         },
@@ -202,6 +230,38 @@ const meta: Meta<typeof SplitViewRecordHistory> = {
 };
 
 export default meta;
+
+export const CommandMenuKeepsPaneRoutesStable: StoryObj<
+  typeof SplitViewRecordHistory
+> = {
+  args: {
+    initialPath: `/objects/companies/split/object/company/${mockedCompanyRecords[0].id}?viewId=${allCompaniesView.id}`,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByText('All Companies', {}, { timeout: 3000 });
+    await canvas.findByRole('link', { name: 'Jane Doe' });
+    await expect(onPaneRouteRender).toHaveBeenCalledWith('/objects/companies');
+    await expect(onPaneRouteRender).toHaveBeenCalledWith(
+      `/object/company/${mockedCompanyRecords[0].id}`,
+    );
+    onPaneRouteRender.mockClear();
+
+    const toggleCommandMenu = () => userEvent.keyboard('{Meta>}k{/Meta}');
+
+    await toggleCommandMenu();
+    const search = await canvas.findByRole('textbox', { name: 'Search' });
+    await waitFor(() => expect(search).toHaveFocus());
+    await userEvent.keyboard('ac');
+    await expect(search).toHaveValue('ac');
+
+    await toggleCommandMenu();
+    await expect(
+      canvas.queryByRole('separator', { name: 'Resize side panel' }),
+    ).not.toBeInTheDocument();
+    await expect(onPaneRouteRender).not.toHaveBeenCalled();
+  },
+};
 
 export const RelatedRecords: StoryObj<typeof SplitViewRecordHistory> = {
   play: async ({ canvasElement }) => {
