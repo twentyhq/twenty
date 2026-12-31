@@ -64,7 +64,6 @@ export const LogConsoleRecordChangeDetail = ({
             openRecordShowPage({
               recordId: recordSnapshot.id,
               objectNameSingular: objectMetadataItem.nameSingular,
-              shouldOpenBesideCurrentPage: true,
             })
           }
         >

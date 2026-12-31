@@ -1,21 +1,59 @@
-import { FocusedPaneNavigatorProvider } from '@/pane-page/components/FocusedPaneNavigatorProvider';
-import {
-  SidePanelSearchRecordItemContent,
-  type SidePanelSearchRecordItemContentProps,
-} from '@/side-panel/pages/search/components/SidePanelSearchRecordItemContent';
+import { useCloseCommandMenu } from '@/command-menu-item/hooks/useCloseCommandMenu';
+import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
+import { type SearchResultItem } from '@/side-panel/pages/search/types/SearchResultItem';
+import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
+import { ListItemIconContainer } from '@/ui/navigation/list-item/components/ListItemIconContainer';
+import { type Ref } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { AppPath } from 'twenty-shared/types';
+import { getAppPath } from 'twenty-shared/utils';
+import { Avatar } from 'twenty-ui/primitives/data-display';
+import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
-type SidePanelSearchRecordItemProps = SidePanelSearchRecordItemContentProps;
+type SidePanelSearchRecordItemProps = {
+  item: SearchResultItem;
+  anchorRef?: Ref<HTMLDivElement>;
+  shouldDisplayObjectLabel?: boolean;
+};
 
 export const SidePanelSearchRecordItem = ({
   item,
   anchorRef,
-  shouldDisplayObjectLabel,
-}: SidePanelSearchRecordItemProps) => (
-  <FocusedPaneNavigatorProvider>
-    <SidePanelSearchRecordItemContent
-      item={item}
-      anchorRef={anchorRef}
-      shouldDisplayObjectLabel={shouldDisplayObjectLabel}
-    />
-  </FocusedPaneNavigatorProvider>
-);
+  shouldDisplayObjectLabel = true,
+}: SidePanelSearchRecordItemProps) => {
+  const { closeCommandMenu } = useCloseCommandMenu();
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    closeCommandMenu();
+    navigate(
+      getAppPath(AppPath.RecordShowPage, {
+        objectNameSingular: item.objectNameSingular,
+        objectRecordId: item.recordId,
+      }),
+    );
+  };
+
+  return (
+    <SelectableListItem itemId={item.id} onEnter={handleClick}>
+      <div ref={anchorRef}>
+        <CommandMenuItem
+          id={item.id}
+          label={item.label}
+          description={shouldDisplayObjectLabel ? item.objectLabel : undefined}
+          onClick={handleClick}
+          LeftComponent={
+            <ListItemIconContainer>
+              <Avatar
+                shape={item.avatarShape}
+                src={getAbsoluteImageUrl(item.imageUrl)}
+                colorSeed={item.recordId}
+                name={item.label}
+              />
+            </ListItemIconContainer>
+          }
+        />
+      </div>
+    </SelectableListItem>
+  );
+};

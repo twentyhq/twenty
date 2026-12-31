@@ -59,7 +59,6 @@ import { getLogConsoleApplicationLogEventIcon } from '@/log-console/utils/getLog
 import { getLogConsoleFunctionRunDuration } from '@/log-console/utils/getLogConsoleFunctionRunDuration';
 import { getLogConsoleRecordLabel } from '@/log-console/utils/getLogConsoleRecordLabel';
 import { getLogConsoleSecurityEvent } from '@/log-console/utils/getLogConsoleSecurityEvent';
-import { FocusedPaneNavigatorProvider } from '@/pane-page/components/FocusedPaneNavigatorProvider';
 import { getApplicationLogFunctionOrEventLabel } from '@/settings/application-monitoring/utils/getApplicationLogFunctionOrEventLabel';
 import { getApplicationLogSourceLabel } from '@/settings/application-monitoring/utils/getApplicationLogSourceLabel';
 import { getUsageOperationTypeLabel } from '@/settings/usage/utils/getUsageOperationTypeLabel';
@@ -123,9 +122,7 @@ export const LOG_CONSOLE_SOURCES: LogConsoleSource[] = [
     getDetailTitle: (entry, { objectMetadataItem }) =>
       getLogConsoleRecordLabel({ entry, objectMetadataItem }),
     renderDetailContent: (entry) => (
-      <FocusedPaneNavigatorProvider>
-        <LogConsoleRecordChangeDetail entry={entry} />
-      </FocusedPaneNavigatorProvider>
+      <LogConsoleRecordChangeDetail entry={entry} />
     ),
   },
   {

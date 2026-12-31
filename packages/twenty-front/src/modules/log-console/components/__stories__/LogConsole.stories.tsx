@@ -7,7 +7,6 @@ import { type ReactNode, useEffect } from 'react';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { AppPath } from 'twenty-shared/types';
 
-import { SPLIT_VIEW_ROUTE_PATHS } from '@/app/routing/split-view/constants/SplitViewRoutePaths';
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
@@ -286,37 +285,7 @@ export const RecordDeletion: Story = {
   },
 };
 
-export const OpenRecordBesideCurrentPage: StoryObj<PageDecoratorArgs> = {
-  render: () => (
-    <PageWithLogConsole>
-      <PageCardHeader title="Companies" />
-    </PageWithLogConsole>
-  ),
-  args: {
-    routePath: AppPath.RecordIndexPage,
-    routeParams: { ':objectNamePlural': 'companies' },
-    additionalRoutes: [AppPath.RecordShowPage, SPLIT_VIEW_ROUTE_PATHS.list],
-  },
-  beforeEach: () => {
-    jotaiStore.set(logConsoleDisplayModeState.atom, 'open');
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await userEvent.click(
-      await canvas.findByText('Lumen Health - Pilot', {}, { timeout: 5000 }),
-    );
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'Open record' }),
-    );
-
-    expect(
-      await canvas.findByText(`Navigated to ${SPLIT_VIEW_ROUTE_PATHS.list}`),
-    ).toBeVisible();
-  },
-};
-
-export const OpenRecordFromSettings: StoryObj<PageDecoratorArgs> = {
+export const OpenRecordInFullPage: StoryObj<PageDecoratorArgs> = {
   args: { additionalRoutes: [AppPath.RecordShowPage] },
   beforeEach: () => {
     jotaiStore.set(logConsoleDisplayModeState.atom, 'open');
