@@ -1222,7 +1222,12 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
           this.options.tableShape.columnShapeByColumnName,
       });
 
-      latestRecordById.set(id, { ...latestRecordById.get(id), ...mergedData });
+      latestRecordById.set(id, {
+        ...latestRecordById.get(id),
+        ...Object.fromEntries(
+          Object.entries(mergedData).filter(([, value]) => value !== undefined),
+        ),
+      });
 
       const { id: _id, ...setColumns } = this.formatWriteData(mergedData);
 

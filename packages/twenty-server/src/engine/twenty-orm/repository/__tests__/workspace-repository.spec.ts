@@ -319,6 +319,10 @@ describe('WorkspaceRepository mutations', () => {
         },
         {
           criteria: 'delivery-id',
+          partialEntity: { emblem: undefined, state: 'SENT' },
+        },
+        {
+          criteria: 'delivery-id',
           partialEntity: { emblem: { backgroundColor: 'blue' } },
         },
       ]);
@@ -327,8 +331,8 @@ describe('WorkspaceRepository mutations', () => {
         (statement) => getStatementKind(statement) === 'UPDATE',
       );
 
-      expect(updates).toHaveLength(2);
-      expect(updates[1].values).toContain(
+      expect(updates).toHaveLength(3);
+      expect(updates[2].values).toContain(
         JSON.stringify({
           ...STORED_EMBLEM,
           iconColor: 'green',
