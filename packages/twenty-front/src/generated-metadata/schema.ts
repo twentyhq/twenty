@@ -488,6 +488,11 @@ export type Analytics = {
   success: Scalars['Boolean']['output'];
 };
 
+export enum AnalyticsType {
+  PAGEVIEW = 'PAGEVIEW',
+  TRACK = 'TRACK'
+}
+
 export type ApiConfig = {
   __typename?: 'ApiConfig';
   mutationMaximumAffectedRecords: Scalars['Float']['output'];
@@ -5738,8 +5743,10 @@ export type MutationSyncMcpServerToolsArgs = {
 
 
 export type MutationTrackAnalyticsArgs = {
-  name: Scalars['String']['input'];
+  event?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
   properties?: InputMaybe<Scalars['JSON']['input']>;
+  type: AnalyticsType;
 };
 
 

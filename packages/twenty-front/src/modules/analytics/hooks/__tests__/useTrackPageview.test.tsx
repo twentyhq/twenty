@@ -7,6 +7,7 @@ import {
   ANALYTICS_COOKIE_NAME,
   useTrackPageview,
 } from '@/analytics/hooks/useTrackPageview';
+import { AnalyticsType } from '~/generated-metadata/graphql';
 
 Object.defineProperty(document, 'cookie', {
   writable: true,
@@ -17,13 +18,18 @@ const mocks: MockedResponse[] = [
   {
     request: {
       query: gql`
-        mutation TrackAnalytics($name: String!, $properties: JSON) {
-          trackAnalytics(name: $name, properties: $properties) {
+        mutation TrackAnalytics(
+          $type: AnalyticsType!
+          $name: String
+          $properties: JSON
+        ) {
+          trackAnalytics(type: $type, name: $name, properties: $properties) {
             success
           }
         }
       `,
       variables: {
+        type: AnalyticsType.PAGEVIEW,
         name: 'Example',
         properties: { pathname: '/example/path', sessionId: 'exampleId' },
       },

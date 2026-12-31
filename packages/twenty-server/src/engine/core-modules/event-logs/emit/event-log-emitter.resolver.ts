@@ -1,6 +1,7 @@
 import { UseFilters, UseGuards, UsePipes } from '@nestjs/common';
 import { Args, Mutation } from '@nestjs/graphql';
 
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
@@ -23,7 +24,7 @@ import { PublicEndpointGuard } from 'src/engine/guards/public-endpoint.guard';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 
 import { Analytics } from './dtos/analytics.dto';
-import { TrackAnalyticsInput } from './dtos/track-analytics.input';
+import { CreateAnalyticsInputV2 } from './dtos/create-analytics.input';
 import { EventLogEmitterService } from './event-log-emitter.service';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 
@@ -95,11 +96,18 @@ export class EventLogEmitterResolver {
   @UseGuards(PublicEndpointGuard, NoPermissionGuard)
   @AllowSuspendedWorkspace()
   async trackAnalytics(
-    @Args() { name, properties }: TrackAnalyticsInput,
+    @Args() { type, name, properties }: CreateAnalyticsInputV2,
     @AuthWorkspace({ allowUndefined: true })
     workspace: WorkspaceEntity | undefined,
     @AuthUser({ allowUndefined: true }) user: UserEntity | undefined,
   ) {
+    if (type !== 'pageview' || !isNonEmptyString(name)) {
+      throw new EventLogEmitterException(
+        'Only page views can be tracked',
+        EventLogEmitterExceptionCode.INVALID_TYPE,
+      );
+    }
+
     const eventLogContext = this.eventLogEmitterService.createContext({
       workspaceId: workspace?.id,
       userId: user?.id,

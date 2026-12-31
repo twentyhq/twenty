@@ -454,6 +454,11 @@ type Analytics {
   success: Boolean!
 }
 
+enum AnalyticsType {
+  PAGEVIEW
+  TRACK
+}
+
 type ApiConfig {
   mutationMaximumAffectedRecords: Float!
 }
@@ -4184,7 +4189,7 @@ type Mutation {
   syncApplication(dryRun: Boolean, inferDeletionFromMissingEntities: Boolean, manifest: JSON!): WorkspaceMigration!
   syncMarketplaceCatalog: Boolean!
   syncMcpServerTools(id: UUID!): McpServer!
-  trackAnalytics(name: String!, properties: JSON): Analytics!
+  trackAnalytics(event: String, name: String, properties: JSON, type: AnalyticsType!): Analytics!
   transferApplicationRegistrationOwnership(applicationRegistrationId: String!, targetWorkspaceSubdomain: String!): ApplicationRegistration!
   triggerAddPeopleToMessageListJob(input: TriggerAddPeopleToMessageListJobInput!): TriggerAddPeopleToMessageListJobResult!
   triggerInstallApplication(input: TriggerInstallApplicationInput!): TriggerInstallApplicationResult!

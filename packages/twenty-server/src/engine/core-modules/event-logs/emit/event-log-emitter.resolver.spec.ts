@@ -51,6 +51,7 @@ describe('EventLogEmitterResolver', () => {
     });
 
     const input = {
+      type: 'pageview' as const,
       name: 'Test Page',
       properties: {},
     };
@@ -66,6 +67,16 @@ describe('EventLogEmitterResolver', () => {
     });
     expect(mockInsertPageviewEvent).toHaveBeenCalledWith('Test Page', {});
     expect(result).toBe('Pageview created');
+  });
+
+  it('should refuse an event reported by a client', async () => {
+    await expect(
+      resolver.trackAnalytics(
+        { type: 'track', event: 'AuthSession' },
+        undefined,
+        undefined,
+      ),
+    ).rejects.toThrow('Only page views can be tracked');
   });
 
   it('should handle object event creation', async () => {

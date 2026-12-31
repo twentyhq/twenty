@@ -38,7 +38,7 @@ describe('Page view write (integration)', () => {
       .send({
         query: `
           mutation TrackAnalytics($name: String!, $properties: JSON) {
-            trackAnalytics(name: $name, properties: $properties) {
+            trackAnalytics(type: PAGEVIEW, name: $name, properties: $properties) {
               success
             }
           }
