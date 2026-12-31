@@ -24331,12 +24331,6 @@ msgstr "Outlook 열기"
 msgid "Open record"
 msgstr "레코드 열기"
 
-#. js-lingui-id: aL6QIz
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
-#: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
-msgid "Open records alongside the current page"
-msgstr "현재 페이지와 나란히 레코드를 열기"
-
 #. js-lingui-id: EBIp8F
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
 #: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
@@ -30802,9 +30796,6 @@ msgid "Side by side"
 msgstr "나란히 보기"
 
 #. js-lingui-id: P7rcbf
-#: src/modules/navigation/constants/OpenRecordInOptions.ts
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
-#: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Side panel"
 msgstr "사이드 패널"
