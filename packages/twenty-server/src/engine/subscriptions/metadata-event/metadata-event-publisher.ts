@@ -81,7 +81,9 @@ const getPageLayoutLinkRecipientUserWorkspaceIds = ({
   record,
   flatPageLayoutMaps,
 }: {
-  record: BroadcastEventRecord | undefined;
+  record:
+    | Pick<BroadcastEventRecord, 'userWorkspaceId' | 'pageLayoutId'>
+    | undefined;
   flatPageLayoutMaps: AllFlatEntityMaps['flatPageLayoutMaps'] | undefined;
 }): string[] | undefined => {
   const ownerUserWorkspaceIds = isNonEmptyString(record?.userWorkspaceId)

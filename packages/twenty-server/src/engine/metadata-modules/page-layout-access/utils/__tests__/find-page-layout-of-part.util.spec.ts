@@ -2,7 +2,7 @@ import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-enti
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { findPageLayoutOfPart } from 'src/engine/metadata-modules/page-layout-access/utils/find-page-layout-of-part.util';
 
-const buildMaps = <TMaps>(entities: { id: string }[]) =>
+const buildMaps = <TMaps>(entities: { id: string; pageLayoutId?: string }[]) =>
   ({
     ...createEmptyFlatEntityMaps(),
     byUniversalIdentifier: Object.fromEntries(
@@ -22,12 +22,12 @@ const PAGE_LAYOUT_MAPS = {
     { id: 'private-page' },
   ]),
   flatPageLayoutTabMaps: buildMaps<AllFlatEntityMaps['flatPageLayoutTabMaps']>([
-    { id: 'public-tab', pageLayoutId: 'public-page' } as { id: string },
-    { id: 'private-tab', pageLayoutId: 'private-page' } as { id: string },
+    { id: 'public-tab', pageLayoutId: 'public-page' },
+    { id: 'private-tab', pageLayoutId: 'private-page' },
   ]),
   flatPageLayoutFilterMaps: buildMaps<
     AllFlatEntityMaps['flatPageLayoutFilterMaps']
-  >([{ id: 'filter', pageLayoutId: 'private-page' } as { id: string }]),
+  >([{ id: 'filter', pageLayoutId: 'private-page' }]),
 };
 
 describe('findPageLayoutOfPart', () => {

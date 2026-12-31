@@ -48,12 +48,9 @@ export class PageLayoutTabService {
     workspaceId: string;
     pageLayoutId: string;
   }): Promise<PageLayoutTabDTO[]> {
-    const isPageLayoutVisibleToCaller =
-      await this.metadataVisibilityService.buildIsPageLayoutVisibleToCaller({
-        workspaceId,
-      });
-
-    if (!isPageLayoutVisibleToCaller(pageLayoutId)) {
+    if (
+      !(await this.isPageLayoutVisibleToCaller({ workspaceId, pageLayoutId }))
+    ) {
       return [];
     }
 
@@ -93,12 +90,13 @@ export class PageLayoutTabService {
       id,
       flatPageLayoutTabMaps,
     });
-    const isPageLayoutVisibleToCaller =
-      await this.metadataVisibilityService.buildIsPageLayoutVisibleToCaller({
-        workspaceId,
-      });
 
-    if (!isPageLayoutVisibleToCaller(flatTab.pageLayoutId)) {
+    if (
+      !(await this.isPageLayoutVisibleToCaller({
+        workspaceId,
+        pageLayoutId: flatTab.pageLayoutId,
+      }))
+    ) {
       throw new PageLayoutTabException(
         generatePageLayoutTabExceptionMessage(
           PageLayoutTabExceptionMessageKey.PAGE_LAYOUT_TAB_NOT_FOUND,
@@ -114,6 +112,21 @@ export class PageLayoutTabService {
         flatPageLayoutWidgetMaps,
       }),
     );
+  }
+
+  private async isPageLayoutVisibleToCaller({
+    workspaceId,
+    pageLayoutId,
+  }: {
+    workspaceId: string;
+    pageLayoutId: string;
+  }): Promise<boolean> {
+    const isVisibleToCaller =
+      await this.metadataVisibilityService.buildIsPageLayoutVisibleToCaller({
+        workspaceId,
+      });
+
+    return isVisibleToCaller(pageLayoutId);
   }
 
   private async getPageLayoutTabFlatEntityMaps(workspaceId: string): Promise<{

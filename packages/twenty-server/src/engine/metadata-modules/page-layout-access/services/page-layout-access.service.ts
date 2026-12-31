@@ -185,20 +185,24 @@ export class PageLayoutAccessService {
       authContext,
     });
 
-    const pageLayoutsBecomingPublic = pageLayouts.filter(
-      ({ isPrivate }) => isPrivate && nextIsPrivate === false,
+    const typesRequiringCreate = new Set(
+      pageLayouts
+        .filter(({ isPrivate }) => isPrivate && nextIsPrivate === false)
+        .map(({ type }) => type),
     );
-
-    for (const { type } of pageLayoutsBecomingPublic) {
-      await this.assertCanCreateOrThrow({ type, authContext });
-    }
 
     if (
       isDefined(nextType) &&
       pageLayouts.some(({ type }) => type !== nextType)
     ) {
-      await this.assertCanCreateOrThrow({ type: nextType, authContext });
+      typesRequiringCreate.add(nextType);
     }
+
+    await Promise.all(
+      [...typesRequiringCreate].map((type) =>
+        this.assertCanCreateOrThrow({ type, authContext }),
+      ),
+    );
 
     await this.assertCanUpdateSharedViewsOrThrow({
       viewIds: newlyReferencedViewIds,
