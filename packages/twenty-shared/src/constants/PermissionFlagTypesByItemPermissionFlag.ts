@@ -42,6 +42,7 @@ export const PERMISSION_FLAG_TYPES_BY_ITEM_PERMISSION_FLAG = {
   [ItemPermissionFlag.PAGE_CREATE_PRIVATE]: [PermissionFlagType.LAYOUTS],
   [ItemPermissionFlag.PAGE_UPDATE]: [PermissionFlagType.LAYOUTS],
   [ItemPermissionFlag.PAGE_DELETE]: [PermissionFlagType.LAYOUTS],
+  // DATA_MODEL includes this action for good, so keep that grant when this map goes away
   [ItemPermissionFlag.RECORD_LAYOUT_UPDATE]: [
     PermissionFlagType.LAYOUTS,
     PermissionFlagType.DATA_MODEL,

@@ -28,10 +28,13 @@ const toMaps = <TEntity extends { id: string; universalIdentifier: string }>(
   universalIdentifiersByApplicationId: {},
 });
 
-const buildReplacement = (
-  heldFlags: HeldFlag[],
-  availableFlags: TwentyPermissionFlag[] = LAYOUTS_PERMISSION_FLAG_REPLACEMENTS,
-) => {
+const buildReplacement = ({
+  heldFlags,
+  availableFlags = LAYOUTS_PERMISSION_FLAG_REPLACEMENTS,
+}: {
+  heldFlags: HeldFlag[];
+  availableFlags?: TwentyPermissionFlag[];
+}) => {
   const { flatEntityToCreate, flatEntityToDelete } =
     buildLayoutsPermissionFlagReplacement({
       workspaceCustomFlatApplication: {
@@ -82,10 +85,12 @@ const NOTHING = { created: [], deleted: [] };
 describe('buildLayoutsPermissionFlagReplacement', () => {
   it('should give a role the actions it does not hold yet', () => {
     expect(
-      buildReplacement([
-        { role: 'sales', permissionFlag: 'LAYOUTS' },
-        { role: 'sales', permissionFlag: ItemPermissionFlag.PAGE_UPDATE },
-      ]),
+      buildReplacement({
+        heldFlags: [
+          { role: 'sales', permissionFlag: 'LAYOUTS' },
+          { role: 'sales', permissionFlag: ItemPermissionFlag.PAGE_UPDATE },
+        ],
+      }),
     ).toEqual({
       created: LAYOUTS_PERMISSION_FLAG_REPLACEMENTS.filter(
         (permissionFlag) => permissionFlag !== ItemPermissionFlag.PAGE_UPDATE,
@@ -99,24 +104,26 @@ describe('buildLayoutsPermissionFlagReplacement', () => {
 
   it('should leave roles without LAYOUTS and the roles of apps alone', () => {
     expect(
-      buildReplacement([
-        { role: 'sales', permissionFlag: 'VIEWS' },
-        { role: 'grant', permissionFlag: 'LAYOUTS' },
-        {
-          role: 'sales',
-          permissionFlag: 'LAYOUTS',
-          application: INSTALLED_APPLICATION,
-        },
-      ]),
+      buildReplacement({
+        heldFlags: [
+          { role: 'sales', permissionFlag: 'VIEWS' },
+          { role: 'grant', permissionFlag: 'LAYOUTS' },
+          {
+            role: 'sales',
+            permissionFlag: 'LAYOUTS',
+            application: INSTALLED_APPLICATION,
+          },
+        ],
+      }),
     ).toEqual(NOTHING);
   });
 
   it('should keep LAYOUTS when the workspace lacks one of the actions', () => {
     expect(
-      buildReplacement(
-        [{ role: 'sales', permissionFlag: 'LAYOUTS' }],
-        LAYOUTS_PERMISSION_FLAG_REPLACEMENTS.slice(1),
-      ),
+      buildReplacement({
+        heldFlags: [{ role: 'sales', permissionFlag: 'LAYOUTS' }],
+        availableFlags: LAYOUTS_PERMISSION_FLAG_REPLACEMENTS.slice(1),
+      }),
     ).toEqual(NOTHING);
   });
 });
