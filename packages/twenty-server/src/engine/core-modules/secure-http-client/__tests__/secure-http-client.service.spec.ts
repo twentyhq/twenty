@@ -1,5 +1,6 @@
 import * as http from 'http';
 
+import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
 import { isDefined } from 'twenty-shared/utils';
@@ -80,6 +81,7 @@ describe('SecureHttpClientService', () => {
           contentType: request.headers['content-type'],
           body,
         });
+        response.statusCode = request.url === '/not-found' ? 404 : 200;
         response.end();
       });
     });
@@ -147,6 +149,20 @@ describe('SecureHttpClientService', () => {
         ]);
       },
     );
+
+    it('logs an HTTP error as an error', async () => {
+      const log = jest.spyOn(Logger.prototype, 'log').mockImplementation();
+      const { createFetchLike } = await buildFetchFunctions(['127.0.0.1']);
+
+      const response = await createFetchLike(`${serverUrl}not-found`);
+
+      expect(response.status).toBe(404);
+      expect(log).toHaveBeenLastCalledWith(
+        expect.stringContaining('outcome=http-error status=404'),
+      );
+
+      log.mockRestore();
+    });
 
     it.each(['createFetchLike', 'createSsrfSafeFetch'] as const)(
       '%s refuses an internal host that is not allowed',
