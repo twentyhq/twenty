@@ -1,3 +1,4 @@
+import { isNull } from '@sniptt/guards';
 import { type Decorator } from '@storybook/react-vite';
 
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
@@ -9,20 +10,30 @@ import { FieldMetadataType } from '~/generated-metadata/graphql';
 
 const RECORD_ID = '20202020-0000-4000-8000-000000000011';
 
+type GetAvatarFieldDecoratorArgs = {
+  fieldValue: Partial<FieldAvatarValue> | null;
+  fieldType?: FieldMetadataType.AVATAR | FieldMetadataType.ICON;
+};
+
 export const getAvatarFieldDecorator =
-  (fieldValue: Partial<FieldAvatarValue>): Decorator =>
+  ({
+    fieldValue,
+    fieldType = FieldMetadataType.AVATAR,
+  }: GetAvatarFieldDecoratorArgs): Decorator =>
   (Story) => {
     jotaiStore.set(recordStoreFamilyState.atomFamily(RECORD_ID), {
       __typename: 'Company',
       id: RECORD_ID,
-      avatar: {
-        iconName: null,
-        iconColor: null,
-        emoji: null,
-        backgroundColor: null,
-        files: null,
-        ...fieldValue,
-      },
+      avatar: isNull(fieldValue)
+        ? null
+        : {
+            iconName: null,
+            iconColor: null,
+            emoji: null,
+            backgroundColor: null,
+            files: null,
+            ...fieldValue,
+          },
     });
 
     return (
@@ -38,7 +49,7 @@ export const getAvatarFieldDecorator =
               fieldMetadataId: 'avatar-field-metadata-id',
               label: 'Avatar',
               iconName: 'IconUserCircle',
-              type: FieldMetadataType.AVATAR,
+              type: fieldType,
               metadata: {
                 fieldName: 'avatar',
                 objectMetadataNameSingular: 'company',
