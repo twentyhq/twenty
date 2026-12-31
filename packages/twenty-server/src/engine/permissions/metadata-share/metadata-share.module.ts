@@ -1,25 +1,23 @@
 /* @license Enterprise */
 
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { MetadataShareEntity } from 'src/engine/core-modules/metadata-share/metadata-share.entity';
-import { WorkspaceFlatMetadataShareMapCacheModule } from 'src/engine/permissions/metadata-share/workspace-flat-metadata-share-map-cache.module';
+import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
+import { CacheLockModule } from 'src/engine/core-modules/cache-lock/cache-lock.module';
+import { ChannelVisibilityModule } from 'src/engine/permissions/channel-visibility/channel-visibility.module';
 import { MetadataSharingResolver } from 'src/engine/permissions/internal/metadata-share/resolvers/metadata-sharing.resolver';
 import { MetadataSharingService } from 'src/engine/permissions/internal/metadata-share/services/metadata-sharing.service';
-import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
+import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([MetadataShareEntity]),
+    ApplicationModule,
+    CacheLockModule,
+    ChannelVisibilityModule,
     WorkspaceCacheModule,
-    WorkspaceFlatMetadataShareMapCacheModule,
+    WorkspaceMigrationModule,
   ],
-  providers: [
-    MetadataSharingService,
-    MetadataSharingResolver,
-    provideWorkspaceScopedRepository(MetadataShareEntity),
-  ],
+  providers: [MetadataSharingService, MetadataSharingResolver],
 })
 export class MetadataShareModule {}

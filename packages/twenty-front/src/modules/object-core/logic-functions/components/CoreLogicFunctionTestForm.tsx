@@ -7,7 +7,7 @@ import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { useExecuteLogicFunction } from '@/logic-functions/hooks/useExecuteLogicFunction';
-import { SettingsLogicFunctionTestFields } from '@/settings/logic-functions/components/SettingsLogicFunctionTestFields';
+import { LogicFunctionTestFields } from '@/logic-functions/components/LogicFunctionTestFields';
 import { SIDE_PANEL_FOCUS_ID } from '@/side-panel/constants/SidePanelFocusId';
 import { SidePanelFooter } from '@/ui/layout/side-panel/components/SidePanelFooter';
 import { useHotkeysOnFocusedElement } from '@/ui/utilities/hotkey/hooks/useHotkeysOnFocusedElement';
@@ -65,9 +65,9 @@ export const CoreLogicFunctionTestForm = ({
   return (
     <StyledContainer onKeyDownCapture={handleKeyDownCapture}>
       <StyledContent>
-        <SettingsLogicFunctionTestFields
+        <LogicFunctionTestFields
           logicFunctionId={logicFunction.id}
-          triggerSettings={logicFunction}
+          toolTriggerSettings={logicFunction.toolTriggerSettings}
           isTesting={isExecuting}
         />
       </StyledContent>

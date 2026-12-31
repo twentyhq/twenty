@@ -5,6 +5,7 @@ describe('isNativePageKey', () => {
     expect(isNativePageKey('workflows')).toBe(true);
     expect(isNativePageKey('agents')).toBe(true);
     expect(isNativePageKey('functions')).toBe(true);
+    expect(isNativePageKey('webhooks')).toBe(true);
   });
 
   it('rejects anything else', () => {

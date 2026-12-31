@@ -1,9 +1,8 @@
+import { TriggerType } from '~/generated-metadata/graphql';
 import { getCoreLogicFunctionTriggerLabels } from '@/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels';
 
 const NO_TRIGGERS = {
-  cronTriggerSettings: null,
-  databaseEventTriggerSettings: null,
-  httpRouteTriggerSettings: null,
+  triggerTypes: [],
   serverRouteTriggerSettings: null,
   toolTriggerSettings: null,
   workflowActionTriggerSettings: null,
@@ -24,10 +23,10 @@ describe('getCoreLogicFunctionTriggerLabels', () => {
   it('lists every way the function can be triggered', () => {
     expect(
       getLabels({
-        cronTriggerSettings: { pattern: '0 * * * *' },
+        triggerTypes: [TriggerType.APP_EVENT, TriggerType.CRON],
         serverRouteTriggerSettings: {},
         toolTriggerSettings: { inputSchema: {} },
       }),
-    ).toEqual(['Server route', 'Cron', 'AI tool']);
+    ).toEqual(['Server route', 'Cron', 'App event', 'AI tool']);
   });
 });

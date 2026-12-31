@@ -10,6 +10,7 @@ Entries reference the canonical skills (`create-app`, `develop-app`, `manage-app
 
 ### Changed
 
+- `develop-app`: a logic function now declares what starts it in `triggers`, like an agent. The settings per kind of trigger are deprecated and still work.
 - `manage-app`: documented `defineInstalledApplication` (alpha, behind a feature flag), which lists the applications installed next to the workspace Custom application, and the `INSTALLED_APPLICATIONS_MISMATCH` refusal.
 - `develop-app`: documented `conditionalAvailability` on manual workflow triggers created through the core API, for showing the button only on some records.
 - `develop-app`: the Unipile example for reconnecting a custom connection now uses Hosted Auth v2 (`account_id` on `POST /v2/auth/link`) instead of the v1 `reconnect_account`.

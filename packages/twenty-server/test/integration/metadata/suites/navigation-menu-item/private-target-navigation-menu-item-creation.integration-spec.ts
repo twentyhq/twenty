@@ -11,9 +11,8 @@ import {
 import { updateCoreWorkflowIsPrivate } from 'test/integration/graphql/suites/workflow/utils/update-core-workflow-is-private.util';
 import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/create-one-agent.util';
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
-import { shareWorkflowWithMember } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow-with-member.util';
 import { shareWorkflow } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow.util';
-import { unshareWorkflowWithMember } from 'test/integration/metadata/suites/metadata-share/utils/unshare-workflow-with-member.util';
+import { unshareWorkflow } from 'test/integration/metadata/suites/metadata-share/utils/unshare-workflow.util';
 import { createNavigationMenuItem } from 'test/integration/metadata/suites/navigation-menu-item/utils/create-navigation-menu-item.util';
 import { deleteNavigationMenuItem } from 'test/integration/metadata/suites/navigation-menu-item/utils/delete-navigation-menu-item.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
@@ -162,9 +161,9 @@ describe('navigation menu item creation on a private target (integration)', () =
           workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
         };
 
-        await shareWorkflowWithMember(memberShare);
+        await shareWorkflow(memberShare);
 
-        return () => unshareWorkflowWithMember(memberShare);
+        return () => unshareWorkflow(memberShare);
       },
     },
     {

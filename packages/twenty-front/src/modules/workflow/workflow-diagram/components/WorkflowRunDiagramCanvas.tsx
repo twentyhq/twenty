@@ -1,4 +1,5 @@
 import { type WorkflowRunStatus } from '@/workflow/types/Workflow';
+import { WorkflowRunActingIdentity } from '@/workflow/run-identity/components/WorkflowRunActingIdentity';
 import { WorkflowDiagramCanvasBase } from '@/workflow/workflow-diagram/components/WorkflowDiagramCanvasBase';
 
 import { getWorkflowRunStatusTagProps } from '@/workflow/workflow-diagram/utils/getWorkflowRunStatusTagProps';
@@ -7,8 +8,10 @@ import { WorkflowRunDiagramStepNode } from '@/workflow/workflow-diagram/workflow
 import { ReactFlowProvider } from '@xyflow/react';
 
 export const WorkflowRunDiagramCanvas = ({
+  workflowRunId,
   workflowRunStatus,
 }: {
+  workflowRunId: string;
   workflowRunStatus: WorkflowRunStatus;
 }) => {
   const tagProps = getWorkflowRunStatusTagProps({
@@ -27,6 +30,9 @@ export const WorkflowRunDiagramCanvas = ({
         tagContainerTestId="workflow-run-status"
         tagColor={tagProps.color}
         tagText={tagProps.text}
+        tagDescription={
+          <WorkflowRunActingIdentity workflowRunId={workflowRunId} />
+        }
       />
     </ReactFlowProvider>
   );

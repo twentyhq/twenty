@@ -26,6 +26,7 @@ export const getChatReferenceDisplayName = ({
     case 'role':
     case 'app':
     case 'skill':
+    case 'tool':
       return undefined;
     default:
       return assertUnreachable(reference);

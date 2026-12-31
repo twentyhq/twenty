@@ -55,6 +55,8 @@ export const useChatReferenceClickHandler = () => {
           }
         };
       }
+      case 'tool':
+        return undefined;
       default:
         return assertUnreachable(reference);
     }

@@ -4,6 +4,7 @@ import { type UniversalTriggerSettings } from 'twenty-shared/application';
 import { parseStoredExpressionTree } from 'twenty-shared/expression';
 import { isDefined, isValidUuid } from 'twenty-shared/utils';
 
+import { getEventTriggerRule } from 'src/engine/metadata-modules/event-metadata/utils/get-event-trigger-rule.util';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { TriggerExceptionCode } from 'src/engine/metadata-modules/trigger/trigger.exception';
 import { type MetadataUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/metadata-universal-flat-entity-maps.type';
@@ -30,6 +31,9 @@ export const validateFlatTriggerAppEventSettings = ({
 }): FlatEntityValidationError<TriggerExceptionCode>[] => {
   const errors: FlatEntityValidationError<TriggerExceptionCode>[] = [];
 
+  const { canStartTrigger, isOpenToEveryApplication } = getEventTriggerRule(
+    eventUniversalIdentifier,
+  );
   const flatEventMetadata =
     isString(eventUniversalIdentifier) && isValidUuid(eventUniversalIdentifier)
       ? findFlatEntityByUniversalIdentifier({
@@ -45,8 +49,16 @@ export const validateFlatTriggerAppEventSettings = ({
       userFriendlyMessage: msg`An app event trigger references an event that does not exist`,
       value: eventUniversalIdentifier,
     });
+  } else if (!canStartTrigger) {
+    errors.push({
+      code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
+      message: t`App event trigger references event "${eventUniversalIdentifier}", which cannot start a trigger`,
+      userFriendlyMessage: msg`This event cannot start a trigger`,
+      value: eventUniversalIdentifier,
+    });
   } else if (
     !canListenToOtherApplications &&
+    !isOpenToEveryApplication &&
     flatEventMetadata.applicationUniversalIdentifier !==
       triggerApplicationUniversalIdentifier
   ) {

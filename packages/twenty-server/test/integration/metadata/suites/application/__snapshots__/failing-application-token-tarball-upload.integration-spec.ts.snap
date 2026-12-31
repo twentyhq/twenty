@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Application token tarball upload should fail with a user-bound application token for another application should refuse to complete a tarball upload 1`] = `
 {

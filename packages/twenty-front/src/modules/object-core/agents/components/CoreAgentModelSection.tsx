@@ -8,7 +8,7 @@ import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 import { AiModelPicker } from '@/ai/components/AiModelPicker';
 import { useAgentModelCapabilities } from '@/ai/hooks/useAgentModelCapabilities';
 import { aiModelsState } from '@/client-config/states/aiModelsState';
-import { CoreAgentSectionCard } from '@/object-core/agents/components/CoreAgentSectionCard';
+import { SectionListCard } from '@/ui/layout/section-list/components/SectionListCard';
 import { type CoreAgentFormValues } from '@/object-core/agents/validation-schemas/coreAgentFormSchema';
 import { OverlayMenuListSeparator } from '@/ui/layout/overlay/components/OverlayMenuListSeparator';
 import { ListItemIconContainer } from '@/ui/navigation/list-item/components/ListItemIconContainer';
@@ -55,7 +55,7 @@ export const CoreAgentModelSection = ({
           {t`No AI provider is configured on this instance.`}
         </StyledErrorMessage>
       ) : (
-        <CoreAgentSectionCard hasGap>
+        <SectionListCard hasGap>
           <AiModelPicker
             modelId={formValues.modelId}
             onModelIdChange={(value) => onFieldChange('modelId', value)}
@@ -86,7 +86,7 @@ export const CoreAgentModelSection = ({
               {capability.label}
             </SettingsRow>
           ))}
-        </CoreAgentSectionCard>
+        </SectionListCard>
       )}
     </Section.Root>
   );

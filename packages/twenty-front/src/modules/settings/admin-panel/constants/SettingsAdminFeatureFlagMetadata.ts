@@ -61,6 +61,10 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Dashboard filters`,
     description: msg`Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it.`,
   },
+  [FeatureFlagKey.IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED]: {
+    label: msg`Egress proxy for all logic functions`,
+    description: msg`Send the logic functions of apps that declare no outbound hosts, workflow code steps and HTTP requests through the egress proxy too. Their runs can then reach public hosts only.`,
+  },
   [FeatureFlagKey.IS_MCP_APPS_ENABLED]: {
     label: msg`MCP Apps`,
     description: msg`Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one.`,
@@ -77,12 +81,8 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Installed apps as code`,
     description: msg`Alpha. Export the installed apps with the workspace custom app, and check them when it is applied from code.`,
   },
-  [FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED]: {
-    label: msg`App access editing`,
-    description: msg`Let admins give an installed marketplace app record access beyond what it asks for, from the app's Access tab.`,
-  },
-  [FeatureFlagKey.IS_FUNCTIONS_PAGE_ENABLED]: {
-    label: msg`Functions page`,
-    description: msg`Show Functions in the sidebar and the command menu, with a list and a page for each function.`,
+  [FeatureFlagKey.IS_EVENT_TYPES_ENABLED]: {
+    label: msg`Event types`,
+    description: msg`Event types tab in the data model settings`,
   },
 };

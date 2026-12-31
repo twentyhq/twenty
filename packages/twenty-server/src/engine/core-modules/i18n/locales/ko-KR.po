@@ -345,7 +345,6 @@ msgstr "대시보드"
 
 #. js-lingui-id: 79heIx
 #: src/engine/core-modules/application/application-manifest/utils/resolve-database-event-trigger-manifest-settings-or-throw.util.ts
-#: src/engine/core-modules/application/application-manifest/utils/to-stored-database-event-trigger-settings-or-throw.util.ts
 msgid "A database event trigger in this application is invalid."
 msgstr "이 애플리케이션의 데이터베이스 이벤트 트리거가 유효하지 않습니다."
 
@@ -497,6 +496,11 @@ msgstr "로직 함수는 시스템 권한 플래그 또는 자체 애플리케�
 msgid "A logic function requires a permission flag of another application."
 msgstr "로직 함수가 다른 애플리케이션의 권한 플래그를 요구합니다."
 
+#. js-lingui-id: X5cJAL
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "A logic function, agent or workflow cannot have more than {MAX_TRIGGERS_PER_TARGET} triggers"
+msgstr "로직 함수, 에이전트 또는 워크플로에는 {MAX_TRIGGERS_PER_TARGET}개를 초과하는 트리거를 설정할 수 없습니다"
+
 #. js-lingui-id: 0sxIdH
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
 msgid "A marketing email can only be sent to one recipient at a time, so each person gets their own unsubscribe link."
@@ -523,6 +527,30 @@ msgstr "마켓플레이스 애플리케이션 역할은 에이전트에게만 �
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-marketplace-application-role-assignability-errors.util.ts
 msgid "A marketplace application role can only be assigned to agents."
 msgstr "마켓플레이스 애플리케이션 역할은 에이전트에게만 할당할 수 있습니다."
+
+#. js-lingui-id: akRaEO
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member confirmed a new email address"
+msgstr "구성원이 새 이메일 주소를 확인했습니다"
+
+#. js-lingui-id: BE+k0u
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member requested an export of the workspace data"
+msgstr "구성원이 워크스페이스 데이터 내보내기를 요청했습니다"
+
+#. js-lingui-id: dePRtD
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member signed in or out, or a session was revoked"
+msgstr "구성원이 로그인 또는 로그아웃했거나 세션이 취소되었습니다"
+
+#. js-lingui-id: gUDzU1
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member's access to server administration changed"
+msgstr "멤버의 서버 관리 액세스가 변경되었습니다"
 
 #. js-lingui-id: Ty4Tgr
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -653,6 +681,12 @@ msgstr "경로 세그먼트에 잘못된 문자가 포함되어 있습니다. �
 msgid "A path segment exceeds the maximum length of 255 characters"
 msgstr "경로 세그먼트가 최대 길이인 255자를 초과했습니다"
 
+#. js-lingui-id: WWA/nx
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A payment for the workspace succeeded"
+msgstr "워크스페이스 결제가 성공했습니다"
+
 #. js-lingui-id: W6LTzL
 #: src/engine/core-modules/billing/billing.exception.ts
 #: src/engine/core-modules/billing/utils/billing-graphql-api-exception-handler.util.ts
@@ -697,6 +731,42 @@ msgstr "레코드 이벤트는 단일 레코드를 가리키는 관계만 모니
 msgctxt "objectMetadata.description"
 msgid "A record linked to an inbox thread"
 msgstr "받은편지함 스레드에 연결된 레코드"
+
+#. js-lingui-id: mhbBYa
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was created on any object"
+msgstr "모든 객체에서 레코드가 생성되었습니다"
+
+#. js-lingui-id: /018U9
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was created, or updated when it already existed, on any object"
+msgstr "모든 객체에서 레코드가 생성되었거나 이미 존재하는 경우 업데이트되었습니다"
+
+#. js-lingui-id: WE4mCW
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was moved to trash on any object"
+msgstr "모든 객체에서 레코드가 휴지통으로 이동되었습니다"
+
+#. js-lingui-id: gEfyQy
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was permanently deleted on any object"
+msgstr "모든 객체에서 레코드가 영구 삭제되었습니다"
+
+#. js-lingui-id: D2Zg2n
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was restored from trash on any object"
+msgstr "모든 객체에서 레코드가 휴지통에서 복원되었습니다"
+
+#. js-lingui-id: f1KDOH
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was updated on any object"
+msgstr "모든 객체에서 레코드가 업데이트되었습니다"
 
 #. js-lingui-id: sieBE7
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
@@ -813,6 +883,12 @@ msgstr "선택 필터에는 활성 소스 필드가 필요합니다"
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "A select filter source field must be a select or multi-select field"
 msgstr "선택 필터의 소스 필드는 선택 또는 다중 선택 필드여야 합니다"
+
+#. js-lingui-id: 7QJiM1
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A server variable of an app changed. Its value is never included"
+msgstr "앱의 서버 변수가 변경되었습니다. 해당 값은 절대 포함되지 않습니다"
 
 #. js-lingui-id: 0o9ZVT
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -1148,6 +1224,12 @@ msgstr "visibleItemLimit은 {NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MIN}과 {NA
 msgid "A watched field is not on the object of its trigger"
 msgstr "감시된 필드가 해당 트리거의 객체에 없습니다"
 
+#. js-lingui-id: ZKXaSu
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A webhook was called, whether or not the endpoint accepted it"
+msgstr "엔드포인트가 이를 수락했는지 여부와 관계없이 웹훅이 호출되었습니다"
+
 #. js-lingui-id: SMhyGZ
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
 msgid "A webhook with this configuration already exists."
@@ -1421,11 +1503,6 @@ msgstr "에이전트 \"{label}\"이 보관되었거나 다른 워크플로 단�
 msgid "Agent \"{label}\" is archived."
 msgstr "에이전트 \"{label}\"이(가) 보관되었습니다."
 
-#. js-lingui-id: 53k9lg
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent app event trigger eventUniversalIdentifier must be a UUID"
-msgstr "에이전트 앱 이벤트 트리거 eventUniversalIdentifier는 UUID여야 합니다"
-
 #. js-lingui-id: kmAKx+
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Agent execution failed."
@@ -1469,51 +1546,6 @@ msgstr "에이전트 단계 실행에 실패했습니다."
 msgctxt "fieldMetadata.description"
 msgid "Agent that reacted, empty for members and the chat assistant"
 msgstr "반응한 에이전트이며, 멤버 및 채팅 어시스턴트의 경우 비어 있음"
-
-#. js-lingui-id: +EJ5D1
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger conversation scope must be \"RUN\" or \"TRIGGER\""
-msgstr "에이전트 트리거 대화 범위는 \"RUN\" 또는 \"TRIGGER\"여야 합니다"
-
-#. js-lingui-id: FwHD8A
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger ids must be unique"
-msgstr "에이전트 트리거 식별자는 고유해야 합니다."
-
-#. js-lingui-id: pkpppn
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger ids must be UUIDs"
-msgstr "에이전트 트리거 ID는 UUID여야 합니다"
-
-#. js-lingui-id: DEjYze
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger instructions cannot exceed {maxLength} characters"
-msgstr "에이전트 트리거 지침은 {maxLength}자를 초과할 수 없습니다"
-
-#. js-lingui-id: IB9Gyw
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger instructions must be text or null"
-msgstr "에이전트 트리거 지침은 텍스트 또는 null이어야 합니다"
-
-#. js-lingui-id: JCVBEh
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger isActive must be true or false"
-msgstr "에이전트 트리거 isActive는 true 또는 false여야 합니다"
-
-#. js-lingui-id: R0xjlO
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger settings must be an object"
-msgstr "에이전트 트리거 설정은 객체여야 합니다"
-
-#. js-lingui-id: UwmMbv
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger type must be one of: {supportedTypes}"
-msgstr "에이전트 트리거 유형은 다음 중 하나여야 합니다: {supportedTypes}"
-
-#. js-lingui-id: 9UuLk+
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent triggers must be a list"
-msgstr "에이전트 트리거는 목록이어야 합니다"
 
 #. js-lingui-id: fX04ru
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -1645,12 +1677,6 @@ msgctxt "fieldMetadata.label"
 msgid "Amount"
 msgstr "금액"
 
-#. js-lingui-id: /BH1B7
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "An agent cannot have more than {maxTriggers} triggers"
-msgstr "에이전트는 {maxTriggers}개를 초과하는 트리거를 가질 수 없습니다"
-
 #. js-lingui-id: KfRVdE
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "An agent drafts a follow-up for every deal about to close."
@@ -1666,11 +1692,6 @@ msgstr "애플리케이션에서 설치한 에이전트는 이름을 변경할 �
 msgid "An agent shapes your objects and fields around how you work."
 msgstr "에이전트가 업무 방식에 맞게 객체와 필드를 구성합니다."
 
-#. js-lingui-id: 4vJ4de
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "An agent trigger is invalid"
-msgstr "에이전트 트리거가 유효하지 않습니다"
-
 #. js-lingui-id: pZEIPj
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-name-uniqueness.util.ts
 msgid "An agent with this name already exists"
@@ -1683,6 +1704,7 @@ msgstr "이 이름을 가진 에이전트가 이미 존재합니다."
 
 #. js-lingui-id: 3fi2Kw
 #: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-application-editing-own-grant-errors.util.ts
 msgid "An app can't change its own access. Do it from the app's settings."
 msgstr "앱은 자체 액세스를 변경할 수 없습니다. 앱 설정에서 변경하세요."
 
@@ -1715,6 +1737,11 @@ msgstr "애플리케이션은 자체 워크플로만 시작할 수 있습니다.
 #: src/engine/core-modules/application/utils/to-requested-iframe-media-permissions-or-throw.util.ts
 msgid "An application can request iframe media access for up to {MAX_ALLOWED_IFRAME_ORIGINS} origins"
 msgstr "애플리케이션은 최대 {MAX_ALLOWED_IFRAME_ORIGINS}개의 오리진에 대해 iframe 미디어 액세스를 요청할 수 있습니다"
+
+#. js-lingui-id: iEFNBT
+#: src/engine/core-modules/application/application-manifest/converters/from-resolvable-trigger-manifest-to-universal-flat-trigger.util.ts
+msgid "An application event trigger in this application is invalid."
+msgstr "이 애플리케이션의 애플리케이션 이벤트 트리거가 유효하지 않습니다."
 
 #. js-lingui-id: SC8Bk0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -1808,6 +1835,16 @@ msgstr "외부 서비스의 응답 시간이 너무 오래 걸렸습니다."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-validator.service.ts
 msgid "An extra column cannot show the record name"
 msgstr "추가 열에는 레코드 이름을 표시할 수 없습니다"
+
+#. js-lingui-id: 6Dfm2B
+#: src/engine/metadata-modules/flat-field-metadata/utils/normalize-icon-default-value-or-throw.util.ts
+msgid "An icon field cannot take an image as its default value."
+msgstr "아이콘 필드는 이미지를 기본값으로 사용할 수 없습니다."
+
+#. js-lingui-id: FKrjLS
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
+msgid "An icon field holds only one of an icon, an emoji or an image."
+msgstr "아이콘 필드에는 아이콘, 이모지 또는 이미지 중 하나만 포함할 수 있습니다."
 
 #. js-lingui-id: P/8dT5
 #: src/engine/metadata-modules/index-metadata/index-field-metadata.exception.ts
@@ -1925,6 +1962,11 @@ msgstr "이 워크스페이스의 다른 애플리케이션에서 이미 이 키
 msgid "Another recovery code was just generated for this member. Refresh the page to see it."
 msgstr "이 구성원에 대한 다른 복구 코드가 방금 생성되었습니다. 페이지를 새로 고침하여 확인하세요."
 
+#. js-lingui-id: 2dAdgX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-is-unique.util.ts
+msgid "Another route trigger already answers this method and path"
+msgstr "다른 라우트 트리거가 이미 이 메서드와 경로를 처리하고 있습니다"
+
 #. js-lingui-id: wsmbFt
 #. placeholder {0}: flatSettingsMenuItem.position
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-settings-menu-item-validator.service.ts
@@ -1958,6 +2000,11 @@ msgstr "이 애플리케이션의 다른 설정 메뉴 항목이 이미 이 슬�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Another timeline activity type already handles this action, object, and target relation"
 msgstr "다른 타임라인 활동 유형이 이미 이 작업, 객체 및 대상 관계를 처리하고 있습니다."
+
+#. js-lingui-id: qWS95f
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-is-unique.util.ts
+msgid "Another trigger already answers this method and path"
+msgstr "다른 트리거가 이미 이 메서드와 경로를 처리하고 있습니다"
 
 #. js-lingui-id: SmSZhy
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
@@ -1997,6 +2044,11 @@ msgstr "아포스트로피와 마침표"
 msgid "App event trigger connectedAccountId must be a UUID"
 msgstr "앱 이벤트 트리거의 connectedAccountId는 UUID여야 합니다"
 
+#. js-lingui-id: 1lYnF6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "App event trigger references event \"{eventUniversalIdentifier}\", which cannot start a trigger"
+msgstr "앱 이벤트 트리거가 트리거를 시작할 수 없는 이벤트 \"{eventUniversalIdentifier}\"을 참조합니다"
+
 #. js-lingui-id: m47YpU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "App event trigger references event \"{eventUniversalIdentifier}\", which its application does not declare"
@@ -2011,6 +2063,12 @@ msgstr "앱 이벤트 트리거가 찾을 수 없는 이벤트 \"{eventUniversal
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "App installed"
 msgstr "앱 설치됨"
+
+#. js-lingui-id: OLCuVi
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "App server variable updated"
+msgstr "앱 서버 변수 업데이트됨"
 
 #. js-lingui-id: 5nw74G
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -2591,7 +2649,6 @@ msgid "Average"
 msgstr "평균"
 
 #. js-lingui-id: EaJzRw
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Batch mode of a database event trigger must be true or false"
 msgstr "데이터베이스 이벤트 트리거의 일괄 처리 모드는 true 또는 false여야 합니다"
@@ -3655,6 +3712,12 @@ msgstr "표준 스킬 속성은 업데이트할 수 없습니다(재정의 및 �
 msgctxt "fieldMetadata.label"
 msgid "Cc"
 msgstr "참조"
+
+#. js-lingui-id: t+u9vD
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Change avatar"
+msgstr ""
 
 #. js-lingui-id: abq5Mk
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -4856,6 +4919,12 @@ msgctxt "permissionFlag.label"
 msgid "Create views"
 msgstr "보기 생성"
 
+#. js-lingui-id: 3eIg/6
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create webhooks"
+msgstr "Webhook 생성"
+
 #. js-lingui-id: f+tB/R
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -5084,18 +5153,15 @@ msgstr "Cron 패턴 \"{pattern}\"이(가) 유효하지 않습니다"
 
 #. js-lingui-id: sJbCNC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util.ts
 msgid "Cron trigger spread must be between 2 minutes and 24 hours."
 msgstr "Cron 트리거 분산은 2분에서 24시간 사이여야 합니다."
 
 #. js-lingui-id: GbygrC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util.ts
 msgid "Cron trigger spreadMs must be an integer between {CRON_TRIGGER_MIN_SPREAD_MS} and {CRON_TRIGGER_MAX_SPREAD_MS}"
 msgstr "Cron 트리거 spreadMs는 {CRON_TRIGGER_MIN_SPREAD_MS}에서 {CRON_TRIGGER_MAX_SPREAD_MS} 사이의 정수여야 합니다"
 
 #. js-lingui-id: ViG9dm
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
 msgid "Cron triggers need a valid cron pattern such as \"0 9 * * 1\""
@@ -5110,6 +5176,18 @@ msgstr "사용자 지정 명령 메뉴 항목은 기본값으로 재설정할 �
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-connection-provider-validator.service.ts
 msgid "Custom connection provider is missing its authorize or callback logic function"
 msgstr "사용자 지정 연결 공급자에 authorize 또는 callback 로직 함수가 없습니다"
+
+#. js-lingui-id: g+rCf0
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Custom domain activated"
+msgstr "사용자 정의 도메인 활성화됨"
+
+#. js-lingui-id: uEsb3u
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Custom domain deactivated"
+msgstr "사용자 정의 도메인 비활성화됨"
 
 #. js-lingui-id: 8vxOU0
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -5205,6 +5283,12 @@ msgctxt "objectMetadata.labelPlural"
 msgid "Dashboards"
 msgstr "대시보드"
 
+#. js-lingui-id: JhsYa6
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Data export requested"
+msgstr "데이터 내보내기 요청됨"
+
 #. js-lingui-id: lJDD6I
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Data imported"
@@ -5255,11 +5339,6 @@ msgstr "데이터베이스 이벤트 트리거 작업은 다음 중 하나여야
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Database event trigger references object \"{objectReference}\", which was not found"
 msgstr "데이터베이스 이벤트 트리거가 찾을 수 없는 객체 \"{objectReference}\"을 참조합니다"
-
-#. js-lingui-id: EMLSIx
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Database event triggers need an event name such as \"company.created\""
-msgstr "데이터베이스 이벤트 트리거에는 \"company.created\"와 같은 이벤트 이름이 필요합니다"
 
 #. js-lingui-id: IakS6+
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -5624,6 +5703,12 @@ msgctxt "permissionFlag.label"
 msgid "Delete views"
 msgstr "보기 삭제"
 
+#. js-lingui-id: O1z4FL
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete webhooks"
+msgstr "Webhook 삭제"
+
 #. js-lingui-id: 78JFFU
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
@@ -5981,11 +6066,6 @@ msgstr "워크플로 복제"
 msgid "Duplicated option {field}"
 msgstr "중복된 옵션 {field}"
 
-#. js-lingui-id: YNySNZ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Each agent trigger must be an object"
-msgstr "각 에이전트 트리거는 객체여야 합니다"
-
 #. js-lingui-id: CRI2qP
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
@@ -6062,6 +6142,12 @@ msgctxt "permissionFlag.label"
 msgid "Edit views"
 msgstr "보기 편집"
 
+#. js-lingui-id: D4FQT7
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit webhooks"
+msgstr "Webhook 수정"
+
 #. js-lingui-id: SMfHYb
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
@@ -6130,6 +6216,12 @@ msgstr "이메일 캠페인 레코드 위치"
 #: src/engine/core-modules/user/services/user.service.ts
 msgid "Email can only be updated when you belong to a single workspace."
 msgstr ""
+
+#. js-lingui-id: 5k0nlo
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Email changed"
+msgstr "이메일 변경됨"
 
 #. js-lingui-id: MYgdAv
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
@@ -7929,6 +8021,11 @@ msgctxt "permissionFlag.label"
 msgid "HTTP Request"
 msgstr "HTTP 요청"
 
+#. js-lingui-id: 9YSfmO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
+msgid "Human review must name a workspace member or an inbox channel as reviewer"
+msgstr "사람 검토에서는 검토자로 워크스페이스 구성원 또는 받은편지함 채널을 지정해야 합니다"
+
 #. js-lingui-id: 9fdUrJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -7940,6 +8037,11 @@ msgstr "iCal UID"
 msgctxt "fieldMetadata.label"
 msgid "iCal UID"
 msgstr "iCal UID"
+
+#. js-lingui-id: CsfZaW
+#: src/engine/metadata-modules/flat-field-metadata/services/flat-field-metadata-type-validator.service.ts
+msgid "Icon fields are not available yet."
+msgstr "아이콘 필드는 아직 사용할 수 없습니다."
 
 #. js-lingui-id: 59damQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -8075,6 +8177,12 @@ msgstr "대행"
 msgctxt "permissionFlag.description"
 msgid "Impersonate workspace users"
 msgstr "워크스페이스 사용자 가장하기"
+
+#. js-lingui-id: 3mDlHp
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Impersonation"
+msgstr "대행"
 
 #. js-lingui-id: jTDnNG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -9033,6 +9141,11 @@ msgstr "잘못된 요청입니다."
 msgid "Invalid response format type"
 msgstr "응답 형식 유형이 잘못되었습니다."
 
+#. js-lingui-id: mOEpAE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
+msgid "Invalid reviewer"
+msgstr "잘못된 검토자"
+
 #. js-lingui-id: ppA1Aq
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
 msgid "Invalid row level permission predicate data."
@@ -9237,6 +9350,11 @@ msgstr "잘못된 위치 값: \"{inspectedValue}\""
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-rich-text-field-or-throw.util.ts
 msgid "Invalid value for rich text."
 msgstr "잘못된 서식 있는 텍스트 값입니다."
+
+#. js-lingui-id: v7a9G/
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
+msgid "Invalid value for the icon field."
+msgstr "아이콘 필드에 대한 값이 잘못되었습니다."
 
 #. js-lingui-id: ZjemzY
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-uuid-field-or-throw.util.ts
@@ -10261,6 +10379,12 @@ msgctxt "fieldMetadata.label"
 msgid "Member field values"
 msgstr "멤버 필드 값"
 
+#. js-lingui-id: g2P6R/
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Member signed up"
+msgstr "멤버 가입됨"
+
 #. js-lingui-id: ShvN1D
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -11237,6 +11361,11 @@ msgstr "유효한 수신자가 지정되지 않았습니다"
 msgid "No verified sending domain matches this from address."
 msgstr "이 발신 주소와 일치하는 검증된 발신 도메인이 없습니다."
 
+#. js-lingui-id: t3bTBA
+#: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
+msgid "Nobody is set for this workflow to run as."
+msgstr "이 워크플로가 실행될 사용자가 설정되지 않았습니다."
+
 #. js-lingui-id: HoTzOf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-validator.service.ts
 msgid "Non-canonical view fields are not supported in widget views"
@@ -11737,6 +11866,11 @@ msgstr "하나의 레코드에 연결된 필드만 해당 레코드의 필드를
 msgid "Only a field linking to one record can use a field of that record"
 msgstr "하나의 레코드에 연결되는 필드만 해당 레코드의 필드를 사용할 수 있습니다"
 
+#. js-lingui-id: weGs8j
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "Only a person or an API key can change whether a route requires authentication."
+msgstr "사람 또는 API 키만 경로에 인증이 필요한지 여부를 변경할 수 있습니다."
+
 #. js-lingui-id: S/A6ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "Only a relation field can be filtered by a field of the related records"
@@ -11852,21 +11986,10 @@ msgstr "표준이 아닌 뷰 필드만 관련 레코드 필드를 표시할 수 
 msgid "Only one full-height widget is allowed per tab"
 msgstr "탭당 전체 높이 위젯은 하나만 허용됩니다"
 
-#. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
-msgid "Only private items can be shared."
-msgstr "비공개 항목만 공유할 수 있습니다."
-
 #. js-lingui-id: z5wmse
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Only the application that owns the target can change its triggers."
 msgstr "대상을 소유한 애플리케이션만 해당 트리거를 변경할 수 있습니다."
-
-#. js-lingui-id: gJqtB1
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
-msgid "Only the application that owns this agent can change its triggers"
-msgstr "이 에이전트를 소유한 애플리케이션만 트리거를 변경할 수 있습니다"
 
 #. js-lingui-id: f2mc1F
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util.ts
@@ -11927,6 +12050,12 @@ msgstr "채팅 열기"
 msgctxt "commandMenuItem.shortLabel"
 msgid "Open chat"
 msgstr "채팅 열기"
+
+#. js-lingui-id: jRlwBx
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Open inbox channels"
+msgstr "받은편지함 채널 열기"
 
 #. js-lingui-id: +ee5JG
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -12536,6 +12665,12 @@ msgstr "payload에는 비어 있지 않은 \"path\" 속성이 포함되어야 �
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "Payload must contain a path"
 msgstr "Payload에는 path가 포함되어야 합니다."
+
+#. js-lingui-id: 5wIwTw
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Payment received"
+msgstr "결제 수신됨"
 
 #. js-lingui-id: cY5kNG
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -13292,6 +13427,30 @@ msgstr "수신자"
 msgid "Reconnect {handle} in Settings to send from it."
 msgstr "여기에서 발송하려면 설정에서 {handle}을 다시 연결하세요."
 
+#. js-lingui-id: 9f/eo3
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record created"
+msgstr "레코드 생성됨"
+
+#. js-lingui-id: dt1+tA
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record created or updated"
+msgstr "레코드 생성 또는 업데이트됨"
+
+#. js-lingui-id: nslbXn
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record deleted"
+msgstr "레코드 삭제됨"
+
+#. js-lingui-id: dOzRAj
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record destroyed"
+msgstr "레코드 영구 삭제됨"
+
 #. js-lingui-id: EESfI5
 #: src/engine/permissions/permissions.exception.ts
 msgid "Record does not satisfy security constraints."
@@ -13313,6 +13472,12 @@ msgstr "레코드를 찾을 수 없음"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Record not found."
 msgstr "레코드를 찾을 수 없음."
+
+#. js-lingui-id: 4T/sGW
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record restored"
+msgstr "레코드 복원됨"
 
 #. js-lingui-id: 9ZMtCZ
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -13356,6 +13521,12 @@ msgstr "레코드 대상"
 msgctxt "fieldMetadata.description"
 msgid "Record the chat is attached to"
 msgstr "채팅이 연결된 레코드"
+
+#. js-lingui-id: ZYouix
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record updated"
+msgstr "레코드 업데이트됨"
 
 #. js-lingui-id: tsYhp1
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -14208,6 +14379,11 @@ msgstr "경로를 찾을 수 없습니다."
 msgid "Route path already exists."
 msgstr "라우트 경로가 이미 존재합니다."
 
+#. js-lingui-id: eNYNcl
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger forwardedRequestHeaders cannot include credential headers: {headerNames}"
+msgstr "라우트 트리거의 forwardedRequestHeaders에는 자격 증명 헤더를 포함할 수 없습니다: {headerNames}"
+
 #. js-lingui-id: 0+zYLu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger forwardedRequestHeaders must be an array of strings"
@@ -14229,6 +14405,7 @@ msgid "Route trigger path must be a route pattern starting with \"/\", such as \
 msgstr "경로 트리거 path는 \"/orders/:id\"와 같이 \"/\"로 시작하는 경로 패턴이어야 합니다"
 
 #. js-lingui-id: k2dqAu
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
 msgid "Route triggers cannot forward credential headers"
 msgstr "경로 트리거는 자격 증명 헤더를 전달할 수 없습니다"
@@ -14644,6 +14821,18 @@ msgctxt "commandMenuItem.label"
 msgid "See Versions History"
 msgstr "버전 기록 보기"
 
+#. js-lingui-id: Mdf9Pq
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See views"
+msgstr "뷰 보기"
+
+#. js-lingui-id: BAwZN3
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See webhooks"
+msgstr "Webhook 보기"
+
 #. js-lingui-id: gIacCF
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -14815,6 +15004,12 @@ msgstr "9월"
 msgid "Server administrator access changed"
 msgstr "서버 관리자 액세스가 변경되었습니다."
 
+#. js-lingui-id: PiUsHl
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Server administrator access updated"
+msgstr "서버 관리자 액세스가 업데이트되었습니다"
+
 #. js-lingui-id: uK5uBy
 #: src/engine/core-modules/application/application-key-value/services/application-key-value.service.ts
 msgid "Server keys require the application publisher workspace to have the application installed."
@@ -14873,6 +15068,7 @@ msgid "Settings"
 msgstr "설정"
 
 #. js-lingui-id: vGWuPM
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Settings"
@@ -14950,6 +15146,7 @@ msgstr "여러 애플리케이션이 이 서버 경로를 선언합니다. 대�
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "공유"
@@ -14978,6 +15175,12 @@ msgstr "Apple Mail 개인정보 보호 열람을 제외하고 이메일을 연 �
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "워크스페이스와 공유"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr "워크플로우 공유"
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -15033,6 +15236,12 @@ msgstr "레코드를 내보내려면 로그인하세요."
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "Sign up is disabled."
 msgstr "가입이 비활성화되어 있습니다."
+
+#. js-lingui-id: px9m6M
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Sign-in and sessions"
+msgstr "로그인 및 세션"
 
 #. js-lingui-id: 4AomZC
 #: src/engine/core-modules/auth/auth.exception.ts
@@ -15145,6 +15354,18 @@ msgstr "선택한 권한 중 일부가 유효하지 않습니다. 유효한 권�
 #: src/engine/permissions/role-assignment/role-assignment-write.service.ts
 msgid "Some workspace memberships could not be found. They may no longer have access to this workspace."
 msgstr "일부 작업 공간 멤버십을 찾을 수 없습니다. 이 작업 공간에 대한 접근 권한이 더 이상 없을 수 있습니다."
+
+#. js-lingui-id: VY/Z2v
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "Someone created their account"
+msgstr "누군가 계정을 생성했습니다"
+
+#. js-lingui-id: SV3mMe
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "Someone requested, started or ended the impersonation of a member"
+msgstr "누군가 멤버 가장을 요청, 시작 또는 종료했습니다"
 
 #. js-lingui-id: eAMUPx
 #: src/engine/core-modules/onboarding/onboarding.exception.ts
@@ -15594,6 +15815,11 @@ msgstr "요약"
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
 msgid "Sunday"
 msgstr "일요일"
+
+#. js-lingui-id: 1ext81
+#: src/engine/core-modules/impersonation/constants/impersonation-denial-by-reason.constant.ts
+msgid "Suspended members cannot impersonate or be impersonated."
+msgstr "정지된 멤버는 가장하거나 가장될 수 없습니다."
 
 #. js-lingui-id: uHrdjd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -16139,31 +16365,16 @@ msgstr "구성 요소 종속성을 확인할 수 없습니다. 구성 요소를 
 msgid "The condition of a database event trigger is not a valid expression tree"
 msgstr "데이터베이스 이벤트 트리거의 조건이 유효한 표현식 트리가 아닙니다"
 
-#. js-lingui-id: Ebgiv3
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "The condition of a database event trigger must be text"
-msgstr "데이터베이스 이벤트 트리거의 조건은 텍스트여야 합니다"
-
 #. js-lingui-id: 5MyW6T
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "The condition of a trigger is invalid"
 msgstr "트리거의 조건이 잘못되었습니다"
 
-#. js-lingui-id: kxzWhP
-#: src/engine/metadata-modules/ai/ai-agent-trigger/utils/add-agent-trigger-condition-trees-or-throw.util.ts
-msgid "The condition of an agent trigger is invalid"
-msgstr "에이전트 트리거의 조건이 잘못되었습니다"
-
 #. js-lingui-id: Tq73Q8
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "The condition of an app event trigger is not a valid expression tree"
 msgstr "앱 이벤트 트리거의 조건이 유효한 표현식 트리가 아닙니다"
-
-#. js-lingui-id: 2l+SMV
-#: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
-msgid "The condition of the database event trigger is invalid"
-msgstr "데이터베이스 이벤트 트리거의 조건이 잘못되었습니다"
 
 #. js-lingui-id: odbiqA
 #. placeholder {0}: connectedAccount.provider
@@ -16241,6 +16452,18 @@ msgstr "레코드 작성자"
 msgid "The current record cannot be selected on page layout filters."
 msgstr "페이지 레이아웃 필터에서는 현재 레코드를 선택할 수 없습니다."
 
+#. js-lingui-id: F9xFgx
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "The custom domain of the workspace became active"
+msgstr "워크스페이스의 사용자 정의 도메인이 활성화되었습니다"
+
+#. js-lingui-id: v4rA+q
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "The custom domain of the workspace stopped being active"
+msgstr "워크스페이스의 사용자 정의 도메인이 비활성화되었습니다"
+
 #. js-lingui-id: Jx3FUl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -16267,6 +16490,11 @@ msgstr "기본 역할은 삭제할 수 없습니다."
 #: src/engine/metadata-modules/role/role.service.ts
 msgid "The default role for this workspace could not be found. Please contact support for assistance."
 msgstr "이 작업 공간에 대한 기본 역할을 찾을 수 없습니다. 지원팀에 문의하십시오."
+
+#. js-lingui-id: iERw4Z
+#: src/engine/metadata-modules/flat-field-metadata/utils/normalize-icon-default-value-or-throw.util.ts
+msgid "The default value of an icon field must set an icon or an emoji."
+msgstr "아이콘 필드의 기본값에는 아이콘 또는 이모지를 설정해야 합니다."
 
 #. js-lingui-id: mkzyoh
 #: src/engine/core-modules/enterprise/enterprise.exception.ts
@@ -16538,6 +16766,11 @@ msgstr "연결 해제 시 실행할 로직 함수를 찾을 수 없습니다."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "The logic function, agent or workflow of a trigger was not found"
 msgstr "트리거의 로직 함수, 에이전트 또는 워크플로를 찾을 수 없습니다"
+
+#. js-lingui-id: NdbDwi
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "The logic function, agent or workflow of the trigger was not found."
+msgstr "트리거의 로직 함수, 에이전트 또는 워크플로를 찾을 수 없습니다."
 
 #. js-lingui-id: CzflYl
 #: src/engine/api/mcp/exceptions/mcp.exception.ts
@@ -16933,6 +17166,11 @@ msgstr "트리거가 존재하지 않는 객체, 필드 또는 이벤트를 참�
 msgid "The Twenty standard application cannot have a role application entry"
 msgstr "Twenty 표준 애플리케이션에는 역할 애플리케이션 항목을 가질 수 없습니다"
 
+#. js-lingui-id: Yg4wFA
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "The type and target of a trigger cannot change"
+msgstr "트리거의 유형과 대상은 변경할 수 없습니다"
+
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -17097,6 +17335,11 @@ msgstr "이 레코드에는 현재 역할이 볼 수 없는 필드의 데이터�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "These two relation fields do not point to the same object"
 msgstr "이 두 관계 필드는 동일한 객체를 가리키지 않습니다"
+
+#. js-lingui-id: Qy7+Ia
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
+msgid "This access level is not available."
+msgstr "이 액세스 수준은 사용할 수 없습니다."
 
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -17462,6 +17705,11 @@ msgstr "이 엔드포인트는 이동되었습니다. 대신 {publicFunctionUrl}
 msgid "This endpoint is no longer available on /s/. Use the dedicated public domain URL instead."
 msgstr "이 엔드포인트는 더 이상 /s/에서 사용할 수 없습니다. 대신 전용 공용 도메인 URL을 사용하세요."
 
+#. js-lingui-id: taSO4k
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "This event cannot start a trigger"
+msgstr "이 이벤트는 트리거를 시작할 수 없습니다"
+
 #. js-lingui-id: jBNDRQ
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 msgid "This export belongs to another session. Please create a new export."
@@ -17669,6 +17917,11 @@ msgstr "연결된 계정, 비공개 보기 및 워크플로를 인계받을 관�
 msgid "This member hasn't set up two-factor authentication, so there is nothing to recover."
 msgstr "이 구성원은 이중 인증을 설정하지 않았으므로 복구할 항목이 없습니다."
 
+#. js-lingui-id: dk//KJ
+#: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
+msgid "This member is suspended. Reactivate them instead of sending an invitation."
+msgstr "이 멤버는 정지되었습니다. 초대를 보내는 대신 다시 활성화하세요."
+
 #. js-lingui-id: NW6Nmf
 #: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
 msgid "This message channel cannot send messages."
@@ -17864,6 +18117,11 @@ msgstr "이 요청은 더 이상 응답을 기다리지 않습니다."
 msgid "This request is still getting ready. Try again in a moment."
 msgstr "이 요청은 아직 준비 중입니다. 잠시 후 다시 시도하세요."
 
+#. js-lingui-id: SUUWf5
+#: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
+msgid "This request was already handled."
+msgstr "이 요청은 이미 처리되었습니다."
+
 #. js-lingui-id: T6c4z3
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "This role already has access to the channel"
@@ -17924,6 +18182,11 @@ msgstr "이 저장된 구성 요소가 삭제되었습니다. 새 초안을 만�
 #: src/engine/core-modules/application/application-key-value/services/application-key-value.service.ts
 msgid "This server key is already claimed by another workspace."
 msgstr "이 서버 키는 이미 다른 워크스페이스에 의해 클레임되었습니다."
+
+#. js-lingui-id: 3FXaP8
+#: src/engine/core-modules/workspace/services/workspace.service.ts
+msgid "This setting is not available until the upgrade has completed."
+msgstr "업그레이드가 완료될 때까지 이 설정을 사용할 수 없습니다."
 
 #. js-lingui-id: Dd6gl+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-settings-menu-item-validator.service.ts
@@ -18059,6 +18322,11 @@ msgstr "이 워크플로 식별자는 둘 이상의 워크플로와 일치합니
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 msgid "This workflow is managed by an application and is read-only"
 msgstr "이 워크플로는 애플리케이션에서 관리하며 읽기 전용입니다"
+
+#. js-lingui-id: Mzz8Eq
+#: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
+msgid "This workflow runs as {name}. You can't publish as {name}."
+msgstr "이 워크플로는 {name}(으)로 실행됩니다. {name}(으)로 게시할 수 없습니다."
 
 #. js-lingui-id: ZyyOUp
 #: src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception.ts
@@ -19982,18 +20250,12 @@ msgstr "감시 필드 \"{watchedField}\"가 트리거의 객체에 없습니다"
 msgid "Watched fields of a database event trigger must be a list of fields"
 msgstr "데이터베이스 이벤트 트리거의 감시된 필드는 필드 목록이어야 합니다"
 
-#. js-lingui-id: aIwQPa
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Watched fields of a database event trigger must be field names"
-msgstr "데이터베이스 이벤트 트리거의 감시 필드는 필드 이름이어야 합니다"
-
 #. js-lingui-id: gV5AWD
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields of a trigger must be a list of fields"
 msgstr "트리거의 감시된 필드는 필드 목록이어야 합니다"
 
 #. js-lingui-id: 0ngZ7S
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields only apply to \"updated\" and \"upserted\" database event triggers"
 msgstr "감시 필드는 \"updated\" 및 \"upserted\" 데이터베이스 이벤트 트리거에만 적용됩니다"
@@ -20114,6 +20376,12 @@ msgstr "이메일로 시간을 확인해 드리겠습니다."
 msgid "We're {companyName}, a company in {industry}. Look at the data I imported and suggest the objects, fields and views we need to run our business. Ask me before creating anything."
 msgstr "저희는 {industry} 업계의 {companyName}입니다. 가져온 데이터를 검토하고 비즈니스를 운영하는 데 필요한 객체, 필드 및 보기를 제안해 주세요. 무엇이든 만들기 전에 물어봐 주세요."
 
+#. js-lingui-id: yseoww
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Webhook delivered"
+msgstr "웹훅 전달됨"
+
 #. js-lingui-id: mnANRQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-webhook-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-webhook-validator.service.ts
@@ -20126,6 +20394,18 @@ msgstr "웹훅을 찾을 수 없음"
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
 msgid "Webhook not found."
 msgstr "웹훅을 찾을 수 없음."
+
+#. js-lingui-id: W89v4A
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Webhooks"
+msgstr "웹훅"
+
+#. js-lingui-id: HejG7E
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Webhooks"
+msgstr "웹훅"
 
 #. js-lingui-id: VAcXNz
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -20298,6 +20578,11 @@ msgstr "비공개 객체의 레코드를 읽을 수 있는 대상"
 msgctxt "fieldMetadata.description"
 msgid "Who receives the access"
 msgstr "액세스를 받는 대상"
+
+#. js-lingui-id: R/Az/P
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+msgid "Who this workflow runs as changed, please reload and retry"
+msgstr "이 워크플로가 실행되는 주체가 변경되었습니다. 새로고침한 후 다시 시도하세요"
 
 #. js-lingui-id: /paixI
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -20541,6 +20826,12 @@ msgstr "워크플로우 실행 상태"
 msgctxt "objectMetadata.labelPlural"
 msgid "Workflow Runs"
 msgstr "워크플로우 실행"
+
+#. js-lingui-id: vPwRXk
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Workflow Settings"
+msgstr "워크플로우 설정"
 
 #. js-lingui-id: dD9Vpa
 #: src/modules/workflow/common/exceptions/workflow-version-step.exception.ts
@@ -21075,6 +21366,11 @@ msgstr "한 번에 최대 {QUERY_MAX_RECORDS}개의 채팅을 할당할 수 있�
 msgid "You can only update one record with files field at once."
 msgstr "파일 필드가 있는 레코드는 한 번에 하나만 업데이트할 수 있습니다."
 
+#. js-lingui-id: Emstmp
+#: src/engine/twenty-orm/repository/workspace-repository.ts
+msgid "You can only update one record with icon field at once."
+msgstr ""
+
 #. js-lingui-id: 4ysDL0
 #: src/engine/twenty-orm/repository/workspace-repository.ts
 #: src/engine/twenty-orm/repository/workspace-repository.ts
@@ -21090,6 +21386,11 @@ msgstr "이 구성원에 대한 복구 코드를 생성할 수 없습니다."
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
 msgid "You can't generate a recovery code for yourself. Reset two-factor authentication from your profile instead."
 msgstr "자신에 대한 복구 코드는 생성할 수 없습니다. 대신 프로필에서 이중 인증을 재설정하세요."
+
+#. js-lingui-id: aqEXEH
+#: src/modules/workflow/workflow-trigger/exceptions/workflow-trigger.exception.ts
+msgid "You can't publish a workflow that runs as someone else."
+msgstr "다른 사용자로 실행되는 워크플로는 게시할 수 없습니다."
 
 #. js-lingui-id: 1SQnFB
 #: src/engine/permissions/role-assignment/role-assignment-write.service.ts
@@ -21306,6 +21607,11 @@ msgstr "이 조직 키에 대해 오늘 허용된 라이선스 새로 고침 최
 msgid "You have reached the maximum number of server transfers allowed in the last 30 days for this Organization key. Please try again later."
 msgstr "이 조직 키에 대해 지난 30일 동안 허용된 서버 이전 최대 횟수에 도달했습니다. 나중에 다시 시도하세요."
 
+#. js-lingui-id: 1y2jzl
+#: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
+msgid "You have too many pending requests. Ask an admin to review them first."
+msgstr "보류 중인 요청이 너무 많습니다. 먼저 관리자에게 검토를 요청하세요."
+
 #. js-lingui-id: GFlHFf
 #: src/modules/blocklist/utils/build-blocklist-mutation-context-or-throw.util.ts
 msgid "You must be authenticated to manage the blocklist."
@@ -21323,6 +21629,11 @@ msgstr "이 작업을 수행하려면 인증이 필요합니다."
 #: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
 msgid "You need the Applications permission to change what an app can access."
 msgstr "앱이 액세스할 수 있는 항목을 변경하려면 애플리케이션 권한이 필요합니다."
+
+#. js-lingui-id: 3LlswU
+#: src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util.ts
+msgid "Your access to this workspace is suspended. Contact a workspace admin."
+msgstr "이 워크스페이스에 대한 액세스가 정지되었습니다. 워크스페이스 관리자에게 문의하세요."
 
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts

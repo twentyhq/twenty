@@ -5,6 +5,7 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { type RoleIdsByTarget } from 'src/engine/metadata-modules/role-target/types/role-ids-by-target.type';
 import { type FlatApplicationCacheMaps } from 'src/engine/core-modules/application/types/flat-application-cache-maps.type';
 import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
+import { RunIdentityDescriptionService } from 'src/engine/core-modules/run-identity/services/run-identity-description.service';
 import { RunIdentityService } from 'src/engine/core-modules/run-identity/services/run-identity.service';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
@@ -18,7 +19,6 @@ import {
   WorkflowStepExecutorException,
   WorkflowStepExecutorExceptionCode,
 } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
-import { WorkflowRunIdentityService } from 'src/modules/workflow/workflow-executor/services/workflow-run-identity.service';
 import { type WorkflowRunInfo } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
 import { type WorkflowExecutionContext } from 'src/modules/workflow/workflow-executor/types/workflow-execution-context.type';
 import { resolveWorkflowRunApplicationOrThrow } from 'src/modules/workflow/workflow-executor/utils/resolve-workflow-run-application-or-throw.util';
@@ -33,7 +33,7 @@ export class WorkflowExecutionContextService {
     private readonly coreEntityCacheService: CoreEntityCacheService,
     private readonly rolePermissionsService: RolePermissionsService,
     private readonly runIdentityService: RunIdentityService,
-    private readonly workflowRunIdentityService: WorkflowRunIdentityService,
+    private readonly runIdentityDescriptionService: RunIdentityDescriptionService,
   ) {}
 
   async getExecutionContext(
@@ -137,24 +137,30 @@ export class WorkflowExecutionContextService {
     });
 
     const identity = workflowRun.state?.identity;
-    const authority =
-      identity?.authority ??
-      (await this.workflowRunIdentityService.resolveAuthorityOrThrow({
-        workspaceId: workspace.id,
-        workflow,
-        createdBy: workflowRun.createdBy,
-      }));
+
+    if (!isDefined(identity)) {
+      throw new WorkflowStepExecutorException(
+        'This run does not say who it acts as',
+        WorkflowStepExecutorExceptionCode.FORBIDDEN,
+      );
+    }
 
     const authContext = await this.runIdentityService.findAuthContext({
       workspace,
-      identity: { authority, limits: identity?.limits ?? [] },
+      identity,
       application,
       actingWorkflow: { id: workflow.id, name: workflow.name },
     });
 
     if (!isDefined(authContext)) {
+      const { name } = await this.runIdentityDescriptionService.describe({
+        workspaceId: workspace.id,
+        authority: identity.authority,
+        applicationId: workflow.applicationId,
+      });
+
       throw new WorkflowStepExecutorException(
-        'The member this run acts as is no longer available',
+        `This run acts as ${name ?? 'someone'}, who is no longer available`,
         WorkflowStepExecutorExceptionCode.FORBIDDEN,
       );
     }

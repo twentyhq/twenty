@@ -213,9 +213,12 @@ export class ConversationTriggerService {
         return computeAppEventSettingsOrThrow({
           appEvent: schedule.settings,
           followableAppEvents:
-            await this.followableAppEventService.findFollowableAppEvents(
+            await this.followableAppEventService.findFollowableAppEvents({
+              workspaceId: authContext.workspace.id,
               authContext,
-            ),
+              callingApplication: authContext.application,
+            }),
+          isConnectedAccountRequired: true,
         });
       default:
         return schedule.settings;

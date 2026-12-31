@@ -30,9 +30,7 @@ import {
   findTriggerTargetTypesListeningToRecordEvent,
   TRIGGER_TARGET_TYPES,
 } from 'src/engine/core-modules/trigger/utils/find-trigger-target-types-listening-to-record-event.util';
-import { TriggerRowsReadinessService } from 'src/engine/core-modules/trigger/services/trigger-rows-readiness.service';
 import { type TriggerTargetType } from 'src/engine/core-modules/trigger/types/trigger-target.type';
-import { findLegacyTriggerTargetTypesListeningToRecordEvent } from 'src/engine/core-modules/trigger/utils/find-legacy-trigger-target-types-listening-to-record-event.util';
 import { getRecordEventToMatch } from 'src/engine/core-modules/trigger/utils/get-record-event-to-match.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
@@ -57,7 +55,6 @@ export class EntityEventsToDbListener {
     private readonly timelineActivityRoutingPlanService: TimelineActivityRoutingPlanService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workspaceEventSinkService: WorkspaceEventSinkService,
-    private readonly triggerRowsReadinessService: TriggerRowsReadinessService,
   ) {}
 
   @OnDatabaseBatchEvent('*', DatabaseEventAction.CREATED)
@@ -234,54 +231,14 @@ export class EntityEventsToDbListener {
   private async findTriggerTargetTypesListeningTo<T extends ObjectRecordEvent>(
     batchEvent: WorkspaceEventBatch<T>,
   ): Promise<TriggerTargetType[]> {
-    const { workspaceId } = batchEvent;
     const { flatTriggerMaps } = await this.workspaceCacheService.getOrRecompute(
-      workspaceId,
+      batchEvent.workspaceId,
       ['flatTriggerMaps'],
     );
-    const targetTypesListeningInTriggerRows =
-      findTriggerTargetTypesListeningToRecordEvent({
-        flatTriggerMaps,
-        recordEvent: getRecordEventToMatch(batchEvent),
-      });
 
-    // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
-    const targetTypesReadFromLegacyStores =
-      await this.triggerRowsReadinessService.findTargetTypesWithoutReadyTriggerRows();
-
-    if (targetTypesReadFromLegacyStores.length === 0) {
-      return targetTypesListeningInTriggerRows;
-    }
-
-    const legacyStores = await this.workspaceCacheService.getOrRecompute(
-      workspaceId,
-      [
-        'flatLogicFunctionMaps',
-        'flatAgentMaps',
-        'workflowAutomatedTriggerMaps',
-        'flatObjectMetadataMaps',
-        'flatFieldMetadataMaps',
-      ],
-    );
-    const targetTypesListeningInLegacyStores =
-      findLegacyTriggerTargetTypesListeningToRecordEvent({
-        ...legacyStores,
-        targetTypes: targetTypesReadFromLegacyStores,
-        workspaceEventBatch: batchEvent,
-      });
-
-    const listeningTargetTypes = new Set<TriggerTargetType>([
-      ...targetTypesListeningInTriggerRows.filter(
-        (targetType) =>
-          !targetTypesReadFromLegacyStores.some(
-            (legacyTargetType) => legacyTargetType === targetType,
-          ),
-      ),
-      ...targetTypesListeningInLegacyStores,
-    ]);
-
-    return TRIGGER_TARGET_TYPES.filter((targetType) =>
-      listeningTargetTypes.has(targetType),
-    );
+    return findTriggerTargetTypesListeningToRecordEvent({
+      flatTriggerMaps,
+      recordEvent: getRecordEventToMatch(batchEvent),
+    });
   }
 }

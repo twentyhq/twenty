@@ -6,6 +6,7 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { buildExecutionContextMock } from 'test/utils/build-execution-context-mock.util';
 
 import {
+  ItemPermissionFlag,
   PermissionFlagType,
   SystemPermissionFlag,
 } from 'twenty-shared/constants';
@@ -35,6 +36,8 @@ import {
   PermissionsException,
   PermissionsExceptionCode,
 } from 'src/engine/permissions/permissions.exception';
+import { ItemAccessService } from 'src/engine/permissions/metadata-permissions/services/item-access.service';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
@@ -378,24 +381,39 @@ const buildHttpContext = (request: unknown): ExecutionContext =>
   buildExecutionContextMock({ request });
 
 const buildAccessPolicyService = (
-  settingPermissionsService = {} as SettingPermissionsService,
+  itemAccessService = {} as ItemAccessService,
   featureFlagService = {} as FeatureFlagService,
 ): AccessPolicyService =>
-  new AccessPolicyService(settingPermissionsService, featureFlagService);
+  new AccessPolicyService(itemAccessService, featureFlagService);
+
+const buildSharedItemsProvider = (universalIdentifiers: string[]) => ({
+  provide: MetadataVisibilityService,
+  useValue: {
+    findUniversalIdentifiersSharedWithCaller: async () =>
+      new Set(universalIdentifiers),
+  },
+});
 
 const buildAccessPolicyServiceWithMocks = async ({
   settingPermissionsService,
   featureFlagService = {},
+  sharedUniversalIdentifiers = [],
 }: {
   settingPermissionsService: object;
   featureFlagService?: object;
+  sharedUniversalIdentifiers?: string[];
 }): Promise<AccessPolicyService> => {
   const module = await Test.createTestingModule({
     providers: [
       AccessPolicyService,
+      ItemAccessService,
+      buildSharedItemsProvider(sharedUniversalIdentifiers),
       {
         provide: SettingPermissionsService,
-        useValue: settingPermissionsService,
+        useValue: {
+          isPermissionFlagWithinLimits: async () => true,
+          ...settingPermissionsService,
+        },
       },
       { provide: FeatureFlagService, useValue: featureFlagService },
     ],
@@ -1001,6 +1019,36 @@ describe('AccessPolicyGuard', () => {
 
       await expect(canActivateSession()).rejects.toThrow(PermissionsException);
     });
+
+    describe('when the caller only holds the flag on one shared item', () => {
+      const canActivateWithOneSharedItem = async (
+        policy: Pick<AccessPolicy, 'acceptsPermissionOnOneItem'>,
+      ) =>
+        canActivateOverHttp(
+          {
+            authPrincipals: ACCEPT_EVERY_PRINCIPAL,
+            requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_UPDATE],
+            ...policy,
+          },
+          sessionRequest,
+          await buildAccessPolicyServiceWithMocks({
+            settingPermissionsService: { hasPermissionFlag: async () => false },
+            sharedUniversalIdentifiers: ['shared-workflow'],
+          }),
+        );
+
+      it('should refuse by default', async () => {
+        await expect(canActivateWithOneSharedItem({})).rejects.toThrow(
+          PermissionsException,
+        );
+      });
+
+      it('should let the caller reach an endpoint that checks the item', async () => {
+        await expect(
+          canActivateWithOneSharedItem({ acceptsPermissionOnOneItem: true }),
+        ).resolves.toBe(true);
+      });
+    });
   });
 
   describe('feature flags', () => {
@@ -1175,6 +1223,8 @@ describe('AccessPolicyGuard', () => {
 
       const module = await Test.createTestingModule({
         providers: [
+          ItemAccessService,
+          buildSharedItemsProvider([]),
           SettingPermissionsService,
           PrincipalPermissionsReadService,
           ApplicationGrantRoleLookupService,
@@ -1194,7 +1244,7 @@ describe('AccessPolicyGuard', () => {
       }).compile();
 
       accessPolicyService = buildAccessPolicyService(
-        module.get(SettingPermissionsService),
+        module.get(ItemAccessService),
       );
     });
 

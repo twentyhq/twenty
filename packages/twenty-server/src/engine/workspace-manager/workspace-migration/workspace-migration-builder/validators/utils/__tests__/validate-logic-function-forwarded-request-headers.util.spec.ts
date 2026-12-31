@@ -1,13 +1,5 @@
-import { HTTPMethod } from 'twenty-shared/types';
 import { LogicFunctionExceptionCode } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 import { validateLogicFunctionForwardedRequestHeaders } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util';
-
-const buildHttpRouteTriggerSettings = (forwardedRequestHeaders: unknown) => ({
-  path: '/route',
-  httpMethod: HTTPMethod.POST,
-  isAuthRequired: false,
-  forwardedRequestHeaders: forwardedRequestHeaders as string[],
-});
 
 const buildServerRouteTriggerSettings = (forwardedRequestHeaders: unknown) => ({
   forwardedRequestHeaders: forwardedRequestHeaders as string[],
@@ -18,7 +10,6 @@ describe('validateLogicFunctionForwardedRequestHeaders', () => {
     expect(validateLogicFunctionForwardedRequestHeaders({})).toEqual([]);
     expect(
       validateLogicFunctionForwardedRequestHeaders({
-        httpRouteTriggerSettings: null,
         serverRouteTriggerSettings: null,
       }),
     ).toEqual([]);
@@ -27,7 +18,6 @@ describe('validateLogicFunctionForwardedRequestHeaders', () => {
   it('should return no error when forwardedRequestHeaders is absent', () => {
     expect(
       validateLogicFunctionForwardedRequestHeaders({
-        httpRouteTriggerSettings: buildHttpRouteTriggerSettings(undefined),
         serverRouteTriggerSettings: buildServerRouteTriggerSettings(null),
       }),
     ).toEqual([]);
@@ -36,32 +26,13 @@ describe('validateLogicFunctionForwardedRequestHeaders', () => {
   it('should return no error for non-credential headers', () => {
     expect(
       validateLogicFunctionForwardedRequestHeaders({
-        httpRouteTriggerSettings: buildHttpRouteTriggerSettings([
+        serverRouteTriggerSettings: buildServerRouteTriggerSettings([
           'x-hub-signature',
           'content-type',
-        ]),
-        serverRouteTriggerSettings: buildServerRouteTriggerSettings([
           'webhook-signature',
         ]),
       }),
     ).toEqual([]);
-  });
-
-  it('should return an error when an http route forwards a credential header', () => {
-    const errors = validateLogicFunctionForwardedRequestHeaders({
-      httpRouteTriggerSettings: buildHttpRouteTriggerSettings([
-        'x-custom-header',
-        'authorization',
-      ]),
-    });
-
-    expect(errors).toHaveLength(1);
-    expect(errors[0].code).toBe(
-      LogicFunctionExceptionCode.INVALID_LOGIC_FUNCTION_INPUT,
-    );
-    expect(errors[0].message).toBe(
-      'forwardedRequestHeaders cannot include credential headers: authorization',
-    );
   });
 
   it('should return an error when a server route forwards cookie or proxy-authorization', () => {
@@ -81,7 +52,7 @@ describe('validateLogicFunctionForwardedRequestHeaders', () => {
 
   it('should match credential headers case-insensitively', () => {
     const errors = validateLogicFunctionForwardedRequestHeaders({
-      httpRouteTriggerSettings: buildHttpRouteTriggerSettings([
+      serverRouteTriggerSettings: buildServerRouteTriggerSettings([
         'Cookie',
         'PROXY-AUTHORIZATION',
       ]),
@@ -102,7 +73,7 @@ describe('validateLogicFunctionForwardedRequestHeaders', () => {
     (_, forwardedRequestHeaders) => {
       const validate = () =>
         validateLogicFunctionForwardedRequestHeaders({
-          httpRouteTriggerSettings: buildHttpRouteTriggerSettings(
+          serverRouteTriggerSettings: buildServerRouteTriggerSettings(
             forwardedRequestHeaders,
           ),
         });
@@ -135,9 +106,6 @@ describe('validateLogicFunctionForwardedRequestHeaders', () => {
 
   it('should return an error when a route forwards the identity assertion header', () => {
     const errors = validateLogicFunctionForwardedRequestHeaders({
-      httpRouteTriggerSettings: buildHttpRouteTriggerSettings([
-        'cf-access-jwt-assertion',
-      ]),
       serverRouteTriggerSettings: buildServerRouteTriggerSettings([
         'CF-Access-Jwt-Assertion',
       ]),
@@ -146,14 +114,14 @@ describe('validateLogicFunctionForwardedRequestHeaders', () => {
 
     expect(errors).toHaveLength(1);
     expect(errors[0].message).toBe(
-      'forwardedRequestHeaders cannot include credential headers: cf-access-jwt-assertion, CF-Access-Jwt-Assertion',
+      'forwardedRequestHeaders cannot include credential headers: CF-Access-Jwt-Assertion',
     );
   });
 
   it('should accept that header when no identity assertion header is configured', () => {
     expect(
       validateLogicFunctionForwardedRequestHeaders({
-        httpRouteTriggerSettings: buildHttpRouteTriggerSettings([
+        serverRouteTriggerSettings: buildServerRouteTriggerSettings([
           'cf-access-jwt-assertion',
         ]),
       }),

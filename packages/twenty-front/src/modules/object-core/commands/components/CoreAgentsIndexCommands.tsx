@@ -1,13 +1,13 @@
+import { SidePanelPages } from 'twenty-shared/types';
 import { IconFilter, IconPlus } from 'twenty-ui/icon';
 
-import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
+import { CoreObjectCommand } from '@/object-core/commands/components/CoreObjectCommand';
 import { useCreateCoreAgent } from '@/object-core/agents/hooks/useCreateCoreAgent';
-import { useOpenCoreAgentFiltersSidePanel } from '@/object-core/agents/hooks/useOpenCoreAgentFiltersSidePanel';
+import { useOpenCoreObjectFiltersSidePanel } from '@/object-core/filters/hooks/useOpenCoreObjectFiltersSidePanel';
 import { CORE_AGENTS_CREATE_COMMAND_ID } from '@/object-core/commands/constants/CoreAgentsCreateCommandId';
 import { CORE_AGENTS_FILTERS_COMMAND_ID } from '@/object-core/commands/constants/CoreAgentsFiltersCommandId';
 import { useCoreAgentsIndexCommands } from '@/object-core/commands/hooks/useCoreAgentsIndexCommands';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
-import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 
 export const CoreAgentsIndexCommands = () => {
   const {
@@ -17,7 +17,9 @@ export const CoreAgentsIndexCommands = () => {
     shouldDisplayFiltersCommand,
   } = useCoreAgentsIndexCommands();
   const { createCoreAgent } = useCreateCoreAgent();
-  const { openCoreAgentFiltersSidePanel } = useOpenCoreAgentFiltersSidePanel();
+  const { openCoreObjectFiltersSidePanel } = useOpenCoreObjectFiltersSidePanel(
+    SidePanelPages.AgentCoreFilters,
+  );
   const { closeSidePanelMenu } = useSidePanelMenu();
 
   const handleCreate = () => {
@@ -28,30 +30,20 @@ export const CoreAgentsIndexCommands = () => {
   return (
     <>
       {shouldDisplayCreateCommand && (
-        <SelectableListItem
-          itemId={CORE_AGENTS_CREATE_COMMAND_ID}
-          onEnter={handleCreate}
-        >
-          <CommandMenuItem
-            id={CORE_AGENTS_CREATE_COMMAND_ID}
-            label={createCommandLabel}
-            Icon={IconPlus}
-            onClick={handleCreate}
-          />
-        </SelectableListItem>
+        <CoreObjectCommand
+          id={CORE_AGENTS_CREATE_COMMAND_ID}
+          label={createCommandLabel}
+          Icon={IconPlus}
+          onClick={handleCreate}
+        />
       )}
       {shouldDisplayFiltersCommand && (
-        <SelectableListItem
-          itemId={CORE_AGENTS_FILTERS_COMMAND_ID}
-          onEnter={openCoreAgentFiltersSidePanel}
-        >
-          <CommandMenuItem
-            id={CORE_AGENTS_FILTERS_COMMAND_ID}
-            label={filtersCommandLabel}
-            Icon={IconFilter}
-            onClick={openCoreAgentFiltersSidePanel}
-          />
-        </SelectableListItem>
+        <CoreObjectCommand
+          id={CORE_AGENTS_FILTERS_COMMAND_ID}
+          label={filtersCommandLabel}
+          Icon={IconFilter}
+          onClick={openCoreObjectFiltersSidePanel}
+        />
       )}
     </>
   );

@@ -3,7 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
 import { isPrivatableEntityOwnedByCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-owned-by-caller.util';
-import { buildWorkflowAuthorIdentity } from 'src/engine/core-modules/workflow/utils/build-workflow-author-identity.util';
+import { buildAuthorRunIdentity } from 'src/engine/core-modules/run-identity/utils/build-author-run-identity.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkflowStatus } from 'src/engine/core-modules/workflow/enums/workflow-status.enum';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -40,7 +40,6 @@ import { CoreWorkflowVersionWriteService } from 'src/engine/core-modules/workflo
 import { MetadataPublicationService } from 'src/engine/permissions/metadata-permissions/services/metadata-publication.service';
 import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
 import { WorkflowCoreSyncService } from 'src/engine/core-modules/workflow/services/workflow-core-sync.service';
-import { CoreWorkflowTriggerService } from 'src/engine/core-modules/workflow/services/core-workflow-trigger.service';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import {
@@ -71,7 +70,6 @@ export class CoreWorkflowMutationWorkspaceService {
     @InjectWorkspaceScopedRepository(WorkflowEntity)
     private readonly coreWorkflowRepository: WorkspaceScopedRepository<WorkflowEntity>,
     private readonly workflowCoreSyncService: WorkflowCoreSyncService,
-    private readonly coreWorkflowTriggerService: CoreWorkflowTriggerService,
     private readonly coreWorkflowAccessService: CoreWorkflowAccessService,
     private readonly metadataPublicationService: MetadataPublicationService,
     private readonly commandMenuItemService: CommandMenuItemService,
@@ -463,6 +461,48 @@ export class CoreWorkflowMutationWorkspaceService {
     }
   }
 
+  async runWorkflowAsCaller({
+    workspaceId,
+    authContext,
+    coreWorkflowId,
+  }: {
+    workspaceId: string;
+    authContext: WorkspaceAuthContext;
+    coreWorkflowId: string;
+  }): Promise<void> {
+    await this.coreWorkflowAccessService.assertCoreWorkflowsAreEditableOrThrow({
+      workspaceId,
+      coreWorkflowIds: [coreWorkflowId],
+    });
+
+    const { flatWorkflowMaps } =
+      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        { workspaceId, flatMapsKeys: ['flatWorkflowMaps'] },
+      );
+
+    await this.runCoreWorkflowMigration({
+      workspaceId,
+      authContext,
+      failureMessage:
+        'Multiple validation errors occurred while changing who a workflow runs as',
+      operations: {
+        workflow: {
+          flatEntityToCreate: [],
+          flatEntityToDelete: [],
+          flatEntityToUpdate: [
+            {
+              ...findFlatEntityByIdInFlatEntityMapsOrThrow({
+                flatEntityId: coreWorkflowId,
+                flatEntityMaps: flatWorkflowMaps,
+              }),
+              runAs: buildAuthorRunIdentity(authContext),
+            },
+          ],
+        },
+      },
+    });
+  }
+
   private findWorkflowOwnershipConditionNotMetException(
     error: unknown,
   ): CoreWorkflowMetadataException | undefined {
@@ -559,7 +599,7 @@ export class CoreWorkflowMutationWorkspaceService {
       isPrivate: isPrivate ?? false,
       createdByUserWorkspaceId:
         getUserWorkspaceIdFromAuthContext(authContext) ?? null,
-      runAs: buildWorkflowAuthorIdentity(authContext),
+      runAs: buildAuthorRunIdentity(authContext),
       lastPublishedCoreWorkflowVersionId: null,
       versionDefinitionHash: null,
       createdAt,
@@ -756,10 +796,6 @@ export class CoreWorkflowMutationWorkspaceService {
         },
       },
     });
-
-    await this.coreWorkflowTriggerService.invalidateAutomatedTriggerMaps(
-      workspaceId,
-    );
 
     return coreVersion.coreWorkflowId;
   }

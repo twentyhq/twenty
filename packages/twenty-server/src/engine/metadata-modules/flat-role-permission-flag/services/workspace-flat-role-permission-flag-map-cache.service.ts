@@ -1,4 +1,3 @@
-import { isRolePermissionFlagOnOneItem } from 'src/engine/metadata-modules/role-permission-flag/utils/is-role-permission-flag-on-one-item.util';
 import { Injectable } from '@nestjs/common';
 
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
@@ -17,6 +16,8 @@ const FLAT_ROLE_PERMISSION_FLAG_ROWS_REQUIREMENT = {
   permissionFlag: ['id', 'universalIdentifier'],
   workflow: ['id', 'universalIdentifier'],
   agentChatChannel: ['id', 'universalIdentifier'],
+  agent: ['id', 'universalIdentifier'],
+  view: ['id', 'universalIdentifier'],
 } as const;
 
 @Injectable()
@@ -37,6 +38,8 @@ export class WorkspaceFlatRolePermissionFlagMapCacheService extends MetadataFlat
       permissionFlag: permissionFlags,
       workflow: workflows,
       agentChatChannel: inboxChannels,
+      agent: agents,
+      view: views,
     } = rows;
 
     const applicationIdToUniversalIdentifierMap =
@@ -49,14 +52,14 @@ export class WorkspaceFlatRolePermissionFlagMapCacheService extends MetadataFlat
       createIdToUniversalIdentifierMap(workflows);
     const agentChatChannelIdToUniversalIdentifierMap =
       createIdToUniversalIdentifierMap(inboxChannels);
+    const agentIdToUniversalIdentifierMap =
+      createIdToUniversalIdentifierMap(agents);
+    const viewIdToUniversalIdentifierMap =
+      createIdToUniversalIdentifierMap(views);
 
     const flatRolePermissionFlagMaps = createEmptyFlatEntityMaps();
 
     for (const rolePermissionFlagEntity of rolePermissionFlags) {
-      if (isRolePermissionFlagOnOneItem(rolePermissionFlagEntity)) {
-        continue;
-      }
-
       const flatRolePermissionFlag =
         fromRolePermissionFlagEntityToFlatRolePermissionFlag({
           entity: rolePermissionFlagEntity,
@@ -65,6 +68,8 @@ export class WorkspaceFlatRolePermissionFlagMapCacheService extends MetadataFlat
           roleIdToUniversalIdentifierMap,
           workflowIdToUniversalIdentifierMap,
           agentChatChannelIdToUniversalIdentifierMap,
+          agentIdToUniversalIdentifierMap,
+          viewIdToUniversalIdentifierMap,
         });
 
       addFlatEntityToFlatEntityMapsThroughMutationOrThrow({

@@ -15,6 +15,7 @@ export type PageLayoutWidgetManifest = SyncableEntityOptions & {
   type: WidgetType;
   objectUniversalIdentifier?: string;
   conditionalAvailability?: string;
+  /** @deprecated Use `conditionalAvailability` instead. */
   conditionalDisplay?: PageLayoutWidgetConditionalDisplay;
   position?: PageLayoutWidgetPosition;
   heightBehavior?: PageLayoutWidgetVerticalListHeightBehavior;

@@ -26,7 +26,7 @@ const appAgent: FlatAgent = {
   modelId: 'auto',
   responseFormat: { type: 'text' },
   modelConfiguration: null,
-  triggers: [],
+  humanReview: null,
   isSystem: true,
   isActive: true,
   isPrivate: false,
@@ -101,11 +101,7 @@ describe('fromUpdateAgentInputToFlatAgentToUpdate', () => {
       },
     });
     expect(
-      fromFlatAgentWithRoleIdToAgentDto({
-        flatAgentWithRoleId: { ...flatAgentToUpdate, roleId: null },
-        flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
-        flatFieldMetadataMaps: createEmptyFlatEntityMaps(),
-      }),
+      fromFlatAgentWithRoleIdToAgentDto({ ...flatAgentToUpdate, roleId: null }),
     ).toMatchObject({
       name: 'researcher',
       label: 'Market researcher',

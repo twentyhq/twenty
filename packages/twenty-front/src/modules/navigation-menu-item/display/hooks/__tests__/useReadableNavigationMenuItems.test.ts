@@ -1,7 +1,6 @@
 import { renderHook } from '@testing-library/react';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 import {
-  FeatureFlagKey,
   type NavigationMenuItem,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
@@ -11,7 +10,6 @@ import { useReadableNavigationMenuItems } from '@/navigation-menu-item/display/h
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
 
 let mockPermissionFlagMap: Partial<Record<PermissionFlagType, boolean>> = {};
-let mockFeatureFlagsMap: Record<string, boolean> = {};
 let mockIsLayoutCustomizationModeEnabled = false;
 
 jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
@@ -22,9 +20,6 @@ jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
 
     return state === permissionFlagMapSelector ? mockPermissionFlagMap : [];
   },
-}));
-jest.mock('@/workspace/hooks/useWorkspaceFeatureFlagsMap', () => ({
-  useWorkspaceFeatureFlagsMap: () => mockFeatureFlagsMap,
 }));
 jest.mock('@/object-record/hooks/useObjectPermissions', () => ({
   useObjectPermissions: () => ({ objectPermissionsByObjectMetadataId: {} }),
@@ -43,7 +38,6 @@ const FOLDER: NavigationMenuItem = {
 describe('useReadableNavigationMenuItems', () => {
   beforeEach(() => {
     mockPermissionFlagMap = {};
-    mockFeatureFlagsMap = {};
     mockIsLayoutCustomizationModeEnabled = false;
   });
 
@@ -128,43 +122,6 @@ describe('useReadableNavigationMenuItems', () => {
       expect(result.current.displayTopLevelItems).toEqual(
         hasPermissions ? [FOLDER] : [],
       );
-    },
-  );
-
-  it.each([
-    { isCustomizing: false, isFlagOn: false, expectedIds: [] },
-    { isCustomizing: false, isFlagOn: true, expectedIds: ['functions'] },
-    { isCustomizing: true, isFlagOn: false, expectedIds: [] },
-    { isCustomizing: true, isFlagOn: true, expectedIds: ['functions'] },
-  ])(
-    'follows the feature flag of a native page (customizing: $isCustomizing, flag: $isFlagOn)',
-    ({ isCustomizing, isFlagOn, expectedIds }) => {
-      mockIsLayoutCustomizationModeEnabled = isCustomizing;
-      mockFeatureFlagsMap = {
-        [FeatureFlagKey.IS_FUNCTIONS_PAGE_ENABLED]: isFlagOn,
-      };
-      mockPermissionFlagMap = {
-        [PermissionFlagType.LOGIC_FUNCTION_READ]: true,
-      };
-      const functionsItem = {
-        ...FOLDER,
-        id: 'functions',
-        parentId: FOLDER.id,
-        type: NavigationMenuItemType.NATIVE_PAGE,
-        nativePageKey: 'functions',
-      };
-      const { result } = renderHook(() =>
-        useReadableNavigationMenuItems({
-          topLevelItems: [FOLDER],
-          folderChildrenById: new Map([[FOLDER.id, [functionsItem]]]),
-        }),
-      );
-
-      expect(
-        result.current.displayFolderChildrenById
-          .get(FOLDER.id)
-          ?.map((item) => item.id),
-      ).toEqual(expectedIds);
     },
   );
 });

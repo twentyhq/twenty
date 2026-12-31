@@ -3,7 +3,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 const METADATA_NAMES_WITHOUT_MANIFEST_REPRESENTATION: AllMetadataName[] = [
   'pageLayoutFilterBinding',
-  'trigger',
   'webhook',
   'workflowVersion',
 ];
@@ -13,6 +12,7 @@ const WORKSPACE_BOUND_PROPERTIES = [
   'apiKeyId',
   'webhookId',
   'workflowId',
+  'inboxThreadId',
   'targetApplicationId',
   'workflowVersionId',
   'coreWorkflowVersionId',

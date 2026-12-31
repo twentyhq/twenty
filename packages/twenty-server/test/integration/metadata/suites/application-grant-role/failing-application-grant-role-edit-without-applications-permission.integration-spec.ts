@@ -10,13 +10,13 @@ import {
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { findManyObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/find-many-object-metadata.util';
 import { upsertObjectPermissions } from 'test/integration/metadata/suites/object-permission/utils/upsert-object-permissions.util';
+import { upsertPermissionFlags } from 'test/integration/metadata/suites/role-permission-flag/utils/upsert-permission-flags.util';
 import { createRoleWithPermissionFlags } from 'test/integration/metadata/suites/role/utils/create-role-with-permission-flags.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { saveRole } from 'test/integration/metadata/suites/role/utils/save-role.util';
 import { updateOneRole } from 'test/integration/metadata/suites/role/utils/update-one-role.util';
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { type RoleManifest } from 'twenty-shared/application';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
@@ -24,7 +24,6 @@ import {
   type EachTestingContext,
   eachTestingContextFilter,
 } from 'twenty-shared/testing';
-import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { type BaseGraphQLError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -93,6 +92,20 @@ const testCases: EachTestingContext<TestContext>[] = [
         }),
     },
   },
+  {
+    title: 'upsertPermissionFlags',
+    context: {
+      attempt: ({ grantRoleId }) =>
+        upsertPermissionFlags({
+          input: {
+            roleId: grantRoleId,
+            permissionFlagKeys: [PermissionFlagType.DATA_MODEL],
+          },
+          token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+          expectToFail: true,
+        }),
+    },
+  },
 ];
 
 describe('Editing an application grant role without the Applications permission should fail', () => {
@@ -102,12 +115,6 @@ describe('Editing an application grant role without the Applications permission 
 
   beforeAll(async () => {
     jest.useRealTimers();
-
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
-      value: true,
-      expectToFail: false,
-    });
 
     const applicationId = await installGrantApprovalApplicationVersion({
       version: '1.0.0',
@@ -160,12 +167,6 @@ describe('Editing an application grant role without the Applications permission 
     await cleanupApplicationAndAppRegistration({
       applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
     });
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
-      value: false,
-      expectToFail: false,
-    });
-
     jest.useFakeTimers();
   });
 

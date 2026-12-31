@@ -90,6 +90,7 @@ export const APPLICATION_FRAGMENT = gql`
     }
     logicFunctions {
       ...LogicFunctionFields
+      triggerTypes
     }
   }
 `;

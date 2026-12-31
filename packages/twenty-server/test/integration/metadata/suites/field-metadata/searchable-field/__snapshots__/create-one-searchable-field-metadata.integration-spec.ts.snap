@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Field metadata creation with isSearchable on a non-searchable object should reject creating a searchable field on a non-searchable object 1`] = `
 {

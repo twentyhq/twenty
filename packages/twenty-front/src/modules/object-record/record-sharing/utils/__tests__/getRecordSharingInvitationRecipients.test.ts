@@ -24,7 +24,6 @@ describe('getRecordSharingInvitationRecipients', () => {
           principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
           accessLevel: RecordShareAccessLevel.READ,
           rowCause: RecordShareRowCause.MANUAL,
-          __typename: 'RecordSharingGrantDTO',
           principalRoleId: null,
         },
         {
@@ -33,7 +32,6 @@ describe('getRecordSharingInvitationRecipients', () => {
           principalType: RecordSharePrincipalType.ROLE,
           accessLevel: RecordShareAccessLevel.READ,
           rowCause: RecordShareRowCause.MANUAL,
-          __typename: 'RecordSharingGrantDTO',
           principalRoleId: null,
         },
       ],
@@ -41,16 +39,12 @@ describe('getRecordSharingInvitationRecipients', () => {
         {
           id: MEMBER.id,
           label: 'Sales',
-          __typename: 'RecordSharingRoleDTO',
           canRead: null,
-          canUpdate: null,
         },
         {
           id: 'role',
           label: 'Support',
-          __typename: 'RecordSharingRoleDTO',
           canRead: null,
-          canUpdate: null,
         },
       ],
       roleLabel: 'Role',

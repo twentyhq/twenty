@@ -73,9 +73,6 @@ const getFindOneLogicFunctionHandler = ({
           executionMode: 'SYNC',
           sourceHandlerPath: 'src/index.ts',
           handlerName: 'main',
-          cronTriggerSettings: null,
-          databaseEventTriggerSettings: null,
-          httpRouteTriggerSettings: null,
           toolTriggerSettings: null,
           workflowActionTriggerSettings: {
             inputSchema: [

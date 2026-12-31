@@ -17,8 +17,6 @@ import { POSTGRESQL_ERROR_CODES } from 'src/engine/workspace-query-executor/cons
 import { USER_SIGNUP_EVENT_NAME } from 'src/engine/api/graphql/workspace-query-runner/constants/user-signup-event-name.constants';
 import { type QueryFailedErrorWithCode } from 'src/engine/api/graphql/workspace-query-runner/utils/workspace-query-runner-graphql-api-exception-handler.util';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
-import { USER_SIGNUP_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/user/user-signup';
-import { WORKSPACE_CREATED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/workspace/workspace-created';
 import {
   type AppTokenEntity,
   AppTokenType,
@@ -306,6 +304,8 @@ export class SignInUpService {
         roleId: params.roleId,
       });
 
+      this.emitUserSignedUp({ user, workspace: params.workspace });
+
       return user;
     }
 
@@ -336,10 +336,14 @@ export class SignInUpService {
       userData: { type: 'newUserWithPicture', newUserWithPicture },
     });
 
-    return await this.createNewUserForWorkspace({
+    const user = await this.createNewUserForWorkspace({
       workspace,
       newUserWithPicture,
     });
+
+    this.emitUserSignedUp({ user });
+
+    return user;
   }
 
   private async createNewUserForWorkspace({
@@ -475,13 +479,6 @@ export class SignInUpService {
       ],
       undefined,
     );
-
-    void this.eventLogEmitterService
-      .createContext({
-        workspaceId: savedUser.currentWorkspace?.id,
-        userId: savedUser.id,
-      })
-      .insertWorkspaceEvent(USER_SIGNUP_EVENT, {});
 
     void this.metricsService.incrementCounterForEvent({
       key: MetricsKeys.SignUpSuccess,
@@ -848,7 +845,11 @@ export class SignInUpService {
 
       void this.eventLogEmitterService
         .createContext({ workspaceId: workspace.id })
-        .insertWorkspaceEvent(WORKSPACE_CREATED_EVENT, {});
+        .emitWorkspaceEvent('workspaceCreated', {});
+
+      if (userData.type === 'newUserWithPicture') {
+        this.emitUserSignedUp({ user, workspace });
+      }
 
       if (this.billingService.isBillingEnabled()) {
         await this.billingService.ensureBillingCustomer({
@@ -897,12 +898,29 @@ export class SignInUpService {
 
     const shouldGrantServerAdmin = !(await this.hasServerAdmin());
 
-    return this.saveNewUser(
+    const user = await this.saveNewUser(
       await this.computePartialUserFromUserPayload(newUserParams, authParams),
       {
         canImpersonate: shouldGrantServerAdmin,
         canAccessFullAdminPanel: shouldGrantServerAdmin,
       },
     );
+
+    this.emitUserSignedUp({ user });
+
+    return user;
+  }
+
+  // The workspace is only passed once the user is a member of it
+  private emitUserSignedUp({
+    user,
+    workspace,
+  }: {
+    user: Pick<UserEntity, 'id'>;
+    workspace?: Pick<WorkspaceEntity, 'id'>;
+  }): void {
+    void this.eventLogEmitterService
+      .createContext({ workspaceId: workspace?.id, userId: user.id })
+      .emitWorkspaceEvent('userSignedUp', {});
   }
 }

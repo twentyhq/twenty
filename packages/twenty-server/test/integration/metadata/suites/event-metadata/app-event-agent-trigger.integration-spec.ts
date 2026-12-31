@@ -97,18 +97,20 @@ describe('agents triggered by an app event (e2e)', () => {
   }, 120000);
 
   it('stores the trigger as an app event trigger', async () => {
-    const [agent] = await globalThis.testDataSource.query(
-      `SELECT triggers FROM core."agent" WHERE "universalIdentifier" = $1`,
+    const triggerRows = await globalThis.testDataSource.query(
+      `SELECT "trigger".type, "trigger"."isActive", "trigger".settings, "trigger"."targetSettings"
+       FROM core."trigger" "trigger"
+       JOIN core."agent" agent ON agent.id = "trigger"."agentId"
+       WHERE agent."universalIdentifier" = $1`,
       [AGENT_ID],
     );
 
-    expect(agent.triggers).toEqual([
+    expect(triggerRows).toEqual([
       {
-        id: TRIGGER_ID,
         type: 'APP_EVENT',
         isActive: true,
-        instructions: 'Reply to this message',
         settings: { eventUniversalIdentifier: MESSAGE_ADDED_EVENT_ID },
+        targetSettings: { instructions: 'Reply to this message' },
       },
     ]);
   });

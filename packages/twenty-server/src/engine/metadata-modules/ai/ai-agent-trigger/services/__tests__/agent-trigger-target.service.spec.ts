@@ -1,5 +1,4 @@
 import { Test } from '@nestjs/testing';
-import { getDataSourceToken } from '@nestjs/typeorm';
 
 import { type EventOccurrence } from 'twenty-shared/application';
 
@@ -8,7 +7,6 @@ import type { ObjectRecordEvent } from 'twenty-shared/database-events';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
-import { TriggerRowsReadinessService } from 'src/engine/core-modules/trigger/services/trigger-rows-readiness.service';
 import {
   type DispatchableAppEventTrigger,
   type DispatchableCronTrigger,
@@ -51,7 +49,6 @@ const TRIGGER_BASE = {
   target: {
     type: 'AGENT' as const,
     agentId: AGENT_ID,
-    agentTriggerId: TRIGGER_ID,
   },
 };
 
@@ -107,14 +104,10 @@ describe('AgentTriggerTargetService', () => {
   let messageQueueService: { add: jest.Mock; bulkAdd: jest.Mock };
   let throttler: { consumeAvailableRuns: jest.Mock; refundRuns: jest.Mock };
   let roleIdsByTarget: { agentId: Record<string, string[]> };
-  let areTriggerRowsReady: jest.Mock;
-  let query: jest.Mock;
   let service: AgentTriggerTargetService;
 
   beforeEach(async () => {
     roleIdsByTarget = { agentId: { [AGENT_ID]: ['agent-role-id'] } };
-    areTriggerRowsReady = jest.fn().mockResolvedValue(true);
-    query = jest.fn();
     messageQueueService = {
       add: jest.fn().mockResolvedValue(undefined),
       bulkAdd: jest.fn().mockResolvedValue(undefined),
@@ -141,11 +134,6 @@ describe('AgentTriggerTargetService', () => {
           },
         },
         { provide: AgentTriggerThrottlerService, useValue: throttler },
-        {
-          provide: TriggerRowsReadinessService,
-          useValue: { areTriggerRowsReady },
-        },
-        { provide: getDataSourceToken(), useValue: { query } },
       ],
     }).compile();
 
@@ -154,27 +142,6 @@ describe('AgentTriggerTargetService', () => {
 
   it('should act as the agent of the trigger', () => {
     expect(service.getActingAgentId?.(TRIGGER_BASE.target)).toBe(AGENT_ID);
-  });
-
-  describe('until the trigger rows are ready', () => {
-    beforeEach(() => {
-      areTriggerRowsReady.mockResolvedValue(false);
-    });
-
-    it('should name the workspaces whose agents store a cron trigger', async () => {
-      query.mockResolvedValue([{ id: 'workspace-1' }]);
-
-      await expect(
-        service.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows(),
-      ).resolves.toEqual(['workspace-1']);
-    });
-  });
-
-  it('should name no workspace having cron triggers outside trigger rows once the rows are ready', async () => {
-    await expect(
-      service.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows(),
-    ).resolves.toEqual([]);
-    expect(query).not.toHaveBeenCalled();
   });
 
   describe('record events', () => {
@@ -320,15 +287,6 @@ describe('AgentTriggerTargetService', () => {
         firedAt: new Date('2026-11-30T09:00:00.000Z'),
       });
 
-    it('should deduplicate ticks per trigger of an agent', async () => {
-      await expect(
-        service.resolveCronDeduplicationKey({
-          workspaceId: WORKSPACE_ID,
-          trigger: CRON_TRIGGER,
-        }),
-      ).resolves.toBe(`agent-cron:${WORKSPACE_ID}:${AGENT_ID}:${TRIGGER_ID}`);
-    });
-
     it('should enqueue a run telling when the trigger fired', async () => {
       await enqueueCronRun();
 
@@ -360,7 +318,7 @@ describe('AgentTriggerTargetService', () => {
   });
 
   describe('app events', () => {
-    const runId = `appEvent.occurrence-id.${AGENT_ID}.${TRIGGER_ID}`;
+    const runId = 'app-event-run-id';
     const enqueueAppEventRun = () =>
       service.enqueueAppEventRun({
         workspaceId: WORKSPACE_ID,
@@ -373,9 +331,6 @@ describe('AgentTriggerTargetService', () => {
     it('should spend one run and queue the agent under the id of the run', async () => {
       await expect(enqueueAppEventRun()).resolves.toBe(true);
 
-      expect(service.getAppEventRunKey(APP_EVENT_TRIGGER)).toBe(
-        `${AGENT_ID}.${TRIGGER_ID}`,
-      );
       expect(throttler.consumeAvailableRuns).toHaveBeenCalledTimes(1);
       expect(messageQueueService.add).toHaveBeenCalledTimes(1);
       expect(messageQueueService.add).toHaveBeenCalledWith(

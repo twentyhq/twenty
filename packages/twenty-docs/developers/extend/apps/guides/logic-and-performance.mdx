@@ -84,15 +84,21 @@ export default defineLogicFunction({
   universalIdentifier: '0e8a797d-200d-453d-9a9a-067e6aaec5db',
   name: 'queue-company-enrichment',
   timeoutSeconds: 10,
-  eventTriggerSettings: {
-    on: 'recordEvent',
-    objectUniversalIdentifier: COMPANY.universalIdentifier,
-    action: 'updated',
-    watchedFieldUniversalIdentifiers: [
-      COMPANY.fields.domainName.universalIdentifier,
-    ],
-    batchMode: true,
-  },
+  triggers: [
+    {
+      universalIdentifier: '6c9f3a1e-8d47-4b52-9e06-3b7d5a2c8f14',
+      type: 'EVENT',
+      settings: {
+        on: 'recordEvent',
+        objectUniversalIdentifier: COMPANY.universalIdentifier,
+        action: 'updated',
+        watchedFieldUniversalIdentifiers: [
+          COMPANY.fields.domainName.universalIdentifier,
+        ],
+        batchMode: true,
+      },
+    },
+  ],
   handler,
 });
 ```

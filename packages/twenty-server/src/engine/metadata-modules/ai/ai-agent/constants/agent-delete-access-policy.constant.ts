@@ -1,10 +1,10 @@
 import { ItemPermissionFlag } from 'twenty-shared/constants';
 
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
-import { AGENT_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-read-access-policy.constant';
+import { AGENT_AUTH_PRINCIPALS } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-auth-principals.constant';
 
 export const AGENT_DELETE_ACCESS_POLICY: AccessPolicy = {
-  ...AGENT_READ_ACCESS_POLICY,
+  authPrincipals: AGENT_AUTH_PRINCIPALS,
   requiredPermissionFlags: [
     ItemPermissionFlag.AGENT_READ,
     ItemPermissionFlag.AGENT_DELETE,

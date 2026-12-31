@@ -12,6 +12,7 @@ export const FIELD_TYPE_DEFAULT_ICONS: Record<FieldMetadataType, string> = {
   [FieldMetadataType.EMAILS]: 'IconMail',
   [FieldMetadataType.FILES]: 'IconFile',
   [FieldMetadataType.FULL_NAME]: 'IconUser',
+  [FieldMetadataType.ICON]: 'IconMoodSmile',
   [FieldMetadataType.LINKS]: 'IconLink',
   [FieldMetadataType.MORPH_RELATION]: 'IconRelationOneToMany',
   [FieldMetadataType.MULTI_SELECT]: 'IconTags',

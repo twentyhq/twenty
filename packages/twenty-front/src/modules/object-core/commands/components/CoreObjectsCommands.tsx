@@ -1,17 +1,21 @@
-import { AppPath } from 'twenty-shared/types';
+import { AppPath, SidePanelPages } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { IconFilter, IconTrash } from 'twenty-ui/icon';
+import { IconFilter } from 'twenty-ui/icon';
 
-import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
+import { CoreObjectCommand } from '@/object-core/commands/components/CoreObjectCommand';
 import { CoreAgentEditionCommands } from '@/object-core/commands/components/CoreAgentEditionCommands';
 import { CoreAgentPageCommands } from '@/object-core/commands/components/CoreAgentPageCommands';
+import { CoreAgentShareCommand } from '@/object-core/commands/components/CoreAgentShareCommand';
 import { CoreAgentTestCommand } from '@/object-core/commands/components/CoreAgentTestCommand';
 import { CoreAgentsDeleteCommand } from '@/object-core/commands/components/CoreAgentsDeleteCommand';
 import { CoreAgentsIndexCommands } from '@/object-core/commands/components/CoreAgentsIndexCommands';
 import { CoreAgentsSeeTurnsCommand } from '@/object-core/commands/components/CoreAgentsSeeTurnsCommand';
 import { CoreLogicFunctionPageCommands } from '@/object-core/commands/components/CoreLogicFunctionPageCommands';
 import { CoreLogicFunctionsIndexCommands } from '@/object-core/commands/components/CoreLogicFunctionsIndexCommands';
-import { CoreWorkflowsDeleteConfirmationDialogCleanupEffect } from '@/object-core/commands/components/CoreWorkflowsDeleteConfirmationDialogCleanupEffect';
+import { CoreObjectsDeleteCommand } from '@/object-core/commands/components/CoreObjectsDeleteCommand';
+import { CoreLogicFunctionsSelectionCommands } from '@/object-core/commands/components/CoreLogicFunctionsSelectionCommands';
+import { CoreWebhooksIndexCommands } from '@/object-core/commands/components/CoreWebhooksIndexCommands';
+import { CoreWebhooksSelectionCommands } from '@/object-core/commands/components/CoreWebhooksSelectionCommands';
 import { CORE_WORKFLOWS_DELETE_COMMAND_ID } from '@/object-core/commands/constants/CoreWorkflowsDeleteCommandId';
 import { CORE_WORKFLOWS_DELETE_CONFIRMATION_DIALOG_ID } from '@/object-core/commands/constants/CoreWorkflowsDeleteConfirmationDialogId';
 import { CORE_WORKFLOW_FILTERS_COMMAND_ID } from '@/object-core/commands/constants/CoreWorkflowFiltersCommandId';
@@ -19,13 +23,9 @@ import { useCoreAgentsSelectionCommands } from '@/object-core/commands/hooks/use
 import { useCoreAgentEditionCommands } from '@/object-core/commands/hooks/useCoreAgentEditionCommands';
 import { useCoreObjectsCommands } from '@/object-core/commands/hooks/useCoreObjectsCommands';
 import { useDeleteSelectedCoreWorkflows } from '@/object-core/workflows/hooks/useDeleteSelectedCoreWorkflows';
-import { useOpenCoreWorkflowFiltersSidePanel } from '@/object-core/workflows/hooks/useOpenCoreWorkflowFiltersSidePanel';
+import { useOpenCoreObjectFiltersSidePanel } from '@/object-core/filters/hooks/useOpenCoreObjectFiltersSidePanel';
 import { getDeleteCoreWorkflowsConfirmationContent } from '@/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent';
-import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
-import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
-import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
-import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 
 type CoreObjectsCommandsProps = {
   section: 'THIS_OBJECT' | 'SELECTION';
@@ -53,30 +53,23 @@ export const CoreObjectsCommands = ({ section }: CoreObjectsCommandsProps) => {
     selectedCoreAgentIds,
     testCommandLabel: coreAgentsTestCommandLabel,
     shouldDisplayTestCommand: shouldDisplayCoreAgentsTestCommand,
+    shareCommandLabel: coreAgentsShareCommandLabel,
+    shouldDisplayShareCommand: shouldDisplayCoreAgentsShareCommand,
     seeTurnsCommandLabel: coreAgentsSeeTurnsCommandLabel,
     shouldDisplaySeeTurnsCommand: shouldDisplayCoreAgentsSeeTurnsCommand,
     deleteCommandLabel: coreAgentsDeleteCommandLabel,
     shouldDisplayDeleteCommand: shouldDisplayCoreAgentsDeleteCommand,
   } = useCoreAgentsSelectionCommands();
 
-  const { openCoreWorkflowFiltersSidePanel } =
-    useOpenCoreWorkflowFiltersSidePanel();
+  const { openCoreObjectFiltersSidePanel } = useOpenCoreObjectFiltersSidePanel(
+    SidePanelPages.WorkflowCoreFilters,
+  );
 
   const { deleteSelectedCoreWorkflows } = useDeleteSelectedCoreWorkflows();
 
   const navigate = useNavigateApp();
 
-  const { closeSidePanelMenu } = useSidePanelMenu();
-
-  const { openDialog } = useDialog();
-
-  const openDeleteConfirmationDialog = () => {
-    openDialog(CORE_WORKFLOWS_DELETE_CONFIRMATION_DIALOG_ID);
-  };
-
   const handleConfirmDeleteSelectedCoreWorkflows = async () => {
-    closeSidePanelMenu();
-
     const wereCoreWorkflowsDeleted = await deleteSelectedCoreWorkflows(
       selectedCoreWorkflowIds,
     );
@@ -86,50 +79,35 @@ export const CoreObjectsCommands = ({ section }: CoreObjectsCommandsProps) => {
     }
   };
 
-  const deleteConfirmationContent = getDeleteCoreWorkflowsConfirmationContent(
-    selectedCoreWorkflowIds.length,
-  );
+  const coreWorkflowsDeleteConfirmation =
+    getDeleteCoreWorkflowsConfirmationContent(selectedCoreWorkflowIds.length);
 
   return (
     <>
       {section === 'THIS_OBJECT' && shouldDisplayCoreWorkflowFiltersCommand && (
-        <SelectableListItem
-          itemId={CORE_WORKFLOW_FILTERS_COMMAND_ID}
-          onEnter={openCoreWorkflowFiltersSidePanel}
-        >
-          <CommandMenuItem
-            id={CORE_WORKFLOW_FILTERS_COMMAND_ID}
-            label={coreWorkflowFiltersCommandLabel}
-            Icon={IconFilter}
-            onClick={openCoreWorkflowFiltersSidePanel}
-          />
-        </SelectableListItem>
+        <CoreObjectCommand
+          id={CORE_WORKFLOW_FILTERS_COMMAND_ID}
+          label={coreWorkflowFiltersCommandLabel}
+          Icon={IconFilter}
+          onClick={openCoreObjectFiltersSidePanel}
+        />
       )}
       {section === 'THIS_OBJECT' && <CoreAgentsIndexCommands />}
       {section === 'THIS_OBJECT' && <CoreLogicFunctionsIndexCommands />}
+      {section === 'THIS_OBJECT' && <CoreWebhooksIndexCommands />}
       {section === 'SELECTION' && <CoreLogicFunctionPageCommands />}
+      {section === 'SELECTION' && <CoreLogicFunctionsSelectionCommands />}
+      {section === 'SELECTION' && <CoreWebhooksSelectionCommands />}
       {section === 'SELECTION' && shouldDisplayCoreWorkflowsDeleteCommand && (
-        <>
-          <SelectableListItem
-            itemId={CORE_WORKFLOWS_DELETE_COMMAND_ID}
-            onEnter={openDeleteConfirmationDialog}
-          >
-            <CommandMenuItem
-              id={CORE_WORKFLOWS_DELETE_COMMAND_ID}
-              label={coreWorkflowsDeleteCommandLabel}
-              Icon={IconTrash}
-              onClick={openDeleteConfirmationDialog}
-            />
-          </SelectableListItem>
-          <ConfirmationDialog
-            dialogId={CORE_WORKFLOWS_DELETE_CONFIRMATION_DIALOG_ID}
-            title={deleteConfirmationContent.title}
-            subtitle={deleteConfirmationContent.subtitle}
-            confirmButtonText={deleteConfirmationContent.confirmButtonText}
-            onConfirmClick={handleConfirmDeleteSelectedCoreWorkflows}
-          />
-          <CoreWorkflowsDeleteConfirmationDialogCleanupEffect />
-        </>
+        <CoreObjectsDeleteCommand
+          commandId={CORE_WORKFLOWS_DELETE_COMMAND_ID}
+          dialogId={CORE_WORKFLOWS_DELETE_CONFIRMATION_DIALOG_ID}
+          label={coreWorkflowsDeleteCommandLabel}
+          title={coreWorkflowsDeleteConfirmation.title}
+          subtitle={coreWorkflowsDeleteConfirmation.subtitle}
+          confirmButtonText={coreWorkflowsDeleteConfirmation.confirmButtonText}
+          onConfirm={handleConfirmDeleteSelectedCoreWorkflows}
+        />
       )}
       {section === 'SELECTION' && isDefined(currentCoreAgent) && (
         <>
@@ -149,6 +127,12 @@ export const CoreObjectsCommands = ({ section }: CoreObjectsCommandsProps) => {
         <CoreAgentTestCommand
           agentId={selectedCoreAgentIds[0]}
           label={coreAgentsTestCommandLabel}
+        />
+      )}
+      {section === 'SELECTION' && shouldDisplayCoreAgentsShareCommand && (
+        <CoreAgentShareCommand
+          agentId={selectedCoreAgentIds[0]}
+          label={coreAgentsShareCommandLabel}
         />
       )}
       {section === 'SELECTION' && shouldDisplayCoreAgentsSeeTurnsCommand && (

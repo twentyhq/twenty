@@ -7,8 +7,10 @@ import { isNonEmptyArray } from 'twenty-shared/utils';
 
 export const createRoleWithPermissionFlags = async ({
   permissionFlagKeys,
+  canAccessAllApplications,
 }: {
   permissionFlagKeys: TwentyPermissionFlag[];
+  canAccessAllApplications?: boolean;
 }): Promise<string> => {
   const { data } = await createOneRole({
     input: {
@@ -19,6 +21,7 @@ export const createRoleWithPermissionFlags = async ({
       canUpdateAllObjectRecords: false,
       canSoftDeleteAllObjectRecords: false,
       canDestroyAllObjectRecords: false,
+      canAccessAllApplications,
     },
     gqlFields: 'id',
     expectToFail: false,

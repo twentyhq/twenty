@@ -20,11 +20,14 @@ import { TestWorkflowCodeStepInput } from 'src/engine/core-modules/workflow/dtos
 import { SubmitFormStepInput } from 'src/engine/core-modules/workflow/dtos/submit-form-step.input';
 import { UpdateWorkflowRunStepInput } from 'src/engine/core-modules/workflow/dtos/update-workflow-run-step.input';
 import { WorkflowStepDTO } from 'src/engine/core-modules/workflow/dtos/workflow-step.dto';
+import { WorkflowQueryValidationGraphqlApiExceptionFilter } from 'src/engine/core-modules/workflow/filters/workflow-query-validation-graphql-api-exception.filter';
+import { WorkflowRunGraphqlApiExceptionFilter } from 'src/engine/core-modules/workflow/filters/workflow-run-graphql-api-exception.filter';
 import { WorkflowVersionValidationGraphqlApiExceptionFilter } from 'src/engine/core-modules/workflow/filters/workflow-version-validation-graphql-api-exception.filter';
 import { WorkflowVersionStepGraphqlApiExceptionFilter } from 'src/engine/core-modules/workflow/filters/workflow-version-step-graphql-api-exception.filter';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
 import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
+import { CoreWorkflowRunAccessWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-run-access.workspace-service';
 import { CoreWorkflowVersionListService } from 'src/engine/core-modules/workflow/services/core-workflow-version-list.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
@@ -62,6 +65,7 @@ const WORKFLOW_VERSION_STEP_READ_ACCESS_POLICY: AccessPolicy = {
 const WORKFLOW_VERSION_STEP_RUN_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: WORKFLOW_VERSION_STEP_AUTH_PRINCIPALS,
   requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_RUN],
+  acceptsPermissionOnOneItem: true,
 };
 
 const WORKFLOW_VERSION_STEP_UPDATE_ACCESS_POLICY: AccessPolicy = {
@@ -82,6 +86,7 @@ const WORKFLOW_MCP_TOOL_STEP_ACCESS_POLICY: AccessPolicy = {
     application: false,
   },
   requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_UPDATE],
+  acceptsPermissionOnOneItem: true,
   requiredFeatureFlags: [FeatureFlagKey.IS_MCP_SERVERS_ENABLED],
 };
 
@@ -99,6 +104,7 @@ const WORKFLOW_CODE_STEP_ACCESS_POLICY: AccessPolicy = {
     application: false,
   },
   requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_UPDATE],
+  acceptsPermissionOnOneItem: true,
 };
 
 @CoreResolver()
@@ -106,6 +112,8 @@ const WORKFLOW_CODE_STEP_ACCESS_POLICY: AccessPolicy = {
 @UseFilters(
   PermissionsGraphqlApiExceptionFilter,
   PreventNestToAutoLogGraphqlErrorsFilter,
+  WorkflowQueryValidationGraphqlApiExceptionFilter,
+  WorkflowRunGraphqlApiExceptionFilter,
   WorkflowVersionStepGraphqlApiExceptionFilter,
   WorkflowVersionValidationGraphqlApiExceptionFilter,
   AuthGraphqlApiExceptionFilter,
@@ -121,6 +129,7 @@ export class WorkflowVersionStepResolver {
     private readonly codeStepRunnerService: CodeStepRunnerService,
     private readonly mcpToolStepTestService: McpToolStepTestService,
     private readonly coreWorkflowAccessService: CoreWorkflowAccessService,
+    private readonly coreWorkflowRunAccessWorkspaceService: CoreWorkflowRunAccessWorkspaceService,
   ) {}
 
   // Related to https://github.com/twentyhq/private-issues/issues/478
@@ -162,6 +171,7 @@ export class WorkflowVersionStepResolver {
         application: false,
       },
       requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_RUN],
+      acceptsPermissionOnOneItem: true,
     }),
   )
   async updateWorkflowRunStep(
@@ -169,7 +179,12 @@ export class WorkflowVersionStepResolver {
     @Args('input')
     { workflowRunId, step }: UpdateWorkflowRunStepInput,
   ): Promise<WorkflowStepDTO> {
-    await this.assertWorkflowRunIsReadableByRequesterOrThrow(workflowRunId);
+    await this.coreWorkflowRunAccessWorkspaceService.assertWorkflowRunIsRunnableOrThrow(
+      {
+        workspaceId,
+        workflowRunId,
+      },
+    );
 
     const workflowRun =
       await this.workflowRunWorkspaceService.getWorkflowRunOrFail({
@@ -209,7 +224,12 @@ export class WorkflowVersionStepResolver {
       );
     }
 
-    await this.assertWorkflowRunIsReadableByRequesterOrThrow(workflowRunId);
+    await this.coreWorkflowRunAccessWorkspaceService.assertWorkflowRunIsRunnableOrThrow(
+      {
+        workspaceId,
+        workflowRunId,
+      },
+    );
 
     await this.workflowRunnerWorkspaceService.submitFormStep({
       workspaceId,
@@ -400,20 +420,5 @@ export class WorkflowVersionStepResolver {
     }
 
     return { flatApplication, workflowId };
-  }
-
-  private async assertWorkflowRunIsReadableByRequesterOrThrow(
-    workflowRunId: string,
-  ): Promise<void> {
-    if (
-      !(await this.workflowRunWorkspaceService.isWorkflowRunReadableByRequester(
-        { workflowRunId },
-      ))
-    ) {
-      throw new WorkflowVersionStepException(
-        'Workflow run not found',
-        WorkflowVersionStepExceptionCode.NOT_FOUND,
-      );
-    }
   }
 }

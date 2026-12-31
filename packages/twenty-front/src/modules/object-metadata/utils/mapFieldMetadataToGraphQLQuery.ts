@@ -305,7 +305,10 @@ ${mapObjectMetadataToGraphQLQuery({
 }`);
   }
 
-  if (fieldType === FieldMetadataType.AVATAR) {
+  if (
+    fieldType === FieldMetadataType.AVATAR ||
+    fieldType === FieldMetadataType.ICON
+  ) {
     return doNotTranslate(`${gqlField}
 {
   iconName

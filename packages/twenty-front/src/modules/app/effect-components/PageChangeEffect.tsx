@@ -214,7 +214,8 @@ export const PageChangeEffect = () => {
         isMatchingPathname(
           focusedPanePathname,
           AppPath.LogicFunctionIndexPage,
-        ): {
+        ) ||
+        isMatchingPathname(focusedPanePathname, AppPath.WebhookIndexPage): {
         resetFocusStackToRecordIndex({
           shouldKeepItemsAbovePage: hasOnlyFocusedPaneChanged,
         });

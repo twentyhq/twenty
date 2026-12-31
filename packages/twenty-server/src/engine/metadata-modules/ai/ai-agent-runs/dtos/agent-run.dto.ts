@@ -21,6 +21,19 @@ export class AgentRunDTO {
   @Field(() => AgentTurnStatus)
   status: AgentTurnStatus;
 
+  @Field(() => UUIDScalarType, {
+    nullable: true,
+    description: 'Member who must answer before a waiting run continues',
+  })
+  waitingForWorkspaceMemberId: string | null;
+
+  @Field(() => UUIDScalarType, {
+    nullable: true,
+    description:
+      'Inbox channel whose members must answer before a waiting run continues',
+  })
+  waitingForInboxChannelId: string | null;
+
   @Field(() => String, { nullable: true })
   errorMessage: string | null;
 

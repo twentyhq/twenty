@@ -382,6 +382,7 @@ export const getEmptyRecordGqlOperationFilter = ({
       };
       break;
     case 'FILES':
+    case 'ICON':
     case 'RAW_JSON':
       emptyRecordFilter = {
         or: [

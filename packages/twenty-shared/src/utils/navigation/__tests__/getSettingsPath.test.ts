@@ -25,10 +25,10 @@ describe('getSettingsPath', () => {
     ).toBe('/settings/objects/companies/name');
 
     expect(
-      getSettingsPath(SettingsPath.LogicFunctionDetail, {
-        logicFunctionId: 'func123',
+      getSettingsPath(SettingsPath.AiSkillDetail, {
+        skillId: 'skill123',
       }),
-    ).toBe('/settings/functions/func123');
+    ).toBe('/settings/ai/skills/skill123');
 
     expect(
       getSettingsPath(SettingsPath.AppPreferencesEditImapSmtpCaldavConnection, {
@@ -99,12 +99,12 @@ describe('getSettingsPath', () => {
 
     expect(
       getSettingsPath(
-        SettingsPath.LogicFunctionDetail,
-        { logicFunctionId: 'func123' },
+        SettingsPath.AiSkillDetail,
+        { skillId: 'skill123' },
         { mode: 'edit' },
         'code',
       ),
-    ).toBe('/settings/functions/func123?mode=edit#code');
+    ).toBe('/settings/ai/skills/skill123?mode=edit#code');
   });
 
   it('should filter out null and undefined values from query params', () => {

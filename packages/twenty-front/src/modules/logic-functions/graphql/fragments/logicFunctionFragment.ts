@@ -10,9 +10,6 @@ export const LOGIC_FUNCTION_FRAGMENT = gql`
     executionMode
     sourceHandlerPath
     handlerName
-    cronTriggerSettings
-    databaseEventTriggerSettings
-    httpRouteTriggerSettings
     serverRouteTriggerSettings
     toolTriggerSettings
     workflowActionTriggerSettings

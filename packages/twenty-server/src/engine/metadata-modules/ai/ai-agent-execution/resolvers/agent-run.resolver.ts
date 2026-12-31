@@ -29,9 +29,9 @@ import { AiGenerateService } from 'src/engine/metadata-modules/ai/ai-agent-execu
 import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai/interceptors/ai-graphql-api-exception.interceptor';
 import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
+import { GENERATE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/generate-access-policy.constant';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 
-@UseGuards(AccessPolicyGuard(AGENT_RUN_ACCESS_POLICY))
 @UseInterceptors(AiGraphqlApiExceptionInterceptor)
 @UseFilters(
   UsageLimitGraphqlApiExceptionFilter,
@@ -48,6 +48,7 @@ export class AgentRunResolver {
   ) {}
 
   @Mutation(() => RunAgentResultDTO)
+  @UseGuards(AccessPolicyGuard(AGENT_RUN_ACCESS_POLICY))
   async runAgent(
     @Args('input') input: RunAgentInputDTO,
     @AuthWorkspace() workspace: FlatWorkspace,
@@ -70,6 +71,7 @@ export class AgentRunResolver {
   }
 
   @Mutation(() => GenerateResultDTO)
+  @UseGuards(AccessPolicyGuard(GENERATE_ACCESS_POLICY))
   async generate(
     @Args('input') input: GenerateInputDTO,
     @AuthWorkspace() workspace: FlatWorkspace,
@@ -92,6 +94,7 @@ export class AgentRunResolver {
   }
 
   @Mutation(() => Boolean)
+  @UseGuards(AccessPolicyGuard(GENERATE_ACCESS_POLICY))
   async stopGenerate(
     @Args('input') input: StopGenerateInputDTO,
     @AuthWorkspace() workspace: FlatWorkspace,

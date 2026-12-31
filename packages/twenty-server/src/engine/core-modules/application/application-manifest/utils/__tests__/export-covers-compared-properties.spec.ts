@@ -46,6 +46,9 @@ import { isDefined } from 'twenty-shared/utils';
 import { fromFlatRowLevelPermissionRuleToRowLevelPermissionRuleManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-row-level-permission-rule-to-row-level-permission-rule-manifest.util';
 import { fromRowLevelPermissionRuleManifestToUniversalFlatRowLevelPermissionRule } from 'src/engine/core-modules/application/application-manifest/converters/from-row-level-permission-rule-manifest-to-universal-flat-row-level-permission-rule.util';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
+import { fromFlatTriggerToAgentTriggerManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-trigger-to-agent-trigger-manifest.util';
+import { fromResolvableTriggerManifestToUniversalFlatTrigger } from 'src/engine/core-modules/application/application-manifest/converters/from-resolvable-trigger-manifest-to-universal-flat-trigger.util';
+import { listResolvableTriggerManifests } from 'src/engine/core-modules/application/application-manifest/utils/list-resolvable-trigger-manifests.util';
 import { fromFlatAgentToAgentManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-agent-to-agent-manifest.util';
 import { fromFlatRelatedRecordPathToRelatedRecordPathManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-related-record-path-to-related-record-path-manifest.util';
 import { fromRelatedRecordPathManifestToUniversalFlatRelatedRecordPath } from 'src/engine/core-modules/application/application-manifest/converters/from-related-record-path-manifest-to-universal-flat-related-record-path.util';
@@ -456,13 +459,6 @@ const AGENT_MANIFEST: AgentManifest = {
   modelId: 'gpt-4o',
   responseFormat: { type: 'text' },
   roleUniversalIdentifier: OBJECT_UID,
-  triggers: [
-    {
-      universalIdentifier: FIELD_UID,
-      type: 'CRON',
-      settings: { pattern: '0 9 * * 1' },
-    },
-  ],
 };
 
 const EXPORTED_AGENT_MANIFEST = fromFlatAgentToAgentManifest({
@@ -473,6 +469,53 @@ const EXPORTED_AGENT_MANIFEST = fromFlatAgentToAgentManifest({
   }),
   roleUniversalIdentifier: AGENT_MANIFEST.roleUniversalIdentifier,
 });
+
+const [RESOLVABLE_TRIGGER_MANIFEST] = listResolvableTriggerManifests({
+  manifest: {
+    agents: [
+      {
+        ...AGENT_MANIFEST,
+        triggers: [
+          {
+            universalIdentifier: APP_UID,
+            instructions: 'Rescore stale leads',
+            type: 'CRON',
+            settings: { pattern: '0 9 * * 1' },
+            isActive: false,
+          },
+        ],
+      },
+    ],
+  },
+  applicationUniversalIdentifier: APP_UID,
+  existingFlatTriggerMaps: createEmptyFlatEntityMaps(),
+});
+
+const UNIVERSAL_FLAT_TRIGGER =
+  fromResolvableTriggerManifestToUniversalFlatTrigger({
+    triggerManifest: RESOLVABLE_TRIGGER_MANIFEST,
+    applicationUniversalIdentifier: APP_UID,
+    now: NOW,
+    lookup: { objectMaps: [], fieldMaps: [] },
+    declaredEventUniversalIdentifiers: new Set(),
+  });
+
+const EXPORTED_TRIGGER_MANIFEST = isDefined(UNIVERSAL_FLAT_TRIGGER)
+  ? (fromFlatTriggerToAgentTriggerManifest({
+      flatTrigger: {
+        ...UNIVERSAL_FLAT_TRIGGER,
+        id: 'trigger-id',
+        workspaceId: 'workspace-id',
+        applicationId: 'application-id',
+        logicFunctionId: null,
+        agentId: 'agent-id',
+        workflowId: null,
+        settings: { pattern: '0 9 * * 1' },
+      },
+      flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
+      flatFieldMetadataMaps: createEmptyFlatEntityMaps(),
+    }) ?? {})
+  : {};
 
 const SKILL_MANIFEST: SkillManifest = {
   universalIdentifier: APP_UID,
@@ -859,6 +902,8 @@ const EXPORTED_KINDS: ExportedKind[] = [
       scope: ONE_ITEM_PERMISSION_GAP,
       workflowUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
       inboxChannelUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
+      agentUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
+      viewUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
     },
   },
   {
@@ -1017,10 +1062,32 @@ const EXPORTED_KINDS: ExportedKind[] = [
     },
   },
   {
+    metadataName: 'trigger',
+    emittedProperties: Object.keys(EXPORTED_TRIGGER_MANIFEST),
+    renamedProperties: {
+      universalSettings: 'settings',
+      targetSettings: 'instructions',
+    },
+    workspaceLocalProperties: ['isPrivate'],
+    knownGaps: {
+      logicFunctionUniversalIdentifier:
+        'the trigger is written in the logic function it runs',
+      agentUniversalIdentifier: 'the trigger is written in the agent it runs',
+      workflowUniversalIdentifier:
+        'workflow triggers are exported with their workflow',
+      inboxThreadId: 'conversation triggers are reported as excluded',
+      expiresAt: 'only conversation triggers expire',
+    },
+  },
+  {
     metadataName: 'agent',
     emittedProperties: Object.keys(EXPORTED_AGENT_MANIFEST),
     renamedProperties: {},
-    workspaceLocalProperties: [...WORKSPACE_LOCAL_PROPERTIES, 'isPrivate'],
+    workspaceLocalProperties: [
+      ...WORKSPACE_LOCAL_PROPERTIES,
+      'isPrivate',
+      'humanReview',
+    ],
     knownGaps: {
       modelConfiguration:
         'no manifest slot; an agent with one is reported as unsupported',

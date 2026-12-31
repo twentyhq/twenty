@@ -3,6 +3,7 @@ import type { LogicFunctionConfig } from '@/app/manifest/types/logic-function-co
 
 export type PreInstallLogicFunctionConfig = Omit<
   LogicFunctionConfig,
+  | 'triggers'
   | 'cronTriggerSettings'
   | 'databaseEventTriggerSettings'
   | 'eventTriggerSettings'

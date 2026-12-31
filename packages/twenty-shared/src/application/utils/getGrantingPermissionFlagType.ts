@@ -12,7 +12,7 @@ const isItemPermissionFlag = (
 
 export const getGrantingPermissionFlagType = (
   permissionFlag: TwentyPermissionFlag,
-): PermissionFlagType =>
+): PermissionFlagType | null =>
   isItemPermissionFlag(permissionFlag)
     ? PERMISSION_FLAG_TYPE_BY_ITEM_PERMISSION_FLAG[permissionFlag]
     : permissionFlag;

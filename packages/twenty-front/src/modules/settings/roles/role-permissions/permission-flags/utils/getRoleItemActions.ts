@@ -55,6 +55,18 @@ export const getRoleItemActions = ({
 
     const grantingPermissionFlagType =
       getGrantingPermissionFlagType(itemPermissionFlag);
+
+    if (!isDefined(grantingPermissionFlagType)) {
+      return [
+        {
+          ...action,
+          isGranted: isHeld(universalIdentifier),
+          isRequired:
+            requiredUniversalIdentifiers.includes(universalIdentifier),
+        },
+      ];
+    }
+
     const grantingUniversalIdentifier =
       TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[grantingPermissionFlagType];
     const isRequired = [universalIdentifier, grantingUniversalIdentifier].some(

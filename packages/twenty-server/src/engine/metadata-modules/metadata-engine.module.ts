@@ -30,6 +30,7 @@ import { NavigationMenuItemModule } from 'src/engine/metadata-modules/navigation
 import { SettingsMenuItemModule } from 'src/engine/metadata-modules/settings-menu-item/settings-menu-item.module';
 import { TimelineActivityTypeModule } from 'src/engine/metadata-modules/timeline-activity-type/timeline-activity-type.module';
 import { RelatedRecordPathModule } from 'src/engine/metadata-modules/related-record-path/related-record-path.module';
+import { TriggerModule } from 'src/engine/metadata-modules/trigger/trigger.module';
 import { ValidationRuleModule } from 'src/engine/metadata-modules/validation-rule/validation-rule.module';
 import { ObjectMetadataModule } from 'src/engine/metadata-modules/object-metadata/object-metadata.module';
 import { PermissionFlagModule } from 'src/engine/metadata-modules/permission-flag/permission-flag.module';
@@ -64,6 +65,7 @@ import { EventStreamModule } from 'src/engine/subscriptions/event-stream.module'
     SettingsMenuItemModule,
     TimelineActivityTypeModule,
     RelatedRecordPathModule,
+    TriggerModule,
     ValidationRuleModule,
     AiAgentModule,
     AiAgentRunsModule,

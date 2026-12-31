@@ -24,14 +24,12 @@ type AgentSummary = {
   id: string;
   label: string;
   prompt: string;
-  triggers: {
-    id: string;
-    type: string;
-    isActive: boolean;
-    instructions: string | null;
-    conversation?: { scope: string };
-    settings: Record<string, unknown>;
-  }[];
+};
+
+type TriggerSummary = {
+  id: string;
+  type: string;
+  isActive: boolean;
 };
 
 type ToolPayload<TResult> = {
@@ -144,22 +142,10 @@ describe('MCP agent tools (integration)', () => {
     );
   });
 
-  it('creates an agent with triggers, updates it and deletes it', async () => {
+  it('creates an agent, gives it triggers, updates them and deletes it', async () => {
     const created = await executeTool<AgentSummary>('create_agent', {
       label: `Deal watcher ${randomUUID().slice(0, 8)}`,
       prompt: 'Keep an eye on new deals and write a short note about them.',
-      triggers: [
-        {
-          type: 'DATABASE_EVENT',
-          instructions: 'Write a note about the new opportunity.',
-          settings: { eventName: 'opportunity.created' },
-        },
-        {
-          type: 'CRON',
-          conversation: { scope: 'TRIGGER' },
-          settings: { pattern: '0 9 * * 1' },
-        },
-      ],
     });
 
     expect(created.success).toBe(true);
@@ -168,34 +154,77 @@ describe('MCP agent tools (integration)', () => {
     const agent = created.result;
 
     createdAgentIds.push(agent.id);
-
-    expect(agent.triggers).toHaveLength(2);
-    expect(agent.triggers[0]).toMatchObject({
-      type: 'DATABASE_EVENT',
-      isActive: true,
-      instructions: 'Write a note about the new opportunity.',
-      settings: { eventName: 'opportunity.created' },
-    });
-    expect(agent.triggers[0].conversation).toBeUndefined();
-    expect(agent.triggers[1]).toMatchObject({
-      type: 'CRON',
-      conversation: { scope: 'TRIGGER' },
-    });
     expect(await listAgentIds()).toContain(agent.id);
 
-    const [databaseEventTrigger] = agent.triggers;
-
-    const updated = await executeTool<AgentSummary>('update_agent', {
-      id: agent.id,
-      prompt: 'Summarize new deals.',
-      triggers: [{ ...databaseEventTrigger, isActive: false }],
+    const onNewDeal = await executeTool<TriggerSummary>('create_trigger', {
+      agentId: agent.id,
+      definition: {
+        type: 'DATABASE_EVENT',
+        objectName: 'opportunity',
+        action: 'updated',
+        watchedFieldNames: ['stage'],
+        condition: "stage == 'CUSTOMER'",
+      },
+      agentRun: { instructions: 'Write a note about the opportunity.' },
     });
 
-    expect(updated.success).toBe(true);
-    expect(updated.result?.prompt).toBe('Summarize new deals.');
-    expect(updated.result?.triggers).toEqual([
-      { ...databaseEventTrigger, isActive: false },
-    ]);
+    expect(onNewDeal.error).toBeUndefined();
+    jestExpectToBeDefined(onNewDeal.result);
+    expect(onNewDeal.result).toMatchObject({
+      isActive: true,
+      definition: {
+        type: 'DATABASE_EVENT',
+        objectName: 'opportunity',
+        action: 'updated',
+        watchedFieldNames: ['stage'],
+        condition: 'stage == "CUSTOMER"',
+      },
+      agentRun: { instructions: 'Write a note about the opportunity.' },
+    });
+
+    const paused = await executeTool<TriggerSummary>('update_trigger', {
+      id: onNewDeal.result.id,
+      isActive: false,
+      agentRun: { conversation: { scope: 'TRIGGER' } },
+    });
+
+    expect(paused.result).toEqual({
+      ...onNewDeal.result,
+      isActive: false,
+      updatedAt: expect.any(String),
+      agentRun: {
+        instructions: 'Write a note about the opportunity.',
+        conversation: { scope: 'TRIGGER' },
+      },
+    });
+
+    const retyped = await executeTool('update_trigger', {
+      id: onNewDeal.result.id,
+      definition: { type: 'CRON', pattern: '0 9 * * 1' },
+    });
+
+    expect(retyped.success).toBe(false);
+    expect(retyped.error).toContain('type of a trigger cannot change');
+
+    const invalid = await executeTool('create_trigger', {
+      agentId: agent.id,
+      definition: { type: 'CRON', pattern: 'every monday' },
+    });
+
+    expect(invalid.success).toBe(false);
+    expect(invalid.error).toMatch(/cron/i);
+
+    const deletedTrigger = await executeTool('delete_trigger', {
+      id: onNewDeal.result.id,
+    });
+
+    expect(deletedTrigger.success).toBe(true);
+
+    const listed = await executeTool<unknown>('list_triggers', {
+      agentId: agent.id,
+    });
+
+    expect(listed.message).toContain('Found 0');
 
     const deleted = await executeTool('delete_agent', { id: agent.id });
 
@@ -204,19 +233,49 @@ describe('MCP agent tools (integration)', () => {
     expect(await listAgentIds()).not.toContain(agent.id);
   });
 
-  it('reports invalid triggers instead of creating the agent', async () => {
+  it('refuses to touch the triggers of an agent while agents are off', async () => {
     const created = await executeTool<AgentSummary>('create_agent', {
-      label: `Broken schedule ${randomUUID().slice(0, 8)}`,
-      prompt: 'Never runs.',
-      triggers: [{ type: 'CRON', settings: { pattern: 'every monday' } }],
+      label: `Gated agent ${randomUUID().slice(0, 8)}`,
+      prompt: 'Wait for a schedule.',
     });
 
-    if (created.success && created.result) {
-      createdAgentIds.push(created.result.id);
+    jestExpectToBeDefined(created.result);
+    createdAgentIds.push(created.result.id);
+
+    const agentId = created.result.id;
+    const definition = { type: 'CRON', pattern: '0 9 * * 1' };
+    const trigger = await executeTool<TriggerSummary>('create_trigger', {
+      agentId,
+      definition,
+    });
+
+    jestExpectToBeDefined(trigger.result);
+
+    const { id } = trigger.result;
+
+    await setAiChatInboxEnabled(false);
+
+    try {
+      for (const [toolName, toolArguments] of [
+        ['list_triggers', { agentId }],
+        ['create_trigger', { agentId, definition }],
+        ['update_trigger', { id, isActive: false }],
+        ['delete_trigger', { id }],
+      ] as const) {
+        const refused = await executeTool(toolName, toolArguments);
+
+        expect(refused.success).toBe(false);
+        expect(refused.error).toContain('is not enabled for this workspace');
+      }
+    } finally {
+      await setAiChatInboxEnabled(true);
     }
 
-    expect(created.success).toBe(false);
-    expect(created.error).toContain('cron');
+    const listed = await executeTool<TriggerSummary[]>('list_triggers', {
+      agentId,
+    });
+
+    expect(listed.result).toMatchObject([{ id, isActive: true }]);
   });
 
   it('refuses to run an agent that does not exist', async () => {

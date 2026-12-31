@@ -1,5 +1,9 @@
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkflowRunStatus } from 'src/modules/workflow/common/standard-objects/workflow-run.workspace-entity';
+import {
+  WorkflowRunException,
+  WorkflowRunExceptionCode,
+} from 'src/modules/workflow/workflow-runner/exceptions/workflow-run.exception';
 import { UpdateWorkflowRunTool } from 'src/modules/workflow/workflow-tools/tools/update-workflow-run.tool';
 import { buildWorkflowToolExecutor } from 'src/modules/workflow/workflow-tools/tools/__tests__/utils/build-workflow-tool-executor.util';
 
@@ -13,8 +17,10 @@ const AUTH_CONTEXT = {
 const CONTEXT = { workspaceId: 'workspace-id', authContext: AUTH_CONTEXT };
 
 const buildServices = (status: WorkflowRunStatus) => ({
+  coreWorkflowRunAccessWorkspaceService: {
+    assertWorkflowRunIsRunnableOrThrow: jest.fn().mockResolvedValue(undefined),
+  },
   workflowRunWorkspaceService: {
-    isWorkflowRunReadableByRequester: jest.fn().mockResolvedValue(true),
     getWorkflowRunOrFail: jest
       .fn()
       .mockResolvedValue({ id: WORKFLOW_RUN_ID, status }),
@@ -40,6 +46,7 @@ describe('UpdateWorkflowRunTool STOP', () => {
       ...services,
       tool: buildWorkflowToolExecutor({
         tool: new UpdateWorkflowRunTool(
+          services.coreWorkflowRunAccessWorkspaceService as never,
           services.workflowRunWorkspaceService as never,
           services.workflowRunnerWorkspaceService as never,
         ),
@@ -48,10 +55,10 @@ describe('UpdateWorkflowRunTool STOP', () => {
     };
   };
 
-  it('should stop a run the caller can read', async () => {
+  it('should stop a run the caller may act on', async () => {
     const {
       tool,
-      workflowRunWorkspaceService,
+      coreWorkflowRunAccessWorkspaceService,
       workflowRunnerWorkspaceService,
     } = buildTool();
 
@@ -61,11 +68,12 @@ describe('UpdateWorkflowRunTool STOP', () => {
     });
 
     expect(
-      workflowRunWorkspaceService.isWorkflowRunReadableByRequester,
+      coreWorkflowRunAccessWorkspaceService.assertWorkflowRunIsRunnableOrThrow,
     ).toHaveBeenCalledTimes(1);
     expect(
-      workflowRunWorkspaceService.isWorkflowRunReadableByRequester,
+      coreWorkflowRunAccessWorkspaceService.assertWorkflowRunIsRunnableOrThrow,
     ).toHaveBeenCalledWith({
+      workspaceId: 'workspace-id',
       workflowRunId: WORKFLOW_RUN_ID,
       authContext: AUTH_CONTEXT,
     });
@@ -86,12 +94,15 @@ describe('UpdateWorkflowRunTool STOP', () => {
   it('should not stop a run hidden from the caller', async () => {
     const {
       tool,
-      workflowRunWorkspaceService,
+      coreWorkflowRunAccessWorkspaceService,
       workflowRunnerWorkspaceService,
     } = buildTool();
 
-    workflowRunWorkspaceService.isWorkflowRunReadableByRequester.mockResolvedValue(
-      false,
+    coreWorkflowRunAccessWorkspaceService.assertWorkflowRunIsRunnableOrThrow.mockRejectedValue(
+      new WorkflowRunException(
+        'Workflow run not found',
+        WorkflowRunExceptionCode.WORKFLOW_RUN_NOT_FOUND,
+      ),
     );
 
     const result = await tool.execute({
@@ -156,6 +167,7 @@ describe('UpdateWorkflowRunTool RETRY', () => {
       ...services,
       tool: buildWorkflowToolExecutor({
         tool: new UpdateWorkflowRunTool(
+          services.coreWorkflowRunAccessWorkspaceService as never,
           services.workflowRunWorkspaceService as never,
           services.workflowRunnerWorkspaceService as never,
         ),
@@ -231,6 +243,7 @@ describe('UpdateWorkflowRunTool SUBMIT_FORM', () => {
       ...services,
       tool: buildWorkflowToolExecutor({
         tool: new UpdateWorkflowRunTool(
+          services.coreWorkflowRunAccessWorkspaceService as never,
           services.workflowRunWorkspaceService as never,
           services.workflowRunnerWorkspaceService as never,
         ),
@@ -278,6 +291,7 @@ describe('UpdateWorkflowRunTool SUBMIT_FORM', () => {
     const services = buildServices(WorkflowRunStatus.RUNNING);
     const tool = buildWorkflowToolExecutor({
       tool: new UpdateWorkflowRunTool(
+        services.coreWorkflowRunAccessWorkspaceService as never,
         services.workflowRunWorkspaceService as never,
         services.workflowRunnerWorkspaceService as never,
       ),

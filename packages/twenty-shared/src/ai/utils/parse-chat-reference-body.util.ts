@@ -48,6 +48,8 @@ const getChatReferenceIdentity = ({
       return { kind, applicationId: firstSegment };
     case 'skill':
       return { kind, skillId: firstSegment };
+    case 'tool':
+      return { kind, toolName: firstSegment };
     default:
       return assertUnreachable(kind);
   }

@@ -345,7 +345,7 @@ export default defineFrontComponent({
 
 I componenti front vengono eseguiti lato browser in un Web Worker in sandbox all'interno di un iframe con origine opaca, mentre le [funzioni logiche](/it/developers/extend/apps/logic/logic-functions) vengono eseguite lato server. Non esiste una chiamata diretta in-process tra i due; invece, un front component chiama una funzione logica tramite HTTP.
 
-Una funzione logica dichiarata con `httpRouteTriggerSettings` è raggiungibile tramite HTTP al relativo percorso della route. `RestApiClient` tratta i percorsi che iniziano con `/s/` come route dell’app, li risolve nell’URL da cui vengono servite le tue funzioni e li autentica con `TWENTY_APP_ACCESS_TOKEN`.
+Una funzione di logica con un [trigger `ROUTE`](/it/developers/extend/apps/logic/triggers#run-on-an-http-request) è raggiungibile tramite HTTP nel relativo percorso di route. `RestApiClient` tratta i percorsi che iniziano con `/s/` come route dell’app, li risolve nell’URL da cui vengono servite le tue funzioni e li autentica con `TWENTY_APP_ACCESS_TOKEN`.
 
 > **Su Twenty Cloud, le funzioni logiche attivate tramite HTTP sono servite su un dominio dedicato per ogni workspace** in `https://\<your-workspace-subdomain>.withtwenty.com\<path>`. Per i chiamanti esterni, copia l’URL esatto dalle impostazioni del **trigger HTTP** della funzione o dalla scheda **Settings** dell’applicazione.
 
@@ -383,7 +383,7 @@ export default defineFrontComponent({
 });
 ```
 
-Il percorso passato a `RestApiClient` è la proprietà `httpRouteTriggerSettings.path` della funzione di logica, con prefisso `/s`. Mantieni `isAuthRequired: true`; il `TWENTY_APP_ACCESS_TOKEN` che Twenty genera per il tuo componente autentica la richiesta:
+Il percorso passato a `RestApiClient` è il `path` del trigger `ROUTE` della funzione, con prefisso `/s`. Mantieni `isAuthRequired: true`; il `TWENTY_APP_ACCESS_TOKEN` che Twenty genera per il tuo componente autentica la richiesta:
 
 ```ts src/logic-functions/fetch-prs.logic-function.ts
 import { defineLogicFunction } from 'twenty-sdk/define';
@@ -399,11 +399,17 @@ export default defineLogicFunction({
   universalIdentifier: '...',
   name: 'fetch-prs',
   handler,
-  httpRouteTriggerSettings: {
-    path: '/github/fetch-prs',
-    httpMethod: 'POST',
-    isAuthRequired: true,
-  },
+  triggers: [
+    {
+      universalIdentifier: '...',
+      type: 'ROUTE',
+      settings: {
+        path: '/github/fetch-prs',
+        httpMethods: ['POST'],
+        isAuthRequired: true,
+      },
+    },
+  ],
 });
 ```
 

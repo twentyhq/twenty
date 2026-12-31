@@ -9,6 +9,12 @@ describe('getGrantingPermissionFlagType', () => {
     );
   });
 
+  it('finds no role flag for an action only granted by itself', () => {
+    expect(
+      getGrantingPermissionFlagType(ItemPermissionFlag.INBOX_CHANNEL_OPEN),
+    ).toBeNull();
+  });
+
   it('leaves a role flag as it is', () => {
     expect(getGrantingPermissionFlagType(PermissionFlagType.AI)).toBe(
       PermissionFlagType.AI,

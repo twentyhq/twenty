@@ -1,5 +1,3 @@
-import { isDefined } from 'twenty-shared/utils';
-
 import { AI_CHAT_NEW_THREAD_DEFAULT_RECIPIENTS } from '@/ai-chat/composer/constants/AiChatNewThreadDefaultRecipients';
 import { type AiChatNewThreadRecipients } from '@/ai-chat/composer/types/AiChatNewThreadRecipients';
 import { type PartialWorkspaceMember } from '@/settings/roles/types/RoleWithPartialMembers';
@@ -21,7 +19,7 @@ export const getAiChatDraftParticipants = ({
 
   return {
     isAssistantParticipant: recipients.isAssistantParticipant,
-    hasChannel: isDefined(recipients.channelId),
+    channelId: recipients.channelId,
     workspaceMembers: currentWorkspaceMembers.filter(({ id }) =>
       recipients.recipientWorkspaceMemberIds.includes(id),
     ),

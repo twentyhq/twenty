@@ -4,12 +4,20 @@ type ResolveOpenRecordInArgs = {
   objectOpenRecordIn?: ObjectOpenRecordIn;
   openRecordInPreference: OpenRecordIn;
   isMobile: boolean;
+  shouldOpenBesideCurrentPage?: boolean;
 };
 
 const getRequestedOpenRecordIn = ({
   objectOpenRecordIn = ObjectOpenRecordIn.USER_CHOICE,
   openRecordInPreference,
+  shouldOpenBesideCurrentPage = false,
 }: Omit<ResolveOpenRecordInArgs, 'isMobile'>): OpenRecordIn => {
+  if (shouldOpenBesideCurrentPage) {
+    return objectOpenRecordIn === ObjectOpenRecordIn.RECORD_PAGE
+      ? OpenRecordIn.RECORD_PAGE
+      : OpenRecordIn.SPLIT_VIEW;
+  }
+
   switch (objectOpenRecordIn) {
     case ObjectOpenRecordIn.USER_CHOICE:
       return openRecordInPreference;
@@ -26,7 +34,12 @@ export const resolveOpenRecordIn = ({
   objectOpenRecordIn,
   openRecordInPreference,
   isMobile,
+  shouldOpenBesideCurrentPage,
 }: ResolveOpenRecordInArgs): OpenRecordIn =>
   isMobile
     ? OpenRecordIn.RECORD_PAGE
-    : getRequestedOpenRecordIn({ objectOpenRecordIn, openRecordInPreference });
+    : getRequestedOpenRecordIn({
+        objectOpenRecordIn,
+        openRecordInPreference,
+        shouldOpenBesideCurrentPage,
+      });

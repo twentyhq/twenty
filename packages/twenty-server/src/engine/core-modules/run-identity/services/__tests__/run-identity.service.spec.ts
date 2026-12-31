@@ -49,7 +49,7 @@ describe('RunIdentityService', () => {
     });
   });
 
-  it('acts as the workflow when the run has its own role', async () => {
+  it('acts as the workflow when the run has its own role, which its tokens inherit', async () => {
     await expect(
       findAuthContext({
         identity: {
@@ -61,7 +61,10 @@ describe('RunIdentityService', () => {
       type: 'application',
       application: { id: 'application-id' },
       workflowId: 'workflow-id',
-      limits: MEMBER_IDENTITY.limits,
+      limits: [
+        ...MEMBER_IDENTITY.limits,
+        { type: 'workflow', workflowId: 'workflow-id' },
+      ],
     });
   });
 

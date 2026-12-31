@@ -3,6 +3,7 @@ import { type ItemPermissionFlagType } from '@/application/twentyPermissionFlagT
 import { ItemPermissionFlag } from './ItemPermissionFlag';
 import { PermissionFlagType } from './PermissionFlagType';
 
+// null when no broad flag covers the action, so a role holds it only by itself
 // TODO(@FelixMalfait): remove once every role holds item flags instead of the broad flags that cover them
 export const PERMISSION_FLAG_TYPE_BY_ITEM_PERMISSION_FLAG = {
   [ItemPermissionFlag.WORKFLOW_READ]: PermissionFlagType.WORKFLOWS,
@@ -22,7 +23,13 @@ export const PERMISSION_FLAG_TYPE_BY_ITEM_PERMISSION_FLAG = {
   [ItemPermissionFlag.AGENT_UPDATE]: PermissionFlagType.AI_SETTINGS,
   [ItemPermissionFlag.AGENT_DELETE]: PermissionFlagType.AI_SETTINGS,
   [ItemPermissionFlag.AGENT_RUN]: PermissionFlagType.AI,
+  [ItemPermissionFlag.WEBHOOK_READ]: PermissionFlagType.API_KEYS_AND_WEBHOOKS,
+  [ItemPermissionFlag.WEBHOOK_CREATE]: PermissionFlagType.API_KEYS_AND_WEBHOOKS,
+  [ItemPermissionFlag.WEBHOOK_UPDATE]: PermissionFlagType.API_KEYS_AND_WEBHOOKS,
+  [ItemPermissionFlag.WEBHOOK_DELETE]: PermissionFlagType.API_KEYS_AND_WEBHOOKS,
+  [ItemPermissionFlag.VIEW_READ]: null,
   [ItemPermissionFlag.VIEW_CREATE]: PermissionFlagType.VIEWS,
   [ItemPermissionFlag.VIEW_UPDATE]: PermissionFlagType.VIEWS,
   [ItemPermissionFlag.VIEW_DELETE]: PermissionFlagType.VIEWS,
-} as const satisfies Record<ItemPermissionFlagType, PermissionFlagType>;
+  [ItemPermissionFlag.INBOX_CHANNEL_OPEN]: null,
+} as const satisfies Record<ItemPermissionFlagType, PermissionFlagType | null>;

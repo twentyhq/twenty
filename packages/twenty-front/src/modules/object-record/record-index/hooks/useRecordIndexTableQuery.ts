@@ -54,6 +54,7 @@ export const useRecordIndexTableQuery = ({
     error,
     fetchMoreRecords,
     refetch,
+    reloadLoadedRecords,
   } = useFindManyRecords({
     ...params,
     fetchPolicy: isInboxThreadList ? 'network-only' : undefined,
@@ -69,5 +70,6 @@ export const useRecordIndexTableQuery = ({
     queryIdentifier,
     fetchMoreRecords,
     refetch,
+    reloadLoadedRecords,
   };
 };

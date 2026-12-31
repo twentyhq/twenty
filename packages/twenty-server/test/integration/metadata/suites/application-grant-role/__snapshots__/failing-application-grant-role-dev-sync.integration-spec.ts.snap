@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Changing an application grant role through the regular role APIs should fail should refuse assigning the grant role to a workspace member 1`] = `
 {

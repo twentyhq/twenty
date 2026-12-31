@@ -53,6 +53,7 @@ import { AiBillingModule } from 'src/engine/metadata-modules/ai/ai-billing/ai-bi
 import { AgentHistoryModule } from 'src/engine/metadata-modules/ai/ai-history/ai-history.module';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
 import { RunIdentityModule } from 'src/engine/core-modules/run-identity/run-identity.module';
+import { ItemAccessModule } from 'src/engine/permissions/metadata-permissions/item-access.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { SkillModule } from 'src/engine/metadata-modules/skill/skill.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
@@ -61,6 +62,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
   imports: [
     ApplicationGrantRoleLookupModule,
     InboxThreadLifecycleModule,
+    ItemAccessModule,
     InboxStreamStateModule,
     InboxThreadModule,
     InboxReplyPolicyModule,

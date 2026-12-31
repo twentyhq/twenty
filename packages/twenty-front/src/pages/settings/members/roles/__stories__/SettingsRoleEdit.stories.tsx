@@ -85,7 +85,7 @@ export const WorkflowActions: Story = {
 
     // The draft is seeded from the saved role after the first render
     await waitFor(() =>
-      expect(canvas.getAllByText('No access')).toHaveLength(4),
+      expect(canvas.getAllByText('No access')).toHaveLength(5),
     );
 
     const [workflowsSelect] = canvas.getAllByText('No access');

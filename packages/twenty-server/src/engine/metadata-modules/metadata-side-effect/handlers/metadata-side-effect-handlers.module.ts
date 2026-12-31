@@ -43,11 +43,7 @@ import { ObjectSystemRelationsOnUpdateSideEffectHandlerService } from 'src/engin
 import { ObjectSystemSideEffectsOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/object-metadata/services/object-system-side-effects-on-delete-side-effect-handler.service';
 import { ObjectRelatedRecordPathsOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/object-metadata/services/object-related-record-paths-on-delete-side-effect-handler.service';
 import { ObjectValidationRulesOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/object-metadata/services/object-validation-rules-on-delete-side-effect-handler.service';
-import { LogicFunctionTriggersOnCreateSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/logic-function/services/logic-function-triggers-on-create-side-effect-handler.service';
-import { LogicFunctionTriggersOnUpdateSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/logic-function/services/logic-function-triggers-on-update-side-effect-handler.service';
 import { LogicFunctionTriggersOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/logic-function/services/logic-function-triggers-on-delete-side-effect-handler.service';
-import { AgentTriggersOnCreateSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/agent/services/agent-triggers-on-create-side-effect-handler.service';
-import { AgentTriggersOnUpdateSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/agent/services/agent-triggers-on-update-side-effect-handler.service';
 import { AgentTriggersOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/agent/services/agent-triggers-on-delete-side-effect-handler.service';
 import { WorkflowTriggersOnCreateSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/workflow/services/workflow-triggers-on-create-side-effect-handler.service';
 import { WorkflowTriggersOnUpdateSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/workflow/services/workflow-triggers-on-update-side-effect-handler.service';
@@ -58,11 +54,7 @@ import { WorkflowVersionTriggersOnDeleteSideEffectHandlerService } from 'src/eng
 
 @Module({
   providers: [
-    LogicFunctionTriggersOnCreateSideEffectHandlerService,
-    LogicFunctionTriggersOnUpdateSideEffectHandlerService,
     LogicFunctionTriggersOnDeleteSideEffectHandlerService,
-    AgentTriggersOnCreateSideEffectHandlerService,
-    AgentTriggersOnUpdateSideEffectHandlerService,
     AgentTriggersOnDeleteSideEffectHandlerService,
     InboxChannelDependentsOnDeleteSideEffectHandlerService,
     WorkflowVersionOnUpdateSideEffectHandlerService,

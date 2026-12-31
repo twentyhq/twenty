@@ -67,6 +67,7 @@ export const deriveUniversalTriggerSettings = ({
     case 'ROUTE':
       return validateFlatTriggerRouteSettings({
         universalSettings: legacyTrigger.settings,
+        identityAssertionHeaderName: undefined,
       }).length === 0
         ? legacyTrigger.settings
         : undefined;

@@ -17,7 +17,6 @@ import { type FailedFlatEntityValidation } from 'src/engine/workspace-manager/wo
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
 import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { type UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
-import { validateLogicFunctionCronTriggerSpread } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util';
 import { validateLogicFunctionForwardedRequestHeaders } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util';
 import { validateLogicFunctionRequiredPermissionFlags } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-required-permission-flags.util';
 import { validateLogicFunctionServerRouteApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-server-route-application.util';
@@ -103,11 +102,7 @@ export class FlatLogicFunctionValidatorService {
     }
 
     validationResult.errors.push(
-      ...validateLogicFunctionCronTriggerSpread({
-        cronTriggerSettings: flatEntityUpdate.cronTriggerSettings,
-      }),
       ...validateLogicFunctionForwardedRequestHeaders({
-        httpRouteTriggerSettings: flatEntityUpdate.httpRouteTriggerSettings,
         serverRouteTriggerSettings: flatEntityUpdate.serverRouteTriggerSettings,
         identityAssertionHeaderName: this.twentyConfigService.get(
           'SERVER_ADMIN_IDENTITY_ASSERTION_HEADER',
@@ -266,12 +261,7 @@ export class FlatLogicFunctionValidatorService {
     }
 
     validationResult.errors.push(
-      ...validateLogicFunctionCronTriggerSpread({
-        cronTriggerSettings: flatLogicFunctionToValidate.cronTriggerSettings,
-      }),
       ...validateLogicFunctionForwardedRequestHeaders({
-        httpRouteTriggerSettings:
-          flatLogicFunctionToValidate.httpRouteTriggerSettings,
         serverRouteTriggerSettings:
           flatLogicFunctionToValidate.serverRouteTriggerSettings,
         identityAssertionHeaderName: this.twentyConfigService.get(

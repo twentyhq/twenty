@@ -50,6 +50,7 @@ const runWorkflowSchema = z
   accessPolicy: {
     authPrincipals: WORKFLOW_TOOL_AUTH_PRINCIPALS,
     requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_RUN],
+    acceptsPermissionOnOneItem: true,
   },
   icon: 'IconSettingsAutomation',
   isDestructive: true,

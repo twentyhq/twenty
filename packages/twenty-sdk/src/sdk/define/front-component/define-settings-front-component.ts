@@ -2,6 +2,7 @@ import { createValidationResult } from '@/sdk/define/common/utils/create-validat
 import type { DefineEntity } from '@/sdk/define/common/types/define-entity.type';
 import { type SettingsFrontComponentConfig } from '@/sdk/define/front-component/settings-front-component-config';
 
+/** @deprecated Use `defineSettingsMenuItem` instead. */
 export const defineSettingsFrontComponent: DefineEntity<
   SettingsFrontComponentConfig
 > = (config) => {

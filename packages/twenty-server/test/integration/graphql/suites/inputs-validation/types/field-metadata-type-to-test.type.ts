@@ -6,13 +6,15 @@ type FieldMetadataTypesNotTestedForFilterInputValidation =
   | 'ACTOR'
   | 'NUMERIC'
   | 'RICH_TEXT'
-  | 'AVATAR';
+  | 'AVATAR'
+  | 'ICON';
 
 type FieldMetadataTypesNotTestedForCreateInputValidation =
   | 'TS_VECTOR'
   | 'ACTOR'
   | 'NUMERIC'
-  | 'AVATAR';
+  | 'AVATAR'
+  | 'ICON';
 
 export type FieldMetadataTypesToTestForCreateInputValidation = Exclude<
   FieldMetadataType,

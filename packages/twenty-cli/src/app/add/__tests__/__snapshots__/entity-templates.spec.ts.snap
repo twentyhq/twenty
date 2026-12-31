@@ -24,26 +24,34 @@ export default defineLogicFunction({
   description: 'Add a description for your logic function',
   timeoutSeconds: 5,
   handler,
-    // Add your trigger here
-    // Route trigger example:
-    // httpRouteTriggerSettings: {
-    //   path: '/http-client-2',
-    //   httpMethod: 'POST',
-    //   isAuthRequired: true,
-    // },
-    // Cron trigger example:
-    // cronTriggerSettings: {
-    //   pattern: '0 0 * * *', // Daily at midnight
-    // },
-    // Record event trigger example:
-    // eventTriggerSettings: {
-    //   on: 'recordEvent',
-    //   objectUniversalIdentifier: '<object universal identifier>',
-    //   action: 'created',
-    //   // Optional: receive one call per batch of events instead of one per event,
-    //   // the handler payload then becomes { ...eventInfo, events: [...] }
-    //   batchMode: true,
-    // },
+  // Keep the triggers you need: https://docs.twenty.com/developers/extend/apps/logic/triggers
+  // triggers: [
+  //   {
+  //     universalIdentifier: 'UUID_1',
+  //     type: 'ROUTE',
+  //     settings: {
+  //       path: '/http-client-2',
+  //       httpMethods: ['POST'],
+  //       isAuthRequired: true,
+  //     },
+  //   },
+  //   {
+  //     universalIdentifier: 'UUID_2',
+  //     type: 'CRON',
+  //     settings: { pattern: '0 0 * * *' }, // Daily at midnight
+  //   },
+  //   {
+  //     universalIdentifier: 'UUID_3',
+  //     type: 'EVENT',
+  //     settings: {
+  //       on: 'recordEvent',
+  //       objectUniversalIdentifier: '<object universal identifier>',
+  //       action: 'created',
+  //       // Optional: one call per batch of events, the payload then becomes { ...eventInfo, events: [...] }
+  //       batchMode: true,
+  //     },
+  //   },
+  // ],
 });
 "
 `;
@@ -94,26 +102,34 @@ export default defineLogicFunction({
   description: 'Add a description for your logic function',
   timeoutSeconds: 5,
   handler,
-    // Add your trigger here
-    // Route trigger example:
-    // httpRouteTriggerSettings: {
-    //   path: '/send-invoice',
-    //   httpMethod: 'POST',
-    //   isAuthRequired: true,
-    // },
-    // Cron trigger example:
-    // cronTriggerSettings: {
-    //   pattern: '0 0 * * *', // Daily at midnight
-    // },
-    // Record event trigger example:
-    // eventTriggerSettings: {
-    //   on: 'recordEvent',
-    //   objectUniversalIdentifier: '<object universal identifier>',
-    //   action: 'created',
-    //   // Optional: receive one call per batch of events instead of one per event,
-    //   // the handler payload then becomes { ...eventInfo, events: [...] }
-    //   batchMode: true,
-    // },
+  // Keep the triggers you need: https://docs.twenty.com/developers/extend/apps/logic/triggers
+  // triggers: [
+  //   {
+  //     universalIdentifier: 'UUID_1',
+  //     type: 'ROUTE',
+  //     settings: {
+  //       path: '/send-invoice',
+  //       httpMethods: ['POST'],
+  //       isAuthRequired: true,
+  //     },
+  //   },
+  //   {
+  //     universalIdentifier: 'UUID_2',
+  //     type: 'CRON',
+  //     settings: { pattern: '0 0 * * *' }, // Daily at midnight
+  //   },
+  //   {
+  //     universalIdentifier: 'UUID_3',
+  //     type: 'EVENT',
+  //     settings: {
+  //       on: 'recordEvent',
+  //       objectUniversalIdentifier: '<object universal identifier>',
+  //       action: 'created',
+  //       // Optional: one call per batch of events, the payload then becomes { ...eventInfo, events: [...] }
+  //       batchMode: true,
+  //     },
+  //   },
+  // ],
 });
 "
 `;
@@ -164,26 +180,34 @@ export default defineLogicFunction({
   description: 'Add a description for your logic function',
   timeoutSeconds: 5,
   handler,
-    // Add your trigger here
-    // Route trigger example:
-    // httpRouteTriggerSettings: {
-    //   path: '/hello-world',
-    //   httpMethod: 'POST',
-    //   isAuthRequired: true,
-    // },
-    // Cron trigger example:
-    // cronTriggerSettings: {
-    //   pattern: '0 0 * * *', // Daily at midnight
-    // },
-    // Record event trigger example:
-    // eventTriggerSettings: {
-    //   on: 'recordEvent',
-    //   objectUniversalIdentifier: '<object universal identifier>',
-    //   action: 'created',
-    //   // Optional: receive one call per batch of events instead of one per event,
-    //   // the handler payload then becomes { ...eventInfo, events: [...] }
-    //   batchMode: true,
-    // },
+  // Keep the triggers you need: https://docs.twenty.com/developers/extend/apps/logic/triggers
+  // triggers: [
+  //   {
+  //     universalIdentifier: 'UUID_1',
+  //     type: 'ROUTE',
+  //     settings: {
+  //       path: '/hello-world',
+  //       httpMethods: ['POST'],
+  //       isAuthRequired: true,
+  //     },
+  //   },
+  //   {
+  //     universalIdentifier: 'UUID_2',
+  //     type: 'CRON',
+  //     settings: { pattern: '0 0 * * *' }, // Daily at midnight
+  //   },
+  //   {
+  //     universalIdentifier: 'UUID_3',
+  //     type: 'EVENT',
+  //     settings: {
+  //       on: 'recordEvent',
+  //       objectUniversalIdentifier: '<object universal identifier>',
+  //       action: 'created',
+  //       // Optional: one call per batch of events, the payload then becomes { ...eventInfo, events: [...] }
+  //       batchMode: true,
+  //     },
+  //   },
+  // ],
 });
 "
 `;
@@ -358,6 +382,20 @@ export default defineField({
   name: 'value',
   label: 'Value',
   type: FieldType.FULL_NAME,
+  objectUniversalIdentifier: 'UUID_1',
+  description: 'A value',
+});
+"
+`;
+
+exports[`app add templates > preserves the ICON field template 1`] = `
+"import { defineField, FieldType } from 'twenty-sdk/define';
+
+export default defineField({
+  universalIdentifier: 'UUID_0',
+  name: 'value',
+  label: 'Value',
+  type: FieldType.ICON,
   objectUniversalIdentifier: 'UUID_1',
   description: 'A value',
 });

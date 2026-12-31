@@ -9,14 +9,14 @@ type IconPickerScrollEffectProps = {
   sentinelRef: RefObject<HTMLDivElement | null>;
   scrollContainerRef: RefObject<HTMLDivElement | null>;
   dropdownId: string;
-  enabled: boolean;
+  isEnabled: boolean;
 };
 
 export const IconPickerScrollEffect = ({
   sentinelRef,
   scrollContainerRef,
   dropdownId,
-  enabled,
+  isEnabled,
 }: IconPickerScrollEffectProps) => {
   const setIconPickerVisibleCount = useSetAtomFamilyState(
     iconPickerVisibleCountState,
@@ -27,7 +27,7 @@ export const IconPickerScrollEffect = ({
     const sentinel = sentinelRef.current;
     const scrollContainer = scrollContainerRef.current;
 
-    if (!enabled || !isDefined(sentinel) || !isDefined(scrollContainer)) {
+    if (!isEnabled || !isDefined(sentinel) || !isDefined(scrollContainer)) {
       return;
     }
 
@@ -48,7 +48,7 @@ export const IconPickerScrollEffect = ({
     observer.observe(sentinel);
 
     return () => observer.disconnect();
-  }, [enabled, sentinelRef, scrollContainerRef, setIconPickerVisibleCount]);
+  }, [isEnabled, sentinelRef, scrollContainerRef, setIconPickerVisibleCount]);
 
   return null;
 };

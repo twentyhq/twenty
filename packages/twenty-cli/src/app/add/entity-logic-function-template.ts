@@ -10,6 +10,9 @@ export const getLogicFunctionBaseFile = ({
   universalIdentifier?: string;
 }) => {
   const kebabCaseName = kebabCase(name);
+  const routeTriggerUniversalIdentifier = randomUUID();
+  const cronTriggerUniversalIdentifier = randomUUID();
+  const eventTriggerUniversalIdentifier = randomUUID();
 
   return `import { defineLogicFunction } from 'twenty-sdk/define';
 
@@ -32,26 +35,34 @@ export default defineLogicFunction({
   description: 'Add a description for your logic function',
   timeoutSeconds: 5,
   handler,
-    // Add your trigger here
-    // Route trigger example:
-    // httpRouteTriggerSettings: {
-    //   path: '/${kebabCaseName}',
-    //   httpMethod: 'POST',
-    //   isAuthRequired: true,
-    // },
-    // Cron trigger example:
-    // cronTriggerSettings: {
-    //   pattern: '0 0 * * *', // Daily at midnight
-    // },
-    // Record event trigger example:
-    // eventTriggerSettings: {
-    //   on: 'recordEvent',
-    //   objectUniversalIdentifier: '<object universal identifier>',
-    //   action: 'created',
-    //   // Optional: receive one call per batch of events instead of one per event,
-    //   // the handler payload then becomes { ...eventInfo, events: [...] }
-    //   batchMode: true,
-    // },
+  // Keep the triggers you need: https://docs.twenty.com/developers/extend/apps/logic/triggers
+  // triggers: [
+  //   {
+  //     universalIdentifier: '${routeTriggerUniversalIdentifier}',
+  //     type: 'ROUTE',
+  //     settings: {
+  //       path: '/${kebabCaseName}',
+  //       httpMethods: ['POST'],
+  //       isAuthRequired: true,
+  //     },
+  //   },
+  //   {
+  //     universalIdentifier: '${cronTriggerUniversalIdentifier}',
+  //     type: 'CRON',
+  //     settings: { pattern: '0 0 * * *' }, // Daily at midnight
+  //   },
+  //   {
+  //     universalIdentifier: '${eventTriggerUniversalIdentifier}',
+  //     type: 'EVENT',
+  //     settings: {
+  //       on: 'recordEvent',
+  //       objectUniversalIdentifier: '<object universal identifier>',
+  //       action: 'created',
+  //       // Optional: one call per batch of events, the payload then becomes { ...eventInfo, events: [...] }
+  //       batchMode: true,
+  //     },
+  //   },
+  // ],
 });
 `;
 };

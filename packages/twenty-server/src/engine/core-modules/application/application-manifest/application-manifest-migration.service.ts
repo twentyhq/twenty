@@ -87,6 +87,7 @@ export class ApplicationManifestMigrationService {
           cronTriggerSettings: undefined,
           eventTriggerSettings: undefined,
           databaseEventTriggerSettings: undefined,
+          triggers: undefined,
         },
       ],
       frontComponents: [],

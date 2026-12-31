@@ -5,22 +5,24 @@ import { type RunnableAgentTrigger } from 'src/engine/metadata-modules/ai/ai-age
 import { type AgentEntity } from 'src/engine/metadata-modules/ai/ai-agent/entities/agent.entity';
 import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
 
-// Jobs and suspended runs name the trigger by the id its agent gives it, which the row's identifier hashes.
-// Servers of the next version name it by the row's identifier, and share their queue with this one during a deploy
+// Runs queued or suspended before 2.78 name the trigger by the id its agent gives it, which the row's identifier hashes
 export const findRunnableAgentTrigger = ({
   agent,
-  agentTriggerId,
+  triggerId,
   applicationUniversalIdentifier,
   flatTriggerMaps,
 }: {
   agent: Pick<AgentEntity, 'id' | 'universalIdentifier' | 'isActive'>;
-  agentTriggerId: string;
+  triggerId: string;
   applicationUniversalIdentifier: string | undefined;
   flatTriggerMaps: {
     byUniversalIdentifier: Partial<
       Record<
         string,
-        Pick<FlatTrigger, 'isActive' | 'agentId' | 'targetSettings'>
+        Pick<
+          FlatTrigger,
+          'universalIdentifier' | 'isActive' | 'agentId' | 'targetSettings'
+        >
       >
     >;
   };
@@ -30,12 +32,12 @@ export const findRunnableAgentTrigger = ({
   }
 
   const flatTrigger =
-    flatTriggerMaps.byUniversalIdentifier[agentTriggerId] ??
+    flatTriggerMaps.byUniversalIdentifier[triggerId] ??
     flatTriggerMaps.byUniversalIdentifier[
       getAgentTriggerUniversalIdentifier({
         applicationUniversalIdentifier,
         agentUniversalIdentifier: agent.universalIdentifier,
-        agentTriggerId,
+        agentTriggerId: triggerId,
       })
     ];
 
@@ -49,5 +51,8 @@ export const findRunnableAgentTrigger = ({
     return undefined;
   }
 
-  return { ...flatTrigger.targetSettings, id: agentTriggerId };
+  return {
+    ...flatTrigger.targetSettings,
+    universalIdentifier: flatTrigger.universalIdentifier,
+  };
 };

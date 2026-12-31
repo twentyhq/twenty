@@ -10,9 +10,7 @@ export const useCoreAgentSidePanelRole = () => {
     id: agent?.id ?? '',
     roleId: agent?.roleId,
   });
-  const isAgentReadOnly = useIsCoreAgentReadOnly({
-    applicationId: agent?.applicationId,
-  });
+  const isAgentReadOnly = useIsCoreAgentReadOnly(agent);
 
   return {
     agent,

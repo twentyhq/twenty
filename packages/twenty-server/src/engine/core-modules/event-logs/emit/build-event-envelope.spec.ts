@@ -1,4 +1,5 @@
 import {
+  buildObjectEventEnvelope,
   buildPageviewEnvelope,
   computeEventContextFields,
 } from 'src/engine/core-modules/event-logs/emit/build-event-envelope';
@@ -13,6 +14,32 @@ describe('build-event-envelope', () => {
         computeEventContextFields({ workspaceId: 'w', userId: null }),
       ).toEqual({ workspaceId: 'w' });
       expect(computeEventContextFields()).toEqual({});
+    });
+  });
+
+  describe('buildObjectEventEnvelope', () => {
+    it('stores the record as columns and keeps the other properties', () => {
+      const envelope = buildObjectEventEnvelope(
+        { workspaceId: 'w' },
+        'recordUpdated',
+        {
+          recordId: 'record',
+          objectMetadataId: 'object',
+          updatedFields: ['name'],
+          source: 'import',
+        },
+      );
+
+      expect(envelope.row).toEqual({
+        type: 'track',
+        version: '1',
+        timestamp: expect.any(String),
+        workspaceId: 'w',
+        event: 'Object Record Updated',
+        recordId: 'record',
+        objectMetadataId: 'object',
+        properties: { updatedFields: ['name'], source: 'import' },
+      });
     });
   });
 

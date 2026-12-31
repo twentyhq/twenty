@@ -14,7 +14,6 @@ export class SettingsPage {
   private readonly integrationsLink: Locator;
   private readonly securityLink: Locator;
   private readonly developersLink: Locator;
-  private readonly webhooksLink: Locator;
   private readonly adminPanelLink: Locator;
   private readonly labLink: Locator;
   private readonly releasesLink: Locator;
@@ -35,7 +34,6 @@ export class SettingsPage {
     this.integrationsLink = page.getByRole('link', { name: 'Integrations' });
     this.securityLink = page.getByRole('link', { name: 'Security' });
     this.developersLink = page.getByRole('link', { name: 'Developers' });
-    this.webhooksLink = page.getByRole('link', { name: 'Webhooks' });
     this.adminPanelLink = page.getByRole('link', { name: 'Admin Panel' });
     this.labLink = page.getByRole('link', { name: 'Lab' });
     this.releasesLink = page.getByRole('link', { name: 'Releases' });
@@ -92,10 +90,6 @@ export class SettingsPage {
 
   async goToDevelopersSection() {
     await this.developersLink.click();
-  }
-
-  async goToWebhooksSection() {
-    await this.webhooksLink.click();
   }
 
   async goToAdminPanelSection() {

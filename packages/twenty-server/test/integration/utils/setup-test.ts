@@ -54,7 +54,6 @@ export default async (_: unknown, projectConfig: JestConfigWithTsJest) => {
     .get(WorkspaceCacheService)
     .invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, [
       'flatWorkflowVersionMaps',
-      'workflowAutomatedTriggerMaps',
     ]);
 
   await app.listen(projectConfig.globals.APP_PORT as number);

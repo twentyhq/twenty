@@ -28,6 +28,7 @@ import { HideDeletedRecordsNoSelectionRecordCommand } from '@/command-menu-item/
 import { ImportRecordsNoSelectionRecordCommand } from '@/command-menu-item/engine-command/record/no-selection/components/ImportRecordsNoSelectionRecordCommand';
 import { SeeDeletedRecordsNoSelectionRecordCommand } from '@/command-menu-item/engine-command/record/no-selection/components/SeeDeletedRecordsNoSelectionRecordCommand';
 import { AddToFavoritesCommand } from '@/command-menu-item/engine-command/record/components/AddToFavoritesCommand';
+import { ChangeRecordAvatarSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/components/ChangeRecordAvatarSingleRecordCommand';
 import { MergeWithRecordSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/components/MergeWithRecordSingleRecordCommand';
 import { NavigateToNextRecordSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/components/NavigateToNextRecordSingleRecordCommand';
 import { NavigateToPreviousRecordSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/components/NavigateToPreviousRecordSingleRecordCommand';
@@ -57,6 +58,8 @@ import { DuplicateWorkflowSingleRecordCommand } from '@/command-menu-item/engine
 import { ToggleWorkflowVisibilitySingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/workflow/components/ToggleWorkflowVisibilitySingleRecordCommand';
 import { SeeActiveVersionWorkflowSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/workflow/components/SeeActiveVersionWorkflowSingleRecordCommand';
 import { SeeRunsWorkflowSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/workflow/components/SeeRunsWorkflowSingleRecordCommand';
+import { ShareWorkflowSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/workflow/components/ShareWorkflowSingleRecordCommand';
+import { SeeSettingsWorkflowSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/workflow/components/SeeSettingsWorkflowSingleRecordCommand';
 import { SeeVersionsWorkflowSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/workflow/components/SeeVersionsWorkflowSingleRecordCommand';
 import { TestWorkflowSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/workflow/components/TestWorkflowSingleRecordCommand';
 import { TidyUpWorkflowSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/workflow/components/TidyUpWorkflowSingleRecordCommand';
@@ -240,6 +243,10 @@ export const ENGINE_COMPONENT_KEY_COMPONENT_MAP: Record<
   [EngineComponentKey.SEE_RUNS_WORKFLOW]: (
     <SeeRunsWorkflowSingleRecordCommand />
   ),
+  [EngineComponentKey.SHARE_WORKFLOW]: <ShareWorkflowSingleRecordCommand />,
+  [EngineComponentKey.SEE_SETTINGS_WORKFLOW]: (
+    <SeeSettingsWorkflowSingleRecordCommand />
+  ),
   [EngineComponentKey.SEE_VERSIONS_WORKFLOW]: (
     <SeeVersionsWorkflowSingleRecordCommand />
   ),
@@ -267,6 +274,9 @@ export const ENGINE_COMPONENT_KEY_COMPONENT_MAP: Record<
   [EngineComponentKey.REPLY_TO_EMAIL_THREAD]: <ReplyToEmailThreadCommand />,
   [EngineComponentKey.NEW_AI_CHAT]: <NewAiChatCommand />,
   [EngineComponentKey.SHARE_RECORD]: <ShareRecordCommand />,
+  [EngineComponentKey.CHANGE_RECORD_AVATAR]: (
+    <ChangeRecordAvatarSingleRecordCommand />
+  ),
   [EngineComponentKey.MARK_AI_CHAT_AS_READ]: (
     <InboxThreadInboxCommand action={AgentChatInboxAction.READ} />
   ),
