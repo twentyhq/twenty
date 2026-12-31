@@ -10,10 +10,12 @@ import { IndexMetadataConnectionLoaderFactory } from 'src/engine/dataloaders/fac
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
 import { RowLevelPermissionModule } from 'src/engine/metadata-modules/row-level-permission-predicate/row-level-permission.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
+import { ItemAccessModule } from 'src/engine/permissions/metadata-permissions/item-access.module';
 import { MetadataVisibilityModule } from 'src/engine/permissions/metadata-permissions/metadata-visibility.module';
 
 @Module({
   imports: [
+    ItemAccessModule,
     MetadataVisibilityModule,
     ApplicationTranslationCatalogModule,
     WorkspaceManyOrAllFlatEntityMapsCacheModule,

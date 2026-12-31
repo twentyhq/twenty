@@ -10,12 +10,15 @@ import { useCoreAgentPageCommands } from '@/object-core/commands/hooks/useCoreAg
 import { useCoreAgentSectionContexts } from '@/object-core/commands/hooks/useCoreAgentSectionContexts';
 import { useCoreAgentsIndexCommands } from '@/object-core/commands/hooks/useCoreAgentsIndexCommands';
 import { useCoreAgentsSelectionCommands } from '@/object-core/commands/hooks/useCoreAgentsSelectionCommands';
+import { useCoreLogicFunctionsSelectionCommands } from '@/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands';
+import { useSelectedCoreObjectIds } from '@/object-core/hooks/useSelectedCoreObjectIds';
+import { useCoreLogicFunctionsCommands } from '@/object-core/commands/hooks/useCoreLogicFunctionsCommands';
+import { useCoreWebhooksCommands } from '@/object-core/commands/hooks/useCoreWebhooksCommands';
 import { CORE_WORKFLOWS_DELETE_COMMAND_ID } from '@/object-core/commands/constants/CoreWorkflowsDeleteCommandId';
 import { CORE_WORKFLOW_FILTERS_COMMAND_ID } from '@/object-core/commands/constants/CoreWorkflowFiltersCommandId';
 import { isMatchingSidePanelSearch } from '@/object-core/commands/utils/isMatchingSidePanelSearch';
 import { coreWorkflowsFilterSettingsState } from '@/object-core/workflows/states/coreWorkflowsFilterSettingsState';
 import { coreWorkflowsSelectionState } from '@/object-core/workflows/states/coreWorkflowsSelectionState';
-import { getSelectedCoreWorkflowRowIds } from '@/object-core/workflows/utils/getSelectedCoreWorkflowRowIds';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 
 import { sidePanelSearchState } from '@/side-panel/states/sidePanelSearchState';
@@ -32,17 +35,28 @@ export const useCoreObjectsCommands = () => {
     PermissionFlagType.WORKFLOW_DELETE,
   );
 
-  const coreWorkflowsSelection = useAtomStateValue(coreWorkflowsSelectionState);
-  const coreWorkflowsFilterSettings = useAtomStateValue(
-    coreWorkflowsFilterSettingsState,
-  );
-
   const { coreAgentEditionCommandIds } = useCoreAgentEditionCommands();
   const { coreAgentsIndexCommandIds } = useCoreAgentsIndexCommands();
   const { coreAgentPageCommandIds } = useCoreAgentPageCommands();
   const { coreAgentsSelectionCommandIds } = useCoreAgentsSelectionCommands();
   const { coreAgentsObjectSectionContext, coreAgentSelectionSectionContext } =
     useCoreAgentSectionContexts();
+  const {
+    coreLogicFunctionsIndexCommandIds,
+    coreLogicFunctionPageCommandIds,
+    coreLogicFunctionsObjectSectionContext,
+    coreLogicFunctionPageSectionContext,
+  } = useCoreLogicFunctionsCommands();
+  const {
+    coreLogicFunctionsSelectionCommandIds,
+    coreLogicFunctionsSelectionSectionContext,
+  } = useCoreLogicFunctionsSelectionCommands();
+  const {
+    coreWebhooksIndexCommandIds,
+    coreWebhooksSelectionCommandIds,
+    coreWebhooksObjectSectionContext,
+    coreWebhooksSelectionSectionContext,
+  } = useCoreWebhooksCommands();
 
   const isOnCoreWorkflowsIndex =
     commandMenuContextApi.pageType === ContextStorePageType.Index &&
@@ -55,9 +69,9 @@ export const useCoreObjectsCommands = () => {
   const openCoreWorkflowIds = commandMenuContextApi.selectedRecords
     .map(({ id }) => id)
     .filter(isDefined);
-  const indexSelectedCoreWorkflowIds = getSelectedCoreWorkflowRowIds({
-    selection: coreWorkflowsSelection,
-    currentFilterSettings: coreWorkflowsFilterSettings,
+  const indexSelectedCoreWorkflowIds = useSelectedCoreObjectIds({
+    selectionState: coreWorkflowsSelectionState,
+    filterSettingsState: coreWorkflowsFilterSettingsState,
   });
   const selectedCoreWorkflowIds = isOnCoreWorkflowShowPage
     ? openCoreWorkflowIds
@@ -93,12 +107,17 @@ export const useCoreObjectsCommands = () => {
       ? [CORE_WORKFLOW_FILTERS_COMMAND_ID]
       : []),
     ...coreAgentsIndexCommandIds,
+    ...coreLogicFunctionsIndexCommandIds,
+    ...coreWebhooksIndexCommandIds,
   ];
 
   const coreSelectionCommandIds = [
     ...(shouldDisplayCoreWorkflowsDeleteCommand
       ? [CORE_WORKFLOWS_DELETE_COMMAND_ID]
       : []),
+    ...coreLogicFunctionPageCommandIds,
+    ...coreLogicFunctionsSelectionCommandIds,
+    ...coreWebhooksSelectionCommandIds,
     ...coreAgentEditionCommandIds,
     ...coreAgentPageCommandIds,
     ...coreAgentsSelectionCommandIds,
@@ -115,11 +134,17 @@ export const useCoreObjectsCommands = () => {
             numberOfSelectedRecords: selectedCoreWorkflowIds.length,
           }),
         }
-      : coreAgentSelectionSectionContext;
+      : (coreAgentSelectionSectionContext ??
+        coreLogicFunctionPageSectionContext ??
+        coreLogicFunctionsSelectionSectionContext ??
+        coreWebhooksSelectionSectionContext);
 
   return {
     coreObjectCommandIds,
-    coreObjectSectionContext: coreAgentsObjectSectionContext,
+    coreObjectSectionContext:
+      coreAgentsObjectSectionContext ??
+      coreLogicFunctionsObjectSectionContext ??
+      coreWebhooksObjectSectionContext,
     coreSelectionCommandIds,
     coreSelectionSectionContext,
     coreWorkflowFiltersCommandLabel,

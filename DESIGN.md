@@ -159,7 +159,7 @@ When no sibling sits next to your work, start from these reference screens:
 |---|---|
 | A settings list with a create action | `SettingsRolesList` |
 | A settings page with cards and actions under them | `SettingsAdminUserDetail` |
-| A list inside a page section | `CoreAgentSectionList` (`ListItem` rows) |
+| A list inside a page section | `SectionList` (`ListItem` rows) |
 | A side panel form | `SidePanelRecordUpdateFormPage` |
 | A side panel list | `SidePanelSearchRecordsPage` |
 | A multi-select picker | `SettingsMorphRelationMultiSelect` |
@@ -261,7 +261,7 @@ The side panel is where secondary work happens: record previews, AI chat outside
 - Tool calls stay out of the answer. They collapse into monochrome thinking steps ("Worked for 12s"), and results surface as chips.
 - The response header says who is working ("Marcel is thinking"). A pending question or approval replaces the composer until answered.
 - Hover actions: copy everywhere; edit and delete on your own messages; reply and react on teammates' and the AI's; retry on the AI's. Replying to the AI asks it to answer, like a mention. Messages get no thumbs up or down.
-- A new chat shows who is in it, centered: avatars, names and status, with the composer at the bottom. With only the agent, three outline prompt buttons follow.
+- A new chat shows who is in it, centered: avatars, names and status, with the composer at the bottom. With only the agent, three outline prompt buttons follow. In a channel, a line with the channel chip says who can read and reply; with nobody else in it, the channel takes their place.
 
 ### States
 

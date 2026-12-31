@@ -7,7 +7,6 @@ import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsF
 import { useCoreAgentDirtyState } from '@/object-core/agents/hooks/useCoreAgentDirtyState';
 import { useCoreAgentDraft } from '@/object-core/agents/hooks/useCoreAgentDraft';
 import { useCoreAgentRole } from '@/object-core/agents/hooks/useCoreAgentRole';
-import { coreAgentDiscardCountFamilyState } from '@/object-core/agents/states/coreAgentDiscardCountFamilyState';
 import { coreAgentDraftRoleFamilyState } from '@/object-core/agents/states/coreAgentDraftRoleFamilyState';
 import { coreAgentInitialDraftRoleFamilyState } from '@/object-core/agents/states/coreAgentInitialDraftRoleFamilyState';
 import { coreAgentIsSavingFamilyState } from '@/object-core/agents/states/coreAgentIsSavingFamilyState';
@@ -63,10 +62,6 @@ export const useSaveCoreAgent = (agent: CoreAgent) => {
     coreAgentInitialDraftRoleFamilyState,
     agent.id,
   );
-  const setCoreAgentDiscardCount = useSetAtomFamilyState(
-    coreAgentDiscardCountFamilyState,
-    agent.id,
-  );
   const setCoreAgentNewRoleId = useSetAtomFamilyState(
     coreAgentNewRoleIdFamilyState,
     agent.id,
@@ -112,9 +107,7 @@ export const useSaveCoreAgent = (agent: CoreAgent) => {
               modelId: draft.modelId,
               prompt: draft.prompt,
               modelConfiguration: draft.modelConfiguration,
-              ...(!isDeeplyEqual(draft.triggers, agent.triggers) && {
-                triggers: draft.triggers,
-              }),
+              humanReview: draft.humanReview,
             },
           },
         });
@@ -138,7 +131,6 @@ export const useSaveCoreAgent = (agent: CoreAgent) => {
 
   const discardCoreAgentChanges = () => {
     resetDraft();
-    setCoreAgentDiscardCount((discardCount) => discardCount + 1);
 
     if (isDefined(coreAgentInitialDraftRole)) {
       setCoreAgentDraftRole(coreAgentInitialDraftRole);

@@ -1,41 +1,22 @@
 /* @license Enterprise */
 
 import { Injectable, Logger } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-
-import { JsonContains, type Repository } from 'typeorm';
 
 import {
   BillingException,
   BillingExceptionCode,
 } from 'src/engine/core-modules/billing/billing.exception';
-import { BillingPriceEntity } from 'src/engine/core-modules/billing/entities/billing-price.entity';
+import { type BillingPriceEntity } from 'src/engine/core-modules/billing/entities/billing-price.entity';
 import { type BillingPlanKey } from 'src/engine/core-modules/billing/enums/billing-plan-key.enum';
 import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
 import { SubscriptionInterval } from 'src/engine/core-modules/billing/enums/billing-subscription-interval.enum';
 import { BillingProductService } from 'src/engine/core-modules/billing/services/billing-product.service';
-import { findSuspendedSeatPriceOrThrow } from 'src/engine/core-modules/billing/utils/find-suspended-seat-price-or-throw.util';
 import { isSellableCatalogPrice } from 'src/engine/core-modules/billing/utils/is-sellable-catalog-price.util';
 
 @Injectable()
 export class BillingPriceService {
   protected readonly logger = new Logger(BillingPriceService.name);
-  constructor(
-    private readonly billingProductService: BillingProductService,
-    @InjectRepository(BillingPriceEntity)
-    private readonly billingPriceRepository: Repository<BillingPriceEntity>,
-  ) {}
-
-  async findSuspendedSeatPriceOrThrow(
-    baseProductPriceId: string,
-  ): Promise<BillingPriceEntity> {
-    const linkedPrices = await this.billingPriceRepository.find({
-      where: { active: true, metadata: JsonContains({ baseProductPriceId }) },
-      relations: ['billingProduct'],
-    });
-
-    return findSuspendedSeatPriceOrThrow({ baseProductPriceId, linkedPrices });
-  }
+  constructor(private readonly billingProductService: BillingProductService) {}
 
   async findEquivalentResourceCreditPrice({
     targetInterval,

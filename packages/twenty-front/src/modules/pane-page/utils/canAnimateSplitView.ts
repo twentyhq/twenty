@@ -8,7 +8,6 @@ import { canDisplaySplitView } from '@/pane-page/utils/canDisplaySplitView';
 
 export const canAnimateSplitView = (store: ReturnType<typeof useStore>) =>
   isFunction(document.startViewTransition) &&
-  'pseudoElement' in KeyframeEffect.prototype &&
   CSS.supports('selector(:active-view-transition-type(split-view))') &&
   CSS.supports('view-transition-class', 'split-pane') &&
   !window.matchMedia(doNotTranslate('(prefers-reduced-motion: reduce)'))

@@ -10,7 +10,6 @@ const ROLES_PERMISSIONS_FLAT_ENTITY_MAPS_KEYS = Object.values(ALL_METADATA_NAME)
 
 export type DerivedCacheTriggers = {
   hasRolesPermissionsChanged: boolean;
-  hasWorkflowVersionsChanged: boolean;
   hasApplicationVariablesChanged: boolean;
 };
 
@@ -19,9 +18,6 @@ export const getDerivedCacheTriggers = (
 ): DerivedCacheTriggers => ({
   hasRolesPermissionsChanged: flatEntityMapsKeys.some((flatEntityMapsKey) =>
     ROLES_PERMISSIONS_FLAT_ENTITY_MAPS_KEYS.includes(flatEntityMapsKey),
-  ),
-  hasWorkflowVersionsChanged: flatEntityMapsKeys.includes(
-    'flatWorkflowVersionMaps',
   ),
   hasApplicationVariablesChanged: flatEntityMapsKeys.includes(
     'flatApplicationVariableMaps',

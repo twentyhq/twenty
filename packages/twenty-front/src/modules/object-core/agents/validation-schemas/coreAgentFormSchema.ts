@@ -1,5 +1,8 @@
 import { t } from '@lingui/core/macro';
-import { modelConfigurationSchema } from 'twenty-shared/ai';
+import {
+  agentHumanReviewSchema,
+  modelConfigurationSchema,
+} from 'twenty-shared/ai';
 import { z } from 'zod';
 import { zodNonEmptyString } from '~/types/ZodNonEmptyString';
 
@@ -14,6 +17,7 @@ export const coreAgentFormSchema = z.object({
   modelId: z.string().min(1, { error: () => t`Model is required` }),
   prompt: zodNonEmptyString,
   modelConfiguration: modelConfigurationSchema.optional(),
+  humanReview: agentHumanReviewSchema.nullable(),
 });
 
 export type CoreAgentFormValues = z.infer<typeof coreAgentFormSchema>;

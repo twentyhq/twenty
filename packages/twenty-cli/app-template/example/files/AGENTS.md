@@ -27,6 +27,7 @@
 - Logic:
   - https://docs.twenty.com/developers/extend/apps/logic/overview.md
   - https://docs.twenty.com/developers/extend/apps/logic/logic-functions.md
+  - https://docs.twenty.com/developers/extend/apps/logic/triggers.md
   - https://docs.twenty.com/developers/extend/apps/logic/background-jobs.md
   - https://docs.twenty.com/developers/extend/apps/getting-started/good-practices.md
   - https://docs.twenty.com/developers/extend/apps/logic/skills-and-agents.md
@@ -63,6 +64,7 @@ Read the [front component guide](https://docs.twenty.com/developers/extend/apps/
 ## Logic functions
 
 - Keep fast work inline when the caller needs its result. Batch reads and writes. For long or rate-limited work, use `enqueueJobs` from `twenty-sdk/logic-function` with bounded pages, small payloads and idempotent writes.
+- Declare what starts a logic function or an agent in its `triggers`. See [Triggers](https://docs.twenty.com/developers/extend/apps/logic/triggers.md).
 - Keep user actions under the default client's permissions. Scope record triggers to relevant changes and avoid triggering the same work with your own updates.
 - Report a queued action as accepted. Surface completion and terminal failures separately.
 

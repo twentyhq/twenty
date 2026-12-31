@@ -3179,9 +3179,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"twenty-ui@npm:~2.75.0":
-  version: 2.75.0
-  resolution: "twenty-ui@npm:2.75.0"
+"twenty-ui@npm:~2.76.0":
+  version: 2.76.0
+  resolution: "twenty-ui@npm:2.76.0"
   dependencies:
     "@base-ui/react": "npm:^1.9.0"
     "@base-ui/utils": "npm:0.5.0"
@@ -3208,7 +3208,7 @@ __metadata:
       optional: true
     monaco-editor:
       optional: true
-  checksum: 10c0/d1251fcfb514c1ca6187319a346c9a586040cf869aa2d12baf1e202c202f350a4aa48b8029ad2e2a1222103ea623fa7865269fa539a9d8ff3f37b479898f0e08
+  checksum: 10c0/2db405231a24c58385dd48d95ff456f8417a0aa40555f28ad866c027724946351c2722b8a25383d8d40506be7d7ddc6f9852b922fbe91490cf8e078f58aa6491
   languageName: node
   linkType: hard
 
@@ -3408,7 +3408,7 @@ __metadata:
     react: "npm:19.2.0"
     react-dom: "npm:19.2.0"
     sharp: "npm:^0.35.5"
-    twenty-ui: "npm:~2.75.0"
+    twenty-ui: "npm:~2.76.0"
     uuid: "npm:^11.1.1"
     winston: "npm:^3.14.2"
   languageName: unknown

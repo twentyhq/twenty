@@ -14,6 +14,7 @@ type SettingsDevelopersRoleSelectorProps = {
   label?: string;
   description?: string;
   roles: ApiKeyAssignableRole[];
+  disabled?: boolean;
 };
 
 export const SettingsDevelopersRoleSelector = ({
@@ -22,6 +23,7 @@ export const SettingsDevelopersRoleSelector = ({
   label,
   description,
   roles,
+  disabled = false,
 }: SettingsDevelopersRoleSelectorProps) => {
   const { getIcon } = useIcons();
 
@@ -54,6 +56,7 @@ export const SettingsDevelopersRoleSelector = ({
       onChange={onChange}
       label={label}
       description={description}
+      disabled={disabled}
       withSearchInput
       fullWidth
     />

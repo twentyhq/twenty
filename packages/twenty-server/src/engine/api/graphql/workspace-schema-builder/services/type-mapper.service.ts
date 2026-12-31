@@ -8,6 +8,7 @@ import {
   type GraphQLInputObjectType,
   type GraphQLInputType,
   GraphQLList,
+  type GraphQLObjectType,
   type GraphQLOutputType,
   type GraphQLScalarType,
   GraphQLString,
@@ -33,12 +34,14 @@ import {
   StringFilterType,
 } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/input';
 import { FilesInputType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/input/files.input-type';
+import { IconInputType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/input/icon.input-type';
 import { MultiSelectFilterType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/input/multi-select-filter.input-type';
 import { RichTextFilterType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/input/rich-text.input-type';
 import { SelectFilterType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/input/select-filter.input-type';
 import { TSVectorFilterType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/input/ts-vector-filter.input-type';
 import { UUIDFilterType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/input/uuid-filter.input-type';
 import { FilesObjectType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/object/files.object-type';
+import { IconObjectType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/object/icon.object-type';
 import {
   BigFloatScalarType,
   DateScalarType,
@@ -84,7 +87,11 @@ export class TypeMapperService {
   }: {
     fieldMetadataType: FieldMetadataType;
     typeOptions?: TypeOptions;
-  }): GraphQLScalarType | GraphQLList<GraphQLOutputType> | undefined {
+  }):
+    | GraphQLScalarType
+    | GraphQLList<GraphQLOutputType>
+    | GraphQLObjectType
+    | undefined {
     if (this.isIdOrRelationType(fieldMetadataType, typeOptions)) {
       return GraphQLID;
     }
@@ -95,6 +102,10 @@ export class TypeMapperService {
 
     if (fieldMetadataType === FieldMetadataType.FILES) {
       return FilesObjectType;
+    }
+
+    if (fieldMetadataType === FieldMetadataType.ICON) {
+      return IconObjectType;
     }
 
     return this.baseTypeScalarMapping.get(fieldMetadataType);
@@ -121,6 +132,10 @@ export class TypeMapperService {
 
     if (fieldMetadataType === FieldMetadataType.FILES) {
       return FilesInputType;
+    }
+
+    if (fieldMetadataType === FieldMetadataType.ICON) {
+      return IconInputType;
     }
 
     return this.baseTypeScalarMapping.get(fieldMetadataType);
@@ -178,6 +193,7 @@ export class TypeMapperService {
       [FieldMetadataType.NUMERIC, BigFloatFilterType],
       [FieldMetadataType.POSITION, FloatFilterType],
       [FieldMetadataType.FILES, RawJsonFilterType],
+      [FieldMetadataType.ICON, RawJsonFilterType],
       [FieldMetadataType.RAW_JSON, RawJsonFilterType],
       [FieldMetadataType.RICH_TEXT, RichTextFilterType],
       [FieldMetadataType.ARRAY, ArrayFilterType],
@@ -207,6 +223,7 @@ export class TypeMapperService {
       [FieldMetadataType.MULTI_SELECT, OrderByDirectionType],
       [FieldMetadataType.POSITION, OrderByDirectionType],
       [FieldMetadataType.FILES, OrderByDirectionType],
+      [FieldMetadataType.ICON, OrderByDirectionType],
       [FieldMetadataType.RAW_JSON, OrderByDirectionType],
       [FieldMetadataType.ARRAY, OrderByDirectionType],
       [FieldMetadataType.TS_VECTOR, OrderByDirectionType], // TODO: Add TSVectorOrderByType

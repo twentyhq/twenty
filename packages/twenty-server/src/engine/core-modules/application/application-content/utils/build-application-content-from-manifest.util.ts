@@ -11,6 +11,7 @@ import { buildTranslationContentItems } from 'src/engine/core-modules/applicatio
 import { countByKey } from 'src/engine/core-modules/application/application-content/utils/count-by-key.util';
 import { getNavigationMenuItemContentLabel } from 'src/engine/core-modules/application/application-content/utils/get-navigation-menu-item-content-label.util';
 import { findByUniversalIdentifier } from 'src/engine/core-modules/application/application-content/utils/find-by-universal-identifier.util';
+import { listLogicFunctionManifestTriggerTypes } from 'src/engine/core-modules/application/application-content/utils/list-logic-function-manifest-trigger-types.util';
 import { mapByUniversalIdentifier } from 'src/engine/core-modules/application/application-content/utils/map-by-universal-identifier.util';
 import { getLogicFunctionTriggerTag } from 'src/engine/core-modules/application/application-content/utils/get-logic-function-trigger-tag.util';
 
@@ -280,7 +281,10 @@ export const buildApplicationContentFromManifest = (
       universalIdentifier: logicFunction.universalIdentifier,
       label: logicFunction.name ?? logicFunction.handlerName,
       description: logicFunction.description,
-      tag: getLogicFunctionTriggerTag(logicFunction),
+      tag: getLogicFunctionTriggerTag({
+        logicFunction,
+        triggerTypes: listLogicFunctionManifestTriggerTypes(logicFunction),
+      }),
       timeoutSeconds:
         logicFunction.timeoutSeconds ?? DEFAULT_LOGIC_FUNCTION_TIMEOUT_SECONDS,
     })),

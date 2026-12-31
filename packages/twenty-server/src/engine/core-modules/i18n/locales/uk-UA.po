@@ -345,7 +345,6 @@ msgstr "Інформаційна панель"
 
 #. js-lingui-id: 79heIx
 #: src/engine/core-modules/application/application-manifest/utils/resolve-database-event-trigger-manifest-settings-or-throw.util.ts
-#: src/engine/core-modules/application/application-manifest/utils/to-stored-database-event-trigger-settings-or-throw.util.ts
 msgid "A database event trigger in this application is invalid."
 msgstr "Тригер події бази даних у цій програмі недійсний."
 
@@ -497,6 +496,11 @@ msgstr "Логічна функція може вимагати лише сис�
 msgid "A logic function requires a permission flag of another application."
 msgstr "Логічна функція вимагає прапорець дозволу іншого застосунку."
 
+#. js-lingui-id: X5cJAL
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "A logic function, agent or workflow cannot have more than {MAX_TRIGGERS_PER_TARGET} triggers"
+msgstr "Логічна функція, агент або робочий процес не можуть мати більше ніж {MAX_TRIGGERS_PER_TARGET} тригерів"
+
 #. js-lingui-id: 0sxIdH
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
 msgid "A marketing email can only be sent to one recipient at a time, so each person gets their own unsubscribe link."
@@ -523,6 +527,30 @@ msgstr "Роль застосунку маркетплейсу може бути
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-marketplace-application-role-assignability-errors.util.ts
 msgid "A marketplace application role can only be assigned to agents."
 msgstr "Роль застосунку маркетплейсу може бути призначена лише агентам."
+
+#. js-lingui-id: akRaEO
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member confirmed a new email address"
+msgstr "Учасник підтвердив нову адресу електронної пошти"
+
+#. js-lingui-id: BE+k0u
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member requested an export of the workspace data"
+msgstr "Учасник надіслав запит на експорт даних робочого простору"
+
+#. js-lingui-id: dePRtD
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member signed in or out, or a session was revoked"
+msgstr "Учасник увійшов або вийшов із системи, або сеанс було відкликано"
+
+#. js-lingui-id: gUDzU1
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member's access to server administration changed"
+msgstr "Змінено доступ учасника до адміністрування сервера"
 
 #. js-lingui-id: Ty4Tgr
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -653,6 +681,12 @@ msgstr "Сегмент шляху містить недійсні символи
 msgid "A path segment exceeds the maximum length of 255 characters"
 msgstr "Сегмент шляху перевищує максимальну довжину 255 символів"
 
+#. js-lingui-id: WWA/nx
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A payment for the workspace succeeded"
+msgstr "Платіж за робочий простір успішно виконано"
+
 #. js-lingui-id: W6LTzL
 #: src/engine/core-modules/billing/billing.exception.ts
 #: src/engine/core-modules/billing/utils/billing-graphql-api-exception-handler.util.ts
@@ -697,6 +731,42 @@ msgstr "Подія запису може відстежувати лише зв�
 msgctxt "objectMetadata.description"
 msgid "A record linked to an inbox thread"
 msgstr "Запис, пов’язаний із гілкою вхідних"
+
+#. js-lingui-id: mhbBYa
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was created on any object"
+msgstr "Запис було створено в будь-якому об’єкті"
+
+#. js-lingui-id: /018U9
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was created, or updated when it already existed, on any object"
+msgstr "Запис було створено або оновлено, якщо він уже існував, у будь-якому об’єкті"
+
+#. js-lingui-id: WE4mCW
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was moved to trash on any object"
+msgstr "Запис було переміщено до кошика в будь-якому об’єкті"
+
+#. js-lingui-id: gEfyQy
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was permanently deleted on any object"
+msgstr "Запис було остаточно видалено в будь-якому об’єкті"
+
+#. js-lingui-id: D2Zg2n
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was restored from trash on any object"
+msgstr "Запис було відновлено з кошика в будь-якому об’єкті"
+
+#. js-lingui-id: f1KDOH
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was updated on any object"
+msgstr "Запис було оновлено в будь-якому об’єкті"
 
 #. js-lingui-id: sieBE7
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
@@ -813,6 +883,12 @@ msgstr "Фільтр вибору потребує активного вихід
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "A select filter source field must be a select or multi-select field"
 msgstr "Вихідне поле фільтра вибору має бути полем вибору або множинного вибору"
+
+#. js-lingui-id: 7QJiM1
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A server variable of an app changed. Its value is never included"
+msgstr "Серверну змінну застосунку змінено. Її значення ніколи не включається"
 
 #. js-lingui-id: 0o9ZVT
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -1148,6 +1224,12 @@ msgstr "visibleItemLimit має бути цілим числом від {NAVIGAT
 msgid "A watched field is not on the object of its trigger"
 msgstr "Відстежуване поле відсутнє в об'єкті свого тригера"
 
+#. js-lingui-id: ZKXaSu
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A webhook was called, whether or not the endpoint accepted it"
+msgstr "Вебхук було викликано, незалежно від того, чи прийняла його кінцева точка"
+
 #. js-lingui-id: SMhyGZ
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
 msgid "A webhook with this configuration already exists."
@@ -1421,11 +1503,6 @@ msgstr "Агент \"{label}\" заархівований або належит�
 msgid "Agent \"{label}\" is archived."
 msgstr "Агента \"{label}\" заархівовано."
 
-#. js-lingui-id: 53k9lg
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent app event trigger eventUniversalIdentifier must be a UUID"
-msgstr "eventUniversalIdentifier тригера події застосунку агента має бути UUID"
-
 #. js-lingui-id: kmAKx+
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Agent execution failed."
@@ -1469,51 +1546,6 @@ msgstr "Збій виконання кроку агента."
 msgctxt "fieldMetadata.description"
 msgid "Agent that reacted, empty for members and the chat assistant"
 msgstr "Агент, який відреагував; порожньо для учасників і асистента чату"
-
-#. js-lingui-id: +EJ5D1
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger conversation scope must be \"RUN\" or \"TRIGGER\""
-msgstr "Область розмови тригера агента має бути \"RUN\" або \"TRIGGER\""
-
-#. js-lingui-id: FwHD8A
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger ids must be unique"
-msgstr "Ідентифікатори тригерів агента мають бути унікальними"
-
-#. js-lingui-id: pkpppn
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger ids must be UUIDs"
-msgstr "Ідентифікатори тригерів агента мають бути UUID"
-
-#. js-lingui-id: DEjYze
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger instructions cannot exceed {maxLength} characters"
-msgstr "Інструкції тригера агента не можуть перевищувати {maxLength} символів"
-
-#. js-lingui-id: IB9Gyw
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger instructions must be text or null"
-msgstr "Інструкції тригера агента мають бути текстом або null"
-
-#. js-lingui-id: JCVBEh
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger isActive must be true or false"
-msgstr "isActive тригера агента має бути true або false"
-
-#. js-lingui-id: R0xjlO
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger settings must be an object"
-msgstr "Налаштування тригера агента мають бути об'єктом"
-
-#. js-lingui-id: UwmMbv
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger type must be one of: {supportedTypes}"
-msgstr "Тип тригера агента має бути одним із таких: {supportedTypes}"
-
-#. js-lingui-id: 9UuLk+
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent triggers must be a list"
-msgstr "Тригери агента мають бути списком"
 
 #. js-lingui-id: fX04ru
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -1645,12 +1677,6 @@ msgctxt "fieldMetadata.label"
 msgid "Amount"
 msgstr "Сума"
 
-#. js-lingui-id: /BH1B7
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "An agent cannot have more than {maxTriggers} triggers"
-msgstr "Агент не може мати більше ніж {maxTriggers} тригерів"
-
 #. js-lingui-id: KfRVdE
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "An agent drafts a follow-up for every deal about to close."
@@ -1666,11 +1692,6 @@ msgstr "Агента, встановленого застосунком, не м
 msgid "An agent shapes your objects and fields around how you work."
 msgstr "Агент налаштовує ваші об’єкти й поля відповідно до вашого способу роботи."
 
-#. js-lingui-id: 4vJ4de
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "An agent trigger is invalid"
-msgstr "Тригер агента недійсний"
-
 #. js-lingui-id: pZEIPj
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-name-uniqueness.util.ts
 msgid "An agent with this name already exists"
@@ -1683,6 +1704,7 @@ msgstr "Агент з такою назвою вже існує."
 
 #. js-lingui-id: 3fi2Kw
 #: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-application-editing-own-grant-errors.util.ts
 msgid "An app can't change its own access. Do it from the app's settings."
 msgstr "Застосунок не може змінити власний доступ. Зробіть це в налаштуваннях застосунку."
 
@@ -1715,6 +1737,11 @@ msgstr "Застосунок може запускати лише власні �
 #: src/engine/core-modules/application/utils/to-requested-iframe-media-permissions-or-throw.util.ts
 msgid "An application can request iframe media access for up to {MAX_ALLOWED_IFRAME_ORIGINS} origins"
 msgstr "Застосунок може запитувати доступ до медіа в iframe для щонайбільше {MAX_ALLOWED_IFRAME_ORIGINS} джерел"
+
+#. js-lingui-id: iEFNBT
+#: src/engine/core-modules/application/application-manifest/converters/from-resolvable-trigger-manifest-to-universal-flat-trigger.util.ts
+msgid "An application event trigger in this application is invalid."
+msgstr "Тригер події застосунку в цьому застосунку недійсний."
 
 #. js-lingui-id: SC8Bk0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -1808,6 +1835,16 @@ msgstr "Зовнішня служба надто довго відповідал
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-validator.service.ts
 msgid "An extra column cannot show the record name"
 msgstr "Додатковий стовпець не може відображати назву запису"
+
+#. js-lingui-id: 6Dfm2B
+#: src/engine/metadata-modules/flat-field-metadata/utils/normalize-icon-default-value-or-throw.util.ts
+msgid "An icon field cannot take an image as its default value."
+msgstr "Поле значка не може мати зображення як значення за замовчуванням."
+
+#. js-lingui-id: FKrjLS
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
+msgid "An icon field holds only one of an icon, an emoji or an image."
+msgstr "Поле значка містить лише один зі значка, емодзі або зображення."
 
 #. js-lingui-id: P/8dT5
 #: src/engine/metadata-modules/index-metadata/index-field-metadata.exception.ts
@@ -1925,6 +1962,11 @@ msgstr "Інший застосунок у цьому робочому прос�
 msgid "Another recovery code was just generated for this member. Refresh the page to see it."
 msgstr "Для цього учасника щойно згенеровано інший код відновлення. Оновіть сторінку, щоб побачити його."
 
+#. js-lingui-id: 2dAdgX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-is-unique.util.ts
+msgid "Another route trigger already answers this method and path"
+msgstr "Інший тригер маршруту вже обробляє цей метод і шлях"
+
 #. js-lingui-id: wsmbFt
 #. placeholder {0}: flatSettingsMenuItem.position
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-settings-menu-item-validator.service.ts
@@ -1958,6 +2000,11 @@ msgstr "Інший пункт меню налаштувань цієї прог�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Another timeline activity type already handles this action, object, and target relation"
 msgstr "Інший тип активності хронології вже обробляє цю дію, об'єкт і цільовий зв'язок"
+
+#. js-lingui-id: qWS95f
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-is-unique.util.ts
+msgid "Another trigger already answers this method and path"
+msgstr "Інший тригер уже обробляє цей метод і шлях"
 
 #. js-lingui-id: SmSZhy
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
@@ -1997,6 +2044,11 @@ msgstr "Апостроф і крапка"
 msgid "App event trigger connectedAccountId must be a UUID"
 msgstr "connectedAccountId тригера події застосунку має бути UUID"
 
+#. js-lingui-id: 1lYnF6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "App event trigger references event \"{eventUniversalIdentifier}\", which cannot start a trigger"
+msgstr "Тригер події застосунку посилається на подію \"{eventUniversalIdentifier}\", яка не може запускати тригер"
+
 #. js-lingui-id: m47YpU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "App event trigger references event \"{eventUniversalIdentifier}\", which its application does not declare"
@@ -2011,6 +2063,12 @@ msgstr "Тригер події застосунку посилається на
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "App installed"
 msgstr "Застосунок установлено"
+
+#. js-lingui-id: OLCuVi
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "App server variable updated"
+msgstr "Серверну змінну застосунку оновлено"
 
 #. js-lingui-id: 5nw74G
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -2591,7 +2649,6 @@ msgid "Average"
 msgstr "Середнє"
 
 #. js-lingui-id: EaJzRw
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Batch mode of a database event trigger must be true or false"
 msgstr "Пакетний режим тригера події бази даних має бути true або false"
@@ -3655,6 +3712,12 @@ msgstr "Неможливо оновити властивості стандар�
 msgctxt "fieldMetadata.label"
 msgid "Cc"
 msgstr "Копія"
+
+#. js-lingui-id: t+u9vD
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Change avatar"
+msgstr ""
 
 #. js-lingui-id: abq5Mk
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -4856,6 +4919,12 @@ msgctxt "permissionFlag.label"
 msgid "Create views"
 msgstr "Створити перегляди"
 
+#. js-lingui-id: 3eIg/6
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create webhooks"
+msgstr "Створити вебхуки"
+
 #. js-lingui-id: f+tB/R
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -5084,18 +5153,15 @@ msgstr "Шаблон Cron \"{pattern}\" є недійсним"
 
 #. js-lingui-id: sJbCNC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util.ts
 msgid "Cron trigger spread must be between 2 minutes and 24 hours."
 msgstr "Інтервал тригера Cron має бути від 2 хвилин до 24 годин."
 
 #. js-lingui-id: GbygrC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util.ts
 msgid "Cron trigger spreadMs must be an integer between {CRON_TRIGGER_MIN_SPREAD_MS} and {CRON_TRIGGER_MAX_SPREAD_MS}"
 msgstr "spreadMs тригера Cron має бути цілим числом від {CRON_TRIGGER_MIN_SPREAD_MS} до {CRON_TRIGGER_MAX_SPREAD_MS}"
 
 #. js-lingui-id: ViG9dm
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
 msgid "Cron triggers need a valid cron pattern such as \"0 9 * * 1\""
@@ -5110,6 +5176,18 @@ msgstr "Спеціальний пункт меню команд не можна 
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-connection-provider-validator.service.ts
 msgid "Custom connection provider is missing its authorize or callback logic function"
 msgstr "У спеціального постачальника підключення відсутня логічна функція authorize або callback"
+
+#. js-lingui-id: g+rCf0
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Custom domain activated"
+msgstr "Користувацький домен активовано"
+
+#. js-lingui-id: uEsb3u
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Custom domain deactivated"
+msgstr "Користувацький домен деактивовано"
 
 #. js-lingui-id: 8vxOU0
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -5205,6 +5283,12 @@ msgctxt "objectMetadata.labelPlural"
 msgid "Dashboards"
 msgstr "Інформаційні панелі"
 
+#. js-lingui-id: JhsYa6
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Data export requested"
+msgstr "Запитано експорт даних"
+
 #. js-lingui-id: lJDD6I
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Data imported"
@@ -5255,11 +5339,6 @@ msgstr "Дія тригера події бази даних має бути о�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Database event trigger references object \"{objectReference}\", which was not found"
 msgstr "Тригер події бази даних посилається на об'єкт \"{objectReference}\", який не знайдено"
-
-#. js-lingui-id: EMLSIx
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Database event triggers need an event name such as \"company.created\""
-msgstr "Тригерам подій бази даних потрібна назва події, наприклад \"company.created\""
 
 #. js-lingui-id: IakS6+
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -5624,6 +5703,12 @@ msgctxt "permissionFlag.label"
 msgid "Delete views"
 msgstr "Видалити перегляди"
 
+#. js-lingui-id: O1z4FL
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete webhooks"
+msgstr "Видалити вебхуки"
+
 #. js-lingui-id: 78JFFU
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
@@ -5981,11 +6066,6 @@ msgstr "Дублювати робочий процес"
 msgid "Duplicated option {field}"
 msgstr "Опція {field} вже існує"
 
-#. js-lingui-id: YNySNZ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Each agent trigger must be an object"
-msgstr "Кожен тригер агента має бути об'єктом"
-
 #. js-lingui-id: CRI2qP
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
@@ -6062,6 +6142,12 @@ msgctxt "permissionFlag.label"
 msgid "Edit views"
 msgstr "Редагувати перегляди"
 
+#. js-lingui-id: D4FQT7
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit webhooks"
+msgstr "Редагувати вебхуки"
+
 #. js-lingui-id: SMfHYb
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
@@ -6130,6 +6216,12 @@ msgstr "Позиція запису поштової кампанії"
 #: src/engine/core-modules/user/services/user.service.ts
 msgid "Email can only be updated when you belong to a single workspace."
 msgstr ""
+
+#. js-lingui-id: 5k0nlo
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Email changed"
+msgstr "Електронну пошту змінено"
 
 #. js-lingui-id: MYgdAv
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
@@ -7707,6 +7799,18 @@ msgstr "Функцію не знайдено."
 msgid "Function provider is busy. Try again in a few minutes."
 msgstr "Постачальник функцій зайнятий. Спробуйте знову за кілька хвилин."
 
+#. js-lingui-id: aUbdsX
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Functions"
+msgstr "Функції"
+
+#. js-lingui-id: PvBfj2
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Functions"
+msgstr "Функції"
+
 #. js-lingui-id: xSrz+r
 #: src/engine/metadata-modules/logic-function/logic-function.exception.ts
 msgid "Functions cannot run while the workspace is suspended."
@@ -7917,6 +8021,11 @@ msgctxt "permissionFlag.label"
 msgid "HTTP Request"
 msgstr "HTTP-запит"
 
+#. js-lingui-id: 9YSfmO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
+msgid "Human review must name a workspace member or an inbox channel as reviewer"
+msgstr "Для перевірки людиною як рецензента потрібно вказати учасника робочого простору або канал вхідних повідомлень"
+
 #. js-lingui-id: 9fdUrJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -7928,6 +8037,11 @@ msgstr "Ідентифікатор iCal"
 msgctxt "fieldMetadata.label"
 msgid "iCal UID"
 msgstr "Ідентифікатор iCal"
+
+#. js-lingui-id: CsfZaW
+#: src/engine/metadata-modules/flat-field-metadata/services/flat-field-metadata-type-validator.service.ts
+msgid "Icon fields are not available yet."
+msgstr "Поля значків ще недоступні."
 
 #. js-lingui-id: 59damQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -8063,6 +8177,12 @@ msgstr "Персонуфікація"
 msgctxt "permissionFlag.description"
 msgid "Impersonate workspace users"
 msgstr "Імітувати користувачів робочої області"
+
+#. js-lingui-id: 3mDlHp
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Impersonation"
+msgstr "Імітація користувача"
 
 #. js-lingui-id: jTDnNG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -9021,6 +9141,11 @@ msgstr "Некоректний запит."
 msgid "Invalid response format type"
 msgstr "Неприпустимий тип формату відповіді"
 
+#. js-lingui-id: mOEpAE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
+msgid "Invalid reviewer"
+msgstr "Некоректний рецензент"
+
 #. js-lingui-id: ppA1Aq
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
 msgid "Invalid row level permission predicate data."
@@ -9225,6 +9350,11 @@ msgstr "Некоректне значення для позиції: \"{inspecte
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-rich-text-field-or-throw.util.ts
 msgid "Invalid value for rich text."
 msgstr "Некоректне значення для форматованого тексту."
+
+#. js-lingui-id: v7a9G/
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
+msgid "Invalid value for the icon field."
+msgstr "Недійсне значення для поля значка."
 
 #. js-lingui-id: ZjemzY
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-uuid-field-or-throw.util.ts
@@ -10249,6 +10379,12 @@ msgctxt "fieldMetadata.label"
 msgid "Member field values"
 msgstr "Значення полів учасників"
 
+#. js-lingui-id: g2P6R/
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Member signed up"
+msgstr "Учасник зареєструвався"
+
 #. js-lingui-id: ShvN1D
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -11225,6 +11361,11 @@ msgstr "Не вказано дійсних одержувачів"
 msgid "No verified sending domain matches this from address."
 msgstr "Жоден підтверджений домен надсилання не відповідає цій адресі відправника."
 
+#. js-lingui-id: t3bTBA
+#: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
+msgid "Nobody is set for this workflow to run as."
+msgstr "Нікого не налаштовано для запуску цього робочого процесу від імені."
+
 #. js-lingui-id: HoTzOf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-validator.service.ts
 msgid "Non-canonical view fields are not supported in widget views"
@@ -11725,6 +11866,11 @@ msgstr "Лише поле, пов’язане з одним записом, м�
 msgid "Only a field linking to one record can use a field of that record"
 msgstr "Лише поле, що посилається на один запис, може використовувати поле цього запису"
 
+#. js-lingui-id: weGs8j
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "Only a person or an API key can change whether a route requires authentication."
+msgstr "Лише людина або ключ API може змінити, чи потребує маршрут автентифікації."
+
 #. js-lingui-id: S/A6ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "Only a relation field can be filtered by a field of the related records"
@@ -11840,21 +11986,10 @@ msgstr "Лише неканонічні поля подання можуть в�
 msgid "Only one full-height widget is allowed per tab"
 msgstr "На вкладці дозволено лише один віджет на повну висоту"
 
-#. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
-msgid "Only private items can be shared."
-msgstr "Лише приватними елементами можна ділитися."
-
 #. js-lingui-id: z5wmse
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Only the application that owns the target can change its triggers."
 msgstr "Лише застосунок, якому належить ціль, може змінювати її тригери."
-
-#. js-lingui-id: gJqtB1
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
-msgid "Only the application that owns this agent can change its triggers"
-msgstr "Лише застосунок, якому належить цей агент, може змінювати його тригери"
 
 #. js-lingui-id: f2mc1F
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util.ts
@@ -11915,6 +12050,12 @@ msgstr "Відкрити чат"
 msgctxt "commandMenuItem.shortLabel"
 msgid "Open chat"
 msgstr "Відкрити чат"
+
+#. js-lingui-id: jRlwBx
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Open inbox channels"
+msgstr "Відкрити канали вхідних повідомлень"
 
 #. js-lingui-id: +ee5JG
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -12524,6 +12665,12 @@ msgstr "payload має містити непорожню властивість 
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "Payload must contain a path"
 msgstr "Payload має містити шлях"
+
+#. js-lingui-id: 5wIwTw
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Payment received"
+msgstr "Платіж отримано"
 
 #. js-lingui-id: cY5kNG
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -13280,6 +13427,30 @@ msgstr "Одержувачі"
 msgid "Reconnect {handle} in Settings to send from it."
 msgstr "Повторно підключіть {handle} у Налаштуваннях, щоб надсилати листи з неї."
 
+#. js-lingui-id: 9f/eo3
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record created"
+msgstr "Запис створено"
+
+#. js-lingui-id: dt1+tA
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record created or updated"
+msgstr "Запис створено або оновлено"
+
+#. js-lingui-id: nslbXn
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record deleted"
+msgstr "Запис видалено"
+
+#. js-lingui-id: dOzRAj
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record destroyed"
+msgstr "Запис остаточно видалено"
+
 #. js-lingui-id: EESfI5
 #: src/engine/permissions/permissions.exception.ts
 msgid "Record does not satisfy security constraints."
@@ -13301,6 +13472,12 @@ msgstr "Запис не знайдено"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Record not found."
 msgstr "Запис не знайдено."
+
+#. js-lingui-id: 4T/sGW
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record restored"
+msgstr "Запис відновлено"
 
 #. js-lingui-id: 9ZMtCZ
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -13344,6 +13521,12 @@ msgstr "Цільові записи"
 msgctxt "fieldMetadata.description"
 msgid "Record the chat is attached to"
 msgstr "Запис, до якого прикріплено чат"
+
+#. js-lingui-id: ZYouix
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record updated"
+msgstr "Запис оновлено"
 
 #. js-lingui-id: tsYhp1
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -14196,6 +14379,11 @@ msgstr "Маршрут не знайдено."
 msgid "Route path already exists."
 msgstr "Шлях маршруту вже існує."
 
+#. js-lingui-id: eNYNcl
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger forwardedRequestHeaders cannot include credential headers: {headerNames}"
+msgstr "Тригер маршруту forwardedRequestHeaders не може містити заголовки облікових даних: {headerNames}"
+
 #. js-lingui-id: 0+zYLu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger forwardedRequestHeaders must be an array of strings"
@@ -14217,6 +14405,7 @@ msgid "Route trigger path must be a route pattern starting with \"/\", such as \
 msgstr "Шлях тригера маршруту має бути шаблоном маршруту, що починається з \"/\", наприклад \"/orders/:id\""
 
 #. js-lingui-id: k2dqAu
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
 msgid "Route triggers cannot forward credential headers"
 msgstr "Тригери маршруту не можуть пересилати заголовки облікових даних"
@@ -14608,11 +14797,13 @@ msgstr "Переглянути функції"
 
 #. js-lingui-id: VGVS7x
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "See Runs"
 msgstr "Переглянути запуски"
 
 #. js-lingui-id: iWhqvt
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "See Runs"
@@ -14629,6 +14820,18 @@ msgstr "Переглянути версії"
 msgctxt "commandMenuItem.label"
 msgid "See Versions History"
 msgstr "Переглянути історію версій"
+
+#. js-lingui-id: Mdf9Pq
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See views"
+msgstr "Переглядати подання"
+
+#. js-lingui-id: BAwZN3
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See webhooks"
+msgstr "Переглядати вебхуки"
 
 #. js-lingui-id: gIacCF
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -14801,6 +15004,12 @@ msgstr "Вересень"
 msgid "Server administrator access changed"
 msgstr "Доступ адміністратора сервера змінено"
 
+#. js-lingui-id: PiUsHl
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Server administrator access updated"
+msgstr "Доступ адміністратора сервера оновлено"
+
 #. js-lingui-id: uK5uBy
 #: src/engine/core-modules/application/application-key-value/services/application-key-value.service.ts
 msgid "Server keys require the application publisher workspace to have the application installed."
@@ -14859,6 +15068,7 @@ msgid "Settings"
 msgstr "Налаштування"
 
 #. js-lingui-id: vGWuPM
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Settings"
@@ -14936,6 +15146,7 @@ msgstr "Кілька застосунків оголошують цей серв
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "Поділитися"
@@ -14964,6 +15175,12 @@ msgstr "Частка доставлених одержувачів, які ві�
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "Поділитися з робочою областю"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr "Поділитися робочим процесом"
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -15019,6 +15236,12 @@ msgstr "Увійдіть, щоб експортувати записи."
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "Sign up is disabled."
 msgstr "Реєстрацію вимкнено."
+
+#. js-lingui-id: px9m6M
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Sign-in and sessions"
+msgstr "Вхід і сеанси"
 
 #. js-lingui-id: 4AomZC
 #: src/engine/core-modules/auth/auth.exception.ts
@@ -15131,6 +15354,18 @@ msgstr "Деякі з вибраних вами дозволів недійсн�
 #: src/engine/permissions/role-assignment/role-assignment-write.service.ts
 msgid "Some workspace memberships could not be found. They may no longer have access to this workspace."
 msgstr ""
+
+#. js-lingui-id: VY/Z2v
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "Someone created their account"
+msgstr "Хтось створив свій обліковий запис"
+
+#. js-lingui-id: SV3mMe
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "Someone requested, started or ended the impersonation of a member"
+msgstr "Хтось надіслав запит на видавання себе за учасника, розпочав його або завершив"
 
 #. js-lingui-id: eAMUPx
 #: src/engine/core-modules/onboarding/onboarding.exception.ts
@@ -15580,6 +15815,11 @@ msgstr "Підсумок"
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
 msgid "Sunday"
 msgstr "Неділя"
+
+#. js-lingui-id: 1ext81
+#: src/engine/core-modules/impersonation/constants/impersonation-denial-by-reason.constant.ts
+msgid "Suspended members cannot impersonate or be impersonated."
+msgstr "Призупинені учасники не можуть видавати себе за інших або дозволяти іншим видавати себе за них."
 
 #. js-lingui-id: uHrdjd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -16125,31 +16365,16 @@ msgstr "Не вдалося перевірити залежності компо
 msgid "The condition of a database event trigger is not a valid expression tree"
 msgstr "Умова тригера події бази даних не є дійсним деревом виразів"
 
-#. js-lingui-id: Ebgiv3
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "The condition of a database event trigger must be text"
-msgstr "Умова тригера події бази даних має бути текстом"
-
 #. js-lingui-id: 5MyW6T
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "The condition of a trigger is invalid"
 msgstr "Умова тригера недійсна"
 
-#. js-lingui-id: kxzWhP
-#: src/engine/metadata-modules/ai/ai-agent-trigger/utils/add-agent-trigger-condition-trees-or-throw.util.ts
-msgid "The condition of an agent trigger is invalid"
-msgstr "Умова тригера агента недійсна"
-
 #. js-lingui-id: Tq73Q8
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "The condition of an app event trigger is not a valid expression tree"
 msgstr "Умова тригера події застосунку не є дійсним деревом виразів"
-
-#. js-lingui-id: 2l+SMV
-#: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
-msgid "The condition of the database event trigger is invalid"
-msgstr "Умова тригера події бази даних недійсна"
 
 #. js-lingui-id: odbiqA
 #. placeholder {0}: connectedAccount.provider
@@ -16227,6 +16452,18 @@ msgstr "Творець запису"
 msgid "The current record cannot be selected on page layout filters."
 msgstr "Поточний запис не можна вибрати у фільтрах макета сторінки."
 
+#. js-lingui-id: F9xFgx
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "The custom domain of the workspace became active"
+msgstr "Користувацький домен робочого простору став активним"
+
+#. js-lingui-id: v4rA+q
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "The custom domain of the workspace stopped being active"
+msgstr "Користувацький домен робочого простору перестав бути активним"
+
 #. js-lingui-id: Jx3FUl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -16253,6 +16490,11 @@ msgstr "Роль за замовчуванням не можна видалит�
 #: src/engine/metadata-modules/role/role.service.ts
 msgid "The default role for this workspace could not be found. Please contact support for assistance."
 msgstr "Роль за замовчуванням для цього робочого місця не знайдено. Будь ласка, зв'яжіться з підтримкою для отримання допомоги."
+
+#. js-lingui-id: iERw4Z
+#: src/engine/metadata-modules/flat-field-metadata/utils/normalize-icon-default-value-or-throw.util.ts
+msgid "The default value of an icon field must set an icon or an emoji."
+msgstr "Значення за замовчуванням поля значка має задавати значок або емодзі."
 
 #. js-lingui-id: mkzyoh
 #: src/engine/core-modules/enterprise/enterprise.exception.ts
@@ -16524,6 +16766,11 @@ msgstr "Логічну функцію для запуску під час від
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "The logic function, agent or workflow of a trigger was not found"
 msgstr "Логічну функцію, агента або робочий процес тригера не знайдено"
+
+#. js-lingui-id: NdbDwi
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "The logic function, agent or workflow of the trigger was not found."
+msgstr "Логічну функцію, агента або робочий процес тригера не знайдено."
 
 #. js-lingui-id: CzflYl
 #: src/engine/api/mcp/exceptions/mcp.exception.ts
@@ -16919,6 +17166,11 @@ msgstr "Тригер посилається на об'єкт, поле або п
 msgid "The Twenty standard application cannot have a role application entry"
 msgstr "Стандартний застосунок Twenty не може мати запис застосунку ролі"
 
+#. js-lingui-id: Yg4wFA
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "The type and target of a trigger cannot change"
+msgstr "Тип і ціль тригера не можна змінювати"
+
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -17083,6 +17335,11 @@ msgstr "Ці записи містять дані в полях, які ваша
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "These two relation fields do not point to the same object"
 msgstr "Ці два поля зв’язку не посилаються на той самий об’єкт"
+
+#. js-lingui-id: Qy7+Ia
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
+msgid "This access level is not available."
+msgstr "Цей рівень доступу недоступний."
 
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -17448,6 +17705,11 @@ msgstr "Ця кінцева точка була перенесена. Заміс
 msgid "This endpoint is no longer available on /s/. Use the dedicated public domain URL instead."
 msgstr "Ця кінцева точка більше недоступна на /s/. Натомість використовуйте спеціальний публічний домен."
 
+#. js-lingui-id: taSO4k
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "This event cannot start a trigger"
+msgstr "Ця подія не може запускати тригер"
+
 #. js-lingui-id: jBNDRQ
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 msgid "This export belongs to another session. Please create a new export."
@@ -17655,6 +17917,11 @@ msgstr "Цього учасника неможливо видалити: не з
 msgid "This member hasn't set up two-factor authentication, so there is nothing to recover."
 msgstr "Цей учасник не налаштував двофакторну автентифікацію, тому відновлювати нічого."
 
+#. js-lingui-id: dk//KJ
+#: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
+msgid "This member is suspended. Reactivate them instead of sending an invitation."
+msgstr "Цього учасника призупинено. Повторно активуйте його замість надсилання запрошення."
+
 #. js-lingui-id: NW6Nmf
 #: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
 msgid "This message channel cannot send messages."
@@ -17850,6 +18117,11 @@ msgstr "Цей запит більше не очікує на відповідь
 msgid "This request is still getting ready. Try again in a moment."
 msgstr "Цей запит усе ще готується. Спробуйте ще раз за мить."
 
+#. js-lingui-id: SUUWf5
+#: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
+msgid "This request was already handled."
+msgstr "Цей запит уже оброблено."
+
 #. js-lingui-id: T6c4z3
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "This role already has access to the channel"
@@ -17910,6 +18182,11 @@ msgstr "Цей збережений компонент було видалено
 #: src/engine/core-modules/application/application-key-value/services/application-key-value.service.ts
 msgid "This server key is already claimed by another workspace."
 msgstr "Цей серверний ключ уже зареєстровано іншим робочим простором."
+
+#. js-lingui-id: 3FXaP8
+#: src/engine/core-modules/workspace/services/workspace.service.ts
+msgid "This setting is not available until the upgrade has completed."
+msgstr "Цей параметр недоступний, доки оновлення не буде завершено."
 
 #. js-lingui-id: Dd6gl+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-settings-menu-item-validator.service.ts
@@ -18045,6 +18322,11 @@ msgstr "Цей ідентифікатор робочого процесу від
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 msgid "This workflow is managed by an application and is read-only"
 msgstr "Цей робочий процес керується застосунком і доступний лише для читання"
+
+#. js-lingui-id: Mzz8Eq
+#: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
+msgid "This workflow runs as {name}. You can't publish as {name}."
+msgstr "Цей робочий процес запускається від імені {name}. Ви не можете опублікувати його від імені {name}."
 
 #. js-lingui-id: ZyyOUp
 #: src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception.ts
@@ -19968,18 +20250,12 @@ msgstr "Відстежуване поле \"{watchedField}\" відсутнє в
 msgid "Watched fields of a database event trigger must be a list of fields"
 msgstr "Відстежувані поля тригера події бази даних мають бути списком полів"
 
-#. js-lingui-id: aIwQPa
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Watched fields of a database event trigger must be field names"
-msgstr "Відстежувані поля тригера події бази даних мають бути назвами полів"
-
 #. js-lingui-id: gV5AWD
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields of a trigger must be a list of fields"
 msgstr "Відстежувані поля тригера мають бути списком полів"
 
 #. js-lingui-id: 0ngZ7S
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields only apply to \"updated\" and \"upserted\" database event triggers"
 msgstr "Відстежувані поля застосовуються лише до тригерів подій бази даних \"updated\" і \"upserted\""
@@ -19999,6 +20275,21 @@ msgstr "Ми тимчасово маємо проблему з нашою баз
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not complete the connection. Please try again."
 msgstr "Не вдалося завершити підключення. Спробуйте ще раз."
+
+#. js-lingui-id: wE7fAf
+#: src/engine/core-modules/application/connection-provider/__tests__/connection-provider-flow-redirect.service.spec.ts
+msgid "We could not connect to {providerName}."
+msgstr ""
+
+#. js-lingui-id: k0fj6s
+#: src/engine/core-modules/application/connection-provider/oauth-client/drivers/discovered-oauth-client.driver.ts
+msgid "We could not connect to {providerName}. Try again, or contact support if it keeps failing."
+msgstr ""
+
+#. js-lingui-id: 1Xa8hF
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "We could not connect to this provider. Try again, or contact support if it keeps failing."
+msgstr ""
 
 #. js-lingui-id: SO+/3j
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -20100,6 +20391,12 @@ msgstr "Ми підтвердимо час електронною поштою."
 msgid "We're {companyName}, a company in {industry}. Look at the data I imported and suggest the objects, fields and views we need to run our business. Ask me before creating anything."
 msgstr "Ми — {companyName}, компанія в галузі {industry}. Перегляньте імпортовані мною дані та запропонуйте об'єкти, поля й подання, потрібні для ведення нашого бізнесу. Запитайте мене, перш ніж щось створювати."
 
+#. js-lingui-id: yseoww
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Webhook delivered"
+msgstr "Вебхук доставлено"
+
 #. js-lingui-id: mnANRQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-webhook-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-webhook-validator.service.ts
@@ -20112,6 +20409,18 @@ msgstr "Вебхук не знайдено"
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
 msgid "Webhook not found."
 msgstr "Вебхук не знайдено."
+
+#. js-lingui-id: W89v4A
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Webhooks"
+msgstr "Вебхуки"
+
+#. js-lingui-id: HejG7E
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Webhooks"
+msgstr "Вебхуки"
 
 #. js-lingui-id: VAcXNz
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -20284,6 +20593,11 @@ msgstr "Хто може читати запис приватного об'єкт
 msgctxt "fieldMetadata.description"
 msgid "Who receives the access"
 msgstr "Хто отримує доступ"
+
+#. js-lingui-id: R/Az/P
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+msgid "Who this workflow runs as changed, please reload and retry"
+msgstr "Користувача, від імені якого запускається цей робочий процес, змінено. Перезавантажте сторінку та повторіть спробу"
 
 #. js-lingui-id: /paixI
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -20527,6 +20841,12 @@ msgstr "Статус виконання робочого процесу"
 msgctxt "objectMetadata.labelPlural"
 msgid "Workflow Runs"
 msgstr "Виконання робочих процесів"
+
+#. js-lingui-id: vPwRXk
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Workflow Settings"
+msgstr "Налаштування робочого процесу"
 
 #. js-lingui-id: dD9Vpa
 #: src/modules/workflow/common/exceptions/workflow-version-step.exception.ts
@@ -21061,6 +21381,11 @@ msgstr "Ви можете призначити лише до {QUERY_MAX_RECORDS}
 msgid "You can only update one record with files field at once."
 msgstr "Ви можете оновити лише один запис з полем для файлів за один раз."
 
+#. js-lingui-id: Emstmp
+#: src/engine/twenty-orm/repository/workspace-repository.ts
+msgid "You can only update one record with icon field at once."
+msgstr ""
+
 #. js-lingui-id: 4ysDL0
 #: src/engine/twenty-orm/repository/workspace-repository.ts
 #: src/engine/twenty-orm/repository/workspace-repository.ts
@@ -21076,6 +21401,11 @@ msgstr "Ви не можете згенерувати код відновлен�
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
 msgid "You can't generate a recovery code for yourself. Reset two-factor authentication from your profile instead."
 msgstr "Ви не можете згенерувати код відновлення для себе. Натомість скиньте двофакторну автентифікацію у своєму профілі."
+
+#. js-lingui-id: aqEXEH
+#: src/modules/workflow/workflow-trigger/exceptions/workflow-trigger.exception.ts
+msgid "You can't publish a workflow that runs as someone else."
+msgstr "Ви не можете опублікувати робочий процес, який запускається від імені іншої особи."
 
 #. js-lingui-id: 1SQnFB
 #: src/engine/permissions/role-assignment/role-assignment-write.service.ts
@@ -21292,6 +21622,11 @@ msgstr "Ви досягли максимальної кількості онов
 msgid "You have reached the maximum number of server transfers allowed in the last 30 days for this Organization key. Please try again later."
 msgstr "Ви досягли максимальної кількості перенесень сервера, дозволених за останні 30 днів для цього ключа організації. Спробуйте пізніше."
 
+#. js-lingui-id: 1y2jzl
+#: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
+msgid "You have too many pending requests. Ask an admin to review them first."
+msgstr "У вас забагато запитів, що очікують на розгляд. Спершу попросіть адміністратора переглянути їх."
+
 #. js-lingui-id: GFlHFf
 #: src/modules/blocklist/utils/build-blocklist-mutation-context-or-throw.util.ts
 msgid "You must be authenticated to manage the blocklist."
@@ -21309,6 +21644,11 @@ msgstr "Щоб виконати цю дію, ви повинні бути авт
 #: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
 msgid "You need the Applications permission to change what an app can access."
 msgstr "Щоб змінити, до чого має доступ застосунок, вам потрібен дозвіл «Застосунки»."
+
+#. js-lingui-id: 3LlswU
+#: src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util.ts
+msgid "Your access to this workspace is suspended. Contact a workspace admin."
+msgstr "Ваш доступ до цього робочого простору призупинено. Зверніться до адміністратора робочого простору."
 
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts

@@ -1,0 +1,1 @@
+export const SUGGESTION_PREVIEW_WIDTH = 320;

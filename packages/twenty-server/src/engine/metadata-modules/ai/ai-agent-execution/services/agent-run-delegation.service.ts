@@ -6,6 +6,7 @@ import { Injectable, type OnModuleInit } from '@nestjs/common';
 
 import { randomUUID } from 'node:crypto';
 
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { IsNull, Not } from 'typeorm';
 import { z } from 'zod';
@@ -33,6 +34,7 @@ import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/
 import { resolveEffectiveAgent } from 'src/engine/metadata-modules/flat-agent/utils/resolve-effective-agent.util';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
+import { ItemAccessService } from 'src/engine/permissions/metadata-permissions/services/item-access.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const AGENT_DELEGATION_CALLER_TYPE = 'AGENT_DELEGATION';
@@ -66,6 +68,7 @@ export class AgentRunDelegationService
   constructor(
     private readonly callerHandlerRegistry: AgentRunCallerHandlerRegistryService,
     private readonly agentRunSuspensionService: AgentRunSuspensionService,
+    private readonly itemAccessService: ItemAccessService,
     private readonly applicationAccessService: ApplicationAccessService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     @InjectAgentHistoryRepository('inboxThread')
@@ -97,22 +100,35 @@ export class AgentRunDelegationService
       return undefined;
     }
 
-    const [{ flatAgentMaps }, reachableApplications] = await Promise.all([
-      this.workspaceCacheService.getOrRecompute(workspaceId, ['flatAgentMaps']),
-      this.applicationAccessService.resolveReachableApplications({
-        authContext: parentRunAuthContext,
-        callingApplication: parentApplication,
-        operation: 'trigger',
-      }),
-    ]);
+    const [{ flatAgentMaps }, reachableApplications, isRunnableByParent] =
+      await Promise.all([
+        this.workspaceCacheService.getOrRecompute(workspaceId, [
+          'flatAgentMaps',
+        ]),
+        this.applicationAccessService.resolveReachableApplications({
+          authContext: parentRunAuthContext,
+          callingApplication: parentApplication,
+          operation: 'trigger',
+        }),
+        this.itemAccessService.buildIsPermittedToCaller({
+          workspaceId,
+          metadataName: 'agent',
+          permissionFlag: ItemPermissionFlag.AGENT_RUN,
+          authContext: parentRunAuthContext,
+        }),
+      ]);
     const agents = Object.values(flatAgentMaps.byUniversalIdentifier)
       .filter(isDefined)
       .map(resolveEffectiveAgent)
       .filter(
-        ({ isActive, isSystem, applicationId }) =>
-          isActive &&
-          !isSystem &&
-          isApplicationReachable({ reachableApplications, applicationId }),
+        (agent) =>
+          agent.isActive &&
+          !agent.isSystem &&
+          (!agent.isPrivate || isRunnableByParent(agent)) &&
+          isApplicationReachable({
+            reachableApplications,
+            applicationId: agent.applicationId,
+          }),
       );
 
     if (!isNonEmptyArray(agents)) {

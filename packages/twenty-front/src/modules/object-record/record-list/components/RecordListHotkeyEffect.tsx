@@ -1,16 +1,13 @@
-import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useOpenRecordFromIndexView } from '@/object-record/record-index/hooks/useOpenRecordFromIndexView';
 import { useFocusedRecordListRow } from '@/object-record/record-list/hooks/useFocusedRecordListRow';
-import { useRecordListRowFocusHotkeys } from '@/object-record/record-list/hooks/useRecordListRowFocusHotkeys';
+import { useRecordListHotkeys } from '@/object-record/record-list/hooks/useRecordListHotkeys';
 import { RecordListComponentInstanceContext } from '@/object-record/record-list/states/contexts/RecordListComponentInstanceContext';
 import { focusedRecordListRowRecordIdComponentState } from '@/object-record/record-list/states/focusedRecordListRowRecordIdComponentState';
 import { recordListNavigableRecordIdsComponentSelector } from '@/object-record/record-list/states/selectors/recordListNavigableRecordIdsComponentSelector';
 import { getRecordListRowFocusId } from '@/object-record/record-list/utils/getRecordListRowFocusId';
 import { useResetRecordSelection } from '@/object-record/record-selection/hooks/useResetRecordSelection';
-import { useSelectAllRows } from '@/object-record/record-selection/hooks/useSelectAllRows';
 import { useToggleRecordSelection } from '@/object-record/record-selection/hooks/useToggleRecordSelection';
 import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
-import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { PageFocusId } from '@/types/PageFocusId';
 import { useHotkeysOnFocusedElement } from '@/ui/utilities/hotkey/hooks/useHotkeysOnFocusedElement';
 import { isKeyboardEventTargetActivatedByEnter } from '@/ui/utilities/hotkey/utils/isKeyboardEventTargetActivatedByEnter';
@@ -25,7 +22,6 @@ export const RecordListHotkeyEffect = () => {
   const recordListId = useAvailableComponentInstanceIdOrThrow(
     RecordListComponentInstanceContext,
   );
-  const { objectNameSingular } = useRecordIndexContextOrThrow();
 
   const recordIndexFocusId = usePanePageScopedId(PageFocusId.RecordIndex);
   const recordListRowFocusId = getRecordListRowFocusId({ recordListId });
@@ -42,9 +38,7 @@ export const RecordListHotkeyEffect = () => {
   const { unfocusRecordListRow } = useFocusedRecordListRow();
   const { toggleRecordSelection } = useToggleRecordSelection();
   const { resetRecordSelection } = useResetRecordSelection();
-  const { selectAllRows } = useSelectAllRows();
   const { openRecordFromIndexView } = useOpenRecordFromIndexView();
-  const { openRecordInSidePanel } = useOpenRecordInSidePanel();
 
   const getFocusedRecordId = () => {
     const focusedRecordId = store.get(focusedRecordListRowRecordId);
@@ -84,18 +78,14 @@ export const RecordListHotkeyEffect = () => {
     openRecordFromIndexView({ recordId });
   };
 
-  const handleOpenRecordInSidePanel = () => {
+  const handleOpenRecordBesideCurrentPage = () => {
     const recordId = getFocusedRecordId();
 
     if (!isDefined(recordId)) {
       return;
     }
 
-    openRecordInSidePanel({
-      recordId,
-      objectNameSingular,
-      isNewRecord: false,
-    });
+    openRecordFromIndexView({ recordId, shouldOpenBesideCurrentPage: true });
   };
 
   const handleEscape = () => {
@@ -103,8 +93,8 @@ export const RecordListHotkeyEffect = () => {
     resetRecordSelection();
   };
 
-  useRecordListRowFocusHotkeys({ focusId: recordIndexFocusId });
-  useRecordListRowFocusHotkeys({ focusId: recordListRowFocusId });
+  useRecordListHotkeys(recordIndexFocusId);
+  useRecordListHotkeys(recordListRowFocusId);
 
   useHotkeysOnFocusedElement({
     keys: ['x'],
@@ -132,9 +122,9 @@ export const RecordListHotkeyEffect = () => {
 
   useHotkeysOnFocusedElement({
     keys: [`${Key.Control}+${Key.Enter}`, `${Key.Meta}+${Key.Enter}`],
-    callback: handleOpenRecordInSidePanel,
+    callback: handleOpenRecordBesideCurrentPage,
     focusId: recordListRowFocusId,
-    dependencies: [handleOpenRecordInSidePanel, recordListRowFocusId],
+    dependencies: [handleOpenRecordBesideCurrentPage, recordListRowFocusId],
   });
 
   useHotkeysOnFocusedElement({
@@ -142,16 +132,6 @@ export const RecordListHotkeyEffect = () => {
     callback: handleEscape,
     focusId: recordListRowFocusId,
     dependencies: [handleEscape, recordListRowFocusId],
-  });
-
-  useHotkeysOnFocusedElement({
-    keys: ['ctrl+a', 'meta+a'],
-    callback: selectAllRows,
-    focusId: recordListRowFocusId,
-    dependencies: [selectAllRows, recordListRowFocusId],
-    options: {
-      enableOnFormTags: false,
-    },
   });
 
   return null;

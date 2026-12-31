@@ -23,13 +23,7 @@ export const findDispatchableLogicFunctionTriggers = ({
   };
   flatLogicFunctionMaps: {
     byUniversalIdentifier: Partial<
-      Record<
-        string,
-        Pick<
-          FlatLogicFunction,
-          'id' | 'universalIdentifier' | 'retryLimit' | 'deletedAt'
-        >
-      >
+      Record<string, Pick<FlatLogicFunction, 'id' | 'retryLimit' | 'deletedAt'>>
     >;
   };
 }): DispatchableTrigger<LogicFunctionTriggerTarget>[] => {
@@ -59,8 +53,6 @@ export const findDispatchableLogicFunctionTriggers = ({
           target: {
             type: 'LOGIC_FUNCTION' as const,
             logicFunctionId: flatLogicFunction.id,
-            logicFunctionUniversalIdentifier:
-              flatLogicFunction.universalIdentifier,
             retryLimit: flatLogicFunction.retryLimit,
           },
         }) ?? []

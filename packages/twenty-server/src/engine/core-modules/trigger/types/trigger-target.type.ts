@@ -1,15 +1,12 @@
 export type LogicFunctionTriggerTarget = {
   type: 'LOGIC_FUNCTION';
   logicFunctionId: string;
-  logicFunctionUniversalIdentifier: string;
   retryLimit: number | null;
 };
 
 export type AgentTriggerTarget = {
   type: 'AGENT';
   agentId: string;
-  // The id the agent's own trigger list gives it: run threads and deduplication keys were built on it
-  agentTriggerId: string;
 };
 
 export type WorkflowTriggerTarget = {

@@ -5,7 +5,7 @@ import { FormSingleRecordPicker } from '@/object-record/record-field/ui/form-typ
 import { isFieldRelation } from '@/object-record/record-field/ui/types/guards/isFieldRelation';
 import { Select } from '@/ui/input/components/Select';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
-import { WorkflowFieldsMultiSelect } from '@/workflow/components/WorkflowEditUpdateEventFieldsMultiSelect';
+import { ObjectFieldsMultiSelect } from '@/object-metadata/components/ObjectFieldsMultiSelect';
 import { type WorkflowUpdateRecordAction } from '@/workflow/types/Workflow';
 import { WorkflowStepBody } from '@/workflow/workflow-steps/components/WorkflowStepBody';
 import { WorkflowStepFooter } from '@/workflow/workflow-steps/components/WorkflowStepFooter';
@@ -198,7 +198,7 @@ export const WorkflowEditActionUpdateRecord = ({
         )}
 
         {isDefined(selectedObjectMetadataItem) && (
-          <WorkflowFieldsMultiSelect
+          <ObjectFieldsMultiSelect
             label={t`Fields to update`}
             placeholder={t`Select fields to update`}
             objectMetadataItem={selectedObjectMetadataItem}

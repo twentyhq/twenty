@@ -97,7 +97,7 @@ export const DisabledWithEmptyValues: Story = {
     expect(openRecordSelectButton).not.toBeInTheDocument();
 
     const firstSelectedUpdatableField = await within(
-      await canvas.findByTestId('workflow-fields-multi-select'),
+      await canvas.findByTestId('object-fields-multi-select'),
     ).findByText('City');
 
     await userEvent.click(firstSelectedUpdatableField);
@@ -158,7 +158,7 @@ export const DisabledWithDefaultStaticValues: Story = {
     expect(openRecordSelectButton).not.toBeInTheDocument();
 
     const firstSelectedUpdatableField = await within(
-      await canvas.findByTestId('workflow-fields-multi-select'),
+      await canvas.findByTestId('object-fields-multi-select'),
     ).findByText('City');
 
     await userEvent.click(firstSelectedUpdatableField);
@@ -209,7 +209,7 @@ export const DisabledWithDefaultVariableValues: Story = {
     expect(openRecordSelectButton).not.toBeInTheDocument();
 
     const firstSelectedUpdatableField = await within(
-      await canvas.findByTestId('workflow-fields-multi-select'),
+      await canvas.findByTestId('object-fields-multi-select'),
     ).findByText('City');
 
     await userEvent.click(firstSelectedUpdatableField);

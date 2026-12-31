@@ -1,4 +1,4 @@
-import { getViewFieldUniversalIdentifier } from 'twenty-shared/application';
+import { getInitialViewFieldUniversalIdentifier } from 'twenty-shared/application';
 
 import { type UniversalFlatViewField } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-view-field.type';
 
@@ -31,7 +31,7 @@ export const buildInitialViewFieldFlatEntity = ({
   createdAt,
   updatedAt: createdAt,
   deletedAt: null,
-  universalIdentifier: getViewFieldUniversalIdentifier({
+  universalIdentifier: getInitialViewFieldUniversalIdentifier({
     applicationUniversalIdentifier,
     viewUniversalIdentifier: initialViewUniversalIdentifier,
     fieldMetadataUniversalIdentifier,

@@ -5,7 +5,7 @@ import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { SettingsApplicationContentItemCell } from '@/settings/applications/components/SettingsApplicationContentItemCell';
 import { SettingsApplicationContentItemIcon } from '@/settings/applications/components/SettingsApplicationContentItemIcon';
 import { useApplicationContentItemDisplay } from '@/settings/applications/hooks/useApplicationContentItemDisplay';
-import { useApplicationContentItemSettingsPath } from '@/settings/applications/hooks/useApplicationContentItemSettingsPath';
+import { useApplicationContentItemPath } from '@/settings/applications/hooks/useApplicationContentItemPath';
 import { type ApplicationContent } from '@/settings/applications/types/ApplicationContent';
 import { type ApplicationContentColumn } from '@/settings/applications/types/ApplicationContentColumn';
 import { type ApplicationContentItem } from '@/settings/applications/types/ApplicationContentItem';
@@ -36,11 +36,9 @@ export const SettingsApplicationContentItemRow = ({
 }: SettingsApplicationContentItemRowProps) => {
   const navigate = useNavigate();
   const { getItemLabel } = useApplicationContentItemDisplay(content);
-  const getItemSettingsPath = useApplicationContentItemSettingsPath(
-    installedApplicationId,
-  );
+  const getItemPath = useApplicationContentItemPath(installedApplicationId);
 
-  const settingsPath = getItemSettingsPath({ contentType, item });
+  const settingsPath = getItemPath({ contentType, item });
 
   const nameCell = (
     <StyledNameTableCell minWidth="0" overflow="hidden">

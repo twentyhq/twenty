@@ -9,10 +9,12 @@ import { isAppEventTriggerManifestSettings } from 'twenty-shared/application';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
+import { getDeprecatedTriggerSettingsWarnings } from '@/sdk/define/logic-functions/get-deprecated-trigger-settings-warnings';
 import { type LogicFunctionConfig } from '@/sdk/define/logic-functions/logic-function-config';
 import { createValidationResult } from '@/sdk/define/common/utils/create-validation-result';
 import { getAppEventTriggerSettingsErrors } from '@/sdk/define/common/utils/get-app-event-trigger-settings-errors';
 import { getDatabaseEventTriggerSettingsErrors } from '@/sdk/define/common/utils/get-database-event-trigger-settings-errors';
+import { getLogicFunctionTriggersErrors } from '@/sdk/define/common/utils/get-logic-function-triggers-errors';
 import { getRecordEventTriggerSettingsErrors } from '@/sdk/define/common/utils/get-record-event-trigger-settings-errors';
 import type { DefineEntity } from '@/sdk/define/common/types/define-entity.type';
 
@@ -83,6 +85,10 @@ export const defineLogicFunction: DefineEntity<LogicFunctionConfig> = (
     );
   }
 
+  if (isDefined(config.triggers)) {
+    errors.push(...getLogicFunctionTriggersErrors(config.triggers));
+  }
+
   if (config.cronTriggerSettings) {
     if (!config.cronTriggerSettings.pattern) {
       errors.push('Cron trigger must have a pattern');
@@ -126,7 +132,7 @@ export const defineLogicFunction: DefineEntity<LogicFunctionConfig> = (
       ...getDatabaseEventTriggerSettingsErrors({
         settings: config.databaseEventTriggerSettings,
         subject: 'Database event trigger',
-        replacement: "eventTriggerSettings with on: 'recordEvent'",
+        replacement: "an EVENT trigger with on: 'recordEvent'",
       }),
     );
   }
@@ -134,5 +140,6 @@ export const defineLogicFunction: DefineEntity<LogicFunctionConfig> = (
   return createValidationResult({
     config,
     errors,
+    warnings: getDeprecatedTriggerSettingsWarnings(config),
   });
 };

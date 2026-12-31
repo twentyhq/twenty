@@ -33,6 +33,7 @@ const SHARED_FILTER_NAME_BY_FIELD_TYPE: Partial<
   [FieldMetadataType.LINKS]: 'LinksFilter',
   [FieldMetadataType.RAW_JSON]: 'RawJsonFilter',
   [FieldMetadataType.FILES]: 'RawJsonFilter',
+  [FieldMetadataType.ICON]: 'RawJsonFilter',
 };
 
 const referenceSharedFilter = ({

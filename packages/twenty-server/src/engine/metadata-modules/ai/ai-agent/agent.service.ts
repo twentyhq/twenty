@@ -1,23 +1,25 @@
 import { Injectable } from '@nestjs/common';
 
 import {
+  agentHumanReviewSchema,
+  type AgentHumanReview,
+} from 'twenty-shared/ai';
+import {
   ItemPermissionFlag,
   PermissionFlagType,
 } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 import { findFlatRoleTargetFromForeignKey } from 'src/engine/metadata-modules/flat-role-target/utils/find-flat-role-target-from-foreign-key.util';
+import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
-import { type AgentDTO } from 'src/engine/metadata-modules/ai/ai-agent/dtos/agent.dto';
 import { type CreateAgentInput } from 'src/engine/metadata-modules/ai/ai-agent/dtos/create-agent.input';
 import { type UpdateAgentInput } from 'src/engine/metadata-modules/ai/ai-agent/dtos/update-agent.input';
-import { addAgentTriggerConditionTreesOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/add-agent-trigger-condition-trees-or-throw.util';
 import { fromCreateAgentInputToFlatAgent } from 'src/engine/metadata-modules/ai/ai-agent/utils/from-create-agent-input-to-flat-agent.util';
 import { fromUpdateAgentInputToFlatAgentToUpdate } from 'src/engine/metadata-modules/ai/ai-agent/utils/from-update-agent-input-to-flat-agent-to-update.util';
 import { FlatAgentWithRoleId } from 'src/engine/metadata-modules/flat-agent/types/flat-agent.type';
-import { fromFlatAgentWithRoleIdToAgentDto } from 'src/engine/metadata-modules/flat-agent/utils/from-agent-entity-to-agent-dto.util';
 import { buildPermissionFlagDeniedException } from 'src/engine/guards/utils/build-permission-flag-denied-exception.util';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { resolveEffectiveAgent } from 'src/engine/metadata-modules/flat-agent/utils/resolve-effective-agent.util';
@@ -28,60 +30,28 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
+import { AgentAccessService } from 'src/engine/metadata-modules/ai/ai-agent/services/agent-access.service';
 import {
   AiException,
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
 import { MetadataPublicationService } from 'src/engine/permissions/metadata-permissions/services/metadata-publication.service';
 import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
+import { InboxChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-access.service';
+import { throwInboxChannelNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-inbox-channel-not-found.util';
 
 @Injectable()
 export class AgentService {
   constructor(
+    private readonly agentAccessService: AgentAccessService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly applicationService: ApplicationService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly settingPermissionsService: SettingPermissionsService,
     private readonly metadataPublicationService: MetadataPublicationService,
     private readonly metadataVisibilityService: MetadataVisibilityService,
+    private readonly inboxChannelAccessService: InboxChannelAccessService,
   ) {}
-
-  async toAgentDtos({
-    flatAgentsWithRoleId,
-    workspaceId,
-  }: {
-    flatAgentsWithRoleId: FlatAgentWithRoleId[];
-    workspaceId: string;
-  }): Promise<AgentDTO[]> {
-    const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatObjectMetadataMaps',
-        'flatFieldMetadataMaps',
-      ]);
-
-    return flatAgentsWithRoleId.map((flatAgentWithRoleId) =>
-      fromFlatAgentWithRoleIdToAgentDto({
-        flatAgentWithRoleId,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps,
-      }),
-    );
-  }
-
-  async toAgentDto({
-    flatAgentWithRoleId,
-    workspaceId,
-  }: {
-    flatAgentWithRoleId: FlatAgentWithRoleId;
-    workspaceId: string;
-  }): Promise<AgentDTO> {
-    const [agentDto] = await this.toAgentDtos({
-      flatAgentsWithRoleId: [flatAgentWithRoleId],
-      workspaceId,
-    });
-
-    return agentDto;
-  }
 
   async findManyAgents({
     workspaceId,
@@ -160,23 +130,11 @@ export class AgentService {
       authContext,
     });
 
-    const {
-      flatApplicationMaps,
-      flatRoleMaps,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'flatApplicationMaps',
-      'flatRoleMaps',
-      'flatObjectMetadataMaps',
-      'flatFieldMetadataMaps',
-    ]);
-
-    const triggers = addAgentTriggerConditionTreesOrThrow({
-      triggers: input.triggers,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-    });
+    const { flatApplicationMaps, flatRoleMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatApplicationMaps',
+        'flatRoleMaps',
+      ]);
 
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -194,15 +152,22 @@ export class AgentService {
 
     const { flatAgentToCreate, flatRoleTargetToCreate } =
       fromCreateAgentInputToFlatAgent({
-        createAgentInput: {
-          ...input,
-          ...(isDefined(triggers) && { triggers }),
-        },
+        createAgentInput: input,
         workspaceId,
         userWorkspaceId: getUserWorkspaceIdFromAuthContext(authContext),
+        creatorWorkspaceMemberId:
+          isDefined(authContext) && isUserAuthContext(authContext)
+            ? authContext.workspaceMemberId
+            : undefined,
         flatApplication: resolvedFlatApplication,
         flatRoleMaps,
       });
+
+    await this.assertCanAskReviewerOrThrow({
+      from: null,
+      to: flatAgentToCreate.humanReview,
+      authContext,
+    });
 
     await this.metadataPublicationService.assertCanBecomePublicOrThrow({
       from: undefined,
@@ -268,6 +233,13 @@ export class AgentService {
     workspaceId: string;
     authContext: WorkspaceAuthContext | undefined;
   }): Promise<FlatAgentWithRoleId> {
+    await this.agentAccessService.findPermittedAgentOrThrow({
+      agentId: input.id,
+      workspaceId,
+      permissionFlag: ItemPermissionFlag.AGENT_UPDATE,
+      authContext,
+    });
+
     await this.assertCanAssignRoleOrThrow({
       roleId: input.roleId,
       authContext,
@@ -280,29 +252,12 @@ export class AgentService {
         },
       );
 
-    const {
-      flatRoleTargetMaps,
-      flatAgentMaps,
-      flatRoleMaps,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'flatRoleTargetMaps',
-      'flatAgentMaps',
-      'flatRoleMaps',
-      'flatObjectMetadataMaps',
-      'flatFieldMetadataMaps',
-    ]);
-
-    const triggers = addAgentTriggerConditionTreesOrThrow({
-      triggers: input.triggers,
-      storedTriggers: findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: input.id,
-        flatEntityMaps: flatAgentMaps,
-      })?.triggers,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-    });
+    const { flatRoleTargetMaps, flatAgentMaps, flatRoleMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatRoleTargetMaps',
+        'flatAgentMaps',
+        'flatRoleMaps',
+      ]);
 
     const {
       flatAgentToUpdate,
@@ -310,7 +265,7 @@ export class AgentService {
       flatRoleTargetToDelete,
       flatRoleTargetToUpdate,
     } = fromUpdateAgentInputToFlatAgentToUpdate({
-      updateAgentInput: { ...input, ...(isDefined(triggers) && { triggers }) },
+      updateAgentInput: input,
       flatAgentMaps,
       flatRoleTargetMaps,
       flatRoleMaps,
@@ -320,14 +275,23 @@ export class AgentService {
         workspaceCustomFlatApplication.universalIdentifier,
     });
 
+    const currentAgent = resolveEffectiveAgent(
+      findFlatEntityByIdInFlatEntityMapsOrThrow({
+        flatEntityId: input.id,
+        flatEntityMaps: flatAgentMaps,
+      }),
+    );
+    const updatedEffectiveAgent = resolveEffectiveAgent(flatAgentToUpdate);
+
+    await this.assertCanAskReviewerOrThrow({
+      from: currentAgent.humanReview,
+      to: updatedEffectiveAgent.humanReview,
+      authContext,
+    });
+
     await this.metadataPublicationService.assertCanBecomePublicOrThrow({
-      from: resolveEffectiveAgent(
-        findFlatEntityByIdInFlatEntityMapsOrThrow({
-          flatEntityId: input.id,
-          flatEntityMaps: flatAgentMaps,
-        }),
-      ),
-      to: resolveEffectiveAgent(flatAgentToUpdate),
+      from: currentAgent,
+      to: updatedEffectiveAgent,
       createPermissionFlag: ItemPermissionFlag.AGENT_CREATE,
       authContext,
     });
@@ -394,6 +358,13 @@ export class AgentService {
     workspaceId: string;
     authContext: WorkspaceAuthContext | undefined;
   }): Promise<FlatAgentWithRoleId> {
+    await this.agentAccessService.findPermittedAgentOrThrow({
+      agentId: id,
+      workspaceId,
+      permissionFlag: ItemPermissionFlag.AGENT_DELETE,
+      authContext,
+    });
+
     const deletedAgents = await this.deleteManyAgents({
       ids: [id],
       workspaceId,
@@ -533,5 +504,40 @@ export class AgentService {
     ) {
       throw buildPermissionFlagDeniedException();
     }
+  }
+
+  private async assertCanAskReviewerOrThrow({
+    from,
+    to,
+    authContext,
+  }: {
+    from: AgentHumanReview | null;
+    to: AgentHumanReview | null;
+    authContext: WorkspaceAuthContext | undefined;
+  }): Promise<void> {
+    if (
+      !agentHumanReviewSchema.safeParse(to).success ||
+      to?.reviewer.type !== 'INBOX_CHANNEL'
+    ) {
+      return;
+    }
+
+    const { inboxChannelId } = to.reviewer;
+    const isReviewerUnchanged =
+      from?.reviewer.type === 'INBOX_CHANNEL' &&
+      from.reviewer.inboxChannelId === inboxChannelId;
+
+    if (isReviewerUnchanged) {
+      return;
+    }
+
+    if (!isDefined(authContext)) {
+      return throwInboxChannelNotFound();
+    }
+
+    await this.inboxChannelAccessService.assertCallerChannelAccessOrThrow({
+      authContext,
+      channelId: inboxChannelId,
+    });
   }
 }

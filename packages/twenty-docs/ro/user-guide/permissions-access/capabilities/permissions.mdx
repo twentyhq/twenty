@@ -153,25 +153,34 @@ Pentru a elimina o suprascriere, extindeți-o în tabelul **Suprascrieri** și f
 
 Când terminați, apăsați **Salvează** pe pagina rolului.
 
+### Permisiuni pentru fluxuri de lucru, agenți, funcții și vizualizări {#workflow-agent-function-webhook-and-view-permissions}
+
+În secțiunea **Twenty** din fila **Permisiuni**, rândurile **Fluxuri de lucru**, **Agenți**, **Funcții** și **Vizualizări** au fiecare un meniu de acțiuni, la fel ca obiectele:
+
+* **Fluxuri de lucru**: **Vizualizare**, **Rulare**, **Editare**, **Creare**, **Creare privată** și **Ștergere**
+* **Agenți**: **Vizualizare**, **Rulare**, **Editare**, **Creare**, **Creare privată** și **Ștergere**
+* **Funcții**: **Vizualizare**, **Rulare**, **Editare**, **Creare** și **Ștergere**
+* **Vizualizări**: **Editare**, **Creare** și **Ștergere**
+
+Activarea oricărei acțiuni activează și **Vizualizare**, iar dezactivarea opțiunii **Vizualizare** dezactivează celelalte acțiuni. De exemplu, un rol cu doar **Vizualizare** și **Rulare** pentru **Fluxuri de lucru** poate deschide fluxuri de lucru și le poate testa, dar nu le poate crea, edita sau șterge.
+
+Acțiunile agenților incluse în **Întreabă AI** sau **AI** (în rândurile **Acțiuni** și **Pagini de setări**) sunt bifate și blocate cât timp aceste permisiuni sunt active.
+
 ### Permisiuni pentru Setările Workspace-ului {#workspace-settings-permissions}
 
-Controlați accesul la setările spațiului de lucru în secțiunea **Layout**, în două moduri:
+Controlați accesul la setările spațiului de lucru în rândul **Pagini de setări** din secțiunea **Twenty**, în două moduri:
 
-* Comută **Layout All Access** pentru a acorda acces complet
-* Sau activați permisiuni specifice: **Developers**, **Spațiu de lucru**, **Utilizatori**Roluri\*\*, **Modelul de date**, **Securitate**, **Fluxuri de lucru**, **SSO Bypass**, **Impersonate**, **Aplicații de Workspace Apps**, **Layouts**, **Billing** și **AI**
+* Selectați **Toate paginile de setări** pentru a acorda acces complet
+* Sau selectați pagini specifice, cum ar fi **Dezvoltatori**, **Spațiu de lucru**, **Utilizatori**, **Roluri**, **Model de date**, **Securitate**, **Ocolire SSO**, **Asumare identitate**, **Aplicații pentru spațiul de lucru**, **Aspecte**, **Facturare** și **AI**
 
 Permisiunea **Dezvoltatori** (gestionarea cheilor API, webhookurilor și aplicațiilor) controlează dacă un membru vede **Setări → Dezvoltatori**. Rolul implicit **Membru** nu o include.
 
-<Note>
-**Limitare actuală**: Accesul la gestionarea fluxurilor de lucru este în prezent necesar pentru a declanșa manual fluxurile de lucru. Acest comportament se poate schimba în versiunile viitoare.
-</Note>
-
 ### Permisiuni de Acțiune în Workspace {#workspace-action-permissions}
 
-Controlați accesul la acțiunile generale din spațiul de lucru în secțiunea **Logic**:
+Controlați accesul la acțiunile generale ale spațiului de lucru în rândul **Acțiuni** din secțiunea **Twenty**:
 
-* Comută **Logic All Access** pentru a acorda permisiuni complete
-* Sau activați acțiuni individuale cum ar fi **Ask AI**, **Upload Files**, **Download Files**, **Send Email**, **Create Calendar Event**, **Interpretare Cod**, **Import CSV**, **Export CSV**, **Aplicații Utilizator**, **Editare Profil** și **Gestionare vizualizări**
+* Selectați **Toate acțiunile** pentru a acorda toate permisiunile
+* Sau selectați acțiuni individuale, cum ar fi **Întreabă AI**, **Încărcare fișiere**, **Descărcare fișiere**, **Trimitere e-mail**, **Creare eveniment în calendar**, **Interpret de cod**, **Import CSV**, **Export CSV**, **Aplicații utilizator** și **Editare profil**
 
 ## Atribuiți roluri cheilor API și AI Agenți {#assign-roles-to-api-keys-and-ai-agents}
 

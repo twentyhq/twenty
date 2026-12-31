@@ -1,5 +1,4 @@
 import { Test } from '@nestjs/testing';
-import { getDataSourceToken } from '@nestjs/typeorm';
 
 import { type EventOccurrence } from 'twenty-shared/application';
 
@@ -20,7 +19,6 @@ import {
   ThrottlerException,
   ThrottlerExceptionCode,
 } from 'src/engine/core-modules/throttler/throttler.exception';
-import { TriggerRowsReadinessService } from 'src/engine/core-modules/trigger/services/trigger-rows-readiness.service';
 import {
   type DispatchableAppEventTrigger,
   type DispatchableCronTrigger,
@@ -70,12 +68,11 @@ const buildTriggerBase = ({
   application: FlatApplication;
   retryLimit?: number | null;
 }) => ({
-  universalIdentifier: `${logicFunctionId}-universal-identifier`,
+  universalIdentifier: `${logicFunctionId}-trigger`,
   applicationId: application.id,
   target: {
     type: 'LOGIC_FUNCTION' as const,
     logicFunctionId,
-    logicFunctionUniversalIdentifier: `${logicFunctionId}-function-universal-identifier`,
     retryLimit,
   },
 });
@@ -164,8 +161,6 @@ describe('LogicFunctionTriggerTargetService', () => {
   let messageQueueService: { bulkAdd: jest.Mock };
   let throttler: { throttleOrThrow: jest.Mock };
   let recorder: { record: jest.Mock };
-  let areTriggerRowsReady: jest.Mock;
-  let query: jest.Mock;
   let service: LogicFunctionTriggerTargetService;
 
   const getEnqueuedJobIds = () =>
@@ -177,8 +172,6 @@ describe('LogicFunctionTriggerTargetService', () => {
     messageQueueService = { bulkAdd: jest.fn().mockResolvedValue(undefined) };
     throttler = { throttleOrThrow: jest.fn().mockResolvedValue(undefined) };
     recorder = { record: jest.fn() };
-    areTriggerRowsReady = jest.fn().mockResolvedValue(true);
-    query = jest.fn();
 
     const module = await Test.createTestingModule({
       providers: [
@@ -199,11 +192,6 @@ describe('LogicFunctionTriggerTargetService', () => {
           provide: ApplicationRepeatedEventRecorderService,
           useValue: recorder,
         },
-        {
-          provide: TriggerRowsReadinessService,
-          useValue: { areTriggerRowsReady },
-        },
-        { provide: getDataSourceToken(), useValue: { query } },
       ],
     }).compile();
 
@@ -223,24 +211,6 @@ describe('LogicFunctionTriggerTargetService', () => {
     });
   });
 
-  describe('findWorkspaceIdsHavingCronTriggersOutsideTriggerRows', () => {
-    it('should name no workspace once the trigger rows are ready', async () => {
-      await expect(
-        service.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows(),
-      ).resolves.toEqual([]);
-      expect(query).not.toHaveBeenCalled();
-    });
-
-    it('should name the workspaces whose logic functions store a cron trigger until the trigger rows are ready', async () => {
-      areTriggerRowsReady.mockResolvedValue(false);
-      query.mockResolvedValue([{ id: 'workspace-1' }, { id: 'workspace-2' }]);
-
-      await expect(
-        service.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows(),
-      ).resolves.toEqual(['workspace-1', 'workspace-2']);
-    });
-  });
-
   describe('record events', () => {
     const enqueueRecordEventRuns = (
       matches: TriggerRecordEventMatch<LogicFunctionTriggerTarget>[],
@@ -250,6 +220,23 @@ describe('LogicFunctionTriggerTargetService', () => {
         matches,
         dispatchId: 'dispatch-1',
       });
+
+    it('should give the runs of two triggers of one logic function their own job ids', async () => {
+      const match = buildMatch({ logicFunctionId: 'function-1' });
+
+      await enqueueRecordEventRuns([
+        match,
+        {
+          ...match,
+          trigger: { ...match.trigger, universalIdentifier: 'other-trigger' },
+        },
+      ]);
+
+      expect(getEnqueuedJobIds()).toEqual([
+        'dispatch-1.function-1-trigger.0',
+        'dispatch-1.other-trigger.0',
+      ]);
+    });
 
     it('should admit and enqueue the jobs of each application together', async () => {
       await enqueueRecordEventRuns([
@@ -283,7 +270,7 @@ describe('LogicFunctionTriggerTargetService', () => {
         'LogicFunctionTriggerJob',
         [
           expect.objectContaining({
-            jobId: 'dispatch-1.function-1.0',
+            jobId: 'dispatch-1.function-1-trigger.0',
             workspaceId: WORKSPACE_ID,
             applicationUniversalIdentifier:
               FIRST_APPLICATION.universalIdentifier,
@@ -298,8 +285,8 @@ describe('LogicFunctionTriggerTargetService', () => {
               }),
             }),
           }),
-          expect.objectContaining({ jobId: 'dispatch-1.function-1.1' }),
-          expect.objectContaining({ jobId: 'dispatch-1.function-3.0' }),
+          expect.objectContaining({ jobId: 'dispatch-1.function-1-trigger.1' }),
+          expect.objectContaining({ jobId: 'dispatch-1.function-3-trigger.0' }),
         ],
         { ...QUEUE_SETTINGS, retryLimit: 3 },
       );
@@ -308,7 +295,7 @@ describe('LogicFunctionTriggerTargetService', () => {
         'LogicFunctionTriggerJob',
         [
           expect.objectContaining({
-            jobId: 'dispatch-1.function-2.0',
+            jobId: 'dispatch-1.function-2-trigger.0',
             applicationUniversalIdentifier:
               SECOND_APPLICATION.universalIdentifier,
           }),
@@ -342,9 +329,12 @@ describe('LogicFunctionTriggerTargetService', () => {
       ).toEqual([
         {
           retryLimit: 3,
-          jobIds: ['dispatch-1.function-1.0', 'dispatch-1.function-3.0'],
+          jobIds: [
+            'dispatch-1.function-1-trigger.0',
+            'dispatch-1.function-3-trigger.0',
+          ],
         },
-        { retryLimit: 5, jobIds: ['dispatch-1.function-2.0'] },
+        { retryLimit: 5, jobIds: ['dispatch-1.function-2-trigger.0'] },
       ]);
     });
 
@@ -370,7 +360,7 @@ describe('LogicFunctionTriggerTargetService', () => {
         }),
         occurrenceCount: 2,
       });
-      expect(getEnqueuedJobIds()).toEqual(['dispatch-1.function-2.0']);
+      expect(getEnqueuedJobIds()).toEqual(['dispatch-1.function-2-trigger.0']);
     });
 
     it('should record a refusal of the queue and still enqueue the next application', async () => {
@@ -424,21 +414,6 @@ describe('LogicFunctionTriggerTargetService', () => {
         workspaceId: WORKSPACE_ID,
         firedAt: new Date('2026-11-30T09:00:00.000Z'),
       });
-
-    it('should spread ticks on the identifier of the logic function', () => {
-      expect(service.getCronSpreadIdentifier(buildCronTrigger())).toBe(
-        'function-1-function-universal-identifier',
-      );
-    });
-
-    it('should deduplicate ticks per logic function', async () => {
-      await expect(
-        service.resolveCronDeduplicationKey({
-          workspaceId: WORKSPACE_ID,
-          trigger: buildCronTrigger(),
-        }),
-      ).resolves.toBe(`logic-function-cron:${WORKSPACE_ID}:function-1`);
-    });
 
     it('should enqueue one run with an empty payload, retried ten times by default', async () => {
       await enqueueCronRun();
@@ -534,7 +509,7 @@ describe('LogicFunctionTriggerTargetService', () => {
         occurrence: OCCURRENCE,
         trigger,
         application: FIRST_APPLICATION,
-        runId: `appEvent.occurrence-id.${service.getAppEventRunKey(trigger)}`,
+        runId: 'app-event-run-id',
       });
     };
 
@@ -563,7 +538,7 @@ describe('LogicFunctionTriggerTargetService', () => {
                     FIRST_APPLICATION.universalIdentifier,
                   payload: OCCURRENCE,
                 },
-                jobId: 'appEvent.occurrence-id.function-1',
+                jobId: 'app-event-run-id',
                 workspaceId: WORKSPACE_ID,
                 applicationUniversalIdentifier:
                   FIRST_APPLICATION.universalIdentifier,

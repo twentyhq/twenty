@@ -5,7 +5,7 @@ exports[`Agent update should fail should fail when updating a non-existent agent
   "extensions": {
     "code": "NOT_FOUND",
     "subCode": "AGENT_NOT_FOUND",
-    "userFriendlyMessage": "The agent you are looking for could not be found. It may have been deleted or you may not have access to it.",
+    "userFriendlyMessage": "Agent not found.",
   },
   "message": "Agent not found",
   "name": "NotFoundError",
@@ -197,7 +197,7 @@ exports[`Agent update should fail when updating responseFormat with invalid type
 }
 `;
 
-exports[`Agent update should fail when updating triggers with an invalid cron pattern 1`] = `
+exports[`Agent update should fail when updating with a reviewer that names nobody 1`] = `
 {
   "extensions": {
     "code": "METADATA_VALIDATION_FAILED",
@@ -207,8 +207,8 @@ exports[`Agent update should fail when updating triggers with an invalid cron pa
           "errors": [
             {
               "code": "INVALID_AGENT_INPUT",
-              "message": "Cron triggers need a valid cron pattern such as "0 9 * * 1"",
-              "userFriendlyMessage": "An agent trigger is invalid",
+              "message": "Human review must name a workspace member or an inbox channel as reviewer",
+              "userFriendlyMessage": "Invalid reviewer",
             },
           ],
           "flatEntityMinimalInformation": {
@@ -225,7 +225,7 @@ exports[`Agent update should fail when updating triggers with an invalid cron pa
       "agent": 1,
       "totalErrors": 1,
     },
-    "userFriendlyMessage": "An agent trigger is invalid",
+    "userFriendlyMessage": "Invalid reviewer",
   },
   "message": "Multiple validation errors occurred while updating agent",
   "name": "GraphQLError",

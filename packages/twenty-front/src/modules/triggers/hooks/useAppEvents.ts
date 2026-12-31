@@ -1,23 +1,30 @@
-import { useQuery } from '@apollo/client/react';
-
+import { isTwentyStandardApplication } from '@/applications/utils/isTwentyStandardApplication';
 import { sortItemsByApplication } from '@/applications/utils/sortItemsByApplication';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
+import { useEventTypes } from '@/event-types/hooks/useEventTypes';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { FindManyEventMetadataDocument } from '~/generated-metadata/graphql';
 
 export const useAppEvents = () => {
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
 
-  const { data, loading } = useQuery(FindManyEventMetadataDocument, {
-    fetchPolicy: 'cache-and-network',
+  const { eventTypes, isLoading } = useEventTypes();
+
+  const installedApplications = currentWorkspace?.installedApplications ?? [];
+
+  const appEvents = sortItemsByApplication({
+    items: eventTypes,
+    installedApplications,
+    getLabel: (appEvent) => appEvent.label,
   });
 
   return {
-    appEvents: sortItemsByApplication({
-      items: data?.findManyEventMetadata ?? [],
-      installedApplications: currentWorkspace?.installedApplications ?? [],
-      getLabel: (appEvent) => appEvent.label,
-    }),
-    isLoading: loading,
+    appEvents,
+    selectableAppEvents: appEvents.filter(
+      ({ canStartTrigger }) => canStartTrigger,
+    ),
+    twentyStandardApplicationId: installedApplications.find(
+      isTwentyStandardApplication,
+    )?.id,
+    isLoading,
   };
 };

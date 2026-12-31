@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`registry-derived override property maps derives the overridable properties for every metadata entity 1`] = `
 {
@@ -13,6 +13,7 @@ exports[`registry-derived override property maps derives the overridable propert
     "modelId",
     "responseFormat",
     "modelConfiguration",
+    "humanReview",
     "isActive",
   ],
   "agentChatChannel": [],
@@ -198,6 +199,10 @@ exports[`registry-derived override property maps derives the translatable proper
   "commandMenuItem": [
     "label",
     "shortLabel",
+  ],
+  "eventMetadata": [
+    "label",
+    "description",
   ],
   "fieldMetadata": [
     "label",

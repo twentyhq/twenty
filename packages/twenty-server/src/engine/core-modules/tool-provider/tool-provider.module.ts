@@ -18,6 +18,7 @@ import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { McpServerToolsModule } from 'src/engine/metadata-modules/mcp-server/tools/mcp-server-tools.module';
 import { ApplicationToolsModule } from 'src/engine/core-modules/application/application-tools/application-tools.module';
 import { SkillToolsModule } from 'src/engine/metadata-modules/skill/tools/skill-tools.module';
+import { TriggerToolsModule } from 'src/engine/metadata-modules/trigger/tools/trigger-tools.module';
 import { AgentToolsModule } from 'src/engine/metadata-modules/ai/ai-agent/tools/agent-tools.module';
 import { InboxToolsModule } from 'src/engine/metadata-modules/ai/ai-chat/tools/inbox-tools.module';
 import { ApplicationTranslationCatalogModule } from 'src/engine/metadata-modules/application-translation-catalog/application-translation-catalog.module';
@@ -66,6 +67,7 @@ import { ToolRegistryService } from './services/tool-registry.service';
     WorkspaceMemberToolsModule,
     RelatedRecordPathToolsModule,
     AgentToolsModule,
+    TriggerToolsModule,
     McpServerToolsModule,
     ApplicationToolsModule,
     SkillToolsModule,

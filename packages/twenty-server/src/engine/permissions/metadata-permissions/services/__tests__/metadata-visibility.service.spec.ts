@@ -1,3 +1,7 @@
+import {
+  ItemPermissionFlag,
+  TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+} from 'twenty-shared/constants';
 import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
@@ -10,6 +14,7 @@ import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/
 const WORKSPACE_ID = 'workspace-1';
 const OWNER_USER_WORKSPACE_ID = 'owner-user-workspace';
 const RECIPIENT_USER_WORKSPACE_ID = 'recipient-user-workspace';
+const RECIPIENT_ROLE_ID = 'recipient-role';
 
 const PRIVATE_WORKFLOW = {
   universalIdentifier: 'private-workflow',
@@ -38,23 +43,17 @@ const buildService = ({
     featureFlagsMap: {
       [FeatureFlagKey.IS_METADATA_SHARING_ENABLED]: isMetadataSharingEnabled,
     },
-    flatMetadataShareMaps: {
-      byId: {
-        'share-1': {
-          id: 'share-1',
-          metadataName: 'workflow',
-          metadataId: 'private-workflow-id',
-          metadataUniversalIdentifier: PRIVATE_WORKFLOW.universalIdentifier,
-          sharedWithUserWorkspaceId: RECIPIENT_USER_WORKSPACE_ID,
-          sharedWithRoleId: null,
-        },
+    sharedItemUniversalIdentifiersByRoleId: {
+      [RECIPIENT_ROLE_ID]: {
+        [TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[
+          ItemPermissionFlag.WORKFLOW_READ
+        ]]: [PRIVATE_WORKFLOW.universalIdentifier],
       },
-      idsBySharedWithUserWorkspaceId: {
-        [RECIPIENT_USER_WORKSPACE_ID]: ['share-1'],
-      },
-      idsBySharedWithRoleId: {},
     },
-    roleIdsByTarget: createEmptyRoleIdsByTarget(),
+    roleIdsByTarget: {
+      ...createEmptyRoleIdsByTarget(),
+      userWorkspaceId: { [RECIPIENT_USER_WORKSPACE_ID]: [RECIPIENT_ROLE_ID] },
+    },
     flatViewMaps: {
       byUniversalIdentifier: {
         'public-view': {

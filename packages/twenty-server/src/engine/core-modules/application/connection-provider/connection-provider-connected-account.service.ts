@@ -6,14 +6,20 @@ import { ConnectedAccountProvider } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { IsNull, Not, Repository } from 'typeorm';
 
+import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { AppConnectionAccessService } from 'src/engine/core-modules/application/connection-provider/app-connection-access.service';
 import { ConnectionProviderExceptionCode } from 'src/engine/core-modules/application/connection-provider/connection-provider-exception-code.enum';
 import { type ConnectionProviderEntity } from 'src/engine/core-modules/application/connection-provider/connection-provider.entity';
 import { ConnectionProviderException } from 'src/engine/core-modules/application/connection-provider/connection-provider.exception';
 import { type TokenExchangeResponse } from 'src/engine/core-modules/application/connection-provider/types/token-exchange-response.type';
 import { extractEmailFromIdTokenClaims } from 'src/engine/core-modules/application/connection-provider/utils/extract-email-from-id-token-claims.util';
+import {
+  AuthException,
+  AuthExceptionCode,
+} from 'src/engine/core-modules/auth/auth.exception';
 import { BillingSubscriptionUpdateService } from 'src/engine/core-modules/billing/services/billing-subscription-update.service';
 import { type PlaintextString } from 'src/engine/core-modules/secret-encryption/branded-strings/plaintext-string.type';
+import { assertUserWorkspaceIsNotSuspendedOrThrow } from 'src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import {
   ConnectedAccountEntity,
@@ -45,6 +51,7 @@ export class ConnectionProviderConnectedAccountService {
     private readonly userRepository: Repository<UserEntity>,
     private readonly workspaceEventEmitter: WorkspaceEventEmitter,
     private readonly billingSubscriptionUpdateService: BillingSubscriptionUpdateService,
+    private readonly coreEntityCacheService: CoreEntityCacheService,
   ) {}
 
   async assertCallerCanConnectOrThrow({
@@ -60,6 +67,20 @@ export class ConnectionProviderConnectedAccountService {
     scope: ConnectedAccountScope;
     reconnectingConnectedAccountId: string | null;
   }): Promise<ConnectedAccountEntity | null> {
+    const userWorkspace = await this.coreEntityCacheService.get(
+      'userWorkspaceEntity',
+      userWorkspaceId,
+    );
+
+    if (!isDefined(userWorkspace)) {
+      throw new AuthException(
+        'User workspace not found',
+        AuthExceptionCode.USER_WORKSPACE_NOT_FOUND,
+      );
+    }
+
+    assertUserWorkspaceIsNotSuspendedOrThrow({ userWorkspace });
+
     const reconnectTarget = await this.findReconnectTargetUsableByCallerOrThrow(
       {
         connectionProviderId,

@@ -1,0 +1,1 @@
+export const MAX_TRIGGERS_PER_TARGET = 20;

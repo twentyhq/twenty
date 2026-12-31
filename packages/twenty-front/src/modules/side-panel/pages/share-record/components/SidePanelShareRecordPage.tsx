@@ -1,10 +1,13 @@
+import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
 
 import { useObjectMetadataItemById } from '@/object-metadata/hooks/useObjectMetadataItemById';
 import { getLinkToShowPage } from '@/object-metadata/utils/getLinkToShowPage';
 import { RecordSharingPermissionsEffect } from '@/object-record/record-sharing/components/RecordSharingPermissionsEffect';
 import { RecordSharingRefreshEffect } from '@/object-record/record-sharing/components/RecordSharingRefreshEffect';
+import { RECORD_SHARE_ACCESS_LEVELS } from '@/object-record/record-sharing/constants/RecordShareAccessLevels';
 import { useRecordSharing } from '@/object-record/record-sharing/hooks/useRecordSharing';
+import { getRecordSharingReadOnlyDescription } from '@/object-record/record-sharing/utils/getRecordSharingReadOnlyDescription';
 import { SidePanelShareRecordContent } from '@/side-panel/pages/share-record/components/SidePanelShareRecordContent';
 import { shareRecordTargetComponentState } from '@/side-panel/pages/share-record/states/shareRecordTargetComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
@@ -15,10 +18,18 @@ const SidePanelShareRecordPageContent = ({
 }: {
   target: RecordTargetInput;
 }) => {
+  const { t } = useLingui();
   const { objectMetadataItem } = useObjectMetadataItemById({
     objectId: target.objectMetadataId,
   });
   const sharingState = useRecordSharing({ recordTarget: target });
+  const { labelPlural } = objectMetadataItem;
+  const readOnlyDescription = isDefined(sharingState.sharing)
+    ? getRecordSharingReadOnlyDescription({
+        sharing: sharingState.sharing,
+        objectLabelPlural: labelPlural,
+      })
+    : undefined;
 
   return (
     <>
@@ -28,7 +39,12 @@ const SidePanelShareRecordPageContent = ({
       />
       <RecordSharingRefreshEffect refetch={sharingState.refetch} />
       <SidePanelShareRecordContent
-        objectLabelPlural={objectMetadataItem.labelPlural}
+        objectLabelPlural={labelPlural}
+        description={t`People you add get this record even if their role can't access ${labelPlural}. Field permissions still apply.`}
+        readOnlyDescription={
+          isDefined(readOnlyDescription) ? t(readOnlyDescription) : undefined
+        }
+        accessLevels={RECORD_SHARE_ACCESS_LEVELS}
         recordUrl={
           new URL(
             getLinkToShowPage(objectMetadataItem.nameSingular, {

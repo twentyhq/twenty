@@ -45,6 +45,8 @@ export const fromCreateRolePermissionFlagInputToFlatRolePermissionFlagToCreate =
       scope: 'ALL_ITEMS',
       workflowUniversalIdentifier: null,
       inboxChannelUniversalIdentifier: null,
+      agentUniversalIdentifier: null,
+      viewUniversalIdentifier: null,
       createdAt: now,
       updatedAt: now,
     };

@@ -41,6 +41,7 @@ import { isAppFacingServerRouteError } from 'src/engine/core-modules/server-rout
 import { isUuidShaped } from 'src/engine/core-modules/server-route-trigger/utils/is-uuid-shaped.util';
 import { parseResolverDispatchResultOrThrow } from 'src/engine/core-modules/server-route-trigger/utils/parse-resolver-dispatch-result-or-throw.util';
 import { SERVER_ROUTE_FORWARDABLE_CREDENTIAL_HEADER_NAME } from 'src/engine/metadata-modules/logic-function/constants/server-route-forwardable-credential-header-name.constant';
+import { TriggerEntity } from 'src/engine/metadata-modules/trigger/entities/trigger.entity';
 import { LogicFunctionEntity } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
   LogicFunctionException,
@@ -70,6 +71,10 @@ export class ServerRouteTriggerService {
   constructor(
     @InjectWorkspaceScopedRepository(LogicFunctionEntity)
     private readonly logicFunctionRepository: WorkspaceScopedRepository<LogicFunctionEntity>,
+    @InjectWorkspaceScopedRepository(TriggerEntity)
+    private readonly triggerRepository: WorkspaceScopedRepository<
+      TriggerEntity<'ROUTE'>
+    >,
     @InjectWorkspaceScopedRepository(ApplicationEntity)
     private readonly applicationRepository: WorkspaceScopedRepository<ApplicationEntity>,
     private readonly logicFunctionExecutorService: LogicFunctionExecutorService,
@@ -122,7 +127,14 @@ export class ServerRouteTriggerService {
         );
       }
 
-      if (resolver.httpRouteTriggerSettings?.isAuthRequired === true) {
+      const resolverRouteTriggers = await this.triggerRepository.find(
+        resolver.workspaceId,
+        { where: { type: 'ROUTE', logicFunctionId: resolver.id } },
+      );
+
+      if (
+        resolverRouteTriggers.some(({ settings }) => settings.isAuthRequired)
+      ) {
         throw new ServerRouteTriggerException(
           `Server resolver function ${resolverLogicFunctionIdentifier} requires authentication and cannot be dispatched through the public server route`,
           ServerRouteTriggerExceptionCode.RESOLVER_REQUIRES_AUTHENTICATION,

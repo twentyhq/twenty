@@ -197,30 +197,39 @@ const findLimitRoleIds = ({
   limit: Exclude<AccessLimit, { type: 'scope' }>;
   roleMaps: PermissionsPrincipalsRoleMaps;
 }): (string | undefined)[] => {
-  if (limit.type === 'agent') {
-    return [roleMaps.roleIdsByTarget.agentId[limit.agentId]?.[0]];
+  const { roleIdsByTarget } = roleMaps;
+
+  switch (limit.type) {
+    case 'agent':
+      return [roleIdsByTarget.agentId[limit.agentId]?.[0]];
+    case 'apiKey':
+      return [roleIdsByTarget.apiKeyId[limit.apiKeyId]?.[0]];
+    case 'workflow':
+      return [roleIdsByTarget.workflowId[limit.workflowId]?.[0]];
+    case 'application': {
+      const flatApplication = findActiveFlatApplication({
+        applicationId: limit.applicationId,
+        roleMaps,
+      });
+
+      if (!isDefined(flatApplication)) {
+        return [undefined];
+      }
+
+      const applicationRoleId = findApplicationRoleId({
+        flatApplication,
+        roleMaps,
+      });
+
+      return [
+        ...(!isDefined(applicationRoleId) &&
+        isOAuthOnlyApplication(flatApplication)
+          ? []
+          : [applicationRoleId]),
+        ...findRequestedLimitingRoleIds(flatApplication),
+      ];
+    }
   }
-
-  const flatApplication = findActiveFlatApplication({
-    applicationId: limit.applicationId,
-    roleMaps,
-  });
-
-  if (!isDefined(flatApplication)) {
-    return [undefined];
-  }
-
-  const applicationRoleId = findApplicationRoleId({
-    flatApplication,
-    roleMaps,
-  });
-
-  return [
-    ...(!isDefined(applicationRoleId) && isOAuthOnlyApplication(flatApplication)
-      ? []
-      : [applicationRoleId]),
-    ...findRequestedLimitingRoleIds(flatApplication),
-  ];
 };
 
 type PermissionsIdentities = {

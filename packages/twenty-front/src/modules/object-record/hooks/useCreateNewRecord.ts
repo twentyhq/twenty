@@ -163,7 +163,6 @@ export const useCreateNewRecord = ({
       openRecordShowPage({
         objectNameSingular: objectMetadataItem.nameSingular,
         recordId,
-        openRecordIn,
         onDestinationPageInitialization:
           buildRecordShowParentViewInitialization({
             store,

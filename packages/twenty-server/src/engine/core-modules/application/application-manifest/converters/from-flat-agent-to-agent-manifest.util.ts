@@ -1,40 +1,8 @@
 import { AUTO_SELECT_WORKSPACE_DEFAULT_MODEL_ID } from 'twenty-shared/ai';
-import {
-  type AgentManifest,
-  type AgentTrigger,
-  type AgentTriggerManifest,
-} from 'twenty-shared/application';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { type AgentManifest } from 'twenty-shared/application';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type UniversalFlatAgent } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-agent.type';
-
-const fromAgentTriggerToAgentTriggerManifest = ({
-  id,
-  isActive,
-  instructions,
-  conversation,
-  ...trigger
-}: AgentTrigger): AgentTriggerManifest => {
-  const options = {
-    universalIdentifier: id,
-    ...(isActive ? {} : { isActive }),
-    ...(isDefined(instructions) ? { instructions } : {}),
-    ...(isDefined(conversation) ? { conversation } : {}),
-  };
-
-  if (trigger.type !== 'APP_EVENT') {
-    return { ...options, ...trigger };
-  }
-
-  return {
-    ...options,
-    type: 'EVENT',
-    settings: {
-      on: 'appEvent',
-      eventUniversalIdentifier: trigger.settings.eventUniversalIdentifier,
-    },
-  };
-};
 
 export const fromFlatAgentToAgentManifest = ({
   flatAgent,
@@ -55,7 +23,6 @@ export const fromFlatAgentToAgentManifest = ({
     | 'responseFormat'
     | 'modelConfiguration'
     | 'isSystem'
-    | 'triggers'
   >;
   roleUniversalIdentifier?: string;
 }): AgentManifest => ({
@@ -87,11 +54,4 @@ export const fromFlatAgentToAgentManifest = ({
     : {}),
   ...(flatAgent.isSystem ? { isSystem: true } : {}),
   ...(isDefined(roleUniversalIdentifier) ? { roleUniversalIdentifier } : {}),
-  ...(isNonEmptyArray(flatAgent.triggers)
-    ? {
-        triggers: flatAgent.triggers.map(
-          fromAgentTriggerToAgentTriggerManifest,
-        ),
-      }
-    : {}),
 });

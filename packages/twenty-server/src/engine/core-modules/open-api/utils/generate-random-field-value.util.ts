@@ -101,7 +101,8 @@ export const generateRandomFieldValue = ({
       };
     }
 
-    case FieldMetadataType.AVATAR: {
+    case FieldMetadataType.AVATAR:
+    case FieldMetadataType.ICON: {
       return {
         iconName: 'IconStar',
         iconColor: 'blue',

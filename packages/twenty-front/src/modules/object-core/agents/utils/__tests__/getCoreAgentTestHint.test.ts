@@ -1,15 +1,16 @@
-import { type AgentTrigger } from 'twenty-shared/application';
-
 import { getCoreAgentTestHint } from '@/object-core/agents/utils/getCoreAgentTestHint';
+import { type Trigger } from '@/triggers/types/Trigger';
+import { buildDefaultCronTriggerSettings } from '@/triggers/utils/buildDefaultCronTriggerSettings';
+import { buildDefaultRecordEventTriggerSettings } from '@/triggers/utils/buildDefaultRecordEventTriggerSettings';
 
-const TRIGGER_ID = '6f1b5a3e-3c3f-4f4a-9a43-0a7f5d6c2b11';
+const PERSON_OBJECT_METADATA_ID = '6f1b5a3e-3c3f-4f4a-9a43-0a7f5d6c2b11';
 
-const getHint = (triggers: AgentTrigger[]) =>
+const getHint = (triggers: Pick<Trigger, 'isActive' | 'settings'>[]) =>
   getCoreAgentTestHint({
     triggers,
     getTriggerDetails: () => 'People',
-    getObjectLabelSingular: (objectNameSingular) =>
-      objectNameSingular === 'person' ? 'Person' : undefined,
+    getObjectLabelSingular: (objectMetadataId) =>
+      objectMetadataId === PERSON_OBJECT_METADATA_ID ? 'Person' : undefined,
   });
 
 describe('getCoreAgentTestHint', () => {
@@ -18,11 +19,8 @@ describe('getCoreAgentTestHint', () => {
     expect(
       getHint([
         {
-          id: TRIGGER_ID,
-          type: 'CRON',
           isActive: false,
-          instructions: 'Send the weekly digest',
-          settings: { pattern: '0 9 * * 1' },
+          settings: buildDefaultCronTriggerSettings('0 9 * * 1'),
         },
       ]),
     ).toBeUndefined();
@@ -32,11 +30,8 @@ describe('getCoreAgentTestHint', () => {
     expect(
       getHint([
         {
-          id: TRIGGER_ID,
-          type: 'CRON',
           isActive: true,
-          instructions: 'Send the weekly digest',
-          settings: { pattern: '0 9 * * 1' },
+          settings: buildDefaultCronTriggerSettings('0 9 * * 1'),
         },
       ])?.placeholder,
     ).toBe('Do your scheduled task now');
@@ -45,15 +40,29 @@ describe('getCoreAgentTestHint', () => {
   it('asks for a record of the trigger object on a record trigger', () => {
     const hint = getHint([
       {
-        id: TRIGGER_ID,
-        type: 'DATABASE_EVENT',
         isActive: true,
-        instructions: 'Qualify the lead',
-        settings: { eventName: 'person.created' },
+        settings: buildDefaultRecordEventTriggerSettings({
+          objectMetadataId: PERSON_OBJECT_METADATA_ID,
+          action: 'created',
+        }),
       },
     ]);
 
     expect(hint?.placeholder).toBe('Describe a person and what changed on it');
     expect(hint?.description).toContain('for People, with that record');
+  });
+
+  it('gives no hint for an object the user cannot see', () => {
+    expect(
+      getHint([
+        {
+          isActive: true,
+          settings: buildDefaultRecordEventTriggerSettings({
+            objectMetadataId: 'another-object',
+            action: 'created',
+          }),
+        },
+      ]),
+    ).toBeUndefined();
   });
 });

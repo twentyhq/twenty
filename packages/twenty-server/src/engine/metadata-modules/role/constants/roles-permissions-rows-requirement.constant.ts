@@ -6,7 +6,10 @@ import { type WorkspaceCacheRowsRequirement } from 'src/engine/workspace-cache/t
 export const ROLES_PERMISSIONS_ROWS_REQUIREMENT = {
   role: true,
   objectPermission: { columns: true, groupBy: ['roleId'] },
-  rolePermissionFlag: { columns: true, groupBy: ['roleId'] },
+  rolePermissionFlag: {
+    columns: ['id', 'flag', 'permissionFlagId', 'scope'],
+    groupBy: ['roleId'],
+  },
   permissionFlag: true,
   fieldPermission: { columns: true, groupBy: ['roleId'] },
   rowLevelPermissionPredicate: {

@@ -153,25 +153,37 @@ Per rimuovere un override, espandilo nella tabella **Overrides** e fai clic sull
 
 Quando finito, clicca su **Salva** nella pagina dei ruoli.
 
+### Autorizzazioni per workflow, agenti, funzioni, webhook e viste {#workflow-agent-function-webhook-and-view-permissions}
+
+Nella sezione **Twenty** della scheda **Autorizzazioni**, le righe **Workflow**, **Agenti**, **Funzioni**, **Webhook** e **Viste** dispongono ciascuna di un menu delle azioni, come gli oggetti:
+
+* **Workflow**: **Visualizza**, **Esegui**, **Modifica**, **Crea**, **Crea privato** ed **Elimina**
+* **Agenti**: **Visualizza**, **Esegui**, **Modifica**, **Crea**, **Crea privato** ed **Elimina**
+* **Funzioni**: **Visualizza**, **Esegui**, **Modifica**, **Crea** ed **Elimina**
+* **Webhook**: **Visualizza**, **Modifica**, **Crea** ed **Elimina**
+* **Viste**: **Modifica**, **Crea** ed **Elimina**
+
+L'attivazione di qualsiasi azione attiva anche **Visualizza**, mentre la disattivazione di **Visualizza** disattiva le altre azioni. Ad esempio, un ruolo con solo **Visualizza** ed **Esegui** sui **Workflow** può aprire i workflow e testarli, ma non può crearli, modificarli o eliminarli.
+
+Le azioni degli agenti incluse in **Chiedi all'IA** o **IA** (nelle righe **Azioni** e **Pagine delle impostazioni**) sono selezionate e bloccate finché tali autorizzazioni sono attive. Lo stesso vale per le azioni webhook quando **Sviluppatori** (nella riga **Pagine delle impostazioni**) è attivo.
+
+Per creare o modificare webhook, un ruolo necessita anche di **Ruoli** nella riga **Pagine delle impostazioni**, poiché ogni webhook è associato a un ruolo.
+
 ### Permessi delle Impostazioni dello Spazio di lavoro {#workspace-settings-permissions}
 
-Controlla l'accesso alle impostazioni di workspace nella sezione **Layout** in due modi:
+Controlla l'accesso alle impostazioni dello spazio di lavoro nella riga **Pagine delle impostazioni** della sezione **Twenty**, in due modi:
 
-* Attiva/disattiva **Layout All Access** per concedere l'accesso completo
-* Oppure abilita permessi specifici: **Sviluppatori**, **Workspace**, **Users**, **Ruoli**, **Data Model**, **Security**, **Workflows**, **SSO Bypass**, **Impersona**, **Workspace Apps**, **Layouts**, **Billing** e **AI**
+* Seleziona **Tutte le pagine delle impostazioni** per concedere accesso completo
+* Oppure seleziona pagine specifiche, come **Sviluppatori**, **Spazio di lavoro**, **Utenti**, **Ruoli**, **Modello dati**, **Sicurezza**, **Bypass SSO**, **Impersona**, **App dello spazio di lavoro**, **Layout**, **Fatturazione** e **IA**
 
-L'autorizzazione **Sviluppatori** (gestione di chiavi API, webhook e app) determina se un membro vede **Impostazioni → Sviluppatori**. Il ruolo predefinito **Membro** non la include.
-
-<Note>
-**Limitazione attuale**: Per attivare manualmente i workflow è attualmente richiesto l'accesso alla gestione dei workflow. Questo comportamento potrebbe cambiare nelle versioni future.
-</Note>
+L'autorizzazione **Sviluppatori** (gestire chiavi API, webhook e app) controlla se un membro visualizza **Impostazioni → Sviluppatori** e include ogni azione webhook. Il ruolo predefinito **Membro** non la include. Per concedere l'accesso solo ai webhook, utilizza la riga **Webhook**.
 
 ### Permessi per Azioni dello Spazio di lavoro {#workspace-action-permissions}
 
-Controlla l'accesso alle azioni generali dello spazio di lavoro nella sezione **Logic**:
+Controlla l'accesso alle azioni generali dello spazio di lavoro nella riga **Azioni** della sezione **Twenty**:
 
-* Attiva/Disattiva **Accesso a Logica** per concedere permessi completi
-* Oppure abilita azioni individuali come **Chiedi AI**, **Carica file**, **Scarica file**, **Invia email**, **Crea evento calendario**, **Interprete di codice**, **Importa CSV**, **Esporta CSV**, **App utente**, **Modifica profilo** e **Gestisci viste**
+* Seleziona **Tutte le azioni** per concedere autorizzazioni complete
+* Oppure seleziona singole azioni come **Chiedi all'IA**, **Carica file**, **Scarica file**, **Invia email**, **Crea evento del calendario**, **Interprete di codice**, **Importa CSV**, **Esporta CSV**, **App utente** e **Modifica profilo**
 
 ## Assegna ruoli alle chiavi API e agli agenti AI {#assign-roles-to-api-keys-and-ai-agents}
 

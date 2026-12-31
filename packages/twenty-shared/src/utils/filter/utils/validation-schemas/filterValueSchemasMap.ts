@@ -133,6 +133,7 @@ export const FILTER_VALUE_SCHEMAS_MAP = {
     [ViewFilterOperand.VECTOR_SEARCH]: nonEmptyStringFilterValueSchema,
   },
   AVATAR: {},
+  ICON: {},
 } as const satisfies FilterValueSchemasMap;
 
 export const COMPOSITE_SUB_FIELD_VALUE_SCHEMAS = {

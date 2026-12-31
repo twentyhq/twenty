@@ -1,3 +1,4 @@
+import { contextStoreCurrentPageTypeComponentState } from '@/context-store/states/contextStoreCurrentPageTypeComponentState';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
@@ -7,17 +8,21 @@ import { useRecordIndexContextOrThrow } from '@/object-record/record-index/conte
 import { useOpenRecordShowPage } from '@/object-record/record-index/hooks/useOpenRecordShowPage';
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { buildRecordShowParentView } from '@/object-record/record-index/utils/buildRecordShowParentView';
+import { shouldOpenIndexViewRecordInSidePanel } from '@/object-record/record-index/utils/shouldOpenIndexViewRecordInSidePanel';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
+import { SidePanelPages } from 'twenty-shared/types';
 
 export const useOpenRecordFromIndexView = () => {
   const { recordIndexId, objectNameSingular, objectMetadataItem } =
     useRecordIndexContextOrThrow();
   const currentViewIdState = useAtomComponentStateCallbackState(
     contextStoreCurrentViewIdComponentState,
+  );
+  const currentPageTypeState = useAtomComponentStateCallbackState(
+    contextStoreCurrentPageTypeComponentState,
   );
 
   const { openRecordShowPage } = useOpenRecordShowPage();
@@ -31,7 +36,13 @@ export const useOpenRecordFromIndexView = () => {
   const store = useStore();
 
   const openRecordFromIndexView = useCallback(
-    ({ recordId }: { recordId: string }) => {
+    ({
+      recordId,
+      shouldOpenBesideCurrentPage = false,
+    }: {
+      recordId: string;
+      shouldOpenBesideCurrentPage?: boolean;
+    }) => {
       const parentView = buildRecordShowParentView({
         store,
         recordIndexId,
@@ -56,7 +67,13 @@ export const useOpenRecordFromIndexView = () => {
         return;
       }
 
-      if (openRecordIn === OpenRecordIn.SIDE_PANEL) {
+      if (
+        shouldOpenIndexViewRecordInSidePanel({
+          openRecordIn,
+          shouldOpenBesideCurrentPage,
+          pageType: store.get(currentPageTypeState),
+        })
+      ) {
         openRecordInSidePanel({
           recordId,
           objectNameSingular,
@@ -77,11 +94,12 @@ export const useOpenRecordFromIndexView = () => {
       openRecordShowPage({
         objectNameSingular,
         recordId,
-        openRecordIn,
+        shouldOpenBesideCurrentPage,
         onDestinationPageInitialization: setParentViewOn,
       });
     },
     [
+      currentPageTypeState,
       currentViewIdState,
       objectMetadataItem,
       recordIndexId,

@@ -1,9 +1,11 @@
 import { t } from '@lingui/core/macro';
 
-import { type CoreAgentDraft } from '@/object-core/agents/types/CoreAgentDraft';
-import { coreAgentFormSchema } from '@/object-core/agents/validation-schemas/coreAgentFormSchema';
+import {
+  type CoreAgentFormValues,
+  coreAgentFormSchema,
+} from '@/object-core/agents/validation-schemas/coreAgentFormSchema';
 
-export const getCoreAgentDraftError = (draft: CoreAgentDraft) => {
+export const getCoreAgentDraftError = (draft: CoreAgentFormValues) => {
   const validation = coreAgentFormSchema.safeParse(draft);
 
   if (validation.success) {

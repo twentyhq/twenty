@@ -14,7 +14,6 @@ type FlatLogicFunctionToTarget = NonNullable<
 
 const LOGIC_FUNCTION: FlatLogicFunctionToTarget = {
   id: 'logic-function-id',
-  universalIdentifier: 'logic-function-universal-identifier',
   retryLimit: 5,
   deletedAt: null,
 };
@@ -22,7 +21,6 @@ const LOGIC_FUNCTION: FlatLogicFunctionToTarget = {
 const TARGET = {
   type: 'LOGIC_FUNCTION',
   logicFunctionId: 'logic-function-id',
-  logicFunctionUniversalIdentifier: 'logic-function-universal-identifier',
   retryLimit: 5,
 };
 
@@ -57,7 +55,7 @@ const findTriggers = ({
     },
     flatLogicFunctionMaps: {
       byUniversalIdentifier: {
-        [logicFunction.universalIdentifier]: logicFunction,
+        'logic-function-universal-identifier': logicFunction,
       },
     },
   });

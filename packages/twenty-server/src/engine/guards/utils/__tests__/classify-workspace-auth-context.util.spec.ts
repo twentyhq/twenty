@@ -89,6 +89,37 @@ const CASES: [string, object, AuthPrincipalVariant | undefined][] = [
     { kind: 'apiKey' },
   ],
   [
+    'an API key running an agent as the application of that agent, without a user',
+    {
+      type: 'apiKey',
+      workspace,
+      apiKey: { id: 'api-key-id' },
+      application: installedApplication,
+      agentId: 'agent-id',
+    },
+    { kind: 'application', variant: 'withoutUser', withAgent: true },
+  ],
+  [
+    'an API key in an AI run without a stored agent as the application of the run',
+    {
+      type: 'apiKey',
+      workspace,
+      apiKey: { id: 'api-key-id' },
+      application: installedApplication,
+    },
+    { kind: 'application', variant: 'withoutUser', withAgent: false },
+  ],
+  [
+    'an API key bound to an agent but to no application as nothing',
+    {
+      type: 'apiKey',
+      workspace,
+      apiKey: { id: 'api-key-id' },
+      agentId: 'agent-id',
+    },
+    undefined,
+  ],
+  [
     'an installed application on its own as that application without a user',
     { type: 'application', workspace, application: installedApplication },
     { kind: 'application', variant: 'withoutUser', withAgent: false },

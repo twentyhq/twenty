@@ -31,6 +31,7 @@ import { BillingApplicationSyncService } from 'src/engine/core-modules/billing/s
 import { BillingPriceService } from 'src/engine/core-modules/billing/services/billing-price.service';
 import { BillingProductService } from 'src/engine/core-modules/billing/services/billing-product.service';
 import { BillingSeatService } from 'src/engine/core-modules/billing/services/billing-seat.service';
+import { BillingSuspendedSeatPriceService } from 'src/engine/core-modules/billing/services/billing-suspended-seat-price.service';
 import { BillingSubscriptionService } from 'src/engine/core-modules/billing/services/billing-subscription.service';
 import { StripeInvoiceService } from 'src/engine/core-modules/billing/stripe/services/stripe-invoice.service';
 import { StripeSubscriptionScheduleService } from 'src/engine/core-modules/billing/stripe/services/stripe-subscription-schedule.service';
@@ -49,7 +50,9 @@ import { isSellableCatalogPrice } from 'src/engine/core-modules/billing/utils/is
 import { isSendInvoiceSubscription } from 'src/engine/core-modules/billing/utils/is-send-invoice-subscription.util';
 import { isSubscriptionQuantityIncrease } from 'src/engine/core-modules/billing/utils/is-subscription-quantity-increase.util';
 import { findIncreasedApplicationPriceIds } from 'src/engine/core-modules/billing/utils/find-increased-application-price-ids.util';
-import { getBaseProductSubscriptionItemOrThrow } from 'src/engine/core-modules/billing/utils/get-base-product-subscription-item-or-throw.util';
+import { getSubscriptionPlanProductOrThrow } from 'src/engine/core-modules/billing/utils/get-subscription-plan-product-or-throw.util';
+import { getFullSeatItemOrThrow } from 'src/engine/core-modules/billing/utils/get-full-seat-item-or-throw.util';
+import { getSeatProductKey } from 'src/engine/core-modules/billing/utils/get-seat-product-key.util';
 import { getBillingPlanConfig } from 'src/engine/core-modules/billing/utils/get-billing-plan-config.util';
 import { getPlanSwitchOrThrow } from 'src/engine/core-modules/billing/utils/get-plan-switch-or-throw.util';
 import { getCurrentResourceCreditSubscriptionItemOrThrow } from 'src/engine/core-modules/billing/utils/get-resource-credit-subscription-item-or-throw.util';
@@ -57,8 +60,12 @@ import { normalizePriceRef } from 'src/engine/core-modules/billing/utils/normali
 import { buildSchedulePhasesUpdate } from 'src/engine/core-modules/billing/utils/build-schedule-phases-update.util';
 import { buildSubscriptionItemsUpdate } from 'src/engine/core-modules/billing/utils/build-subscription-items-update.util';
 import { isSamePhaseSignature } from 'src/engine/core-modules/billing/utils/is-same-phase-signature.util';
+import { updateFullSeatQuantity } from 'src/engine/core-modules/billing/utils/update-full-seat-quantity.util';
 import { toPhaseUpdateParams } from 'src/engine/core-modules/billing/utils/to-phase-update-params.util';
-import { type SubscriptionStripePrices } from 'src/engine/core-modules/billing/types/subscription-stripe-prices.type';
+import {
+  type SeatSubscriptionItem,
+  type SubscriptionStripePrices,
+} from 'src/engine/core-modules/billing/types/subscription-stripe-prices.type';
 import { type AdditionalConnectedAccount } from 'src/engine/core-modules/billing/types/additional-connected-account.type';
 import { type TargetApplicationProduct } from 'src/engine/core-modules/billing/types/target-application-product.type';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
@@ -76,6 +83,7 @@ export class BillingSubscriptionUpdateService {
     private readonly stripeSubscriptionService: StripeSubscriptionService,
     private readonly stripeInvoiceService: StripeInvoiceService,
     private readonly billingPriceService: BillingPriceService,
+    private readonly billingSuspendedSeatPriceService: BillingSuspendedSeatPriceService,
     private readonly billingProductService: BillingProductService,
     @InjectRepository(BillingPriceEntity)
     private readonly billingPriceRepository: Repository<BillingPriceEntity>,
@@ -106,8 +114,7 @@ export class BillingSubscriptionUpdateService {
       });
 
     const currentPlanKey =
-      getBaseProductSubscriptionItemOrThrow(billingSubscription).billingProduct
-        ?.metadata.planKey;
+      getSubscriptionPlanProductOrThrow(billingSubscription).metadata.planKey;
 
     if (
       !isResourceCreditPriceForSubscription({
@@ -170,8 +177,7 @@ export class BillingSubscriptionUpdateService {
       );
 
     const currentPlan =
-      getBaseProductSubscriptionItemOrThrow(billingSubscription).billingProduct
-        ?.metadata.planKey;
+      getSubscriptionPlanProductOrThrow(billingSubscription).metadata.planKey;
 
     assertIsDefinedOrThrow(currentPlan);
 
@@ -219,8 +225,7 @@ export class BillingSubscriptionUpdateService {
       );
 
     const currentPlanKey =
-      getBaseProductSubscriptionItemOrThrow(billingSubscription).billingProduct
-        ?.metadata.planKey;
+      getSubscriptionPlanProductOrThrow(billingSubscription).metadata.planKey;
 
     assertIsDefinedOrThrow(currentPlanKey);
 
@@ -469,7 +474,7 @@ export class BillingSubscriptionUpdateService {
     const seats = await this.computeTargetSeats({
       workspaceId,
       subscriptionUpdate,
-      currentSeats: currentPrices.seats,
+      currentSeats: getFullSeatItemOrThrow(currentPrices.seatItems).quantity,
     });
 
     const targetApplicationProducts =
@@ -503,7 +508,7 @@ export class BillingSubscriptionUpdateService {
 
     const toUpdateCurrentPrices = await this.computeTargetSubscriptionPrices({
       subscriptionUpdate,
-      prices: { ...currentPrices, seats },
+      prices: this.computeSubscriptionPricesUpdateBySeats(seats, currentPrices),
       targetApplicationProducts: updateApplicationProducts,
       workspaceMemberCount,
     });
@@ -729,13 +734,23 @@ export class BillingSubscriptionUpdateService {
       return quantity;
     };
 
-    const basePlanPrice = phaseItemPrices.find(
-      (price) =>
-        price.billingProduct?.metadata?.productKey ===
-        BillingProductKey.BASE_PRODUCT,
-    );
+    const seatItems = phaseItemPrices.flatMap(
+      ({ stripePriceId, billingProduct }) => {
+        const productKey = getSeatProductKey(
+          billingProduct?.metadata?.productKey,
+        );
 
-    assertIsDefinedOrThrow(basePlanPrice);
+        return isDefined(productKey)
+          ? [
+              {
+                productKey,
+                stripePriceId,
+                quantity: getItemQuantityOrThrow(stripePriceId),
+              },
+            ]
+          : [];
+      },
+    );
 
     const resourceCreditPrice = phaseItemPrices.find(
       (price) =>
@@ -745,15 +760,8 @@ export class BillingSubscriptionUpdateService {
 
     assertIsDefinedOrThrow(resourceCreditPrice);
 
-    const suspendedSeatPrice = phaseItemPrices.find(
-      (price) =>
-        price.billingProduct?.metadata?.productKey ===
-        BillingProductKey.SUSPENDED_SEAT,
-    );
-
     return {
-      baseProductPriceId: basePlanPrice.stripePriceId,
-      seats: getItemQuantityOrThrow(basePlanPrice.stripePriceId),
+      seatItems,
       resourceCreditPriceId: resourceCreditPrice.stripePriceId,
       applicationItems: phaseItemPrices
         .filter(
@@ -766,12 +774,6 @@ export class BillingSubscriptionUpdateService {
           stripePriceId,
           quantity: getItemQuantityOrThrow(stripePriceId),
         })),
-      suspendedSeatItem: isDefined(suspendedSeatPrice)
-        ? {
-            stripePriceId: suspendedSeatPrice.stripePriceId,
-            quantity: getItemQuantityOrThrow(suspendedSeatPrice.stripePriceId),
-          }
-        : undefined,
     };
   }
 
@@ -887,8 +889,7 @@ export class BillingSubscriptionUpdateService {
     switch (update.type) {
       case SubscriptionUpdateType.PLAN: {
         const currentPlan =
-          getBaseProductSubscriptionItemOrThrow(subscription).billingProduct
-            ?.metadata.planKey;
+          getSubscriptionPlanProductOrThrow(subscription).metadata.planKey;
 
         const isDowngrade =
           isDefined(currentPlan) &&
@@ -998,7 +999,10 @@ export class BillingSubscriptionUpdateService {
 
     const { interval, billingProduct } =
       await this.billingPriceRepository.findOneOrFail({
-        where: { stripePriceId: toUpdatePrices.baseProductPriceId },
+        where: {
+          stripePriceId: getFullSeatItemOrThrow(toUpdatePrices.seatItems)
+            .stripePriceId,
+        },
         relations: ['billingProduct'],
       });
 
@@ -1012,36 +1016,27 @@ export class BillingSubscriptionUpdateService {
         baseBillingProduct: billingProduct,
         interval,
       }),
-      suspendedSeatItem: await this.computeTargetSuspendedSeatItem({
-        prices,
-        targetBaseProductPriceId: toUpdatePrices.baseProductPriceId,
-      }),
     };
   }
 
-  private async computeTargetSuspendedSeatItem({
-    prices: { baseProductPriceId, suspendedSeatItem },
-    targetBaseProductPriceId,
+  private async moveSeatItemsToFullSeatPrice({
+    seatItems,
+    fullSeatPriceId,
   }: {
-    prices: Pick<
-      SubscriptionStripePrices,
-      'baseProductPriceId' | 'suspendedSeatItem'
-    >;
-    targetBaseProductPriceId: string;
-  }): Promise<SubscriptionStripePrices['suspendedSeatItem']> {
-    if (
-      !isDefined(suspendedSeatItem) ||
-      targetBaseProductPriceId === baseProductPriceId
-    ) {
-      return suspendedSeatItem;
-    }
-
-    const { stripePriceId } =
-      await this.billingPriceService.findSuspendedSeatPriceOrThrow(
-        targetBaseProductPriceId,
-      );
-
-    return { ...suspendedSeatItem, stripePriceId };
+    seatItems: SeatSubscriptionItem[];
+    fullSeatPriceId: string;
+  }): Promise<SeatSubscriptionItem[]> {
+    return await Promise.all(
+      seatItems.map(async (seatItem) => ({
+        ...seatItem,
+        stripePriceId:
+          seatItem.productKey === BillingProductKey.FULL_SEAT
+            ? fullSeatPriceId
+            : await this.billingSuspendedSeatPriceService.getOrCreateSuspendedSeatPriceId(
+                fullSeatPriceId,
+              ),
+      })),
+    );
   }
 
   async computeSubscriptionPricesUpdate(
@@ -1080,7 +1075,10 @@ export class BillingSubscriptionUpdateService {
   ): SubscriptionStripePrices {
     return {
       ...currentPrices,
-      seats: newSeats,
+      seatItems: updateFullSeatQuantity({
+        seatItems: currentPrices.seatItems,
+        quantity: newSeats,
+      }),
     };
   }
 
@@ -1088,14 +1086,17 @@ export class BillingSubscriptionUpdateService {
     newResourceCreditPriceId: string,
     currentPrices: SubscriptionStripePrices,
   ): Promise<SubscriptionStripePrices> {
-    const currentBaseProductPrice =
+    const currentFullSeatPrice =
       await this.billingPriceRepository.findOneOrFail({
-        where: { stripePriceId: currentPrices.baseProductPriceId },
+        where: {
+          stripePriceId: getFullSeatItemOrThrow(currentPrices.seatItems)
+            .stripePriceId,
+        },
         relations: ['billingProduct'],
       });
-    const currentInterval = currentBaseProductPrice.interval;
+    const currentInterval = currentFullSeatPrice.interval;
     const currentPlanKey =
-      currentBaseProductPrice.billingProduct?.metadata.planKey;
+      currentFullSeatPrice.billingProduct?.metadata.planKey;
 
     assertIsDefinedOrThrow(currentPlanKey);
 
@@ -1138,15 +1139,18 @@ export class BillingSubscriptionUpdateService {
     newPlan: BillingPlanKey,
     currentPrices: SubscriptionStripePrices,
   ): Promise<SubscriptionStripePrices> {
-    const currentBaseProductPrice =
+    const currentFullSeatPrice =
       await this.billingPriceRepository.findOneOrFail({
-        where: { stripePriceId: currentPrices.baseProductPriceId },
+        where: {
+          stripePriceId: getFullSeatItemOrThrow(currentPrices.seatItems)
+            .stripePriceId,
+        },
         relations: ['billingProduct'],
       });
 
-    const currentInterval = currentBaseProductPrice.interval;
+    const currentInterval = currentFullSeatPrice.interval;
     const currentPlanKey =
-      currentBaseProductPrice.billingProduct?.metadata.planKey;
+      currentFullSeatPrice.billingProduct?.metadata.planKey;
 
     assertIsDefinedOrThrow(currentPlanKey);
 
@@ -1160,7 +1164,7 @@ export class BillingSubscriptionUpdateService {
         planKey: newPlan,
       });
 
-    const targetBaseProductPrice = findSellableBaseProductPriceOrThrow(
+    const targetFullSeatPrice = findSellableBaseProductPriceOrThrow(
       billingPricesPerPlanAndIntervalArray,
     );
 
@@ -1185,7 +1189,10 @@ export class BillingSubscriptionUpdateService {
 
     return {
       ...currentPrices,
-      baseProductPriceId: targetBaseProductPrice.stripePriceId,
+      seatItems: await this.moveSeatItemsToFullSeatPrice({
+        seatItems: currentPrices.seatItems,
+        fullSeatPriceId: targetFullSeatPrice.stripePriceId,
+      }),
       resourceCreditPriceId: targetResourceCreditPrice.stripePriceId,
     };
   }
@@ -1194,14 +1201,17 @@ export class BillingSubscriptionUpdateService {
     newInterval: SubscriptionInterval,
     currentPrices: SubscriptionStripePrices,
   ): Promise<SubscriptionStripePrices> {
-    const currentBaseProductPrice =
+    const currentFullSeatPrice =
       await this.billingPriceRepository.findOneOrFail({
-        where: { stripePriceId: currentPrices.baseProductPriceId },
+        where: {
+          stripePriceId: getFullSeatItemOrThrow(currentPrices.seatItems)
+            .stripePriceId,
+        },
         relations: ['billingProduct', 'billingProduct.billingPrices'],
       });
 
-    const currentInterval = currentBaseProductPrice.interval;
-    const currentBillingProduct = currentBaseProductPrice.billingProduct;
+    const currentInterval = currentFullSeatPrice.interval;
+    const currentBillingProduct = currentFullSeatPrice.billingProduct;
 
     assertIsDefinedOrThrow(currentBillingProduct);
 
@@ -1213,7 +1223,7 @@ export class BillingSubscriptionUpdateService {
       return currentPrices;
     }
 
-    const targetBaseProductPrice = findProductPriceForIntervalOrThrow(
+    const targetFullSeatPrice = findProductPriceForIntervalOrThrow(
       currentBillingProduct,
       newInterval,
     );
@@ -1239,7 +1249,10 @@ export class BillingSubscriptionUpdateService {
 
     return {
       ...currentPrices,
-      baseProductPriceId: targetBaseProductPrice.stripePriceId,
+      seatItems: await this.moveSeatItemsToFullSeatPrice({
+        seatItems: currentPrices.seatItems,
+        fullSeatPriceId: targetFullSeatPrice.stripePriceId,
+      }),
       resourceCreditPriceId: targetResourceCreditPrice.stripePriceId,
     };
   }

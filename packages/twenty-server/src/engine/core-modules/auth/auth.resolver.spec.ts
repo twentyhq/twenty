@@ -40,6 +40,8 @@ import { UserService } from 'src/engine/core-modules/user/services/user.service'
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { AuthProviderEnum } from 'src/engine/core-modules/workspace/types/workspace.type';
 import { AccessPolicyService } from 'src/engine/guards/access-policy/access-policy.service';
+import { ItemAccessService } from 'src/engine/permissions/metadata-permissions/services/item-access.service';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 
 import { AuthResolver } from './auth.resolver';
@@ -247,6 +249,8 @@ describe('AuthResolver', () => {
           useValue: {},
         },
         AccessPolicyService,
+        ItemAccessService,
+        { provide: MetadataVisibilityService, useValue: {} },
         {
           provide: FeatureFlagService,
           useValue: {},
@@ -271,7 +275,7 @@ describe('AuthResolver', () => {
           provide: EventLogEmitterService,
           useValue: {
             createContext: jest.fn().mockReturnValue({
-              insertWorkspaceEvent: jest.fn(),
+              emitWorkspaceEvent: jest.fn(),
             }),
           },
         },

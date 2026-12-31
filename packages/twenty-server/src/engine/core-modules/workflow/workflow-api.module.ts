@@ -7,6 +7,7 @@ import { ToolModule } from 'src/engine/core-modules/tool/tool.module';
 import { WorkflowTriggerController } from 'src/engine/core-modules/workflow/controllers/workflow-trigger.controller';
 import { CoreWorkflowResolver } from 'src/engine/core-modules/workflow/resolvers/core-workflow.resolver';
 import { CoreWorkflowConnectionResolver } from 'src/engine/core-modules/workflow/resolvers/core-workflow-connection.resolver';
+import { CoreWorkflowRunIdentityResolver } from 'src/engine/core-modules/workflow/resolvers/core-workflow-run-identity.resolver';
 import { CoreWorkflowRunResolver } from 'src/engine/core-modules/workflow/resolvers/core-workflow-run.resolver';
 import { CoreWorkflowVersionMutationResolver } from 'src/engine/core-modules/workflow/resolvers/core-workflow-version-mutation.resolver';
 import { WorkflowBuilderResolver } from 'src/engine/core-modules/workflow/resolvers/workflow-builder.resolver';
@@ -56,6 +57,7 @@ import { WorkflowTriggerModule } from 'src/modules/workflow/workflow-trigger/wor
     CoreWorkflowResolver,
     CoreWorkflowConnectionResolver,
     CoreWorkflowVersionMutationResolver,
+    CoreWorkflowRunIdentityResolver,
     CoreWorkflowRunResolver,
   ],
 })

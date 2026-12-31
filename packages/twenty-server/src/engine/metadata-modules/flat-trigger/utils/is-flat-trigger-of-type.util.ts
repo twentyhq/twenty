@@ -1,4 +1,7 @@
-import { type TriggerType } from 'twenty-shared/application';
+import {
+  type TriggerSettings,
+  type TriggerType,
+} from 'twenty-shared/application';
 
 import { type UniversalFlatTrigger } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-trigger.type';
 
@@ -8,5 +11,8 @@ export const isFlatTriggerOfType = <
 >(
   flatTrigger: TFlatTrigger,
   type: TTriggerType,
-): flatTrigger is TFlatTrigger & UniversalFlatTrigger<TTriggerType> =>
-  flatTrigger.type === type;
+): flatTrigger is TFlatTrigger &
+  UniversalFlatTrigger<TTriggerType> &
+  (TFlatTrigger extends { settings: unknown }
+    ? { settings: TriggerSettings<TTriggerType> }
+    : unknown) => flatTrigger.type === type;

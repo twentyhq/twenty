@@ -14,7 +14,6 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     "frontComponents": [],
     "inboxChannels": [],
     "indexes": [],
-    "installedApplications": [],
     "logicFunctions": [
       "src/logic-functions/add-numbers.function.ts",
     ],
@@ -70,7 +69,6 @@ The scripts invoke that local build directly, so the SDK binary cannot shadow it
     "frontComponents": [],
     "inboxChannels": [],
     "indexes": [],
-    "installedApplications": [],
     "logicFunctions": [
       {
         "builtHandlerChecksum": "[default-checksum]",
@@ -126,6 +124,7 @@ The scripts invoke that local build directly, so the SDK binary cannot shadow it
   "success": true,
   "warnings": [
     "\`defaultRoleUniversalIdentifier\` on defineApplication() is deprecated. Use defineApplicationRole() in your role file instead.",
+    "Logic function "add-numbers" uses deprecated properties: httpRouteTriggerSettings. Move them to its triggers list, which needs Twenty 2.78 or later. Remove each one you move, or the function runs twice. They keep working and will be removed in a future version.",
     ""twenty-sdk" is listed under "dependencies" in package.json. It is a build-time only tool and should be moved to "devDependencies".",
     ""twenty-client-sdk" is listed under "dependencies" in package.json. It is provided at runtime by Twenty's injected SDK and should be moved to "devDependencies".",
   ],
@@ -157,7 +156,6 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     ],
     "inboxChannels": [],
     "indexes": [],
-    "installedApplications": [],
     "logicFunctions": [
       "my.function.ts",
     ],
@@ -214,7 +212,6 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     ],
     "inboxChannels": [],
     "indexes": [],
-    "installedApplications": [],
     "logicFunctions": [
       {
         "builtHandlerChecksum": "[default-checksum]",
@@ -299,6 +296,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
   "success": true,
   "warnings": [
     "\`defaultRoleUniversalIdentifier\` on defineApplication() is deprecated. Use defineApplicationRole() in your role file instead.",
+    "Logic function "my-function" uses deprecated properties: httpRouteTriggerSettings. Move them to its triggers list, which needs Twenty 2.78 or later. Remove each one you move, or the function runs twice. They keep working and will be removed in a future version.",
     "Front component "my-component" declares no widgetAvailability, so it is not offered in any widget picker. Set widgetAvailability to let users add it to record pages or dashboards.",
     ""twenty-sdk" is listed under "dependencies" in package.json. It is a build-time only tool and should be moved to "devDependencies".",
     ""twenty-client-sdk" is listed under "dependencies" in package.json. It is provided at runtime by Twenty's injected SDK and should be moved to "devDependencies".",
@@ -335,7 +333,6 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     "indexes": [
       "src/indexes/post-card-status.index.ts",
     ],
-    "installedApplications": [],
     "logicFunctions": [
       "src/logic-functions/enrich-post-cards.function.ts",
       "src/logic-functions/greeting.function.ts",
@@ -784,7 +781,6 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
         "universalIdentifier": "b6e9d2a1-5a4c-46ca-9d52-42c8f02d1ff0",
       },
     ],
-    "installedApplications": [],
     "logicFunctions": [
       {
         "builtHandlerChecksum": "[default-checksum]",
@@ -798,6 +794,15 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
         "name": "greeting-function",
         "sourceHandlerPath": "src/logic-functions/greeting.function.ts",
         "timeoutSeconds": 5,
+        "triggers": [
+          {
+            "settings": {
+              "pattern": "0 9 * * 1",
+            },
+            "type": "CRON",
+            "universalIdentifier": "6f0c8a52-3b1d-4e7a-9c25-8d4e1f7a2b36",
+          },
+        ],
         "universalIdentifier": "9d412d9e-2caf-487c-8b66-d1585883dd4e",
       },
       {
@@ -1424,6 +1429,11 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
   "success": true,
   "warnings": [
     "\`defaultRoleUniversalIdentifier\` on defineApplication() is deprecated. Use defineApplicationRole() in your role file instead.",
+    "Logic function "greeting-function" uses deprecated properties: httpRouteTriggerSettings. Move them to its triggers list, which needs Twenty 2.78 or later. Remove each one you move, or the function runs twice. They keep working and will be removed in a future version.",
+    "Logic function "on-post-card-created" uses deprecated properties: eventTriggerSettings. Move them to its triggers list, which needs Twenty 2.78 or later. Remove each one you move, or the function runs twice. They keep working and will be removed in a future version.",
+    "Logic function "test-function-2" uses deprecated properties: cronTriggerSettings. Move them to its triggers list, which needs Twenty 2.78 or later. Remove each one you move, or the function runs twice. They keep working and will be removed in a future version.",
+    "Logic function "test-function" uses deprecated properties: httpRouteTriggerSettings. Move them to its triggers list, which needs Twenty 2.78 or later. Remove each one you move, or the function runs twice. They keep working and will be removed in a future version.",
+    "Logic function "root-function" uses deprecated properties: httpRouteTriggerSettings. Move them to its triggers list, which needs Twenty 2.78 or later. Remove each one you move, or the function runs twice. They keep working and will be removed in a future version.",
     "Front component "root-component" declares no widgetAvailability, so it is not offered in any widget picker. Set widgetAvailability to let users add it to record pages or dashboards.",
     "Front component "test-component" declares no widgetAvailability, so it is not offered in any widget picker. Set widgetAvailability to let users add it to record pages or dashboards.",
     ""twenty-sdk" is listed under "dependencies" in package.json. It is a build-time only tool and should be moved to "devDependencies".",
@@ -1448,7 +1458,6 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     ],
     "inboxChannels": [],
     "indexes": [],
-    "installedApplications": [],
     "logicFunctions": [],
     "mcpServers": [],
     "messagingProviders": [],
@@ -1511,7 +1520,6 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     ],
     "inboxChannels": [],
     "indexes": [],
-    "installedApplications": [],
     "logicFunctions": [],
     "mcpServers": [],
     "messagingProviders": [],

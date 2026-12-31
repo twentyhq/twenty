@@ -26,8 +26,6 @@ import {
   AppTokenType,
 } from 'src/engine/core-modules/app-token/app-token.entity';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
-import { ApplicationService } from 'src/engine/core-modules/application/application.service';
-import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 import { isRedirectUriListedInClientIdMetadataDocument } from 'src/engine/core-modules/application/application-oauth/client-id-metadata-document/utils/is-redirect-uri-listed-in-client-id-metadata-document.util';
 import { OAuthClientRegistrationResolverService } from 'src/engine/core-modules/application/application-oauth/oauth-client-registration/oauth-client-registration-resolver.service';
 import { toOAuthClientAuthorizationSettings } from 'src/engine/core-modules/application/application-oauth/oauth-client-registration/utils/to-oauth-client-authorization-settings.util';
@@ -64,6 +62,7 @@ import {
 } from 'src/engine/core-modules/auth/types/sign-in-up.type';
 import { assertUserPasswordIsValidOrThrow } from 'src/engine/core-modules/auth/utils/assert-user-password-is-valid-or-throw.util';
 import { toClientIdMetadataDocumentRegistrationFields } from 'src/engine/core-modules/application/application-oauth/client-id-metadata-document/utils/to-client-id-metadata-document-registration-fields.util';
+import { OAuthClientInstallService } from 'src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service';
 import { type ResolvedOAuthClient } from 'src/engine/core-modules/application/application-oauth/oauth-client-registration/resolved-oauth-client.type';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { isOAuthIssuerServedByOrigins } from 'src/engine/core-modules/application/application-oauth/utils/is-oauth-issuer-served-by-origins.util';
@@ -74,7 +73,6 @@ import { WorkspaceDomainConfig } from 'src/engine/core-modules/domain/workspace-
 import { EmailVerificationService } from 'src/engine/core-modules/email-verification/services/email-verification.service';
 import { EmailService } from 'src/engine/core-modules/email/email.service';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
-import { IMPERSONATION_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/impersonation/impersonation';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { GuardRedirectService } from 'src/engine/core-modules/guard-redirect/services/guard-redirect.service';
 import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
@@ -83,6 +81,7 @@ import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twent
 import { UserSessionService } from 'src/engine/core-modules/user-session/services/user-session.service';
 import { UserSessionRevokedReason } from 'src/engine/core-modules/user-session/types/user-session-revoked-reason.type';
 import { UserWorkspaceService } from 'src/engine/core-modules/user-workspace/user-workspace.service';
+import { assertUserWorkspaceIsNotSuspendedOrThrow } from 'src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util';
 import { UserService } from 'src/engine/core-modules/user/services/user.service';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { INVITATION_APP_TOKEN_TYPES } from 'src/engine/core-modules/workspace-invitation/constants/invitation-app-token-types';
@@ -126,8 +125,8 @@ export class AuthService {
     private readonly featureFlagService: FeatureFlagService,
     private readonly createSsoConnectedAccountService: CreateSsoConnectedAccountService,
     private readonly userSessionService: UserSessionService,
-    private readonly applicationService: ApplicationService,
     private readonly oAuthClientAccessService: OAuthClientAccessService,
+    private readonly oAuthClientInstallService: OAuthClientInstallService,
   ) {}
 
   private async findUserByEmailOrThrow(email: string) {
@@ -236,17 +235,22 @@ export class AuthService {
     await this.assertPasswordAuthAllowedOnWorkspaceOrThrow(user, workspace);
 
     // Access is checked before the password so that a non-member cannot tell a right password from a wrong one
-    const isWorkspaceMember =
+    const userWorkspace =
       await this.userWorkspaceService.checkUserWorkspaceExists(
         user.id,
         workspace.id,
       );
 
-    const workspaceInvitation = isWorkspaceMember
+    const workspaceInvitation = isDefined(userWorkspace)
       ? undefined
       : await this.getValidWorkspaceInvitationOrThrow(workspace, user);
 
     await assertUserPasswordIsValidOrThrow({ user, password: input.password });
+
+    // Only a caller who knows the password learns that the member is suspended
+    if (isDefined(userWorkspace)) {
+      assertUserWorkspaceIsNotSuspendedOrThrow({ userWorkspace });
+    }
 
     await this.resendVerificationEmailIfEmailIsNotVerified({ user, workspace });
 
@@ -503,7 +507,7 @@ export class AuthService {
       userId: _impersonatorUserId,
     });
 
-    void eventLogContext.insertWorkspaceEvent(IMPERSONATION_EVENT, {
+    void eventLogContext.emitWorkspaceEvent('impersonation', {
       level: impersonationLevel,
       action: 'attempted',
       message: `correlationId=${correlationId}; impersonatorUserWorkspaceId=${impersonatorUserWorkspaceId}; targetUserWorkspaceId=${impersonatedUserWorkspaceId}; workspaceId=${workspaceId}`,
@@ -518,7 +522,7 @@ export class AuthService {
       impersonatedUserWorkspaceId,
     });
 
-    void eventLogContext.insertWorkspaceEvent(IMPERSONATION_EVENT, {
+    void eventLogContext.emitWorkspaceEvent('impersonation', {
       level: impersonationLevel,
       action: 'issued',
       message: `correlationId=${correlationId}; impersonatorUserWorkspaceId=${impersonatorUserWorkspaceId}; targetUserWorkspaceId=${impersonatedUserWorkspaceId}; workspaceId=${workspaceId}`,
@@ -709,6 +713,7 @@ export class AuthService {
     await this.assertApplicationIsInstalledOrThrow({
       applicationRegistration: resolvedClient.registration,
       workspaceId: workspace.id,
+      userWorkspaceId,
     });
 
     await this.assertMemberCanUseOAuthClientOrThrow({
@@ -764,32 +769,21 @@ export class AuthService {
     return { redirectUrl: redirectUriValidation.parsed.toString() };
   }
 
-  private async assertApplicationIsInstalledOrThrow({
-    applicationRegistration,
-    workspaceId,
-  }: {
+  private async assertApplicationIsInstalledOrThrow(client: {
     applicationRegistration: ApplicationRegistrationEntity | null;
     workspaceId: string;
+    userWorkspaceId: string;
   }): Promise<void> {
     if (
-      !isDefined(applicationRegistration) ||
-      isOAuthOnlyApplication(applicationRegistration)
+      await this.oAuthClientInstallService.isInstalledOrInstallableByMember(
+        client,
+      )
     ) {
       return;
     }
 
-    const installedApplication =
-      await this.applicationService.findOneApplication({
-        universalIdentifier: applicationRegistration.universalIdentifier,
-        workspaceId,
-      });
-
-    if (isDefined(installedApplication)) {
-      return;
-    }
-
     throw new AuthException(
-      `Application '${applicationRegistration.name}' is not installed in this workspace`,
+      `Application '${client.applicationRegistration?.name ?? 'unregistered client'}' is not installed in this workspace`,
       AuthExceptionCode.FORBIDDEN_EXCEPTION,
       {
         userFriendlyMessage: msg`This application is not installed in this workspace. Ask an admin to install it first.`,

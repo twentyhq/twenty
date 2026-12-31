@@ -13,18 +13,15 @@ import {
   AppTokenType,
 } from 'src/engine/core-modules/app-token/app-token.entity';
 import { ApplicationAuthorizationService } from 'src/engine/core-modules/application/application-authorization/services/application-authorization.service';
-import { ApplicationGrantRoleService } from 'src/engine/core-modules/application/application-grant-role/services/application-grant-role.service';
 import { type ApplicationTokenGrant } from 'src/engine/core-modules/application/application-authorization/types/application-token-grant.type';
 import { isApplicationTokenCoveredByAuthorization } from 'src/engine/core-modules/application/application-authorization/utils/is-application-token-covered-by-authorization.util';
-import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
+import { OAuthClientInstallService } from 'src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service';
 import { OAuthClientRegistrationResolverService } from 'src/engine/core-modules/application/application-oauth/oauth-client-registration/oauth-client-registration-resolver.service';
 import { ApplicationRegistrationService } from 'src/engine/core-modules/application/application-registration/application-registration.service';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
-import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { OAuthErrorResponse } from 'src/engine/core-modules/application/application-oauth/types/oauth-error-response.type';
 import { OAuthTokenResponse } from 'src/engine/core-modules/application/application-oauth/types/oauth-token-response.type';
-import { findOAuthClientLogoPath } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/utils/find-oauth-client-logo-path.util';
 import { isConfidentialApplicationOAuthClient } from 'src/engine/core-modules/application/application-oauth/utils/is-confidential-application-oauth-client.util';
 import { resolveGrantedOAuthScopes } from 'src/engine/core-modules/application/application-oauth/utils/resolve-granted-oauth-scopes.util';
 import { ApplicationTokenService } from 'src/engine/core-modules/auth/token/services/application-token.service';
@@ -54,8 +51,7 @@ export class OAuthService {
     private readonly applicationAuthorizationService: ApplicationAuthorizationService,
     private readonly applicationRegistrationService: ApplicationRegistrationService,
     private readonly oAuthClientRegistrationResolverService: OAuthClientRegistrationResolverService,
-    private readonly applicationService: ApplicationService,
-    private readonly applicationGrantRoleService: ApplicationGrantRoleService,
+    private readonly oAuthClientInstallService: OAuthClientInstallService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly oAuthClientAccessService: OAuthClientAccessService,
   ) {}
@@ -249,18 +245,6 @@ export class OAuthService {
       );
     }
 
-    const application = await this.findOrCreateOAuthApplicationWithRole({
-      applicationRegistration,
-      workspaceId: authCodeToken.workspaceId,
-    });
-
-    if (!isDefined(application)) {
-      return this.errorResponse(
-        'invalid_grant',
-        'This application is not installed in this workspace',
-      );
-    }
-
     const userWorkspace = await this.userWorkspaceRepository.findOne({
       where: {
         userId: authCodeToken.userId,
@@ -268,10 +252,24 @@ export class OAuthService {
       },
     });
 
-    if (!userWorkspace) {
+    if (!isDefined(userWorkspace) || isDefined(userWorkspace.suspendedAt)) {
       return this.errorResponse(
         'invalid_grant',
         'User no longer has access to this workspace',
+      );
+    }
+
+    const application =
+      await this.oAuthClientInstallService.findOrInstallApplication({
+        applicationRegistration,
+        workspaceId: authCodeToken.workspaceId,
+        userWorkspaceId: userWorkspace.id,
+      });
+
+    if (!isDefined(application)) {
+      return this.errorResponse(
+        'invalid_grant',
+        'This application is not installed in this workspace',
       );
     }
 
@@ -770,7 +768,7 @@ export class OAuthService {
       where: { userId, workspaceId },
     });
 
-    if (!userWorkspace) {
+    if (!isDefined(userWorkspace) || isDefined(userWorkspace.suspendedAt)) {
       return {
         error: this.errorResponse(
           'invalid_grant',
@@ -886,91 +884,28 @@ export class OAuthService {
     >;
     application: ApplicationEntity;
   }): Promise<boolean> {
-    return (
-      !isDefined(userWorkspaceId) ||
-      (await this.oAuthClientAccessService.canMemberUseApplication({
-        workspaceId,
-        userWorkspaceId,
-        application,
-      }))
-    );
+    if (!isDefined(userWorkspaceId)) {
+      return true;
+    }
+
+    const userWorkspace = await this.userWorkspaceRepository.findOne({
+      where: { id: userWorkspaceId, workspaceId },
+    });
+
+    if (isDefined(userWorkspace?.suspendedAt)) {
+      return false;
+    }
+
+    return this.oAuthClientAccessService.canMemberUseApplication({
+      workspaceId,
+      userWorkspaceId,
+      application,
+    });
   }
 
   // RFC 6749 §3.3: an empty scope means no scopes, not one blank one
   private parseScopes(scope: string): string[] {
     return scope.split(' ').filter((entry) => entry.length > 0);
-  }
-
-  private async findOrCreateOAuthApplicationWithRole(args: {
-    applicationRegistration: ApplicationRegistrationEntity;
-    workspaceId: string;
-  }): Promise<ApplicationEntity | null> {
-    const application = await this.findOrCreateOAuthApplication(args);
-
-    if (isDefined(application) && isOAuthOnlyApplication(application)) {
-      // Also repairs a role a previous connection could not create
-      await this.applicationGrantRoleService.createOAuthClientGrantRoleIfMissing(
-        { workspaceId: args.workspaceId, applicationId: application.id },
-      );
-    }
-
-    return application;
-  }
-
-  private async findOrCreateOAuthApplication({
-    applicationRegistration,
-    workspaceId,
-  }: {
-    applicationRegistration: ApplicationRegistrationEntity;
-    workspaceId: string;
-  }): Promise<ApplicationEntity | null> {
-    // A workspace may hold an older application of the same client beside the one with its identity
-    const registrationApplications = await this.applicationRepository.find(
-      workspaceId,
-      {
-        where: {
-          applicationRegistrationId: applicationRegistration.id,
-        },
-      },
-    );
-    const existingApplication =
-      registrationApplications.find(
-        ({ universalIdentifier }) =>
-          universalIdentifier === applicationRegistration.universalIdentifier,
-      ) ?? registrationApplications[0];
-
-    if (!isOAuthOnlyApplication(applicationRegistration)) {
-      return existingApplication;
-    }
-
-    const logo = findOAuthClientLogoPath(applicationRegistration);
-
-    if (isDefined(existingApplication)) {
-      if (
-        existingApplication.logo === logo ||
-        !isOAuthOnlyApplication(existingApplication)
-      ) {
-        return existingApplication;
-      }
-
-      // A client known by a metadata document can move to other redirect hosts, which must not keep the former logo
-      return this.applicationService.update(existingApplication.id, {
-        workspaceId,
-        logo,
-      });
-    }
-
-    return this.applicationService.create({
-      logo,
-      universalIdentifier: applicationRegistration.universalIdentifier,
-      name: applicationRegistration.name,
-      description: `OAuth application registered as "${applicationRegistration.name}"`,
-      version: applicationRegistration.latestAvailableVersion ?? '1.0.0',
-      sourcePath: 'oauth-install',
-      sourceType: applicationRegistration.sourceType,
-      applicationRegistrationId: applicationRegistration.id,
-      workspaceId,
-    });
   }
 
   // OAuth RFC 6749 requires expires_in as seconds

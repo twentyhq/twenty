@@ -42,9 +42,10 @@ const FOLDERS = [
   {
     folderName: 'automationsFolder',
     itemNames: [
-      'automationsFolderAllWorkflows',
-      'automationsFolderAllWorkflowRuns',
       'automationsFolderAllAgents',
+      'automationsFolderAllWorkflows',
+      'automationsFolderAllFunctions',
+      'automationsFolderAllWebhooks',
     ],
   },
   {

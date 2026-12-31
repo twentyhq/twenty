@@ -38,7 +38,6 @@ const buildService = (overrides: Record<string, unknown>) => {
     label: 'Researcher',
     responseFormat: { type: 'text' },
     isActive: true,
-    triggers: [],
     overrides: {
       [WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER]: overrides,
     },
@@ -65,6 +64,7 @@ const buildService = (overrides: Record<string, unknown>) => {
   const agentRunnerService = { start: jest.fn().mockResolvedValue(undefined) };
 
   const service = new AgentRunService(
+    { findPermittedAgentOrThrow: async () => agentRow } as never,
     agentActorContextService as never,
     agentRunnerService as never,
     {} as never,

@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should match snapshot 1`] = `
 {
@@ -15,7 +15,7 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "modelId",
       "responseFormat",
       "modelConfiguration",
-      "triggers",
+      "humanReview",
       "isActive",
       "overrides",
       "isSystem",
@@ -24,7 +24,7 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
     "propertiesToStringify": [
       "responseFormat",
       "modelConfiguration",
-      "triggers",
+      "humanReview",
       "overrides",
     ],
   },
@@ -220,24 +220,16 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "isBuildUpToDate",
       "executionMode",
       "deletedAt",
-      "cronTriggerSettings",
-      "databaseEventTriggerSettings",
-      "httpRouteTriggerSettings",
       "serverRouteTriggerSettings",
       "toolTriggerSettings",
       "workflowActionTriggerSettings",
-      "appEventTriggerSettings",
       "builtHandlerPath",
     ],
     "propertiesToStringify": [
       "requiredPermissionFlagUniversalIdentifiers",
-      "cronTriggerSettings",
-      "databaseEventTriggerSettings",
-      "httpRouteTriggerSettings",
       "serverRouteTriggerSettings",
       "toolTriggerSettings",
       "workflowActionTriggerSettings",
-      "appEventTriggerSettings",
     ],
   },
   "mcpServer": {
@@ -472,6 +464,8 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "scope",
       "workflowUniversalIdentifier",
       "inboxChannelUniversalIdentifier",
+      "agentUniversalIdentifier",
+      "viewUniversalIdentifier",
     ],
     "propertiesToStringify": [],
   },

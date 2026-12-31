@@ -147,25 +147,37 @@ To remove an override, expand it in the **Overrides** table and click the trash 
 
 When done, click **Save** on the role page.
 
+### Workflow, Agent, Function, Webhook and View Permissions
+
+In the **Twenty** section of the **Permissions** tab, the **Workflows**, **Agents**, **Functions**, **Webhooks** and **Views** rows each have an action menu, like objects:
+
+- **Workflows**: **See**, **Run**, **Edit**, **Create**, **Create private** and **Delete**
+- **Agents**: **See**, **Run**, **Edit**, **Create**, **Create private** and **Delete**
+- **Functions**: **See**, **Run**, **Edit**, **Create** and **Delete**
+- **Webhooks**: **See**, **Edit**, **Create** and **Delete**
+- **Views**: **Edit**, **Create** and **Delete**
+
+Turning on any action also turns on **See**, and turning off **See** turns the other actions off. For example, a role with only **See** and **Run** on **Workflows** can open workflows and test them, but can't create, edit or delete them.
+
+Agent actions included in **Ask AI** or **AI** (in the **Actions** and **Settings pages** rows) are ticked and locked while those permissions are on. The same goes for webhook actions while **Developers** (in the **Settings pages** row) is on.
+
+To create or edit webhooks, a role also needs **Roles** in the **Settings pages** row, because each webhook is attached to a role.
+
 ### Workspace Settings Permissions
 
-Control access to workspace settings in the **Layout** section, in two ways:
+Control access to workspace settings in the **Settings pages** row of the **Twenty** section, in two ways:
 
-- Toggle **Layout All Access** to grant full access
-- Or enable specific permissions: **Developers**, **Workspace**, **Users**, **Roles**, **Data Model**, **Security**, **Workflows**, **SSO Bypass**, **Impersonate**, **Workspace Apps**, **Layouts**, **Billing** and **AI**
+- Select **All settings pages** to grant full access
+- Or select specific pages, such as **Developers**, **Workspace**, **Users**, **Roles**, **Data Model**, **Security**, **SSO Bypass**, **Impersonate**, **Workspace Apps**, **Layouts**, **Billing** and **AI**
 
-The **Developers** permission (manage API keys, webhooks, and apps) controls whether a member sees **Settings → Developers**. The default **Member** role doesn't include it.
-
-<Note>
-**Current limitation**: Access to workflow management is currently required to manually trigger workflows. This behavior may change in future releases.
-</Note>
+The **Developers** permission (manage API keys, webhooks, and apps) controls whether a member sees **Settings → Developers**, and includes every webhook action. The default **Member** role doesn't include it. To give access to webhooks alone, use the **Webhooks** row.
 
 ### Workspace Action Permissions
 
-Control access to general workspace actions in the **Logic** section:
+Control access to general workspace actions in the **Actions** row of the **Twenty** section:
 
-- Toggle **Logic All Access** to grant full permissions
-- Or enable individual actions such as **Ask AI**, **Upload Files**, **Download Files**, **Send Email**, **Create Calendar Event**, **Code Interpreter**, **Import CSV**, **Export CSV**, **User Apps**, **Edit Profile** and **Manage Views**
+- Select **All actions** to grant full permissions
+- Or select individual actions such as **Ask AI**, **Upload Files**, **Download Files**, **Send Email**, **Create Calendar Event**, **Code Interpreter**, **Import CSV**, **Export CSV**, **User Apps** and **Edit Profile**
 
 ## Assign Roles to API Keys and AI Agents
 

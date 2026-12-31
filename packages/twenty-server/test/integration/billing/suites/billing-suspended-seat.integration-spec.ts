@@ -12,6 +12,8 @@ import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing
 import { SubscriptionInterval } from 'src/engine/core-modules/billing/enums/billing-subscription-interval.enum';
 import { type BillingSubscriptionUpdateService } from 'src/engine/core-modules/billing/services/billing-subscription-update.service';
 import { type BillingSubscriptionService } from 'src/engine/core-modules/billing/services/billing-subscription.service';
+import { type StripePriceService } from 'src/engine/core-modules/billing/stripe/services/stripe-price.service';
+import { type StripeProductService } from 'src/engine/core-modules/billing/stripe/services/stripe-product.service';
 import { type StripeSubscriptionScheduleService } from 'src/engine/core-modules/billing/stripe/services/stripe-subscription-schedule.service';
 import { type StripeSubscriptionService } from 'src/engine/core-modules/billing/stripe/services/stripe-subscription.service';
 import {
@@ -22,7 +24,7 @@ import { type SubscriptionWithSchedule } from 'src/engine/core-modules/billing/t
 
 const PRODUCT_PREFIX = 'prod_suspended_seat_test';
 const PRICE_PREFIX = 'price_suspended_seat_test';
-const BASE_SUBSCRIPTION_ITEM_ID = 'si_suspended_seat_test_base';
+const FULL_SEAT_SUBSCRIPTION_ITEM_ID = 'si_suspended_seat_test_full';
 const SUSPENDED_SUBSCRIPTION_ITEM_ID = 'si_suspended_seat_test_suspended';
 const CREDIT_SUBSCRIPTION_ITEM_ID = 'si_resource_credit_test';
 const CREDIT_PRICE_ID = 'price_resource_credit_test';
@@ -30,6 +32,8 @@ const SCHEDULE_ID = 'sub_sched_suspended_seat_test';
 const CURRENT_PERIOD_START = 1_800_000_000;
 const CURRENT_PERIOD_END = 1_802_592_000;
 const SUSPENDED_SEATS = 2;
+const CREATED_HALF_PRICE_PRODUCT_ID = `suspended_seat_${PRODUCT_PREFIX}_${BillingPlanKey.ENTERPRISE}_${BillingProductKey.FULL_SEAT}`;
+const CREATED_HALF_PRICE_ID = `${PRICE_PREFIX}_created_half_price`;
 
 const query = async (sql: string, params: unknown[] = []) =>
   globalThis.testDataSource.query(sql, params);
@@ -55,9 +59,9 @@ const buildPriceMetadata = ({
   switch (productKey) {
     case BillingProductKey.SUSPENDED_SEAT:
       return {
-        baseProductPriceId: buildPriceId({
+        fullSeatPriceId: buildPriceId({
           planKey,
-          productKey: BillingProductKey.BASE_PRODUCT,
+          productKey: BillingProductKey.FULL_SEAT,
           interval,
         }),
       };
@@ -100,12 +104,46 @@ const insertProductWithPrices = async ({
   }
 };
 
+const deleteYearlyHalfPrice = async (planKey: BillingPlanKey) =>
+  query(`DELETE FROM core."billingPrice" WHERE "stripePriceId" = $1`, [
+    buildPriceId({
+      planKey,
+      productKey: BillingProductKey.SUSPENDED_SEAT,
+      interval: SubscriptionInterval.Year,
+    }),
+  ]);
+
+const buildStripeYearlyPrice = (overrides: Partial<Stripe.Price>) =>
+  ({
+    active: true,
+    currency: 'usd',
+    nickname: null,
+    tax_behavior: 'unspecified',
+    type: 'recurring',
+    billing_scheme: 'per_unit',
+    transform_quantity: null,
+    recurring: { interval: 'year', interval_count: 1, usage_type: 'licensed' },
+    metadata: {},
+    ...overrides,
+  }) as Stripe.Response<Stripe.Price>;
+
+const buildStripeHalfPrice = (fullSeatPriceId: string) =>
+  buildStripeYearlyPrice({
+    id: CREATED_HALF_PRICE_ID,
+    product: CREATED_HALF_PRICE_PRODUCT_ID,
+    unit_amount: 500,
+    unit_amount_decimal: '500',
+    metadata: { fullSeatPriceId },
+  });
+
 describe('Suspended seat billing (integration)', () => {
   let workspaceId: string;
   let billingSubscriptionId: string;
   let updateSubscriptionSpy: jest.SpyInstance;
   let updateScheduleSpy: jest.SpyInstance;
   let loadSubscriptionScheduleSpy: jest.SpyInstance;
+  let createPriceSpy: jest.SpyInstance;
+  let getPricesByProductIdSpy: jest.SpyInstance;
   let subscriptionWithSchedule: SubscriptionWithSchedule;
   let spies: jest.SpyInstance[];
 
@@ -121,7 +159,7 @@ describe('Suspended seat billing (integration)', () => {
   const cleanUpCatalog = async () => {
     await query(
       `DELETE FROM core."billingSubscriptionItem" WHERE "stripeSubscriptionItemId" = ANY($1)`,
-      [[BASE_SUBSCRIPTION_ITEM_ID, SUSPENDED_SUBSCRIPTION_ITEM_ID]],
+      [[FULL_SEAT_SUBSCRIPTION_ITEM_ID, SUSPENDED_SUBSCRIPTION_ITEM_ID]],
     );
     await query(
       `DELETE FROM core."billingPrice" WHERE starts_with("stripePriceId", $1)`,
@@ -130,6 +168,10 @@ describe('Suspended seat billing (integration)', () => {
     await query(
       `DELETE FROM core."billingProduct" WHERE starts_with("stripeProductId", $1)`,
       [PRODUCT_PREFIX],
+    );
+    await query(
+      `DELETE FROM core."billingProduct" WHERE starts_with("stripeProductId", $1)`,
+      [`suspended_seat_${PRODUCT_PREFIX}`],
     );
   };
 
@@ -150,7 +192,7 @@ describe('Suspended seat billing (integration)', () => {
     for (const planKey of [BillingPlanKey.ENTERPRISE, BillingPlanKey.PRO]) {
       await insertProductWithPrices({
         planKey,
-        productKey: BillingProductKey.BASE_PRODUCT,
+        productKey: BillingProductKey.FULL_SEAT,
       });
       await insertProductWithPrices({
         planKey,
@@ -164,8 +206,8 @@ describe('Suspended seat billing (integration)', () => {
 
     const stripeItems = [
       {
-        id: BASE_SUBSCRIPTION_ITEM_ID,
-        productKey: BillingProductKey.BASE_PRODUCT,
+        id: FULL_SEAT_SUBSCRIPTION_ITEM_ID,
+        productKey: BillingProductKey.FULL_SEAT,
         quantity: 3,
       },
       {
@@ -255,7 +297,44 @@ describe('Suspended seat billing (integration)', () => {
         subscription: subscriptionWithSchedule,
       });
 
+    const stripePriceService =
+      getAppProviderByClassName<StripePriceService>('StripePriceService');
+
+    createPriceSpy = jest
+      .spyOn(stripePriceService, 'createPrice')
+      .mockImplementation(async ({ metadata }) =>
+        buildStripeHalfPrice(String(metadata?.fullSeatPriceId)),
+      );
+    getPricesByProductIdSpy = jest
+      .spyOn(stripePriceService, 'getPricesByProductId')
+      .mockResolvedValue([]);
+
     spies = [
+      createPriceSpy,
+      getPricesByProductIdSpy,
+      jest
+        .spyOn(stripePriceService, 'getPriceByPriceId')
+        .mockImplementation(async (id) =>
+          buildStripeYearlyPrice({ id, unit_amount_decimal: '1000' }),
+        ),
+      jest
+        .spyOn(
+          getAppProviderByClassName<StripeProductService>(
+            'StripeProductService',
+          ),
+          'getOrCreateProduct',
+        )
+        .mockImplementation(
+          async ({ id, name, metadata }) =>
+            ({
+              id,
+              name,
+              metadata,
+              active: true,
+              images: [],
+              marketing_features: [],
+            }) as unknown as Stripe.Product,
+        ),
       updateSubscriptionSpy,
       updateScheduleSpy,
       loadSubscriptionScheduleSpy,
@@ -301,10 +380,10 @@ describe('Suspended seat billing (integration)', () => {
       expect.objectContaining({
         items: expect.arrayContaining([
           expect.objectContaining({
-            id: BASE_SUBSCRIPTION_ITEM_ID,
+            id: FULL_SEAT_SUBSCRIPTION_ITEM_ID,
             price: buildPriceId({
               planKey: BillingPlanKey.ENTERPRISE,
-              productKey: BillingProductKey.BASE_PRODUCT,
+              productKey: BillingProductKey.FULL_SEAT,
               interval: SubscriptionInterval.Year,
             }),
           }),
@@ -362,7 +441,7 @@ describe('Suspended seat billing (integration)', () => {
       expect.objectContaining({
         items: expect.arrayContaining([
           expect.objectContaining({
-            id: BASE_SUBSCRIPTION_ITEM_ID,
+            id: FULL_SEAT_SUBSCRIPTION_ITEM_ID,
             quantity: 4,
           }),
           {
@@ -379,29 +458,80 @@ describe('Suspended seat billing (integration)', () => {
     );
   }, 120000);
 
-  it('refuses the change before reaching Stripe when the target base price has no half price', async () => {
-    await query(
-      `UPDATE core."billingPrice" SET active = false WHERE "stripePriceId" = $1`,
-      [
-        buildPriceId({
-          planKey: BillingPlanKey.ENTERPRISE,
-          productKey: BillingProductKey.SUSPENDED_SEAT,
-          interval: SubscriptionInterval.Year,
-        }),
-      ],
+  it('creates the missing half price from the full price', async () => {
+    await deleteYearlyHalfPrice(BillingPlanKey.ENTERPRISE);
+
+    await updateSubscription({
+      type: SubscriptionUpdateType.INTERVAL,
+      newInterval: SubscriptionInterval.Year,
+    });
+
+    const fullSeatPriceId = buildPriceId({
+      planKey: BillingPlanKey.ENTERPRISE,
+      productKey: BillingProductKey.FULL_SEAT,
+      interval: SubscriptionInterval.Year,
+    });
+
+    expect(createPriceSpy).toHaveBeenCalledTimes(1);
+    expect(createPriceSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        unit_amount_decimal: '500',
+        recurring: { interval: 'year', interval_count: 1 },
+        metadata: { fullSeatPriceId },
+      }),
+    );
+    expect(updateSubscriptionSpy).toHaveBeenCalledTimes(1);
+    expect(updateSubscriptionSpy.mock.calls[0][1].items).toContainEqual({
+      id: SUSPENDED_SUBSCRIPTION_ITEM_ID,
+      price: CREATED_HALF_PRICE_ID,
+      quantity: SUSPENDED_SEATS,
+    });
+
+    const [storedPrice] = await query(
+      `SELECT price."unitAmount"::int AS "unitAmount", price.metadata, product.metadata AS "productMetadata"
+       FROM core."billingPrice" price
+       JOIN core."billingProduct" product USING ("stripeProductId")
+       WHERE price."stripePriceId" = $1`,
+      [CREATED_HALF_PRICE_ID],
     );
 
-    await expect(
-      updateSubscription({
-        type: SubscriptionUpdateType.INTERVAL,
-        newInterval: SubscriptionInterval.Year,
-      }),
-    ).rejects.toThrow('No active suspended seat price for base price');
-
-    expect(updateSubscriptionSpy).not.toHaveBeenCalled();
+    expect(storedPrice).toEqual({
+      unitAmount: 500,
+      metadata: { fullSeatPriceId },
+      productMetadata: {
+        planKey: BillingPlanKey.ENTERPRISE,
+        productKey: BillingProductKey.SUSPENDED_SEAT,
+        priceUsageBased: 'LICENSED',
+      },
+    });
   }, 120000);
 
-  it('changes nothing in Stripe when only the scheduled phase has no half price', async () => {
+  it('reuses a half price that Stripe has and our catalog misses', async () => {
+    await deleteYearlyHalfPrice(BillingPlanKey.ENTERPRISE);
+    getPricesByProductIdSpy.mockResolvedValue([
+      buildStripeHalfPrice(
+        buildPriceId({
+          planKey: BillingPlanKey.ENTERPRISE,
+          productKey: BillingProductKey.FULL_SEAT,
+          interval: SubscriptionInterval.Year,
+        }),
+      ),
+    ]);
+
+    await updateSubscription({
+      type: SubscriptionUpdateType.INTERVAL,
+      newInterval: SubscriptionInterval.Year,
+    });
+
+    expect(createPriceSpy).not.toHaveBeenCalled();
+    expect(updateSubscriptionSpy.mock.calls[0][1].items).toContainEqual({
+      id: SUSPENDED_SUBSCRIPTION_ITEM_ID,
+      price: CREATED_HALF_PRICE_ID,
+      quantity: SUSPENDED_SEATS,
+    });
+  }, 120000);
+
+  it('leaves the subscription untouched when the half price of the scheduled phase cannot be created', async () => {
     loadSubscriptionScheduleSpy.mockResolvedValue({
       subscription: subscriptionWithSchedule,
       schedule: { id: SCHEDULE_ID },
@@ -409,36 +539,28 @@ describe('Suspended seat billing (integration)', () => {
       nextPhase: {
         start_date: CURRENT_PERIOD_END,
         items: [
-          BillingProductKey.BASE_PRODUCT,
+          BillingProductKey.FULL_SEAT,
           BillingProductKey.RESOURCE_CREDIT,
           BillingProductKey.SUSPENDED_SEAT,
         ].map((productKey) => ({
           price: buildPriceId({
             planKey: BillingPlanKey.PRO,
-            productKey: productKey,
+            productKey,
             interval: SubscriptionInterval.Month,
           }),
           quantity: 1,
         })),
       },
     });
-    await query(
-      `UPDATE core."billingPrice" SET active = false WHERE "stripePriceId" = $1`,
-      [
-        buildPriceId({
-          planKey: BillingPlanKey.PRO,
-          productKey: BillingProductKey.SUSPENDED_SEAT,
-          interval: SubscriptionInterval.Year,
-        }),
-      ],
-    );
+    await deleteYearlyHalfPrice(BillingPlanKey.PRO);
+    createPriceSpy.mockRejectedValue(new Error('Stripe is unavailable'));
 
     await expect(
       updateSubscription({
         type: SubscriptionUpdateType.INTERVAL,
         newInterval: SubscriptionInterval.Year,
       }),
-    ).rejects.toThrow('No active suspended seat price for base price');
+    ).rejects.toThrow('Stripe is unavailable');
 
     expect(updateSubscriptionSpy).not.toHaveBeenCalled();
     expect(updateScheduleSpy).not.toHaveBeenCalled();

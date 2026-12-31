@@ -127,6 +127,29 @@ describe('buildApplicationContentFromManifest', () => {
     ]);
   });
 
+  it('should tag a logic function by a trigger it lists', () => {
+    const { cronTriggerSettings: _settings, ...logicFunction } =
+      NIGHTLY_LOGIC_FUNCTION;
+    const content = buildApplicationContentFromManifest({
+      logicFunctions: [
+        {
+          ...logicFunction,
+          triggers: [
+            {
+              universalIdentifier: 'nightly-trigger',
+              type: 'CRON',
+              settings: { pattern: '0 0 * * *' },
+            },
+          ],
+        },
+      ],
+    });
+
+    expect(content.logicFunctions).toEqual([
+      expect.objectContaining({ tag: 'CRON' }),
+    ]);
+  });
+
   it('should tag page layouts, logic functions and public assets', () => {
     const content = buildApplicationContentFromManifest({
       pageLayouts: [INVOICE_PAGE_LAYOUT],

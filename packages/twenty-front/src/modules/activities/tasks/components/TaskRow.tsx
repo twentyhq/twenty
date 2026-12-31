@@ -12,9 +12,9 @@ import { StopPropagationContainer } from '@/object-record/record-board/record-bo
 import { FieldContextProvider } from '@/object-record/record-field/ui/components/FieldContextProvider';
 import { useObjectMorphJunctionConfigOrThrow } from '@/object-record/record-field/ui/hooks/useObjectMorphJunctionConfigOrThrow';
 import { RecordFieldComponentInstanceContext } from '@/object-record/record-field/ui/states/contexts/RecordFieldComponentInstanceContext';
+import { useOpenRecordShowPage } from '@/object-record/record-index/hooks/useOpenRecordShowPage';
 import { RecordInlineCell } from '@/object-record/record-inline-cell/components/RecordInlineCell';
 import { getRecordFieldInputInstanceId } from '@/object-record/utils/getRecordFieldInputId';
-import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { getRichTextFieldTextLines } from '@/object-record/record-field/ui/utils/getRichTextFieldTextLines';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
@@ -98,7 +98,7 @@ export const TaskRow = ({
 }) => {
   const { t } = useLingui();
   const theme = useTheme();
-  const { openRecordInSidePanel } = useOpenRecordInSidePanel();
+  const { openRecordShowPage } = useOpenRecordShowPage();
 
   const body = getRichTextFieldTextLines(task?.bodyV2)[0] ?? '';
 
@@ -121,9 +121,10 @@ export const TaskRow = ({
       divider={divider}
       label={isNonEmptyString(task.title) ? task.title : t`Task title`}
       onClick={() => {
-        openRecordInSidePanel({
+        openRecordShowPage({
           recordId: task.id,
           objectNameSingular: StandardObjectNameSingular.Task,
+          shouldOpenBesideCurrentPage: true,
         });
       }}
     >

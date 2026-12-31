@@ -8,6 +8,7 @@ import { type ViewKey } from '@/views/types/ViewKey';
 import { type ViewType } from '@/views/types/ViewType';
 import {
   type ViewCalendarLayout,
+  type ViewCallerPermissions,
   type ViewPresetFilter,
 } from '~/generated-metadata/graphql';
 import { type ViewSort } from '@/views/types/ViewSort';
@@ -42,6 +43,10 @@ export type View = {
   presetFilter?: ViewPresetFilter | null;
   isPrivate: boolean;
   createdByUserWorkspaceId?: string | null;
+  callerPermissions?: Pick<
+    ViewCallerPermissions,
+    'canUpdate' | 'canDelete' | 'canShare'
+  >;
   applicationId?: string;
   universalIdentifier?: string;
   isActive: boolean;

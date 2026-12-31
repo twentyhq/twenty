@@ -52,16 +52,18 @@ type AgentTriggerManifestBase = {
   conversation?: AgentTriggerConversation;
 };
 
+/** @deprecated Use an `EVENT` trigger with `on: 'recordEvent'` instead. */
+export type AgentDatabaseEventTriggerManifest = AgentTriggerManifestBase & {
+  type: 'DATABASE_EVENT';
+  settings: DatabaseEventTriggerSettings;
+};
+
 export type AgentTriggerManifest =
   | (AgentTriggerManifestBase & {
       type: 'EVENT';
       settings: EventTriggerManifestSettings;
     })
-  // Replaced by EVENT; still accepted
-  | (AgentTriggerManifestBase & {
-      type: 'DATABASE_EVENT';
-      settings: DatabaseEventTriggerSettings;
-    })
+  | AgentDatabaseEventTriggerManifest
   | (AgentTriggerManifestBase & {
       type: 'CRON';
       settings: CronTriggerSettings;

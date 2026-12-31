@@ -27,7 +27,6 @@ export class FlatObjectPermissionValidatorService {
       flatRoleTargetMaps,
       flatObjectMetadataMaps,
     },
-    additionalCacheDataMaps: { featureFlagsMap },
     buildOptions,
   }: UniversalFlatEntityValidationArgs<
     typeof ALL_METADATA_NAME.objectPermission
@@ -74,7 +73,6 @@ export class FlatObjectPermissionValidatorService {
         flatRole: referencedRole,
         flatRoleMaps,
         flatRoleTargetMaps,
-        featureFlagsMap,
         buildOptions,
       });
 
@@ -88,6 +86,7 @@ export class FlatObjectPermissionValidatorService {
       validationResult.errors.push(
         ...getRoleNotEditableErrors({
           flatRole: referencedRole,
+          flatRoleTargetMaps,
           buildOptions,
           // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
           isRecordPermissionsChange: true,
@@ -173,7 +172,6 @@ export class FlatObjectPermissionValidatorService {
       flatRoleTargetMaps,
       flatObjectMetadataMaps,
     },
-    additionalCacheDataMaps: { featureFlagsMap },
     buildOptions,
   }: FlatEntityUpdateValidationArgs<
     typeof ALL_METADATA_NAME.objectPermission
@@ -222,7 +220,6 @@ export class FlatObjectPermissionValidatorService {
         flatRole: referencedRole,
         flatRoleMaps,
         flatRoleTargetMaps,
-        featureFlagsMap,
         buildOptions,
       });
 
@@ -236,6 +233,7 @@ export class FlatObjectPermissionValidatorService {
       validationResult.errors.push(
         ...getRoleNotEditableErrors({
           flatRole: referencedRole,
+          flatRoleTargetMaps,
           buildOptions,
           // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
           isRecordPermissionsChange: true,
@@ -329,7 +327,6 @@ export class FlatObjectPermissionValidatorService {
       flatRoleMaps,
       flatRoleTargetMaps,
     },
-    additionalCacheDataMaps: { featureFlagsMap },
     buildOptions,
   }: UniversalFlatEntityValidationArgs<
     typeof ALL_METADATA_NAME.objectPermission
@@ -365,13 +362,13 @@ export class FlatObjectPermissionValidatorService {
           flatRole: referencedRole,
           flatRoleMaps,
           flatRoleTargetMaps,
-          featureFlagsMap,
           buildOptions,
         });
 
         validationResult.errors.push(
           ...getRoleNotEditableErrors({
             flatRole: referencedRole,
+            flatRoleTargetMaps,
             buildOptions,
             // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
             isRecordPermissionsChange: true,

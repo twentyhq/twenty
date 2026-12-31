@@ -10,8 +10,7 @@ import { MessageQueueException } from 'src/engine/core-modules/message-queue/mes
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { CoreWorkflowTriggerService } from 'src/engine/core-modules/workflow/services/core-workflow-trigger.service';
 import { WorkflowRunStatus } from 'src/modules/workflow/common/standard-objects/workflow-run.workspace-entity';
-import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
-import { WorkflowRunIdentityService } from 'src/modules/workflow/workflow-executor/services/workflow-run-identity.service';
+import { type RunIdentity } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
 import { buildWorkflowRunCreatedBy } from 'src/modules/workflow/workflow-executor/utils/build-workflow-run-created-by.util';
 import {
   WorkflowRunException,
@@ -32,7 +31,6 @@ export class CoreWorkflowRunnerService {
     private readonly workflowRunWorkspaceService: WorkflowRunWorkspaceService,
     private readonly billingUsageService: BillingUsageService,
     private readonly workflowRunJobScopeWorkspaceService: WorkflowRunJobScopeWorkspaceService,
-    private readonly workflowRunIdentityService: WorkflowRunIdentityService,
     @InjectMessageQueue(MessageQueue.workflowQueue)
     private readonly messageQueueService: MessageQueueService,
   ) {}
@@ -42,18 +40,31 @@ export class CoreWorkflowRunnerService {
     coreWorkflowVersionId,
     payload,
     source,
-    limits = [],
+    startedAs,
     workflowRunId,
   }: {
     workspaceId: string;
     coreWorkflowVersionId: string;
     payload: object;
     source: ActorMetadata;
-    limits?: AccessLimit[];
+    startedAs?: RunIdentity;
     workflowRunId?: string;
   }) {
     const { workflow, workflowVersion, trigger, steps } =
       await this.resolveRunDefinition({ workspaceId, coreWorkflowVersionId });
+    const identity = startedAs ?? workflow.runAs;
+
+    if (!isDefined(identity)) {
+      return {
+        workflowRunId: await this.createFailedRun({
+          workspaceId,
+          coreWorkflowVersionId,
+          payload,
+          source,
+          error: 'This workflow does not say who it runs as',
+        }),
+      };
+    }
 
     const subscriptionInactiveReason =
       await this.billingUsageService.getSubscriptionInactiveReason(workspaceId);
@@ -76,12 +87,7 @@ export class CoreWorkflowRunnerService {
         trigger,
         steps,
         createdBy,
-        identity: await this.workflowRunIdentityService.resolveIdentityOrThrow({
-          workspaceId,
-          workflow,
-          createdBy,
-          limits,
-        }),
+        identity,
         workflowRunId,
         status: WorkflowRunStatus.ENQUEUED,
         triggerPayload: payload,
@@ -144,12 +150,7 @@ export class CoreWorkflowRunnerService {
       trigger,
       steps,
       createdBy,
-      identity: await this.workflowRunIdentityService.resolveIdentityOrThrow({
-        workspaceId,
-        workflow,
-        createdBy,
-        limits: [],
-      }),
+      identity: workflow.runAs,
       status: WorkflowRunStatus.FAILED,
       triggerPayload: payload,
       error,

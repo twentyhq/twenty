@@ -13,7 +13,7 @@ import {
   buildToolCallStepResult,
   mockAgentRunTurnsWith,
 } from 'test/utils/mock-agent-run-turns.util';
-import { type AgentTrigger } from 'twenty-shared/application';
+import { createTrigger } from 'test/integration/metadata/suites/trigger/utils/create-trigger.util';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 import { getAuthContextLimits } from 'src/engine/core-modules/auth/utils/get-auth-context-limits.util';
@@ -85,16 +85,10 @@ const findWaitsOnRuns = () =>
   );
 
 describe('agent runs that hand work to another agent (integration)', () => {
-  const trigger: AgentTrigger = {
-    id: randomUUID(),
-    type: 'CRON',
-    isActive: true,
-    instructions: 'Review the pipeline',
-    settings: { pattern: '0 9 * * *' },
-  };
   let roleId: string;
   let delegatingAgentId: string;
   let researcherAgentId: string;
+  let triggerUniversalIdentifier: string;
 
   beforeAll(async () => {
     const { data: roleData } = await createOneRole({
@@ -125,7 +119,6 @@ describe('agent runs that hand work to another agent (integration)', () => {
         prompt: 'Review the pipeline',
         modelId: TEST_AI_MODEL_ID,
         roleId,
-        triggers: [trigger],
       },
     });
     const { data: researcherAgent } = await createOneAgent({
@@ -141,6 +134,17 @@ describe('agent runs that hand work to another agent (integration)', () => {
 
     delegatingAgentId = delegatingAgent.createOneAgent.id;
     researcherAgentId = researcherAgent.createOneAgent.id;
+
+    const { data: triggerData } = await createTrigger({
+      input: {
+        agentId: delegatingAgentId,
+        type: 'CRON',
+        settings: { pattern: '0 9 * * *' },
+        targetSettings: { instructions: 'Review the pipeline' },
+      },
+    });
+
+    triggerUniversalIdentifier = triggerData.createTrigger.universalIdentifier;
   });
 
   afterEach(() => jest.restoreAllMocks());
@@ -181,7 +185,7 @@ describe('agent runs that hand work to another agent (integration)', () => {
     ).run({
       workspaceId,
       agentId: delegatingAgentId,
-      triggerId: trigger.id,
+      triggerId: triggerUniversalIdentifier,
       payload: { type: 'CRON', firedAt: new Date().toISOString() },
     });
 
@@ -266,7 +270,7 @@ describe('agent runs that hand work to another agent (integration)', () => {
     ).run({
       workspaceId,
       agentId: delegatingAgentId,
-      triggerId: trigger.id,
+      triggerId: triggerUniversalIdentifier,
       payload: { type: 'CRON', firedAt: new Date().toISOString() },
     });
 
@@ -322,7 +326,7 @@ describe('agent runs that hand work to another agent (integration)', () => {
     ).run({
       workspaceId,
       agentId: delegatingAgentId,
-      triggerId: trigger.id,
+      triggerId: triggerUniversalIdentifier,
       payload: { type: 'CRON', firedAt: new Date().toISOString() },
     });
 

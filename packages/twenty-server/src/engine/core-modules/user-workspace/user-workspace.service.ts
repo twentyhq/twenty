@@ -37,6 +37,7 @@ import { OnboardingService } from 'src/engine/core-modules/onboarding/onboarding
 import { type InboxNotificationSettings } from 'src/engine/core-modules/user-workspace/types/inbox-notification-settings.type';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { isServerAdminAtWorkspaceLimit } from 'src/engine/core-modules/user-workspace/utils/is-server-admin-at-workspace-limit.util';
+import { assertUserWorkspaceIsNotSuspendedOrThrow } from 'src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { WorkspaceInvitationService } from 'src/engine/core-modules/workspace-invitation/services/workspace-invitation.service';
 import { WorkspaceDiscoverability } from 'src/engine/core-modules/workspace/types/workspace-discoverability.type';
@@ -366,6 +367,10 @@ export class UserWorkspaceService {
     );
 
     if (existingUserWorkspace) {
+      assertUserWorkspaceIsNotSuspendedOrThrow({
+        userWorkspace: existingUserWorkspace,
+      });
+
       return;
     }
 
@@ -551,6 +556,7 @@ export class UserWorkspaceService {
     // HIDDEN workspaces are never advertised in the root-domain picker, even to members: they sign in from the workspace URL.
     const alreadyMemberWorkspaces = user
       ? user.userWorkspaces
+          .filter(({ suspendedAt }) => !isDefined(suspendedAt))
           .map(({ workspace }) => ({ workspace }))
           .filter(
             ({ workspace }) =>
@@ -559,9 +565,9 @@ export class UserWorkspaceService {
           )
       : [];
 
-    const alreadyMemberWorkspacesIds = alreadyMemberWorkspaces.map(
-      ({ workspace }) => workspace.id,
-    );
+    // Includes suspended memberships, which must not be offered as workspaces to join
+    const alreadyMemberWorkspacesIds =
+      user?.userWorkspaces.map(({ workspace }) => workspace.id) ?? [];
 
     // Email-domain discovery is the only "listing" source: PUBLIC only.
     const workspacesFromApprovedAccessDomain = this.twentyConfigService.get(

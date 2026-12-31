@@ -41,6 +41,8 @@ export const SkillTag = Node.create({
     },
   }),
 
+  parseHTML: () => [{ tag: 'span[data-type="skillTag"]' }],
+
   renderHTML: ({ node, HTMLAttributes }) => {
     return [
       'span',

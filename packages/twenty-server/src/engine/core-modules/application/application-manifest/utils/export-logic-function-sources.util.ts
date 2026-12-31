@@ -71,6 +71,7 @@ export const exportLogicFunctionSources = async ({
     }
     const manifest = fromFlatLogicFunctionToLogicFunctionManifest({
       logicFunction,
+      flatTriggerMaps: applicationAllFlatEntityMaps.flatTriggerMaps,
       flatObjectMetadataMaps: allFlatEntityMaps.flatObjectMetadataMaps,
       flatFieldMetadataMaps: allFlatEntityMaps.flatFieldMetadataMaps,
     });

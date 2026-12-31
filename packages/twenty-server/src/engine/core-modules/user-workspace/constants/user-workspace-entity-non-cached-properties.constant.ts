@@ -13,5 +13,4 @@ export const USER_WORKSPACE_ENTITY_NON_CACHED_PROPERTIES = [
   'defaultAvatarUrl',
   'defaultAvatarFileId',
   'defaultAvatarFile',
-  'suspendedAt',
 ] as const satisfies ReadonlyArray<keyof UserWorkspaceEntity>;

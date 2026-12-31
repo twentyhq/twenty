@@ -13,10 +13,15 @@ import { findLocalCodeStepFiles } from '@/app/pull/find-local-code-step-files';
 import { prepareAppPull } from '@/app/pull/prepare-app-pull';
 import { preparePullEntities } from '@/app/pull/prepare-pull-entities';
 import { preserveNestedPullEntities } from '@/app/pull/preserve-nested-pull-entities';
+import { findUndeclaredLogicFunctionTriggers } from '@/app/pull/find-undeclared-logic-function-triggers';
 import { reconcilePullBaseManifest } from '@/app/pull/reconcile-pull-base-manifest';
 import { createPullBaseWrite } from '@/app/pull/create-pull-base-write';
 import { readTargetBoundPullBase } from '@/app/pull/read-target-bound-pull-base';
+import { resolveApplicationIdentifierSource } from '@/app/pull/resolve-application-identifier-source';
+import { resolveAppDerivedUniversalIdentifierHelpers } from '@/app/project/resolve-app-derived-universal-identifier-helpers';
+import { restoreDeclaredAgentTriggerIdentifiers } from '@/app/pull/restore-declared-agent-trigger-identifiers';
 import { resolveAppSystemPermissionFlag } from '@/app/project/resolve-app-system-permission-flag';
+import { buildDerivedUniversalIdentifierCalls } from '@/app/pull/build-derived-universal-identifier-calls';
 import { type PullAppOptions, type PullAppResult } from '@/app/pull/types';
 import { type ToolingResult } from '@/app/types/tooling-result.type';
 import { CliError } from '@/output/cli-error';
@@ -36,21 +41,27 @@ export const pullApplication = async (
   const { appPath, signal } = options;
   try {
     const { applicationExport, target } = await prepareAppPull(options);
-    const manifest = toPullManifest(applicationExport.manifest);
     const base = await readTargetBoundPullBase({
       appPath,
       target,
       applicationUniversalIdentifier:
         applicationExport.application.universalIdentifier,
     });
-    const baseManifest = isDefined(base.manifest)
-      ? toPullManifest(base.manifest)
-      : null;
     const scannedFiles = await scanProjectSourceFiles({
       appPath,
       includeConfig: true,
       signal,
     });
+    const manifest = restoreDeclaredAgentTriggerIdentifiers({
+      manifest: toPullManifest(applicationExport.manifest),
+      scannedFiles,
+    });
+    const baseManifest = isDefined(base.manifest)
+      ? restoreDeclaredAgentTriggerIdentifiers({
+          manifest: toPullManifest(base.manifest),
+          scannedFiles,
+        })
+      : null;
     const unreconciledBaseIdentifiers = new Set(
       base.unreconciledUniversalIdentifiers,
     );
@@ -76,6 +87,16 @@ export const pullApplication = async (
       scannedFiles,
       baseEntities,
     });
+    const applicationUniversalIdentifier =
+      applicationExport.application.universalIdentifier;
+    const { source: applicationIdentifierSource, constantWrite } =
+      await resolveApplicationIdentifierSource({
+        appPath,
+        applicationUniversalIdentifier,
+        scannedFiles,
+        exportedFiles: applicationExport.files,
+      });
+    const constantWrites = isDefined(constantWrite) ? [constantWrite] : [];
     const plan = planPullWrites({
       entities,
       baseEntities,
@@ -83,6 +104,17 @@ export const pullApplication = async (
       workspaceUniversalIdentifiers,
       unreconciledUniversalIdentifiers: unreconciledBaseIdentifiers,
       localCodeStepFilesByWorkflowPath,
+      derivedUniversalIdentifiers: isDefined(applicationIdentifierSource)
+        ? {
+            applicationUniversalIdentifier,
+            applicationIdentifierSource,
+            callByUniversalIdentifier: buildDerivedUniversalIdentifierCalls({
+              applicationUniversalIdentifier,
+              manifests: [manifest, baseManifest].filter(isDefined),
+              helpers: resolveAppDerivedUniversalIdentifierHelpers(appPath),
+            }),
+          }
+        : undefined,
     });
     const protectedIdentifiers = new Set<string>();
 
@@ -145,6 +177,7 @@ export const pullApplication = async (
       reservedPaths: new Set(
         [
           ...safePlan.writes,
+          ...constantWrites,
           ...translationPlan.writes,
           ...dependencyPlan.writes,
           ...publicAssetPlan.writes,
@@ -160,6 +193,7 @@ export const pullApplication = async (
       reservedPaths: new Set(
         [
           ...safePlan.writes,
+          ...constantWrites,
           ...translationPlan.writes,
           ...dependencyPlan.writes,
           ...publicAssetPlan.writes,
@@ -171,6 +205,7 @@ export const pullApplication = async (
     });
     const writes = [
       ...safePlan.writes,
+      ...constantWrites,
       ...translationPlan.writes,
       ...dependencyPlan.writes,
       ...publicAssetPlan.writes,
@@ -278,7 +313,13 @@ export const pullApplication = async (
         unreadableRelativePaths: scannedFiles
           .filter((file) => !file.isReadable)
           .map((file) => file.relativePath),
-        skipped,
+        skipped: [
+          ...skipped,
+          ...findUndeclaredLogicFunctionTriggers({
+            manifest,
+            files: applicationExport.files,
+          }),
+        ],
         compiledTranslationEntryCountByLocale:
           translationPlan.compiledEntryCountByLocale,
         entityLabelByUniversalIdentifier,

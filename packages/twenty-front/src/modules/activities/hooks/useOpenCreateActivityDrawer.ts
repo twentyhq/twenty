@@ -8,11 +8,16 @@ import { type ActivityTargetableObject } from '@/activities/types/ActivityTarget
 import { type Note } from '@/activities/types/Note';
 import { type Task } from '@/activities/types/Task';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
+import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
+import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
 import { useCreateManyRecords } from '@/object-record/hooks/useCreateManyRecords';
 import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
 import { findTargetFieldInfo } from '@/object-record/record-field/ui/utils/junction/findTargetFieldInfo';
 import { useObjectMorphJunctionConfigOrThrow } from '@/object-record/record-field/ui/hooks/useObjectMorphJunctionConfigOrThrow';
+import { useOpenRecordShowPage } from '@/object-record/record-index/hooks/useOpenRecordShowPage';
+import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
+import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { isDefined } from 'twenty-shared/utils';
 
 export const useOpenCreateActivityDrawer = ({
@@ -29,6 +34,9 @@ export const useOpenCreateActivityDrawer = ({
   });
 
   const { objectMetadataItems } = useObjectMetadataItems();
+
+  const { objectMetadataItem: activityObjectMetadataItem } =
+    useObjectMetadataItem({ objectNameSingular: activityObjectNameSingular });
 
   const morphJunctionConfig = useObjectMorphJunctionConfigOrThrow({
     objectNameSingular: activityObjectNameSingular,
@@ -47,7 +55,41 @@ export const useOpenCreateActivityDrawer = ({
     isUpsertingActivityInDBState,
   );
 
+  const setNewRecordTitleCellToOpen = useSetAtomState(
+    newRecordTitleCellToOpenState,
+  );
+
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
+  const { openRecordShowPage } = useOpenRecordShowPage();
+  const workspaceSurface = useWorkspaceSurface();
+
+  const openCreatedActivity = (activityId: string) => {
+    if (workspaceSurface.type === 'side-panel') {
+      openRecordInSidePanel({
+        recordId: activityId,
+        objectNameSingular: activityObjectNameSingular,
+        isNewRecord: true,
+      });
+
+      return;
+    }
+
+    const labelIdentifierFieldMetadataItem =
+      getLabelIdentifierFieldMetadataItem(activityObjectMetadataItem);
+
+    if (isDefined(labelIdentifierFieldMetadataItem)) {
+      setNewRecordTitleCellToOpen({
+        recordId: activityId,
+        fieldName: labelIdentifierFieldMetadataItem.name,
+      });
+    }
+
+    openRecordShowPage({
+      recordId: activityId,
+      objectNameSingular: activityObjectNameSingular,
+      shouldOpenBesideCurrentPage: true,
+    });
+  };
 
   const openCreateActivityDrawer = async ({
     targetableObjects,
@@ -103,11 +145,7 @@ export const useOpenCreateActivityDrawer = ({
       supportedTargets.map(({ targetableObject }) => targetableObject),
     );
 
-    openRecordInSidePanel({
-      recordId: activity.id,
-      objectNameSingular: activityObjectNameSingular,
-      isNewRecord: true,
-    });
+    openCreatedActivity(activity.id);
 
     setIsUpsertingActivityInDB(false);
   };

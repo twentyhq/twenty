@@ -14,10 +14,13 @@ import { PreventNestToAutoLogGraphqlErrorsFilter } from 'src/engine/core-modules
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { CoreWorkflowConnectionDTO } from 'src/engine/core-modules/workflow/dtos/core-workflow-connection.dto';
 import { CoreWorkflowDTO } from 'src/engine/core-modules/workflow/dtos/core-workflow.dto';
+import { RunIdentityDescriptionDTO } from 'src/engine/core-modules/run-identity/dtos/run-identity-description.dto';
+import { CoreWorkflowRunIdentityArgs } from 'src/engine/core-modules/workflow/dtos/core-workflow-run-identity.input';
 import { CoreWorkflowRunInsightsDTO } from 'src/engine/core-modules/workflow/dtos/core-workflow-run-insights.dto';
 import { CoreWorkflowRunInsightsArgs } from 'src/engine/core-modules/workflow/dtos/core-workflow-run-insights.input';
 import { CoreWorkflowWithCurrentVersionDTO } from 'src/engine/core-modules/workflow/dtos/core-workflow-with-current-version.dto';
 import { CoreWorkflowsWithCurrentVersionsInput } from 'src/engine/core-modules/workflow/dtos/core-workflows-with-current-versions.input';
+import { RunCoreWorkflowAsMeInput } from 'src/engine/core-modules/workflow/dtos/run-core-workflow-as-me.input';
 import { CreateCoreWorkflowInput } from 'src/engine/core-modules/workflow/dtos/create-core-workflow.input';
 import { DeletedCoreWorkflowDTO } from 'src/engine/core-modules/workflow/dtos/deleted-core-workflow.dto';
 import { DeleteCoreWorkflowsInput } from 'src/engine/core-modules/workflow/dtos/delete-core-workflows.input';
@@ -35,6 +38,7 @@ import { UpdateCoreWorkflowInput } from 'src/engine/core-modules/workflow/dtos/u
 import { CoreWorkflowsArgs } from 'src/engine/core-modules/workflow/dtos/core-workflows.input';
 import { CoreWorkflowListService } from 'src/engine/core-modules/workflow/services/core-workflow-list.service';
 import { CoreWorkflowMutationWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service';
+import { CoreWorkflowRunIdentityService } from 'src/engine/core-modules/workflow/services/core-workflow-run-identity.service';
 import { CoreWorkflowRunInsightsService } from 'src/engine/core-modules/workflow/services/core-workflow-run-insights.service';
 import { CoreWorkflowVersionListService } from 'src/engine/core-modules/workflow/services/core-workflow-version-list.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
@@ -74,6 +78,7 @@ const CORE_WORKFLOW_WRITE_AUTH_PRINCIPALS: AuthPrincipalGuardConfig = {
 const CORE_WORKFLOW_UPDATE_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: CORE_WORKFLOW_WRITE_AUTH_PRINCIPALS,
   requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_UPDATE],
+  acceptsPermissionOnOneItem: true,
 };
 
 const CORE_WORKFLOW_CREATE_ACCESS_POLICY: AccessPolicy = {
@@ -99,6 +104,7 @@ const CORE_WORKFLOW_READ_ACCESS_POLICY: AccessPolicy = {
     application: true,
   },
   requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_READ],
+  acceptsPermissionOnOneItem: true,
 };
 
 @CoreResolver()
@@ -117,6 +123,7 @@ export class CoreWorkflowResolver {
     private readonly coreWorkflowMutationWorkspaceService: CoreWorkflowMutationWorkspaceService,
     private readonly coreWorkflowVersionListService: CoreWorkflowVersionListService,
     private readonly coreWorkflowRunInsightsService: CoreWorkflowRunInsightsService,
+    private readonly coreWorkflowRunIdentityService: CoreWorkflowRunIdentityService,
   ) {}
 
   private assertWorkflowActorOrThrow(principal: {
@@ -205,6 +212,24 @@ export class CoreWorkflowResolver {
     });
   }
 
+  @Mutation(() => Boolean, {
+    description: 'Makes the automatic runs of this workflow act as the caller',
+  })
+  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_UPDATE_ACCESS_POLICY))
+  async runCoreWorkflowAsMe(
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
+    @Args('input') { coreWorkflowId }: RunCoreWorkflowAsMeInput,
+  ): Promise<boolean> {
+    await this.coreWorkflowMutationWorkspaceService.runWorkflowAsCaller({
+      workspaceId,
+      authContext,
+      coreWorkflowId,
+    });
+
+    return true;
+  }
+
   @Mutation(() => [DeletedCoreWorkflowDTO])
   @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_DELETE_ACCESS_POLICY))
   async deleteCoreWorkflows(
@@ -271,6 +296,23 @@ export class CoreWorkflowResolver {
       callerApplication,
       workspaceCustomApplicationId,
       coreWorkflowId,
+    });
+  }
+
+  @Query(() => RunIdentityDescriptionDTO, { nullable: true })
+  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_READ_ACCESS_POLICY))
+  async coreWorkflowRunIdentity(
+    @AuthWorkspace()
+    { id: workspaceId, workspaceCustomApplicationId }: WorkspaceEntity,
+    @AuthApplication({ allowUndefined: true })
+    callerApplication: FlatApplication | undefined,
+    @Args() { workflowRunId }: CoreWorkflowRunIdentityArgs,
+  ): Promise<RunIdentityDescriptionDTO | null> {
+    return this.coreWorkflowRunIdentityService.findOneByWorkflowRunId({
+      workspaceId,
+      callerApplication,
+      workspaceCustomApplicationId,
+      workflowRunId,
     });
   }
 

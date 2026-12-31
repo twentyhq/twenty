@@ -44,4 +44,9 @@ export const IMPERSONATION_DENIAL_BY_REASON: Record<
     exceptionCode: AuthExceptionCode.FORBIDDEN_EXCEPTION,
     userFriendlyMessage: msg`Only administrators can impersonate users with admin privileges.`,
   },
+  MEMBER_SUSPENDED: {
+    message: 'Suspended members cannot impersonate or be impersonated',
+    exceptionCode: AuthExceptionCode.FORBIDDEN_EXCEPTION,
+    userFriendlyMessage: msg`Suspended members cannot impersonate or be impersonated.`,
+  },
 };

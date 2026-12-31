@@ -38,10 +38,10 @@ export default defineNavigationMenuItem({
   | `NavigationMenuItemType.FOLDER`      | Groups nested items under a label    | `name` (and child items reference the folder via `parentUniversalIdentifier`) |
   | `NavigationMenuItemType.OBJECT`      | Opens an object's default index page | `targetObjectUniversalIdentifier`                                             |
   | `NavigationMenuItemType.PAGE_LAYOUT` | Opens a standalone page layout       | `pageLayoutUniversalIdentifier`                                               |
-  | `NavigationMenuItemType.NATIVE_PAGE` | Opens a built-in page                | `nativePageKey`: `'workflows'` or `'agents'`                                  |
+  | `NavigationMenuItemType.NATIVE_PAGE` | Opens a built-in page                | `nativePageKey`: `'workflows'`, `'agents'`, `'functions'` or `'webhooks'`     |
 
 - `position` controls ordering in the sidebar.
-- A `NATIVE_PAGE` item is hidden from members who lack the page's permission (Workflows for `'workflows'`, AI for `'agents'`).
+- A `NATIVE_PAGE` item is hidden from members who lack the page's permission (reading workflows for `'workflows'`, functions for `'functions'`, agents for `'agents'`, managing API keys and webhooks for `'webhooks'`).
 - App manifests cannot pin records, inbox channels, workflows or agents. Twenty uses `RECORD`, `AGENT_CHAT_CHANNEL`, `WORKFLOW` and `AGENT` for these sidebar items.
 - To pin an inbox channel through the metadata API, use `type: INBOX_CHANNEL` with `inboxChannelId`. The API also accepts `AGENT_CHAT_CHANNEL` with `agentChatChannelId`. For compatibility with existing clients, both inputs return `type: AGENT_CHAT_CHANNEL`.
 - `icon` and `color` are optional and customize how the entry looks.

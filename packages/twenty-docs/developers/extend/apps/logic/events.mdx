@@ -82,7 +82,7 @@ The server checks the properties against the schema and refuses anything undecla
 
 ## Triggering a logic function
 
-A logic function of your app runs each time one of your app's events is emitted when its `eventTriggerSettings` names the event:
+A logic function of your app runs each time one of your app's events is emitted when one of its [triggers](/developers/extend/apps/logic/triggers#run-on-an-event-of-your-app) names the event:
 
 ```ts src/logic-functions/on-message-added.ts
 import { defineLogicFunction, type AppEventPayload } from 'twenty-sdk/define';
@@ -97,10 +97,16 @@ export default defineLogicFunction({
   universalIdentifier: '7a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5e',
   name: 'on-message-added',
   handler,
-  eventTriggerSettings: {
-    on: 'appEvent',
-    eventUniversalIdentifier: MESSAGE_ADDED_EVENT_UNIVERSAL_IDENTIFIER,
-  },
+  triggers: [
+    {
+      universalIdentifier: '2f7b9d1c-4e85-4c3a-b6d2-8a0e5f1c7b39',
+      type: 'EVENT',
+      settings: {
+        on: 'appEvent',
+        eventUniversalIdentifier: MESSAGE_ADDED_EVENT_UNIVERSAL_IDENTIFIER,
+      },
+    },
+  ],
 });
 ```
 

@@ -3,8 +3,15 @@ import { SidePanelCommandMenuItemEditPage } from '@/command-menu-item/edit/compo
 import { SidePanelCoreAgentFiltersPage } from '@/object-core/agents/components/SidePanelCoreAgentFiltersPage';
 import { SidePanelCoreAgentTestPage } from '@/object-core/agents/components/SidePanelCoreAgentTestPage';
 import { SidePanelCoreAgentPermissionsPage } from '@/object-core/agents/components/SidePanelCoreAgentPermissionsPage';
-import { SidePanelCoreAgentTriggerPage } from '@/object-core/agents/components/SidePanelCoreAgentTriggerPage';
-import { SidePanelCoreAgentTriggerTypePage } from '@/object-core/agents/components/SidePanelCoreAgentTriggerTypePage';
+import { SidePanelCoreLogicFunctionFiltersPage } from '@/object-core/logic-functions/components/SidePanelCoreLogicFunctionFiltersPage';
+import { SidePanelCoreWebhookFiltersPage } from '@/object-core/webhooks/components/SidePanelCoreWebhookFiltersPage';
+import { SidePanelCoreLogicFunctionTestPage } from '@/object-core/logic-functions/components/SidePanelCoreLogicFunctionTestPage';
+import { SidePanelShareAgentPage } from '@/object-core/agents/components/SidePanelShareAgentPage';
+import { SidePanelShareViewPage } from '@/views/sharing/components/SidePanelShareViewPage';
+import { SidePanelShareWorkflowPage } from '@/object-core/workflows/components/SidePanelShareWorkflowPage';
+import { SidePanelCoreWorkflowSettingsPage } from '@/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage';
+import { SidePanelTriggerPage } from '@/triggers/components/SidePanelTriggerPage';
+import { SidePanelTriggerTypePage } from '@/triggers/components/SidePanelTriggerTypePage';
 import { SidePanelCoreWorkflowFiltersPage } from '@/object-core/workflows/components/SidePanelCoreWorkflowFiltersPage';
 import { SidePanelCoreWorkflowVersionPage } from '@/object-core/workflows/versions/components/SidePanelCoreWorkflowVersionPage';
 import { SidePanelCoreWorkflowVersionsPage } from '@/object-core/workflows/versions/components/SidePanelCoreWorkflowVersionsPage';
@@ -26,6 +33,7 @@ import { SidePanelSendCampaignPage } from '@/side-panel/pages/send-campaign/comp
 import { SidePanelSendCampaignTestPage } from '@/side-panel/pages/send-campaign-test/components/SidePanelSendCampaignTestPage';
 import { SidePanelStartAppConversationPage } from '@/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage';
 import { SidePanelShareRecordPage } from '@/side-panel/pages/share-record/components/SidePanelShareRecordPage';
+import { SidePanelChangeRecordAvatarPage } from '@/side-panel/pages/change-record-avatar/components/SidePanelChangeRecordAvatarPage';
 import { SidePanelSnoozeAiChatPage } from '@/side-panel/pages/snooze-ai-chat/components/SidePanelSnoozeAiChatPage';
 import { SidePanelAddAiChatParticipantsPage } from '@/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage';
 import { SidePanelAiChatParticipantsPage } from '@/side-panel/pages/ai-chat-participants/components/SidePanelAiChatParticipantsPage';
@@ -138,13 +146,27 @@ export const SIDE_PANEL_PAGES_CONFIG = new Map<
   [SidePanelPages.RoutedPage, <SidePanelRoutedPage />],
   [SidePanelPages.WorkflowCoreFilters, <SidePanelCoreWorkflowFiltersPage />],
   [SidePanelPages.AgentCoreFilters, <SidePanelCoreAgentFiltersPage />],
-  [SidePanelPages.AgentCoreTriggerType, <SidePanelCoreAgentTriggerTypePage />],
-  [SidePanelPages.AgentCoreTrigger, <SidePanelCoreAgentTriggerPage />],
+  [SidePanelPages.TriggerType, <SidePanelTriggerTypePage />],
+  [SidePanelPages.Trigger, <SidePanelTriggerPage />],
   [SidePanelPages.AgentCoreDataAccess, <SidePanelCoreAgentPermissionsPage />],
   [SidePanelPages.AgentCoreTest, <SidePanelCoreAgentTestPage />],
+  [SidePanelPages.WorkflowSettings, <SidePanelCoreWorkflowSettingsPage />],
+  [
+    SidePanelPages.LogicFunctionCoreFilters,
+    <SidePanelCoreLogicFunctionFiltersPage />,
+  ],
+  [
+    SidePanelPages.LogicFunctionCoreTest,
+    <SidePanelCoreLogicFunctionTestPage />,
+  ],
+  [SidePanelPages.WebhookCoreFilters, <SidePanelCoreWebhookFiltersPage />],
   [SidePanelPages.WorkflowVersions, <SidePanelCoreWorkflowVersionsPage />],
   [SidePanelPages.WorkflowVersion, <SidePanelCoreWorkflowVersionPage />],
   [SidePanelPages.ShareRecord, <SidePanelShareRecordPage />],
+  [SidePanelPages.ShareWorkflow, <SidePanelShareWorkflowPage />],
+  [SidePanelPages.ShareAgent, <SidePanelShareAgentPage />],
+  [SidePanelPages.ShareView, <SidePanelShareViewPage />],
+  [SidePanelPages.ChangeRecordAvatar, <SidePanelChangeRecordAvatarPage />],
   [SidePanelPages.SnoozeAiChat, <SidePanelSnoozeAiChatPage />],
   [SidePanelPages.AssignAiChat, <SidePanelAssignAiChatPage />],
   [SidePanelPages.AiChatParticipants, <SidePanelAiChatParticipantsPage />],

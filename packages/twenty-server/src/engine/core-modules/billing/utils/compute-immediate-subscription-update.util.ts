@@ -5,7 +5,9 @@ import {
   SubscriptionUpdateType,
 } from 'src/engine/core-modules/billing/types/billing-subscription-update.type';
 import { type SubscriptionStripePrices } from 'src/engine/core-modules/billing/types/subscription-stripe-prices.type';
+import { getFullSeatItemOrThrow } from 'src/engine/core-modules/billing/utils/get-full-seat-item-or-throw.util';
 import { isSameApplicationItems } from 'src/engine/core-modules/billing/utils/is-same-application-items.util';
+import { isSameSeatItems } from 'src/engine/core-modules/billing/utils/is-same-seat-items.util';
 
 export const computeImmediateSubscriptionUpdate = ({
   subscriptionUpdate,
@@ -16,15 +18,21 @@ export const computeImmediateSubscriptionUpdate = ({
   currentPrices: SubscriptionStripePrices;
   toUpdatePrices: SubscriptionStripePrices;
 }): SubscriptionUpdate | undefined => {
+  const currentFullSeatItem = getFullSeatItemOrThrow(currentPrices.seatItems);
+  const toUpdateFullSeatItem = getFullSeatItemOrThrow(toUpdatePrices.seatItems);
+
   if (
-    toUpdatePrices.baseProductPriceId !== currentPrices.baseProductPriceId ||
+    toUpdateFullSeatItem.stripePriceId !== currentFullSeatItem.stripePriceId ||
     toUpdatePrices.resourceCreditPriceId !== currentPrices.resourceCreditPriceId
   ) {
     return subscriptionUpdate;
   }
 
   if (
-    toUpdatePrices.seats === currentPrices.seats &&
+    isSameSeatItems({
+      currentSeatItems: currentPrices.seatItems,
+      toUpdateSeatItems: toUpdatePrices.seatItems,
+    }) &&
     isSameApplicationItems({
       currentApplicationItems: currentPrices.applicationItems,
       toUpdateApplicationItems: toUpdatePrices.applicationItems,
@@ -39,6 +47,6 @@ export const computeImmediateSubscriptionUpdate = ({
 
   return {
     type: SubscriptionUpdateType.QUANTITIES,
-    newSeats: toUpdatePrices.seats,
+    newSeats: toUpdateFullSeatItem.quantity,
   };
 };

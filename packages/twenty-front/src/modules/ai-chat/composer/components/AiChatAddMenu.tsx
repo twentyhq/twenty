@@ -9,10 +9,12 @@ import {
   IconBook,
   IconPaperclip,
   IconPlus,
+  IconTool,
 } from 'twenty-ui/icon';
 
 import { AiChatAddMenuRecordsPage } from '@/ai-chat/composer/components/AiChatAddMenuRecordsPage';
 import { AiChatAddMenuSkillsPage } from '@/ai-chat/composer/components/AiChatAddMenuSkillsPage';
+import { AiChatAddMenuToolsPage } from '@/ai-chat/composer/components/AiChatAddMenuToolsPage';
 import { AiChatFileInput } from '@/ai-chat/composer/components/AiChatFileInput';
 import { AI_CHAT_ADD_MENU_PAGE } from '@/ai-chat/composer/constants/AiChatAddMenuPage';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
@@ -42,7 +44,7 @@ export const AiChatAddMenu = ({ editor }: AiChatAddMenuProps) => {
             <IconButton
               variant="ghost"
               size="sm"
-              aria-label={t`Add files, records or skills`}
+              aria-label={t`Add files, records, skills or tools`}
             >
               <IconPlus />
             </IconButton>
@@ -58,7 +60,7 @@ export const AiChatAddMenu = ({ editor }: AiChatAddMenuProps) => {
               ? editor.view.dom
               : false
           }
-          aria-label={t`Add files, records or skills`}
+          aria-label={t`Add files, records, skills or tools`}
         >
           <Dropdown.Page id={AI_CHAT_ADD_MENU_PAGE.ROOT} type="menu">
             <Dropdown.Section>
@@ -85,6 +87,12 @@ export const AiChatAddMenu = ({ editor }: AiChatAddMenuProps) => {
               >
                 {t`Skills`}
               </Dropdown.ActionItem>
+              <Dropdown.ActionItem
+                startIcon={<IconTool />}
+                page={AI_CHAT_ADD_MENU_PAGE.TOOLS}
+              >
+                {t`Tools`}
+              </Dropdown.ActionItem>
             </Dropdown.Section>
           </Dropdown.Page>
           <Dropdown.Page id={AI_CHAT_ADD_MENU_PAGE.RECORDS} type="picker">
@@ -92,6 +100,9 @@ export const AiChatAddMenu = ({ editor }: AiChatAddMenuProps) => {
           </Dropdown.Page>
           <Dropdown.Page id={AI_CHAT_ADD_MENU_PAGE.SKILLS} type="picker">
             <AiChatAddMenuSkillsPage editor={editor} />
+          </Dropdown.Page>
+          <Dropdown.Page id={AI_CHAT_ADD_MENU_PAGE.TOOLS} type="picker">
+            <AiChatAddMenuToolsPage editor={editor} />
           </Dropdown.Page>
         </DropdownContent>
       </DropdownRoot>

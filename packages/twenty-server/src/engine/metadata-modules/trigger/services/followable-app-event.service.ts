@@ -4,9 +4,11 @@ import { getEventSchemaConnectionPropertyName } from 'twenty-shared/application'
 import { isDefined } from 'twenty-shared/utils';
 
 import { findActiveFlatApplicationById } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-id.util';
-import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
 import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
+import { EventTriggerAccessService } from 'src/engine/metadata-modules/event-metadata/services/event-trigger-access.service';
 import { type FollowableAppEvent } from 'src/engine/metadata-modules/trigger/types/followable-app-event.type';
+import { type TriggerCaller } from 'src/engine/metadata-modules/trigger/types/trigger-caller.type';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -16,12 +18,14 @@ export class FollowableAppEventService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly applicationAccessService: ApplicationAccessService,
     private readonly connectedAccountMetadataService: ConnectedAccountMetadataService,
+    private readonly eventTriggerAccessService: EventTriggerAccessService,
   ) {}
 
-  async findFollowableAppEvents(
-    authContext: UserWorkspaceAuthContext,
-  ): Promise<FollowableAppEvent[]> {
-    const workspaceId = authContext.workspace.id;
+  async findFollowableAppEvents({
+    workspaceId,
+    authContext,
+    callingApplication,
+  }: TriggerCaller): Promise<FollowableAppEvent[]> {
     const { flatEventMetadataMaps, flatApplicationMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatEventMetadataMaps',
@@ -33,7 +37,7 @@ export class FollowableAppEventService {
           flatEventMetadataMaps.byUniversalIdentifier,
         ).filter(isDefined),
         authContext,
-        callingApplication: authContext.application,
+        callingApplication,
         operation: 'read',
       });
 
@@ -45,7 +49,13 @@ export class FollowableAppEventService {
           applicationId,
         );
 
-        if (!isDefined(application)) {
+        if (
+          !isDefined(application) ||
+          !(await this.eventTriggerAccessService.canListenToEvent({
+            eventUniversalIdentifier: flatEventMetadata.universalIdentifier,
+            authContext,
+          }))
+        ) {
           return undefined;
         }
 
@@ -58,7 +68,9 @@ export class FollowableAppEventService {
                 {
                   applicationId,
                   workspaceId,
-                  userWorkspaceId: authContext.userWorkspaceId,
+                  userWorkspaceId: isDefined(authContext)
+                    ? getUserWorkspaceIdFromAuthContext(authContext)
+                    : undefined,
                 },
               ),
           }),

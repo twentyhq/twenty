@@ -22,6 +22,8 @@ import {
 } from 'src/engine/core-modules/application/application.exception';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { AccessPolicyService } from 'src/engine/guards/access-policy/access-policy.service';
+import { ItemAccessService } from 'src/engine/permissions/metadata-permissions/services/item-access.service';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 
 const APPLICATION_ID = 'c832302c-e551-4b4f-b11c-19907888a284';
@@ -108,6 +110,8 @@ describe('ApplicationCapabilityResolver', () => {
         },
         { provide: FeatureFlagService, useValue: {} },
         AccessPolicyService,
+        ItemAccessService,
+        { provide: MetadataVisibilityService, useValue: {} },
       ],
     }).compile();
 

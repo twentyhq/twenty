@@ -10,11 +10,10 @@ import { type UserApplicationVariableValueMaps } from 'src/engine/core-modules/a
 import { type FlatApplicationCacheMaps } from 'src/engine/core-modules/application/types/flat-application-cache-maps.type';
 import { type CurrentBillingSubscription } from 'src/engine/core-modules/billing/types/flat-billing-subscription.type';
 import { type BillingEntitlements } from 'src/engine/core-modules/billing/types/billing-entitlements.type';
-import { type FlatMetadataShareMaps } from 'src/engine/core-modules/metadata-share/types/flat-metadata-share-maps.type';
 import { type FlatWorkspaceMemberMaps } from 'src/engine/core-modules/user/types/flat-workspace-member-maps.type';
-import { type WorkflowAutomatedTriggerMaps } from 'src/engine/core-modules/workflow/types/workflow-automated-trigger-maps.type';
 import { type CoreWorkflowVersionsByCoreWorkflowId } from 'src/engine/metadata-modules/flat-workflow-version/types/core-workflow-versions-by-core-workflow-id.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
+import { type SharedItemUniversalIdentifiersByRoleId } from 'src/engine/metadata-modules/flat-role-permission-flag/types/shared-item-universal-identifiers-by-role-id.type';
 import { type RoleIdsByTarget } from 'src/engine/metadata-modules/role-target/types/role-ids-by-target.type';
 import { type FlatRowLevelPermissionPredicateGroupMaps } from 'src/engine/metadata-modules/row-level-permission-predicate/types/flat-row-level-permission-predicate-group-maps.type';
 import { type FlatRowLevelPermissionPredicateMaps } from 'src/engine/metadata-modules/row-level-permission-predicate/types/flat-row-level-permission-predicate-maps.type';
@@ -36,9 +35,7 @@ export type AdditionalCacheDataMaps = {
   userApplicationVariableValueMaps: UserApplicationVariableValueMaps;
   currentBillingSubscription: CurrentBillingSubscription;
   billingEntitlements: BillingEntitlements;
-  workflowAutomatedTriggerMaps: WorkflowAutomatedTriggerMaps;
   usageLimits: UsageLimits;
-  flatMetadataShareMaps: FlatMetadataShareMaps;
 };
 
 export type WorkspaceCacheDataMap = AllFlatEntityMaps<true> &
@@ -46,13 +43,16 @@ export type WorkspaceCacheDataMap = AllFlatEntityMaps<true> &
 
 export type WorkspaceCacheKeyName = keyof WorkspaceCacheDataMap;
 
-// TODO: remove once the 2.8 upgrade command that flushes this key is removed
-export type RemovedWorkspaceCacheKeyName = 'ORMEntityMetadatas';
+// TODO(@FelixMalfait): remove a key once no upgrade command names it
+export type RemovedWorkspaceCacheKeyName =
+  | 'ORMEntityMetadatas'
+  | 'workflowAutomatedTriggerMaps';
 
 export type WorkspaceDerivedCacheDataMap = {
   objectIdByName: Record<string, string>;
   fieldIdByObjectIdAndName: Map<string, string>;
   roleIdsByTarget: RoleIdsByTarget;
+  sharedItemUniversalIdentifiersByRoleId: SharedItemUniversalIdentifiersByRoleId;
   graphQLResolverNameMap: Record<string, ResolverNameMapEntry>;
   coreWorkflowVersionsByCoreWorkflowId: CoreWorkflowVersionsByCoreWorkflowId;
 };

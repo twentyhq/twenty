@@ -1,7 +1,7 @@
 import { type TriggerSchedule } from '@/triggers/types/TriggerSchedule';
 import { assertUnreachable } from 'twenty-shared/utils';
 
-const DEFAULT_CRON_PATTERN = '0 */1 * * *'; // Every hour
+const DEFAULT_CRON_PATTERN = '0 */1 * * *';
 
 export const getDefaultTriggerSchedule = (
   scheduleType: TriggerSchedule['type'],

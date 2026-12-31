@@ -16,6 +16,7 @@ import {
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { UserSessionService } from 'src/engine/core-modules/user-session/services/user-session.service';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
+import { assertUserWorkspaceIsNotSuspendedOrThrow } from 'src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
@@ -111,6 +112,8 @@ export class ConnectedAccountOAuthService {
         AuthExceptionCode.USER_WORKSPACE_NOT_FOUND,
       );
     }
+
+    assertUserWorkspaceIsNotSuspendedOrThrow({ userWorkspace });
 
     const canConnectAccount =
       await this.settingPermissionsService.userWorkspaceHasPermissionFlag({

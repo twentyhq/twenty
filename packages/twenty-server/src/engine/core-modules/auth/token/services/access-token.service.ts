@@ -28,6 +28,7 @@ import { UserSessionCookieService } from 'src/engine/core-modules/user-session/s
 import { isUserSessionToken } from 'src/engine/core-modules/user-session/utils/is-user-session-token.util';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { UserWorkspaceNotFoundDefaultError } from 'src/engine/core-modules/user-workspace/user-workspace.exception';
+import { assertUserWorkspaceIsNotSuspendedOrThrow } from 'src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { userValidator } from 'src/engine/core-modules/user/user.validate';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
@@ -77,6 +78,7 @@ export class AccessTokenService {
     );
     assertIsDefinedOrThrow(workspace, WorkspaceNotFoundDefaultError);
     assertIsDefinedOrThrow(userWorkspace, UserWorkspaceNotFoundDefaultError);
+    assertUserWorkspaceIsNotSuspendedOrThrow({ userWorkspace });
 
     let workspaceMemberId: string | undefined;
 

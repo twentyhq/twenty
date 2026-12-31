@@ -11,6 +11,7 @@ export const sendInvitationsOperationFactory = ({
     mutation SendInvitations($emails: [String!]!, $roleId: UUID) {
       sendInvitations(emails: $emails, roleId: $roleId) {
         success
+        errors
       }
     }
   `,

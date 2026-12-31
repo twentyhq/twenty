@@ -7,6 +7,7 @@ import { type Params } from 'react-router-dom';
 import { AppPath, StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { ViewType } from '~/generated-metadata/graphql';
+import { isCoreMetadataItemPath } from '~/utils/isCoreMetadataItemPath';
 import { isMatchingPathname } from '~/utils/isMatchingPathname';
 import { isSettingsPath } from '~/utils/isSettingsPath';
 
@@ -48,9 +49,6 @@ export const getRouteContextStoreValues = ({
     isAiChatPage ||
     routePath === AppPath.RecordShowPage;
   const isStandalonePage = isMatchingPathname(pathname, AppPath.PageLayoutPage);
-  const isCoreAgentPage =
-    isMatchingPathname(pathname, AppPath.AgentIndexPage) ||
-    isMatchingPathname(pathname, AppPath.AgentShowPage);
   const isSettingsPage = isSettingsPath(pathname);
 
   const objectNamePlural = routeParams?.objectNamePlural;
@@ -111,7 +109,7 @@ export const getRouteContextStoreValues = ({
         isRecordShowPage ||
         isStandalonePage ||
         isSettingsPage ||
-        isCoreAgentPage) &&
+        isCoreMetadataItemPath(pathname)) &&
       isViewsMetadataUpToDate,
     objectMetadataItem,
     viewId: isCoreWorkflowPage || isAiChatPage ? undefined : viewId,

@@ -156,6 +156,17 @@ describe('WorkspaceCacheService', () => {
     expect((await readBoth()).hashes.rolesPermissions).toBe('hash-2');
   });
 
+  it('ignores the keys that upgrade commands of past versions still name', async () => {
+    await expect(
+      service.invalidateAndRecompute(WORKSPACE_ID, [
+        'workflowAutomatedTriggerMaps',
+      ]),
+    ).resolves.toBeUndefined();
+    await expect(
+      service.flush(WORKSPACE_ID, ['workflowAutomatedTriggerMaps']),
+    ).resolves.toBeUndefined();
+  });
+
   it('renews the expiry of entries in use at most once per sweep', async () => {
     const readHashes = () =>
       service.getCacheHashes(WORKSPACE_ID, ['rolesPermissions']);

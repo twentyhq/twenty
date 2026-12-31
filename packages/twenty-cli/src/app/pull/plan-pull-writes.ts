@@ -7,7 +7,10 @@ import {
 } from '@/app/pull/build-pull-entities';
 import { resolvePullFileNameCollisions } from '@/app/pull/resolve-pull-file-name-collisions';
 import { type ScannedSourceFile } from '@/app/source/scan-project-source-files';
-import { writePullEntityFile } from '@/app/pull/write-pull-entity-file';
+import {
+  type PullDerivedUniversalIdentifiers,
+  writePullEntityFile,
+} from '@/app/pull/write-pull-entity-file';
 import { dirname, posix } from 'node:path';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -130,6 +133,7 @@ export const planPullWrites = ({
   workspaceUniversalIdentifiers,
   unreconciledUniversalIdentifiers,
   localCodeStepFilesByWorkflowPath,
+  derivedUniversalIdentifiers,
 }: {
   entities: PullEntity[];
   baseEntities: PullEntity[];
@@ -137,6 +141,7 @@ export const planPullWrites = ({
   workspaceUniversalIdentifiers: ReadonlySet<string>;
   unreconciledUniversalIdentifiers?: ReadonlySet<string>;
   localCodeStepFilesByWorkflowPath?: ReadonlyMap<string, PullDeletion[]>;
+  derivedUniversalIdentifiers?: PullDerivedUniversalIdentifiers;
 }): PullWritePlan => {
   const exportedUniversalIdentifiers = new Set(
     entities.map((entity) => entity.universalIdentifier.toLowerCase()),
@@ -271,6 +276,7 @@ export const planPullWrites = ({
             ) === reservationKey)
         );
       },
+      derivedUniversalIdentifiers,
     });
 
     writes.push({

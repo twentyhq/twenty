@@ -1,10 +1,7 @@
 import { parse } from 'path';
 
 import { isNonEmptyString } from '@sniptt/guards';
-import {
-  isAppEventTriggerManifestSettings,
-  type LogicFunctionManifest,
-} from 'twenty-shared/application';
+import { type LogicFunctionManifest } from 'twenty-shared/application';
 import { LOGIC_FUNCTION_MAX_RETRY_LIMIT } from 'twenty-shared/logic-function';
 import { isDefined } from 'twenty-shared/utils';
 import { addInputSchemaPropertyPositions } from 'twenty-shared/workflow';
@@ -13,7 +10,6 @@ import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/appli
 import { CONNECTION_FLOW_LOGIC_FUNCTION_TIMEOUT_SECONDS } from 'src/engine/core-modules/application/connection-provider/constants/connection-flow-logic-function-timeout-seconds.constant';
 import { isPackagedApplicationSource } from 'src/engine/core-modules/application/application-registration/utils/is-packaged-application-source.util';
 import { LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
-import { toStoredDatabaseEventTriggerSettingsOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/to-stored-database-event-trigger-settings-or-throw.util';
 import { type UniversalFlatLogicFunction } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-logic-function.type';
 
 const resolveExecutionMode = ({
@@ -31,37 +27,6 @@ const resolveExecutionMode = ({
     isNonEmptyString(logicFunctionManifest.builtHandlerChecksum)
     ? LogicFunctionExecutionMode.PREBUILT
     : LogicFunctionExecutionMode.LIVE;
-};
-
-const toStoredEventTriggerSettings = (
-  eventTriggerSettings:
-    | LogicFunctionManifest['eventTriggerSettings']
-    | LogicFunctionManifest['databaseEventTriggerSettings'],
-): Pick<
-  UniversalFlatLogicFunction,
-  'databaseEventTriggerSettings' | 'appEventTriggerSettings'
-> => {
-  if (!isDefined(eventTriggerSettings)) {
-    return {
-      databaseEventTriggerSettings: null,
-      appEventTriggerSettings: null,
-    };
-  }
-
-  if (isAppEventTriggerManifestSettings(eventTriggerSettings)) {
-    return {
-      databaseEventTriggerSettings: null,
-      appEventTriggerSettings: {
-        eventUniversalIdentifier: eventTriggerSettings.eventUniversalIdentifier,
-      },
-    };
-  }
-
-  return {
-    databaseEventTriggerSettings:
-      toStoredDatabaseEventTriggerSettingsOrThrow(eventTriggerSettings),
-    appEventTriggerSettings: null,
-  };
 };
 
 const toStoredWorkflowActionTriggerSettings = (
@@ -98,10 +63,6 @@ export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
     logicFunctionManifest.name ?? parse(logicFunctionManifest.handlerName).name;
 
   const timeoutSeconds = logicFunctionManifest.timeoutSeconds ?? 300;
-  // TODO: remove with the legacy databaseEventTriggerSettings / DATABASE_EVENT manifest form
-  const eventTriggerSettings =
-    logicFunctionManifest.eventTriggerSettings ??
-    logicFunctionManifest.databaseEventTriggerSettings;
 
   return {
     universalIdentifier: logicFunctionManifest.universalIdentifier,
@@ -129,10 +90,6 @@ export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
     builtHandlerPath: logicFunctionManifest.builtHandlerPath,
     handlerName: logicFunctionManifest.handlerName,
     checksum: logicFunctionManifest.builtHandlerChecksum ?? null,
-    cronTriggerSettings: logicFunctionManifest.cronTriggerSettings ?? null,
-    ...toStoredEventTriggerSettings(eventTriggerSettings),
-    httpRouteTriggerSettings:
-      logicFunctionManifest.httpRouteTriggerSettings ?? null,
     serverRouteTriggerSettings:
       logicFunctionManifest.serverRouteTriggerSettings ?? null,
     toolTriggerSettings: logicFunctionManifest.toolTriggerSettings ?? null,

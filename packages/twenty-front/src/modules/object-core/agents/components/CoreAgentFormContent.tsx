@@ -18,18 +18,14 @@ import { RecordShowPageResourceEffect } from '@/object-record/record-show/compon
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { CommandMenuItemContainerType } from '@/command-menu-item/types/CommandMenuItemContainerType';
 import { CommandMenuButton } from '@/command-menu/components/CommandMenuButton';
-import { CoreAgentPinnedCommandMenuItems } from '@/object-core/commands/components/CoreAgentPinnedCommandMenuItems';
+import { CoreObjectPinnedCommandMenuItems } from '@/object-core/commands/components/CoreObjectPinnedCommandMenuItems';
 import { SettingsRolesQueryEffect } from '@/settings/roles/components/SettingsRolesQueryEffect';
 import { SidePanelToggleButton } from '@/side-panel/components/SidePanelToggleButton';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';
 import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { PageTitle } from '@/ui/utilities/page-title/components/PageTitle';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import {
-  FeatureFlagKey,
-  type FindOneAgentQuery,
-} from '~/generated-metadata/graphql';
+import { type FindOneAgentQuery } from '~/generated-metadata/graphql';
 import { CoreAgentDeleteConfirmationModal } from '@/object-core/agents/components/CoreAgentDeleteConfirmationModal';
 import { CoreAgentAvatarPicker } from '@/object-core/agents/components/CoreAgentAvatarPicker';
 import { CoreAgentOverviewTab } from '@/object-core/agents/components/CoreAgentOverviewTab';
@@ -73,9 +69,6 @@ export const CoreAgentFormContent = ({
   hasRunInsightsError,
 }: CoreAgentFormContentProps) => {
   const { t } = useLingui();
-  const isAiChatInboxEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
-  );
   const { openDialog } = useDialog();
 
   const isReadOnly = useIsCoreAgentReadOnly(agent);
@@ -177,7 +170,7 @@ export const CoreAgentFormContent = ({
                     onClick={() => openDialog(CORE_AGENT_DELETE_DIALOG_ID)}
                   >{t`Delete`}</Button>
                 )}
-                <CoreAgentPinnedCommandMenuItems
+                <CoreObjectPinnedCommandMenuItems
                   commandMenuInstanceId={`core-agent-${agent.id}`}
                   containerType={CommandMenuItemContainerType.ShowPageHeader}
                 />
@@ -223,7 +216,7 @@ export const CoreAgentFormContent = ({
                   id: CORE_AGENT_SHOW_PAGE_TABS.TAB_IDS.TURNS,
                   title: t`Turns`,
                   Icon: IconTerminal,
-                  hide: !isAiChatInboxEnabled,
+                  hide: !canReadCoreAgentRuns,
                 },
               ]}
             />
@@ -247,7 +240,6 @@ export const CoreAgentFormContent = ({
               formValues={draft}
               onFieldChange={handleFieldChange}
               isReadOnly={isReadOnly}
-              areTriggersEnabled={isAiChatInboxEnabled}
             />
           </SettingsPageContainer>
         )}

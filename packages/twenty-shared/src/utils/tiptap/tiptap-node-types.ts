@@ -6,6 +6,7 @@ export const TIPTAP_NODE_TYPES = {
   VARIABLE_TAG: 'variableTag',
   MENTION_TAG: 'mentionTag',
   SKILL_TAG: 'skillTag',
+  TOOL_TAG: 'toolTag',
   IMAGE: 'image',
   BULLET_LIST: 'bulletList',
   ORDERED_LIST: 'orderedList',

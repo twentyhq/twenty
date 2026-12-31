@@ -319,7 +319,13 @@ export const MANIFEST_ENTITY_REGISTRY: Record<
   },
   trigger: {
     entityKind: 'trigger',
-    getCandidates: () => NO_MANIFEST_CANDIDATES,
+    getCandidates: (manifest) =>
+      toCandidates(
+        [...manifest.logicFunctions, ...manifest.agents].flatMap<{
+          universalIdentifier: string;
+        }>(({ triggers }) => triggers ?? []),
+        () => undefined,
+      ),
   },
   mcpServer: {
     entityKind: 'MCP server',

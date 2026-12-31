@@ -6,6 +6,7 @@ export const FIND_MANY_LOGIC_FUNCTIONS = gql`
   query FindManyLogicFunctions {
     findManyLogicFunctions {
       ...LogicFunctionFields
+      triggerTypes
     }
   }
 `;

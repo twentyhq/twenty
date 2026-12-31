@@ -28,6 +28,7 @@ const FIELDS = [
   buildField('id', FieldMetadataType.UUID),
   buildField('state', FieldMetadataType.TEXT),
   buildField('attachments', FieldMetadataType.FILES),
+  buildField('emblem', FieldMetadataType.ICON),
   buildField('updatedAt', FieldMetadataType.DATE_TIME),
   buildField('deletedAt', FieldMetadataType.DATE_TIME),
 ];
@@ -227,6 +228,138 @@ describe('WorkspaceRepository mutations', () => {
       await expect(
         repository.update({ id: 'delivery-id' }, { attachments: [] }),
       ).rejects.toThrow('Cannot update multiple records with files field');
+
+      expect(getExecutedStatementKinds()).toEqual(['SELECT']);
+    });
+  });
+
+  describe('on an icon field', () => {
+    const STORED_EMBLEM = {
+      iconName: 'IconBug',
+      iconColor: 'red',
+      emoji: null,
+      backgroundColor: null,
+      files: null,
+    };
+
+    it('should keep the stored properties an update by filter does not send', async () => {
+      const { repository, executedStatements } = buildRepository({
+        shouldSkipEventEmission: true,
+        statementResultsByKind: {
+          SELECT: [
+            [{ delivery_id: 'delivery-id', delivery_emblem: STORED_EMBLEM }],
+          ],
+        },
+      });
+
+      await repository.update(
+        { id: 'delivery-id' },
+        { emblem: { iconColor: 'green' } },
+      );
+
+      const [, update] = executedStatements;
+
+      expect(getStatementKind(update)).toBe('UPDATE');
+      expect(update.values).toContain(
+        JSON.stringify({ ...STORED_EMBLEM, iconColor: 'green' }),
+      );
+    });
+
+    it('should keep the stored properties of each record in an update by id', async () => {
+      const { repository, executedStatements } = buildRepository({
+        shouldSkipEventEmission: true,
+        statementResultsByKind: {
+          SELECT: [
+            [
+              { delivery_id: 'first-id', delivery_emblem: STORED_EMBLEM },
+              { delivery_id: 'second-id', delivery_emblem: null },
+            ],
+          ],
+        },
+      });
+
+      await repository.updateMany([
+        {
+          criteria: 'first-id',
+          partialEntity: { emblem: { iconColor: 'green' } },
+        },
+        { criteria: 'second-id', partialEntity: { emblem: { emoji: '🚀' } } },
+      ]);
+
+      const [, update] = executedStatements;
+
+      expect(update.values).toEqual(
+        expect.arrayContaining([
+          JSON.stringify({ ...STORED_EMBLEM, iconColor: 'green' }),
+          JSON.stringify({
+            iconName: null,
+            iconColor: null,
+            emoji: '🚀',
+            backgroundColor: null,
+            files: null,
+          }),
+        ]),
+      );
+    });
+
+    it('should keep what an earlier write to the same record sent in an update by id', async () => {
+      const { repository, executedStatements } = buildRepository({
+        shouldSkipEventEmission: true,
+        statementResultsByKind: {
+          SELECT: [
+            [{ delivery_id: 'delivery-id', delivery_emblem: STORED_EMBLEM }],
+          ],
+        },
+      });
+
+      await repository.updateMany([
+        {
+          criteria: 'delivery-id',
+          partialEntity: { emblem: { iconColor: 'green' } },
+        },
+        {
+          criteria: 'delivery-id',
+          partialEntity: { emblem: undefined, state: 'SENT' },
+        },
+        {
+          criteria: 'delivery-id',
+          partialEntity: { emblem: { backgroundColor: 'blue' } },
+        },
+      ]);
+
+      const updates = executedStatements.filter(
+        (statement) => getStatementKind(statement) === 'UPDATE',
+      );
+
+      expect(updates).toHaveLength(3);
+      expect(updates[2].values).toContain(
+        JSON.stringify({
+          ...STORED_EMBLEM,
+          iconColor: 'green',
+          backgroundColor: 'blue',
+        }),
+      );
+    });
+
+    it('should refuse an update by filter that matches several records', async () => {
+      const { repository, getExecutedStatementKinds } = buildRepository({
+        shouldSkipEventEmission: true,
+        statementResultsByKind: {
+          SELECT: [
+            [
+              { delivery_id: 'first-id', delivery_emblem: STORED_EMBLEM },
+              { delivery_id: 'second-id', delivery_emblem: null },
+            ],
+          ],
+        },
+      });
+
+      await expect(
+        repository.update(
+          { state: 'SENT' },
+          { emblem: { iconColor: 'green' } },
+        ),
+      ).rejects.toThrow('Cannot update multiple records with icon field');
 
       expect(getExecutedStatementKinds()).toEqual(['SELECT']);
     });

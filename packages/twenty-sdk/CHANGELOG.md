@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **`triggers` on `defineLogicFunction`.** Lists what starts the function, like `triggers` on `defineAgent`: schedules (`CRON`), record events or events of your app (`EVENT`) and HTTP routes (`ROUTE`). A function or an agent can have up to 20 triggers, including several of the same type. A workspace can pause the triggers your app ships, and a sync keeps that choice. See [Triggers](https://docs.twenty.com/developers/extend/apps/logic/triggers). Requires Twenty 2.78.
+
 - **`creditsUsedMicro` is optional on `chargeCredits` for a declared operation.** `chargeCredits({ operation: 'recordMeeting', quantity: 12 })` charges the amount per unit set for the operation under **Operation credits**, in the **Config** tab of your app in **Settings > Developers > Apps**. A workspace keeps the amount it installed your app with. Sending `creditsUsedMicro` still charges that amount instead, and it stays required without `operation`. A charge with no amount sent and none set is refused and logged. Requires Twenty 2.75.
 
 - **Visibility rules written as text or with `ruleExpression` for tabs, widgets, navigation menu items and view fields.** Write `conditionalAvailability: 'currentRecord.stage == "PROPOSAL"'` or `eq(field('currentRecord.stage'), 'PROPOSAL')`. `ruleExpression` now also has the array functions visibility rules use, such as `everyEquals` and `someDefined`. View fields now accept `conditionalAvailability`, and `twenty app pull` writes these rules as text. Requires Twenty 2.75.
@@ -15,6 +17,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **`getBillingSubscription()` in `twenty-sdk/billing`.** Returns the workspace's `planKey`, `isTrialing`, `seats` and `currentPeriodEnd`, or `null` when billing is off or the workspace has no subscription, so an app can shape its own pricing around the plan. It works from a logic function and from a front component, and throws when the server cannot be reached or does not answer within 5 seconds.
 
 - **`assignInboxThread({ threadId, assigneeWorkspaceMemberId })` in `twenty-sdk/logic-function` and `twenty-sdk/front-component`.** Assigns a conversation to a member, reassigns it, or unassigns it with `null`, as a teammate would from the inbox. It runs like `attachRecordToInboxThread`: a member must be able to edit the conversation, and your application can act on one it wrote in or one its default role was granted. The assignee must be able to reply, or the call fails with `CHAT_THREAD_ASSIGNEE_CANNOT_REPLY` and changes nothing. Requires Twenty 2.73.
+
+- **`getInitialViewUniversalIdentifier`, `getInitialViewFieldUniversalIdentifier` and `getIndexFieldUniversalIdentifier` in `twenty-sdk/define`.** They compute the identifier of an object's initial "All" view, of its columns and of the fields of an index from the application identifier, like the system view helpers already exported. `twenty app pull` writes identifiers it can derive this way as these calls, so a pulled workspace custom application can be applied to another workspace.
 
 - **`uploadOrThrow` in `twenty-sdk/logic-function`.** Streams a `ReadableStream` to an upload URL, such as the one `createFileUpload` returns, over `node:http` without buffering the whole file in memory. It takes `body`, `sizeBytes`, `uploadUrl`, `contentType`, an optional `signal` and an optional `onProgress(uploadedBytes)` callback, and throws `UploadFailedError` (with `statusCode`) on a non-2xx answer. Apps that copied this helper (meet, call-recorder, companion, fathom, allo) can switch to it once they depend on this SDK version.
 
@@ -40,9 +44,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Deprecated
 
+- **`cronTriggerSettings`, `eventTriggerSettings`, `databaseEventTriggerSettings` and `httpRouteTriggerSettings` on `defineLogicFunction`.** Use `triggers` instead, and remove the old setting in the same change, or the function runs twice. The old settings keep working, and the build now warns when a function uses one. Keep them while your app supports servers older than Twenty 2.78. See [Deprecated settings on a logic function](https://docs.twenty.com/developers/extend/apps/logic/triggers#deprecated-settings-on-a-logic-function).
+
+- **`DATABASE_EVENT` triggers on `defineAgent` now warn at build.** Use an `EVENT` trigger with `on: 'recordEvent'` instead. They keep working.
+
+- **Forms the docs already called deprecated are now marked `@deprecated`.** They keep working: `defineSettingsFrontComponent` (use `defineSettingsMenuItem`), `isUnique` on a field (use `defineIndex`) and `conditionalDisplay` on a widget (use `conditionalAvailability`). `openRecordIn` on a view is marked too: it is no longer read, set it on the object instead.
+
 - **References written as `{ universalIdentifier }` on connection providers, messaging providers and MCP servers.** Write them as a universal identifier instead, like every other reference in an app: `identifyAccountLogicFunctionUniversalIdentifier`, `onConnectLogicFunctionUniversalIdentifier`, `onDisconnectLogicFunctionUniversalIdentifier`, `custom.authorizeLogicFunctionUniversalIdentifier` and `custom.callbackLogicFunctionUniversalIdentifier` on `defineConnectionProvider`; `connectionProviderUniversalIdentifier`, `sendMessageLogicFunctionUniversalIdentifier` and `markThreadAsReadLogicFunctionUniversalIdentifier` on `defineMessagingProvider`; `connectionProviderUniversalIdentifier` on `defineMcpServer`. The object form (`onConnectLogicFunction: { universalIdentifier }` and so on) keeps working and is marked `@deprecated`. When both are set, the universal identifier wins. The CLI writes both forms into the built manifest, so an app using the new spelling still syncs to a server older than 2.63.
 
-- **`databaseEventTriggerSettings`, the `payloads` argument of `enqueueJobs` and the `jobIds` field of its result are now marked `@deprecated`.** They keep working. Use `eventTriggerSettings`, the `jobs` argument and the `jobs` result field instead. `enqueueJob` was already marked.
+- **The `payloads` argument of `enqueueJobs` and the `jobIds` field of its result are now marked `@deprecated`.** They keep working. Use the `jobs` argument and the `jobs` result field instead. `enqueueJob` was already marked.
 
 ### Changed
 
@@ -53,6 +63,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **`INBOX_ASSISTANT_MENTION` now writes a canonical assistant reference instead of plain `@Ada` text.** The inbox keeps the saved label and assistant identity when rendering the message. Existing plain text is unchanged. This does not change assistant participation or reply selection for application messages.
 
 ### Breaking Changes
+
+- **`SidePanelPages.AgentCoreTriggerType` and `SidePanelPages.AgentCoreTrigger` are now `TriggerType` and `Trigger`.** These side panel pages now open the triggers of a logic function too.
+
+- **Twenty 2.78 refuses to sync an app with an invalid trigger.** An invalid cron pattern, an unknown event, a route path that can never match, or two routes with the same method and path now fail the sync. The errors are reported under `trigger`, no longer under `logicFunction` or `agent`.
+
+- **From Twenty 2.78, syncing the workspace Custom application deletes the triggers missing from its manifest.** This includes triggers added in Twenty or through the API. Run `twenty app pull` before you apply: it writes an agent's triggers to its file, and names each trigger of a logic function you have to add to the function's `triggers` yourself.
+
+- **Triggers left the logic function and agent types of the metadata API in Twenty 2.78.** `cronTriggerSettings`, `databaseEventTriggerSettings` and `httpRouteTriggerSettings` are gone from the logic function output and inputs, and `triggers` from the agent ones. Use the `triggers` query and the `createTrigger`, `updateTrigger` and `deleteTrigger` mutations.
 
 - **`defineRole` writes `canAccessAllInboxChannels` as you set it, no longer copied to `canAccessAllAgentChatChannels`.** Servers older than Twenty 2.74 only read the old key, so an app built with this version gets no access to all inbox channels there. `canAccessAllAgentChatChannels` still works, with a deprecation warning, and `canAccessAllInboxChannels` wins when a role sets both. `PermissionsApprovalPayload` now carries only `canAccessAllInboxChannels`.
 
@@ -89,6 +107,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   The returned `{ id, path, size, createdAt, url }` is unchanged. `uploadFile` now requires a Twenty server that exposes the `createFileUpload` and `completeFileUpload` mutations.
 
 ### Removed
+
+- **`defineInstalledApplication` and `InstalledApplicationManifest` in `twenty-sdk/define`.** This alpha helper shipped in 2.76 and 2.77 behind a feature flag. Delete the files in `src/installed-applications` when you upgrade.
 
 - **The per-file multipart fallback in `twenty app deploy` and `twenty app dev`.** Application files are only uploaded straight to file storage now (`createApplicationFileUploads`, PUT, `completeApplicationFileUploads`). The CLI no longer falls back to the `uploadApplicationFile` mutation on a server that lacks the batch mutations, so deploying to a server older than the direct upload fails instead of degrading.
 

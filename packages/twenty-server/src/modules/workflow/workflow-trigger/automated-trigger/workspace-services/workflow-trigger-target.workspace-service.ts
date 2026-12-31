@@ -4,14 +4,11 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
-import { TriggerRowsReadinessService } from 'src/engine/core-modules/trigger/services/trigger-rows-readiness.service';
 import { type TriggerTargetService } from 'src/engine/core-modules/trigger/types/trigger-target-service.type';
 import { type WorkflowTriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
-import { CoreWorkflowTriggerService } from 'src/engine/core-modules/workflow/services/core-workflow-trigger.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkflowRecordEventRelationEnricherWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/workspace-services/workflow-record-event-relation-enricher.workspace-service';
 import { buildWorkflowRecordEventJobIds } from 'src/modules/workflow/workflow-trigger/utils/build-workflow-record-event-job-ids.util';
-import { collectWorkflowTriggers } from 'src/modules/workflow/workflow-trigger/utils/collect-workflow-triggers.util';
 import { findDispatchableWorkflowTriggers } from 'src/modules/workflow/workflow-trigger/utils/find-dispatchable-workflow-triggers.util';
 import { WorkflowTriggerDispatchWorkspaceService } from 'src/modules/workflow/workflow-trigger/workspace-services/workflow-trigger-dispatch.workspace-service';
 
@@ -30,23 +27,9 @@ export class WorkflowTriggerTargetWorkspaceService implements WorkflowTriggerTar
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workflowTriggerDispatchWorkspaceService: WorkflowTriggerDispatchWorkspaceService,
     private readonly workflowRecordEventRelationEnricherWorkspaceService: WorkflowRecordEventRelationEnricherWorkspaceService,
-    private readonly coreWorkflowTriggerService: CoreWorkflowTriggerService,
     private readonly applicationService: ApplicationService,
     private readonly coreEntityCacheService: CoreEntityCacheService,
-    private readonly triggerRowsReadinessService: TriggerRowsReadinessService,
   ) {}
-
-  // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
-  findWorkspaceIdsHavingCronTriggersOutsideTriggerRows: WorkflowTriggerTargetContract['findWorkspaceIdsHavingCronTriggersOutsideTriggerRows'] =
-    async () => {
-      if (
-        await this.triggerRowsReadinessService.areTriggerRowsReady('WORKFLOW')
-      ) {
-        return [];
-      }
-
-      return this.coreWorkflowTriggerService.findWorkspaceIdsHavingActiveCronTrigger();
-    };
 
   // An application has no version until its install completes
   isApplicationReady: WorkflowTriggerTargetContract['isApplicationReady'] = (
@@ -56,27 +39,6 @@ export class WorkflowTriggerTargetWorkspaceService implements WorkflowTriggerTar
   findTriggers: WorkflowTriggerTargetContract['findTriggers'] = async (
     workspaceId,
   ) => {
-    // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
-    if (
-      !(await this.triggerRowsReadinessService.areTriggerRowsReady('WORKFLOW'))
-    ) {
-      const {
-        workflowAutomatedTriggerMaps,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps,
-      } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'workflowAutomatedTriggerMaps',
-        'flatObjectMetadataMaps',
-        'flatFieldMetadataMaps',
-      ]);
-
-      return collectWorkflowTriggers({
-        workflowAutomatedTriggerMaps,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps,
-      });
-    }
-
     const {
       flatTriggerMaps,
       flatWorkflowMaps,
@@ -144,7 +106,7 @@ export class WorkflowTriggerTargetWorkspaceService implements WorkflowTriggerTar
         ? buildWorkflowRecordEventJobIds({
             dispatchId,
             runs: runs.map(({ trigger, event }) => ({
-              workflowId: trigger.target.workflowId,
+              triggerUniversalIdentifier: trigger.universalIdentifier,
               recordId: event.recordId,
             })),
           })
@@ -173,21 +135,6 @@ export class WorkflowTriggerTargetWorkspaceService implements WorkflowTriggerTar
       );
     };
 
-  getCronSpreadIdentifier: WorkflowTriggerTargetContract['getCronSpreadIdentifier'] =
-    (trigger) => trigger.target.workflowId;
-
-  // Keyed on the workspace-schema id where a workflow still has one, as workers of 2.76 do
-  resolveCronDeduplicationKey: WorkflowTriggerTargetContract['resolveCronDeduplicationKey'] =
-    async ({ workspaceId, trigger }) => {
-      const { workflowId } = trigger.target;
-      const coreWorkflow =
-        await this.coreWorkflowTriggerService.findCoreWorkflowByIdOrWorkspaceWorkflowId(
-          { workspaceId, workflowId },
-        );
-
-      return `workflow-cron:${workspaceId}:${coreWorkflow?.workspaceWorkflowId ?? workflowId}`;
-    };
-
   enqueueCronRun: WorkflowTriggerTargetContract['enqueueCronRun'] = async ({
     trigger,
     application,
@@ -207,10 +154,6 @@ export class WorkflowTriggerTargetWorkspaceService implements WorkflowTriggerTar
       },
     });
   };
-
-  getAppEventRunKey: WorkflowTriggerTargetContract['getAppEventRunKey'] = ({
-    target,
-  }) => target.workflowId;
 
   enqueueAppEventRun: WorkflowTriggerTargetContract['enqueueAppEventRun'] = ({
     workspaceId,

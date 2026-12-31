@@ -210,7 +210,12 @@ export const PageChangeEffect = () => {
     switch (true) {
       case isMatchingPathname(focusedPanePathname, AppPath.RecordIndexPage) ||
         isMatchingPathname(focusedPanePathname, AppPath.WorkflowIndexPage) ||
-        isMatchingPathname(focusedPanePathname, AppPath.AgentIndexPage): {
+        isMatchingPathname(focusedPanePathname, AppPath.AgentIndexPage) ||
+        isMatchingPathname(
+          focusedPanePathname,
+          AppPath.LogicFunctionIndexPage,
+        ) ||
+        isMatchingPathname(focusedPanePathname, AppPath.WebhookIndexPage): {
         resetFocusStackToRecordIndex({
           shouldKeepItemsAbovePage: hasOnlyFocusedPaneChanged,
         });

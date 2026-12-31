@@ -4,10 +4,10 @@ import gql from 'graphql-tag';
 import { configureChatParticipationModels } from 'test/integration/ai/utils/configure-chat-participation-models.util';
 import { createChatParticipationTestContext } from 'test/integration/ai/utils/create-chat-participation-test-context.util';
 import { writeChatMemberMessage } from 'test/integration/ai/utils/write-chat-member-message.util';
+import { findTriggerRowsOfAgent } from 'test/integration/metadata/suites/trigger/utils/find-trigger-rows.util';
 import { TEST_AI_MODEL_ID } from 'test/integration/constants/test-ai-model-ids.constants';
 import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/create-one-agent.util';
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
-import { updateOneAgent } from 'test/integration/metadata/suites/agent/utils/update-one-agent.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
@@ -18,8 +18,10 @@ import {
   buildWaitingAgentExecutionResult,
   mockAgentRunTurns,
 } from 'test/utils/mock-agent-run-turns.util';
+import { createTrigger } from 'test/integration/metadata/suites/trigger/utils/create-trigger.util';
+import { updateTrigger } from 'test/integration/metadata/suites/trigger/utils/update-trigger.util';
+import { deleteTrigger } from 'test/integration/metadata/suites/trigger/utils/delete-trigger.util';
 import { buildApplicationAuthContext } from 'src/engine/core-modules/auth/utils/build-application-auth-context.util';
-import { type AgentTrigger } from 'twenty-shared/application';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -196,30 +198,35 @@ const releaseConversation = (threadId: string, streamId: string) =>
   ).release({ threadId, workspaceId, streamId, shouldFlush: true });
 
 describe('agent runs that wait (integration)', () => {
-  const triggerId = randomUUID();
-  const trigger: AgentTrigger = {
-    id: triggerId,
-    type: 'CRON',
-    isActive: true,
-    instructions: 'Follow up with new leads',
+  const instructions = 'Follow up with new leads';
+  const scheduledTrigger = {
+    type: 'CRON' as const,
     settings: { pattern: '0 9 * * *' },
   };
+  let triggerId: string;
   let agentId: string;
   let agentUniversalIdentifier: string;
   let agentApplicationId: string;
+  let triggerUniversalIdentifier: string;
 
   beforeAll(async () => {
     const { data } = await createOneAgent({
       expectToFail: false,
       input: {
+        humanReview: null,
         label: 'Waiting Agent',
         prompt: 'Follow up with leads',
         modelId: TEST_AI_MODEL_ID,
-        triggers: [trigger],
       },
     });
 
     agentId = data.createOneAgent.id;
+
+    const { data: triggerData } = await createTrigger({
+      input: { agentId, ...scheduledTrigger, targetSettings: { instructions } },
+    });
+
+    triggerId = triggerData.createTrigger.id;
 
     const [agent] = await global.testDataSource.query(
       `SELECT "universalIdentifier", "applicationId" FROM core.agent WHERE id = $1`,
@@ -228,6 +235,8 @@ describe('agent runs that wait (integration)', () => {
 
     agentUniversalIdentifier = agent.universalIdentifier;
     agentApplicationId = agent.applicationId;
+    [{ universalIdentifier: triggerUniversalIdentifier }] =
+      await findTriggerRowsOfAgent(agentId);
   });
 
   afterEach(() => jest.restoreAllMocks());
@@ -247,7 +256,7 @@ describe('agent runs that wait (integration)', () => {
     ).run({
       workspaceId,
       agentId,
-      triggerId,
+      triggerId: triggerUniversalIdentifier,
       payload: { type: 'CRON', firedAt: new Date().toISOString() },
     });
 
@@ -409,14 +418,15 @@ describe('agent runs that wait (integration)', () => {
     const threadId = buildAgentRunThreadId({
       applicationId: agentApplicationId,
       agentId,
-      threadKey: `trigger:${triggerId}`,
+      threadKey: `trigger:${triggerUniversalIdentifier}`,
     });
 
-    await updateOneAgent({
-      expectToFail: false,
+    await updateTrigger({
       input: {
-        id: agentId,
-        triggers: [{ ...trigger, conversation: { scope: 'TRIGGER' } }],
+        id: triggerId,
+        update: {
+          targetSettings: { instructions, conversation: { scope: 'TRIGGER' } },
+        },
       },
     });
 
@@ -438,9 +448,11 @@ describe('agent runs that wait (integration)', () => {
         'Followed up',
       );
     } finally {
-      await updateOneAgent({
-        expectToFail: false,
-        input: { id: agentId, triggers: [trigger] },
+      await updateTrigger({
+        input: {
+          id: triggerId,
+          update: { targetSettings: { instructions } },
+        },
       });
     }
   });
@@ -457,19 +469,13 @@ describe('agent runs that wait (integration)', () => {
       }),
       replyingResult,
     );
-    const scopedTriggerId = randomUUID();
-
-    await updateOneAgent({
-      expectToFail: false,
+    const {
+      data: { createTrigger: scopedTrigger },
+    } = await createTrigger({
       input: {
-        id: agentId,
-        triggers: [
-          {
-            ...trigger,
-            id: scopedTriggerId,
-            conversation: { scope: 'TRIGGER' },
-          },
-        ],
+        agentId,
+        ...scheduledTrigger,
+        targetSettings: { instructions, conversation: { scope: 'TRIGGER' } },
       },
     });
 
@@ -479,7 +485,7 @@ describe('agent runs that wait (integration)', () => {
       ).run({
         workspaceId,
         agentId,
-        triggerId: scopedTriggerId,
+        triggerId: scopedTrigger.universalIdentifier,
         payload: { type: 'CRON', firedAt: new Date().toISOString() },
       });
 
@@ -509,10 +515,7 @@ describe('agent runs that wait (integration)', () => {
         expect.objectContaining({ id: wakeUpId }),
       ]);
     } finally {
-      await updateOneAgent({
-        expectToFail: false,
-        input: { id: agentId, triggers: [trigger] },
-      });
+      await deleteTrigger({ input: { id: scopedTrigger.id } });
 
       // its trigger is gone, so resolving the wake-up drops the waiting run
       for (const { id } of await findSuspensions('AGENT_TRIGGER', agentId)) {
@@ -549,12 +552,8 @@ describe('agent runs that wait (integration)', () => {
     expect(await findWaitCallStatus(threadId)).toBe('pending');
     expect(await findTurnStatuses(threadId)).toEqual(['waiting_for_input']);
 
-    await updateOneAgent({
-      expectToFail: false,
-      input: {
-        id: agentId,
-        triggers: [{ ...trigger, isActive: false }],
-      },
+    await updateTrigger({
+      input: { id: triggerId, update: { isActive: false } },
     });
 
     await getAppProviderByClassName<PendingWakeUpResolverService>(
@@ -567,9 +566,8 @@ describe('agent runs that wait (integration)', () => {
     expect(await findWaitCallStatus(threadId)).toBe('cancelled');
     expect(await findTurnStatuses(threadId)).toEqual(['cancelled']);
 
-    await updateOneAgent({
-      expectToFail: false,
-      input: { id: agentId, triggers: [trigger] },
+    await updateTrigger({
+      input: { id: triggerId, update: { isActive: true } },
     });
   });
 
@@ -708,7 +706,10 @@ describe('agent runs that wait (integration)', () => {
         'AgentRunSuspensionService',
       ).releaseForCaller({
         workspaceId,
-        caller: { type: 'AGENT_TRIGGER', ref: { agentId, triggerId } },
+        caller: {
+          type: 'AGENT_TRIGGER',
+          ref: { agentId, triggerId: triggerUniversalIdentifier },
+        },
       });
       await context.cleanup();
     }
@@ -845,7 +846,10 @@ describe('agent runs that wait (integration)', () => {
           'AgentRunSuspensionService',
         ).releaseForCaller({
           workspaceId,
-          caller: { type: 'AGENT_TRIGGER', ref: { agentId, triggerId } },
+          caller: {
+            type: 'AGENT_TRIGGER',
+            ref: { agentId, triggerId: triggerUniversalIdentifier },
+          },
         });
         await context.cleanup();
         models.restore();
@@ -876,7 +880,10 @@ describe('agent runs that wait (integration)', () => {
         getAppProviderByClassName<AgentRunSuspensionService>(
           'AgentRunSuspensionService',
         );
-      const caller = { type: 'AGENT_TRIGGER', ref: { agentId, triggerId } };
+      const caller = {
+        type: 'AGENT_TRIGGER',
+        ref: { agentId, triggerId: triggerUniversalIdentifier },
+      };
       const pendingWakeUpService =
         getAppProviderByClassName<PendingWakeUpService>('PendingWakeUpService');
       const nextWaitCondition = {
