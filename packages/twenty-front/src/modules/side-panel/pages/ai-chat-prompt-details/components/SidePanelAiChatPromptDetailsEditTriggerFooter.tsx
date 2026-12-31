@@ -11,11 +11,7 @@ import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMeta
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { SidePanelFooter } from '@/ui/layout/side-panel/components/SidePanelFooter';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import {
-  FeatureFlagKey,
-  PermissionFlagType,
-} from '~/generated-metadata/graphql';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 type SidePanelAiChatPromptDetailsEditTriggerFooterProps = {
   agentId: string;
@@ -30,14 +26,10 @@ export const SidePanelAiChatPromptDetailsEditTriggerFooter = ({
   const navigate = useNavigate();
   const { closeSidePanelMenu } = useSidePanelMenu();
   const canUpdateAgents = useHasPermissionFlag(PermissionFlagType.AGENT_UPDATE);
-  const isAiChatInboxEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
-  );
   const getIsMetadataItemCustom = useGetIsMetadataItemCustom();
 
   if (
     !canUpdateAgents ||
-    !isAiChatInboxEnabled ||
     !getIsMetadataItemCustom({ applicationId: agentApplicationId })
   ) {
     return null;
