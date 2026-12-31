@@ -12,6 +12,7 @@ import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/s
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import { getRecordFromRecordNode } from '@/object-record/cache/utils/getRecordFromRecordNode';
+import { isFieldValueEmpty } from '@/object-record/record-field/ui/utils/isFieldValueEmpty';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { SidePanelChangeRecordAvatarPage } from '@/side-panel/pages/change-record-avatar/components/SidePanelChangeRecordAvatarPage';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
@@ -19,7 +20,6 @@ import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedSta
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { SelectableList } from '@/ui/layout/selectable-list/components/SelectableList';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { isNonEmptyString } from '@sniptt/guards';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { useStore } from 'jotai';
 import { graphql, http, HttpResponse } from 'msw';
@@ -313,9 +313,12 @@ const updatePersonIconHandler = graphql.mutation(
       data: {
         updatePerson: {
           ...mockedPersonRecords[0],
-          mark: isNonEmptyString(mark.iconName)
-            ? { __typename: 'IconObject', ...mark }
-            : null,
+          mark: isFieldValueEmpty({
+            fieldDefinition: { type: FieldMetadataType.ICON },
+            fieldValue: mark,
+          })
+            ? null
+            : { __typename: 'IconObject', ...mark },
         },
       },
     });
