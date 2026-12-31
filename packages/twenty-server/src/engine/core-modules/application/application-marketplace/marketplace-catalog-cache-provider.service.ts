@@ -1,10 +1,8 @@
 import { Injectable } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
-
 import { CoreEntityCache } from 'src/engine/core-entity-cache/decorators/core-entity-cache.decorator';
 import { CoreEntityCacheProvider } from 'src/engine/core-entity-cache/interfaces/core-entity-cache-provider.service';
-import { findBundledApplication } from 'src/engine/core-modules/application/application-bundled/utils/find-bundled-application.util';
+import { isDiscontinuedBundledApplication } from 'src/engine/core-modules/application/application-bundled/utils/is-discontinued-bundled-application.util';
 import { MARKETPLACE_FEATURED_APPLICATIONS } from 'src/engine/core-modules/application/application-marketplace/constants/marketplace-featured-applications.constant';
 import { MarketplaceAppDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app.dto';
 import { ApplicationVersionValidationService } from 'src/engine/core-modules/application/application-package/application-version-validation.service';
@@ -13,7 +11,6 @@ import {
   type ApplicationRegistrationCatalogCard,
   ApplicationRegistrationService,
 } from 'src/engine/core-modules/application/application-registration/application-registration.service';
-import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 
 const FEATURED_POSITION_BY_UNIVERSAL_IDENTIFIER = new Map(
   MARKETPLACE_FEATURED_APPLICATIONS.map(({ universalIdentifier, position }) => [
@@ -58,11 +55,8 @@ export class MarketplaceCatalogCacheProviderService extends CoreEntityCacheProvi
   async computeForCache(): Promise<Record<string, MarketplaceAppDTO>> {
     const catalogCards =
       await this.applicationRegistrationService.findManyCatalogCards();
-    // A bundled app dropped from this server keeps its registration, but can no longer be installed
     const registrations = catalogCards.filter(
-      ({ sourceType, universalIdentifier }) =>
-        sourceType !== ApplicationRegistrationSourceType.BUNDLED ||
-        isDefined(findBundledApplication(universalIdentifier)),
+      (catalogCard) => !isDiscontinuedBundledApplication(catalogCard),
     );
 
     if (registrations.length === 0) {

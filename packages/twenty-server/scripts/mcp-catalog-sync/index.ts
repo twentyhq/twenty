@@ -1,8 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import isEqual from 'lodash.isequal';
 import * as prettier from 'prettier';
-import semver from 'semver';
 import { z } from 'zod';
 
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
@@ -16,7 +14,8 @@ import {
 import { mcpConnectorDirectoryEntrySchema } from './types/mcp-connector-directory-entry.schema';
 import { type McpConnectorDirectoryEntry } from './types/mcp-connector-directory-entry.type';
 import { mcpRegistryServerSchema } from './types/mcp-registry-server.schema';
-import { buildBundledMcpServer } from './utils/build-bundled-mcp-server.util';
+import { type McpRegistryServer } from './types/mcp-registry-server.type';
+import { syncBundledMcpServer } from './utils/sync-bundled-mcp-server.util';
 
 const CATALOG_PATH = path.resolve(
   __dirname,
@@ -30,8 +29,6 @@ const CATALOG_PATH = path.resolve(
   'mcp-servers',
   'bundled-mcp-servers.json',
 );
-
-const INITIAL_VERSION = '1.0.0';
 
 const registryResponseSchema = z.object({ server: mcpRegistryServerSchema });
 
@@ -92,12 +89,18 @@ const fetchConnectorDirectory = async (): Promise<
       : undefined;
   } while (isDefined(cursor));
 
-  if (!isNonEmptyArray(entries)) {
-    throw new Error('it returned no server');
-  }
-
   return entries;
 };
+
+const fetchRegistryServer = async (
+  registryName: string,
+): Promise<McpRegistryServer | undefined> =>
+  (
+    await fetchJson({
+      url: `${MCP_REGISTRY_API_URL}/${encodeURIComponent(registryName)}/versions/latest`,
+      schema: registryResponseSchema,
+    })
+  )?.server;
 
 const main = async () => {
   const committedMcpServers = BUNDLED_MCP_SERVERS;
@@ -110,81 +113,26 @@ const main = async () => {
 
   // The directory only enriches a listing, so the sync still runs without it
   const connectorDirectory = await fetchConnectorDirectory().catch((error) => {
-    warn(`Connector directory unavailable, keeping committed copy: ${error}`);
+    warn(`Connector directory unavailable: ${error}`);
 
-    return undefined;
+    return [];
   });
 
+  if (!isNonEmptyArray(connectorDirectory)) {
+    warn('No connector directory entry, keeping committed servers as they are');
+  }
+
   const mcpServers = await Promise.all(
-    registryNames.map(async (registryName) => {
-      const committedMcpServer = committedMcpServers.find(
-        (mcpServer) => mcpServer.registryName === registryName,
-      );
-      if (!isDefined(connectorDirectory) && isDefined(committedMcpServer)) {
-        return committedMcpServer;
-      }
-
-      const registryResponse = await fetchJson({
-        url: `${MCP_REGISTRY_API_URL}/${encodeURIComponent(registryName)}/versions/latest`,
-        schema: registryResponseSchema,
-      });
-      const directoryEntry = connectorDirectory?.find(
-        ({ server }) =>
-          server.name === registryName ||
-          server.remotes?.some(({ url }) =>
-            registryResponse?.server.remotes?.some(
-              (remote) => remote.url === url,
-            ),
-          ),
-      );
-      // Some vendors publish to the connector directory only
-      const registryServer = registryResponse?.server ?? directoryEntry?.server;
-
-      if (!isDefined(registryServer) && isDefined(committedMcpServer)) {
-        warn(`${registryName} is listed nowhere, keeping committed entry`);
-
-        return committedMcpServer;
-      }
-
-      if (!isDefined(registryServer)) {
-        throw new Error(
-          `${registryName} is in neither the MCP registry nor the connector directory`,
-        );
-      }
-
-      const mcpServer = buildBundledMcpServer({
-        registryServer,
-        directoryEntry,
-      });
-
-      if (!isDefined(mcpServer)) {
-        throw new Error(
-          `${registryName} has no remote that can be added in one click`,
-        );
-      }
-
-      if (!isDefined(committedMcpServer)) {
-        return { ...mcpServer, version: INITIAL_VERSION };
-      }
-
-      const { version: committedVersion, ...committedContent } =
-        committedMcpServer;
-
-      if (isEqual(mcpServer, committedContent)) {
-        return { ...mcpServer, version: committedVersion };
-      }
-
-      const bumpedVersion = semver.inc(committedVersion, 'patch');
-
-      if (!isDefined(bumpedVersion)) {
-        throw new Error(
-          `${registryName} changed but its committed version "${committedVersion}" is not valid semver`,
-        );
-      }
-
-      // Workspaces only upgrade an installed app when its version increases
-      return { ...mcpServer, version: bumpedVersion };
-    }),
+    registryNames.map((registryName) =>
+      syncBundledMcpServer({
+        registryName,
+        committedMcpServer: committedMcpServers.find(
+          (mcpServer) => mcpServer.registryName === registryName,
+        ),
+        connectorDirectory,
+        fetchRegistryServer,
+      }),
+    ),
   );
 
   const sortedMcpServers = mcpServers.sort((mcpServerA, mcpServerB) =>
