@@ -653,6 +653,47 @@ export default defineObject({ nameSingular: 'invalid' });`,
     expect(installAppDependenciesOrThrow).toHaveBeenCalledOnce();
   });
 
+  it('keeps the scaffolded tooling of a new project when the server package omits it', async () => {
+    await rm(appPath, { recursive: true });
+    exported.files = [
+      {
+        folder: 'dependencies',
+        path: 'package.json',
+        content: JSON.stringify({
+          name: 'workspace-custom-app',
+          dependencies: { uuid: '^11.1.1' },
+          devDependencies: { react: '19.2.0', 'twenty-ui': '2.50.0' },
+        }),
+      },
+      { folder: 'dependencies', path: 'yarn.lock', content: 'remote-lock' },
+    ];
+    const first = await runJson('--yes');
+    expect(first.exitCode, JSON.stringify(first.envelope)).toBe(0);
+
+    const template = JSON.parse(
+      await readFile(join(TEMPLATE_DIRECTORY, 'package.json'), 'utf8'),
+    );
+    const pulledContent = await readFile(join(appPath, 'package.json'), 'utf8');
+    const pulled = JSON.parse(pulledContent);
+    expect(Object.keys(pulled.devDependencies).sort()).toEqual(
+      Object.keys(template.devDependencies).sort(),
+    );
+    expect(pulled.dependencies).toEqual({ uuid: '^11.1.1' });
+    expect(pulled.devDependencies).toMatchObject({
+      typescript: template.devDependencies.typescript,
+      react: '19.2.0',
+      'twenty-ui': '2.50.0',
+    });
+
+    const second = await runJson();
+    expect(second.exitCode, JSON.stringify(second.envelope)).toBe(0);
+    expect(second.envelope.data.writes).toEqual([]);
+    expect(second.envelope.data.overwrittenLocalChanges).toEqual([]);
+    expect(await readFile(join(appPath, 'package.json'), 'utf8')).toBe(
+      pulledContent,
+    );
+  });
+
   it('asks for the directory and confirmation outside an app', async () => {
     await rm(appPath, { recursive: true });
     await mkdir(appPath);
