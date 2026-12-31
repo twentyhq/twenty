@@ -6,16 +6,16 @@ import {
   BillingException,
   BillingExceptionCode,
 } from 'src/engine/core-modules/billing/billing.exception';
-import { type BillingProductEntity } from 'src/engine/core-modules/billing/entities/billing-product.entity';
-import { type BillingSubscriptionEntity } from 'src/engine/core-modules/billing/entities/billing-subscription.entity';
 import { getSubscriptionPlanProduct } from 'src/engine/core-modules/billing/utils/get-subscription-plan-product.util';
+import { type isFullSeatSubscriptionItem } from 'src/engine/core-modules/billing/utils/is-full-seat-subscription-item.util';
 
-export const getSubscriptionPlanProductOrThrow = ({
+export const getSubscriptionPlanProductOrThrow = <
+  TItem extends Parameters<typeof isFullSeatSubscriptionItem>[0],
+>({
   billingSubscriptionItems,
-}: Pick<
-  BillingSubscriptionEntity,
-  'billingSubscriptionItems'
->): BillingProductEntity => {
+}: {
+  billingSubscriptionItems: TItem[];
+}): NonNullable<TItem['billingProduct']> => {
   const planProduct = getSubscriptionPlanProduct(billingSubscriptionItems);
 
   if (!isDefined(planProduct)) {
