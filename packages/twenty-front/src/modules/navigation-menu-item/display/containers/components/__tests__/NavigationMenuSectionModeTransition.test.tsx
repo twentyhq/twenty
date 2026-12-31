@@ -48,7 +48,7 @@ const renderEditRow = ({
   sectionHeight: number;
 }) => {
   const store = createStore();
-  enableLayoutCustomizationMode(store);
+  enableLayoutCustomizationMode({ store });
   store.set(renderedHeightAtom, heightInReadMode);
 
   render(
@@ -83,7 +83,7 @@ describe('NavigationMenuSectionModeTransition', () => {
     const store = createStore();
     const { unmount } = renderReadSection({ store, sectionHeight: 120 });
 
-    enableLayoutCustomizationMode(store);
+    enableLayoutCustomizationMode({ store });
     unmount();
 
     expect(store.get(renderedHeightAtom)).toBe(120);

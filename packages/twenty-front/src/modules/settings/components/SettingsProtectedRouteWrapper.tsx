@@ -1,7 +1,6 @@
 import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
 import { useIsLogged } from '@/auth/hooks/useIsLogged';
-import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useHasAnyPermissionFlag } from '@/settings/roles/hooks/useHasAnyPermissionFlag';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { Trans } from '@lingui/react/macro';
@@ -26,10 +25,7 @@ export const SettingsProtectedRouteWrapper = ({
   requiredFeatureFlag,
 }: SettingsProtectedRouteWrapperProps) => {
   const isLogged = useIsLogged();
-  const permissionFlagMap = useAtomStateValue(permissionFlagMapSelector);
-  const hasPermission = [settingsPermission]
-    .flat()
-    .some((permissionFlag) => permissionFlagMap[permissionFlag]);
+  const hasPermission = useHasAnyPermissionFlag([settingsPermission].flat());
   const requiredFeatureFlagEnabled = useIsFeatureEnabled(
     requiredFeatureFlag || null,
   );

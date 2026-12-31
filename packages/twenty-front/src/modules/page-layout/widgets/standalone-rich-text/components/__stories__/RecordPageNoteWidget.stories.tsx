@@ -174,7 +174,7 @@ const meta: Meta<typeof RecordPageNoteWidgetStory> = {
       status: 'up-to-date',
     });
     if (args.isEditable && args.layoutType === PageLayoutType.RECORD_PAGE) {
-      enableLayoutCustomizationMode(jotaiStore);
+      enableLayoutCustomizationMode({ store: jotaiStore });
     } else {
       jotaiStore.set(isLayoutCustomizationModeEnabledState.atom, false);
     }

@@ -70,7 +70,10 @@ const renderSwitchNavigationDrawerMode = ({
   store.set(currentNavigationMenuTabIdState.atom, currentNavigationMenuTabId);
 
   if (isLayoutCustomizationModeEnabled) {
-    enableLayoutCustomizationMode(store, customizationPermissionFlags);
+    enableLayoutCustomizationMode({
+      store,
+      permissionFlags: customizationPermissionFlags,
+    });
   }
 
   store.set(navigationMemorizedUrlState.atom, memorizedUrl);

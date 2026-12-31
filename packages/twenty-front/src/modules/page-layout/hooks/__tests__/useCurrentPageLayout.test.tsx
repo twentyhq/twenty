@@ -67,7 +67,7 @@ describe('useCurrentPageLayout', () => {
     ).toEqual(['timeline', 'fields']);
 
     act(() => {
-      enableLayoutCustomizationMode(store);
+      enableLayoutCustomizationMode({ store });
     });
 
     expect(

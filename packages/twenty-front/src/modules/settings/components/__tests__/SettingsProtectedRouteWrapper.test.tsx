@@ -33,16 +33,15 @@ const CurrentPathname = () => {
   return <span data-testid="pathname">{location.pathname}</span>;
 };
 
-const renderProtectedRoute = (
-  surface: 'main' | 'side-panel',
-  {
-    settingsPermission = PermissionFlagType.ROLES,
-    permissionFlags = [],
-  }: {
-    settingsPermission?: PermissionFlagType | PermissionFlagType[];
-    permissionFlags?: PermissionFlagType[];
-  } = {},
-) => {
+const renderProtectedRoute = ({
+  surface,
+  settingsPermission = PermissionFlagType.ROLES,
+  permissionFlags = [],
+}: {
+  surface: 'main' | 'side-panel';
+  settingsPermission?: PermissionFlagType | PermissionFlagType[];
+  permissionFlags?: PermissionFlagType[];
+}) => {
   const store = createStore();
 
   store.set(currentUserWorkspaceState.atom, {
@@ -92,7 +91,7 @@ describe('SettingsProtectedRouteWrapper', () => {
   });
 
   it('keeps a denied side-panel route in place', () => {
-    renderProtectedRoute('side-panel');
+    renderProtectedRoute({ surface: 'side-panel' });
 
     expect(screen.getByTestId('pathname')).toHaveTextContent('/settings/roles');
     expect(
@@ -102,7 +101,8 @@ describe('SettingsProtectedRouteWrapper', () => {
   });
 
   it('opens a route that accepts several permissions with only one of them', () => {
-    renderProtectedRoute('main', {
+    renderProtectedRoute({
+      surface: 'main',
       settingsPermission: [
         PermissionFlagType.NAVIGATION_UPDATE,
         PermissionFlagType.RECORD_LAYOUT_UPDATE,
@@ -114,7 +114,7 @@ describe('SettingsProtectedRouteWrapper', () => {
   });
 
   it('preserves the existing profile redirect on the main surface', async () => {
-    renderProtectedRoute('main');
+    renderProtectedRoute({ surface: 'main' });
 
     await waitFor(() =>
       expect(screen.getByTestId('pathname')).toHaveTextContent(

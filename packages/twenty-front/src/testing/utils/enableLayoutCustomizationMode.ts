@@ -4,13 +4,16 @@ import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceSta
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 
-export const enableLayoutCustomizationMode = (
-  store: ReturnType<typeof createStore>,
-  permissionFlags: PermissionFlagType[] = [
+export const enableLayoutCustomizationMode = ({
+  store,
+  permissionFlags = [
     PermissionFlagType.NAVIGATION_UPDATE,
     PermissionFlagType.RECORD_LAYOUT_UPDATE,
   ],
-) => {
+}: {
+  store: ReturnType<typeof createStore>;
+  permissionFlags?: PermissionFlagType[];
+}) => {
   store.set(currentUserWorkspaceState.atom, {
     permissionFlags,
     twoFactorAuthenticationMethodSummary: [],

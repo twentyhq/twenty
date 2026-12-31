@@ -85,7 +85,7 @@ describe('useIsLayoutCustomizationDirty', () => {
       draft: [],
       status: 'up-to-date',
     });
-    enableLayoutCustomizationMode(store);
+    enableLayoutCustomizationMode({ store });
     store.set(activeCustomizationPageLayoutIdsState.atom, [PAGE_LAYOUT_ID_1]);
 
     store.set(
@@ -117,7 +117,7 @@ describe('useIsLayoutCustomizationDirty', () => {
       draft: [],
       status: 'up-to-date',
     });
-    enableLayoutCustomizationMode(store);
+    enableLayoutCustomizationMode({ store });
     store.set(activeCustomizationPageLayoutIdsState.atom, [PAGE_LAYOUT_ID_1]);
 
     store.set(
@@ -168,7 +168,7 @@ describe('useIsLayoutCustomizationDirty', () => {
       draft: [],
       status: 'up-to-date',
     });
-    enableLayoutCustomizationMode(store);
+    enableLayoutCustomizationMode({ store });
     store.set(navigationMenuItemsDraftState.atom, []);
 
     const { result } = renderHook(() => useIsLayoutCustomizationDirty(), {
@@ -187,7 +187,7 @@ describe('useIsLayoutCustomizationDirty', () => {
       draft: [],
       status: 'up-to-date',
     });
-    enableLayoutCustomizationMode(store);
+    enableLayoutCustomizationMode({ store });
     store.set(activeCustomizationPageLayoutIdsState.atom, [
       PAGE_LAYOUT_ID_1,
       PAGE_LAYOUT_ID_2,

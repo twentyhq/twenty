@@ -112,7 +112,7 @@ describe('tab settings navigation during a closing panel', () => {
       const activeTabAtom = activeTabIdComponentState.atomFamily({
         instanceId: TAB_LIST_ID,
       });
-      enableLayoutCustomizationMode(store);
+      enableLayoutCustomizationMode({ store });
       store.set(activeTabAtom, 'active-tab');
       store.set(settingsTabAtom, 'active-tab');
       store.set(

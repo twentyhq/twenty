@@ -79,7 +79,7 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
   it('should seed the draft and persisted snapshots of view-backed widgets in edit mode', () => {
     const store = createStore();
 
-    enableLayoutCustomizationMode(store);
+    enableLayoutCustomizationMode({ store });
     setTestViewsInMetadataStore(store, [view]);
     store.set(
       pageLayoutDraftComponentState.atomFamily({
@@ -111,7 +111,7 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
   it('should not seed a widget before its object views are loaded', () => {
     const store = createStore();
 
-    enableLayoutCustomizationMode(store);
+    enableLayoutCustomizationMode({ store });
     store.set(metadataStoreState.atomFamily('views'), {
       current: [],
       draft: [],
@@ -168,7 +168,7 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
       getMockObjectMetadataItemOrThrow('company'),
     );
 
-    enableLayoutCustomizationMode(store);
+    enableLayoutCustomizationMode({ store });
     setTestViewsInMetadataStore(store, [view]);
     store.set(
       pageLayoutDraftComponentState.atomFamily({

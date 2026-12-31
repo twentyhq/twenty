@@ -35,7 +35,7 @@ describe('useIsPageLayoutInEditMode', () => {
     const store = createStore();
     const wrapper = getWrapper(store, PageLayoutType.RECORD_PAGE);
 
-    enableLayoutCustomizationMode(store);
+    enableLayoutCustomizationMode({ store });
     store.set(
       isDashboardInEditModeComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -53,9 +53,10 @@ describe('useIsPageLayoutInEditMode', () => {
   it('should keep record pages out of edit mode when the user can only update the navigation', () => {
     const store = createStore();
 
-    enableLayoutCustomizationMode(store, [
-      PermissionFlagType.NAVIGATION_UPDATE,
-    ]);
+    enableLayoutCustomizationMode({
+      store,
+      permissionFlags: [PermissionFlagType.NAVIGATION_UPDATE],
+    });
 
     const { result } = renderHook(() => useIsPageLayoutInEditMode(), {
       wrapper: getWrapper(store, PageLayoutType.RECORD_PAGE),
@@ -76,7 +77,7 @@ describe('useIsPageLayoutInEditMode', () => {
       </PageLayoutTestWrapper>
     );
 
-    enableLayoutCustomizationMode(store);
+    enableLayoutCustomizationMode({ store });
     store.set(
       isDashboardInEditModeComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -117,7 +118,7 @@ describe('useIsPageLayoutInEditMode', () => {
     const store = createStore();
     const wrapper = getWrapper(store, PageLayoutType.DASHBOARD);
 
-    enableLayoutCustomizationMode(store);
+    enableLayoutCustomizationMode({ store });
     store.set(
       isDashboardInEditModeComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
