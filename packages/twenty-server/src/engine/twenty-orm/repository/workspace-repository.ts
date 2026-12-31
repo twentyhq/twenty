@@ -1,5 +1,5 @@
 import { msg } from '@lingui/core/macro';
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyString, isUndefined } from '@sniptt/guards';
 import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import {
   type ObjectRecord,
@@ -1225,7 +1225,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       latestRecordById.set(id, {
         ...latestRecordById.get(id),
         ...Object.fromEntries(
-          Object.entries(mergedData).filter(([, value]) => value !== undefined),
+          Object.entries(mergedData).filter(([, value]) => !isUndefined(value)),
         ),
       });
 
