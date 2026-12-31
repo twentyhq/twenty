@@ -31,7 +31,7 @@
     "@typescript/native-preview": "^7.0.0-dev.20260116.1",
     "babel-plugin-module-resolver": "^5.0.2",
     "emojibase-data": "17.0.0",
-    "glob": "^14.0.7",
+    "glob": "^15.0.17",
     "jest": "30.5.2",
     "jest-environment-jsdom": "30.5.2",
     "prettier": "^3.1.1",
