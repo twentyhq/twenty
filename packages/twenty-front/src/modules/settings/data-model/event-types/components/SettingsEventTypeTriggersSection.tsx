@@ -40,7 +40,10 @@ export const SettingsEventTypeTriggersSection = ({
     logicFunctionId,
     agentId,
     workflowId,
-  }: FindTriggersOfEventQuery['triggersOfEvent'][number]) => {
+  }: Pick<
+    FindTriggersOfEventQuery['triggersOfEvent'][number],
+    'logicFunctionId' | 'agentId' | 'workflowId'
+  >) => {
     if (isDefined(agentId)) {
       return {
         Icon: IconLego,
