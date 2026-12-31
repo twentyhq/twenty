@@ -76,13 +76,24 @@ describe('useResolveOpenRecordIn', () => {
     expect(result.current).toBe(OpenRecordIn.RECORD_PAGE);
   });
 
-  it('falls back to the side panel default with no metadata and no member', () => {
+  it('opens in split view for a member whose preference is still the side panel', () => {
+    setObjectOpenRecordIn(ObjectOpenRecordIn.USER_CHOICE);
+    setMemberPreference(OpenRecordIn.SIDE_PANEL);
+
+    const { result } = renderHook(() => useResolveOpenRecordIn('company'), {
+      wrapper: Wrapper,
+    });
+
+    expect(result.current).toBe(OpenRecordIn.SPLIT_VIEW);
+  });
+
+  it('falls back to the split view default with no metadata and no member', () => {
     setObjectOpenRecordIn(undefined);
 
     const { result } = renderHook(() => useResolveOpenRecordIn('company'), {
       wrapper: Wrapper,
     });
 
-    expect(result.current).toBe(OpenRecordIn.SIDE_PANEL);
+    expect(result.current).toBe(OpenRecordIn.SPLIT_VIEW);
   });
 });
