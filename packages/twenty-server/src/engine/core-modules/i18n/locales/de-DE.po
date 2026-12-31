@@ -4887,7 +4887,7 @@ msgstr "Datei-Upload erstellen"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create front components"
-msgstr ""
+msgstr "Frontend-Komponenten erstellen"
 
 #. js-lingui-id: 9mkKqT
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -4899,7 +4899,7 @@ msgstr "Funktionen erstellen"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create pages"
-msgstr ""
+msgstr "Seiten erstellen"
 
 #. js-lingui-id: XpC2Gp
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -4911,7 +4911,7 @@ msgstr "Private Agenten erstellen"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create private pages"
-msgstr ""
+msgstr "Private Seiten erstellen"
 
 #. js-lingui-id: b0Usph
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -5253,13 +5253,13 @@ msgstr "Seitenlayouts und UI-Struktur anpassen"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Customize record pages and forms"
-msgstr ""
+msgstr "Datensatzseiten und Formulare anpassen"
 
 #. js-lingui-id: Y2zSwp
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Customize the workspace navigation"
-msgstr ""
+msgstr "Navigation des Arbeitsbereichs anpassen"
 
 #. js-lingui-id: gmoxtb
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5715,7 +5715,7 @@ msgstr "Agenten löschen"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete front components"
-msgstr ""
+msgstr "Frontend-Komponenten löschen"
 
 #. js-lingui-id: GncdyH
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -5727,7 +5727,7 @@ msgstr "Funktionen löschen"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete pages"
-msgstr ""
+msgstr "Seiten löschen"
 
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
@@ -6152,7 +6152,7 @@ msgstr "Datenstruktur und Felder bearbeiten"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit front components"
-msgstr ""
+msgstr "Frontend-Komponenten bearbeiten"
 
 #. js-lingui-id: RiarkX
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -6182,7 +6182,7 @@ msgstr "Eigene Profilinformationen bearbeiten"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit pages"
-msgstr ""
+msgstr "Seiten bearbeiten"
 
 #. js-lingui-id: YIPW8n
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -11959,7 +11959,7 @@ msgstr "Nur ein Serveradministrator kann Wiederherstellungscodes für dieses Mit
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
 msgid "Only a standalone page can be private"
-msgstr ""
+msgstr "Nur eine eigenständige Seite kann privat sein"
 
 #. js-lingui-id: /XTwTq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
@@ -14854,7 +14854,7 @@ msgstr "Funktionen anzeigen"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "See pages"
-msgstr ""
+msgstr "Seiten anzeigen"
 
 #. js-lingui-id: VGVS7x
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -21779,7 +21779,7 @@ msgstr "Deine Datensätze wurden importiert und entsprechend deiner Arbeitsweise
 #. js-lingui-id: Ej8rkE
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
 msgid "Your role cannot create components."
-msgstr ""
+msgstr "Ihre Rolle kann keine Komponenten erstellen."
 
 #. js-lingui-id: vAscP2
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
