@@ -131,6 +131,15 @@ export class NavigationMenuItemService {
       return null;
     }
 
+    const isPageLayoutVisibleToCaller =
+      await this.metadataVisibilityService.buildIsPageLayoutVisibleToCaller({
+        workspaceId,
+      });
+
+    if (!isPageLayoutVisibleToCaller(flatNavigationMenuItem.pageLayoutId)) {
+      return null;
+    }
+
     return fromFlatNavigationMenuItemToNavigationMenuItemDto(
       flatNavigationMenuItem,
     );

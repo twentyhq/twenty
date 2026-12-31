@@ -6,7 +6,11 @@ import { PageLayoutType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
-import { type FailedFlatEntityValidation } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
+import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
+import {
+  type FailedFlatEntityValidation,
+  type FlatEntityValidationError,
+} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
 import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { type UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
@@ -51,16 +55,7 @@ export class FlatPageLayoutValidatorService {
       }
     }
 
-    if (
-      flatPageLayout.isPrivate &&
-      flatPageLayout.type !== PageLayoutType.STANDALONE_PAGE
-    ) {
-      validationResult.errors.push({
-        code: PAGE_LAYOUT_EXCEPTION_CODE.INVALID_PAGE_LAYOUT_DATA,
-        message: t`Only a standalone page can be private`,
-        userFriendlyMessage: msg`Only a standalone page can be private`,
-      });
-    }
+    validationResult.errors.push(...this.validatePrivacy(flatPageLayout));
 
     return validationResult;
   }
@@ -132,19 +127,30 @@ export class FlatPageLayoutValidatorService {
       return validationResult;
     }
 
-    const toFlatPageLayout = { ...fromFlatPageLayout, ...flatEntityUpdate };
+    validationResult.errors.push(
+      ...this.validatePrivacy({ ...fromFlatPageLayout, ...flatEntityUpdate }),
+    );
 
-    if (
-      toFlatPageLayout.isPrivate &&
-      toFlatPageLayout.type !== PageLayoutType.STANDALONE_PAGE
-    ) {
-      validationResult.errors.push({
+    return validationResult;
+  }
+
+  private validatePrivacy({
+    isPrivate,
+    type,
+  }: Pick<
+    MetadataUniversalFlatEntity<'pageLayout'>,
+    'isPrivate' | 'type'
+  >): FlatEntityValidationError[] {
+    if (!isPrivate || type === PageLayoutType.STANDALONE_PAGE) {
+      return [];
+    }
+
+    return [
+      {
         code: PAGE_LAYOUT_EXCEPTION_CODE.INVALID_PAGE_LAYOUT_DATA,
         message: t`Only a standalone page can be private`,
         userFriendlyMessage: msg`Only a standalone page can be private`,
-      });
-    }
-
-    return validationResult;
+      },
+    ];
   }
 }

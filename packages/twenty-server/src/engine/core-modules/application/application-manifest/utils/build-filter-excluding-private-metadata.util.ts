@@ -6,6 +6,7 @@ import { type PrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-
 import { ALL_MANY_TO_ONE_METADATA_RELATIONS } from 'src/engine/metadata-modules/flat-entity/constant/all-many-to-one-metadata-relations.constant';
 import { type MetadataFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity.type';
 import { getWidgetViewUniversalIdentifier } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/get-widget-view-universal-identifier.util';
+import { resolveEffectiveUniversalFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-universal-flat-entity-property.util';
 import { isPrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-metadata-name.util';
 
 export const buildFilterExcludingPrivateMetadata = ({
@@ -31,9 +32,12 @@ export const buildFilterExcludingPrivateMetadata = ({
           : undefined;
       const isInPrivatePage =
         'pageLayoutTabUniversalIdentifier' in flatEntity &&
-        isNonEmptyString(flatEntity.pageLayoutTabUniversalIdentifier) &&
         privateUniversalIdentifiersByMetadataName.pageLayoutTab.has(
-          flatEntity.pageLayoutTabUniversalIdentifier,
+          resolveEffectiveUniversalFlatEntityProperty({
+            metadataName,
+            universalFlatEntity: flatEntity,
+            property: 'pageLayoutTabUniversalIdentifier',
+          }),
         );
 
       return (

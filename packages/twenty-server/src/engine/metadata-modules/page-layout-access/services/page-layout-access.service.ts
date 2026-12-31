@@ -68,11 +68,7 @@ export class PageLayoutAccessService {
   }): Promise<void> {
     const canCreate =
       isPrivate && isPageType(type)
-        ? isDefined(getUserWorkspaceIdFromAuthContext(authContext)) &&
-          (await this.settingPermissionsService.hasPermissionFlag({
-            authContext,
-            permissionFlag: ItemPermissionFlag.PAGE_CREATE_PRIVATE,
-          }))
+        ? await this.canCreatePrivatePage(authContext)
         : await this.isGrantedByRole({ type, action: 'create', authContext });
 
     if (!canCreate) {
@@ -295,6 +291,19 @@ export class PageLayoutAccessService {
 
       throw error;
     }
+  }
+
+  private async canCreatePrivatePage(
+    authContext: WorkspaceAuthContext | undefined,
+  ): Promise<boolean> {
+    if (!isDefined(getUserWorkspaceIdFromAuthContext(authContext))) {
+      return false;
+    }
+
+    return this.settingPermissionsService.hasPermissionFlag({
+      authContext,
+      permissionFlag: ItemPermissionFlag.PAGE_CREATE_PRIVATE,
+    });
   }
 
   private async assertCanUpdateSomePageOrThrow(

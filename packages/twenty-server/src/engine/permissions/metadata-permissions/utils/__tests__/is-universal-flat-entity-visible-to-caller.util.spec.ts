@@ -140,6 +140,17 @@ describe('isUniversalFlatEntityVisibleToCaller', () => {
       parent: { pageLayoutTabUniversalIdentifier: 'private-page-tab' },
     },
     {
+      metadataName: 'pageLayoutWidget' as const,
+      parent: {
+        pageLayoutTabUniversalIdentifier: 'public-page-tab',
+        universalOverrides: {
+          'custom-app': {
+            pageLayoutTabUniversalIdentifier: 'private-page-tab',
+          },
+        },
+      },
+    },
+    {
       metadataName: 'pageLayoutFilterBinding' as const,
       parent: { pageLayoutFilterUniversalIdentifier: 'private-page-filter' },
     },

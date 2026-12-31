@@ -1,3 +1,6 @@
+import { createCommandMenuItem } from 'test/integration/metadata/suites/command-menu-item/utils/create-command-menu-item.util';
+import { deleteCommandMenuItem } from 'test/integration/metadata/suites/command-menu-item/utils/delete-command-menu-item.util';
+import { findCommandMenuItems } from 'test/integration/metadata/suites/command-menu-item/utils/find-command-menu-items.util';
 import { createNavigationMenuItem } from 'test/integration/metadata/suites/navigation-menu-item/utils/create-navigation-menu-item.util';
 import { deleteNavigationMenuItem } from 'test/integration/metadata/suites/navigation-menu-item/utils/delete-navigation-menu-item.util';
 import { findNavigationMenuItems } from 'test/integration/metadata/suites/navigation-menu-item/utils/find-navigation-menu-items.util';
@@ -16,6 +19,7 @@ import { createOneRole } from 'test/integration/metadata/suites/role/utils/creat
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
+import { updateNavigationMenuItem } from 'test/integration/metadata/suites/navigation-menu-item/utils/update-navigation-menu-item.util';
 import { findWorkspaceBroadcastEventOrThrow } from 'test/integration/metadata/suites/utils/find-workspace-broadcast-event-or-throw.util';
 import { spyOnWorkspaceEventBroadcast } from 'test/integration/metadata/suites/utils/spy-on-workspace-event-broadcast.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
@@ -27,6 +31,7 @@ import {
 } from 'twenty-shared/types';
 
 import { ErrorCode } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
+import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
 import { type MetadataEventEmitter } from 'src/engine/subscriptions/metadata-event/metadata-event-emitter';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
@@ -359,6 +364,71 @@ describe('private pages (integration)', () => {
 
       expect(await isInSidebar(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toBe(false);
       expect(await isInSidebar(APPLE_JANE_ADMIN_ACCESS_TOKEN)).toBe(true);
+    });
+
+    it('keeps later changes to the sidebar link between its creator and the server', async () => {
+      const emitter = getAppProviderByClassName<MetadataEventEmitter>(
+        'MetadataEventEmitter',
+      );
+
+      await emitter.drain();
+
+      const broadcastSpy = spyOnWorkspaceEventBroadcast();
+
+      await updateNavigationMenuItem({
+        input: { id: navigationMenuItemId, update: { name: 'Secret name' } },
+        gqlFields: 'id',
+        token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+        expectToFail: false,
+      });
+      await emitter.drain();
+
+      expect(
+        findWorkspaceBroadcastEventOrThrow({
+          broadcastSpy,
+          entityName: 'navigationMenuItem',
+          recordId: navigationMenuItemId,
+          type: 'updated',
+        }).recipientUserWorkspaceIds,
+      ).toHaveLength(1);
+
+      broadcastSpy.mockRestore();
+    });
+
+    it('hides the commands that open it from everyone but its creator', async () => {
+      const { data } = await createCommandMenuItem({
+        input: {
+          engineComponentKey: EngineComponentKey.GO_TO_WORKFLOWS,
+          label: 'Open Jane page',
+          pageLayoutId: publicPageId,
+        },
+        gqlFields: 'id',
+        token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+        expectToFail: false,
+      });
+      const commandMenuItemId = data.createCommandMenuItem.id;
+      const isListed = async (token: string) => {
+        const { data: listData } = await findCommandMenuItems({
+          input: undefined,
+          gqlFields: 'id',
+          token,
+          expectToFail: false,
+        });
+
+        return listData.commandMenuItems.some(
+          ({ id }) => id === commandMenuItemId,
+        );
+      };
+
+      expect(await isListed(APPLE_JANE_ADMIN_ACCESS_TOKEN)).toBe(true);
+      expect(await isListed(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toBe(false);
+
+      await deleteCommandMenuItem({
+        input: { id: commandMenuItemId },
+        gqlFields: 'id',
+        token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+        expectToFail: false,
+      });
     });
   });
 });

@@ -7,6 +7,7 @@ import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { NavigationMenuItemRecordIdentifierService } from 'src/engine/metadata-modules/navigation-menu-item/services/navigation-menu-item-record-identifier.service';
+import { PAGE_LAYOUT_LINK_METADATA_NAMES } from 'src/engine/metadata-modules/page-layout-access/constants/page-layout-link-metadata-names.constant';
 import { PAGE_LAYOUT_PART_METADATA_NAMES } from 'src/engine/metadata-modules/page-layout-access/constants/page-layout-part-metadata-names.constant';
 import { findPageLayoutOfPart } from 'src/engine/metadata-modules/page-layout-access/utils/find-page-layout-of-part.util';
 import { VIEW_CHILD_METADATA_NAMES } from 'src/engine/metadata-modules/view/constants/view-child-metadata-names.constant';
@@ -28,6 +29,8 @@ type BroadcastEventRecord = {
   pageLayoutId?: string | null;
   pageLayoutTabId?: string | null;
   pageLayoutFilterId?: string | null;
+  overrides?: unknown;
+  applicationUniversalIdentifier?: string;
 };
 
 type RecipientParentFlatEntityMaps = Partial<
@@ -72,6 +75,38 @@ const getViewRecipientUserWorkspaceIds = (
     isNonEmptyString(view.createdByUserWorkspaceId)
     ? [view.createdByUserWorkspaceId]
     : [];
+};
+
+const getPageLayoutLinkRecipientUserWorkspaceIds = ({
+  record,
+  flatPageLayoutMaps,
+}: {
+  record: BroadcastEventRecord | undefined;
+  flatPageLayoutMaps: AllFlatEntityMaps['flatPageLayoutMaps'] | undefined;
+}): string[] | undefined => {
+  const ownerUserWorkspaceIds = isNonEmptyString(record?.userWorkspaceId)
+    ? [record.userWorkspaceId]
+    : undefined;
+  const flatPageLayout =
+    isDefined(flatPageLayoutMaps) && isNonEmptyString(record?.pageLayoutId)
+      ? findFlatEntityByIdInFlatEntityMaps({
+          flatEntityMaps: flatPageLayoutMaps,
+          flatEntityId: record.pageLayoutId,
+        })
+      : undefined;
+  const pageRecipientUserWorkspaceIds = isDefined(flatPageLayout)
+    ? getPrivatableEntityRecipientUserWorkspaceIds(flatPageLayout)
+    : undefined;
+
+  if (!isDefined(pageRecipientUserWorkspaceIds)) {
+    return ownerUserWorkspaceIds;
+  }
+
+  return isDefined(ownerUserWorkspaceIds)
+    ? ownerUserWorkspaceIds.filter((userWorkspaceId) =>
+        pageRecipientUserWorkspaceIds.includes(userWorkspaceId),
+      )
+    : pageRecipientUserWorkspaceIds;
 };
 
 const resolveRecipientUserWorkspaceIds = ({
@@ -122,9 +157,11 @@ const resolveRecipientUserWorkspaceIds = ({
     case 'view':
       return isDefined(record) ? getViewRecipientUserWorkspaceIds(record) : [];
     case 'navigationMenuItem':
-      return isNonEmptyString(record?.userWorkspaceId)
-        ? [record.userWorkspaceId]
-        : undefined;
+    case 'commandMenuItem':
+      return getPageLayoutLinkRecipientUserWorkspaceIds({
+        record,
+        flatPageLayoutMaps,
+      });
     case 'workflow':
     case 'pageLayout':
     case 'agent':
@@ -256,6 +293,12 @@ export class MetadataEventPublisher {
             'flatPageLayoutFilterMaps',
           ],
         },
+      );
+    }
+
+    if (PAGE_LAYOUT_LINK_METADATA_NAMES.includes(metadataName)) {
+      return this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        { workspaceId, flatMapsKeys: ['flatPageLayoutMaps'] },
       );
     }
 

@@ -3,6 +3,7 @@ import { type AllMetadataName } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
 import { isSystemAuthContext } from 'src/engine/core-modules/auth/guards/is-system-auth-context.guard';
+import { resolveEffectiveUniversalFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-universal-flat-entity-property.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ALL_MANY_TO_ONE_METADATA_RELATIONS } from 'src/engine/metadata-modules/flat-entity/constant/all-many-to-one-metadata-relations.constant';
 import { type MetadataToFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/types/metadata-to-flat-entity-maps-key.type';
@@ -17,6 +18,7 @@ import { findUniversalIdentifiersSharedWithCaller } from 'src/engine/permissions
 
 type UniversalFlatEntity = {
   universalIdentifier: string;
+  applicationUniversalIdentifier?: string;
   [key: string]: unknown;
 };
 
@@ -40,7 +42,6 @@ type PrivatableEntityReference = {
   universalIdentifier: string;
 };
 
-// These parts of a page only reference it through another part
 const INDIRECT_PAGE_LAYOUT_PARENTS: Partial<
   Record<
     AllMetadataName,
@@ -73,7 +74,11 @@ const getPrivatableEntityReferences = ({
 
   if (isDefined(indirectParent)) {
     const parentUniversalIdentifier =
-      universalFlatEntity[indirectParent.universalForeignKey];
+      resolveEffectiveUniversalFlatEntityProperty({
+        metadataName,
+        universalFlatEntity,
+        property: indirectParent.universalForeignKey,
+      });
     const parent = isNonEmptyString(parentUniversalIdentifier)
       ? allUniversalFlatEntityMaps[
           getMetadataFlatEntityMapsKey(indirectParent.metadataName)
