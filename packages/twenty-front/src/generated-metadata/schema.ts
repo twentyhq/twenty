@@ -2920,6 +2920,7 @@ export type EventMetadata = {
 export type EventSubscription = {
   __typename?: 'EventSubscription';
   eventStreamId: Scalars['String']['output'];
+  inboxThreadTypingEvents: Array<InboxThreadTypingEvent>;
   metadataEvents: Array<MetadataEvent>;
   objectRecordEventsWithQueryIds: Array<ObjectRecordEventWithQueryIds>;
   queueJobEvents: Array<JobStatus>;
@@ -3475,6 +3476,12 @@ export type InboxThreadRecordInput = {
   objectNameSingular: Scalars['String']['input'];
   recordId: Scalars['UUID']['input'];
   threadId: Scalars['UUID']['input'];
+};
+
+export type InboxThreadTypingEvent = {
+  __typename?: 'InboxThreadTypingEvent';
+  threadId: Scalars['UUID']['output'];
+  workspaceMemberId: Scalars['UUID']['output'];
 };
 
 export type InboxTriageCounts = {
@@ -4349,6 +4356,7 @@ export type Mutation = {
   /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
   reopenAgentChatThreadInChannel: Scalars['Boolean']['output'];
   reportAppConnectionAuthFailure: Scalars['Boolean']['output'];
+  reportInboxThreadTyping: Scalars['Boolean']['output'];
   requestOAuthClientInstall: OAuthClientInstallRequestStatus;
   resendEmailVerificationToken: ResendEmailVerificationToken;
   resendWorkspaceInvitation: SendInvitations;
@@ -4505,6 +4513,7 @@ export type Mutation = {
   verifyEmailAndGetWorkspaceAgnosticToken: AvailableWorkspacesAndAccessTokens;
   verifyEmailingDomain: EmailingDomain;
   verifyTwoFactorAuthenticationMethodForAuthenticatedUser: VerifyTwoFactorAuthenticationMethod;
+  watchInboxThreadTyping: Scalars['Boolean']['output'];
 };
 
 
@@ -5435,6 +5444,11 @@ export type MutationReportAppConnectionAuthFailureArgs = {
 };
 
 
+export type MutationReportInboxThreadTypingArgs = {
+  threadId: Scalars['UUID']['input'];
+};
+
+
 export type MutationRequestOAuthClientInstallArgs = {
   clientId: Scalars['String']['input'];
 };
@@ -6210,6 +6224,11 @@ export type MutationVerifyEmailingDomainArgs = {
 
 export type MutationVerifyTwoFactorAuthenticationMethodForAuthenticatedUserArgs = {
   otp: Scalars['String']['input'];
+};
+
+
+export type MutationWatchInboxThreadTypingArgs = {
+  input: WatchInboxThreadTypingInput;
 };
 
 export type NativeModelCapabilities = {
@@ -10114,6 +10133,11 @@ export enum ViewType {
   TABLE = 'TABLE',
   TABLE_WIDGET = 'TABLE_WIDGET'
 }
+
+export type WatchInboxThreadTypingInput = {
+  eventStreamId: Scalars['String']['input'];
+  threadIds: Array<Scalars['UUID']['input']>;
+};
 
 export type Webhook = {
   __typename?: 'Webhook';

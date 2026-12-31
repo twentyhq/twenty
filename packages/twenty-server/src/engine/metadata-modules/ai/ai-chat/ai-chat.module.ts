@@ -72,6 +72,10 @@ import { WebPushModule } from 'src/engine/core-modules/web-push/web-push.module'
 import { InboxWebPushNotificationListener } from 'src/engine/metadata-modules/ai/ai-chat/listeners/inbox-web-push-notification.listener';
 import { SendInboxWebPushNotificationsJob } from 'src/engine/metadata-modules/ai/ai-chat/jobs/send-inbox-web-push-notifications.job';
 import { InboxWebPushNotificationService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-web-push-notification.service';
+import { ThrottlerModule } from 'src/engine/core-modules/throttler/throttler.module';
+import { InboxThreadWatcherModule } from 'src/engine/metadata-modules/ai/ai-chat/inbox-thread-watcher.module';
+import { InboxThreadTypingResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-thread-typing.resolver';
+import { InboxThreadTypingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-typing.service';
 
 @Module({
   imports: [
@@ -100,6 +104,8 @@ import { InboxWebPushNotificationService } from 'src/engine/metadata-modules/ai/
     AiFrontComponentModule,
     WebPushModule,
     TabPresenceModule,
+    ThrottlerModule,
+    InboxThreadWatcherModule,
   ],
   providers: [
     InboxWebPushNotificationService,
@@ -147,6 +153,8 @@ import { InboxWebPushNotificationService } from 'src/engine/metadata-modules/ai/
     InboxAttentionPreferencesResolver,
     InboxAttentionResolver,
     InboxAttentionService,
+    InboxThreadTypingService,
+    InboxThreadTypingResolver,
   ],
   exports: [
     InboxThreadModule,

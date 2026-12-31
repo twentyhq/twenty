@@ -1854,6 +1854,7 @@ export interface EventMetadata {
 
 export interface EventSubscription {
     eventStreamId: Scalars['String']
+    inboxThreadTypingEvents: InboxThreadTypingEvent[]
     metadataEvents: MetadataEvent[]
     objectRecordEventsWithQueryIds: ObjectRecordEventWithQueryIds[]
     queueJobEvents: JobStatus[]
@@ -2224,6 +2225,12 @@ export interface InboxPreference {
 }
 
 export type InboxPreferenceKey = 'ASSIGNED' | 'ASSIGNED_INPUT' | 'DIRECT_MESSAGE' | 'FOLLOWED' | 'MENTION'
+
+export interface InboxThreadTypingEvent {
+    threadId: Scalars['UUID']
+    workspaceMemberId: Scalars['UUID']
+    __typename: 'InboxThreadTypingEvent'
+}
 
 export interface InboxTriageCounts {
     assignedCount: Scalars['Int']
@@ -2949,6 +2956,7 @@ export interface Mutation {
     /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
     reopenAgentChatThreadInChannel: Scalars['Boolean']
     reportAppConnectionAuthFailure: Scalars['Boolean']
+    reportInboxThreadTyping: Scalars['Boolean']
     requestOAuthClientInstall: OAuthClientInstallRequestStatus
     resendEmailVerificationToken: ResendEmailVerificationToken
     resendWorkspaceInvitation: SendInvitations
@@ -3105,6 +3113,7 @@ export interface Mutation {
     verifyEmailAndGetWorkspaceAgnosticToken: AvailableWorkspacesAndAccessTokens
     verifyEmailingDomain: EmailingDomain
     verifyTwoFactorAuthenticationMethodForAuthenticatedUser: VerifyTwoFactorAuthenticationMethod
+    watchInboxThreadTyping: Scalars['Boolean']
     __typename: 'Mutation'
 }
 
@@ -7288,6 +7297,7 @@ export interface EventMetadataGenqlSelection{
 
 export interface EventSubscriptionGenqlSelection{
     eventStreamId?: boolean | number
+    inboxThreadTypingEvents?: InboxThreadTypingEventGenqlSelection
     metadataEvents?: MetadataEventGenqlSelection
     objectRecordEventsWithQueryIds?: ObjectRecordEventWithQueryIdsGenqlSelection
     queueJobEvents?: JobStatusGenqlSelection
@@ -7702,6 +7712,13 @@ export interface InboxPreferenceGenqlSelection{
 export interface InboxPreferenceInput {badge?: (InboxAttentionLevel | null),key: InboxPreferenceKey,push?: (Scalars['Boolean'] | null)}
 
 export interface InboxThreadRecordInput {objectNameSingular: Scalars['String'],recordId: Scalars['UUID'],threadId: Scalars['UUID']}
+
+export interface InboxThreadTypingEventGenqlSelection{
+    threadId?: boolean | number
+    workspaceMemberId?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
 
 export interface InboxTriageCountsGenqlSelection{
     assignedCount?: boolean | number
@@ -8446,6 +8463,7 @@ export interface MutationGenqlSelection{
     /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
     reopenAgentChatThreadInChannel?: { __args: {threadId: Scalars['UUID']} }
     reportAppConnectionAuthFailure?: { __args: {input: ReportAppConnectionAuthFailureInput} }
+    reportInboxThreadTyping?: { __args: {threadId: Scalars['UUID']} }
     requestOAuthClientInstall?: { __args: {clientId: Scalars['String']} }
     resendEmailVerificationToken?: (ResendEmailVerificationTokenGenqlSelection & { __args: {affiliatePartnerName?: (Scalars['String'] | null), email: Scalars['String'], origin: Scalars['String']} })
     resendWorkspaceInvitation?: (SendInvitationsGenqlSelection & { __args: {appTokenId: Scalars['String']} })
@@ -8602,6 +8620,7 @@ export interface MutationGenqlSelection{
     verifyEmailAndGetWorkspaceAgnosticToken?: (AvailableWorkspacesAndAccessTokensGenqlSelection & { __args: {captchaToken?: (Scalars['String'] | null), email: Scalars['String'], emailVerificationToken: Scalars['String']} })
     verifyEmailingDomain?: (EmailingDomainGenqlSelection & { __args: {id: Scalars['String']} })
     verifyTwoFactorAuthenticationMethodForAuthenticatedUser?: (VerifyTwoFactorAuthenticationMethodGenqlSelection & { __args: {otp: Scalars['String']} })
+    watchInboxThreadTyping?: { __args: {input: WatchInboxThreadTypingInput} }
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -10890,6 +10909,8 @@ export interface ViewSortGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface WatchInboxThreadTypingInput {eventStreamId: Scalars['String'],threadIds: Scalars['UUID'][]}
+
 export interface WebhookGenqlSelection{
     applicationId?: boolean | number
     createdAt?: boolean | number
@@ -12795,6 +12816,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isInboxPreference = (obj?: { __typename?: any } | null): obj is InboxPreference => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isInboxPreference"')
       return InboxPreference_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const InboxThreadTypingEvent_possibleTypes: string[] = ['InboxThreadTypingEvent']
+    export const isInboxThreadTypingEvent = (obj?: { __typename?: any } | null): obj is InboxThreadTypingEvent => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxThreadTypingEvent"')
+      return InboxThreadTypingEvent_possibleTypes.includes(obj.__typename)
     }
     
 

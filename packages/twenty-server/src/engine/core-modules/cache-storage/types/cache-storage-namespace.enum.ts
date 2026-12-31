@@ -18,5 +18,6 @@ export enum CacheStorageNamespace {
   EngineWebPush = 'engine:web-push',
   EngineTabPresence = 'engine:tab-presence',
   EngineStoredFormulaField = 'engine:stored-formula-field',
+  EngineInboxThreadWatcher = 'engine:inbox-thread-watcher',
   IntegrationTests = 'integration-tests',
 }

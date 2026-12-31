@@ -69,6 +69,9 @@ export { INBOX_PREVIEW_TEXT_MAX_LENGTH } from './constants/inbox-preview-text-ma
 export { INBOX_THREAD_PARTICIPANTS_ADD_MAX_COUNT } from './constants/inbox-thread-participants-add-max-count.const';
 export type { InboxThreadPresetFilter } from './constants/inbox-thread-preset-filter.const';
 export { INBOX_THREAD_PRESET_FILTER } from './constants/inbox-thread-preset-filter.const';
+export { INBOX_THREAD_TYPING_REPORT_INTERVAL_MS } from './constants/inbox-thread-typing-report-interval-ms.const';
+export { INBOX_THREAD_TYPING_WATCH_REFRESH_INTERVAL_MS } from './constants/inbox-thread-typing-watch-refresh-interval-ms.const';
+export { INBOX_THREAD_TYPING_WATCHED_THREADS_MAX_COUNT } from './constants/inbox-thread-typing-watched-threads-max-count.const';
 export { JEV_MODEL_ID } from './constants/jev-model-id.const';
 export { NO_REPLY_TOOL_NAME } from './constants/no-reply-tool-name.const';
 export { PAUSING_TOOL_NAMES } from './constants/pausing-tool-names.const';

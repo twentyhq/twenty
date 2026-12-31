@@ -2774,6 +2774,7 @@ type EventMetadata {
 
 type EventSubscription {
   eventStreamId: String!
+  inboxThreadTypingEvents: [InboxThreadTypingEvent!]!
   metadataEvents: [MetadataEvent!]!
   objectRecordEventsWithQueryIds: [ObjectRecordEventWithQueryIds!]!
   queueJobEvents: [JobStatus!]!
@@ -3291,6 +3292,11 @@ input InboxThreadRecordInput {
   objectNameSingular: String!
   recordId: UUID!
   threadId: UUID!
+}
+
+type InboxThreadTypingEvent {
+  threadId: UUID!
+  workspaceMemberId: UUID!
 }
 
 type InboxTriageCounts {
@@ -4132,6 +4138,7 @@ type Mutation {
   renewToken(appToken: String!): AuthTokens! @deprecated(reason: "Refresh tokens are no longer issued; this is removed once the last one expires.")
   reopenAgentChatThreadInChannel(threadId: UUID!): Boolean! @deprecated(reason: "Use updateAgentChatThreadChannelInboxState instead")
   reportAppConnectionAuthFailure(input: ReportAppConnectionAuthFailureInput!): Boolean!
+  reportInboxThreadTyping(threadId: UUID!): Boolean!
   requestOAuthClientInstall(clientId: String!): OAuthClientInstallRequestStatus!
   resendEmailVerificationToken(affiliatePartnerName: String, email: String!, origin: String!): ResendEmailVerificationToken!
   resendWorkspaceInvitation(appTokenId: String!): SendInvitations!
@@ -4279,6 +4286,7 @@ type Mutation {
   verifyEmailAndGetWorkspaceAgnosticToken(captchaToken: String, email: String!, emailVerificationToken: String!): AvailableWorkspacesAndAccessTokens!
   verifyEmailingDomain(id: String!): EmailingDomain!
   verifyTwoFactorAuthenticationMethodForAuthenticatedUser(otp: String!): VerifyTwoFactorAuthenticationMethod!
+  watchInboxThreadTyping(input: WatchInboxThreadTypingInput!): Boolean!
 }
 
 type NativeModelCapabilities {
@@ -7473,6 +7481,11 @@ enum ViewType {
   LIST_WIDGET
   TABLE
   TABLE_WIDGET
+}
+
+input WatchInboxThreadTypingInput {
+  eventStreamId: String!
+  threadIds: [UUID!]!
 }
 
 type Webhook {
