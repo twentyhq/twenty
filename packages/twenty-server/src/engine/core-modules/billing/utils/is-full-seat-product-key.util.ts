@@ -4,6 +4,4 @@ import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing
 
 export const isFullSeatProductKey = (
   productKey: BillingProductKey | null | undefined,
-): boolean =>
-  productKey === BillingProductKey.FULL_SEAT ||
-  productKey === BillingProductKey.BASE_PRODUCT;
+): boolean => productKey === BillingProductKey.FULL_SEAT;

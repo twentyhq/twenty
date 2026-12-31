@@ -33,7 +33,7 @@ const buildTargetApplicationProduct = (quantity: number) => ({
 const buildBaseBillingProduct = (planApplicationBilling?: string) => ({
   stripeProductId: 'prod_base',
   metadata: {
-    productKey: BillingProductKey.BASE_PRODUCT,
+    productKey: BillingProductKey.FULL_SEAT,
     ...(planApplicationBilling
       ? { [`app:${APPLICATION_UNIVERSAL_IDENTIFIER}`]: planApplicationBilling }
       : {}),

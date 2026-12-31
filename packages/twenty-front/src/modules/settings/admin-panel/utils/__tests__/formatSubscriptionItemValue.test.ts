@@ -9,12 +9,11 @@ const format = (
 ) => formatSubscriptionItemValue({ item, currency: 'USD', formatNumber });
 
 describe('formatSubscriptionItemValue', () => {
-  it.each([BillingProductKey.FULL_SEAT, BillingProductKey.BASE_PRODUCT])(
-    'calls the quantity of a product on the %s key seats',
-    (productKey) => {
-      expect(format({ productKey, quantity: 3 })).toBe('3 seats');
-    },
-  );
+  it('calls the quantity of a full seat product seats', () => {
+    expect(
+      format({ productKey: BillingProductKey.FULL_SEAT, quantity: 3 }),
+    ).toBe('3 seats');
+  });
 
   it('does not call a metered quantity seats', () => {
     expect(
@@ -28,7 +27,7 @@ describe('formatSubscriptionItemValue', () => {
 
   it('agrees in number with a single seat', () => {
     expect(
-      format({ productKey: BillingProductKey.BASE_PRODUCT, quantity: 1 }),
+      format({ productKey: BillingProductKey.FULL_SEAT, quantity: 1 }),
     ).toBe('1 seat');
   });
 
@@ -44,7 +43,7 @@ describe('formatSubscriptionItemValue', () => {
   it('joins quantity, included credits and unit amount', () => {
     expect(
       format({
-        productKey: BillingProductKey.BASE_PRODUCT,
+        productKey: BillingProductKey.FULL_SEAT,
         quantity: 3,
         includedCredits: 5,
         unitAmount: 2500,
@@ -58,7 +57,7 @@ describe('formatSubscriptionItemValue', () => {
 
   it('keeps a zero quantity rather than reading it as absent', () => {
     expect(
-      format({ productKey: BillingProductKey.BASE_PRODUCT, quantity: 0 }),
+      format({ productKey: BillingProductKey.FULL_SEAT, quantity: 0 }),
     ).toBe('0 seats');
   });
 
@@ -66,7 +65,7 @@ describe('formatSubscriptionItemValue', () => {
     expect(
       formatSubscriptionItemValue({
         item: {
-          productKey: BillingProductKey.BASE_PRODUCT,
+          productKey: BillingProductKey.FULL_SEAT,
           unitAmount: 123456,
         },
         currency: 'EUR',
@@ -78,7 +77,7 @@ describe('formatSubscriptionItemValue', () => {
   it('falls back to the code when the currency has no resolvable symbol', () => {
     expect(
       formatSubscriptionItemValue({
-        item: { productKey: BillingProductKey.BASE_PRODUCT, unitAmount: 1500 },
+        item: { productKey: BillingProductKey.FULL_SEAT, unitAmount: 1500 },
         currency: 'US',
         formatNumber,
       }),

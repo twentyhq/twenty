@@ -308,7 +308,7 @@ describe('Application price per connected account (integration)', () => {
       [
         BASE_PRODUCT_ID,
         JSON.stringify({
-          productKey: 'BASE_PRODUCT',
+          productKey: 'FULL_SEAT',
           planKey: 'PRO',
           priceUsageBased: 'LICENSED',
         }),

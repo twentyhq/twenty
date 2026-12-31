@@ -10,7 +10,7 @@ const buildBaseItem = (workspaceCreditsPerSeat?: string) =>
     stripePriceId: 'price_base',
     billingProduct: {
       metadata: {
-        productKey: BillingProductKey.BASE_PRODUCT,
+        productKey: BillingProductKey.FULL_SEAT,
         workspaceCreditsPerSeat,
       },
     },

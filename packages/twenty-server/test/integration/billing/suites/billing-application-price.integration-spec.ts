@@ -251,7 +251,7 @@ describe('Application price billing (integration)', () => {
       [
         BASE_PRODUCT_ID,
         JSON.stringify({
-          productKey: 'BASE_PRODUCT',
+          productKey: 'FULL_SEAT',
           planKey: 'PRO',
           priceUsageBased: 'LICENSED',
         }),
@@ -730,7 +730,7 @@ describe('Application price billing (integration)', () => {
       [
         PRO_BASE_PRODUCT_ID,
         JSON.stringify({
-          productKey: 'BASE_PRODUCT',
+          productKey: 'FULL_SEAT',
           planKey: 'PRO',
           priceUsageBased: 'LICENSED',
         }),

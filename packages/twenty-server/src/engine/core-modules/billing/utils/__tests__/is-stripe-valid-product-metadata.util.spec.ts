@@ -14,23 +14,20 @@ describe('isStripeValidProductMetadata', () => {
   it('should return true if metadata has the correct keys with correct values', () => {
     const metadata: Stripe.Metadata = {
       planKey: BillingPlanKey.PRO,
-      productKey: BillingProductKey.BASE_PRODUCT,
+      productKey: BillingProductKey.FULL_SEAT,
     };
 
     expect(isStripeValidProductMetadata(metadata)).toBe(true);
   });
 
-  it.each([BillingProductKey.FULL_SEAT, BillingProductKey.BASE_PRODUCT])(
-    'should return true for a product on the %s key',
-    (productKey) => {
-      expect(
-        isStripeValidProductMetadata({
-          planKey: BillingPlanKey.PRO,
-          productKey,
-        }),
-      ).toBe(true);
-    },
-  );
+  it('should return false for a product still on the BASE_PRODUCT key', () => {
+    expect(
+      isStripeValidProductMetadata({
+        planKey: BillingPlanKey.PRO,
+        productKey: 'BASE_PRODUCT',
+      }),
+    ).toBe(false);
+  });
 
   it('should return true if metadata has extra keys', () => {
     const metadata: Stripe.Metadata = {
@@ -48,7 +45,7 @@ describe('isStripeValidProductMetadata', () => {
     (planKey) => {
       const metadata: Stripe.Metadata = {
         planKey,
-        productKey: BillingProductKey.BASE_PRODUCT,
+        productKey: BillingProductKey.FULL_SEAT,
       };
 
       expect(isStripeValidProductMetadata(metadata)).toBe(true);
@@ -74,7 +71,7 @@ describe('isStripeValidProductMetadata', () => {
 
   it('should return false for a base product without a plan key', () => {
     const metadata: Stripe.Metadata = {
-      productKey: BillingProductKey.BASE_PRODUCT,
+      productKey: BillingProductKey.FULL_SEAT,
     };
 
     expect(isStripeValidProductMetadata(metadata)).toBe(false);
@@ -101,7 +98,7 @@ describe('isStripeValidProductMetadata', () => {
   it('should return true for a base product with valid application terms', () => {
     const metadata: Stripe.Metadata = {
       planKey: BillingPlanKey.PRO,
-      productKey: BillingProductKey.BASE_PRODUCT,
+      productKey: BillingProductKey.FULL_SEAT,
       'app:5d1c7e90-3a4b-4f62-8e19-c0b7a2d4f683': JSON.stringify({
         prices: {
           'b7e41d08-2a93-4f5c-8d16-0c9e3b5a7f21': {
@@ -128,7 +125,7 @@ describe('isStripeValidProductMetadata', () => {
   ])('should return false for a base product with %s', (_case, key, value) => {
     const metadata: Stripe.Metadata = {
       planKey: BillingPlanKey.PRO,
-      productKey: BillingProductKey.BASE_PRODUCT,
+      productKey: BillingProductKey.FULL_SEAT,
       [key]: value,
     };
 

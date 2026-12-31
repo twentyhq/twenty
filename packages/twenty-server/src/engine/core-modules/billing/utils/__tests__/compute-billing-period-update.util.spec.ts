@@ -26,7 +26,7 @@ const buildStoredSubscription = ({
     {
       quantity: seats,
       billingProduct: {
-        metadata: { productKey: BillingProductKey.BASE_PRODUCT },
+        metadata: { productKey: BillingProductKey.FULL_SEAT },
       },
     } as BillingSubscriptionItemEntity,
   ],

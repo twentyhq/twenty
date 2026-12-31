@@ -106,234 +106,216 @@ const cleanUpCatalog = async () => {
   );
 };
 
-describe.each([
-  {
-    catalog: 'every product on BASE_PRODUCT',
-    enterpriseKey: BillingProductKey.BASE_PRODUCT,
-    proKey: BillingProductKey.BASE_PRODUCT,
-  },
-  {
-    catalog: 'every product on FULL_SEAT',
-    enterpriseKey: BillingProductKey.FULL_SEAT,
-    proKey: BillingProductKey.FULL_SEAT,
-  },
-  {
-    catalog: 'only the subscribed product on FULL_SEAT',
-    enterpriseKey: BillingProductKey.FULL_SEAT,
-    proKey: BillingProductKey.BASE_PRODUCT,
-  },
-])(
-  'Full seat product key with $catalog (integration)',
-  ({ enterpriseKey, proKey }) => {
-    let workspaceId: string;
-    let billingSubscriptionId: string;
-    let updateSubscriptionSpy: jest.SpyInstance;
-    let updateScheduleSpy: jest.SpyInstance;
-    let spies: jest.SpyInstance[];
+describe('Full seat product key (integration)', () => {
+  let workspaceId: string;
+  let billingSubscriptionId: string;
+  let updateSubscriptionSpy: jest.SpyInstance;
+  let updateScheduleSpy: jest.SpyInstance;
+  let spies: jest.SpyInstance[];
 
-    const updateSubscription = (subscriptionUpdate: SubscriptionUpdate) =>
-      getAppProviderByClassName<BillingSubscriptionUpdateService>(
-        'BillingSubscriptionUpdateService',
-      ).updateSubscription(
+  const updateSubscription = (subscriptionUpdate: SubscriptionUpdate) =>
+    getAppProviderByClassName<BillingSubscriptionUpdateService>(
+      'BillingSubscriptionUpdateService',
+    ).updateSubscription(
+      workspaceId,
+      billingSubscriptionId,
+      subscriptionUpdate,
+    );
+
+  beforeEach(async () => {
+    spies = [];
+
+    workspaceId = await getSeededBillingWorkspaceId();
+    await cleanUpCatalog();
+
+    ({ subscriptionId: billingSubscriptionId } =
+      await setupResourceCreditSubscription({
         workspaceId,
-        billingSubscriptionId,
-        subscriptionUpdate,
-      );
+        periodStart: new Date(CURRENT_PERIOD_START * 1000),
+        periodEnd: new Date(CURRENT_PERIOD_END * 1000),
+        creditAmountMicro: 1_000_000,
+      }));
 
-    beforeEach(async () => {
-      spies = [];
-
-      workspaceId = await getSeededBillingWorkspaceId();
-      await cleanUpCatalog();
-
-      ({ subscriptionId: billingSubscriptionId } =
-        await setupResourceCreditSubscription({
-          workspaceId,
-          periodStart: new Date(CURRENT_PERIOD_START * 1000),
-          periodEnd: new Date(CURRENT_PERIOD_END * 1000),
-          creditAmountMicro: 1_000_000,
-        }));
-
-      for (const { planKey, productKey } of [
-        { planKey: BillingPlanKey.ENTERPRISE, productKey: enterpriseKey },
-        { planKey: BillingPlanKey.PRO, productKey: proKey },
-      ]) {
-        await insertProductWithPrices({ planKey, name: 'seat', productKey });
-        await insertProductWithPrices({
-          planKey,
-          name: 'credit',
-          productKey: BillingProductKey.RESOURCE_CREDIT,
-        });
-      }
-
-      const seatPriceId = buildPriceId({
+    for (const { planKey, productKey } of [
+      {
         planKey: BillingPlanKey.ENTERPRISE,
-        name: 'seat',
-        interval: SubscriptionInterval.Month,
+        productKey: BillingProductKey.FULL_SEAT,
+      },
+      { planKey: BillingPlanKey.PRO, productKey: BillingProductKey.FULL_SEAT },
+    ]) {
+      await insertProductWithPrices({ planKey, name: 'seat', productKey });
+      await insertProductWithPrices({
+        planKey,
+        name: 'credit',
+        productKey: BillingProductKey.RESOURCE_CREDIT,
       });
+    }
 
-      await query(
-        `INSERT INTO core."billingSubscriptionItem"
+    const seatPriceId = buildPriceId({
+      planKey: BillingPlanKey.ENTERPRISE,
+      name: 'seat',
+      interval: SubscriptionInterval.Month,
+    });
+
+    await query(
+      `INSERT INTO core."billingSubscriptionItem"
            ("billingSubscriptionId", "stripeSubscriptionId", "stripeProductId",
             "stripePriceId", "stripeSubscriptionItemId", quantity, metadata)
          VALUES ($1, $2, $3, $4, $5, $6, '{}')`,
-        [
-          billingSubscriptionId,
-          TEST_STRIPE_SUBSCRIPTION_ID,
-          buildProductId({ planKey: BillingPlanKey.ENTERPRISE, name: 'seat' }),
-          seatPriceId,
-          SEAT_SUBSCRIPTION_ITEM_ID,
-          SEATS,
-        ],
-      );
-
-      const stripeSubscription = {
-        id: TEST_STRIPE_SUBSCRIPTION_ID,
-        items: {
-          data: [
-            {
-              id: SEAT_SUBSCRIPTION_ITEM_ID,
-              price: { id: seatPriceId },
-              quantity: SEATS,
-              current_period_end: CURRENT_PERIOD_END,
-            },
-            {
-              id: CREDIT_SUBSCRIPTION_ITEM_ID,
-              price: { id: CREDIT_PRICE_ID },
-              quantity: 1,
-              current_period_end: CURRENT_PERIOD_END,
-            },
-          ],
-        },
-      };
-
-      const stripeSubscriptionScheduleService =
-        getAppProviderByClassName<StripeSubscriptionScheduleService>(
-          'StripeSubscriptionScheduleService',
-        );
-      const billingSubscriptionService =
-        getAppProviderByClassName<BillingSubscriptionService>(
-          'BillingSubscriptionService',
-        );
-
-      updateSubscriptionSpy = jest
-        .spyOn(
-          getAppProviderByClassName<StripeSubscriptionService>(
-            'StripeSubscriptionService',
-          ),
-          'updateSubscription',
-        )
-        .mockResolvedValue(
-          stripeSubscription as unknown as Stripe.Response<Stripe.Subscription>,
-        );
-      updateScheduleSpy = jest
-        .spyOn(stripeSubscriptionScheduleService, 'updateSchedule')
-        .mockResolvedValue({
-          id: SCHEDULE_ID,
-        } as unknown as Stripe.Response<Stripe.SubscriptionSchedule>);
-
-      spies = [
-        updateSubscriptionSpy,
-        updateScheduleSpy,
-        jest
-          .spyOn(stripeSubscriptionScheduleService, 'loadSubscriptionSchedule')
-          .mockResolvedValue({
-            subscription:
-              stripeSubscription as unknown as SubscriptionWithSchedule,
-          }),
-        jest
-          .spyOn(
-            stripeSubscriptionScheduleService,
-            'createSubscriptionSchedule',
-          )
-          .mockResolvedValue({
-            schedule: {
-              id: SCHEDULE_ID,
-            } as unknown as Stripe.Response<Stripe.SubscriptionSchedule>,
-            currentPhase: {
-              start_date: CURRENT_PERIOD_START,
-              end_date: CURRENT_PERIOD_END,
-              items: stripeSubscription.items.data.map(
-                ({ price, quantity }) => ({ price: price.id, quantity }),
-              ),
-            } as unknown as Stripe.SubscriptionSchedule.Phase,
-          }),
-        jest
-          .spyOn(billingSubscriptionService, 'syncSubscriptionToDatabase')
-          .mockImplementation(async () =>
-            billingSubscriptionService.getCurrentBillingSubscriptionOrThrow({
-              workspaceId,
-            }),
-          ),
-      ];
-    }, 120000);
-
-    afterEach(async () => {
-      spies.forEach((spy) => spy.mockRestore());
-      await cleanUpCatalog();
-    }, 120000);
-
-    it('lists the seat products of both plans for sale', async () => {
-      const plans =
-        await getAppProviderByClassName<BillingPlanService>(
-          'BillingPlanService',
-        ).listPlans();
-
-      const baseProductIds = plans.flatMap(({ baseProducts }) =>
-        baseProducts.map(({ stripeProductId }) => stripeProductId),
-      );
-
-      expect(baseProductIds).toEqual(
-        expect.arrayContaining([
-          buildProductId({ planKey: BillingPlanKey.ENTERPRISE, name: 'seat' }),
-          buildProductId({ planKey: BillingPlanKey.PRO, name: 'seat' }),
-        ]),
-      );
-    }, 120000);
-
-    it('moves the seats to the yearly price', async () => {
-      await updateSubscription({
-        type: SubscriptionUpdateType.INTERVAL,
-        newInterval: SubscriptionInterval.Year,
-      });
-
-      expect(updateSubscriptionSpy).toHaveBeenCalledTimes(1);
-      expect(updateSubscriptionSpy).toHaveBeenCalledWith(
+      [
+        billingSubscriptionId,
         TEST_STRIPE_SUBSCRIPTION_ID,
-        expect.objectContaining({
-          items: expect.arrayContaining([
-            expect.objectContaining({
-              id: SEAT_SUBSCRIPTION_ITEM_ID,
-              price: buildPriceId({
-                planKey: BillingPlanKey.ENTERPRISE,
-                name: 'seat',
-                interval: SubscriptionInterval.Year,
-              }),
-            }),
-          ]),
-        }),
+        buildProductId({ planKey: BillingPlanKey.ENTERPRISE, name: 'seat' }),
+        seatPriceId,
+        SEAT_SUBSCRIPTION_ITEM_ID,
+        SEATS,
+      ],
+    );
+
+    const stripeSubscription = {
+      id: TEST_STRIPE_SUBSCRIPTION_ID,
+      items: {
+        data: [
+          {
+            id: SEAT_SUBSCRIPTION_ITEM_ID,
+            price: { id: seatPriceId },
+            quantity: SEATS,
+            current_period_end: CURRENT_PERIOD_END,
+          },
+          {
+            id: CREDIT_SUBSCRIPTION_ITEM_ID,
+            price: { id: CREDIT_PRICE_ID },
+            quantity: 1,
+            current_period_end: CURRENT_PERIOD_END,
+          },
+        ],
+      },
+    };
+
+    const stripeSubscriptionScheduleService =
+      getAppProviderByClassName<StripeSubscriptionScheduleService>(
+        'StripeSubscriptionScheduleService',
       );
-    }, 120000);
+    const billingSubscriptionService =
+      getAppProviderByClassName<BillingSubscriptionService>(
+        'BillingSubscriptionService',
+      );
 
-    it('schedules a downgrade to the seat price of the other plan', async () => {
-      await updateSubscription({
-        type: SubscriptionUpdateType.PLAN,
-        newPlan: BillingPlanKey.PRO,
-      });
+    updateSubscriptionSpy = jest
+      .spyOn(
+        getAppProviderByClassName<StripeSubscriptionService>(
+          'StripeSubscriptionService',
+        ),
+        'updateSubscription',
+      )
+      .mockResolvedValue(
+        stripeSubscription as unknown as Stripe.Response<Stripe.Subscription>,
+      );
+    updateScheduleSpy = jest
+      .spyOn(stripeSubscriptionScheduleService, 'updateSchedule')
+      .mockResolvedValue({
+        id: SCHEDULE_ID,
+      } as unknown as Stripe.Response<Stripe.SubscriptionSchedule>);
 
-      expect(updateScheduleSpy).toHaveBeenCalledTimes(1);
-
-      const [, nextPhase] = updateScheduleSpy.mock.calls[0][1].phases;
-
-      expect(nextPhase.items).toContainEqual(
-        expect.objectContaining({
-          price: buildPriceId({
-            planKey: BillingPlanKey.PRO,
-            name: 'seat',
-            interval: SubscriptionInterval.Month,
+    spies = [
+      updateSubscriptionSpy,
+      updateScheduleSpy,
+      jest
+        .spyOn(stripeSubscriptionScheduleService, 'loadSubscriptionSchedule')
+        .mockResolvedValue({
+          subscription:
+            stripeSubscription as unknown as SubscriptionWithSchedule,
+        }),
+      jest
+        .spyOn(stripeSubscriptionScheduleService, 'createSubscriptionSchedule')
+        .mockResolvedValue({
+          schedule: {
+            id: SCHEDULE_ID,
+          } as unknown as Stripe.Response<Stripe.SubscriptionSchedule>,
+          currentPhase: {
+            start_date: CURRENT_PERIOD_START,
+            end_date: CURRENT_PERIOD_END,
+            items: stripeSubscription.items.data.map(({ price, quantity }) => ({
+              price: price.id,
+              quantity,
+            })),
+          } as unknown as Stripe.SubscriptionSchedule.Phase,
+        }),
+      jest
+        .spyOn(billingSubscriptionService, 'syncSubscriptionToDatabase')
+        .mockImplementation(async () =>
+          billingSubscriptionService.getCurrentBillingSubscriptionOrThrow({
+            workspaceId,
           }),
+        ),
+    ];
+  }, 120000);
+
+  afterEach(async () => {
+    spies.forEach((spy) => spy.mockRestore());
+    await cleanUpCatalog();
+  }, 120000);
+
+  it('lists the seat products of both plans for sale', async () => {
+    const plans =
+      await getAppProviderByClassName<BillingPlanService>(
+        'BillingPlanService',
+      ).listPlans();
+
+    const baseProductIds = plans.flatMap(({ baseProducts }) =>
+      baseProducts.map(({ stripeProductId }) => stripeProductId),
+    );
+
+    expect(baseProductIds).toEqual(
+      expect.arrayContaining([
+        buildProductId({ planKey: BillingPlanKey.ENTERPRISE, name: 'seat' }),
+        buildProductId({ planKey: BillingPlanKey.PRO, name: 'seat' }),
+      ]),
+    );
+  }, 120000);
+
+  it('moves the seats to the yearly price', async () => {
+    await updateSubscription({
+      type: SubscriptionUpdateType.INTERVAL,
+      newInterval: SubscriptionInterval.Year,
+    });
+
+    expect(updateSubscriptionSpy).toHaveBeenCalledTimes(1);
+    expect(updateSubscriptionSpy).toHaveBeenCalledWith(
+      TEST_STRIPE_SUBSCRIPTION_ID,
+      expect.objectContaining({
+        items: expect.arrayContaining([
+          expect.objectContaining({
+            id: SEAT_SUBSCRIPTION_ITEM_ID,
+            price: buildPriceId({
+              planKey: BillingPlanKey.ENTERPRISE,
+              name: 'seat',
+              interval: SubscriptionInterval.Year,
+            }),
+          }),
+        ]),
+      }),
+    );
+  }, 120000);
+
+  it('schedules a downgrade to the seat price of the other plan', async () => {
+    await updateSubscription({
+      type: SubscriptionUpdateType.PLAN,
+      newPlan: BillingPlanKey.PRO,
+    });
+
+    expect(updateScheduleSpy).toHaveBeenCalledTimes(1);
+
+    const [, nextPhase] = updateScheduleSpy.mock.calls[0][1].phases;
+
+    expect(nextPhase.items).toContainEqual(
+      expect.objectContaining({
+        price: buildPriceId({
+          planKey: BillingPlanKey.PRO,
+          name: 'seat',
+          interval: SubscriptionInterval.Month,
         }),
-      );
-    }, 120000);
-  },
-);
+      }),
+    );
+  }, 120000);
+});

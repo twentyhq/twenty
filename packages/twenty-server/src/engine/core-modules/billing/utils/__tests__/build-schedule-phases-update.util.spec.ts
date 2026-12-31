@@ -12,7 +12,7 @@ const PENDING_ONLY_PRICE_ID = 'price_pending_only_month';
 const PERIOD_END = 1_800_000_000;
 
 const productKeyByPriceId = new Map([
-  [BASE_PRICE_ID, BillingProductKey.BASE_PRODUCT],
+  [BASE_PRICE_ID, BillingProductKey.FULL_SEAT],
   [CREDIT_PRICE_ID, BillingProductKey.RESOURCE_CREDIT],
 ]);
 

@@ -18,21 +18,18 @@ const RESOURCE_CREDIT_ITEM = buildItem({
 });
 
 describe('getSubscriptionPlanProductOrThrow', () => {
-  it.each([BillingProductKey.FULL_SEAT, BillingProductKey.BASE_PRODUCT])(
-    'returns the product of the full seat item on the %s key',
-    (productKey) => {
-      const fullSeatItem = buildItem({
-        productKey,
-        planKey: BillingPlanKey.ENTERPRISE,
-      });
+  it('returns the product of the full seat item', () => {
+    const fullSeatItem = buildItem({
+      productKey: BillingProductKey.FULL_SEAT,
+      planKey: BillingPlanKey.ENTERPRISE,
+    });
 
-      expect(
-        getSubscriptionPlanProductOrThrow({
-          billingSubscriptionItems: [RESOURCE_CREDIT_ITEM, fullSeatItem],
-        }),
-      ).toBe(fullSeatItem.billingProduct);
-    },
-  );
+    expect(
+      getSubscriptionPlanProductOrThrow({
+        billingSubscriptionItems: [RESOURCE_CREDIT_ITEM, fullSeatItem],
+      }),
+    ).toBe(fullSeatItem.billingProduct);
+  });
 
   it('throws when the subscription has no full seat item', () => {
     expect(() =>

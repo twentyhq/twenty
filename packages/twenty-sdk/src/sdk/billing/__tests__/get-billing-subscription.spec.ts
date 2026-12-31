@@ -10,10 +10,10 @@ import {
 
 const CURRENT_PERIOD_END = '2027-01-01T00:00:00.000Z';
 
-const BASE_PRODUCT_ITEM = {
+const FULL_SEAT_ITEM = {
   quantity: 3,
   billingProduct: {
-    metadata: { planKey: 'ORGANIZATION_V2', productKey: 'BASE_PRODUCT' },
+    metadata: { planKey: 'ORGANIZATION_V2', productKey: 'FULL_SEAT' },
   },
 };
 
@@ -63,7 +63,7 @@ describe('getBillingSubscription', () => {
       currentBillingSubscriptionResponse({
         status: 'Active',
         currentPeriodEnd: CURRENT_PERIOD_END,
-        billingSubscriptionItems: [RESOURCE_CREDIT_ITEM, BASE_PRODUCT_ITEM],
+        billingSubscriptionItems: [RESOURCE_CREDIT_ITEM, FULL_SEAT_ITEM],
       }),
     );
 
@@ -94,7 +94,7 @@ describe('getBillingSubscription', () => {
       currentBillingSubscriptionResponse({
         status: 'Trialing',
         currentPeriodEnd: CURRENT_PERIOD_END,
-        billingSubscriptionItems: [BASE_PRODUCT_ITEM],
+        billingSubscriptionItems: [FULL_SEAT_ITEM],
       }),
     );
 
@@ -102,31 +102,6 @@ describe('getBillingSubscription', () => {
 
     await expect(getBillingSubscription()).resolves.toMatchObject({
       isTrialing: true,
-    });
-  });
-
-  it('reads the plan and seats of a product on the FULL_SEAT key', async () => {
-    fetchSpy.mockResolvedValue(
-      currentBillingSubscriptionResponse({
-        status: 'Active',
-        currentPeriodEnd: CURRENT_PERIOD_END,
-        billingSubscriptionItems: [
-          RESOURCE_CREDIT_ITEM,
-          {
-            quantity: 5,
-            billingProduct: {
-              metadata: { planKey: 'PRO', productKey: 'FULL_SEAT' },
-            },
-          },
-        ],
-      }),
-    );
-
-    const getBillingSubscription = await importGetBillingSubscription();
-
-    await expect(getBillingSubscription()).resolves.toMatchObject({
-      planKey: 'PRO',
-      seats: 5,
     });
   });
 

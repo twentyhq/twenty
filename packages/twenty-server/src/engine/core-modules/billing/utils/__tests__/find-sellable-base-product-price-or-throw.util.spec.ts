@@ -3,7 +3,7 @@ import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing
 import { findSellableBaseProductPriceOrThrow } from 'src/engine/core-modules/billing/utils/find-sellable-base-product-price-or-throw.util';
 
 const buildProduct = ({
-  productKey = BillingProductKey.BASE_PRODUCT,
+  productKey = BillingProductKey.FULL_SEAT,
   active = true,
   isLegacy,
 }: {
