@@ -2,7 +2,7 @@ import { PERMISSION_FLAG_TYPES_MADE_OF_ACTIONS } from '@/settings/roles/role-per
 import { getItemPermissionFlagsCoveredBy } from '@/settings/roles/role-permissions/permission-flags/utils/getItemPermissionFlagsCoveredBy';
 import { getRoleWithPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRoleWithPermissionFlags';
 import {
-  getGrantingPermissionFlagType,
+  getGrantingPermissionFlagTypes,
   type ItemPermissionFlagType,
   type RoleManifest,
 } from 'twenty-shared/application';
@@ -27,10 +27,10 @@ export const getRoleWithItemActions = <
       role.permissionFlagUniversalIdentifiers?.includes(
         TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[permissionFlagType],
       ) === true &&
-      changeableItemPermissionFlags.some(
-        (itemPermissionFlag) =>
-          getGrantingPermissionFlagType(itemPermissionFlag) ===
+      changeableItemPermissionFlags.some((itemPermissionFlag) =>
+        getGrantingPermissionFlagTypes(itemPermissionFlag).includes(
           permissionFlagType,
+        ),
       ),
   );
 

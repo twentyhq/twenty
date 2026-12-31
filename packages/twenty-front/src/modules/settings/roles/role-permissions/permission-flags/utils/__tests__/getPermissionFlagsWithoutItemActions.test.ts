@@ -24,6 +24,7 @@ describe('getPermissionFlagsWithoutItemActions', () => {
       'Ask AI',
       'Upload Files',
       'Send Email',
+      'Data Model',
     ]);
   });
 

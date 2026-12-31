@@ -4,11 +4,11 @@ import { type SettingsRoleItemTypeAction } from '@/settings/roles/role-permissio
 import { type SettingsRolePermissionsSettingPermission } from '@/settings/roles/role-permissions/permission-flags/types/SettingsRolePermissionsSettingPermission';
 import { i18n } from '@lingui/core';
 import {
-  getGrantingPermissionFlagType,
+  getGrantingPermissionFlagTypes,
   type RoleManifest,
 } from 'twenty-shared/application';
 import { TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER } from 'twenty-shared/constants';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 export type RoleItemAction = SettingsRoleItemTypeAction & {
   isGranted: boolean;
@@ -53,25 +53,21 @@ export const getRoleItemActions = ({
       return [];
     }
 
-    const grantingPermissionFlagType =
-      getGrantingPermissionFlagType(itemPermissionFlag);
+    const grantingPermissionFlagTypes =
+      getGrantingPermissionFlagTypes(itemPermissionFlag);
+    const isRequired = [
+      universalIdentifier,
+      ...grantingPermissionFlagTypes.map(
+        (permissionFlagType) =>
+          TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[permissionFlagType],
+      ),
+    ].some((identifier) => requiredUniversalIdentifiers.includes(identifier));
 
-    if (!isDefined(grantingPermissionFlagType)) {
+    if (!isNonEmptyArray(grantingPermissionFlagTypes)) {
       return [
-        {
-          ...action,
-          isGranted: isHeld(universalIdentifier),
-          isRequired:
-            requiredUniversalIdentifiers.includes(universalIdentifier),
-        },
+        { ...action, isGranted: isHeld(universalIdentifier), isRequired },
       ];
     }
-
-    const grantingUniversalIdentifier =
-      TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[grantingPermissionFlagType];
-    const isRequired = [universalIdentifier, grantingUniversalIdentifier].some(
-      (identifier) => requiredUniversalIdentifiers.includes(identifier),
-    );
 
     const { allAccessField, allAccessLabel } =
       TWENTY_ROLE_PERMISSION_FLAG_TYPES[
@@ -89,21 +85,27 @@ export const getRoleItemActions = ({
       ];
     }
 
-    if (!isHeld(grantingUniversalIdentifier)) {
-      return [
-        { ...action, isGranted: isHeld(universalIdentifier), isRequired },
-      ];
-    }
+    const heldPermissionFlagTypes = grantingPermissionFlagTypes.filter(
+      (permissionFlagType) =>
+        isHeld(TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[permissionFlagType]),
+    );
+    const lockingPermissionFlagType = heldPermissionFlagTypes.find(
+      (permissionFlagType) =>
+        !PERMISSION_FLAG_TYPES_MADE_OF_ACTIONS.includes(permissionFlagType),
+    );
 
     return [
       {
         ...action,
-        isGranted: true,
-        includedInLabel: PERMISSION_FLAG_TYPES_MADE_OF_ACTIONS.includes(
-          grantingPermissionFlagType,
-        )
-          ? undefined
-          : findPermissionFlag(grantingUniversalIdentifier)?.label,
+        isGranted:
+          heldPermissionFlagTypes.length > 0 || isHeld(universalIdentifier),
+        includedInLabel: isDefined(lockingPermissionFlagType)
+          ? findPermissionFlag(
+              TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[
+                lockingPermissionFlagType
+              ],
+            )?.label
+          : undefined,
         isRequired,
       },
     ];

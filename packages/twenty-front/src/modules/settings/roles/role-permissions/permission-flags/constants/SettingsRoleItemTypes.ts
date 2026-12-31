@@ -5,8 +5,10 @@ import { type ItemPermissionFlagType } from 'twenty-shared/application';
 import { ItemPermissionFlag } from 'twenty-shared/constants';
 import {
   type IconComponent,
+  IconAddressBook,
   IconBrandTypescript,
   IconLayoutDashboard,
+  IconLayoutSidebar,
   IconLego,
   IconSettingsAutomation,
   IconTable,
@@ -174,6 +176,28 @@ export const SETTINGS_ROLE_ITEM_TYPES: SettingsRoleItemType[] = [
       {
         itemPermissionFlag: ItemPermissionFlag.PAGE_DELETE,
         ...SETTINGS_ROLE_ITEM_ACTIONS.delete,
+      },
+    ],
+  },
+  {
+    key: 'recordLayout',
+    label: msg`Record pages`,
+    Icon: IconAddressBook,
+    actions: [
+      {
+        itemPermissionFlag: ItemPermissionFlag.RECORD_LAYOUT_UPDATE,
+        ...SETTINGS_ROLE_ITEM_ACTIONS.update,
+      },
+    ],
+  },
+  {
+    key: 'navigation',
+    label: msg`Sidebar and command menu`,
+    Icon: IconLayoutSidebar,
+    actions: [
+      {
+        itemPermissionFlag: ItemPermissionFlag.NAVIGATION_UPDATE,
+        ...SETTINGS_ROLE_ITEM_ACTIONS.update,
       },
     ],
   },

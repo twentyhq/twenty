@@ -1,5 +1,5 @@
 import {
-  getGrantingPermissionFlagType,
+  getGrantingPermissionFlagTypes,
   TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
 } from 'twenty-shared/application';
 import {
@@ -118,6 +118,14 @@ export const mockedPermissionFlags: GetPermissionFlagsQuery['getPermissionFlags'
       permissionType: 'tool',
       position: 19,
     }),
+    buildTwentyPermissionFlag({
+      key: 'DATA_MODEL',
+      label: 'Data Model',
+      description: 'Edit CRM data structure and fields',
+      icon: 'IconHierarchy',
+      permissionType: 'settings',
+      position: 5,
+    }),
     ...Object.values(ItemPermissionFlag).map((itemPermissionFlag, index) =>
       buildTwentyPermissionFlag({
         key: itemPermissionFlag,
@@ -125,12 +133,12 @@ export const mockedPermissionFlags: GetPermissionFlagsQuery['getPermissionFlags'
         description: '',
         icon: 'IconLock',
         permissionType: [
-          null,
+          undefined,
           'WORKFLOWS',
           'AI_SETTINGS',
           'LAYOUTS',
           'APPLICATIONS',
-        ].includes(getGrantingPermissionFlagType(itemPermissionFlag))
+        ].includes(getGrantingPermissionFlagTypes(itemPermissionFlag)[0])
           ? 'settings'
           : 'tool',
         position: 20 + index,

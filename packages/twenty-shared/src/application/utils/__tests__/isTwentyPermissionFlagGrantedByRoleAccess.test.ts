@@ -55,6 +55,22 @@ describe('isTwentyPermissionFlagGrantedByRoleAccess with an item action', () => 
     ).toBe(expected);
   });
 
+  it.each([
+    [PermissionFlagType.DATA_MODEL, true],
+    [PermissionFlagType.LAYOUTS, true],
+    [PermissionFlagType.VIEWS, false],
+  ])('customizes record pages through %s (%s)', (heldFlag, expected) => {
+    expect(
+      isTwentyPermissionFlagGrantedByRoleAccess({
+        roleAccess: {
+          ...NO_ACCESS,
+          permissionFlagUniversalIdentifiers: [SystemPermissionFlag[heldFlag]],
+        },
+        permissionFlag: ItemPermissionFlag.RECORD_LAYOUT_UPDATE,
+      }),
+    ).toBe(expected);
+  });
+
   it('does not grant the broad flag through one of its actions', () => {
     expect(
       isTwentyPermissionFlagGrantedByRoleAccess({
