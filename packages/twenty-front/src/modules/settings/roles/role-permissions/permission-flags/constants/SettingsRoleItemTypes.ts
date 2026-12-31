@@ -6,6 +6,7 @@ import { ItemPermissionFlag } from 'twenty-shared/constants';
 import {
   type IconComponent,
   IconBrandTypescript,
+  IconLayoutDashboard,
   IconLego,
   IconSettingsAutomation,
   IconTable,
@@ -153,6 +154,25 @@ export const SETTINGS_ROLE_ITEM_TYPES: SettingsRoleItemType[] = [
       },
       {
         itemPermissionFlag: ItemPermissionFlag.VIEW_DELETE,
+        ...SETTINGS_ROLE_ITEM_ACTIONS.delete,
+      },
+    ],
+  },
+  {
+    key: 'page',
+    label: msg`Dashboards and pages`,
+    Icon: IconLayoutDashboard,
+    actions: [
+      {
+        itemPermissionFlag: ItemPermissionFlag.PAGE_UPDATE,
+        ...SETTINGS_ROLE_ITEM_ACTIONS.update,
+      },
+      {
+        itemPermissionFlag: ItemPermissionFlag.PAGE_CREATE,
+        ...SETTINGS_ROLE_ITEM_ACTIONS.create,
+      },
+      {
+        itemPermissionFlag: ItemPermissionFlag.PAGE_DELETE,
         ...SETTINGS_ROLE_ITEM_ACTIONS.delete,
       },
     ],

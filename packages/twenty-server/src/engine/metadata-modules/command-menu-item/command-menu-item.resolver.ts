@@ -8,7 +8,7 @@ import {
   ResolveField,
 } from '@nestjs/graphql';
 
-import { PermissionFlagType } from 'twenty-shared/constants';
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
@@ -60,7 +60,7 @@ const COMMAND_MENU_ITEM_WRITE_ACCESS_POLICY: AccessPolicy = {
     oauthClient: true,
     application: true,
   },
-  requiredPermissionFlags: [PermissionFlagType.LAYOUTS],
+  requiredPermissionFlags: [ItemPermissionFlag.NAVIGATION_UPDATE],
 };
 
 @UseInterceptors(
