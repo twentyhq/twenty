@@ -1,14 +1,12 @@
 import { Injectable } from '@nestjs/common';
 
-import {
-  getEventSchemaConnectionPropertyName,
-  TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
-} from 'twenty-shared/application';
+import { getEventSchemaConnectionPropertyName } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { findActiveFlatApplicationById } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-id.util';
 import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
 import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
+import { EventTriggerAccessService } from 'src/engine/metadata-modules/event-metadata/services/event-trigger-access.service';
 import { type FollowableAppEvent } from 'src/engine/metadata-modules/trigger/types/followable-app-event.type';
 import { type TriggerCaller } from 'src/engine/metadata-modules/trigger/types/trigger-caller.type';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
@@ -20,6 +18,7 @@ export class FollowableAppEventService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly applicationAccessService: ApplicationAccessService,
     private readonly connectedAccountMetadataService: ConnectedAccountMetadataService,
+    private readonly eventTriggerAccessService: EventTriggerAccessService,
   ) {}
 
   async findFollowableAppEvents({
@@ -34,14 +33,9 @@ export class FollowableAppEventService {
       ]);
     const reachableFlatEventMetadatas =
       await this.applicationAccessService.filterReachable({
-        // Twenty's own events are not dispatched to triggers yet
-        items: Object.values(flatEventMetadataMaps.byUniversalIdentifier)
-          .filter(isDefined)
-          .filter(
-            ({ applicationUniversalIdentifier }) =>
-              applicationUniversalIdentifier !==
-              TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
-          ),
+        items: Object.values(
+          flatEventMetadataMaps.byUniversalIdentifier,
+        ).filter(isDefined),
         authContext,
         callingApplication,
         operation: 'read',
@@ -55,7 +49,13 @@ export class FollowableAppEventService {
           applicationId,
         );
 
-        if (!isDefined(application)) {
+        if (
+          !isDefined(application) ||
+          !(await this.eventTriggerAccessService.canListenToEvent({
+            eventUniversalIdentifier: flatEventMetadata.universalIdentifier,
+            authContext,
+          }))
+        ) {
           return undefined;
         }
 

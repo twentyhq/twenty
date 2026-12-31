@@ -1,6 +1,7 @@
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 
 import { fromEventManifestToUniversalFlatEventMetadata } from 'src/engine/core-modules/application/application-manifest/converters/from-event-manifest-to-universal-flat-event-metadata.util';
+import { STANDARD_EVENT_METADATA_DEFINITIONS } from 'src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant';
 import { type MetadataUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/metadata-universal-flat-entity-maps.type';
 import { validateFlatTriggerAppEventSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util';
 
@@ -66,29 +67,44 @@ describe('validateFlatTriggerAppEventSettings', () => {
     ).toHaveLength(1);
   });
 
-  it("should reject one of Twenty's own events", () => {
-    const flatEventMetadata =
-      flatEventMetadataMaps.byUniversalIdentifier[EVENT_UNIVERSAL_IDENTIFIER]!;
+  it.each([
+    [
+      "accept one of Twenty's own events",
+      STANDARD_EVENT_METADATA_DEFINITIONS.authSession,
+      0,
+    ],
+    [
+      'reject a record event, which has a trigger type of its own',
+      STANDARD_EVENT_METADATA_DEFINITIONS.recordCreated,
+      1,
+    ],
+  ])(
+    'should %s for a target that only listens to its application',
+    (_, { universalIdentifier }, expectedErrorCount) => {
+      const flatEventMetadata =
+        flatEventMetadataMaps.byUniversalIdentifier[
+          EVENT_UNIVERSAL_IDENTIFIER
+        ]!;
 
-    expect(
-      validateFlatTriggerAppEventSettings({
-        universalSettings: {
-          eventUniversalIdentifier: EVENT_UNIVERSAL_IDENTIFIER,
-        },
-        triggerApplicationUniversalIdentifier: 'other-application',
-        canListenToOtherApplications: true,
-        flatEventMetadataMaps: {
-          byUniversalIdentifier: {
-            [EVENT_UNIVERSAL_IDENTIFIER]: {
-              ...flatEventMetadata,
-              applicationUniversalIdentifier:
-                TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+      expect(
+        validateFlatTriggerAppEventSettings({
+          universalSettings: { eventUniversalIdentifier: universalIdentifier },
+          triggerApplicationUniversalIdentifier: 'other-application',
+          canListenToOtherApplications: false,
+          flatEventMetadataMaps: {
+            byUniversalIdentifier: {
+              [universalIdentifier]: {
+                ...flatEventMetadata,
+                universalIdentifier,
+                applicationUniversalIdentifier:
+                  TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+              },
             },
           },
-        },
-      }),
-    ).toHaveLength(1);
-  });
+        }),
+      ).toHaveLength(expectedErrorCount);
+    },
+  );
 
   it('should accept the event of another application for a workflow', () => {
     expect(

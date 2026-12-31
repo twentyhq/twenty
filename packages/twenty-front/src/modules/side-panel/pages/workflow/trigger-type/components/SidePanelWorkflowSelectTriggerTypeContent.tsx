@@ -43,7 +43,7 @@ export const SidePanelWorkflowSelectTriggerTypeContent = () => {
   const { openWorkflowEditStepInSidePanel } = useSidePanelWorkflowNavigation();
   const flow = useFlowOrThrow();
 
-  const { appEvents } = useAppEvents();
+  const { selectableAppEvents } = useAppEvents();
   const buildAppEventWorkflowTrigger = useBuildAppEventWorkflowTrigger();
 
   const selectTrigger = async ({
@@ -147,12 +147,12 @@ export const SidePanelWorkflowSelectTriggerTypeContent = () => {
         );
       })}
 
-      {isNonEmptyArray(appEvents) && (
+      {isNonEmptyArray(selectableAppEvents) && (
         <>
           <SidePanelWorkflowSelectStepTitle>
             {t`Apps`}
           </SidePanelWorkflowSelectStepTitle>
-          {appEvents.map((appEvent) => (
+          {selectableAppEvents.map((appEvent) => (
             <AppMenuItem
               key={appEvent.universalIdentifier}
               applicationId={appEvent.applicationId}

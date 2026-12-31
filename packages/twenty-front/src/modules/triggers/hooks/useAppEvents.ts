@@ -11,19 +11,20 @@ export const useAppEvents = () => {
 
   const installedApplications = currentWorkspace?.installedApplications ?? [];
 
-  const twentyStandardApplicationId = installedApplications.find(
-    isTwentyStandardApplication,
-  )?.id;
+  const appEvents = sortItemsByApplication({
+    items: eventTypes,
+    installedApplications,
+    getLabel: (appEvent) => appEvent.label,
+  });
 
   return {
-    // Twenty's own events are not dispatched to triggers yet
-    appEvents: sortItemsByApplication({
-      items: eventTypes.filter(
-        ({ applicationId }) => applicationId !== twentyStandardApplicationId,
-      ),
-      installedApplications,
-      getLabel: (appEvent) => appEvent.label,
-    }),
+    appEvents,
+    selectableAppEvents: appEvents.filter(
+      ({ canStartTrigger }) => canStartTrigger,
+    ),
+    twentyStandardApplicationId: installedApplications.find(
+      isTwentyStandardApplication,
+    )?.id,
     isLoading,
   };
 };

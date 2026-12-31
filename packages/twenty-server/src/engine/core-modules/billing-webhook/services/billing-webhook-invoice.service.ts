@@ -8,7 +8,6 @@ import { type Repository } from 'typeorm';
 import type Stripe from 'stripe';
 
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
-import { PAYMENT_RECEIVED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/billing/payment-received';
 import { getCustomerIdFromInvoice } from 'src/engine/core-modules/billing-webhook/utils/get-customer-id-from-invoice.util';
 import { getSubscriptionIdFromInvoice } from 'src/engine/core-modules/billing-webhook/utils/get-subscription-id-from-invoice.util';
 import {
@@ -277,7 +276,7 @@ export class BillingWebhookInvoiceService {
 
       void this.eventLogEmitterService
         .createContext({ workspaceId: billingCustomer.workspaceId })
-        .insertWorkspaceEvent(PAYMENT_RECEIVED_EVENT, {
+        .emitWorkspaceEvent('paymentReceived', {
           amountPaid: data.object.amount_paid,
         });
     }
@@ -294,7 +293,7 @@ export class BillingWebhookInvoiceService {
     if (isDefined(workspaceId)) {
       void this.eventLogEmitterService
         .createContext({ workspaceId })
-        .insertWorkspaceEvent(PAYMENT_RECEIVED_EVENT, {
+        .emitWorkspaceEvent('paymentReceived', {
           amountPaid: invoice.amount_paid,
         });
     }

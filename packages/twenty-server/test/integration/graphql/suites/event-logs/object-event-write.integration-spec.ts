@@ -7,7 +7,6 @@ import {
 } from '@clickhouse/client';
 import gql from 'graphql-tag';
 
-import { OBJECT_RECORD_CREATED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/object-event/object-record-created';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 import { PERSON_GQL_FIELDS } from 'test/integration/constants/person-gql-fields.constant';
@@ -108,7 +107,7 @@ describe('Object event write (integration)', () => {
     }
 
     expect(rows.length).toBeGreaterThanOrEqual(1);
-    expect(rows[0].event).toBe(OBJECT_RECORD_CREATED_EVENT);
+    expect(rows[0].event).toBe('Object Record Created');
     expect(rows[0].recordId).toBe(recordId);
     expect(rows[0].objectMetadataId).toBe(personObjectMetadataId);
 

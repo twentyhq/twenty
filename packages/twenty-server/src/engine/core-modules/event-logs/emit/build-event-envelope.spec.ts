@@ -21,7 +21,7 @@ describe('build-event-envelope', () => {
     it('stores the record as columns and keeps the other properties', () => {
       const envelope = buildObjectEventEnvelope(
         { workspaceId: 'w' },
-        'Object Record Updated',
+        'recordUpdated',
         {
           recordId: 'record',
           objectMetadataId: 'object',
