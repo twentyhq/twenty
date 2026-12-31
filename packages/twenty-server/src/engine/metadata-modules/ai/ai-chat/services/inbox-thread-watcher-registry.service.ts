@@ -90,6 +90,19 @@ export class InboxThreadWatcherRegistryService {
       eventStreamChannelId,
     });
 
+    if (isNonEmptyArray(nextThreadIds)) {
+      await this.cacheStorageService.set<WatchedThreads>(
+        watchedThreadsKey,
+        {
+          threadIds: nextThreadIds,
+          indexedAt: shouldIndexEveryThread ? now : lastIndexedAt,
+        },
+        WATCHED_THREADS_TTL_MS,
+      );
+    } else {
+      await this.cacheStorageService.del(watchedThreadsKey);
+    }
+
     await Promise.all([
       ...threadIdsToUnindex.map((threadId) =>
         this.cacheStorageService.setRemove(
@@ -105,21 +118,6 @@ export class InboxThreadWatcherRegistryService {
         ),
       ),
     ]);
-
-    if (!isNonEmptyArray(nextThreadIds)) {
-      await this.cacheStorageService.del(watchedThreadsKey);
-
-      return;
-    }
-
-    await this.cacheStorageService.set<WatchedThreads>(
-      watchedThreadsKey,
-      {
-        threadIds: nextThreadIds,
-        indexedAt: shouldIndexEveryThread ? now : lastIndexedAt,
-      },
-      WATCHED_THREADS_TTL_MS,
-    );
   }
 
   async findWatchers({
@@ -151,7 +149,7 @@ export class InboxThreadWatcherRegistryService {
           }),
         ),
       ],
-      args: serializedWatchers,
+      args: [threadId.toLowerCase(), ...serializedWatchers],
     });
 
     return liveSerializedWatchers.map(parseWatcher);

@@ -7,6 +7,8 @@ import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/m
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { isDefined } from 'twenty-shared/utils';
 
+import { type CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
+import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { INBOX_THREAD_WATCHER_MAX_MEMBER_COUNT } from 'src/engine/metadata-modules/ai/ai-chat/constants/inbox-thread-watcher-max-member-count.constant';
 import { type InboxThreadWatcherRegistryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-watcher-registry.service';
 import { type InboxThreadTypingEvent } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-thread-typing-event.type';
@@ -180,5 +182,35 @@ describe('inbox thread typing (integration)', () => {
 
     expect(reportResponse.body.data).toEqual({ reportInboxThreadTyping: true });
     expect(findTypingPublishedChannelIds()).toEqual([]);
+  });
+
+  it('should stop treating a tab as a watcher of a thread it left while its watched list had expired', async () => {
+    const leftThreadId = randomUUID();
+    const watcher = {
+      workspaceId: context.workspaceId,
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+      eventStreamChannelId: randomUUID(),
+    };
+
+    await watcherRegistryService.replaceWatchedThreads({
+      ...watcher,
+      threadIds: [leftThreadId],
+    });
+    await global.app
+      .get<CacheStorageService>(CacheStorageNamespace.EngineInboxThreadWatcher)
+      .del(
+        `watched-threads:${watcher.workspaceId}:${watcher.eventStreamChannelId}`,
+      );
+    await watcherRegistryService.replaceWatchedThreads({
+      ...watcher,
+      threadIds: [randomUUID()],
+    });
+
+    expect(
+      await watcherRegistryService.findWatchers({
+        workspaceId: context.workspaceId,
+        threadId: leftThreadId,
+      }),
+    ).toEqual([]);
   });
 });
