@@ -1,11 +1,12 @@
 /* @license Enterprise */
 
+import { isDefined } from 'twenty-shared/utils';
+
 import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
 import { type BillingProductMetadata } from 'src/engine/core-modules/billing/types/billing-product-metadata.type';
 import { type SubscriptionStripePrices } from 'src/engine/core-modules/billing/types/subscription-stripe-prices.type';
 import { isFullSeatProduct } from 'src/engine/core-modules/billing/utils/is-full-seat-product.util';
 import { isSuspendedSeatProduct } from 'src/engine/core-modules/billing/utils/is-suspended-seat-product.util';
-import { isDefined } from 'twenty-shared/utils';
 
 export const resolveManagedItemPrice = ({
   productMetadata,

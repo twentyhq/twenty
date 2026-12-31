@@ -1,10 +1,9 @@
 /* @license Enterprise */
 
-import { type BillingSubscriptionItemEntity } from 'src/engine/core-modules/billing/entities/billing-subscription-item.entity';
 import { isBaseProductSubscriptionItem } from 'src/engine/core-modules/billing/utils/is-base-product-subscription-item.util';
 
 export const moveFullSeatItemFirst = <
-  TItem extends Pick<BillingSubscriptionItemEntity, 'billingProduct'>,
+  TItem extends Parameters<typeof isBaseProductSubscriptionItem>[0],
 >(
   billingSubscriptionItems: TItem[],
 ): TItem[] => [

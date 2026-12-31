@@ -6,7 +6,7 @@ export type ApplicationSubscriptionItem = {
   quantity: number;
 };
 
-export type SuspendedSeatSubscriptionItem = {
+type SuspendedSeatSubscriptionItem = {
   stripePriceId: string;
   quantity: number;
 };
