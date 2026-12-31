@@ -12,7 +12,6 @@ import { Separator } from 'twenty-ui/primitives/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AvatarFieldInputBackgroundColorPicker } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputBackgroundColorPicker';
-import { AvatarFieldInputHeldColorsCleanupEffect } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputHeldColorsCleanupEffect';
 import { AvatarFieldInputIconColorPicker } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputIconColorPicker';
 import { AvatarFieldInputInlineImage } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage';
 import { useAvatarFieldInput } from '@/object-record/record-field/ui/meta-types/input/hooks/useAvatarFieldInput';
@@ -66,7 +65,6 @@ export const AvatarFieldInputInline = ({
 
   return (
     <StyledContainer>
-      <AvatarFieldInputHeldColorsCleanupEffect />
       <StyledKindSwitcherRow>
         <StyledKindSwitcher>
           <SegmentedControl

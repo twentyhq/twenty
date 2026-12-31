@@ -72,7 +72,7 @@ export const useAvatarFieldInput = () => {
 
   const currentAvatarValue: FieldAvatarValue = {
     ...savedAvatarValue,
-    ...avatarFieldInputHeldColors,
+    ...(hasSavedGlyph ? {} : avatarFieldInputHeldColors),
   };
 
   const submitAndClose = (newValue: FieldAvatarValue) => {

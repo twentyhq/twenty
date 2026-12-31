@@ -9,7 +9,6 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { EMOJIBASE_URL } from '@/ui/input/constants/EmojibaseUrl';
 import { AvatarFieldInputBackgroundColorPicker } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputBackgroundColorPicker';
-import { AvatarFieldInputHeldColorsCleanupEffect } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputHeldColorsCleanupEffect';
 import { AvatarFieldInputIconColorPicker } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputIconColorPicker';
 import { AvatarFieldInputImagePanel } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel';
 import { AVATAR_FIELD_INPUT_DROPDOWN_WIDTH } from '@/object-record/record-field/ui/meta-types/input/constants/AvatarFieldInputDropdownWidth';
@@ -76,7 +75,6 @@ export const AvatarFieldInputMenu = ({
 
   return (
     <>
-      <AvatarFieldInputHeldColorsCleanupEffect />
       <StyledKindSwitcherRow>
         <StyledKindSwitcher>
           <SegmentedControl
