@@ -13,6 +13,19 @@
     "version": "1.0.0"
   },
   {
+    "registryName": "com.boldsign/mcp",
+    "universalIdentifier": "7edcc76a-4b5d-5412-be8e-f48dc81683db",
+    "name": "boldsign",
+    "label": "BoldSign",
+    "author": "BoldSign",
+    "description": "Send documents for signature and track their status",
+    "aboutDescription": null,
+    "websiteUrl": "https://www.boldsign.com",
+    "logoUrl": "https://twenty-icons.com/boldsign.com",
+    "url": "https://mcp.boldsign.com/mcp",
+    "version": "1.0.0"
+  },
+  {
     "registryName": "com.intercom.mcp/intercom",
     "universalIdentifier": "9d466987-6d90-5c33-a3a5-b040f1f3d9bf",
     "name": "intercom",
@@ -91,16 +104,16 @@
     "version": "1.0.0"
   },
   {
-    "registryName": "com.signwell/mcp",
-    "universalIdentifier": "fd60a660-1430-5521-accc-2f148987b7b5",
-    "name": "signwell",
-    "label": "SignWell",
-    "author": "SignWell",
-    "description": "Send documents for signature and track their status",
+    "registryName": "com.signnow/mcp",
+    "universalIdentifier": "d3f9b554-9f13-5db9-b948-7f8accb5ed6a",
+    "name": "signnow",
+    "label": "SignNow",
+    "author": "SignNow",
+    "description": "Send documents and templates for signature",
     "aboutDescription": null,
-    "websiteUrl": "https://www.signwell.com",
-    "logoUrl": "https://twenty-icons.com/signwell.com",
-    "url": "https://mcp.signwell.com/mcp",
+    "websiteUrl": "https://www.signnow.com",
+    "logoUrl": "https://twenty-icons.com/signnow.com",
+    "url": "https://mcp-server.signnow.com/mcp",
     "version": "1.0.0"
   },
   {
