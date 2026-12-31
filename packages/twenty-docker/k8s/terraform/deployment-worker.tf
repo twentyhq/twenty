@@ -31,6 +31,19 @@ resource "kubernetes_deployment" "twentycrm_worker" {
       }
 
       spec {
+        # A server answers only once its migrations are done; a worker started earlier caches rows without the new columns
+        init_container {
+          name  = "wait-for-server"
+          image = var.twentycrm_server_image
+          command = ["sh", "-c", <<-EOT
+            until curl -fsS --max-time 5 http://${kubernetes_service.twentycrm_server.metadata.0.name}:3000/client-config | grep -qF "$${APP_VERSION:+\"appVersion\":\"$APP_VERSION\"}"; do
+              echo "Waiting for server $${APP_VERSION}..."
+              sleep 5
+            done
+          EOT
+          ]
+        }
+
         container {
           image   = var.twentycrm_server_image
           name    = var.twentycrm_app_name

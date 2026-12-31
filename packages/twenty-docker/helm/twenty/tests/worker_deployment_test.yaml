@@ -74,3 +74,28 @@ tests:
       - matchRegex:
           path: spec.template.spec.containers[0].image
           pattern: ":v1.14.0$"
+
+  - it: waits for a server on the same release
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[1].name
+          value: wait-for-server
+      - matchRegex:
+          path: spec.template.spec.initContainers[1].command[2]
+          pattern: "http://my-twenty-twenty-server:3000/client-config"
+
+  - it: does not wait for a server running another image
+    set:
+      worker.image.tag: v2.0.0
+    asserts:
+      - lengthEqual:
+          path: spec.template.spec.initContainers
+          count: 1
+
+  - it: does not wait for a disabled server
+    set:
+      server.enabled: false
+    asserts:
+      - lengthEqual:
+          path: spec.template.spec.initContainers
+          count: 1
