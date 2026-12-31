@@ -16294,11 +16294,6 @@ msgstr "Az alkalmazás éles (production) függőségei túl nagyok a telepíté
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "Az alkalmazás által kért engedélyek megváltoztak. Jóváhagyás előtt ellenőrizze őket újra."
 
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "Az ebben a munkaterületen telepített alkalmazások nem egyeznek meg a kódban deklaráltakkal. Töltse le a legújabb verziót, telepítse a hiányzó alkalmazásokat, vagy törölje a már nem használt alkalmazások fájljait."
-
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."

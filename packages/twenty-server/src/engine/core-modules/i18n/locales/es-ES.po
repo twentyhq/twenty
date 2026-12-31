@@ -16294,11 +16294,6 @@ msgstr "Las dependencias de producción de la aplicación son demasiado grandes 
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "Los permisos solicitados por la aplicación han cambiado. Revísalos de nuevo antes de aprobarlos."
 
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "Las aplicaciones instaladas en este espacio de trabajo no coinciden con las declaradas en el código. Obtén la versión más reciente, instala las aplicaciones que faltan o elimina los archivos de las que ya no usas."
-
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."

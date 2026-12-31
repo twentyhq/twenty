@@ -16300,11 +16300,6 @@ msgstr "Programmets produktionsberoenden är för stora för att installeras. Fl
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "Applikationens begärda behörigheter har ändrats. Granska dem igen innan du godkänner."
 
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "Applikationerna som är installerade i den här arbetsytan stämmer inte överens med dem som har deklarerats i koden. Hämta den senaste versionen, installera de saknade applikationerna eller ta bort filerna för dem som du inte längre använder."
-
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."

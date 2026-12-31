@@ -16294,11 +16294,6 @@ msgstr "アプリケーションの本番用の依存関係が大きすぎてイ
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "アプリケーションがリクエストした権限が変更されました。承認する前にもう一度確認してください。"
 
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "このワークスペースにインストールされているアプリケーションは、コードで宣言されているものと一致しません。最新バージョンを取得して不足しているアプリケーションをインストールするか、使用しなくなったアプリケーションのファイルを削除してください。"
-
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."

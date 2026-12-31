@@ -16294,11 +16294,6 @@ msgstr "Производственные зависимости приложен
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "Запрошенные приложением разрешения изменились. Проверьте их ещё раз перед подтверждением."
 
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "Приложения, установленные в этом рабочем пространстве, не соответствуют приложениям, объявленным в коде. Получите последнюю версию, установите отсутствующие приложения или удалите файлы приложений, которые вы больше не используете."
-
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."
