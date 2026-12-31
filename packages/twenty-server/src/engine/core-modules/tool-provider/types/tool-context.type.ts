@@ -10,6 +10,8 @@ export type ToolContext = {
   resolveExecutionContext?: () => Promise<ToolContext>;
   workspaceId: string;
   approvedToolName?: string;
+  // Nobody can answer a proposed call here, so a tool that needs approval is refused for good
+  isApprovalUnavailable?: boolean;
   authContext?: WorkspaceAuthContext;
   application?: FlatApplication;
   actorMetadata?: ActorMetadata;
