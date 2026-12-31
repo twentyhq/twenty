@@ -38,6 +38,10 @@ import { fromFlatFrontComponentToFrontComponentDto } from 'src/engine/metadata-m
 import { CreateFrontComponentInput } from 'src/engine/metadata-modules/front-component/dtos/create-front-component.input';
 import { FrontComponentDTO } from 'src/engine/metadata-modules/front-component/dtos/front-component.dto';
 import { UpdateFrontComponentInput } from 'src/engine/metadata-modules/front-component/dtos/update-front-component.input';
+import {
+  FrontComponentException,
+  FrontComponentExceptionCode,
+} from 'src/engine/metadata-modules/front-component/front-component.exception';
 import { FrontComponentService } from 'src/engine/metadata-modules/front-component/front-component.service';
 import { FrontComponentApplicationVariablesService } from 'src/engine/metadata-modules/front-component/services/front-component-application-variables.service';
 import { FrontComponentGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/front-component/interceptors/front-component-graphql-api-exception.interceptor';
@@ -308,7 +312,10 @@ export class FrontComponentResolver {
   async updateFrontComponent(
     @Args('input') input: UpdateFrontComponentInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<FrontComponentDTO> {
+    await this.assertIsReachableOrThrow({ id: input.id, authContext });
+
     const flatFrontComponent = await this.frontComponentService.updateOne({
       id: input.id,
       update: input.update,
@@ -323,12 +330,44 @@ export class FrontComponentResolver {
   async deleteFrontComponent(
     @Args('id', { type: () => UUIDScalarType }) id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<FrontComponentDTO> {
+    await this.assertIsReachableOrThrow({ id, authContext });
+
     const flatFrontComponent = await this.frontComponentService.destroyOne({
       id,
       workspaceId: workspace.id,
     });
 
     return fromFlatFrontComponentToFrontComponentDto(flatFrontComponent);
+  }
+
+  // Reads hide these components, so writes report them as missing too
+  private async assertIsReachableOrThrow({
+    id,
+    authContext,
+  }: {
+    id: string;
+    authContext: WorkspaceAuthContext;
+  }): Promise<void> {
+    const frontComponent = await this.frontComponentService.findById(
+      id,
+      authContext.workspace.id,
+    );
+
+    if (
+      isDefined(frontComponent) &&
+      !(await this.applicationAccessService.isReachable({
+        applicationId: frontComponent.applicationId,
+        authContext,
+        callingApplication: undefined,
+        operation: 'read',
+      }))
+    ) {
+      throw new FrontComponentException(
+        'Front component not found',
+        FrontComponentExceptionCode.FRONT_COMPONENT_NOT_FOUND,
+      );
+    }
   }
 }

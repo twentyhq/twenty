@@ -138,4 +138,28 @@ describe('Front component permissions', () => {
 
     expect(errors?.[0]?.extensions?.code).toBe(ErrorCode.FORBIDDEN);
   });
+
+  it('should refuse to change a component of an application the role cannot access', async () => {
+    await giveJonyARole({
+      permissionFlagKeys: [
+        ItemPermissionFlag.FRONT_COMPONENT_UPDATE,
+        ItemPermissionFlag.FRONT_COMPONENT_DELETE,
+      ],
+      canAccessAllApplications: false,
+    });
+
+    const { errors: updateErrors } = await updateFrontComponent({
+      input: { id: frontComponent.id, update: { name: 'Renamed' } },
+      token,
+      expectToFail: true,
+    });
+    const { errors: deleteErrors } = await deleteFrontComponent({
+      input: { id: frontComponent.id },
+      token,
+      expectToFail: true,
+    });
+
+    expect(updateErrors?.[0]?.extensions?.code).toBe(ErrorCode.NOT_FOUND);
+    expect(deleteErrors?.[0]?.extensions?.code).toBe(ErrorCode.NOT_FOUND);
+  });
 });
