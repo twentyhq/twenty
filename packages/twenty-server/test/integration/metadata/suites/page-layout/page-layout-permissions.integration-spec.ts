@@ -106,10 +106,13 @@ describe('Page layout permissions', () => {
     tabIdByType.set(type, tabData.createPageLayoutTab.id);
   };
 
-  const getIdOrThrow = (
-    idByType: Map<PageLayoutType, string>,
-    type: PageLayoutType,
-  ): string => {
+  const getIdOrThrow = ({
+    idByType,
+    type,
+  }: {
+    idByType: Map<PageLayoutType, string>;
+    type: PageLayoutType;
+  }): string => {
     const id = idByType.get(type);
 
     assertIsDefinedOrThrow(id);
@@ -118,7 +121,7 @@ describe('Page layout permissions', () => {
   };
 
   const getPageLayoutId = (type: PageLayoutType) =>
-    getIdOrThrow(pageLayoutIdByType, type);
+    getIdOrThrow({ idByType: pageLayoutIdByType, type });
 
   beforeAll(async () => {
     memberRoleId = (await findOneRoleByLabel({ label: 'Member' })).id;
@@ -215,7 +218,7 @@ describe('Page layout permissions', () => {
             objectMetadataId: null,
             tabs: [
               {
-                id: getIdOrThrow(tabIdByType, type),
+                id: getIdOrThrow({ idByType: tabIdByType, type }),
                 title: `Tab ${type}`,
                 position: 0,
                 widgets: [],
