@@ -9,6 +9,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { EMOJIBASE_URL } from '@/ui/input/constants/EmojibaseUrl';
 import { AvatarFieldInputBackgroundColorPicker } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputBackgroundColorPicker';
+import { AvatarFieldInputHeldColorsCleanupEffect } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputHeldColorsCleanupEffect';
 import { AvatarFieldInputIconColorPicker } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputIconColorPicker';
 import { AvatarFieldInputImagePanel } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel';
 import { AVATAR_FIELD_INPUT_DROPDOWN_WIDTH } from '@/object-record/record-field/ui/meta-types/input/constants/AvatarFieldInputDropdownWidth';
@@ -46,8 +47,6 @@ export const AvatarFieldInputMenu = ({
     selectIcon,
     selectEmoji,
     removeAvatar,
-    changeIconColor,
-    changeBackgroundColor,
     openImageUpload,
   } = useAvatarFieldInput();
 
@@ -72,13 +71,12 @@ export const AvatarFieldInputMenu = ({
   const backgroundColorPicker = (
     <AvatarFieldInputBackgroundColorPicker
       dropdownId={`${dropdownId}-background-color`}
-      selectedColor={currentAvatarValue.backgroundColor}
-      onColorChange={changeBackgroundColor}
     />
   );
 
   return (
     <>
+      <AvatarFieldInputHeldColorsCleanupEffect />
       <StyledKindSwitcherRow>
         <StyledKindSwitcher>
           <SegmentedControl
@@ -107,8 +105,6 @@ export const AvatarFieldInputMenu = ({
             <>
               <AvatarFieldInputIconColorPicker
                 dropdownId={`${dropdownId}-icon-color`}
-                selectedColor={currentAvatarValue.iconColor}
-                onColorChange={changeIconColor}
               />
               {backgroundColorPicker}
             </>

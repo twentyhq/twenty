@@ -1,5 +1,5 @@
 import { useStore } from 'jotai';
-import { useContext, useState } from 'react';
+import { useContext } from 'react';
 import { CORE_PICTURE_MIME_TYPES } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { type ThemeColor } from 'twenty-ui/theme';
@@ -9,15 +9,12 @@ import { useFileUpload } from '@/file-upload/hooks/useFileUpload';
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
 import { FieldInputEventContext } from '@/object-record/record-field/ui/contexts/FieldInputEventContext';
 import { useUploadFilesFieldFile } from '@/object-record/record-field/ui/meta-types/hooks/useUploadFilesFieldFile';
+import { avatarFieldInputHeldColorsState } from '@/object-record/record-field/ui/states/avatarFieldInputHeldColorsState';
 import { avatarFieldInputPendingUploadIdState } from '@/object-record/record-field/ui/states/avatarFieldInputPendingUploadIdState';
 import { type FieldAvatarValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { isFieldValueEmpty } from '@/object-record/record-field/ui/utils/isFieldValueEmpty';
 import { useRecordFieldValue } from '@/object-record/record-store/hooks/useRecordFieldValue';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
-
-type AvatarFieldInputColors = Partial<
-  Pick<FieldAvatarValue, 'iconColor' | 'backgroundColor'>
->;
 
 const CLEARED_AVATAR_KINDS = { iconName: null, emoji: null, files: null };
 const CLEARED_AVATAR_VALUE: FieldAvatarValue = {
@@ -32,21 +29,27 @@ export const useAvatarFieldInput = () => {
   const { openFileUpload } = useFileUpload();
   const { uploadFile } = useUploadFilesFieldFile();
   const store = useStore();
-  const [colorsHeldUntilGlyphIsChosen, setColorsHeldUntilGlyphIsChosen] =
-    useState<AvatarFieldInputColors>({});
 
-  const pendingUploadIdFamilyKey = {
+  const avatarFieldInputFamilyKey = {
     recordId,
     fieldName: fieldDefinition.metadata.fieldName,
   };
   const pendingUploadIdAtom = avatarFieldInputPendingUploadIdState.atomFamily(
-    pendingUploadIdFamilyKey,
+    avatarFieldInputFamilyKey,
   );
   const avatarFieldInputPendingUploadId = useAtomFamilyStateValue(
     avatarFieldInputPendingUploadIdState,
-    pendingUploadIdFamilyKey,
+    avatarFieldInputFamilyKey,
   );
   const isUploading = isDefined(avatarFieldInputPendingUploadId);
+
+  const heldColorsAtom = avatarFieldInputHeldColorsState.atomFamily(
+    avatarFieldInputFamilyKey,
+  );
+  const avatarFieldInputHeldColors = useAtomFamilyStateValue(
+    avatarFieldInputHeldColorsState,
+    avatarFieldInputFamilyKey,
+  );
 
   const avatarValue = useRecordFieldValue<FieldAvatarValue | null>(
     recordId,
@@ -69,16 +72,16 @@ export const useAvatarFieldInput = () => {
 
   const currentAvatarValue: FieldAvatarValue = {
     ...savedAvatarValue,
-    ...colorsHeldUntilGlyphIsChosen,
+    ...avatarFieldInputHeldColors,
   };
 
   const submitAndClose = (newValue: FieldAvatarValue) => {
-    setColorsHeldUntilGlyphIsChosen({});
+    store.set(heldColorsAtom, {});
     onSubmit?.({ newValue });
   };
 
   const submitAndStayOpen = (newValue: FieldAvatarValue) => {
-    setColorsHeldUntilGlyphIsChosen({});
+    store.set(heldColorsAtom, {});
     onSubmit?.({ newValue, skipClose: true });
   };
 
@@ -103,23 +106,26 @@ export const useAvatarFieldInput = () => {
     submitAndClose(CLEARED_AVATAR_VALUE);
   };
 
-  const changeColors = (changedColors: AvatarFieldInputColors) => {
+  const changeIconColor = (iconColor: ThemeColor | null) => {
     if (!hasSavedGlyph) {
-      setColorsHeldUntilGlyphIsChosen((heldColors) => ({
-        ...heldColors,
-        ...changedColors,
-      }));
+      store.set(heldColorsAtom, { ...avatarFieldInputHeldColors, iconColor });
       return;
     }
 
-    submitAndStayOpen({ ...currentAvatarValue, ...changedColors });
+    submitAndStayOpen({ ...currentAvatarValue, iconColor });
   };
 
-  const changeIconColor = (iconColor: ThemeColor | null) =>
-    changeColors({ iconColor });
+  const changeBackgroundColor = (backgroundColor: ThemeColor | null) => {
+    if (!hasSavedGlyph) {
+      store.set(heldColorsAtom, {
+        ...avatarFieldInputHeldColors,
+        backgroundColor,
+      });
+      return;
+    }
 
-  const changeBackgroundColor = (backgroundColor: ThemeColor | null) =>
-    changeColors({ backgroundColor });
+    submitAndStayOpen({ ...currentAvatarValue, backgroundColor });
+  };
 
   const uploadImage = async (selectedFiles: File[]) => {
     const [selectedFile] = selectedFiles;

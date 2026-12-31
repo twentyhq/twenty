@@ -12,6 +12,7 @@ import { Separator } from 'twenty-ui/primitives/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AvatarFieldInputBackgroundColorPicker } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputBackgroundColorPicker';
+import { AvatarFieldInputHeldColorsCleanupEffect } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputHeldColorsCleanupEffect';
 import { AvatarFieldInputIconColorPicker } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputIconColorPicker';
 import { AvatarFieldInputInlineImage } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage';
 import { useAvatarFieldInput } from '@/object-record/record-field/ui/meta-types/input/hooks/useAvatarFieldInput';
@@ -46,17 +47,8 @@ export const AvatarFieldInputInline = ({
   instanceId,
 }: AvatarFieldInputInlineProps) => {
   const { t } = useLingui();
-  const {
-    currentAvatarValue,
-    isUploading,
-    selectIcon,
-    selectEmoji,
-    removeAvatar,
-    changeIconColor,
-    changeBackgroundColor,
-    uploadImage,
-    openImageUpload,
-  } = useAvatarFieldInput();
+  const { currentAvatarValue, selectIcon, selectEmoji, removeAvatar } =
+    useAvatarFieldInput();
 
   const [activeKind, setActiveKind] = useState<AvatarFieldInputKind>(
     getAvatarFieldInputInitialKind(currentAvatarValue),
@@ -69,13 +61,12 @@ export const AvatarFieldInputInline = ({
   const backgroundColorPicker = (
     <AvatarFieldInputBackgroundColorPicker
       dropdownId={`${instanceId}-background-color`}
-      selectedColor={currentAvatarValue.backgroundColor}
-      onColorChange={changeBackgroundColor}
     />
   );
 
   return (
     <StyledContainer>
+      <AvatarFieldInputHeldColorsCleanupEffect />
       <StyledKindSwitcherRow>
         <StyledKindSwitcher>
           <SegmentedControl
@@ -112,8 +103,6 @@ export const AvatarFieldInputInline = ({
             <>
               <AvatarFieldInputIconColorPicker
                 dropdownId={`${instanceId}-icon-color`}
-                selectedColor={currentAvatarValue.iconColor}
-                onColorChange={changeIconColor}
               />
               {backgroundColorPicker}
             </>
@@ -131,15 +120,7 @@ export const AvatarFieldInputInline = ({
           onEmojiSelect={selectEmoji}
         />
       )}
-      {activeKind === 'image' && (
-        <AvatarFieldInputInlineImage
-          imageUrl={currentAvatarValue.files?.[0]?.url}
-          isUploading={isUploading}
-          onImageDrop={uploadImage}
-          onUploadClick={openImageUpload}
-          onRemoveClick={removeAvatar}
-        />
-      )}
+      {activeKind === 'image' && <AvatarFieldInputInlineImage />}
       {activeKind !== 'image' && <Separator />}
     </StyledContainer>
   );

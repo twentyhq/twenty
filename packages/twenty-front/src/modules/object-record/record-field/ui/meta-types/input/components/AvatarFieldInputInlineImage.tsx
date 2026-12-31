@@ -10,6 +10,8 @@ import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
+import { useAvatarFieldInput } from '@/object-record/record-field/ui/meta-types/input/hooks/useAvatarFieldInput';
+
 const StyledContainer = styled.div`
   padding: ${themeCssVariables.spacing[2]};
 `;
@@ -68,25 +70,19 @@ const ACCEPTED_IMAGE_TYPES = Object.fromEntries(
   CORE_PICTURE_MIME_TYPES.map((mimeType) => [mimeType, []]),
 );
 
-type AvatarFieldInputInlineImageProps = {
-  imageUrl?: string | null;
-  isUploading: boolean;
-  onImageDrop: (droppedFiles: File[]) => void;
-  onUploadClick: () => void;
-  onRemoveClick: () => void;
-};
-
-export const AvatarFieldInputInlineImage = ({
-  imageUrl,
-  isUploading,
-  onImageDrop,
-  onUploadClick,
-  onRemoveClick,
-}: AvatarFieldInputInlineImageProps) => {
+export const AvatarFieldInputInlineImage = () => {
   const { t } = useLingui();
   const theme = useTheme();
   const { enqueueToast } = useToast();
+  const {
+    currentAvatarValue,
+    isUploading,
+    removeAvatar,
+    uploadImage,
+    openImageUpload,
+  } = useAvatarFieldInput();
 
+  const imageUrl = currentAvatarValue.files?.[0]?.url;
   const hasImage = isNonEmptyString(imageUrl);
   const uploadLabel = hasImage ? t`Replace image` : t`Upload image`;
 
@@ -96,7 +92,7 @@ export const AvatarFieldInputInlineImage = ({
     multiple: false,
     accept: ACCEPTED_IMAGE_TYPES,
     disabled: isUploading,
-    onDropAccepted: onImageDrop,
+    onDropAccepted: uploadImage,
     onDropRejected: (fileRejections) => {
       const hasTooManyFiles = fileRejections.some(({ errors }) =>
         errors.some(({ code }) => code === ErrorCode.TooManyFiles),
@@ -144,7 +140,7 @@ export const AvatarFieldInputInlineImage = ({
             size="sm"
             startIcon={<IconUpload />}
             disabled={isUploading}
-            onClick={onUploadClick}
+            onClick={openImageUpload}
           >
             {isUploading ? t`Uploading...` : uploadLabel}
           </Button>
@@ -153,7 +149,7 @@ export const AvatarFieldInputInlineImage = ({
               variant="ghost"
               size="sm"
               startIcon={<IconTrash />}
-              onClick={onRemoveClick}
+              onClick={removeAvatar}
             >{t`Remove image`}</Button>
           )}
         </StyledActions>
