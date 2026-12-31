@@ -297,6 +297,7 @@ describe.each([
         newInterval: SubscriptionInterval.Year,
       });
 
+      expect(updateSubscriptionSpy).toHaveBeenCalledTimes(1);
       expect(updateSubscriptionSpy).toHaveBeenCalledWith(
         TEST_STRIPE_SUBSCRIPTION_ID,
         expect.objectContaining({
@@ -319,6 +320,8 @@ describe.each([
         type: SubscriptionUpdateType.PLAN,
         newPlan: BillingPlanKey.PRO,
       });
+
+      expect(updateScheduleSpy).toHaveBeenCalledTimes(1);
 
       const [, nextPhase] = updateScheduleSpy.mock.calls[0][1].phases;
 
