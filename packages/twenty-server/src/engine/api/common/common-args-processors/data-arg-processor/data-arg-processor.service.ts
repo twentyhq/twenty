@@ -24,6 +24,7 @@ import { transformArrayField } from 'src/engine/api/common/common-args-processor
 import { transformAvatarField } from 'src/engine/api/common/common-args-processors/data-arg-processor/transformer-utils/transform-avatar-field.util';
 import { transformCurrencyField } from 'src/engine/api/common/common-args-processors/data-arg-processor/transformer-utils/transform-currency-field.util';
 import { transformFullNameField } from 'src/engine/api/common/common-args-processors/data-arg-processor/transformer-utils/transform-full-name-field.util';
+import { transformIconField } from 'src/engine/api/common/common-args-processors/data-arg-processor/transformer-utils/transform-icon-field.util';
 import { transformNumericField } from 'src/engine/api/common/common-args-processors/data-arg-processor/transformer-utils/transform-numeric-field.util';
 import { transformRawJsonField } from 'src/engine/api/common/common-args-processors/data-arg-processor/transformer-utils/transform-raw-json-field.util';
 import { transformTextField } from 'src/engine/api/common/common-args-processors/data-arg-processor/transformer-utils/transform-text-field.util';
@@ -39,6 +40,7 @@ import { validateDateTimeFieldOrThrow } from 'src/engine/api/common/common-args-
 import { validateEmailsFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-emails-field-or-throw.util';
 import { validateFilesFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-files-field-or-throw.util';
 import { validateFullNameFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-full-name-field-or-throw.util';
+import { validateIconFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util';
 import { validateLinksFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-links-field-or-throw.util';
 import { validateMultiSelectFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-multi-select-field-or-throw.util';
 import { validateNumberFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-number-field-or-throw.util';
@@ -362,6 +364,14 @@ export class DataArgProcessorService {
         });
 
         return transformAvatarField(validatedValue);
+      }
+      case FieldMetadataType.ICON: {
+        const validatedValue = validateIconFieldOrThrow({
+          value,
+          fieldName: key,
+        });
+
+        return transformIconField(validatedValue);
       }
 
       case FieldMetadataType.ADDRESS: {

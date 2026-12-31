@@ -1,4 +1,5 @@
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
+import { channelInboxViewThreadScopeComponentSelector } from '@/inbox/states/selectors/channelInboxViewThreadScopeComponentSelector';
 import { inboxThreadStatusByThreadIdFamilySelector } from '@/inbox/states/selectors/inboxThreadStatusByThreadIdFamilySelector';
 import { currentUserState } from '@/auth/states/currentUserState';
 import { EMPTY_COMMAND_MENU_CONTEXT_API } from '@/command-menu-item/constants/EmptyCommandMenuContextApi';
@@ -24,6 +25,8 @@ import { recordStoreRecordsSelector } from '@/object-record/record-store/states/
 import { recordIndexIdFromContextStoreComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexIdFromContextStoreComponentSelector';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
 import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
+import { useSplitViewPane } from '@/pane-page/hooks/useSplitViewPane';
+import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
@@ -44,9 +47,12 @@ import { useIsMobile } from 'twenty-ui/utilities';
 
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
-export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
+export const useCurrentCommandMenuContextApi = (
+  sourcePanePosition?: PanePosition,
+): CommandMenuContextApi => {
   const workspaceSurface = useWorkspaceSurface();
   const isInSidePanel = workspaceSurface.type === 'side-panel';
+  const { isInSplitView, panePosition } = useSplitViewPane(sourcePanePosition);
   const contextStoreInstanceId = useContextStoreInstanceId();
 
   const contextStoreCurrentObjectMetadataItemId = useAtomComponentStateValue(
@@ -114,9 +120,12 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
     aiChatThreadParticipants.isLoaded
       ? (recordIds ?? [])
       : [];
+  const channelViewThreadScope = useAtomComponentSelectorValue(
+    channelInboxViewThreadScopeComponentSelector,
+  );
   const inboxThreadStatusByThreadId = useAtomFamilySelectorValue(
     inboxThreadStatusByThreadIdFamilySelector,
-    inboxStatusThreadIds,
+    { threadIds: inboxStatusThreadIds, channelViewThreadScope },
   );
 
   // Records shared below the role's access level carry their own permissions, which availability expressions read per record
@@ -218,6 +227,8 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
   return {
     pageType,
     isInSidePanel,
+    isInSplitView,
+    panePosition,
     isDashboardPageLayoutInEditMode: isDashboardInEditMode,
     isLayoutCustomizationModeEnabled,
     favoriteRecordIds,

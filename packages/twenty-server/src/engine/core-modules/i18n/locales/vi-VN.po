@@ -290,6 +290,16 @@ msgstr "Một điều kiện cần một trình kích hoạt sự kiện cơ s�
 msgid "A condition needs a trigger on one object"
 msgstr "Một điều kiện cần một trình kích hoạt trên một đối tượng"
 
+#. js-lingui-id: buyAt/
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A condition of the trigger filter compares the text \"{stepOutputKey}\" instead of a field. Select a field or remove the condition."
+msgstr "Một điều kiện của bộ lọc kích hoạt đang so sánh văn bản \"{stepOutputKey}\" thay vì một trường. Hãy chọn một trường hoặc xóa điều kiện."
+
+#. js-lingui-id: YYW/3I
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A condition of the trigger filter has no field. Select a field or remove the condition."
+msgstr "Một điều kiện của bộ lọc kích hoạt không có trường. Hãy chọn một trường hoặc xóa điều kiện."
+
 #. js-lingui-id: JYntnV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-connection-provider-validator.service.ts
 msgid "A connection provider with this name already exists for this application"
@@ -304,6 +314,18 @@ msgstr "Một nhà cung cấp kết nối với tên này đã tồn tại cho �
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
 msgid "A connection provider without a resource URL can only be linked when the MCP server is created"
 msgstr "Nhà cung cấp kết nối không có URL tài nguyên chỉ có thể được liên kết khi máy chủ MCP được tạo"
+
+#. js-lingui-id: CzNWZt
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A conversation cannot have more than {maxTriggers} triggers"
+msgstr "Một cuộc trò chuyện không thể có nhiều hơn {maxTriggers} trình kích hoạt"
+
+#. js-lingui-id: U8M+WG
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "A conversation in the inbox"
+msgstr "Một cuộc trò chuyện trong hộp thư"
 
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
@@ -323,14 +345,13 @@ msgstr "Một bảng điều khiển"
 
 #. js-lingui-id: 79heIx
 #: src/engine/core-modules/application/application-manifest/utils/resolve-database-event-trigger-manifest-settings-or-throw.util.ts
-#: src/engine/core-modules/application/application-manifest/utils/to-stored-database-event-trigger-settings-or-throw.util.ts
 msgid "A database event trigger in this application is invalid."
 msgstr "Trình kích hoạt sự kiện cơ sở dữ liệu trong ứng dụng này không hợp lệ."
 
-#. js-lingui-id: cj99Z3
+#. js-lingui-id: Vb+FC0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
-msgid "A database event trigger that starts an agent needs one object and one action"
-msgstr "Một trình kích hoạt sự kiện cơ sở dữ liệu khởi động một tác tử cần một đối tượng và một hành động"
+msgid "A database event trigger that starts an agent or posts into a conversation needs one object and one action"
+msgstr "Trình kích hoạt sự kiện cơ sở dữ liệu khởi động một tác tử hoặc đăng vào cuộc trò chuyện cần một đối tượng và một hành động"
 
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -475,6 +496,11 @@ msgstr "Một hàm logic chỉ có thể yêu cầu các cờ quyền hệ thố
 msgid "A logic function requires a permission flag of another application."
 msgstr "Một hàm logic yêu cầu cờ quyền của một ứng dụng khác."
 
+#. js-lingui-id: X5cJAL
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "A logic function, agent or workflow cannot have more than {MAX_TRIGGERS_PER_TARGET} triggers"
+msgstr "Một hàm logic, tác nhân hoặc workflow không thể có nhiều hơn {MAX_TRIGGERS_PER_TARGET} trình kích hoạt"
+
 #. js-lingui-id: 0sxIdH
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
 msgid "A marketing email can only be sent to one recipient at a time, so each person gets their own unsubscribe link."
@@ -501,6 +527,36 @@ msgstr "Một vai trò ứng dụng trên marketplace chỉ có thể được g
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-marketplace-application-role-assignability-errors.util.ts
 msgid "A marketplace application role can only be assigned to agents."
 msgstr "Một vai trò ứng dụng trên marketplace chỉ có thể được gán cho agent."
+
+#. js-lingui-id: akRaEO
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member confirmed a new email address"
+msgstr "Một thành viên đã xác nhận địa chỉ email mới"
+
+#. js-lingui-id: BE+k0u
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member requested an export of the workspace data"
+msgstr "Một thành viên đã yêu cầu xuất dữ liệu không gian làm việc"
+
+#. js-lingui-id: dePRtD
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member signed in or out, or a session was revoked"
+msgstr "Một thành viên đã đăng nhập hoặc đăng xuất, hoặc một phiên đã bị thu hồi"
+
+#. js-lingui-id: gUDzU1
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member's access to server administration changed"
+msgstr "Quyền truy cập quản trị máy chủ của một thành viên đã thay đổi"
+
+#. js-lingui-id: Ty4Tgr
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "A message in an inbox thread"
+msgstr "Một tin nhắn trong luồng hội thoại của hộp thư"
 
 #. js-lingui-id: Spm4/x
 #: src/engine/metadata-modules/message-channel/services/application-message-send.service.ts
@@ -625,6 +681,12 @@ msgstr "Một phân đoạn đường dẫn chứa ký tự không hợp lệ. C
 msgid "A path segment exceeds the maximum length of 255 characters"
 msgstr "Một phân đoạn đường dẫn vượt quá độ dài tối đa 255 ký tự"
 
+#. js-lingui-id: WWA/nx
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A payment for the workspace succeeded"
+msgstr "Một khoản thanh toán cho không gian làm việc đã thành công"
+
 #. js-lingui-id: W6LTzL
 #: src/engine/core-modules/billing/billing.exception.ts
 #: src/engine/core-modules/billing/utils/billing-graphql-api-exception-handler.util.ts
@@ -663,6 +725,48 @@ msgstr "Một thay đổi mô hình dữ liệu trước đó vẫn đang đư�
 #: src/engine/core-modules/application/application-manifest/converters/from-workflow-trigger-manifest-to-trigger-or-throw.util.ts
 msgid "A record event can only watch relations that point to a single record."
 msgstr "Sự kiện bản ghi chỉ có thể theo dõi các quan hệ trỏ đến một bản ghi duy nhất."
+
+#. js-lingui-id: c+XzSa
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "A record linked to an inbox thread"
+msgstr "Một bản ghi được liên kết với luồng hội thoại của hộp thư"
+
+#. js-lingui-id: mhbBYa
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was created on any object"
+msgstr "Một bản ghi đã được tạo trên bất kỳ đối tượng nào"
+
+#. js-lingui-id: /018U9
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was created, or updated when it already existed, on any object"
+msgstr "Một bản ghi đã được tạo hoặc cập nhật nếu bản ghi đó đã tồn tại, trên bất kỳ đối tượng nào"
+
+#. js-lingui-id: WE4mCW
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was moved to trash on any object"
+msgstr "Một bản ghi đã được chuyển vào thùng rác trên bất kỳ đối tượng nào"
+
+#. js-lingui-id: gEfyQy
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was permanently deleted on any object"
+msgstr "Một bản ghi đã bị xóa vĩnh viễn trên bất kỳ đối tượng nào"
+
+#. js-lingui-id: D2Zg2n
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was restored from trash on any object"
+msgstr "Một bản ghi đã được khôi phục từ thùng rác trên bất kỳ đối tượng nào"
+
+#. js-lingui-id: f1KDOH
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was updated on any object"
+msgstr "Một bản ghi đã được cập nhật trên bất kỳ đối tượng nào"
 
 #. js-lingui-id: sieBE7
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
@@ -720,6 +824,12 @@ msgstr "Phạm vi quan hệ chỉ có thể được thiết lập trên trườ
 msgid "A relation scope related record field can only be used on a many-to-one relation field"
 msgstr "Trường bản ghi liên quan trong phạm vi quan hệ chỉ có thể được sử dụng trên trường quan hệ nhiều-một"
 
+#. js-lingui-id: k0k2o6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A repeating trigger that posts into a conversation must expire within 30 days"
+msgstr "Một trình kích hoạt lặp lại đăng vào cuộc trò chuyện phải hết hạn trong vòng 30 ngày"
+
 #. js-lingui-id: bx1He3
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "A required configuration is missing."
@@ -741,6 +851,24 @@ msgstr "Thiếu trường bắt buộc. Vui lòng cung cấp tất cả giá tr�
 msgid "A role with this label already exists."
 msgstr "Vai trò có nhãn này đã tồn tại."
 
+#. js-lingui-id: uhuI3S
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+msgid "A route trigger cannot start an agent"
+msgstr "Trình kích hoạt tuyến không thể khởi động một tác tử"
+
+#. js-lingui-id: h6OCXW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+msgid "A route trigger that starts a logic function needs a path"
+msgstr "Trình kích hoạt tuyến khởi động một hàm logic cần có đường dẫn"
+
+#. js-lingui-id: CSI539
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+msgid "A route trigger that starts a workflow takes no path"
+msgstr "Trình kích hoạt tuyến khởi động một quy trình công việc không cần đường dẫn"
+
 #. js-lingui-id: qk/eV0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
 msgid "A secret variable cannot have a default value."
@@ -755,6 +883,12 @@ msgstr "Bộ lọc chọn yêu cầu một trường nguồn đang hoạt độn
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "A select filter source field must be a select or multi-select field"
 msgstr "Trường nguồn của bộ lọc chọn phải là trường chọn hoặc chọn nhiều"
+
+#. js-lingui-id: 7QJiM1
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A server variable of an app changed. Its value is never included"
+msgstr "Một biến máy chủ của ứng dụng đã thay đổi. Giá trị của biến này không bao giờ được bao gồm"
 
 #. js-lingui-id: 0o9ZVT
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -832,39 +966,110 @@ msgstr "Thẻ công cụ của ứng dụng này không thể trả lời các y
 #. js-lingui-id: SzdLg9
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "A trigger is invalid"
-msgstr ""
+msgstr "Trình kích hoạt không hợp lệ"
 
 #. js-lingui-id: bqgxw/
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-application.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-application.util.ts
 msgid "A trigger must belong to the application that owns its target"
-msgstr ""
-
-#. js-lingui-id: CZQq8C
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
-msgid "A trigger must start exactly one logic function, agent or workflow"
-msgstr ""
+msgstr "Trình kích hoạt phải thuộc về ứng dụng sở hữu mục tiêu của nó"
 
 #. js-lingui-id: rivIYT
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "A trigger must start exactly one logic function, agent or workflow."
-msgstr ""
+msgstr "Trình kích hoạt phải khởi động chính xác một hàm logic, tác nhân hoặc quy trình làm việc."
+
+#. js-lingui-id: HqACSr
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
+msgid "A trigger must start exactly one logic function, agent, workflow or conversation"
+msgstr "Một trình kích hoạt chỉ được khởi động đúng một hàm logic, tác nhân, workflow hoặc cuộc trò chuyện"
 
 #. js-lingui-id: RyFlTG
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A trigger references an object that does not exist"
-msgstr ""
+msgstr "Trình kích hoạt tham chiếu đến một đối tượng không tồn tại"
 
-#. js-lingui-id: pLJDmp
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
-msgid "A trigger that starts an agent needs one object and one action"
-msgstr ""
+#. js-lingui-id: o4bvRY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
+msgid "A trigger that fires once needs a date and time"
+msgstr "Trình kích hoạt chỉ chạy một lần cần có ngày và giờ"
+
+#. js-lingui-id: bexOnE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
+msgid "A trigger that fires once needs an ISO date and time"
+msgstr "Trình kích hoạt chỉ chạy một lần cần có ngày và giờ ISO"
+
+#. js-lingui-id: fF9TCX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that fires once takes no expiry"
+msgstr "Trình kích hoạt chỉ chạy một lần không có thời hạn hết hạn"
+
+#. js-lingui-id: p0437w
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation cannot fire more than once an hour"
+msgstr "Trình kích hoạt đăng vào một cuộc hội thoại không thể chạy nhiều hơn một lần mỗi giờ"
+
+#. js-lingui-id: sweQP2
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation is invalid"
+msgstr "Trình kích hoạt đăng vào một cuộc hội thoại không hợp lệ"
+
+#. js-lingui-id: k9aB8X
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must be of type CRON, ONCE, DATABASE_EVENT or APP_EVENT"
+msgstr "Một trình kích hoạt đăng vào cuộc trò chuyện phải thuộc loại CRON, ONCE, DATABASE_EVENT hoặc APP_EVENT"
+
+#. js-lingui-id: 7WUH/d
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must be private to a member"
+msgstr "Trình kích hoạt đăng vào một cuộc hội thoại phải ở chế độ riêng tư cho một thành viên"
+
+#. js-lingui-id: 2zFDXk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must follow a schedule, record changes or app events"
+msgstr "Một trình kích hoạt đăng vào cuộc trò chuyện phải tuân theo lịch biểu, thay đổi bản ghi hoặc sự kiện ứng dụng"
+
+#. js-lingui-id: eNb5gh
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must state the application it was created through, or null"
+msgstr "Trình kích hoạt đăng vào một cuộc hội thoại phải nêu ứng dụng mà qua đó nó được tạo, hoặc null"
+
+#. js-lingui-id: iFsrJg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation needs instructions of at most {maxLength} characters"
+msgstr "Trình kích hoạt đăng vào một cuộc hội thoại cần có hướng dẫn dài tối đa {maxLength} ký tự"
+
+#. js-lingui-id: P8nKn1
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "A trigger that starts a logic function takes no target settings"
+msgstr "Một trình kích hoạt khởi chạy hàm logic không nhận cài đặt mục tiêu"
+
+#. js-lingui-id: N3XATU
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "A trigger that starts a workflow takes no target settings"
+msgstr "Trình kích hoạt khởi chạy một workflow không có cài đặt mục tiêu"
 
 #. js-lingui-id: XB4DPv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "A trigger that starts an agent needs target settings"
-msgstr ""
+msgstr "Trình kích hoạt khởi động một tác nhân cần cài đặt mục tiêu"
+
+#. js-lingui-id: k1dxmY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A trigger that starts an agent or posts into a conversation needs one object and one action"
+msgstr "Một trình kích hoạt khởi động tác tử hoặc đăng vào một cuộc trò chuyện cần một đối tượng và một hành động"
+
+#. js-lingui-id: szti6l
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A trigger with a filter must listen to one object and one action."
+msgstr "Trình kích hoạt có bộ lọc phải lắng nghe một đối tượng và một thao tác."
 
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
@@ -1017,7 +1222,13 @@ msgstr "visibleItemLimit phải là một số nguyên trong khoảng từ {NAVI
 #. js-lingui-id: +vjT8D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A watched field is not on the object of its trigger"
-msgstr ""
+msgstr "Trường được theo dõi không thuộc đối tượng của trình kích hoạt"
+
+#. js-lingui-id: ZKXaSu
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A webhook was called, whether or not the endpoint accepted it"
+msgstr "Một webhook đã được gọi, bất kể điểm cuối có chấp nhận hay không"
 
 #. js-lingui-id: SMhyGZ
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
@@ -1292,29 +1503,6 @@ msgstr "Tác nhân \"{label}\" đã được lưu trữ hoặc thuộc về mộ
 msgid "Agent \"{label}\" is archived."
 msgstr "Tác tử \"{label}\" đã được lưu trữ."
 
-#. js-lingui-id: 53k9lg
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent app event trigger eventUniversalIdentifier must be a UUID"
-msgstr "eventUniversalIdentifier của trình kích hoạt sự kiện ứng dụng Agent phải là UUID"
-
-#. js-lingui-id: xPBilO
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Agent chat thread"
-msgstr "Chuỗi trò chuyện của tác nhân"
-
-#. js-lingui-id: leA1JY
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Agent chat thread target"
-msgstr "Mục tiêu luồng trò chuyện của tác nhân."
-
-#. js-lingui-id: vQUuTU
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Agent chat thread targets"
-msgstr "Các mục tiêu luồng trò chuyện của tác nhân."
-
 #. js-lingui-id: kmAKx+
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Agent execution failed."
@@ -1334,42 +1522,6 @@ msgstr "ID tác nhân"
 msgctxt "fieldMetadata.label"
 msgid "Agent ID"
 msgstr "ID tác nhân"
-
-#. js-lingui-id: iCdJYt
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Agent message"
-msgstr "Tin nhắn của tác nhân"
-
-#. js-lingui-id: kqoj9j
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Agent message"
-msgstr "Tin nhắn của tác nhân"
-
-#. js-lingui-id: EQKoWJ
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Agent message part"
-msgstr "Phần tin nhắn của tác nhân"
-
-#. js-lingui-id: EFIY30
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Agent message part"
-msgstr "Phần tin nhắn của tác nhân"
-
-#. js-lingui-id: CMkxK7
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Agent message parts"
-msgstr "Các phần tin nhắn của tác nhân"
-
-#. js-lingui-id: JV9atg
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Agent messages"
-msgstr "Các tin nhắn của tác nhân"
 
 #. js-lingui-id: mDXkHu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-validator.service.ts
@@ -1394,51 +1546,6 @@ msgstr "Thực thi bước của tác nhân thất bại."
 msgctxt "fieldMetadata.description"
 msgid "Agent that reacted, empty for members and the chat assistant"
 msgstr "Tác nhân đã phản ứng, để trống đối với thành viên và trợ lý trò chuyện"
-
-#. js-lingui-id: +EJ5D1
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger conversation scope must be \"RUN\" or \"TRIGGER\""
-msgstr "Phạm vi cuộc hội thoại kích hoạt tác nhân phải là \"RUN\" hoặc \"TRIGGER\""
-
-#. js-lingui-id: FwHD8A
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger ids must be unique"
-msgstr "ID trình kích hoạt tác nhân phải là duy nhất"
-
-#. js-lingui-id: pkpppn
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger ids must be UUIDs"
-msgstr "ID trình kích hoạt tác nhân phải là UUID"
-
-#. js-lingui-id: DEjYze
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger instructions cannot exceed {maxLength} characters"
-msgstr "Hướng dẫn cho trình kích hoạt tác nhân không được vượt quá {maxLength} ký tự"
-
-#. js-lingui-id: IB9Gyw
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger instructions must be text or null"
-msgstr "Hướng dẫn cho trình kích hoạt tác nhân phải là văn bản hoặc null"
-
-#. js-lingui-id: JCVBEh
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger isActive must be true or false"
-msgstr "isActive của trình kích hoạt tác nhân phải là true hoặc false"
-
-#. js-lingui-id: R0xjlO
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger settings must be an object"
-msgstr "Cài đặt trình kích hoạt tác nhân phải là một đối tượng"
-
-#. js-lingui-id: UwmMbv
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger type must be one of: {supportedTypes}"
-msgstr "Loại trình kích hoạt tác nhân phải thuộc một trong các loại sau: {supportedTypes}"
-
-#. js-lingui-id: 9UuLk+
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent triggers must be a list"
-msgstr "Các trình kích hoạt tác nhân phải là một danh sách"
 
 #. js-lingui-id: fX04ru
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -1570,12 +1677,6 @@ msgctxt "fieldMetadata.label"
 msgid "Amount"
 msgstr "Số tiền"
 
-#. js-lingui-id: /BH1B7
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "An agent cannot have more than {maxTriggers} triggers"
-msgstr "Một tác nhân không thể có nhiều hơn {maxTriggers} trình kích hoạt"
-
 #. js-lingui-id: KfRVdE
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "An agent drafts a follow-up for every deal about to close."
@@ -1591,11 +1692,6 @@ msgstr "Không thể đổi tên tác tử được cài đặt bởi một ứn
 msgid "An agent shapes your objects and fields around how you work."
 msgstr "Một trợ lý định hình các đối tượng và trường của bạn theo cách bạn làm việc."
 
-#. js-lingui-id: 4vJ4de
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "An agent trigger is invalid"
-msgstr "Một trình kích hoạt tác nhân không hợp lệ"
-
 #. js-lingui-id: pZEIPj
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-name-uniqueness.util.ts
 msgid "An agent with this name already exists"
@@ -1606,20 +1702,26 @@ msgstr "Một tác nhân có tên này đã tồn tại"
 msgid "An agent with this name already exists."
 msgstr "Một tác nhân có tên này đã tồn tại."
 
+#. js-lingui-id: 3fi2Kw
+#: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-application-editing-own-grant-errors.util.ts
+msgid "An app can't change its own access. Do it from the app's settings."
+msgstr "Một ứng dụng không thể thay đổi quyền truy cập của chính nó. Hãy thực hiện việc đó trong phần cài đặt của ứng dụng."
+
 #. js-lingui-id: eVvdrh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "An app event trigger can only listen to the events of its own application"
-msgstr ""
+msgstr "Trình kích hoạt sự kiện ứng dụng chỉ có thể lắng nghe các sự kiện của ứng dụng riêng nó"
 
 #. js-lingui-id: CTDav5
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "An app event trigger names an invalid connected account"
-msgstr ""
+msgstr "Trình kích hoạt sự kiện ứng dụng chỉ định một tài khoản đã kết nối không hợp lệ"
 
 #. js-lingui-id: F5IF6/
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "An app event trigger references an event that does not exist"
-msgstr ""
+msgstr "Trình kích hoạt sự kiện ứng dụng tham chiếu đến một sự kiện không tồn tại"
 
 #. js-lingui-id: 6KvzX5
 #: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
@@ -1636,6 +1738,11 @@ msgstr "Một ứng dụng chỉ có thể khởi động các quy trình làm v
 msgid "An application can request iframe media access for up to {MAX_ALLOWED_IFRAME_ORIGINS} origins"
 msgstr "Một ứng dụng có thể yêu cầu quyền truy cập phương tiện iframe cho tối đa {MAX_ALLOWED_IFRAME_ORIGINS} nguồn gốc"
 
+#. js-lingui-id: iEFNBT
+#: src/engine/core-modules/application/application-manifest/converters/from-resolvable-trigger-manifest-to-universal-flat-trigger.util.ts
+msgid "An application event trigger in this application is invalid."
+msgstr "Trình kích hoạt sự kiện ứng dụng trong ứng dụng này không hợp lệ."
+
 #. js-lingui-id: SC8Bk0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "An application timeline activity emitter must target one of its objects"
@@ -1651,6 +1758,12 @@ msgstr "Một tập tin đính kèm"
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
 msgid "An avatar holds only one of an icon, an emoji or an image."
 msgstr "Hình đại diện chỉ chứa một trong các thành phần: biểu tượng, emoji hoặc hình ảnh."
+
+#. js-lingui-id: t2Vt6T
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "An emoji reaction to an inbox message"
+msgstr "Một phản ứng bằng biểu tượng cảm xúc với tin nhắn trong hộp thư"
 
 #. js-lingui-id: eW83iC
 #: src/modules/messaging/message-import-manager/drivers/microsoft/exceptions/microsoft-import-driver.exception.ts
@@ -1722,6 +1835,16 @@ msgstr "Một dịch vụ bên ngoài mất quá nhiều thời gian để phả
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-validator.service.ts
 msgid "An extra column cannot show the record name"
 msgstr "Cột bổ sung không thể hiển thị tên bản ghi"
+
+#. js-lingui-id: 6Dfm2B
+#: src/engine/metadata-modules/flat-field-metadata/utils/normalize-icon-default-value-or-throw.util.ts
+msgid "An icon field cannot take an image as its default value."
+msgstr "Trường biểu tượng không thể nhận hình ảnh làm giá trị mặc định."
+
+#. js-lingui-id: FKrjLS
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
+msgid "An icon field holds only one of an icon, an emoji or an image."
+msgstr "Trường biểu tượng chỉ chứa một trong các mục: biểu tượng, emoji hoặc hình ảnh."
 
 #. js-lingui-id: P/8dT5
 #: src/engine/metadata-modules/index-metadata/index-field-metadata.exception.ts
@@ -1839,6 +1962,11 @@ msgstr "Một ứng dụng khác trong workspace này đã đăng ký một cờ
 msgid "Another recovery code was just generated for this member. Refresh the page to see it."
 msgstr "Một mã khôi phục khác vừa được tạo cho thành viên này. Hãy làm mới trang để xem mã đó."
 
+#. js-lingui-id: 2dAdgX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-is-unique.util.ts
+msgid "Another route trigger already answers this method and path"
+msgstr "Một trình kích hoạt tuyến khác đã xử lý phương thức và đường dẫn này"
+
 #. js-lingui-id: wsmbFt
 #. placeholder {0}: flatSettingsMenuItem.position
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-settings-menu-item-validator.service.ts
@@ -1872,6 +2000,11 @@ msgstr "Một mục menu cài đặt khác của ứng dụng này đã sử d�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Another timeline activity type already handles this action, object, and target relation"
 msgstr "Một loại hoạt động dòng thời gian khác đã xử lý hành động, đối tượng và mối quan hệ đích này."
+
+#. js-lingui-id: qWS95f
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-is-unique.util.ts
+msgid "Another trigger already answers this method and path"
+msgstr "Một trình kích hoạt khác đã xử lý phương thức và đường dẫn này"
 
 #. js-lingui-id: SmSZhy
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
@@ -1909,22 +2042,33 @@ msgstr "Dấu nháy đơn và dấu chấm"
 #. js-lingui-id: UO/0Fr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "App event trigger connectedAccountId must be a UUID"
-msgstr ""
+msgstr "connectedAccountId của trình kích hoạt sự kiện ứng dụng phải là UUID"
+
+#. js-lingui-id: 1lYnF6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "App event trigger references event \"{eventUniversalIdentifier}\", which cannot start a trigger"
+msgstr "Trình kích hoạt sự kiện ứng dụng tham chiếu sự kiện \"{eventUniversalIdentifier}\", sự kiện này không thể khởi động trình kích hoạt"
 
 #. js-lingui-id: m47YpU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "App event trigger references event \"{eventUniversalIdentifier}\", which its application does not declare"
-msgstr ""
+msgstr "Trình kích hoạt sự kiện ứng dụng tham chiếu đến sự kiện \"{eventUniversalIdentifier}\", nhưng ứng dụng của nó không khai báo sự kiện này"
 
 #. js-lingui-id: 1XRWxV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "App event trigger references event \"{eventUniversalIdentifier}\", which was not found"
-msgstr ""
+msgstr "Trình kích hoạt sự kiện ứng dụng tham chiếu đến sự kiện \"{eventUniversalIdentifier}\", nhưng không tìm thấy sự kiện này"
 
 #. js-lingui-id: oABUXG
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "App installed"
 msgstr "Đã cài đặt ứng dụng"
+
+#. js-lingui-id: OLCuVi
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "App server variable updated"
+msgstr "Biến máy chủ của ứng dụng đã được cập nhật"
 
 #. js-lingui-id: 5nw74G
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -2505,7 +2649,6 @@ msgid "Average"
 msgstr "Trung bình"
 
 #. js-lingui-id: EaJzRw
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Batch mode of a database event trigger must be true or false"
 msgstr "Chế độ hàng loạt của trình kích hoạt sự kiện cơ sở dữ liệu phải là true hoặc false"
@@ -2513,7 +2656,7 @@ msgstr "Chế độ hàng loạt của trình kích hoạt sự kiện cơ sở 
 #. js-lingui-id: 7e+Ez0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Batch mode of a trigger must be true or false"
-msgstr ""
+msgstr "Chế độ hàng loạt của trình kích hoạt phải là true hoặc false"
 
 #. js-lingui-id: Cei2D0
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
@@ -3513,6 +3656,11 @@ msgstr "Không thể sửa đổi điều kiện để thay đổi vai trò củ
 msgid "Cannot modify predicate to change its role from {existingRoleIdentifier} to {updatedRoleIdentifier}"
 msgstr "Không thể sửa đổi điều kiện để thay đổi vai trò của nó từ {existingRoleIdentifier} sang {updatedRoleIdentifier}"
 
+#. js-lingui-id: rZkW9f
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-requested-permission-removed-error.util.ts
+msgid "Cannot remove a permission the application requests"
+msgstr "Không thể xóa một quyền mà ứng dụng yêu cầu"
+
 #. js-lingui-id: Q0diyJ
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot remove the last admin from the workspace."
@@ -3647,12 +3795,6 @@ msgstr "Toán hạng bộ lọc biểu đồ không được hỗ trợ cho lo�
 msgid "Chart filter value is not valid for this operand"
 msgstr "Giá trị bộ lọc biểu đồ không hợp lệ cho toán hạng này"
 
-#. js-lingui-id: ApLkPY
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Chat"
-msgstr "Trò chuyện"
-
 #. js-lingui-id: Resvje
 #: src/engine/metadata-modules/page-layout-tab/constants/standard-page-layout-tab-titles.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-page-layout-tabs.template.ts
@@ -3672,21 +3814,9 @@ msgstr "Trò chuyện"
 msgid "Chat message not found."
 msgstr "Không tìm thấy tin nhắn trò chuyện."
 
-#. js-lingui-id: LmrgKO
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Chat message reaction"
-msgstr "Phản ứng với tin nhắn trò chuyện"
-
 #. js-lingui-id: WJ6z/n
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
-msgid "Chat message reactions"
-msgstr "Phản ứng với tin nhắn trò chuyện"
-
-#. js-lingui-id: c5Sl+C
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
 msgid "Chat message reactions"
 msgstr "Phản ứng với tin nhắn trò chuyện"
 
@@ -3706,18 +3836,6 @@ msgstr "Tin nhắn trò chuyện"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Chat thread not found."
 msgstr "Không tìm thấy chuỗi trò chuyện."
-
-#. js-lingui-id: dkKfLP
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Chat thread participant"
-msgstr "Người tham gia chuỗi trò chuyện"
-
-#. js-lingui-id: iCLf0Y
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Chat thread participants"
-msgstr "Những người tham gia chuỗi trò chuyện"
 
 #. js-lingui-id: sTkIAU
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -3746,12 +3864,6 @@ msgstr "Cuộc trò chuyện"
 #. js-lingui-id: bK/UPN
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-navigation-menu-item.constant.ts
 msgctxt "navigationMenuItem.name"
-msgid "Chats"
-msgstr "Cuộc trò chuyện"
-
-#. js-lingui-id: 68T2AN
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
 msgid "Chats"
 msgstr "Cuộc trò chuyện"
 
@@ -4725,6 +4837,12 @@ msgstr "Tạo {objectLabelSingular}"
 msgid "Create a kickoff task"
 msgstr "Tạo nhiệm vụ khởi động"
 
+#. js-lingui-id: 0zdANg
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create agents"
+msgstr "Tạo tác nhân"
+
 #. js-lingui-id: hcd55G
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
@@ -4759,6 +4877,24 @@ msgstr "Tạo chiến dịch"
 msgid "Create File Upload"
 msgstr "Tạo lượt tải tệp lên"
 
+#. js-lingui-id: 9mkKqT
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create functions"
+msgstr "Tạo hàm"
+
+#. js-lingui-id: XpC2Gp
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create private agents"
+msgstr "Tạo tác nhân riêng tư"
+
+#. js-lingui-id: b0Usph
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create private workflows"
+msgstr "Tạo quy trình làm việc riêng tư"
+
 #. js-lingui-id: oh0oix
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -4771,10 +4907,28 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Create View"
 msgstr "Tạo chế độ xem"
 
+#. js-lingui-id: TryATi
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create views"
+msgstr "Tạo chế độ xem"
+
+#. js-lingui-id: 3eIg/6
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create webhooks"
+msgstr "Tạo Webhook"
+
 #. js-lingui-id: f+tB/R
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Create Workflow"
+msgstr "Tạo quy trình làm việc"
+
+#. js-lingui-id: qSKac7
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create workflows"
 msgstr "Tạo quy trình làm việc"
 
 #. js-lingui-id: xvnKst
@@ -4993,18 +5147,15 @@ msgstr "Mẫu cron \"{pattern}\" không hợp lệ"
 
 #. js-lingui-id: sJbCNC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util.ts
 msgid "Cron trigger spread must be between 2 minutes and 24 hours."
 msgstr "Khoảng giãn kích hoạt Cron phải nằm trong khoảng từ 2 phút đến 24 giờ."
 
 #. js-lingui-id: GbygrC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util.ts
 msgid "Cron trigger spreadMs must be an integer between {CRON_TRIGGER_MIN_SPREAD_MS} and {CRON_TRIGGER_MAX_SPREAD_MS}"
 msgstr "spreadMs của kích hoạt Cron phải là số nguyên trong khoảng từ {CRON_TRIGGER_MIN_SPREAD_MS} đến {CRON_TRIGGER_MAX_SPREAD_MS}"
 
 #. js-lingui-id: ViG9dm
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
 msgid "Cron triggers need a valid cron pattern such as \"0 9 * * 1\""
@@ -5019,6 +5170,18 @@ msgstr "Mục menu lệnh tùy chỉnh không thể được đặt lại về m
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-connection-provider-validator.service.ts
 msgid "Custom connection provider is missing its authorize or callback logic function"
 msgstr "Nhà cung cấp kết nối tùy chỉnh thiếu hàm logic authorize hoặc callback"
+
+#. js-lingui-id: g+rCf0
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Custom domain activated"
+msgstr "Tên miền tùy chỉnh đã được kích hoạt"
+
+#. js-lingui-id: uEsb3u
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Custom domain deactivated"
+msgstr "Tên miền tùy chỉnh đã bị hủy kích hoạt"
 
 #. js-lingui-id: 8vxOU0
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -5114,6 +5277,12 @@ msgctxt "objectMetadata.labelPlural"
 msgid "Dashboards"
 msgstr "Bảng điều khiển"
 
+#. js-lingui-id: JhsYa6
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Data export requested"
+msgstr "Đã yêu cầu xuất dữ liệu"
+
 #. js-lingui-id: lJDD6I
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Data imported"
@@ -5158,17 +5327,12 @@ msgstr "Cấu hình cơ sở dữ liệu bị vô hiệu hoá."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Database event trigger action must be one of: {supportedActions}"
-msgstr ""
+msgstr "Hành động của trình kích hoạt sự kiện cơ sở dữ liệu phải là một trong các giá trị sau: {supportedActions}"
 
 #. js-lingui-id: mB/5af
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Database event trigger references object \"{objectReference}\", which was not found"
-msgstr ""
-
-#. js-lingui-id: EMLSIx
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Database event triggers need an event name such as \"company.created\""
-msgstr "Trình kích hoạt sự kiện cơ sở dữ liệu cần một tên sự kiện, chẳng hạn như \"company.created\""
+msgstr "Trình kích hoạt sự kiện cơ sở dữ liệu tham chiếu đến đối tượng \"{objectReference}\", nhưng không tìm thấy đối tượng này"
 
 #. js-lingui-id: IakS6+
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -5505,6 +5669,18 @@ msgctxt "commandMenuItem.label"
 msgid "Delete {objectLabel}"
 msgstr "Xóa {objectLabel}"
 
+#. js-lingui-id: cZdkkw
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete agents"
+msgstr "Xóa tác nhân"
+
+#. js-lingui-id: GncdyH
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete functions"
+msgstr "Xóa hàm"
+
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
 msgid "Delete the indexes on this formula before computing it on read"
@@ -5514,6 +5690,24 @@ msgstr "Xóa các chỉ mục của công thức này trước khi tính công t
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
 msgid "Delete the relation field together with its targets"
 msgstr "Xóa trường quan hệ cùng với các đích của trường"
+
+#. js-lingui-id: gMdsx3
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete views"
+msgstr "Xóa chế độ xem"
+
+#. js-lingui-id: O1z4FL
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete webhooks"
+msgstr "Xóa Webhook"
+
+#. js-lingui-id: 78JFFU
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete workflows"
+msgstr "Xóa các quy trình công việc"
 
 #. js-lingui-id: pYUji4
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5866,11 +6060,6 @@ msgstr "Nhân bản Quy trình làm việc"
 msgid "Duplicated option {field}"
 msgstr "Tùy chọn bị trùng lặp {field}"
 
-#. js-lingui-id: YNySNZ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Each agent trigger must be an object"
-msgstr "Mỗi trình kích hoạt tác nhân phải là một đối tượng"
-
 #. js-lingui-id: CRI2qP
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
@@ -5893,6 +6082,12 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Edit"
 msgstr "Chỉnh sửa"
 
+#. js-lingui-id: PXVqu9
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit agents"
+msgstr "Chỉnh sửa tác nhân"
+
 #. js-lingui-id: AEhPtE
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -5904,6 +6099,12 @@ msgstr "Chỉnh sửa bảng điều khiển"
 msgctxt "permissionFlag.description"
 msgid "Edit data structure and fields"
 msgstr "Chỉnh sửa cấu trúc dữ liệu và các trường"
+
+#. js-lingui-id: RiarkX
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit functions"
+msgstr "Chỉnh sửa hàm"
 
 #. js-lingui-id: 0YMUrV
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5928,6 +6129,24 @@ msgstr "Chỉnh sửa thông tin hồ sơ của mình"
 msgctxt "permissionFlag.label"
 msgid "Edit Profile"
 msgstr "Chỉnh sửa hồ sơ"
+
+#. js-lingui-id: jmAngv
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit views"
+msgstr "Chỉnh sửa chế độ xem"
+
+#. js-lingui-id: D4FQT7
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit webhooks"
+msgstr "Chỉnh sửa Webhook"
+
+#. js-lingui-id: SMfHYb
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit workflows"
+msgstr "Chỉnh sửa quy trình làm việc"
 
 #. js-lingui-id: Csg2MU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -5991,6 +6210,12 @@ msgstr "Vị trí bản ghi chiến dịch email"
 #: src/engine/core-modules/user/services/user.service.ts
 msgid "Email can only be updated when you belong to a single workspace."
 msgstr ""
+
+#. js-lingui-id: 5k0nlo
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Email changed"
+msgstr "Email đã thay đổi"
 
 #. js-lingui-id: MYgdAv
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
@@ -6123,12 +6348,6 @@ msgstr "Emails"
 msgctxt "fieldMetadata.label"
 msgid "Emoji"
 msgstr "Biểu tượng cảm xúc"
-
-#. js-lingui-id: 042PtJ
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Emoji reaction of a workspace member to a chat message"
-msgstr "Phản ứng bằng biểu tượng cảm xúc của một thành viên không gian làm việc đối với tin nhắn trò chuyện"
 
 #. js-lingui-id: xVtEbE
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -6706,12 +6925,12 @@ msgstr "Trường \"{fieldName}\" không thể được so sánh với trường
 #. js-lingui-id: TJLqTo
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Field \"{fieldName}\" cannot be watched by a trigger"
-msgstr ""
+msgstr "Trường \"{fieldName}\" không thể được theo dõi bởi trình kích hoạt"
 
 #. js-lingui-id: DwCdNh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Field \"{fieldName}\" cannot be watched: only a relation to a single record, or one target of a morph relation, changes on update"
-msgstr ""
+msgstr "Không thể theo dõi trường \"{fieldName}\": khi cập nhật, chỉ một quan hệ với một bản ghi duy nhất hoặc một mục tiêu của quan hệ morph thay đổi"
 
 #. js-lingui-id: V1MVzr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -7383,6 +7602,7 @@ msgid "Formulas computed on save read this one, so it must stay computed on save
 msgstr "Các công thức được tính khi lưu đọc trường này, vì vậy trường này phải tiếp tục được tính khi lưu: {readingFormulaFieldNamesText}"
 
 #. js-lingui-id: JRr+QW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
 msgid "Forwarded request headers must be a list of header names"
 msgstr "Các tiêu đề yêu cầu được chuyển tiếp phải là danh sách tên tiêu đề"
@@ -7572,6 +7792,18 @@ msgstr "Không tìm thấy hàm."
 #: src/engine/metadata-modules/logic-function/logic-function.exception.ts
 msgid "Function provider is busy. Try again in a few minutes."
 msgstr "Nhà cung cấp hàm đang bận. Hãy thử lại sau vài phút."
+
+#. js-lingui-id: aUbdsX
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Functions"
+msgstr "Chức năng"
+
+#. js-lingui-id: PvBfj2
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Functions"
+msgstr "Chức năng"
 
 #. js-lingui-id: xSrz+r
 #: src/engine/metadata-modules/logic-function/logic-function.exception.ts
@@ -7783,6 +8015,11 @@ msgctxt "permissionFlag.label"
 msgid "HTTP Request"
 msgstr "Yêu cầu HTTP"
 
+#. js-lingui-id: 9YSfmO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
+msgid "Human review must name a workspace member or an inbox channel as reviewer"
+msgstr "Đánh giá của con người phải chỉ định một thành viên không gian làm việc hoặc một kênh hộp thư đến làm người đánh giá"
+
 #. js-lingui-id: 9fdUrJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -7794,6 +8031,11 @@ msgstr "UID iCal"
 msgctxt "fieldMetadata.label"
 msgid "iCal UID"
 msgstr "UID iCal"
+
+#. js-lingui-id: CsfZaW
+#: src/engine/metadata-modules/flat-field-metadata/services/flat-field-metadata-type-validator.service.ts
+msgid "Icon fields are not available yet."
+msgstr "Các trường biểu tượng hiện chưa khả dụng."
 
 #. js-lingui-id: 59damQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -7930,6 +8172,12 @@ msgctxt "permissionFlag.description"
 msgid "Impersonate workspace users"
 msgstr "Mạo danh người dùng trong không gian làm việc"
 
+#. js-lingui-id: 3mDlHp
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Impersonation"
+msgstr "Mạo danh"
+
 #. js-lingui-id: jTDnNG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -7982,6 +8230,78 @@ msgstr "Cuộc gọi đến"
 #: src/engine/core-modules/workspace/services/workspace.service.ts
 msgid "Inbox is not enabled for this workspace."
 msgstr "Hộp thư đến chưa được bật cho không gian làm việc này."
+
+#. js-lingui-id: jgu3vG
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox message"
+msgstr "Tin nhắn trong hộp thư"
+
+#. js-lingui-id: WuG4bG
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox message part"
+msgstr "Phần tin nhắn trong hộp thư"
+
+#. js-lingui-id: OpkasV
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox message parts"
+msgstr "Các phần tin nhắn trong hộp thư"
+
+#. js-lingui-id: NxVafu
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox message reaction"
+msgstr "Phản ứng với tin nhắn trong hộp thư"
+
+#. js-lingui-id: DP+tL3
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox message reactions"
+msgstr "Các phản ứng với tin nhắn trong hộp thư"
+
+#. js-lingui-id: 1H/jV5
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox messages"
+msgstr "Các tin nhắn trong hộp thư"
+
+#. js-lingui-id: CU8Jy9
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox thread"
+msgstr "Luồng hội thoại trong hộp thư"
+
+#. js-lingui-id: rRd2kS
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox thread participant"
+msgstr "Người tham gia luồng hội thoại trong hộp thư"
+
+#. js-lingui-id: xgF00F
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox thread participants"
+msgstr "Những người tham gia luồng hội thoại trong hộp thư"
+
+#. js-lingui-id: v6k2dI
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox thread target"
+msgstr "Đích của luồng hội thoại trong hộp thư"
+
+#. js-lingui-id: 3+se/Z
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox thread targets"
+msgstr "Các đích của luồng hội thoại trong hộp thư"
+
+#. js-lingui-id: fgdf8I
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox threads"
+msgstr "Các luồng hội thoại trong hộp thư"
 
 #. js-lingui-id: WBGrrQ
 #: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
@@ -8815,6 +9135,11 @@ msgstr "Yêu cầu không hợp lệ."
 msgid "Invalid response format type"
 msgstr "Kiểu định dạng phản hồi không hợp lệ"
 
+#. js-lingui-id: mOEpAE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
+msgid "Invalid reviewer"
+msgstr "Người đánh giá không hợp lệ"
+
 #. js-lingui-id: ppA1Aq
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
 msgid "Invalid row level permission predicate data."
@@ -8874,7 +9199,7 @@ msgstr "Dữ liệu đầu vào loại hoạt động dòng thời gian không h
 #. js-lingui-id: eIyKQF
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Invalid trigger."
-msgstr ""
+msgstr "Trình kích hoạt không hợp lệ."
 
 #. js-lingui-id: spfaiG
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -9019,6 +9344,11 @@ msgstr "Giá trị không hợp lệ cho vị trí: \"{inspectedValue}\""
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-rich-text-field-or-throw.util.ts
 msgid "Invalid value for rich text."
 msgstr "Giá trị không hợp lệ cho văn bản có định dạng."
+
+#. js-lingui-id: v7a9G/
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
+msgid "Invalid value for the icon field."
+msgstr "Giá trị không hợp lệ cho trường biểu tượng."
 
 #. js-lingui-id: ZjemzY
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-uuid-field-or-throw.util.ts
@@ -9211,7 +9541,7 @@ msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED là false trên máy chủ của bạn
 #. js-lingui-id: FN7+Ri
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "It is already yours."
-msgstr ""
+msgstr "Nó đã là của bạn."
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -10042,6 +10372,12 @@ msgstr "Tiêu đề cuộc họp từ sự kiện lịch"
 msgctxt "fieldMetadata.label"
 msgid "Member field values"
 msgstr "Giá trị trường thành viên"
+
+#. js-lingui-id: g2P6R/
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Member signed up"
+msgstr "Thành viên đã đăng ký"
 
 #. js-lingui-id: ShvN1D
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -10955,7 +11291,7 @@ msgstr "Không có hộp thư nào được kết nối cho thao tác này. Hãy
 #. js-lingui-id: ACbmVn
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "No member can have this role."
-msgstr ""
+msgstr "Không thành viên nào có thể có vai trò này."
 
 #. js-lingui-id: YnSJd+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
@@ -11018,6 +11354,11 @@ msgstr "Chưa chỉ định người nhận hợp lệ"
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "No verified sending domain matches this from address."
 msgstr "Không có tên miền gửi đã được xác minh nào khớp với địa chỉ người gửi này."
+
+#. js-lingui-id: t3bTBA
+#: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
+msgid "Nobody is set for this workflow to run as."
+msgstr "Chưa đặt ai để chạy quy trình làm việc này với tư cách là."
 
 #. js-lingui-id: HoTzOf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-validator.service.ts
@@ -11519,6 +11860,11 @@ msgstr "Chỉ trường liên kết đến một bản ghi mới có thể đư�
 msgid "Only a field linking to one record can use a field of that record"
 msgstr "Chỉ trường liên kết đến một bản ghi mới có thể sử dụng trường của bản ghi đó"
 
+#. js-lingui-id: weGs8j
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "Only a person or an API key can change whether a route requires authentication."
+msgstr "Chỉ một người hoặc khóa API mới có thể thay đổi việc một tuyến có yêu cầu xác thực hay không."
+
 #. js-lingui-id: S/A6ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "Only a relation field can be filtered by a field of the related records"
@@ -11554,11 +11900,10 @@ msgstr "Chỉ bộ lọc chọn mới có thể có trường nguồn"
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "Chỉ quản trị viên máy chủ mới có thể quản lý mã khôi phục cho thành viên này."
 
-#. js-lingui-id: PXpqV+
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
-msgid "Only a trigger that starts an agent takes target settings"
-msgstr ""
+#. js-lingui-id: /XTwTq
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Only a trigger that posts into a conversation can fire once, expire or be private"
+msgstr "Chỉ trình kích hoạt đăng vào một cuộc hội thoại mới có thể chỉ chạy một lần, hết hạn hoặc ở chế độ riêng tư"
 
 #. js-lingui-id: IaMNjk
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
@@ -11635,27 +11980,16 @@ msgstr "Chỉ các trường chế độ xem không chuẩn mới có thể hi�
 msgid "Only one full-height widget is allowed per tab"
 msgstr "Chỉ cho phép một tiện ích có chiều cao đầy đủ trên mỗi tab"
 
-#. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
-msgid "Only private items can be shared."
-msgstr "Chỉ có thể chia sẻ các mục riêng tư."
-
 #. js-lingui-id: z5wmse
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Only the application that owns the target can change its triggers."
-msgstr ""
-
-#. js-lingui-id: gJqtB1
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
-msgid "Only the application that owns this agent can change its triggers"
-msgstr "Chỉ ứng dụng sở hữu tác nhân này mới có thể thay đổi các trình kích hoạt của tác nhân đó"
+msgstr "Chỉ ứng dụng sở hữu mục tiêu mới có thể thay đổi các trình kích hoạt của nó."
 
 #. js-lingui-id: f2mc1F
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util.ts
 msgid "Only the application that owns this trigger can change it"
-msgstr ""
+msgstr "Chỉ ứng dụng sở hữu trình kích hoạt này mới có thể thay đổi nó"
 
 #. js-lingui-id: xCGjjr
 #: src/engine/permissions/metadata-permissions/utils/get-privatable-entity-privacy-validation-errors.util.ts
@@ -11688,7 +12022,7 @@ msgid "Only the workspace custom application can assign roles to applications"
 msgstr "Chỉ ứng dụng tùy chỉnh của không gian làm việc mới có thể gán vai trò cho các ứng dụng"
 
 #. js-lingui-id: MD1/gU
-#: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "Only the workspace member who created this workflow can delete it"
 msgstr "Chỉ thành viên không gian làm việc đã tạo quy trình làm việc này mới có thể xóa nó"
 
@@ -11710,6 +12044,12 @@ msgstr "Mở trò chuyện"
 msgctxt "commandMenuItem.shortLabel"
 msgid "Open chat"
 msgstr "Mở trò chuyện"
+
+#. js-lingui-id: jRlwBx
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Open inbox channels"
+msgstr "Mở các kênh hộp thư đến"
 
 #. js-lingui-id: +ee5JG
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -12247,6 +12587,12 @@ msgstr "Không tìm thấy Nhóm Bộ Lọc Chế Độ Xem gốc"
 msgid "parentId and folderId must match. folderId is deprecated, use parentId."
 msgstr "parentId và folderId phải khớp. folderId đã bị phản đối, hãy sử dụng parentId."
 
+#. js-lingui-id: FWIULs
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "Part of an inbox message"
+msgstr "Một phần của tin nhắn trong hộp thư"
+
 #. js-lingui-id: EBFc2s
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -12313,6 +12659,12 @@ msgstr "payload phải chứa thuộc tính \"path\" không rỗng"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "Payload must contain a path"
 msgstr "Payload phải chứa một đường dẫn"
+
+#. js-lingui-id: 5wIwTw
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Payment received"
+msgstr "Đã nhận thanh toán"
 
 #. js-lingui-id: cY5kNG
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -12969,12 +13321,6 @@ msgctxt "fieldMetadata.label"
 msgid "Read"
 msgstr "Đọc"
 
-#. js-lingui-id: FiHtmb
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Read and inbox state of a member in a chat thread"
-msgstr "Trạng thái đã đọc và hộp thư đến của một thành viên trong chuỗi trò chuyện"
-
 #. js-lingui-id: XReG0G
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -13003,6 +13349,12 @@ msgstr "Đọc tập tin"
 msgctxt "permissionFlag.label"
 msgid "Read Private Channel Info"
 msgstr "Đọc thông tin kênh riêng tư"
+
+#. js-lingui-id: 1R3SEv
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "Read status and inbox state for a member of a thread"
+msgstr "Trạng thái đã đọc và trạng thái hộp thư của một thành viên trong luồng hội thoại"
 
 #. js-lingui-id: GyDEXC
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -13069,11 +13421,29 @@ msgstr "Người nhận"
 msgid "Reconnect {handle} in Settings to send from it."
 msgstr "Kết nối lại {handle} trong Cài đặt để gửi email từ đó."
 
-#. js-lingui-id: Ba9XCy
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Record an agent chat thread is attached to"
-msgstr "Bản ghi mà luồng trò chuyện của tác nhân được đính kèm vào"
+#. js-lingui-id: 9f/eo3
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record created"
+msgstr "Bản ghi đã được tạo"
+
+#. js-lingui-id: dt1+tA
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record created or updated"
+msgstr "Bản ghi đã được tạo hoặc cập nhật"
+
+#. js-lingui-id: nslbXn
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record deleted"
+msgstr "Bản ghi đã bị xóa"
+
+#. js-lingui-id: dOzRAj
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record destroyed"
+msgstr "Bản ghi đã bị xóa vĩnh viễn"
 
 #. js-lingui-id: EESfI5
 #: src/engine/permissions/permissions.exception.ts
@@ -13096,6 +13466,12 @@ msgstr "Không tìm thấy bản ghi"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Record not found."
 msgstr "Không tìm thấy bản ghi."
+
+#. js-lingui-id: 4T/sGW
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record restored"
+msgstr "Bản ghi đã được khôi phục"
 
 #. js-lingui-id: 9ZMtCZ
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -13139,6 +13515,12 @@ msgstr "Bản ghi đích"
 msgctxt "fieldMetadata.description"
 msgid "Record the chat is attached to"
 msgstr "Bản ghi mà cuộc trò chuyện được đính kèm vào"
+
+#. js-lingui-id: ZYouix
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record updated"
+msgstr "Bản ghi đã được cập nhật"
 
 #. js-lingui-id: tsYhp1
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -13991,10 +14373,51 @@ msgstr "Không tìm thấy định tuyến."
 msgid "Route path already exists."
 msgstr "Đường dẫn định tuyến đã tồn tại."
 
+#. js-lingui-id: eNYNcl
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger forwardedRequestHeaders cannot include credential headers: {headerNames}"
+msgstr "forwardedRequestHeaders của trình kích hoạt tuyến không thể bao gồm các tiêu đề thông tin xác thực: {headerNames}"
+
+#. js-lingui-id: 0+zYLu
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger forwardedRequestHeaders must be an array of strings"
+msgstr "Trình kích hoạt tuyến: forwardedRequestHeaders phải là một mảng chuỗi"
+
+#. js-lingui-id: 27XgeR
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger httpMethods must list at least one of: {supportedHttpMethods}"
+msgstr "Trình kích hoạt tuyến: httpMethods phải liệt kê ít nhất một trong các phương thức sau: {supportedHttpMethods}"
+
+#. js-lingui-id: wq9KyC
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger isAuthRequired must be true or false"
+msgstr "Trình kích hoạt tuyến: isAuthRequired phải là true hoặc false"
+
+#. js-lingui-id: Ka+CKk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger path must be a route pattern starting with \"/\", such as \"/orders/:id\""
+msgstr "Trình kích hoạt tuyến: path phải là một mẫu tuyến bắt đầu bằng \"/\", chẳng hạn như \"/orders/:id\""
+
 #. js-lingui-id: k2dqAu
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
 msgid "Route triggers cannot forward credential headers"
 msgstr "Trình kích hoạt tuyến không thể chuyển tiếp các tiêu đề thông tin xác thực"
+
+#. js-lingui-id: 6MzpgH
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route triggers must say whether they require authentication"
+msgstr "Các trình kích hoạt tuyến phải cho biết liệu chúng có yêu cầu xác thực hay không"
+
+#. js-lingui-id: E6WBNx
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route triggers need a path starting with \"/\", such as \"/orders/:id\""
+msgstr "Các trình kích hoạt tuyến cần một path bắt đầu bằng \"/\", chẳng hạn như \"/orders/:id\""
+
+#. js-lingui-id: mfCnfO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route triggers need at least one supported HTTP method"
+msgstr "Các trình kích hoạt tuyến cần ít nhất một phương thức HTTP được hỗ trợ"
 
 #. js-lingui-id: dFzdKL
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -14103,11 +14526,29 @@ msgctxt "fieldMetadata.label"
 msgid "Rule"
 msgstr "Quy tắc"
 
+#. js-lingui-id: EYTIec
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Run agents"
+msgstr "Chạy tác nhân"
+
 #. js-lingui-id: BrGrSV
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Run code to analyze files and data"
 msgstr "Chạy mã để phân tích tệp và dữ liệu"
+
+#. js-lingui-id: bjJuUu
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Run functions"
+msgstr "Chạy hàm"
+
+#. js-lingui-id: 2xAyNL
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Run workflows"
+msgstr "Chạy quy trình làm việc"
 
 #. js-lingui-id: F1qT/F
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
@@ -14330,19 +14771,33 @@ msgctxt "permissionFlag.label"
 msgid "Security"
 msgstr "Bảo mật"
 
+#. js-lingui-id: Tp+sqi
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See agents"
+msgstr "Xem tác nhân"
+
 #. js-lingui-id: BCRQC8
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "See deleted {objectLabelPlural}"
 msgstr "Xem {objectLabelPlural} đã xóa"
 
+#. js-lingui-id: 1Rmhna
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See functions"
+msgstr "Xem hàm"
+
 #. js-lingui-id: VGVS7x
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "See Runs"
 msgstr "Xem lượt chạy"
 
 #. js-lingui-id: iWhqvt
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "See Runs"
@@ -14360,6 +14815,18 @@ msgctxt "commandMenuItem.label"
 msgid "See Versions History"
 msgstr "Xem lịch sử phiên bản"
 
+#. js-lingui-id: Mdf9Pq
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See views"
+msgstr "Xem các chế độ xem"
+
+#. js-lingui-id: BAwZN3
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See webhooks"
+msgstr "Xem Webhook"
+
 #. js-lingui-id: gIacCF
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -14371,6 +14838,12 @@ msgstr "Xem Quy trình làm việc"
 msgctxt "commandMenuItem.shortLabel"
 msgid "See Workflow"
 msgstr "Xem Quy trình làm việc"
+
+#. js-lingui-id: g/xrUE
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See workflows"
+msgstr "Xem các quy trình công việc"
 
 #. js-lingui-id: qWQwt8
 #: src/engine/metadata-modules/flat-webhook/utils/from-create-webhook-input-to-flat-webhook-to-create-or-throw.util.ts
@@ -14525,6 +14998,12 @@ msgstr "Tháng Chín"
 msgid "Server administrator access changed"
 msgstr "Quyền truy cập quản trị viên máy chủ đã được thay đổi"
 
+#. js-lingui-id: PiUsHl
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Server administrator access updated"
+msgstr "Quyền truy cập quản trị viên máy chủ đã được cập nhật"
+
 #. js-lingui-id: uK5uBy
 #: src/engine/core-modules/application/application-key-value/services/application-key-value.service.ts
 msgid "Server keys require the application publisher workspace to have the application installed."
@@ -14583,6 +15062,7 @@ msgid "Settings"
 msgstr "Cài đặt"
 
 #. js-lingui-id: vGWuPM
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Settings"
@@ -14660,6 +15140,7 @@ msgstr "Một số ứng dụng khai báo tuyến máy chủ này. Hãy dùng UR
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "Chia sẻ"
@@ -14688,6 +15169,12 @@ msgstr "Tỷ lệ người nhận đã được gửi thành công mở email, k
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "Chia sẻ với không gian làm việc"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr "Chia sẻ quy trình công việc"
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -14743,6 +15230,12 @@ msgstr "Đăng nhập để xuất bản ghi."
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "Sign up is disabled."
 msgstr "Đăng ký bị vô hiệu hoá."
+
+#. js-lingui-id: px9m6M
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Sign-in and sessions"
+msgstr "Đăng nhập và phiên"
 
 #. js-lingui-id: 4AomZC
 #: src/engine/core-modules/auth/auth.exception.ts
@@ -14855,6 +15348,18 @@ msgstr "Một số quyền hạn bạn đã chọn không hợp lệ. Vui lòng 
 #: src/engine/permissions/role-assignment/role-assignment-write.service.ts
 msgid "Some workspace memberships could not be found. They may no longer have access to this workspace."
 msgstr "Không thể tìm thấy một số tư cách thành viên không gian làm việc. Có thể họ không còn quyền truy cập vào không gian làm việc này nữa."
+
+#. js-lingui-id: VY/Z2v
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "Someone created their account"
+msgstr "Ai đó đã tạo tài khoản của họ"
+
+#. js-lingui-id: SV3mMe
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "Someone requested, started or ended the impersonation of a member"
+msgstr "Ai đó đã yêu cầu, bắt đầu hoặc kết thúc việc mạo danh một thành viên"
 
 #. js-lingui-id: eAMUPx
 #: src/engine/core-modules/onboarding/onboarding.exception.ts
@@ -15305,6 +15810,11 @@ msgstr "Tóm tắt"
 msgid "Sunday"
 msgstr "Chủ Nhật"
 
+#. js-lingui-id: 1ext81
+#: src/engine/core-modules/impersonation/constants/impersonation-denial-by-reason.constant.ts
+msgid "Suspended members cannot impersonate or be impersonated."
+msgstr "Thành viên bị đình chỉ không thể mạo danh hoặc bị mạo danh."
+
 #. js-lingui-id: uHrdjd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -15713,6 +16223,11 @@ msgstr "Khóa chế độ xem {reservedViewKey} được dành riêng cho chế 
 msgid "The {reservedViewKey} view key is reserved for the engine-owned default view; remove the key from the view definition"
 msgstr "Khóa chế độ xem {reservedViewKey} được dành riêng cho chế độ xem mặc định do engine sở hữu; hãy xóa khóa khỏi định nghĩa chế độ xem"
 
+#. js-lingui-id: AAHKSO
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The account of the trigger is not valid. Choose the account again."
+msgstr "Tài khoản của trình kích hoạt không hợp lệ. Hãy chọn lại tài khoản."
+
 #. js-lingui-id: xAbdAA
 #: src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service.ts
 msgid "The agent this step should run was not found."
@@ -15728,6 +16243,12 @@ msgstr "Không thể tìm thấy tác nhân bạn đang tìm kiếm. Nó có th�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-option-validator.service.ts
 msgid "The API value of option \"{optionLabel}\" comes with the field and cannot be changed."
 msgstr "Giá trị API của tùy chọn \"{optionLabel}\" đi kèm với trường và không thể thay đổi."
+
+#. js-lingui-id: 1sqLDT
+#: src/engine/permissions/permissions.exception.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-requested-permission-removed-error.util.ts
+msgid "The app asks for this permission, so it can't be turned off."
+msgstr "Ứng dụng yêu cầu quyền này nên không thể tắt quyền này."
 
 #. js-lingui-id: Z4AMcp
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
@@ -15766,6 +16287,11 @@ msgstr "Các phụ thuộc ở môi trường production của ứng dụng quá
 #: src/engine/core-modules/application/application-install/application-iframe-media-permission.service.ts
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "Các quyền mà ứng dụng yêu cầu đã thay đổi. Hãy xem lại trước khi phê duyệt."
+
+#. js-lingui-id: aznqMs
+#: src/engine/core-modules/application/application.exception.ts
+msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
+msgstr "Các ứng dụng được cài đặt trong không gian làm việc này không khớp với những ứng dụng được khai báo trong mã. Hãy tải phiên bản mới nhất, cài đặt các ứng dụng còn thiếu hoặc xóa tệp của những ứng dụng bạn không còn sử dụng."
 
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
@@ -15831,33 +16357,18 @@ msgstr "Không thể xác minh các phần phụ thuộc của thành phần. H�
 #. js-lingui-id: gJqJMf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "The condition of a database event trigger is not a valid expression tree"
-msgstr ""
-
-#. js-lingui-id: Ebgiv3
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "The condition of a database event trigger must be text"
-msgstr "Điều kiện của trình kích hoạt sự kiện cơ sở dữ liệu phải là văn bản"
+msgstr "Điều kiện của trình kích hoạt sự kiện cơ sở dữ liệu không phải là cây biểu thức hợp lệ"
 
 #. js-lingui-id: 5MyW6T
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "The condition of a trigger is invalid"
-msgstr ""
-
-#. js-lingui-id: kxzWhP
-#: src/engine/metadata-modules/ai/ai-agent-trigger/utils/add-agent-trigger-condition-trees-or-throw.util.ts
-msgid "The condition of an agent trigger is invalid"
-msgstr "Điều kiện của trình kích hoạt tác tử không hợp lệ"
+msgstr "Điều kiện của trình kích hoạt không hợp lệ"
 
 #. js-lingui-id: Tq73Q8
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "The condition of an app event trigger is not a valid expression tree"
-msgstr ""
-
-#. js-lingui-id: 2l+SMV
-#: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
-msgid "The condition of the database event trigger is invalid"
-msgstr "Điều kiện của trình kích hoạt sự kiện cơ sở dữ liệu không hợp lệ"
+msgstr "Điều kiện của trình kích hoạt sự kiện ứng dụng không phải là cây biểu thức hợp lệ"
 
 #. js-lingui-id: odbiqA
 #. placeholder {0}: connectedAccount.provider
@@ -15935,6 +16446,18 @@ msgstr "Người tạo bản ghi"
 msgid "The current record cannot be selected on page layout filters."
 msgstr "Không thể chọn bản ghi hiện tại trên bộ lọc bố cục trang."
 
+#. js-lingui-id: F9xFgx
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "The custom domain of the workspace became active"
+msgstr "Tên miền tùy chỉnh của không gian làm việc đã được kích hoạt"
+
+#. js-lingui-id: v4rA+q
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "The custom domain of the workspace stopped being active"
+msgstr "Tên miền tùy chỉnh của không gian làm việc đã ngừng hoạt động"
+
 #. js-lingui-id: Jx3FUl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -15961,6 +16484,11 @@ msgstr "Không thể xóa vai trò mặc định."
 #: src/engine/metadata-modules/role/role.service.ts
 msgid "The default role for this workspace could not be found. Please contact support for assistance."
 msgstr "Không thể tìm thấy vai trò mặc định cho không gian làm việc này. Vui lòng liên hệ bộ phận hỗ trợ để được trợ giúp."
+
+#. js-lingui-id: iERw4Z
+#: src/engine/metadata-modules/flat-field-metadata/utils/normalize-icon-default-value-or-throw.util.ts
+msgid "The default value of an icon field must set an icon or an emoji."
+msgstr "Giá trị mặc định của trường biểu tượng phải đặt một biểu tượng hoặc một emoji."
 
 #. js-lingui-id: mkzyoh
 #: src/engine/core-modules/enterprise/enterprise.exception.ts
@@ -16015,10 +16543,10 @@ msgstr "Lượt xuất thiếu dữ liệu và không thể hoàn tất."
 msgid "The export query cannot use fragments or directives."
 msgstr "Truy vấn xuất không thể sử dụng các fragment hoặc directive."
 
-#. js-lingui-id: /7mI9/
+#. js-lingui-id: /sNvaY
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
-msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
-msgstr "Truy vấn xuất phải là một truy vấn findMany duy nhất, chẳng hạn như { companies { edges { node { name } } } }."
+msgid "The export query must be a single findMany query, such as {EXAMPLE_EXPORT_QUERY}."
+msgstr "Truy vấn xuất phải là một truy vấn findMany duy nhất, chẳng hạn như {EXAMPLE_EXPORT_QUERY}."
 
 #. js-lingui-id: iyjId3
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
@@ -16139,6 +16667,11 @@ msgstr "Không tìm thấy thành phần giao diện mà mục menu cài đặt 
 msgid "The front component used by this timeline activity type is not available"
 msgstr "Thành phần giao diện được sử dụng bởi loại hoạt động dòng thời gian này không khả dụng."
 
+#. js-lingui-id: ILvC0y
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The groups of the trigger filter are not valid. Rebuild the filter."
+msgstr "Các nhóm của bộ lọc trình kích hoạt không hợp lệ. Hãy tạo lại bộ lọc."
+
 #. js-lingui-id: 840b8q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "The happensAt field used by this timeline activity type is not available"
@@ -16226,7 +16759,12 @@ msgstr "Không tìm thấy hàm logic cần chạy khi ngắt kết nối."
 #. js-lingui-id: T+K6C4
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "The logic function, agent or workflow of a trigger was not found"
-msgstr ""
+msgstr "Không tìm thấy hàm logic, tác nhân hoặc quy trình làm việc của trình kích hoạt"
+
+#. js-lingui-id: NdbDwi
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "The logic function, agent or workflow of the trigger was not found."
+msgstr "Không tìm thấy hàm logic, tác nhân hoặc workflow của trình kích hoạt."
 
 #. js-lingui-id: CzflYl
 #: src/engine/api/mcp/exceptions/mcp.exception.ts
@@ -16502,6 +17040,11 @@ msgstr "Cùng một cột không thể xuất hiện hai lần trong một chỉ
 msgid "The saved component differs from this draft."
 msgstr "Thành phần đã lưu khác với bản nháp này."
 
+#. js-lingui-id: XQg5eZ
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The schedule of the trigger is not valid."
+msgstr "Lịch biểu của trình kích hoạt không hợp lệ."
+
 #. js-lingui-id: i+FcdU
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -16582,10 +17125,45 @@ msgstr "Việc ghi đè loại hoạt động dòng thời gian không tương t
 msgid "The trigger fields used by this timeline activity type are not available"
 msgstr "Các trường kích hoạt được sử dụng bởi loại hoạt động dòng thời gian này không khả dụng."
 
+#. js-lingui-id: kyKsHh
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter cannot be read. Rebuild the filter."
+msgstr "Không thể đọc bộ lọc trình kích hoạt. Hãy tạo lại bộ lọc."
+
+#. js-lingui-id: E5rie/
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter cannot read \"{fieldPath}\". Select another field or remove the condition."
+msgstr "Bộ lọc trình kích hoạt không thể đọc \"{fieldPath}\". Hãy chọn trường khác hoặc xóa điều kiện."
+
+#. js-lingui-id: owdzPx
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter compares \"{fieldPath}\" in a way its type does not support. Change the condition or remove it."
+msgstr "Bộ lọc trình kích hoạt so sánh \"{fieldPath}\" theo cách mà kiểu dữ liệu của trường không hỗ trợ. Hãy thay đổi hoặc xóa điều kiện."
+
+#. js-lingui-id: Z9zoR5
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter compares \"{fieldPath}\" with a value it cannot use. Change the value or remove the condition."
+msgstr "Bộ lọc trình kích hoạt so sánh \"{fieldPath}\" với một giá trị mà trường không thể sử dụng. Hãy thay đổi giá trị hoặc xóa điều kiện."
+
+#. js-lingui-id: FIqKum
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter uses the field \"{fieldPath}\", which does not exist or is deactivated. Select another field or remove the condition."
+msgstr "Bộ lọc trình kích hoạt sử dụng trường \"{fieldPath}\", trường này không tồn tại hoặc đã bị vô hiệu hóa. Hãy chọn trường khác hoặc xóa điều kiện."
+
+#. js-lingui-id: u5frNj
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger refers to an object, a field or an event that does not exist. Set up the trigger again."
+msgstr "Trình kích hoạt tham chiếu đến một đối tượng, trường hoặc sự kiện không tồn tại. Hãy thiết lập lại trình kích hoạt."
+
 #. js-lingui-id: 0ZOyaF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 msgid "The Twenty standard application cannot have a role application entry"
 msgstr "Ứng dụng tiêu chuẩn Twenty không thể có mục nhập ứng dụng vai trò"
+
+#. js-lingui-id: Yg4wFA
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "The type and target of a trigger cannot change"
+msgstr "Không thể thay đổi loại và đích của một trình kích hoạt"
 
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -16751,6 +17329,11 @@ msgstr "Các bản ghi này chứa dữ liệu trong các trường mà vai trò
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "These two relation fields do not point to the same object"
 msgstr "Hai trường quan hệ này không trỏ đến cùng một đối tượng"
+
+#. js-lingui-id: Qy7+Ia
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
+msgid "This access level is not available."
+msgstr "Cấp độ truy cập này không khả dụng."
 
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -16996,11 +17579,6 @@ msgstr "Cuộc trò chuyện này không nằm trong một kênh."
 msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
 msgstr "Yêu cầu này phải được hoàn tất trong trình duyệt đã đăng nhập với tư cách người dùng đã bắt đầu yêu cầu đó. Vui lòng bắt đầu lại."
 
-#. js-lingui-id: TjTe43
-#: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
-msgid "This code belongs to a published workflow version. Edit it from a draft."
-msgstr "Mã này thuộc về một phiên bản quy trình làm việc đã được phát hành. Hãy chỉnh sửa từ bản nháp."
-
 #. js-lingui-id: t/Gj4r
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target-not-overridden.util.ts
 msgid "This column comes from an application, so the related record field it shows cannot be changed"
@@ -17120,6 +17698,11 @@ msgstr "Điểm cuối này đã được chuyển. Hãy gọi nó tại {public
 #: src/engine/core-modules/logic-function/logic-function-trigger/triggers/route/exceptions/route-trigger.exception.ts
 msgid "This endpoint is no longer available on /s/. Use the dedicated public domain URL instead."
 msgstr "Điểm cuối này không còn khả dụng trên /s/. Thay vào đó, hãy sử dụng URL tên miền công khai chuyên dụng."
+
+#. js-lingui-id: taSO4k
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "This event cannot start a trigger"
+msgstr "Sự kiện này không thể khởi động trình kích hoạt"
 
 #. js-lingui-id: jBNDRQ
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -17328,6 +17911,11 @@ msgstr "Không thể xóa thành viên này: không còn quản trị viên nào
 msgid "This member hasn't set up two-factor authentication, so there is nothing to recover."
 msgstr "Thành viên này chưa thiết lập xác thực hai yếu tố, vì vậy không có gì để khôi phục."
 
+#. js-lingui-id: dk//KJ
+#: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
+msgid "This member is suspended. Reactivate them instead of sending an invitation."
+msgstr "Thành viên này đang bị đình chỉ. Hãy kích hoạt lại họ thay vì gửi lời mời."
+
 #. js-lingui-id: NW6Nmf
 #: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
 msgid "This message channel cannot send messages."
@@ -17523,6 +18111,11 @@ msgstr "Yêu cầu này không còn chờ câu trả lời."
 msgid "This request is still getting ready. Try again in a moment."
 msgstr "Yêu cầu này vẫn đang được chuẩn bị. Hãy thử lại sau ít phút."
 
+#. js-lingui-id: SUUWf5
+#: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
+msgid "This request was already handled."
+msgstr "Yêu cầu này đã được xử lý."
+
 #. js-lingui-id: T6c4z3
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "This role already has access to the channel"
@@ -17583,6 +18176,11 @@ msgstr "Thành phần đã lưu này đã bị xóa. Hãy tạo một bản nhá
 #: src/engine/core-modules/application/application-key-value/services/application-key-value.service.ts
 msgid "This server key is already claimed by another workspace."
 msgstr "Khóa máy chủ này đã được một không gian làm việc khác đăng ký."
+
+#. js-lingui-id: 3FXaP8
+#: src/engine/core-modules/workspace/services/workspace.service.ts
+msgid "This setting is not available until the upgrade has completed."
+msgstr "Cài đặt này chưa khả dụng cho đến khi quá trình nâng cấp hoàn tất."
 
 #. js-lingui-id: Dd6gl+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-settings-menu-item-validator.service.ts
@@ -17719,6 +18317,11 @@ msgstr "Mã định danh quy trình làm việc này khớp với nhiều quy tr
 msgid "This workflow is managed by an application and is read-only"
 msgstr "Quy trình làm việc này được quản lý bởi một ứng dụng và chỉ có thể đọc"
 
+#. js-lingui-id: Mzz8Eq
+#: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
+msgid "This workflow runs as {name}. You can't publish as {name}."
+msgstr "Quy trình làm việc này chạy với tư cách là {name}. Bạn không thể xuất bản với tư cách là {name}."
+
 #. js-lingui-id: ZyyOUp
 #: src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception.ts
 msgid "This workflow step is not allowed with the permissions of the workflow."
@@ -17733,6 +18336,11 @@ msgstr "Phiên bản quy trình làm việc này đã tồn tại"
 #: src/engine/core-modules/workflow/exceptions/core-workflow-metadata.exception.ts
 msgid "This workflow version already exists."
 msgstr "Phiên bản quy trình làm việc này đã tồn tại."
+
+#. js-lingui-id: bYSFw+
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "This workflow version belongs to another application than its workflow."
+msgstr "Phiên bản workflow này thuộc về một ứng dụng khác với workflow của nó."
 
 #. js-lingui-id: xnwLD7
 #: src/modules/workflow/workflow-builder/workflow-validation/exceptions/workflow-version-validation.exception.ts
@@ -18266,44 +18874,44 @@ msgstr "Chuyển đổi thất bại."
 #. js-lingui-id: nqyghY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger already exists"
-msgstr ""
+msgstr "Trình kích hoạt đã tồn tại"
 
 #. js-lingui-id: rJe163
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Trigger already exists."
-msgstr ""
+msgstr "Trình kích hoạt đã tồn tại."
 
 #. js-lingui-id: MeOoFb
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "Trigger conversation scope must be \"RUN\" or \"TRIGGER\""
-msgstr ""
+msgstr "Phạm vi cuộc hội thoại của trình kích hoạt phải là \"RUN\" hoặc \"TRIGGER\""
 
 #. js-lingui-id: twkbso
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "Trigger instructions cannot exceed {maxLength} characters"
-msgstr ""
+msgstr "Hướng dẫn của trình kích hoạt không được vượt quá {maxLength} ký tự"
 
 #. js-lingui-id: cxxnii
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "Trigger instructions must be text"
-msgstr ""
+msgstr "Hướng dẫn của trình kích hoạt phải là văn bản"
 
 #. js-lingui-id: K/yZCI
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "Trigger instructions must be text or null"
-msgstr ""
+msgstr "Hướng dẫn của trình kích hoạt phải là văn bản hoặc null"
 
 #. js-lingui-id: cdbFVr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger isActive must be true or false"
-msgstr ""
+msgstr "isActive của trình kích hoạt phải là true hoặc false"
 
-#. js-lingui-id: XLfk9G
+#. js-lingui-id: kIVKja
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
-msgid "Trigger must have exactly one of: logicFunctionUniversalIdentifier, agentUniversalIdentifier, or workflowUniversalIdentifier"
-msgstr ""
+msgid "Trigger must have exactly one of: logicFunctionUniversalIdentifier, agentUniversalIdentifier, workflowUniversalIdentifier, or inboxThreadId"
+msgstr "Trình kích hoạt phải có chính xác một trong các mục sau: logicFunctionUniversalIdentifier, agentUniversalIdentifier, workflowUniversalIdentifier hoặc inboxThreadId"
 
 #. js-lingui-id: 0PDeMY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
@@ -18322,22 +18930,22 @@ msgstr "Không tìm thấy trình kích hoạt."
 #. js-lingui-id: bFlZK6
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger settings must be an object"
-msgstr ""
+msgstr "Cài đặt trình kích hoạt phải là một đối tượng"
 
 #. js-lingui-id: Ibmr2j
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger target not found"
-msgstr ""
+msgstr "Không tìm thấy mục tiêu của trình kích hoạt"
 
 #. js-lingui-id: Zy+//w
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger type must be one of: {supportedTypes}"
-msgstr ""
+msgstr "Loại trình kích hoạt phải là một trong các giá trị sau: {supportedTypes}"
 
 #. js-lingui-id: 8eUlo9
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger with this universal identifier already exists"
-msgstr ""
+msgstr "Trình kích hoạt với định danh phổ quát này đã tồn tại"
 
 #. js-lingui-id: iZ+j0D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-search-field-metadata-validator.service.ts
@@ -18435,6 +19043,11 @@ msgstr "Loại"
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
 msgid "Unable to access AI history. Please try again."
 msgstr "Không thể truy cập lịch sử AI. Vui lòng thử lại."
+
+#. js-lingui-id: vTTIK4
+#: src/database/commands/oauth-application-cleanup/oauth-application-cleanup.exception.ts
+msgid "Unable to clean up OAuth applications."
+msgstr "Không thể dọn dẹp các ứng dụng OAuth."
 
 #. js-lingui-id: SpmRxi
 #: src/engine/core-modules/application/application.exception.ts
@@ -19624,25 +20237,19 @@ msgstr "đã bị hủy liên kết bởi"
 #. js-lingui-id: s4VuYm
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched field \"{watchedField}\" is not on the trigger's object"
-msgstr ""
+msgstr "Trường được theo dõi \"{watchedField}\" không thuộc đối tượng của trình kích hoạt"
 
 #. js-lingui-id: Q7orFb
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields of a database event trigger must be a list of fields"
-msgstr ""
-
-#. js-lingui-id: aIwQPa
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Watched fields of a database event trigger must be field names"
-msgstr "Các trường được theo dõi của trình kích hoạt sự kiện cơ sở dữ liệu phải là tên trường"
+msgstr "Các trường được theo dõi của trình kích hoạt sự kiện cơ sở dữ liệu phải là một danh sách trường"
 
 #. js-lingui-id: gV5AWD
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields of a trigger must be a list of fields"
-msgstr ""
+msgstr "Các trường được theo dõi của trình kích hoạt phải là một danh sách trường"
 
 #. js-lingui-id: 0ngZ7S
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields only apply to \"updated\" and \"upserted\" database event triggers"
 msgstr "Các trường được theo dõi chỉ áp dụng cho trình kích hoạt sự kiện cơ sở dữ liệu \"updated\" và \"upserted\""
@@ -19650,7 +20257,7 @@ msgstr "Các trường được theo dõi chỉ áp dụng cho trình kích ho�
 #. js-lingui-id: 6XiiqY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields only apply to triggers on updated or upserted records"
-msgstr ""
+msgstr "Các trường được theo dõi chỉ áp dụng cho các trình kích hoạt trên các bản ghi được cập nhật hoặc upsert"
 
 #. js-lingui-id: xvV2NJ
 #: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
@@ -19763,6 +20370,12 @@ msgstr "Chúng tôi sẽ xác nhận thời gian qua email."
 msgid "We're {companyName}, a company in {industry}. Look at the data I imported and suggest the objects, fields and views we need to run our business. Ask me before creating anything."
 msgstr "Chúng tôi là {companyName}, một công ty trong ngành {industry}. Hãy xem dữ liệu tôi đã nhập và đề xuất các đối tượng, trường và chế độ xem chúng tôi cần để điều hành doanh nghiệp. Hãy hỏi tôi trước khi tạo bất cứ thứ gì."
 
+#. js-lingui-id: yseoww
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Webhook delivered"
+msgstr "Webhook đã được gửi"
+
 #. js-lingui-id: mnANRQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-webhook-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-webhook-validator.service.ts
@@ -19775,6 +20388,18 @@ msgstr "Không tìm thấy webhook"
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
 msgid "Webhook not found."
 msgstr "Không tìm thấy webhook."
+
+#. js-lingui-id: W89v4A
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Webhooks"
+msgstr "Webhooks"
+
+#. js-lingui-id: HejG7E
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Webhooks"
+msgstr "Webhooks"
 
 #. js-lingui-id: VAcXNz
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -19948,6 +20573,11 @@ msgctxt "fieldMetadata.description"
 msgid "Who receives the access"
 msgstr "Ai nhận quyền truy cập"
 
+#. js-lingui-id: R/Az/P
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+msgid "Who this workflow runs as changed, please reload and retry"
+msgstr "Người chạy Workflow này đã thay đổi, vui lòng tải lại và thử lại"
+
 #. js-lingui-id: /paixI
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -20094,9 +20724,9 @@ msgid "Workflow linked to the run."
 msgstr "Quy trình làm việc đã được liên kết với lần chạy."
 
 #. js-lingui-id: dNmZ33
-#: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 #: src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service.ts
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-found-exception.util.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
@@ -20190,6 +20820,12 @@ msgstr "Trạng thái lần chạy quy trình"
 msgctxt "objectMetadata.labelPlural"
 msgid "Workflow Runs"
 msgstr "Các lần chạy quy trình"
+
+#. js-lingui-id: vPwRXk
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Workflow Settings"
+msgstr "Cài đặt Quy trình"
 
 #. js-lingui-id: dD9Vpa
 #: src/modules/workflow/common/exceptions/workflow-version-step.exception.ts
@@ -20714,6 +21350,11 @@ msgstr "Bạn có thể rời khỏi không gian làm việc từ phần cài đ
 msgid "You can merge up to {MUTATION_MAX_MERGE_RECORDS} records at once."
 msgstr "Bạn có thể hợp nhất tối đa {MUTATION_MAX_MERGE_RECORDS} bản ghi cùng lúc."
 
+#. js-lingui-id: WTQYBP
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "You can only assign up to {QUERY_MAX_RECORDS} chats at once."
+msgstr "Bạn chỉ có thể chỉ định tối đa {QUERY_MAX_RECORDS} cuộc trò chuyện cùng lúc."
+
 #. js-lingui-id: 5r5YRW
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
 msgid "You can only update one record with files field at once."
@@ -20735,15 +21376,31 @@ msgstr "Bạn không thể tạo mã khôi phục cho thành viên này."
 msgid "You can't generate a recovery code for yourself. Reset two-factor authentication from your profile instead."
 msgstr "Bạn không thể tạo mã khôi phục cho chính mình. Thay vào đó, hãy đặt lại xác thực hai yếu tố từ hồ sơ của bạn."
 
+#. js-lingui-id: aqEXEH
+#: src/modules/workflow/workflow-trigger/exceptions/workflow-trigger.exception.ts
+msgid "You can't publish a workflow that runs as someone else."
+msgstr "Bạn không thể xuất bản một quy trình làm việc chạy với tư cách là người khác."
+
 #. js-lingui-id: 1SQnFB
 #: src/engine/permissions/role-assignment/role-assignment-write.service.ts
 msgid "You cannot change your own role. Please ask another administrator to update your role."
 msgstr "Bạn không thể thay đổi vai trò của chính mình. Vui lòng yêu cầu quản trị viên khác cập nhật vai trò của bạn."
 
+#. js-lingui-id: 7ETzuC
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot create this workflow"
+msgstr "Bạn không thể tạo quy trình làm việc này"
+
 #. js-lingui-id: xqrB9X
 #: src/engine/permissions/permissions.exception.ts
 msgid "You cannot delete a role you are assigned to. Ask another administrator to delete it."
 msgstr "Bạn không thể xóa một vai trò mà bạn đang được gán. Hãy yêu cầu một quản trị viên khác xóa nó."
+
+#. js-lingui-id: oS1gzN
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot edit this workflow"
+msgstr "Bạn không thể chỉnh sửa quy trình làm việc này"
 
 #. js-lingui-id: y5haJ4
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
@@ -20766,6 +21423,11 @@ msgstr "Bạn không thể gỡ bỏ vai trò quản trị viên cuối cùng. V
 #: src/engine/core-modules/admin-panel/services/admin-panel-server-admin.service.ts
 msgid "You cannot revoke admin panel access from the last server administrator."
 msgstr "Bạn không thể thu hồi quyền truy cập bảng quản trị từ quản trị viên máy chủ cuối cùng."
+
+#. js-lingui-id: wwpjaW
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot run this workflow"
+msgstr "Bạn không thể chạy quy trình làm việc này"
 
 #. js-lingui-id: YAKRJR
 #: src/modules/workflow/workflow-builder/workflow-version-step/workflow-version-step-operations.workspace-service.ts
@@ -20934,6 +21596,11 @@ msgstr "Bạn đã đạt đến số lần làm mới giấy phép tối đa đ
 msgid "You have reached the maximum number of server transfers allowed in the last 30 days for this Organization key. Please try again later."
 msgstr "Bạn đã đạt đến số lần chuyển máy chủ tối đa được phép trong 30 ngày qua cho khóa Tổ chức này. Vui lòng thử lại sau."
 
+#. js-lingui-id: 1y2jzl
+#: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
+msgid "You have too many pending requests. Ask an admin to review them first."
+msgstr "Bạn có quá nhiều yêu cầu đang chờ xử lý. Hãy yêu cầu quản trị viên xem xét chúng trước."
+
 #. js-lingui-id: GFlHFf
 #: src/modules/blocklist/utils/build-blocklist-mutation-context-or-throw.util.ts
 msgid "You must be authenticated to manage the blocklist."
@@ -20946,6 +21613,16 @@ msgstr "Bạn phải được xác thực để quản lý danh sách chặn."
 #: src/engine/guards/utils/get-request-or-throw-when-unauthenticated.util.ts
 msgid "You must be authenticated to perform this action."
 msgstr "'Bạn phải được xác thực để thực hiện hành động này.'"
+
+#. js-lingui-id: 6FK6on
+#: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+msgid "You need the Applications permission to change what an app can access."
+msgstr "Bạn cần quyền Ứng dụng để thay đổi những gì một ứng dụng có thể truy cập."
+
+#. js-lingui-id: 3LlswU
+#: src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util.ts
+msgid "Your access to this workspace is suspended. Contact a workspace admin."
+msgstr "Quyền truy cập của bạn vào không gian làm việc này đã bị đình chỉ. Hãy liên hệ với quản trị viên không gian làm việc."
 
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts
@@ -21021,6 +21698,11 @@ msgstr "Các bản ghi của bạn đã được nhập và sắp xếp theo cá
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "Your role cannot delete some of these records, so they cannot be merged."
 msgstr "Vai trò của bạn không thể xóa một số bản ghi này nên không thể hợp nhất chúng."
+
+#. js-lingui-id: wVLv07
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
+msgstr "Vai trò của bạn không cho phép truy cập vào {applicationName}. Hãy yêu cầu quản trị viên cho phép."
 
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name

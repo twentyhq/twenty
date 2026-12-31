@@ -16,6 +16,7 @@ type SettingsRolePermissionsSettingsTableHeaderProps = {
   settingsPermissionsConfig: SettingsRolePermissionsSettingPermission[];
   isEditable: boolean;
   hasAllAccess: boolean;
+  requiredUniversalIdentifiers?: string[];
 };
 
 export const SettingsRolePermissionsSettingsTableHeader = ({
@@ -23,6 +24,7 @@ export const SettingsRolePermissionsSettingsTableHeader = ({
   settingsPermissionsConfig,
   isEditable,
   hasAllAccess,
+  requiredUniversalIdentifiers = [],
 }: SettingsRolePermissionsSettingsTableHeaderProps) => {
   const { t } = useLingui();
   const settingsDraftRole = useAtomFamilyStateValue(
@@ -66,7 +68,7 @@ export const SettingsRolePermissionsSettingsTableHeader = ({
                 role: currentSettingsDraftRole,
                 changeableUniversalIdentifiers: permissionUniversalIdentifiers,
                 grantedUniversalIdentifiers: allSettingsPermissionsEnabled
-                  ? []
+                  ? requiredUniversalIdentifiers
                   : permissionUniversalIdentifiers,
               }),
             )

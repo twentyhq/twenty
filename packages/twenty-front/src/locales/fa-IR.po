@@ -300,6 +300,12 @@ msgstr "{0, plural, one {# مورد دیگر} other {# مورد دیگر}}"
 msgid "{0, plural, one {# record-level permission} other {# record-level permissions}}"
 msgstr "{0, plural, one {# مجوز در سطح رکورد} other {# مجوز در سطح رکورد}}"
 
+#. js-lingui-id: Cwe7mf
+#. placeholder {0}: installRequests.length
+#: src/pages/settings/applications/SettingsApplications.tsx
+msgid "{0, plural, one {# request} other {# requests}}"
+msgstr "{0, plural, one {# درخواست} other {# درخواست}}"
+
 #. js-lingui-id: zHa4lw
 #. placeholder {0}: parts.length
 #: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
@@ -717,6 +723,11 @@ msgstr "{applicationName} دیگر نمی‌تواند به حساب {memberName
 msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName} دیگر نمی‌تواند به حساب شما دسترسی داشته باشد"
 
+#. js-lingui-id: Xy5tH4
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "{applicationName} connects to this workspace on behalf of members"
+msgstr "{applicationName} از طرف اعضا به این فضای کاری متصل می‌شود"
+
 #. js-lingui-id: kTY4Gc
 #: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
 msgid "{applicationName} trigger"
@@ -737,6 +748,11 @@ msgstr "{applicationsCount} برنامه پولی"
 msgid "{applicationsCount} paid apps"
 msgstr "{applicationsCount} برنامه پولی"
 
+#. js-lingui-id: PYLkQz
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
+msgid "{appName} installed"
+msgstr "{appName} نصب شد"
+
 #. js-lingui-id: ST9xGf
 #: src/pages/settings/accounts/SettingsApplicationPreferencesDetail.tsx
 #: src/pages/settings/accounts/SettingsBuiltInAccountApp.tsx
@@ -752,6 +768,11 @@ msgstr "{appName} مایل است:"
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "{assistantDisplayName} can join in"
 msgstr "{assistantDisplayName} می‌تواند بپیوندد"
+
+#. js-lingui-id: 4NMdHq
+#: src/modules/inbox/components/InboxThreadAssistantTypingIndicator.tsx
+msgid "{assistantDisplayName} is typing"
+msgstr "{assistantDisplayName} در حال تایپ است"
 
 #. js-lingui-id: wXviUj
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobStateBadge.tsx
@@ -824,6 +845,11 @@ msgstr "{count, plural, one {{formattedCount} تغییر} other {{formattedCount
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "{count, plural, one {{formattedCount} page view} other {{formattedCount} page views}}"
 msgstr "{count, plural, one {{formattedCount} بازدید صفحه} other {{formattedCount} بازدید صفحه}}"
+
+#. js-lingui-id: TR+MX+
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "{count, plural, one {{formattedCount} run} other {{formattedCount} runs}}"
+msgstr "{count, plural, one {{formattedCount} اجرا} other {{formattedCount} اجرا}}"
 
 #. js-lingui-id: JBM5me
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -960,7 +986,7 @@ msgid "{deletedCount, plural, one {Successfully deleted {deletedCount} job} othe
 msgstr "{deletedCount, plural, one {حذف موفقیت‌آمیز {deletedCount} وظیفه} other {حذف موفقیت‌آمیز {deletedCount} وظیفه}}"
 
 #. js-lingui-id: ANUXpJ
-#: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
+#: src/modules/triggers/hooks/useGetTriggerDescription.ts
 msgid "{details} · Paused"
 msgstr "{details} · متوقف‌شده‌است"
 
@@ -1545,6 +1571,11 @@ msgstr "{ruleOperationsLabel} هنگامی که {ruleLabel}"
 msgid "{runCount, plural, one {# turn} other {# turns}}"
 msgstr "{runCount, plural, one {# نوبت} other {# نوبت}}"
 
+#. js-lingui-id: vKM1XC
+#: src/modules/ai-chat/follow-ups/hooks/useGetAiChatFollowUpSchedule.ts
+msgid "{schedule} · Until {expirationDay}"
+msgstr "{schedule} · تا {expirationDay}"
+
 #. js-lingui-id: 1dBEjB
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 msgid "{scheduledPlanLabel} (new)"
@@ -1639,6 +1670,11 @@ msgstr "{shortName} آنلاین است"
 #: src/modules/file/utils/formatFileSize.ts
 msgid "{size} B"
 msgstr "{size} بایت"
+
+#. js-lingui-id: yZ9aUN
+#: src/modules/side-panel/pages/assign-ai-chat/components/AssignInboxThreadsTargetedInContextStore.tsx
+msgid "{skippedInboxThreadCount, plural, one {# chat could not be assigned} other {# chats could not be assigned}}"
+msgstr "{skippedInboxThreadCount, plural, one {# گفت‌وگو قابل تخصیص نبود} other {# گفت‌وگو قابل تخصیص نبودند}}"
 
 #. js-lingui-id: LGYbkR
 #: src/modules/object-record/object-filter-dropdown/utils/getActorSourceFilterDisplayValue.ts
@@ -1958,7 +1994,7 @@ msgid "0"
 msgstr "0"
 
 #. js-lingui-id: F5VNGT
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "0 */1 * * *"
 msgstr "0 */1 * * *"
 
@@ -2214,7 +2250,7 @@ msgid "A recorder will join when the meeting starts."
 msgstr "با شروع جلسه، یک ضبط‌کننده ملحق خواهد شد."
 
 #. js-lingui-id: fdM8v5
-#: src/modules/settings/developers/validation-schemas/webhookFormSchema.ts
+#: src/modules/webhooks/validation-schemas/webhookFormSchema.ts
 msgid "A role is required"
 msgstr "نقش الزامی است"
 
@@ -2279,10 +2315,10 @@ msgid "Abort"
 msgstr "لغو"
 
 #. js-lingui-id: uyJsf6
+#: src/modules/logic-functions/components/tabs/LogicFunctionSettingsTab.tsx
 #: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionNewForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerFormFields.tsx
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
@@ -2323,6 +2359,11 @@ msgstr "بالاتر از تعهد"
 msgid "Accent color"
 msgstr "رنگ تأکیدی"
 
+#. js-lingui-id: g3UF2V
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
+msgid "Accept"
+msgstr "پذیرفتن"
+
 #. js-lingui-id: nJJAYH
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
 msgid "Accepted and signed DPAs for this workspace, with their template version and date."
@@ -2335,6 +2376,7 @@ msgstr "توافق‌نامه‌های DPA پذیرفته و امضاشده بر
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
 #: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissionsTable.tsx
+#: src/pages/settings/applications/SettingsApplicationDetails.tsx
 msgid "Access"
 msgstr "دسترسی"
 
@@ -2342,6 +2384,11 @@ msgstr "دسترسی"
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
 msgid "Access Key ID"
 msgstr "شناسه کلید دسترسی"
+
+#. js-lingui-id: zy3xay
+#: src/modules/settings/applications/hooks/useApplicationAccess.ts
+msgid "Access saved"
+msgstr "دسترسی ذخیره شد"
 
 #. js-lingui-id: 6hdTJw
 #: src/modules/object-record/record-sharing/utils/getRecordSharingReadOnlyDescription.ts
@@ -2371,10 +2418,10 @@ msgstr "از طریق سرویس‌گیرنده MCP دلخواهتان مانن�
 #. js-lingui-id: AeXO77
 #: src/modules/settings/accounts/components/SettingsConnectedAccountsTableHeader.tsx
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
+#: src/modules/triggers/components/TriggerAppEventFields.tsx
 #: src/modules/ui/navigation/bread-crumb/components/__stories__/Breadcrumb.interactions.stories.tsx
 #: src/modules/ui/navigation/bread-crumb/components/__stories__/Breadcrumb.interactions.stories.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
 #: src/pages/settings/accounts/SettingsBuiltInAccountApp.tsx
 msgid "Account"
 msgstr "حساب"
@@ -2466,11 +2513,6 @@ msgstr "اقدام برای تأیید"
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Actions"
 msgstr "اقدامات"
-
-#. js-lingui-id: ZDUQB7
-#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
-msgid "Actions built into Twenty"
-msgstr "اقدام‌های داخلی Twenty"
 
 #. js-lingui-id: ecdYx+
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -2615,6 +2657,11 @@ msgstr "افزودن توضیحات"
 msgid "Add a fallback value to avoid empty personalization"
 msgstr "برای جلوگیری از شخصی‌سازی خالی، یک مقدار جایگزین اضافه کنید"
 
+#. js-lingui-id: L4fgqZ
+#: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
+msgid "Add a Function"
+msgstr "افزودن یک تابع"
+
 #. js-lingui-id: 7W8nJr
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
@@ -2689,6 +2736,11 @@ msgstr "افزودن یک راه‌انداز"
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
 msgid "Add a video conferencing link"
 msgstr "افزودن پیوند ویدئوکنفرانس"
+
+#. js-lingui-id: nL9iOu
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "Add a Webhook"
+msgstr "افزودن یک وب‌هوک"
 
 #. js-lingui-id: 9ZokcY
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
@@ -2878,11 +2930,11 @@ msgstr "افزودن فیلد"
 msgid "Add file"
 msgstr "افزودن فایل"
 
-#. js-lingui-id: yCsT+y
+#. js-lingui-id: ku9jrE
 #: src/modules/ai-chat/composer/components/AiChatAddMenu.tsx
 #: src/modules/ai-chat/composer/components/AiChatAddMenu.tsx
-msgid "Add files, records or skills"
-msgstr "افزودن فایل‌ها، رکوردها یا مهارت‌ها"
+msgid "Add files, records, skills or tools"
+msgstr "افزودن فایل‌ها، رکوردها، مهارت‌ها یا ابزارها"
 
 #. js-lingui-id: vCSBPD
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelCreateRootFilterButton.tsx
@@ -3221,8 +3273,8 @@ msgid "Add topic"
 msgstr "افزودن موضوع"
 
 #. js-lingui-id: tVVIF0
-#: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
-#: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
+#: src/modules/triggers/components/TriggersSection.tsx
+#: src/modules/triggers/hooks/useOpenTriggerSidePanelPage.ts
 msgid "Add trigger"
 msgstr "افزودن محرک‌ها"
 
@@ -3296,6 +3348,16 @@ msgstr "اولین {objectLabel} خود را اضافه کنید"
 #: src/pages/object-core/AgentCoreIndexPage.tsx
 msgid "Add your first Agent"
 msgstr "اولین عامل خود را اضافه کنید"
+
+#. js-lingui-id: gfvFO7
+#: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
+msgid "Add your first Function"
+msgstr "افزودن نخستین تابع خود"
+
+#. js-lingui-id: 6K22l4
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "Add your first Webhook"
+msgstr "افزودن نخستین وب‌هوک خود"
 
 #. js-lingui-id: fcbR/4
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
@@ -3394,11 +3456,6 @@ msgstr "مدیر"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Admin & Member"
 msgstr "مدیر و عضو"
-
-#. js-lingui-id: ZHWySn
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Admin channel write access"
-msgstr "دسترسی نوشتن کانال مدیر"
 
 #. js-lingui-id: SsHJsm
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
@@ -3596,17 +3653,29 @@ msgstr "جستجوی وب عامل"
 #: src/modules/navigation-menu-item/display/built-in-sections/components/NavigationMenuAiAgentsSection.tsx
 #: src/modules/navigation-menu-item/display/native-page/constants/NativePageNavigationMenuItemConfigs.ts
 #: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemAutomationOptions.ts
+#: src/modules/object-core/agents/components/SidePanelShareAgentPage.tsx
 #: src/modules/object-core/agents/utils/getCoreAgentBreadcrumbLinks.ts
 #: src/modules/object-core/commands/hooks/useCoreAgentSectionContexts.tsx
 #: src/modules/object-core/commands/hooks/useCoreAgentSectionContexts.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
 #: src/pages/object-core/AgentCoreIndexPage.tsx
 #: src/pages/settings/ai/components/SettingsAiModelsTab.tsx
 msgid "Agents"
 msgstr "عامل‌ها"
+
+#. js-lingui-id: pF5hLP
+#: src/modules/triggers/constants/AgentTriggerTargetDefinition.ts
+msgid "Agents can't answer HTTP requests"
+msgstr "نمایندگان نمی‌توانند به درخواست‌های HTTP پاسخ دهند"
+
+#. js-lingui-id: SzpZO6
+#: src/modules/triggers/constants/AgentTriggerTargetDefinition.ts
+msgid "Agents need a specific object and event"
+msgstr "نمایندگان به یک شیء و رویداد مشخص نیاز دارند"
 
 #. js-lingui-id: 3y9hVY
 #: src/modules/object-record/record-group/components/RecordGroupAggregateDropdown.tsx
@@ -3722,8 +3791,9 @@ msgid "AI shapes your workspace around your data."
 msgstr "هوش مصنوعی فضای کاری شما را بر اساس داده‌هایتان شکل می‌دهد."
 
 #. js-lingui-id: X5Mx4I
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionToolTriggerSection.tsx
+#: src/modules/logic-functions/components/LogicFunctionTestFields.tsx
+#: src/modules/logic-functions/components/triggers/LogicFunctionToolTriggerSection.tsx
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
 msgid "AI tool"
 msgstr "ابزار هوش مصنوعی"
 
@@ -3857,8 +3927,8 @@ msgstr "تراز"
 #: src/modules/settings/billing/components/SettingsBillingLimitsFilterDropdown.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitsFilterDropdown.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitsFilterDropdown.tsx
-#: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
 #: src/modules/views/view-picker/components/ViewPickerDropdown.tsx
+#: src/modules/webhooks/components/WebhookEventsForm.tsx
 msgid "All"
 msgstr "همه"
 
@@ -3866,6 +3936,11 @@ msgstr "همه"
 #: src/modules/workflow/workflow-variables/utils/generate/generateFindRecordsOutputSchema.ts
 msgid "All {objectLabelPlural}"
 msgstr "همه {objectLabelPlural}"
+
+#. js-lingui-id: Mxjwaz
+#: src/modules/triggers/components/TriggerAppEventForm.tsx
+msgid "All accounts"
+msgstr "همه حساب‌ها"
 
 #. js-lingui-id: cF7bEt
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
@@ -3990,19 +4065,21 @@ msgid "All messages"
 msgstr "همه پیام‌ها"
 
 #. js-lingui-id: ypSiuQ
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 msgid "All Metadata"
 msgstr "همه فراداده‌ها"
 
 #. js-lingui-id: zIk4M6
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/side-panel/components/SidePanelObjectFilterDropdownContent.tsx
+#: src/modules/triggers/components/TriggerRecordEventForm.tsx
+#: src/modules/triggers/hooks/useGetTriggerDescription.ts
 msgid "All objects"
 msgstr "همه اشیاء"
 
 #. js-lingui-id: aFE/OW
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
 #: src/modules/settings/event-logs/components/EventLogFilters.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 msgid "All Objects"
 msgstr "همه اشیا"
 
@@ -4022,6 +4099,11 @@ msgstr "همه مجوزها"
 #: src/modules/settings/unsubscribers/components/filter-dropdown/SettingsUnsubscribersFilterDropdown.tsx
 msgid "All reasons"
 msgstr "همه دلایل"
+
+#. js-lingui-id: I5xeZa
+#: src/modules/object-core/webhooks/utils/getCoreWebhookEventsText.ts
+msgid "All record events"
+msgstr "همه رویدادهای رکورد"
 
 #. js-lingui-id: RQWvR0
 #: src/modules/ai/permissions/components/AiPermissionsRecordAccessSection.tsx
@@ -4206,8 +4288,8 @@ msgid "Allow users to sign in with an email and password."
 msgstr "به کاربران اجازه دهید با ایمیل و گذرواژه وارد شوند."
 
 #. js-lingui-id: Vwi3xW
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOperationsSelect.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOperationsSelect.tsx
+#: src/modules/settings/roles/role-permissions/components/SettingsRoleActionsSelect.tsx
+#: src/modules/settings/roles/role-permissions/components/SettingsRoleActionsSelect.tsx
 msgid "Allowed actions"
 msgstr "اقدامات مجاز"
 
@@ -4222,6 +4304,11 @@ msgstr "URIهای تغییرمسیر مجاز برای جریان‌های OAuth
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleAllowsSection.tsx
 msgid "Allows"
 msgstr "اجازه می‌دهد"
+
+#. js-lingui-id: MMCGJ4
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Alpha. Export the installed apps with the workspace custom app, and check them when it is applied from code."
+msgstr "آلفا. برنامه‌های نصب‌شده را با برنامه سفارشی فضای کاری صادر کنید و هنگام اعمال آن از طریق کد، آن‌ها را بررسی کنید."
 
 #. js-lingui-id: Yn0ZH1
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -4304,6 +4391,11 @@ msgstr "مقدار"
 msgid "Amount Micros"
 msgstr "میکرو مبلغ"
 
+#. js-lingui-id: 8arc24
+#: src/modules/applications/components/AuthorizeInstallRequest.tsx
+msgid "An admin declined your request to connect {appName}."
+msgstr "یک مدیر درخواست شما برای اتصال {appName} را رد کرد."
+
 #. js-lingui-id: cWvO4Z
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "An aggregate is too costly to compute on every read"
@@ -4374,10 +4466,10 @@ msgstr "هنگام بارگذاری تصویر خطایی رخ داد."
 msgid "An error occurred."
 msgstr "خطایی رخ داد."
 
-#. js-lingui-id: fK2RVN
-#: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
-msgid "An event emitted by this agent's app"
-msgstr "رویدادی که توسط برنامه این عامل منتشر می‌شود"
+#. js-lingui-id: 0oRqzh
+#: src/modules/triggers/hooks/useGetTriggerDescription.ts
+msgid "An event emitted by its app"
+msgstr "رویدادی که توسط برنامه آن ارسال می‌شود"
 
 #. js-lingui-id: RGEGJZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
@@ -4398,6 +4490,11 @@ msgstr "هنگام اعتبارسنجی تغییرات شما یک خطای دا
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
 msgid "An Invoices object linked to Subscriptions and Companies."
 msgstr "یک شیء فاکتورها که به اشتراک‌ها و شرکت‌ها مرتبط است."
+
+#. js-lingui-id: LDuFmO
+#: src/modules/triggers/hooks/useGetTriggerDescription.ts
+msgid "An object that no longer exists"
+msgstr "شیئی که دیگر وجود ندارد"
 
 #. js-lingui-id: U+NKyj
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
@@ -4436,7 +4533,7 @@ msgid "Annual"
 msgstr "سالانه"
 
 #. js-lingui-id: X4cCTQ
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
+#: src/modules/triggers/components/TriggerAppEventFields.tsx
 msgid "Another member's account"
 msgstr "حساب عضو دیگر"
 
@@ -4461,6 +4558,11 @@ msgstr "هر کدام"
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterCompositeSubFieldSelectMenu.tsx
 msgid "Any {0} field"
 msgstr "هر فیلد {0}"
+
+#. js-lingui-id: mtxEEe
+#: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
+msgid "Any app"
+msgstr "هر برنامه‌ای"
 
 #. js-lingui-id: I8f+hC
 #: src/modules/views/components/AnyFieldSearchChip.tsx
@@ -4544,6 +4646,7 @@ msgid "API Keys"
 msgstr "کلیدهای API"
 
 #. js-lingui-id: 8GKTlg
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "API name"
 msgstr "نام API"
@@ -4615,10 +4718,12 @@ msgstr "برنامه"
 #: src/modules/log-console/constants/LogConsoleApplicationLogAppColumn.tsx
 #: src/modules/log-console/constants/LogConsoleApplicationLogFilterFields.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTableColumns.tsx
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
 #: src/modules/settings/roles/components/SettingsRolesTableHeader.tsx
-#: src/pages/settings/ai/components/SettingsAgentToolsTable.tsx
 #: src/pages/settings/ai/constants/SettingsSkillTableMetadata.ts
 #: src/pages/settings/data-model/constants/SettingsObjectTableMetadata.ts
 msgid "App"
@@ -4635,6 +4740,7 @@ msgid "App deleted successfully"
 msgstr "برنامه با موفقیت حذف شد"
 
 #. js-lingui-id: 1mPfpo
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "App event"
@@ -4765,7 +4871,6 @@ msgstr "متغیر برنامه"
 #: src/pages/settings/applications/SettingsApplications.tsx
 #: src/pages/settings/applications/SettingsApplicationTimelineActivityTypeDetail.tsx
 #: src/pages/settings/layout/components/SettingsLayoutDetailScaffold.tsx
-#: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
 msgid "Applications"
 msgstr "برنامه‌ها"
 
@@ -4885,9 +4990,12 @@ msgstr "برنامه‌ها"
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
+#: src/modules/settings/roles/hooks/useSettingsRoleSubPageLinks.ts
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
+#: src/modules/triggers/components/TriggerTypeList.tsx
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
@@ -4895,10 +5003,15 @@ msgstr "برنامه‌ها"
 msgid "Apps"
 msgstr "برنامه‌ها"
 
-#. js-lingui-id: 0q52gw
+#. js-lingui-id: NwHygc
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
-msgid "Apps installed in this workspace"
-msgstr "برنامه‌های نصب‌شده در این فضای کاری"
+msgid "Apps installed in this workspace or connected by its members"
+msgstr "برنامه‌های نصب‌شده در این فضای کاری یا متصل‌شده توسط اعضای آن"
+
+#. js-lingui-id: TULpry
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
+msgid "Apps members asked to connect. Accepting one installs it for the workspace."
+msgstr "برنامه‌هایی که اعضا درخواست اتصال آن‌ها را داده‌اند. با پذیرفتن یکی، آن برای فضای کاری نصب می‌شود."
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -4966,11 +5079,6 @@ msgstr "آیا مطمئنید که می‌خواهید این {relationObjectLab
 #: src/pages/settings/ai/components/SettingsSkillDangerZone.tsx
 msgid "Are you sure you want to delete this skill? This action cannot be undone."
 msgstr "آیا مطمئنید که می‌خواهید این مهارت را حذف کنید؟ این عمل قابل بازگردانی نیست."
-
-#. js-lingui-id: 0Cs5HS
-#: src/pages/settings/ai/SettingsToolDetail.tsx
-msgid "Are you sure you want to delete this tool? This action cannot be undone."
-msgstr "آیا مطمئن هستید که می‌خواهید این ابزار را حذف کنید؟ این اقدام قابل بازگردانی نیست."
 
 #. js-lingui-id: EySr+c
 #. placeholder {0}: objectMetadataItem.labelPlural
@@ -5146,6 +5254,11 @@ msgstr "از هوش مصنوعی بپرسید"
 #: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
 msgid "Ask AI to fill this form"
 msgstr "از هوش مصنوعی بخواهید این فرم را پر کند"
+
+#. js-lingui-id: BvMYtP
+#: src/modules/applications/components/AuthorizeInstallRequest.tsx
+msgid "Ask an admin"
+msgstr "از یک مدیر بپرسید"
 
 #. js-lingui-id: IRCQfx
 #: src/modules/ai-chat/usage/components/AiChatQuotaLimitExhaustedMessage.tsx
@@ -5323,12 +5436,12 @@ msgid "At least one authentication method must be enabled"
 msgstr "حداقل یک روش احراز هویت باید فعال باشد"
 
 #. js-lingui-id: bc0jgU
-#: src/modules/settings/developers/validation-schemas/webhookFormSchema.ts
+#: src/modules/webhooks/validation-schemas/webhookFormSchema.ts
 msgid "At least one complete operation is required"
 msgstr "حداقل یک عملیات کامل لازم است"
 
 #. js-lingui-id: cm+jmT
-#: src/modules/settings/developers/validation-schemas/webhookFormSchema.ts
+#: src/modules/webhooks/validation-schemas/webhookFormSchema.ts
 msgid "At least one operation is required"
 msgstr "حداقل یک عملیات لازم است"
 
@@ -5509,7 +5622,6 @@ msgid "Author"
 msgstr "نویسنده"
 
 #. js-lingui-id: SIFUTh
-#: src/pages/auth/Authorize.tsx
 #: src/pages/auth/Authorize.tsx
 msgid "Authorization failed. Please try again."
 msgstr "مجوزدهی ناموفق بود. لطفاً دوباره تلاش کنید."
@@ -5813,6 +5925,11 @@ msgstr "Bcc"
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "BCC"
 msgstr "BCC"
+
+#. js-lingui-id: DoYRAs
+#: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
+msgid "Before emailing a customer. Leave empty to let the agent decide."
+msgstr "پیش از ایمیل‌زدن به مشتری. برای اینکه عامل تصمیم بگیرد، خالی بگذارید."
 
 #. js-lingui-id: 0RN/5C
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
@@ -6200,11 +6317,6 @@ msgstr "مدل‌های داخلی این ارائه‌دهنده. برای فع
 msgid "Built-in providers activated by API key. Click to manage models."
 msgstr "ارائه‌دهندگان داخلی فعال‌شده با کلید API. برای مدیریت مدل‌ها کلیک کنید."
 
-#. js-lingui-id: 2Wc3sr
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
-msgid "Built-in settings pages and actions"
-msgstr "صفحه‌ها و اقدام‌های تنظیمات داخلی"
-
 #. js-lingui-id: r1LXoG
 #: src/modules/workflow/workflow-trigger/constants/ManualTriggerAvailabilityTypeOptions.ts
 msgid "Bulk"
@@ -6238,7 +6350,7 @@ msgid "Bundled"
 msgstr "همراه"
 
 #. js-lingui-id: 9emr42
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
+#: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
 msgid "Bundled with {applicationName}"
 msgstr "همراه با {applicationName} بسته‌بندی شده است"
 
@@ -6588,6 +6700,11 @@ msgstr "قابل مشاهده نیست"
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
 msgid "Can't be seen on any record"
 msgstr "در هیچ رکوردی قابل مشاهده نیست"
+
+#. js-lingui-id: bJoZ8f
+#: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
+msgid "Can't run: nobody is set for it to run as"
+msgstr "اجرا نمی‌شود: هیچ‌کس برای اجرای آن تنظیم نشده است"
 
 #. js-lingui-id: YXzPl1
 #: src/pages/settings/profile/SettingsTwoFactorAuthenticationMethod.tsx
@@ -7006,6 +7123,7 @@ msgstr "کانال"
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientPicker.tsx
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip.tsx
+#: src/modules/object-core/agents/components/CoreAgentReviewerSelect.tsx
 msgid "Channel"
 msgstr "کانال"
 
@@ -7111,6 +7229,12 @@ msgstr "چت‌ها"
 #. js-lingui-id: bK/UPN
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay.ts
 msgctxt "navigationMenuItem.name"
+msgid "Chats"
+msgstr "گفتگوها"
+
+#. js-lingui-id: 68T2AN
+#: src/modules/inbox/utils/getInboxThreadIndexLabel.ts
+msgctxt "objectMetadata.labelPlural"
 msgid "Chats"
 msgstr "گفتگوها"
 
@@ -7621,6 +7745,7 @@ msgstr "کلیپ‌بورد به اتصال امن (HTTPS) نیاز دارد. ب
 #. js-lingui-id: yz7wBu
 #: src/modules/ai-chat/components/AiChatCloseButton.tsx
 #: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
+#: src/modules/applications/components/AuthorizeActionButtons.tsx
 #: src/modules/front-components/media-session/components/FrontComponentMediaPermissionModal.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
@@ -7773,7 +7898,7 @@ msgid "Code that apps and workflows run"
 msgstr "کدی که برنامه‌ها و گردش‌کارها اجرا می‌کنند"
 
 #. js-lingui-id: bKJYIa
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx
+#: src/modules/logic-functions/components/tabs/LogicFunctionCodeEditorTab.tsx
 msgid "Code your function"
 msgstr "تابع خود را کدنویسی کنید"
 
@@ -8160,7 +8285,7 @@ msgid "Condition"
 msgstr "شرط"
 
 #. js-lingui-id: jZ2sd2
-#: src/modules/object-core/agents/components/CoreAgentTriggerConditionInput.tsx
+#: src/modules/triggers/components/TriggerConditionInput.tsx
 msgid "Condition (Optional)"
 msgstr "شرط (اختیاری)"
 
@@ -8969,7 +9094,7 @@ msgid "Core"
 msgstr "هسته"
 
 #. js-lingui-id: u9zl2y
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 msgid "Core Objects"
 msgstr "اشیای اصلی"
 
@@ -9029,6 +9154,11 @@ msgstr "اتصال این گفتگو به {objectLabel} ممکن نشد"
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Could not be proposed"
 msgstr "پیشنهاد نشد"
+
+#. js-lingui-id: 9aT57j
+#: src/modules/object-core/workflows/hooks/useSetCoreWorkflowPrivate.ts
+msgid "Could not change who can see this workflow"
+msgstr "نمی‌توان تغییر داد چه کسی می‌تواند این گردش کار را ببیند"
 
 #. js-lingui-id: T8ACay
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
@@ -9354,12 +9484,15 @@ msgid "create"
 msgstr "ایجاد"
 
 #. js-lingui-id: hYgDIe
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemActions.ts
 #: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
 #: src/modules/views/view-picker/components/ViewPickerCreateButton.tsx
 #: src/modules/views/view-picker/components/ViewPickerEditButton.tsx
 #: src/pages/object-core/AgentCoreIndexPage.tsx
+#: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Create"
 msgstr "ایجاد"
 
@@ -9506,6 +9639,12 @@ msgstr "ایجاد فیلد تاریخ"
 msgid "Create event"
 msgstr "ایجاد رویداد"
 
+#. js-lingui-id: Xb3m0Z
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
+#: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
+msgid "Create Function"
+msgstr "ایجاد تابع"
+
 #. js-lingui-id: vY2Gfm
 #: src/modules/views/view-picker/components/ViewPickerCreateButton.tsx
 msgid "Create new view"
@@ -9520,6 +9659,11 @@ msgstr "ایجاد یادداشت"
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/UpsertRecordAction.ts
 msgid "Create or Update Record"
 msgstr "ایجاد یا به‌روزرسانی رکورد"
+
+#. js-lingui-id: Nmr3bb
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemActions.ts
+msgid "Create private"
+msgstr "ایجاد خصوصی"
 
 #. js-lingui-id: gSyzEV
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
@@ -9585,9 +9729,10 @@ msgstr "رویداد را به‌صورت رویداد تمام‌روز ایج�
 msgid "Create view"
 msgstr "ایجاد نما"
 
-#. js-lingui-id: SiPp29
-#: src/pages/settings/developers/SettingsDevelopers.tsx
-msgid "Create webhook"
+#. js-lingui-id: dkAPxi
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "Create Webhook"
 msgstr "ایجاد وب‌هوک"
 
 #. js-lingui-id: FdtSNC
@@ -9611,7 +9756,7 @@ msgstr "فضای کاری خود را ایجاد کنید"
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceDataExportSection.tsx
-#: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
+#: src/modules/webhooks/components/WebhookEventsForm.tsx
 #: src/pages/settings/admin-panel/SettingsAdminUserDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
@@ -9860,13 +10005,12 @@ msgid "Crimson"
 msgstr "زرشکی"
 
 #. js-lingui-id: 6Oaeoc
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
 msgid "Cron"
 msgstr "Cron"
 
 #. js-lingui-id: mBCjtr
-#: src/modules/workflow/workflow-trigger/constants/CronTriggerIntervalOptions.ts
+#: src/modules/triggers/constants/TriggerScheduleTypeOptions.ts
 msgid "Cron (Custom)"
 msgstr "Cron (سفارشی)"
 
@@ -9876,13 +10020,8 @@ msgstr "Cron (سفارشی)"
 msgid "Cron expression is required"
 msgstr "عبارت cron الزامی است"
 
-#. js-lingui-id: rV1+uS
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
-msgid "Cron triggers pass no payload — the handler is called with an empty object."
-msgstr "راه‌اندازهای Cron هیچ محموله‌ای ارسال نمی‌کنند — گرداننده با یک شیء خالی فراخوانی می‌شود."
-
 #. js-lingui-id: zovbHa
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Cron will be triggered at UTC time"
 msgstr "Cron در زمان UTC اجرا خواهد شد"
 
@@ -10024,7 +10163,6 @@ msgstr "سفارشی"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/fields/forms/date/utils/getDisplayFormatLabel.ts
 #: src/modules/settings/data-model/utils/getSettingsObjectFieldType.ts
-#: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
 msgid "Custom"
 msgstr "سفارشی"
 
@@ -10328,7 +10466,6 @@ msgstr "روزانه، نگهداری به مدت ۳۰ روز"
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerDangerZone.tsx
 #: src/modules/settings/profile/constants/SettingsProfilePage.ts
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
@@ -10338,7 +10475,6 @@ msgstr "روزانه، نگهداری به مدت ۳۰ روز"
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDangerZone.tsx
 #: src/pages/settings/ai/components/SettingsSkillDangerZone.tsx
-#: src/pages/settings/ai/SettingsToolDetail.tsx
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
 msgid "Danger zone"
@@ -10394,11 +10530,11 @@ msgid "Dashboard widget · Sample data"
 msgstr "ویجت داشبورد · داده‌های نمونه"
 
 #. js-lingui-id: HKH+W+
-#: src/modules/object-core/agents/components/CoreAgentTriggerTypeList.tsx
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
 #: src/modules/side-panel/pages/page-layout/constants/ChartSettingsHeadings.ts
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
 #: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
+#: src/modules/triggers/components/TriggerTypeList.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/utils/getActionHeaderTypeOrThrow.ts
 msgid "Data"
 msgstr "داده"
@@ -10413,6 +10549,12 @@ msgstr "داده و نمایش"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceDataExportSection.tsx
 msgid "Data export"
 msgstr "خروجی داده‌ها"
+
+#. js-lingui-id: it5WsF
+#: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
+#: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
+msgid "Data export requested"
+msgstr "درخواست برون‌بری داده ثبت شد"
 
 #. js-lingui-id: xpZXLn
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
@@ -10473,6 +10615,7 @@ msgid "Data Residency"
 msgstr "محل نگهداری داده"
 
 #. js-lingui-id: r+cVRP
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectSearchSection.tsx
 msgid "Data type"
@@ -10489,9 +10632,8 @@ msgid "Database configuration is currently disabled."
 msgstr "پیکربندی پایگاه داده در حال حاضر غیرفعال است."
 
 #. js-lingui-id: lP42oc
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection.tsx
 msgid "Database event"
 msgstr "رویداد پایگاه داده"
 
@@ -10579,7 +10721,7 @@ msgid "Day"
 msgstr "روز"
 
 #. js-lingui-id: 5w8B/7
-#: src/modules/side-panel/pages/snooze-ai-chat/components/SidePanelSnoozeAiChatPage.tsx
+#: src/modules/side-panel/pages/snooze-ai-chat/components/SnoozeInboxThreadOptions.tsx
 msgid "Day & Time"
 msgstr "روز و زمان"
 
@@ -10596,13 +10738,13 @@ msgid "days"
 msgstr "روزها"
 
 #. js-lingui-id: HuVZMK
+#: src/modules/triggers/constants/TriggerScheduleTypeOptions.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
-#: src/modules/workflow/workflow-trigger/constants/CronTriggerIntervalOptions.ts
 msgid "Days"
 msgstr "روزها"
 
 #. js-lingui-id: cpDASC
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Days between triggers"
 msgstr "روزهای بین راه‌اندازی‌ها"
 
@@ -10675,6 +10817,11 @@ msgstr "اشکال‌زدایی"
 #: src/modules/settings/data-model/fields/forms/address/components/SettingsDataModelFieldAddressForm.tsx
 msgid "Decide which Sub-address fields you want to display"
 msgstr "مشخص کنید کدام زیرمیدان‌های نشانی نمایش داده شوند"
+
+#. js-lingui-id: jbq7j2
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
+msgid "Decline"
+msgstr "رد کردن"
 
 #. js-lingui-id: NdfaZV
 #: src/modules/settings/components/SettingsCounter.tsx
@@ -10770,11 +10917,6 @@ msgstr "نام و توضیحات شیء خود را تعریف کنید"
 msgid "Define the name and instructions for this skill"
 msgstr "نام و دستورالعمل‌های این مهارت را تعریف کنید"
 
-#. js-lingui-id: ErLA3E
-#: src/pages/settings/ai/SettingsToolDetail.tsx
-msgid "Define what this tool does"
-msgstr "تعریف کنید این ابزار چه کاری انجام می‌دهد"
-
 #. js-lingui-id: bQkkFU
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace"
@@ -10805,6 +10947,11 @@ msgstr "تأخیر تا تاریخ"
 msgid "Delayed"
 msgstr "با تأخیر"
 
+#. js-lingui-id: 5IJNjO
+#: src/modules/triggers/components/TriggerCronSpreadField.tsx
+msgid "Delays the runs by a fixed time within this window, so that every workspace does not start at once"
+msgstr "اجراها را در این بازه به‌مدت زمانی ثابت به تأخیر می‌اندازد تا همه فضاهای کاری هم‌زمان شروع نشوند"
+
 #. js-lingui-id: HNlEFZ
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "delete"
@@ -10816,6 +10963,8 @@ msgstr "حذف کردن"
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorBlockHandleMenu.tsx
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
+#: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhookContent.tsx
 #: src/modules/object-record/record-field-list/record-detail-section/relation/components/RecordDetailRelationRecordsListItem.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
@@ -10829,14 +10978,13 @@ msgstr "حذف کردن"
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
 #: src/modules/settings/data-model/objects/components/SettingsObjectInactiveMenuDropDown.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
 #: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
 #: src/modules/settings/domains/components/SettingsCustomDomain.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerDangerZone.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerDangerZone.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig.ts
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemActions.ts
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsSecurityApprovedAccessDomainRowDropdownMenu.tsx
 #: src/modules/settings/security/components/sso/SettingsSecuritySsoRowDropdownMenu.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/SidePanelEmailBlockSettingsPage.tsx
@@ -10858,8 +11006,6 @@ msgstr "حذف کردن"
 #: src/pages/settings/ai/components/SettingsSkillDangerZone.tsx
 #: src/pages/settings/ai/components/SettingsSkillDangerZone.tsx
 #: src/pages/settings/ai/components/SettingsSkillInactiveMenuDropDown.tsx
-#: src/pages/settings/ai/SettingsToolDetail.tsx
-#: src/pages/settings/ai/SettingsToolDetail.tsx
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
@@ -10885,6 +11031,16 @@ msgstr "فیلد {fieldLabel} حذف شود؟"
 #: src/modules/object-core/agents/utils/getDeleteCoreAgentsConfirmationContent.ts
 msgid "Delete {numberOfCoreAgents} agents?"
 msgstr "{numberOfCoreAgents} عامل حذف شوند؟"
+
+#. js-lingui-id: kt/xbb
+#: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
+msgid "Delete {numberOfCoreLogicFunctions} functions?"
+msgstr "{numberOfCoreLogicFunctions} تابع حذف شود؟"
+
+#. js-lingui-id: Rhw/IF
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
+msgid "Delete {numberOfCoreWebhooks} webhooks?"
+msgstr "{numberOfCoreWebhooks} وب‌هوک حذف شود؟"
 
 #. js-lingui-id: DKQlby
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
@@ -11040,6 +11196,32 @@ msgstr "حذف فیلد"
 msgid "Delete Folder"
 msgstr "حذف پوشه"
 
+#. js-lingui-id: EK7v7W
+#: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
+msgid "Delete function"
+msgstr "حذف تابع"
+
+#. js-lingui-id: FQsEIi
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
+msgid "Delete Function"
+msgstr "حذف تابع"
+
+#. js-lingui-id: 2Y1RfP
+#: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
+msgid "Delete function?"
+msgstr "تابع حذف شود؟"
+
+#. js-lingui-id: JSfPXz
+#: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
+msgid "Delete functions"
+msgstr "حذف توابع"
+
+#. js-lingui-id: 8Z2FZq
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
+msgid "Delete Functions"
+msgstr "حذف توابع"
+
 #. js-lingui-id: k/RLDM
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterGroupOptionsDropdown.tsx
@@ -11187,21 +11369,6 @@ msgstr "این نقش را حذف کنید و نقش جدیدی به اعضای 
 msgid "Delete this rule?"
 msgstr "این قانون حذف شود؟"
 
-#. js-lingui-id: UvEQr6
-#: src/pages/settings/ai/SettingsToolDetail.tsx
-msgid "Delete this tool"
-msgstr "حذف این ابزار"
-
-#. js-lingui-id: KSOhjo
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
-msgid "Delete this webhook"
-msgstr "حذف این وب‌هوک"
-
-#. js-lingui-id: rQiOWg
-#: src/pages/settings/ai/SettingsToolDetail.tsx
-msgid "Delete Tool"
-msgstr "حذف ابزار"
-
 #. js-lingui-id: jPvFKE
 #: src/modules/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod.tsx
 msgid "Delete Two-Factor Authentication Method"
@@ -11218,9 +11385,30 @@ msgid "Delete view"
 msgstr "حذف نما"
 
 #. js-lingui-id: snMaH4
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
 msgid "Delete webhook"
 msgstr "حذف وب‌هوک"
+
+#. js-lingui-id: zdyslo
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+msgid "Delete Webhook"
+msgstr "حذف وب‌هوک"
+
+#. js-lingui-id: P2lres
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
+msgid "Delete webhook?"
+msgstr "وب‌هوک حذف شود؟"
+
+#. js-lingui-id: aXeKxk
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
+msgid "Delete webhooks"
+msgstr "حذف وب‌هوک‌ها"
+
+#. js-lingui-id: rkE8Pi
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+msgid "Delete Webhooks"
+msgstr "حذف وب‌هوک‌ها"
 
 #. js-lingui-id: tWD0z0
 #: src/modules/side-panel/pages/page-layout/components/WidgetSettingsFooter.tsx
@@ -11270,7 +11458,7 @@ msgstr "کل فضای کاری خود را حذف کنید"
 #: src/modules/object-record/record-group/components/RecordGroupRelationChip.tsx
 #: src/modules/object-record/record-index/hooks/useHandleToggleTrashColumnFilter.ts
 #: src/modules/object-record/record-show/utils/getRecordGroupByValueLabel.ts
-#: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
+#: src/modules/webhooks/components/WebhookEventsForm.tsx
 msgid "Deleted"
 msgstr "حذف‌شده"
 
@@ -11379,7 +11567,10 @@ msgstr "آنچه می خواهید هوش مصنوعی انجام دهد را ت
 
 #. js-lingui-id: Nu4oKW
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
+#: src/modules/logic-functions/components/tabs/LogicFunctionSettingsTab.tsx
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
+#: src/modules/object-core/webhooks/constants/CoreWebhookFilterFields.ts
+#: src/modules/object-core/webhooks/constants/CoreWebhookTableColumns.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentOverview.tsx
 #: src/modules/settings/applications/components/SettingsApplicationTableHeaderRow.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -11392,19 +11583,17 @@ msgstr "آنچه می خواهید هوش مصنوعی انجام دهد را ت
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 #: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
-#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionNewForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsTable.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
 #: src/modules/validation-rules/constants/ValidationRuleFormDefinition.ts
+#: src/modules/webhooks/constants/WebhookFormDefinition.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/ai/constants/SettingsSkillFormDefinition.ts
-#: src/pages/settings/ai/SettingsToolDetail.tsx
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
@@ -12094,6 +12283,8 @@ msgid "Duplicate widget"
 msgstr "تکثیر ویجت"
 
 #. js-lingui-id: lkz6PL
+#: src/modules/log-console/constants/LogConsoleFunctionRunColumns.tsx
+#: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
 #: src/modules/object-core/workflows/components/CoreWorkflowRunsTab.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsAiAgentDetail.tsx
@@ -12252,6 +12443,7 @@ msgstr "eddy@gmail.com, @apple.com"
 #: src/modules/settings/data-model/objects/components/SettingsObjectInactiveMenuDropDown.tsx
 #: src/modules/settings/profile/components/EmailField.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig.ts
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemActions.ts
 #: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
 #: src/modules/views/view-picker/components/ViewPickerOptionDropdown.tsx
 msgid "Edit"
@@ -12262,15 +12454,15 @@ msgstr "ویرایش"
 msgid "Edit {fieldLabel}"
 msgstr "ویرایش {fieldLabel}"
 
-#. js-lingui-id: Fw7UIN
-#: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
-msgid "Edit {label}, {description}"
-msgstr "ویرایش {label}، {description}"
-
 #. js-lingui-id: fGxkii
 #: src/modules/settings/roles/role-permissions/object-overrides/utils/getOperationLabel.ts
 msgid "Edit {objectLabel}"
 msgstr "ویرایش {objectLabel}"
+
+#. js-lingui-id: yD6PSA
+#: src/modules/triggers/components/TriggersSection.tsx
+msgid "Edit {triggerLabel}"
+msgstr "ویرایش {triggerLabel}"
 
 #. js-lingui-id: 9B436y
 #: src/pages/settings/accounts/SettingsAccountsEditImapSmtpCaldavConnection.tsx
@@ -12462,10 +12654,11 @@ msgid "Edited"
 msgstr "ویرایش‌شده"
 
 #. js-lingui-id: uBAxNB
-#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevelOptions.ts
+#: src/modules/logic-functions/hooks/useLogicFunctionDetail.ts
+#: src/modules/metadata-sharing/constants/MetadataShareAccessLevels.ts
+#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevels.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetLayoutDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
-#: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
 msgid "Editor"
 msgstr "ویرایشگر"
 
@@ -12473,6 +12666,11 @@ msgstr "ویرایشگر"
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
 msgid "Effort"
 msgstr "میزان تلاش"
+
+#. js-lingui-id: cb8OFP
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Egress proxy for all logic functions"
+msgstr "پروکسی خروجی برای همه توابع منطقی"
 
 #. js-lingui-id: hpAStM
 #: src/modules/object-record/record-merge/utils/getPositionWordLabel.ts
@@ -12953,7 +13151,7 @@ msgstr "نقطه پایانی"
 
 #. js-lingui-id: T3juzf
 #: src/modules/log-console/constants/LogConsoleSources.tsx
-#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
+#: src/modules/webhooks/constants/WebhookFormDefinition.ts
 msgid "Endpoint URL"
 msgstr "نشانی اینترنتی نقطه پایانی"
 
@@ -13059,6 +13257,11 @@ msgstr "یک عدد وارد کنید"
 msgid "Enter a number between 1 and {QUERY_MAX_RECORDS_FROM_RELATION}"
 msgstr "عددی بین 1 و {QUERY_MAX_RECORDS_FROM_RELATION} وارد کنید"
 
+#. js-lingui-id: TzfKt6
+#: src/modules/triggers/components/TriggerRouteForm.tsx
+msgid "Enter a path"
+msgstr "یک مسیر وارد کنید"
+
 #. js-lingui-id: 93ebCf
 #: src/modules/object-record/record-field/ui/form-types/components/FormUuidFieldInput.tsx
 msgid "Enter a UUID"
@@ -13130,6 +13333,11 @@ msgstr "آرایه‌ای از موارد یا عبارت متغیر وارد ک
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Enter BCC emails, comma-separated"
 msgstr "ایمیل‌های BCC را با کاما جدا کرده وارد کنید"
+
+#. js-lingui-id: 7YXnW/
+#: src/modules/triggers/components/TriggerCronSpreadField.tsx
+msgid "Enter between {minimum} and {maximum} minutes"
+msgstr "بین {minimum} و {maximum} دقیقه وارد کنید"
 
 #. js-lingui-id: lcPZCR
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
@@ -13214,24 +13422,24 @@ msgid "Enter number"
 msgstr "عدد را وارد کنید"
 
 #. js-lingui-id: O0qPMN
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Enter number between 0 and 23"
 msgstr "عددی بین 0 و 23 وارد کنید"
 
 #. js-lingui-id: Y2uwqs
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Enter number between 0 and 59"
 msgstr "عددی بین 0 و 59 وارد کنید"
 
 #. js-lingui-id: uhDeRP
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Enter number between 1 and 60"
 msgstr "عددی بین ۱ تا ۶۰ وارد کنید"
 
 #. js-lingui-id: ahwn7G
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Enter number greater than 1"
 msgstr "عددی بزرگ‌تر از 1 وارد کنید"
 
@@ -13409,7 +13617,10 @@ msgid "Erasure of soft-deleted records"
 msgstr "پاک‌سازی دائمی رکوردهای حذف‌شدهٔ نرم"
 
 #. js-lingui-id: SlfejT
+#: src/modules/log-console/constants/LogConsoleFunctionRunColumns.tsx
+#: src/modules/log-console/constants/LogConsoleFunctionRunStatuses.ts
 #: src/modules/log-console/constants/LogConsoleLevels.ts
+#: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleWebhookColumns.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunDetails.tsx
 #: src/modules/object-core/workflows/components/CoreWorkflowRecentFailedRuns.tsx
@@ -13603,11 +13814,6 @@ msgstr "خطاها"
 msgid "Escape"
 msgstr "گریز"
 
-#. js-lingui-id: JLxMta
-#: src/pages/settings/developers/SettingsDevelopers.tsx
-msgid "Establish Webhook endpoints for notifications on asynchronous events."
-msgstr "نقطه‌های پایانی وب‌هوک را برای اعلان‌های رویدادهای ناهمگام ایجاد کنید."
-
 #. js-lingui-id: KBehd2
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "Estimate a probability"
@@ -13651,8 +13857,9 @@ msgstr "رویداد"
 #: src/modules/log-console/constants/LogConsoleWebhookColumns.tsx
 #: src/modules/log-console/utils/__tests__/getLogConsoleFieldFilters.test.ts
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
+#: src/modules/triggers/components/TriggerAppEventFields.tsx
+#: src/modules/triggers/components/TriggerRecordEventActionSelect.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 msgid "Event"
@@ -13663,12 +13870,33 @@ msgstr "رویداد"
 msgid "Event type"
 msgstr "نوع رویداد"
 
+#. js-lingui-id: 2RMfqV
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
+#: src/pages/settings/data-model/SettingsEventTypeDetail.tsx
+#: src/pages/settings/data-model/SettingsObjects.tsx
+#: src/pages/settings/data-model/SettingsObjects.tsx
+msgid "Event types"
+msgstr "انواع رویداد"
+
+#. js-lingui-id: 2cfBYv
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
+msgid "Event types could not be loaded. Check your connection and try again."
+msgstr "انواع رویداد بارگیری نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید."
+
+#. js-lingui-id: r9qmL+
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Event types tab in the data model settings"
+msgstr "زبانه نوع‌های رویداد در تنظیمات مدل داده"
+
 #. js-lingui-id: poC90w
 #: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
 msgid "Event visibility"
 msgstr "قابلیت مشاهده رویداد"
 
 #. js-lingui-id: tst44n
+#: src/modules/object-core/webhooks/constants/CoreWebhookFilterFields.ts
+#: src/modules/object-core/webhooks/constants/CoreWebhookTableColumns.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringIssuesTable.tsx
 msgid "Events"
 msgstr "رویدادها"
@@ -13831,7 +14059,9 @@ msgstr ""
 #. js-lingui-id: PsQmAw
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityVisibilitySettings.tsx
 #: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemVisibilityOption.ts
+#: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
 #: src/modules/object-core/workflows/constants/CoreWorkflowVisibilityOptions.ts
+#: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
@@ -13843,6 +14073,11 @@ msgstr "همه"
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
 msgid "Everyone in {workspaceName}"
 msgstr "همه در {workspaceName}"
+
+#. js-lingui-id: oWqLzP
+#: src/modules/ai-chat/composer/constants/AiChatChannelAccessDescription.ts
+msgid "Everyone with access can read and reply"
+msgstr "همه افرادی که دسترسی دارند می‌توانند بخوانند و پاسخ دهند"
 
 #. js-lingui-id: 2/si3Y
 #: src/modules/object-record/record-sharing/utils/getRecordSharingGeneralAccess.ts
@@ -14142,24 +14377,28 @@ msgstr "کاوش داده‌های خود"
 msgid "Export data"
 msgstr "صادرات داده"
 
+#. js-lingui-id: tUuWJD
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "Export ID"
+msgstr "شناسه برون‌بری"
+
 #. js-lingui-id: ciTEKZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
 msgid "Exported arrow function should be named \"main\""
 msgstr "تابع پیکانی صادرشده باید \"main\" نام داشته باشد"
 
 #. js-lingui-id: leUV74
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionWorkflowActionTriggerSection.tsx
+#: src/modules/logic-functions/components/triggers/LogicFunctionWorkflowActionTriggerSection.tsx
 msgid "Exposes the function as a step in the workflow builder"
 msgstr "این تابع را به‌عنوان یک گام در سازنده گردش کار در دسترس قرار می‌دهد"
 
 #. js-lingui-id: Kh6fBo
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionToolTriggerSection.tsx
+#: src/modules/logic-functions/components/triggers/LogicFunctionToolTriggerSection.tsx
 msgid "Exposes the function as a tool that AI agents can call"
 msgstr "این تابع را به‌عنوان ابزاری که عامل‌های هوش مصنوعی می‌توانند فراخوانی کنند در دسترس قرار می‌دهد"
 
 #. js-lingui-id: 1JBTZV
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Expression"
 msgstr "عبارت"
 
@@ -14374,10 +14613,20 @@ msgstr "ایجاد موضوع لغو اشتراک ناموفق بود."
 msgid "Failed to create workflow"
 msgstr "ایجاد گردش کار ناموفق بود"
 
-#. js-lingui-id: qzWRef
+#. js-lingui-id: TvR9zi
 #: src/modules/object-core/agents/hooks/useDeleteSelectedCoreAgents.ts
-msgid "Failed to delete {deletionErrorCount} of {selectedCoreAgentCount} agents"
-msgstr "حذف {deletionErrorCount} عامل از {selectedCoreAgentCount} عامل ناموفق بود"
+msgid "Failed to delete {failedCount} of {selectedCount} agents"
+msgstr "حذف {failedCount} از {selectedCount} عامل ناموفق بود"
+
+#. js-lingui-id: uKruYw
+#: src/modules/object-core/logic-functions/hooks/useDeleteSelectedCoreLogicFunctions.ts
+msgid "Failed to delete {failedCount} of {selectedCount} functions"
+msgstr "حذف {failedCount} از {selectedCount} تابع ناموفق بود"
+
+#. js-lingui-id: pxIyEj
+#: src/modules/object-core/webhooks/hooks/useDeleteSelectedCoreWebhooks.ts
+msgid "Failed to delete {failedCount} of {selectedCount} webhooks"
+msgstr "حذف {failedCount} از {selectedCount} وب‌هوک ناموفق بود"
 
 #. js-lingui-id: AXveCw
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -14403,11 +14652,6 @@ msgstr "حذف سقف ناموفق بود."
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 msgid "Failed to delete the rule."
 msgstr "حذف قانون ناموفق بود."
-
-#. js-lingui-id: AUprM8
-#: src/pages/settings/ai/SettingsToolDetail.tsx
-msgid "Failed to delete tool"
-msgstr "حذف ابزار ناموفق بود"
 
 #. js-lingui-id: HUBJsk
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
@@ -14560,7 +14804,7 @@ msgid "Failed to load usage limits."
 msgstr "بارگیری محدودیت‌های استفاده ناموفق بود."
 
 #. js-lingui-id: nKkohy
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhookContent.tsx
 msgid "Failed to load webhook"
 msgstr "بارگیری وب‌هوک ناموفق بود"
 
@@ -14928,12 +15172,12 @@ msgstr "فیلد"
 #. js-lingui-id: AXjA78
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterFieldSelect.tsx
 #: src/modules/settings/applications/constants/ApplicationContentFilterLabels.ts
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetLayoutDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutRecordPageWidgetTypeSelect.tsx
 #: src/modules/side-panel/pages/page-layout/utils/getFieldLabelWithSubField.ts
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowFormFieldSettingsSelect.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
@@ -15064,9 +15308,8 @@ msgid "Fields"
 msgstr "فیلدها"
 
 #. js-lingui-id: oy3EF7
-#: src/modules/object-core/agents/components/CoreAgentRecordTriggerForm.tsx
+#: src/modules/triggers/components/TriggerRecordEventFields.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerDatabaseEventForm.tsx
 msgid "Fields (Optional)"
 msgstr "فیلدها (اختیاری)"
 
@@ -15212,16 +15455,15 @@ msgid "Files and translations that ship with it."
 msgstr "فایل‌ها و ترجمه‌هایی که همراه آن ارائه می‌شوند."
 
 #. js-lingui-id: BZGmTs
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
+#: src/modules/logic-functions/components/LogicFunctionTestFields.tsx
 msgid "Fill with sample input from"
 msgstr "پر کردن با ورودی نمونه از"
 
 #. js-lingui-id: o7J4JM
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
-#: src/modules/object-core/agents/hooks/useOpenCoreAgentFiltersSidePanel.ts
 #: src/modules/object-core/filters/components/CoreObjectFilterButton.tsx
-#: src/modules/object-core/workflows/hooks/useOpenCoreWorkflowFiltersSidePanel.ts
+#: src/modules/object-core/filters/hooks/useOpenCoreObjectFiltersSidePanel.ts
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableColumnHeadDropdownMenu.tsx
 #: src/modules/settings/components/SettingsSearchFilterTrigger.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
@@ -15267,6 +15509,11 @@ msgstr "فیلتر بر اساس شناسه رکورد"
 msgid "Filter conversations"
 msgstr "فیلتر کردن گفت‌وگوها"
 
+#. js-lingui-id: lkhpm9
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
+msgid "Filter functions"
+msgstr "فیلتر کردن توابع"
+
 #. js-lingui-id: /VmB4B
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterRecordFilterGroupOptionsDropdown.tsx
 msgid "Filter group rule options"
@@ -15302,6 +15549,11 @@ msgstr "این نما را فیلتر کن تا فقط نمایش دهد "
 msgid "Filter timeline"
 msgstr "فیلتر خط زمانی"
 
+#. js-lingui-id: WZqzf4
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+msgid "Filter webhooks"
+msgstr "فیلتر کردن وب‌هوک‌ها"
+
 #. js-lingui-id: iTs6Ck
 #: src/modules/object-core/commands/hooks/useCoreObjectsCommands.ts
 msgid "Filter workflows"
@@ -15313,9 +15565,9 @@ msgid "filtering"
 msgstr "فیلتر کردن"
 
 #. js-lingui-id: cSev+j
-#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
+#: src/modules/webhooks/constants/WebhookFormDefinition.ts
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Filters"
 msgstr "فیلترها"
@@ -15492,6 +15744,17 @@ msgstr "ما را در X دنبال کنید"
 msgid "Follow what happens in your workspace: record changes, app logs, webhook calls, security events and usage."
 msgstr "آنچه در فضای کاری شما رخ می‌دهد را دنبال کنید: تغییرات رکوردها، گزارش‌های برنامه، فراخوانی‌های وب‌هوک، رویدادهای امنیتی و میزان استفاده."
 
+#. js-lingui-id: S00CBM
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
+msgid "Follow-ups"
+msgstr "پیگیری‌ها"
+
+#. js-lingui-id: 78Wckr
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
+msgid "Follow-ups, {followUpCount} active"
+msgstr "پیگیری‌ها، {followUpCount} فعال"
+
 #. js-lingui-id: cG+zzj
 #. placeholder {0}: objectMetadataItem.labelPlural
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathsSection.tsx
@@ -15573,11 +15836,6 @@ msgstr "قالب"
 msgid "Format e.g. d-MMM-y (qqq''yy)"
 msgstr "قالب، برای مثال d-MMM-y (qqq''yy)"
 
-#. js-lingui-id: xMJhWJ
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
-msgid "Format: [Minute] [Hour] [Day of Month] [Month] [Day of Week]"
-msgstr "قالب: [دقیقه] [ساعت] [روز ماه] [ماه] [روز هفته]"
-
 #. js-lingui-id: 4JsQoY
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Formats"
@@ -15587,7 +15845,6 @@ msgstr "قالب‌ها"
 #: src/modules/ai-chat/threads/hooks/useAiChatThreadDisplayLabel.ts
 #: src/modules/ai-chat/utils/getAiChatSenderLabel.ts
 #: src/modules/inbox/components/InboxDirectMessageTitle.tsx
-#: src/modules/inbox/components/InboxThreadSenderChip.tsx
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessageItem.tsx
 msgid "Former member"
 msgstr "عضو پیشین"
@@ -15782,7 +16039,7 @@ msgid "Full"
 msgstr "کامل"
 
 #. js-lingui-id: scmRyR
-#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevelOptions.ts
+#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevels.ts
 msgid "Full access"
 msgstr "دسترسی کامل"
 
@@ -15840,6 +16097,8 @@ msgstr "کاملاً قابل سفارشی‌سازی"
 #. js-lingui-id: YMZBxa
 #: src/modules/log-console/constants/LogConsoleApplicationLogColumns.tsx
 #: src/modules/log-console/constants/LogConsoleApplicationLogFilterFields.tsx
+#: src/modules/log-console/constants/LogConsoleFunctionRunColumns.tsx
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleHelperDetails.tsx
@@ -15851,20 +16110,20 @@ msgstr "تابع"
 msgid "Function / event"
 msgstr "تابع / رویداد"
 
-#. js-lingui-id: 3KlJeH
-#: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
-msgid "Function details"
-msgstr "جزئیات تابع"
-
 #. js-lingui-id: Gr1GVh
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx
+#: src/modules/logic-functions/components/tabs/LogicFunctionCodeEditorTab.tsx
 msgid "Function files"
 msgstr "فایل‌های تابع"
 
-#. js-lingui-id: AHOl4W
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionLabelContainer.tsx
-msgid "Function name"
-msgstr "نام تابع"
+#. js-lingui-id: 5K/eZn
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "Function ID"
+msgstr "شناسه تابع"
+
+#. js-lingui-id: p7n73I
+#: src/modules/object-core/logic-functions/components/CoreLogicFunctionShowContent.tsx
+msgid "Function not found"
+msgstr "تابع یافت نشد"
 
 #. js-lingui-id: KBnkoU
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowRunStepLogsCodeDetail.tsx
@@ -15872,9 +16131,15 @@ msgid "Function run"
 msgstr "اجرای تابع"
 
 #. js-lingui-id: CpTy3p
+#: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringKpis.tsx
 msgid "Function runs"
 msgstr "اجراهای تابع"
+
+#. js-lingui-id: RsP1mw
+#: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
+msgid "Function sections"
+msgstr "بخش‌های تابع"
 
 #. js-lingui-id: Tn94cL
 #: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowEditActionLogicFunction.tsx
@@ -15883,14 +16148,15 @@ msgstr "گام تابع"
 
 #. js-lingui-id: xANKBj
 #: src/modules/ai/permissions/components/AiPermissionsApplicationAccess.tsx
+#: src/modules/navigation-menu-item/display/native-page/constants/NativePageNavigationMenuItemConfigs.ts
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
+#: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionBreadcrumbLinks.ts
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
+#: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Functions"
 msgstr "توابع"
-
-#. js-lingui-id: tkr79G
-#: src/utils/title-utils.ts
-msgid "Functions - Settings"
-msgstr "توابع - تنظیمات"
 
 #. js-lingui-id: arkG3W
 #: src/modules/settings/privacy/components/SettingsPrivacyCompliance.tsx
@@ -16327,6 +16593,11 @@ msgstr "چندین فیلد از این رکورد را گروه‌بندی کن
 msgid "Group name"
 msgstr "نام گروه"
 
+#. js-lingui-id: OD7PbV
+#: src/modules/triggers/components/TriggerRecordEventForm.tsx
+msgid "Group records"
+msgstr "گروه‌بندی رکوردها"
+
 #. js-lingui-id: 6JlTu+
 #: src/modules/object-record/record-group/components/RecordGroupReorderConfirmationModal.tsx
 msgid "Group sorting"
@@ -16754,13 +17025,13 @@ msgid "Hosting"
 msgstr "میزبانی"
 
 #. js-lingui-id: yY8wAv
+#: src/modules/triggers/constants/TriggerScheduleTypeOptions.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
-#: src/modules/workflow/workflow-trigger/constants/CronTriggerIntervalOptions.ts
 msgid "Hours"
 msgstr "ساعت‌ها"
 
 #. js-lingui-id: N0Yhtw
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Hours between triggers"
 msgstr "ساعت‌های بین راه‌اندازی‌ها"
 
@@ -16845,13 +17116,12 @@ msgid "HTML email"
 msgstr "ایمیل HTML"
 
 #. js-lingui-id: LUTGt0
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
 msgid "HTTP"
 msgstr "HTTP"
 
 #. js-lingui-id: DUhAFW
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerWebhookForm.tsx
+#: src/modules/triggers/components/TriggerHttpMethodSelect.tsx
 msgid "HTTP method"
 msgstr "روش HTTP"
 
@@ -16902,7 +17172,7 @@ msgid "https://example.com/embed"
 msgstr "https://example.com/embed"
 
 #. js-lingui-id: 0yRnXS
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "https://example.com/webhook"
 msgstr "https://example.com/webhook"
 
@@ -16916,6 +17186,11 @@ msgstr "https://mcp.example.com/mcp"
 #: src/modules/workflow/workflow-steps/workflow-actions/utils/getActionHeaderTypeOrThrow.ts
 msgid "Human Input"
 msgstr "ورودی انسانی"
+
+#. js-lingui-id: O4Vcwk
+#: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
+msgid "Human review"
+msgstr "بازبینی انسانی"
 
 #. js-lingui-id: mkWad2
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -16996,8 +17271,8 @@ msgid "Icons"
 msgstr "نمادها"
 
 #. js-lingui-id: S0kLOH
+#: src/modules/object-metadata/components/ObjectFieldsMultiSelect.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
-#: src/modules/workflow/components/WorkflowEditUpdateEventFieldsMultiSelect.tsx
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 #: src/pages/settings/admin-panel/SettingsAdminUserDetail.tsx
 msgid "ID"
@@ -17012,6 +17287,11 @@ msgstr "ارائه‌دهنده هویت"
 #: src/modules/settings/security/components/sso/SettingsSsoSamlForm.tsx
 msgid "Identity Provider Metadata XML"
 msgstr "XML فراداده ارائه‌دهنده هویت"
+
+#. js-lingui-id: QSzGDE
+#: src/modules/log-console/constants/LogConsoleFunctionRunStatuses.ts
+msgid "Idle"
+msgstr "بیکار"
 
 #. js-lingui-id: 5Iw/up
 #: src/modules/settings/security/utils/parseSamlMetadataFromXmlFile.ts
@@ -17037,6 +17317,11 @@ msgstr "اگر این ایمیل ثبت شده باشد، پیوند بازنش�
 #: src/modules/object-record/record-index/components/RecordIndexEmptyState.tsx
 msgid "If this is unexpected, please verify your settings."
 msgstr "اگر این مورد غیرمنتظره است، لطفاً تنظیمات خود را بررسی کنید."
+
+#. js-lingui-id: 96UzjV
+#: src/modules/workflow/run-identity/components/PublishWorkflowAsMeDialog.tsx
+msgid "If you publish it as yourself, its automatic runs will use your access from now on. Steps that need access you don't have will fail."
+msgstr "اگر آن را به نام خودتان منتشر کنید، اجراهای خودکار آن از این پس از دسترسی شما استفاده خواهند کرد. مراحلی که به دسترسی‌هایی نیاز دارند که شما ندارید، ناموفق خواهند شد."
 
 #. js-lingui-id: Yn4NZ1
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -17354,11 +17639,16 @@ msgstr "گزینه‌های مهارت غیرفعال"
 
 #. js-lingui-id: Gp4Yi6
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
-#: src/modules/inbox/components/NavigationDrawerPersonalInboxLink.tsx
-#: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
+#: src/modules/inbox/constants/InboxLabel.ts
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
 msgid "Inbox"
 msgstr "صندوق ورودی"
+
+#. js-lingui-id: fgdf8I
+#: src/modules/inbox/utils/getInboxThreadIndexLabel.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox threads"
+msgstr "رشته‌های صندوق ورودی"
 
 #. js-lingui-id: j8Bj7e
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailSyncSection.tsx
@@ -17369,6 +17659,16 @@ msgstr "ایمیل‌هایی را شامل کنید که همه شرکت‌کن
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTableRow.tsx
 msgid "Included"
 msgstr "شامل می‌شود"
+
+#. js-lingui-id: rinBJb
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsTableRow.tsx
+msgid "Included in {allAccessName}"
+msgstr "شامل در {allAccessName}"
+
+#. js-lingui-id: eHktnU
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRoleItemActionsTableRow.tsx
+msgid "Included in {includedInLabel}"
+msgstr "مشمول {includedInLabel}"
 
 #. js-lingui-id: VK4voM
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
@@ -17387,11 +17687,6 @@ msgstr "شامل هر صندلی"
 msgid "Includes"
 msgstr "شامل"
 
-#. js-lingui-id: P3i91M
-#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
-msgid "Including actions Twenty adds later"
-msgstr "شامل اقدام‌هایی که Twenty بعداً اضافه می‌کند"
-
 #. js-lingui-id: qcYtJm
 #: src/modules/ai/permissions/components/AiPermissionsApplicationsSection.tsx
 #: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
@@ -17402,11 +17697,6 @@ msgstr "از جمله برنامه‌هایی که بعداً نصب می‌شو
 #: src/modules/ai/permissions/components/AiPermissionsApplicationAccess.tsx
 msgid "Including ones added later"
 msgstr "از جمله مواردی که بعداً اضافه می‌شوند"
-
-#. js-lingui-id: cbRSoL
-#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
-msgid "Including pages Twenty adds later"
-msgstr "شامل صفحه‌هایی که Twenty بعداً اضافه می‌کند"
 
 #. js-lingui-id: hpARqh
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
@@ -17457,7 +17747,7 @@ msgstr "شاخص"
 
 #. js-lingui-id: EIrE3l
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 msgid "Index"
 msgstr "شاخص"
 
@@ -17486,6 +17776,11 @@ msgstr "مدیریت نمایه"
 #: src/pages/settings/data-model/SettingsObjectIndexes.tsx
 msgid "Indexes"
 msgstr "شاخص‌ها"
+
+#. js-lingui-id: BQukYF
+#: src/modules/localization/hooks/useLocaleOptions.ts
+msgid "Indonesian"
+msgstr "اندونزیایی"
 
 #. js-lingui-id: hG711D
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
@@ -17524,10 +17819,10 @@ msgid "Initial values"
 msgstr "مقادیر اولیه"
 
 #. js-lingui-id: XU5AOg
+#: src/modules/logic-functions/components/LogicFunctionTestFields.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunDetails.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 #: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsAiAgentDetail.tsx
@@ -17542,11 +17837,6 @@ msgstr "ورودی"
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectApiNamesForm.tsx
 msgid "Input must be in camel case and cannot start with a number"
 msgstr "ورودی باید به حالت camel case باشد و نمی‌تواند با یک عدد شروع شود"
-
-#. js-lingui-id: VmBcTm
-#: src/pages/settings/ai/SettingsToolDetail.tsx
-msgid "Input parameters accepted by this tool"
-msgstr "پارامترهای ورودی پذیرفته‌شده توسط این ابزار"
 
 #. js-lingui-id: /6i28D
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormFieldSettings.tsx
@@ -17563,11 +17853,6 @@ msgstr "توکن‌های ورودی"
 #: src/modules/side-panel/hooks/useOpenEmailBlockSettingsInSidePanel.ts
 msgid "Insert"
 msgstr "درج"
-
-#. js-lingui-id: Dlxuac
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
-msgid "Insert a JSON input, then press \"Run Function\"."
-msgstr "یک ورودی JSON وارد کنید، سپس «Run Function» را فشار دهید."
 
 #. js-lingui-id: UsX21s
 #: src/modules/workflow/workflow-diagram/workflow-edges/components/WorkflowDiagramDefaultEdgeEditable.tsx
@@ -17686,6 +17971,16 @@ msgstr "نصب‌شده"
 #: src/modules/settings/applications/components/SettingsApplicationsInstalledAppsSection.tsx
 msgid "Installed apps"
 msgstr "برنامه‌های نصب‌شده"
+
+#. js-lingui-id: eh8UVP
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Installed apps as code"
+msgstr "برنامه‌های نصب‌شده به‌صورت کد"
+
+#. js-lingui-id: ZRGYoa
+#: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
+msgid "Installed apps stay allowed until an admin removes them"
+msgstr "برنامه‌های نصب‌شده تا زمانی که یک مدیر آن‌ها را حذف نکند، مجاز می‌مانند"
 
 #. js-lingui-id: yLPa3F
 #: src/modules/settings/applications/components/SettingsApplicationActionButton.tsx
@@ -17818,7 +18113,7 @@ msgid "Invalid configuration: {errorMessage}"
 msgstr "پیکربندی نامعتبر: {errorMessage}"
 
 #. js-lingui-id: ER/0YT
-#: src/modules/workflow/workflow-trigger/utils/getTriggerScheduleDescription.ts
+#: src/modules/triggers/utils/getTriggerScheduleDescription.ts
 msgid "Invalid cron expression"
 msgstr "عبارت cron نامعتبر است"
 
@@ -17834,7 +18129,7 @@ msgid "Invalid cron expression. Expected 4-6 fields, got {0}"
 msgstr "عبارت cron نامعتبر است. ۴ تا ۶ فیلد انتظار می‌رفت، {0} دریافت شد"
 
 #. js-lingui-id: 3oTi9y
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Invalid cron pattern: {errorMessage}"
 msgstr "الگوی cron نامعتبر است: {errorMessage}"
 
@@ -17849,7 +18144,7 @@ msgid "Invalid date unit. Use MINUTE, HOUR, DAY, WEEK, MONTH, QUARTER or YEAR."
 msgstr "واحد تاریخ نامعتبر است. از MINUTE، HOUR، DAY، WEEK، MONTH، QUARTER یا YEAR استفاده کنید."
 
 #. js-lingui-id: CGivIJ
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Invalid day value \"{newDay}\". Should be integer greater than 1"
 msgstr "مقدار روز \"{newDay}\" نامعتبر است. باید عددی صحیح بزرگ‌تر از ۱ باشد"
 
@@ -17909,23 +18204,22 @@ msgid "Invalid format string"
 msgstr "رشته قالب نامعتبر است"
 
 #. js-lingui-id: 1ccYjl
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Invalid hour value \"{newHour}\". Should be integer between 0 and 23"
 msgstr "مقدار ساعت \"{newHour}\" نامعتبر است. باید عددی صحیح بین ۰ و ۲۳ باشد"
 
 #. js-lingui-id: e3cT9e
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Invalid hour value \"{newHour}\". Should be integer greater than 1"
 msgstr "مقدار ساعت \"{newHour}\" نامعتبر است. باید عددی صحیح بزرگ‌تر از ۱ باشد"
 
 #. js-lingui-id: jw4O7y
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Invalid minute value \"{newMinute}\". Should be integer between 0 and 59"
 msgstr "مقدار دقیقه \"{newMinute}\" نامعتبر است. باید عددی صحیح بین ۰ و ۵۹ باشد"
 
 #. js-lingui-id: SfvOlw
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Invalid minute value \"{newMinute}\". Should be integer greater than 1"
 msgstr "مقدار دقیقه \"{newMinute}\" نامعتبر است. باید عددی صحیح بزرگ‌تر از ۱ باشد"
 
@@ -17999,11 +18293,10 @@ msgstr "دعوت از {selectedRecipientCount}"
 msgid "Invite as"
 msgstr "دعوت به‌عنوان"
 
-#. js-lingui-id: n+SzcH
-#. placeholder {0}: getRecordShareAccessLevelLabel(value)
+#. js-lingui-id: Yjl20Q
 #: src/modules/object-record/record-sharing/components/RecordSharingInvitationAccessPicker.tsx
-msgid "Invite as {0}"
-msgstr "دعوت به‌عنوان {0}"
+msgid "Invite as {accessLevelLabel}"
+msgstr "دعوت به‌عنوان {accessLevelLabel}"
 
 #. js-lingui-id: 0M8+El
 #: src/modules/settings/members/constants/SettingsMembersPage.ts
@@ -18835,6 +19128,8 @@ msgstr "آخرین همگام‌سازی {lastSynced}"
 
 #. js-lingui-id: o1zvNS
 #: src/modules/object-core/agents/constants/CoreAgentTableColumns.tsx
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTableColumns.tsx
+#: src/modules/object-core/webhooks/constants/CoreWebhookTableColumns.tsx
 #: src/modules/object-core/workflows/constants/CoreWorkflowFilterFields.ts
 #: src/modules/object-core/workflows/constants/WorkflowCoreTableColumns.tsx
 msgid "Last update"
@@ -19110,6 +19405,11 @@ msgstr "به کاربران اجازه دهید برای هر شماره تلف�
 #: src/modules/ai-chat/workspace-setup/components/WorkspaceSetupChatPreamble.tsx
 msgid "Let's set it up around the way you work."
 msgstr "بیایید آن را متناسب با شیوه کار شما تنظیم کنیم."
+
+#. js-lingui-id: u9M96g
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Lets members connect it to their account. Turning it off cuts existing connections."
+msgstr "به اعضا اجازه می‌دهد آن را به حساب کاربری‌شان متصل کنند. خاموش کردن آن اتصال‌های موجود را قطع می‌کند."
 
 #. js-lingui-id: vhRvfF
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
@@ -19452,8 +19752,7 @@ msgid "Live metadata access was not granted for this preview."
 msgstr "دسترسی به فراداده زنده برای این پیش‌نمایش اعطا نشد."
 
 #. js-lingui-id: C5bVie
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerWebhookForm.tsx
+#: src/modules/triggers/components/TriggerLiveUrlField.tsx
 msgid "Live URL"
 msgstr "نشانی اینترنتی زنده"
 
@@ -19636,6 +19935,11 @@ msgstr "در حال بارگذاری مهارت‌ها..."
 msgid "Loading thread"
 msgstr "در حال بارگذاری رشته"
 
+#. js-lingui-id: Paij1F
+#: src/modules/ai-chat/composer/components/AiChatAddMenuToolsPage.tsx
+msgid "Loading tools"
+msgstr "در حال بارگذاری ابزارها"
+
 #. js-lingui-id: KOolcu
 #: src/modules/getting-started/components/GettingStartedPageContent.tsx
 msgid "Loading your progress"
@@ -19771,8 +20075,6 @@ msgstr "تابع منطقی در این دوره در همه نصب‌ها اج�
 #. js-lingui-id: QTVVDd
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
-#: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
-#: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
 msgid "Logic functions"
 msgstr "توابع منطقی"
 
@@ -19984,11 +20286,6 @@ msgstr "مدیریت لغو اشتراک"
 msgid "Manage unsubscribers, opt-out topics, and the page recipients see"
 msgstr "مدیریت لغوکنندگان اشتراک، موضوع‌های انصراف و صفحه‌ای که گیرندگان می‌بینند"
 
-#. js-lingui-id: waFx9W
-#: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
-msgid "Managed"
-msgstr "مدیریت‌شده"
-
 #. js-lingui-id: sByWNI
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordRecipient.tsx
 msgid "Managed access"
@@ -20110,7 +20407,7 @@ msgid "Maximum email addresses"
 msgstr "حداکثر نشانی‌های ایمیل"
 
 #. js-lingui-id: 9UHNQc
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionNewForm.tsx
+#: src/modules/logic-functions/components/tabs/LogicFunctionSettingsTab.tsx
 msgid "Maximum execution time in seconds (1-900)"
 msgstr "حداکثر زمان اجرا به ثانیه (1-900)"
 
@@ -20306,6 +20603,12 @@ msgstr "اعضا - تنظیمات"
 msgid "Members & invitees"
 msgstr "اعضا و دعوت‌شدگان"
 
+#. js-lingui-id: eSu5AN
+#: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
+msgid "Members can connect"
+msgstr "اعضا می‌توانند متصل شوند"
+
 #. js-lingui-id: tajf6H
 #: src/modules/settings/applications/components/SettingsApplicationConnectedMembersSection.tsx
 msgid "Members who let this app access the workspace on their behalf"
@@ -20462,8 +20765,8 @@ msgstr "ارائه‌دهنده پیام‌رسانی"
 #. js-lingui-id: 6GBt0m
 #: src/modules/settings/accounts/components/SettingsAccountsCalendarVisibilitySettingsCard.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsMessageVisibilityCard.tsx
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
 #: src/modules/settings/developers/constants/SettingsPlaygroundFormSchemaSelectOptions.ts
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 #: src/modules/workflow/workflow-variables/utils/generate/computeStepOutputSchema.ts
 msgid "Metadata"
 msgstr "فراداده"
@@ -20477,11 +20780,6 @@ msgstr "تولید فایل فراداده ناموفق بود"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Metadata sharing"
 msgstr "اشتراک‌گذاری فراداده"
-
-#. js-lingui-id: fiPesM
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
-msgid "Method"
-msgstr "روش"
 
 #. js-lingui-id: 1iY5xv
 #: src/modules/media-access/components/MediaAccessSessionRow.tsx
@@ -20569,19 +20867,19 @@ msgid "Mint"
 msgstr "نعنایی"
 
 #. js-lingui-id: G6wJK8
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Minute value cannot exceed 60. For intervals greater than 60 minutes, use the \"Hours\" trigger type or a custom cron expression"
 msgstr "مقدار دقیقه نمی‌تواند از ۶۰ بیشتر باشد. برای بازه‌های بیشتر از ۶۰ دقیقه، از نوع محرک \"Hours\" یا یک عبارت cron سفارشی استفاده کنید"
 
 #. js-lingui-id: agRWc1
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
+#: src/modules/triggers/constants/TriggerScheduleTypeOptions.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
-#: src/modules/workflow/workflow-trigger/constants/CronTriggerIntervalOptions.ts
 msgid "Minutes"
 msgstr "دقیقه‌ها"
 
 #. js-lingui-id: APfhM/
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Minutes between triggers"
 msgstr "دقیقه‌های بین راه‌اندازی‌ها"
 
@@ -21071,11 +21369,6 @@ msgstr "{dynamicValueLabel} من"
 msgid "My apps"
 msgstr "برنامه‌های من"
 
-#. js-lingui-id: XTGSZU
-#: src/modules/views/view-picker/components/ViewPickerListContent.tsx
-msgid "My unlisted views"
-msgstr "نماهای فهرست‌نشده من"
-
 #. js-lingui-id: /alAyH
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "my-skill"
@@ -21093,8 +21386,11 @@ msgstr "ناموجود"
 #. js-lingui-id: 6YtxFj
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWorkspaceCreationForm.tsx
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
+#: src/modules/logic-functions/components/tabs/LogicFunctionSettingsTab.tsx
 #: src/modules/object-core/agents/constants/CoreAgentFilterFields.ts
 #: src/modules/object-core/agents/constants/CoreAgentTableColumns.tsx
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionFilterFields.ts
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTableColumns.tsx
 #: src/modules/object-core/workflows/components/CoreWorkflowRecentFailedRuns.tsx
 #: src/modules/object-core/workflows/components/CoreWorkflowRunsTab.tsx
 #: src/modules/object-core/workflows/constants/CoreWorkflowFilterFields.ts
@@ -21113,13 +21409,14 @@ msgstr "ناموجود"
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableTable.tsx
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 #: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectSearchSection.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectValidationRulesSection.tsx
 #: src/modules/settings/developers/components/SettingsApiKeysTable.tsx
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionNewForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerFormFields.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsTable.tsx
 #: src/modules/settings/members/components/MemberInfosTab.tsx
@@ -21146,7 +21443,6 @@ msgstr "ناموجود"
 #: src/pages/settings/admin-panel/SettingsAdminUserDetail.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
-#: src/pages/settings/ai/components/SettingsAgentToolsTable.tsx
 #: src/pages/settings/ai/constants/SettingsSkillFormDefinition.ts
 #: src/pages/settings/ai/constants/SettingsSkillTableMetadata.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
@@ -21163,7 +21459,7 @@ msgid "Name"
 msgstr "نام"
 
 #. js-lingui-id: LPBy3P
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionNewForm.tsx
+#: src/modules/logic-functions/components/tabs/LogicFunctionSettingsTab.tsx
 msgid "Name and describe your function"
 msgstr "تابع خود را نام‌گذاری و توصیف کنید"
 
@@ -21358,7 +21654,6 @@ msgstr "هرگز، توسط Twenty یا ارائه‌دهندگان"
 #: src/modules/ai-chat/messages/components/AiChatMessage.tsx
 #: src/modules/chat/components/ChatMessageDaySeparator.tsx
 #: src/modules/object-record/record-board/record-board-column/components/RecordBoardColumnNewRecordButton.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerNewForm.tsx
 #: src/modules/ui/navigation/navigation-drawer/components/NavigationDrawerItem.tsx
 #: src/pages/settings/accounts/SettingsNewAccount.tsx
@@ -21493,6 +21788,11 @@ msgstr "فیلد جدید"
 #: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemAddOptions.tsx
 msgid "New folder"
 msgstr "پوشه جدید"
+
+#. js-lingui-id: cvNP88
+#: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
+msgid "New Function"
+msgstr "تابع جدید"
 
 #. js-lingui-id: k+LZc0
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownAddRecordGroupContent.tsx
@@ -21643,9 +21943,9 @@ msgstr "زبانه جدید"
 msgid "New task"
 msgstr "وظیفه جدید"
 
-#. js-lingui-id: IQ+GEj
-#: src/pages/settings/ai/SettingsAI.tsx
-msgid "New Tool"
+#. js-lingui-id: nj9wkk
+#: src/modules/ai-chat/composer/components/AiChatAddMenuToolsPage.tsx
+msgid "New tool"
 msgstr "ابزار جدید"
 
 #. js-lingui-id: DZ+rCl
@@ -21655,7 +21955,8 @@ msgid "New Unsubscribe Topic"
 msgstr "موضوع لغو اشتراک جدید"
 
 #. js-lingui-id: U1DAok
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhookContent.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
 msgid "New Webhook"
 msgstr "وب‌هوک جدید"
 
@@ -21782,6 +22083,7 @@ msgstr "نهم"
 #. js-lingui-id: 1UzENP
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
@@ -21814,7 +22116,7 @@ msgstr "{objectLabelSingular} یافت نشد"
 
 #. js-lingui-id: oPoLg+
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/utils/getObjectOperationsSummary.ts
+#: src/modules/settings/roles/role-permissions/utils/getActionsSummary.ts
 msgid "No access"
 msgstr "بدون دسترسی"
 
@@ -21933,7 +22235,7 @@ msgstr "برنامه‌ای یافت نشد"
 
 #. js-lingui-id: 3bvkPk
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAiChatParticipantsAssigneeItem.tsx
-#: src/modules/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage.tsx
+#: src/modules/side-panel/pages/assign-ai-chat/components/AssignInboxThreadOptions.tsx
 msgid "No assignee"
 msgstr "بدون مسئول"
 
@@ -22175,6 +22477,11 @@ msgstr "در این دوره خطا یا هشداری وجود ندارد"
 msgid "No event logs found"
 msgstr "هیچ گزارش رویدادی یافت نشد"
 
+#. js-lingui-id: d8XawS
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
+msgid "No event types found"
+msgstr "هیچ نوع رویدادی یافت نشد"
+
 #. js-lingui-id: l7y8S8
 #: src/modules/activities/calendar/components/CalendarEventsEmptyState.tsx
 msgid "No Events"
@@ -22248,6 +22555,16 @@ msgstr "بدون ساعت رایگان"
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 msgid "No function ran in this period"
 msgstr "در این دوره هیچ تابعی اجرا نشده است"
+
+#. js-lingui-id: lYy+US
+#: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
+msgid "No Functions found"
+msgstr "هیچ تابعی یافت نشد"
+
+#. js-lingui-id: jHDQ2X
+#: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
+msgid "No Functions match your filters. Try removing some of them."
+msgstr "هیچ تابعی با فیلترهای شما مطابقت ندارد. سعی کنید برخی از آن‌ها را حذف کنید."
 
 #. js-lingui-id: 9kCSLK
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
@@ -22355,7 +22672,7 @@ msgid "No members assigned"
 msgstr "هیچ عضوی اختصاص داده نشده است"
 
 #. js-lingui-id: /nLvVj
-#: src/modules/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage.tsx
+#: src/modules/side-panel/pages/assign-ai-chat/components/AssignInboxThreadOptions.tsx
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
 msgid "No members match your search"
 msgstr "هیچ عضوی با جستجوی شما مطابقت ندارد"
@@ -22410,6 +22727,11 @@ msgstr "بدون یادداشت"
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 msgid "No objects found"
 msgstr "شیئی یافت نشد"
+
+#. js-lingui-id: Y9ukrA
+#: src/modules/object-core/agents/components/CoreAgentReviewerSelect.tsx
+msgid "No one, the agent never asks"
+msgstr "هیچ‌کس، عامل هرگز نمی‌پرسد"
 
 #. js-lingui-id: XIpopT
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartAggregateOperationSelectionDropdownContent.tsx
@@ -22673,6 +22995,11 @@ msgstr "در این ضبط، گفتاری تشخیص داده نشد."
 msgid "No speech was detected, so there is nothing to summarize."
 msgstr "گفتاری تشخیص داده نشد، بنابراین چیزی برای خلاصه‌سازی وجود ندارد."
 
+#. js-lingui-id: Wu+tiS
+#: src/modules/triggers/components/TriggerCronSpreadField.tsx
+msgid "No spread"
+msgstr "بدون پراکندگی"
+
 #. js-lingui-id: eeoVfm
 #: src/modules/activities/emails/components/CampaignSentEnvelope.tsx
 msgid "No subject"
@@ -22697,6 +23024,11 @@ msgstr "بدون محتوای متنی"
 #: src/modules/ai/permissions/utils/getAiPermissionsApplicationToolsText.ts
 msgid "No tools"
 msgstr "بدون ابزار"
+
+#. js-lingui-id: CPxEQr
+#: src/modules/ai-chat/composer/components/AiChatAddMenuToolsPage.tsx
+msgid "No tools found"
+msgstr "ابزاری یافت نشد"
 
 #. js-lingui-id: SCvh4h
 #: src/modules/ai/permissions/components/AiPermissionsApplicationAccess.tsx
@@ -22736,14 +23068,9 @@ msgid "No transcript is available yet."
 msgstr "هنوز هیچ رونوشت متنی در دسترس نیست."
 
 #. js-lingui-id: ZCTuAQ
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
+#: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
 msgid "No trigger is configured for this function."
 msgstr "هیچ راه‌اندازی برای این تابع پیکربندی نشده است."
-
-#. js-lingui-id: g/fpDP
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
-msgid "No trigger is enabled. Toggle one of the options above to choose how this function gets invoked."
-msgstr "هیچ راه‌اندازی فعال نیست. یکی از گزینه‌های بالا را تغییر وضعیت دهید تا نحوه فراخوانی این تابع را انتخاب کنید."
 
 #. js-lingui-id: 96i2d6
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
@@ -22827,6 +23154,16 @@ msgstr "در این دوره هیچ نسخه‌ای گزارش نشده است"
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 msgid "No view found"
 msgstr "نمایی یافت نشد"
+
+#. js-lingui-id: 5a1RJu
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "No Webhooks found"
+msgstr "هیچ وب‌هوکی یافت نشد"
+
+#. js-lingui-id: Qs8Krg
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "No Webhooks match your filters. Try removing some of them."
+msgstr "هیچ وب‌هوکی با فیلترهای شما مطابقت ندارد. برخی از آن‌ها را حذف کنید."
 
 #. js-lingui-id: 0uWxPM
 #: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
@@ -23323,8 +23660,8 @@ msgstr "شیء"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 #: src/modules/side-panel/components/SidePanelObjectFilterDropdownContent.tsx
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateRecord.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionDeleteRecord.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionUpdateRecord.tsx
@@ -23392,6 +23729,7 @@ msgstr "فیلدهای یکتای شیء"
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 #: src/pages/settings/data-model/SettingsObjectIndexes.tsx
 #: src/pages/settings/data-model/SettingsObjectOverview.tsx
+#: src/pages/settings/data-model/SettingsObjects.tsx
 #: src/pages/settings/data-model/SettingsObjects.tsx
 #: src/pages/settings/data-model/SettingsObjects.tsx
 #: src/pages/settings/data-model/SettingsObjectSearch.tsx
@@ -23639,6 +23977,16 @@ msgstr "فقط {applicationName} می‌تواند ببیند"
 msgid "Only applications published to npm can be claimed this way."
 msgstr "فقط می‌توان به این روش مالکیت برنامه‌های منتشرشده در npm را ادعا کرد."
 
+#. js-lingui-id: taAJRl
+#: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
+msgid "Only apps installed by an admin"
+msgstr "فقط برنامه‌هایی که توسط یک مدیر نصب شده‌اند"
+
+#. js-lingui-id: nAaAL8
+#: src/modules/applications/components/AuthorizeInstallRequest.tsx
+msgid "Only apps installed by an admin can connect to this workspace. Ask an admin to install {appName}."
+msgstr "فقط برنامه‌هایی که توسط یک مدیر نصب شده‌اند می‌توانند به این فضای کاری متصل شوند. از یک مدیر بخواهید {appName} را نصب کند."
+
 #. js-lingui-id: Bo34mz
 #: src/modules/applications/components/AuthorizeClientIdentityNotice.tsx
 msgid "Only continue if you started this connection from {appName}."
@@ -23720,6 +24068,26 @@ msgstr "فقط ایجادکننده این رکورد و افرادی که دس�
 #: src/modules/object-record/record-sharing/utils/getRecordSharingReadOnlyDescription.ts
 msgid "Only the creator of this record, people with full access to it and admins can change who has access."
 msgstr "فقط ایجادکننده این رکورد، افرادی که دسترسی کامل به آن دارند و مدیران می‌توانند مشخص کنند چه کسانی دسترسی دارند."
+
+#. js-lingui-id: TNCKsh
+#: src/modules/object-core/agents/components/SidePanelShareAgentPage.tsx
+msgid "Only the person who created this agent can change who has access."
+msgstr "فقط شخصی که این عامل را ایجاد کرده است می‌تواند تعیین کند چه کسانی دسترسی دارند."
+
+#. js-lingui-id: 6eceoO
+#: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
+msgid "Only the person who created this view can change who has access."
+msgstr "فقط شخصی که این نما را ایجاد کرده است می‌تواند تعیین کند چه کسی دسترسی دارد."
+
+#. js-lingui-id: NsgZWG
+#: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
+msgid "Only the person who created this workflow can change this"
+msgstr "فقط شخصی که این گردش کار را ایجاد کرده است می‌تواند این مورد را تغییر دهد"
+
+#. js-lingui-id: G72c4c
+#: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
+msgid "Only the person who created this workflow can change who has access."
+msgstr "فقط شخصی که این گردش کار را ایجاد کرده است می‌تواند تغییر دهد چه کسانی دسترسی دارند."
 
 #. js-lingui-id: saaSLd
 #: src/modules/activities/emails/components/EmailThreadNotShared.tsx
@@ -23952,10 +24320,10 @@ msgstr "باز کردن تنظیمات سیستم"
 msgid "Open Twenty's official ChatGPT integration for your workspace."
 msgstr "یکپارچه‌سازی رسمی ChatGPT مربوط به Twenty را برای فضای کاری خود باز کنید."
 
-#. js-lingui-id: tirDue
+#. js-lingui-id: ooWvds
 #: src/modules/log-console/constants/LogConsoleSources.tsx
-msgid "Open webhook settings"
-msgstr "باز کردن تنظیمات وب‌هوک"
+msgid "Open webhook"
+msgstr "باز کردن وب‌هوک"
 
 #. js-lingui-id: oL8AXI
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
@@ -24106,7 +24474,7 @@ msgid "Optional context shown to recipients on the preferences page."
 msgstr "زمینه اختیاری که در صفحه ترجیحات به گیرندگان نمایش داده می‌شود."
 
 #. js-lingui-id: hY8F2i
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "Optional secret used to compute the HMAC signature for webhook payloads"
 msgstr "رمز اختیاری برای محاسبه امضای HMAC برای بارهای وب‌هوک"
 
@@ -24304,8 +24672,8 @@ msgid "Other workspaces rely on this app's server route, which is served from th
 msgstr "سایر فضاهای کاری به مسیر سرور این برنامه، که از این فضای کاری ارائه می‌شود، وابسته‌اند. پیش از حذف نصب برنامه از اینجا، مالکیت برنامه را به فضای کاری دیگری که برنامه در آن نصب است منتقل کنید یا آن را از همه فضاهای کاری دیگر حذف نصب کنید."
 
 #. js-lingui-id: NuKR0h
-#: src/modules/object-core/agents/components/CoreAgentTriggerTypeList.tsx
 #: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
+#: src/modules/triggers/components/TriggerTypeList.tsx
 msgid "Others"
 msgstr "سایر"
 
@@ -24581,11 +24949,6 @@ msgstr "برنامه‌های پولی نصب‌شده در این فضای کا
 msgid "paragraph"
 msgstr "پاراگراف"
 
-#. js-lingui-id: F18WP3
-#: src/pages/settings/ai/SettingsToolDetail.tsx
-msgid "Parameters"
-msgstr "پارامترها"
-
 #. js-lingui-id: MZHPuB
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 #: src/modules/side-panel/hooks/useOpenAiChatParticipantsInSidePanel.ts
@@ -24696,7 +25059,7 @@ msgid "Paste your Organization key here"
 msgstr "کلید سازمان خود را اینجا جای‌گذاری کنید"
 
 #. js-lingui-id: I6gXOa
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/triggers/components/TriggerRouteForm.tsx
 msgid "Path"
 msgstr "مسیر"
 
@@ -24707,6 +25070,11 @@ msgstr "مسیر"
 #: src/modules/settings/event-logs/components/SettingsLogs.tsx
 msgid "Pause"
 msgstr "مکث"
+
+#. js-lingui-id: mVQyvm
+#: src/modules/triggers/components/TriggerPauseButton.tsx
+msgid "Pause {triggerLabel}"
+msgstr "توقف {triggerLabel}"
 
 #. js-lingui-id: 03eLh4
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -24743,6 +25111,12 @@ msgstr "روش پرداخت اضافه شد."
 #: src/modules/settings/billing/components/UpdatePaymentMethodModal.tsx
 msgid "Payment method added. Retrying your payment..."
 msgstr "روش پرداخت اضافه شد. در حال تلاش مجدد برای پرداخت شما..."
+
+#. js-lingui-id: 8Lx2X7
+#: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
+#: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
+msgid "Payment received"
+msgstr "پرداخت دریافت شد"
 
 #. js-lingui-id: OvqmUS
 #: src/modules/settings/billing/hooks/useWaitForPaymentRecovery.tsx
@@ -24789,10 +25163,25 @@ msgstr "افرادی که به آن‌ها ایمیل فرستاده‌ام و �
 msgid "People I’ve sent emails to."
 msgstr "افرادی که به آن‌ها ایمیل فرستاده‌ام."
 
-#. js-lingui-id: XFoNbi
-#: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
-msgid "People you add get this record even if their role can't access {objectLabelPlural}. Field permissions still apply."
-msgstr "افرادی که اضافه می‌کنید این رکورد را دریافت می‌کنند، حتی اگر نقششان به {objectLabelPlural} دسترسی نداشته باشد. مجوزهای فیلد همچنان اعمال می‌شوند."
+#. js-lingui-id: MCcFDr
+#: src/modules/object-core/agents/components/SidePanelShareAgentPage.tsx
+msgid "People you add get this agent even if their role can't access Agents."
+msgstr "افرادی که اضافه می‌کنید این عامل را دریافت می‌کنند، حتی اگر نقششان به عامل‌ها دسترسی نداشته باشد."
+
+#. js-lingui-id: WNsVMJ
+#: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordPage.tsx
+msgid "People you add get this record even if their role can't access {labelPlural}. Field permissions still apply."
+msgstr "افرادی که اضافه می‌کنید، حتی اگر نقششان به {labelPlural} دسترسی نداشته باشد، این رکورد را دریافت می‌کنند. مجوزهای فیلد همچنان اعمال می‌شوند."
+
+#. js-lingui-id: TFW3Ke
+#: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
+msgid "People you add get this workflow even if their role can't access Workflows."
+msgstr "افرادی که اضافه می‌کنید، حتی اگر نقششان به Workflows دسترسی نداشته باشد، این گردش کار را دریافت می‌کنند."
+
+#. js-lingui-id: j1MFtm
+#: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
+msgid "People you add see this view, with only the records their role gives them."
+msgstr "افرادی که اضافه می‌کنید این نما را می‌بینند، اما فقط رکوردهایی را که نقشی که دارند به آن‌ها اجازه می‌دهد."
 
 #. js-lingui-id: VloFYI
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
@@ -24909,6 +25298,7 @@ msgstr "پرچم‌های مجوز"
 
 #. js-lingui-id: 9cDpsw
 #: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
+#: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/roles/components/SettingsRoleSubPageLayout.tsx
@@ -24937,6 +25327,11 @@ msgstr "شخص ایجاد شد"
 #: src/modules/activities/emails/hooks/useCampaignVariables.ts
 msgid "Person ID"
 msgstr "شناسه شخص"
+
+#. js-lingui-id: FohTzx
+#: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
+msgid "Person who starts it"
+msgstr "شخصی که آن را آغاز می‌کند"
 
 #. js-lingui-id: 7MuXko
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
@@ -25188,7 +25583,7 @@ msgid "Playful"
 msgstr "بازیگوش"
 
 #. js-lingui-id: VUi6Nf
-#: src/modules/workflow/workflow-trigger/components/CronExpressionHelper.tsx
+#: src/modules/triggers/components/CronExpressionHelper.tsx
 msgid "Please check your cron expression syntax."
 msgstr "لطفاً نحو عبارت cron خود را بررسی کنید."
 
@@ -25203,8 +25598,8 @@ msgid "Please enter a valid http(s) URL"
 msgstr "لطفاً یک نشانی اینترنتی http(s) معتبر وارد کنید"
 
 #. js-lingui-id: jEw0Mr
-#: src/modules/settings/developers/validation-schemas/webhookFormSchema.ts
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardIframeSettings.tsx
+#: src/modules/webhooks/validation-schemas/webhookFormSchema.ts
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationRedirectURIsInput.tsx
 msgid "Please enter a valid URL"
 msgstr "لطفاً یک URL معتبر وارد کنید"
@@ -25238,11 +25633,6 @@ msgstr "برای تأیید اینکه می‌خواهید این برنامه �
 #: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 msgid "Please type \"{confirmationValue}\" to confirm you want to uninstall this application."
 msgstr "برای تأیید حذف نصب این برنامه، لطفاً \"{confirmationValue}\" را تایپ کنید."
-
-#. js-lingui-id: GbtYRD
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
-msgid "Please type \"yes\" to confirm you want to delete this webhook."
-msgstr "لطفاً برای تأیید اینکه می‌خواهید این وب‌هوک را حذف کنید، «yes» را تایپ کنید."
 
 #. js-lingui-id: dzcUZq
 #: src/modules/settings/profile/components/DeleteAccount.tsx
@@ -25673,6 +26063,8 @@ msgid "Prompt"
 msgstr "اعلان"
 
 #. js-lingui-id: l/UFPv
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 msgid "Properties"
@@ -25765,6 +26157,16 @@ msgstr "موضوعات عمومی در صفحه ترجیحات گیرنده نم
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Publish"
 msgstr "انتشار"
+
+#. js-lingui-id: vV4ELM
+#: src/modules/workflow/run-identity/components/PublishWorkflowAsMeDialog.tsx
+msgid "Publish and run as me"
+msgstr "انتشار و اجرا به نام من"
+
+#. js-lingui-id: pWnP/3
+#: src/modules/workflow/run-identity/components/PublishWorkflowAsMeDialog.tsx
+msgid "Publish and run as you?"
+msgstr "انتشار و اجرا به نام شما؟"
 
 #. js-lingui-id: 8iG+CN
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
@@ -26333,7 +26735,7 @@ msgstr "گزارش‌های تغییرات رکورد"
 
 #. js-lingui-id: VW8X7n
 #: src/modules/log-console/constants/LogConsoleSources.tsx
-#: src/modules/object-core/agents/utils/getCoreAgentTriggerTypeLabelAndIcon.ts
+#: src/modules/workflow/workflow-trigger/utils/getRecordEventLabelAndIcon.ts
 msgid "Record changes"
 msgstr "تغییرات رکورد"
 
@@ -26437,9 +26839,8 @@ msgid "Record text"
 msgstr "متن رکورد"
 
 #. js-lingui-id: kvxD0C
-#: src/modules/object-core/agents/components/CoreAgentRecordTriggerForm.tsx
+#: src/modules/triggers/components/TriggerRecordEventFields.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerDatabaseEventForm.tsx
 msgid "Record Type"
 msgstr "نوع رکورد"
 
@@ -26568,6 +26969,11 @@ msgstr "نشانی اینترنتی تغییرمسیر در کلیپ‌بورد 
 msgid "Redirection URI"
 msgstr "URI تغییرمسیر"
 
+#. js-lingui-id: +eWtCT
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
+msgid "Redirects to"
+msgstr "تغییرمسیر می‌دهد به"
+
 #. js-lingui-id: lCF0wC
 #: src/modules/log-console/components/LogConsoleResults.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
@@ -26638,6 +27044,11 @@ msgstr "به‌عنوان یک نمونه توسعه ثبت شد. برای ای�
 #: src/modules/applications/components/AuthorizeClientIdentityNotice.tsx
 msgid "Registered with Twenty as the official {appName}"
 msgstr "ثبت‌شده در Twenty به‌عنوان {appName} رسمی"
+
+#. js-lingui-id: p3jjjW
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
+msgid "Registered with Twenty as the official {name}"
+msgstr "در Twenty به‌عنوان {name} رسمی ثبت شده است"
 
 #. js-lingui-id: 1t/NnN
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
@@ -26834,15 +27245,15 @@ msgstr "حذف فیلتر {label}"
 msgid "Remove {label} sort"
 msgstr "حذف مرتب‌سازی {label}"
 
-#. js-lingui-id: elnmVe
-#: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
-msgid "Remove {label}, {description}"
-msgstr "حذف {label}، {description}"
-
 #. js-lingui-id: 7RLmNA
 #: src/modules/settings/security/components/SettingsSecurityIframeOriginsTable.tsx
 msgid "Remove {origin}"
 msgstr "حذف {origin}"
+
+#. js-lingui-id: 76QaZG
+#: src/modules/triggers/components/TriggersSection.tsx
+msgid "Remove {triggerLabel}"
+msgstr "حذف {triggerLabel}"
 
 #. js-lingui-id: kL4wuJ
 #: src/modules/object-record/record-sharing/components/RecordSharingAccessLevelOptions.tsx
@@ -26902,9 +27313,14 @@ msgstr "حذف فیلد"
 
 #. js-lingui-id: rn2/2V
 #: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
-#: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
+#: src/modules/webhooks/components/WebhookEventsForm.tsx
 msgid "Remove filter"
 msgstr "حذف فیلتر"
+
+#. js-lingui-id: pSfqzq
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpList.tsx
+msgid "Remove follow-up"
+msgstr "حذف پیگیری"
 
 #. js-lingui-id: bKjweg
 #: src/modules/settings/accounts/components/SettingsAccountsBlocklistTableRow.tsx
@@ -27237,6 +27653,29 @@ msgstr "درخواست ناموفق بود"
 msgid "Request form"
 msgstr "فرم درخواست"
 
+#. js-lingui-id: AjOUps
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
+msgid "Request to connect {appName} declined"
+msgstr "درخواست اتصال {appName} رد شد"
+
+#. js-lingui-id: Wcv9QD
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
+msgid "Requested by"
+msgstr "درخواست‌شده توسط"
+
+#. js-lingui-id: taXrne
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOperationsSelect.tsx
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRoleItemActionsTableRow.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsTableRow.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableRow.tsx
+msgid "Requested by {requestingApplicationName}"
+msgstr "درخواست‌شده توسط {requestingApplicationName}"
+
 #. js-lingui-id: Vhxipp
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 msgid "requests"
@@ -27244,13 +27683,13 @@ msgstr "درخواست‌ها"
 
 #. js-lingui-id: PWfg7v
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 msgid "Requests"
 msgstr "درخواست‌ها"
 
 #. js-lingui-id: +gFBV8
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/triggers/components/TriggerRouteForm.tsx
 msgid "Require authentication"
 msgstr "نیازمند احراز هویت"
 
@@ -27261,6 +27700,7 @@ msgstr "الزامی"
 
 #. js-lingui-id: TMLAx2
 #: src/modules/settings/ai/components/SettingsToolParameterTable.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 msgid "Required"
 msgstr "الزامی"
 
@@ -27387,7 +27827,7 @@ msgid "Resize {label} column"
 msgstr "تغییر اندازه ستون {label}"
 
 #. js-lingui-id: NlGeAu
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
+#: src/modules/logic-functions/components/LogicFunctionTestFields.tsx
 msgid "Resize input"
 msgstr "تغییر اندازه ورودی"
 
@@ -27512,6 +27952,8 @@ msgid "Restoring {objectLabel}"
 msgstr "در حال بازیابی {objectLabel}"
 
 #. js-lingui-id: rNDhLF
+#: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
+#: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordGeneralAccessItem.tsx
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordGeneralAccessItem.tsx
 msgid "Restricted"
@@ -27530,6 +27972,11 @@ msgstr "نتیجه"
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
 msgid "Resume"
 msgstr "ادامه"
+
+#. js-lingui-id: 0JPPbl
+#: src/modules/triggers/components/TriggerPauseButton.tsx
+msgid "Resume {triggerLabel}"
+msgstr "ادامه {triggerLabel}"
 
 #. js-lingui-id: nBz1I/
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
@@ -27625,6 +28072,16 @@ msgstr "بررسی دسترسی رسانه"
 msgid "Reviewed by Twenty"
 msgstr "بازبینی‌شده توسط Twenty"
 
+#. js-lingui-id: Ipfhs6
+#: src/modules/object-core/agents/components/CoreAgentReviewerSelect.tsx
+msgid "Reviewer"
+msgstr "بازبین"
+
+#. js-lingui-id: U1uGfC
+#: src/modules/object-core/agents/components/CoreAgentReviewerSelect.tsx
+msgid "Reviewer not available"
+msgstr "بازبین در دسترس نیست"
+
 #. js-lingui-id: GXsAby
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantRowDropdownMenu.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantsTable.tsx
@@ -27693,9 +28150,9 @@ msgstr "نقش"
 #. js-lingui-id: GDvlUT
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 #: src/modules/settings/developers/components/SettingsApiKeysTable.tsx
-#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
 #: src/modules/side-panel/pages/share-record/hooks/useSidePanelShareRecordInvitation.ts
+#: src/modules/webhooks/constants/WebhookFormDefinition.ts
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -27880,6 +28337,11 @@ msgstr "گزینه‌های قانون"
 msgid "Rule updated."
 msgstr "قانون به‌روزرسانی شد."
 
+#. js-lingui-id: 3JjdaA
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemActions.ts
+msgid "Run"
+msgstr "اجرا"
+
 #. js-lingui-id: 1GQ5z+
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "Run a test to see what the tool returns and use its fields in the next steps."
@@ -27895,13 +28357,14 @@ msgstr "یک گردش کار اجرا کنید و برای مشاهده اجرا
 msgid "Run code"
 msgstr "اجرای کد"
 
-#. js-lingui-id: UPaWvi
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
-msgid "Run Function"
-msgstr "اجرای تابع"
+#. js-lingui-id: Lafl5A
+#: src/modules/triggers/components/TriggerRecordEventForm.tsx
+msgid "Run once per batch of changes"
+msgstr "برای هر دسته از تغییرات، یک‌بار اجرا شود"
 
 #. js-lingui-id: gdJPPW
 #: src/modules/object-core/agents/components/CoreAgentTestForm.tsx
+#: src/modules/object-core/logic-functions/components/CoreLogicFunctionTestForm.tsx
 msgid "Run test"
 msgstr "اجرای آزمایش"
 
@@ -27914,6 +28377,11 @@ msgstr "این ابزار واقعاً اجرا شود؟"
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
 msgid "Run tool"
 msgstr "اجرای ابزار"
+
+#. js-lingui-id: cHgIaD
+#: src/modules/metadata-sharing/constants/MetadataShareAccessLevels.ts
+msgid "Runner"
+msgstr "اجراکننده"
 
 #. js-lingui-id: RiQMUh
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
@@ -27981,11 +28449,46 @@ msgstr "اجراها و شکست‌ها به‌ازای هر نسخه"
 msgid "Runs appear here once this workflow is triggered"
 msgstr "پس از راه‌اندازی این گردش‌کار، اجراها در اینجا نمایش داده می‌شوند"
 
+#. js-lingui-id: +fCFAh
+#: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
+msgid "Runs as"
+msgstr "اجرا می‌شود به‌عنوان"
+
+#. js-lingui-id: qJC3Gb
+#: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
+msgid "Runs as {name}"
+msgstr "اجرا می‌شود به‌عنوان {name}"
+
+#. js-lingui-id: PE7+aY
+#: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
+msgid "Runs as {name}, no longer available"
+msgstr "اجرا می‌شود به‌عنوان {name}، دیگر در دسترس نیست"
+
+#. js-lingui-id: gYOc7e
+#: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
+msgid "Runs as someone who is no longer available"
+msgstr "به‌عنوان شخصی اجرا می‌شود که دیگر در دسترس نیست"
+
+#. js-lingui-id: 1AfLG9
+#: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
+msgid "Runs as the API key {name}"
+msgstr "به‌عنوان کلید API {name} اجرا می‌شود"
+
+#. js-lingui-id: +tFKmm
+#: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
+msgid "Runs as the app {name}"
+msgstr "به‌عنوان برنامه {name} اجرا می‌شود"
+
 #. js-lingui-id: NQVS6K
 #: src/modules/object-core/agents/components/CoreAgentOverviewTab.tsx
 #: src/modules/object-core/workflows/components/CoreWorkflowOverviewTab.tsx
 msgid "Runs per day"
 msgstr "اجراها در روز"
+
+#. js-lingui-id: +fFnC7
+#: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
+msgid "Runs with the role {name}"
+msgstr "با نقش {name} اجرا می‌شود"
 
 #. js-lingui-id: Y16LgE
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
@@ -28041,7 +28544,7 @@ msgid "Sample data"
 msgstr "داده‌های نمونه"
 
 #. js-lingui-id: 3hNFUc
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionTriggerPayloadFormat.tsx
+#: src/modules/triggers/components/TriggerSampleInput.tsx
 msgid "Sample input"
 msgstr "ورودی نمونه"
 
@@ -28161,7 +28664,7 @@ msgstr "مقیاس"
 
 #. js-lingui-id: gmB6oO
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/workflow/workflow-trigger/components/CronExpressionHelper.tsx
+#: src/modules/triggers/components/CronExpressionHelper.tsx
 msgid "Schedule"
 msgstr "زمان‌بندی"
 
@@ -28191,6 +28694,11 @@ msgstr "تغییر زمان‌بندی‌شده"
 #: src/modules/information-banner/components/maintenance/InformationBannerMaintenance.tsx
 msgid "Scheduled maintenance: {startFormatted} — {endFormatted}"
 msgstr "نگهداری برنامه‌ریزی‌شده: {startFormatted} — {endFormatted}"
+
+#. js-lingui-id: cvrcqJ
+#: src/modules/triggers/utils/getTriggerSampleInputHint.ts
+msgid "Schedules pass no payload, so your handler receives an empty object."
+msgstr "زمان‌بندی‌ها هیچ payloadی ارسال نمی‌کنند، بنابراین handler شما یک شیء خالی دریافت می‌کند."
 
 #. js-lingui-id: QJ8HBJ
 #: src/modules/settings/developers/components/PlaygroundSetupForm.tsx
@@ -28258,7 +28766,6 @@ msgstr "SDK"
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 #: src/modules/settings/data-model/fields/forms/address/components/MultiSelectAddressFields.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentWorkspaceMemberPickerDropdown.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentWorkspaceMemberPickerDropdown.tsx
 #: src/modules/side-panel/components/SidePanelObjectFilterDropdownContent.tsx
@@ -28280,6 +28787,7 @@ msgstr "SDK"
 #: src/modules/ui/input/components/SelectInput.tsx
 #: src/modules/ui/layout/dropdown/components/DropdownMenuSearchInput.tsx
 #: src/modules/ui/layout/overlay/components/OverlayMenuListSearchRow.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 #: src/pages/settings/data-model/SettingsObjectSearch.tsx
 #: src/pages/settings/data-model/SettingsObjectSearch.tsx
 #: src/pages/settings/data-model/SettingsObjectSearch.tsx
@@ -28353,11 +28861,6 @@ msgstr "جستجوی یک مهارت..."
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
 msgid "Search a team member..."
 msgstr "جستجوی یک عضو تیم..."
-
-#. js-lingui-id: VNmPqQ
-#: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
-msgid "Search a tool..."
-msgstr "جستجوی ابزار..."
 
 #. js-lingui-id: JVbOF1
 #: src/modules/page-layout/widgets/timeline/components/WidgetActionTimelineFilter.tsx
@@ -28563,6 +29066,11 @@ msgstr "جستجوی پوشه‌ها..."
 msgid "Search for a user..."
 msgstr "جست‌وجوی کاربر..."
 
+#. js-lingui-id: Lkymgo
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
+msgid "Search for an event type..."
+msgstr "جست‌وجوی نوع رویداد..."
+
 #. js-lingui-id: ofuw3g
 #: src/pages/settings/data-model/SettingsObjectTable.tsx
 msgid "Search for an object..."
@@ -28577,7 +29085,7 @@ msgstr "جستجوی نماد"
 #. js-lingui-id: AaDUlx
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
-#: src/modules/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage.tsx
+#: src/modules/side-panel/pages/assign-ai-chat/components/AssignInboxThreadOptions.tsx
 msgid "Search members"
 msgstr "جستجوی اعضا"
 
@@ -28649,7 +29157,6 @@ msgstr "جستجوی نقش‌ها"
 
 #. js-lingui-id: BlLxpG
 #: src/modules/ai-chat/composer/components/AiChatAddMenuSkillsPage.tsx
-#: src/modules/ai-chat/composer/components/AiChatAddMenuSkillsPage.tsx
 msgid "Search skills"
 msgstr "جستجوی مهارت‌ها"
 
@@ -28659,6 +29166,11 @@ msgstr "جستجوی مهارت‌ها"
 msgid "Search steps and fields"
 msgstr "جستجوی مراحل و فیلدها"
 
+#. js-lingui-id: mW8qA2
+#: src/modules/ai-chat/composer/components/AiChatAddMenuToolsPage.tsx
+msgid "Search tools"
+msgstr "جستجوی ابزارها"
+
 #. js-lingui-id: D4Stbw
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 msgid "Search views"
@@ -28667,7 +29179,7 @@ msgstr "جستجوی نماها"
 #. js-lingui-id: YIix5Y
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation/components/MainNavigationDrawerSearchField.tsx
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 msgid "Search..."
 msgstr "جستجو..."
 
@@ -28813,12 +29325,12 @@ msgid "Seconds"
 msgstr "ثانیه‌ها"
 
 #. js-lingui-id: 8VEDbV
-#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
+#: src/modules/webhooks/constants/WebhookFormDefinition.ts
 msgid "Secret"
 msgstr "راز"
 
 #. js-lingui-id: e1v+J3
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "Secret (optional)"
 msgstr "رمز (اختیاری)"
 
@@ -28871,6 +29383,7 @@ msgstr "امنیت"
 
 #. js-lingui-id: h+8V38
 #: src/modules/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig.ts
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemActions.ts
 msgid "See"
 msgstr "مشاهده"
 
@@ -28904,11 +29417,6 @@ msgstr "مشاهده صفحه برنامه"
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
 msgid "See data model settings"
 msgstr "مشاهده تنظیمات مدل داده"
-
-#. js-lingui-id: RpeN29
-#: src/modules/settings/ai/components/SettingsToolParameterTable.tsx
-msgid "See function"
-msgstr "مشاهده تابع"
 
 #. js-lingui-id: kuQBTx
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
@@ -29195,18 +29703,18 @@ msgid "Select all rows"
 msgstr "انتخاب همه ردیف‌ها"
 
 #. js-lingui-id: UsODUn
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
+#: src/modules/triggers/components/TriggerAppEventFields.tsx
 msgid "Select an account"
 msgstr "یک حساب را انتخاب کنید"
 
 #. js-lingui-id: a6+167
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
+#: src/modules/triggers/components/TriggerAppEventFields.tsx
 msgid "Select an event"
 msgstr "یک رویداد انتخاب کنید"
 
 #. js-lingui-id: hVPa4O
-#: src/modules/object-core/agents/components/CoreAgentRecordTriggerForm.tsx
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/UnmatchColumn.tsx
+#: src/modules/triggers/components/TriggerRecordEventFields.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateRecord.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionDeleteRecord.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionUpdateRecord.tsx
@@ -29215,7 +29723,6 @@ msgstr "یک رویداد انتخاب کنید"
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowFormFieldSettingsRecordPicker.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerDatabaseEventForm.tsx
 msgid "Select an option"
 msgstr "یک گزینه انتخاب کنید"
 
@@ -29240,8 +29747,8 @@ msgid "Select date & time"
 msgstr "تاریخ و زمان را انتخاب کنید"
 
 #. js-lingui-id: hR/4+8
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 msgid "Select entity"
 msgstr "انتخاب موجودیت"
 
@@ -29336,8 +29843,7 @@ msgid "Select Source"
 msgstr "انتخاب منبع"
 
 #. js-lingui-id: LHkEre
-#: src/modules/object-core/agents/components/CoreAgentRecordTriggerForm.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerDatabaseEventForm.tsx
+#: src/modules/triggers/components/TriggerRecordEventFields.tsx
 msgid "Select specific fields to listen to"
 msgstr "فیلدهای مشخصی را برای گوش‌دادن انتخاب کنید"
 
@@ -29362,7 +29868,7 @@ msgid "Select the default value for this boolean field"
 msgstr "مقدار پیش‌فرض این فیلد بولی را انتخاب کنید"
 
 #. js-lingui-id: xraglu
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "Select the events you wish to send to this endpoint"
 msgstr "رویدادهایی را که می‌خواهید به این نقطه پایانی ارسال کنید انتخاب کنید"
 
@@ -29413,6 +29919,11 @@ msgstr "انتخاب"
 #: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
 msgid "Send"
 msgstr "ارسال"
+
+#. js-lingui-id: BhPaw3
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "Send a request to your endpoint each time something changes in your workspace."
+msgstr "هر بار که چیزی در فضای کاری شما تغییر می‌کند، درخواستی به نقطه پایانی شما ارسال کنید."
 
 #. js-lingui-id: mjK8F3
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -29508,6 +30019,11 @@ msgstr "ارسال ایمیل آزمایشی"
 #: src/modules/side-panel/hooks/useOpenSendCampaignTestInSidePanel.ts
 msgid "Send Test Email"
 msgstr "ارسال ایمیل آزمایشی"
+
+#. js-lingui-id: w2gEyq
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Send the logic functions of apps that declare no outbound hosts, and workflow code steps, through the egress proxy too. Their runs can then reach public hosts only."
+msgstr "توابع منطقی برنامه‌هایی را که هیچ میزبان خروجی اعلام نمی‌کنند، و مراحل کد گردش کار را نیز از طریق پروکسی خروجی ارسال کنید. اجرای آن‌ها در این صورت فقط می‌تواند به میزبان‌های عمومی دسترسی پیدا کند."
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts
@@ -29616,9 +30132,10 @@ msgid "Server administrator access updated."
 msgstr "دسترسی مدیر سرور به‌روزرسانی شد."
 
 #. js-lingui-id: WJSW19
+#: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Server route"
 msgstr "مسیر سرور"
 
@@ -29785,6 +30302,7 @@ msgstr "در حال راه‌اندازی <0>پایگاه داده</0> شما...
 #: src/modules/ai/permissions/components/AiPermissionsPanel.tsx
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
 #: src/modules/command-menu-item/utils/getCommandMenuItemSubtitle.ts
+#: src/modules/logic-functions/hooks/useLogicFunctionDetail.ts
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
@@ -29803,7 +30321,6 @@ msgstr "در حال راه‌اندازی <0>پایگاه داده</0> شما...
 #: src/pages/settings/applications/SettingsApplicationFrontComponentDetail.tsx
 #: src/pages/settings/applications/utils/__tests__/getSettingsMenuItemDisplayTitle.test.ts
 #: src/pages/settings/applications/utils/getSettingsMenuItemDisplayTitle.ts
-#: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
 msgid "Settings"
 msgstr "تنظیمات"
 
@@ -29816,11 +30333,6 @@ msgstr "مورد منوی تنظیمات"
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "Settings pages"
 msgstr "صفحه‌های تنظیمات"
-
-#. js-lingui-id: 7mQ9FM
-#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
-msgid "Settings pages built into Twenty"
-msgstr "صفحه‌های تنظیمات داخلی Twenty"
 
 #. js-lingui-id: sWdVbT
 #: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
@@ -29866,10 +30378,22 @@ msgid "Shape, color, face"
 msgstr "شکل، رنگ، چهره"
 
 #. js-lingui-id: Z8lGw6
+#: src/modules/object-core/agents/hooks/useOpenShareAgentSidePanel.ts
+#: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
+#: src/modules/object-core/workflows/hooks/useOpenShareWorkflowSidePanel.ts
+#: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
 #: src/modules/side-panel/hooks/useOpenShareRecordInSidePanel.ts
+#: src/modules/views/sharing/hooks/useOpenShareViewSidePanel.ts
+#: src/modules/views/view-picker/components/ViewPickerOptionDropdown.tsx
 msgid "Share"
 msgstr "اشتراک‌گذاری"
+
+#. js-lingui-id: +EbiPZ
+#: src/modules/object-core/commands/hooks/useCoreAgentPageCommands.ts
+#: src/modules/object-core/commands/hooks/useCoreAgentsSelectionCommands.ts
+msgid "Share Agent"
+msgstr "اشتراک‌گذاری عامل"
 
 #. js-lingui-id: ErsUGa
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
@@ -30770,6 +31294,11 @@ msgstr "جداسازی چند مقدار"
 msgid "Split view"
 msgstr "نمای تقسیم‌شده"
 
+#. js-lingui-id: GjA3Vt
+#: src/modules/triggers/components/TriggerCronSpreadField.tsx
+msgid "Spread over minutes (Optional)"
+msgstr "پراکندگی در طول دقیقه‌ها (اختیاری)"
+
 #. js-lingui-id: vnS6Rf
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
@@ -30819,7 +31348,6 @@ msgstr "مستقل"
 #. js-lingui-id: TJBHlP
 #: src/modules/applications/utils/getApplicationDisplayName.ts
 #: src/modules/settings/data-model/utils/getSettingsObjectFieldType.ts
-#: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
 msgid "Standard"
 msgstr "استاندارد"
 
@@ -30976,6 +31504,8 @@ msgid "Statistics"
 msgstr "آمار"
 
 #. js-lingui-id: uAQUqI
+#: src/modules/log-console/constants/LogConsoleFunctionRunColumns.tsx
+#: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleWebhookStatusColumn.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
@@ -31356,6 +31886,7 @@ msgid "subtitle"
 msgstr "زیرنویس"
 
 #. js-lingui-id: zzDlyQ
+#: src/modules/log-console/constants/LogConsoleFunctionRunStatuses.ts
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
 #: src/modules/ui/feedback/toast/utils/getLocalizedToastProps.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowRunStepLogsCodeDetail.tsx
@@ -31886,7 +32417,7 @@ msgstr "شرایط استفاده از خدمات"
 
 #. js-lingui-id: NnH3pK
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx
+#: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionCode.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionCode.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/WorkflowEditActionHttpRequest.tsx
@@ -31895,7 +32426,6 @@ msgstr "شرایط استفاده از خدمات"
 #: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowEditActionLogicFunction.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
-#: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
 msgid "Test"
 msgstr "آزمایش"
 
@@ -31918,6 +32448,18 @@ msgstr "عامل آزمایشی"
 msgid "Test email sent to {0}"
 msgstr "ایمیل آزمایشی به {0} ارسال شد."
 
+#. js-lingui-id: dIiGht
+#: src/modules/object-core/logic-functions/hooks/useOpenCoreLogicFunctionTestSidePanel.ts
+msgid "Test function"
+msgstr "آزمایش تابع"
+
+#. js-lingui-id: y92k37
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
+#: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
+msgid "Test Function"
+msgstr "آزمایش تابع"
+
 #. js-lingui-id: XZcrB5
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestTestVariableInput.tsx
 msgid "Test Step"
@@ -31927,11 +32469,6 @@ msgstr "آزمون گام"
 #: src/modules/workflow/workflow-variables/components/WorkflowVariablesDropdownTestStepItem.tsx
 msgid "Test this step to see its outputs"
 msgstr "این مرحله را آزمایش کنید تا خروجی‌های آن را ببینید"
-
-#. js-lingui-id: 3nWPN6
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
-msgid "Test your function"
-msgstr "تابع خود را آزمایش کنید"
 
 #. js-lingui-id: 4WDbC6
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
@@ -32112,6 +32649,11 @@ msgstr "ارز مبلغ محاسبه شده: یک کد داخل گیومه ما�
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
 msgid "The Data Processing Agreement could not be loaded. Please try again."
 msgstr "توافق‌نامه پردازش داده بارگیری نشد. لطفاً دوباره تلاش کنید."
+
+#. js-lingui-id: ZQ0vr6
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
+msgid "The data sent with each event"
+msgstr "داده‌های ارسال‌شده همراه هر رویداد"
 
 #. js-lingui-id: 0H+RG6
 #: src/modules/validation-rules/constants/ValidationRuleKeywords.ts
@@ -32365,7 +32907,7 @@ msgid "The relation configuration could not be resolved."
 msgstr "پیکربندی رابطه قابل حل نبود."
 
 #. js-lingui-id: baXgIX
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "The role attached to this webhook."
 msgstr "نقش متصل به این وب‌هوک."
 
@@ -32715,7 +33257,7 @@ msgid "This agent normally starts when its app emits an event, with that event. 
 msgstr "این عامل معمولاً وقتی برنامه‌اش رویدادی منتشر می‌کند، با آن رویداد شروع می‌شود. یکی را شرح دهید تا ببینید چگونه آن را مدیریت می‌کند."
 
 #. js-lingui-id: PGt3yj
-#: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
+#: src/modules/triggers/constants/AgentTriggerTargetDefinition.ts
 msgid "This agent only runs when a workflow, an app or the API calls it."
 msgstr "این عامل فقط زمانی اجرا می‌شود که یک گردش‌کار، یک برنامه یا API آن را فراخوانی کند."
 
@@ -32728,6 +33270,16 @@ msgstr "این عامل نقش خود را با اعضا یا عامل‌های 
 #: src/modules/applications/components/AuthorizeClientIdentityNotice.tsx
 msgid "This app calls itself {appName}, but Twenty could not confirm it is. Only continue if you started this connection from {appName}."
 msgstr "این برنامه خود را {appName} می‌نامد، اما Twenty نتوانست تأیید کند که واقعاً همین است. فقط در صورتی ادامه دهید که این اتصال را از {appName} شروع کرده‌اید."
+
+#. js-lingui-id: sWOU2b
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
+msgid "This app calls itself {name}, but Twenty could not confirm it is."
+msgstr "این برنامه خود را {name} معرفی می‌کند، اما Twenty نتوانست تأیید کند که چنین است."
+
+#. js-lingui-id: mUYBme
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
+msgid "This app chose its own name and logo. Check where it redirects."
+msgstr "این برنامه نام و نشان خود را انتخاب کرده است. بررسی کنید به کجا تغییرمسیر می‌دهد."
 
 #. js-lingui-id: 3jroCi
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationMonitoring.tsx
@@ -32900,6 +33452,11 @@ msgstr "این ایمیل قابل ارسال نیست"
 msgid "This evening"
 msgstr "امشب"
 
+#. js-lingui-id: Ctfg+F
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
+msgid "This event has no properties"
+msgstr "این رویداد هیچ ویژگی‌ای ندارد"
+
 #. js-lingui-id: own57K
 #: src/modules/activities/files/components/DocumentViewer.tsx
 msgid "This file cannot be previewed because it is hosted locally."
@@ -32920,10 +33477,15 @@ msgstr "این فایل PNG، JPEG، GIF یا WebP نیست"
 msgid "This file type cannot be previewed. Please download the file to view it."
 msgstr "پیش‌نمایش این نوع فایل امکان‌پذیر نیست. لطفاً برای مشاهده آن، فایل را دانلود کنید."
 
-#. js-lingui-id: 2UWdFd
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
-msgid "This function has no trigger configured, so it can only be invoked from the Test tab or by other functions."
-msgstr "این تابع هیچ راه‌انداز پیکربندی‌شده‌ای ندارد، بنابراین فقط از زبانه Test یا توسط توابع دیگر قابل فراخوانی است."
+#. js-lingui-id: pO9siE
+#: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
+msgid "This function has no trigger configured, so it can only be run with the Test button or called by other functions."
+msgstr "برای این تابع هیچ محرکی پیکربندی نشده است، بنابراین فقط با دکمه Test قابل اجرا است یا می‌تواند توسط توابع دیگر فراخوانی شود."
+
+#. js-lingui-id: Qmwsag
+#: src/modules/triggers/constants/LogicFunctionTriggerTargetDefinition.ts
+msgid "This function only runs when a workflow, an agent, an app or a test calls it."
+msgstr "این تابع فقط زمانی اجرا می‌شود که یک گردش کار، یک عامل، یک برنامه یا یک آزمون آن را فراخوانی کند."
 
 #. js-lingui-id: uH29XK
 #: src/modules/front-components/media-session/components/FrontComponentMediaPermissionModal.tsx
@@ -33042,6 +33604,16 @@ msgstr "این کار موارد زیر و همه ایمیل‌ها و روید�
 msgid "This permanently deletes these {numberOfCoreAgents} agents. This action cannot be undone."
 msgstr "این کار این {numberOfCoreAgents} عامل را برای همیشه حذف می‌کند. این اقدام قابل بازگردانی نیست."
 
+#. js-lingui-id: rrM6tz
+#: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
+msgid "This permanently deletes these {numberOfCoreLogicFunctions} functions. Anything that calls them will stop working. This action cannot be undone."
+msgstr "این کار این {numberOfCoreLogicFunctions} تابع را برای همیشه حذف می‌کند. هر چیزی که آن‌ها را فراخوانی کند، از کار خواهد افتاد. این اقدام قابل بازگشت نیست."
+
+#. js-lingui-id: R75LDK
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
+msgid "This permanently deletes these {numberOfCoreWebhooks} webhooks. Their endpoints will stop receiving events. This action cannot be undone."
+msgstr "این {numberOfCoreWebhooks} وب‌هوک را برای همیشه حذف می‌کند. نقطه‌های پایانی آن‌ها دیگر رویدادها را دریافت نخواهند کرد. این اقدام قابل بازگشت نیست."
+
 #. js-lingui-id: uFl6b9
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
 msgid "This permanently deletes these {numberOfCoreWorkflows} workflows and all their run history. This action cannot be undone."
@@ -33051,6 +33623,16 @@ msgstr "این {numberOfCoreWorkflows} گردش کار و تمام تاریخچ�
 #: src/modules/object-core/agents/utils/getDeleteCoreAgentsConfirmationContent.ts
 msgid "This permanently deletes this agent. This action cannot be undone."
 msgstr "این کار این عامل را برای همیشه حذف می‌کند. این اقدام قابل بازگردانی نیست."
+
+#. js-lingui-id: Be2GwZ
+#: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
+msgid "This permanently deletes this function. Anything that calls it will stop working. This action cannot be undone."
+msgstr "این کار این تابع را به‌طور دائمی حذف می‌کند. هر چیزی که آن را فراخوانی کند، از کار خواهد افتاد. این اقدام قابل بازگردانی نیست."
+
+#. js-lingui-id: 3lxGad
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
+msgid "This permanently deletes this webhook. Its endpoint will stop receiving events. This action cannot be undone."
+msgstr "این وب‌هوک را برای همیشه حذف می‌کند. نقطه پایانی آن دیگر رویدادها را دریافت نخواهد کرد. این اقدام قابل بازگشت نیست."
 
 #. js-lingui-id: riRzbk
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
@@ -33158,6 +33740,11 @@ msgstr "این کار فوراً {0} اعتبار را از این فضای کا
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
 msgid "This tool is no longer offered by its MCP server. Sync the server tools or pick another tool."
 msgstr "این ابزار دیگر توسط سرور MCP آن ارائه نمی‌شود. ابزارهای سرور را همگام‌سازی کنید یا ابزار دیگری را انتخاب کنید."
+
+#. js-lingui-id: 9tNxNO
+#: src/modules/triggers/components/TriggerSettingsLoader.tsx
+msgid "This trigger no longer exists."
+msgstr "این تریگر دیگر وجود ندارد."
 
 #. js-lingui-id: MMGDfe
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableHelpText.tsx
@@ -33339,8 +33926,8 @@ msgid "Timeline activity types"
 msgstr "نوع‌های فعالیت خط زمانی"
 
 #. js-lingui-id: xY9s5E
+#: src/modules/logic-functions/components/tabs/LogicFunctionSettingsTab.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionNewForm.tsx
 msgid "Timeout"
 msgstr "مهلت زمانی"
 
@@ -33560,27 +34147,17 @@ msgstr "فراخوانی‌های ابزار"
 msgid "Tool calls ({0})"
 msgstr "فراخوانی‌های ابزار ({0})"
 
-#. js-lingui-id: SrWh42
-#: src/pages/settings/ai/hooks/useCreateTool.ts
-msgid "Tool created"
-msgstr "ابزار ایجاد شد"
-
-#. js-lingui-id: i5A3/7
-#: src/pages/settings/ai/SettingsToolDetail.tsx
-msgid "Tool deleted"
-msgstr "ابزار حذف شد"
-
 #. js-lingui-id: YsAptn
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
 msgid "Tool not found"
 msgstr "ابزار یافت نشد"
 
 #. js-lingui-id: xdA/+p
+#: src/modules/ai-chat/composer/components/AiChatAddMenu.tsx
+#: src/modules/ai-chat/composer/components/AiChatAddMenuToolsPage.tsx
 #: src/modules/ai/permissions/components/AiPermissionsPanel.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunDetails.tsx
-#: src/modules/settings/ai/constants/SettingsAiPage.ts
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
-#: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
 msgid "Tools"
 msgstr "ابزارها"
 
@@ -33813,7 +34390,6 @@ msgstr "فعال‌ساز"
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
 #: src/modules/getting-started/components/GettingStartedWorkflowPreview.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunSource.tsx
-#: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/side-panel/components/SidePanelWorkflowStepInfo.tsx
 #: src/modules/side-panel/components/SidePanelWorkflowStepInfo.tsx
@@ -33825,18 +34401,18 @@ msgid "Trigger"
 msgstr "راه‌انداز"
 
 #. js-lingui-id: SzG8Sm
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Trigger at hour (UTC)"
 msgstr "اجرای محرک در ساعت (UTC)"
 
 #. js-lingui-id: 4QBmLn
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Trigger at minute (UTC)"
 msgstr "اجرای محرک در دقیقه (UTC)"
 
 #. js-lingui-id: jGYsS/
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Trigger interval"
 msgstr "فاصله راه‌اندازی"
 
@@ -33847,27 +34423,15 @@ msgid "Trigger Type"
 msgstr "نوع راه‌انداز"
 
 #. js-lingui-id: 34nxyb
-#: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
+#: src/modules/logic-functions/hooks/useLogicFunctionDetail.ts
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionFilterFields.ts
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTableColumns.tsx
+#: src/modules/triggers/components/TriggersSection.tsx
 msgid "Triggers"
 msgstr "محرک‌ها"
 
-#. js-lingui-id: zk64Yo
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
-msgid "Triggers the function at regular intervals"
-msgstr "تابع را در بازه‌های زمانی منظم اجرا می‌کند"
-
-#. js-lingui-id: /oEL03
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection.tsx
-msgid "Triggers the function when a record changes"
-msgstr "هنگام تغییر یک رکورد، تابع را راه‌اندازی می‌کند"
-
-#. js-lingui-id: YdQqyX
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
-msgid "Triggers the function with an HTTP request"
-msgstr "تابع را با یک درخواست HTTP راه‌اندازی می‌کند"
-
 #. js-lingui-id: jejLb4
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
+#: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
 msgid "Triggers the function with an HTTP request on the server"
 msgstr "تابع را با یک درخواست HTTP روی سرور اجرا می‌کند"
 
@@ -33906,10 +34470,10 @@ msgstr "زمانی درست است که دست‌کم یکی از دو طرف د
 msgid "True when both sides are true."
 msgstr "زمانی درست است که هر دو طرف درست باشند."
 
-#. js-lingui-id: NYXoie
+#. js-lingui-id: VSb6Sf
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
-msgid "True when the date falls in a period counted from today, in UTC: PAST, NEXT or THIS, an amount, and a unit such as DAY, WEEK or MONTH. PAST and NEXT leave out the current period."
-msgstr "وقتی تاریخ در دوره‌ای قرار می‌گیرد که از امروز، بر حسب UTC، محاسبه شده است، درست است: PAST، NEXT یا THIS، یک مقدار، و یک واحد مانند DAY، WEEK یا MONTH. PAST و NEXT دوره جاری را شامل نمی‌شوند."
+msgid "True when the date falls in a period counted from today, in UTC: PAST, NEXT or THIS, an amount, and a unit such as DAY, WEEK or MONTH. PAST and NEXT leave out the current period. Weeks start on Monday unless a fifth value says SUNDAY or SATURDAY."
+msgstr "وقتی تاریخ در دوره‌ای قرار می‌گیرد که از امروز در UTC محاسبه می‌شود، درست است: PAST، NEXT یا THIS، یک مقدار و یک واحد مانند DAY، WEEK یا MONTH. PAST و NEXT دوره فعلی را شامل نمی‌شوند. هفته‌ها از دوشنبه شروع می‌شوند، مگر اینکه مقدار پنجم SUNDAY یا SATURDAY را مشخص کند."
 
 #. js-lingui-id: 0onNel
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
@@ -33985,11 +34549,6 @@ msgstr "ترکی"
 #: src/modules/advanced-text-editor/components/TurnIntoBlockDropdown.tsx
 msgid "Turn into"
 msgstr "تبدیل به"
-
-#. js-lingui-id: rjkNOe
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Turn on for a workspace that reported broken links, merges or deletes. Gives the Admin role back its write access to messages and calendar events, without letting it see more of them."
-msgstr "برای فضای کاری‌ای که پیوندهای خراب، ادغام‌ها یا حذف‌ها را گزارش کرده است روشن کنید. دسترسی نوشتن نقش مدیر به پیام‌ها و رویدادهای تقویم را بازمی‌گرداند، بدون اینکه اجازه دهد موارد بیشتری از آن‌ها را ببیند."
 
 #. js-lingui-id: Njwcqh
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -34414,8 +34973,8 @@ msgid "Unknown device"
 msgstr "دستگاه ناشناخته"
 
 #. js-lingui-id: 29VNqC
-#: src/modules/workflow/workflow-trigger/components/CronExpressionHelper.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/CronExpressionHelper.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 #: src/utils/cron-to-human/describeCronExpression.ts
 #: src/utils/cron-to-human/utils/parseCronExpression.ts
 msgid "Unknown error"
@@ -34576,6 +35135,11 @@ msgstr "نامحدود"
 msgid "Unlisted"
 msgstr "فهرست‌نشده"
 
+#. js-lingui-id: /qdA5N
+#: src/modules/views/view-picker/components/ViewPickerListContent.tsx
+msgid "Unlisted views"
+msgstr "نماهای فهرست‌نشده"
+
 #. js-lingui-id: 8vc1Dy
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Unlock premium features like SSO, row-level security, and audit logs."
@@ -34707,6 +35271,9 @@ msgstr "تا {snoozedUntilDay}"
 #: src/modules/object-core/agents/components/CoreAgentNameCell.tsx
 #: src/modules/object-core/commands/hooks/useCoreAgentSectionContexts.tsx
 #: src/modules/object-core/components/cells/CoreObjectNameCell.tsx
+#: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
+#: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhookContent.tsx
 #: src/modules/object-record/record-title-cell/components/RecordTitleCellTextFieldDisplay.tsx
 #: src/modules/object-record/record-title-cell/components/RecordTitleFullNameFieldDisplay.tsx
 #: src/modules/page-layout/hooks/usePageLayoutAddTabStrategy.ts
@@ -34788,13 +35355,18 @@ msgstr "اعتبارهای استفاده‌نشده از بسته اعتبار 
 msgid "Unused credits roll over, up to 2× your plan's credits (max {rolloverCapDisplay})."
 msgstr "اعتبارهای استفاده‌نشده منتقل می‌شوند، تا سقف 2× اعتبارهای طرحتان (حداکثر {rolloverCapDisplay})."
 
+#. js-lingui-id: VBTGXl
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
+msgid "Unverified"
+msgstr "تأییدنشده"
+
 #. js-lingui-id: j5CWO4
 #: src/modules/settings/admin-panel/utils/getUpgradeHealthStatusBadge.ts
 msgid "Up to date"
 msgstr "به‌روز"
 
 #. js-lingui-id: hmc//6
-#: src/modules/workflow/workflow-trigger/components/CronExpressionHelper.tsx
+#: src/modules/triggers/components/CronExpressionHelper.tsx
 msgid "Upcoming execution time ({timeZone})"
 msgstr "زمان اجرای بعدی ({timeZone})"
 
@@ -34908,18 +35480,13 @@ msgstr "به‌روزرسانی شد"
 
 #. js-lingui-id: +b7T3G
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
-#: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
+#: src/modules/webhooks/components/WebhookEventsForm.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
 msgid "Updated"
 msgstr "به‌روزرسانی‌شده"
-
-#. js-lingui-id: DNM+xk
-#: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
-msgid "Updated (on specific fields)"
-msgstr "به‌روزرسانی‌شده (در فیلدهای مشخص)"
 
 #. js-lingui-id: ccNyRS
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -35221,7 +35788,10 @@ msgid "URI is required"
 msgstr "URI الزامی است"
 
 #. js-lingui-id: IagCbF
+#: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemLinkEditor.tsx
+#: src/modules/object-core/webhooks/constants/CoreWebhookFilterFields.ts
+#: src/modules/object-core/webhooks/constants/CoreWebhookTableColumns.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormLinksFieldInput.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/LinksFieldEditInputs.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/LinksFieldInput.tsx
@@ -35229,8 +35799,6 @@ msgstr "URI الزامی است"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm.tsx
-#: src/modules/settings/developers/components/SettingsWebhooksTable.tsx
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerFormFields.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersTable.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/WorkflowEditActionHttpRequest.tsx
@@ -35238,15 +35806,15 @@ msgid "URL"
 msgstr "URL"
 
 #. js-lingui-id: UtDm3q
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
+#: src/modules/triggers/components/TriggerLiveUrlField.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
 msgid "URL copied to clipboard"
 msgstr "URL در کلیپ‌بورد کپی شد"
 
 #. js-lingui-id: HtrFfw
-#: src/modules/settings/developers/validation-schemas/webhookFormSchema.ts
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
+#: src/modules/webhooks/validation-schemas/webhookFormSchema.ts
 msgid "URL is required"
 msgstr "URL الزامی است"
 
@@ -35375,11 +35943,6 @@ msgstr "از کلید API یا یک جفت کلید دسترسی استفاده 
 #: src/pages/settings/ai/components/SettingsAgentSkillsTab.tsx
 msgid "Use filter to see existing skills or create your own"
 msgstr "از فیلتر برای دیدن مهارت‌های موجود استفاده کنید یا مهارت خود را ایجاد کنید"
-
-#. js-lingui-id: cVOIgV
-#: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
-msgid "Use filter to see existing tools or create your own"
-msgstr "برای دیدن ابزارهای موجود از فیلتر استفاده کنید یا ابزار خودتان را ایجاد کنید"
 
 #. js-lingui-id: 1Y7Unr
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
@@ -35710,6 +36273,7 @@ msgid "Variables"
 msgstr "متغیرها"
 
 #. js-lingui-id: QDEWii
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
 #: src/modules/settings/emailing-domains/utils/getEmailingDomainStatusDisplay.ts
 msgid "Verified"
 msgstr "تأییدشده"
@@ -35823,13 +36387,18 @@ msgstr "نما"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldDisabledActionDropdown.tsx
 #: src/modules/settings/data-model/objects/components/SettingsObjectInactiveMenuDropDown.tsx
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 #: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
 #: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "View"
 msgstr "نما"
+
+#. js-lingui-id: rswoI3
+#: src/modules/triggers/components/TriggersSection.tsx
+msgid "View {triggerLabel}"
+msgstr "مشاهده {triggerLabel}"
 
 #. js-lingui-id: noHthC
 #: src/modules/settings/usage/components/SettingsUsageAnalyticsSection.tsx
@@ -35859,7 +36428,7 @@ msgid "view field"
 msgstr "فیلد نما"
 
 #. js-lingui-id: cZPDyy
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 msgid "View Field"
 msgstr "فیلد نما"
 
@@ -35965,7 +36534,8 @@ msgid "View workspace"
 msgstr "مشاهده فضای کاری"
 
 #. js-lingui-id: M/TIv1
-#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevelOptions.ts
+#: src/modules/metadata-sharing/constants/MetadataShareAccessLevels.ts
+#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevels.ts
 msgid "Viewer"
 msgstr "بیننده"
 
@@ -35974,7 +36544,9 @@ msgstr "بیننده"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/layout/components/SettingsLayoutItemsStats.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutDashboardWidgetTypeSelect.tsx
+#: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Views"
 msgstr "نماها"
@@ -35986,6 +36558,8 @@ msgstr "بنفش مایل به آبی"
 
 #. js-lingui-id: 2q/Q7x
 #: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemVisibilityOption.ts
+#: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
+#: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
 #: src/modules/object-core/workflows/constants/WorkflowCoreTableColumns.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
@@ -36080,10 +36654,25 @@ msgstr "در انتظار"
 msgid "Waiting Children"
 msgstr "در انتظار فرزندان"
 
+#. js-lingui-id: UfzKo2
+#: src/modules/object-core/agents/utils/getCoreAgentRunWaitingLabel.ts
+msgid "Waiting for {channelName}"
+msgstr "در انتظار {channelName}"
+
+#. js-lingui-id: dbeEf9
+#: src/modules/object-core/agents/utils/getCoreAgentRunWaitingLabel.ts
+msgid "Waiting for {memberName}"
+msgstr "در انتظار {memberName}"
+
 #. js-lingui-id: 7YxIQV
 #: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
 msgid "Waiting for a form to be filled in"
 msgstr "در انتظار تکمیل شدن فرم"
+
+#. js-lingui-id: /qW1bv
+#: src/modules/applications/components/AuthorizeInstallRequest.tsx
+msgid "Waiting for an admin to accept your request. Once they do, connect {appName} again."
+msgstr "در انتظار پذیرش درخواست شما توسط یک مدیر. پس از آن، دوباره {appName} را متصل کنید."
 
 #. js-lingui-id: TdQd9Q
 #: src/modules/ai-chat/message-content/components/TerminalOutput.tsx
@@ -36094,6 +36683,11 @@ msgstr "در انتظار خروجی..."
 #: src/modules/media-access/components/MediaAccessSessionRow.tsx
 msgid "Waiting for permission"
 msgstr "در انتظار مجوز"
+
+#. js-lingui-id: N6oHir
+#: src/modules/object-core/agents/utils/getCoreAgentRunWaitingLabel.ts
+msgid "Waiting for you"
+msgstr "در انتظار شما"
 
 #. js-lingui-id: oEVtpW
 #: src/modules/ai-chat/messages/components/AiChatMessageWaitingStatus.tsx
@@ -36286,12 +36880,12 @@ msgid "We will activate your paid plan. Do you want to proceed?"
 msgstr "طرح پولی شما را فعال می‌کنیم. آیا می‌خواهید ادامه دهید؟"
 
 #. js-lingui-id: KIfYq0
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "We will send a POST request to this endpoint for each new event in application/json format"
 msgstr "برای هر رویداد جدید، یک درخواست POST با قالب application/json به این نقطه پایانی ارسال می‌کنیم"
 
 #. js-lingui-id: K4HbuR
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "We will send a POST request to this endpoint for each new event in application/json format."
 msgstr "برای هر رویداد جدید، یک درخواست POST با قالب application/json به این نقطه پایانی ارسال می‌کنیم."
 
@@ -36327,19 +36921,21 @@ msgid "webhook"
 msgstr "وب‌هوک"
 
 #. js-lingui-id: TRDppN
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
 #: src/modules/object-record/object-filter-dropdown/constants/ActorSourceFilterOptions.ts
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "Webhook"
 msgstr "وب‌هوک"
 
 #. js-lingui-id: Tvdycs
-#: src/modules/settings/developers/hooks/useWebhookForm.ts
+#: src/modules/webhooks/hooks/useWebhookForm.ts
 msgid "Webhook {targetUrl} created successfully"
 msgstr "وب‌هوک {targetUrl} با موفقیت ایجاد شد"
 
 #. js-lingui-id: otr01y
-#: src/modules/settings/developers/hooks/useWebhookForm.ts
+#: src/modules/webhooks/hooks/useWebhookForm.ts
 msgid "Webhook {targetUrl} updated successfully"
 msgstr "وب‌هوک {targetUrl} با موفقیت به‌روزرسانی شد"
 
@@ -36349,7 +36945,7 @@ msgid "Webhook Call"
 msgstr "فراخوانی وب‌هوک"
 
 #. js-lingui-id: 2X4ecw
-#: src/modules/settings/developers/hooks/useWebhookForm.ts
+#: src/modules/object-core/webhooks/components/CoreWebhookDeleteConfirmationDialog.tsx
 msgid "Webhook deleted successfully"
 msgstr "وب‌هوک با موفقیت حذف شد"
 
@@ -36358,21 +36954,26 @@ msgstr "وب‌هوک با موفقیت حذف شد"
 msgid "Webhook ID"
 msgstr "شناسه وب‌هوک"
 
-#. js-lingui-id: 8bfORM
-#: src/modules/settings/developers/hooks/useWebhookForm.ts
-msgid "Webhook ID is required for deletion"
-msgstr "شناسه وب‌هوک برای حذف الزامی است"
-
 #. js-lingui-id: +Fb+7w
-#: src/modules/settings/developers/hooks/useWebhookForm.ts
+#: src/modules/webhooks/hooks/useWebhookForm.ts
 msgid "Webhook ID is required for updates"
 msgstr "شناسه وب‌هوک برای به‌روزرسانی الزامی است"
 
+#. js-lingui-id: mnANRQ
+#: src/modules/object-core/webhooks/components/CoreWebhookContent.tsx
+msgid "Webhook not found"
+msgstr "وب‌هوک یافت نشد"
+
 #. js-lingui-id: v1kQyJ
 #: src/modules/log-console/constants/LogConsoleSources.tsx
+#: src/modules/navigation-menu-item/display/native-page/constants/NativePageNavigationMenuItemConfigs.ts
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+#: src/modules/object-core/webhooks/utils/getCoreWebhookBreadcrumbLinks.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
-#: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
 msgid "Webhooks"
 msgstr "وب‌هوک‌ها"
 
@@ -36474,6 +37075,11 @@ msgstr "آنچه یک فضای کاری هنگام نصب برنامه می‌ب
 msgid "What AI model should your agent run on"
 msgstr "عامل شما باید با کدام مدل هوش مصنوعی اجرا شود"
 
+#. js-lingui-id: ZR7+kT
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
+msgid "What can happen in this workspace, from Twenty and from your apps"
+msgstr "آنچه می‌تواند در این فضای کاری، از Twenty و از برنامه‌های شما رخ دهد"
+
 #. js-lingui-id: ivJ1Xk
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts
 msgid "What can you do?"
@@ -36525,7 +37131,7 @@ msgid "What should change on this rule?"
 msgstr "چه چیزی باید در این قانون تغییر کند؟"
 
 #. js-lingui-id: kel/zl
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
+#: src/modules/webhooks/components/WebhookFormAi.tsx
 msgid "What should change on this webhook?"
 msgstr "چه چیزی باید در این وب‌هوک تغییر کند؟"
 
@@ -36560,7 +37166,7 @@ msgid "What should this skill teach agents?"
 msgstr "این مهارت باید چه چیزی به عامل‌ها آموزش دهد؟"
 
 #. js-lingui-id: EvWXkF
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
+#: src/modules/webhooks/components/WebhookFormAi.tsx
 msgid "What should this webhook send, and where?"
 msgstr "این وب‌هوک چه چیزی را باید ارسال کند و به کجا؟"
 
@@ -36621,9 +37227,14 @@ msgid "When should the agent stop and ask you? E.g. before sending any email or 
 msgstr "عامل چه زمانی باید متوقف شود و از شما بپرسد؟ مثلاً پیش از ارسال هر ایمیل یا تغییر مبلغ یک معامله. برای اینکه هرگز متوقف نشود، خالی بگذارید."
 
 #. js-lingui-id: vn42KP
-#: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
+#: src/modules/triggers/constants/AgentTriggerTargetDefinition.ts
 msgid "When should this agent run on its own"
 msgstr "این عامل چه زمانی باید به‌تنهایی اجرا شود"
+
+#. js-lingui-id: VFkYrD
+#: src/modules/triggers/constants/LogicFunctionTriggerTargetDefinition.ts
+msgid "When should this function run on its own"
+msgstr "این تابع چه زمانی باید خودبه‌خود اجرا شود"
 
 #. js-lingui-id: 7pDj1C
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
@@ -36649,6 +37260,11 @@ msgstr "زمانی که کلید غیرفعال خواهد شد"
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "When the value of this formula is computed"
 msgstr "زمانی که مقدار این فرمول محاسبه می‌شود"
+
+#. js-lingui-id: 2RWuMa
+#: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
+msgid "When to ask"
+msgstr "چه زمانی بپرسد"
 
 #. js-lingui-id: kKHjOh
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -36710,6 +37326,11 @@ msgstr "کدام پرس‌وجو باید سریع‌تر باشد؟"
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
 msgid "Who can see and do what."
 msgstr "چه کسی چه چیزی را می‌تواند ببیند و انجام دهد."
+
+#. js-lingui-id: h49Gbc
+#: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
+msgid "Who can the agent ask in the inbox when it runs on its own?"
+msgstr "عامل هنگام اجرای مستقل، می‌تواند در صندوق ورودی از چه کسی بپرسد؟"
 
 #. js-lingui-id: 9y+sLE
 #: src/modules/workflow/workflow-variables/utils/getWorkflowVariableSpecialItems.ts
@@ -36843,8 +37464,9 @@ msgid "Workflow"
 msgstr "گردش کار"
 
 #. js-lingui-id: eQ/LA/
+#: src/modules/logic-functions/components/triggers/LogicFunctionWorkflowActionTriggerSection.tsx
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionWorkflowActionTriggerSection.tsx
 msgid "Workflow action"
 msgstr "اقدام گردش کار"
 
@@ -36878,6 +37500,11 @@ msgstr "گردش کار یافت نشد."
 msgid "Workflow sections"
 msgstr "بخش‌های گردش‌کار"
 
+#. js-lingui-id: B18yOy
+#: src/modules/object-core/workflows/hooks/useOpenCoreWorkflowSettingsSidePanel.ts
+msgid "Workflow settings"
+msgstr "تنظیمات گردش کار"
+
 #. js-lingui-id: 1p/qH4
 #: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
 msgid "Workflow step results"
@@ -36908,13 +37535,20 @@ msgstr "نسخه‌های گردش کار"
 #: src/modules/navigation-menu-item/display/native-page/constants/NativePageNavigationMenuItemConfigs.ts
 #: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemAutomationOptions.ts
 #: src/modules/object-core/commands/hooks/useCoreObjectsCommands.ts
+#: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
 #: src/pages/object-core/WorkflowCoreShowPage.tsx
 msgid "Workflows"
 msgstr "گردش‌های کار"
+
+#. js-lingui-id: xglCi1
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+msgid "Workflows, agents, functions, webhooks, views, settings pages and actions"
+msgstr "گردش‌کارها، عامل‌ها، توابع، وب‌هوک‌ها، نماها، صفحات تنظیمات و اقدامات"
 
 #. js-lingui-id: H2Xc6F
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
@@ -36942,11 +37576,11 @@ msgstr "گردش کارها، توابع، عامل ها و ابزارهایی �
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/UsageLimitSpenderGroups.ts
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypeLabels.ts
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
 #: src/modules/settings/domains/components/SettingsCustomDomain.tsx
 #: src/modules/settings/domains/components/SettingsSubdomain.tsx
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
+#: src/modules/settings/mcp-servers/components/SettingsMcpServerFormLayout.tsx
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/modules/views/view-picker/components/ViewPickerListContent.tsx
@@ -36957,7 +37591,6 @@ msgstr "گردش کارها، توابع، عامل ها و ابزارهایی �
 #: src/pages/settings/ai/SettingsAI.tsx
 #: src/pages/settings/ai/SettingsAiPrompts.tsx
 #: src/pages/settings/ai/SettingsAiUsageUserDetail.tsx
-#: src/pages/settings/ai/SettingsToolDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
 #: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
@@ -36982,6 +37615,7 @@ msgstr "گردش کارها، توابع، عامل ها و ابزارهایی �
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
+#: src/pages/settings/data-model/SettingsEventTypeDetail.tsx
 #: src/pages/settings/data-model/SettingsNewObject.tsx
 #: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
@@ -37001,8 +37635,6 @@ msgstr "گردش کارها، توابع، عامل ها و ابزارهایی �
 #: src/pages/settings/layout/SettingsLayout.tsx
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
 #: src/pages/settings/legal/SettingsLegalDpaNew.tsx
-#: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
-#: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
 #: src/pages/settings/members/SettingsWorkspaceMember.tsx
 #: src/pages/settings/members/SettingsWorkspaceMembers.tsx
 #: src/pages/settings/security/SettingsSecurityApprovedAccessDomain.tsx
@@ -37019,6 +37651,12 @@ msgstr "دسترسی به فضای کاری همچنین توسط یک برنا�
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
 msgid "Workspace communications"
 msgstr "ارتباطات فضای کاری"
+
+#. js-lingui-id: tPe+ak
+#: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
+#: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
+msgid "Workspace created"
+msgstr "فضای کاری ایجاد شد"
 
 #. js-lingui-id: fQ8teq
 #: src/modules/auth/sign-in-up/hooks/useSignUpInNewWorkspace.ts
@@ -37203,11 +37841,10 @@ msgstr "نوشتن {target}"
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldDescriptionForm.tsx
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleNameForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
-#: src/pages/settings/ai/SettingsToolDetail.tsx
 msgid "Write a description"
 msgstr "یک توضیح بنویسید"
 
@@ -37233,6 +37870,11 @@ msgstr "یک متغیر را به‌صورت {TEMPLATE_VARIABLE_SYNTAX_EXAMPLE} 
 msgid "Write and delete {target}"
 msgstr "نوشتن و حذف {target}"
 
+#. js-lingui-id: A2wbMw
+#: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
+msgid "Write code that runs from a workflow, an agent, a schedule or an HTTP request."
+msgstr "کدی بنویسید که از یک گردش کار، یک عامل، یک زمان‌بندی یا یک درخواست HTTP اجرا شود."
+
 #. js-lingui-id: qJSzDh
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
 msgid "Write some instructions"
@@ -37244,7 +37886,7 @@ msgid "Write the email"
 msgstr "ایمیل را بنویسید"
 
 #. js-lingui-id: zeCIJi
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx
+#: src/modules/logic-functions/components/tabs/LogicFunctionCodeEditorTab.tsx
 msgid "Write your function (in typescript) below"
 msgstr "تابع خود را در زیر (با TypeScript) بنویسید"
 
@@ -37320,8 +37962,6 @@ msgstr "زرد"
 
 #. js-lingui-id: 3d1wCB
 #: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDangerZone.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
@@ -37336,6 +37976,7 @@ msgstr "بله"
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdmins.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
 #: src/modules/settings/ai/components/SettingsToolParameterTable.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
@@ -37365,7 +38006,7 @@ msgstr "دیروز"
 #: src/modules/ai-chat/utils/getAiChatSenderLabel.ts
 #: src/modules/object-record/record-sharing/utils/getRecordShareLabel.ts
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAiChatParticipantsPage.tsx
-#: src/modules/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage.tsx
+#: src/modules/side-panel/pages/assign-ai-chat/components/AssignInboxThreadOptions.tsx
 msgid "You"
 msgstr "شما"
 
@@ -37425,10 +38066,25 @@ msgstr "نمی‌توانید ایمیل خود را تغییر دهید، زی�
 msgid "You cannot impersonate your own account"
 msgstr "نمی‌توانید در نقش حساب خودتان وارد شوید"
 
+#. js-lingui-id: E+JkV1
+#: src/modules/object-core/agents/components/CoreAgentsPermissionGate.tsx
+msgid "You do not have permission to access agents."
+msgstr "شما مجوز دسترسی به عامل‌ها را ندارید."
+
+#. js-lingui-id: 5jrJWQ
+#: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
+msgid "You do not have permission to access functions."
+msgstr "شما مجوز دسترسی به توابع را ندارید."
+
 #. js-lingui-id: eqUj2Z
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetForbiddenDisplay.tsx
 msgid "You do not have permission to access the {objectName} object"
 msgstr "شما مجوز دسترسی به شیء {objectName} را ندارید"
+
+#. js-lingui-id: tHfzLX
+#: src/modules/object-core/webhooks/components/CoreWebhooksPermissionGate.tsx
+msgid "You do not have permission to access webhooks."
+msgstr "شما مجوز دسترسی به وب‌هوک‌ها را ندارید."
 
 #. js-lingui-id: wOO/5N
 #: src/modules/object-core/workflows/components/CoreWorkflowsPermissionGate.tsx
@@ -37614,18 +38270,28 @@ msgstr "جزئیات شما"
 msgid "Your GitHub account does not own the organization that publishes this package. If you are an owner, grant this app access to the organization on GitHub's authorization screen (Organization access section)."
 msgstr "حساب GitHub شما مالک سازمانی که این بسته را منتشر می‌کند نیست. اگر مالک هستید، در صفحه مجوزدهی GitHub (بخش دسترسی سازمان) به این برنامه دسترسی سازمان را بدهید."
 
+#. js-lingui-id: bTE2M6
+#: src/modules/triggers/utils/getTriggerSampleInputHint.ts
+msgid "Your handler receives one entry in \"events\" per record changed. \"after\" holds the new state, \"before\" the previous one, and \"updatedFields\" the names of the fields that changed."
+msgstr "هندلر شما به ازای هر رکوردی که تغییر می‌کند، یک ورودی در \"events\" دریافت می‌کند. \"after\" وضعیت جدید، \"before\" وضعیت قبلی و \"updatedFields\" نام فیلدهایی را که تغییر کرده‌اند نگه می‌دارد."
+
 #. js-lingui-id: leFkCA
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection.tsx
+#: src/modules/triggers/utils/getTriggerSampleInputHint.ts
 msgid "Your handler receives this event object. \"after\" holds the new state, \"before\" the previous one (null for created), and \"updatedFields\" lists the field names that changed on update."
 msgstr "گرداننده شما این شیء رویداد را دریافت می‌کند. «after» وضعیت جدید، «before» وضعیت پیشین (برای ایجادشده null) را نگه می‌دارد و «updatedFields» نام فیلدهایی را فهرست می‌کند که هنگام به‌روزرسانی تغییر کرده‌اند."
 
+#. js-lingui-id: ChCjRD
+#: src/modules/triggers/utils/getTriggerSampleInputHint.ts
+msgid "Your handler receives this event object. \"properties\" holds what the app sent with the event."
+msgstr "هندلر شما این شیء رویداد را دریافت می‌کند. \"properties\" مواردی را که برنامه همراه رویداد ارسال کرده است نگه می‌دارد."
+
 #. js-lingui-id: aNI1bz
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/triggers/utils/getTriggerSampleInputHint.ts
 msgid "Your handler receives this object. The body holds the parsed JSON sent by the client."
 msgstr "گرداننده شما این شیء را دریافت می‌کند. body شامل JSON تجزیه‌شده‌ای است که کلاینت ارسال کرده است."
 
 #. js-lingui-id: GJewTO
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/triggers/utils/getTriggerSampleInputHint.ts
 msgid "Your handler receives this object. The body is empty because GET requests carry no payload."
 msgstr "گرداننده شما این شیء را دریافت می‌کند. body خالی است، زیرا درخواست‌های GET هیچ محموله‌ای ندارند."
 

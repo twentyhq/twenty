@@ -8,6 +8,8 @@ import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/cre
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
 import { updateOneAgent } from 'test/integration/metadata/suites/agent/utils/update-one-agent.util';
 
+import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
+
 describe('Agent update should succeed', () => {
   let testAgentId: string;
 
@@ -66,6 +68,30 @@ describe('Agent update should succeed', () => {
       label: 'Original Agent Label',
       description: 'Updated description for the agent',
     });
+  });
+
+  it('should update who reviews for the agent, then remove them', async () => {
+    const humanReview = {
+      reviewer: {
+        type: 'WORKSPACE_MEMBER' as const,
+        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
+      },
+      instructions: 'Before emailing a customer',
+    };
+
+    const { data: reviewedData } = await updateOneAgent({
+      expectToFail: false,
+      input: { id: testAgentId, humanReview },
+    });
+
+    expect(reviewedData.updateOneAgent.humanReview).toEqual(humanReview);
+
+    const { data: unreviewedData } = await updateOneAgent({
+      expectToFail: false,
+      input: { id: testAgentId, humanReview: null },
+    });
+
+    expect(unreviewedData.updateOneAgent.humanReview).toBeNull();
   });
 
   it('should update agent icon', async () => {
@@ -274,101 +300,5 @@ describe('Agent update should succeed', () => {
       description: null,
       modelConfiguration: null,
     });
-  });
-
-  it('should set and then clear agent triggers', async () => {
-    const triggers = [
-      {
-        id: '6f1b5a3e-3c3f-4f4a-9a43-0a7f5d6c2b11',
-        type: 'DATABASE_EVENT' as const,
-        isActive: true,
-        instructions: 'Qualify the new company',
-        settings: { eventName: 'company.created' },
-      },
-      {
-        id: '0d2b1a8c-77a4-4e2e-8f0c-3a8e9f6b4c22',
-        type: 'CRON' as const,
-        isActive: false,
-        instructions: null,
-        settings: { pattern: '0 9 * * 1' },
-      },
-    ];
-
-    const { data: updateData } = await updateOneAgent({
-      expectToFail: false,
-      input: {
-        id: testAgentId,
-        triggers,
-      },
-    });
-
-    expect(updateData.updateOneAgent).toMatchObject({
-      id: testAgentId,
-      triggers,
-    });
-
-    const { data: clearData } = await updateOneAgent({
-      expectToFail: false,
-      input: {
-        id: testAgentId,
-        triggers: [],
-      },
-    });
-
-    expect(clearData.updateOneAgent).toMatchObject({
-      id: testAgentId,
-      triggers: [],
-    });
-  });
-
-  it('should store a trigger condition as a tree and return it as text', async () => {
-    const trigger = {
-      id: '2c7e9d41-5b8a-4f0e-9d3c-6a1b2c3d4e55',
-      type: 'DATABASE_EVENT' as const,
-      isActive: true,
-      instructions: null,
-      settings: {
-        eventName: 'company.updated',
-        condition: 'employees > 100 and previous.employees <= 100',
-      },
-    };
-
-    const { data: updateData } = await updateOneAgent({
-      expectToFail: false,
-      input: { id: testAgentId, triggers: [trigger] },
-    });
-
-    expect(updateData.updateOneAgent.triggers).toEqual([
-      {
-        ...trigger,
-        settings: {
-          eventName: 'company.updated',
-          condition: 'employees > 100 and previous.employees <= 100',
-        },
-      },
-    ]);
-
-    const [{ triggers: storedTriggers }] = await global.testDataSource.query(
-      `SELECT triggers FROM core."agent" WHERE id = $1`,
-      [testAgentId],
-    );
-
-    expect(storedTriggers[0].settings).not.toHaveProperty('condition');
-    expect(storedTriggers[0].settings.conditionTree).toMatchObject({
-      type: 'GROUP',
-      logicalOperator: 'AND',
-    });
-
-    const { data: resentData } = await updateOneAgent({
-      expectToFail: false,
-      input: {
-        id: testAgentId,
-        triggers: updateData.updateOneAgent.triggers,
-      },
-    });
-
-    expect(resentData.updateOneAgent.triggers).toEqual(
-      updateData.updateOneAgent.triggers,
-    );
   });
 });

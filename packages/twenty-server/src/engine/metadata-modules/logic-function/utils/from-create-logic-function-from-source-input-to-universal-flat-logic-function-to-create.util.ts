@@ -49,12 +49,6 @@ export const fromCreateLogicFunctionFromSourceInputToUniversalFlatLogicFunctionT
       handlerName,
       sourceHandlerPath,
       builtHandlerPath,
-      cronTriggerSettings:
-        createLogicFunctionFromSourceInput.cronTriggerSettings ?? null,
-      databaseEventTriggerSettings:
-        createLogicFunctionFromSourceInput.databaseEventTriggerSettings ?? null,
-      httpRouteTriggerSettings:
-        createLogicFunctionFromSourceInput.httpRouteTriggerSettings ?? null,
       serverRouteTriggerSettings:
         createLogicFunctionFromSourceInput.serverRouteTriggerSettings ?? null,
       toolTriggerSettings:
@@ -62,7 +56,6 @@ export const fromCreateLogicFunctionFromSourceInputToUniversalFlatLogicFunctionT
       workflowActionTriggerSettings:
         createLogicFunctionFromSourceInput.workflowActionTriggerSettings ??
         null,
-      appEventTriggerSettings: null,
       createdAt: now,
       updatedAt: now,
       deletedAt: null,

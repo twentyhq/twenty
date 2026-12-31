@@ -38,6 +38,7 @@ import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 
 const COMPANY = mockedCompanyRecords[0];
 const SPLIT_VIEW_HEIGHT = 320;
+const OBJECT_NAME_SINGULAR_WITH_HIDDEN_RECORD_IDENTIFIER_BAR = 'opportunity';
 
 const RELATED_RECORD_BY_SOURCE_OBJECT_NAME: Record<string, ObjectRecord> = {
   company: {
@@ -66,6 +67,10 @@ const RecordPageWithRelatedRecordLink = () => {
           <RecordShowPageHeader
             objectNameSingular={objectNameSingular}
             objectRecordId={objectRecordId}
+            isRecordIdentifierBarHidden={
+              objectNameSingular ===
+              OBJECT_NAME_SINGULAR_WITH_HIDDEN_RECORD_IDENTIFIER_BAR
+            }
           />
         }
       >
@@ -257,6 +262,7 @@ export const RelatedRecords: StoryObj<typeof SplitViewRecordBreadcrumbs> = {
     );
     await userEvent.click(await canvas.findByRole('link', { name: 'Deal' }));
     await expectBreadcrumb('Deal');
+    await expect(within(getBreadcrumb()).getByText('D')).toBeVisible();
     await expect(
       within(getBreadcrumb()).queryByRole('button', {
         name: 'Navigation history',
@@ -266,6 +272,9 @@ export const RelatedRecords: StoryObj<typeof SplitViewRecordBreadcrumbs> = {
       await canvas.findByRole('link', { name: 'Follow up' }),
     );
     await expectBreadcrumb('Follow up');
+    await expect(
+      within(getBreadcrumb()).queryByText('F'),
+    ).not.toBeInTheDocument();
     await userEvent.click(
       await canvas.findByRole('link', { name: 'Meeting notes' }),
     );
@@ -273,10 +282,16 @@ export const RelatedRecords: StoryObj<typeof SplitViewRecordBreadcrumbs> = {
     await expect(canvas.getByText(COMPANY.name)).toBeInTheDocument();
 
     const history = await openHistory();
-    await expect(
-      history.getAllByRole('menuitem').map((item) => item.textContent),
-    ).toEqual(['Deal', 'Follow up']);
-    await userEvent.click(history.getByRole('menuitem', { name: 'Follow up' }));
+    const historyItems = history.getAllByRole('menuitem');
+    await expect(historyItems).toHaveLength(2);
+    const [deal, followUp] = historyItems;
+    await expect(deal).toHaveAccessibleName('Deal');
+    await expect(followUp).toHaveAccessibleName('Follow up');
+    await waitFor(() => {
+      expect(within(deal).getByText('D')).toBeVisible();
+      expect(within(followUp).getByText('F')).toBeVisible();
+    });
+    await userEvent.click(followUp);
     await expectBreadcrumb('Follow up');
     await waitFor(() =>
       expect(

@@ -30,7 +30,6 @@ describe('fromAgentManifestToUniversalFlatAgent', () => {
       modelId: AUTO_SELECT_WORKSPACE_DEFAULT_MODEL_ID,
       responseFormat: { type: 'text' },
       modelConfiguration: null,
-      triggers: [],
       isSystem: false,
     });
   });
@@ -44,30 +43,5 @@ describe('fromAgentManifestToUniversalFlatAgent', () => {
     expect(
       convert({ ...AGENT_MANIFEST, modelConfiguration, isSystem: true }),
     ).toMatchObject({ modelConfiguration, isSystem: true });
-  });
-
-  it('gives the triggers their universal identifier as id', () => {
-    const triggerUniversalIdentifier = '22222222-2222-4222-8222-222222222222';
-
-    expect(
-      convert({
-        ...AGENT_MANIFEST,
-        triggers: [
-          {
-            universalIdentifier: triggerUniversalIdentifier,
-            type: 'CRON',
-            settings: { pattern: '0 9 * * 1' },
-          },
-        ],
-      }).triggers,
-    ).toEqual([
-      {
-        id: triggerUniversalIdentifier,
-        type: 'CRON',
-        settings: { pattern: '0 9 * * 1' },
-        isActive: true,
-        instructions: null,
-      },
-    ]);
   });
 });

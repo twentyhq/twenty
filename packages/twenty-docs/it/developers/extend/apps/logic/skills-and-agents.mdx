@@ -112,9 +112,9 @@ export default defineAgent({
 });
 ```
 
-Un attivatore `EVENT` accetta le stesse impostazioni delle [`eventTriggerSettings` di una funzione logica](/it/developers/extend/apps/logic/logic-functions#database-event-trigger-payload), tranne per il fatto che richiede un oggetto e un'azione. Con `on: 'appEvent'` e un `eventUniversalIdentifier`, viene invece eseguito in base a uno degli [eventi](/it/developers/extend/apps/logic/events#triggering-an-agent) della tua app, senza oggetto o azione, e la sua esecuzione riceve l'occorrenza dell'evento anziché un record. Il precedente attivatore `DATABASE_EVENT` con un `eventName` è ancora accettato. `instructions` (facoltativo) viene aggiunto al prompt dell'agente per le esecuzioni avviate dall'attivatore.
+Un agente attivato lavora autonomamente finché qualcuno non seleziona un revisore in **Revisione umana** nella sua pagina in Twenty. Da quel momento può porre una domanda a quella persona o a quel canale della posta in arrivo, oppure proporre un'azione, e attende la loro risposta nella posta in arrivo. L'agente decide quando chiedere, quindi specificalo nel suo `prompt` se un'azione necessita di approvazione.
 
-`conversation` (facoltativo) imposta in quale conversazione scrive un'esecuzione. Con `{ scope: 'RUN' }`, il valore predefinito, ogni attivazione avvia una nuova conversazione. Con `{ scope: 'TRIGGER' }`, ogni esecuzione avviata dal trigger continua la stessa conversazione, quindi l'agente vede cosa ha fatto nelle attivazioni precedenti. Un'attivazione che trova quella conversazione in pausa su un'attesa avvia una conversazione propria.
+Consulta [Trigger](/it/developers/extend/apps/logic/triggers) per le impostazioni di ciascun tipo, ciò che un agente accetta e [`instructions` e `conversation`](/it/developers/extend/apps/logic/triggers#agent-triggers). Il precedente trigger `DATABASE_EVENT` con un `eventName` è deprecato: funziona ancora, ma la build ne avvisa.
 
 Per impostazione predefinita, un agente restituisce testo in formato libero. Per ottenere un output strutturato, imposta `responseFormat` su `{ type: 'json' }` e fornisci uno `schema`:
 

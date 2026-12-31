@@ -30,6 +30,12 @@ export enum AppPath {
   WorkflowCoreShowPage = '/workflow/:coreWorkflowId',
   AgentIndexPage = '/agents',
   AgentShowPage = '/agent/:agentId',
+  LogicFunctionIndexPage = '/functions',
+  LogicFunctionShowPage = '/function/:logicFunctionId',
+  // `/webhooks` is served by the API
+  WebhookIndexPage = '/outgoing-webhooks',
+  WebhookNewPage = '/outgoing-webhooks/new',
+  WebhookShowPage = '/outgoing-webhook/:webhookId',
 
   Settings = `settings`,
   SettingsCatchAll = `/${Settings}/*`,

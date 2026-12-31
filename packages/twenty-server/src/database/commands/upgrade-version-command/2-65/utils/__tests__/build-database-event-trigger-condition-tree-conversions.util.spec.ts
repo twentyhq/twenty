@@ -1,19 +1,18 @@
 import { type DatabaseEventTriggerSettings } from 'twenty-shared/application';
 import { FieldMetadataType } from 'twenty-shared/types';
 
-import { buildDatabaseEventTriggerConditionTreeConversions } from 'src/database/commands/upgrade-version-command/2-65/utils/build-database-event-trigger-condition-tree-conversions.util';
-import { fromAgentManifestToUniversalFlatAgent } from 'src/engine/core-modules/application/utils/from-agent-manifest-to-universal-flat-agent.util';
-import { type FlatAgent } from 'src/engine/metadata-modules/flat-agent/types/flat-agent.type';
+import {
+  type AgentTriggersRow,
+  buildDatabaseEventTriggerConditionTreeConversions,
+  type LogicFunctionDatabaseEventTriggerRow,
+} from 'src/database/commands/upgrade-version-command/2-65/utils/build-database-event-trigger-condition-tree-conversions.util';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 import { addFlatEntityToFlatEntityMapsThroughMutationOrThrow } from 'src/engine/workspace-manager/workspace-migration/utils/add-flat-entity-to-flat-entity-maps-through-mutation-or-throw.util';
-
-const NOW = '2026-11-26T00:00:00.000Z';
 
 const buildMaps = () => {
   const flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata> =
@@ -63,54 +62,43 @@ const buildLegacySettings = ({
   conditionBindings,
 });
 
-const buildFlatAgent = (settings: DatabaseEventTriggerSettings): FlatAgent => ({
-  ...fromAgentManifestToUniversalFlatAgent({
-    agentManifest: {
-      universalIdentifier: 'agent',
-      name: 'agent',
-      label: 'Agent',
-      prompt: 'Help the user.',
-      triggers: [
-        {
-          universalIdentifier: 'trigger',
-          type: 'DATABASE_EVENT',
-          settings,
-        },
-        {
-          universalIdentifier: 'cron-trigger',
-          type: 'CRON',
-          settings: { pattern: '0 9 * * 1' },
-        },
-      ],
+const buildAgent = (settings: DatabaseEventTriggerSettings): AgentTriggersRow => ({
+  triggers: [
+    {
+      id: 'trigger',
+      type: 'DATABASE_EVENT',
+      settings,
+      isActive: true,
+      instructions: null,
     },
-    applicationUniversalIdentifier: 'application',
-    now: NOW,
-  }),
+    {
+      id: 'cron-trigger',
+      type: 'CRON',
+      settings: { pattern: '0 9 * * 1' },
+      isActive: true,
+      instructions: null,
+    },
+  ],
   id: 'agent-id',
-  workspaceId: 'workspace-id',
-  applicationId: 'application-id',
-  navigationMenuItemIds: [],
 });
 
-const buildFlatLogicFunction = (
+const buildLogicFunction = (
   databaseEventTriggerSettings: DatabaseEventTriggerSettings,
-): FlatLogicFunction =>
-  ({
-    id: 'logic-function-id',
-    applicationUniversalIdentifier: 'application',
-    databaseEventTriggerSettings,
-  }) as FlatLogicFunction;
+): LogicFunctionDatabaseEventTriggerRow => ({
+  id: 'logic-function-id',
+  databaseEventTriggerSettings,
+});
 
 const convert = ({
-  flatAgents = [],
-  flatLogicFunctions = [],
+  agents = [],
+  logicFunctions = [],
 }: {
-  flatAgents?: FlatAgent[];
-  flatLogicFunctions?: FlatLogicFunction[];
+  agents?: AgentTriggersRow[];
+  logicFunctions?: LogicFunctionDatabaseEventTriggerRow[];
 }) =>
   buildDatabaseEventTriggerConditionTreeConversions({
-    flatAgents,
-    flatLogicFunctions,
+    agents,
+    logicFunctions,
     ...buildMaps(),
   });
 
@@ -145,12 +133,12 @@ describe('buildDatabaseEventTriggerConditionTreeConversions', () => {
     });
 
     const {
-      flatAgentsToUpdate,
-      flatLogicFunctionsToUpdate,
+      agentsToUpdate,
+      logicFunctionsToUpdate,
       textConditionOwnerIds,
     } = convert({
-      flatAgents: [buildFlatAgent(settings)],
-      flatLogicFunctions: [buildFlatLogicFunction(settings)],
+      agents: [buildAgent(settings)],
+      logicFunctions: [buildLogicFunction(settings)],
     });
 
     const convertedSettings = {
@@ -160,15 +148,15 @@ describe('buildDatabaseEventTriggerConditionTreeConversions', () => {
     };
 
     expect(textConditionOwnerIds).toEqual([]);
-    expect(flatAgentsToUpdate).toHaveLength(1);
-    expect(flatAgentsToUpdate[0].triggers).toEqual([
+    expect(agentsToUpdate).toHaveLength(1);
+    expect(agentsToUpdate[0].triggers).toEqual([
       expect.objectContaining({ id: 'trigger', settings: convertedSettings }),
       expect.objectContaining({
         id: 'cron-trigger',
         settings: { pattern: '0 9 * * 1' },
       }),
     ]);
-    expect(flatLogicFunctionsToUpdate).toEqual([
+    expect(logicFunctionsToUpdate).toEqual([
       expect.objectContaining({
         id: 'logic-function-id',
         databaseEventTriggerSettings: convertedSettings,
@@ -181,12 +169,12 @@ describe('buildDatabaseEventTriggerConditionTreeConversions', () => {
 
     expect(
       convert({
-        flatAgents: [buildFlatAgent(settings)],
-        flatLogicFunctions: [buildFlatLogicFunction(settings)],
+        agents: [buildAgent(settings)],
+        logicFunctions: [buildLogicFunction(settings)],
       }),
     ).toEqual({
-      flatAgentsToUpdate: [],
-      flatLogicFunctionsToUpdate: [],
+      agentsToUpdate: [],
+      logicFunctionsToUpdate: [],
       textConditionOwnerIds: ['agent-id', 'logic-function-id'],
     });
   });
@@ -194,16 +182,16 @@ describe('buildDatabaseEventTriggerConditionTreeConversions', () => {
   it('should keep the text of a condition on every object, which names no field', () => {
     expect(
       convert({
-        flatLogicFunctions: [
-          buildFlatLogicFunction({
+        logicFunctions: [
+          buildLogicFunction({
             eventName: '*.updated',
             condition: 'isDefined(id)',
           }),
         ],
       }),
     ).toEqual({
-      flatAgentsToUpdate: [],
-      flatLogicFunctionsToUpdate: [],
+      agentsToUpdate: [],
+      logicFunctionsToUpdate: [],
       textConditionOwnerIds: ['logic-function-id'],
     });
   });
@@ -211,19 +199,19 @@ describe('buildDatabaseEventTriggerConditionTreeConversions', () => {
   it('should leave triggers without a condition or already stored as a tree', () => {
     expect(
       convert({
-        flatAgents: [
-          buildFlatAgent({
+        agents: [
+          buildAgent({
             eventName: 'company.updated',
             conditionTree: RENAMED_CONDITION_TREE,
           }),
         ],
-        flatLogicFunctions: [
-          buildFlatLogicFunction({ eventName: 'company.created' }),
+        logicFunctions: [
+          buildLogicFunction({ eventName: 'company.created' }),
         ],
       }),
     ).toEqual({
-      flatAgentsToUpdate: [],
-      flatLogicFunctionsToUpdate: [],
+      agentsToUpdate: [],
+      logicFunctionsToUpdate: [],
       textConditionOwnerIds: [],
     });
   });

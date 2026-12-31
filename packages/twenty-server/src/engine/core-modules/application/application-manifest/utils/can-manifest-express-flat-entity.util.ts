@@ -12,6 +12,7 @@ const WORKSPACE_BOUND_PROPERTIES = [
   'apiKeyId',
   'webhookId',
   'workflowId',
+  'inboxThreadId',
   'targetApplicationId',
   'workflowVersionId',
   'coreWorkflowVersionId',

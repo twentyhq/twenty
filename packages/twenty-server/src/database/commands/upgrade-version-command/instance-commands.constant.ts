@@ -413,6 +413,20 @@ import { BackfillRoleCanAccessAllApplicationsSlowInstanceCommand } from 'src/dat
 import { RenameRoleCanAccessAllInboxChannelsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798119740117-rename-role-can-access-all-inbox-channels';
 import { AddPermissionFlagPresentationFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798190160643-add-permission-flag-presentation';
 import { AddTriggerTableFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798380788565-add-trigger-table';
+import { BackfillLogicFunctionAndAgentTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798383016947-backfill-logic-function-and-agent-triggers';
+import { BackfillWorkflowTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798393261550-backfill-workflow-triggers';
+import { AddRouteTriggerTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798402285339-add-route-trigger-type';
+import { BackfillRouteTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798402536418-backfill-route-triggers';
+import { AddScopeToRolePermissionFlagFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798468327959-add-scope-to-role-permission-flag';
+import { AddConversationTargetToTriggerFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798468984300-add-conversation-target-to-trigger';
+import { ReconcileLogicFunctionAndAgentTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-slow-1798388197578-reconcile-logic-function-and-agent-triggers';
+import { AddOauthClientInstallRequestFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-fast-1798531394987-add-oauth-client-install-request';
+import { AddIsOauthClientInstallRestrictedToWorkspaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-slow-1798531442537-add-is-oauth-client-install-restricted-to-workspace';
+import { ReconcileWorkflowTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-slow-1798546411695-reconcile-workflow-triggers';
+import { AddSuspendedAtToUserWorkspaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-slow-1798567499152-add-suspended-at-to-user-workspace';
+import { AddAgentIdToRolePermissionFlagFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-instance-command-fast-1798657080475-add-agent-id-to-role-permission-flag';
+import { AddViewIdToRolePermissionFlagFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-instance-command-fast-1798657456522-add-view-id-to-role-permission-flag';
+import { AddHumanReviewToAgentFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-instance-command-fast-1798662951991-add-human-review-to-agent';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -828,4 +842,18 @@ export const INSTANCE_COMMANDS = [
   RenameRoleCanAccessAllInboxChannelsFastInstanceCommand,
   AddPermissionFlagPresentationFastInstanceCommand,
   AddTriggerTableFastInstanceCommand,
+  BackfillLogicFunctionAndAgentTriggersSlowInstanceCommand,
+  BackfillWorkflowTriggersSlowInstanceCommand,
+  AddRouteTriggerTypeFastInstanceCommand,
+  BackfillRouteTriggersSlowInstanceCommand,
+  AddScopeToRolePermissionFlagFastInstanceCommand,
+  AddConversationTargetToTriggerFastInstanceCommand,
+  ReconcileLogicFunctionAndAgentTriggersSlowInstanceCommand,
+  AddOauthClientInstallRequestFastInstanceCommand,
+  AddIsOauthClientInstallRestrictedToWorkspaceSlowInstanceCommand,
+  ReconcileWorkflowTriggersSlowInstanceCommand,
+  AddSuspendedAtToUserWorkspaceSlowInstanceCommand,
+  AddAgentIdToRolePermissionFlagFastInstanceCommand,
+  AddViewIdToRolePermissionFlagFastInstanceCommand,
+  AddHumanReviewToAgentFastInstanceCommand,
 ];

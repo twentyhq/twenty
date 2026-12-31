@@ -4,13 +4,8 @@ import crypto from 'crypto';
 
 import { ensureAbsoluteUrl } from 'twenty-shared/utils';
 
-import {
-  buildWorkspaceEventEnvelope,
-  computeEventContextFields,
-} from 'src/engine/core-modules/event-logs/emit/build-event-envelope';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
 import { type TrackEventProperties } from 'src/engine/core-modules/event-logs/emit/events.type';
-import { WEBHOOK_RESPONSE_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/webhook/webhook-response';
 import { Process } from 'src/engine/core-modules/message-queue/decorators/process.decorator';
 import { Processor } from 'src/engine/core-modules/message-queue/decorators/processor.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
@@ -22,7 +17,7 @@ import { type WebhookJobData } from 'src/engine/metadata-modules/webhook/types/w
 type WebhookResponse = {
   workspaceId: string;
   respondedAt: Date;
-  properties: TrackEventProperties<typeof WEBHOOK_RESPONSE_EVENT>;
+  properties: TrackEventProperties<'webhookDelivered'>;
 };
 
 @Processor(MessageQueue.webhookQueue)
@@ -62,16 +57,16 @@ export class CallWebhookJob {
   private async recordWebhookResponses(
     webhookResponses: WebhookResponse[],
   ): Promise<void> {
-    await this.eventLogEmitterService.dispatch(
-      webhookResponses.map(({ workspaceId, respondedAt, properties }) =>
-        buildWorkspaceEventEnvelope(
-          computeEventContextFields({ workspaceId }),
-          WEBHOOK_RESPONSE_EVENT,
+    await this.eventLogEmitterService.emitWorkspaceEvents({
+      event: 'webhookDelivered',
+      occurrences: webhookResponses.map(
+        ({ workspaceId, respondedAt, properties }) => ({
+          contextFields: { workspaceId },
           properties,
-          respondedAt,
-        ),
+          occurredAt: respondedAt,
+        }),
       ),
-    );
+    });
   }
 
   private async callWebhook(data: WebhookJobData): Promise<WebhookResponse> {

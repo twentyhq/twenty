@@ -78,6 +78,7 @@ export {
   isDashboardPageLayoutInEditMode,
   isDefined,
   isInSidePanel,
+  isInSplitView,
   isLayoutCustomizationModeEnabled,
   isNonEmptyString,
   isSelectAll,
@@ -90,6 +91,7 @@ export {
   objectMetadataLabel,
   objectPermissions,
   pageType,
+  panePosition,
   selectedRecords,
   some,
   someDefined,
@@ -183,6 +185,9 @@ export { defineNavigationMenuItem } from '@/sdk/define/navigation-menu-items/def
 export { defineInboxChannel } from '@/sdk/define/inbox-channels/define-inbox-channel';
 export type { InboxChannelManifest } from 'twenty-shared/application';
 
+export { defineInstalledApplication } from '@/sdk/define/installed-applications/define-installed-application';
+export type { InstalledApplicationManifest } from 'twenty-shared/application';
+
 export { defineObject } from '@/sdk/define/objects/define-object';
 export {
   STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS as STANDARD_OBJECT,
@@ -233,6 +238,8 @@ export { SystemPermissionFlag } from '@/sdk/define/roles/system-permission-flag.
 
 export { defineRelatedRecordPath } from '@/sdk/define/related-record-paths/define-related-record-path';
 export { defineSkill } from '@/sdk/define/skills/define-skill';
+
+export type { LogicFunctionTriggerManifest } from '@/sdk/define/common/types/loose-shared-types.type';
 
 export { defineView } from '@/sdk/define/views/define-view';
 export { defineViewField } from '@/sdk/define/view-fields/define-view-field';

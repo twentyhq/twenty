@@ -25,6 +25,7 @@ import { type ResolvedAiModelTier } from '@/ai/types/ResolvedAiModelTier';
 import { getAiModelEffortLabel } from '@/ai/utils/getAiModelEffortLabel';
 import { getAiModelModeDescription } from '@/ai/utils/getAiModelModeDescription';
 import { StyledInformationCard } from '@/ui/layout/information-card/components/StyledInformationCard';
+import { StyledInformationCardPortalLayer } from '@/ui/layout/information-card/components/StyledInformationCardPortalLayer';
 import { formatNumber } from '@/localization/utils/formatNumber';
 
 const StyledHeading = styled.div`
@@ -119,36 +120,39 @@ export const AiModelTierInformationButton = ({
       </LightIconButton>
       {isOpen && (
         <FloatingPortal root={themeContainer}>
-          <StyledInformationCard
+          <StyledInformationCardPortalLayer
+            data-floating-ui-viewport
             ref={refs.setFloating}
             style={floatingStyles}
             // oxlint-disable-next-line react/jsx-props-no-spreading
             {...getFloatingProps()}
           >
-            {rows.map(({ label, Icon, value }) => (
-              <MetricRow
-                key={label}
-                startIcon={<Icon size={theme.icon.size.sm} />}
-                value={value}
-              >
-                {label}
-              </MetricRow>
-            ))}
-            <Separator />
-            <StyledHeading>{t`Vs Balanced mode`}</StyledHeading>
-            {comparisons.map(({ label, Icon, value }) => (
-              <MetricRow
-                key={label}
-                startIcon={<Icon size={theme.icon.size.sm} />}
-                value={value}
-              >
-                {label}
-              </MetricRow>
-            ))}
-            {model?.isBenchmarkInherited && (
-              <StyledNote>{t`Not measured at this effort yet, so these are the base model's readings.`}</StyledNote>
-            )}
-          </StyledInformationCard>
+            <StyledInformationCard>
+              {rows.map(({ label, Icon, value }) => (
+                <MetricRow
+                  key={label}
+                  startIcon={<Icon size={theme.icon.size.sm} />}
+                  value={value}
+                >
+                  {label}
+                </MetricRow>
+              ))}
+              <Separator />
+              <StyledHeading>{t`Vs Balanced mode`}</StyledHeading>
+              {comparisons.map(({ label, Icon, value }) => (
+                <MetricRow
+                  key={label}
+                  startIcon={<Icon size={theme.icon.size.sm} />}
+                  value={value}
+                >
+                  {label}
+                </MetricRow>
+              ))}
+              {model?.isBenchmarkInherited && (
+                <StyledNote>{t`Not measured at this effort yet, so these are the base model's readings.`}</StyledNote>
+              )}
+            </StyledInformationCard>
+          </StyledInformationCardPortalLayer>
         </FloatingPortal>
       )}
     </>

@@ -12,7 +12,6 @@ import { type ServerAdminDTO } from 'src/engine/core-modules/admin-panel/dtos/se
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
 import { EmailService } from 'src/engine/core-modules/email/email.service';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
-import { SERVER_ADMIN_ACCESS_CHANGED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/server-admin/server-admin-access-changed';
 import { UserInputError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { NodeEnvironment } from 'src/engine/core-modules/twenty-config/interfaces/node-environment.interface';
@@ -240,7 +239,7 @@ export class AdminPanelServerAdminService {
   }): void {
     void this.eventLogEmitterService
       .createContext({ workspaceId: actorWorkspaceId, userId: actor.id })
-      .insertWorkspaceEvent(SERVER_ADMIN_ACCESS_CHANGED_EVENT, {
+      .emitWorkspaceEvent('serverAdminAccessChanged', {
         targetUserId: targetUser.id,
         canAccessFullAdminPanel: targetUser.canAccessFullAdminPanel,
         canImpersonate: targetUser.canImpersonate,

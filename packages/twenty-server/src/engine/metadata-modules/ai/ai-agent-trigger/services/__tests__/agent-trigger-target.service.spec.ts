@@ -5,7 +5,6 @@ import { type EventOccurrence } from 'twenty-shared/application';
 import type { ObjectRecordEvent } from 'twenty-shared/database-events';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
 import {
@@ -50,7 +49,6 @@ const TRIGGER_BASE = {
   target: {
     type: 'AGENT' as const,
     agentId: AGENT_ID,
-    agentTriggerId: TRIGGER_ID,
   },
 };
 
@@ -71,7 +69,7 @@ const buildDatabaseEventTrigger = (
 ): DispatchableDatabaseEventTrigger<AgentTriggerTarget> => ({
   ...TRIGGER_BASE,
   type: 'DATABASE_EVENT',
-  settings: { eventName: 'person.created', batchMode },
+  settings: { objectMetadataId: 'person-id', action: 'created', batchMode },
 });
 
 const buildEvent = (
@@ -103,14 +101,12 @@ const buildWorkspaceEventBatch = (
 });
 
 describe('AgentTriggerTargetService', () => {
-  const claims = new Set<string>();
   let messageQueueService: { add: jest.Mock; bulkAdd: jest.Mock };
   let throttler: { consumeAvailableRuns: jest.Mock; refundRuns: jest.Mock };
   let roleIdsByTarget: { agentId: Record<string, string[]> };
   let service: AgentTriggerTargetService;
 
   beforeEach(async () => {
-    claims.clear();
     roleIdsByTarget = { agentId: { [AGENT_ID]: ['agent-role-id'] } };
     messageQueueService = {
       add: jest.fn().mockResolvedValue(undefined),
@@ -122,21 +118,6 @@ describe('AgentTriggerTargetService', () => {
           requestedRunCount,
       ),
       refundRuns: jest.fn().mockResolvedValue(undefined),
-    };
-
-    const cacheStorage = {
-      setIfAbsent: jest.fn(async (key: string) => {
-        if (claims.has(key)) {
-          return false;
-        }
-
-        claims.add(key);
-
-        return true;
-      }),
-      del: jest.fn(async (key: string) => {
-        claims.delete(key);
-      }),
     };
 
     const module = await Test.createTestingModule({
@@ -153,10 +134,6 @@ describe('AgentTriggerTargetService', () => {
           },
         },
         { provide: AgentTriggerThrottlerService, useValue: throttler },
-        {
-          provide: CacheStorageNamespace.EngineWorkspace,
-          useValue: cacheStorage,
-        },
       ],
     }).compile();
 
@@ -310,15 +287,6 @@ describe('AgentTriggerTargetService', () => {
         firedAt: new Date('2026-11-30T09:00:00.000Z'),
       });
 
-    it('should deduplicate ticks per trigger of an agent', async () => {
-      await expect(
-        service.resolveCronDeduplicationKey({
-          workspaceId: WORKSPACE_ID,
-          trigger: CRON_TRIGGER,
-        }),
-      ).resolves.toBe(`agent-cron:${WORKSPACE_ID}:${AGENT_ID}:${TRIGGER_ID}`);
-    });
-
     it('should enqueue a run telling when the trigger fired', async () => {
       await enqueueCronRun();
 
@@ -350,34 +318,19 @@ describe('AgentTriggerTargetService', () => {
   });
 
   describe('app events', () => {
-    const enqueueAppEventRuns = () =>
-      service.enqueueAppEventRuns({
+    const runId = 'app-event-run-id';
+    const enqueueAppEventRun = () =>
+      service.enqueueAppEventRun({
         workspaceId: WORKSPACE_ID,
-        emittingApplicationId: APPLICATION_ID,
-        eventUniversalIdentifier: EVENT_UNIVERSAL_IDENTIFIER,
         occurrence: OCCURRENCE,
-        triggers: [{ trigger: APP_EVENT_TRIGGER, application: APPLICATION }],
+        trigger: APP_EVENT_TRIGGER,
+        application: APPLICATION,
+        runId,
       });
 
-    it('should only listen to the events the application of the agent emits', () => {
-      const isListening = (emittingApplicationId: string) =>
-        service.isListeningToAppEventEmitter({
-          trigger: APP_EVENT_TRIGGER,
-          emittingApplicationId,
-          connectedAccountId: undefined,
-        });
+    it('should spend one run and queue the agent under the id of the run', async () => {
+      await expect(enqueueAppEventRun()).resolves.toBe(true);
 
-      expect(isListening(APPLICATION_ID)).toBe(true);
-      expect(isListening('dddddddd-dddd-4ddd-8ddd-dddddddddddd')).toBe(false);
-    });
-
-    it('should spend one run and queue the agent once for a retried occurrence', async () => {
-      await enqueueAppEventRuns();
-      await enqueueAppEventRuns();
-
-      expect([...claims]).toEqual([
-        `agent-app-event-run:${WORKSPACE_ID}:appEvent.occurrence-id.${AGENT_ID}.${TRIGGER_ID}`,
-      ]);
       expect(throttler.consumeAvailableRuns).toHaveBeenCalledTimes(1);
       expect(messageQueueService.add).toHaveBeenCalledTimes(1);
       expect(messageQueueService.add).toHaveBeenCalledWith(
@@ -389,55 +342,41 @@ describe('AgentTriggerTargetService', () => {
           payload: { type: 'APP_EVENT', occurrence: OCCURRENCE },
         },
         {
-          id: `appEvent.occurrence-id.${AGENT_ID}.${TRIGGER_ID}`,
+          id: runId,
           doNotCheckDuplicatesBasedOnPrefix: true,
           ...QUEUE_SCOPE,
         },
       );
     });
 
-    it('should refund the run and let a retry queue it when the enqueue is refused', async () => {
+    it('should refund the run when the enqueue is refused', async () => {
       messageQueueService.add.mockRejectedValueOnce(new Error('Queue full'));
 
-      await expect(enqueueAppEventRuns()).rejects.toThrow('Queue full');
+      await expect(enqueueAppEventRun()).rejects.toThrow('Queue full');
 
       expect(throttler.refundRuns).toHaveBeenCalledWith({
         workspaceId: WORKSPACE_ID,
         agentId: AGENT_ID,
         runCount: 1,
       });
-      expect(claims.size).toBe(0);
-
-      await enqueueAppEventRuns();
-
-      expect(messageQueueService.add).toHaveBeenCalledTimes(2);
     });
 
-    it('should skip without keeping the claim when the run limit is reached', async () => {
+    it('should report a run skipped by the run limit', async () => {
       throttler.consumeAvailableRuns.mockResolvedValueOnce(0);
 
-      await enqueueAppEventRuns();
+      await expect(enqueueAppEventRun()).resolves.toBe(false);
 
       expect(messageQueueService.add).not.toHaveBeenCalled();
-      expect(claims.size).toBe(0);
-
-      await enqueueAppEventRuns();
-
-      expect(messageQueueService.add).toHaveBeenCalledTimes(1);
     });
 
-    it('should release the claim when checking the run limit fails', async () => {
+    it('should refund nothing when checking the run limit fails', async () => {
       throttler.consumeAvailableRuns.mockRejectedValueOnce(
         new Error('Redis unavailable'),
       );
 
-      await expect(enqueueAppEventRuns()).rejects.toThrow('Redis unavailable');
+      await expect(enqueueAppEventRun()).rejects.toThrow('Redis unavailable');
 
       expect(throttler.refundRuns).not.toHaveBeenCalled();
-
-      await enqueueAppEventRuns();
-
-      expect(messageQueueService.add).toHaveBeenCalledTimes(1);
     });
   });
 });

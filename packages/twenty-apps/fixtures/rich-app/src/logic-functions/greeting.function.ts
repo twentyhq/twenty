@@ -15,4 +15,11 @@ export default defineLogicFunction({
     httpMethod: 'GET',
     isAuthRequired: false,
   },
+  triggers: [
+    {
+      universalIdentifier: '6f0c8a52-3b1d-4e7a-9c25-8d4e1f7a2b36',
+      type: 'CRON',
+      settings: { pattern: '0 9 * * 1' },
+    },
+  ],
 });

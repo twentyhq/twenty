@@ -7,7 +7,6 @@ export type LogicFunctionTriggerTarget = {
 export type AgentTriggerTarget = {
   type: 'AGENT';
   agentId: string;
-  agentTriggerId: string;
 };
 
 export type WorkflowTriggerTarget = {
@@ -16,9 +15,18 @@ export type WorkflowTriggerTarget = {
   coreWorkflowVersionId: string;
 };
 
+export type ConversationTriggerTarget = {
+  type: 'CONVERSATION';
+  inboxThreadId: string;
+  userWorkspaceId: string;
+  // The application the member subscribed through, whose access limits what the trigger reads
+  memberApplicationId: string | null;
+};
+
 export type TriggerTarget =
   | LogicFunctionTriggerTarget
   | AgentTriggerTarget
-  | WorkflowTriggerTarget;
+  | WorkflowTriggerTarget
+  | ConversationTriggerTarget;
 
 export type TriggerTargetType = TriggerTarget['type'];

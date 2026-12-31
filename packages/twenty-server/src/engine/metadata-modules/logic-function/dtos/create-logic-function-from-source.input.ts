@@ -12,9 +12,6 @@ import {
 } from 'class-validator';
 import graphqlTypeJson from 'graphql-type-json';
 import {
-  CronTriggerSettings,
-  DatabaseEventTriggerSettings,
-  HttpRouteTriggerSettings,
   ServerRouteTriggerSettings,
   ToolTriggerSettings,
   WorkflowActionTriggerSettings,
@@ -57,21 +54,6 @@ export class CreateLogicFunctionFromSourceInput {
   @Field(() => graphqlTypeJson, { nullable: true })
   @IsOptional()
   source?: JsonbProperty<LogicFunctionSourceInput>;
-
-  @IsObject()
-  @Field(() => graphqlTypeJson, { nullable: true })
-  @IsOptional()
-  cronTriggerSettings?: JsonbProperty<CronTriggerSettings>;
-
-  @IsObject()
-  @Field(() => graphqlTypeJson, { nullable: true })
-  @IsOptional()
-  databaseEventTriggerSettings?: JsonbProperty<DatabaseEventTriggerSettings>;
-
-  @IsObject()
-  @Field(() => graphqlTypeJson, { nullable: true })
-  @IsOptional()
-  httpRouteTriggerSettings?: JsonbProperty<HttpRouteTriggerSettings>;
 
   @IsObject()
   @Field(() => graphqlTypeJson, { nullable: true })

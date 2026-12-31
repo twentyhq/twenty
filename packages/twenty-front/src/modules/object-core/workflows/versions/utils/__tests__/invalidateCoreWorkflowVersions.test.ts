@@ -30,6 +30,8 @@ describe('invalidateCoreWorkflowVersions', () => {
                     workspaceWorkflowId: null,
                     isPrivate: false,
                     canChangeVisibility: true,
+                    runsAs: null,
+                    canUpdate: true,
                     createdAt: '2026-09-17T00:00:00Z',
                     updatedAt: '2026-09-17T00:00:00Z',
                   },

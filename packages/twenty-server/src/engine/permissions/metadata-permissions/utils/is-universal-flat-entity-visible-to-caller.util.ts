@@ -7,14 +7,13 @@ import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/wo
 import { ALL_MANY_TO_ONE_METADATA_RELATIONS } from 'src/engine/metadata-modules/flat-entity/constant/all-many-to-one-metadata-relations.constant';
 import { type MetadataToFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/types/metadata-to-flat-entity-maps-key.type';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
+import { READ_PERMISSION_FLAG_BY_PRIVATABLE_METADATA_NAME } from 'src/engine/permissions/metadata-permissions/constants/read-permission-flag-by-privatable-metadata-name.constant';
 import { type PrivatableEntity } from 'src/engine/permissions/metadata-permissions/types/privatable-entity.type';
 import { type PrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/types/privatable-metadata-name.type';
 import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 import { isPrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-metadata-name.util';
-import {
-  findUniversalIdentifiersSharedWithCaller,
-  type MetadataShareCacheDataMaps,
-} from 'src/engine/permissions/metadata-share/utils/find-universal-identifiers-shared-with-caller.util';
+import { type MetadataShareCacheDataMaps } from 'src/engine/permissions/metadata-share/types/metadata-share-cache-data-maps.type';
+import { findUniversalIdentifiersSharedWithCaller } from 'src/engine/permissions/metadata-share/utils/find-universal-identifiers-shared-with-caller.util';
 
 type UniversalFlatEntity = {
   universalIdentifier: string;
@@ -111,17 +110,21 @@ export const isUniversalFlatEntityVisibleToCaller = ({
         getMetadataFlatEntityMapsKey(reference.metadataName)
       ]?.byUniversalIdentifier[reference.universalIdentifier];
 
+    const readPermissionFlag =
+      READ_PERMISSION_FLAG_BY_PRIVATABLE_METADATA_NAME[reference.metadataName];
+
     return (
       !isDefined(privatableEntity) ||
       isPrivatableEntityVisibleToCaller({
         privatableEntity,
         authContext,
-        universalIdentifiersSharedWithCaller:
-          findUniversalIdentifiersSharedWithCaller({
-            metadataName: reference.metadataName,
-            authContext,
-            metadataShareCacheDataMaps,
-          }),
+        universalIdentifiersSharedWithCaller: isDefined(readPermissionFlag)
+          ? findUniversalIdentifiersSharedWithCaller({
+              permissionFlag: readPermissionFlag,
+              authContext,
+              metadataShareCacheDataMaps,
+            })
+          : new Set(),
       })
     );
   });

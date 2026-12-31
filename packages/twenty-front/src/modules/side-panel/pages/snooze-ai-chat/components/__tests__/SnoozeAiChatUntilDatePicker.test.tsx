@@ -5,28 +5,13 @@ import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 import { Temporal } from 'temporal-polyfill';
 
-import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { SnoozeAiChatUntilDatePicker } from '@/side-panel/pages/snooze-ai-chat/components/SnoozeAiChatUntilDatePicker';
 import {
   jotaiStore,
   resetJotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
 
-const updateAiChatThreadInboxState = jest.fn();
-const snoozeInboxThreadsInChannel = jest.fn();
-const onSnoozed = jest.fn();
-
-jest.mock('@/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState', () => ({
-  useUpdateAiChatThreadInboxState: () => ({
-    updateAiChatThreadInboxState,
-  }),
-}));
-
-jest.mock('@/inbox/hooks/useSnoozeInboxThreadsInChannel', () => ({
-  useSnoozeInboxThreadsInChannel: () => ({
-    snoozeInboxThreadsInChannel,
-  }),
-}));
+const onSnooze = jest.fn();
 
 jest.mock('@/ui/input/components/internal/date/hooks/useUserTimezone', () => ({
   useUserTimezone: () => ({
@@ -60,13 +45,7 @@ jest.mock(
 
 const Wrapper = ({ children }: { children: ReactNode }) => (
   <JotaiProvider store={jotaiStore}>
-    <I18nProvider i18n={i18n}>
-      <SidePanelPageComponentInstanceContext.Provider
-        value={{ instanceId: 'snooze-page' }}
-      >
-        {children}
-      </SidePanelPageComponentInstanceContext.Provider>
-    </I18nProvider>
+    <I18nProvider i18n={i18n}>{children}</I18nProvider>
   </JotaiProvider>
 );
 
@@ -83,32 +62,19 @@ describe('SnoozeAiChatUntilDatePicker', () => {
   });
 
   it('snoozes the chat until tomorrow morning by default', () => {
-    render(
-      <SnoozeAiChatUntilDatePicker
-        threadIds={['thread-1']}
-        onSnoozed={onSnoozed}
-      />,
-      { wrapper: Wrapper },
-    );
+    render(<SnoozeAiChatUntilDatePicker onSnooze={onSnooze} />, {
+      wrapper: Wrapper,
+    });
 
     fireEvent.click(screen.getByRole('button', { name: /Snooze until/ }));
 
-    expect(onSnoozed).toHaveBeenCalled();
-    expect(updateAiChatThreadInboxState).toHaveBeenCalledWith({
-      threadIds: ['thread-1'],
-      action: 'SNOOZE',
-      snoozedUntil: new Date(2026, 9, 2, 9, 0),
-    });
+    expect(onSnooze).toHaveBeenCalledWith(new Date(2026, 9, 2, 9, 0));
   });
 
   it('does not snooze until a time that has passed', () => {
-    render(
-      <SnoozeAiChatUntilDatePicker
-        threadIds={['thread-1']}
-        onSnoozed={onSnoozed}
-      />,
-      { wrapper: Wrapper },
-    );
+    render(<SnoozeAiChatUntilDatePicker onSnooze={onSnooze} />, {
+      wrapper: Wrapper,
+    });
 
     fireEvent.click(screen.getByText('Pick an earlier time'));
     fireEvent.click(
@@ -118,25 +84,19 @@ describe('SnoozeAiChatUntilDatePicker', () => {
     expect(
       screen.getByRole('button', { name: 'Pick a time in the future' }),
     ).toBeDisabled();
-    expect(updateAiChatThreadInboxState).not.toHaveBeenCalled();
-    expect(onSnoozed).not.toHaveBeenCalled();
+    expect(onSnooze).not.toHaveBeenCalled();
   });
 
   it('does not snooze once the picked time has passed, and says so', () => {
-    render(
-      <SnoozeAiChatUntilDatePicker
-        threadIds={['thread-1']}
-        onSnoozed={onSnoozed}
-      />,
-      { wrapper: Wrapper },
-    );
+    render(<SnoozeAiChatUntilDatePicker onSnooze={onSnooze} />, {
+      wrapper: Wrapper,
+    });
 
     jest.setSystemTime(new Date(2026, 9, 2, 9, 1));
 
     fireEvent.click(screen.getByRole('button', { name: /Snooze until/ }));
 
-    expect(updateAiChatThreadInboxState).not.toHaveBeenCalled();
-    expect(onSnoozed).not.toHaveBeenCalled();
+    expect(onSnooze).not.toHaveBeenCalled();
     expect(
       screen.getByRole('button', { name: 'Pick a time in the future' }),
     ).toBeDisabled();

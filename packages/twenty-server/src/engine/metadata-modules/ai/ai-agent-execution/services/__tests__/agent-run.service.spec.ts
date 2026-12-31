@@ -38,7 +38,6 @@ const buildService = (overrides: Record<string, unknown>) => {
     label: 'Researcher',
     responseFormat: { type: 'text' },
     isActive: true,
-    triggers: [],
     overrides: {
       [WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER]: overrides,
     },
@@ -46,8 +45,10 @@ const buildService = (overrides: Record<string, unknown>) => {
   const agentRepository = {
     findOne: jest.fn().mockResolvedValue(agentRow),
   };
-  const applicationLookupService = {
-    findById: jest.fn().mockResolvedValue(APPLICATION),
+  const workspaceCacheService = {
+    getOrRecompute: jest.fn().mockResolvedValue({
+      flatApplicationMaps: { byId: { [APPLICATION.id]: APPLICATION } },
+    }),
   };
   const agentActorContextService = {
     buildApplicationAgentContext: jest.fn().mockResolvedValue({
@@ -63,6 +64,7 @@ const buildService = (overrides: Record<string, unknown>) => {
   const agentRunnerService = { start: jest.fn().mockResolvedValue(undefined) };
 
   const service = new AgentRunService(
+    { findPermittedAgentOrThrow: async () => agentRow } as never,
     agentActorContextService as never,
     agentRunnerService as never,
     {} as never,
@@ -73,7 +75,7 @@ const buildService = (overrides: Record<string, unknown>) => {
       new RunIdentityService({} as never, {} as never),
       {} as never,
     ),
-    applicationLookupService as never,
+    workspaceCacheService as never,
     {
       isReachable: async () => true,
     } as never,

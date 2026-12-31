@@ -14,7 +14,6 @@ import { type RawAuthContext } from 'src/engine/core-modules/auth/types/raw-auth
 import { JwtTokenTypeEnum } from 'src/engine/core-modules/auth/types/jwt-token-type.enum';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
-import { IMPERSONATION_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/impersonation/impersonation';
 import { IMPERSONATION_DENIAL_BY_REASON } from 'src/engine/core-modules/impersonation/constants/impersonation-denial-by-reason.constant';
 import { ImpersonationAuthorizationService } from 'src/engine/core-modules/impersonation/services/impersonation-authorization.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
@@ -142,7 +141,7 @@ export class ImpersonationService {
       userId: impersonatorUserWorkspace.userId,
     });
 
-    void eventLogContext.insertWorkspaceEvent(IMPERSONATION_EVENT, {
+    void eventLogContext.emitWorkspaceEvent('impersonation', {
       level: impersonationContext.level,
       action: 'ended',
       message: `Impersonation ended by impersonatorUserWorkspaceId=${impersonationContext.impersonatorUserWorkspaceId}; workspaceId=${workspaceId}`,
@@ -220,14 +219,14 @@ export class ImpersonationService {
       userId: impersonatorUserWorkspace.userId,
     });
 
-    void eventLogContext.insertWorkspaceEvent(IMPERSONATION_EVENT, {
+    void eventLogContext.emitWorkspaceEvent('impersonation', {
       level: impersonationLevel,
       action: 'attempt',
       message: `Impersonation attempt: targetUserId=${toImpersonateUserWorkspace.user.id}, workspaceId=${toImpersonateUserWorkspace.workspace.id}, impersonatorUserId=${impersonatorUserWorkspace.user.id}`,
     });
 
     try {
-      void eventLogContext.insertWorkspaceEvent(IMPERSONATION_EVENT, {
+      void eventLogContext.emitWorkspaceEvent('impersonation', {
         level: impersonationLevel,
         action: 'login_token_attempt',
         message: `Impersonation token generation attempt for user ${toImpersonateUserWorkspace.user.id}`,
@@ -242,7 +241,7 @@ export class ImpersonationService {
         },
       );
 
-      void eventLogContext.insertWorkspaceEvent(IMPERSONATION_EVENT, {
+      void eventLogContext.emitWorkspaceEvent('impersonation', {
         level: impersonationLevel,
         action: 'login_token_generated',
         message: `Impersonation token generated successfully for user ${toImpersonateUserWorkspace.user.id}`,
@@ -258,7 +257,7 @@ export class ImpersonationService {
         loginToken,
       };
     } catch {
-      void eventLogContext.insertWorkspaceEvent(IMPERSONATION_EVENT, {
+      void eventLogContext.emitWorkspaceEvent('impersonation', {
         level: impersonationLevel,
         action: 'login_token_failed',
         message: `Impersonation token generation failed for targetUserId=${toImpersonateUserWorkspace.user.id}`,

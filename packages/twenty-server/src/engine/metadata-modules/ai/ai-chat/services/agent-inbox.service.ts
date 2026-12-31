@@ -303,6 +303,7 @@ export class AgentInboxService {
     threadKey,
     title,
     isArchivedOnCreate = false,
+    channelId,
   }: {
     workspaceId: string;
     sender: AgentInboxSender;
@@ -310,6 +311,7 @@ export class AgentInboxService {
     threadKey: string;
     title: string;
     isArchivedOnCreate?: boolean;
+    channelId?: string;
   }): Promise<{
     thread: InboxThreadWorkspaceEntity;
     isCreated: boolean;
@@ -349,6 +351,19 @@ export class AgentInboxService {
         workspaceId,
         thread: openedThread.thread,
         workspaceMemberIds,
+      });
+    }
+
+    if (
+      isDefined(channelId) &&
+      !isDefined(openedThread.thread.channelId) &&
+      !isDefined(openedThread.thread.deletedAt)
+    ) {
+      await this.threadService.fileThreadInChannel({
+        workspaceId,
+        threadId,
+        channelId,
+        isArchived: isArchivedOnCreate,
       });
     }
 

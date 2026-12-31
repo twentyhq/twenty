@@ -20,13 +20,13 @@ import { classifyAuthPrincipal } from 'src/engine/guards/utils/classify-auth-pri
 import { classifyWorkspaceAuthContext } from 'src/engine/guards/utils/classify-workspace-auth-context.util';
 import { isAuthPrincipalVariantAccepted } from 'src/engine/guards/utils/is-auth-principal-variant-accepted.util';
 import { withAgentsAdmitted } from 'src/engine/guards/access-policy/utils/with-agents-admitted.util';
-import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
+import { ItemAccessService } from 'src/engine/permissions/metadata-permissions/services/item-access.service';
 
 // A workspace being created has no roles to check settings permissions against yet
 @Injectable()
 export class AccessPolicyService {
   constructor(
-    private readonly settingPermissionsService: SettingPermissionsService,
+    private readonly itemAccessService: ItemAccessService,
     private readonly featureFlagService: FeatureFlagService,
   ) {}
 
@@ -67,7 +67,11 @@ export class AccessPolicyService {
 
     for (const permissionFlag of accessPolicy.requiredPermissionFlags) {
       if (
-        !(await this.isSettingsPermissionGranted({ request, permissionFlag }))
+        !(await this.isSettingsPermissionGranted({
+          accessPolicy,
+          request,
+          permissionFlag,
+        }))
       ) {
         throw buildPermissionFlagDeniedException();
       }
@@ -97,7 +101,8 @@ export class AccessPolicyService {
 
     const permissionFlagGrants = await Promise.all(
       accessPolicy.requiredPermissionFlags.map((permissionFlag) =>
-        this.settingPermissionsService.hasPermissionFlag({
+        this.isPermissionFlagGranted({
+          accessPolicy,
           authContext,
           permissionFlag,
         }),
@@ -113,9 +118,11 @@ export class AccessPolicyService {
   }
 
   private async isSettingsPermissionGranted({
+    accessPolicy,
     request,
     permissionFlag,
   }: {
+    accessPolicy: Pick<AccessPolicy, 'acceptsPermissionOnOneItem'>;
     request: Request;
     permissionFlag: TwentyPermissionFlag;
   }): Promise<boolean> {
@@ -133,10 +140,31 @@ export class AccessPolicyService {
       return true;
     }
 
-    return this.settingPermissionsService.hasPermissionFlag({
+    return this.isPermissionFlagGranted({
+      accessPolicy,
       authContext: buildWorkspaceAuthContextFromRequest(request),
-      permissionFlag: permissionFlag,
+      permissionFlag,
     });
+  }
+
+  private async isPermissionFlagGranted({
+    accessPolicy: { acceptsPermissionOnOneItem },
+    authContext,
+    permissionFlag,
+  }: {
+    accessPolicy: Pick<AccessPolicy, 'acceptsPermissionOnOneItem'>;
+    authContext: WorkspaceAuthContext | undefined;
+    permissionFlag: TwentyPermissionFlag;
+  }): Promise<boolean> {
+    return acceptsPermissionOnOneItem
+      ? this.itemAccessService.hasPermissionFlagOnAnyItem({
+          authContext,
+          permissionFlag,
+        })
+      : this.itemAccessService.hasPermissionFlagOnEveryItem({
+          authContext,
+          permissionFlag,
+        });
   }
 
   private isAuthPrincipalAccepted({

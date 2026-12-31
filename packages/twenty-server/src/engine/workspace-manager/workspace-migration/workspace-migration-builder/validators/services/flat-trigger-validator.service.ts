@@ -2,10 +2,14 @@ import { Injectable } from '@nestjs/common';
 
 import { msg, t } from '@lingui/core/macro';
 import { isBoolean } from '@sniptt/guards';
-import { AGENT_TRIGGER_LIMITS, TRIGGER_TYPES } from 'twenty-shared/application';
+import {
+  MAX_TRIGGERS_PER_TARGET,
+  TRIGGER_TYPES,
+} from 'twenty-shared/application';
 import { type ALL_METADATA_NAME } from 'twenty-shared/metadata';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
+import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { WORKSPACE_OWNED_PROPERTIES_BY_METADATA_NAME } from 'src/engine/metadata-modules/flat-entity/constant/workspace-owned-properties-by-metadata-name.constant';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { isFlatTriggerOfType } from 'src/engine/metadata-modules/flat-trigger/utils/is-flat-trigger-of-type.util';
@@ -17,12 +21,18 @@ import {
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
 import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
+import { type FlatEntityCreationValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-creation-validation-args.type';
 import { type UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 import { findFlatTriggerTargetApplicationUniversalIdentifier } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/find-flat-trigger-target-application-universal-identifier.util';
 import { validateFlatTriggerAppEventSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util';
 import { validateFlatTriggerCallerApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util';
 import { validateFlatTriggerCronSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util';
+import { validateFlatTriggerConversationTarget } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util';
+import { validateFlatTriggerOnceSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util';
 import { validateFlatTriggerDatabaseEventSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util';
+import { validateFlatTriggerRouteIsUnique } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-is-unique.util';
+import { validateFlatTriggerRouteSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util';
+import { validateFlatTriggerRouteTarget } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util';
 import { validateFlatTriggerTargetApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-application.util';
 import { validateFlatTriggerTargetSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util';
 import { validateFlatTriggerTargetsOnlyOneEntity } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util';
@@ -41,7 +51,11 @@ type ValidatedFlatTrigger = Pick<
   | 'logicFunctionUniversalIdentifier'
   | 'agentUniversalIdentifier'
   | 'workflowUniversalIdentifier'
+  | 'inboxThreadId'
   | 'targetSettings'
+  | 'expiresAt'
+  | 'isPrivate'
+  | 'createdByUserWorkspaceId'
 >;
 
 const buildInvalidTriggerError = (
@@ -51,6 +65,37 @@ const buildInvalidTriggerError = (
   message,
   userFriendlyMessage: msg`A trigger is invalid`,
 });
+
+const TARGET_PROPERTIES = [
+  'logicFunctionUniversalIdentifier',
+  'agentUniversalIdentifier',
+  'workflowUniversalIdentifier',
+  'inboxThreadId',
+] as const satisfies (keyof ValidatedFlatTrigger)[];
+
+const haveSameTriggerTarget = (
+  first: Pick<ValidatedFlatTrigger, (typeof TARGET_PROPERTIES)[number]>,
+  second: Pick<ValidatedFlatTrigger, (typeof TARGET_PROPERTIES)[number]>,
+): boolean =>
+  TARGET_PROPERTIES.every(
+    (targetProperty) => first[targetProperty] === second[targetProperty],
+  );
+
+const validateTriggerTypeAndTargetAreUnchanged = ({
+  fromFlatTrigger,
+  toFlatTrigger,
+}: {
+  fromFlatTrigger: ValidatedFlatTrigger;
+  toFlatTrigger: ValidatedFlatTrigger;
+}): FlatEntityValidationError[] =>
+  fromFlatTrigger.type === toFlatTrigger.type &&
+  haveSameTriggerTarget(fromFlatTrigger, toFlatTrigger)
+    ? []
+    : [
+        buildInvalidTriggerError(
+          t`The type and target of a trigger cannot change`,
+        ),
+      ];
 
 const validateTriggerTarget = ({
   flatTrigger,
@@ -65,6 +110,25 @@ const validateTriggerTarget = ({
 
   if (onlyOneEntityErrors.length > 0) {
     return onlyOneEntityErrors;
+  }
+
+  if (isDefined(flatTrigger.inboxThreadId)) {
+    return validateFlatTriggerConversationTarget({
+      flatTrigger,
+      flatTriggerMaps: maps.flatTriggerMaps,
+    });
+  }
+
+  if (
+    isFlatTriggerOfType(flatTrigger, 'ONCE') ||
+    isDefined(flatTrigger.expiresAt) ||
+    flatTrigger.isPrivate
+  ) {
+    return [
+      buildInvalidTriggerError(
+        t`Only a trigger that posts into a conversation can fire once, expire or be private`,
+      ),
+    ];
   }
 
   const targetApplicationUniversalIdentifier =
@@ -89,27 +153,20 @@ const validateTriggerTarget = ({
     ...validateFlatTriggerTargetSettings({ flatTrigger }),
   ];
 
-  const { agentUniversalIdentifier } = flatTrigger;
-
-  if (!isDefined(agentUniversalIdentifier)) {
-    return errors;
-  }
-
-  const otherAgentTriggerCount = Object.values(
+  const otherTriggerCount = Object.values(
     maps.flatTriggerMaps.byUniversalIdentifier,
   ).filter(
     (otherFlatTrigger) =>
       isDefined(otherFlatTrigger) &&
-      otherFlatTrigger.agentUniversalIdentifier === agentUniversalIdentifier &&
-      otherFlatTrigger.universalIdentifier !== flatTrigger.universalIdentifier,
+      otherFlatTrigger.universalIdentifier !==
+        flatTrigger.universalIdentifier &&
+      haveSameTriggerTarget(otherFlatTrigger, flatTrigger),
   ).length;
 
-  const maxTriggers = AGENT_TRIGGER_LIMITS.MAX_TRIGGERS_PER_AGENT;
-
-  if (otherAgentTriggerCount >= maxTriggers) {
+  if (otherTriggerCount >= MAX_TRIGGERS_PER_TARGET) {
     errors.push(
       buildInvalidTriggerError(
-        t`An agent cannot have more than ${maxTriggers} triggers`,
+        t`A logic function, agent or workflow cannot have more than ${MAX_TRIGGERS_PER_TARGET} triggers`,
       ),
     );
   }
@@ -124,9 +181,11 @@ const validateTriggerSettings = ({
     flatFieldMetadataMaps,
     flatEventMetadataMaps,
   },
+  identityAssertionHeaderName,
 }: {
   flatTrigger: ValidatedFlatTrigger;
   maps: TriggerValidationMaps;
+  identityAssertionHeaderName: string | undefined;
 }): FlatEntityValidationError[] => {
   if (!isPlainObject(flatTrigger.universalSettings)) {
     return [buildInvalidTriggerError(t`Trigger settings must be an object`)];
@@ -141,9 +200,9 @@ const validateTriggerSettings = ({
   if (isFlatTriggerOfType(flatTrigger, 'DATABASE_EVENT')) {
     return validateFlatTriggerDatabaseEventSettings({
       universalSettings: flatTrigger.universalSettings,
-      shouldListenToOneObjectAndAction: isDefined(
-        flatTrigger.agentUniversalIdentifier,
-      ),
+      shouldListenToOneObjectAndAction:
+        isDefined(flatTrigger.agentUniversalIdentifier) ||
+        isDefined(flatTrigger.inboxThreadId),
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
     });
@@ -154,11 +213,27 @@ const validateTriggerSettings = ({
       universalSettings: flatTrigger.universalSettings,
       triggerApplicationUniversalIdentifier:
         flatTrigger.applicationUniversalIdentifier,
-      canListenToOtherApplications: isDefined(
-        flatTrigger.workflowUniversalIdentifier,
-      ),
+      canListenToOtherApplications:
+        isDefined(flatTrigger.workflowUniversalIdentifier) ||
+        isDefined(flatTrigger.inboxThreadId),
       flatEventMetadataMaps,
     });
+  }
+
+  if (isFlatTriggerOfType(flatTrigger, 'ONCE')) {
+    return validateFlatTriggerOnceSettings({
+      universalSettings: flatTrigger.universalSettings,
+    });
+  }
+
+  if (isFlatTriggerOfType(flatTrigger, 'ROUTE')) {
+    return [
+      ...validateFlatTriggerRouteTarget({ flatTrigger }),
+      ...validateFlatTriggerRouteSettings({
+        universalSettings: flatTrigger.universalSettings,
+        identityAssertionHeaderName,
+      }),
+    ];
   }
 
   const supportedTypes = TRIGGER_TYPES.join(', ');
@@ -177,11 +252,14 @@ const validateTriggerIsActive = ({
 
 @Injectable()
 export class FlatTriggerValidatorService {
+  constructor(private readonly twentyConfigService: TwentyConfigService) {}
+
   public validateFlatTriggerCreation({
+    finalFlatEntityMaps,
     flatEntityToValidate: flatTrigger,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: maps,
     buildOptions,
-  }: UniversalFlatEntityValidationArgs<
+  }: FlatEntityCreationValidationArgs<
     typeof ALL_METADATA_NAME.trigger
   >): FailedFlatEntityValidation<'trigger', 'create'> {
     const validationResult = getEmptyFlatEntityValidationError({
@@ -216,7 +294,18 @@ export class FlatTriggerValidatorService {
       }),
       ...validateTriggerIsActive(flatTrigger),
       ...validateTriggerTarget({ flatTrigger, maps }),
-      ...validateTriggerSettings({ flatTrigger, maps }),
+      ...validateTriggerSettings({
+        flatTrigger,
+        maps,
+        identityAssertionHeaderName: this.twentyConfigService.get(
+          'SERVER_ADMIN_IDENTITY_ASSERTION_HEADER',
+        ),
+      }),
+      ...validateFlatTriggerRouteIsUnique({
+        flatTrigger,
+        flatTriggerMaps: maps.flatTriggerMaps,
+        finalFlatTriggerMaps: finalFlatEntityMaps,
+      }),
     );
 
     return validationResult;
@@ -255,6 +344,7 @@ export class FlatTriggerValidatorService {
   public validateFlatTriggerUpdate({
     universalIdentifier,
     flatEntityUpdate,
+    finalFlatEntityMaps,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: maps,
     buildOptions,
   }: FlatEntityUpdateValidationArgs<
@@ -303,8 +393,23 @@ export class FlatTriggerValidatorService {
         triggerApplicationUniversalIdentifier:
           fromFlatTrigger.applicationUniversalIdentifier,
       }),
+      ...validateTriggerTypeAndTargetAreUnchanged({
+        fromFlatTrigger,
+        toFlatTrigger,
+      }),
       ...validateTriggerTarget({ flatTrigger: toFlatTrigger, maps }),
-      ...validateTriggerSettings({ flatTrigger: toFlatTrigger, maps }),
+      ...validateTriggerSettings({
+        flatTrigger: toFlatTrigger,
+        maps,
+        identityAssertionHeaderName: this.twentyConfigService.get(
+          'SERVER_ADMIN_IDENTITY_ASSERTION_HEADER',
+        ),
+      }),
+      ...validateFlatTriggerRouteIsUnique({
+        flatTrigger: toFlatTrigger,
+        flatTriggerMaps: maps.flatTriggerMaps,
+        finalFlatTriggerMaps: finalFlatEntityMaps,
+      }),
     );
 
     return validationResult;

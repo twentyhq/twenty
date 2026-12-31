@@ -16,5 +16,6 @@ export const getCoreAgentInitialFormValues = (
     modelId: agent.modelId,
     prompt: agent.prompt,
     modelConfiguration: agent.modelConfiguration || {},
+    humanReview: agent.humanReview ?? null,
   };
 };

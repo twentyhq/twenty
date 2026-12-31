@@ -5,7 +5,6 @@ import { useToast } from 'twenty-ui/components/feedback';
 import { isDefined } from 'twenty-shared/utils';
 import { Button } from 'twenty-ui/primitives/input';
 
-import { useIsThirdPartyApplication } from '@/applications/hooks/useIsThirdPartyApplication';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { useActivateWorkflowVersion } from '@/workflow/hooks/useActivateWorkflowVersion';
@@ -34,9 +33,6 @@ export const CoreWorkflowVersionLifecycleButton = ({
     variables: { coreWorkflowId: workflowId },
   });
   const coreWorkflow = data?.coreWorkflow;
-  const isApplicationManaged = useIsThirdPartyApplication(
-    coreWorkflow?.applicationId,
-  );
   const { activateWorkflowVersion } = useActivateWorkflowVersion();
   const { deactivateWorkflowVersion } = useDeactivateWorkflowVersion();
 
@@ -45,11 +41,7 @@ export const CoreWorkflowVersionLifecycleButton = ({
     status === CoreWorkflowVersionStatus.DEACTIVATED &&
     coreWorkflow?.lastPublishedCoreWorkflowVersionId === coreWorkflowVersionId;
 
-  if (
-    !isDefined(coreWorkflow) ||
-    isApplicationManaged ||
-    (!isActive && !isActivatable)
-  ) {
+  if (coreWorkflow?.canUpdate !== true || (!isActive && !isActivatable)) {
     return null;
   }
 
@@ -63,6 +55,7 @@ export const CoreWorkflowVersionLifecycleButton = ({
         });
       } else {
         await activateWorkflowVersion({
+          coreWorkflowId: workflowId,
           workflowVersionId: coreWorkflowVersionId,
         });
       }

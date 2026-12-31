@@ -2,7 +2,6 @@ import { Field, HideField, InputType } from '@nestjs/graphql';
 
 import { Type } from 'class-transformer';
 import {
-  IsArray,
   IsBoolean,
   IsIn,
   IsNotEmpty,
@@ -16,11 +15,11 @@ import {
   AI_CHAT_ASSISTANT_AVATAR_COLORS,
   AI_CHAT_ASSISTANT_AVATAR_SHAPES,
   AI_CHAT_ASSISTANT_AVATAR_FACES,
+  type AgentHumanReview,
   type AiChatAssistantAvatarColor,
   type AiChatAssistantAvatarShape,
   type AiChatAssistantAvatarFace,
 } from 'twenty-shared/ai';
-import { type AgentTrigger } from 'twenty-shared/application';
 import GraphQLJSON from 'graphql-type-json';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
@@ -102,11 +101,10 @@ export class CreateAgentInput {
   @Field(() => GraphQLJSON, { nullable: true })
   modelConfiguration?: ModelConfiguration;
 
-  @IsArray()
-  @IsObject({ each: true })
+  @IsObject()
   @IsOptional()
-  @Field(() => [GraphQLJSON], { nullable: true })
-  triggers?: AgentTrigger[];
+  @Field(() => GraphQLJSON, { nullable: true })
+  humanReview?: AgentHumanReview | null;
 
   @IsBoolean()
   @IsOptional()

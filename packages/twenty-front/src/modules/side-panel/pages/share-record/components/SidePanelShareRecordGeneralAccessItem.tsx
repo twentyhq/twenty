@@ -4,7 +4,7 @@ import { IconLock, IconPencil } from 'twenty-ui/icon';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { type useRecordSharing } from '@/object-record/record-sharing/hooks/useRecordSharing';
+import { type SharingState } from '@/object-record/record-sharing/types/SharingState';
 import { getRecordSharingGeneralAccess } from '@/object-record/record-sharing/utils/getRecordSharingGeneralAccess';
 import { SidePanelShareRecordDropdownItem } from '@/side-panel/pages/share-record/components/SidePanelShareRecordDropdownItem';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
@@ -19,7 +19,7 @@ type SidePanelShareRecordGeneralAccessItemProps = {
   hasManagedGeneralAccess: boolean;
   objectLabelPlural: string;
   isSaving: boolean;
-  setPrivate: ReturnType<typeof useRecordSharing>['setPrivate'];
+  setPrivate: SharingState<string>['setPrivate'];
 };
 
 export const SidePanelShareRecordGeneralAccessItem = ({

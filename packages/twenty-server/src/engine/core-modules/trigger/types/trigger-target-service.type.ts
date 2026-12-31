@@ -6,6 +6,7 @@ import {
   type DispatchableAppEventTrigger,
   type DispatchableCronTrigger,
   type DispatchableDatabaseEventTrigger,
+  type DispatchableOnceTrigger,
   type DispatchableTrigger,
 } from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
 import { type TriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
@@ -21,6 +22,12 @@ export type TriggerRecordEventMatch<TTarget extends TriggerTarget> =
     events: ObjectRecordEvent[];
   };
 
+export type TriggerActingMember = {
+  userWorkspaceId: string;
+  // The application the member goes through, whose access limits theirs
+  applicationId: string | null;
+};
+
 // What differs per target once a trigger fired: who it runs as, admission, payload shape and queue
 export type TriggerTargetService<TTarget extends TriggerTarget> = {
   type: TTarget['type'];
@@ -33,6 +40,8 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
 
   // Set when runs act as an agent, on top of the application
   getActingAgentId?: (target: TTarget) => string;
+
+  getActingMember?: (target: TTarget) => TriggerActingMember;
 
   // Runs once per batch; the returned function gives the events a trigger is matched against
   prepareRecordEventBatch?: (args: {
@@ -55,11 +64,6 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
     dispatchId: string | undefined;
   }) => Promise<void>;
 
-  resolveCronDeduplicationKey: (args: {
-    workspaceId: string;
-    trigger: DispatchableCronTrigger<TTarget>;
-  }) => Promise<string>;
-
   enqueueCronRun: (
     args: TriggerWithApplication<DispatchableCronTrigger<TTarget>> & {
       workspaceId: string;
@@ -67,18 +71,22 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
     },
   ) => Promise<void>;
 
-  isListeningToAppEventEmitter: (args: {
-    trigger: DispatchableAppEventTrigger<TTarget>;
-    emittingApplicationId: string;
-    connectedAccountId: string | undefined;
-  }) => boolean;
+  // The run removes the trigger, which is due on every tick until then
+  enqueueOnceRun?: (
+    args: TriggerWithApplication<DispatchableOnceTrigger<TTarget>> & {
+      workspaceId: string;
+      firedAt: Date;
+    },
+  ) => Promise<void>;
 
-  // Throws when the occurrence is refused, so the emitter can report it
-  enqueueAppEventRuns: (args: {
-    workspaceId: string;
-    emittingApplicationId: string;
-    eventUniversalIdentifier: string;
-    occurrence: EventOccurrence;
-    triggers: TriggerWithApplication<DispatchableAppEventTrigger<TTarget>>[];
-  }) => Promise<void>;
+  canListenToOtherApplications: boolean;
+
+  // False when skipped, for a retry to try again. Throws when refused, so the emitter can report it
+  enqueueAppEventRun: (
+    args: TriggerWithApplication<DispatchableAppEventTrigger<TTarget>> & {
+      workspaceId: string;
+      occurrence: EventOccurrence;
+      runId: string;
+    },
+  ) => Promise<boolean>;
 };

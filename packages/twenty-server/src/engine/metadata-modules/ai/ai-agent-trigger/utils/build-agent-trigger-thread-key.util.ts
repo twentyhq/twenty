@@ -1,9 +1,10 @@
-import { type AgentTrigger } from 'twenty-shared/application';
 import { v4 } from 'uuid';
 
+import { type RunnableAgentTrigger } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/runnable-agent-trigger.type';
+
 export const buildAgentTriggerThreadKey = (
-  trigger: Pick<AgentTrigger, 'id' | 'conversation'>,
+  trigger: Pick<RunnableAgentTrigger, 'universalIdentifier' | 'conversation'>,
 ): string =>
   trigger.conversation?.scope === 'TRIGGER'
-    ? `trigger:${trigger.id}`
-    : `trigger:${trigger.id}:${v4()}`;
+    ? `trigger:${trigger.universalIdentifier}`
+    : `trigger:${trigger.universalIdentifier}:${v4()}`;

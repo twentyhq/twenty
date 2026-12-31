@@ -1,15 +1,15 @@
 import { Injectable } from '@nestjs/common';
 
-import { isNonEmptyString } from '@sniptt/guards';
 import {
   compositeTypeDefinitions,
   type StoredExpressionTree,
 } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { In } from 'typeorm';
 
 import type { ObjectRecordEvent } from 'twenty-shared/database-events';
 
+import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { buildApplicationAuthContext } from 'src/engine/core-modules/auth/utils/build-application-auth-context.util';
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
@@ -22,6 +22,7 @@ import { RecordFieldPermissionsReadService } from 'src/engine/permissions/record
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type FindDatabaseEventRelatedRecords } from 'src/engine/workspace-event-emitter/types/find-database-event-related-records.type';
+import { findDatabaseEventWatchedFieldNames } from 'src/engine/workspace-event-emitter/utils/find-database-event-watched-field-names.util';
 import { filterEventsMatchingDatabaseEventTrigger } from 'src/engine/workspace-event-emitter/utils/filter-events-matching-database-event-trigger.util';
 
 @Injectable()
@@ -39,18 +40,20 @@ export class DatabaseEventTriggerConditionService {
     workspaceId,
     application,
     agentId,
+    memberAuthContext,
     objectMetadataId,
     fieldIds,
   }: {
     workspaceId: string;
     application: FlatApplication;
     agentId?: string;
+    memberAuthContext?: UserWorkspaceAuthContext;
     objectMetadataId: string;
     fieldIds: string[];
   }): Promise<string | undefined> {
     const principals =
       await this.principalPermissionsReadService.resolvePermissionsPrincipals({
-        authContext: {
+        authContext: memberAuthContext ?? {
           type: 'application',
           workspace: { id: workspaceId },
           application,
@@ -81,23 +84,47 @@ export class DatabaseEventTriggerConditionService {
     objectMetadata,
     events,
     eventName,
-    watchedFields,
-    condition,
+    watchedFieldMetadataIds,
     conditionTree,
     application,
     agentId,
+    memberAuthContext,
   }: {
     workspaceId: string;
     objectMetadata: FlatObjectMetadata;
     events: TEvent[];
     eventName: string;
-    watchedFields?: string[];
-    condition?: string;
+    watchedFieldMetadataIds?: string[];
     conditionTree?: StoredExpressionTree;
     application: FlatApplication;
     agentId?: string;
+    memberAuthContext?: UserWorkspaceAuthContext;
   }) {
-    if (!isDefined(conditionTree) && !isNonEmptyString(condition)) {
+    if (
+      !isNonEmptyArray(watchedFieldMetadataIds) &&
+      !isDefined(conditionTree)
+    ) {
+      return { events };
+    }
+
+    const { flatFieldMetadataMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatFieldMetadataMaps',
+      ]);
+
+    const watchedFields = isNonEmptyArray(watchedFieldMetadataIds)
+      ? findDatabaseEventWatchedFieldNames({
+          watchedFieldMetadataIds,
+          objectMetadataId: objectMetadata.id,
+          flatFieldMetadataMaps,
+        })
+      : [];
+
+    if (!isDefined(watchedFields)) {
+      return { events: [] };
+    }
+
+    if (!isDefined(conditionTree)) {
       return filterEventsMatchingDatabaseEventTrigger({
         events,
         eventName,
@@ -106,10 +133,9 @@ export class DatabaseEventTriggerConditionService {
       });
     }
 
-    const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
+    const { flatObjectMetadataMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatObjectMetadataMaps',
-        'flatFieldMetadataMaps',
       ]);
 
     // Related records are read as the trigger's owner, so a condition sees no more than its handler could
@@ -158,6 +184,7 @@ export class DatabaseEventTriggerConditionService {
         workspaceId,
         application,
         agentId,
+        memberAuthContext,
         objectMetadataId: targetObjectMetadata.id,
         fieldIds: targetFields.map(({ id }) => id),
       });
@@ -191,7 +218,8 @@ export class DatabaseEventTriggerConditionService {
                 where: { id: In(recordIds) },
                 select: ['id', ...columnNames],
               }),
-          buildApplicationAuthContext({ workspace, application, agentId }),
+          memberAuthContext ??
+            buildApplicationAuthContext({ workspace, application, agentId }),
         );
 
       return { relatedRecords };
@@ -201,7 +229,6 @@ export class DatabaseEventTriggerConditionService {
       events,
       eventName,
       watchedFields,
-      condition,
       conditionTree,
       fields: buildValidationRuleFieldDescriptors({
         objectMetadataId: objectMetadata.id,

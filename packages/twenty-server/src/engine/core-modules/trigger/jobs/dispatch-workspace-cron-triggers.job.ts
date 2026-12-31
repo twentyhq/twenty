@@ -5,7 +5,6 @@ import { DISPATCH_WORKSPACE_CRON_TRIGGERS_JOB_NAME } from 'src/engine/core-modul
 import { TriggerDispatchWorkspaceService } from 'src/engine/core-modules/trigger/services/trigger-dispatch.workspace-service';
 import { type DispatchWorkspaceCronTriggersJobData } from 'src/engine/core-modules/trigger/types/dispatch-workspace-cron-triggers-job-data.type';
 
-// Nothing enqueues it yet: workers must know the job one release before the cron tick fans out per workspace
 @Processor(MessageQueue.triggerQueue)
 export class DispatchWorkspaceCronTriggersJob {
   constructor(
@@ -16,12 +15,10 @@ export class DispatchWorkspaceCronTriggersJob {
   async handle({
     workspaceId,
     firedAt,
-    targetTypes,
   }: DispatchWorkspaceCronTriggersJobData): Promise<void> {
     await this.triggerDispatchWorkspaceService.dispatchDueCronTriggers({
       workspaceId,
       firedAt: new Date(firedAt),
-      targetTypes,
     });
   }
 }

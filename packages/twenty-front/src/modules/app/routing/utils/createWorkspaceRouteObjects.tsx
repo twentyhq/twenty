@@ -60,6 +60,35 @@ const StandalonePageLayoutPage = lazy(() =>
   })),
 );
 
+const LogicFunctionCoreIndexPage = lazy(() =>
+  import('~/pages/object-core/LogicFunctionCoreIndexPage').then((module) => ({
+    default: module.LogicFunctionCoreIndexPage,
+  })),
+);
+
+const LogicFunctionCoreShowPage = lazy(() =>
+  import('~/pages/object-core/LogicFunctionCoreShowPage').then((module) => ({
+    default: module.LogicFunctionCoreShowPage,
+  })),
+);
+const WebhookCoreIndexPage = lazy(() =>
+  import('~/pages/object-core/WebhookCoreIndexPage').then((module) => ({
+    default: module.WebhookCoreIndexPage,
+  })),
+);
+
+const WebhookCoreNewPage = lazy(() =>
+  import('~/pages/object-core/WebhookCoreNewPage').then((module) => ({
+    default: module.WebhookCoreNewPage,
+  })),
+);
+
+const WebhookCoreShowPage = lazy(() =>
+  import('~/pages/object-core/WebhookCoreShowPage').then((module) => ({
+    default: module.WebhookCoreShowPage,
+  })),
+);
+
 const FrontComponentPreviewPage = lazy(() =>
   import('~/pages/front-components/FrontComponentPreviewPage').then(
     (module) => ({
@@ -163,6 +192,46 @@ export const createWorkspaceRouteObjects = ({
       element: (
         <LazyRoute>
           <AgentCoreShowPage />
+        </LazyRoute>
+      ),
+    },
+    {
+      path: AppPath.LogicFunctionIndexPage,
+      element: (
+        <LazyRoute fallback={<RecordIndexSkeletonLoader />}>
+          <LogicFunctionCoreIndexPage />
+        </LazyRoute>
+      ),
+    },
+    {
+      path: AppPath.LogicFunctionShowPage,
+      element: (
+        <LazyRoute>
+          <LogicFunctionCoreShowPage />
+        </LazyRoute>
+      ),
+    },
+    {
+      path: AppPath.WebhookIndexPage,
+      element: (
+        <LazyRoute fallback={<RecordIndexSkeletonLoader />}>
+          <WebhookCoreIndexPage />
+        </LazyRoute>
+      ),
+    },
+    {
+      path: AppPath.WebhookNewPage,
+      element: (
+        <LazyRoute>
+          <WebhookCoreNewPage />
+        </LazyRoute>
+      ),
+    },
+    {
+      path: AppPath.WebhookShowPage,
+      element: (
+        <LazyRoute>
+          <WebhookCoreShowPage />
         </LazyRoute>
       ),
     },

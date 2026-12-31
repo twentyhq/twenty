@@ -118,27 +118,33 @@ export const STANDARD_NAVIGATION_MENU_ITEMS = {
     icon: 'IconSettingsAutomation',
     position: 6,
   },
-  automationsFolderAllWorkflows: {
-    universalIdentifier: '20202020-b008-4b08-8b08-c0aba11c0008',
-    type: NavigationMenuItemType.NATIVE_PAGE,
-    nativePageKey: 'workflows',
-    folderUniversalIdentifier: '20202020-b007-4b07-8b07-c0aba11c0007',
-    position: 0,
-  },
-  automationsFolderAllWorkflowRuns: {
-    universalIdentifier: '20202020-b009-4b09-8b09-c0aba11c0009',
-    type: NavigationMenuItemType.OBJECT,
-    viewUniversalIdentifier:
-      STANDARD_OBJECTS.workflowRun.views.allWorkflowRuns.universalIdentifier,
-    folderUniversalIdentifier: '20202020-b007-4b07-8b07-c0aba11c0007',
-    position: 1,
-  },
   automationsFolderAllAgents: {
     universalIdentifier: '20202020-b010-4b10-8b10-c0aba11c0010',
     type: NavigationMenuItemType.NATIVE_PAGE,
     nativePageKey: 'agents',
     folderUniversalIdentifier: '20202020-b007-4b07-8b07-c0aba11c0007',
+    position: 0,
+  },
+  automationsFolderAllWorkflows: {
+    universalIdentifier: '20202020-b008-4b08-8b08-c0aba11c0008',
+    type: NavigationMenuItemType.NATIVE_PAGE,
+    nativePageKey: 'workflows',
+    folderUniversalIdentifier: '20202020-b007-4b07-8b07-c0aba11c0007',
+    position: 1,
+  },
+  automationsFolderAllFunctions: {
+    universalIdentifier: '20202020-b01c-4b1c-8b1c-c0aba11c001c',
+    type: NavigationMenuItemType.NATIVE_PAGE,
+    nativePageKey: 'functions',
+    folderUniversalIdentifier: '20202020-b007-4b07-8b07-c0aba11c0007',
     position: 2,
+  },
+  automationsFolderAllWebhooks: {
+    universalIdentifier: '20202020-b01d-4b1d-8b1d-c0aba11c001d',
+    type: NavigationMenuItemType.NATIVE_PAGE,
+    nativePageKey: 'webhooks',
+    folderUniversalIdentifier: '20202020-b007-4b07-8b07-c0aba11c0007',
+    position: 3,
   },
   chatsTab: {
     universalIdentifier: '20202020-b016-4b16-8b16-c0aba11c0016',
@@ -191,5 +197,4 @@ export const STANDARD_NAVIGATION_MENU_ITEM_DEFAULT_COLORS: Partial<
   allMessageLists: 'gray',
   allDashboards: 'gray',
   automationsFolderAllWorkflows: 'gray',
-  automationsFolderAllWorkflowRuns: 'gray',
 };

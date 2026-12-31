@@ -61,7 +61,9 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
     fieldMetadata: true,
     view: true,
   },
-  role: {},
+  role: {
+    roleTarget: true,
+  },
   roleTarget: {
     role: true,
     agent: true,
@@ -88,19 +90,27 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
   rolePermissionFlag: {
     permissionFlag: true,
     role: true,
+    roleTarget: true,
+    workflow: true,
+    agentChatChannel: true,
+    agent: true,
+    view: true,
   },
   roleApplication: {
     role: true,
+    roleTarget: true,
   },
   permissionFlag: {
     rolePermissionFlag: true,
   },
   objectPermission: {
     role: true,
+    roleTarget: true,
     objectMetadata: true,
   },
   fieldPermission: {
     role: true,
+    roleTarget: true,
     objectMetadata: true,
     fieldMetadata: true,
     rowLevelPermissionPredicateGroup: true,
@@ -140,11 +150,13 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
     fieldMetadata: true,
     objectMetadata: true,
     role: true,
+    roleTarget: true,
     rowLevelPermissionPredicateGroup: true,
     rowLevelPermissionRule: true,
   },
   rowLevelPermissionPredicateGroup: {
     role: true,
+    roleTarget: true,
     objectMetadata: true,
     rowLevelPermissionRule: true,
   },

@@ -18,6 +18,8 @@ import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/
 import { FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 import { type WorkspaceMigrationValidationBuildOptions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-builder-options.type';
+import { findEditableApplicationGrant } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/find-editable-application-grant.util';
+import { getGrantRoleRequestedApplicationAccessErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-application-access-errors.util';
 import { getRoleNotEditableErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-role-not-editable-errors.util';
 import { validateRoleBelongsToCallerApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-belongs-to-caller-application.util';
 
@@ -28,6 +30,7 @@ export class FlatRoleApplicationValidatorService {
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatRoleApplicationMaps: optimisticFlatRoleApplicationMaps,
       flatRoleMaps,
+      flatRoleTargetMaps,
     },
     buildOptions,
   }: Pick<
@@ -64,7 +67,10 @@ export class FlatRoleApplicationValidatorService {
     validationResult.errors.push(
       ...this.validateRoleAndAuthorizedApplication({
         flatRoleApplication: flatRoleApplicationToValidate,
+        fromFlatRoleApplication: undefined,
+        flatRoleApplicationMaps: optimisticFlatRoleApplicationMaps,
         flatRoleMaps,
+        flatRoleTargetMaps,
         buildOptions,
       }),
     );
@@ -78,6 +84,7 @@ export class FlatRoleApplicationValidatorService {
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatRoleApplicationMaps: optimisticFlatRoleApplicationMaps,
       flatRoleMaps,
+      flatRoleTargetMaps,
     },
     buildOptions,
   }: FlatEntityUpdateValidationArgs<
@@ -112,7 +119,10 @@ export class FlatRoleApplicationValidatorService {
           ...existingFlatRoleApplication,
           ...flatEntityUpdate,
         },
+        fromFlatRoleApplication: existingFlatRoleApplication,
+        flatRoleApplicationMaps: optimisticFlatRoleApplicationMaps,
         flatRoleMaps,
+        flatRoleTargetMaps,
         buildOptions,
       }),
     );
@@ -125,6 +135,7 @@ export class FlatRoleApplicationValidatorService {
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatRoleApplicationMaps: optimisticFlatRoleApplicationMaps,
       flatRoleMaps,
+      flatRoleTargetMaps,
     },
     buildOptions,
   }: UniversalFlatEntityValidationArgs<
@@ -159,8 +170,29 @@ export class FlatRoleApplicationValidatorService {
     });
 
     if (isDefined(referencedRole)) {
+      const editableGrant = findEditableApplicationGrant({
+        flatRole: referencedRole,
+        flatRoleMaps,
+        flatRoleTargetMaps,
+        buildOptions,
+      });
+
       validationResult.errors.push(
-        ...getRoleNotEditableErrors({ flatRole: referencedRole, buildOptions }),
+        ...getRoleNotEditableErrors({
+          flatRole: referencedRole,
+          flatRoleTargetMaps,
+          buildOptions,
+          isEditableGrantChange: isDefined(editableGrant),
+        }),
+        ...getGrantRoleRequestedApplicationAccessErrors({
+          requestedFlatRole: editableGrant?.requestedFlatRole,
+          flatRoleApplicationMaps: optimisticFlatRoleApplicationMaps,
+          grantFlatRole: referencedRole,
+          authorizedApplicationUniversalIdentifier:
+            existingFlatRoleApplication.authorizedApplicationUniversalIdentifier,
+          fromAccess: existingFlatRoleApplication,
+          toAccess: undefined,
+        }),
       );
     }
 
@@ -169,11 +201,17 @@ export class FlatRoleApplicationValidatorService {
 
   private validateRoleAndAuthorizedApplication({
     flatRoleApplication,
+    fromFlatRoleApplication,
+    flatRoleApplicationMaps,
     flatRoleMaps,
+    flatRoleTargetMaps,
     buildOptions,
   }: {
     flatRoleApplication: UniversalFlatRoleApplication;
+    fromFlatRoleApplication: UniversalFlatRoleApplication | undefined;
+    flatRoleApplicationMaps: MetadataUniversalFlatEntityMaps<'roleApplication'>;
     flatRoleMaps: MetadataUniversalFlatEntityMaps<'role'>;
+    flatRoleTargetMaps: MetadataUniversalFlatEntityMaps<'roleTarget'>;
     buildOptions: WorkspaceMigrationValidationBuildOptions;
   }): FlatEntityValidationError[] {
     const errors: FlatEntityValidationError[] = [];
@@ -190,12 +228,33 @@ export class FlatRoleApplicationValidatorService {
         userFriendlyMessage: msg`Role not found`,
       });
     } else {
+      const editableGrant = findEditableApplicationGrant({
+        flatRole: referencedRole,
+        flatRoleMaps,
+        flatRoleTargetMaps,
+        buildOptions,
+      });
+
       errors.push(
         ...validateRoleBelongsToCallerApplication({
           referencedRole,
           buildOptions,
         }),
-        ...getRoleNotEditableErrors({ flatRole: referencedRole, buildOptions }),
+        ...getRoleNotEditableErrors({
+          flatRole: referencedRole,
+          flatRoleTargetMaps,
+          buildOptions,
+          isEditableGrantChange: isDefined(editableGrant),
+        }),
+        ...getGrantRoleRequestedApplicationAccessErrors({
+          requestedFlatRole: editableGrant?.requestedFlatRole,
+          flatRoleApplicationMaps,
+          grantFlatRole: referencedRole,
+          authorizedApplicationUniversalIdentifier:
+            flatRoleApplication.authorizedApplicationUniversalIdentifier,
+          fromAccess: fromFlatRoleApplication,
+          toAccess: flatRoleApplication,
+        }),
       );
     }
 

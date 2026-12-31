@@ -1,10 +1,11 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`sortMetadataNamesChildrenFirst should return metadata names sorted with children first (most manyToOne relations first) 1`] = `
 [
   "rowLevelPermissionPredicate",
   "navigationMenuItem",
   "fieldPermission",
+  "rolePermissionFlag",
   "commandMenuItem",
   "pageLayoutFilterBinding",
   "relatedRecordPath",
@@ -18,7 +19,6 @@ exports[`sortMetadataNamesChildrenFirst should return metadata names sorted with
   "agentChatChannelRole",
   "objectPermission",
   "pageLayoutWidget",
-  "rolePermissionFlag",
   "rowLevelPermissionPredicateGroup",
   "rowLevelPermissionRule",
   "validationRule",

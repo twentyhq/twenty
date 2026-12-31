@@ -1,8 +1,8 @@
-import { EMPTY_CORE_AGENTS_SELECTION } from '@/object-core/agents/constants/EmptyCoreAgentsSelection';
-import { type CoreAgentsSelection } from '@/object-core/agents/types/CoreAgentsSelection';
+import { EMPTY_CORE_OBJECTS_SELECTION } from '@/object-core/constants/EmptyCoreObjectsSelection';
+import { type CoreObjectsSelection } from '@/object-core/types/CoreObjectsSelection';
 import { createAtomState } from '@/ui/utilities/state/jotai/utils/createAtomState';
 
-export const coreAgentsSelectionState = createAtomState<CoreAgentsSelection>({
+export const coreAgentsSelectionState = createAtomState<CoreObjectsSelection>({
   key: 'coreAgentsSelectionState',
-  defaultValue: EMPTY_CORE_AGENTS_SELECTION,
+  defaultValue: EMPTY_CORE_OBJECTS_SELECTION,
 });

@@ -5,6 +5,7 @@ import {
   ASK_QUESTION_TOOL_NAME,
   COMPLETE_WORKSPACE_SETUP_TOOL_NAME,
   type ExtendedUIMessage,
+  RUN_AGENT_TOOL_NAME,
 } from 'twenty-shared/ai';
 
 import { CodeInterpreterService } from 'src/engine/core-modules/code-interpreter/code-interpreter.service';
@@ -19,7 +20,15 @@ import { AI_CHAT_WORKSPACE_SETUP_STREAM_FUNCTION_ID } from 'src/engine/metadata-
 import { CHAT_SYSTEM_PROMPTS } from 'src/engine/metadata-modules/ai/ai-chat/constants/chat-system-prompts.constant';
 import { InboxActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-actor.service';
 import { InboxMessageReactionService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-message-reaction.service';
-import { AGENT_WAIT_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/constants/agent-wait-prompt.constant';
+import { CONVERSATION_SUBSCRIPTION_PROMPT } from 'src/engine/metadata-modules/ai/ai-chat/constants/conversation-subscription-prompt.constant';
+import {
+  LIST_SUBSCRIPTIONS_TOOL_NAME,
+  SUBSCRIBE_TOOL_NAME,
+  UNSUBSCRIBE_TOOL_NAME,
+} from 'src/engine/metadata-modules/ai/ai-chat/constants/conversation-subscription-tool-names.constant';
+import { ConversationSubscriptionToolService } from 'src/engine/metadata-modules/ai/ai-chat/services/conversation-subscription-tool.service';
+import { ConversationTriggerService } from 'src/engine/metadata-modules/trigger/services/conversation-trigger.service';
+import { FollowableAppEventService } from 'src/engine/metadata-modules/trigger/services/followable-app-event.service';
 import { WAIT_FOR_DURATION_TOOL_NAME } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/constants/wait-for-duration-tool-name.constant';
 import { WAIT_FOR_EVENT_TOOL_NAME } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/constants/wait-for-event-tool-name.constant';
 import { createAgentWaitTools } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/wait-tools/create-agent-wait-tools.util';
@@ -98,6 +107,9 @@ const streamChatAndCaptureTurn = async ({
   const module = await Test.createTestingModule({
     providers: [
       ChatExecutionService,
+      ConversationSubscriptionToolService,
+      { provide: ConversationTriggerService, useValue: {} },
+      { provide: FollowableAppEventService, useValue: {} },
       {
         provide: SkillService,
         useValue: {
@@ -172,7 +184,12 @@ const streamChatAndCaptureTurn = async ({
     turnId: 'turn-id',
     messages,
     browsingContext: null,
-    waitTools: createAgentWaitTools(),
+    waitTools: createAgentWaitTools({
+      delegation: {
+        agents: [{ id: 'agent-id', label: 'Researcher', description: null }],
+        startRun: jest.fn(),
+      },
+    }),
     onCodeExecutionUpdate: jest.fn(),
     onCompaction: jest.fn(),
     abortSignal: new AbortController().signal,
@@ -204,33 +221,40 @@ const streamChatAndCaptureTurn = async ({
 };
 
 describe('ChatExecutionService execution profile', () => {
-  it('should let the assistant pause on a wait in the inbox', async () => {
+  it('should have the assistant subscribe in the inbox rather than wait', async () => {
     const { input, systemPrompt } = await streamChatAndCaptureTurn({
       threadId: 'regular-thread',
       messages: [USER_MESSAGE],
       isAiChatInboxEnabled: true,
     });
 
-    expect(Object.keys(input.toolset.pausingTools ?? {})).toEqual(
+    expect(input.toolset.pausingTools).toHaveProperty(ASK_QUESTION_TOOL_NAME);
+    expect(input.toolset.pausingTools).toHaveProperty(RUN_AGENT_TOOL_NAME);
+    expect(input.toolset.pausingTools).not.toHaveProperty(
+      WAIT_FOR_DURATION_TOOL_NAME,
+    );
+    expect(input.toolset.pausingTools).not.toHaveProperty(
+      WAIT_FOR_EVENT_TOOL_NAME,
+    );
+    expect(Object.keys(input.toolset.extraTools ?? {})).toEqual(
       expect.arrayContaining([
-        ASK_QUESTION_TOOL_NAME,
-        WAIT_FOR_DURATION_TOOL_NAME,
-        WAIT_FOR_EVENT_TOOL_NAME,
+        SUBSCRIBE_TOOL_NAME,
+        LIST_SUBSCRIPTIONS_TOOL_NAME,
+        UNSUBSCRIBE_TOOL_NAME,
       ]),
     );
-    expect(systemPrompt).toContain(AGENT_WAIT_PROMPT);
+    expect(systemPrompt).toContain(CONVERSATION_SUBSCRIPTION_PROMPT);
   });
 
-  it('should offer no wait outside the inbox', async () => {
+  it('should offer neither delegation nor subscriptions outside the inbox', async () => {
     const { input, systemPrompt } = await streamChatAndCaptureTurn({
       threadId: 'regular-thread',
       messages: [USER_MESSAGE],
     });
 
-    expect(input.toolset.pausingTools).not.toHaveProperty(
-      WAIT_FOR_DURATION_TOOL_NAME,
-    );
-    expect(systemPrompt).not.toContain(AGENT_WAIT_PROMPT);
+    expect(input.toolset.pausingTools).not.toHaveProperty(RUN_AGENT_TOOL_NAME);
+    expect(input.toolset.extraTools).not.toHaveProperty(SUBSCRIBE_TOOL_NAME);
+    expect(systemPrompt).not.toContain(CONVERSATION_SUBSCRIPTION_PROMPT);
   });
 
   it('should give a direct message the standard prompt and no tools', async () => {

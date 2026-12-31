@@ -26,7 +26,6 @@ import { settings } from 'src/engine/constants/settings';
 import { ApiKeyService } from 'src/engine/core-modules/api-key/services/api-key.service';
 import { AppTokenEntity } from 'src/engine/core-modules/app-token/app-token.entity';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
-import { IMPERSONATION_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/impersonation/impersonation';
 import {
   AuthException,
   AuthExceptionCode,
@@ -98,12 +97,14 @@ import { UserSessionCookieService } from 'src/engine/core-modules/user-session/s
 import { UserSessionService } from 'src/engine/core-modules/user-session/services/user-session.service';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { UserWorkspaceService } from 'src/engine/core-modules/user-workspace/user-workspace.service';
+import { assertUserWorkspaceIsNotSuspendedOrThrow } from 'src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util';
 import { UserService } from 'src/engine/core-modules/user/services/user.service';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { AuthProviderEnum } from 'src/engine/core-modules/workspace/types/workspace.type';
 import { WorkspaceGraphqlApiExceptionFilter } from 'src/engine/core-modules/workspace/filters/workspace-graphql-api-exception.filter';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthProvider } from 'src/engine/decorators/auth/auth-provider.decorator';
+import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthUser } from 'src/engine/decorators/auth/auth-user.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { AllowSuspendedWorkspace } from 'src/engine/decorators/auth/allow-suspended-workspace.decorator';
@@ -1088,6 +1089,8 @@ export class AuthResolver {
         workspaceId,
       });
 
+    assertUserWorkspaceIsNotSuspendedOrThrow({ userWorkspace });
+
     return { user, userWorkspace };
   }
 
@@ -1160,7 +1163,7 @@ export class AuthResolver {
         toImpersonateUserWorkspace,
       );
 
-    void eventLogContext.insertWorkspaceEvent(IMPERSONATION_EVENT, {
+    void eventLogContext.emitWorkspaceEvent('impersonation', {
       level: impersonationLevel,
       action: 'token_exchange_attempt',
       message: `Impersonation token exchange attempt for ${targetUserEmail} by ${impersonatorUserWorkspace.user.id}`,
@@ -1173,7 +1176,7 @@ export class AuthResolver {
       );
 
     if (!authorizationResult.allowed) {
-      void eventLogContext.insertWorkspaceEvent(IMPERSONATION_EVENT, {
+      void eventLogContext.emitWorkspaceEvent('impersonation', {
         level: authorizationResult.level,
         action: 'token_exchange_failed',
         message: IMPERSONATION_DENIAL_LOG_MESSAGE_BY_REASON[
@@ -1190,7 +1193,7 @@ export class AuthResolver {
       throw new AuthException(message, exceptionCode, { userFriendlyMessage });
     }
 
-    void eventLogContext.insertWorkspaceEvent(IMPERSONATION_EVENT, {
+    void eventLogContext.emitWorkspaceEvent('impersonation', {
       level: authorizationResult.level,
       action: 'token_exchange_success',
       message: `Impersonation token exchanged for ${targetUserEmail} by userId ${impersonatorUserWorkspace.user.id}`,
@@ -1226,12 +1229,14 @@ export class AuthResolver {
   async authorizeApp(
     @Args() authorizeAppInput: AuthorizeAppInput,
     @AuthUser() user: AuthContextUser,
+    @AuthUserWorkspaceId() userWorkspaceId: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
     @Context() context: { req: Request },
   ): Promise<AuthorizeAppDTO> {
     return await this.authService.generateAuthorizationCode({
       authorizeAppInput,
       user,
+      userWorkspaceId,
       workspace,
       requestBaseUrl: getRequestBaseUrl(context.req),
       requestIp: context.req.ip,

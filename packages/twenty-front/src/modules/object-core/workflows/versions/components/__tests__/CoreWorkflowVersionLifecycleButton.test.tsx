@@ -15,7 +15,7 @@ const mockActivateWorkflowVersion = jest.fn();
 const mockDeactivateWorkflowVersion = jest.fn();
 const mockEnqueueToast = jest.fn();
 
-let mockIsApplicationManaged = false;
+let mockCanUpdate = true;
 let mockIsWorkflowLoaded = true;
 
 jest.mock('@apollo/client/react', () => ({
@@ -24,7 +24,7 @@ jest.mock('@apollo/client/react', () => ({
       ? {
           coreWorkflow: {
             lastPublishedCoreWorkflowVersionId: 'last-published',
-            applicationId: 'application',
+            canUpdate: mockCanUpdate,
           },
         }
       : undefined,
@@ -32,9 +32,6 @@ jest.mock('@apollo/client/react', () => ({
 }));
 jest.mock('@/object-metadata/hooks/useApolloCoreClient', () => ({
   useApolloCoreClient: () => ({}),
-}));
-jest.mock('@/applications/hooks/useIsThirdPartyApplication', () => ({
-  useIsThirdPartyApplication: () => mockIsApplicationManaged,
 }));
 jest.mock('twenty-ui/components/feedback', () => ({
   useToast: () => ({ enqueueToast: mockEnqueueToast }),
@@ -70,7 +67,7 @@ const renderButton = ({
 describe('CoreWorkflowVersionLifecycleButton', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockIsApplicationManaged = false;
+    mockCanUpdate = true;
     mockIsWorkflowLoaded = true;
   });
 
@@ -100,6 +97,7 @@ describe('CoreWorkflowVersionLifecycleButton', () => {
     expect(mockActivateWorkflowVersion).toHaveBeenCalledTimes(1);
 
     expect(mockActivateWorkflowVersion).toHaveBeenCalledWith({
+      coreWorkflowId: 'workflow',
       workflowVersionId: 'last-published',
     });
   });
@@ -129,8 +127,8 @@ describe('CoreWorkflowVersionLifecycleButton', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
-  it('offers nothing on a workflow managed by an installed application', () => {
-    mockIsApplicationManaged = true;
+  it('offers nothing on a workflow the member cannot update', () => {
+    mockCanUpdate = false;
 
     renderButton({
       coreWorkflowVersionId: 'last-published',

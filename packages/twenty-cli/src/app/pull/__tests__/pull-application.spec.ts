@@ -31,6 +31,7 @@ import {
   getFieldUniversalIdentifier,
   getInitialObjectViewUniversalIdentifier,
   getViewFieldUniversalIdentifier,
+  getAgentTriggerUniversalIdentifier,
 } from 'twenty-shared/application';
 import { collectSourceFingerprints } from '@/app/pull/collect-source-fingerprints';
 import { pullApplication } from '@/app/pull/pull-application';
@@ -2022,6 +2023,70 @@ export const main = async () => ({});
     expect(removed.deletions).toHaveLength(2);
     await expect(read(agentPath)).rejects.toMatchObject({ code: 'ENOENT' });
     await expect(read(skillPath)).rejects.toMatchObject({ code: 'ENOENT' });
+  });
+
+  it('keeps the trigger identifier an agent file declares when the server exports the one it derived', async () => {
+    const agentPath = 'src/agents/pet-groomer.agent.ts';
+    const buildAgent = ({
+      triggerIdentifier,
+      prompt = 'Plan the grooming of new pets.',
+    }: {
+      triggerIdentifier: string;
+      prompt?: string;
+    }) => ({
+      universalIdentifier: AGENT_IDENTIFIER,
+      name: 'pet-groomer',
+      label: 'Pet Groomer',
+      prompt,
+      triggers: [
+        {
+          universalIdentifier: triggerIdentifier,
+          type: 'CRON',
+          settings: { pattern: '0 9 * * *' },
+        },
+      ],
+    });
+    const derivedIdentifier = getAgentTriggerUniversalIdentifier({
+      applicationUniversalIdentifier: APPLICATION_IDENTIFIER,
+      agentUniversalIdentifier: AGENT_IDENTIFIER,
+      agentTriggerId: AGENT_TRIGGER_IDENTIFIER,
+    });
+    const exportAgent = (prompt?: string) => {
+      const exported = createExport({ includeObject: false });
+
+      return {
+        ...exported,
+        manifest: {
+          ...exported.manifest,
+          agents: [
+            buildAgent({ triggerIdentifier: derivedIdentifier, prompt }),
+          ],
+        },
+      };
+    };
+
+    await mkdir(join(appPath, 'src/agents'), { recursive: true });
+    await writeFile(
+      join(appPath, agentPath),
+      `import { defineAgent } from 'twenty-sdk/define';
+
+export default defineAgent(${JSON.stringify(
+        buildAgent({ triggerIdentifier: AGENT_TRIGGER_IDENTIFIER }),
+      )});
+`,
+    );
+    expect(requireSuccess(await pull(exportAgent())).skipped).toEqual([]);
+
+    const changed = requireSuccess(
+      await pull(exportAgent('Groom every pet weekly.')),
+    );
+
+    expect(changed.skipped).toEqual([]);
+    expect(await read(agentPath)).toContain(
+      "prompt: 'Groom every pet weekly.',",
+    );
+    expect(await read(agentPath)).toContain(AGENT_TRIGGER_IDENTIFIER);
+    expect(await read(agentPath)).not.toContain(derivedIdentifier);
   });
 
   it('retains a covered whole-file base until its remote deletion is confirmed', async () => {

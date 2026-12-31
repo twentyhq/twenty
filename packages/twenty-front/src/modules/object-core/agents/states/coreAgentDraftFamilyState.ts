@@ -1,8 +1,8 @@
-import { type CoreAgentDraft } from '@/object-core/agents/types/CoreAgentDraft';
+import { type CoreAgentFormValues } from '@/object-core/agents/validation-schemas/coreAgentFormSchema';
 import { createAtomFamilyState } from '@/ui/utilities/state/jotai/utils/createAtomFamilyState';
 
 export const coreAgentDraftFamilyState = createAtomFamilyState<
-  CoreAgentDraft | undefined,
+  CoreAgentFormValues | undefined,
   string
 >({
   key: 'coreAgentDraftFamilyState',

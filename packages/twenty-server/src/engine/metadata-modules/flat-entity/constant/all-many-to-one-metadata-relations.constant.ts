@@ -393,6 +393,34 @@ export const ALL_MANY_TO_ONE_METADATA_RELATIONS = {
       isNullable: false,
       universalForeignKey: 'permissionFlagUniversalIdentifier',
     },
+    workflow: {
+      metadataName: 'workflow',
+      foreignKey: 'workflowId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'workflowUniversalIdentifier',
+    },
+    inboxChannel: {
+      metadataName: 'agentChatChannel',
+      foreignKey: 'inboxChannelId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'inboxChannelUniversalIdentifier',
+    },
+    agent: {
+      metadataName: 'agent',
+      foreignKey: 'agentId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'agentUniversalIdentifier',
+    },
+    view: {
+      metadataName: 'view',
+      foreignKey: 'viewId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'viewUniversalIdentifier',
+    },
   },
   roleApplication: {
     workspace: null,
@@ -803,6 +831,7 @@ export const ALL_MANY_TO_ONE_METADATA_RELATIONS = {
       isNullable: true,
       universalForeignKey: 'workflowUniversalIdentifier',
     },
+    createdBy: null,
   },
   timelineActivityType: {
     workspace: null,

@@ -5,6 +5,7 @@ import { useParams } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
 import { FindOneAgentDocument } from '~/generated-metadata/graphql';
+import { CoreAgentsPermissionGate } from '@/object-core/agents/components/CoreAgentsPermissionGate';
 import { CoreAgentFormContent } from '@/object-core/agents/components/CoreAgentFormContent';
 import { useCoreAgentRunInsights } from '@/object-core/agents/hooks/useCoreAgentRunInsights';
 import { useListenToCoreAgentEvents } from '@/object-core/agents/hooks/useListenToCoreAgentEvents';
@@ -13,7 +14,7 @@ import { useNavigateToNotFoundOnLoadFailure } from '~/pages/settings/ai/hooks/us
 import { isGraphqlErrorOfType } from '~/utils/is-graphql-error-of-type.util';
 import { logError } from '~/utils/logError';
 
-export const AgentCoreShowPage = () => {
+const AgentCoreShowContent = () => {
   const { t } = useLingui();
   const { agentId = '' } = useParams<{ agentId: string }>();
 
@@ -61,3 +62,9 @@ export const AgentCoreShowPage = () => {
     />
   );
 };
+
+export const AgentCoreShowPage = () => (
+  <CoreAgentsPermissionGate>
+    <AgentCoreShowContent />
+  </CoreAgentsPermissionGate>
+);

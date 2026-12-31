@@ -4,6 +4,7 @@ import { FileFolder } from 'twenty-shared/types';
 
 import { fromLogicFunctionManifestToUniversalFlatLogicFunction } from 'src/engine/core-modules/application/application-manifest/converters/from-logic-function-manifest-to-universal-flat-logic-function.util';
 import { addAllFlatEntitiesToFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/__tests__/add-all-flat-entities-to-flat-entity-maps.test-util';
+import { buildFlatTriggerMaps } from 'src/engine/core-modules/application/application-manifest/utils/__tests__/build-flat-trigger-maps.test-util';
 import { exportLogicFunctionSources } from 'src/engine/core-modules/application/application-manifest/utils/export-logic-function-sources.util';
 import { getApplicationSourceResources } from 'src/engine/core-modules/application/application-manifest/utils/get-application-source-resources.util';
 import { validateApplicationSourceInventoryOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/validate-application-source-inventory-or-throw.util';
@@ -44,7 +45,6 @@ const toFlat = (manifest: LogicFunctionManifest): FlatLogicFunction => ({
     logicFunctionManifest: manifest,
     applicationUniversalIdentifier: identifier,
     applicationSourceType: ApplicationRegistrationSourceType.LOCAL,
-    existingFlatLogicFunctionMaps: maps.flatLogicFunctionMaps,
     connectionFlowLogicFunctionUniversalIdentifiers: new Set(),
     now: '2026-11-17T00:00:00.000Z',
   }),
@@ -68,6 +68,10 @@ describe('logic function source export', () => {
   let functions: FlatLogicFunction[];
   const flatMaps = () => ({
     ...maps,
+    flatTriggerMaps: buildFlatTriggerMaps({
+      manifest: { logicFunctions: [logicFunctionManifest] },
+      applicationUniversalIdentifier: identifier,
+    }),
     flatLogicFunctionMaps: addAllFlatEntitiesToFlatEntityMaps({
       flatEntities: functions,
       flatEntityMaps: maps.flatLogicFunctionMaps,

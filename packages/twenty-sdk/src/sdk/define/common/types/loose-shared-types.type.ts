@@ -85,6 +85,8 @@ export type TimelineActivityTypeConfig =
   LooseEnumValues<StrictTimelineActivityTypeConfig>;
 export type TimelineActivityTypeManifest =
   LooseEnumValues<SharedApplication.TimelineActivityTypeManifest>;
+export type LogicFunctionTriggerManifest =
+  LooseEnumValues<SharedApplication.LogicFunctionTriggerManifest>;
 export type ViewConfig = LooseEnumValues<StrictViewConfig>;
 export type ViewFieldGroupManifest =
   LooseEnumValues<SharedApplication.ViewFieldGroupManifest>;

@@ -16,7 +16,7 @@ import { SidePanelWorkflowSelectStepTitle } from '@/workflow/workflow-steps/comp
 import { DATABASE_TRIGGER_TYPES } from '@/workflow/workflow-trigger/constants/DatabaseTriggerTypes';
 import { OTHER_TRIGGER_TYPES } from '@/workflow/workflow-trigger/constants/OtherTriggerTypes';
 import { APP_EVENT_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/AppEventTrigger';
-import { useAppEventsForWorkflowTrigger } from '@/workflow/workflow-trigger/hooks/useAppEventsForWorkflowTrigger';
+import { useAppEvents } from '@/triggers/hooks/useAppEvents';
 import { useBuildAppEventWorkflowTrigger } from '@/workflow/workflow-trigger/hooks/useBuildAppEventWorkflowTrigger';
 import { useUpdateTrigger } from '@/workflow/workflow-trigger/hooks/useUpdateTrigger';
 import { getTriggerDefaultDefinition } from '@/workflow/workflow-trigger/utils/getTriggerDefaultDefinition';
@@ -43,7 +43,7 @@ export const SidePanelWorkflowSelectTriggerTypeContent = () => {
   const { openWorkflowEditStepInSidePanel } = useSidePanelWorkflowNavigation();
   const flow = useFlowOrThrow();
 
-  const { appEvents } = useAppEventsForWorkflowTrigger();
+  const { selectableAppEvents } = useAppEvents();
   const buildAppEventWorkflowTrigger = useBuildAppEventWorkflowTrigger();
 
   const selectTrigger = async ({
@@ -147,12 +147,12 @@ export const SidePanelWorkflowSelectTriggerTypeContent = () => {
         );
       })}
 
-      {isNonEmptyArray(appEvents) && (
+      {isNonEmptyArray(selectableAppEvents) && (
         <>
           <SidePanelWorkflowSelectStepTitle>
             {t`Apps`}
           </SidePanelWorkflowSelectStepTitle>
-          {appEvents.map((appEvent) => (
+          {selectableAppEvents.map((appEvent) => (
             <AppMenuItem
               key={appEvent.universalIdentifier}
               applicationId={appEvent.applicationId}

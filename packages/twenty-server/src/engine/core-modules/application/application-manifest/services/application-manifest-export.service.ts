@@ -5,12 +5,14 @@ import { Injectable } from '@nestjs/common';
 
 import { type Manifest } from 'twenty-shared/application';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { fromFlatApplicationToApplicationManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-application-to-application-manifest.util';
 import { ApplicationFrontComponentExportService } from 'src/engine/core-modules/application/application-manifest/services/application-front-component-export.service';
 import { type ApplicationExport } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
 import { assertFlatApplicationIsExportable } from 'src/engine/core-modules/application/application-manifest/utils/assert-flat-application-is-exportable.util';
+import { buildInstalledApplicationsManifest } from 'src/engine/core-modules/application/application-manifest/utils/build-installed-applications-manifest.util';
 import { classifyApplicationFlatEntities } from 'src/engine/core-modules/application/application-manifest/utils/classify-application-flat-entities.util';
 import { getApplicationSubAllFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/get-application-sub-all-flat-entity-maps.util';
 import { getPrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/utils/get-private-universal-identifiers-by-metadata-name.util';
@@ -25,6 +27,7 @@ import { reconstructInboxChannelsManifest } from 'src/engine/core-modules/applic
 import { reconstructRolesManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-roles-manifest.util';
 import { reconstructRelatedRecordPathsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-related-record-paths-manifest.util';
 import { reconstructSkillsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-skills-manifest.util';
+import { reconstructTriggersManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-triggers-manifest.util';
 import { reconstructValidationRulesManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-validation-rules-manifest.util';
 import { reconstructViewsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-views-manifest.util';
 import { reconstructWorkflowsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-workflows-manifest.util';
@@ -85,10 +88,11 @@ export class ApplicationManifestExportService {
     shouldIncludeLogicFunctionSources?: boolean;
     shouldIncludePublicAssets?: boolean;
   }): Promise<ApplicationExport> {
-    const { flatApplicationMaps, ...allFlatEntityMaps } =
+    const { flatApplicationMaps, featureFlagsMap, ...allFlatEntityMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         ...Object.values(ALL_METADATA_NAME).map(getMetadataFlatEntityMapsKey),
         'flatApplicationMaps',
+        'featureFlagsMap',
       ]);
 
     const flatApplication = findActiveFlatApplicationByUniversalIdentifier(
@@ -229,7 +233,7 @@ export class ApplicationManifestExportService {
           }),
       });
     const {
-      logicFunctions,
+      logicFunctions: exportedLogicFunctions,
       files: logicFunctionFiles,
       coverage: logicFunctionsCoverage,
     } = await this.applicationLogicFunctionExportService.exportLogicFunctions({
@@ -251,15 +255,16 @@ export class ApplicationManifestExportService {
       await this.connectedAccountMetadataService.findAllForWorkflowStepResolution(
         { workspaceId },
       );
-    const { agents, coverage: agentsCoverage } = reconstructAgentsManifest({
-      applicationAllFlatEntityMaps,
-      allFlatEntityMaps,
-      resolvableRoleUniversalIdentifiers:
-        getResolvableReferenceUniversalIdentifiers({
-          coverage: rolesCoverage,
-          metadataName: 'role',
-        }),
-    });
+    const { agents: exportedAgents, coverage: agentsCoverage } =
+      reconstructAgentsManifest({
+        applicationAllFlatEntityMaps,
+        allFlatEntityMaps,
+        resolvableRoleUniversalIdentifiers:
+          getResolvableReferenceUniversalIdentifiers({
+            coverage: rolesCoverage,
+            metadataName: 'role',
+          }),
+      });
     const { events, coverage: eventsCoverage } = reconstructEventsManifest({
       applicationAllFlatEntityMaps,
     });
@@ -270,7 +275,7 @@ export class ApplicationManifestExportService {
         exportedObjectUniversalIdentifiers,
         resolvableFieldUniversalIdentifiers,
         exportedAgentUniversalIdentifiers: new Set(
-          agents.map(({ universalIdentifier }) => universalIdentifier),
+          exportedAgents.map(({ universalIdentifier }) => universalIdentifier),
         ),
         exportedEventUniversalIdentifiers: new Set(
           events.map(({ universalIdentifier }) => universalIdentifier),
@@ -279,6 +284,20 @@ export class ApplicationManifestExportService {
           flatApplication.id === workspaceCustomFlatApplication.id,
         connectedAccounts,
       });
+    const {
+      logicFunctions,
+      agents,
+      coverage: triggersCoverage,
+    } = reconstructTriggersManifest({
+      applicationAllFlatEntityMaps,
+      allFlatEntityMaps,
+      exportedLogicFunctions,
+      exportedAgents,
+      exportedObjectUniversalIdentifiers,
+      exportedEventUniversalIdentifiers: new Set(
+        events.map(({ universalIdentifier }) => universalIdentifier),
+      ),
+    });
     const { skills, coverage: skillsCoverage } = reconstructSkillsManifest({
       applicationAllFlatEntityMaps,
     });
@@ -350,6 +369,17 @@ export class ApplicationManifestExportService {
       settingsMenuItems: [],
       relatedRecordPaths,
       inboxChannels,
+      ...(flatApplication.id === workspaceCustomFlatApplication.id &&
+      featureFlagsMap[
+        FeatureFlagKey.IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED
+      ] === true
+        ? {
+            installedApplications: buildInstalledApplicationsManifest({
+              flatApplicationMaps,
+              workspaceCustomFlatApplication,
+            }),
+          }
+        : {}),
       workflows,
       validationRules,
       ...(isDefined(translations) ? { translations } : {}),
@@ -378,6 +408,7 @@ export class ApplicationManifestExportService {
             ...navigationMenuItemsCoverage,
             ...workflowsCoverage,
             ...agentsCoverage,
+            ...triggersCoverage,
             ...eventsCoverage,
             ...skillsCoverage,
             ...validationRulesCoverage,

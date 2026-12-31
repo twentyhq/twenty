@@ -1,5 +1,6 @@
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import { CronTriggerDeduplicationService } from 'src/engine/core-modules/cron/services/cron-trigger-deduplication.service';
+import { reconcileWorkflowTriggers } from 'src/database/commands/upgrade-version-command/2-77/utils/reconcile-workflow-triggers.util';
 import { randomUUID } from 'node:crypto';
 import { USER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-users.util';
 
@@ -126,8 +127,8 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       );
 
       await global.testDataSource.query(
-        `INSERT INTO core.workflow (id, "workspaceId", "applicationId", "universalIdentifier", name)
-         VALUES ($1, $2, $3, $4, 'B-Async mirrorless')`,
+        `INSERT INTO core.workflow (id, "workspaceId", "applicationId", "universalIdentifier", name, "runAs")
+         VALUES ($1, $2, $3, $4, 'B-Async mirrorless', '{"authority":{"type":"application"},"limits":[]}')`,
         [
           coreWorkflowId,
           workspaceId,
@@ -181,13 +182,11 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
     };
 
     fixtures.push(fixture);
+    // The version is written without the engine, as before trigger rows existed, so its row comes from the upgrade
+    await reconcileWorkflowTriggers(global.testDataSource);
     await global.workflowTestServices.workspaceCache.invalidateAndRecompute(
       workspaceId,
-      [
-        'flatWorkflowMaps',
-        'flatWorkflowVersionMaps',
-        'workflowAutomatedTriggerMaps',
-      ],
+      ['flatWorkflowMaps', 'flatWorkflowVersionMaps', 'flatTriggerMaps'],
     );
 
     return fixture;
@@ -200,7 +199,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
     );
     await global.workflowTestServices.workspaceCache.invalidateAndRecompute(
       workspaceId,
-      ['flatWorkflowVersionMaps', 'workflowAutomatedTriggerMaps'],
+      ['flatWorkflowVersionMaps'],
     );
   };
 
@@ -264,7 +263,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
     }
     await global.workflowTestServices.workspaceCache.invalidateAndRecompute(
       workspaceId,
-      ['workflowAutomatedTriggerMaps'],
+      ['flatWorkflowMaps', 'flatWorkflowVersionMaps', 'flatTriggerMaps'],
     );
   });
 
@@ -1396,7 +1395,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       const response = await answer({ threadId });
 
       expect(response.body.errors).toBeUndefined();
-      expect(response.body.data.answerToolCall.streamId).toBeNull();
+      expect(response.body.data.answerToolCall).toBe(true);
 
       const run = await waitForRun(runId, 'COMPLETED');
 

@@ -1,3 +1,7 @@
+import {
+  ItemPermissionFlag,
+  TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+} from 'twenty-shared/constants';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -7,7 +11,7 @@ import { buildApiKeyAuthContext } from 'src/engine/core-modules/auth/utils/build
 import { buildSystemAuthContext } from 'src/engine/core-modules/auth/utils/build-system-auth-context.util';
 import { buildUserAuthContext } from 'src/engine/core-modules/auth/utils/build-user-auth-context.util';
 import { isUniversalFlatEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-universal-flat-entity-visible-to-caller.util';
-import { type MetadataShareCacheDataMaps } from 'src/engine/permissions/metadata-share/utils/find-universal-identifiers-shared-with-caller.util';
+import { type MetadataShareCacheDataMaps } from 'src/engine/permissions/metadata-share/types/metadata-share-cache-data-maps.type';
 
 const CREATOR_USER_WORKSPACE_ID = 'creator-user-workspace';
 const OTHER_USER_WORKSPACE_ID = 'other-user-workspace';
@@ -16,7 +20,6 @@ const PRIVATE_VIEW_UNIVERSAL_IDENTIFIER = 'private-view';
 const SHARED_VIEW_UNIVERSAL_IDENTIFIER = 'shared-view';
 const PRIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER = 'private-workflow';
 const MEMBER_ROLE_ID = 'member-role';
-const METADATA_SHARE_ID = 'metadata-share-1';
 
 const workspace = { id: 'workspace-1' } as NonNullable<
   RawAuthContext['workspace']
@@ -71,34 +74,23 @@ const ALL_UNIVERSAL_FLAT_ENTITY_MAPS = {
 
 const buildMetadataShareCacheDataMaps = ({
   isMetadataSharingEnabled = true,
-  sharedWithUserWorkspaceId = null,
-  sharedWithRoleId = null,
+  sharedWithRoleId,
 }: {
   isMetadataSharingEnabled?: boolean;
-  sharedWithUserWorkspaceId?: string | null;
-  sharedWithRoleId?: string | null;
+  sharedWithRoleId?: string;
 } = {}): MetadataShareCacheDataMaps => ({
   featureFlagsMap: {
     [FeatureFlagKey.IS_METADATA_SHARING_ENABLED]: isMetadataSharingEnabled,
   } as MetadataShareCacheDataMaps['featureFlagsMap'],
-  flatMetadataShareMaps: {
-    byId: {
-      [METADATA_SHARE_ID]: {
-        id: METADATA_SHARE_ID,
-        metadataName: 'workflow',
-        metadataId: 'private-workflow-id',
-        metadataUniversalIdentifier: PRIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER,
-        sharedWithUserWorkspaceId,
-        sharedWithRoleId,
-      },
-    },
-    idsBySharedWithUserWorkspaceId: isDefined(sharedWithUserWorkspaceId)
-      ? { [sharedWithUserWorkspaceId]: [METADATA_SHARE_ID] }
-      : {},
-    idsBySharedWithRoleId: isDefined(sharedWithRoleId)
-      ? { [sharedWithRoleId]: [METADATA_SHARE_ID] }
-      : {},
-  },
+  sharedItemUniversalIdentifiersByRoleId: isDefined(sharedWithRoleId)
+    ? {
+        [sharedWithRoleId]: {
+          [TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[
+            ItemPermissionFlag.WORKFLOW_READ
+          ]]: [PRIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER],
+        },
+      }
+    : {},
   roleIdsByTarget: {
     ...createEmptyRoleIdsByTarget(),
     userWorkspaceId: { [OTHER_USER_WORKSPACE_ID]: [MEMBER_ROLE_ID] },
@@ -202,14 +194,7 @@ describe('isUniversalFlatEntityVisibleToCaller', () => {
       isVisible: false,
     },
     {
-      title: 'is visible to a member it is shared with',
-      metadataShareCacheDataMaps: buildMetadataShareCacheDataMaps({
-        sharedWithUserWorkspaceId: OTHER_USER_WORKSPACE_ID,
-      }),
-      isVisible: true,
-    },
-    {
-      title: 'is visible to a member whose role it is shared with',
+      title: 'is visible to a member holding a role it is shared with',
       metadataShareCacheDataMaps: buildMetadataShareCacheDataMaps({
         sharedWithRoleId: MEMBER_ROLE_ID,
       }),
@@ -219,7 +204,7 @@ describe('isUniversalFlatEntityVisibleToCaller', () => {
       title: 'is not visible to a member it is shared with when sharing is off',
       metadataShareCacheDataMaps: buildMetadataShareCacheDataMaps({
         isMetadataSharingEnabled: false,
-        sharedWithUserWorkspaceId: OTHER_USER_WORKSPACE_ID,
+        sharedWithRoleId: MEMBER_ROLE_ID,
       }),
       isVisible: false,
     },

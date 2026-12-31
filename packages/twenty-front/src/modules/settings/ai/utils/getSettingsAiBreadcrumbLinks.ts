@@ -5,10 +5,8 @@ import { SETTINGS_AI_PAGE } from '@/settings/ai/constants/SettingsAiPage';
 
 export const getSettingsAiBreadcrumbLinks = ({
   currentPageLabel,
-  tabId,
 }: {
   currentPageLabel: string;
-  tabId?: string;
 }) => [
   {
     children: t`Workspace`,
@@ -16,7 +14,7 @@ export const getSettingsAiBreadcrumbLinks = ({
   },
   {
     children: t(SETTINGS_AI_PAGE.label),
-    href: getSettingsPath(SettingsPath.AI, undefined, undefined, tabId),
+    href: getSettingsPath(SettingsPath.AI),
   },
   { children: currentPageLabel },
 ];

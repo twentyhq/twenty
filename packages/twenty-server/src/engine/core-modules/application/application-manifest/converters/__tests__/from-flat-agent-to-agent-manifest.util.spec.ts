@@ -9,13 +9,9 @@ import { compareTwoFlatEntity } from 'src/engine/workspace-manager/workspace-mig
 const APP_UID = '11111111-1111-4111-8111-111111111111';
 const AGENT_UID = '22222222-2222-4222-8222-222222222222';
 const ROLE_UID = '33333333-3333-4333-8333-333333333333';
-const CRON_TRIGGER_UID = '44444444-4444-4444-8444-444444444444';
-const DATABASE_EVENT_TRIGGER_UID = '55555555-5555-4555-8555-555555555555';
-const APP_EVENT_TRIGGER_UID = '66666666-6666-4666-8666-666666666666';
-const EVENT_UID = '77777777-7777-4777-8777-777777777777';
 const NOW = '2026-09-14T10:00:00.000Z';
 
-const AGENT_MANIFEST: Required<AgentManifest> = {
+const AGENT_MANIFEST: Required<Omit<AgentManifest, 'triggers'>> = {
   universalIdentifier: AGENT_UID,
   name: 'lead-scorer',
   label: 'Lead Scorer',
@@ -41,31 +37,6 @@ const AGENT_MANIFEST: Required<AgentManifest> = {
   },
   isSystem: true,
   roleUniversalIdentifier: ROLE_UID,
-  triggers: [
-    {
-      universalIdentifier: CRON_TRIGGER_UID,
-      type: 'CRON',
-      settings: { pattern: '0 9 * * 1' },
-      isActive: false,
-      instructions: 'Rescore stale leads',
-    },
-    {
-      universalIdentifier: DATABASE_EVENT_TRIGGER_UID,
-      type: 'DATABASE_EVENT',
-      settings: {
-        eventName: 'company.updated',
-        updatedFields: ['name'],
-        batchMode: true,
-      },
-      conversation: { scope: 'TRIGGER' },
-    },
-    {
-      universalIdentifier: APP_EVENT_TRIGGER_UID,
-      type: 'EVENT',
-      settings: { on: 'appEvent', eventUniversalIdentifier: EVENT_UID },
-      conversation: { scope: 'TRIGGER' },
-    },
-  ],
 };
 
 const MINIMAL_AGENT_MANIFEST: AgentManifest = {
@@ -93,15 +64,22 @@ describe('fromFlatAgentToAgentManifest', () => {
     ).toEqual(AGENT_MANIFEST);
   });
 
-  it('should store an app event trigger as APP_EVENT', () => {
-    expect(forward(AGENT_MANIFEST).triggers).toContainEqual({
-      id: APP_EVENT_TRIGGER_UID,
-      type: 'APP_EVENT',
-      settings: { eventUniversalIdentifier: EVENT_UID },
-      isActive: true,
-      instructions: null,
-      conversation: { scope: 'TRIGGER' },
+  it('should leave the triggers of the definition to their own rows', () => {
+    const flatAgent = forward({
+      ...MINIMAL_AGENT_MANIFEST,
+      triggers: [
+        {
+          universalIdentifier: '44444444-4444-4444-8444-444444444444',
+          type: 'CRON',
+          settings: { pattern: '0 9 * * 1' },
+        },
+      ],
     });
+
+    expect(flatAgent).not.toHaveProperty('triggers');
+    expect(fromFlatAgentToAgentManifest({ flatAgent })).not.toHaveProperty(
+      'triggers',
+    );
   });
 
   it('should reproduce the flat entity after an inverse then a forward conversion', () => {
@@ -110,15 +88,6 @@ describe('fromFlatAgentToAgentManifest', () => {
       icon: null,
       description: null,
       modelId: AUTO_SELECT_WORKSPACE_DEFAULT_MODEL_ID,
-      triggers: [
-        {
-          id: CRON_TRIGGER_UID,
-          type: 'CRON',
-          settings: { pattern: '0 9 * * 1' },
-          isActive: true,
-          instructions: null,
-        },
-      ],
     };
 
     expect(

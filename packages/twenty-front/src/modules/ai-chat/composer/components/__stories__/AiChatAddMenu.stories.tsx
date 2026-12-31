@@ -78,6 +78,36 @@ const meta: Meta<typeof AiChatAddMenuWithEditor> = {
             },
           }),
         ),
+        graphql.query('GetToolIndex', () =>
+          HttpResponse.json({
+            data: {
+              getToolIndex: [
+                {
+                  __typename: 'ToolIndexEntry',
+                  name: 'send_email',
+                  label: 'Send Email',
+                  description: 'Sends an email from a connected account.',
+                  category: 'ACTION',
+                  objectName: null,
+                  operation: null,
+                  icon: 'IconMail',
+                  frontComponentId: null,
+                },
+                {
+                  __typename: 'ToolIndexEntry',
+                  name: 'find_many_people',
+                  label: 'Find People',
+                  description: 'Finds people.',
+                  category: 'DATABASE_CRUD',
+                  objectName: 'person',
+                  operation: 'find_many',
+                  icon: 'IconUser',
+                  frontComponentId: null,
+                },
+              ],
+            },
+          }),
+        ),
         ...graphqlMocks.handlers,
       ],
     },
@@ -90,13 +120,13 @@ type Story = StoryObj<typeof AiChatAddMenuWithEditor>;
 const openAddMenu = async (canvasElement: HTMLElement) => {
   await userEvent.click(
     await within(canvasElement).findByRole('button', {
-      name: 'Add files, records or skills',
+      name: 'Add files, records, skills or tools',
     }),
   );
 
   return within(
     await within(canvasElement.ownerDocument.body).findByRole('menu', {
-      name: 'Add files, records or skills',
+      name: 'Add files, records, skills or tools',
     }),
   );
 };
@@ -155,6 +185,29 @@ export const InsertSkill: Story = {
 
     const canvas = within(canvasElement);
     await expect(await canvas.findByText('Meeting Prep')).toBeVisible();
+    await waitFor(() => expect(canvas.getByRole('textbox')).toHaveFocus());
+  },
+};
+
+export const InsertTool: Story = {
+  play: async ({ canvasElement }) => {
+    const menu = await openAddMenu(canvasElement);
+
+    await userEvent.click(menu.getByRole('menuitem', { name: /Tools/ }));
+    const sendEmail = await menu.findByRole('button', { name: 'Send Email' });
+    await waitFor(() => expect(sendEmail).not.toHaveAttribute('aria-disabled'));
+    expect(
+      menu.queryByRole('button', { name: 'Find People' }),
+    ).not.toBeInTheDocument();
+
+    await userEvent.hover(sendEmail);
+    await expect(
+      await within(canvasElement.ownerDocument.body).findByRole('tooltip'),
+    ).toHaveTextContent('Sends an email from a connected account.');
+    await userEvent.click(sendEmail);
+
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText('Send Email')).toBeVisible();
     await waitFor(() => expect(canvas.getByRole('textbox')).toHaveFocus());
   },
 };

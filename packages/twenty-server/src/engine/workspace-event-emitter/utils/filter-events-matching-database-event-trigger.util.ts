@@ -1,18 +1,23 @@
-import { isNonEmptyString } from '@sniptt/guards';
 import {
   FieldMetadataType,
   RelationType,
-  type StoredExpressionTree,
+  type ExpressionCompilationResult,
   type ExpressionFieldDescriptor,
+  type StoredExpressionTree,
+  type ValidationRuleEvaluationResult,
 } from 'twenty-shared/types';
 import {
-  compileValidationRuleExpression,
+  DATABASE_EVENT_TRIGGER_CONDITION_COMPILE_OPTIONS,
+  EXPRESSION_EVENT_VARIABLE_NAME,
+} from 'twenty-shared/constants';
+import { parseStoredExpressionTree } from 'twenty-shared/expression';
+import {
+  compileValidationRuleExpressionNode,
   computeRelationGqlFieldJoinColumnName,
-  createValidationRuleEvaluator,
+  createValidationRuleExpressionNodeEvaluator,
   getExpressionPreviousValueFieldPath,
   getValidationRuleRecordsFromDatabaseEvent,
   isDefined,
-  printStoredExpressionTree,
 } from 'twenty-shared/utils';
 
 import type { ObjectRecordEvent } from 'twenty-shared/database-events';
@@ -32,17 +37,19 @@ type ConditionReads = {
   eventFieldNames: string[];
   previousFieldNames: string[];
   relations: DatabaseEventConditionRelation[];
+  previousRelations: DatabaseEventConditionRelation[];
 };
 
-const toConditionReads = ({
-  boundPaths,
+const toConditionRelations = ({
+  paths,
   fields,
 }: {
-  boundPaths: string[];
+  paths: string[];
   fields: ExpressionFieldDescriptor[];
-}): ConditionReads => {
-  const rootPaths = boundPaths.filter((path) => !path.includes('.'));
-  const relations = fields
+}): DatabaseEventConditionRelation[] => {
+  const rootPaths = paths.filter((path) => !path.includes('.'));
+
+  return fields
     .filter(
       (field) =>
         field.type === FieldMetadataType.RELATION &&
@@ -54,21 +61,53 @@ const toConditionReads = ({
       joinColumnName: computeRelationGqlFieldJoinColumnName({
         name: field.name,
       }),
-      targetFieldNames: boundPaths
+      targetFieldNames: paths
         .filter((path) => path.startsWith(`${field.name}.`))
         .map((path) => path.slice(field.name.length + 1)),
     }));
+};
+
+const toEventFieldNames = ({
+  paths,
+  relations,
+}: {
+  paths: string[];
+  relations: DatabaseEventConditionRelation[];
+}): string[] => {
   const relationFieldNames = relations.map(({ fieldName }) => fieldName);
 
+  return [
+    ...paths.filter(
+      (path) => !path.includes('.') && !relationFieldNames.includes(path),
+    ),
+    ...relations.map(({ joinColumnName }) => joinColumnName),
+  ];
+};
+
+const toConditionReads = ({
+  boundPaths,
+  fields,
+}: {
+  boundPaths: string[];
+  fields: ExpressionFieldDescriptor[];
+}): ConditionReads => {
+  const previousPaths = boundPaths
+    .map(getExpressionPreviousValueFieldPath)
+    .filter(isDefined);
+  const relations = toConditionRelations({ paths: boundPaths, fields });
+  const previousRelations = toConditionRelations({
+    paths: previousPaths,
+    fields,
+  });
+
   return {
-    eventFieldNames: [
-      ...rootPaths.filter((path) => !relationFieldNames.includes(path)),
-      ...relations.map(({ joinColumnName }) => joinColumnName),
-    ],
-    previousFieldNames: boundPaths
-      .map(getExpressionPreviousValueFieldPath)
-      .filter(isDefined),
+    eventFieldNames: toEventFieldNames({ paths: boundPaths, relations }),
+    previousFieldNames: toEventFieldNames({
+      paths: previousPaths,
+      relations: previousRelations,
+    }),
     relations,
+    previousRelations,
   };
 };
 
@@ -93,6 +132,59 @@ type DatabaseEventTriggerMatch<TEvent extends ObjectRecordEvent> = {
   conditionErrorMessage?: string;
 };
 
+type ConditionEvaluator = {
+  compilation: ExpressionCompilationResult;
+  evaluate: (params: {
+    event: ObjectRecordEvent;
+    record: ConditionRecord;
+    previousRecord?: ConditionRecord;
+    now: string;
+  }) => ValidationRuleEvaluationResult;
+};
+
+const buildTreeConditionEvaluator = ({
+  conditionTree,
+  fields,
+}: {
+  conditionTree: StoredExpressionTree;
+  fields: ExpressionFieldDescriptor[];
+}): ConditionEvaluator => {
+  const node = parseStoredExpressionTree({ tree: conditionTree });
+
+  if (!isDefined(node)) {
+    return {
+      compilation: { isValid: false, errorMessage: 'Expression is empty' },
+      evaluate: () => ({
+        status: 'errored',
+        errorMessage: 'Expression is empty',
+      }),
+    };
+  }
+
+  const evaluate = createValidationRuleExpressionNodeEvaluator({
+    node,
+    fields,
+    variableRootNames:
+      DATABASE_EVENT_TRIGGER_CONDITION_COMPILE_OPTIONS.variableRootNames,
+  });
+
+  return {
+    // Compiling against the object's fields also rejects a field a wildcard trigger's object lacks
+    compilation: compileValidationRuleExpressionNode({
+      node,
+      fields,
+      ...DATABASE_EVENT_TRIGGER_CONDITION_COMPILE_OPTIONS,
+      // A stored tree can be a converted workflow filter, which no written condition can be
+      shouldAllowInternalFunctions: true,
+    }),
+    evaluate: ({ event, ...records }) =>
+      evaluate({
+        ...records,
+        variables: { [EXPRESSION_EVENT_VARIABLE_NAME]: event },
+      }),
+  };
+};
+
 // A condition that fails to evaluate matches nothing, and the caller logs why
 export const filterEventsMatchingDatabaseEventTrigger = async <
   TEvent extends ObjectRecordEvent,
@@ -100,7 +192,6 @@ export const filterEventsMatchingDatabaseEventTrigger = async <
   events,
   eventName,
   watchedFields,
-  condition: storedCondition,
   conditionTree,
   fields,
   findRelatedRecords,
@@ -108,7 +199,6 @@ export const filterEventsMatchingDatabaseEventTrigger = async <
   events: TEvent[];
   eventName: string;
   watchedFields?: string[];
-  condition?: string;
   conditionTree?: StoredExpressionTree;
   fields: ExpressionFieldDescriptor[];
   findRelatedRecords?: FindDatabaseEventRelatedRecords;
@@ -119,17 +209,12 @@ export const filterEventsMatchingDatabaseEventTrigger = async <
     watchedFields,
   });
 
-  if (!isDefined(conditionTree) && !isNonEmptyString(storedCondition)) {
+  if (!isDefined(conditionTree)) {
     return { events: eventsWithWatchedFields };
   }
 
-  const condition = isDefined(conditionTree)
-    ? (printStoredExpressionTree({ tree: conditionTree, fields }) ?? '')
-    : (storedCondition ?? '');
-
-  // Compiling against the object's fields also rejects a field a wildcard trigger's object lacks
-  const compilation = compileValidationRuleExpression({
-    expression: condition,
+  const { compilation, evaluate } = buildTreeConditionEvaluator({
+    conditionTree,
     fields,
   });
 
@@ -178,21 +263,25 @@ export const filterEventsMatchingDatabaseEventTrigger = async <
 
   const { relatedRecordsByRelation } = relatedRecordsLoad;
 
-  const evaluate = createValidationRuleEvaluator({
-    expression: condition,
-    fields,
-  });
   const now = new Date().toISOString();
   const matchingEvents: TEvent[] = [];
 
   for (const { event, record, previousRecord } of readableEvents) {
     const result = evaluate({
+      event,
       record: toApiShapedDatabaseEventRecord({
         record,
         relations: conditionReads.relations,
         relatedRecordsByRelation,
       }),
-      previousRecord,
+      // Only the id of a previous relation is read, so nothing is loaded for it
+      previousRecord: isDefined(previousRecord)
+        ? toApiShapedDatabaseEventRecord({
+            record: previousRecord,
+            relations: conditionReads.previousRelations,
+            relatedRecordsByRelation: new Map(),
+          })
+        : undefined,
       now,
     });
 

@@ -7,4 +7,6 @@
  *                              |___/
  */
 
-export const TWENTY_NEXT_VERSIONS = ['2.77.0'] as const;
+export const TWENTY_NEXT_VERSIONS = [
+  '2.79.0',
+] as const;

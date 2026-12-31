@@ -26,6 +26,17 @@ Integrate AI capabilities directly into your automation workflows for intelligen
 - **Email drafts**: Generate follow-up emails based on meeting notes
 - **Record routing**: Assign records to the right team member based on content
 
+## Human Review
+
+An agent that a trigger starts works on its own, and can stop to ask someone in the inbox when it needs an answer or an approval, such as before sending an email.
+
+On the agent's page, under **Human review**, choose:
+
+- **Reviewer**: the workspace member or inbox channel the agent asks. A new agent asks the person who created it.
+- **When to ask** (optional): what the agent should check with the reviewer. Leave it empty to let the agent decide.
+
+The agent waits for the answer, then continues from where it stopped. An approved action runs with the access of the person who approved it. Without a reviewer, the agent never asks.
+
 ## Related
 
 - [Workflows Overview](/user-guide/workflows/overview) — automation basics

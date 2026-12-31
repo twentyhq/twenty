@@ -2,7 +2,6 @@ import { ApplicationGrantRoleLookupModule } from 'src/engine/core-modules/applic
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { ApplicationLookupModule } from 'src/engine/core-modules/application/application-lookup/application-lookup.module';
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { FileUrlModule } from 'src/engine/core-modules/file/file-url/file-url.module';
 import { FileModule } from 'src/engine/core-modules/file/file.module';
@@ -54,6 +53,7 @@ import { AiBillingModule } from 'src/engine/metadata-modules/ai/ai-billing/ai-bi
 import { AgentHistoryModule } from 'src/engine/metadata-modules/ai/ai-history/ai-history.module';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
 import { RunIdentityModule } from 'src/engine/core-modules/run-identity/run-identity.module';
+import { ItemAccessModule } from 'src/engine/permissions/metadata-permissions/item-access.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { SkillModule } from 'src/engine/metadata-modules/skill/skill.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
@@ -62,6 +62,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
   imports: [
     ApplicationGrantRoleLookupModule,
     InboxThreadLifecycleModule,
+    ItemAccessModule,
     InboxStreamStateModule,
     InboxThreadModule,
     InboxReplyPolicyModule,
@@ -69,7 +70,6 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     AiBillingModule,
     AiAgentModule,
     AiAgentRoleModule,
-    ApplicationLookupModule,
     FileModule,
     FileUrlModule,
     MetricsModule,

@@ -223,7 +223,7 @@ export class RecordEventPermissionsReadService {
       principals: PermissionsPrincipalsWithRolesContext,
     ) => {
       if (!isDestroyedRecordEventBatch) {
-        return this.recordAccessService.filterGrantedRecordIds({
+        return this.recordAccessService.findAccessibleRecordIds({
           principals,
           objectMetadataId: objectMetadata.id,
           operationType: 'read',

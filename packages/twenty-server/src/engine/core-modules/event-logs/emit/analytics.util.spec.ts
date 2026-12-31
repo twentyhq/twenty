@@ -1,4 +1,4 @@
-import { makePageview } from './analytics.util';
+import { makePageview, makeTrackEvent } from './analytics.util';
 
 describe('makePageview', () => {
   it('should create a pageview with default properties when none are provided', () => {
@@ -49,5 +49,26 @@ describe('makePageview', () => {
     expect(result.type).toBe('page');
     expect(result.properties.sessionId).toBe('');
     expect(result.properties.href).toBe('');
+  });
+});
+
+describe('makeTrackEvent', () => {
+  it('should store the event under its log name with its properties', () => {
+    expect(
+      makeTrackEvent('authSession', { action: 'user_signed_in' }),
+    ).toMatchObject({
+      type: 'track',
+      event: 'AuthSession',
+      properties: { action: 'user_signed_in' },
+      version: '1',
+    });
+  });
+
+  it.each([
+    ['a value outside the allowed ones', { action: 'unknown' }],
+    ['a missing required property', {}],
+    ['an unknown property', { action: 'user_signed_in', other: 'value' }],
+  ])('should reject %s', (_description, properties) => {
+    expect(() => makeTrackEvent('authSession', properties as never)).toThrow();
   });
 });

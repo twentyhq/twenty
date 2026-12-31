@@ -48,6 +48,11 @@ const buildCreationArgs = (permissionFlagUniversalIdentifier: string) => ({
     universalIdentifier: 'role-permission-flag',
     roleUniversalIdentifier: ROLE_UNIVERSAL_IDENTIFIER,
     permissionFlagUniversalIdentifier,
+    scope: 'ALL_ITEMS' as const,
+    workflowUniversalIdentifier: null,
+    inboxChannelUniversalIdentifier: null,
+    agentUniversalIdentifier: null,
+    viewUniversalIdentifier: null,
     applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
     createdAt: '2024-01-01T00:00:00.000Z',
     updatedAt: '2024-01-01T00:00:00.000Z',
@@ -55,6 +60,11 @@ const buildCreationArgs = (permissionFlagUniversalIdentifier: string) => ({
   optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
     flatPermissionFlagMaps: { byUniversalIdentifier: {} },
     flatRolePermissionFlagMaps: { byUniversalIdentifier: {} },
+    flatWorkflowMaps: { byUniversalIdentifier: {} },
+    flatAgentChatChannelMaps: { byUniversalIdentifier: {} },
+    flatAgentMaps: { byUniversalIdentifier: {} },
+    flatViewMaps: { byUniversalIdentifier: {} },
+    flatRoleTargetMaps: { byUniversalIdentifier: {} },
     flatRoleMaps: {
       byUniversalIdentifier: { [ROLE_UNIVERSAL_IDENTIFIER]: FLAT_ROLE },
     },

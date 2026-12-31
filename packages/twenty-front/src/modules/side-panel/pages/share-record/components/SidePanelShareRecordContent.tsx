@@ -10,10 +10,10 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { RecordSharingInvitation } from '@/object-record/record-sharing/components/RecordSharingInvitation';
 import { RecordSharingInvitationAccessPicker } from '@/object-record/record-sharing/components/RecordSharingInvitationAccessPicker';
 import { RecordSharingInvitationRecipientPicker } from '@/object-record/record-sharing/components/RecordSharingInvitationRecipientPicker';
-import { type useRecordSharing } from '@/object-record/record-sharing/hooks/useRecordSharing';
 import { type RecordSharingInvitationRecipient } from '@/object-record/record-sharing/types/RecordSharingInvitationRecipient';
+import { type SharingAccessLevels } from '@/object-record/record-sharing/types/SharingAccessLevels';
+import { type SharingState } from '@/object-record/record-sharing/types/SharingState';
 import { getRecordSharingRecipientGroups } from '@/object-record/record-sharing/utils/getRecordSharingRecipientGroups';
-import { getRecordSharingReadOnlyDescription } from '@/object-record/record-sharing/utils/getRecordSharingReadOnlyDescription';
 import { SidePanelShareRecordGeneralAccessItem } from '@/side-panel/pages/share-record/components/SidePanelShareRecordGeneralAccessItem';
 import { SidePanelShareRecordGroup } from '@/side-panel/pages/share-record/components/SidePanelShareRecordGroup';
 import { SidePanelShareRecordList } from '@/side-panel/pages/share-record/components/SidePanelShareRecordList';
@@ -51,17 +51,23 @@ const StyledSeparator = styled.div`
   padding: ${themeCssVariables.spacing[0.5]} 0;
 `;
 
-type SidePanelShareRecordContentProps = {
+type SidePanelShareRecordContentProps<TAccessLevel extends string> = {
   recordUrl: string;
   objectLabelPlural: string;
-  sharingState: ReturnType<typeof useRecordSharing>;
+  description: string;
+  readOnlyDescription: string | undefined;
+  accessLevels: SharingAccessLevels<TAccessLevel>;
+  sharingState: SharingState<TAccessLevel>;
 };
 
-export const SidePanelShareRecordContent = ({
+export const SidePanelShareRecordContent = <TAccessLevel extends string>({
   recordUrl,
   objectLabelPlural,
+  description,
+  readOnlyDescription,
+  accessLevels,
   sharingState,
-}: SidePanelShareRecordContentProps) => {
+}: SidePanelShareRecordContentProps<TAccessLevel>) => {
   const { t } = useLingui();
   const {
     sharing,
@@ -74,6 +80,7 @@ export const SidePanelShareRecordContent = ({
     refetch,
   } = sharingState;
   const invitation = useSidePanelShareRecordInvitation({
+    accessLevels,
     sharing,
     saving,
     setShare,
@@ -119,6 +126,7 @@ export const SidePanelShareRecordContent = ({
   };
   const accessPicker = (
     <RecordSharingInvitationAccessPicker
+      accessLevels={accessLevels}
       value={invitation.accessLevel}
       hasEveryoneRecipient={invitation.hasEveryoneRecipient}
       disabled={invitation.isSubmitting}
@@ -189,6 +197,7 @@ export const SidePanelShareRecordContent = ({
                         {matchingShares.map(({ share, label, member }) => (
                           <SidePanelShareRecordRecipient
                             key={share.id}
+                            accessLevels={accessLevels}
                             share={share}
                             label={label}
                             member={member}
@@ -227,20 +236,11 @@ export const SidePanelShareRecordContent = ({
                     <StyledDescription>{t`Workspace access is also managed by an application.`}</StyledDescription>
                   )}
                   {!sharing.hasManagedGeneralAccess && (
-                    <StyledDescription>
-                      {t`People you add get this record even if their role can't access ${objectLabelPlural}. Field permissions still apply.`}
-                    </StyledDescription>
+                    <StyledDescription>{description}</StyledDescription>
                   )}
                 </>
               ) : (
-                <StyledDescription>
-                  {t(
-                    getRecordSharingReadOnlyDescription({
-                      sharing,
-                      objectLabelPlural,
-                    }),
-                  )}
-                </StyledDescription>
+                <StyledDescription>{readOnlyDescription}</StyledDescription>
               ))
             )}
           </SidePanelShareRecordList>

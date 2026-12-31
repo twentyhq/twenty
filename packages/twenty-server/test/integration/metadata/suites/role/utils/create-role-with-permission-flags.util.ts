@@ -2,13 +2,15 @@ import { randomUUID } from 'node:crypto';
 
 import { upsertPermissionFlags } from 'test/integration/metadata/suites/role-permission-flag/utils/upsert-permission-flags.util';
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
-import { type PermissionFlagType } from 'twenty-shared/constants';
+import { type TwentyPermissionFlag } from 'twenty-shared/application';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
 export const createRoleWithPermissionFlags = async ({
   permissionFlagKeys,
+  canAccessAllApplications,
 }: {
-  permissionFlagKeys: PermissionFlagType[];
+  permissionFlagKeys: TwentyPermissionFlag[];
+  canAccessAllApplications?: boolean;
 }): Promise<string> => {
   const { data } = await createOneRole({
     input: {
@@ -19,6 +21,7 @@ export const createRoleWithPermissionFlags = async ({
       canUpdateAllObjectRecords: false,
       canSoftDeleteAllObjectRecords: false,
       canDestroyAllObjectRecords: false,
+      canAccessAllApplications,
     },
     gqlFields: 'id',
     expectToFail: false,

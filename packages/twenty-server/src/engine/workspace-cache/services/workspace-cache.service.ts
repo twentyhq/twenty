@@ -21,6 +21,7 @@ import { PUBLISH_WORKSPACE_CACHE_SCRIPT } from 'src/engine/workspace-cache/const
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
+import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { WORKSPACE_CACHE_TTL_MS } from 'src/engine/workspace-cache/constants/workspace-cache-ttl-ms.constant';
 import { PromiseMemoizer } from 'src/engine/twenty-orm/storage/promise-memoizer.storage';
 import {
@@ -50,9 +51,12 @@ import {
   type VersionEntry,
   type WorkspaceLocalCacheEntry,
 } from 'src/engine/workspace-cache/types/workspace-local-cache-entry.type';
+import { type VersionedCacheData } from 'src/engine/workspace-cache/types/versioned-cache-data.type';
 import { combineCacheHashes } from 'src/engine/workspace-cache/utils/combine-cache-hashes.util';
 import { getKeyNameFromLocalCacheKey } from 'src/engine/workspace-cache/utils/get-key-name-from-local-cache-key.util';
+import { getWorkspaceCacheVersion } from 'src/engine/workspace-cache/utils/get-workspace-cache-version.util';
 import { packIdleVersions } from 'src/engine/workspace-cache/utils/pack-idle-versions.util';
+import { isRemovedWorkspaceCacheKeyName } from 'src/engine/workspace-cache/utils/is-removed-workspace-cache-key-name.util';
 import { isWorkspaceDerivedCacheKeyName } from 'src/engine/workspace-cache/utils/is-workspace-derived-cache-key-name.util';
 import {
   deserializeCacheBlob,
@@ -128,6 +132,7 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
   );
 
   private readonly logger = new Logger(WorkspaceCacheService.name);
+  private readonly cacheVersion: string;
 
   constructor(
     @InjectCacheStorage(CacheStorageNamespace.EngineWorkspace)
@@ -137,7 +142,10 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
     private readonly discoveryService: DiscoveryService,
     private readonly reflector: Reflector,
     private readonly cacheMetricsService: WorkspaceCacheMetricsService,
-  ) {}
+    twentyConfigService: TwentyConfigService,
+  ) {
+    this.cacheVersion = getWorkspaceCacheVersion(twentyConfigService);
+  }
 
   async onModuleInit() {
     const providers = this.discoveryService.getProviders();
@@ -447,7 +455,7 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
 
   public async invalidateAndRecompute(
     workspaceId: string,
-    cacheKeyNames: WorkspaceCacheKeyName[],
+    cacheKeyNames: (WorkspaceCacheKeyName | RemovedWorkspaceCacheKeyName)[],
   ): Promise<void> {
     return Sentry.startSpan(
       {
@@ -459,7 +467,10 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
       async () => {
         const keysToRecompute = await this.invalidate(
           workspaceId,
-          cacheKeyNames,
+          cacheKeyNames.filter(
+            (cacheKeyName): cacheKeyName is WorkspaceCacheKeyName =>
+              !isRemovedWorkspaceCacheKeyName(cacheKeyName),
+          ),
         );
 
         // Local data only providers can read the other entries: publish those first
@@ -537,7 +548,7 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
   ): Promise<void> {
     const storedCacheKeyNames = cacheKeyNames.filter(
       (cacheKeyName): cacheKeyName is WorkspaceCacheKeyName =>
-        cacheKeyName !== 'ORMEntityMetadatas' &&
+        !isRemovedWorkspaceCacheKeyName(cacheKeyName) &&
         !isWorkspaceDerivedCacheKeyName(cacheKeyName),
     );
 
@@ -563,9 +574,11 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
         value: expectedHash,
         ttl: WORKSPACE_CACHE_TTL_MS,
       })),
-      keysToDelete: cacheKeyNames.map(
-        (keyName) => `${this.buildCacheKey(workspaceId, keyName)}:data`,
-      ),
+      // Releases up to 2.76 pair any unversioned data they find with the new hash
+      keysToDelete: cacheKeyNames.flatMap((keyName) => [
+        this.buildDataKey(workspaceId, keyName),
+        `${this.buildCacheKey(workspaceId, keyName)}:data`,
+      ]),
     });
     this.deleteFromLocalCache(workspaceId, cacheKeyNames);
     await this.memoizer.clearKeys(`${workspaceId}-`);
@@ -715,25 +728,33 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
       return { redisEntries, missingInRedis };
     }
 
-    const allKeys = cacheKeyNames.flatMap((keyName) => {
-      const baseKey = this.buildCacheKey(workspaceId, keyName);
+    const allKeys = cacheKeyNames.flatMap((keyName) => [
+      this.buildDataKey(workspaceId, keyName),
+      `${this.buildCacheKey(workspaceId, keyName)}:hash`,
+    ]);
 
-      return [`${baseKey}:data`, `${baseKey}:hash`];
-    });
-
-    const allValues = await this.cacheStorage.mget<CacheDataType | string>(
-      allKeys,
-    );
+    const allValues = await this.cacheStorage.mget<
+      VersionedCacheData<StoredCacheDataType> | string
+    >(allKeys);
 
     for (const [index, keyName] of cacheKeyNames.entries()) {
-      const rawData = allValues[index * 2] as CacheDataType | undefined;
+      const versionedData = allValues[index * 2] as
+        | VersionedCacheData<StoredCacheDataType>
+        | undefined;
       const hash = allValues[index * 2 + 1] as string | undefined;
 
-      if (isDefined(rawData) && isDefined(hash)) {
+      // Another release can change the hash without touching this release's data
+      if (
+        isDefined(versionedData) &&
+        isDefined(hash) &&
+        versionedData.hash === hash
+      ) {
         let data: CacheDataType;
 
         try {
-          data = this.getProviderOrThrow(keyName).expandFromStorage(rawData);
+          data = this.getProviderOrThrow(keyName).expandFromStorage(
+            versionedData.data,
+          );
         } catch (error) {
           this.logger.warn(
             `Failed to expand cached ${keyName} for workspace ${workspaceId}, recomputing`,
@@ -850,9 +871,10 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
           const serializedHashToPublish = JSON.stringify(hashToPublish);
           const serializedData = this.localDataOnlyKeys.has(keyName)
             ? ''
-            : JSON.stringify(
-                this.getProviderOrThrow(keyName).compactForStorage(data),
-              );
+            : JSON.stringify({
+                hash: hashToPublish,
+                data: this.getProviderOrThrow(keyName).compactForStorage(data),
+              } satisfies VersionedCacheData<StoredCacheDataType>);
 
           return [
             serializedExpectedHash,
@@ -954,11 +976,10 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
     workspaceId: string,
     cacheKeyNames: WorkspaceCacheKeyName[],
   ): string[] {
-    return cacheKeyNames.flatMap((keyName) => {
-      const baseKey = this.buildCacheKey(workspaceId, keyName);
-
-      return [`${baseKey}:hash`, `${baseKey}:data`];
-    });
+    return cacheKeyNames.flatMap((keyName) => [
+      `${this.buildCacheKey(workspaceId, keyName)}:hash`,
+      this.buildDataKey(workspaceId, keyName),
+    ]);
   }
 
   private setInLocalCache(
@@ -1110,6 +1131,15 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
     }
 
     return provider;
+  }
+
+  // Pods of two releases share Redis during a rolling deploy: the hash is common so that
+  // either can invalidate, the data is not because its shape changes between releases.
+  private buildDataKey(
+    workspaceId: string,
+    keyName: WorkspaceCacheKeyName,
+  ): string {
+    return `${this.buildCacheKey(workspaceId, keyName)}:data:${this.cacheVersion}`;
   }
 
   private buildCacheKey(

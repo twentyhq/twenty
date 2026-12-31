@@ -1,5 +1,11 @@
-import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
-import { SystemPermissionFlag } from 'twenty-shared/constants';
+import {
+  getGrantingPermissionFlagType,
+  TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+} from 'twenty-shared/application';
+import {
+  ItemPermissionFlag,
+  TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+} from 'twenty-shared/constants';
 
 import { CUSTOM_WORKSPACE_APPLICATION_MOCK } from '@/object-metadata/hooks/__tests__/constants/CustomWorkspaceApplicationMock.test.constant';
 import { type GetPermissionFlagsQuery } from '~/generated-metadata/graphql';
@@ -21,7 +27,7 @@ const buildTwentyPermissionFlag = ({
   isRelevantForAgents = true,
   position,
 }: {
-  key: keyof typeof SystemPermissionFlag;
+  key: keyof typeof TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER;
   label: string;
   description: string;
   icon: string;
@@ -30,8 +36,8 @@ const buildTwentyPermissionFlag = ({
   position: number;
 }): GetPermissionFlagsQuery['getPermissionFlags'][number] => ({
   __typename: 'PermissionFlag',
-  id: SystemPermissionFlag[key],
-  universalIdentifier: SystemPermissionFlag[key],
+  id: TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[key],
+  universalIdentifier: TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[key],
   applicationId: TWENTY_STANDARD_APPLICATION_MOCK.id,
   key,
   label,
@@ -63,6 +69,22 @@ export const mockedPermissionFlags: GetPermissionFlagsQuery['getPermissionFlags'
       position: 1,
     }),
     buildTwentyPermissionFlag({
+      key: 'WORKFLOWS',
+      label: 'Workflows',
+      description: 'Manage workflows',
+      icon: 'IconSettingsAutomation',
+      permissionType: 'settings',
+      position: 7,
+    }),
+    buildTwentyPermissionFlag({
+      key: 'AI_SETTINGS',
+      label: 'AI',
+      description: 'Create and configure AI agents',
+      icon: 'IconSparkles',
+      permissionType: 'settings',
+      position: 14,
+    }),
+    buildTwentyPermissionFlag({
       key: 'AI',
       label: 'Ask AI',
       description: 'Chat with AI agents and use AI features',
@@ -88,4 +110,26 @@ export const mockedPermissionFlags: GetPermissionFlagsQuery['getPermissionFlags'
       permissionType: 'tool',
       position: 18,
     }),
+    buildTwentyPermissionFlag({
+      key: 'VIEWS',
+      label: 'Manage Views',
+      description: 'Create, edit, and delete views',
+      icon: 'IconTable',
+      permissionType: 'tool',
+      position: 19,
+    }),
+    ...Object.values(ItemPermissionFlag).map((itemPermissionFlag, index) =>
+      buildTwentyPermissionFlag({
+        key: itemPermissionFlag,
+        label: itemPermissionFlag,
+        description: '',
+        icon: 'IconLock',
+        permissionType: [null, 'WORKFLOWS', 'AI_SETTINGS'].includes(
+          getGrantingPermissionFlagType(itemPermissionFlag),
+        )
+          ? 'settings'
+          : 'tool',
+        position: 20 + index,
+      }),
+    ),
   ];

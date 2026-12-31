@@ -1,15 +1,19 @@
+import assert from 'node:assert';
+
 import { Test } from '@nestjs/testing';
 
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 
 import type { ObjectRecordEvent } from 'twenty-shared/database-events';
 
-import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { getFlatApplicationMock } from 'src/engine/core-modules/application/__mocks__/get-flat-application.mock';
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
+import { buildValidationRuleFieldDescriptors } from 'src/engine/metadata-modules/validation-rule/utils/build-validation-rule-field-descriptors.util';
+import { compileValidationRuleTree } from 'src/engine/metadata-modules/validation-rule/utils/compile-validation-rule-tree.util';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { RecordFieldPermissionsReadService } from 'src/engine/permissions/record-field-permissions-read.service';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
@@ -24,6 +28,8 @@ const COMPANY_FIELD = getFlatFieldMetadataMock<FieldMetadataType.RELATION>({
   name: 'company',
   relationTargetObjectMetadataId: 'company-id',
   settings: { relationType: RelationType.MANY_TO_ONE },
+  relationTargetObjectMetadataUniversalIdentifier: 'company',
+  universalSettings: { relationType: RelationType.MANY_TO_ONE },
 });
 const EMPLOYEES_FIELD = getFlatFieldMetadataMock({
   id: 'company-employees-id',
@@ -125,6 +131,23 @@ const buildService = async ({
   };
 };
 
+const compileConditionTreeOrThrow = (expression: string) => {
+  const compilation = compileValidationRuleTree({
+    expression,
+    fields: buildValidationRuleFieldDescriptors({
+      objectMetadataId: OPPORTUNITY.id,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+    }),
+  });
+
+  assert(compilation.isValid, `"${expression}" does not compile`);
+
+  return compilation.tree;
+};
+
+const APPLICATION = getFlatApplicationMock({ id: 'application-id' });
+
 const BIG_COMPANY_EVENT: ObjectRecordEvent = {
   eventId: 'event-1',
   recordId: 'opportunity-1',
@@ -137,8 +160,8 @@ const filterBigCompanyEvent = (service: DatabaseEventTriggerConditionService) =>
     objectMetadata: OPPORTUNITY,
     events: [BIG_COMPANY_EVENT],
     eventName: 'opportunity.created',
-    condition: 'company.employees > 100',
-    application: { id: 'application-id' } as FlatApplication,
+    conditionTree: compileConditionTreeOrThrow('company.employees > 100'),
+    application: APPLICATION,
     agentId: 'agent-id',
   });
 
@@ -157,9 +180,94 @@ describe('DatabaseEventTriggerConditionService', () => {
       expect.any(Function),
       expect.objectContaining({
         type: 'application',
-        application: { id: 'application-id' },
+        application: APPLICATION,
         agentId: 'agent-id',
       }),
+    );
+  });
+
+  it('matches every event of a trigger that watches nothing and has no condition', async () => {
+    const { service } = await buildService({});
+
+    expect(
+      await service.filterMatchingEvents({
+        workspaceId: 'workspace-id',
+        objectMetadata: OPPORTUNITY,
+        events: [BIG_COMPANY_EVENT],
+        eventName: 'opportunity.created',
+        application: APPLICATION,
+      }),
+    ).toEqual({ events: [BIG_COMPANY_EVENT] });
+  });
+
+  describe('watched fields', () => {
+    const buildUpdateEvent = (updatedFields: string[]): ObjectRecordEvent => ({
+      eventId: 'event-2',
+      recordId: 'opportunity-1',
+      properties: { updatedFields, before: {}, after: {}, diff: {} },
+    });
+    const filterUpdateEvents = async ({
+      watchedFieldMetadataIds,
+      events,
+    }: {
+      watchedFieldMetadataIds: string[];
+      events: ObjectRecordEvent[];
+    }) => {
+      const { service } = await buildService({});
+
+      return service.filterMatchingEvents({
+        workspaceId: 'workspace-id',
+        objectMetadata: OPPORTUNITY,
+        events,
+        eventName: 'opportunity.updated',
+        watchedFieldMetadataIds,
+        application: APPLICATION,
+      });
+    };
+
+    it('keeps the updates of a watched field, which a relation lists by its join column', async () => {
+      const companyUpdate = buildUpdateEvent(['companyId']);
+
+      expect(
+        await filterUpdateEvents({
+          watchedFieldMetadataIds: [COMPANY_FIELD.id],
+          events: [companyUpdate, buildUpdateEvent(['name'])],
+        }),
+      ).toEqual({ events: [companyUpdate], conditionErrorMessage: undefined });
+    });
+
+    const UNRESOLVED_WATCHED_FIELDS = [
+      ['a field that is gone', 'deleted-field-id'],
+      ['a field of another object', EMPLOYEES_FIELD.id],
+    ];
+
+    it.each(UNRESOLVED_WATCHED_FIELDS)(
+      'keeps watching the other fields when it also watches %s',
+      async (_, fieldMetadataId) => {
+        const companyUpdate = buildUpdateEvent(['companyId']);
+
+        expect(
+          await filterUpdateEvents({
+            watchedFieldMetadataIds: [COMPANY_FIELD.id, fieldMetadataId],
+            events: [companyUpdate, buildUpdateEvent(['name'])],
+          }),
+        ).toEqual({
+          events: [companyUpdate],
+          conditionErrorMessage: undefined,
+        });
+      },
+    );
+
+    it.each(UNRESOLVED_WATCHED_FIELDS)(
+      'matches nothing when it only watches %s',
+      async (_, fieldMetadataId) => {
+        expect(
+          await filterUpdateEvents({
+            watchedFieldMetadataIds: [fieldMetadataId],
+            events: [buildUpdateEvent(['companyId'])],
+          }),
+        ).toEqual({ events: [] });
+      },
     );
   });
 

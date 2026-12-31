@@ -88,6 +88,7 @@ const buildCreationArgs = ({
         ]),
       ),
     },
+    flatRoleTargetMaps: { byUniversalIdentifier: {} },
     flatRoleMaps: {
       byUniversalIdentifier: Object.fromEntries(
         flatRoles.map((flatRole) => [flatRole.universalIdentifier, flatRole]),

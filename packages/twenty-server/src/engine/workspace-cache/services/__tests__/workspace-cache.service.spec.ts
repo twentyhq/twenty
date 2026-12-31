@@ -6,6 +6,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { WorkspaceApiKeyMapCacheService } from 'src/engine/core-modules/api-key/services/workspace-api-key-map-cache.service';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
+import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 import { WorkspaceCache } from 'src/engine/workspace-cache/decorators/workspace-cache.decorator';
 import { WORKSPACE_CACHE_TTL_MS } from 'src/engine/workspace-cache/constants/workspace-cache-ttl-ms.constant';
@@ -16,6 +17,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 const WORKSPACE_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const ROLES_PERMISSIONS: Record<string, RoleRecordsPermissions> = {};
 const REDIS_HASH = 'hash-1';
+const APP_VERSION = '1.0.0';
 
 @WorkspaceCache('rolesPermissions', { packingPonderation: 1 })
 class RolesPermissionsTestProvider extends WorkspaceCacheProvider<
@@ -49,9 +51,15 @@ describe('WorkspaceCacheService', () => {
           return undefined;
         }
 
+        const readHash = (hashKey: string) =>
+          redisHashes.get(hashKey) ?? REDIS_HASH;
+
         return key.endsWith(':hash')
-          ? (redisHashes.get(key) ?? REDIS_HASH)
-          : ROLES_PERMISSIONS;
+          ? readHash(key)
+          : {
+              hash: readHash(key.replace(`:data:${APP_VERSION}`, ':hash')),
+              data: ROLES_PERMISSIONS,
+            };
       });
       const result = Promise.resolve(values);
       const evict = evictLocalCacheAfterRedisHashes;
@@ -73,6 +81,10 @@ describe('WorkspaceCacheService', () => {
           useValue: { mget, expire, runScript },
         },
         { provide: getDataSourceToken(), useValue: {} },
+        {
+          provide: TwentyConfigService,
+          useValue: { get: () => APP_VERSION },
+        },
         {
           provide: DiscoveryService,
           useValue: {
@@ -144,6 +156,17 @@ describe('WorkspaceCacheService', () => {
     expect((await readBoth()).hashes.rolesPermissions).toBe('hash-2');
   });
 
+  it('ignores the keys that upgrade commands of past versions still name', async () => {
+    await expect(
+      service.invalidateAndRecompute(WORKSPACE_ID, [
+        'workflowAutomatedTriggerMaps',
+      ]),
+    ).resolves.toBeUndefined();
+    await expect(
+      service.flush(WORKSPACE_ID, ['workflowAutomatedTriggerMaps']),
+    ).resolves.toBeUndefined();
+  });
+
   it('renews the expiry of entries in use at most once per sweep', async () => {
     const readHashes = () =>
       service.getCacheHashes(WORKSPACE_ID, ['rolesPermissions']);
@@ -153,7 +176,10 @@ describe('WorkspaceCacheService', () => {
 
     expect(expire.mock.calls).toEqual([
       [`rolesPermissions:${WORKSPACE_ID}:hash`, WORKSPACE_CACHE_TTL_MS],
-      [`rolesPermissions:${WORKSPACE_ID}:data`, WORKSPACE_CACHE_TTL_MS],
+      [
+        `rolesPermissions:${WORKSPACE_ID}:data:${APP_VERSION}`,
+        WORKSPACE_CACHE_TTL_MS,
+      ],
     ]);
 
     jest.advanceTimersByTime(60 * 1000);

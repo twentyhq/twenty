@@ -6,6 +6,12 @@ import { type ReactNode } from 'react';
 
 import { CoreAgentTestForm } from '@/object-core/agents/components/CoreAgentTestForm';
 import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
+import { type Trigger } from '@/triggers/types/Trigger';
+import { buildDefaultCronTriggerSettings } from '@/triggers/utils/buildDefaultCronTriggerSettings';
+import {
+  FindTriggersOfTargetDocument,
+  TriggerType,
+} from '~/generated-metadata/graphql';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
 
 const mockTestCoreAgent = jest.fn();
@@ -33,20 +39,36 @@ const agent: CoreAgent = {
   responseFormat: null,
   roleId: null,
   modelConfiguration: null,
+  humanReview: null,
   applicationId: null,
   isSystem: false,
   isActive: true,
-  triggers: [],
+  isPrivate: false,
+  callerPermissions: {
+    __typename: 'AgentCallerPermissions',
+    canUpdate: true,
+    canDelete: true,
+    canRun: true,
+    canShare: true,
+  },
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
 };
 
-const renderForm = (
-  agentOverrides: Partial<Pick<CoreAgent, 'triggers'>> = {},
-) => {
-  const Wrapper = getJestMetadataAndApolloMocksWrapper({ apolloMocks: [] });
+const renderForm = (triggers: Trigger[] = []) => {
+  const Wrapper = getJestMetadataAndApolloMocksWrapper({
+    apolloMocks: [
+      {
+        request: {
+          query: FindTriggersOfTargetDocument,
+          variables: { agentId: agent.id },
+        },
+        result: { data: { triggers } },
+      },
+    ],
+  });
 
-  return render(<CoreAgentTestForm agent={{ ...agent, ...agentOverrides }} />, {
+  return render(<CoreAgentTestForm agent={agent} />, {
     wrapper: ({ children }: { children: ReactNode }) => (
       <Wrapper>
         <I18nProvider i18n={i18n}>{children}</I18nProvider>
@@ -79,21 +101,24 @@ it('runs the agent with the typed message', async () => {
   );
 });
 
-it('explains how a scheduled agent normally runs', () => {
-  renderForm({
-    triggers: [
-      {
-        id: '6f1b5a3e-3c3f-4f4a-9a43-0a7f5d6c2b11',
-        type: 'CRON',
-        isActive: true,
-        instructions: 'Send the weekly digest',
-        settings: { pattern: '0 9 * * 1' },
-      },
-    ],
-  });
+it('explains how a scheduled agent normally runs', async () => {
+  renderForm([
+    {
+      __typename: 'Trigger',
+      id: '6f1b5a3e-3c3f-4f4a-9a43-0a7f5d6c2b11',
+      applicationId: 'application-1',
+      type: TriggerType.CRON,
+      isActive: true,
+      logicFunctionId: null,
+      agentId: agent.id,
+      settings: buildDefaultCronTriggerSettings('0 9 * * 1'),
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    },
+  ]);
 
   expect(
-    screen.getByText(/This agent normally runs .*, without a message/),
+    await screen.findByText(/This agent normally runs .*, without a message/),
   ).toBeInTheDocument();
   expect(
     screen.getByPlaceholderText('Do your scheduled task now'),

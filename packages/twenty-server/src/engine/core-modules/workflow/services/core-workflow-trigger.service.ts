@@ -83,10 +83,4 @@ export class CoreWorkflowTriggerService {
 
     return flatWorkflowById ?? flatWorkflowByWorkspaceWorkflowId ?? null;
   }
-
-  async invalidateAutomatedTriggerMaps(workspaceId: string): Promise<void> {
-    await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
-      'workflowAutomatedTriggerMaps',
-    ]);
-  }
 }

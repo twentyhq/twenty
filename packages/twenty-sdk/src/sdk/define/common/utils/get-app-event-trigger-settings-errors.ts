@@ -1,12 +1,16 @@
+import { isString } from '@sniptt/guards';
 import { type AppEventTriggerManifestSettings } from 'twenty-shared/application';
-import { isPlainObject } from 'twenty-shared/utils';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { validate as uuidValidate } from 'uuid';
 
 export const getAppEventTriggerSettingsErrors = ({
   settings,
   subject,
 }: {
-  settings: Pick<AppEventTriggerManifestSettings, 'eventUniversalIdentifier'>;
+  settings: Pick<
+    AppEventTriggerManifestSettings,
+    'eventUniversalIdentifier' | 'condition'
+  >;
   subject: string;
 }): string[] => {
   if (!isPlainObject(settings)) {
@@ -15,6 +19,10 @@ export const getAppEventTriggerSettingsErrors = ({
 
   if (!uuidValidate(settings.eventUniversalIdentifier)) {
     return [`${subject} eventUniversalIdentifier must be a valid UUID`];
+  }
+
+  if (isDefined(settings.condition) && !isString(settings.condition)) {
+    return [`${subject} condition must be text`];
   }
 
   return [];

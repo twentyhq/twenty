@@ -17,8 +17,15 @@ export const AGENT_FRAGMENT = gql`
     roleId
     isSystem
     isActive
+    isPrivate
+    callerPermissions {
+      canUpdate
+      canDelete
+      canRun
+      canShare
+    }
     modelConfiguration
-    triggers
+    humanReview
     applicationId
     createdAt
     updatedAt
