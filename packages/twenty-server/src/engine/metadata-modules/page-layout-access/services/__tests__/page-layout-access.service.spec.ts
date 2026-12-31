@@ -66,11 +66,13 @@ const buildService = ({
   dashboards = [],
   updatableDashboardIds = [],
   canUpdateViews = false,
+  canSeeViews = true,
 }: {
   permissionFlags?: string[];
   dashboards?: { id: string; pageLayoutId: string }[];
   updatableDashboardIds?: string[];
   canUpdateViews?: boolean;
+  canSeeViews?: boolean;
 }) =>
   new PageLayoutAccessService(
     {
@@ -97,7 +99,12 @@ const buildService = ({
             ? canUpdateViews
             : permissionFlags.includes(permissionFlag),
     } as never,
-    { buildIsVisibleToCaller: async () => () => true } as never,
+    {
+      buildIsVisibleToCaller:
+        async ({ metadataName }: { metadataName: string }) =>
+        () =>
+          metadataName !== 'view' || canSeeViews,
+    } as never,
     {
       getOrRecomputeManyOrAllFlatEntityMaps: async () => FLAT_ENTITY_MAPS,
     } as never,
@@ -271,6 +278,31 @@ describe('PageLayoutAccessService', () => {
             ));
       },
     );
+  });
+
+  describe('assertCanUpdateWidgetViewOrThrow with a hidden view', () => {
+    it('should leave it to the upsert to report the view as not found', async () => {
+      await expect(
+        buildService({
+          ...dashboardEditor,
+          canSeeViews: false,
+        }).assertCanUpdateWidgetViewOrThrow({
+          widgetId: 'dashboard-widget',
+          workspaceId: WORKSPACE_ID,
+          authContext,
+        }),
+      ).resolves.toBeUndefined();
+    });
+
+    it('should still need access to the page', async () => {
+      await expect(
+        buildService({ canSeeViews: false }).assertCanUpdateWidgetViewOrThrow({
+          widgetId: 'dashboard-widget',
+          workspaceId: WORKSPACE_ID,
+          authContext,
+        }),
+      ).rejects.toThrow(PermissionsExceptionMessage.PERMISSION_DENIED);
+    });
   });
 
   describe('assertCanUseViewsOrThrow', () => {
