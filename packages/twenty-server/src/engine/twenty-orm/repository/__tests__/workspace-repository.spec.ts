@@ -302,6 +302,41 @@ describe('WorkspaceRepository mutations', () => {
       );
     });
 
+    it('should keep what an earlier write to the same record sent in an update by id', async () => {
+      const { repository, executedStatements } = buildRepository({
+        shouldSkipEventEmission: true,
+        statementResultsByKind: {
+          SELECT: [
+            [{ delivery_id: 'delivery-id', delivery_emblem: STORED_EMBLEM }],
+          ],
+        },
+      });
+
+      await repository.updateMany([
+        {
+          criteria: 'delivery-id',
+          partialEntity: { emblem: { iconColor: 'green' } },
+        },
+        {
+          criteria: 'delivery-id',
+          partialEntity: { emblem: { backgroundColor: 'blue' } },
+        },
+      ]);
+
+      const updates = executedStatements.filter(
+        (statement) => getStatementKind(statement) === 'UPDATE',
+      );
+
+      expect(updates).toHaveLength(2);
+      expect(updates[1].values).toContain(
+        JSON.stringify({
+          ...STORED_EMBLEM,
+          iconColor: 'green',
+          backgroundColor: 'blue',
+        }),
+      );
+    });
+
     it('should refuse an update by filter that matches several records', async () => {
       const { repository, getExecutedStatementKinds } = buildRepository({
         shouldSkipEventEmission: true,

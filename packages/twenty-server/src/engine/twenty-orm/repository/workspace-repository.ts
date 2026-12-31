@@ -1209,16 +1209,22 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       recordsToUpdate = enriched.entities;
     }
 
+    const latestRecordById = new Map<string, Record<string, unknown>>(
+      Object.entries(existingRecordsMapById),
+    );
+
     const records = recordsToUpdate.map((data, index) => {
       const id = writableInputs[index].id;
-      const { id: _id, ...setColumns } = this.formatWriteData(
-        mergeIconFieldValuesWithStoredRecord({
-          data,
-          storedRecord: existingRecordsMapById[id],
-          columnShapeByColumnName:
-            this.options.tableShape.columnShapeByColumnName,
-        }),
-      );
+      const mergedData = mergeIconFieldValuesWithStoredRecord({
+        data,
+        storedRecord: latestRecordById.get(id),
+        columnShapeByColumnName:
+          this.options.tableShape.columnShapeByColumnName,
+      });
+
+      latestRecordById.set(id, { ...latestRecordById.get(id), ...mergedData });
+
+      const { id: _id, ...setColumns } = this.formatWriteData(mergedData);
 
       return { id, setColumns, recordBefore: rawRecordBeforeById.get(id) };
     });
