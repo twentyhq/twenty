@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { type ReactNode } from 'react';
 
-import { RecordIndexPaneBlurCleanupEffect } from '@/object-record/record-index/components/RecordIndexPaneBlurCleanupEffect';
+import { RecordIndexPaneFocusEffect } from '@/object-record/record-index/components/RecordIndexPaneFocusEffect';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useFocusedRecordTableRow } from '@/object-record/record-table/hooks/useFocusedRecordTableRow';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
@@ -30,7 +30,7 @@ const getFocusedComponentTypes = () =>
     .get(focusStackState.atom)
     .map(({ componentInstance }) => componentInstance.componentType);
 
-describe('RecordIndexPaneBlurCleanupEffect', () => {
+describe('RecordIndexPaneFocusEffect', () => {
   it('should leave the keyboard focus of a list whose pane loses focus', () => {
     const BaseWrapper = getJestMetadataAndApolloMocksWrapper({
       apolloMocks: [],
@@ -42,7 +42,7 @@ describe('RecordIndexPaneBlurCleanupEffect', () => {
           objectMetadataItem={getMockObjectMetadataItemOrThrow('person')}
         >
           <PaneContext.Provider value={FIRST_PANE}>
-            <RecordIndexPaneBlurCleanupEffect />
+            <RecordIndexPaneFocusEffect />
             {children}
           </PaneContext.Provider>
         </JestRecordIndexContextProviderWrapper>

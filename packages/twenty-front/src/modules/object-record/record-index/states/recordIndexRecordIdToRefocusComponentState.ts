@@ -1,10 +1,9 @@
-import { type RecordIndexFocusToRestore } from '@/object-record/record-index/types/RecordIndexFocusToRestore';
 import { createAtomComponentState } from '@/ui/utilities/state/jotai/utils/createAtomComponentState';
 import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewComponentInstanceContext';
 
-export const recordIndexFocusToRestoreComponentState =
-  createAtomComponentState<RecordIndexFocusToRestore | null>({
-    key: 'recordIndexFocusToRestoreComponentState',
+export const recordIndexRecordIdToRefocusComponentState =
+  createAtomComponentState<string | null>({
+    key: 'recordIndexRecordIdToRefocusComponentState',
     defaultValue: null,
     componentInstanceContext: ViewComponentInstanceContext,
   });
