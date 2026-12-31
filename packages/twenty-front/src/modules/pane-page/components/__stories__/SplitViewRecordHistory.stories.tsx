@@ -415,8 +415,13 @@ export const OpeningFocusesSecondPaneAndClosingRestoresListRow: StoryObj<
 > = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const pressKey = (key: string, modifiers: { metaKey?: boolean } = {}) =>
-      fireEvent.keyDown(document.body, { key, code: key, ...modifiers });
+    const pressKey = ({
+      key,
+      metaKey = false,
+    }: {
+      key: string;
+      metaKey?: boolean;
+    }) => fireEvent.keyDown(document.body, { key, code: key, metaKey });
     const getFocusedCompanyRow = () =>
       canvasElement.querySelector('[data-focused="true"]');
     const expectSecondPaneToClose = () =>
@@ -434,10 +439,10 @@ export const OpeningFocusesSecondPaneAndClosingRestoresListRow: StoryObj<
       ),
     );
     await canvas.findByRole('button', { name: 'Close split view' });
-    pressKey('ArrowDown');
+    pressKey({ key: 'ArrowDown' });
     await expect(getFocusedCompanyRow()).toBeNull();
 
-    pressKey('Escape');
+    pressKey({ key: 'Escape' });
     await expectSecondPaneToClose();
     await waitFor(() =>
       expect(getFocusedCompanyRow()).toHaveTextContent(
@@ -445,18 +450,18 @@ export const OpeningFocusesSecondPaneAndClosingRestoresListRow: StoryObj<
       ),
     );
 
-    pressKey('ArrowDown');
+    pressKey({ key: 'ArrowDown' });
     await waitFor(() =>
       expect(getFocusedCompanyRow()).toHaveTextContent(
         mockedCompanyRecords[1].name,
       ),
     );
 
-    pressKey('Enter', { metaKey: true });
+    pressKey({ key: 'Enter', metaKey: true });
     await canvas.findByRole('button', { name: 'Close split view' });
     await waitFor(() => expect(getFocusedCompanyRow()).toBeNull());
 
-    pressKey('Escape');
+    pressKey({ key: 'Escape' });
     await expectSecondPaneToClose();
     await waitFor(() =>
       expect(getFocusedCompanyRow()).toHaveTextContent(
@@ -464,7 +469,7 @@ export const OpeningFocusesSecondPaneAndClosingRestoresListRow: StoryObj<
       ),
     );
 
-    pressKey('Enter', { metaKey: true });
+    pressKey({ key: 'Enter', metaKey: true });
     await userEvent.click(
       await canvas.findByRole('link', { name: 'Jane Doe' }),
     );
@@ -472,7 +477,7 @@ export const OpeningFocusesSecondPaneAndClosingRestoresListRow: StoryObj<
     await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
     await canvas.findByText('All Companies');
 
-    pressKey('Escape');
+    pressKey({ key: 'Escape' });
     await expectSecondPaneToClose();
     await waitFor(() =>
       expect(getFocusedCompanyRow()).toHaveTextContent(
