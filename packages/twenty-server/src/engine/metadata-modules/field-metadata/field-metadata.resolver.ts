@@ -11,6 +11,9 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
+import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
+import { ApplicationMetadataTargetService } from 'src/engine/core-modules/application/application-metadata-target/application-metadata-target.service';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { PreventNestToAutoLogGraphqlErrorsFilter } from 'src/engine/core-modules/graphql/filters/prevent-nest-to-auto-log-graphql-errors.filter';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import {
@@ -20,6 +23,7 @@ import {
 import { I18nContext } from 'src/engine/core-modules/i18n/types/i18n-context.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { type IDataloaders } from 'src/engine/dataloaders/dataloader.interface';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { DerivedFieldMetadataIdsService } from 'src/engine/metadata-modules/derived-field-metadata-ids/services/derived-field-metadata-ids.service';
 import { CreateOneFieldMetadataInput } from 'src/engine/metadata-modules/field-metadata/dtos/create-field.input';
@@ -65,10 +69,12 @@ type FieldMetadataStandardOverrideParent = Pick<
   PermissionsGraphqlApiExceptionFilter,
   PreventNestToAutoLogGraphqlErrorsFilter,
   AuthGraphqlApiExceptionFilter,
+  ApplicationExceptionFilter,
 )
 export class FieldMetadataResolver {
   constructor(
     private readonly fieldMetadataService: FieldMetadataService,
+    private readonly applicationMetadataTargetService: ApplicationMetadataTargetService,
     private readonly applicationTranslationCatalogService: ApplicationTranslationCatalogService,
     @InjectWorkspaceScopedRepository(FieldMetadataEntity)
     private readonly fieldMetadataRepository: WorkspaceScopedRepository<FieldMetadataEntity>,
@@ -250,12 +256,22 @@ export class FieldMetadataResolver {
   @Mutation(() => FieldMetadataDTO)
   async createOneField(
     @Args('input') input: CreateOneFieldMetadataInput,
+    @Args('applicationId', { type: () => UUIDScalarType, nullable: true })
+    applicationId: string | null | undefined,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ) {
     try {
+      const ownerFlatApplication = isDefined(applicationId)
+        ? await this.applicationMetadataTargetService.findTargetFlatApplicationOrThrow(
+            { applicationId, authContext },
+          )
+        : undefined;
+
       const flatFieldMetadata = await this.fieldMetadataService.createOneField({
         createFieldInput: input.field,
         workspaceId,
+        ownerFlatApplication,
       });
 
       return fromFlatFieldMetadataToFieldMetadataDto(flatFieldMetadata);

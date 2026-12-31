@@ -85,4 +85,8 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Event types`,
     description: msg`Event types tab in the data model settings`,
   },
+  [FeatureFlagKey.IS_TEAMS_APPLICATION_METADATA_API_ENABLED]: {
+    label: msg`Metadata API for teams apps`,
+    description: msg`Alpha. Let the metadata API create fields in a chosen app of the workspace instead of the workspace custom app.`,
+  },
 };

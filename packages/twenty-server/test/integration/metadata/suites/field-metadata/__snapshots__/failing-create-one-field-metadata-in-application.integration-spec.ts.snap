@@ -1,0 +1,61 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`Create a field in a chosen application should fail when an application chooses another one 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "subCode": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "An application can only change its own metadata",
+  "name": "ForbiddenError",
+}
+`;
+
+exports[`Create a field in a chosen application should fail when another workspace owns the application registration refuses the field 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "subCode": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": ""<applicationUniversalIdentifier>" is registered to another workspace. Change the universalIdentifier in your manifest, or transfer the registration from the owning workspace.",
+  "name": "ForbiddenError",
+}
+`;
+
+exports[`Create a field in a chosen application should fail when the application is not installed 1`] = `
+{
+  "extensions": {
+    "code": "NOT_FOUND",
+    "subCode": "APPLICATION_NOT_FOUND",
+    "userFriendlyMessage": "Application not found.",
+  },
+  "message": "Application with id 20202020-0000-4000-8000-000000000000 not found",
+  "name": "NotFoundError",
+}
+`;
+
+exports[`Create a field in a chosen application should fail when the application is the standard one 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "subCode": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "Only an application developed in this workspace can be changed",
+  "name": "ForbiddenError",
+}
+`;
+
+exports[`Create a field in a chosen application should fail when the feature flag is off refuses the field 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Choosing the application of a metadata change requires the IS_TEAMS_APPLICATION_METADATA_API_ENABLED feature flag",
+  "name": "UserInputError",
+}
+`;

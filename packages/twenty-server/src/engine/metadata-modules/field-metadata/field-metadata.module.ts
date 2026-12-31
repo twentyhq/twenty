@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { ApplicationTranslationCatalogModule } from 'src/engine/metadata-modules/application-translation-catalog/application-translation-catalog.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { ApplicationMetadataTargetModule } from 'src/engine/core-modules/application/application-metadata-target/application-metadata-target.module';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { TokenModule } from 'src/engine/core-modules/auth/token/token.module';
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
@@ -27,6 +28,7 @@ import { FieldMetadataEntity } from './field-metadata.entity';
     ApplicationTranslationCatalogModule,
     TypeOrmModule.forFeature([FieldMetadataEntity]),
     ApplicationModule,
+    ApplicationMetadataTargetModule,
     TokenModule,
     WorkspaceCacheStorageModule,
     FeatureFlagModule,

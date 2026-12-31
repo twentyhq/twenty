@@ -20,12 +20,16 @@ export const createOneFieldMetadata = async <
   gqlFields,
   expectToFail,
   token,
-}: PerformMetadataQueryParams<CreateOneFieldFactoryInput>): CommonResponseBody<{
+  applicationId,
+}: PerformMetadataQueryParams<CreateOneFieldFactoryInput> & {
+  applicationId?: string;
+}): CommonResponseBody<{
   createOneField: TField;
 }> => {
   const graphqlOperation = createOneFieldMetadataQueryFactory({
     input,
     gqlFields,
+    applicationId,
   });
 
   await waitForDeferredWorkspaceOperationsOrThrow();

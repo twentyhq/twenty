@@ -2817,6 +2817,7 @@ enum FeatureFlagKey {
   IS_RECORD_GROUP_TABS_ENABLED
   IS_RECORD_LEVEL_SHARING_ENABLED
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT
+  IS_TEAMS_APPLICATION_METADATA_API_ENABLED
 }
 
 type Field {
@@ -4002,7 +4003,7 @@ type Mutation {
   createOIDCIdentityProvider(input: SetupOIDCSsoInput!): SetupSso!
   createObjectEvent(event: String!, objectMetadataId: UUID!, properties: JSON, recordId: UUID!): Analytics!
   createOneAgent(input: CreateAgentInput!): Agent!
-  createOneField(input: CreateOneFieldMetadataInput!): Field!
+  createOneField(applicationId: UUID, input: CreateOneFieldMetadataInput!): Field!
   createOneIndex(input: CreateOneIndexInput!): Index!
   createOneLogicFunction(input: CreateLogicFunctionFromSourceInput!): LogicFunction!
   createOneObject(input: CreateOneObjectInput!): Object!

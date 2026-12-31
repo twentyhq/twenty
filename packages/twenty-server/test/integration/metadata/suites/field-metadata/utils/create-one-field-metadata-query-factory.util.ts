@@ -30,15 +30,19 @@ export type CreateOneFieldFactoryInput = Omit<
 export const createOneFieldMetadataQueryFactory = ({
   input,
   gqlFields = 'id',
-}: PerformMetadataQueryParams<CreateOneFieldFactoryInput>) => ({
+  applicationId,
+}: PerformMetadataQueryParams<CreateOneFieldFactoryInput> & {
+  applicationId?: string;
+}) => ({
   query: gql`
-        mutation CreateOneFieldMetadataItem($input: CreateOneFieldMetadataInput!) {
-          createOneField(input: $input) {
+        mutation CreateOneFieldMetadataItem($input: CreateOneFieldMetadataInput!, $applicationId: UUID) {
+          createOneField(input: $input, applicationId: $applicationId) {
             ${gqlFields}
         }
       }
       `,
   variables: {
     input: { field: input },
+    applicationId,
   },
 });
