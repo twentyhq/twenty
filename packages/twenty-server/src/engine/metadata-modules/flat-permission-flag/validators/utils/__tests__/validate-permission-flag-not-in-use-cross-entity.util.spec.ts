@@ -23,9 +23,11 @@ const buildRolePermissionFlag = (): FlatRolePermissionFlag => ({
   inboxChannelId: null,
   agentId: null,
   viewId: null,
+  pageLayoutId: null,
   inboxChannelUniversalIdentifier: null,
   agentUniversalIdentifier: null,
   viewUniversalIdentifier: null,
+  pageLayoutUniversalIdentifier: null,
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
 });

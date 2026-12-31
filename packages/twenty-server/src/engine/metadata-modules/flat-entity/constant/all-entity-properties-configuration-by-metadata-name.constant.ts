@@ -1854,6 +1854,11 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       toStringify: false,
       universalProperty: 'viewUniversalIdentifier',
     },
+    pageLayoutId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'pageLayoutUniversalIdentifier',
+    },
     flag: {
       toCompare: false,
       toStringify: false,

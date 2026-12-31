@@ -4213,7 +4213,7 @@ export interface SetupSso {
     __typename: 'SetupSso'
 }
 
-export type ShareableMetadataName = 'AGENT' | 'VIEW' | 'WORKFLOW'
+export type ShareableMetadataName = 'AGENT' | 'PAGE_LAYOUT' | 'VIEW' | 'WORKFLOW'
 
 export interface SignUp {
     isEmailVerified: Scalars['Boolean']
@@ -15464,6 +15464,7 @@ export const enumSettingsMenuItemScope = {
 
 export const enumShareableMetadataName = {
    AGENT: 'AGENT' as const,
+   PAGE_LAYOUT: 'PAGE_LAYOUT' as const,
    VIEW: 'VIEW' as const,
    WORKFLOW: 'WORKFLOW' as const
 }
