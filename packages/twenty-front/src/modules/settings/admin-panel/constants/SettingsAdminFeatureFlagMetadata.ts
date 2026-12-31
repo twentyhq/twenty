@@ -81,4 +81,8 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Event types`,
     description: msg`Event types tab in the data model settings`,
   },
+  [FeatureFlagKey.IS_WORKSPACE_CONFIGURATION_AS_CODE_ENABLED]: {
+    label: msg`Workspace configuration as code`,
+    description: msg`Let the twenty CLI apply projects that use defineWorkspaceApplication to this workspace.`,
+  },
 };
