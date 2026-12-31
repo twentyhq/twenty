@@ -24,7 +24,6 @@ import { canCallerReachApplicationRegistrationOrThrow } from 'src/engine/core-mo
 import { isReservedEnvVariableName } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/is-reserved-env-variable-name.util';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
 import { type TrackEventProperties } from 'src/engine/core-modules/event-logs/emit/events.type';
-import { APPLICATION_REGISTRATION_VARIABLE_UPDATED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/application-registration-variable/application-registration-variable-updated';
 import { type PlaintextString } from 'src/engine/core-modules/secret-encryption/branded-strings/plaintext-string.type';
 import { SecretEncryptionService } from 'src/engine/core-modules/secret-encryption/secret-encryption.service';
 import { ApplicationRegistrationVariableDTO } from 'src/engine/core-modules/application/application-registration-variable/dtos/application-registration-variable.dto';
@@ -198,9 +197,7 @@ export class ApplicationRegistrationVariableService {
     >;
     workspaceId: string;
     userId: string | undefined;
-    source: TrackEventProperties<
-      typeof APPLICATION_REGISTRATION_VARIABLE_UPDATED_EVENT
-    >['source'];
+    source: TrackEventProperties<'applicationRegistrationVariableUpdated'>['source'];
     callingApplicationId?: string;
   }): Promise<void> {
     // Values are compared in memory only; the event never carries them.
@@ -221,7 +218,7 @@ export class ApplicationRegistrationVariableService {
 
     await this.eventLogEmitterService
       .createContext({ workspaceId, userId })
-      .insertWorkspaceEvent(APPLICATION_REGISTRATION_VARIABLE_UPDATED_EVENT, {
+      .emitWorkspaceEvent('applicationRegistrationVariableUpdated', {
         applicationRegistrationId: updatedVariable.applicationRegistrationId,
         variableId: updatedVariable.id,
         key: updatedVariable.key,

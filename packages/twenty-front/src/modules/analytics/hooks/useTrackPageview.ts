@@ -30,27 +30,22 @@ export const setSessionId = (domain?: string): void => {
   document.cookie = cookie;
 };
 
-export const useEventTracker = () => {
-  const [createEventMutation] = useMutation(TrackAnalyticsDocument);
+export const useTrackPageview = () => {
+  const [trackAnalytics] = useMutation(TrackAnalyticsDocument);
 
   return useCallback(
-    (
-      type: AnalyticsType,
-      payload: Omit<MutationTrackAnalyticsArgs, 'type'>,
-    ) => {
-      createEventMutation({
+    ({
+      name,
+      properties,
+    }: Pick<MutationTrackAnalyticsArgs, 'name' | 'properties'>) => {
+      trackAnalytics({
         variables: {
-          type,
-          ...payload,
-          properties: {
-            ...payload.properties,
-            ...(type === AnalyticsType['PAGEVIEW']
-              ? { sessionId: getSessionId() }
-              : {}),
-          },
+          type: AnalyticsType.PAGEVIEW,
+          name,
+          properties: { ...properties, sessionId: getSessionId() },
         },
       });
     },
-    [createEventMutation],
+    [trackAnalytics],
   );
 };

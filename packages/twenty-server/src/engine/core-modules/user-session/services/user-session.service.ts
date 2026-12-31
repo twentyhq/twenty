@@ -25,7 +25,6 @@ import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decora
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
-import { AUTH_SESSION_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/auth-session/auth-session';
 import { JwtWrapperService } from 'src/engine/core-modules/jwt/services/jwt-wrapper.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { UserSessionEntity } from 'src/engine/core-modules/user-session/user-session.entity';
@@ -758,7 +757,7 @@ export class UserSessionService {
       userId: session.userId,
     });
 
-    void eventLogContext.insertWorkspaceEvent(AUTH_SESSION_EVENT, {
+    void eventLogContext.emitWorkspaceEvent('authSession', {
       action,
       message: `sessionId=${session.id}; authProvider=${session.authProvider}`,
     });

@@ -8,7 +8,6 @@ import { v4 } from 'uuid';
 
 import { buildSystemAuthContext } from 'src/engine/core-modules/auth/utils/build-system-auth-context.util';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
-import { WORKSPACE_DATA_EXPORT_REQUESTED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/workspace-data-export/workspace-data-export-requested';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
@@ -92,7 +91,7 @@ export class WorkspaceDataExportService {
 
     void this.eventLogEmitterService
       .createContext({ workspaceId, userId: actorUserId })
-      .insertWorkspaceEvent(WORKSPACE_DATA_EXPORT_REQUESTED_EVENT, {
+      .emitWorkspaceEvent('workspaceDataExportRequested', {
         exportId,
         actorUserId,
       });
