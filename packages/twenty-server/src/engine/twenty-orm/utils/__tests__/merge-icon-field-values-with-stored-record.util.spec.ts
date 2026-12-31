@@ -3,10 +3,13 @@ import { FieldMetadataType } from 'twenty-shared/types';
 import { type WorkspaceColumnShape } from 'src/engine/twenty-orm/table-shape/types/workspace-table-shape.type';
 import { mergeIconFieldValuesWithStoredRecord } from 'src/engine/twenty-orm/utils/merge-icon-field-values-with-stored-record.util';
 
-const buildColumnShape = (
-  fieldName: string,
-  fieldMetadataType: FieldMetadataType,
-): WorkspaceColumnShape => ({
+const buildColumnShape = ({
+  fieldName,
+  fieldMetadataType,
+}: {
+  fieldName: string;
+  fieldMetadataType: FieldMetadataType;
+}): WorkspaceColumnShape => ({
   columnName: fieldName,
   fieldMetadataId: `field-${fieldName}`,
   fieldName,
@@ -14,8 +17,14 @@ const buildColumnShape = (
 });
 
 const columnShapeByColumnName = {
-  emblem: buildColumnShape('emblem', FieldMetadataType.ICON),
-  payload: buildColumnShape('payload', FieldMetadataType.RAW_JSON),
+  emblem: buildColumnShape({
+    fieldName: 'emblem',
+    fieldMetadataType: FieldMetadataType.ICON,
+  }),
+  payload: buildColumnShape({
+    fieldName: 'payload',
+    fieldMetadataType: FieldMetadataType.RAW_JSON,
+  }),
 };
 
 const STORED_EMBLEM = {
