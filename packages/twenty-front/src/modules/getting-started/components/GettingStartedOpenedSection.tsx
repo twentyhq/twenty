@@ -1,19 +1,23 @@
+import { useFocusedPaneLocation } from '@/pane-page/hooks/useFocusedPaneLocation';
 import { NavigationDrawerAnimatedCollapseWrapper } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerAnimatedCollapseWrapper';
 import { NavigationDrawerOpenedSectionCollapsible } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerOpenedSectionCollapsible';
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
 import { NavigationDrawerSection } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerSection';
 import { NavigationDrawerSectionTitle } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerSectionTitle';
 import { useLingui } from '@lingui/react/macro';
-import { useMatch } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
 import { IconRocket, type TablerIconsProps } from 'twenty-ui/icon';
 import { useTheme } from 'twenty-ui/theme';
+import { isMatchingPathname } from '~/utils/isMatchingPathname';
 
 export const GettingStartedOpenedSection = () => {
   const { t } = useLingui();
   const theme = useTheme();
-  const isGettingStartedPageOpen = isDefined(useMatch(AppPath.GettingStarted));
+  const { pathname: focusedPanePathname } = useFocusedPaneLocation();
+  const isGettingStartedPageOpen = isMatchingPathname(
+    focusedPanePathname,
+    AppPath.GettingStarted,
+  );
 
   return (
     <NavigationDrawerOpenedSectionCollapsible isOpen={isGettingStartedPageOpen}>

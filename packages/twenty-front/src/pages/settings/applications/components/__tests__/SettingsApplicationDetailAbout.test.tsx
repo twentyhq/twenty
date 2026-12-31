@@ -59,7 +59,7 @@ const renderAbout = ({
         author="Twenty"
         version="2.0"
         installCount={installCount}
-        category="Finance"
+        categories={['Calls & meetings', 'Talk to Twenty']}
         pricingDescription="$0.02 per minute recorded"
         isPaid={isPaid}
         developerLinks={developerLinks}
@@ -110,7 +110,7 @@ describe('SettingsApplicationDetailAbout', () => {
     expect(screen.getByText('by Twenty')).toBeVisible();
     expect(screen.getByText('2.0')).toBeVisible();
     expect(screen.getByText('7 installs')).toBeVisible();
-    expect(screen.getByText('Finance')).toBeVisible();
+    expect(screen.getByText('Calls & meetings, Talk to Twenty')).toBeVisible();
 
     expect(screen.getByRole('link', { name: 'Website' })).toHaveAttribute(
       'href',

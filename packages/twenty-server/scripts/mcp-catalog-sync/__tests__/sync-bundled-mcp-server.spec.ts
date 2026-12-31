@@ -15,6 +15,7 @@ const committedMcpServer: BundledMcpServer = {
   websiteUrl: 'https://acme.com',
   logoUrl: null,
   url: 'https://mcp.acme.com/mcp',
+  categories: ['Productivity'],
 };
 
 const registryServer = {
@@ -53,7 +54,7 @@ describe('syncBundledMcpServer', () => {
     ).toEqual(committedMcpServer);
   });
 
-  it('should bump the version of an entry whose content changed', async () => {
+  it('should bump the version and keep the categories of an entry whose content changed', async () => {
     expect(
       await syncBundledMcpServer({
         registryName: 'com.acme/mcp',
@@ -61,7 +62,11 @@ describe('syncBundledMcpServer', () => {
         connectorDirectory: otherVendorDirectory,
         fetchRegistryServer: async () => registryServer,
       }),
-    ).toMatchObject({ version: '1.0.4', description: 'Published by Acme' });
+    ).toMatchObject({
+      version: '1.0.4',
+      description: 'Published by Acme',
+      categories: ['Productivity'],
+    });
   });
 
   it('should add a new entry while the connector directory is empty', async () => {
@@ -72,7 +77,11 @@ describe('syncBundledMcpServer', () => {
         connectorDirectory: [],
         fetchRegistryServer: async () => registryServer,
       }),
-    ).toMatchObject({ version: '1.0.0', url: 'https://mcp.acme.com/mcp' });
+    ).toMatchObject({
+      version: '1.0.0',
+      url: 'https://mcp.acme.com/mcp',
+      categories: ['Other'],
+    });
   });
 
   it('should reject a new entry that no source lists', async () => {

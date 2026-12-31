@@ -1344,6 +1344,7 @@ type BillingProduct {
 enum BillingProductKey {
   APPLICATION
   BASE_PRODUCT
+  FULL_SEAT
   RESOURCE_CREDIT
 }
 
@@ -3568,7 +3569,8 @@ input MarkAppChannelThreadAsReadInput {
 
 type MarketplaceApp {
   author: String!
-  category: String!
+  categories: [String!]!
+  category: String! @deprecated(reason: "Use categories instead")
   connectUrl: String
   description: String!
   hasMcpServers: Boolean!
@@ -3584,7 +3586,8 @@ type MarketplaceAppDetail {
   author: String
   billingPrices: [ApplicationBillingPrice!]!
   billsCredits: Boolean!
-  category: String
+  categories: [String!]!
+  category: String @deprecated(reason: "Use categories instead")
   connectUrl: String
   content: ApplicationContent
   defaultRole: RoleManifest

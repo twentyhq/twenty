@@ -15,7 +15,7 @@ jest.mock('@/marketplace/hooks/useMarketplaceApps', () => ({
         name: 'Listed app',
         description: '',
         author: 'Twenty',
-        category: '',
+        categories: ['Messaging channels', 'Talk to Twenty'],
         logoUrl: null,
         sourcePackage: '@twentyhq/listed-app',
         isListed: true,
@@ -26,7 +26,7 @@ jest.mock('@/marketplace/hooks/useMarketplaceApps', () => ({
         name: 'Unlisted app',
         description: '',
         author: 'Community',
-        category: '',
+        categories: ['Other'],
         logoUrl: null,
         sourcePackage: 'twenty-app-unlisted',
         isListed: false,
@@ -65,9 +65,31 @@ describe('SettingsApplicationsAvailableTab', () => {
   it('shows listed applications only by default', () => {
     renderTab();
 
-    expect(screen.getByText('Listed app')).toBeInTheDocument();
+    expect(screen.getAllByText('Listed app')).toHaveLength(2);
     expect(screen.queryByText('Unlisted app')).not.toBeInTheDocument();
     expect(screen.queryByText(UNLISTED_WARNING)).not.toBeInTheDocument();
+  });
+
+  it('shows an application under each of its categories', () => {
+    renderTab();
+
+    expect(
+      screen.getAllByRole('heading').map((heading) => heading.textContent),
+    ).toEqual(['Talk to Twenty', 'Messaging channels']);
+  });
+
+  it('shows each match once, without category sections, while searching', async () => {
+    const user = userEvent.setup();
+
+    renderTab();
+
+    await user.type(
+      screen.getByPlaceholderText('Search an application'),
+      'messaging',
+    );
+
+    expect(screen.getByText('Listed app')).toBeInTheDocument();
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
   });
 
   it('shows unlisted applications with a warning once the filter is turned on', async () => {
@@ -80,7 +102,7 @@ describe('SettingsApplicationsAvailableTab', () => {
     );
     await user.click(await screen.findByText('Show unlisted apps'));
 
-    expect(screen.getByText('Listed app')).toBeInTheDocument();
+    expect(screen.getAllByText('Listed app')).toHaveLength(2);
     expect(screen.getByText('Unlisted app')).toBeInTheDocument();
     expect(screen.getByText(UNLISTED_WARNING)).toBeInTheDocument();
   });

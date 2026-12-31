@@ -2,7 +2,9 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, waitFor, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
+import { FieldDisplay } from '@/object-record/record-field/ui/components/FieldDisplay';
 import { AvatarFieldDisplay } from '@/object-record/record-field/ui/meta-types/display/components/AvatarFieldDisplay';
+import { FieldMetadataType } from '~/generated-metadata/graphql';
 import { getAvatarFieldDecorator } from '~/testing/decorators/getAvatarFieldDecorator';
 import { IconsProviderDecorator } from '~/testing/decorators/IconsProviderDecorator';
 
@@ -20,9 +22,11 @@ type Story = StoryObj<typeof AvatarFieldDisplay>;
 export const IconOnBackground: Story = {
   decorators: [
     getAvatarFieldDecorator({
-      iconName: 'IconRocket',
-      iconColor: 'blue',
-      backgroundColor: 'sky',
+      fieldValue: {
+        iconName: 'IconRocket',
+        iconColor: 'blue',
+        backgroundColor: 'sky',
+      },
     }),
     IconsProviderDecorator,
     ComponentDecorator,
@@ -36,7 +40,9 @@ export const IconOnBackground: Story = {
 
 export const BareIcon: Story = {
   decorators: [
-    getAvatarFieldDecorator({ iconName: 'IconRocket', iconColor: 'red' }),
+    getAvatarFieldDecorator({
+      fieldValue: { iconName: 'IconRocket', iconColor: 'red' },
+    }),
     IconsProviderDecorator,
     ComponentDecorator,
   ],
@@ -44,7 +50,9 @@ export const BareIcon: Story = {
 
 export const EmojiOnBackground: Story = {
   decorators: [
-    getAvatarFieldDecorator({ emoji: '🌱', backgroundColor: 'green' }),
+    getAvatarFieldDecorator({
+      fieldValue: { emoji: '🌱', backgroundColor: 'green' },
+    }),
     IconsProviderDecorator,
     ComponentDecorator,
   ],
@@ -55,7 +63,7 @@ export const EmojiOnBackground: Story = {
 
 export const BareEmoji: Story = {
   decorators: [
-    getAvatarFieldDecorator({ emoji: '🌱' }),
+    getAvatarFieldDecorator({ fieldValue: { emoji: '🌱' } }),
     IconsProviderDecorator,
     ComponentDecorator,
   ],
@@ -64,8 +72,10 @@ export const BareEmoji: Story = {
 export const Image: Story = {
   decorators: [
     getAvatarFieldDecorator({
-      backgroundColor: 'green',
-      files: [{ fileId: 'file-id', label: 'logo.png', url: IMAGE_URL }],
+      fieldValue: {
+        backgroundColor: 'green',
+        files: [{ fileId: 'file-id', label: 'logo.png', url: IMAGE_URL }],
+      },
     }),
     IconsProviderDecorator,
     ComponentDecorator,
@@ -80,9 +90,26 @@ export const Image: Story = {
   },
 };
 
+export const IconFieldType: Story = {
+  render: () => <FieldDisplay />,
+  decorators: [
+    getAvatarFieldDecorator({
+      fieldValue: { emoji: '🌱', backgroundColor: 'green' },
+      fieldType: FieldMetadataType.ICON,
+    }),
+    IconsProviderDecorator,
+    ComponentDecorator,
+  ],
+  play: async ({ canvasElement }) => {
+    expect(await within(canvasElement).findByText('🌱')).toBeVisible();
+  },
+};
+
 export const UnknownIconName: Story = {
   decorators: [
-    getAvatarFieldDecorator({ iconName: 'IconThatDoesNotExist' }),
+    getAvatarFieldDecorator({
+      fieldValue: { iconName: 'IconThatDoesNotExist' },
+    }),
     IconsProviderDecorator,
     ComponentDecorator,
   ],
@@ -95,7 +122,9 @@ export const UnknownIconName: Story = {
 
 export const Empty: Story = {
   decorators: [
-    getAvatarFieldDecorator({ iconColor: 'blue', backgroundColor: 'sky' }),
+    getAvatarFieldDecorator({
+      fieldValue: { iconColor: 'blue', backgroundColor: 'sky' },
+    }),
     IconsProviderDecorator,
     ComponentDecorator,
   ],

@@ -2,6 +2,7 @@ import { msg } from '@lingui/core/macro';
 import { type MessageDescriptor } from '@lingui/core';
 import {
   type FieldArrayValue,
+  type FieldAvatarValue,
   type FieldBooleanValue,
   type FieldDateTimeValue,
   type FieldDateValue,
@@ -15,10 +16,12 @@ import {
   type FieldUUidValue,
 } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { DEFAULT_DATE_VALUE } from '@/settings/data-model/constants/DefaultDateValue';
+import { SETTINGS_ICON_FIELD_TYPE_EXAMPLE_VALUES } from '@/settings/data-model/constants/SettingsIconFieldTypeExampleValues';
 import { type SettingsFieldTypeCategoryType } from '@/settings/data-model/types/SettingsFieldTypeCategoryType';
 import { type SettingsNonCompositeFieldType } from '@/settings/data-model/types/SettingsNonCompositeFieldType';
 import { FILE_CATEGORIES, type FieldRatingValue } from 'twenty-shared/types';
 import {
+  IconMoodSmile,
   IllustrationIconArray,
   IllustrationIconCalendarEvent,
   IllustrationIconCalendarTime,
@@ -175,4 +178,10 @@ export const SETTINGS_NON_COMPOSITE_FIELD_TYPE_CONFIGS: SettingsNonCompositeFiel
         [],
       ]),
     } as const satisfies SettingsFieldTypeConfig<FieldFilesValue[]>,
+    [FieldMetadataType.ICON]: {
+      label: msg({ message: `Icon`, context: 'Field type' }),
+      Icon: IconMoodSmile,
+      category: 'Basic',
+      exampleValues: SETTINGS_ICON_FIELD_TYPE_EXAMPLE_VALUES,
+    } as const satisfies SettingsFieldTypeConfig<FieldAvatarValue>,
   };

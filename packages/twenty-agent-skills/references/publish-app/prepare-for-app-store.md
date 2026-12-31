@@ -20,7 +20,7 @@ Twenty marketplace metadata comes from `defineApplication()`:
 - `displayName`
 - `description`
 - `author`
-- `category`
+- `categories`
 - `logo`
 - `galleryImages`
 - `aboutDescription`
@@ -28,6 +28,8 @@ Twenty marketplace metadata comes from `defineApplication()`:
 - `termsUrl`
 - `emailSupport`
 - `issueReportUrl`
+
+`categories` takes one or two marketplace sections, main one first: `Talk to Twenty`, `Messaging channels`, `Calls & meetings`, `Data & enrichment`, `Productivity`, `Customer insights` or `Other`. Any other value fails the build. `category` is deprecated.
 
 `logo` and `galleryImages` must reference files from the app `public/` folder, for example `public/logo.png` and `public/screenshot-1.png`. `logoUrl` and `screenshots` are deprecated aliases, and external `http(s)` URLs are dropped at build time. The default role is declared with `defineApplicationRole()` in its own file, not in `defineApplication()`. If `aboutDescription` is omitted, the marketplace uses the package `README.md` from npm as the About tab content.
 
@@ -175,7 +177,7 @@ export default defineApplication({
   description: APP_DESCRIPTION,
   requestedCapabilities: ['microphone'],
   author: 'Your Company',
-  category: 'Productivity',
+  categories: ['Productivity'],
   logo: 'public/logo.png',
   galleryImages: ['public/screenshot-1.png', 'public/screenshot-2.png'],
   websiteUrl: 'https://example.com',

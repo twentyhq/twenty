@@ -4,7 +4,8 @@ import {
   BillingException,
   BillingExceptionCode,
 } from 'src/engine/core-modules/billing/billing.exception';
-import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
+import { type BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
+import { isFullSeatProductKey } from 'src/engine/core-modules/billing/utils/is-full-seat-product-key.util';
 import { isSellableCatalogPrice } from 'src/engine/core-modules/billing/utils/is-sellable-catalog-price.util';
 
 type SellableBaseProductPrice = {
@@ -25,8 +26,8 @@ export const findSellableBaseProductPriceOrThrow = <
 ): TPrice => {
   const sellableBasePrices = billingPrices.filter(
     (billingPrice) =>
-      billingPrice.billingProduct?.metadata.productKey ===
-        BillingProductKey.BASE_PRODUCT && isSellableCatalogPrice(billingPrice),
+      isFullSeatProductKey(billingPrice.billingProduct?.metadata.productKey) &&
+      isSellableCatalogPrice(billingPrice),
   );
 
   if (sellableBasePrices.length === 0) {
