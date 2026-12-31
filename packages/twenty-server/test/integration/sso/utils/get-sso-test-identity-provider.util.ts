@@ -11,11 +11,6 @@ const getRequiredEnvironmentVariable = (name: string) => {
   return value;
 };
 
-export const isSsoTestIdentityProviderConfigured = () =>
-  Object.values(SSO_TEST_ENVIRONMENT_VARIABLE_NAMES).every((name) =>
-    isNonEmptyString(process.env[name]),
-  );
-
 export const getSsoTestIdentityProvider = () => ({
   oidc: {
     issuer: getRequiredEnvironmentVariable(
