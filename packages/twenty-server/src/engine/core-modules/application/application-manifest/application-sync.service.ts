@@ -2,10 +2,8 @@ import { ApplicationSourceService } from 'src/engine/core-modules/application/ap
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import { type Manifest } from 'twenty-shared/application';
-import { doNotTranslate } from 'twenty-shared/i18n';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
-import { FeatureFlagKey } from 'twenty-shared/types';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { PackageJson } from 'type-fest';
 import { v4 } from 'uuid';
 
@@ -40,8 +38,6 @@ import { ApplicationState } from 'src/engine/core-modules/application/enums/appl
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { LOGIC_FUNCTION_DRIVER_FACTORY_TOKEN } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/logic-function-driver-factory.token';
 import { type LogicFunctionDriverFactory } from 'src/engine/core-modules/logic-function/logic-function-drivers/logic-function-driver.factory';
-import { findInstalledApplicationMismatches } from 'src/engine/core-modules/application/application-manifest/utils/find-installed-application-mismatches.util';
-import { toInstalledApplicationsOrThrow } from 'src/engine/core-modules/application/utils/to-installed-applications-or-throw.util';
 import { findReservedVariableNamesInApplicationManifest } from 'src/engine/core-modules/application/utils/find-reserved-variable-names-in-application-manifest.util';
 import { type AllFlatEntityOperationRecordByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-operation-record-by-metadata-name.type';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
@@ -108,10 +104,6 @@ export class ApplicationSyncService {
     );
     toAllowedOutboundHostsOrThrow(manifest.application.allowedOutboundHosts);
     toApplicationBillingPricesOrThrow(manifest.application.billing?.prices);
-    await this.assertInstalledApplicationsMatchOrThrow({
-      workspaceId,
-      manifest,
-    });
 
     const ownerFlatApplication: FlatApplication = dryRun
       ? await this.resolveDryRunOwnerFlatApplication({ workspaceId, manifest })
@@ -170,67 +162,6 @@ export class ApplicationSyncService {
     );
 
     return syncResult;
-  }
-
-  public async assertInstalledApplicationsMatchOrThrow({
-    workspaceId,
-    manifest,
-  }: {
-    workspaceId: string;
-    manifest: Manifest;
-  }): Promise<void> {
-    if (!isDefined(manifest.installedApplications)) {
-      return;
-    }
-
-    const { workspaceCustomFlatApplication } =
-      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
-        { workspaceId },
-      );
-    const installedApplications = toInstalledApplicationsOrThrow({
-      installedApplications: manifest.installedApplications,
-      applicationUniversalIdentifier: manifest.application.universalIdentifier,
-      isWorkspaceCustomApplication:
-        manifest.application.universalIdentifier ===
-        workspaceCustomFlatApplication.universalIdentifier,
-    });
-
-    if (!isNonEmptyArray(installedApplications)) {
-      return;
-    }
-
-    const { flatApplicationMaps, featureFlagsMap } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatApplicationMaps',
-        'featureFlagsMap',
-      ]);
-
-    if (
-      featureFlagsMap[
-        FeatureFlagKey.IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED
-      ] !== true
-    ) {
-      throw new ApplicationException(
-        doNotTranslate(
-          `Declaring installed applications requires the ${FeatureFlagKey.IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED} feature flag`,
-        ),
-        ApplicationExceptionCode.INVALID_INPUT,
-      );
-    }
-
-    const mismatches = findInstalledApplicationMismatches({
-      installedApplications,
-      flatApplicationMaps,
-    });
-
-    if (mismatches.length > 0) {
-      throw new ApplicationException(
-        doNotTranslate(
-          `Installed applications do not match the workspace: ${mismatches.join('; ')}`,
-        ),
-        ApplicationExceptionCode.INSTALLED_APPLICATIONS_MISMATCH,
-      );
-    }
   }
 
   private async resolveDryRunOwnerFlatApplication({

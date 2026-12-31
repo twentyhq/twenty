@@ -8,6 +8,8 @@ import { isDefined } from 'twenty-shared/utils';
 import { v4, v7 } from 'uuid';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { buildPermissionFlagDeniedException } from 'src/engine/guards/utils/build-permission-flag-denied-exception.util';
+import { EventTriggerAccessService } from 'src/engine/metadata-modules/event-metadata/services/event-trigger-access.service';
 import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import { resolveEffectiveAgent } from 'src/engine/metadata-modules/flat-agent/utils/resolve-effective-agent.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -41,6 +43,7 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 export class TriggerService {
   constructor(
     private readonly applicationService: ApplicationService,
+    private readonly eventTriggerAccessService: EventTriggerAccessService,
     private readonly followableAppEventService: FollowableAppEventService,
     private readonly triggerTargetAccessService: TriggerTargetAccessService,
     private readonly workspaceCacheService: WorkspaceCacheService,
@@ -255,6 +258,18 @@ export class TriggerService {
         applicationId: flatTrigger.applicationId,
         workspaceCustomApplicationId: workspaceCustomFlatApplication.id,
       });
+    }
+
+    if (
+      update.isActive === true &&
+      !flatTrigger.isActive &&
+      isFlatTriggerOfType(flatTrigger, 'APP_EVENT') &&
+      !(await this.eventTriggerAccessService.canListenToEvent({
+        eventUniversalIdentifier: flatTrigger.settings.eventUniversalIdentifier,
+        authContext: caller.authContext,
+      }))
+    ) {
+      throw buildPermissionFlagDeniedException();
     }
 
     const settings =

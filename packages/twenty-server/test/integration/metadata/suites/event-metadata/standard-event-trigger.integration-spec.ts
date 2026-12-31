@@ -22,6 +22,7 @@ import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delet
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { createTrigger } from 'test/integration/metadata/suites/trigger/utils/create-trigger.util';
+import { updateTrigger } from 'test/integration/metadata/suites/trigger/utils/update-trigger.util';
 import { findTriggersOfEvent } from 'test/integration/metadata/suites/trigger/utils/find-triggers-of-event.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
@@ -67,6 +68,7 @@ const buildTriggerSupportByEventName = async (token?: string) => {
 describe("triggers on Twenty's own events (e2e)", () => {
   const agentLabel = `Sign-in watcher ${randomUUID().slice(0, 8)}`;
   let agentId: string;
+  let signInTriggerId: string;
 
   const setIsAgentPrivate = (isPrivate: boolean) =>
     updateOneAgent({
@@ -98,7 +100,9 @@ describe("triggers on Twenty's own events (e2e)", () => {
 
     agentId = data.createOneAgent.id;
     await setIsAgentPrivate(false);
-    await createSignInTrigger();
+    const { data: triggerData } = await createSignInTrigger();
+
+    signInTriggerId = triggerData.createTrigger.id;
   });
 
   afterEach(() => jest.restoreAllMocks());
@@ -335,6 +339,31 @@ describe("triggers on Twenty's own events (e2e)", () => {
       });
 
       expect(allowedErrors).toBeUndefined();
+    });
+
+    it('lets them pause the trigger but not resume it', async () => {
+      const token = APPLE_JONY_MEMBER_ACCESS_TOKEN;
+      const { errors: pauseErrors } = await updateTrigger({
+        input: { id: signInTriggerId, update: { isActive: false } },
+        token,
+      });
+
+      expect(pauseErrors).toBeUndefined();
+
+      const { errors: resumeErrors } = await updateTrigger({
+        input: { id: signInTriggerId, update: { isActive: true } },
+        token,
+        expectToFail: true,
+      });
+
+      expect(resumeErrors?.[0].extensions.code).toBe('FORBIDDEN');
+
+      const { data, errors } = await updateTrigger({
+        input: { id: signInTriggerId, update: { isActive: true } },
+      });
+
+      expect(errors).toBeUndefined();
+      expect(data.updateTrigger.isActive).toBe(true);
     });
 
     it('refuses to activate a workflow', async () => {

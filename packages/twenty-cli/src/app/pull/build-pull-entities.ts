@@ -56,7 +56,6 @@ export const PULL_ENTITY_KINDS = [
   'validationRule',
   'relatedRecordPath',
   'inboxChannel',
-  'installedApplication',
 ] as const;
 
 export type PullEntityKind = (typeof PULL_ENTITY_KINDS)[number];
@@ -473,24 +472,6 @@ export const buildPullEntities = ({
       fileBaseName: toFileBaseName({
         segments: [inboxChannelManifest.name],
         universalIdentifier: inboxChannelManifest.universalIdentifier,
-      }),
-      parentName: null,
-    });
-  }
-
-  for (const installedApplicationManifest of manifest.installedApplications ??
-    []) {
-    entities.push({
-      kind: 'installedApplication',
-      universalIdentifier: installedApplicationManifest.universalIdentifier,
-      definer: 'defineInstalledApplication',
-      config: installedApplicationManifest,
-      enumBindings: [],
-      defaultFolder: 'src/installed-applications',
-      fileSuffix: '.installed-application.ts',
-      fileBaseName: toFileBaseName({
-        segments: [installedApplicationManifest.name ?? null],
-        universalIdentifier: installedApplicationManifest.universalIdentifier,
       }),
       parentName: null,
     });
