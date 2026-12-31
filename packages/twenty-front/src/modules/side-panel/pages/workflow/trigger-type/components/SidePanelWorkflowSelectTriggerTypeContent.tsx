@@ -150,7 +150,7 @@ export const SidePanelWorkflowSelectTriggerTypeContent = () => {
       {isNonEmptyArray(selectableAppEvents) && (
         <>
           <SidePanelWorkflowSelectStepTitle>
-            {t`Apps`}
+            {t`Events`}
           </SidePanelWorkflowSelectStepTitle>
           {selectableAppEvents.map((appEvent) => (
             <AppMenuItem

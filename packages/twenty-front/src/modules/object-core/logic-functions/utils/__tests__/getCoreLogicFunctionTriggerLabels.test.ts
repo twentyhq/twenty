@@ -27,6 +27,6 @@ describe('getCoreLogicFunctionTriggerLabels', () => {
         serverRouteTriggerSettings: {},
         toolTriggerSettings: { inputSchema: {} },
       }),
-    ).toEqual(['Server route', 'Cron', 'App event', 'AI tool']);
+    ).toEqual(['Server route', 'Cron', 'Event', 'AI tool']);
   });
 });

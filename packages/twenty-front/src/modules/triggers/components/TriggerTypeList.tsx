@@ -126,7 +126,7 @@ export const TriggerTypeList = ({ targetId }: TriggerTypeListProps) => {
         />
       </CommandMenuItemSectionGroup>
       {isNonEmptyArray(workspaceAppEvents) && (
-        <CommandMenuItemSectionGroup heading={t`Apps`}>
+        <CommandMenuItemSectionGroup heading={t`Events`}>
           {workspaceAppEvents.map(
             ({ universalIdentifier, applicationId, label }) => (
               <AppMenuItem
