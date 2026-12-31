@@ -254,25 +254,21 @@ export class CommandMenuItemResolver {
       return itemsWithRunnableWorkflow;
     }
 
-    const applicationIdByFrontComponentId = new Map(
-      (await this.frontComponentService.findAll(workspaceId)).map(
-        ({ id, applicationId }) => [id, applicationId],
-      ),
-    );
-
-    return this.applicationAccessService.filterItemsRunningReachableApplications(
-      {
-        items: itemsWithRunnableWorkflow,
+    const reachableFrontComponents =
+      await this.applicationAccessService.filterReachable({
+        items: await this.frontComponentService.findAll(workspaceId),
         authContext,
         callingApplication: undefined,
         operation: 'read',
-        findRequiredApplicationIds: ({ frontComponentId }) =>
-          isDefined(frontComponentId)
-            ? [applicationIdByFrontComponentId.get(frontComponentId)].filter(
-                isDefined,
-              )
-            : [],
-      },
+      });
+    const reachableFrontComponentIds = new Set(
+      reachableFrontComponents.map(({ id }) => id),
+    );
+
+    return itemsWithRunnableWorkflow.filter(
+      ({ frontComponentId }) =>
+        !isDefined(frontComponentId) ||
+        reachableFrontComponentIds.has(frontComponentId),
     );
   }
 
