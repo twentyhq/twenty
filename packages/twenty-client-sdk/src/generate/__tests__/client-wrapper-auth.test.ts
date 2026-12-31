@@ -101,6 +101,14 @@ describe('Generated client wrapper auth behavior', () => {
     ).toEqual(['Bearer application-token']);
   });
 
+  it('should keep the Authorization header returned by a headers function', async () => {
+    expect(
+      await runQueryCapturingAuthorization({
+        headers: () => ({ Authorization: 'Bearer dynamic-token' }),
+      }),
+    ).toEqual(['Bearer dynamic-token']);
+  });
+
   it('should build outside a logic function run', () => {
     expect(
       () => new TwentyClass({ url: 'https://example.com/graphql' }),
