@@ -108,7 +108,7 @@ export const useAvatarFieldInput = () => {
 
   const changeIconColor = (iconColor: ThemeColor | null) => {
     if (!hasSavedGlyph) {
-      store.set(heldColorsAtom, { ...avatarFieldInputHeldColors, iconColor });
+      store.set(heldColorsAtom, { ...store.get(heldColorsAtom), iconColor });
       return;
     }
 
@@ -118,7 +118,7 @@ export const useAvatarFieldInput = () => {
   const changeBackgroundColor = (backgroundColor: ThemeColor | null) => {
     if (!hasSavedGlyph) {
       store.set(heldColorsAtom, {
-        ...avatarFieldInputHeldColors,
+        ...store.get(heldColorsAtom),
         backgroundColor,
       });
       return;
