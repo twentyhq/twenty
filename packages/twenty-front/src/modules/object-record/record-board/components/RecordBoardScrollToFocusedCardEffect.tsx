@@ -1,5 +1,6 @@
 import { useStore } from 'jotai';
 import { useContext, useEffect } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
 import { RecordBoardContext } from '@/object-record/record-board/contexts/RecordBoardContext';
 import { focusedRecordBoardCardIndexesComponentState } from '@/object-record/record-board/states/focusedRecordBoardCardIndexesComponentState';
@@ -31,7 +32,7 @@ export const RecordBoardScrollToFocusedCardEffect = () => {
   useEffect(() => {
     if (
       !isRecordBoardCardFocusActive ||
-      !focusedRecordBoardCardIndexes ||
+      !isDefined(focusedRecordBoardCardIndexes) ||
       store.get(isRecordIndexFocusRestoredWithoutScroll)
     ) {
       return;
