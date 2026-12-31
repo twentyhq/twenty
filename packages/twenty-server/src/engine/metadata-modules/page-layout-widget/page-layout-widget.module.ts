@@ -1,3 +1,4 @@
+import { PageLayoutAccessModule } from 'src/engine/metadata-modules/page-layout-access/page-layout-access.module';
 import { ApplicationTranslationCatalogModule } from 'src/engine/metadata-modules/application-translation-catalog/application-translation-catalog.module';
 import { Module } from '@nestjs/common';
 
@@ -12,6 +13,7 @@ import { DashboardSyncModule } from 'src/modules/dashboard-sync/dashboard-sync.m
 
 @Module({
   imports: [
+    PageLayoutAccessModule,
     ApplicationTranslationCatalogModule,
     PermissionsModule,
     WorkspaceMigrationModule,

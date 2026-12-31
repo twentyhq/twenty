@@ -1,3 +1,5 @@
+import { CustomPermissionGuard } from 'src/engine/guards/custom-permission.guard';
+import { PageLayoutAccessService } from 'src/engine/metadata-modules/page-layout-access/services/page-layout-access.service';
 import {
   Body,
   Controller,
@@ -43,6 +45,7 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 )
 export class PageLayoutController {
   constructor(
+    private readonly pageLayoutAccessService: PageLayoutAccessService,
     private readonly pageLayoutService: PageLayoutService,
     private readonly applicationTranslationCatalogService: ApplicationTranslationCatalogService,
   ) {}
@@ -103,11 +106,18 @@ export class PageLayoutController {
   }
 
   @Post()
-  @UseGuards(AccessPolicyGuard(PAGE_LAYOUT_WRITE_ACCESS_POLICY))
+  @UseGuards(
+    AccessPolicyGuard(PAGE_LAYOUT_WRITE_ACCESS_POLICY),
+    CustomPermissionGuard,
+  )
   async create(
     @Body() input: CreatePageLayoutInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<PageLayoutDTO> {
+    await this.pageLayoutAccessService.assertCanCreateOrThrow({
+      type: input.type ?? PageLayoutType.RECORD_PAGE,
+    });
+
     return this.pageLayoutService.create({
       createPageLayoutInput: input,
       workspaceId: workspace.id,
@@ -115,12 +125,21 @@ export class PageLayoutController {
   }
 
   @Patch(':id')
-  @UseGuards(AccessPolicyGuard(PAGE_LAYOUT_WRITE_ACCESS_POLICY))
+  @UseGuards(
+    AccessPolicyGuard(PAGE_LAYOUT_WRITE_ACCESS_POLICY),
+    CustomPermissionGuard,
+  )
   async update(
     @Param('id') id: string,
     @Body() input: UpdatePageLayoutInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<PageLayoutDTO> {
+    await this.pageLayoutAccessService.assertCanUpdateOrThrow({
+      workspaceId: workspace.id,
+      pageLayoutIds: [id],
+      nextType: input.type,
+    });
+
     const updatedPageLayout = await this.pageLayoutService.update({
       id,
       workspaceId: workspace.id,
@@ -131,11 +150,19 @@ export class PageLayoutController {
   }
 
   @Delete(':id')
-  @UseGuards(AccessPolicyGuard(PAGE_LAYOUT_WRITE_ACCESS_POLICY))
+  @UseGuards(
+    AccessPolicyGuard(PAGE_LAYOUT_WRITE_ACCESS_POLICY),
+    CustomPermissionGuard,
+  )
   async destroy(
     @Param('id') id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<boolean> {
+    await this.pageLayoutAccessService.assertCanDeleteOrThrow({
+      pageLayoutId: id,
+      workspaceId: workspace.id,
+    });
+
     return this.pageLayoutService.destroy({
       id,
       workspaceId: workspace.id,

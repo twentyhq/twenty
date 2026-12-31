@@ -1,3 +1,5 @@
+import { getWidgetViewReferences } from 'src/engine/metadata-modules/page-layout-access/utils/get-widget-view-references.util';
+import { PageLayoutAccessService } from 'src/engine/metadata-modules/page-layout-access/services/page-layout-access.service';
 import { t } from '@lingui/core/macro';
 import { ToolCategory } from 'twenty-shared/ai';
 import {
@@ -86,6 +88,7 @@ export class CreatePageLayoutWidgetTool extends BaseTool<
   readonly inputSchema = createPageLayoutWidgetSchema;
 
   constructor(
+    private readonly pageLayoutAccessService: PageLayoutAccessService,
     private readonly pageLayoutToolService: PageLayoutToolService,
     private readonly pageLayoutWidgetService: PageLayoutWidgetService,
   ) {
@@ -99,6 +102,13 @@ export class CreatePageLayoutWidgetTool extends BaseTool<
     typeof createPageLayoutWidgetSchema
   >): Promise<ToolOutput> {
     try {
+      await this.pageLayoutAccessService.assertCanUpdateOrThrow({
+        workspaceId: context.workspaceId,
+        pageLayoutTabIds: [parameters.pageLayoutTabId],
+        viewReferences: getWidgetViewReferences([parameters]),
+        authContext: context.authContext,
+      });
+
       const { configuration, pageLayoutTabId, position } = parameters;
       await this.pageLayoutToolService.assertWidgetAvailableOnPageLayoutOrThrow(
         {
