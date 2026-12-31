@@ -2,6 +2,8 @@ import { createStore } from 'jotai';
 import { AppPath } from 'twenty-shared/types';
 
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
+import { pendingFocusedPanePositionState } from '@/pane-page/states/pendingFocusedPanePositionState';
+import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { createPaneContextValue } from '@/pane-page/utils/createPaneContextValue';
 
 const routeObjects = [
@@ -9,10 +11,15 @@ const routeObjects = [
   { path: AppPath.RecordShowPage },
 ];
 
-const createSecondPaneContextValue = ({
+const createPaneContextValueInSplitView = ({
+  panePosition,
   panePageId,
   search = '',
-}: { panePageId?: string; search?: string } = {}) => {
+}: {
+  panePosition: PanePosition;
+  panePageId?: string;
+  search?: string;
+}) => {
   const store = createStore();
   const parentAppNavigator = { push: jest.fn(), replace: jest.fn() };
   const returnToSplitViewOrigin = jest.fn();
@@ -33,14 +40,18 @@ const createSecondPaneContextValue = ({
   const pane = createPaneContextValue({
     store,
     routeObjects,
-    panePosition: 'second',
+    panePosition,
     panePageId,
     parentAppNavigator,
     returnToSplitViewOrigin,
   });
 
-  return { pane, parentAppNavigator, returnToSplitViewOrigin };
+  return { store, pane, parentAppNavigator, returnToSplitViewOrigin };
 };
+
+const createSecondPaneContextValue = (
+  options: { panePageId?: string; search?: string } = {},
+) => createPaneContextValueInSplitView({ panePosition: 'second', ...options });
 
 describe('createPaneContextValue', () => {
   it('opens a page in its own pane and keeps the other pane', () => {
@@ -53,6 +64,20 @@ describe('createPaneContextValue', () => {
       undefined,
       undefined,
     );
+  });
+
+  it('asks to focus the second pane only when a first pane navigation lands there', () => {
+    const { store, pane } = createPaneContextValueInSplitView({
+      panePosition: 'first',
+    });
+
+    pane.openInSamePane({ to: '/objects/people' });
+
+    expect(store.get(pendingFocusedPanePositionState.atom)).toBeNull();
+
+    pane.openInSecondPane({ to: '/object/company/globex' });
+
+    expect(store.get(pendingFocusedPanePositionState.atom)).toBe('second');
   });
 
   it('replaces the page of its own pane and hands over the state', () => {

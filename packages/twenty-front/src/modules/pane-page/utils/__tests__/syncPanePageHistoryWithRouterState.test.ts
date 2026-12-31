@@ -6,6 +6,7 @@ import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/stat
 import { setRouteContextStoreValues } from '@/context-store/utils/setRouteContextStoreValues';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
+import { pendingFocusedPanePositionState } from '@/pane-page/states/pendingFocusedPanePositionState';
 import { getPanePageScopedId } from '@/pane-page/utils/getPanePageScopedId';
 import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
 import { syncPanePageHistoryWithRouterState } from '@/pane-page/utils/syncPanePageHistoryWithRouterState';
@@ -130,6 +131,24 @@ describe('syncPanePageHistoryWithRouterState', () => {
     expect(
       getContextStoreEntryId({ store, contextStoreInstanceId: 'main' }),
     ).toBe(getContextStoreEntryId({ store, contextStoreInstanceId: 'first' }));
+  });
+
+  it('focuses the pane a navigation asked for once its split view lands', () => {
+    const store = createStore();
+
+    store.set(pendingFocusedPanePositionState.atom, 'second');
+    syncWithPath({ store, path: SPLIT_VIEW_PATH });
+
+    expect(store.get(focusedPanePositionState.atom)).toBe('second');
+    expect(
+      getContextStoreEntryId({ store, contextStoreInstanceId: 'main' }),
+    ).toBe(getContextStoreEntryId({ store, contextStoreInstanceId: 'second' }));
+
+    store.set(pendingFocusedPanePositionState.atom, 'second');
+    syncWithPath({ store, path: '/objects/people' });
+
+    expect(store.get(focusedPanePositionState.atom)).toBe('first');
+    expect(store.get(pendingFocusedPanePositionState.atom)).toBeNull();
   });
 
   it('fills no page of a split URL that is redirected', () => {

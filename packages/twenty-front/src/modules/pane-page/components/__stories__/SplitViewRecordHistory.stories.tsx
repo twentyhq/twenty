@@ -3,6 +3,7 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { useLayoutEffect, useState } from 'react';
 import {
   createMemoryRouter,
+  Outlet,
   RouterProvider,
   useParams,
 } from 'react-router-dom';
@@ -24,8 +25,10 @@ import {
 } from 'twenty-shared/utils';
 
 import { AppNavigatorProvider } from '@/app/components/AppNavigatorProvider';
+import { PageChangeEffect } from '@/app/effect-components/PageChangeEffect';
 import { WorkspaceRouteObjectsProvider } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
+import { isAppEffectRedirectEnabledState } from '@/auth/states/isAppEffectRedirectEnabledState';
 import { RecordChip } from '@/object-record/components/RecordChip';
 import { RecordComponentInstanceContextsWrapper } from '@/object-record/components/RecordComponentInstanceContextsWrapper';
 import { RecordShowPageHeader } from '@/object-record/record-show/components/RecordShowPageHeader';
@@ -105,6 +108,13 @@ const routeObjects = [
   },
 ];
 
+const PanesWithPageChangeEffect = () => (
+  <>
+    <Outlet />
+    <PageChangeEffect />
+  </>
+);
+
 const InitializeSplitViewRecordsEffect = () => {
   useLayoutEffect(() => {
     setTestViewsInMetadataStore(jotaiStore, [
@@ -143,7 +153,12 @@ const SplitViewRecordHistory = ({
           element: (
             <WorkspaceRouteObjectsProvider routeObjects={routeObjects} />
           ),
-          children: [{ path: '*', element: <Panes /> }],
+          children: [
+            {
+              element: <PanesWithPageChangeEffect />,
+              children: [{ path: '*', element: <Panes /> }],
+            },
+          ],
         },
       ],
       { initialEntries: [initialPath] },
@@ -173,6 +188,11 @@ const meta: Meta<typeof SplitViewRecordHistory> = {
     ToastDecorator,
     ObjectMetadataItemsDecorator,
   ],
+  beforeEach: () => {
+    jotaiStore.set(isAppEffectRedirectEnabledState.atom, false);
+
+    return () => jotaiStore.set(isAppEffectRedirectEnabledState.atom, true);
+  },
   parameters: {
     msw: getSplitViewRecordHistoryMocks({
       relatedPerson: RELATED_RECORD_BY_SOURCE_OBJECT_NAME.company,
@@ -387,6 +407,62 @@ export const EscapeClosesFocusedSecondPane: StoryObj<
     await expect(
       await canvas.findByRole('link', { name: 'Jane Doe' }),
     ).toBeInTheDocument();
+  },
+};
+
+export const OpeningFocusesSecondPaneAndClosingRestoresListRow: StoryObj<
+  typeof SplitViewRecordHistory
+> = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const pressKey = (key: string, modifiers: { metaKey?: boolean } = {}) =>
+      fireEvent.keyDown(document.body, { key, code: key, ...modifiers });
+    const getFocusedCompanyRow = () =>
+      canvasElement.querySelector('[data-focused="true"]');
+    const expectSecondPaneToClose = () =>
+      waitFor(() =>
+        expect(
+          canvas.queryByRole('button', { name: 'Close split view' }),
+        ).not.toBeInTheDocument(),
+      );
+
+    await userEvent.click(
+      await canvas.findByText(
+        mockedCompanyRecords[0].name,
+        {},
+        { timeout: 3000 },
+      ),
+    );
+    await canvas.findByRole('button', { name: 'Close split view' });
+    pressKey('ArrowDown');
+    await expect(getFocusedCompanyRow()).toBeNull();
+
+    pressKey('Escape');
+    await expectSecondPaneToClose();
+    await waitFor(() =>
+      expect(getFocusedCompanyRow()).toHaveTextContent(
+        mockedCompanyRecords[0].name,
+      ),
+    );
+
+    pressKey('ArrowDown');
+    await waitFor(() =>
+      expect(getFocusedCompanyRow()).toHaveTextContent(
+        mockedCompanyRecords[1].name,
+      ),
+    );
+
+    pressKey('Enter', { metaKey: true });
+    await canvas.findByRole('button', { name: 'Close split view' });
+    await waitFor(() => expect(getFocusedCompanyRow()).toBeNull());
+
+    pressKey('Escape');
+    await expectSecondPaneToClose();
+    await waitFor(() =>
+      expect(getFocusedCompanyRow()).toHaveTextContent(
+        mockedCompanyRecords[1].name,
+      ),
+    );
   },
 };
 

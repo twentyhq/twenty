@@ -8,6 +8,7 @@ import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObj
 import { setRouteContextStoreValues } from '@/context-store/utils/setRouteContextStoreValues';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
+import { pendingFocusedPanePositionState } from '@/pane-page/states/pendingFocusedPanePositionState';
 import { pendingPanePageNavigationState } from '@/pane-page/states/pendingPanePageNavigationState';
 import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPanePageHistoryEntry';
 import { getPanePageHistoryAfterLocationChange } from '@/pane-page/utils/getPanePageHistoryAfterLocationChange';
@@ -40,7 +41,12 @@ export const syncPanePageHistoryWithRouterState = ({
     pendingPanePageNavigationState.atom,
   );
 
+  const pendingFocusedPanePosition = store.get(
+    pendingFocusedPanePositionState.atom,
+  );
+
   store.set(pendingPanePageNavigationState.atom, null);
+  store.set(pendingFocusedPanePositionState.atom, null);
 
   const panePageIds = getPanePageIdsForLocation({
     pendingPanePageNavigation,
@@ -120,6 +126,10 @@ export const syncPanePageHistoryWithRouterState = ({
 
   if (paneRoutes.type === 'single') {
     store.set(focusedPanePositionState.atom, 'first');
+  }
+
+  if (paneRoutes.type === 'split' && isDefined(pendingFocusedPanePosition)) {
+    store.set(focusedPanePositionState.atom, pendingFocusedPanePosition);
   }
 
   setPanePagePointers({

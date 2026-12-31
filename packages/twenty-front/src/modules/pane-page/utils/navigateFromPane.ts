@@ -5,6 +5,7 @@ import { type AppNavigator } from '@/app/contexts/AppNavigatorContext';
 import { getPaneNavigationDestination } from '@/app/routing/split-view/utils/getPaneNavigationDestination';
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 import { type AppNavigatorOptions } from '@/app/types/AppNavigatorOptions';
+import { pendingFocusedPanePositionState } from '@/pane-page/states/pendingFocusedPanePositionState';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { getPaneCurrentLocation } from '@/pane-page/utils/getPaneCurrentLocation';
 import { getPaneNavigationOptions } from '@/pane-page/utils/getPaneNavigationOptions';
@@ -41,6 +42,13 @@ export const navigateFromPane = ({
     sourcePanePosition: panePosition,
     shouldStayInPane,
   });
+
+  if (destination.destinationPanePosition !== panePosition) {
+    store.set(
+      pendingFocusedPanePositionState.atom,
+      destination.destinationPanePosition,
+    );
+  }
 
   navigate(
     destination.to,

@@ -1,22 +1,56 @@
+import { useStore } from 'jotai';
 import { useContext, useEffect } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { useFocusedRecordBoardCard } from '@/object-record/record-board/hooks/useFocusedRecordBoardCard';
+import { activeRecordBoardCardIndexesComponentState } from '@/object-record/record-board/states/activeRecordBoardCardIndexesComponentState';
+import { focusedRecordBoardCardIndexesComponentState } from '@/object-record/record-board/states/focusedRecordBoardCardIndexesComponentState';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
+import { recordIndexFocusToRestoreComponentState } from '@/object-record/record-index/states/recordIndexFocusToRestoreComponentState';
 import { useFocusedRecordListRow } from '@/object-record/record-list/hooks/useFocusedRecordListRow';
+import { focusedRecordListRowRecordIdComponentState } from '@/object-record/record-list/states/focusedRecordListRowRecordIdComponentState';
 import { useFocusedRecordTableRow } from '@/object-record/record-table/hooks/useFocusedRecordTableRow';
 import { useUnfocusRecordTableCell } from '@/object-record/record-table/record-table-cell/hooks/useUnfocusRecordTableCell';
+import { activeRecordTableRowIndexComponentState } from '@/object-record/record-table/states/activeRecordTableRowIndexComponentState';
+import { focusedRecordTableRowIndexComponentState } from '@/object-record/record-table/states/focusedRecordTableRowIndexComponentState';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
+import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 export const RecordIndexPaneBlurCleanupEffect = () => {
   const { recordIndexId } = useRecordIndexContextOrThrow();
 
+  const store = useStore();
   const pane = useContext(PaneContext);
   const focusedPanePosition = useAtomStateValue(focusedPanePositionState);
   const isInUnfocusedPane =
     isDefined(pane) && pane.panePosition !== focusedPanePosition;
+
+  const recordIndexFocusToRestore = useAtomComponentStateCallbackState(
+    recordIndexFocusToRestoreComponentState,
+    recordIndexId,
+  );
+  const focusedRecordTableRowIndex = useAtomComponentStateCallbackState(
+    focusedRecordTableRowIndexComponentState,
+    recordIndexId,
+  );
+  const activeRecordTableRowIndex = useAtomComponentStateCallbackState(
+    activeRecordTableRowIndexComponentState,
+    recordIndexId,
+  );
+  const focusedRecordBoardCardIndexes = useAtomComponentStateCallbackState(
+    focusedRecordBoardCardIndexesComponentState,
+    recordIndexId,
+  );
+  const activeRecordBoardCardIndexes = useAtomComponentStateCallbackState(
+    activeRecordBoardCardIndexesComponentState,
+    recordIndexId,
+  );
+  const focusedRecordListRowRecordId = useAtomComponentStateCallbackState(
+    focusedRecordListRowRecordIdComponentState,
+    recordIndexId,
+  );
 
   const { unfocusRecordTableCell } = useUnfocusRecordTableCell(recordIndexId);
   const { unfocusRecordTableRow } = useFocusedRecordTableRow(recordIndexId);
@@ -28,12 +62,29 @@ export const RecordIndexPaneBlurCleanupEffect = () => {
       return;
     }
 
+    store.set(recordIndexFocusToRestore, {
+      tableRowIndex:
+        store.get(focusedRecordTableRowIndex) ??
+        store.get(activeRecordTableRowIndex),
+      boardCardIndexes:
+        store.get(focusedRecordBoardCardIndexes) ??
+        store.get(activeRecordBoardCardIndexes),
+      listRowRecordId: store.get(focusedRecordListRowRecordId),
+    });
+
     unfocusRecordTableCell();
     unfocusRecordTableRow();
     unfocusBoardCard();
     unfocusRecordListRow();
   }, [
     isInUnfocusedPane,
+    store,
+    recordIndexFocusToRestore,
+    focusedRecordTableRowIndex,
+    activeRecordTableRowIndex,
+    focusedRecordBoardCardIndexes,
+    activeRecordBoardCardIndexes,
+    focusedRecordListRowRecordId,
     unfocusRecordTableCell,
     unfocusRecordTableRow,
     unfocusBoardCard,

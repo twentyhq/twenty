@@ -101,7 +101,7 @@ export const useOpenRecordTableCell = (recordTableId: string) => {
       if ((isFirstColumnCell && !isEmpty) || isNavigating) {
         leaveTableFocus();
 
-        if (openRecordIn === OpenRecordIn.SIDE_PANEL) {
+        if (openRecordIn !== OpenRecordIn.RECORD_PAGE) {
           activateRecordTableRow(cellPosition.row);
           unfocusRecordTableRow();
         }
