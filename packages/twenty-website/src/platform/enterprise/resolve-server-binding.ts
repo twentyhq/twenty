@@ -97,13 +97,15 @@ export function resolveServerBinding({
   const nowIso = now.toISOString();
 
   if (instanceType === ENTERPRISE_INSTANCE_TYPE.DEVELOPMENT) {
-    const productionServerId =
-      stripeMetadata?.[STRIPE_METADATA_KEY.BOUND_SERVER_ID];
+    const productionServerId = normalizeServerId(
+      stripeMetadata?.[STRIPE_METADATA_KEY.BOUND_SERVER_ID],
+    );
     const productionLastSeenAt =
       stripeMetadata?.[STRIPE_METADATA_KEY.BOUND_SERVER_LAST_SEEN_AT];
 
     const hasActiveProductionBinding =
       !isEmpty(productionServerId) &&
+      productionServerId !== normalizedServerId &&
       !isStale(productionLastSeenAt, autoReleaseDays, now);
 
     if (!hasActiveProductionBinding) {
@@ -111,7 +113,7 @@ export function resolveServerBinding({
         outcome: SERVER_BINDING_OUTCOME.REJECTED,
         code: SERVER_BINDING_REJECTION_CODE.DEV_REQUIRES_ACTIVE_PRODUCTION,
         reason:
-          'A free development instance requires an active production instance on this Organization subscription.',
+          'A free development instance requires an active production instance on a separate server for this Organization subscription.',
       };
     }
 
