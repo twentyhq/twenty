@@ -16294,11 +16294,6 @@ msgstr "Applikasjonens produksjonsavhengigheter er for store til å installeres.
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "Applikasjonens forespurte tillatelser er endret. Gå gjennom dem på nytt før du godkjenner."
 
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "Applikasjonene som er installert i dette arbeidsområdet, samsvarer ikke med dem som er deklarert i koden. Hent den nyeste versjonen, installer de manglende applikasjonene, eller slett filene til dem du ikke lenger bruker."
-
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."

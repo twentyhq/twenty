@@ -16294,11 +16294,6 @@ msgstr "תלויות הפרודקשן של היישום גדולות מדי כד
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "ההרשאות שהיישום ביקש השתנו. יש לבדוק אותן שוב לפני האישור."
 
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "היישומים המותקנים בסביבת עבודה זו אינם תואמים לאלה שהוגדרו בקוד. משוך את הגרסה האחרונה, התקן את היישומים החסרים או מחק את הקבצים של אלה שאינך משתמש בהם עוד."
-
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."

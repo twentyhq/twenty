@@ -16294,11 +16294,6 @@ msgstr "Οι εξαρτήσεις παραγωγής της εφαρμογής �
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "Τα δικαιώματα που ζήτησε η εφαρμογή έχουν αλλάξει. Ελέγξτε τα ξανά πριν εγκρίνετε."
 
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "Οι εφαρμογές που είναι εγκατεστημένες σε αυτόν τον χώρο εργασίας δεν αντιστοιχούν σε εκείνες που δηλώνονται στον κώδικα. Ανακτήστε την πιο πρόσφατη έκδοση, εγκαταστήστε τις εφαρμογές που λείπουν ή διαγράψτε τα αρχεία εκείνων που δεν χρησιμοποιείτε πλέον."
-
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."

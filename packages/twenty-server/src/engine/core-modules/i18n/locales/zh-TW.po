@@ -16294,11 +16294,6 @@ msgstr "此應用程式的生產環境相依套件體積過大，無法安裝。
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "應用程式請求的權限已變更。請在核准前再次檢閱。"
 
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "此工作區中安裝的應用程式與程式碼中宣告的應用程式不一致。請拉取最新版本、安裝缺少的應用程式，或刪除不再使用的應用程式檔案。"
-
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."

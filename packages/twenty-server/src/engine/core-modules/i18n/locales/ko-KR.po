@@ -16294,11 +16294,6 @@ msgstr "애플리케이션의 프로덕션 의존성 크기가 너무 커서 설
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "애플리케이션이 요청한 권한이 변경되었습니다. 승인하기 전에 다시 검토하세요."
 
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "이 워크스페이스에 설치된 애플리케이션이 코드에 선언된 애플리케이션과 일치하지 않습니다. 최신 버전을 가져와 누락된 애플리케이션을 설치하거나 더 이상 사용하지 않는 애플리케이션의 파일을 삭제하세요."
-
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."

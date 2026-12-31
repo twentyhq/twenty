@@ -16294,11 +16294,6 @@ msgstr "Dependensi produksi aplikasi terlalu besar untuk diinstal. Pindahkan pak
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "Izin yang diminta aplikasi telah berubah. Tinjau kembali sebelum menyetujui."
 
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "Aplikasi yang diinstal di ruang kerja ini tidak sesuai dengan aplikasi yang dideklarasikan dalam kode. Tarik versi terbaru, instal aplikasi yang hilang, atau hapus file aplikasi yang tidak lagi Anda gunakan."
-
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."

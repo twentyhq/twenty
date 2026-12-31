@@ -16294,11 +16294,6 @@ msgstr "تبعيات الإنتاج الخاصة بالتطبيق كبيرة ج�
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "تغيّرت الأذونات التي طلبها التطبيق. راجعها مرة أخرى قبل الموافقة."
 
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "لا تتطابق التطبيقات المثبّتة في مساحة العمل هذه مع التطبيقات المعلنة في الكود. اسحب أحدث إصدار، وثبّت التطبيقات المفقودة، أو احذف ملفات التطبيقات التي لم تعد تستخدمها."
-
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."

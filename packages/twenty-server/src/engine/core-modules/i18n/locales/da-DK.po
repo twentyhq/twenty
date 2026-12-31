@@ -16294,11 +16294,6 @@ msgstr "Applikationens produktionsafhængigheder er for store til at kunne insta
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "Applikationens anmodede tilladelser er ændret. Gennemgå dem igen, før du godkender."
 
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "De applikationer, der er installeret i dette arbejdsområde, matcher ikke dem, der er angivet i koden. Hent den nyeste version, installer de manglende applikationer, eller slet filerne for dem, du ikke længere bruger."
-
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."

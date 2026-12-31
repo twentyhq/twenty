@@ -16294,11 +16294,6 @@ msgstr "Հավելվածի production կախվածությունները չափ�
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "Հավելվածի պահանջված թույլտվությունները փոխվել են։ Հաստատելուց առաջ կրկին ստուգեք դրանք։"
 
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "Այս աշխատանքային տարածքում տեղադրված հավելվածները չեն համապատասխանում կոդում հայտարարվածներին։ Ներբեռնեք վերջին տարբերակը, տեղադրեք բացակայող հավելվածները կամ ջնջեք այն հավելվածների ֆայլերը, որոնք այլևս չեք օգտագործում։"
-
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."
