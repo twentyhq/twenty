@@ -5,8 +5,10 @@ import { isDefined } from 'twenty-shared/utils';
 import { useFocusedRecordBoardCard } from '@/object-record/record-board/hooks/useFocusedRecordBoardCard';
 import { activeRecordBoardCardIndexesComponentState } from '@/object-record/record-board/states/activeRecordBoardCardIndexesComponentState';
 import { focusedRecordBoardCardIndexesComponentState } from '@/object-record/record-board/states/focusedRecordBoardCardIndexesComponentState';
+import { recordBoardRecordIdsByColumnComponentSelector } from '@/object-record/record-board/states/selectors/recordBoardRecordIdsByColumnComponentSelector';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { recordIndexFocusToRestoreComponentState } from '@/object-record/record-index/states/recordIndexFocusToRestoreComponentState';
+import { recordIndexAllRecordIdsComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexAllRecordIdsComponentSelector';
 import { useFocusedRecordListRow } from '@/object-record/record-list/hooks/useFocusedRecordListRow';
 import { focusedRecordListRowRecordIdComponentState } from '@/object-record/record-list/states/focusedRecordListRowRecordIdComponentState';
 import { useFocusedRecordTableRow } from '@/object-record/record-table/hooks/useFocusedRecordTableRow';
@@ -15,6 +17,7 @@ import { activeRecordTableRowIndexComponentState } from '@/object-record/record-
 import { focusedRecordTableRowIndexComponentState } from '@/object-record/record-table/states/focusedRecordTableRowIndexComponentState';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
+import { useAtomComponentSelectorCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorCallbackState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
@@ -51,6 +54,14 @@ export const RecordIndexPaneBlurCleanupEffect = () => {
     focusedRecordListRowRecordIdComponentState,
     recordIndexId,
   );
+  const recordIndexAllRecordIds = useAtomComponentSelectorCallbackState(
+    recordIndexAllRecordIdsComponentSelector,
+    recordIndexId,
+  );
+  const recordBoardRecordIdsByColumn = useAtomComponentSelectorCallbackState(
+    recordBoardRecordIdsByColumnComponentSelector,
+    recordIndexId,
+  );
 
   const { unfocusRecordTableCell } = useUnfocusRecordTableCell(recordIndexId);
   const { unfocusRecordTableRow } = useFocusedRecordTableRow(recordIndexId);
@@ -62,13 +73,22 @@ export const RecordIndexPaneBlurCleanupEffect = () => {
       return;
     }
 
+    const tableRowIndex =
+      store.get(focusedRecordTableRowIndex) ??
+      store.get(activeRecordTableRowIndex);
+    const boardCardIndexes =
+      store.get(focusedRecordBoardCardIndexes) ??
+      store.get(activeRecordBoardCardIndexes);
+
     store.set(recordIndexFocusToRestore, {
-      tableRowIndex:
-        store.get(focusedRecordTableRowIndex) ??
-        store.get(activeRecordTableRowIndex),
-      boardCardIndexes:
-        store.get(focusedRecordBoardCardIndexes) ??
-        store.get(activeRecordBoardCardIndexes),
+      tableRowRecordId: isDefined(tableRowIndex)
+        ? (store.get(recordIndexAllRecordIds)[tableRowIndex] ?? null)
+        : null,
+      boardCardRecordId: isDefined(boardCardIndexes)
+        ? (store.get(recordBoardRecordIdsByColumn)[
+            boardCardIndexes.columnIndex
+          ]?.[boardCardIndexes.rowIndex] ?? null)
+        : null,
       listRowRecordId: store.get(focusedRecordListRowRecordId),
     });
 
@@ -85,6 +105,8 @@ export const RecordIndexPaneBlurCleanupEffect = () => {
     focusedRecordBoardCardIndexes,
     activeRecordBoardCardIndexes,
     focusedRecordListRowRecordId,
+    recordIndexAllRecordIds,
+    recordBoardRecordIdsByColumn,
     unfocusRecordTableCell,
     unfocusRecordTableRow,
     unfocusBoardCard,
