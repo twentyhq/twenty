@@ -50,6 +50,7 @@ export type Agent = {
   callerPermissions: AgentCallerPermissions;
   createdAt: Scalars['DateTime']['output'];
   description?: Maybe<Scalars['String']['output']>;
+  humanReview?: Maybe<Scalars['JSON']['output']>;
   icon?: Maybe<Scalars['String']['output']>;
   id: Scalars['UUID']['output'];
   isActive: Scalars['Boolean']['output'];
@@ -283,6 +284,10 @@ export type AgentRun = {
   threadId?: Maybe<Scalars['UUID']['output']>;
   threadTitle?: Maybe<Scalars['String']['output']>;
   toolNames: Array<Scalars['String']['output']>;
+  /** Inbox channel whose members must answer before a waiting run continues */
+  waitingForInboxChannelId?: Maybe<Scalars['UUID']['output']>;
+  /** Member who must answer before a waiting run continues */
+  waitingForWorkspaceMemberId?: Maybe<Scalars['UUID']['output']>;
 };
 
 export type AgentRunInsights = {
@@ -1969,6 +1974,7 @@ export type CreateAgentInput = {
   avatarFace?: InputMaybe<Scalars['String']['input']>;
   avatarShape?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
+  humanReview?: InputMaybe<Scalars['JSON']['input']>;
   icon?: InputMaybe<Scalars['String']['input']>;
   isPrivate?: InputMaybe<Scalars['Boolean']['input']>;
   label: Scalars['String']['input'];
@@ -8759,6 +8765,7 @@ export type UpdateAgentInput = {
   avatarFace?: InputMaybe<Scalars['String']['input']>;
   avatarShape?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
+  humanReview?: InputMaybe<Scalars['JSON']['input']>;
   icon?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['UUID']['input'];
   isActive?: InputMaybe<Scalars['Boolean']['input']>;

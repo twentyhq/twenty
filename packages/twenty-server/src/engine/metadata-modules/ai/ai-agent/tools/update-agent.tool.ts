@@ -1,4 +1,4 @@
-import { ToolCategory } from 'twenty-shared/ai';
+import { agentHumanReviewSchema, ToolCategory } from 'twenty-shared/ai';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
@@ -27,6 +27,12 @@ const updateAgentInputSchema = z.strictObject({
     .nullable()
     .optional()
     .describe('New role of the agent, or null to remove its role'),
+  humanReview: agentHumanReviewSchema
+    .nullable()
+    .optional()
+    .describe(
+      'New reviewer the agent asks in the inbox, with optional instructions on when to ask, or null so it never asks',
+    ),
 });
 
 @DefineTool({
