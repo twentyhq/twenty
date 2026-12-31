@@ -17242,6 +17242,12 @@ msgstr "iCal UID"
 msgid "Icon"
 msgstr "Ikon"
 
+#. js-lingui-id: nddU4i
+#: src/modules/settings/data-model/constants/SettingsNonCompositeFieldTypeConfigs.ts
+msgctxt "Field type"
+msgid "Icon"
+msgstr ""
+
 #. js-lingui-id: DMpF70
 #: src/modules/inbox/components/NavigationDrawerInboxChannelActionsDropdown.tsx
 msgid "Icon and color"
