@@ -1,16 +1,18 @@
 import { Injectable } from '@nestjs/common';
 
+import { isNonEmptyString } from '@sniptt/guards';
 import { AllMetadataName } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
 import { FlatApplicationCacheMaps } from 'src/engine/core-modules/application/types/flat-application-cache-maps.type';
-import { ALL_MANY_TO_ONE_METADATA_RELATIONS } from 'src/engine/metadata-modules/flat-entity/constant/all-many-to-one-metadata-relations.constant';
 import {
   FlatEntityMapsException,
   FlatEntityMapsExceptionCode,
 } from 'src/engine/metadata-modules/flat-entity/exceptions/flat-entity-maps.exception';
 import { AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { AllFlatEntityOperationRecordByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-operation-record-by-metadata-name.type';
+import { SyncableFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-from.type';
+import { FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
 import { copyAllFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/copy-all-flat-entity-maps-or-throw.util';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
@@ -18,6 +20,7 @@ import { getMetadataRelatedMetadataNamesForValidation } from 'src/engine/metadat
 import { getSubAllFlatEntityMapsByApplicationIdsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/get-sub-all-flat-entity-maps-by-application-ids-or-throw.util';
 import { restrictFieldMetadataOptionsToSliceOptionRowsThroughMutation } from 'src/engine/metadata-modules/flat-field-metadata-option/utils/restrict-field-metadata-options-to-slice-option-rows-through-mutation.util';
 import { MetadataSideEffectEngineService } from 'src/engine/metadata-modules/metadata-side-effect/services/metadata-side-effect-engine.service';
+import { getManyToOneRelations } from 'src/engine/metadata-modules/overrides/utils/get-many-to-one-relations.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
 import { WORKSPACE_MIGRATION_ADDITIONAL_CACHE_DATA_MAPS_KEY } from 'src/engine/workspace-manager/workspace-migration/constant/workspace-migration-additional-cache-data-maps-key.constant';
@@ -300,6 +303,11 @@ export class WorkspaceMigrationFlatEntityMapsService {
       applicationIds.add(triggerSettingsApplicationId);
     }
 
+    const metadataNameByReferencedFlatEntity = new Map<
+      SyncableFlatEntity,
+      AllMetadataName
+    >();
+
     for (const metadataName of Object.keys(
       allFlatEntityOperationRecordByMetadataName,
     ) as AllMetadataName[]) {
@@ -312,8 +320,6 @@ export class WorkspaceMigrationFlatEntityMapsService {
 
       const { flatEntityToCreate, flatEntityToUpdate, flatEntityToDelete } =
         flatEntityOperations;
-
-      const relations = ALL_MANY_TO_ONE_METADATA_RELATIONS[metadataName];
 
       for (const flatEntity of [
         ...Object.values(flatEntityToCreate),
@@ -329,49 +335,71 @@ export class WorkspaceMigrationFlatEntityMapsService {
           applicationIds.add(entityApplicationId);
         }
 
-        for (const relation of Object.values(relations) as ({
-          foreignKey: string;
-          metadataName: AllMetadataName;
-          isNullable: boolean;
-          universalForeignKey: string;
-        } | null)[]) {
-          if (!isDefined(relation)) {
-            continue;
-          }
-
-          const { universalForeignKey, metadataName: targetMetadataName } =
-            relation;
-
-          const referencedUniversalIdentifier =
-            flatEntity[universalForeignKey as keyof typeof flatEntity];
-
-          if (!isDefined(referencedUniversalIdentifier)) {
-            continue;
-          }
-
-          const targetFlatEntityMaps =
-            allRelatedFlatEntityMaps[
-              getMetadataFlatEntityMapsKey(
-                targetMetadataName as AllMetadataName,
-              )
-            ];
-
-          if (!isDefined(targetFlatEntityMaps)) {
-            continue;
-          }
-
-          const referencedEntity =
-            targetFlatEntityMaps.byUniversalIdentifier[
-              referencedUniversalIdentifier
-            ];
-
-          if (isDefined(referencedEntity)) {
-            applicationIds.add(referencedEntity.applicationId);
-          }
+        for (const referenced of this.findReferencedFlatEntities({
+          metadataName,
+          flatEntity,
+          allRelatedFlatEntityMaps,
+        })) {
+          metadataNameByReferencedFlatEntity.set(
+            referenced.flatEntity,
+            referenced.metadataName,
+          );
         }
       }
     }
 
+    // A referenced entity can point at another application, like a view on its object
+    for (const [
+      flatEntity,
+      metadataName,
+    ] of metadataNameByReferencedFlatEntity) {
+      applicationIds.add(flatEntity.applicationId);
+
+      for (const referenced of this.findReferencedFlatEntities({
+        metadataName,
+        flatEntity,
+        allRelatedFlatEntityMaps,
+      })) {
+        applicationIds.add(referenced.flatEntity.applicationId);
+      }
+    }
+
     return [...applicationIds];
+  }
+
+  private findReferencedFlatEntities({
+    metadataName,
+    flatEntity,
+    allRelatedFlatEntityMaps,
+  }: {
+    metadataName: AllMetadataName;
+    flatEntity: object;
+    allRelatedFlatEntityMaps: Partial<AllFlatEntityMaps>;
+  }): { metadataName: AllMetadataName; flatEntity: SyncableFlatEntity }[] {
+    return getManyToOneRelations(metadataName).flatMap((relation) => {
+      const referencedUniversalIdentifier = (
+        flatEntity as Record<string, unknown>
+      )[relation.universalForeignKey];
+
+      if (!isNonEmptyString(referencedUniversalIdentifier)) {
+        return [];
+      }
+
+      const flatEntityMaps: FlatEntityMaps<SyncableFlatEntity> | undefined =
+        allRelatedFlatEntityMaps[
+          getMetadataFlatEntityMapsKey(relation.metadataName)
+        ];
+      const referencedFlatEntity =
+        flatEntityMaps?.byUniversalIdentifier[referencedUniversalIdentifier];
+
+      return isDefined(referencedFlatEntity)
+        ? [
+            {
+              metadataName: relation.metadataName,
+              flatEntity: referencedFlatEntity,
+            },
+          ]
+        : [];
+    });
   }
 }
