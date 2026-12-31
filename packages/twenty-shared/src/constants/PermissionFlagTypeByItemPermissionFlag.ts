@@ -31,7 +31,7 @@ export const PERMISSION_FLAG_TYPE_BY_ITEM_PERMISSION_FLAG = {
   [ItemPermissionFlag.VIEW_CREATE]: PermissionFlagType.VIEWS,
   [ItemPermissionFlag.VIEW_UPDATE]: PermissionFlagType.VIEWS,
   [ItemPermissionFlag.VIEW_DELETE]: PermissionFlagType.VIEWS,
-  [ItemPermissionFlag.PAGE_READ]: PermissionFlagType.LAYOUTS,
+  [ItemPermissionFlag.PAGE_READ]: null,
   [ItemPermissionFlag.PAGE_CREATE]: PermissionFlagType.LAYOUTS,
   [ItemPermissionFlag.PAGE_CREATE_PRIVATE]: PermissionFlagType.LAYOUTS,
   [ItemPermissionFlag.PAGE_UPDATE]: PermissionFlagType.LAYOUTS,

@@ -599,6 +599,13 @@ const STANDALONE_ITEM_PERMISSION_FLAGS: StandardPermissionFlag[] = [
     ...RELEVANT_FOR_EVERYONE,
   },
   {
+    key: ItemPermissionFlag.PAGE_READ,
+    label: ITEM_PERMISSION_FLAG_LABELS[ItemPermissionFlag.PAGE_READ],
+    description: null,
+    icon: 'IconLayoutDashboard',
+    ...RELEVANT_FOR_EVERYONE,
+  },
+  {
     key: ItemPermissionFlag.INBOX_CHANNEL_OPEN,
     label: ITEM_PERMISSION_FLAG_LABELS[ItemPermissionFlag.INBOX_CHANNEL_OPEN],
     description: null,
