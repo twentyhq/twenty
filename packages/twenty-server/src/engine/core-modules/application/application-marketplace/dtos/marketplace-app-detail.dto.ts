@@ -70,8 +70,15 @@ export class MarketplaceAppDetailDTO {
 
   @IsOptional()
   @IsString()
-  @Field({ nullable: true })
+  @Field({
+    nullable: true,
+    deprecationReason: 'Use categories instead',
+  })
   category?: string;
+
+  @IsString({ each: true })
+  @Field(() => [String])
+  categories: string[];
 
   @IsOptional()
   @IsString()

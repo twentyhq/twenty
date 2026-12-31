@@ -5,7 +5,7 @@ import { AI_PERMISSIONS_ALL_APPLICATIONS_ITEM_ID } from '@/ai/permissions/consta
 import { type AiPermissionsApplication } from '@/ai/permissions/types/AiPermissionsApplication';
 import { getAiPermissionsApplicationAccessText } from '@/ai/permissions/utils/getAiPermissionsApplicationAccessText';
 import { AppMenuItemIcon } from '@/applications/components/AppMenuItemIcon';
-import { CommandMenuItemSectionGroup } from '@/command-menu-item/display/components/CommandMenuItemSectionGroup';
+import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
 import { CommandMenuItemSwitch } from '@/command-menu/components/CommandMenuItemSwitch';
 import { SETTINGS_ROLE_FORM_DEFINITION } from '@/settings/roles/role/constants/SettingsRoleFormDefinition';
@@ -31,7 +31,7 @@ export const AiPermissionsApplicationsSection = ({
   const { t } = useLingui();
 
   return (
-    <CommandMenuItemSectionGroup heading={t`Apps`} Icon={IconApps}>
+    <SidePanelGroup heading={t`Apps`} Icon={IconApps}>
       {isAllApplicationsShown && (
         <SelectableListItem
           itemId={AI_PERMISSIONS_ALL_APPLICATIONS_ITEM_ID}
@@ -71,6 +71,6 @@ export const AiPermissionsApplicationsSection = ({
           />
         </SelectableListItem>
       ))}
-    </CommandMenuItemSectionGroup>
+    </SidePanelGroup>
   );
 };

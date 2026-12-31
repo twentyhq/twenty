@@ -1,4 +1,4 @@
-import { getWidgetViewReferences } from 'src/engine/metadata-modules/page-layout-access/utils/get-widget-view-references.util';
+import { getPageLayoutTabsReferences } from 'src/engine/metadata-modules/page-layout-access/utils/get-page-layout-tabs-references.util';
 import { CustomPermissionGuard } from 'src/engine/guards/custom-permission.guard';
 import { PageLayoutAccessService } from 'src/engine/metadata-modules/page-layout-access/services/page-layout-access.service';
 import {
@@ -209,16 +209,7 @@ export class PageLayoutResolver {
     await this.pageLayoutAccessService.assertCanUpdateOrThrow({
       workspaceId: workspace.id,
       pageLayoutIds: [id],
-      pageLayoutTabIds: input.tabs.flatMap(({ id: tabId, widgets }) => [
-        tabId,
-        ...widgets.map(({ pageLayoutTabId }) => pageLayoutTabId),
-      ]),
-      pageLayoutWidgetIds: input.tabs.flatMap(({ widgets }) =>
-        widgets.map(({ id: widgetId }) => widgetId),
-      ),
-      viewReferences: getWidgetViewReferences(
-        input.tabs.flatMap(({ widgets }) => widgets),
-      ),
+      ...getPageLayoutTabsReferences(input.tabs),
       nextType: input.type,
     });
 

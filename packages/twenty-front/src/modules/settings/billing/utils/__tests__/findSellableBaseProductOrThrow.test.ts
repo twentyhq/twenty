@@ -26,6 +26,14 @@ describe('findSellableBaseProductOrThrow', () => {
     ).toBe(current);
   });
 
+  it('finds a product on the FULL_SEAT key', () => {
+    const current = buildProduct('Pro', {
+      productKey: BillingProductKey.FULL_SEAT,
+    });
+
+    expect(findSellableBaseProductOrThrow([current])).toBe(current);
+  });
+
   it('skips a superseded base product', () => {
     const current = buildProduct('Pro');
 
