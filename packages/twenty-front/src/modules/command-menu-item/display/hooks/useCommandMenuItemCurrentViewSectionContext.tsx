@@ -2,14 +2,14 @@ import { isDefined } from 'twenty-shared/utils';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { useTheme } from 'twenty-ui/theme';
 
-import { type CommandMenuItemSectionContext } from '@/command-menu-item/types/CommandMenuItemSectionContext';
+import { type SidePanelGroupContext } from '@/side-panel/types/SidePanelGroupContext';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
 
 export const useCommandMenuItemCurrentViewSectionContext = ():
-  | CommandMenuItemSectionContext
+  | SidePanelGroupContext
   | undefined => {
   const theme = useTheme();
   const { getIcon } = useIcons();

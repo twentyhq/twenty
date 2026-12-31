@@ -9,6 +9,7 @@ export const canBeUnique = (field: Pick<FieldMetadataItem, 'type'>) => {
       FieldMetadataType.MORPH_RELATION,
       FieldMetadataType.RELATION,
       FieldMetadataType.FILES,
+      FieldMetadataType.ICON,
     ].includes(field.type) ||
     (isCompositeFieldType(field.type) &&
       SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS[field.type].subFields.every(

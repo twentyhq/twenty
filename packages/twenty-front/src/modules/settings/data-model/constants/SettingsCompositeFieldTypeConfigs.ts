@@ -12,6 +12,7 @@ import {
   type FieldPhonesValue,
   type FieldRichTextValue,
 } from '@/object-record/record-field/ui/types/FieldMetadata';
+import { SETTINGS_ICON_FIELD_TYPE_EXAMPLE_VALUES } from '@/settings/data-model/constants/SettingsIconFieldTypeExampleValues';
 import { type SettingsFieldTypeConfig } from '@/settings/data-model/constants/SettingsNonCompositeFieldTypeConfigs';
 import { type CompositeFieldType } from '@/settings/data-model/types/CompositeFieldType';
 import {
@@ -659,28 +660,6 @@ export const SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS = {
         isIncludedInUniqueConstraint: false,
       },
     ],
-    exampleValues: doNotTranslate([
-      {
-        iconName: 'IconRocket',
-        iconColor: 'blue',
-        emoji: null,
-        backgroundColor: 'blue',
-        files: null,
-      },
-      {
-        iconName: null,
-        iconColor: null,
-        emoji: '🌱',
-        backgroundColor: 'green',
-        files: null,
-      },
-      {
-        iconName: 'IconHeart',
-        iconColor: 'red',
-        emoji: null,
-        backgroundColor: null,
-        files: null,
-      },
-    ]),
+    exampleValues: SETTINGS_ICON_FIELD_TYPE_EXAMPLE_VALUES,
   } as const satisfies SettingsCompositeFieldTypeConfig<FieldAvatarValue>,
 } as const satisfies SettingsCompositeFieldTypeConfigArray;

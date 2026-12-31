@@ -49,7 +49,8 @@ import { isSellableCatalogPrice } from 'src/engine/core-modules/billing/utils/is
 import { isSendInvoiceSubscription } from 'src/engine/core-modules/billing/utils/is-send-invoice-subscription.util';
 import { isSubscriptionQuantityIncrease } from 'src/engine/core-modules/billing/utils/is-subscription-quantity-increase.util';
 import { findIncreasedApplicationPriceIds } from 'src/engine/core-modules/billing/utils/find-increased-application-price-ids.util';
-import { getBaseProductSubscriptionItemOrThrow } from 'src/engine/core-modules/billing/utils/get-base-product-subscription-item-or-throw.util';
+import { getSubscriptionPlanProductOrThrow } from 'src/engine/core-modules/billing/utils/get-subscription-plan-product-or-throw.util';
+import { isFullSeatProductKey } from 'src/engine/core-modules/billing/utils/is-full-seat-product-key.util';
 import { getBillingPlanConfig } from 'src/engine/core-modules/billing/utils/get-billing-plan-config.util';
 import { getPlanSwitchOrThrow } from 'src/engine/core-modules/billing/utils/get-plan-switch-or-throw.util';
 import { getCurrentResourceCreditSubscriptionItemOrThrow } from 'src/engine/core-modules/billing/utils/get-resource-credit-subscription-item-or-throw.util';
@@ -106,8 +107,7 @@ export class BillingSubscriptionUpdateService {
       });
 
     const currentPlanKey =
-      getBaseProductSubscriptionItemOrThrow(billingSubscription).billingProduct
-        ?.metadata.planKey;
+      getSubscriptionPlanProductOrThrow(billingSubscription).metadata.planKey;
 
     if (
       !isResourceCreditPriceForSubscription({
@@ -170,8 +170,7 @@ export class BillingSubscriptionUpdateService {
       );
 
     const currentPlan =
-      getBaseProductSubscriptionItemOrThrow(billingSubscription).billingProduct
-        ?.metadata.planKey;
+      getSubscriptionPlanProductOrThrow(billingSubscription).metadata.planKey;
 
     assertIsDefinedOrThrow(currentPlan);
 
@@ -219,8 +218,7 @@ export class BillingSubscriptionUpdateService {
       );
 
     const currentPlanKey =
-      getBaseProductSubscriptionItemOrThrow(billingSubscription).billingProduct
-        ?.metadata.planKey;
+      getSubscriptionPlanProductOrThrow(billingSubscription).metadata.planKey;
 
     assertIsDefinedOrThrow(currentPlanKey);
 
@@ -728,20 +726,18 @@ export class BillingSubscriptionUpdateService {
       relations: ['billingProduct'],
     });
 
-    const basePlanPrice = phaseItemPrices.find(
-      (price) =>
-        price.billingProduct?.metadata?.productKey ===
-        BillingProductKey.BASE_PRODUCT,
+    const fullSeatPrice = phaseItemPrices.find((price) =>
+      isFullSeatProductKey(price.billingProduct?.metadata?.productKey),
     );
 
-    assertIsDefinedOrThrow(basePlanPrice);
+    assertIsDefinedOrThrow(fullSeatPrice);
 
-    const basePlanPhaseItem = findOrThrow(
+    const fullSeatPhaseItem = findOrThrow(
       items,
-      (item) => normalizePriceRef(item.price) === basePlanPrice.stripePriceId,
+      (item) => normalizePriceRef(item.price) === fullSeatPrice.stripePriceId,
     );
 
-    assertIsDefinedOrThrow(basePlanPhaseItem.quantity);
+    assertIsDefinedOrThrow(fullSeatPhaseItem.quantity);
 
     const resourceCreditPrice = phaseItemPrices.find(
       (price) =>
@@ -752,8 +748,8 @@ export class BillingSubscriptionUpdateService {
     assertIsDefinedOrThrow(resourceCreditPrice);
 
     return {
-      baseProductPriceId: basePlanPrice.stripePriceId,
-      seats: basePlanPhaseItem.quantity,
+      baseProductPriceId: fullSeatPrice.stripePriceId,
+      seats: fullSeatPhaseItem.quantity,
       resourceCreditPriceId: resourceCreditPrice.stripePriceId,
       applicationItems: phaseItemPrices
         .filter(
@@ -890,8 +886,7 @@ export class BillingSubscriptionUpdateService {
     switch (update.type) {
       case SubscriptionUpdateType.PLAN: {
         const currentPlan =
-          getBaseProductSubscriptionItemOrThrow(subscription).billingProduct
-            ?.metadata.planKey;
+          getSubscriptionPlanProductOrThrow(subscription).metadata.planKey;
 
         const isDowngrade =
           isDefined(currentPlan) &&

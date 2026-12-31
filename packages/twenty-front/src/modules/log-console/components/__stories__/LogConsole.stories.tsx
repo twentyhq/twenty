@@ -5,6 +5,7 @@ import { type RequestParams, type Sink } from 'graphql-sse';
 import { http, HttpResponse } from 'msw';
 import { type ReactNode, useEffect } from 'react';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
+import { AppPath } from 'twenty-shared/types';
 
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
@@ -281,6 +282,27 @@ export const RecordDeletion: Story = {
 
     await canvas.findByRole('button', { name: 'Close details' });
     await canvas.findByText('Values before deletion');
+  },
+};
+
+export const OpenRecordInFullPage: StoryObj<PageDecoratorArgs> = {
+  args: { additionalRoutes: [AppPath.RecordShowPage] },
+  beforeEach: () => {
+    jotaiStore.set(logConsoleDisplayModeState.atom, 'open');
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByText('Lumen Health - Pilot', {}, { timeout: 5000 }),
+    );
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Open record' }),
+    );
+
+    expect(
+      await canvas.findByText(`Navigated to ${AppPath.RecordShowPage}`),
+    ).toBeVisible();
   },
 };
 

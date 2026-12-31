@@ -3,6 +3,8 @@ import { isDefined } from 'twenty-shared/utils';
 
 const BILLING_SUBSCRIPTION_TIMEOUT_MS = 5_000;
 
+const FULL_SEAT_PRODUCT_KEYS: string[] = ['FULL_SEAT', 'BASE_PRODUCT'];
+
 export type BillingSubscriptionSummary = {
   planKey: string | null;
   isTrialing: boolean;
@@ -36,17 +38,16 @@ export const getBillingSubscription =
       return null;
     }
 
-    const baseProductSubscriptionItem =
-      subscription.billingSubscriptionItems?.find(
-        ({ billingProduct }) =>
-          billingProduct.metadata.productKey === 'BASE_PRODUCT',
+    const fullSeatSubscriptionItem =
+      subscription.billingSubscriptionItems?.find(({ billingProduct }) =>
+        FULL_SEAT_PRODUCT_KEYS.includes(billingProduct.metadata.productKey),
       );
 
     return {
       planKey:
-        baseProductSubscriptionItem?.billingProduct.metadata.planKey ?? null,
+        fullSeatSubscriptionItem?.billingProduct.metadata.planKey ?? null,
       isTrialing: subscription.status === 'Trialing',
-      seats: baseProductSubscriptionItem?.quantity ?? 0,
+      seats: fullSeatSubscriptionItem?.quantity ?? 0,
       currentPeriodEnd: subscription.currentPeriodEnd ?? null,
     };
   };

@@ -26,6 +26,7 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 import { ItemPermissionFlag } from 'twenty-shared/constants';
 import {
   NavigationMenuItemType,
+  PageLayoutTabLayoutMode,
   PageLayoutType,
   WidgetType,
 } from 'twenty-shared/types';
@@ -37,10 +38,15 @@ import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev
 
 const PAGE_GQL_FIELDS = 'id isPrivate';
 
-const createPage = (
-  input: { name: string; type?: PageLayoutType; isPrivate?: boolean },
-  { token, expectToFail = false }: { token: string; expectToFail?: boolean },
-) =>
+const createPage = ({
+  input,
+  token,
+  expectToFail = false,
+}: {
+  input: { name: string; type?: PageLayoutType; isPrivate?: boolean };
+  token: string;
+  expectToFail?: boolean;
+}) =>
   createOnePageLayout({
     input: { type: PageLayoutType.STANDALONE_PAGE, ...input },
     gqlFields: PAGE_GQL_FIELDS,
@@ -84,10 +90,10 @@ describe('private pages (integration)', () => {
       expectToFail: false,
     });
 
-    const { data } = await createPage(
-      { name: 'Jony private page', isPrivate: true },
-      { token: APPLE_JONY_MEMBER_ACCESS_TOKEN },
-    );
+    const { data } = await createPage({
+      input: { name: 'Jony private page', isPrivate: true },
+      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    });
 
     pageId = data.createPageLayout.id;
 
@@ -105,12 +111,12 @@ describe('private pages (integration)', () => {
         type: WidgetType.IFRAME,
         pageLayoutTabId: tabId,
         position: {
-          layoutMode: 'GRID',
+          layoutMode: PageLayoutTabLayoutMode.GRID,
           row: 0,
           column: 0,
           rowSpan: 1,
           columnSpan: 1,
-        } as never,
+        },
         configuration: {
           configurationType: 'IFRAME',
           url: 'https://example.com',
@@ -243,10 +249,11 @@ describe('private pages (integration)', () => {
   });
 
   it('requires page.create to create a public page', async () => {
-    const { errors } = await createPage(
-      { name: 'Public page' },
-      { token: APPLE_JONY_MEMBER_ACCESS_TOKEN, expectToFail: true },
-    );
+    const { errors } = await createPage({
+      input: { name: 'Public page' },
+      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      expectToFail: true,
+    });
 
     expect(errors?.[0]?.extensions?.code).toBe(ErrorCode.FORBIDDEN);
   });
@@ -254,10 +261,11 @@ describe('private pages (integration)', () => {
   it.each([PageLayoutType.DASHBOARD, PageLayoutType.RECORD_PAGE])(
     'refuses a private %s',
     async (type) => {
-      const { errors } = await createPage(
-        { name: 'Private layout', type, isPrivate: true },
-        { token: APPLE_JANE_ADMIN_ACCESS_TOKEN, expectToFail: true },
-      );
+      const { errors } = await createPage({
+        input: { name: 'Private layout', type, isPrivate: true },
+        token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+        expectToFail: true,
+      });
 
       expect(errors?.[0]?.extensions?.code).toBe(
         ErrorCode.METADATA_VALIDATION_FAILED,
@@ -266,10 +274,11 @@ describe('private pages (integration)', () => {
   );
 
   it('refuses a private page created by an API key', async () => {
-    const { errors } = await createPage(
-      { name: 'API key private page', isPrivate: true },
-      { token: API_KEY_ACCESS_TOKEN, expectToFail: true },
-    );
+    const { errors } = await createPage({
+      input: { name: 'API key private page', isPrivate: true },
+      token: API_KEY_ACCESS_TOKEN,
+      expectToFail: true,
+    });
 
     expect(errors?.[0]?.extensions?.code).toBe(ErrorCode.FORBIDDEN);
   });
@@ -279,10 +288,10 @@ describe('private pages (integration)', () => {
     let navigationMenuItemId: string;
 
     beforeAll(async () => {
-      const { data } = await createPage(
-        { name: 'Jane page' },
-        { token: APPLE_JANE_ADMIN_ACCESS_TOKEN },
-      );
+      const { data } = await createPage({
+        input: { name: 'Jane page' },
+        token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+      });
 
       publicPageId = data.createPageLayout.id;
 

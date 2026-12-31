@@ -17,7 +17,7 @@ import {
   PermissionFlagType,
 } from 'twenty-shared/constants';
 import { PageLayoutType } from 'twenty-shared/types';
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { assertIsDefinedOrThrow, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { ErrorCode } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
@@ -106,8 +106,19 @@ describe('Page layout permissions', () => {
     tabIdByType.set(type, tabData.createPageLayoutTab.id);
   };
 
+  const getIdOrThrow = (
+    idByType: Map<PageLayoutType, string>,
+    type: PageLayoutType,
+  ): string => {
+    const id = idByType.get(type);
+
+    assertIsDefinedOrThrow(id);
+
+    return id;
+  };
+
   const getPageLayoutId = (type: PageLayoutType) =>
-    pageLayoutIdByType.get(type) as string;
+    getIdOrThrow(pageLayoutIdByType, type);
 
   beforeAll(async () => {
     memberRoleId = (await findOneRoleByLabel({ label: 'Member' })).id;
@@ -204,7 +215,7 @@ describe('Page layout permissions', () => {
             objectMetadataId: null,
             tabs: [
               {
-                id: tabIdByType.get(type) as string,
+                id: getIdOrThrow(tabIdByType, type),
                 title: `Tab ${type}`,
                 position: 0,
                 widgets: [],

@@ -1182,7 +1182,7 @@ export interface BillingProduct {
 
 
 /** The different billing products available */
-export type BillingProductKey = 'APPLICATION' | 'BASE_PRODUCT' | 'RESOURCE_CREDIT'
+export type BillingProductKey = 'APPLICATION' | 'BASE_PRODUCT' | 'FULL_SEAT' | 'RESOURCE_CREDIT'
 
 export interface BillingProductMetadata {
     isLegacy?: Scalars['String']
@@ -2438,6 +2438,8 @@ export interface LoginToken {
 
 export interface MarketplaceApp {
     author: Scalars['String']
+    categories: Scalars['String'][]
+    /** @deprecated Use categories instead */
     category: Scalars['String']
     connectUrl?: Scalars['String']
     description: Scalars['String']
@@ -2455,6 +2457,8 @@ export interface MarketplaceAppDetail {
     author?: Scalars['String']
     billingPrices: ApplicationBillingPrice[]
     billsCredits: Scalars['Boolean']
+    categories: Scalars['String'][]
+    /** @deprecated Use categories instead */
     category?: Scalars['String']
     connectUrl?: Scalars['String']
     content?: ApplicationContent
@@ -7943,6 +7947,8 @@ export interface MarkAppChannelThreadAsReadInput {messageChannelId: Scalars['UUI
 
 export interface MarketplaceAppGenqlSelection{
     author?: boolean | number
+    categories?: boolean | number
+    /** @deprecated Use categories instead */
     category?: boolean | number
     connectUrl?: boolean | number
     description?: boolean | number
@@ -7961,6 +7967,8 @@ export interface MarketplaceAppDetailGenqlSelection{
     author?: boolean | number
     billingPrices?: ApplicationBillingPriceGenqlSelection
     billsCredits?: boolean | number
+    categories?: boolean | number
+    /** @deprecated Use categories instead */
     category?: boolean | number
     connectUrl?: boolean | number
     content?: ApplicationContentGenqlSelection
@@ -14750,6 +14758,7 @@ export const enumBillingPlanKey = {
 export const enumBillingProductKey = {
    APPLICATION: 'APPLICATION' as const,
    BASE_PRODUCT: 'BASE_PRODUCT' as const,
+   FULL_SEAT: 'FULL_SEAT' as const,
    RESOURCE_CREDIT: 'RESOURCE_CREDIT' as const
 }
 
