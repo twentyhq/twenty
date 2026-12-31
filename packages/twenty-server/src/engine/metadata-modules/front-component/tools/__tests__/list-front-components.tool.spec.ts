@@ -34,6 +34,7 @@ describe('ListFrontComponentsTool', () => {
       },
     });
 
+    expect(filterReachable).toHaveBeenCalledTimes(1);
     expect(filterReachable).toHaveBeenCalledWith({
       items: frontComponents,
       authContext,
