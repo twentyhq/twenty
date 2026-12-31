@@ -11,9 +11,9 @@ import { type CacheStorageService } from 'src/engine/core-modules/cache-storage/
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { INBOX_THREAD_WATCHER_MAX_MEMBER_COUNT } from 'src/engine/metadata-modules/ai/ai-chat/constants/inbox-thread-watcher-max-member-count.constant';
 import { type InboxThreadWatcherRegistryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-watcher-registry.service';
-import { type InboxThreadTypingEvent } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-thread-typing-event.type';
 import { type SubscriptionService } from 'src/engine/subscriptions/subscription.service';
 import { type EventStreamPayload } from 'src/engine/subscriptions/types/event-stream-payload.type';
+import { type InboxThreadTypingEvent } from 'src/engine/subscriptions/types/inbox-thread-typing-event.type';
 import { eventStreamIdToChannelId } from 'src/engine/subscriptions/utils/get-channel-id-from-event-stream-id';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
