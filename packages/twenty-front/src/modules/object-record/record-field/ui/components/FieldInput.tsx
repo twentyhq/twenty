@@ -26,6 +26,7 @@ import { isFieldCurrency } from '@/object-record/record-field/ui/types/guards/is
 import { isFieldDate } from '@/object-record/record-field/ui/types/guards/isFieldDate';
 import { isFieldDateTime } from '@/object-record/record-field/ui/types/guards/isFieldDateTime';
 import { isFieldAvatar } from '@/object-record/record-field/ui/types/guards/isFieldAvatar';
+import { isFieldIcon } from '@/object-record/record-field/ui/types/guards/isFieldIcon';
 import { isFieldEmails } from '@/object-record/record-field/ui/types/guards/isFieldEmails';
 import { isFieldFiles } from '@/object-record/record-field/ui/types/guards/isFieldFiles';
 import { isFieldFullName } from '@/object-record/record-field/ui/types/guards/isFieldFullName';
@@ -98,7 +99,7 @@ export const FieldInput = () => {
         <ArrayFieldInput />
       ) : isFieldRichText(fieldDefinition) ? (
         <RichTextFieldInput />
-      ) : isFieldAvatar(fieldDefinition) ? (
+      ) : isFieldAvatar(fieldDefinition) || isFieldIcon(fieldDefinition) ? (
         <AvatarFieldInput />
       ) : (
         <></>

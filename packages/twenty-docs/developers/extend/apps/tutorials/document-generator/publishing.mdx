@@ -10,7 +10,7 @@ import { CardTitle } from "/snippets/card-title.mdx"
 ## Add marketplace metadata
 
 The [application config](/developers/extend/apps/config/application) carries the
-identity that shows up in the marketplace: author, category, logo, and support
+identity that shows up in the marketplace: author, categories, logo, and support
 links. Put a logo in `public/` and reference it with `logo`.
 
 ```ts filename="src/application-config.ts"
@@ -23,7 +23,7 @@ export default defineApplication({
     'Create reusable document templates and generate personalized documents from your CRM records.',
   logo: 'public/document-generator.svg',
   author: 'Twenty',
-  category: 'Productivity',
+  categories: ['Productivity'],
   websiteUrl: 'https://docs.twenty.com/developers/extend/apps',
   termsUrl: 'https://www.twenty.com/terms',
   emailSupport: 'contact@twenty.com',

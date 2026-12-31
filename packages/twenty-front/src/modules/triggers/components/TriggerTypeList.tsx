@@ -1,19 +1,17 @@
-import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
-import { AppMenuItem } from '@/applications/components/AppMenuItem';
-import { CommandMenuItemSectionGroup } from '@/command-menu-item/display/components/CommandMenuItemSectionGroup';
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMetadataItemCustom';
-import { TriggerTypeItem } from '@/triggers/components/TriggerTypeItem';
+import { TriggerTypePicker } from '@/triggers/components/TriggerTypePicker';
 import { useAppEvents } from '@/triggers/hooks/useAppEvents';
 import { useOpenTriggerSidePanelPage } from '@/triggers/hooks/useOpenTriggerSidePanelPage';
 import { usePersistTrigger } from '@/triggers/hooks/usePersistTrigger';
 import { useTriggersOfTarget } from '@/triggers/hooks/useTriggersOfTarget';
 import { type Trigger } from '@/triggers/types/Trigger';
 import { type TriggerTargetId } from '@/triggers/types/TriggerTargetId';
+import { type TriggerTypeOption } from '@/triggers/types/TriggerTypeOption';
 import { buildDefaultAppEventTriggerSettings } from '@/triggers/utils/buildDefaultAppEventTriggerSettings';
 import { buildDefaultCronTriggerSettings } from '@/triggers/utils/buildDefaultCronTriggerSettings';
 import { buildDefaultRecordEventTriggerSettings } from '@/triggers/utils/buildDefaultRecordEventTriggerSettings';
@@ -22,7 +20,7 @@ import { convertScheduleToCronExpression } from '@/triggers/utils/convertSchedul
 import { getDefaultTriggerObjectMetadataId } from '@/triggers/utils/getDefaultTriggerObjectMetadataId';
 import { getDefaultTriggerSchedule } from '@/triggers/utils/getDefaultTriggerSchedule';
 import { getTriggerTargetDefinition } from '@/triggers/utils/getTriggerTargetDefinition';
-import { SidePanelStepListContainer } from '@/workflow/workflow-steps/components/SidePanelWorkflowSelectStepContainer';
+import { getTriggerTypeLabelAndIcon } from '@/triggers/utils/getTriggerTypeLabelAndIcon';
 import { DATABASE_TRIGGER_TYPES } from '@/workflow/workflow-trigger/constants/DatabaseTriggerTypes';
 import { TriggerType } from '~/generated-metadata/graphql';
 
@@ -31,13 +29,12 @@ type TriggerTypeListProps = {
 };
 
 export const TriggerTypeList = ({ targetId }: TriggerTypeListProps) => {
-  const { t } = useLingui();
   const { triggers } = useTriggersOfTarget(targetId);
   const { createTrigger, isPersistingTriggerList } = usePersistTrigger();
   const { openTriggerPage } = useOpenTriggerSidePanelPage();
   const { objectMetadataItems } = useFilteredObjectMetadataItems();
   const getIsMetadataItemCustom = useGetIsMetadataItemCustom();
-  const { selectableAppEvents, twentyStandardApplicationId } = useAppEvents();
+  const { selectableAppEvents } = useAppEvents();
   const [defaultRoutePath] = useState(() => `/${v4()}`);
 
   const {
@@ -53,9 +50,7 @@ export const TriggerTypeList = ({ targetId }: TriggerTypeListProps) => {
 
   // Triggers are only added to the workspace's own targets, which receive the events of its own application and Twenty's
   const workspaceAppEvents = selectableAppEvents.filter(
-    (appEvent) =>
-      getIsMetadataItemCustom(appEvent) ||
-      appEvent.applicationId === twentyStandardApplicationId,
+    (appEvent) => getIsMetadataItemCustom(appEvent) || appEvent.isSystemEvent,
   );
 
   const addTrigger = async (trigger: Pick<Trigger, 'type' | 'settings'>) => {
@@ -70,6 +65,19 @@ export const TriggerTypeList = ({ targetId }: TriggerTypeListProps) => {
     }
   };
 
+  const buildTriggerTypeOption = ({
+    id,
+    trigger,
+    unavailableReason,
+  }: Pick<TriggerTypeOption, 'id' | 'unavailableReason'> & {
+    trigger: Pick<Trigger, 'type' | 'settings'>;
+  }): TriggerTypeOption => ({
+    ...getTriggerTypeLabelAndIcon(trigger),
+    id,
+    unavailableReason,
+    onSelect: () => addTrigger(trigger),
+  });
+
   const buildRecordTrigger = (action: string | null) => ({
     type: TriggerType.DATABASE_EVENT,
     settings: buildDefaultRecordEventTriggerSettings({
@@ -78,73 +86,52 @@ export const TriggerTypeList = ({ targetId }: TriggerTypeListProps) => {
     }),
   });
 
-  const everyActionTrigger = buildRecordTrigger(null);
-  const cronTrigger = {
-    type: TriggerType.CRON,
-    settings: buildDefaultCronTriggerSettings(
-      convertScheduleToCronExpression(
-        getDefaultTriggerSchedule(defaultScheduleType),
-      ),
+  const recordTriggerOptions = [
+    ...DATABASE_TRIGGER_TYPES.map(({ event }) =>
+      buildTriggerTypeOption({ id: event, trigger: buildRecordTrigger(event) }),
     ),
-  };
-  const routeTrigger = {
-    type: TriggerType.ROUTE,
-    settings: buildDefaultRouteTriggerSettings(defaultRoutePath),
-  };
+    buildTriggerTypeOption({
+      id: 'every-action',
+      trigger: buildRecordTrigger(null),
+      unavailableReason: wildcardUnavailableReason,
+    }),
+  ];
+
+  const otherTriggerOptions = [
+    buildTriggerTypeOption({
+      id: TriggerType.CRON,
+      trigger: {
+        type: TriggerType.CRON,
+        settings: buildDefaultCronTriggerSettings(
+          convertScheduleToCronExpression(
+            getDefaultTriggerSchedule(defaultScheduleType),
+          ),
+        ),
+      },
+    }),
+    buildTriggerTypeOption({
+      id: TriggerType.ROUTE,
+      trigger: {
+        type: TriggerType.ROUTE,
+        settings: buildDefaultRouteTriggerSettings(defaultRoutePath),
+      },
+      unavailableReason: routeUnavailableReason,
+    }),
+  ];
 
   return (
-    <SidePanelStepListContainer>
-      {isDefined(defaultObjectMetadataId) && (
-        <CommandMenuItemSectionGroup heading={t`Data`}>
-          {DATABASE_TRIGGER_TYPES.map(({ event }) => {
-            const recordTrigger = buildRecordTrigger(event);
-
-            return (
-              <TriggerTypeItem
-                key={event}
-                trigger={recordTrigger}
-                onClick={() => addTrigger(recordTrigger)}
-              />
-            );
-          })}
-          <TriggerTypeItem
-            trigger={everyActionTrigger}
-            unavailableReason={wildcardUnavailableReason}
-            onClick={() => addTrigger(everyActionTrigger)}
-          />
-        </CommandMenuItemSectionGroup>
-      )}
-      <CommandMenuItemSectionGroup heading={t`Others`}>
-        <TriggerTypeItem
-          trigger={cronTrigger}
-          onClick={() => addTrigger(cronTrigger)}
-        />
-        <TriggerTypeItem
-          trigger={routeTrigger}
-          unavailableReason={routeUnavailableReason}
-          onClick={() => addTrigger(routeTrigger)}
-        />
-      </CommandMenuItemSectionGroup>
-      {isNonEmptyArray(workspaceAppEvents) && (
-        <CommandMenuItemSectionGroup heading={t`Events`}>
-          {workspaceAppEvents.map(
-            ({ universalIdentifier, applicationId, label }) => (
-              <AppMenuItem
-                key={universalIdentifier}
-                applicationId={applicationId}
-                text={label}
-                onClick={() =>
-                  addTrigger({
-                    type: TriggerType.APP_EVENT,
-                    settings:
-                      buildDefaultAppEventTriggerSettings(universalIdentifier),
-                  })
-                }
-              />
-            ),
-          )}
-        </CommandMenuItemSectionGroup>
-      )}
-    </SidePanelStepListContainer>
+    <TriggerTypePicker
+      recordTriggerOptions={
+        isDefined(defaultObjectMetadataId) ? recordTriggerOptions : []
+      }
+      otherTriggerOptions={otherTriggerOptions}
+      appEvents={workspaceAppEvents}
+      onAppEventSelect={({ universalIdentifier }) =>
+        addTrigger({
+          type: TriggerType.APP_EVENT,
+          settings: buildDefaultAppEventTriggerSettings(universalIdentifier),
+        })
+      }
+    />
   );
 };

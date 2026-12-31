@@ -24,7 +24,11 @@ export type ApplicationManifest = SyncableEntityOptions & {
   billing?: ApplicationBilling;
   serverVariables?: ServerVariables;
   author?: string;
-  category?: ApplicationCategory;
+  categories?: ApplicationCategory[];
+  /**
+   * @deprecated Use `categories` instead.
+   */
+  category?: string;
   /**
    * @deprecated Use `logo` instead.
    */

@@ -147,7 +147,7 @@ const MARKETPLACE_APP_DETAIL: FindMarketplaceAppDetailQuery['findMarketplaceAppD
     isListed: true,
     description: 'Records and transcribes every meeting.',
     author: 'Twenty',
-    category: 'Productivity',
+    categories: ['Calls & meetings'],
     logoUrl: null,
     websiteUrl: null,
     connectUrl: null,

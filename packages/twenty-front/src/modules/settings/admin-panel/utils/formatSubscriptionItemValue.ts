@@ -3,7 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type FormatNumberOptions } from '@/localization/utils/formatNumber';
 import { getCurrencyPrefix } from '@/localization/utils/getCurrencyPrefix';
-import { BillingProductKey } from '~/generated-metadata/graphql';
+import { isFullSeatProductKey } from '@/settings/billing/utils/isFullSeatProductKey';
 
 const EM_DASH = '—';
 
@@ -33,7 +33,7 @@ export const formatSubscriptionItemValue = ({
   if (isDefined(item.quantity)) {
     // Metered items carry a Stripe bookkeeping quantity that bills nothing, so only licensed base items are seats.
     parts.push(
-      item.productKey === BillingProductKey.BASE_PRODUCT
+      isFullSeatProductKey(item.productKey)
         ? `${formatNumber(item.quantity)} ${plural(item.quantity, {
             one: 'seat',
             other: 'seats',

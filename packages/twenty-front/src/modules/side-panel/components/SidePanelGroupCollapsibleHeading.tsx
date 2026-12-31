@@ -5,7 +5,7 @@ import { IconButton } from 'twenty-ui/components/input';
 import { ExpansionChevron } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
-import { CommandMenuItemSectionHeading } from '@/command-menu-item/display/components/CommandMenuItemSectionHeading';
+import { SidePanelGroupHeading } from '@/side-panel/components/SidePanelGroupHeading';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { isSelectedItemIdComponentFamilyState } from '@/ui/layout/selectable-list/states/isSelectedItemIdComponentFamilyState';
 import { useAtomComponentFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateValue';
@@ -26,7 +26,7 @@ const StyledToggle = styled.span`
   margin-left: auto;
 `;
 
-type CommandMenuItemCollapsibleSectionHeadingProps = {
+type SidePanelGroupCollapsibleHeadingProps = {
   headerItemId: string;
   heading: string;
   isOpen: boolean;
@@ -35,14 +35,14 @@ type CommandMenuItemCollapsibleSectionHeadingProps = {
   children: ReactNode;
 };
 
-export const CommandMenuItemCollapsibleSectionHeading = ({
+export const SidePanelGroupCollapsibleHeading = ({
   headerItemId,
   heading,
   isOpen,
   preview,
   onToggle,
   children,
-}: CommandMenuItemCollapsibleSectionHeadingProps) => {
+}: SidePanelGroupCollapsibleHeadingProps) => {
   const { t } = useLingui();
   const theme = useTheme();
 
@@ -55,7 +55,7 @@ export const CommandMenuItemCollapsibleSectionHeading = ({
 
   return (
     <SelectableListItem itemId={headerItemId} onEnter={onToggle}>
-      <CommandMenuItemSectionHeading isActive={isSelectedItemId}>
+      <SidePanelGroupHeading isActive={isSelectedItemId}>
         {children}
         {!isOpen && <StyledPreview>{preview}</StyledPreview>}
         <StyledToggle onMouseDown={(event) => event.preventDefault()}>
@@ -75,7 +75,7 @@ export const CommandMenuItemCollapsibleSectionHeading = ({
             />
           </IconButton>
         </StyledToggle>
-      </CommandMenuItemSectionHeading>
+      </SidePanelGroupHeading>
     </SelectableListItem>
   );
 };

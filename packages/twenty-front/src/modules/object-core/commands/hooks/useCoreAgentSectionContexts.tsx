@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
-import { type CommandMenuItemSectionContext } from '@/command-menu-item/types/CommandMenuItemSectionContext';
+import { type SidePanelGroupContext } from '@/side-panel/types/SidePanelGroupContext';
 import { getSelectedRecordsCountLabel } from '@/command-menu-item/utils/getSelectedRecordsCountLabel';
 import { CoreAgentIcon } from '@/object-core/agents/components/CoreAgentIcon';
 import { useCurrentCoreAgent } from '@/object-core/agents/hooks/useCurrentCoreAgent';
@@ -15,17 +15,16 @@ export const useCoreAgentSectionContexts = () => {
   const currentCoreAgent = useCurrentCoreAgent();
   const selectedCoreAgentIds = useSelectedCoreAgentIds();
 
-  const coreAgentsObjectSectionContext:
-    | CommandMenuItemSectionContext
-    | undefined = isCoreAgentsIndexPage
-    ? {
-        icon: <CoreAgentIcon size={16} />,
-        label: t`Agents`,
-      }
-    : undefined;
+  const coreAgentsObjectSectionContext: SidePanelGroupContext | undefined =
+    isCoreAgentsIndexPage
+      ? {
+          icon: <CoreAgentIcon size={16} />,
+          label: t`Agents`,
+        }
+      : undefined;
 
   const getCoreAgentSelectionSectionContext = ():
-    | CommandMenuItemSectionContext
+    | SidePanelGroupContext
     | undefined => {
     if (isDefined(currentCoreAgent)) {
       return {
