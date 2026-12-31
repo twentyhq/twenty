@@ -239,7 +239,7 @@ export class AdminPanelServerAdminService {
   }): void {
     void this.eventLogEmitterService
       .createContext({ workspaceId: actorWorkspaceId, userId: actor.id })
-      .insertWorkspaceEvent('serverAdminAccessChanged', {
+      .emitWorkspaceEvent('serverAdminAccessChanged', {
         targetUserId: targetUser.id,
         canAccessFullAdminPanel: targetUser.canAccessFullAdminPanel,
         canImpersonate: targetUser.canImpersonate,

@@ -116,7 +116,7 @@ export class CustomDomainManagerService {
         workspaceId: workspace.id,
       });
 
-      void eventLogContext.insertWorkspaceEvent(
+      void eventLogContext.emitWorkspaceEvent(
         workspace.isCustomDomainEnabled
           ? 'customDomainActivated'
           : 'customDomainDeactivated',

@@ -479,7 +479,7 @@ export class SignInUpService {
         workspaceId: savedUser.currentWorkspace?.id,
         userId: savedUser.id,
       })
-      .insertWorkspaceEvent('userSignedUp', {});
+      .emitWorkspaceEvent('userSignedUp', {});
 
     void this.metricsService.incrementCounterForEvent({
       key: MetricsKeys.SignUpSuccess,
@@ -846,7 +846,7 @@ export class SignInUpService {
 
       void this.eventLogEmitterService
         .createContext({ workspaceId: workspace.id })
-        .insertWorkspaceEvent('workspaceCreated', {});
+        .emitWorkspaceEvent('workspaceCreated', {});
 
       if (this.billingService.isBillingEnabled()) {
         await this.billingService.ensureBillingCustomer({

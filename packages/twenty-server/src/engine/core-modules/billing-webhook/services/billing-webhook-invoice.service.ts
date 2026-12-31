@@ -276,7 +276,7 @@ export class BillingWebhookInvoiceService {
 
       void this.eventLogEmitterService
         .createContext({ workspaceId: billingCustomer.workspaceId })
-        .insertWorkspaceEvent('paymentReceived', {
+        .emitWorkspaceEvent('paymentReceived', {
           amountPaid: data.object.amount_paid,
         });
     }
@@ -293,7 +293,7 @@ export class BillingWebhookInvoiceService {
     if (isDefined(workspaceId)) {
       void this.eventLogEmitterService
         .createContext({ workspaceId })
-        .insertWorkspaceEvent('paymentReceived', {
+        .emitWorkspaceEvent('paymentReceived', {
           amountPaid: invoice.amount_paid,
         });
     }

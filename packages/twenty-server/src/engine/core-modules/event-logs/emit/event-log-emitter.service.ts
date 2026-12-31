@@ -79,7 +79,7 @@ export class EventLogEmitterService {
     const contextFields = computeEventContextFields(context);
 
     return {
-      insertWorkspaceEvent: <T extends TrackEventName>(
+      emitWorkspaceEvent: <T extends TrackEventName>(
         event: T,
         properties: TrackEventProperties<T>,
       ) =>

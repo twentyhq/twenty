@@ -1049,7 +1049,7 @@ export class LogicFunctionExecutorService {
       .createContext({
         workspaceId,
       })
-      .insertWorkspaceEvent('logicFunctionExecuted', {
+      .emitWorkspaceEvent('logicFunctionExecuted', {
         duration: result.duration,
         status: result.status,
         ...(result.error && {

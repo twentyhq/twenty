@@ -757,7 +757,7 @@ export class UserSessionService {
       userId: session.userId,
     });
 
-    void eventLogContext.insertWorkspaceEvent('authSession', {
+    void eventLogContext.emitWorkspaceEvent('authSession', {
       action,
       message: `sessionId=${session.id}; authProvider=${session.authProvider}`,
     });

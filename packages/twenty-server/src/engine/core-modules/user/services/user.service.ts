@@ -652,7 +652,7 @@ export class UserService {
     for (const { workspaceId } of userWorkspaces) {
       void this.eventLogEmitterService
         .createContext({ workspaceId, userId: user.id })
-        .insertWorkspaceEvent('userEmailChanged', {
+        .emitWorkspaceEvent('userEmailChanged', {
           previousEmail,
           newEmail: email,
         });
