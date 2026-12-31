@@ -404,7 +404,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     ),
     availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
     conditionalAvailabilityExpression:
-      'pageType != "SETTINGS_PAGE" and not isLayoutCustomizationModeEnabled and permissionFlags.NAVIGATION_UPDATE and permissionFlags.RECORD_LAYOUT_UPDATE',
+      'pageType != "SETTINGS_PAGE" and not isLayoutCustomizationModeEnabled and (permissionFlags.NAVIGATION_UPDATE or permissionFlags.RECORD_LAYOUT_UPDATE)',
     availabilityObjectMetadataUniversalIdentifier: null,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.EDIT_RECORD_PAGE_LAYOUT,

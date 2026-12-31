@@ -42,7 +42,7 @@ describe('buildEditLayoutCommandMenuItemUpdate', () => {
       ...LEGACY_COMMAND_MENU_ITEM,
       availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
       conditionalAvailabilityExpression:
-        'pageType != "SETTINGS_PAGE" and not isLayoutCustomizationModeEnabled and permissionFlags.NAVIGATION_UPDATE and permissionFlags.RECORD_LAYOUT_UPDATE',
+        'pageType != "SETTINGS_PAGE" and not isLayoutCustomizationModeEnabled and (permissionFlags.NAVIGATION_UPDATE or permissionFlags.RECORD_LAYOUT_UPDATE)',
       updatedAt: NOW,
     });
   });
