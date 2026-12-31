@@ -10255,11 +10255,6 @@ msgstr ""
 msgid "Manage your apps in settings."
 msgstr ""
 
-#. js-lingui-id: Ff72+G
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "Managing applications is required."
-msgstr ""
-
 #. js-lingui-id: paJTob
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -21774,6 +21769,11 @@ msgstr ""
 #. js-lingui-id: V6omJV
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Your records are in, organized around how you work."
+msgstr ""
+
+#. js-lingui-id: Ej8rkE
+#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+msgid "Your role cannot create components."
 msgstr ""
 
 #. js-lingui-id: vAscP2

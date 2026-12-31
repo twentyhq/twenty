@@ -10260,11 +10260,6 @@ msgstr "워크플로우 관리"
 msgid "Manage your apps in settings."
 msgstr "설정에서 앱을 관리하세요."
 
-#. js-lingui-id: Ff72+G
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "Managing applications is required."
-msgstr "애플리케이션 관리 권한이 필요합니다."
-
 #. js-lingui-id: paJTob
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -21780,6 +21775,11 @@ msgstr "구매한 크레딧을 추가할 수 없습니다. 지원팀에 문의�
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Your records are in, organized around how you work."
 msgstr "업무 방식에 맞게 정리된 레코드가 준비되었습니다."
+
+#. js-lingui-id: Ej8rkE
+#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+msgid "Your role cannot create components."
+msgstr ""
 
 #. js-lingui-id: vAscP2
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
