@@ -28,7 +28,6 @@ import { ApplicationManifestMigrationService } from 'src/engine/core-modules/app
 import { ApplicationUninstallService } from 'src/engine/core-modules/application/application-manifest/services/application-uninstall.service';
 import { enrichApplicationManifestSyncError } from 'src/engine/core-modules/application/application-manifest/utils/enrich-application-manifest-sync-error.util';
 import { ApplicationTranslationSyncService } from 'src/engine/core-modules/application/application-translation/application-translation-sync.service';
-import { addDependentFieldDeletionsOfOtherApplicationsToOperationRecord } from 'src/engine/core-modules/application/application-manifest/utils/add-dependent-field-deletions-of-other-applications-to-operation-record.util';
 import { getApplicationSubAllFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/get-application-sub-all-flat-entity-maps.util';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import {
@@ -537,8 +536,9 @@ export class ApplicationSyncService {
       },
     );
 
-    // Unlike manifest omission, uninstall also removes engine-owned and workspace-local metadata
-    const applicationDeletionRecordByMetadataName: AllFlatEntityOperationRecordByMetadataName =
+    // Unlike manifest omission, uninstall also removes engine-owned and workspace-local metadata, so expand the deletions
+    // to dependents owned by other applications
+    const allFlatEntityOperationRecordByMetadataName: AllFlatEntityOperationRecordByMetadataName =
       Object.fromEntries(
         Object.values(ALL_METADATA_NAME).map((metadataName) => [
           metadataName,
@@ -552,14 +552,6 @@ export class ApplicationSyncService {
           },
         ]),
       );
-
-    const allFlatEntityOperationRecordByMetadataName =
-      addDependentFieldDeletionsOfOtherApplicationsToOperationRecord({
-        allFlatEntityOperationRecordByMetadataName:
-          applicationDeletionRecordByMetadataName,
-        flatFieldMetadataMaps: fromAllFlatEntityMaps.flatFieldMetadataMaps,
-        flatIndexMaps: fromAllFlatEntityMaps.flatIndexMaps,
-      });
 
     await progressReporter.reportStepCompleted('COMPUTE_METADATA_TO_DELETE');
 

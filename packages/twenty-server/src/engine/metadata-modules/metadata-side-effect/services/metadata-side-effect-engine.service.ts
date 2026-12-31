@@ -22,6 +22,7 @@ import {
   type MetadataSideEffectWarning,
 } from 'src/engine/metadata-modules/metadata-side-effect/types/metadata-side-effect-result.type';
 import { type SystemSideEffectUniversalIdentifierCollision } from 'src/engine/metadata-modules/metadata-side-effect/types/system-side-effect-universal-identifier-collision.type';
+import { findDependentFieldAndIndexDeletions } from 'src/engine/metadata-modules/metadata-side-effect/utils/find-dependent-field-and-index-deletions.util';
 import { mapSystemSideEffectCollisionToFailure } from 'src/engine/metadata-modules/metadata-side-effect/utils/map-system-side-effect-collision-to-failure.util';
 import { EMPTY_ORCHESTRATOR_FAILURE_REPORT } from 'src/engine/workspace-manager/workspace-migration/constant/empty-orchestrator-failure-report.constant';
 import { pushToOrchestratorFailureReport } from 'src/engine/workspace-manager/workspace-migration/utils/merge-orchestrator-failure-reports.util';
@@ -66,11 +67,16 @@ export class MetadataSideEffectEngineService {
     triggerMetadataNames: AllMetadataName[],
   ): AllMetadataName[] {
     const relatedMetadataNames = new Set<AllMetadataName>();
+    // Deleting an object also triggers the handlers of its dependent fields
+    const allTriggerMetadataNames: AllMetadataName[] =
+      triggerMetadataNames.includes('objectMetadata')
+        ? [...triggerMetadataNames, 'fieldMetadata']
+        : triggerMetadataNames;
 
     for (const {
       metadataName,
     } of this.metadataSideEffectHandlerRegistryService.getRegisteredHandlerKeys()) {
-      if (!triggerMetadataNames.includes(metadataName)) {
+      if (!allTriggerMetadataNames.includes(metadataName)) {
         continue;
       }
 
@@ -106,8 +112,29 @@ export class MetadataSideEffectEngineService {
     const cascadeDeletionParentByUniversalIdentifier: Record<string, string> =
       {};
 
-    const triggerMatrix =
-      allFlatEntityOperationRecordByMetadataName as unknown as GenericAllFlatEntityOperationRecordByMetadataName;
+    for (const {
+      operations,
+      parentDeletionUniversalIdentifier,
+    } of findDependentFieldAndIndexDeletions({
+      allFlatEntityOperationRecordByMetadataName,
+      flatFieldMetadataMaps:
+        sideEffectRelatedFlatEntityMaps.flatFieldMetadataMaps,
+      flatIndexMaps: sideEffectRelatedFlatEntityMaps.flatIndexMaps,
+    })) {
+      this.mergeSideEffectsIntoMatrix({
+        expandedMatrix,
+        sideEffectOperations:
+          operations as unknown as GenericMetadataSideEffectOperationsByMetadataName,
+        systemSideEffectUniversalIdentifierCollisions,
+        parentDeletionUniversalIdentifier,
+        cascadeDeletionParentByUniversalIdentifier,
+      });
+    }
+
+    // Snapshot: entities added by the handlers below must not trigger handlers themselves
+    const triggerMatrix = this.cloneMatrix(
+      expandedMatrix as unknown as AllFlatEntityOperationRecordByMetadataName,
+    );
 
     for (const {
       operation,
