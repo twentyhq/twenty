@@ -110,6 +110,7 @@ export type {
 } from '@/sdk/define/common/types/loose-shared-types.type';
 
 export { defineIndex } from '@/sdk/define/indexes/define-index';
+export { getIndexFieldUniversalIdentifier } from 'twenty-shared/application';
 export type {
   IndexConfig,
   IndexFieldManifest,
@@ -246,6 +247,8 @@ export { defineViewField } from '@/sdk/define/view-fields/define-view-field';
 export { defineWorkflow } from '@/sdk/define/workflows/define-workflow';
 export type { WorkflowManifest } from '@/sdk/define/common/types/loose-shared-types.type';
 export {
+  getInitialViewFieldUniversalIdentifier,
+  getInitialViewUniversalIdentifier,
   getSystemPageLayoutTabUniversalIdentifier,
   getSystemRecordPageLayoutUniversalIdentifier,
   getSystemViewFieldUniversalIdentifier,

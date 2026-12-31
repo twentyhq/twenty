@@ -1,6 +1,6 @@
 import { computeDeterministicUuid } from '@/application/deterministic-identifier/compute-deterministic-uuid.util';
 
-export const getViewFieldUniversalIdentifier = ({
+export const getInitialViewFieldUniversalIdentifier = ({
   applicationUniversalIdentifier,
   viewUniversalIdentifier,
   fieldMetadataUniversalIdentifier,

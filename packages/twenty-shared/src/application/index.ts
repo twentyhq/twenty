@@ -147,6 +147,7 @@ export { SETTINGS_APPLICATION_CONNECTIONS_SECTION_ID } from './constants/Setting
 export { SETTINGS_GENERAL_TAB_ID } from './constants/SettingsGeneralTabId';
 export { SETTINGS_MENU_ITEM_SLUG_MAX_LENGTH } from './constants/SettingsMenuItemSlugMaxLength';
 export { SETTINGS_VARIABLES_TAB_ID } from './constants/SettingsVariablesTabId';
+export { SYSTEM_FIELD_NAMES } from './constants/SystemFieldNames';
 export { TRIGGER_DATABASE_EVENT_ACTIONS } from './constants/TriggerDatabaseEventActions';
 export { TRIGGER_TYPES } from './constants/TriggerTypes';
 export { TWENTY_PUBLIC_APP_UNIVERSAL_IDENTIFIERS } from './constants/TwentyPublicAppUniversalIdentifiers';
@@ -173,6 +174,8 @@ export { getFrontComponentUniversalIdentifier } from './deterministic-identifier
 export { getInboxChannelRoleUniversalIdentifier } from './deterministic-identifier/get-inbox-channel-role-universal-identifier.util';
 export { getIndexFieldUniversalIdentifier } from './deterministic-identifier/get-index-field-universal-identifier.util';
 export { getIndexUniversalIdentifier } from './deterministic-identifier/get-index-universal-identifier.util';
+export { getInitialViewFieldUniversalIdentifier } from './deterministic-identifier/get-initial-view-field-universal-identifier.util';
+export { getInitialViewUniversalIdentifier } from './deterministic-identifier/get-initial-view-universal-identifier.util';
 export { getLegacySettingsMenuItemUniversalIdentifier } from './deterministic-identifier/get-legacy-settings-menu-item-universal-identifier.util';
 export { getLogicFunctionTriggerUniversalIdentifier } from './deterministic-identifier/get-logic-function-trigger-universal-identifier.util';
 export { getLogicFunctionUniversalIdentifier } from './deterministic-identifier/get-logic-function-universal-identifier.util';
@@ -210,7 +213,6 @@ export {
   SYSTEM_VIEW_KEYS,
   getSystemViewUniversalIdentifier,
 } from './deterministic-identifier/get-system-view-universal-identifier.util';
-export { getViewFieldUniversalIdentifier } from './deterministic-identifier/get-view-field-universal-identifier.util';
 export { getViewFilterUniversalIdentifier } from './deterministic-identifier/get-view-filter-universal-identifier.util';
 export { getViewGroupUniversalIdentifier } from './deterministic-identifier/get-view-group-universal-identifier.util';
 export { getViewSortUniversalIdentifier } from './deterministic-identifier/get-view-sort-universal-identifier.util';
