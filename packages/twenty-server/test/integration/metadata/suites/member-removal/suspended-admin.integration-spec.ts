@@ -12,6 +12,7 @@ import { destroyOneView } from 'test/integration/metadata/suites/view/utils/dest
 import { findViewOwnership } from 'test/integration/metadata/suites/view/utils/find-view-ownership.util';
 import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
 import { PermissionFlagType } from 'twenty-shared/constants';
+import { isDefined } from 'twenty-shared/utils';
 
 import { PermissionsExceptionMessage } from 'src/engine/permissions/permissions.exception';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
@@ -63,6 +64,8 @@ const signUpMember = async () => {
 describe('Suspended admins', () => {
   let adminRoleId: string;
   let guestRoleId: string;
+  let extraAdminWorkspaceMemberId: string | undefined;
+  let privateViewId: string | undefined;
   let memberManager: Awaited<
     ReturnType<typeof arrangeMemberWithPermissionFlags>
   >;
@@ -90,6 +93,20 @@ describe('Suspended admins', () => {
     await reactivate(JANE);
     await reactivate(PHIL);
     await assignRoleToPhil({ roleId: guestRoleId });
+
+    if (isDefined(extraAdminWorkspaceMemberId)) {
+      await deleteUserFromWorkspace({
+        input: { workspaceMemberIdToDelete: extraAdminWorkspaceMemberId },
+        expectToFail: false,
+        token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+      });
+      extraAdminWorkspaceMemberId = undefined;
+    }
+
+    if (isDefined(privateViewId)) {
+      await destroyOneView({ viewId: privateViewId });
+      privateViewId = undefined;
+    }
   });
 
   it('refuses to demote or remove the last admin who is not suspended', async () => {
@@ -126,6 +143,9 @@ describe('Suspended admins', () => {
 
   it('hands private views of a removed member to an admin who is not suspended', async () => {
     const activeAdmin = await signUpMember();
+
+    extraAdminWorkspaceMemberId = activeAdmin.workspaceMemberId;
+
     const leavingMember = await signUpMember();
 
     await updateWorkspaceMemberRole({
@@ -135,7 +155,7 @@ describe('Suspended admins', () => {
       },
     });
 
-    const privateViewId = await createOneViewOnObject({
+    privateViewId = await createOneViewOnObject({
       objectNameSingular: 'company',
       input: { name: 'Leaving member private view', isPrivate: true },
       token: leavingMember.token,
@@ -154,13 +174,5 @@ describe('Suspended admins', () => {
       isPrivate: true,
       createdByUserWorkspaceId: activeAdmin.userWorkspaceId,
     });
-
-    await reactivate(JANE);
-    await deleteUserFromWorkspace({
-      input: { workspaceMemberIdToDelete: activeAdmin.workspaceMemberId },
-      expectToFail: false,
-      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
-    });
-    await destroyOneView({ viewId: privateViewId });
   });
 });
