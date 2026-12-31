@@ -10,7 +10,6 @@ import {
   ClickHouseLogLevel,
   createClient,
 } from '@clickhouse/client';
-
 import { isDefined } from 'twenty-shared/utils';
 
 import {
@@ -20,7 +19,6 @@ import {
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 
 export type ClickHouseInsertOptions = {
-  clientId?: string;
   asyncInsertBusyTimeoutMaxMs?: number;
 };
 
@@ -31,9 +29,6 @@ export type ClickHouseInsertResult =
 @Injectable()
 export class ClickHouseService implements OnModuleInit, OnModuleDestroy {
   private mainClient: ClickHouseClient | undefined;
-  private clients: Map<string, ClickHouseClient> = new Map();
-  private isClientInitializing: Map<string, boolean> = new Map();
-  private isDestroyed = false;
   private readonly logger = new Logger(ClickHouseService.name);
 
   constructor(private readonly twentyConfigService: TwentyConfigService) {
@@ -54,84 +49,6 @@ export class ClickHouseService implements OnModuleInit, OnModuleDestroy {
     return this.mainClient;
   }
 
-  public async connectToClient(
-    clientId: string,
-    url?: string,
-  ): Promise<ClickHouseClient | undefined> {
-    if (!this.twentyConfigService.get('CLICKHOUSE_URL')) {
-      return undefined;
-    }
-
-    while (this.isClientInitializing.get(clientId)) {
-      await new Promise((resolve) => setTimeout(resolve, 10));
-    }
-
-    if (this.isDestroyed) {
-      return undefined;
-    }
-
-    if (this.clients.has(clientId)) {
-      return this.clients.get(clientId);
-    }
-
-    this.isClientInitializing.set(clientId, true);
-
-    try {
-      const clientInstance = await this.createAndInitializeClient(url);
-
-      if (this.isDestroyed) {
-        await clientInstance.close();
-
-        return undefined;
-      }
-
-      this.clients.set(clientId, clientInstance);
-
-      return clientInstance;
-    } catch (err) {
-      this.logger.error(
-        `Error connecting to ClickHouse client ${clientId}`,
-        err,
-      );
-
-      return undefined;
-    } finally {
-      this.isClientInitializing.delete(clientId);
-    }
-  }
-
-  private async createAndInitializeClient(
-    url?: string,
-  ): Promise<ClickHouseClient> {
-    const client = createClient({
-      url: url ?? this.twentyConfigService.get('CLICKHOUSE_URL'),
-      compression: {
-        response: true,
-        request: true,
-      },
-      application: 'twenty',
-      log: { level: ClickHouseLogLevel.OFF },
-    });
-
-    await client.ping();
-
-    return client;
-  }
-
-  public async disconnectFromClient(clientId: string) {
-    if (!this.clients.has(clientId)) {
-      return;
-    }
-
-    const client = this.clients.get(clientId);
-
-    if (client) {
-      await client.close();
-    }
-
-    this.clients.delete(clientId);
-  }
-
   async onModuleInit() {
     if (this.mainClient) {
       try {
@@ -143,16 +60,11 @@ export class ClickHouseService implements OnModuleInit, OnModuleDestroy {
   }
 
   async onModuleDestroy() {
-    this.isDestroyed = true;
-
-    const clients = [this.mainClient, ...this.clients.values()].filter(
-      isDefined,
-    );
+    const client = this.mainClient;
 
     this.mainClient = undefined;
-    this.clients.clear();
 
-    await Promise.all(clients.map((client) => client.close()));
+    await client?.close();
   }
 
   // oxlint-disable-next-line typescript/no-explicit-any
@@ -162,20 +74,14 @@ export class ClickHouseService implements OnModuleInit, OnModuleDestroy {
     options: ClickHouseInsertOptions = {},
   ): Promise<ClickHouseInsertResult> {
     try {
-      const client = options.clientId
-        ? await this.connectToClient(options.clientId)
-        : this.mainClient;
-
-      if (!client) {
+      if (!isDefined(this.mainClient)) {
         return {
           success: false,
-          error: new Error(
-            `No ClickHouse client available${options.clientId ? ` for client ${options.clientId}` : ''}`,
-          ),
+          error: new Error('No ClickHouse client available'),
         };
       }
 
-      await this.insertInChunks(client, table, values, {
+      await this.insertInChunks(this.mainClient, table, values, {
         chunkSize: 1000,
         maxMemoryMB: 4,
         asyncInsertBusyTimeoutMaxMs: options.asyncInsertBusyTimeoutMaxMs,
@@ -199,18 +105,13 @@ export class ClickHouseService implements OnModuleInit, OnModuleDestroy {
     query: string,
     // oxlint-disable-next-line typescript/no-explicit-any
     params?: Record<string, any>,
-    clientId?: string,
   ): Promise<T[]> {
     try {
-      const client = clientId
-        ? await this.connectToClient(clientId)
-        : this.mainClient;
-
-      if (!client) {
+      if (!isDefined(this.mainClient)) {
         return [];
       }
 
-      const resultSet = await client.query({
+      const resultSet = await this.mainClient.query({
         query,
         format: 'JSONEachRow',
         query_params: params,
@@ -251,7 +152,7 @@ export class ClickHouseService implements OnModuleInit, OnModuleDestroy {
 
   public async createDatabase(databaseName: string): Promise<boolean> {
     try {
-      if (!this.mainClient) {
+      if (!isDefined(this.mainClient)) {
         return false;
       }
 
@@ -269,7 +170,7 @@ export class ClickHouseService implements OnModuleInit, OnModuleDestroy {
 
   public async dropDatabase(databaseName: string): Promise<boolean> {
     try {
-      if (!this.mainClient) {
+      if (!isDefined(this.mainClient)) {
         return false;
       }
 
@@ -289,18 +190,13 @@ export class ClickHouseService implements OnModuleInit, OnModuleDestroy {
     query: string,
     // oxlint-disable-next-line typescript/no-explicit-any
     params?: Record<string, any>,
-    clientId?: string,
   ): Promise<boolean> {
     try {
-      const client = clientId
-        ? await this.connectToClient(clientId)
-        : this.mainClient;
-
-      if (!client) {
+      if (!isDefined(this.mainClient)) {
         return false;
       }
 
-      await client.command({
+      await this.mainClient.command({
         query,
         query_params: params,
       });
