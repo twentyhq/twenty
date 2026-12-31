@@ -1,3 +1,6 @@
+import * as http from 'http';
+import { type AddressInfo } from 'net';
+
 import { Test } from '@nestjs/testing';
 
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
@@ -63,5 +66,88 @@ describe('SecureHttpClientService', () => {
       service.getHttpClient({ shouldRestrictToPublicHosts: true }).defaults
         .httpsAgent,
     ).toBeDefined();
+  });
+
+  describe('fetch functions', () => {
+    const receivedRequests: { contentType?: string; body: string }[] = [];
+    const server = http.createServer((request, response) => {
+      let body = '';
+
+      request.on('data', (chunk) => (body += chunk));
+      request.on('end', () => {
+        receivedRequests.push({
+          contentType: request.headers['content-type'],
+          body,
+        });
+        response.end();
+      });
+    });
+    let serverUrl: string;
+
+    beforeAll(async () => {
+      await new Promise<void>((resolve) =>
+        server.listen(0, '127.0.0.1', resolve),
+      );
+      serverUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
+    });
+
+    afterAll(async () => {
+      await new Promise((resolve) => server.close(resolve));
+    });
+
+    beforeEach(() => {
+      receivedRequests.length = 0;
+    });
+
+    const buildFetchFunctions = async (allowedInternalHosts: string[]) => {
+      const service = await buildService({
+        isSafeModeEnabled: true,
+        allowedInternalHosts,
+      });
+
+      return {
+        createFetchLike: service.createFetchLike({
+          context: {
+            workspaceId: 'workspace-id',
+            source: 'connection-provider',
+          },
+          timeoutMs: 5_000,
+        }),
+        createSsrfSafeFetch: service.createSsrfSafeFetch(),
+      };
+    };
+
+    it.each(['createFetchLike', 'createSsrfSafeFetch'] as const)(
+      '%s only sends a content type with a body',
+      async (functionName) => {
+        const fetchFunction = (await buildFetchFunctions(['127.0.0.1']))[
+          functionName
+        ];
+
+        await fetchFunction(serverUrl);
+        await fetchFunction(serverUrl, { method: 'POST' });
+        await fetchFunction(serverUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{"id":1}',
+        });
+
+        expect(receivedRequests).toEqual([
+          { contentType: undefined, body: '' },
+          { contentType: undefined, body: '' },
+          { contentType: 'application/json', body: '{"id":1}' },
+        ]);
+      },
+    );
+
+    it.each(['createFetchLike', 'createSsrfSafeFetch'] as const)(
+      '%s refuses an internal host that is not allowed',
+      async (functionName) => {
+        const fetchFunction = (await buildFetchFunctions([]))[functionName];
+
+        await expect(fetchFunction(serverUrl)).rejects.toThrow();
+        expect(receivedRequests).toEqual([]);
+      },
+    );
   });
 });

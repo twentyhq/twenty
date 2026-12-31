@@ -173,7 +173,7 @@ export class ConnectionProviderFlowRedirectService {
         pathname,
         searchParams,
         hash,
-        errorMessage: this.getTokenExchangeFailureMessage(error),
+        errorMessage: this.getProviderFailureMessage(error),
       }),
     );
   }
@@ -192,10 +192,12 @@ export class ConnectionProviderFlowRedirectService {
     );
   }
 
-  private getTokenExchangeFailureMessage(error: unknown): string | undefined {
+  // These messages carry the provider's raw response, which belongs in the logs only
+  private getProviderFailureMessage(error: unknown): string | undefined {
     if (
       !(error instanceof ConnectionProviderException) ||
-      error.code !== ConnectionProviderExceptionCode.TOKEN_EXCHANGE_FAILED
+      (error.code !== ConnectionProviderExceptionCode.TOKEN_EXCHANGE_FAILED &&
+        error.code !== ConnectionProviderExceptionCode.OAUTH_DISCOVERY_FAILED)
     ) {
       return undefined;
     }

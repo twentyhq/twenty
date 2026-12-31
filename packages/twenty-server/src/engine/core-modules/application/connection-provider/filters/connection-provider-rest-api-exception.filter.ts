@@ -42,6 +42,7 @@ const connectionProviderExceptionCodeToHttpStatus = (
     case ConnectionProviderExceptionCode.CLIENT_CREDENTIALS_NOT_CONFIGURED:
     case ConnectionProviderExceptionCode.TOKEN_EXCHANGE_FAILED:
     case ConnectionProviderExceptionCode.REFRESH_FAILED:
+    case ConnectionProviderExceptionCode.OAUTH_DISCOVERY_FAILED:
     case ConnectionProviderExceptionCode.ON_DISCONNECT_LOGIC_FUNCTION_FAILED:
     case ConnectionProviderExceptionCode.IDENTIFY_ACCOUNT_LOGIC_FUNCTION_FAILED:
     case ConnectionProviderExceptionCode.AUTHORIZE_LOGIC_FUNCTION_FAILED:
