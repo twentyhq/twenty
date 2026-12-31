@@ -42,16 +42,15 @@ export const sanitizeRawUpdateObjectInput = ({
         ...FLAT_OBJECT_METADATA_EDITABLE_PROPERTIES.custom,
       ]),
     ]);
-  const updatedEditableObjectProperties = isDefined(
-    sanitizedEditableObjectProperties.openRecordIn,
-  )
-    ? {
-        ...sanitizedEditableObjectProperties,
-        openRecordIn: replaceSidePanelOpenRecordInWithSplitView(
-          sanitizedEditableObjectProperties.openRecordIn,
-        ),
-      }
-    : sanitizedEditableObjectProperties;
+  const { openRecordIn } = sanitizedEditableObjectProperties;
+  const updatedEditableObjectProperties = {
+    ...sanitizedEditableObjectProperties,
+    ...(isDefined(openRecordIn)
+      ? {
+          openRecordIn: replaceSidePanelOpenRecordInWithSplitView(openRecordIn),
+        }
+      : {}),
+  };
   const translationEntries = rawUpdateObjectInput.update.translations ?? [];
   const invalidTranslationProperties = findInvalidTranslationOverrideProperties(
     translationEntries,
