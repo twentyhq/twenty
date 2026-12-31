@@ -2,7 +2,7 @@ import { createStore } from 'jotai';
 import { AppPath } from 'twenty-shared/types';
 
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
-import { pendingFocusedPanePositionState } from '@/pane-page/states/pendingFocusedPanePositionState';
+import { pendingSecondPaneFocusPathnameState } from '@/pane-page/states/pendingSecondPaneFocusPathnameState';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { createPaneContextValue } from '@/pane-page/utils/createPaneContextValue';
 
@@ -73,11 +73,13 @@ describe('createPaneContextValue', () => {
 
     pane.openInSamePane({ to: '/objects/people' });
 
-    expect(store.get(pendingFocusedPanePositionState.atom)).toBeNull();
+    expect(store.get(pendingSecondPaneFocusPathnameState.atom)).toBeNull();
 
     pane.openInSecondPane({ to: '/object/company/globex' });
 
-    expect(store.get(pendingFocusedPanePositionState.atom)).toBe('second');
+    expect(store.get(pendingSecondPaneFocusPathnameState.atom)).toBe(
+      '/objects/companies/split/object/company/globex',
+    );
   });
 
   it('replaces the page of its own pane and hands over the state', () => {

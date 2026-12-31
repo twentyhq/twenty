@@ -7,8 +7,8 @@ import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRout
 import { getInboxThreadSplitViewPath } from '@/inbox/utils/getInboxThreadSplitViewPath';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
-import { pendingFocusedPanePositionState } from '@/pane-page/states/pendingFocusedPanePositionState';
 import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
+import { setPendingSecondPaneFocus } from '@/pane-page/utils/setPendingSecondPaneFocus';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 
 export const useOpenInboxThreadInSplitView = () => {
@@ -41,7 +41,7 @@ export const useOpenInboxThreadInSplitView = () => {
       return true;
     }
 
-    store.set(pendingFocusedPanePositionState.atom, 'second');
+    setPendingSecondPaneFocus({ store, to: splitViewPath });
     navigate(splitViewPath, {
       surface: 'main',
       state: { isAiChatHandoffSkipped: true },

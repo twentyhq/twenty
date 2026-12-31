@@ -5,10 +5,10 @@ import { type AppNavigator } from '@/app/contexts/AppNavigatorContext';
 import { getPaneNavigationDestination } from '@/app/routing/split-view/utils/getPaneNavigationDestination';
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 import { type AppNavigatorOptions } from '@/app/types/AppNavigatorOptions';
-import { pendingFocusedPanePositionState } from '@/pane-page/states/pendingFocusedPanePositionState';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { getPaneCurrentLocation } from '@/pane-page/utils/getPaneCurrentLocation';
 import { getPaneNavigationOptions } from '@/pane-page/utils/getPaneNavigationOptions';
+import { setPendingSecondPaneFocus } from '@/pane-page/utils/setPendingSecondPaneFocus';
 
 export const navigateFromPane = ({
   store,
@@ -43,11 +43,11 @@ export const navigateFromPane = ({
     shouldStayInPane,
   });
 
-  if (destination.destinationPanePosition !== panePosition) {
-    store.set(
-      pendingFocusedPanePositionState.atom,
-      destination.destinationPanePosition,
-    );
+  if (
+    panePosition === 'first' &&
+    destination.destinationPanePosition === 'second'
+  ) {
+    setPendingSecondPaneFocus({ store, to: destination.to });
   }
 
   navigate(

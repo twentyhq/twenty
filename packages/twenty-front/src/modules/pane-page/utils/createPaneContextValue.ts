@@ -6,12 +6,12 @@ import { type AppNavigator } from '@/app/contexts/AppNavigatorContext';
 import { buildSplitViewPathFromPaneLocations } from '@/app/routing/split-view/utils/buildSplitViewPathFromPaneLocations';
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
-import { pendingFocusedPanePositionState } from '@/pane-page/states/pendingFocusedPanePositionState';
 import { type PaneContextValue } from '@/pane-page/types/PaneContextValue';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { getPaneCurrentLocation } from '@/pane-page/utils/getPaneCurrentLocation';
 import { getPaneLocation } from '@/pane-page/utils/getPaneLocation';
 import { getPaneNavigationOptions } from '@/pane-page/utils/getPaneNavigationOptions';
+import { setPendingSecondPaneFocus } from '@/pane-page/utils/setPendingSecondPaneFocus';
 import { navigateFromPane } from '@/pane-page/utils/navigateFromPane';
 
 export const createPaneContextValue = ({
@@ -59,7 +59,7 @@ export const createPaneContextValue = ({
         : null;
 
       if (isDefined(splitViewPath)) {
-        store.set(pendingFocusedPanePositionState.atom, 'second');
+        setPendingSecondPaneFocus({ store, to: splitViewPath });
       }
 
       parentAppNavigator.push(
