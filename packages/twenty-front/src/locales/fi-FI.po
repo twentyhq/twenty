@@ -8245,6 +8245,11 @@ msgstr "Komponentin esikatselu"
 msgid "Component preview with sample data"
 msgstr "Komponentin esikatselu esimerkkitiedoilla"
 
+#. js-lingui-id: RRa/CR
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
+msgid "Components"
+msgstr ""
+
 #. js-lingui-id: rYRNgS
 #: src/modules/activities/emails/hooks/useComposeEmailRelatedRecordAction.ts
 msgid "Compose email"

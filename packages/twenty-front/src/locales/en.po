@@ -8240,6 +8240,11 @@ msgstr "Component preview"
 msgid "Component preview with sample data"
 msgstr "Component preview with sample data"
 
+#. js-lingui-id: RRa/CR
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
+msgid "Components"
+msgstr "Components"
+
 #. js-lingui-id: rYRNgS
 #: src/modules/activities/emails/hooks/useComposeEmailRelatedRecordAction.ts
 msgid "Compose email"
