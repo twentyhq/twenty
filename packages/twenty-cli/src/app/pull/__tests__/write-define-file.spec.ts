@@ -830,6 +830,21 @@ describe('writeDefineFile', () => {
       ]);
     });
 
+    it('should escape the application import path', () => {
+      const { content: file } = writeDefineFile({
+        definer: 'defineView',
+        config: { universalIdentifier: viewUniversalIdentifier },
+        derivedUniversalIdentifiers: {
+          ...derivedUniversalIdentifiers,
+          applicationImportPath: "../team's-application.config",
+        },
+      });
+
+      expect(file).toContain(
+        "import application from '../team\\'s-application.config';",
+      );
+    });
+
     it('should leave every identifier as a literal without derived universal identifiers', () => {
       const { content: file, requiredSdkExports } = writeDefineFile({
         definer: 'defineView',

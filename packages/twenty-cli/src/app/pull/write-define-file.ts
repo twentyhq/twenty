@@ -1,6 +1,7 @@
 import { type DerivedUniversalIdentifierCall } from '@/app/pull/build-derived-universal-identifier-calls';
 import {
   type EnumSymbolResolver,
+  printString,
   printTypescriptValue,
   type StringValueResolver,
   typescriptCall,
@@ -363,7 +364,7 @@ export const writeDefineFile = ({
 
     if (value === derivedUniversalIdentifiers.applicationUniversalIdentifier) {
       localImportStatements.add(
-        `import ${APPLICATION_IMPORT_NAME} from '${derivedUniversalIdentifiers.applicationImportPath}';`,
+        `import ${APPLICATION_IMPORT_NAME} from ${printString(derivedUniversalIdentifiers.applicationImportPath)};`,
       );
 
       return typescriptExpression(
