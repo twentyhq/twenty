@@ -17,6 +17,7 @@ import { type PageLayoutWidgetViewReference } from 'src/engine/metadata-modules/
 import { type PageLayoutWriteAction } from 'src/engine/metadata-modules/page-layout-access/types/page-layout-write-action.type';
 import { getPageLayoutPermissionFlag } from 'src/engine/metadata-modules/page-layout-access/utils/get-page-layout-permission-flag.util';
 import { getWidgetViewReferences } from 'src/engine/metadata-modules/page-layout-access/utils/get-widget-view-references.util';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 import { ItemAccessService } from 'src/engine/permissions/metadata-permissions/services/item-access.service';
 import {
   PermissionsException,
@@ -43,6 +44,7 @@ export class PageLayoutAccessService {
     private readonly settingPermissionsService: SettingPermissionsService,
     private readonly recordPermissionsReadService: RecordPermissionsReadService,
     private readonly itemAccessService: ItemAccessService,
+    private readonly metadataVisibilityService: MetadataVisibilityService,
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
   ) {}
@@ -164,18 +166,34 @@ export class PageLayoutAccessService {
     workspaceId: string;
     authContext?: WorkspaceAuthContext;
   }): Promise<void> {
-    const { flatPageLayoutWidgetMaps } = await this.loadMaps(workspaceId);
+    const { flatPageLayoutWidgetMaps, flatViewMaps } =
+      await this.loadMaps(workspaceId);
     const widget = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: widgetId,
       flatEntityMaps: flatPageLayoutWidgetMaps,
     });
+    const viewReferences = isDefined(widget)
+      ? getWidgetViewReferences([{ configuration: widget.configuration }])
+      : [];
+    const isViewVisibleToCaller =
+      await this.metadataVisibilityService.buildIsVisibleToCaller({
+        workspaceId,
+        metadataName: 'view',
+        authContext,
+      });
 
     await this.assertCanUpdateOrThrow({
       workspaceId,
       pageLayoutWidgetIds: [widgetId],
-      viewReferences: isDefined(widget)
-        ? getWidgetViewReferences([{ configuration: widget.configuration }])
-        : [],
+      // The upsert reports a hidden view as not found, a refusal here would reveal that it exists
+      viewReferences: viewReferences.filter(({ viewId }) => {
+        const view = findFlatEntityByIdInFlatEntityMaps({
+          flatEntityId: viewId,
+          flatEntityMaps: flatViewMaps,
+        });
+
+        return isDefined(view) && isViewVisibleToCaller(view);
+      }),
       authContext,
     });
   }
