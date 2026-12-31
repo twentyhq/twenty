@@ -4,6 +4,8 @@ import { type InputJsonSchema } from 'twenty-shared/logic-function';
 
 type StandardEventMetadataDefinition = {
   universalIdentifier: string;
+  // Stored in ClickHouse rows, so it cannot change
+  logName: string;
   label: MessageDescriptor;
   description: MessageDescriptor;
   icon: string;
@@ -36,6 +38,7 @@ const RECORD_EVENT_SCHEMA = {
 export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   recordCreated: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-000000000001',
+    logName: 'Object Record Created',
     label: msg({ message: `Record created`, context: 'eventMetadata.label' }),
     description: msg({
       message: `A record was created on any object`,
@@ -46,6 +49,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   },
   recordUpdated: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-000000000002',
+    logName: 'Object Record Updated',
     label: msg({ message: `Record updated`, context: 'eventMetadata.label' }),
     description: msg({
       message: `A record was updated on any object`,
@@ -56,6 +60,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   },
   recordDeleted: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-000000000003',
+    logName: 'Object Record Deleted',
     label: msg({ message: `Record deleted`, context: 'eventMetadata.label' }),
     description: msg({
       message: `A record was moved to trash on any object`,
@@ -66,6 +71,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   },
   recordRestored: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-000000000004',
+    logName: 'Object Record Restored',
     label: msg({
       message: `Record restored`,
       context: 'eventMetadata.label',
@@ -79,6 +85,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   },
   recordDestroyed: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-000000000005',
+    logName: 'Object Record Destroyed',
     label: msg({
       message: `Record destroyed`,
       context: 'eventMetadata.label',
@@ -92,6 +99,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   },
   recordUpserted: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-000000000006',
+    logName: 'Object Record Upserted',
     label: msg({
       message: `Record created or updated`,
       context: 'eventMetadata.label',
@@ -105,6 +113,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   },
   authSession: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-000000000007',
+    logName: 'AuthSession',
     label: msg({
       message: `Sign-in and sessions`,
       context: 'eventMetadata.label',
@@ -130,6 +139,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   },
   impersonation: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-000000000008',
+    logName: 'Impersonation',
     label: msg({ message: `Impersonation`, context: 'eventMetadata.label' }),
     description: msg({
       message: `Someone requested, started or ended the impersonation of a member`,
@@ -168,6 +178,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   },
   serverAdminAccessChanged: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-000000000009',
+    logName: 'ServerAdminAccessChanged',
     label: msg({
       message: `Server administrator access updated`,
       context: 'eventMetadata.label',
@@ -194,6 +205,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   },
   applicationRegistrationVariableUpdated: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-00000000000a',
+    logName: 'ApplicationRegistrationVariableUpdated',
     label: msg({
       message: `App server variable updated`,
       context: 'eventMetadata.label',
@@ -234,6 +246,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   },
   userSignedUp: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-00000000000b',
+    logName: 'User Signup',
     label: msg({
       message: `Member signed up`,
       context: 'eventMetadata.label',
@@ -252,6 +265,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   },
   userEmailChanged: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-00000000000c',
+    logName: 'UserEmailChanged',
     label: msg({ message: `Email changed`, context: 'eventMetadata.label' }),
     description: msg({
       message: `A member confirmed a new email address`,
@@ -270,6 +284,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   },
   customDomainActivated: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-00000000000d',
+    logName: 'Custom Domain Activated',
     label: msg({
       message: `Custom domain activated`,
       context: 'eventMetadata.label',
@@ -283,6 +298,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   },
   customDomainDeactivated: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-00000000000e',
+    logName: 'Custom Domain Deactivated',
     label: msg({
       message: `Custom domain deactivated`,
       context: 'eventMetadata.label',
@@ -296,6 +312,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   },
   workspaceDataExportRequested: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-00000000000f',
+    logName: 'WorkspaceDataExportRequested',
     label: msg({
       message: `Data export requested`,
       context: 'eventMetadata.label',
@@ -316,6 +333,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   },
   paymentReceived: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-000000000010',
+    logName: 'Payment Received',
     label: msg({
       message: `Payment received`,
       context: 'eventMetadata.label',
@@ -339,6 +357,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   },
   webhookDelivered: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-000000000011',
+    logName: 'Webhook Response',
     label: msg({
       message: `Webhook delivered`,
       context: 'eventMetadata.label',

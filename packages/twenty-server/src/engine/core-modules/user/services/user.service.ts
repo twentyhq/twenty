@@ -23,7 +23,6 @@ import {
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
-import { USER_EMAIL_CHANGED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/user/user-email-changed';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
 import { VERIFICATION_EMAIL_SENDING_THROTTLE } from 'src/engine/core-modules/email-verification/constants/verification-email-sending-throttle.constant';
 import { EmailVerificationTrigger } from 'src/engine/core-modules/email-verification/email-verification.constants';
@@ -653,7 +652,7 @@ export class UserService {
     for (const { workspaceId } of userWorkspaces) {
       void this.eventLogEmitterService
         .createContext({ workspaceId, userId: user.id })
-        .insertWorkspaceEvent(USER_EMAIL_CHANGED_EVENT, {
+        .emitWorkspaceEvent('userEmailChanged', {
           previousEmail,
           newEmail: email,
         });

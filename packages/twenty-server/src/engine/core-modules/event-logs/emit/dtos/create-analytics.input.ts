@@ -3,7 +3,6 @@ import { ArgsType, Field, registerEnumType } from '@nestjs/graphql';
 import { IsEnum, IsObject, IsOptional, IsString } from 'class-validator';
 import GraphQLJSON from 'graphql-type-json';
 
-import { TrackEventName } from 'src/engine/core-modules/event-logs/emit/events.type';
 import { type PageviewProperties } from 'src/engine/core-modules/event-logs/emit/events/pageview/pageview';
 
 enum AnalyticsType {
@@ -26,25 +25,14 @@ export class CreateAnalyticsInputV2 {
   @IsString()
   name?: string;
 
+  // Ignored: only the server emits events. Kept so that a page view sent by an older frontend stays valid
   @Field(() => String, { nullable: true })
   @IsOptional()
   @IsString()
-  event?: TrackEventName;
+  event?: string;
 
   @Field(() => GraphQLJSON, { nullable: true })
   @IsOptional()
   @IsObject()
-  properties?: PageviewProperties | Record<string, unknown>;
-}
-
-export function isPageviewAnalyticsInput(
-  input: CreateAnalyticsInputV2,
-): input is CreateAnalyticsInputV2 & { name: string } {
-  return input.type === 'pageview' && !!input.name;
-}
-
-export function isTrackAnalyticsInput(
-  input: CreateAnalyticsInputV2,
-): input is CreateAnalyticsInputV2 & { event: TrackEventName } {
-  return input.type === 'track' && !!input.event;
+  properties?: Partial<PageviewProperties>;
 }

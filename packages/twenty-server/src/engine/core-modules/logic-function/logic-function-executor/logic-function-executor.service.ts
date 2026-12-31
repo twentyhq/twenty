@@ -40,7 +40,6 @@ import { FlatApplication } from 'src/engine/core-modules/application/types/flat-
 import { ApplicationTokenService } from 'src/engine/core-modules/auth/token/services/application-token.service';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
-import { LOGIC_FUNCTION_EXECUTED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/logic-function/logic-function-executed';
 import { EventLogLiveService } from 'src/engine/core-modules/event-logs/live/event-log-live.service';
 import { parseApplicationLogLines } from 'src/engine/core-modules/event-logs/producers/application-log/parse-application-log-lines';
 import { FileStorageDriverFactory } from 'src/engine/core-modules/file-storage/file-storage-driver.factory';
@@ -1050,7 +1049,7 @@ export class LogicFunctionExecutorService {
       .createContext({
         workspaceId,
       })
-      .insertWorkspaceEvent(LOGIC_FUNCTION_EXECUTED_EVENT, {
+      .emitWorkspaceEvent('logicFunctionExecuted', {
         duration: result.duration,
         status: result.status,
         ...(result.error && {

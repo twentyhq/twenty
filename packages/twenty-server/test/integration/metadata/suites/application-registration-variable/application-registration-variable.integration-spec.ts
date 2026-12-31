@@ -8,7 +8,6 @@ import { insertApplicationRegistrationVariable } from 'test/integration/metadata
 import { findWorkspaceEvents } from 'test/integration/utils/find-workspace-events.util';
 
 import { type TrackEventProperties } from 'src/engine/core-modules/event-logs/emit/events.type';
-import { APPLICATION_REGISTRATION_VARIABLE_UPDATED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/application-registration-variable/application-registration-variable-updated';
 
 const TEST_WORKSPACE_ID = '20202020-1c25-4d02-bf25-6aeccf7ea419';
 
@@ -122,10 +121,8 @@ describe('ApplicationRegistrationVariable (integration)', () => {
 
     it('should record who changed which key and how, without the value', async () => {
       const events = await findWorkspaceEvents<
-        TrackEventProperties<
-          typeof APPLICATION_REGISTRATION_VARIABLE_UPDATED_EVENT
-        >
-      >({ event: APPLICATION_REGISTRATION_VARIABLE_UPDATED_EVENT });
+        TrackEventProperties<'applicationRegistrationVariableUpdated'>
+      >({ event: 'ApplicationRegistrationVariableUpdated' });
 
       const variableEvents = events.filter(
         ({ properties }) => properties.variableId === secretVariableId,

@@ -3,9 +3,8 @@ import { useLocation } from 'react-router-dom';
 
 import {
   setSessionId,
-  useEventTracker,
-} from '@/analytics/hooks/useEventTracker';
-import { AnalyticsType } from '~/generated-metadata/graphql';
+  useTrackPageview,
+} from '@/analytics/hooks/useTrackPageview';
 import { getPageTitleFromPath } from '~/utils/title-utils';
 
 const PAGEVIEW_TRACKING_DELAY_IN_MS = 500;
@@ -21,12 +20,12 @@ const stripQueryAndHash = (url: string): string => {
 
 export const TrackPageViewEffect = () => {
   const location = useLocation();
-  const eventTracker = useEventTracker();
+  const trackPageview = useTrackPageview();
 
   useEffect(() => {
     const timeoutId = setTimeout(() => {
       setSessionId();
-      eventTracker(AnalyticsType['PAGEVIEW'], {
+      trackPageview({
         name: getPageTitleFromPath(location.pathname),
         properties: {
           pathname: location.pathname,
@@ -40,7 +39,7 @@ export const TrackPageViewEffect = () => {
     }, PAGEVIEW_TRACKING_DELAY_IN_MS);
 
     return () => clearTimeout(timeoutId);
-  }, [eventTracker, location.pathname]);
+  }, [trackPageview, location.pathname]);
 
   return null;
 };

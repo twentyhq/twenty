@@ -17,8 +17,6 @@ import { POSTGRESQL_ERROR_CODES } from 'src/engine/workspace-query-executor/cons
 import { USER_SIGNUP_EVENT_NAME } from 'src/engine/api/graphql/workspace-query-runner/constants/user-signup-event-name.constants';
 import { type QueryFailedErrorWithCode } from 'src/engine/api/graphql/workspace-query-runner/utils/workspace-query-runner-graphql-api-exception-handler.util';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
-import { USER_SIGNUP_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/user/user-signup';
-import { WORKSPACE_CREATED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/workspace/workspace-created';
 import {
   type AppTokenEntity,
   AppTokenType,
@@ -481,7 +479,7 @@ export class SignInUpService {
         workspaceId: savedUser.currentWorkspace?.id,
         userId: savedUser.id,
       })
-      .insertWorkspaceEvent(USER_SIGNUP_EVENT, {});
+      .emitWorkspaceEvent('userSignedUp', {});
 
     void this.metricsService.incrementCounterForEvent({
       key: MetricsKeys.SignUpSuccess,
@@ -848,7 +846,7 @@ export class SignInUpService {
 
       void this.eventLogEmitterService
         .createContext({ workspaceId: workspace.id })
-        .insertWorkspaceEvent(WORKSPACE_CREATED_EVENT, {});
+        .emitWorkspaceEvent('workspaceCreated', {});
 
       if (this.billingService.isBillingEnabled()) {
         await this.billingService.ensureBillingCustomer({
