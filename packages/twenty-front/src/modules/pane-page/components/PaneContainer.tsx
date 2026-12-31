@@ -1,10 +1,11 @@
 import { styled } from '@linaria/react';
 import { useStore } from 'jotai';
-import { type ReactNode, useCallback, useState } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import { type ReactNode, useContext, useState } from 'react';
+import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { PaneWidthEffect } from '@/pane-page/components/PaneWidthEffect';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { splitViewSlidingPaneState } from '@/pane-page/states/splitViewSlidingPaneState';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
@@ -86,10 +87,13 @@ export const PaneContainer = ({
   children,
 }: PaneContainerProps) => {
   const store = useStore();
+  const pane = useContext(PaneContext);
   const isSidePanelOpened = useAtomStateValue(isSidePanelOpenedState);
   const focusedPanePosition = useAtomStateValue(focusedPanePositionState);
   const splitViewSlidingPane = useAtomStateValue(splitViewSlidingPaneState);
   const [paneElement, setPaneElement] = useState<HTMLDivElement | null>(null);
+
+  assertIsDefinedOrThrow(pane);
 
   const pushedOutPanePosition = getPushedOutPanePosition({
     isSplitViewDisplayed,
@@ -101,11 +105,6 @@ export const PaneContainer = ({
   const isSliding = splitViewSlidingPane?.position === panePosition;
 
   const focusPane = () => setFocusedPanePosition({ store, panePosition });
-
-  const isPaneFocused = useCallback(
-    () => store.get(focusedPanePositionState.atom) === panePosition,
-    [store, panePosition],
-  );
 
   return (
     <StyledPane
@@ -121,7 +120,7 @@ export const PaneContainer = ({
       onFocusCapture={focusPane}
     >
       <PaneWidthEffect paneElement={paneElement} panePosition={panePosition} />
-      <IsHotkeyBoundaryActiveContext.Provider value={isPaneFocused}>
+      <IsHotkeyBoundaryActiveContext.Provider value={pane.isFocused}>
         {children}
       </IsHotkeyBoundaryActiveContext.Provider>
     </StyledPane>
