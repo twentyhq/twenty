@@ -92,6 +92,10 @@ const fetchConnectorDirectory = async (): Promise<
       : undefined;
   } while (isDefined(cursor));
 
+  if (!isNonEmptyArray(entries)) {
+    throw new Error('it returned no server');
+  }
+
   return entries;
 };
 
@@ -135,6 +139,12 @@ const main = async () => {
       );
       // Some vendors publish to the connector directory only
       const registryServer = registryResponse?.server ?? directoryEntry?.server;
+
+      if (!isDefined(registryServer) && isDefined(committedMcpServer)) {
+        warn(`${registryName} is listed nowhere, keeping committed entry`);
+
+        return committedMcpServer;
+      }
 
       if (!isDefined(registryServer)) {
         throw new Error(

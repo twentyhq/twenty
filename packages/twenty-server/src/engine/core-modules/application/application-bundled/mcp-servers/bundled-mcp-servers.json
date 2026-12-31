@@ -52,19 +52,6 @@
     "version": "1.0.0"
   },
   {
-    "registryName": "com.pandadoc/pandadoc",
-    "universalIdentifier": "9c34256f-fecf-5369-a39f-f4a4b9539fd4",
-    "name": "pandadoc",
-    "label": "PandaDoc",
-    "author": "PandaDoc",
-    "description": "Create, send, sign and track documents",
-    "aboutDescription": null,
-    "websiteUrl": "https://www.pandadoc.com",
-    "logoUrl": "https://twenty-icons.com/pandadoc.com",
-    "url": "https://mcp.pandadoc.com/v1/mcp",
-    "version": "1.0.0"
-  },
-  {
     "registryName": "io.github.PostHog/mcp",
     "universalIdentifier": "913fed0f-c607-51d8-9b5e-0ebae4dccbf0",
     "name": "posthog",
@@ -88,6 +75,32 @@
     "websiteUrl": "https://www.usepylon.com/",
     "logoUrl": "https://twenty-icons.com/usepylon.com",
     "url": "https://mcp.usepylon.com/",
+    "version": "1.0.0"
+  },
+  {
+    "registryName": "dev.sentry/mcp",
+    "universalIdentifier": "e46c3ce6-39bf-5559-8234-990315c9bc16",
+    "name": "sentry",
+    "label": "Sentry",
+    "author": "Sentry",
+    "description": "Search, query, and debug errors intelligently",
+    "aboutDescription": null,
+    "websiteUrl": "https://sentry.io",
+    "logoUrl": "https://twenty-icons.com/sentry.io",
+    "url": "https://mcp.sentry.dev/mcp",
+    "version": "1.0.0"
+  },
+  {
+    "registryName": "com.signwell/mcp",
+    "universalIdentifier": "fd60a660-1430-5521-accc-2f148987b7b5",
+    "name": "signwell",
+    "label": "SignWell",
+    "author": "SignWell",
+    "description": "Send documents for signature and track their status",
+    "aboutDescription": null,
+    "websiteUrl": "https://www.signwell.com",
+    "logoUrl": "https://twenty-icons.com/signwell.com",
+    "url": "https://mcp.signwell.com/mcp",
     "version": "1.0.0"
   },
   {
