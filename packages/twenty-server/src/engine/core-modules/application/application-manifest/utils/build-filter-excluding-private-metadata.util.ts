@@ -21,21 +21,43 @@ export const buildFilterExcludingPrivateMetadata = ({
 
   if (
     metadataName === 'pageLayoutWidget' &&
-    privateUniversalIdentifiersByMetadataName.view.size > 0
+    (privateUniversalIdentifiersByMetadataName.view.size > 0 ||
+      privateUniversalIdentifiersByMetadataName.pageLayoutTab.size > 0)
   ) {
     return (flatEntity: MetadataFlatEntity<AllMetadataName>) => {
       const viewUniversalIdentifier =
         'universalConfiguration' in flatEntity
           ? getWidgetViewUniversalIdentifier(flatEntity.universalConfiguration)
           : undefined;
+      const isInPrivatePage =
+        'pageLayoutTabUniversalIdentifier' in flatEntity &&
+        isNonEmptyString(flatEntity.pageLayoutTabUniversalIdentifier) &&
+        privateUniversalIdentifiersByMetadataName.pageLayoutTab.has(
+          flatEntity.pageLayoutTabUniversalIdentifier,
+        );
 
       return (
-        !isDefined(viewUniversalIdentifier) ||
-        !privateUniversalIdentifiersByMetadataName.view.has(
-          viewUniversalIdentifier,
-        )
+        !isInPrivatePage &&
+        (!isDefined(viewUniversalIdentifier) ||
+          !privateUniversalIdentifiersByMetadataName.view.has(
+            viewUniversalIdentifier,
+          ))
       );
     };
+  }
+
+  if (
+    metadataName === 'pageLayoutFilterBinding' &&
+    privateUniversalIdentifiersByMetadataName.pageLayoutFilter.size > 0
+  ) {
+    return (flatEntity: MetadataFlatEntity<AllMetadataName>) =>
+      !(
+        'pageLayoutFilterUniversalIdentifier' in flatEntity &&
+        isNonEmptyString(flatEntity.pageLayoutFilterUniversalIdentifier) &&
+        privateUniversalIdentifiersByMetadataName.pageLayoutFilter.has(
+          flatEntity.pageLayoutFilterUniversalIdentifier,
+        )
+      );
   }
 
   const privateIdentifiers = isPrivatableMetadataName(metadataName)

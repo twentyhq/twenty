@@ -116,6 +116,7 @@ export class PageLayoutController {
   ): Promise<PageLayoutDTO> {
     await this.pageLayoutAccessService.assertCanCreateOrThrow({
       type: input.type ?? PageLayoutType.RECORD_PAGE,
+      isPrivate: input.isPrivate,
     });
 
     return this.pageLayoutService.create({
@@ -138,6 +139,7 @@ export class PageLayoutController {
       workspaceId: workspace.id,
       pageLayoutIds: [id],
       nextType: input.type,
+      nextIsPrivate: input.isPrivate,
     });
 
     const updatedPageLayout = await this.pageLayoutService.update({

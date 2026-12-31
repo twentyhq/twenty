@@ -273,6 +273,7 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
   },
   pageLayout: {
     workspace: null,
+    createdBy: null,
     objectMetadata: {
       foreignKey: 'objectMetadataId',
     },

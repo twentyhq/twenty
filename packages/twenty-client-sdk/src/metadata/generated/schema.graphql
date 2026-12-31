@@ -2086,6 +2086,7 @@ input CreateOneObjectInput {
 }
 
 input CreatePageLayoutInput {
+  isPrivate: Boolean
   name: String!
   objectMetadataId: UUID
   type: PageLayoutType = RECORD_PAGE
@@ -4583,11 +4584,13 @@ type PageInfo {
 type PageLayout {
   applicationId: UUID!
   createdAt: DateTime!
+  createdByUserWorkspaceId: UUID
   defaultTabToFocusOnMobileAndSidePanelId: UUID
   deletedAt: DateTime
   filters: [PageLayoutFilter!]!
   id: UUID!
   isFirstTabPinned: Boolean!
+  isPrivate: Boolean!
   isSystemSideEffect: Boolean!
   name: String!
   objectMetadataId: UUID
@@ -6426,6 +6429,7 @@ input UpdatePageLayoutFilterInput {
 }
 
 input UpdatePageLayoutInput {
+  isPrivate: Boolean
   name: String
   objectMetadataId: UUID
   type: PageLayoutType

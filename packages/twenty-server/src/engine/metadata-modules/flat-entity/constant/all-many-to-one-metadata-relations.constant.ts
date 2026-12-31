@@ -505,6 +505,7 @@ export const ALL_MANY_TO_ONE_METADATA_RELATIONS = {
   },
   pageLayout: {
     workspace: null,
+    createdBy: null,
     objectMetadata: {
       metadataName: 'objectMetadata',
       foreignKey: 'objectMetadataId',

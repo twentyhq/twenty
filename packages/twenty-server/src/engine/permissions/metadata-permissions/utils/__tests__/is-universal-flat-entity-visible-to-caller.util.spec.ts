@@ -19,6 +19,7 @@ const OTHER_USER_WORKSPACE_ID = 'other-user-workspace';
 const PRIVATE_VIEW_UNIVERSAL_IDENTIFIER = 'private-view';
 const SHARED_VIEW_UNIVERSAL_IDENTIFIER = 'shared-view';
 const PRIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER = 'private-workflow';
+const PRIVATE_PAGE_UNIVERSAL_IDENTIFIER = 'private-page';
 const MEMBER_ROLE_ID = 'member-role';
 
 const workspace = { id: 'workspace-1' } as NonNullable<
@@ -62,6 +63,30 @@ const ALL_UNIVERSAL_FLAT_ENTITY_MAPS = {
       }),
     },
   },
+  flatPageLayoutMaps: {
+    byUniversalIdentifier: {
+      [PRIVATE_PAGE_UNIVERSAL_IDENTIFIER]: buildPrivatableEntity({
+        universalIdentifier: PRIVATE_PAGE_UNIVERSAL_IDENTIFIER,
+        isPrivate: true,
+      }),
+    },
+  },
+  flatPageLayoutTabMaps: {
+    byUniversalIdentifier: {
+      'private-page-tab': {
+        universalIdentifier: 'private-page-tab',
+        pageLayoutUniversalIdentifier: PRIVATE_PAGE_UNIVERSAL_IDENTIFIER,
+      },
+    },
+  },
+  flatPageLayoutFilterMaps: {
+    byUniversalIdentifier: {
+      'private-page-filter': {
+        universalIdentifier: 'private-page-filter',
+        pageLayoutUniversalIdentifier: PRIVATE_PAGE_UNIVERSAL_IDENTIFIER,
+      },
+    },
+  },
   flatWorkflowMaps: {
     byUniversalIdentifier: {
       [PRIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER]: buildPrivatableEntity({
@@ -103,6 +128,38 @@ const buildViewSortOnView = (viewUniversalIdentifier: string) => ({
 });
 
 describe('isUniversalFlatEntityVisibleToCaller', () => {
+  it.each([
+    {
+      metadataName: 'pageLayoutTab' as const,
+      parent: {
+        pageLayoutUniversalIdentifier: PRIVATE_PAGE_UNIVERSAL_IDENTIFIER,
+      },
+    },
+    {
+      metadataName: 'pageLayoutWidget' as const,
+      parent: { pageLayoutTabUniversalIdentifier: 'private-page-tab' },
+    },
+    {
+      metadataName: 'pageLayoutFilterBinding' as const,
+      parent: { pageLayoutFilterUniversalIdentifier: 'private-page-filter' },
+    },
+  ])(
+    'shows a $metadataName of a private page to its owner only',
+    ({ metadataName, parent }) => {
+      const isVisibleTo = (userWorkspaceId: string) =>
+        isUniversalFlatEntityVisibleToCaller({
+          metadataName,
+          universalFlatEntity: { universalIdentifier: 'page-part', ...parent },
+          allUniversalFlatEntityMaps: ALL_UNIVERSAL_FLAT_ENTITY_MAPS,
+          authContext: buildMemberAuthContext(userWorkspaceId),
+          metadataShareCacheDataMaps: buildMetadataShareCacheDataMaps(),
+        });
+
+      expect(isVisibleTo(CREATOR_USER_WORKSPACE_ID)).toBe(true);
+      expect(isVisibleTo(OTHER_USER_WORKSPACE_ID)).toBe(false);
+    },
+  );
+
   it('hides a child of a private view from another member', () => {
     expect(
       isUniversalFlatEntityVisibleToCaller({

@@ -29,6 +29,7 @@ import { fromFlatPageLayoutTabWithWidgetsToPageLayoutTabDto } from 'src/engine/m
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 import { DashboardSyncService } from 'src/modules/dashboard-sync/services/dashboard-sync.service';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 
 @Injectable()
 export class PageLayoutTabService {
@@ -37,6 +38,7 @@ export class PageLayoutTabService {
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
     private readonly dashboardSyncService: DashboardSyncService,
+    private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
 
   async findByPageLayoutId({
@@ -46,6 +48,15 @@ export class PageLayoutTabService {
     workspaceId: string;
     pageLayoutId: string;
   }): Promise<PageLayoutTabDTO[]> {
+    const isPageLayoutVisibleToCaller =
+      await this.metadataVisibilityService.buildIsPageLayoutVisibleToCaller({
+        workspaceId,
+      });
+
+    if (!isPageLayoutVisibleToCaller(pageLayoutId)) {
+      return [];
+    }
+
     const { flatPageLayoutTabMaps, flatPageLayoutWidgetMaps } =
       await this.getPageLayoutTabFlatEntityMaps(workspaceId);
 
@@ -82,6 +93,20 @@ export class PageLayoutTabService {
       id,
       flatPageLayoutTabMaps,
     });
+    const isPageLayoutVisibleToCaller =
+      await this.metadataVisibilityService.buildIsPageLayoutVisibleToCaller({
+        workspaceId,
+      });
+
+    if (!isPageLayoutVisibleToCaller(flatTab.pageLayoutId)) {
+      throw new PageLayoutTabException(
+        generatePageLayoutTabExceptionMessage(
+          PageLayoutTabExceptionMessageKey.PAGE_LAYOUT_TAB_NOT_FOUND,
+          id,
+        ),
+        PageLayoutTabExceptionCode.PAGE_LAYOUT_TAB_NOT_FOUND,
+      );
+    }
 
     return fromFlatPageLayoutTabWithWidgetsToPageLayoutTabDto(
       reconstructFlatPageLayoutTabWithWidgets({

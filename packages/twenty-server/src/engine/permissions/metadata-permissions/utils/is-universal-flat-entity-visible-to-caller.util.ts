@@ -40,13 +40,55 @@ type PrivatableEntityReference = {
   universalIdentifier: string;
 };
 
+// These parts of a page only reference it through another part
+const INDIRECT_PAGE_LAYOUT_PARENTS: Partial<
+  Record<
+    AllMetadataName,
+    {
+      metadataName: 'pageLayoutTab' | 'pageLayoutFilter';
+      universalForeignKey: string;
+    }
+  >
+> = {
+  pageLayoutWidget: {
+    metadataName: 'pageLayoutTab',
+    universalForeignKey: 'pageLayoutTabUniversalIdentifier',
+  },
+  pageLayoutFilterBinding: {
+    metadataName: 'pageLayoutFilter',
+    universalForeignKey: 'pageLayoutFilterUniversalIdentifier',
+  },
+};
+
 const getPrivatableEntityReferences = ({
   metadataName,
   universalFlatEntity,
+  allUniversalFlatEntityMaps,
 }: {
   metadataName: AllMetadataName;
   universalFlatEntity: UniversalFlatEntity;
+  allUniversalFlatEntityMaps: UniversalFlatEntityMapsByMapsKey;
 }): PrivatableEntityReference[] => {
+  const indirectParent = INDIRECT_PAGE_LAYOUT_PARENTS[metadataName];
+
+  if (isDefined(indirectParent)) {
+    const parentUniversalIdentifier =
+      universalFlatEntity[indirectParent.universalForeignKey];
+    const parent = isNonEmptyString(parentUniversalIdentifier)
+      ? allUniversalFlatEntityMaps[
+          getMetadataFlatEntityMapsKey(indirectParent.metadataName)
+        ]?.byUniversalIdentifier[parentUniversalIdentifier]
+      : undefined;
+
+    return isDefined(parent)
+      ? getPrivatableEntityReferences({
+          metadataName: indirectParent.metadataName,
+          universalFlatEntity: parent,
+          allUniversalFlatEntityMaps,
+        })
+      : [];
+  }
+
   const parentReferences = Object.values<{
     metadataName: AllMetadataName;
     universalForeignKey: string;
@@ -104,6 +146,7 @@ export const isUniversalFlatEntityVisibleToCaller = ({
   return getPrivatableEntityReferences({
     metadataName,
     universalFlatEntity,
+    allUniversalFlatEntityMaps,
   }).every((reference) => {
     const privatableEntity =
       allUniversalFlatEntityMaps[

@@ -763,7 +763,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
     renamedProperties: {
       objectMetadataUniversalIdentifier: 'objectUniversalIdentifier',
     },
-    workspaceLocalProperties: [],
+    workspaceLocalProperties: ['isPrivate'],
     knownGaps: PAGE_LAYOUT_KIND_GAPS,
   },
   {

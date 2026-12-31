@@ -34,6 +34,8 @@ const buildUniversalFlatPageLayout = ({
   isSystemSideEffect: false,
   isFirstTabPinned: false,
   width: PageLayoutWidth.WIDE,
+  isPrivate: false,
+  createdByUserWorkspaceId: null,
   objectMetadataUniversalIdentifier: null,
   defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier: null,
   tabUniversalIdentifiers: [],

@@ -17,6 +17,15 @@ import { type PageLayoutWidgetViewReference } from 'src/engine/metadata-modules/
 import { type PageLayoutWriteAction } from 'src/engine/metadata-modules/page-layout-access/types/page-layout-write-action.type';
 import { getPageLayoutPermissionFlag } from 'src/engine/metadata-modules/page-layout-access/utils/get-page-layout-permission-flag.util';
 import { getWidgetViewReferences } from 'src/engine/metadata-modules/page-layout-access/utils/get-widget-view-references.util';
+import {
+  PageLayoutException,
+  PageLayoutExceptionCode,
+  PageLayoutExceptionMessageKey,
+  generatePageLayoutExceptionMessage,
+} from 'src/engine/metadata-modules/page-layout/exceptions/page-layout.exception';
+import { isPageType } from 'src/engine/metadata-modules/page-layout-access/utils/is-page-type.util';
+import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 import { ItemAccessService } from 'src/engine/permissions/metadata-permissions/services/item-access.service';
 import {
   PermissionsException,
@@ -43,20 +52,30 @@ export class PageLayoutAccessService {
     private readonly settingPermissionsService: SettingPermissionsService,
     private readonly recordPermissionsReadService: RecordPermissionsReadService,
     private readonly itemAccessService: ItemAccessService,
+    private readonly metadataVisibilityService: MetadataVisibilityService,
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
   ) {}
 
   async assertCanCreateOrThrow({
     type,
+    isPrivate = false,
     authContext = workspaceAuthContextStorage.getStore(),
   }: {
     type: PageLayoutType;
+    isPrivate?: boolean;
     authContext?: WorkspaceAuthContext;
   }): Promise<void> {
-    if (
-      !(await this.isGrantedByRole({ type, action: 'create', authContext }))
-    ) {
+    const canCreate =
+      isPrivate && isPageType(type)
+        ? isDefined(getUserWorkspaceIdFromAuthContext(authContext)) &&
+          (await this.settingPermissionsService.hasPermissionFlag({
+            authContext,
+            permissionFlag: ItemPermissionFlag.PAGE_CREATE_PRIVATE,
+          }))
+        : await this.isGrantedByRole({ type, action: 'create', authContext });
+
+    if (!canCreate) {
       this.throwPermissionDenied();
     }
   }
@@ -76,14 +95,35 @@ export class PageLayoutAccessService {
       flatEntityMaps: flatPageLayoutMaps,
     });
 
-    if (
-      !(await this.isGrantedByRole({
-        // An unknown page gets the strictest check, then the service reports it as not found
-        type: pageLayout?.type ?? PageLayoutType.RECORD_PAGE,
-        action: 'delete',
-        authContext,
-      }))
-    ) {
+    if (!isDefined(pageLayout)) {
+      // An unknown page gets the strictest check, then the service reports it as not found
+      if (
+        !(await this.isGrantedByRole({
+          type: PageLayoutType.RECORD_PAGE,
+          action: 'delete',
+          authContext,
+        }))
+      ) {
+        this.throwPermissionDenied();
+      }
+
+      return;
+    }
+
+    await this.assertPageLayoutsAreVisibleOrThrow({
+      pageLayouts: [pageLayout],
+      workspaceId,
+      authContext,
+    });
+
+    const [deniedPageLayout] = await this.findDeniedPageLayouts({
+      pageLayouts: [pageLayout],
+      action: 'delete',
+      workspaceId,
+      authContext,
+    });
+
+    if (isDefined(deniedPageLayout)) {
       this.throwPermissionDenied();
     }
   }
@@ -96,6 +136,7 @@ export class PageLayoutAccessService {
     pageLayoutWidgetIds = [],
     viewReferences = [],
     nextType,
+    nextIsPrivate,
     authContext = workspaceAuthContextStorage.getStore(),
   }: {
     workspaceId: string;
@@ -104,6 +145,7 @@ export class PageLayoutAccessService {
     pageLayoutWidgetIds?: string[];
     viewReferences?: PageLayoutWidgetViewReference[];
     nextType?: PageLayoutType;
+    nextIsPrivate?: boolean;
     authContext?: WorkspaceAuthContext;
   }): Promise<void> {
     const maps = await this.loadMaps(workspaceId);
@@ -135,10 +177,25 @@ export class PageLayoutAccessService {
       await this.assertCanUpdateSomePageOrThrow(authContext);
     }
 
-    await this.assertCanUpdatePageLayoutsOrThrow({
+    await this.assertPageLayoutsAreVisibleOrThrow({
       pageLayouts,
+      workspaceId,
       authContext,
     });
+
+    await this.assertCanUpdatePageLayoutsOrThrow({
+      pageLayouts,
+      workspaceId,
+      authContext,
+    });
+
+    const pageLayoutsBecomingPublic = pageLayouts.filter(
+      ({ isPrivate }) => isPrivate && nextIsPrivate === false,
+    );
+
+    for (const { type } of pageLayoutsBecomingPublic) {
+      await this.assertCanCreateOrThrow({ type, authContext });
+    }
 
     if (
       isDefined(nextType) &&
@@ -226,21 +283,91 @@ export class PageLayoutAccessService {
     }
   }
 
-  private async assertCanUpdatePageLayoutsOrThrow({
+  private async assertPageLayoutsAreVisibleOrThrow({
     pageLayouts,
+    workspaceId,
     authContext,
   }: {
     pageLayouts: FlatPageLayout[];
+    workspaceId: string;
     authContext: WorkspaceAuthContext | undefined;
   }): Promise<void> {
+    if (!pageLayouts.some(({ isPrivate }) => isPrivate)) {
+      return;
+    }
+
+    const isVisibleToCaller =
+      await this.metadataVisibilityService.buildIsVisibleToCaller({
+        workspaceId,
+        metadataName: 'pageLayout',
+        authContext,
+      });
+    const hiddenPageLayout = pageLayouts.find(
+      (pageLayout) => !isVisibleToCaller(pageLayout),
+    );
+
+    if (isDefined(hiddenPageLayout)) {
+      throw new PageLayoutException(
+        generatePageLayoutExceptionMessage(
+          PageLayoutExceptionMessageKey.PAGE_LAYOUT_NOT_FOUND,
+          hiddenPageLayout.id,
+        ),
+        PageLayoutExceptionCode.PAGE_LAYOUT_NOT_FOUND,
+      );
+    }
+  }
+
+  private async findDeniedPageLayouts({
+    pageLayouts,
+    action,
+    workspaceId,
+    authContext,
+  }: {
+    pageLayouts: FlatPageLayout[];
+    action: 'update' | 'delete';
+    workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
+  }): Promise<FlatPageLayout[]> {
+    const isPagePermittedToCaller =
+      await this.itemAccessService.buildIsPermittedToCaller({
+        workspaceId,
+        metadataName: 'pageLayout',
+        permissionFlag:
+          action === 'update'
+            ? ItemPermissionFlag.PAGE_UPDATE
+            : ItemPermissionFlag.PAGE_DELETE,
+        authContext,
+      });
     const grants = await Promise.all(
-      pageLayouts.map(({ type }) =>
-        this.isGrantedByRole({ type, action: 'update', authContext }),
+      pageLayouts.map((pageLayout) =>
+        isPageType(pageLayout.type)
+          ? isPagePermittedToCaller(pageLayout)
+          : this.isGrantedByRole({
+              type: pageLayout.type,
+              action,
+              authContext,
+            }),
       ),
     );
-    const pageLayoutsDeniedByRole = pageLayouts.filter(
-      (_pageLayout, index) => !grants[index],
-    );
+
+    return pageLayouts.filter((_pageLayout, index) => !grants[index]);
+  }
+
+  private async assertCanUpdatePageLayoutsOrThrow({
+    pageLayouts,
+    workspaceId,
+    authContext,
+  }: {
+    pageLayouts: FlatPageLayout[];
+    workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
+  }): Promise<void> {
+    const pageLayoutsDeniedByRole = await this.findDeniedPageLayouts({
+      pageLayouts,
+      action: 'update',
+      workspaceId,
+      authContext,
+    });
 
     if (pageLayoutsDeniedByRole.length === 0) {
       return;

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { msg, t } from '@lingui/core/macro';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
+import { PageLayoutType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
@@ -50,6 +51,17 @@ export class FlatPageLayoutValidatorService {
       }
     }
 
+    if (
+      flatPageLayout.isPrivate &&
+      flatPageLayout.type !== PageLayoutType.STANDALONE_PAGE
+    ) {
+      validationResult.errors.push({
+        code: PAGE_LAYOUT_EXCEPTION_CODE.INVALID_PAGE_LAYOUT_DATA,
+        message: t`Only a standalone page can be private`,
+        userFriendlyMessage: msg`Only a standalone page can be private`,
+      });
+    }
+
     return validationResult;
   }
 
@@ -90,6 +102,7 @@ export class FlatPageLayoutValidatorService {
 
   public validateFlatPageLayoutUpdate({
     universalIdentifier,
+    flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatPageLayoutMaps: optimisticFlatPageLayoutMaps,
     },
@@ -117,6 +130,19 @@ export class FlatPageLayoutValidatorService {
       });
 
       return validationResult;
+    }
+
+    const toFlatPageLayout = { ...fromFlatPageLayout, ...flatEntityUpdate };
+
+    if (
+      toFlatPageLayout.isPrivate &&
+      toFlatPageLayout.type !== PageLayoutType.STANDALONE_PAGE
+    ) {
+      validationResult.errors.push({
+        code: PAGE_LAYOUT_EXCEPTION_CODE.INVALID_PAGE_LAYOUT_DATA,
+        message: t`Only a standalone page can be private`,
+        userFriendlyMessage: msg`Only a standalone page can be private`,
+      });
     }
 
     return validationResult;

@@ -6,6 +6,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { READ_PERMISSION_FLAG_BY_PRIVATABLE_METADATA_NAME } from 'src/engine/permissions/metadata-permissions/constants/read-permission-flag-by-privatable-metadata-name.constant';
 import { type IsVisibleToCaller } from 'src/engine/permissions/metadata-permissions/types/is-visible-to-caller.type';
@@ -77,6 +78,36 @@ export class MetadataVisibilityService {
         .filter(isVisibleToCaller)
         .map((flatView) => [flatView.id, flatView]),
     );
+  }
+
+  async buildIsPageLayoutVisibleToCaller({
+    workspaceId,
+    authContext,
+  }: {
+    workspaceId: string;
+    authContext?: WorkspaceAuthContext;
+  }): Promise<(pageLayoutId: string | null | undefined) => boolean> {
+    const [{ flatPageLayoutMaps }, isVisibleToCaller] = await Promise.all([
+      this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatPageLayoutMaps',
+      ]),
+      this.buildIsVisibleToCaller({
+        workspaceId,
+        metadataName: 'pageLayout',
+        authContext,
+      }),
+    ]);
+
+    return (pageLayoutId) => {
+      const flatPageLayout = isDefined(pageLayoutId)
+        ? findFlatEntityByIdInFlatEntityMaps({
+            flatEntityId: pageLayoutId,
+            flatEntityMaps: flatPageLayoutMaps,
+          })
+        : undefined;
+
+      return !isDefined(flatPageLayout) || isVisibleToCaller(flatPageLayout);
+    };
   }
 
   private async findMetadataShareCacheDataMaps(

@@ -64,6 +64,8 @@ export const computeSystemRecordFormPageLayoutToCreate = ({
     type: PageLayoutType.RECORD_FORM,
     isFirstTabPinned: true,
     width: PageLayoutWidth.WIDE,
+    isPrivate: false,
+    createdByUserWorkspaceId: null,
     objectMetadataUniversalIdentifier: objectMetadata.universalIdentifier,
     navigationMenuItemUniversalIdentifiers: [],
     tabUniversalIdentifiers: [pageLayoutTabUniversalIdentifier],
