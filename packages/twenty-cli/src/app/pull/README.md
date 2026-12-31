@@ -122,6 +122,10 @@ leaves its values as literals. Only rendering changes:
 configs, change detection and the baseline still hold plain strings, and an
 unchanged entity keeps the file an older pull wrote.
 
+A project using `defineWorkspaceApplication` holds no application identifier, so
+calls use `getWorkspaceApplicationUniversalIdentifier()`. Pull never rewrites
+that application file; it reports settings changed in the workspace instead.
+
 Calls read the application identifier from a constant, so changing it there
 rederives them all at build. `resolveApplicationIdentifierSource` picks where
 that constant lives. The file must import nothing but the SDK: the application

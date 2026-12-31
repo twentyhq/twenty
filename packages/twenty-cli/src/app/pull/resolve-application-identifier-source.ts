@@ -14,10 +14,9 @@ export const APPLICATION_UNIVERSAL_IDENTIFIER_CONSTANT_NAME =
 const CONSTANT_MODULE = 'constants/universal-identifiers';
 const CONSTANT_PATH = `src/${CONSTANT_MODULE}.ts`;
 
-export type ApplicationIdentifierSource = {
-  kind: 'constant' | 'application-definition';
-  relativePath: string;
-};
+export type ApplicationIdentifierSource =
+  | { kind: 'constant' | 'application-definition'; relativePath: string }
+  | { kind: 'workspace-application' };
 
 const toPosixPath = (value: string): string => value.split('\\').join('/');
 
@@ -51,6 +50,10 @@ export const resolveApplicationIdentifierSource = async ({
   const applicationFile = scannedFiles.find(
     (file) => file.entityKey === 'application',
   );
+  if (applicationFile?.targetFunctionName === 'defineWorkspaceApplication') {
+    return { source: { kind: 'workspace-application' } };
+  }
+
   const applicationPath = isDefined(applicationFile)
     ? toPosixPath(applicationFile.relativePath)
     : undefined;

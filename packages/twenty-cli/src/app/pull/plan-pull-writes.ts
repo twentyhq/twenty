@@ -217,6 +217,15 @@ export const planPullWrites = ({
     takenRelativePaths.add(toReservationKey(relativePath));
     plannedReservationKeys.add(toReservationKey(relativePath));
 
+    // The exported application has an identifier and settings this file cannot hold
+    if (
+      entity.kind === 'application' &&
+      existingSourceFile?.targetFunctionName === 'defineWorkspaceApplication'
+    ) {
+      unchanged.push(entity);
+      continue;
+    }
+
     const baseConfig = baseConfigByUniversalIdentifier.get(
       entity.universalIdentifier,
     );

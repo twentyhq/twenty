@@ -59,13 +59,16 @@ const resolveDerivedUniversalIdentifiers = ({
 
   return {
     ...resolution,
-    applicationIdentifierImport: {
-      kind: applicationIdentifierSource.kind,
-      path: getImportPath({
-        relativePath,
-        importedRelativePath: applicationIdentifierSource.relativePath,
-      }),
-    },
+    applicationIdentifierImport:
+      applicationIdentifierSource.kind === 'workspace-application'
+        ? applicationIdentifierSource
+        : {
+            kind: applicationIdentifierSource.kind,
+            path: getImportPath({
+              relativePath,
+              importedRelativePath: applicationIdentifierSource.relativePath,
+            }),
+          },
   };
 };
 

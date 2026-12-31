@@ -1,7 +1,5 @@
-import {
-  APPLICATION_UNIVERSAL_IDENTIFIER_CONSTANT_NAME,
-  type ApplicationIdentifierSource,
-} from '@/app/pull/resolve-application-identifier-source';
+import { APPLICATION_UNIVERSAL_IDENTIFIER_CONSTANT_NAME } from '@/app/pull/resolve-application-identifier-source';
+import { WORKSPACE_APPLICATION_UNIVERSAL_IDENTIFIER_HELPER_NAME } from '@/app/workspace-application/workspace-application-universal-identifier-helper-name.constant';
 import { type DerivedUniversalIdentifierCall } from '@/app/pull/build-derived-universal-identifier-calls';
 import {
   type EnumSymbolResolver,
@@ -47,10 +45,9 @@ export type DerivedUniversalIdentifierResolution = {
     string,
     DerivedUniversalIdentifierCall
   >;
-  applicationIdentifierImport: {
-    kind: ApplicationIdentifierSource['kind'];
-    path: string;
-  };
+  applicationIdentifierImport:
+    | { kind: 'constant' | 'application-definition'; path: string }
+    | { kind: 'workspace-application' };
 };
 
 export type EnumBinding = {
@@ -370,8 +367,17 @@ export const writeDefineFile = ({
     }
 
     if (value === derivedUniversalIdentifiers.applicationUniversalIdentifier) {
-      const { kind, path } =
-        derivedUniversalIdentifiers.applicationIdentifierImport;
+      const { applicationIdentifierImport } = derivedUniversalIdentifiers;
+
+      if (applicationIdentifierImport.kind === 'workspace-application') {
+        usedSymbols.add(WORKSPACE_APPLICATION_UNIVERSAL_IDENTIFIER_HELPER_NAME);
+
+        return typescriptExpression(
+          `${WORKSPACE_APPLICATION_UNIVERSAL_IDENTIFIER_HELPER_NAME}()`,
+        );
+      }
+
+      const { kind, path } = applicationIdentifierImport;
 
       if (kind === 'constant') {
         localImportStatements.add(
