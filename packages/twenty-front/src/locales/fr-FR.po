@@ -5929,7 +5929,7 @@ msgstr "Cci"
 #. js-lingui-id: DoYRAs
 #: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
 msgid "Before emailing a customer. Leave empty to let the agent decide."
-msgstr ""
+msgstr "Avant d'envoyer un e-mail à un client. Laissez vide pour laisser l'agent décider."
 
 #. js-lingui-id: 0RN/5C
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
@@ -17190,7 +17190,7 @@ msgstr "Saisie humaine"
 #. js-lingui-id: O4Vcwk
 #: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
 msgid "Human review"
-msgstr ""
+msgstr "Révision humaine"
 
 #. js-lingui-id: mkWad2
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -22731,7 +22731,7 @@ msgstr "Aucun objet trouvé"
 #. js-lingui-id: Y9ukrA
 #: src/modules/object-core/agents/components/CoreAgentReviewerSelect.tsx
 msgid "No one, the agent never asks"
-msgstr ""
+msgstr "Personne, l'agent ne demande jamais"
 
 #. js-lingui-id: XIpopT
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartAggregateOperationSelectionDropdownContent.tsx
@@ -28075,12 +28075,12 @@ msgstr "Vérifié par Twenty"
 #. js-lingui-id: Ipfhs6
 #: src/modules/object-core/agents/components/CoreAgentReviewerSelect.tsx
 msgid "Reviewer"
-msgstr ""
+msgstr "Relecteur"
 
 #. js-lingui-id: U1uGfC
 #: src/modules/object-core/agents/components/CoreAgentReviewerSelect.tsx
 msgid "Reviewer not available"
-msgstr ""
+msgstr "Évaluateur non disponible"
 
 #. js-lingui-id: GXsAby
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantRowDropdownMenu.tsx
@@ -36659,12 +36659,12 @@ msgstr "Enfants en attente"
 #. js-lingui-id: UfzKo2
 #: src/modules/object-core/agents/utils/getCoreAgentRunWaitingLabel.ts
 msgid "Waiting for {channelName}"
-msgstr ""
+msgstr "En attente de {channelName}"
 
 #. js-lingui-id: dbeEf9
 #: src/modules/object-core/agents/utils/getCoreAgentRunWaitingLabel.ts
 msgid "Waiting for {memberName}"
-msgstr ""
+msgstr "En attente de {memberName}"
 
 #. js-lingui-id: 7YxIQV
 #: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
@@ -36689,7 +36689,7 @@ msgstr "En attente d'autorisation"
 #. js-lingui-id: N6oHir
 #: src/modules/object-core/agents/utils/getCoreAgentRunWaitingLabel.ts
 msgid "Waiting for you"
-msgstr ""
+msgstr "En attente de vous"
 
 #. js-lingui-id: oEVtpW
 #: src/modules/ai-chat/messages/components/AiChatMessageWaitingStatus.tsx
@@ -37266,7 +37266,7 @@ msgstr "Lorsque la valeur de cette formule est calculée"
 #. js-lingui-id: 2RWuMa
 #: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
 msgid "When to ask"
-msgstr ""
+msgstr "Quand demander"
 
 #. js-lingui-id: kKHjOh
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -37332,7 +37332,7 @@ msgstr "Qui peut voir et faire quoi."
 #. js-lingui-id: h49Gbc
 #: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
 msgid "Who can the agent ask in the inbox when it runs on its own?"
-msgstr ""
+msgstr "À qui l'agent peut-il demander dans la boîte de réception lorsqu'il s'exécute seul ?"
 
 #. js-lingui-id: 9y+sLE
 #: src/modules/workflow/workflow-variables/utils/getWorkflowVariableSpecialItems.ts

@@ -8018,7 +8018,7 @@ msgstr "HTTP հարցում"
 #. js-lingui-id: 9YSfmO
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
 msgid "Human review must name a workspace member or an inbox channel as reviewer"
-msgstr ""
+msgstr "Մարդկային վերանայման համար պետք է որպես վերանայող նշվի աշխատանքային տարածքի անդամ կամ մուտքային արկղի ալիք"
 
 #. js-lingui-id: 9fdUrJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
@@ -9138,7 +9138,7 @@ msgstr "Պատասխանի ձևաչափի տեսակը անվավեր է"
 #. js-lingui-id: mOEpAE
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
 msgid "Invalid reviewer"
-msgstr ""
+msgstr "Անվավեր վերանայող"
 
 #. js-lingui-id: ppA1Aq
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
@@ -20576,7 +20576,7 @@ msgstr "Ով է ստանում մուտքը"
 #. js-lingui-id: R/Az/P
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Who this workflow runs as changed, please reload and retry"
-msgstr ""
+msgstr "Այս աշխատանքային հոսքի գործարկման օգտատերը փոխվել է, խնդրում ենք վերաթարմացնել և կրկին փորձել"
 
 #. js-lingui-id: /paixI
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
