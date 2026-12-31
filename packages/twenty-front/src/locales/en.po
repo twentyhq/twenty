@@ -5273,6 +5273,11 @@ msgstr "Ask for changes..."
 msgid "Ask for human input"
 msgstr "Ask for human input"
 
+#. js-lingui-id: J5BtaS
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Ask questions and update records from the tools you already use"
+msgstr "Ask questions and update records from the tools you already use"
+
 #. js-lingui-id: mc9nK2
 #: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
 msgid "Ask, search or make anything..."
@@ -6230,6 +6235,11 @@ msgstr "Breakdown across AI models."
 msgid "Brief explanation of this output field"
 msgstr "Brief explanation of this output field"
 
+#. js-lingui-id: qHt14A
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Bring your conversations with customers into Twenty"
+msgstr "Bring your conversations with customers into Twenty"
+
 #. js-lingui-id: IjfaX/
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterFieldSelect.tsx
 msgid "Broken field reference. Select the field again to fix this condition."
@@ -6617,6 +6627,11 @@ msgstr "Calling Code"
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
 msgid "Calls"
 msgstr "Calls"
+
+#. js-lingui-id: x6cnfv
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Calls & meetings"
+msgstr "Calls & meetings"
 
 #. js-lingui-id: rT2cV+
 #: src/modules/media-access/components/MediaAccessSessionRow.tsx
@@ -8171,6 +8186,11 @@ msgstr "Complaint"
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesRowDropdownMenu.tsx
 msgid "Complete setup"
 msgstr "Complete setup"
+
+#. js-lingui-id: ZpGs+q
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Complete your records and search the web"
+msgstr "Complete your records and search the web"
 
 #. js-lingui-id: 2PsTzL
 #: src/modules/workflow/workflow-diagram/utils/generateNodesAndEdgesForIteratorNode.ts
@@ -10322,6 +10342,11 @@ msgstr "Customer"
 msgid "Customer deals need an amount"
 msgstr "Customer deals need an amount"
 
+#. js-lingui-id: VCW39P
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Customer insights"
+msgstr "Customer insights"
+
 #. js-lingui-id: AdXh0n
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "customer_satisfaction"
@@ -10528,6 +10553,11 @@ msgstr "Dashboard widget · Sample data"
 #: src/modules/workflow/workflow-steps/workflow-actions/utils/getActionHeaderTypeOrThrow.ts
 msgid "Data"
 msgstr "Data"
+
+#. js-lingui-id: 9C9Cor
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Data & enrichment"
+msgstr "Data & enrichment"
 
 #. js-lingui-id: nxnCld
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
@@ -14089,6 +14119,11 @@ msgstr "Everyone with access to {objectLabelPlural}"
 #: src/modules/settings/accounts/components/SettingsAccountsMessageVisibilityCard.tsx
 msgid "Everything"
 msgstr "Everything"
+
+#. js-lingui-id: MYCnaz
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Everything else"
+msgstr "Everything else"
 
 #. js-lingui-id: BnV3Mw
 #: src/modules/applications/utils/getCustomApplicationReadme.ts
@@ -20763,6 +20798,11 @@ msgstr "Message-ID header"
 msgid "Messages"
 msgstr "Messages"
 
+#. js-lingui-id: I9tZpz
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Messaging channels"
+msgstr "Messaging channels"
+
 #. js-lingui-id: MlyoA4
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "messaging provider"
@@ -24622,6 +24662,7 @@ msgstr "Original message unavailable"
 #: src/modules/page-layout/widgets/fields/utils/buildDefaultFieldsWidgetGroups.ts
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsQuestion.tsx
 #: src/modules/settings/admin-panel/constants/BillingArrangementReasonLabels.ts
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutDashboardWidgetTypeSelect.tsx
@@ -26055,6 +26096,11 @@ msgstr "Processing..."
 msgid "Product news and tips, once a month"
 msgstr "Product news and tips, once a month"
 
+#. js-lingui-id: N42ane
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Productivity"
+msgstr "Productivity"
+
 #. js-lingui-id: N0/YTc
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "profession"
@@ -26075,6 +26121,11 @@ msgstr "Profile - Settings"
 #: src/modules/settings/security/components/SettingsSecurityEditableProfileFields.tsx
 msgid "Profile Picture"
 msgstr "Profile Picture"
+
+#. js-lingui-id: sxfzcw
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Projects, documents and everyday work"
+msgstr "Projects, documents and everyday work"
 
 #. js-lingui-id: W9uQXX
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
@@ -26908,6 +26959,11 @@ msgstr "Recording Failed"
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
 msgid "Recording Scheduled"
 msgstr "Recording Scheduled"
+
+#. js-lingui-id: eo6JZE
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Recordings, transcripts and summaries"
+msgstr "Recordings, transcripts and summaries"
 
 #. js-lingui-id: ECgtG5
 #: src/modules/object-record/record-filter/utils/computeRelationFilterDisplayValue.ts
@@ -32367,6 +32423,11 @@ msgstr "Take ownership of an app you published to npm. Enter its exact package n
 msgid "Talk to our team"
 msgstr "Talk to our team"
 
+#. js-lingui-id: 0ccGts
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Talk to Twenty"
+msgstr "Talk to Twenty"
+
 #. js-lingui-id: bcrHWv
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/applications/components/SettingsApplicationsTableApplicationRow.tsx
@@ -37246,6 +37307,11 @@ msgstr "What this field holds"
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "What this field is called and what it holds"
 msgstr "What this field is called and what it holds"
+
+#. js-lingui-id: Jfly16
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "What your customers pay, ask and do"
+msgstr "What your customers pay, ask and do"
 
 #. js-lingui-id: RlSr4h
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
