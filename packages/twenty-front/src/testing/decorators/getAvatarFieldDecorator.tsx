@@ -10,13 +10,16 @@ import { FieldMetadataType } from '~/generated-metadata/graphql';
 
 const RECORD_ID = '20202020-0000-4000-8000-000000000011';
 
+type GetAvatarFieldDecoratorArgs = {
+  fieldValue: Partial<FieldAvatarValue> | null;
+  fieldType?: FieldMetadataType.AVATAR | FieldMetadataType.ICON;
+};
+
 export const getAvatarFieldDecorator =
-  (
-    fieldValue: Partial<FieldAvatarValue> | null,
-    fieldType:
-      | FieldMetadataType.AVATAR
-      | FieldMetadataType.ICON = FieldMetadataType.AVATAR,
-  ): Decorator =>
+  ({
+    fieldValue,
+    fieldType = FieldMetadataType.AVATAR,
+  }: GetAvatarFieldDecoratorArgs): Decorator =>
   (Story) => {
     jotaiStore.set(recordStoreFamilyState.atomFamily(RECORD_ID), {
       __typename: 'Company',

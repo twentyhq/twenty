@@ -84,7 +84,10 @@ const SHARED_DECORATORS = [
 ];
 
 export const PickColorsThenIcon: Story = {
-  decorators: [getAvatarFieldDecorator({}), ...SHARED_DECORATORS],
+  decorators: [
+    getAvatarFieldDecorator({ fieldValue: {} }),
+    ...SHARED_DECORATORS,
+  ],
   play: async ({ canvasElement, args }) => {
     const body = within(canvasElement.ownerDocument.body);
     const popup = await body.findByRole('dialog', { name: 'Avatar' });
@@ -156,7 +159,10 @@ export const PickColorsThenIcon: Story = {
 
 export const PickIconOnEmptyIconField: Story = {
   decorators: [
-    getAvatarFieldDecorator(null, FieldMetadataType.ICON),
+    getAvatarFieldDecorator({
+      fieldValue: null,
+      fieldType: FieldMetadataType.ICON,
+    }),
     ...SHARED_DECORATORS,
   ],
   play: async ({ canvasElement, args }) => {
@@ -193,7 +199,9 @@ export const PickIconOnEmptyIconField: Story = {
 
 export const ReplaceIconWithEmoji: Story = {
   decorators: [
-    getAvatarFieldDecorator({ iconName: 'IconRocket', iconColor: 'blue' }),
+    getAvatarFieldDecorator({
+      fieldValue: { iconName: 'IconRocket', iconColor: 'blue' },
+    }),
     ...SHARED_DECORATORS,
   ],
   play: async ({ canvasElement, args }) => {
@@ -234,7 +242,9 @@ export const ReplaceIconWithEmoji: Story = {
 
 export const UploadImage: Story = {
   decorators: [
-    getAvatarFieldDecorator({ emoji: '👍', backgroundColor: 'green' }),
+    getAvatarFieldDecorator({
+      fieldValue: { emoji: '👍', backgroundColor: 'green' },
+    }),
     ...SHARED_DECORATORS,
   ],
   beforeEach: () => {
@@ -332,7 +342,9 @@ export const UploadImage: Story = {
 
 export const Remove: Story = {
   decorators: [
-    getAvatarFieldDecorator({ iconName: 'IconRocket', iconColor: 'blue' }),
+    getAvatarFieldDecorator({
+      fieldValue: { iconName: 'IconRocket', iconColor: 'blue' },
+    }),
     ...SHARED_DECORATORS,
   ],
   play: async ({ canvasElement, args }) => {
@@ -364,7 +376,10 @@ export const Remove: Story = {
 };
 
 export const OutsidePress: Story = {
-  decorators: [getAvatarFieldDecorator({}), ...SHARED_DECORATORS],
+  decorators: [
+    getAvatarFieldDecorator({ fieldValue: {} }),
+    ...SHARED_DECORATORS,
+  ],
   play: async ({ canvasElement, args }) => {
     const body = within(canvasElement.ownerDocument.body);
 
