@@ -1,9 +1,9 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { createStore, Provider as JotaiProvider } from 'jotai';
 
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { navigationMenuSectionRenderedHeightFamilyState } from '@/navigation-menu-item/common/states/navigationMenuSectionRenderedHeightFamilyState';
 import { NavigationMenuSectionModeTransition } from '@/navigation-menu-item/display/containers/components/NavigationMenuSectionModeTransition';
+import { enableLayoutCustomizationMode } from '~/testing/utils/enableLayoutCustomizationMode';
 
 const SECTION_ID = 'section-id';
 const renderedHeightAtom =
@@ -48,7 +48,7 @@ const renderEditRow = ({
   sectionHeight: number;
 }) => {
   const store = createStore();
-  store.set(isLayoutCustomizationModeEnabledState.atom, true);
+  enableLayoutCustomizationMode(store);
   store.set(renderedHeightAtom, heightInReadMode);
 
   render(
@@ -83,7 +83,7 @@ describe('NavigationMenuSectionModeTransition', () => {
     const store = createStore();
     const { unmount } = renderReadSection({ store, sectionHeight: 120 });
 
-    store.set(isLayoutCustomizationModeEnabledState.atom, true);
+    enableLayoutCustomizationMode(store);
     unmount();
 
     expect(store.get(renderedHeightAtom)).toBe(120);

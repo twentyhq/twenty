@@ -5,7 +5,7 @@ import { AdvancedTextEditorBlockHandle } from '@/advanced-text-editor/components
 import { useAdvancedTextEditor } from '@/advanced-text-editor/hooks/useAdvancedTextEditor';
 import { getStorableEditorDocument } from '@/advanced-text-editor/utils/getStorableEditorDocument';
 import { serializeJsonContentAsAdvancedTextEditorDocument } from '@/advanced-text-editor/utils/serializeJsonContentAsAdvancedTextEditorDocument';
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isRecordLayoutCustomizationEnabledSelector } from '@/layout-customization/states/isRecordLayoutCustomizationEnabledSelector';
 import { RICH_TEXT_FIELD_EDITOR_GLOBAL_HOTKEYS_CONFIG } from '@/object-record/record-field/ui/meta-types/input/constants/RichTextFieldEditorGlobalHotkeysConfig';
 import { useUpdatePageLayoutWidget } from '@/page-layout/hooks/useUpdatePageLayoutWidget';
 import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
@@ -64,11 +64,12 @@ export const StandaloneRichTextEditorContent = ({
 
   const shouldPersistDraft = useCallback(() => {
     const isDashboardInEditMode = store.get(isDashboardInEditModeState);
-    const isLayoutCustomizationModeEnabled = store.get(
-      isLayoutCustomizationModeEnabledState.atom,
+    const isRecordLayoutCustomizationEnabled = store.get(
+      isRecordLayoutCustomizationEnabledSelector.atom,
     );
     return (
-      isEditable && (isDashboardInEditMode || isLayoutCustomizationModeEnabled)
+      isEditable &&
+      (isDashboardInEditMode || isRecordLayoutCustomizationEnabled)
     );
   }, [isDashboardInEditModeState, isEditable, store]);
 

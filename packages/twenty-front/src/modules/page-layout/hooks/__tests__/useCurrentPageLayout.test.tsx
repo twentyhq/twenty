@@ -1,4 +1,3 @@
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import {
   PAGE_LAYOUT_TEST_INSTANCE_ID,
   PageLayoutTestWrapper,
@@ -17,6 +16,7 @@ import { act, renderHook } from '@testing-library/react';
 import { createStore } from 'jotai';
 import { type ReactNode } from 'react';
 import { PageLayoutType, WidgetType } from '~/generated-metadata/graphql';
+import { enableLayoutCustomizationMode } from '~/testing/utils/enableLayoutCustomizationMode';
 
 describe('useCurrentPageLayout', () => {
   it('keeps persisted widget order in view mode and uses normalized draft order in edit mode', () => {
@@ -67,7 +67,7 @@ describe('useCurrentPageLayout', () => {
     ).toEqual(['timeline', 'fields']);
 
     act(() => {
-      store.set(isLayoutCustomizationModeEnabledState.atom, true);
+      enableLayoutCustomizationMode(store);
     });
 
     expect(

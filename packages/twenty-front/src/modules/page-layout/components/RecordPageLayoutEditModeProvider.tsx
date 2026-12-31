@@ -1,4 +1,4 @@
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isRecordLayoutCustomizationEnabledSelector } from '@/layout-customization/states/isRecordLayoutCustomizationEnabledSelector';
 import { PageLayoutEditModeProviderContext } from '@/page-layout/contexts/PageLayoutEditModeContext';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -11,8 +11,8 @@ type RecordPageLayoutEditModeProviderProps = {
 export const RecordPageLayoutEditModeProvider = ({
   children,
 }: RecordPageLayoutEditModeProviderProps) => {
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isRecordLayoutCustomizationEnabled = useAtomStateValue(
+    isRecordLayoutCustomizationEnabledSelector,
   );
 
   const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
@@ -20,7 +20,7 @@ export const RecordPageLayoutEditModeProvider = ({
   return (
     <PageLayoutEditModeProviderContext
       value={{
-        isInEditMode: isLayoutCustomizationModeEnabled && !isInSidePanel,
+        isInEditMode: isRecordLayoutCustomizationEnabled && !isInSidePanel,
       }}
     >
       {children}

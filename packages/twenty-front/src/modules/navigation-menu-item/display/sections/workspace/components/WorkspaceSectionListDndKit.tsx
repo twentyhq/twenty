@@ -1,5 +1,5 @@
 import { isDefined } from 'twenty-shared/utils';
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import {
   FOLDER_HEADER_SLOT_COLLISION_PRIORITY,
   NavigationMenuItemDroppableSlot,
@@ -47,8 +47,8 @@ export const WorkspaceSectionListDndKit = ({
   renderSection,
   hasAddItemRow = true,
 }: WorkspaceSectionListDndKitProps) => {
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
   const workspaceDropDisabled = useIsDropDisabledForSection(true);
   const { isDragging } = useContext(NavigationMenuItemDragContext);
@@ -56,7 +56,7 @@ export const WorkspaceSectionListDndKit = ({
     (item) => item.type === NavigationMenuItemType.FOLDER,
   ).length;
   const isAddMenuItemButtonVisible =
-    isLayoutCustomizationModeEnabled && hasAddItemRow;
+    isNavigationCustomizationEnabled && hasAddItemRow;
   const { workspaceNavigationMenuItems } = useNavigationMenuItemsData();
   const orphanAppendDndIndex = filteredItems.length;
   const listDroppableId = getNavigationMenuItemListDroppableId({
@@ -123,7 +123,7 @@ export const WorkspaceSectionListDndKit = ({
               index={index}
               group={listDroppableId}
               disabled={
-                !isLayoutCustomizationModeEnabled || workspaceDropDisabled
+                !isNavigationCustomizationEnabled || workspaceDropDisabled
               }
             >
               {renderListEntry({ item, index })}

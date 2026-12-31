@@ -1,5 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { useAutomationNavigationMenuItemTarget } from '@/navigation-menu-item/display/automation/hooks/useAutomationNavigationMenuItemTarget';
 import { getAutomationNavigationMenuItemComputedLink } from '@/navigation-menu-item/display/automation/utils/getAutomationNavigationMenuItemComputedLink';
 import { NavigationMenuItemIcon } from '@/navigation-menu-item/display/components/NavigationMenuItemIcon';
@@ -18,8 +18,8 @@ export const NavigationMenuItemAutomationDisplay = ({
   isDragging,
   rightOptions,
 }: NavigationMenuItemAutomationDisplayProps) => {
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
 
   const { activeNavigationMenuItemIds } =
@@ -40,12 +40,12 @@ export const NavigationMenuItemAutomationDisplay = ({
       <NavigationDrawerItem
         label={label}
         to={
-          isLayoutCustomizationModeEnabled || isDragging
+          isNavigationCustomizationEnabled || isDragging
             ? undefined
             : computedLink
         }
         onClick={
-          isLayoutCustomizationModeEnabled
+          isNavigationCustomizationEnabled
             ? editModeProps?.onEditModeClick
             : undefined
         }

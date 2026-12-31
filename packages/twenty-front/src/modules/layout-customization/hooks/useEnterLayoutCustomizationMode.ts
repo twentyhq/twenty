@@ -17,18 +17,23 @@ import { navigationMenuItemsSelector } from '@/navigation-menu-item/common/state
 import { filterWorkspaceNavigationMenuItems } from '@/navigation-menu-item/common/utils/filterWorkspaceNavigationMenuItems';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
 import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
+import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { useNavigateSidePanel } from '@/side-panel/hooks/useNavigateSidePanel';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfoSelector';
 import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNavigationDrawerExpanded';
 import { useToast } from 'twenty-ui/components/feedback';
 import { useIsMobile } from 'twenty-ui/utilities';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 export const useEnterLayoutCustomizationMode = () => {
   const store = useStore();
   const { navigateSidePanel } = useNavigateSidePanel();
   const { enqueueToast } = useToast();
   const canCustomizeLayout = useCanCustomizeLayout();
+  const canUpdateNavigation = useHasPermissionFlag(
+    PermissionFlagType.NAVIGATION_UPDATE,
+  );
   const isMobile = useIsMobile();
   const activeNavigationMenuTabId = useActiveNavigationMenuTab()?.id;
 
@@ -66,6 +71,14 @@ export const useEnterLayoutCustomizationMode = () => {
       }
     }
 
+    store.set(activeCustomizationPageLayoutIdsState.atom, []);
+
+    if (!canUpdateNavigation) {
+      store.set(isLayoutCustomizationModeEnabledState.atom, true);
+
+      return true;
+    }
+
     const prefetchNavigationMenuItems = store.get(
       navigationMenuItemsSelector.atom,
     );
@@ -76,8 +89,6 @@ export const useEnterLayoutCustomizationMode = () => {
 
     const persistedCommandMenuItems = store.get(commandMenuItemsSelector.atom);
     store.set(commandMenuItemsDraftState.atom, persistedCommandMenuItems);
-
-    store.set(activeCustomizationPageLayoutIdsState.atom, []);
 
     if (isDefined(activeNavigationMenuTabId)) {
       store.set(
@@ -112,6 +123,7 @@ export const useEnterLayoutCustomizationMode = () => {
     activeNavigationMenuTabId,
     enqueueToast,
     canCustomizeLayout,
+    canUpdateNavigation,
     isMobile,
     navigateSidePanel,
     store,
