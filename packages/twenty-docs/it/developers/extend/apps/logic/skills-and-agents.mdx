@@ -112,6 +112,8 @@ export default defineAgent({
 });
 ```
 
+Un agente attivato lavora autonomamente finché qualcuno non seleziona un revisore in **Revisione umana** nella sua pagina in Twenty. Da quel momento può porre una domanda a quella persona o a quel canale della posta in arrivo, oppure proporre un'azione, e attende la loro risposta nella posta in arrivo. L'agente decide quando chiedere, quindi specificalo nel suo `prompt` se un'azione necessita di approvazione.
+
 Consulta [Trigger](/it/developers/extend/apps/logic/triggers) per le impostazioni di ciascun tipo, ciò che un agente accetta e [`instructions` e `conversation`](/it/developers/extend/apps/logic/triggers#agent-triggers). Il precedente trigger `DATABASE_EVENT` con un `eventName` è deprecato: funziona ancora, ma la build ne avvisa.
 
 Per impostazione predefinita, un agente restituisce testo in formato libero. Per ottenere un output strutturato, imposta `responseFormat` su `{ type: 'json' }` e fornisci uno `schema`:
