@@ -8,6 +8,7 @@ import {
   IconBrandTypescript,
   IconLayoutDashboard,
   IconLego,
+  IconPuzzle,
   IconSettingsAutomation,
   IconTable,
   IconWebhook,
@@ -173,6 +174,25 @@ export const SETTINGS_ROLE_ITEM_TYPES: SettingsRoleItemType[] = [
       },
       {
         itemPermissionFlag: ItemPermissionFlag.PAGE_DELETE,
+        ...SETTINGS_ROLE_ITEM_ACTIONS.delete,
+      },
+    ],
+  },
+  {
+    key: 'frontComponent',
+    label: msg`Components`,
+    Icon: IconPuzzle,
+    actions: [
+      {
+        itemPermissionFlag: ItemPermissionFlag.FRONT_COMPONENT_UPDATE,
+        ...SETTINGS_ROLE_ITEM_ACTIONS.update,
+      },
+      {
+        itemPermissionFlag: ItemPermissionFlag.FRONT_COMPONENT_CREATE,
+        ...SETTINGS_ROLE_ITEM_ACTIONS.create,
+      },
+      {
+        itemPermissionFlag: ItemPermissionFlag.FRONT_COMPONENT_DELETE,
         ...SETTINGS_ROLE_ITEM_ACTIONS.delete,
       },
     ],

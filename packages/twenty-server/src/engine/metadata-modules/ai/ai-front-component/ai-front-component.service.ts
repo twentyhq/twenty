@@ -3,7 +3,7 @@ import { FileStorageExceptionCode } from 'src/engine/core-modules/file-storage/i
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { streamToBuffer } from 'src/utils/stream-to-buffer';
 import { validateFrontComponentSampleRecordsOrThrow } from 'src/engine/metadata-modules/ai/ai-front-component/utils/validate-front-component-sample-records-or-throw.util';
-import { PermissionFlagType } from 'twenty-shared/constants';
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { v7 } from 'uuid';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { type FrontComponentDraft } from 'src/engine/metadata-modules/ai/ai-front-component/types/front-component-draft.type';
@@ -62,13 +62,13 @@ export class AiFrontComponentService {
       !(await this.settingPermissionsService.userWorkspaceHasPermissionFlag({
         workspaceId,
         userWorkspaceId,
-        permissionFlag: PermissionFlagType.APPLICATIONS,
+        permissionFlag: ItemPermissionFlag.FRONT_COMPONENT_CREATE,
       }))
     ) {
       throw new ApplicationException(
-        doNotTranslate('Managing applications is required.'),
+        doNotTranslate('Creating components is required.'),
         ApplicationExceptionCode.FORBIDDEN,
-        { userFriendlyMessage: msg`Managing applications is required.` },
+        { userFriendlyMessage: msg`Your role cannot create components.` },
       );
     }
   }
