@@ -52,7 +52,7 @@ export const WorkflowRunCard = () => {
     >
       <WorkflowRunVisualizerComponentInstanceContext.Provider
         value={{
-          instanceId: componentId,
+          instanceId: `${componentId}-${targetRecord.id}`,
         }}
       >
         <WorkflowRunVisualizerEffect workflowRunId={targetRecord.id} />
