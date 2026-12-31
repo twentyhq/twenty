@@ -43,8 +43,8 @@
       "project": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts"],
       "jest": [
         "jest.config.mjs",
-        "jest-integration.config.cts",
-        "jest-integration-secure.config.cts"
+        "jest-integration.config.ts",
+        "jest-integration-secure.config.ts"
       ],
       "ignore": [
         "src/**/constants/seed-project/**",

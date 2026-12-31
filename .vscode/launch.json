@@ -65,7 +65,7 @@
         "twenty-server:jest",
         "--",
         "--config",
-        "./jest-integration.config.cts",
+        "./jest-integration.config.ts",
         "${relativeFile}",
         "--silent=false",
         "${input:updateSnapshot}"

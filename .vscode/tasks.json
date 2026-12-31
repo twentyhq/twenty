@@ -4,7 +4,7 @@
 		{
 			"label": "twenty-server - run integration test file",
 			"type": "shell",
-			"command": "npx nx run twenty-server:jest -- --config ./jest-integration.config.cts ${relativeFile} --silent=false ${input:watchMode} ${input:updateSnapshot}",
+			"command": "npx nx run twenty-server:jest -- --config ./jest-integration.config.ts ${relativeFile} --silent=false ${input:watchMode} ${input:updateSnapshot}",
 			"options": {
 				"cwd": "${workspaceFolder}/packages/twenty-server",
 				"env": {

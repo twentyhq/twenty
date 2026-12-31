@@ -1,6 +1,8 @@
-import type { JestConfigWithTsJest } from 'ts-jest';
+/** @jest-config-loader ts-node */
 
-const jestIntegrationConfig: JestConfigWithTsJest = require('./jest-integration.config.cts');
+import { type JestConfigWithTsJest } from 'ts-jest';
+
+import jestIntegrationConfig from './jest-integration.config';
 
 // Secure-deployment integration suite: same harness, but the app boots as a
 // production https deployment. SERVER_URL is env-only configuration, so it
@@ -16,4 +18,4 @@ const jestConfig: JestConfigWithTsJest = {
   testPathIgnorePatterns: [],
 };
 
-module.exports = jestConfig;
+export default jestConfig;

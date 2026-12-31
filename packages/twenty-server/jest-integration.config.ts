@@ -1,18 +1,12 @@
-import type { JestConfigWithTsJest } from 'ts-jest';
+/** @jest-config-loader ts-node */
 
-const {
-  isNonEmptyString,
-}: typeof import('@sniptt/guards') = require('@sniptt/guards');
-const dotenv: typeof import('dotenv') = require('dotenv');
-const {
-  pathsToModuleNameMapper,
-}: typeof import('ts-jest') = require('ts-jest');
+import dotenv from 'dotenv';
+import { type JestConfigWithTsJest, pathsToModuleNameMapper } from 'ts-jest';
 
-const {
-  SSO_TEST_ENVIRONMENT_VARIABLE_NAMES,
-}: typeof import('./test/integration/sso/constants/sso-test-environment-variable-names.constant') = require('./test/integration/sso/constants/sso-test-environment-variable-names.constant.ts');
-const testTokens: typeof import('./test/integration/constants/test-tokens.json') = require('./test/integration/constants/test-tokens.json');
-const tsConfig = require('./tsconfig.json');
+import { NodeEnvironment } from 'src/engine/core-modules/twenty-config/interfaces/node-environment.interface';
+
+import testTokens from './test/integration/constants/test-tokens.json';
+import { isSsoTestIdentityProviderConfigured } from './test/integration/sso/utils/get-sso-test-identity-provider.util';
 
 if (process.env.NODE_ENV === 'test') {
   dotenv.config({ path: '.env.test', override: true });
@@ -22,13 +16,12 @@ if (process.env.NODE_ENV === 'test') {
 
 const isBillingEnabled = process.env.IS_BILLING_ENABLED === 'true';
 const isClickhouseEnabled = process.env.CLICKHOUSE_URL !== undefined;
-const isSsoTestIdentityProviderConfigured = Object.values(
-  SSO_TEST_ENVIRONMENT_VARIABLE_NAMES,
-).every((name) => isNonEmptyString(process.env[name]));
 // Always in CI so a missing secret fails loudly, except fork PRs which get no secrets
 const isSsoSuiteEnabled =
   (process.env.CI === 'true' && process.env.IS_FORK_PULL_REQUEST !== 'true') ||
-  isSsoTestIdentityProviderConfigured;
+  isSsoTestIdentityProviderConfigured();
+
+const tsConfig = require('./tsconfig.json');
 
 const jestConfig: JestConfigWithTsJest = {
   prettierPath: null,
@@ -44,7 +37,7 @@ const jestConfig: JestConfigWithTsJest = {
     ...(isBillingEnabled ? [] : ['<rootDir>/test/integration/billing']),
     ...(isClickhouseEnabled ? [] : ['<rootDir>/test/integration/audit']),
     ...(isSsoSuiteEnabled ? [] : ['<rootDir>/test/integration/sso']),
-    // Needs a secure-deployment app; runs via jest-integration-secure.config.cts (nx test:integration:secure)
+    // Needs a secure-deployment app; runs via jest-integration-secure.config.ts (nx test:integration:secure)
     '<rootDir>/test/integration/secure-deployment',
   ],
   testRegex: '\\.integration-spec\\.ts$',
@@ -102,9 +95,9 @@ const jestConfig: JestConfigWithTsJest = {
   },
   globals: {
     APP_PORT: 4000,
-    NODE_ENV: 'test',
+    NODE_ENV: NodeEnvironment.TEST,
     ...testTokens,
   },
 };
 
-module.exports = jestConfig;
+export default jestConfig;
