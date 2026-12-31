@@ -46,6 +46,8 @@ export const AvatarFieldInputMenu = ({
     selectIcon,
     selectEmoji,
     removeAvatar,
+    changeIconColor,
+    changeBackgroundColor,
     openImageUpload,
   } = useAvatarFieldInput();
 
@@ -70,6 +72,8 @@ export const AvatarFieldInputMenu = ({
   const backgroundColorPicker = (
     <AvatarFieldInputBackgroundColorPicker
       dropdownId={`${dropdownId}-background-color`}
+      selectedColor={currentAvatarValue.backgroundColor}
+      onColorChange={changeBackgroundColor}
     />
   );
 
@@ -103,6 +107,8 @@ export const AvatarFieldInputMenu = ({
             <>
               <AvatarFieldInputIconColorPicker
                 dropdownId={`${dropdownId}-icon-color`}
+                selectedColor={currentAvatarValue.iconColor}
+                onColorChange={changeIconColor}
               />
               {backgroundColorPicker}
             </>

@@ -46,8 +46,17 @@ export const AvatarFieldInputInline = ({
   instanceId,
 }: AvatarFieldInputInlineProps) => {
   const { t } = useLingui();
-  const { currentAvatarValue, selectIcon, selectEmoji, removeAvatar } =
-    useAvatarFieldInput();
+  const {
+    currentAvatarValue,
+    isUploading,
+    selectIcon,
+    selectEmoji,
+    removeAvatar,
+    changeIconColor,
+    changeBackgroundColor,
+    uploadImage,
+    openImageUpload,
+  } = useAvatarFieldInput();
 
   const [activeKind, setActiveKind] = useState<AvatarFieldInputKind>(
     getAvatarFieldInputInitialKind(currentAvatarValue),
@@ -60,6 +69,8 @@ export const AvatarFieldInputInline = ({
   const backgroundColorPicker = (
     <AvatarFieldInputBackgroundColorPicker
       dropdownId={`${instanceId}-background-color`}
+      selectedColor={currentAvatarValue.backgroundColor}
+      onColorChange={changeBackgroundColor}
     />
   );
 
@@ -101,6 +112,8 @@ export const AvatarFieldInputInline = ({
             <>
               <AvatarFieldInputIconColorPicker
                 dropdownId={`${instanceId}-icon-color`}
+                selectedColor={currentAvatarValue.iconColor}
+                onColorChange={changeIconColor}
               />
               {backgroundColorPicker}
             </>
@@ -118,7 +131,15 @@ export const AvatarFieldInputInline = ({
           onEmojiSelect={selectEmoji}
         />
       )}
-      {activeKind === 'image' && <AvatarFieldInputInlineImage />}
+      {activeKind === 'image' && (
+        <AvatarFieldInputInlineImage
+          imageUrl={currentAvatarValue.files?.[0]?.url}
+          isUploading={isUploading}
+          onImageDrop={uploadImage}
+          onUploadClick={openImageUpload}
+          onRemoveClick={removeAvatar}
+        />
+      )}
       {activeKind !== 'image' && <Separator />}
     </StyledContainer>
   );
