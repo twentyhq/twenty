@@ -118,6 +118,7 @@ export class WorkspaceSelectQueryBuilder implements WhereExpressionLike {
   private readonly unreadableRelationConditions: UnreadableRelationConditions =
     {};
   private shouldReadStoredColumnsOnly = false;
+  private shouldReadDeniedRecordsAsEmpty = false;
   private readonly computedTableSourcePermissionsByObjectMetadataId = new Map<
     string,
     ComputedTableSourcePermissions
@@ -185,6 +186,7 @@ export class WorkspaceSelectQueryBuilder implements WhereExpressionLike {
     }
 
     cloned.shouldReadStoredColumnsOnly = this.shouldReadStoredColumnsOnly;
+    cloned.shouldReadDeniedRecordsAsEmpty = this.shouldReadDeniedRecordsAsEmpty;
 
     for (const [objectMetadataId, permissions] of this
       .computedTableSourcePermissionsByObjectMetadataId) {
@@ -884,6 +886,16 @@ export class WorkspaceSelectQueryBuilder implements WhereExpressionLike {
     }
 
     return this.setParameters(condition.parameters);
+  }
+
+  readDeniedRecordsAsEmpty(): this {
+    this.shouldReadDeniedRecordsAsEmpty = true;
+
+    return this;
+  }
+
+  areDeniedRecordsReadAsEmpty(): boolean {
+    return this.shouldReadDeniedRecordsAsEmpty;
   }
 
   addJoinCondition(alias: string, condition: string): this {

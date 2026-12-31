@@ -96,11 +96,13 @@ const buildRepository = ({
   shouldSkipEventEmission,
   statementResultsByKind = {},
   computedColumnShapes,
+  readAccessCondition = true,
 }: {
   shouldBypassPermissionChecks?: boolean;
   shouldSkipEventEmission: boolean;
   statementResultsByKind?: Record<string, Record<string, unknown>[][]>;
   computedColumnShapes?: WorkspaceTableShape['computedColumnShapes'];
+  readAccessCondition?: boolean;
 }) => {
   const executedStatements: CompiledStatement[] = [];
   const emitDatabaseBatchEvent = jest.fn();
@@ -120,7 +122,9 @@ const buildRepository = ({
         isReadDisabled: jest.fn().mockResolvedValue(false),
         canAccessSomeRecords: jest.fn().mockResolvedValue(true),
         assertCanRunOperationOrThrow: jest.fn(),
-        buildReadRecordsAccessSQLCondition: jest.fn().mockResolvedValue(true),
+        buildReadRecordsAccessSQLCondition: jest
+          .fn()
+          .mockResolvedValue(readAccessCondition),
         buildWriteRecordsAccessSQLCondition: jest.fn().mockResolvedValue(true),
         assertCreatedRecordsMatchRowLevelPermissionsOrThrow: jest.fn(),
         assertUpdatesKeepRecordAccessOrThrow: jest.fn(),
@@ -548,5 +552,49 @@ describe('WorkspaceRepository mutations', () => {
 
       expect(getExecutedStatementKinds()).toEqual(['SELECT', 'DELETE']);
     });
+  });
+});
+
+describe('WorkspaceRepository reads of an object with no readable record', () => {
+  const buildUnreadableRepository = () =>
+    buildRepository({
+      shouldBypassPermissionChecks: false,
+      shouldSkipEventEmission: true,
+      readAccessCondition: false,
+    });
+
+  it('should refuse a direct query', async () => {
+    const { repository, executedStatements } = buildUnreadableRepository();
+
+    await expect(
+      repository.createQueryBuilder('delivery').getMany(),
+    ).rejects.toThrow('records of "delivery" are not readable through the API');
+    expect(executedStatements).toHaveLength(0);
+  });
+
+  it('should match no record when the query reads denied records as empty', async () => {
+    const { repository, executedStatements } = buildUnreadableRepository();
+
+    await repository
+      .createQueryBuilder('delivery')
+      .readDeniedRecordsAsEmpty()
+      .where({ state: 'SENT' })
+      .orWhere({ state: 'LOST' })
+      .getMany();
+
+    expect(executedStatements).toHaveLength(1);
+    expect(executedStatements[0].text).toMatch(/\) AND \(?1=0\)?/);
+  });
+
+  it('should keep reading denied records as empty on a clone', async () => {
+    const { repository, executedStatements } = buildUnreadableRepository();
+
+    await repository
+      .createQueryBuilder('delivery')
+      .readDeniedRecordsAsEmpty()
+      .clone()
+      .getMany();
+
+    expect(executedStatements[0].text).toContain('1=0');
   });
 });
