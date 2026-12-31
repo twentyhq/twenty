@@ -17,14 +17,14 @@ const StyledHeading = styled.div`
   }
 `;
 
-type CommandMenuItemSectionHeadingProps = {
+type SidePanelGroupHeadingProps = {
   isActive?: boolean;
   children: ReactNode;
 };
 
-export const CommandMenuItemSectionHeading = ({
+export const SidePanelGroupHeading = ({
   isActive = false,
   children,
-}: CommandMenuItemSectionHeadingProps) => (
+}: SidePanelGroupHeadingProps) => (
   <StyledHeading data-active={isActive}>{children}</StyledHeading>
 );

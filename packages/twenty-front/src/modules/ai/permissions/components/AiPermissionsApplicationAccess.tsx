@@ -15,7 +15,7 @@ import { useTheme } from 'twenty-ui/theme';
 
 import { type AiPermissionsApplication } from '@/ai/permissions/types/AiPermissionsApplication';
 import { AppMenuItemIcon } from '@/applications/components/AppMenuItemIcon';
-import { CommandMenuItemSectionGroup } from '@/command-menu-item/display/components/CommandMenuItemSectionGroup';
+import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { CommandMenuItemSwitch } from '@/command-menu/components/CommandMenuItemSwitch';
 import { getRoleWithApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleWithApplicationAccess';
 import { getRoleWithApplicationToggled } from '@/settings/roles/role-permissions/applications/utils/getRoleWithApplicationToggled';
@@ -136,7 +136,7 @@ export const AiPermissionsApplicationAccess = <
 
   return (
     <SidePanelList selectableItemIds={switches.map(({ id }) => id)}>
-      <CommandMenuItemSectionGroup heading={t`Access`} Icon={IconLock}>
+      <SidePanelGroup heading={t`Access`} Icon={IconLock}>
         {switches.map(({ onChange, ...switchProps }) => (
           <SelectableListItem
             key={switchProps.id}
@@ -154,9 +154,9 @@ export const AiPermissionsApplicationAccess = <
             />
           </SelectableListItem>
         ))}
-      </CommandMenuItemSectionGroup>
+      </SidePanelGroup>
       {toolGroups.map(({ id, heading, Icon, tools }) => (
-        <CommandMenuItemSectionGroup key={id} heading={heading} Icon={Icon}>
+        <SidePanelGroup key={id} heading={heading} Icon={Icon}>
           {isNonEmptyArray(tools) ? (
             tools.map((tool) => (
               <ListItem
@@ -173,7 +173,7 @@ export const AiPermissionsApplicationAccess = <
           ) : (
             <ListItem disabled>{t`No tools synced yet`}</ListItem>
           )}
-        </CommandMenuItemSectionGroup>
+        </SidePanelGroup>
       ))}
     </SidePanelList>
   );
