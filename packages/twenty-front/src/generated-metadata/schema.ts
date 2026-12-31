@@ -1443,6 +1443,7 @@ export type BillingProduct = {
 export enum BillingProductKey {
   APPLICATION = 'APPLICATION',
   BASE_PRODUCT = 'BASE_PRODUCT',
+  FULL_SEAT = 'FULL_SEAT',
   RESOURCE_CREDIT = 'RESOURCE_CREDIT'
 }
 

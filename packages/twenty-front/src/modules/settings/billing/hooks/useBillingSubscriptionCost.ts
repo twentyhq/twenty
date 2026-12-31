@@ -3,7 +3,7 @@ import { useCurrentResourceCredit } from '@/settings/billing/hooks/useCurrentRes
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isDefined } from 'twenty-shared/utils';
 import { computeApplicationsSubscriptionCost } from '@/settings/billing/utils/computeApplicationsSubscriptionCost';
-import { findBaseProductSubscriptionItem } from '@/settings/billing/utils/findBaseProductSubscriptionItem';
+import { findFullSeatSubscriptionItem } from '@/settings/billing/utils/findFullSeatSubscriptionItem';
 
 export const useBillingSubscriptionCost = () => {
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
@@ -11,15 +11,15 @@ export const useBillingSubscriptionCost = () => {
 
   const { currentResourceCreditSubscriptionItem } = useCurrentResourceCredit();
 
-  const baseProductSubscriptionItem = findBaseProductSubscriptionItem(
+  const fullSeatSubscriptionItem = findFullSeatSubscriptionItem(
     subscription?.billingSubscriptionItems,
   );
 
-  const seats = baseProductSubscriptionItem?.quantity;
+  const seats = fullSeatSubscriptionItem?.quantity;
 
   // Subscription prices, not the catalog: superseded prices keep billing the workspaces on them.
   // Per-seat is per subscription interval (a full year for yearly), so subtotals match the charge.
-  const perSeatAmountCents = baseProductSubscriptionItem?.unitAmount;
+  const perSeatAmountCents = fullSeatSubscriptionItem?.unitAmount;
 
   const seatsSubtotalCents =
     isDefined(seats) && isDefined(perSeatAmountCents)

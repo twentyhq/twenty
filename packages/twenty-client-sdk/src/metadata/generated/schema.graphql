@@ -1344,6 +1344,7 @@ type BillingProduct {
 enum BillingProductKey {
   APPLICATION
   BASE_PRODUCT
+  FULL_SEAT
   RESOURCE_CREDIT
 }
 

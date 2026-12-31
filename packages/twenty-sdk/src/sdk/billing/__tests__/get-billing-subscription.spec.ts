@@ -105,7 +105,32 @@ describe('getBillingSubscription', () => {
     });
   });
 
-  it('reports no plan and no seats without a base product item', async () => {
+  it('reads the plan and seats of a product on the FULL_SEAT key', async () => {
+    fetchSpy.mockResolvedValue(
+      currentBillingSubscriptionResponse({
+        status: 'Active',
+        currentPeriodEnd: CURRENT_PERIOD_END,
+        billingSubscriptionItems: [
+          RESOURCE_CREDIT_ITEM,
+          {
+            quantity: 5,
+            billingProduct: {
+              metadata: { planKey: 'PRO', productKey: 'FULL_SEAT' },
+            },
+          },
+        ],
+      }),
+    );
+
+    const getBillingSubscription = await importGetBillingSubscription();
+
+    await expect(getBillingSubscription()).resolves.toMatchObject({
+      planKey: 'PRO',
+      seats: 5,
+    });
+  });
+
+  it('reports no plan and no seats without a full seat item', async () => {
     fetchSpy.mockResolvedValue(
       currentBillingSubscriptionResponse({
         status: 'Active',

@@ -1,9 +1,9 @@
 /* @license Enterprise */
 
 import { type BillingSubscriptionItemEntity } from 'src/engine/core-modules/billing/entities/billing-subscription-item.entity';
-import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
+import { isFullSeatProductKey } from 'src/engine/core-modules/billing/utils/is-full-seat-product-key.util';
 
-export const isBaseProductSubscriptionItem = ({
+export const isFullSeatSubscriptionItem = ({
   billingProduct,
 }: Pick<BillingSubscriptionItemEntity, 'billingProduct'>): boolean =>
-  billingProduct?.metadata?.productKey === BillingProductKey.BASE_PRODUCT;
+  isFullSeatProductKey(billingProduct?.metadata?.productKey);

@@ -19,6 +19,7 @@ import { assertPlanIsSellableOrThrow } from 'src/engine/core-modules/billing/uti
 import { findDefaultPlanKey } from 'src/engine/core-modules/billing/utils/find-default-plan-key.util';
 import { getBillingPlanConfig } from 'src/engine/core-modules/billing/utils/get-billing-plan-config.util';
 import { getSellablePlanKeys } from 'src/engine/core-modules/billing/utils/get-sellable-plan-keys.util';
+import { isFullSeatProductKey } from 'src/engine/core-modules/billing/utils/is-full-seat-product-key.util';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 
 @Injectable()
@@ -51,9 +52,8 @@ export class BillingPlanService {
         (product) => product.metadata.planKey === planKey,
       );
 
-      const baseProducts = planProducts.filter(
-        (product) =>
-          product.metadata.productKey === BillingProductKey.BASE_PRODUCT,
+      const baseProducts = planProducts.filter((product) =>
+        isFullSeatProductKey(product.metadata.productKey),
       );
       const resourceCreditProducts = planProducts.filter(
         (product) =>
