@@ -621,7 +621,7 @@ export default {
         "OpenRecordIn": "{}",
         "PageFilterValueInput": "{}",
         "PageInfo": "{\"endCursor\":[202],\"hasNextPage\":[1],\"hasPreviousPage\":[1],\"startCursor\":[202],\"__typename\":[4]}",
-        "PageLayout": "{\"applicationId\":[640],\"createdAt\":[253],\"defaultTabToFocusOnMobileAndSidePanelId\":[640],\"deletedAt\":[253],\"filters\":[479],\"id\":[640],\"isFirstTabPinned\":[1],\"isSystemSideEffect\":[1],\"name\":[4],\"objectMetadataId\":[640],\"tabs\":[484],\"type\":[486],\"universalIdentifier\":[640],\"updatedAt\":[253],\"width\":[493],\"__typename\":[4]}",
+        "PageLayout": "{\"applicationId\":[640],\"createdAt\":[253],\"createdByUserWorkspaceId\":[640],\"defaultTabToFocusOnMobileAndSidePanelId\":[640],\"deletedAt\":[253],\"filters\":[479],\"id\":[640],\"isFirstTabPinned\":[1],\"isPrivate\":[1],\"isSystemSideEffect\":[1],\"name\":[4],\"objectMetadataId\":[640],\"tabs\":[484],\"type\":[486],\"universalIdentifier\":[640],\"updatedAt\":[253],\"width\":[493],\"__typename\":[4]}",
         "PageLayoutFilter": "{\"bindings\":[480],\"defaultValue\":[481],\"fieldMetadataId\":[640],\"icon\":[4],\"id\":[640],\"label\":[4],\"position\":[10],\"targetObjectMetadataId\":[640],\"type\":[483],\"__typename\":[4]}",
         "PageLayoutFilterBinding": "{\"fieldMetadataId\":[640],\"id\":[640],\"pageLayoutWidgetId\":[640],\"relationTargetFieldMetadataId\":[640],\"subFieldName\":[4],\"__typename\":[4]}",
         "PageLayoutFilterDefaultValue": "{\"operand\":[779],\"value\":[4],\"__typename\":[4]}",
