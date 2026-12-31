@@ -1,131 +1,139 @@
 import { type AddressAutocompleteGooglePlacesAddressComponent } from 'src/engine/core-modules/geo-map/drivers/google-places/types/address-autocomplete-google-places-address-component.type';
 import { sanitizeAddressAutocompleteGooglePlacesAddressDetails } from 'src/engine/core-modules/geo-map/drivers/google-places/utils/sanitize-address-autocomplete-google-places-address-details.util';
 
-// Real Google Places API response for "48 Pirrama Road, Pyrmont NSW 2009, Australia"
+// Google Places API (New) address components for "48 Pirrama Road, Pyrmont NSW 2009, Australia"
 const GOOGLE_OFFICE_SYDNEY: AddressAutocompleteGooglePlacesAddressComponent[] =
   [
-    { long_name: '48', short_name: '48', types: ['street_number'] },
+    { longText: '48', shortText: '48', types: ['street_number'] },
     {
-      long_name: 'Pirrama Road',
-      short_name: 'Pirrama Rd',
+      longText: 'Pirrama Road',
+      shortText: 'Pirrama Rd',
       types: ['route'],
     },
     {
-      long_name: 'Pyrmont',
-      short_name: 'Pyrmont',
+      longText: 'Pyrmont',
+      shortText: 'Pyrmont',
       types: ['locality', 'political'],
     },
     {
-      long_name: 'City of Sydney',
-      short_name: 'City of Sydney',
+      longText: 'City of Sydney',
+      shortText: 'City of Sydney',
       types: ['administrative_area_level_2', 'political'],
     },
     {
-      long_name: 'New South Wales',
-      short_name: 'NSW',
+      longText: 'New South Wales',
+      shortText: 'NSW',
       types: ['administrative_area_level_1', 'political'],
     },
     {
-      long_name: 'Australia',
-      short_name: 'AU',
+      longText: 'Australia',
+      shortText: 'AU',
       types: ['country', 'political'],
     },
-    { long_name: '2009', short_name: '2009', types: ['postal_code'] },
+    { longText: '2009', shortText: '2009', types: ['postal_code'] },
   ];
 
-// Real Google Places API response for "111 8th Avenue, New York, NY 10011, USA"
+// Google Places API (New) address components for "111 8th Avenue, New York, NY 10011, USA"
 const NYC_ADDRESS: AddressAutocompleteGooglePlacesAddressComponent[] = [
-  { long_name: '111', short_name: '111', types: ['street_number'] },
+  { longText: '111', shortText: '111', types: ['street_number'] },
   {
-    long_name: '8th Avenue',
-    short_name: '8th Ave',
+    longText: '8th Avenue',
+    shortText: '8th Ave',
     types: ['route'],
   },
   {
-    long_name: 'New York',
-    short_name: 'New York',
+    longText: 'New York',
+    shortText: 'New York',
     types: ['locality', 'political'],
   },
   {
-    long_name: 'New York County',
-    short_name: 'New York County',
+    longText: 'New York County',
+    shortText: 'New York County',
     types: ['administrative_area_level_2', 'political'],
   },
   {
-    long_name: 'New York',
-    short_name: 'NY',
+    longText: 'New York',
+    shortText: 'NY',
     types: ['administrative_area_level_1', 'political'],
   },
   {
-    long_name: 'United States',
-    short_name: 'US',
+    longText: 'United States',
+    shortText: 'US',
     types: ['country', 'political'],
   },
-  { long_name: '10011', short_name: '10011', types: ['postal_code'] },
+  { longText: '10011', shortText: '10011', types: ['postal_code'] },
   {
-    long_name: '1305',
-    short_name: '1305',
+    longText: '1305',
+    shortText: '1305',
     types: ['postal_code_suffix'],
   },
 ];
 
 // UK address using postal_town (London addresses often lack locality)
 const UK_ADDRESS: AddressAutocompleteGooglePlacesAddressComponent[] = [
-  { long_name: '221B', short_name: '221B', types: ['street_number'] },
+  { longText: '221B', shortText: '221B', types: ['street_number'] },
   {
-    long_name: 'Baker Street',
-    short_name: 'Baker St',
+    longText: 'Baker Street',
+    shortText: 'Baker St',
     types: ['route'],
   },
   {
-    long_name: 'London',
-    short_name: 'London',
+    longText: 'London',
+    shortText: 'London',
     types: ['postal_town'],
   },
   {
-    long_name: 'Greater London',
-    short_name: 'Greater London',
+    longText: 'Greater London',
+    shortText: 'Greater London',
     types: ['administrative_area_level_2', 'political'],
   },
   {
-    long_name: 'England',
-    short_name: 'England',
+    longText: 'England',
+    shortText: 'England',
     types: ['administrative_area_level_1', 'political'],
   },
   {
-    long_name: 'United Kingdom',
-    short_name: 'GB',
+    longText: 'United Kingdom',
+    shortText: 'GB',
     types: ['country', 'political'],
   },
-  { long_name: 'NW1 6XE', short_name: 'NW1 6XE', types: ['postal_code'] },
+  { longText: 'NW1 6XE', shortText: 'NW1 6XE', types: ['postal_code'] },
 ];
 
 // Landmark without street_number or route
 const LANDMARK: AddressAutocompleteGooglePlacesAddressComponent[] = [
   {
-    long_name: 'Paris',
-    short_name: 'Paris',
+    longText: 'Paris',
+    shortText: 'Paris',
     types: ['locality', 'political'],
   },
   {
-    long_name: 'Paris',
-    short_name: 'Paris',
+    longText: 'Paris',
+    shortText: 'Paris',
     types: ['administrative_area_level_2', 'political'],
   },
   {
-    long_name: 'Île-de-France',
-    short_name: 'IDF',
+    longText: 'Île-de-France',
+    shortText: 'IDF',
     types: ['administrative_area_level_1', 'political'],
   },
   {
-    long_name: 'France',
-    short_name: 'FR',
+    longText: 'France',
+    shortText: 'FR',
     types: ['country', 'political'],
   },
-  { long_name: '75007', short_name: '75007', types: ['postal_code'] },
+  { longText: '75007', shortText: '75007', types: ['postal_code'] },
 ];
 
 describe('sanitizeAddressAutocompleteGooglePlacesAddressDetails', () => {
+  it('should return empty object when address components are missing', () => {
+    expect(
+      sanitizeAddressAutocompleteGooglePlacesAddressDetails({
+        addressComponents: undefined,
+      }),
+    ).toEqual({});
+  });
+
   it('should return empty object for empty array', () => {
     expect(
       sanitizeAddressAutocompleteGooglePlacesAddressDetails({
@@ -137,7 +145,7 @@ describe('sanitizeAddressAutocompleteGooglePlacesAddressDetails', () => {
   it('should parse a full US address (Google Sydney office)', () => {
     const result = sanitizeAddressAutocompleteGooglePlacesAddressDetails({
       addressComponents: GOOGLE_OFFICE_SYDNEY,
-      location: { lat: -33.866489, lng: 151.1958561 },
+      location: { latitude: -33.866489, longitude: 151.1958561 },
     });
 
     expect(result).toEqual({
@@ -194,8 +202,8 @@ describe('sanitizeAddressAutocompleteGooglePlacesAddressDetails', () => {
     const result = sanitizeAddressAutocompleteGooglePlacesAddressDetails({
       addressComponents: [
         {
-          long_name: 'Broadway',
-          short_name: 'Broadway',
+          longText: 'Broadway',
+          shortText: 'Broadway',
           types: ['route'],
         },
       ],
@@ -208,8 +216,8 @@ describe('sanitizeAddressAutocompleteGooglePlacesAddressDetails', () => {
     const result = sanitizeAddressAutocompleteGooglePlacesAddressDetails({
       addressComponents: [
         {
-          long_name: 'Some County',
-          short_name: 'Some County',
+          longText: 'Some County',
+          shortText: 'Some County',
           types: ['administrative_area_level_2', 'political'],
         },
       ],
@@ -222,13 +230,13 @@ describe('sanitizeAddressAutocompleteGooglePlacesAddressDetails', () => {
     const result = sanitizeAddressAutocompleteGooglePlacesAddressDetails({
       addressComponents: [
         {
-          long_name: 'Some County',
-          short_name: 'Some County',
+          longText: 'Some County',
+          shortText: 'Some County',
           types: ['administrative_area_level_2', 'political'],
         },
         {
-          long_name: 'California',
-          short_name: 'CA',
+          longText: 'California',
+          shortText: 'CA',
           types: ['administrative_area_level_1', 'political'],
         },
       ],
@@ -241,13 +249,13 @@ describe('sanitizeAddressAutocompleteGooglePlacesAddressDetails', () => {
     const result = sanitizeAddressAutocompleteGooglePlacesAddressDetails({
       addressComponents: [
         {
-          long_name: 'Westminster',
-          short_name: 'Westminster',
+          longText: 'Westminster',
+          shortText: 'Westminster',
           types: ['locality', 'political'],
         },
         {
-          long_name: 'London',
-          short_name: 'London',
+          longText: 'London',
+          shortText: 'London',
           types: ['postal_town'],
         },
       ],
@@ -260,8 +268,8 @@ describe('sanitizeAddressAutocompleteGooglePlacesAddressDetails', () => {
     const result = sanitizeAddressAutocompleteGooglePlacesAddressDetails({
       addressComponents: [
         {
-          long_name: 'Small Town',
-          short_name: 'Small Town',
+          longText: 'Small Town',
+          shortText: 'Small Town',
           types: ['administrative_area_level_3', 'political'],
         },
       ],
@@ -270,12 +278,12 @@ describe('sanitizeAddressAutocompleteGooglePlacesAddressDetails', () => {
     expect(result.city).toBe('Small Town');
   });
 
-  it('should use short_name for country', () => {
+  it('should use shortText for country', () => {
     const result = sanitizeAddressAutocompleteGooglePlacesAddressDetails({
       addressComponents: [
         {
-          long_name: 'United States',
-          short_name: 'US',
+          longText: 'United States',
+          shortText: 'US',
           types: ['country', 'political'],
         },
       ],

@@ -6,6 +6,7 @@ import { type AddressAutocompleteDriver } from 'src/engine/core-modules/geo-map/
 
 import { AddressAutocompleteBanDriver } from 'src/engine/core-modules/geo-map/drivers/ban/address-autocomplete-ban.driver';
 import { AddressAutocompleteGooglePlacesDriver } from 'src/engine/core-modules/geo-map/drivers/google-places/address-autocomplete-google-places.driver';
+import { AddressAutocompleteGooglePlacesLegacyDriver } from 'src/engine/core-modules/geo-map/drivers/google-places-legacy/address-autocomplete-google-places-legacy.driver';
 import { ADDRESS_AUTOCOMPLETE_DRIVER_TYPE } from 'src/engine/core-modules/geo-map/constants/address-autocomplete-driver-type.constant';
 import { SecureHttpClientService } from 'src/engine/core-modules/secure-http-client/secure-http-client.service';
 import { DriverFactoryBase } from 'src/engine/core-modules/twenty-config/dynamic-factory.base';
@@ -34,11 +35,15 @@ export class AddressAutocompleteDriverFactory extends DriverFactoryBase<AddressA
     const httpClient = this.secureHttpClientService.getHttpClient();
 
     switch (driver) {
-      case ADDRESS_AUTOCOMPLETE_DRIVER_TYPE.GOOGLE_PLACES:
+      case ADDRESS_AUTOCOMPLETE_DRIVER_TYPE.GOOGLE_PLACES: {
+        const apiKey = this.twentyConfigService.get('GOOGLE_MAP_API_KEY');
+
         return new AddressAutocompleteGooglePlacesDriver(
-          this.twentyConfigService.get('GOOGLE_MAP_API_KEY'),
+          apiKey,
           httpClient,
+          new AddressAutocompleteGooglePlacesLegacyDriver(apiKey, httpClient),
         );
+      }
       case ADDRESS_AUTOCOMPLETE_DRIVER_TYPE.BASE_ADRESSE_NATIONALE:
         return new AddressAutocompleteBanDriver(httpClient);
       default:

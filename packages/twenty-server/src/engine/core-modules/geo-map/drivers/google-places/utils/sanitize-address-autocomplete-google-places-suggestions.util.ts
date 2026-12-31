@@ -1,17 +1,20 @@
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
+import { type AddressAutocompleteGooglePlacesSuggestion } from 'src/engine/core-modules/geo-map/drivers/google-places/types/address-autocomplete-google-places-suggestion.type';
 import { type GeoMapAutocompleteSanitizedResult } from 'src/engine/core-modules/geo-map/types/geo-map-autocomplete-sanitized-result.type';
-import { type AddressAutocompleteGooglePlacesPrediction } from 'src/engine/core-modules/geo-map/drivers/google-places/types/address-autocomplete-google-places-prediction.type';
 
 export const sanitizeAddressAutocompleteGooglePlacesSuggestions = (
-  autocompleteResults: AddressAutocompleteGooglePlacesPrediction[],
+  suggestions: AddressAutocompleteGooglePlacesSuggestion[] | undefined,
 ): GeoMapAutocompleteSanitizedResult[] => {
-  if (!isNonEmptyArray(autocompleteResults)) {
+  if (!isNonEmptyArray(suggestions)) {
     return [];
   }
 
-  return autocompleteResults.map((result) => ({
-    text: result.description,
-    placeId: result.place_id,
-  }));
+  return suggestions
+    .map(({ placePrediction }) => placePrediction)
+    .filter(isDefined)
+    .map((placePrediction) => ({
+      text: placePrediction.text.text,
+      placeId: placePrediction.placeId,
+    }));
 };

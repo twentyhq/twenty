@@ -1,5 +1,5 @@
 export type AddressAutocompleteGooglePlacesAddressComponent = {
-  long_name: string;
-  short_name: string;
+  longText: string;
+  shortText: string;
   types: string[];
 };
