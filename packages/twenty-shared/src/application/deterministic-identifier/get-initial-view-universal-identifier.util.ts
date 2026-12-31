@@ -2,7 +2,7 @@ import { computeDeterministicUuid } from '@/application/deterministic-identifier
 
 const INITIAL_OBJECT_VIEW_KEY = 'INITIAL' as const;
 
-export const getInitialObjectViewUniversalIdentifier = ({
+export const getInitialViewUniversalIdentifier = ({
   viewApplicationUniversalIdentifier,
   objectUniversalIdentifier,
 }: {

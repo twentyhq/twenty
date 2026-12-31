@@ -1,11 +1,11 @@
 import {
   type getFieldUniversalIdentifier,
-  type getInitialObjectViewUniversalIdentifier,
+  type getInitialViewUniversalIdentifier,
   type getSystemRecordPageLayoutUniversalIdentifier,
   type getSystemViewFieldUniversalIdentifier,
   type getSystemViewUniversalIdentifier,
   type FieldManifest,
-  type getViewFieldUniversalIdentifier,
+  type getInitialViewFieldUniversalIdentifier,
   type ViewFieldManifest,
   type ViewManifest,
   type ObjectManifest,
@@ -18,11 +18,11 @@ import { isDefined } from 'twenty-shared/utils';
 
 export type DerivedUniversalIdentifierHelpers = Partial<{
   getFieldUniversalIdentifier: typeof getFieldUniversalIdentifier;
-  getInitialObjectViewUniversalIdentifier: typeof getInitialObjectViewUniversalIdentifier;
+  getInitialViewUniversalIdentifier: typeof getInitialViewUniversalIdentifier;
   getSystemRecordPageLayoutUniversalIdentifier: typeof getSystemRecordPageLayoutUniversalIdentifier;
   getSystemViewFieldUniversalIdentifier: typeof getSystemViewFieldUniversalIdentifier;
   getSystemViewUniversalIdentifier: typeof getSystemViewUniversalIdentifier;
-  getViewFieldUniversalIdentifier: typeof getViewFieldUniversalIdentifier;
+  getInitialViewFieldUniversalIdentifier: typeof getInitialViewFieldUniversalIdentifier;
 }>;
 
 export type DerivedUniversalIdentifierCall = {
@@ -121,15 +121,15 @@ export const buildDerivedUniversalIdentifierCalls = ({
       }
     }
 
-    if (isDefined(helpers.getInitialObjectViewUniversalIdentifier)) {
+    if (isDefined(helpers.getInitialViewUniversalIdentifier)) {
       const argument = {
         viewApplicationUniversalIdentifier: applicationUniversalIdentifier,
         objectUniversalIdentifier,
       };
 
       callByUniversalIdentifier.set(
-        helpers.getInitialObjectViewUniversalIdentifier(argument),
-        { helperName: 'getInitialObjectViewUniversalIdentifier', argument },
+        helpers.getInitialViewUniversalIdentifier(argument),
+        { helperName: 'getInitialViewUniversalIdentifier', argument },
       );
     }
 
@@ -193,11 +193,11 @@ export const buildDerivedUniversalIdentifierCalls = ({
     };
 
     if (
-      helpers.getViewFieldUniversalIdentifier?.(argument) ===
+      helpers.getInitialViewFieldUniversalIdentifier?.(argument) ===
       universalIdentifier
     ) {
       callByUniversalIdentifier.set(universalIdentifier, {
-        helperName: 'getViewFieldUniversalIdentifier',
+        helperName: 'getInitialViewFieldUniversalIdentifier',
         argument,
       });
     }

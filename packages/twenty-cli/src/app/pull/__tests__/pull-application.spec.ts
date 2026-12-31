@@ -29,8 +29,8 @@ import { manifestUpdateChecksums } from '@/app/manifest/manifest-update-checksum
 import {
   EMPTY_YARN_LOCK_CONTENT,
   getFieldUniversalIdentifier,
-  getInitialObjectViewUniversalIdentifier,
-  getViewFieldUniversalIdentifier,
+  getInitialViewUniversalIdentifier,
+  getInitialViewFieldUniversalIdentifier,
   getAgentTriggerUniversalIdentifier,
 } from 'twenty-shared/application';
 import { collectSourceFingerprints } from '@/app/pull/collect-source-fingerprints';
@@ -1568,11 +1568,11 @@ export const main = async () => ({});
         objectUniversalIdentifier: OBJECT_IDENTIFIER,
         name: 'createdAt',
       });
-      const initialView = getInitialObjectViewUniversalIdentifier({
+      const initialView = getInitialViewUniversalIdentifier({
         viewApplicationUniversalIdentifier: applicationUniversalIdentifier,
         objectUniversalIdentifier: OBJECT_IDENTIFIER,
       });
-      const viewField = getViewFieldUniversalIdentifier({
+      const viewField = getInitialViewFieldUniversalIdentifier({
         applicationUniversalIdentifier,
         viewUniversalIdentifier: initialView,
         fieldMetadataUniversalIdentifier: createdAt,

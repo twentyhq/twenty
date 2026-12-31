@@ -1,11 +1,11 @@
 import { buildDerivedUniversalIdentifierCalls } from '@/app/pull/build-derived-universal-identifier-calls';
 import {
   getFieldUniversalIdentifier,
-  getInitialObjectViewUniversalIdentifier,
+  getInitialViewUniversalIdentifier,
   getSystemRecordPageLayoutUniversalIdentifier,
   getSystemViewFieldUniversalIdentifier,
   getSystemViewUniversalIdentifier,
-  getViewFieldUniversalIdentifier,
+  getInitialViewFieldUniversalIdentifier,
 } from 'twenty-shared/application';
 import { describe, expect, it } from 'vitest';
 
@@ -14,11 +14,11 @@ const OBJECT_UNIVERSAL_IDENTIFIER = 'ee01aba1-2ac0-4ff6-8d15-da6882186d24';
 
 const HELPERS = {
   getFieldUniversalIdentifier,
-  getInitialObjectViewUniversalIdentifier,
+  getInitialViewUniversalIdentifier,
   getSystemRecordPageLayoutUniversalIdentifier,
   getSystemViewFieldUniversalIdentifier,
   getSystemViewUniversalIdentifier,
-  getViewFieldUniversalIdentifier,
+  getInitialViewFieldUniversalIdentifier,
 };
 
 const createdAtUniversalIdentifier = getFieldUniversalIdentifier({
@@ -26,7 +26,7 @@ const createdAtUniversalIdentifier = getFieldUniversalIdentifier({
   objectUniversalIdentifier: OBJECT_UNIVERSAL_IDENTIFIER,
   name: 'createdAt',
 });
-const initialViewUniversalIdentifier = getInitialObjectViewUniversalIdentifier({
+const initialViewUniversalIdentifier = getInitialViewUniversalIdentifier({
   viewApplicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
   objectUniversalIdentifier: OBJECT_UNIVERSAL_IDENTIFIER,
 });
@@ -59,7 +59,7 @@ describe('buildDerivedUniversalIdentifierCalls', () => {
       'getSystemViewUniversalIdentifier',
     );
     expect(calls.get(initialViewUniversalIdentifier)?.helperName).toBe(
-      'getInitialObjectViewUniversalIdentifier',
+      'getInitialViewUniversalIdentifier',
     );
     expect(
       calls.get(
@@ -92,13 +92,12 @@ describe('buildDerivedUniversalIdentifierCalls', () => {
   });
 
   it('should map a view field only when its identifier is the one derived from its view and field', () => {
-    const derivedViewFieldUniversalIdentifier = getViewFieldUniversalIdentifier(
-      {
+    const derivedViewFieldUniversalIdentifier =
+      getInitialViewFieldUniversalIdentifier({
         applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
         viewUniversalIdentifier: initialViewUniversalIdentifier,
         fieldMetadataUniversalIdentifier: createdAtUniversalIdentifier,
-      },
-    );
+      });
     const randomViewFieldUniversalIdentifier =
       '6b2d0f3e-8c1a-4e7b-9f2d-1a3c5e7b9d0f';
 
@@ -130,7 +129,7 @@ describe('buildDerivedUniversalIdentifierCalls', () => {
     });
 
     expect(calls.get(derivedViewFieldUniversalIdentifier)).toEqual({
-      helperName: 'getViewFieldUniversalIdentifier',
+      helperName: 'getInitialViewFieldUniversalIdentifier',
       argument: {
         applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
         viewUniversalIdentifier: initialViewUniversalIdentifier,

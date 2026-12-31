@@ -5,11 +5,11 @@ import { type DerivedUniversalIdentifierHelpers } from '@/app/pull/build-derived
 
 const DERIVED_UNIVERSAL_IDENTIFIER_HELPER_NAMES = [
   'getFieldUniversalIdentifier',
-  'getInitialObjectViewUniversalIdentifier',
+  'getInitialViewFieldUniversalIdentifier',
+  'getInitialViewUniversalIdentifier',
   'getSystemRecordPageLayoutUniversalIdentifier',
   'getSystemViewFieldUniversalIdentifier',
   'getSystemViewUniversalIdentifier',
-  'getViewFieldUniversalIdentifier',
 ] as const satisfies (keyof DerivedUniversalIdentifierHelpers)[];
 
 export const resolveAppDerivedUniversalIdentifierHelpers = (

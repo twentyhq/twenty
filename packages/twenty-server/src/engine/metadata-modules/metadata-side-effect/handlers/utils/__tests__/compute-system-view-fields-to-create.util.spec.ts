@@ -1,4 +1,4 @@
-import { getViewFieldUniversalIdentifier } from 'twenty-shared/application';
+import { getInitialViewFieldUniversalIdentifier } from 'twenty-shared/application';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { v4 } from 'uuid';
 
@@ -203,7 +203,7 @@ describe('computeSystemViewFieldsToCreate', () => {
     });
 
     expect(result[0].universalIdentifier).toBe(
-      getViewFieldUniversalIdentifier({
+      getInitialViewFieldUniversalIdentifier({
         applicationUniversalIdentifier,
         viewUniversalIdentifier,
         fieldMetadataUniversalIdentifier: field.universalIdentifier,

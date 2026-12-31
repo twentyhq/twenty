@@ -198,31 +198,32 @@ Note the first argument: a column is namespaced by the application owning the **
 ## Initial views and their columns
 
 <Note>
-  `getInitialObjectViewUniversalIdentifier` and
-  `getViewFieldUniversalIdentifier` are available from `twenty-sdk` 2.78 onward.
+  `getInitialViewUniversalIdentifier` and
+  `getInitialViewFieldUniversalIdentifier` are available from `twenty-sdk` 2.78
+  onward.
 </Note>
 
 An object created in the UI also gets an **initial view**, the editable "All" list its creator can customize. It is separate from the system view above, and its identifier derives from the application owning the **view**:
 
 ```ts
 import {
-  getInitialObjectViewUniversalIdentifier,
-  getViewFieldUniversalIdentifier,
+  getInitialViewUniversalIdentifier,
+  getInitialViewFieldUniversalIdentifier,
 } from 'twenty-sdk/define';
 
-const allRocketsViewId = getInitialObjectViewUniversalIdentifier({
+const allRocketsViewId = getInitialViewUniversalIdentifier({
   viewApplicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
   objectUniversalIdentifier: ROCKET_OBJECT_UNIVERSAL_IDENTIFIER,
 });
 
-const allRocketsNameColumnId = getViewFieldUniversalIdentifier({
+const allRocketsNameColumnId = getInitialViewFieldUniversalIdentifier({
   applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
   viewUniversalIdentifier: allRocketsViewId,
   fieldMetadataUniversalIdentifier: ROCKET_NAME_FIELD_UNIVERSAL_IDENTIFIER,
 });
 ```
 
-`getViewFieldUniversalIdentifier` resolves a column of a view that is not a system view. For a system view, use `getSystemViewFieldUniversalIdentifier`.
+`getInitialViewFieldUniversalIdentifier` resolves a column of the initial view. For a system view, use `getSystemViewFieldUniversalIdentifier`.
 
 You mostly meet these calls in source written by [`twenty app pull`](/developers/extend/apps/operations/sync-and-recovery#pulling-an-installed-app-back-to-source).
 

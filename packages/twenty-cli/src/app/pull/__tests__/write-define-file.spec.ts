@@ -14,8 +14,8 @@ import {
 } from '@/app/pull/write-define-file';
 import {
   getFieldUniversalIdentifier,
-  getInitialObjectViewUniversalIdentifier,
-  getViewFieldUniversalIdentifier,
+  getInitialViewUniversalIdentifier,
+  getInitialViewFieldUniversalIdentifier,
 } from 'twenty-shared/application';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { describe, expect, it } from 'vitest';
@@ -736,7 +736,7 @@ describe('writeDefineFile', () => {
     const applicationUniversalIdentifier =
       'c6d53553-10ec-4f7a-b49c-f8fd8e19351c';
     const objectUniversalIdentifier = 'ee01aba1-2ac0-4ff6-8d15-da6882186d24';
-    const viewUniversalIdentifier = getInitialObjectViewUniversalIdentifier({
+    const viewUniversalIdentifier = getInitialViewUniversalIdentifier({
       viewApplicationUniversalIdentifier: applicationUniversalIdentifier,
       objectUniversalIdentifier,
     });
@@ -745,11 +745,13 @@ describe('writeDefineFile', () => {
       objectUniversalIdentifier,
       name: 'createdAt',
     });
-    const viewFieldUniversalIdentifier = getViewFieldUniversalIdentifier({
-      applicationUniversalIdentifier,
-      viewUniversalIdentifier,
-      fieldMetadataUniversalIdentifier: createdAtUniversalIdentifier,
-    });
+    const viewFieldUniversalIdentifier = getInitialViewFieldUniversalIdentifier(
+      {
+        applicationUniversalIdentifier,
+        viewUniversalIdentifier,
+        fieldMetadataUniversalIdentifier: createdAtUniversalIdentifier,
+      },
+    );
     const derivedUniversalIdentifiers = {
       applicationUniversalIdentifier,
       applicationImportPath: '../application.config',
@@ -760,7 +762,7 @@ describe('writeDefineFile', () => {
         [
           viewUniversalIdentifier,
           {
-            helperName: 'getInitialObjectViewUniversalIdentifier',
+            helperName: 'getInitialViewUniversalIdentifier',
             argument: {
               viewApplicationUniversalIdentifier:
                 applicationUniversalIdentifier,
@@ -782,7 +784,7 @@ describe('writeDefineFile', () => {
         [
           viewFieldUniversalIdentifier,
           {
-            helperName: 'getViewFieldUniversalIdentifier',
+            helperName: 'getInitialViewFieldUniversalIdentifier',
             argument: {
               applicationUniversalIdentifier,
               viewUniversalIdentifier,
@@ -823,8 +825,8 @@ describe('writeDefineFile', () => {
       expect(requiredSdkExports).toEqual([
         'defineView',
         'getFieldUniversalIdentifier',
-        'getInitialObjectViewUniversalIdentifier',
-        'getViewFieldUniversalIdentifier',
+        'getInitialViewFieldUniversalIdentifier',
+        'getInitialViewUniversalIdentifier',
       ]);
     });
 
