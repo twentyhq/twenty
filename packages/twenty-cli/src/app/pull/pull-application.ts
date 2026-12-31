@@ -17,6 +17,7 @@ import { findUndeclaredLogicFunctionTriggers } from '@/app/pull/find-undeclared-
 import { reconcilePullBaseManifest } from '@/app/pull/reconcile-pull-base-manifest';
 import { createPullBaseWrite } from '@/app/pull/create-pull-base-write';
 import { readTargetBoundPullBase } from '@/app/pull/read-target-bound-pull-base';
+import { resolveApplicationIdentifierSource } from '@/app/pull/resolve-application-identifier-source';
 import { resolveAppDerivedUniversalIdentifierHelpers } from '@/app/project/resolve-app-derived-universal-identifier-helpers';
 import { restoreDeclaredAgentTriggerIdentifiers } from '@/app/pull/restore-declared-agent-trigger-identifiers';
 import { resolveAppSystemPermissionFlag } from '@/app/project/resolve-app-system-permission-flag';
@@ -88,6 +89,14 @@ export const pullApplication = async (
     });
     const applicationUniversalIdentifier =
       applicationExport.application.universalIdentifier;
+    const { source: applicationIdentifierSource, constantWrite } =
+      await resolveApplicationIdentifierSource({
+        appPath,
+        applicationUniversalIdentifier,
+        scannedFiles,
+        exportedFiles: applicationExport.files,
+      });
+    const constantWrites = isDefined(constantWrite) ? [constantWrite] : [];
     const plan = planPullWrites({
       entities,
       baseEntities,
@@ -95,14 +104,17 @@ export const pullApplication = async (
       workspaceUniversalIdentifiers,
       unreconciledUniversalIdentifiers: unreconciledBaseIdentifiers,
       localCodeStepFilesByWorkflowPath,
-      derivedUniversalIdentifiers: {
-        applicationUniversalIdentifier,
-        callByUniversalIdentifier: buildDerivedUniversalIdentifierCalls({
-          applicationUniversalIdentifier,
-          manifests: [manifest, baseManifest].filter(isDefined),
-          helpers: resolveAppDerivedUniversalIdentifierHelpers(appPath),
-        }),
-      },
+      derivedUniversalIdentifiers: isDefined(applicationIdentifierSource)
+        ? {
+            applicationUniversalIdentifier,
+            applicationIdentifierSource,
+            callByUniversalIdentifier: buildDerivedUniversalIdentifierCalls({
+              applicationUniversalIdentifier,
+              manifests: [manifest, baseManifest].filter(isDefined),
+              helpers: resolveAppDerivedUniversalIdentifierHelpers(appPath),
+            }),
+          }
+        : undefined,
     });
     const protectedIdentifiers = new Set<string>();
 
@@ -165,6 +177,7 @@ export const pullApplication = async (
       reservedPaths: new Set(
         [
           ...safePlan.writes,
+          ...constantWrites,
           ...translationPlan.writes,
           ...dependencyPlan.writes,
           ...publicAssetPlan.writes,
@@ -180,6 +193,7 @@ export const pullApplication = async (
       reservedPaths: new Set(
         [
           ...safePlan.writes,
+          ...constantWrites,
           ...translationPlan.writes,
           ...dependencyPlan.writes,
           ...publicAssetPlan.writes,
@@ -191,6 +205,7 @@ export const pullApplication = async (
     });
     const writes = [
       ...safePlan.writes,
+      ...constantWrites,
       ...translationPlan.writes,
       ...dependencyPlan.writes,
       ...publicAssetPlan.writes,

@@ -3,6 +3,7 @@ import { posix } from 'node:path';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type PullEntity } from '@/app/pull/build-pull-entities';
+import { type ApplicationIdentifierSource } from '@/app/pull/resolve-application-identifier-source';
 import {
   extractWorkflowCodeStepFiles,
   type IsCodeStepPathAvailable,
@@ -15,19 +16,19 @@ import {
 
 export type PullDerivedUniversalIdentifiers = Omit<
   DerivedUniversalIdentifierResolution,
-  'applicationImportPath'
-> & { applicationRelativePath: string };
+  'applicationIdentifierImport'
+> & { applicationIdentifierSource: ApplicationIdentifierSource };
 
-const getApplicationImportPath = ({
+const getImportPath = ({
   relativePath,
-  applicationRelativePath,
+  importedRelativePath,
 }: {
   relativePath: string;
-  applicationRelativePath: string;
+  importedRelativePath: string;
 }): string => {
   const importPath = posix.relative(
     posix.dirname(relativePath),
-    applicationRelativePath.replace(/\.tsx?$/, ''),
+    importedRelativePath.replace(/\.tsx?$/, ''),
   );
 
   return importPath.startsWith('.') ? importPath : `./${importPath}`;
@@ -42,19 +43,29 @@ const resolveDerivedUniversalIdentifiers = ({
   relativePath: string;
   derivedUniversalIdentifiers?: PullDerivedUniversalIdentifiers;
 }): DerivedUniversalIdentifierResolution | undefined => {
-  if (!isDefined(derivedUniversalIdentifiers) || entityKind === 'application') {
+  if (!isDefined(derivedUniversalIdentifiers)) {
     return undefined;
   }
 
-  const { applicationRelativePath, ...resolution } =
+  const { applicationIdentifierSource, ...resolution } =
     derivedUniversalIdentifiers;
+
+  if (
+    entityKind === 'application' &&
+    applicationIdentifierSource.kind === 'application-definition'
+  ) {
+    return undefined;
+  }
 
   return {
     ...resolution,
-    applicationImportPath: getApplicationImportPath({
-      relativePath,
-      applicationRelativePath,
-    }),
+    applicationIdentifierImport: {
+      kind: applicationIdentifierSource.kind,
+      path: getImportPath({
+        relativePath,
+        importedRelativePath: applicationIdentifierSource.relativePath,
+      }),
+    },
   };
 };
 

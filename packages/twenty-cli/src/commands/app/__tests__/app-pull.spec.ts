@@ -567,7 +567,10 @@ export default defineObject({ nameSingular: 'invalid' });`,
       shouldIncludePublicAssets: true,
     });
     expect(
-      await readFile(join(appPath, 'src/application.config.ts'), 'utf8'),
+      await readFile(
+        join(appPath, 'src/constants/universal-identifiers.ts'),
+        'utf8',
+      ),
     ).toContain(SOURCE_TEST_APPLICATION_ID);
   });
 
@@ -634,10 +637,14 @@ export default defineObject({ nameSingular: 'invalid' });`,
     expect(promptInTerminal).not.toHaveBeenCalled();
     expect(await readdir(join(appPath, 'src'))).toEqual([
       'application.config.ts',
+      'constants',
       'objects',
     ]);
     expect(
-      await readFile(join(appPath, 'src/application.config.ts'), 'utf8'),
+      await readFile(
+        join(appPath, 'src/constants/universal-identifiers.ts'),
+        'utf8',
+      ),
     ).toContain(SOURCE_TEST_APPLICATION_ID);
     expect(
       await readFile(join(appPath, 'src/objects/pet.object.ts'), 'utf8'),
@@ -675,7 +682,7 @@ export default defineObject({ nameSingular: 'invalid' });`,
     expect(await readdir(appPath)).toEqual(['workspace-app']);
     expect(
       await readFile(
-        join(appPath, 'workspace-app/src/application.config.ts'),
+        join(appPath, 'workspace-app/src/constants/universal-identifiers.ts'),
         'utf8',
       ),
     ).toContain(SOURCE_TEST_APPLICATION_ID);

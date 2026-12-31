@@ -754,7 +754,10 @@ describe('writeDefineFile', () => {
     );
     const derivedUniversalIdentifiers = {
       applicationUniversalIdentifier,
-      applicationImportPath: '../application.config',
+      applicationIdentifierImport: {
+        kind: 'application-definition' as const,
+        path: '../application.config',
+      },
       callByUniversalIdentifier: new Map<
         string,
         DerivedUniversalIdentifierCall
@@ -836,7 +839,10 @@ describe('writeDefineFile', () => {
         config: { universalIdentifier: viewUniversalIdentifier },
         derivedUniversalIdentifiers: {
           ...derivedUniversalIdentifiers,
-          applicationImportPath: "../team's-application.config",
+          applicationIdentifierImport: {
+            kind: 'application-definition',
+            path: "../team's-application.config",
+          },
         },
       });
 

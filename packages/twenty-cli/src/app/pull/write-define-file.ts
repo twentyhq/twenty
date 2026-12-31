@@ -1,3 +1,7 @@
+import {
+  APPLICATION_UNIVERSAL_IDENTIFIER_CONSTANT_NAME,
+  type ApplicationIdentifierSource,
+} from '@/app/pull/resolve-application-identifier-source';
 import { type DerivedUniversalIdentifierCall } from '@/app/pull/build-derived-universal-identifier-calls';
 import {
   type EnumSymbolResolver,
@@ -43,7 +47,10 @@ export type DerivedUniversalIdentifierResolution = {
     string,
     DerivedUniversalIdentifierCall
   >;
-  applicationImportPath: string;
+  applicationIdentifierImport: {
+    kind: ApplicationIdentifierSource['kind'];
+    path: string;
+  };
 };
 
 export type EnumBinding = {
@@ -363,13 +370,24 @@ export const writeDefineFile = ({
     }
 
     if (value === derivedUniversalIdentifiers.applicationUniversalIdentifier) {
+      const { kind, path } =
+        derivedUniversalIdentifiers.applicationIdentifierImport;
+      const [importClause, expression] =
+        kind === 'constant'
+          ? [
+              `{ ${APPLICATION_UNIVERSAL_IDENTIFIER_CONSTANT_NAME} }`,
+              APPLICATION_UNIVERSAL_IDENTIFIER_CONSTANT_NAME,
+            ]
+          : [
+              APPLICATION_IMPORT_NAME,
+              `${APPLICATION_IMPORT_NAME}.config.universalIdentifier`,
+            ];
+
       localImportStatements.add(
-        `import ${APPLICATION_IMPORT_NAME} from ${printString(derivedUniversalIdentifiers.applicationImportPath)};`,
+        `import ${importClause} from ${printString(path)};`,
       );
 
-      return typescriptExpression(
-        `${APPLICATION_IMPORT_NAME}.config.universalIdentifier`,
-      );
+      return typescriptExpression(expression);
     }
 
     const call =
