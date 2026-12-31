@@ -2,7 +2,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { UserCreditsFallback } from 'src/engine/core-modules/billing/enums/billing-user-credits-fallback.enum';
 import { type QuotaCounter } from 'src/engine/core-modules/usage-limit/types/quota-counter.type';
-import { isWorkspaceCreditLimitCounter } from 'src/engine/core-modules/usage-limit/utils/is-workspace-credit-limit-counter.util';
+import { UsageUnit } from 'src/engine/core-modules/usage/enums/usage-unit.enum';
 
 const PRIORITY_BY_KIND: Record<QuotaCounter['kind'], number> = {
   workspaceAllowance: 0,
@@ -38,10 +38,7 @@ export const findBlockingCounters = ({
         return isStopMode;
       }
 
-      return counter.kind === 'workspaceAllowance' ||
-        isWorkspaceCreditLimitCounter(counter)
-        ? !isSpendingUserCredits
-        : true;
+      return counter.unit === UsageUnit.CREDIT ? !isSpendingUserCredits : true;
     })
     .sort(
       (first, second) =>
