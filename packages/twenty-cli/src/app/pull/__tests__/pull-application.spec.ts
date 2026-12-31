@@ -1671,16 +1671,15 @@ export default defineRole({
     });
 
     it('reuses the constant an existing application definition imports and never rewrites it', async () => {
-      const constantPath = 'src/identifiers.ts';
       const constantSource = `export const APPLICATION_UNIVERSAL_IDENTIFIER = '${APPLICATION_IDENTIFIER}';
 export const LOCAL_CONSTANT = 'local';
 `;
-      await mkdir(join(appPath, 'src'));
-      await writeFile(join(appPath, constantPath), constantSource);
+      await mkdir(join(appPath, 'src/constants'), { recursive: true });
+      await writeFile(join(appPath, CONSTANT_PATH), constantSource);
       await writeFile(
         join(appPath, APPLICATION_PATH),
         `import { defineApplication } from 'twenty-sdk/define';
-import { APPLICATION_UNIVERSAL_IDENTIFIER } from 'src/identifiers';
+import { APPLICATION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 export default defineApplication({
   universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
   displayName: 'Pets',
@@ -1697,17 +1696,14 @@ export default defineApplication({
       requireSuccess(await pull(createRoleExport({ displayName: 'Animals' })));
 
       expect(await read(rolePath)).toContain(
-        "import { APPLICATION_UNIVERSAL_IDENTIFIER } from '../identifiers';",
+        "import { APPLICATION_UNIVERSAL_IDENTIFIER } from '../constants/universal-identifiers';",
       );
       const applicationSource = await read(APPLICATION_PATH);
       expect(applicationSource).toContain("displayName: 'Animals'");
       expect(applicationSource).toContain(
         'universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,',
       );
-      expect(await read(constantPath)).toBe(constantSource);
-      await expect(read(CONSTANT_PATH)).rejects.toMatchObject({
-        code: 'ENOENT',
-      });
+      expect(await read(CONSTANT_PATH)).toBe(constantSource);
       expect((await buildManifest(appPath)).errors).toEqual([]);
     });
 
@@ -1742,9 +1738,7 @@ export default defineApplication({
       requireSuccess(await pull(createRoleExport()));
 
       expect(await read(CONSTANT_PATH)).toBe(unrelatedSource);
-      expect(await read(APPLICATION_PATH)).toContain(
-        "from './constants/application-universal-identifier';",
-      );
+      expect(await read(rolePath)).toContain(`'${nameIdentifier}'`);
       expect((await buildManifest(appPath)).errors).toEqual([]);
     });
   });

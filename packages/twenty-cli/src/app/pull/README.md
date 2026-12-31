@@ -128,13 +128,12 @@ that constant lives. The file must import nothing but the SDK: the application
 definition may import other definitions, so importing it back could be a cycle.
 
 - With no application definition yet, pull writes
-  `src/constants/universal-identifiers.ts` once, or reuses the constant an
-  exported source file declares. It never rewrites that file.
-- An existing application definition that imports
-  `APPLICATION_UNIVERSAL_IDENTIFIER` keeps its constant.
-- An existing application definition that holds the identifier itself is
-  imported directly (`application.config.universalIdentifier`) when it only
-  imports the SDK. Otherwise derived identifiers stay literals.
+  `src/constants/universal-identifiers.ts` once and never rewrites it.
+- That file is reused when it already holds `APPLICATION_UNIVERSAL_IDENTIFIER`
+  and an existing application definition, if any, imports it.
+- Any other existing application definition is imported directly
+  (`application.config.universalIdentifier`) when it only imports the SDK.
+- Otherwise derived identifiers stay literals.
 
 ## Workflows and Code-step files
 

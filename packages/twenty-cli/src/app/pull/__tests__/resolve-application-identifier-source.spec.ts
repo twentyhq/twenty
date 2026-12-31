@@ -32,15 +32,11 @@ describe('resolveApplicationIdentifierSource', () => {
       "export const APPLICATION_UNIVERSAL_IDENTIFIER = 'ee01aba1-2ac0-4ff6-8d15-da6882186d24';",
     ],
   ])(
-    'should write its own constant next to an exported file that %s',
+    'should keep literals when the exported file %s',
     async (_reason, content) => {
-      const { source, constantWrite } = await resolveForNewProject(content);
-
-      expect(source).toEqual({
-        kind: 'constant',
-        relativePath: 'src/constants/application-universal-identifier.ts',
+      expect(await resolveForNewProject(content)).toEqual({
+        source: undefined,
       });
-      expect(constantWrite?.relativePath).toBe(source?.relativePath);
     },
   );
 });
