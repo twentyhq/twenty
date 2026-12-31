@@ -4887,7 +4887,7 @@ msgstr "Створити завантаження файлу"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create front components"
-msgstr ""
+msgstr "Створити компоненти фронтенду"
 
 #. js-lingui-id: 9mkKqT
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -4899,7 +4899,7 @@ msgstr "Створити функції"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create pages"
-msgstr ""
+msgstr "Створити сторінки"
 
 #. js-lingui-id: XpC2Gp
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -4911,7 +4911,7 @@ msgstr "Створити приватних агентів"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create private pages"
-msgstr ""
+msgstr "Створити приватні сторінки"
 
 #. js-lingui-id: b0Usph
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -5253,13 +5253,13 @@ msgstr "Налаштовуйте макети сторінок та структ
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Customize record pages and forms"
-msgstr ""
+msgstr "Налаштувати сторінки записів і форми"
 
 #. js-lingui-id: Y2zSwp
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Customize the workspace navigation"
-msgstr ""
+msgstr "Налаштувати навігацію робочого простору"
 
 #. js-lingui-id: gmoxtb
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5715,7 +5715,7 @@ msgstr "Видалити агентів"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete front components"
-msgstr ""
+msgstr "Видалити компоненти фронтенду"
 
 #. js-lingui-id: GncdyH
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -5727,7 +5727,7 @@ msgstr "Видалити функції"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete pages"
-msgstr ""
+msgstr "Видалити сторінки"
 
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
@@ -6152,7 +6152,7 @@ msgstr "Редагуйте структуру даних і поля"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit front components"
-msgstr ""
+msgstr "Редагувати компоненти фронтенду"
 
 #. js-lingui-id: RiarkX
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -6182,7 +6182,7 @@ msgstr "Редагувати власну інформацію профілю"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit pages"
-msgstr ""
+msgstr "Редагувати сторінки"
 
 #. js-lingui-id: YIPW8n
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -11959,7 +11959,7 @@ msgstr "Лише адміністратор сервера може керува
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
 msgid "Only a standalone page can be private"
-msgstr ""
+msgstr "Лише окрема сторінка може бути приватною"
 
 #. js-lingui-id: /XTwTq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
@@ -14854,7 +14854,7 @@ msgstr "Переглянути функції"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "See pages"
-msgstr ""
+msgstr "Переглядати сторінки"
 
 #. js-lingui-id: VGVS7x
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -21779,7 +21779,7 @@ msgstr "Ваші записи імпортовано й упорядковано
 #. js-lingui-id: Ej8rkE
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
 msgid "Your role cannot create components."
-msgstr ""
+msgstr "Ваша роль не може створювати компоненти."
 
 #. js-lingui-id: vAscP2
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts

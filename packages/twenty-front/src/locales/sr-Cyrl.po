@@ -5281,7 +5281,7 @@ msgstr "Затражи људски унос"
 #. js-lingui-id: J5BtaS
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Ask questions and update records from the tools you already use"
-msgstr ""
+msgstr "Постављајте питања и ажурирајте записе из алата које већ користите"
 
 #. js-lingui-id: mc9nK2
 #: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
@@ -6244,7 +6244,7 @@ msgstr "Кратко објашњење овог излазног поља"
 #. js-lingui-id: qHt14A
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Bring your conversations with customers into Twenty"
-msgstr ""
+msgstr "Пренесите своје разговоре са клијентима у Twenty"
 
 #. js-lingui-id: IjfaX/
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterFieldSelect.tsx
@@ -6637,7 +6637,7 @@ msgstr "Позиви"
 #. js-lingui-id: x6cnfv
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Calls & meetings"
-msgstr ""
+msgstr "Позиви и састанци"
 
 #. js-lingui-id: rT2cV+
 #: src/modules/media-access/components/MediaAccessSessionRow.tsx
@@ -8196,7 +8196,7 @@ msgstr "Довршите подешавање"
 #. js-lingui-id: ZpGs+q
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Complete your records and search the web"
-msgstr ""
+msgstr "Допуните своје евиденције и претражујте веб"
 
 #. js-lingui-id: 2PsTzL
 #: src/modules/workflow/workflow-diagram/utils/generateNodesAndEdgesForIteratorNode.ts
@@ -8249,7 +8249,7 @@ msgstr "Преглед компоненте са примером податак
 #. js-lingui-id: RRa/CR
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
 msgid "Components"
-msgstr ""
+msgstr "Компоненте"
 
 #. js-lingui-id: rYRNgS
 #: src/modules/activities/emails/hooks/useComposeEmailRelatedRecordAction.ts
@@ -10356,7 +10356,7 @@ msgstr "Пословима са клијентима је потребан из�
 #. js-lingui-id: VCW39P
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Customer insights"
-msgstr ""
+msgstr "Увиди о клијентима"
 
 #. js-lingui-id: AdXh0n
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
@@ -10559,7 +10559,7 @@ msgstr "Виџет контролне табле · Пример податак�
 #. js-lingui-id: Tqv050
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
 msgid "Dashboards and pages"
-msgstr ""
+msgstr "Контролне табле и странице"
 
 #. js-lingui-id: HKH+W+
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
@@ -10573,7 +10573,7 @@ msgstr "Подаци"
 #. js-lingui-id: 9C9Cor
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Data & enrichment"
-msgstr ""
+msgstr "Подаци и обогаћивање"
 
 #. js-lingui-id: nxnCld
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
@@ -14139,7 +14139,7 @@ msgstr "Све"
 #. js-lingui-id: MYCnaz
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Everything else"
-msgstr ""
+msgstr "Све остало"
 
 #. js-lingui-id: BnV3Mw
 #: src/modules/applications/utils/getCustomApplicationReadme.ts
@@ -17290,7 +17290,7 @@ msgstr "Икона"
 #: src/modules/settings/data-model/constants/SettingsNonCompositeFieldTypeConfigs.ts
 msgctxt "Field type"
 msgid "Icon"
-msgstr ""
+msgstr "Икона"
 
 #. js-lingui-id: DMpF70
 #: src/modules/inbox/components/NavigationDrawerInboxChannelActionsDropdown.tsx
@@ -20817,7 +20817,7 @@ msgstr "Поруке"
 #. js-lingui-id: I9tZpz
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Messaging channels"
-msgstr ""
+msgstr "Канали порука"
 
 #. js-lingui-id: MlyoA4
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -26109,7 +26109,7 @@ msgstr "Новости о производу и савети, једном ме�
 #. js-lingui-id: N42ane
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Productivity"
-msgstr ""
+msgstr "Продуктивност"
 
 #. js-lingui-id: N0/YTc
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
@@ -26135,7 +26135,7 @@ msgstr ""
 #. js-lingui-id: sxfzcw
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Projects, documents and everyday work"
-msgstr ""
+msgstr "Пројекти, документи и свакодневни рад"
 
 #. js-lingui-id: W9uQXX
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
@@ -26973,7 +26973,7 @@ msgstr "Снимање је заказано"
 #. js-lingui-id: eo6JZE
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Recordings, transcripts and summaries"
-msgstr ""
+msgstr "Снимци, транскрипти и резимеи"
 
 #. js-lingui-id: ECgtG5
 #: src/modules/object-record/record-filter/utils/computeRelationFilterDisplayValue.ts
@@ -31507,7 +31507,7 @@ msgstr "Аутоматски покренуто"
 #. js-lingui-id: vk/ABw
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
 msgid "Started by the {eventName} event"
-msgstr ""
+msgstr "Покренуто догађајем {eventName}"
 
 #. js-lingui-id: BWWnfa
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
@@ -32285,12 +32285,12 @@ msgstr "Систем › Обавештења"
 #. js-lingui-id: EGUomm
 #: src/modules/triggers/components/TriggerAppEventFields.tsx
 msgid "System event"
-msgstr ""
+msgstr "Системски догађај"
 
 #. js-lingui-id: rbz1fF
 #: src/modules/triggers/components/TriggerTypePicker.tsx
 msgid "System events"
-msgstr ""
+msgstr "Системски догађаји"
 
 #. js-lingui-id: bbR21S
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
@@ -32433,7 +32433,7 @@ msgstr "Разговарајте са нашим тимом"
 #. js-lingui-id: 0ccGts
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Talk to Twenty"
-msgstr ""
+msgstr "Разговарајте са Twenty"
 
 #. js-lingui-id: bcrHWv
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
@@ -37316,7 +37316,7 @@ msgstr "Како се ово поље зове и шта садржи"
 #. js-lingui-id: Jfly16
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "What your customers pay, ask and do"
-msgstr ""
+msgstr "Шта ваши клијенти плаћају, питају и раде"
 
 #. js-lingui-id: RlSr4h
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
