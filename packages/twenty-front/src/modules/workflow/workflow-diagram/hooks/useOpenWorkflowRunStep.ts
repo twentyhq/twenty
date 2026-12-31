@@ -1,11 +1,7 @@
 import { useSidePanelWorkflowNavigation } from '@/side-panel/pages/workflow/hooks/useSidePanelWorkflowNavigation';
-import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { type WorkflowRunStepStatus } from '@/workflow/types/Workflow';
-import { getWorkflowVisualizerComponentInstanceId } from '@/workflow/utils/getWorkflowVisualizerComponentInstanceId';
 import { useIsWorkflowRunStepShownInPane } from '@/workflow/workflow-diagram/hooks/useIsWorkflowRunStepShownInPane';
-import { workflowSelectedNodeComponentState } from '@/workflow/workflow-diagram/states/workflowSelectedNodeComponentState';
-import { getWorkflowRunStepDefaultTabId } from '@/workflow/workflow-steps/utils/getWorkflowRunStepDefaultTabId';
-import { getWorkflowRunStepTabListComponentInstanceId } from '@/workflow/workflow-steps/utils/getWorkflowRunStepTabListComponentInstanceId';
+import { showWorkflowRunStepInPane } from '@/workflow/workflow-diagram/utils/showWorkflowRunStepInPane';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { type IconComponent } from 'twenty-ui/icon';
@@ -45,22 +41,12 @@ export const useOpenWorkflowRunStep = () => {
         return;
       }
 
-      store.set(
-        workflowSelectedNodeComponentState.atomFamily({
-          instanceId: getWorkflowVisualizerComponentInstanceId({
-            recordId: workflowRunId,
-          }),
-        }),
-        workflowSelectedNode,
-      );
-      store.set(
-        activeTabIdComponentState.atomFamily({
-          instanceId: getWorkflowRunStepTabListComponentInstanceId({
-            workflowRunId,
-          }),
-        }),
-        getWorkflowRunStepDefaultTabId({ stepExecutionStatus }),
-      );
+      showWorkflowRunStepInPane({
+        workflowRunId,
+        stepId: workflowSelectedNode,
+        stepExecutionStatus,
+        store,
+      });
     },
     [isWorkflowRunStepShownInPane, openWorkflowRunViewStepInSidePanel, store],
   );
