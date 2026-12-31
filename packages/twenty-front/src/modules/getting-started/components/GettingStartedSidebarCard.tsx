@@ -1,3 +1,4 @@
+import { useFocusedPaneLocation } from '@/pane-page/hooks/useFocusedPaneLocation';
 import { GettingStartedKeepPlanButton } from '@/getting-started/components/GettingStartedKeepPlanButton';
 import { useGettingStartedProgress } from '@/getting-started/hooks/useGettingStartedProgress';
 import { useGettingStartedTrial } from '@/getting-started/hooks/useGettingStartedTrial';
@@ -8,7 +9,7 @@ import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation
 import { useSubscriptionStatus } from '@/workspace/hooks/useSubscriptionStatus';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { Link, useMatch } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { IconChevronRight, IconRocket } from 'twenty-ui/icon';
@@ -17,6 +18,7 @@ import { Card } from 'twenty-ui/primitives/surfaces';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { SubscriptionStatus } from '~/generated-metadata/graphql';
+import { isMatchingPathname } from '~/utils/isMatchingPathname';
 
 const StyledContainer = styled.div`
   border-radius: ${themeCssVariables.border.radius.md};
@@ -91,7 +93,11 @@ export const GettingStartedSidebarCard = () => {
   const { isCountdownVisible, canKeepPlan } = useGettingStartedTrial();
   const isNavigationDrawerContentExpanded =
     useIsNavigationDrawerContentExpanded();
-  const isGettingStartedPageOpen = isDefined(useMatch(AppPath.GettingStarted));
+  const { pathname: focusedPanePathname } = useFocusedPaneLocation();
+  const isGettingStartedPageOpen = isMatchingPathname(
+    focusedPanePathname,
+    AppPath.GettingStarted,
+  );
 
   if (
     !isTrialing ||
