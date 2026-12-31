@@ -4,6 +4,7 @@ import { type ReactNode, useContext, useState } from 'react';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { CloseSecondPaneShortcutEffect } from '@/pane-page/components/CloseSecondPaneShortcutEffect';
 import { PaneWidthEffect } from '@/pane-page/components/PaneWidthEffect';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
@@ -103,6 +104,8 @@ export const PaneContainer = ({
   const isPushedOut = pushedOutPanePosition === panePosition;
   const isOtherPanePushedOut = isDefined(pushedOutPanePosition) && !isPushedOut;
   const isSliding = splitViewSlidingPane?.position === panePosition;
+  const isFocusedSecondPane =
+    panePosition === 'second' && focusedPanePosition === 'second';
 
   const focusPane = () => setFocusedPanePosition({ store, panePosition });
 
@@ -122,6 +125,7 @@ export const PaneContainer = ({
       <PaneWidthEffect paneElement={paneElement} panePosition={panePosition} />
       <IsHotkeyBoundaryActiveContext.Provider value={pane.isFocused}>
         {children}
+        {isFocusedSecondPane && <CloseSecondPaneShortcutEffect />}
       </IsHotkeyBoundaryActiveContext.Provider>
     </StyledPane>
   );
