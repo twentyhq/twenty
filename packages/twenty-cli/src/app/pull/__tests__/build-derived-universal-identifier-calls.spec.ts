@@ -1,6 +1,7 @@
 import { buildDerivedUniversalIdentifierCalls } from '@/app/pull/build-derived-universal-identifier-calls';
 import {
   getFieldUniversalIdentifier,
+  getIndexFieldUniversalIdentifier,
   getInitialViewUniversalIdentifier,
   getSystemRecordPageLayoutUniversalIdentifier,
   getSystemViewFieldUniversalIdentifier,
@@ -14,6 +15,7 @@ const OBJECT_UNIVERSAL_IDENTIFIER = 'ee01aba1-2ac0-4ff6-8d15-da6882186d24';
 
 const HELPERS = {
   getFieldUniversalIdentifier,
+  getIndexFieldUniversalIdentifier,
   getInitialViewUniversalIdentifier,
   getSystemRecordPageLayoutUniversalIdentifier,
   getSystemViewFieldUniversalIdentifier,
@@ -182,5 +184,40 @@ describe('buildDerivedUniversalIdentifierCalls', () => {
     expect(calls.has(createdAtUniversalIdentifier)).toBe(true);
     expect(calls.has(initialViewUniversalIdentifier)).toBe(false);
     expect(calls.has(indexViewUniversalIdentifier)).toBe(false);
+  });
+
+  it('should map the fields of an index, sub-field included, to the helper call that derives them', () => {
+    const argument = {
+      applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
+      indexUniversalIdentifier: 'cdcdcdcd-cdcd-4cdc-8cdc-cdcdcdcdcdcd',
+      fieldUniversalIdentifier: createdAtUniversalIdentifier,
+      subFieldName: 'primaryEmail',
+    };
+    const universalIdentifier = getIndexFieldUniversalIdentifier(argument);
+    const calls = buildDerivedUniversalIdentifierCalls({
+      applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
+      manifests: [
+        {
+          indexes: [
+            {
+              universalIdentifier: argument.indexUniversalIdentifier,
+              fields: [
+                {
+                  universalIdentifier,
+                  fieldUniversalIdentifier: argument.fieldUniversalIdentifier,
+                  subFieldName: argument.subFieldName,
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      helpers: HELPERS,
+    });
+
+    expect(calls.get(universalIdentifier)).toEqual({
+      helperName: 'getIndexFieldUniversalIdentifier',
+      argument,
+    });
   });
 });

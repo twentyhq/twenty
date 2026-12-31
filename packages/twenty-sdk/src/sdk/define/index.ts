@@ -110,6 +110,7 @@ export type {
 } from '@/sdk/define/common/types/loose-shared-types.type';
 
 export { defineIndex } from '@/sdk/define/indexes/define-index';
+export { getIndexFieldUniversalIdentifier } from 'twenty-shared/application';
 export type {
   IndexConfig,
   IndexFieldManifest,

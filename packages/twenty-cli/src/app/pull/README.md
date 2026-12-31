@@ -110,7 +110,7 @@ load parser tooling for help and command discovery.
 ## Identifiers derived from the application
 
 The server derives the identifiers of system fields, system views, initial
-views, record page layouts and their view fields from the owning
+views, record page layouts, their view fields and index fields from the owning
 application's identifier. A workspace custom application has a different
 identifier in every workspace, so writing those values as literals would tie
 the source to the workspace it was pulled from.

@@ -29,6 +29,7 @@ import { manifestUpdateChecksums } from '@/app/manifest/manifest-update-checksum
 import {
   EMPTY_YARN_LOCK_CONTENT,
   getFieldUniversalIdentifier,
+  getIndexFieldUniversalIdentifier,
   getInitialViewUniversalIdentifier,
   getInitialViewFieldUniversalIdentifier,
   getAgentTriggerUniversalIdentifier,
@@ -1704,6 +1705,93 @@ export const main = async () => ({});
         viewUniversalIdentifier: target.systemView,
         fieldMetadataUniversalIdentifier: target.createdAt,
       },
+    ]);
+  });
+
+  it('pulls a changed index back from another workspace after its application identifier is swapped', async () => {
+    const otherApplicationIdentifier = '12121212-1212-4121-8121-121212121212';
+    const indexIdentifier = 'cdcdcdcd-cdcd-4cdc-8cdc-cdcdcdcdcdcd';
+    const pullIndex = async ({
+      applicationUniversalIdentifier,
+      isUnique,
+      workspaceId,
+    }: {
+      applicationUniversalIdentifier: string;
+      isUnique: boolean;
+      workspaceId: string;
+    }) => {
+      const exported = createExport();
+
+      return pullApplication({
+        appPath,
+        applicationExport: parseAppExport({
+          value: {
+            ...exported,
+            application: {
+              ...exported.application,
+              universalIdentifier: applicationUniversalIdentifier,
+            },
+            manifest: {
+              ...exported.manifest,
+              application: {
+                ...exported.manifest.application,
+                universalIdentifier: applicationUniversalIdentifier,
+              },
+              indexes: [
+                {
+                  universalIdentifier: indexIdentifier,
+                  objectUniversalIdentifier: OBJECT_IDENTIFIER,
+                  indexType: 'BTREE',
+                  isUnique,
+                  fields: [
+                    {
+                      universalIdentifier: getIndexFieldUniversalIdentifier({
+                        applicationUniversalIdentifier,
+                        indexUniversalIdentifier: indexIdentifier,
+                        fieldUniversalIdentifier: FIELD_IDENTIFIER,
+                      }),
+                      fieldUniversalIdentifier: FIELD_IDENTIFIER,
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+          universalIdentifier: applicationUniversalIdentifier,
+        }),
+        target: { ...TARGET, workspaceId },
+        signal: new AbortController().signal,
+      });
+    };
+
+    requireSuccess(
+      await pullIndex({
+        applicationUniversalIdentifier: APPLICATION_IDENTIFIER,
+        isUnique: false,
+        workspaceId: WORKSPACE_IDENTIFIER,
+      }),
+    );
+
+    const applicationPath = 'src/application.config.ts';
+    await writeFile(
+      join(appPath, applicationPath),
+      (await read(applicationPath)).replace(
+        APPLICATION_IDENTIFIER,
+        otherApplicationIdentifier,
+      ),
+    );
+
+    const pulledBack = requireSuccess(
+      await pullIndex({
+        applicationUniversalIdentifier: otherApplicationIdentifier,
+        isUnique: true,
+        workspaceId: '34343434-3434-4343-8343-343434343434',
+      }),
+    );
+
+    expect(pulledBack.skipped).toEqual([]);
+    expect((await buildManifest(appPath)).manifest?.indexes).toMatchObject([
+      { universalIdentifier: indexIdentifier, isUnique: true },
     ]);
   });
 

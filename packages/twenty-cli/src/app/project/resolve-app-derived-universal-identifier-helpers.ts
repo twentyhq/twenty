@@ -5,6 +5,7 @@ import { type DerivedUniversalIdentifierHelpers } from '@/app/pull/build-derived
 
 const DERIVED_UNIVERSAL_IDENTIFIER_HELPER_NAMES = [
   'getFieldUniversalIdentifier',
+  'getIndexFieldUniversalIdentifier',
   'getInitialViewFieldUniversalIdentifier',
   'getInitialViewUniversalIdentifier',
   'getSystemRecordPageLayoutUniversalIdentifier',

@@ -1,10 +1,12 @@
 import {
   type getFieldUniversalIdentifier,
+  type getIndexFieldUniversalIdentifier,
   type getInitialViewUniversalIdentifier,
   type getSystemRecordPageLayoutUniversalIdentifier,
   type getSystemViewFieldUniversalIdentifier,
   type getSystemViewUniversalIdentifier,
   type FieldManifest,
+  type IndexManifest,
   type getInitialViewFieldUniversalIdentifier,
   type ViewFieldManifest,
   type ViewManifest,
@@ -18,6 +20,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 export type DerivedUniversalIdentifierHelpers = Partial<{
   getFieldUniversalIdentifier: typeof getFieldUniversalIdentifier;
+  getIndexFieldUniversalIdentifier: typeof getIndexFieldUniversalIdentifier;
   getInitialViewUniversalIdentifier: typeof getInitialViewUniversalIdentifier;
   getSystemRecordPageLayoutUniversalIdentifier: typeof getSystemRecordPageLayoutUniversalIdentifier;
   getSystemViewFieldUniversalIdentifier: typeof getSystemViewFieldUniversalIdentifier;
@@ -49,6 +52,7 @@ type DerivableManifest = {
     | 'fieldMetadataUniversalIdentifier'
   >[];
   pageLayouts?: Pick<PageLayoutManifest, 'objectUniversalIdentifier'>[];
+  indexes?: Pick<IndexManifest, 'universalIdentifier' | 'fields'>[];
 };
 
 const collectObjectUniversalIdentifiers = (
@@ -198,6 +202,39 @@ export const buildDerivedUniversalIdentifierCalls = ({
     ) {
       callByUniversalIdentifier.set(universalIdentifier, {
         helperName: 'getInitialViewFieldUniversalIdentifier',
+        argument,
+      });
+    }
+  }
+
+  const indexFields = manifests.flatMap((manifest) =>
+    (manifest.indexes ?? []).flatMap((index) =>
+      index.fields.map((indexField) => ({
+        ...indexField,
+        indexUniversalIdentifier: index.universalIdentifier,
+      })),
+    ),
+  );
+
+  for (const {
+    universalIdentifier,
+    indexUniversalIdentifier,
+    fieldUniversalIdentifier,
+    subFieldName,
+  } of indexFields) {
+    const argument = {
+      applicationUniversalIdentifier,
+      indexUniversalIdentifier,
+      fieldUniversalIdentifier,
+      ...(isDefined(subFieldName) ? { subFieldName } : {}),
+    };
+
+    if (
+      helpers.getIndexFieldUniversalIdentifier?.(argument) ===
+      universalIdentifier
+    ) {
+      callByUniversalIdentifier.set(universalIdentifier, {
+        helperName: 'getIndexFieldUniversalIdentifier',
         argument,
       });
     }

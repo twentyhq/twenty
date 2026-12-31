@@ -225,7 +225,23 @@ const allRocketsNameColumnId = getInitialViewFieldUniversalIdentifier({
 
 `getInitialViewFieldUniversalIdentifier` resolves a column of the initial view. For a system view, use `getSystemViewFieldUniversalIdentifier`.
 
-You mostly meet these calls in source written by [`twenty app pull`](/developers/extend/apps/operations/sync-and-recovery#pulling-an-installed-app-back-to-source).
+## Index fields
+
+`getIndexFieldUniversalIdentifier`, also available from `twenty-sdk` 2.78 onward, resolves the identifier of a field listed in one of your indexes:
+
+```ts
+import { getIndexFieldUniversalIdentifier } from 'twenty-sdk/define';
+
+const rocketNameIndexFieldId = getIndexFieldUniversalIdentifier({
+  applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
+  indexUniversalIdentifier: ROCKET_NAME_INDEX_UNIVERSAL_IDENTIFIER,
+  fieldUniversalIdentifier: ROCKET_NAME_FIELD_UNIVERSAL_IDENTIFIER,
+});
+```
+
+For a composite field, also pass the `subFieldName` the index uses.
+
+You mostly meet these calls, like the initial view ones, in source written by [`twenty app pull`](/developers/extend/apps/operations/sync-and-recovery#pulling-an-installed-app-back-to-source).
 
 ## Standard Twenty objects
 
