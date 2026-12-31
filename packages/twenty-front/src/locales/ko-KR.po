@@ -1744,7 +1744,7 @@ msgstr "{typeLabel} 필드"
 #. js-lingui-id: gtt3B7
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "{typeLabel}, paused"
-msgstr ""
+msgstr "{typeLabel}, 일시 중지됨"
 
 #. js-lingui-id: fzpQ2b
 #: src/modules/ui/input/components/internal/date/components/RelativeDatePickerHeader.tsx
@@ -12253,7 +12253,7 @@ msgstr "이동하려면 드래그하고, 옵션을 보려면 클릭하세요"
 #. js-lingui-id: xMqVIU
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Drop an image here"
-msgstr ""
+msgstr "이미지를 여기에 드롭하세요"
 
 #. js-lingui-id: VIbDgE
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupEditor.tsx
@@ -23503,7 +23503,7 @@ msgstr "모든 요청에 응답할 때까지 아무것도 실행되지 않습니
 #. js-lingui-id: MUHj8o
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "Nothing starts on this event yet"
-msgstr ""
+msgstr "아직 이 이벤트에서 시작되는 항목이 없습니다"
 
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
@@ -24090,7 +24090,7 @@ msgstr "{remainingDays}일과 {lastDay}일에만"
 #. js-lingui-id: S+7+ew
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Only one image can be used as an avatar"
-msgstr ""
+msgstr "아바타로는 이미지 하나만 사용할 수 있습니다"
 
 #. js-lingui-id: YSJayJ
 #: src/modules/object-record/record-sharing/utils/getRecordSharingReadOnlyDescription.ts
@@ -24559,7 +24559,7 @@ msgstr "또는"
 #. js-lingui-id: wmk9D1
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "or pick one from your computer"
-msgstr ""
+msgstr "또는 컴퓨터에서 하나를 선택하세요"
 
 #. js-lingui-id: LB8WVl
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
@@ -33106,7 +33106,7 @@ msgstr "전체 워크스페이스"
 #. js-lingui-id: gxZzAK
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "The workflows, agents and functions this event starts"
-msgstr ""
+msgstr "이 이벤트에서 시작되는 워크플로, 에이전트 및 함수"
 
 #. js-lingui-id: bEXHAZ
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
@@ -34484,7 +34484,7 @@ msgstr "트리거"
 #. js-lingui-id: qS1txF
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "Triggers could not be loaded. Check your connection and try again."
-msgstr ""
+msgstr "트리거를 불러올 수 없습니다. 연결을 확인한 후 다시 시도하세요."
 
 #. js-lingui-id: jejLb4
 #: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
@@ -36458,7 +36458,7 @@ msgstr "보기"
 #. js-lingui-id: W3w/Rf
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "View {label}"
-msgstr ""
+msgstr "{label} 보기"
 
 #. js-lingui-id: rswoI3
 #: src/modules/triggers/components/TriggersSection.tsx

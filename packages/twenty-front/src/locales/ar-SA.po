@@ -1744,7 +1744,7 @@ msgstr "حقل {typeLabel}"
 #. js-lingui-id: gtt3B7
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "{typeLabel}, paused"
-msgstr ""
+msgstr "{typeLabel}، متوقف مؤقتًا"
 
 #. js-lingui-id: fzpQ2b
 #: src/modules/ui/input/components/internal/date/components/RelativeDatePickerHeader.tsx
@@ -12253,7 +12253,7 @@ msgstr "اسحب للنقل، وانقر للاطلاع على الخيارات"
 #. js-lingui-id: xMqVIU
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Drop an image here"
-msgstr ""
+msgstr "أسقط صورة هنا"
 
 #. js-lingui-id: VIbDgE
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupEditor.tsx
@@ -23503,7 +23503,7 @@ msgstr "لن يتم تشغيل أي شيء حتى تتم الإجابة عن ك�
 #. js-lingui-id: MUHj8o
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "Nothing starts on this event yet"
-msgstr ""
+msgstr "لا يبدأ شيء بهذا الحدث بعد"
 
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
@@ -24090,7 +24090,7 @@ msgstr "فقط في {remainingDays} و {lastDay}"
 #. js-lingui-id: S+7+ew
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Only one image can be used as an avatar"
-msgstr ""
+msgstr "يمكن استخدام صورة واحدة فقط كصورة رمزية"
 
 #. js-lingui-id: YSJayJ
 #: src/modules/object-record/record-sharing/utils/getRecordSharingReadOnlyDescription.ts
@@ -24559,7 +24559,7 @@ msgstr "أو"
 #. js-lingui-id: wmk9D1
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "or pick one from your computer"
-msgstr ""
+msgstr "أو اختر واحدة من جهاز الكمبيوتر الخاص بك"
 
 #. js-lingui-id: LB8WVl
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
@@ -33106,7 +33106,7 @@ msgstr "مساحة العمل بأكملها"
 #. js-lingui-id: gxZzAK
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "The workflows, agents and functions this event starts"
-msgstr ""
+msgstr "سير العمل والوكلاء والدوال التي يبدأها هذا الحدث"
 
 #. js-lingui-id: bEXHAZ
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
@@ -34484,7 +34484,7 @@ msgstr "المشغلات"
 #. js-lingui-id: qS1txF
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "Triggers could not be loaded. Check your connection and try again."
-msgstr ""
+msgstr "تعذر تحميل المشغلات. تحقق من اتصالك وحاول مرة أخرى."
 
 #. js-lingui-id: jejLb4
 #: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
@@ -36458,7 +36458,7 @@ msgstr "عرض"
 #. js-lingui-id: W3w/Rf
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "View {label}"
-msgstr ""
+msgstr "عرض {label}"
 
 #. js-lingui-id: rswoI3
 #: src/modules/triggers/components/TriggersSection.tsx

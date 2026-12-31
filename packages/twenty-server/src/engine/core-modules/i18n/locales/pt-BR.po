@@ -3717,7 +3717,7 @@ msgstr "Cc"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Change avatar"
-msgstr ""
+msgstr "Alterar avatar"
 
 #. js-lingui-id: abq5Mk
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -20279,17 +20279,17 @@ msgstr "Não foi possível concluir a conexão. Tente novamente."
 #. js-lingui-id: wE7fAf
 #: src/engine/core-modules/application/connection-provider/__tests__/connection-provider-flow-redirect.service.spec.ts
 msgid "We could not connect to {providerName}."
-msgstr ""
+msgstr "Não foi possível conectar a {providerName}."
 
 #. js-lingui-id: k0fj6s
 #: src/engine/core-modules/application/connection-provider/oauth-client/drivers/discovered-oauth-client.driver.ts
 msgid "We could not connect to {providerName}. Try again, or contact support if it keeps failing."
-msgstr ""
+msgstr "Não foi possível conectar a {providerName}. Tente novamente ou entre em contato com o suporte se o problema persistir."
 
 #. js-lingui-id: 1Xa8hF
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not connect to this provider. Try again, or contact support if it keeps failing."
-msgstr ""
+msgstr "Não foi possível conectar a este provedor. Tente novamente ou entre em contato com o suporte se o problema persistir."
 
 #. js-lingui-id: SO+/3j
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -21384,7 +21384,7 @@ msgstr "Você só pode atualizar um registro com o campo de arquivos por vez."
 #. js-lingui-id: Emstmp
 #: src/engine/twenty-orm/repository/workspace-repository.ts
 msgid "You can only update one record with icon field at once."
-msgstr ""
+msgstr "Você só pode atualizar um registro com o campo de ícone por vez."
 
 #. js-lingui-id: 4ysDL0
 #: src/engine/twenty-orm/repository/workspace-repository.ts
