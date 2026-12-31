@@ -20,21 +20,13 @@ import { PageFocusId } from '@/types/PageFocusId';
 import { currentFocusIdSelector } from '@/ui/utilities/focus/states/currentFocusIdSelector';
 import { useAtomComponentSelectorCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorCallbackState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 export const RecordIndexFocusRestoreEffect = () => {
   const { recordIndexId } = useRecordIndexContextOrThrow();
 
   const store = useStore();
   const pane = useContext(PaneContext);
-  const focusedPanePosition = useAtomStateValue(focusedPanePositionState);
-  const isInUnfocusedPane =
-    isDefined(pane) && pane.panePosition !== focusedPanePosition;
-
   const recordIndexFocusId = usePanePageScopedId(PageFocusId.RecordIndex);
-  const currentFocusId = useAtomStateValue(currentFocusIdSelector);
-  const isRecordIndexPageFocused =
-    !isInUnfocusedPane && currentFocusId === recordIndexFocusId;
 
   const recordIndexFocusToRestore = useAtomComponentStateCallbackState(
     recordIndexFocusToRestoreComponentState,
@@ -60,52 +52,76 @@ export const RecordIndexFocusRestoreEffect = () => {
   const { focusRecordListRow } = useFocusedRecordListRow(recordIndexId);
 
   useEffect(() => {
-    if (!isRecordIndexPageFocused) {
-      return;
-    }
+    const restoreFocusWhenRecordIndexPageIsFocused = () => {
+      const isInUnfocusedPane = isDefined(pane) && !pane.isFocused();
 
-    const focusToRestore = store.get(recordIndexFocusToRestore);
+      if (
+        isInUnfocusedPane ||
+        store.get(currentFocusIdSelector.atom) !== recordIndexFocusId
+      ) {
+        return;
+      }
 
-    if (!isDefined(focusToRestore)) {
-      return;
-    }
+      const focusToRestore = store.get(recordIndexFocusToRestore);
 
-    store.set(recordIndexFocusToRestore, null);
+      if (!isDefined(focusToRestore)) {
+        return;
+      }
 
-    deactivateRecordTableRow();
-    deactivateBoardCard();
+      store.set(recordIndexFocusToRestore, null);
 
-    const { tableRowRecordId, boardCardRecordId, listRowRecordId } =
-      focusToRestore;
+      deactivateRecordTableRow();
+      deactivateBoardCard();
 
-    const tableRowIndex = isDefined(tableRowRecordId)
-      ? store.get(recordIndexAllRecordIds).indexOf(tableRowRecordId)
-      : -1;
+      const { tableRowRecordId, boardCardRecordId, listRowRecordId } =
+        focusToRestore;
 
-    if (tableRowIndex !== -1) {
-      focusRecordTableRow(tableRowIndex);
-    }
+      const tableRowIndex = isDefined(tableRowRecordId)
+        ? store.get(recordIndexAllRecordIds).indexOf(tableRowRecordId)
+        : -1;
 
-    const boardCardIndexes = isDefined(boardCardRecordId)
-      ? getBoardCardIndexesOfRecordId({
-          recordIdsByColumn: store.get(recordBoardRecordIdsByColumn),
-          recordId: boardCardRecordId,
-        })
-      : null;
+      if (tableRowIndex !== -1) {
+        focusRecordTableRow(tableRowIndex);
+      }
 
-    if (isDefined(boardCardIndexes)) {
-      focusBoardCard(boardCardIndexes);
-    }
+      const boardCardIndexes = isDefined(boardCardRecordId)
+        ? getBoardCardIndexesOfRecordId({
+            recordIdsByColumn: store.get(recordBoardRecordIdsByColumn),
+            recordId: boardCardRecordId,
+          })
+        : null;
 
-    if (
-      isDefined(listRowRecordId) &&
-      store.get(recordListNavigableRecordIds).includes(listRowRecordId)
-    ) {
-      focusRecordListRow(listRowRecordId);
-    }
+      if (isDefined(boardCardIndexes)) {
+        focusBoardCard(boardCardIndexes);
+      }
+
+      if (
+        isDefined(listRowRecordId) &&
+        store.get(recordListNavigableRecordIds).includes(listRowRecordId)
+      ) {
+        focusRecordListRow(listRowRecordId);
+      }
+    };
+
+    restoreFocusWhenRecordIndexPageIsFocused();
+
+    const unsubscribeFromCurrentFocusId = store.sub(
+      currentFocusIdSelector.atom,
+      restoreFocusWhenRecordIndexPageIsFocused,
+    );
+    const unsubscribeFromFocusedPanePosition = store.sub(
+      focusedPanePositionState.atom,
+      restoreFocusWhenRecordIndexPageIsFocused,
+    );
+
+    return () => {
+      unsubscribeFromCurrentFocusId();
+      unsubscribeFromFocusedPanePosition();
+    };
   }, [
-    isRecordIndexPageFocused,
     store,
+    pane,
+    recordIndexFocusId,
     recordIndexFocusToRestore,
     recordIndexAllRecordIds,
     recordBoardRecordIdsByColumn,
