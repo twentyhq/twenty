@@ -3,6 +3,7 @@ import { getIsOutputTabDisabled } from '@/side-panel/pages/workflow/step/view-ru
 import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfoSelector';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { WorkflowRunTabId } from '@/workflow/workflow-steps/types/WorkflowRunTabId';
+import { getWorkflowRunStepDefaultTabId } from '@/workflow/workflow-steps/utils/getWorkflowRunStepDefaultTabId';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { type WorkflowRunStepStatus } from '@/workflow/types/Workflow';
@@ -37,11 +38,10 @@ export const useSetInitialWorkflowRunSidePanelTab = () => {
       });
 
       if (!isDefined(activeWorkflowRunSidePanelTab)) {
-        const defaultTabId = isOutputTabDisabled
-          ? WorkflowRunTabId.NODE
-          : WorkflowRunTabId.OUTPUT;
-
-        store.set(activeTabId, defaultTabId);
+        store.set(
+          activeTabId,
+          getWorkflowRunStepDefaultTabId({ stepExecutionStatus }),
+        );
 
         return;
       }

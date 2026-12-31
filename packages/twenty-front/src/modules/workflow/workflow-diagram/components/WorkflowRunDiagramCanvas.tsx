@@ -1,6 +1,7 @@
 import { type WorkflowRunStatus } from '@/workflow/types/Workflow';
 import { WorkflowRunActingIdentity } from '@/workflow/run-identity/components/WorkflowRunActingIdentity';
 import { WorkflowDiagramCanvasBase } from '@/workflow/workflow-diagram/components/WorkflowDiagramCanvasBase';
+import { useIsWorkflowRunStepShownInPane } from '@/workflow/workflow-diagram/hooks/useIsWorkflowRunStepShownInPane';
 
 import { getWorkflowRunStatusTagProps } from '@/workflow/workflow-diagram/utils/getWorkflowRunStatusTagProps';
 import { WorkflowDiagramDefaultEdgeReadonly } from '@/workflow/workflow-diagram/workflow-edges/components/WorkflowDiagramDefaultEdgeReadonly';
@@ -14,6 +15,7 @@ export const WorkflowRunDiagramCanvas = ({
   workflowRunId: string;
   workflowRunStatus: WorkflowRunStatus;
 }) => {
+  const isWorkflowRunStepShownInPane = useIsWorkflowRunStepShownInPane();
   const tagProps = getWorkflowRunStatusTagProps({
     workflowRunStatus,
   });
@@ -33,6 +35,7 @@ export const WorkflowRunDiagramCanvas = ({
         tagDescription={
           <WorkflowRunActingIdentity workflowRunId={workflowRunId} />
         }
+        shouldUnselectNodeOnSidePanelClose={!isWorkflowRunStepShownInPane}
       />
     </ReactFlowProvider>
   );
