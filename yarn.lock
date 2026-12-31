@@ -8945,15 +8945,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lifeomic/axios-fetch@npm:^3.1.0":
-  version: 3.1.0
-  resolution: "@lifeomic/axios-fetch@npm:3.1.0"
-  dependencies:
-    "@types/node-fetch": "npm:^2.5.10"
-  checksum: 10c0/28e161c1473372954cb86f55f93d9c6f8116ea463678d97e3ceecc32a315f668e9ad63371646aec1ef205059d60c25a76b83424c85d95279bbf3925c630b2729
-  languageName: node
-  linkType: hard
-
 "@linaria/core@npm:^7.0.0":
   version: 7.0.0
   resolution: "@linaria/core@npm:7.0.0"
@@ -18247,7 +18238,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/node-fetch@npm:^2.5.10, @types/node-fetch@npm:^2.6.12":
+"@types/node-fetch@npm:^2.6.12":
   version: 2.6.13
   resolution: "@types/node-fetch@npm:2.6.13"
   dependencies:
@@ -42874,7 +42865,6 @@ __metadata:
     "@jest/test-sequencer": "npm:30.5.2"
     "@jrmdayn/googleapis-batcher": "npm:^0.10.1"
     "@keyv/redis": "npm:^4.6.0"
-    "@lifeomic/axios-fetch": "npm:^3.1.0"
     "@lingui/cli": "npm:^5.9.5"
     "@lingui/conf": "npm:5.9.5"
     "@lingui/core": "npm:^5.9.5"
