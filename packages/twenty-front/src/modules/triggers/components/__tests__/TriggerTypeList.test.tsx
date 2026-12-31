@@ -2,6 +2,7 @@ import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 
 import { TriggerTypeList } from '@/triggers/components/TriggerTypeList';
 import { type TriggerTargetId } from '@/triggers/types/TriggerTargetId';
@@ -40,38 +41,40 @@ jest.mock('@/object-metadata/hooks/useGetIsMetadataItemCustom', () => ({
 
 jest.mock('@/triggers/hooks/useAppEvents', () => ({
   useAppEvents: () => ({
-    twentyStandardApplicationId: 'twenty-application',
     selectableAppEvents: [
       {
         universalIdentifier: 'twenty-event',
         applicationId: 'twenty-application',
         label: 'Data export requested',
+        isSystemEvent: true,
       },
       {
         universalIdentifier: 'own-event',
         applicationId: 'workspace-application',
         label: 'Order shipped',
+        isSystemEvent: false,
       },
       {
         universalIdentifier: 'other-event',
         applicationId: 'installed-application',
         label: 'Message received',
+        isSystemEvent: false,
       },
     ],
     isLoading: false,
   }),
 }));
 
-jest.mock('@/applications/components/AppMenuItem', () => ({
-  AppMenuItem: ({ text, onClick }: { text: string; onClick: () => void }) => (
-    <button onClick={onClick}>{text}</button>
-  ),
+jest.mock('@/triggers/components/AppEventIcon', () => ({
+  AppEventIcon: () => null,
 }));
 
 const renderList = (targetId: TriggerTargetId) =>
   render(
     <I18nProvider i18n={i18n}>
-      <TriggerTypeList targetId={targetId} />
+      <MemoryRouter>
+        <TriggerTypeList targetId={targetId} />
+      </MemoryRouter>
     </I18nProvider>,
   );
 
@@ -121,7 +124,6 @@ describe('TriggerTypeList', () => {
     renderList({ agentId: 'agent-1' });
 
     expect(screen.queryByText('Message received')).not.toBeInTheDocument();
-    expect(screen.getByText('Data export requested')).toBeVisible();
     await userEvent.click(screen.getByText('Order shipped'));
 
     expect(mockCreateTrigger).toHaveBeenCalledTimes(1);
@@ -135,5 +137,26 @@ describe('TriggerTypeList', () => {
         condition: null,
       },
     });
+  });
+  it('keeps system events collapsed until they are expanded', async () => {
+    renderList({ agentId: 'agent-1' });
+
+    const dataExport = { name: 'Data export requested' };
+
+    expect(screen.queryByRole('button', dataExport)).not.toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Expand System events' }),
+    );
+    await userEvent.click(screen.getByRole('button', dataExport));
+
+    expect(mockCreateTrigger).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: TriggerType.APP_EVENT,
+        settings: expect.objectContaining({
+          eventUniversalIdentifier: 'twenty-event',
+        }),
+      }),
+    );
   });
 });
