@@ -8,13 +8,18 @@ import { AddWebhooksToAutomationsNavigationCommand } from 'src/database/commands
 import { CreateWebhookPermissionFlagsCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798647499260-create-webhook-permission-flags.command';
 import { CreateStandardEventMetadataCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798651667677-create-standard-event-metadata.command';
 import { AddShareWorkflowCommandMenuItemCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798655722767-add-share-workflow-command-menu-item.command';
+import { SyncMissingChatAccessGroupsCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798705991533-sync-missing-chat-access-groups.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
+import { AccessGroupComputationModule } from 'src/engine/permissions/internal/access-group/access-group-computation.module';
+import { RecordPermissionRepositoryModule } from 'src/engine/permissions/internal/record-permission-repository/record-permission-repository.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
 
 @Module({
   imports: [
+    AccessGroupComputationModule,
     ApplicationModule,
+    RecordPermissionRepositoryModule,
     WorkspaceCacheModule,
     WorkspaceIteratorModule,
     WorkspaceMigrationModule,
@@ -27,6 +32,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     CreateWebhookPermissionFlagsCommand,
     CreateStandardEventMetadataCommand,
     AddShareWorkflowCommandMenuItemCommand,
+    SyncMissingChatAccessGroupsCommand,
   ],
 })
 export class V2_78_UpgradeVersionCommandModule {}
