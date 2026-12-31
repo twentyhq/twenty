@@ -45,21 +45,23 @@ export class CoreWorkflowRunIdentityService {
   }
 
   // Publishing decides what runs with that identity, so an editor must not borrow someone else's
-  async assertHeldByCallerOrThrow({
+  async findIdentityHeldByCallerOrThrow({
     workspaceId,
     coreWorkflowId,
   }: {
     workspaceId: string;
     coreWorkflowId: string;
-  }): Promise<void> {
+  }): Promise<RunIdentity> {
     const workflow = await this.findWorkflow({ workspaceId, coreWorkflowId });
-    const isHeldByCaller = await this.runIdentityHolderService.isHeldByCaller({
-      identity: workflow?.runAs ?? null,
-      authContext: getWorkspaceAuthContext(),
-    });
+    const heldIdentity =
+      await this.runIdentityHolderService.findIdentityHeldByCaller({
+        workspaceId,
+        identity: workflow?.runAs ?? null,
+        authContext: getWorkspaceAuthContext(),
+      });
 
-    if (isHeldByCaller) {
-      return;
+    if (isDefined(heldIdentity)) {
+      return heldIdentity;
     }
 
     const name = (

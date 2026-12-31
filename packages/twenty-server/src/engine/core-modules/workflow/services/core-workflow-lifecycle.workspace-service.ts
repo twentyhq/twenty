@@ -21,6 +21,7 @@ import {
 } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { type WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
+import { type RunIdentity } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
 import { CoreWorkflowRunIdentityService } from 'src/engine/core-modules/workflow/services/core-workflow-run-identity.service';
 import { buildCoreWorkflowNotFoundException } from 'src/engine/core-modules/workflow/utils/build-core-workflow-not-found-exception.util';
 import { getCoreWorkflowVersionEditLockKey } from 'src/engine/core-modules/workflow/utils/get-core-workflow-version-edit-lock-key.util';
@@ -134,12 +135,12 @@ export class CoreWorkflowLifecycleWorkspaceService {
       },
     );
 
-    if (trigger?.type !== WorkflowTriggerType.MANUAL) {
-      await this.coreWorkflowRunIdentityService.assertHeldByCallerOrThrow({
-        workspaceId,
-        coreWorkflowId: coreWorkflow.id,
-      });
-    }
+    const runAs =
+      trigger?.type === WorkflowTriggerType.MANUAL
+        ? undefined
+        : await this.coreWorkflowRunIdentityService.findIdentityHeldByCallerOrThrow(
+            { workspaceId, coreWorkflowId: coreWorkflow.id },
+          );
 
     assertVersionStatusIsActivableOrThrow({
       status: coreWorkflowVersion.status,
@@ -175,10 +176,27 @@ export class CoreWorkflowLifecycleWorkspaceService {
         }
 
         const [lockedCoreWorkflow] = await this.coreDataSource.query(
-          `SELECT "lastPublishedCoreWorkflowVersionId" FROM core."workflow"
-             WHERE "id" = $1 AND "workspaceId" = $2`,
-          [coreWorkflow.id, workspaceId],
+          `SELECT "lastPublishedCoreWorkflowVersionId",
+                  "runAs" IS NOT DISTINCT FROM $3::jsonb AS "isRunAsUnchanged"
+             FROM core."workflow" WHERE "id" = $1 AND "workspaceId" = $2`,
+          [
+            coreWorkflow.id,
+            workspaceId,
+            isDefined(coreWorkflow.runAs)
+              ? JSON.stringify(coreWorkflow.runAs)
+              : null,
+          ],
         );
+
+        if (isDefined(runAs) && lockedCoreWorkflow?.isRunAsUnchanged !== true) {
+          throw new WorkflowTriggerException(
+            'Who the workflow runs as changed during activation',
+            WorkflowTriggerExceptionCode.INVALID_INPUT,
+            {
+              userFriendlyMessage: msg`Who this workflow runs as changed, please reload and retry`,
+            },
+          );
+        }
 
         const activeVersions = await this.coreDataSource.query(
           `SELECT id FROM core."workflowVersion" WHERE "coreWorkflowId" = $1 AND "workspaceId" = $2 AND status = 'ACTIVE'`,
@@ -238,6 +256,7 @@ export class CoreWorkflowLifecycleWorkspaceService {
           coreWorkflowUpdate: {
             coreWorkflowId: coreWorkflow.id,
             lastPublishedCoreWorkflowVersionId: coreWorkflowVersion.id,
+            runAs,
           },
         });
 
@@ -393,6 +412,7 @@ export class CoreWorkflowLifecycleWorkspaceService {
     coreWorkflowUpdate?: {
       coreWorkflowId: string;
       lastPublishedCoreWorkflowVersionId: string | null;
+      runAs?: RunIdentity;
     };
   }): Promise<void> {
     const { flatWorkflowVersionMaps, flatWorkflowMaps } =
@@ -422,6 +442,9 @@ export class CoreWorkflowLifecycleWorkspaceService {
             }),
             lastPublishedCoreWorkflowVersionId:
               coreWorkflowUpdate.lastPublishedCoreWorkflowVersionId,
+            ...(isDefined(coreWorkflowUpdate.runAs)
+              ? { runAs: coreWorkflowUpdate.runAs }
+              : {}),
           },
         ]
       : [];
