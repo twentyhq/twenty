@@ -33,6 +33,31 @@ const getApplicationImportPath = ({
   return importPath.startsWith('.') ? importPath : `./${importPath}`;
 };
 
+const resolveDerivedUniversalIdentifiers = ({
+  entityKind,
+  relativePath,
+  derivedUniversalIdentifiers,
+}: {
+  entityKind: PullEntity['kind'];
+  relativePath: string;
+  derivedUniversalIdentifiers?: PullDerivedUniversalIdentifiers;
+}): DerivedUniversalIdentifierResolution | undefined => {
+  if (!isDefined(derivedUniversalIdentifiers) || entityKind === 'application') {
+    return undefined;
+  }
+
+  const { applicationRelativePath, ...resolution } =
+    derivedUniversalIdentifiers;
+
+  return {
+    ...resolution,
+    applicationImportPath: getApplicationImportPath({
+      relativePath,
+      applicationRelativePath,
+    }),
+  };
+};
+
 export const writePullEntityFile = ({
   entity,
   relativePath,
@@ -51,19 +76,11 @@ export const writePullEntityFile = ({
   codeStepFiles: WorkflowCodeStepFile[];
 } => {
   const derivedUniversalIdentifierResolution =
-    isDefined(derivedUniversalIdentifiers) && entity.kind !== 'application'
-      ? {
-          applicationUniversalIdentifier:
-            derivedUniversalIdentifiers.applicationUniversalIdentifier,
-          callByUniversalIdentifier:
-            derivedUniversalIdentifiers.callByUniversalIdentifier,
-          applicationImportPath: getApplicationImportPath({
-            relativePath,
-            applicationRelativePath:
-              derivedUniversalIdentifiers.applicationRelativePath,
-          }),
-        }
-      : undefined;
+    resolveDerivedUniversalIdentifiers({
+      entityKind: entity.kind,
+      relativePath,
+      derivedUniversalIdentifiers,
+    });
 
   if (entity.kind !== 'workflow') {
     return {
