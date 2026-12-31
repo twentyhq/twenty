@@ -1,16 +1,26 @@
 import { createOneOperation } from 'test/integration/graphql/utils/create-one-operation.util';
+import { findManyOperationFactory } from 'test/integration/graphql/utils/find-many-operation-factory.util';
+import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
 import { buildDefaultObjectManifest } from 'test/integration/metadata/suites/application/utils/build-default-object-manifest.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { uninstallApplication } from 'test/integration/metadata/suites/application/utils/uninstall-application.util';
+import { findViewFields } from 'test/integration/metadata/suites/view-field/utils/find-view-fields.util';
+import { findViewFilters } from 'test/integration/metadata/suites/view-filter/utils/find-view-filters.util';
 import { waitForDeferredWorkspaceOperationsOrThrow } from 'test/integration/utils/wait-for-deferred-workspace-operations-or-throw.util';
-import { type Manifest, type ObjectManifest } from 'twenty-shared/application';
+import {
+  getFieldUniversalIdentifier,
+  type Manifest,
+  type ObjectManifest,
+} from 'twenty-shared/application';
 import {
   FieldMetadataType,
   RelationOnDeleteAction,
   RelationType,
+  ViewFilterOperand,
+  ViewType,
 } from 'twenty-shared/types';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -31,6 +41,10 @@ const TICKET_SUBJECT_DEAL_FIELD_ID = uuidv4();
 const DEAL_SUBJECT_TICKETS_FIELD_ID = uuidv4();
 const TICKET_DEAL_INDEX_ID = uuidv4();
 const TICKET_DEAL_INDEX_FIELD_ID = uuidv4();
+const TICKET_VIEW_ID = uuidv4();
+const TICKET_VIEW_DEAL_COLUMN_ID = uuidv4();
+const TICKET_VIEW_CREATED_AT_COLUMN_ID = uuidv4();
+const TICKET_VIEW_DEAL_FILTER_ID = uuidv4();
 
 const WORKSPACE_SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
 const TICKET_TABLE = '_uninstallTicket';
@@ -136,6 +150,38 @@ const SUPPORT_MANIFEST: Manifest = buildBaseManifest({
         universalSettings: { relationType: RelationType.ONE_TO_MANY },
       },
     ],
+    views: [
+      {
+        universalIdentifier: TICKET_VIEW_ID,
+        name: 'Tickets with a deal',
+        objectUniversalIdentifier: TICKET_OBJECT_ID,
+        type: ViewType.TABLE,
+        fields: [
+          {
+            universalIdentifier: TICKET_VIEW_DEAL_COLUMN_ID,
+            fieldMetadataUniversalIdentifier: TICKET_DEAL_FIELD_ID,
+            position: 0,
+          },
+          {
+            universalIdentifier: TICKET_VIEW_CREATED_AT_COLUMN_ID,
+            fieldMetadataUniversalIdentifier: getFieldUniversalIdentifier({
+              applicationUniversalIdentifier: SUPPORT_APP_ID,
+              objectUniversalIdentifier: TICKET_OBJECT_ID,
+              name: 'createdAt',
+            }),
+            position: 1,
+          },
+        ],
+        filters: [
+          {
+            universalIdentifier: TICKET_VIEW_DEAL_FILTER_ID,
+            fieldMetadataUniversalIdentifier: TICKET_DEAL_FIELD_ID,
+            operand: ViewFilterOperand.IS_NOT_EMPTY,
+            value: '',
+          },
+        ],
+      },
+    ],
     indexes: [
       {
         universalIdentifier: TICKET_DEAL_INDEX_ID,
@@ -224,11 +270,52 @@ const countTicketDealIndexes = async (): Promise<number> => {
 };
 
 const findTicketIds = async (): Promise<string[]> => {
-  const tickets: { id: string }[] = await globalThis.testDataSource.query(
-    `SELECT id FROM "${WORKSPACE_SCHEMA}"."${TICKET_TABLE}"`,
+  const { body } = await makeGraphqlApiRequest(
+    findManyOperationFactory({
+      objectMetadataSingularName: 'uninstallTicket',
+      objectMetadataPluralName: 'uninstallTickets',
+      gqlFields: 'id',
+    }),
   );
 
-  return tickets.map(({ id }) => id);
+  expect(body.errors).toBeUndefined();
+
+  return body.data.uninstallTickets.edges.map(
+    ({ node }: { node: { id: string } }) => node.id,
+  );
+};
+
+const findTicketView = async () => {
+  const [view]: { id: string }[] = await globalThis.testDataSource.query(
+    `SELECT id FROM core."view"
+     WHERE "workspaceId" = $1 AND "universalIdentifier" = $2`,
+    [SEED_APPLE_WORKSPACE_ID, TICKET_VIEW_ID],
+  );
+  const { data: columnData } = await findViewFields({
+    viewId: view.id,
+    gqlFields: 'universalIdentifier',
+    expectToFail: false,
+  });
+  const { data: filterData } = await findViewFilters({
+    viewId: view.id,
+    gqlFields: 'operand',
+    expectToFail: false,
+  });
+
+  return {
+    columns: columnData.getViewFields
+      .map(({ universalIdentifier }) => universalIdentifier)
+      .sort(),
+    filterOperands: filterData.getViewFilters.map(({ operand }) => operand),
+  };
+};
+
+const FULL_TICKET_VIEW = {
+  columns: [
+    TICKET_VIEW_DEAL_COLUMN_ID,
+    TICKET_VIEW_CREATED_AT_COLUMN_ID,
+  ].sort(),
+  filterOperands: [ViewFilterOperand.IS_NOT_EMPTY],
 };
 
 const createTicket = async (): Promise<string> => {
@@ -244,6 +331,10 @@ const expectSupportRelationsToBeRemoved = async () => {
   expect(await findTicketJoinColumns()).toEqual([]);
   expect(await findTicketRelationFieldNames()).toEqual([]);
   expect(await countTicketDealIndexes()).toBe(0);
+  expect(await findTicketView()).toEqual({
+    columns: [TICKET_VIEW_CREATED_AT_COLUMN_ID],
+    filterOperands: [],
+  });
 };
 
 const expectSupportSyncToRestoreRelations = async () => {
@@ -255,6 +346,7 @@ const expectSupportSyncToRestoreRelations = async () => {
   expect(errors).toBeUndefined();
   expect(await findTicketJoinColumns()).toEqual(TICKET_JOIN_COLUMNS);
   expect(await countTicketDealIndexes()).toBe(1);
+  expect(await findTicketView()).toEqual(FULL_TICKET_VIEW);
 
   await waitForDeferredWorkspaceOperationsOrThrow();
 
@@ -283,8 +375,8 @@ describe('Remove an application object targeted by relations of another applicat
 
   it('drops the dependent join columns, keeps the dependent records and lets both applications be applied again', async () => {
     expect(await findTicketJoinColumns()).toEqual(TICKET_JOIN_COLUMNS);
-
     expect(await countTicketDealIndexes()).toBe(1);
+    expect(await findTicketView()).toEqual(FULL_TICKET_VIEW);
 
     const ticketId = await createTicket();
 
