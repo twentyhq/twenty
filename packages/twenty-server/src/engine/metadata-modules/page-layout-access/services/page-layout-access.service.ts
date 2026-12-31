@@ -180,6 +180,36 @@ export class PageLayoutAccessService {
     });
   }
 
+  // A page that does not exist yet has nothing to check, but the views it reuses can belong to other pages
+  async assertCanUseViewsOrThrow({
+    workspaceId,
+    viewReferences,
+    authContext = workspaceAuthContextStorage.getStore(),
+  }: {
+    workspaceId: string;
+    viewReferences: PageLayoutWidgetViewReference[];
+    authContext?: WorkspaceAuthContext;
+  }): Promise<void> {
+    const maps = await this.loadMaps(workspaceId);
+    const viewIds = this.findNewlyReferencedViewIds({ viewReferences, maps });
+
+    await this.assertCanUpdatePageLayoutsOrThrow({
+      pageLayouts: this.findPageLayouts({
+        pageLayoutIds: [],
+        pageLayoutTabIds: [],
+        widgets: this.findWidgetsUsingViews({ viewIds, maps }),
+        maps,
+      }),
+      authContext,
+    });
+    await this.assertCanUpdateSharedViewsOrThrow({
+      viewIds,
+      workspaceId,
+      maps,
+      authContext,
+    });
+  }
+
   async canUpdateWidgetView({
     viewId,
     workspaceId,
@@ -260,8 +290,7 @@ export class PageLayoutAccessService {
     }
   }
 
-  // The layout is the content of the dashboard, so updating the record includes it.
-  // Every dashboard has to be updatable because pageLayoutId is writable and not unique.
+  // Several dashboards can point at the same layout, so all of them have to be updatable
   private async canUpdateDashboardsOfPageLayouts({
     pageLayoutIds,
     authContext,
@@ -392,7 +421,7 @@ export class PageLayoutAccessService {
 
   private getWidgetViewId({
     configuration,
-  }: FlatPageLayoutWidget): string | undefined {
+  }: Pick<FlatPageLayoutWidget, 'configuration'>): string | undefined {
     return 'viewId' in configuration && isNonEmptyString(configuration.viewId)
       ? configuration.viewId
       : undefined;
