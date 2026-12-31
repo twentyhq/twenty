@@ -345,6 +345,43 @@ export const OpenSecondPaneInFullPage: StoryObj<typeof SplitViewRecordHistory> =
     },
   };
 
+export const EscapeClosesFocusedSecondPane: StoryObj<
+  typeof SplitViewRecordHistory
+> = {
+  args: {
+    initialPath: `/object/company/${mockedCompanyRecords[0].id}/split/object/person/jane`,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const firstPaneRecordLink = await canvas.findByRole('link', {
+      name: 'Jane Doe',
+    });
+    const secondPaneRecordLink = await canvas.findByRole('link', {
+      name: 'Deal',
+    });
+    const pressEscape = () =>
+      fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' });
+
+    fireEvent.pointerDown(firstPaneRecordLink);
+    const isEscapeLeftUnhandled = pressEscape();
+    await expect(isEscapeLeftUnhandled).toBe(true);
+    await expect(
+      canvas.getByRole('button', { name: 'Close split view' }),
+    ).toBeInTheDocument();
+
+    fireEvent.pointerDown(secondPaneRecordLink);
+    pressEscape();
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole('button', { name: 'Close split view' }),
+      ).not.toBeInTheDocument(),
+    );
+    await expect(
+      await canvas.findByRole('link', { name: 'Jane Doe' }),
+    ).toBeInTheDocument();
+  },
+};
+
 export const FullPageShortcutFollowsFocusedPane: StoryObj<
   typeof SplitViewRecordHistory
 > = {

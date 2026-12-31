@@ -27,6 +27,7 @@ export const SecondPaneHeaderButtons = () => {
   const closeSplitViewLabel = t`Close split view`;
   const openInFullPageLabel = t`Open in full page`;
 
+  const closeSplitViewTooltip = `${closeSplitViewLabel} | ${formatShortcut({ shortcut: ['esc'] })}`;
   const openInFullPageTooltip = `${openInFullPageLabel} | ${formatShortcut({ shortcut: ['Mod', 'Enter'] })}`;
 
   return (
@@ -34,7 +35,7 @@ export const SecondPaneHeaderButtons = () => {
       <IconButton
         size="sm"
         variant="ghost"
-        tooltip={closeSplitViewLabel}
+        tooltip={closeSplitViewTooltip}
         onClick={pane.closeSecondPane}
         aria-label={closeSplitViewLabel}
       >
