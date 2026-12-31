@@ -1,4 +1,4 @@
-import { tipTapDocumentToMarkdown } from 'twenty-shared/utils';
+import { isDefined, tipTapDocumentToMarkdown } from 'twenty-shared/utils';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type ResolvedConfiguredAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
@@ -17,6 +17,7 @@ export const resolveAgentRunPersonaFromAgent = ({
     | 'modelId'
     | 'modelConfiguration'
     | 'responseFormat'
+    | 'humanReview'
   >;
   application: FlatApplication;
 } & Pick<
@@ -25,6 +26,7 @@ export const resolveAgentRunPersonaFromAgent = ({
 >): ResolvedConfiguredAgentRunPersona => ({
   type: 'agent',
   agentId: agent.id,
+  hasReviewer: isDefined(agent.humanReview),
   application,
   instructions: tipTapDocumentToMarkdown(agent.prompt),
   modelId: agent.modelId,

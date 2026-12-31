@@ -37,6 +37,8 @@ export type AgentRunSpec = AgentRunPersonaSpec & {
     canAskHumans: boolean;
     // run_agent, which hands work to another agent and waits on its outcome
     canDelegate?: boolean;
+    // set when the run that handed the work over is reviewed, which delegating must not bypass
+    isDelegatorReviewed?: boolean;
   };
   toolLoadingStrategy?: AgentToolLoadingStrategy;
 };

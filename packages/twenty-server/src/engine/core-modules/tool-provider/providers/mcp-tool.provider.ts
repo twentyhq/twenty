@@ -67,7 +67,7 @@ export class McpToolProvider implements ToolProvider {
     return buildMcpToolTargets(upToDateMcpServers).map((target) => {
       const indexEntry = fromMcpToolTargetToToolIndexEntry({
         ...target,
-        isApprovalUnavailable: context.isApprovalUnavailable,
+        destructiveCallPolicy: context.destructiveCallPolicy,
       });
 
       return includeSchemas
@@ -102,14 +102,16 @@ export class McpToolProvider implements ToolProvider {
 
     if (
       isDestructiveMcpServerTool(tool) &&
+      context.destructiveCallPolicy !== 'ALLOW' &&
       context.approvedToolName !== toolName
     ) {
       return {
         success: false,
         message: `Tool ${toolName} requires approval`,
-        error: context.isApprovalUnavailable
-          ? `${toolName} may change data and nobody can approve it in this run, so it was not run. Do not retry it, and say in your reply that it was not done.`
-          : `${toolName} may change data: propose it with ${PROPOSE_TOOL_CALL_TOOL_NAME} and let the user approve it.`,
+        error:
+          context.destructiveCallPolicy === 'REFUSE'
+            ? `${toolName} may change data and this run cannot ask its reviewer, so it was not run. Do not retry it, and say in your reply that it was not done.`
+            : `${toolName} may change data: propose it with ${PROPOSE_TOOL_CALL_TOOL_NAME} and let the user approve it.`,
       };
     }
 

@@ -33,6 +33,7 @@ const RUN_SPEC_SCHEMA: z.ZodType<AgentRunSpec> = z.intersection(
     capabilities: z.object({
       canAskHumans: z.boolean(),
       canDelegate: z.boolean().optional(),
+      isDelegatorReviewed: z.boolean().optional(),
     }),
     toolLoadingStrategy: z.enum(['preload', 'lazy']).optional(),
   }),

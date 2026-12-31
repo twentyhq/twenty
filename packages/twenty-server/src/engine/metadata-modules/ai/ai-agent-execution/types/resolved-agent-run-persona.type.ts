@@ -20,6 +20,7 @@ type ResolvedAgentRunPersonaBase = {
 type ResolvedAgentPersona = ResolvedAgentRunPersonaBase & {
   type: 'agent';
   agentId: string;
+  hasReviewer: boolean;
   permissions: {
     scope: null;
     // null when the run may use no data tools at all

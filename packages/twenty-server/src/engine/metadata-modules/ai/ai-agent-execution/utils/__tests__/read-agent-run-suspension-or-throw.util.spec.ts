@@ -43,6 +43,19 @@ describe('readAgentRunSuspensionOrThrow', () => {
     expect(readAgentRunSuspensionOrThrow(SUSPENSION)).toEqual(SUSPENSION);
   });
 
+  it('keeps that the delegating run is reviewed', () => {
+    const suspension: AgentRunSuspension = {
+      ...SUSPENSION,
+      runSpec: {
+        ...RUN_SETTINGS,
+        agentId: 'agent-id',
+        capabilities: { canAskHumans: false, isDelegatorReviewed: true },
+      },
+    };
+
+    expect(readAgentRunSuspensionOrThrow(suspension)).toEqual(suspension);
+  });
+
   it("reads the assistant's suspension, with or without a chosen model", () => {
     const suspensions: AgentRunSuspension[] = [null, 'test-model'].map(
       (modelId) => ({

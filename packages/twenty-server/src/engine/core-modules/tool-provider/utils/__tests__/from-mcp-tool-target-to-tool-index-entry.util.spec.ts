@@ -50,17 +50,20 @@ describe('fromMcpToolTargetToToolIndexEntry', () => {
     ).not.toHaveProperty('isDestructive');
   });
 
-  it('should only mention propose_tool_call where someone can approve the call', () => {
-    expect(
-      fromMcpToolTargetToToolIndexEntry(buildTarget(null)).description,
-    ).toContain('propose_tool_call');
+  it.each([
+    [undefined, 'only runs once approved through propose_tool_call.'],
+    ['PROPOSE', 'only runs once approved through propose_tool_call.'],
+    ['REFUSE', 'cannot ask its reviewer: calling it is refused.'],
+    ['ALLOW', 'It may change data.'],
+  ] as const)(
+    'should say how a tool that may change data runs under the %s policy',
+    (destructiveCallPolicy, expectedEnd) => {
+      const { description } = fromMcpToolTargetToToolIndexEntry({
+        ...buildTarget(null),
+        destructiveCallPolicy,
+      });
 
-    const { description } = fromMcpToolTargetToToolIndexEntry({
-      ...buildTarget(null),
-      isApprovalUnavailable: true,
-    });
-
-    expect(description).toContain('nobody can approve it');
-    expect(description).not.toContain('propose_tool_call');
-  });
+      expect(description.endsWith(expectedEnd)).toBe(true);
+    },
+  );
 });

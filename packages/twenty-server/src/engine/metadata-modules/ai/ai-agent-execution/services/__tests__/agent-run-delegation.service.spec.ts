@@ -97,9 +97,11 @@ const callerInput = { workspaceId: 'workspace-id', caller: DELEGATED_CALLER };
 const findDelegation = ({
   service,
   startRun = jest.fn().mockResolvedValue(undefined),
+  isReviewed = false,
 }: {
   service: AgentRunDelegationService;
   startRun?: jest.Mock;
+  isReviewed?: boolean;
 }) =>
   service.findDelegation({
     workspaceId: 'workspace-id',
@@ -112,6 +114,7 @@ const findDelegation = ({
         permissions: { scope: null, explicitObjectGrants: {} },
       } as never,
       executionContext: PARENT_EXECUTION_CONTEXT as never,
+      isReviewed,
     },
     startRun,
   });
@@ -179,10 +182,34 @@ describe('AgentRunDelegationService', () => {
           },
           spec: expect.objectContaining({
             agentId: 'agent-id',
-            capabilities: { canAskHumans: false },
+            capabilities: { canAskHumans: false, isDelegatorReviewed: false },
           }),
           prompt: expect.objectContaining({
             messages: [{ role: 'user', content: 'Research the account' }],
+          }),
+        }),
+      );
+    });
+
+    it('tells the run it starts that the delegating run is reviewed', async () => {
+      const startRun = jest.fn().mockResolvedValue(undefined);
+      const { service } = buildService({ agents: [buildAgent({})] });
+      const delegation = await findDelegation({
+        service,
+        startRun,
+        isReviewed: true,
+      });
+
+      await delegation!.startRun({
+        agentId: 'agent-id',
+        input: 'Research the account',
+      });
+
+      expect(startRun).toHaveBeenCalledTimes(1);
+      expect(startRun).toHaveBeenCalledWith(
+        expect.objectContaining({
+          spec: expect.objectContaining({
+            capabilities: { canAskHumans: false, isDelegatorReviewed: true },
           }),
         }),
       );

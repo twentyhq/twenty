@@ -94,6 +94,7 @@ export type AgentRunTurnInput = {
   priorMessages?: ExtendedUIMessage[];
   pausingTools?: ToolSet;
   canAskHumans?: boolean;
+  isReviewed: boolean;
   baseSystemPrompt: string;
   workspaceId: string;
   threadId?: string;
@@ -184,6 +185,7 @@ export class AgentRunTurnService {
     priorMessages = [],
     pausingTools = {},
     canAskHumans = false,
+    isReviewed,
     toolsetOverride,
     usageOperationType = UsageOperationType.AI_WORKFLOW_TOKEN,
     abortSignal,
@@ -236,6 +238,7 @@ export class AgentRunTurnService {
       toolLoadingStrategy,
       toolsetOverride,
       canAskHumans,
+      isReviewed,
     });
     const extraTools = toolsetOverride?.extraTools ?? {};
 
@@ -562,6 +565,7 @@ export class AgentRunTurnService {
     toolLoadingStrategy,
     toolsetOverride,
     canAskHumans,
+    isReviewed,
   }: Pick<
     Required<ConfiguredAgentRunTurnInput>,
     | 'persona'
@@ -569,6 +573,7 @@ export class AgentRunTurnService {
     | 'executionContext'
     | 'toolLoadingStrategy'
     | 'canAskHumans'
+    | 'isReviewed'
   > &
     Pick<
       AgentRunTurnInput,
@@ -590,7 +595,11 @@ export class AgentRunTurnService {
       authContext: runAuthContext,
       application: persona.application,
       actorMetadata,
-      isApprovalUnavailable: !canAskHumans,
+      destructiveCallPolicy: canAskHumans
+        ? 'PROPOSE'
+        : isReviewed
+          ? 'REFUSE'
+          : 'ALLOW',
       excludedToolNames: new Set([
         ...OUTPUT_NAVIGATION_TOOL_NAMES,
         ...AGENT_RUN_EXCLUDED_TOOL_NAMES,

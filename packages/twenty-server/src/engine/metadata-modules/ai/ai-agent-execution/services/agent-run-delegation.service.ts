@@ -59,6 +59,7 @@ type DelegatingRun = {
   caller: AgentRunCaller;
   persona: ResolvedAgentRunPersona;
   executionContext: AgentRunExecutionContext;
+  isReviewed: boolean;
 };
 
 @Injectable()
@@ -81,7 +82,7 @@ export class AgentRunDelegationService
 
   async findDelegation({
     workspaceId,
-    parent: { threadId, caller, persona, executionContext },
+    parent: { threadId, caller, persona, executionContext, isReviewed },
     startRun,
   }: {
     workspaceId: string;
@@ -189,7 +190,10 @@ export class AgentRunDelegationService
             baseSystemPrompt: AGENT_RUN_BASE_SYSTEM_PROMPT,
             instructions: null,
             // its caller is a run, which cannot answer, and delegation stops at one level
-            capabilities: { canAskHumans: false },
+            capabilities: {
+              canAskHumans: false,
+              isDelegatorReviewed: isReviewed,
+            },
             toolLoadingStrategy: 'lazy',
           },
           turnId: runId,

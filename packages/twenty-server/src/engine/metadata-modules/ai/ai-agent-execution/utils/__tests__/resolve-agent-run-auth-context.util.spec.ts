@@ -21,6 +21,7 @@ const buildAgentPersona = (
 ): ResolvedAgentRunPersona => ({
   type: 'agent',
   agentId: 'agent-id',
+  hasReviewer: false,
   application,
   instructions: '',
   modelId: 'model-id',

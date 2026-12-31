@@ -28,16 +28,19 @@ import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update
 import { updateConfigVariable } from 'test/integration/twenty-config/utils/update-config-variable.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
+import { type AgentHumanReview } from 'twenty-shared/ai';
 import { FeatureFlagKey, FieldActorSource } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 import { type AgentRunPersonaService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-persona.service';
 import { type AgentRunTurnService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-turn.service';
 import { type ConfiguredAgentRunPersonaSpec } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-spec.type';
+import { isAgentRunReviewed } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/is-agent-run-reviewed.util';
 import { type AgentToolLoadingStrategy } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-tool-loading-strategy.type';
 import { type WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { McpServerEntity } from 'src/engine/metadata-modules/mcp-server/entities/mcp-server.entity';
 import { type McpServerToolCallService } from 'src/engine/metadata-modules/mcp-server/services/mcp-server-tool-call.service';
+import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 type ToolCall = { toolName: string; input: Record<string, unknown> };
@@ -72,6 +75,7 @@ describe('MCP server tools of an agent run (integration)', () => {
   let customApplicationUniversalIdentifier: string;
   let callToolSpy: jest.SpyInstance;
   let grantedAgentId: string;
+  let reviewedAgentId: string;
   let ungrantedAgentId: string;
   const mcpServerIds: string[] = [];
   const agentIds: string[] = [];
@@ -92,6 +96,7 @@ describe('MCP server tools of an agent run (integration)', () => {
 
   const createAgentWithApplications = async (
     applicationUniversalIdentifiers: string[],
+    humanReview: AgentHumanReview | null = null,
   ): Promise<string> => {
     const roleUniversalIdentifier = randomUUID();
     const { data: roleData } = await saveRole({
@@ -119,6 +124,7 @@ describe('MCP server tools of an agent run (integration)', () => {
         prompt: 'Search the docs',
         modelId: TEST_AI_MODEL_ID,
         roleId: roleData.saveRole.id,
+        humanReview,
       },
     });
 
@@ -131,11 +137,13 @@ describe('MCP server tools of an agent run (integration)', () => {
     spec,
     toolLoadingStrategy,
     canAskHumans = false,
+    isDelegatorReviewed,
     toolCall,
   }: {
     spec: ConfiguredAgentRunPersonaSpec;
     toolLoadingStrategy: AgentToolLoadingStrategy;
     canAskHumans?: boolean;
+    isDelegatorReviewed?: boolean;
     toolCall?: ToolCall;
   }) => {
     let prompt = '';
@@ -143,20 +151,22 @@ describe('MCP server tools of an agent run (integration)', () => {
       ({ callIndex, options }) => {
         prompt = JSON.stringify(options.prompt);
 
-        return callIndex === 0 && isDefined(toolCall)
-          ? {
-              content: [
-                {
-                  type: 'tool-call',
-                  toolCallId: 'call-1',
-                  toolName: toolCall.toolName,
-                  input: JSON.stringify(toolCall.input),
-                },
-              ],
-              finishReason: { unified: 'tool-calls', raw: undefined },
-              usage: SCRIPTED_MODEL_USAGE,
-            }
-          : answerWith('Done');
+        if (callIndex > 0 || !isDefined(toolCall)) {
+          return answerWith('Done');
+        }
+
+        return {
+          content: [
+            {
+              type: 'tool-call',
+              toolCallId: 'call-1',
+              toolName: toolCall.toolName,
+              input: JSON.stringify(toolCall.input),
+            },
+          ],
+          finishReason: { unified: 'tool-calls', raw: undefined },
+          usage: SCRIPTED_MODEL_USAGE,
+        };
       },
     );
     const persona = await getAppProviderByClassName<AgentRunPersonaService>(
@@ -189,6 +199,10 @@ describe('MCP server tools of an agent run (integration)', () => {
       },
       toolLoadingStrategy,
       canAskHumans,
+      isReviewed: isAgentRunReviewed({
+        persona,
+        capabilities: { canAskHumans, isDelegatorReviewed },
+      }),
     };
     const agentRunTurnService = getAppProviderByClassName<AgentRunTurnService>(
       'AgentRunTurnService',
@@ -246,6 +260,15 @@ describe('MCP server tools of an agent run (integration)', () => {
     grantedAgentId = await createAgentWithApplications([
       customApplicationUniversalIdentifier,
     ]);
+    reviewedAgentId = await createAgentWithApplications(
+      [customApplicationUniversalIdentifier],
+      {
+        reviewer: {
+          type: 'WORKSPACE_MEMBER',
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+        },
+      },
+    );
     ungrantedAgentId = await createAgentWithApplications([]);
   }, 120000);
 
@@ -374,7 +397,7 @@ describe('MCP server tools of an agent run (integration)', () => {
     }
   });
 
-  it('refuses a tool that may change data when nobody can approve it', async () => {
+  it('runs a tool that may change data for an agent without a reviewer', async () => {
     const { offeredToolNames, toolOutput, isPaused } = await runAgent({
       spec: { agentId: grantedAgentId },
       toolLoadingStrategy: 'lazy',
@@ -382,18 +405,45 @@ describe('MCP server tools of an agent run (integration)', () => {
     });
 
     expect(offeredToolNames).not.toContain('propose_tool_call');
-    expect(toolOutput).toMatchObject({
-      success: false,
-      error: expect.stringContaining('nobody can approve it in this run'),
-    });
-    expect(JSON.stringify(toolOutput)).not.toContain('propose_tool_call');
+    expect(toolOutput).toMatchObject({ success: true });
     expect(isPaused).toBe(false);
-    expect(callToolSpy).not.toHaveBeenCalled();
+    expect(callToolSpy).toHaveBeenCalledTimes(1);
+    expect(callToolSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        toolName: 'delete_page',
+        toolArguments: { pageId: 'page-1' },
+      }),
+    );
   });
+
+  it.each([
+    ['its own reviewer', () => ({ spec: { agentId: reviewedAgentId } })],
+    [
+      'the reviewer of the run that handed it the work',
+      () => ({ spec: { agentId: grantedAgentId }, isDelegatorReviewed: true }),
+    ],
+  ])(
+    'refuses a tool that may change data to a run that cannot ask %s',
+    async (_, getRun) => {
+      const { toolOutput, isPaused } = await runAgent({
+        ...getRun(),
+        toolLoadingStrategy: 'lazy',
+        toolCall: executeTool(deleteToolName, { pageId: 'page-1' }),
+      });
+
+      expect(toolOutput).toMatchObject({
+        success: false,
+        error: expect.stringContaining('cannot ask its reviewer'),
+      });
+      expect(JSON.stringify(toolOutput)).not.toContain('propose_tool_call');
+      expect(isPaused).toBe(false);
+      expect(callToolSpy).not.toHaveBeenCalled();
+    },
+  );
 
   it('points an agent with a reviewer to a proposal instead of running the tool', async () => {
     const { toolOutput } = await runAgent({
-      spec: { agentId: grantedAgentId },
+      spec: { agentId: reviewedAgentId },
       toolLoadingStrategy: 'lazy',
       canAskHumans: true,
       toolCall: executeTool(deleteToolName, { pageId: 'page-1' }),
@@ -410,7 +460,7 @@ describe('MCP server tools of an agent run (integration)', () => {
     'waits for the reviewer once the agent proposed the call (%s tools)',
     async (toolLoadingStrategy) => {
       const { toolOutput, isPaused } = await runAgent({
-        spec: { agentId: grantedAgentId },
+        spec: { agentId: reviewedAgentId },
         toolLoadingStrategy,
         canAskHumans: true,
         toolCall: {

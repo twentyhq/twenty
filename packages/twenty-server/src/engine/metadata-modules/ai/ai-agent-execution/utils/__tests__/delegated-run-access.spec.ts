@@ -23,6 +23,7 @@ const APPLICATION = {
 const buildPersona = (agentId: string): ResolvedAgentRunPersona => ({
   type: 'agent',
   agentId,
+  hasReviewer: false,
   application: APPLICATION,
   instructions: '',
   modelId: 'model-id',

@@ -23,6 +23,7 @@ import { RUN_AGENT_JOB_NAME } from 'src/engine/metadata-modules/ai/ai-agent-exec
 import { AGENT_WAIT_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/constants/agent-wait-prompt.constant';
 import { findAwaitingPausingToolParts } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/find-awaiting-pausing-tool-parts.util';
 import { type AgentRunDelegation } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/wait-tools/agent-run-delegation.type';
+import { isAgentRunReviewed } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/is-agent-run-reviewed.util';
 import { createAgentWaitTools } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/wait-tools/create-agent-wait-tools.util';
 import { findAgentRunWait } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/wait-tools/find-agent-run-wait.util';
 import { AgentRunCallerHandlerRegistryService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-caller-handler-registry.service';
@@ -374,6 +375,10 @@ export class AgentRunnerService {
         ? createAgentWaitTools({ delegation: await this.findDelegation(input) })
         : {},
       canAskHumans: canPause && spec.capabilities.canAskHumans,
+      isReviewed: isAgentRunReviewed({
+        persona,
+        capabilities: spec.capabilities,
+      }),
       responseFormat:
         spec.responseFormat ?? persona.responseFormat ?? undefined,
       workspaceId,
@@ -548,6 +553,10 @@ export class AgentRunnerService {
         caller,
         persona,
         executionContext,
+        isReviewed: isAgentRunReviewed({
+          persona,
+          capabilities: spec.capabilities,
+        }),
       },
       startRun: (run) => this.start(run),
     });
