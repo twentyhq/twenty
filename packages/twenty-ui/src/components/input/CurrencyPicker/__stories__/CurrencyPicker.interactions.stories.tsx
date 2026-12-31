@@ -6,6 +6,11 @@ import { A11Y_DEFER_COLOR_CONTRAST, ComponentDecorator } from '@ui/testing';
 
 import { CurrencyPickerExample } from './CurrencyPickerExample';
 import { openCurrencyPicker } from './openCurrencyPicker';
+import { Input } from '@ui/primitives/input/Input/Input';
+import { InputGroup } from '@ui/primitives/input/InputGroup/InputGroup';
+
+import { CurrencyPicker } from '../CurrencyPicker';
+import { CURRENCY_PICKER_STORY_OPTIONS } from './currencyPickerStoryOptions';
 
 const meta: Meta<typeof CurrencyPickerExample> = {
   id: 'ui-input-currencypicker-interactions',
@@ -340,4 +345,42 @@ export const CompoundSearchAndPointerSelection: Story = {
 export const CompoundKeyboardNavigation: Story = {
   ...KeyboardNavigation,
   args: { composition: 'compound' },
+};
+
+export const FitsInputGroupHeight: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 16 }}>
+      {(['sm', 'md'] as const).map((size) => (
+        <InputGroup
+          key={size}
+          size={size}
+          data-testid={`group-${size}`}
+          startElement={
+            <CurrencyPicker
+              currencies={CURRENCY_PICKER_STORY_OPTIONS}
+              defaultValue="EUR"
+              triggerProps={{ 'aria-label': `Currency ${size}` }}
+            />
+          }
+        >
+          <Input aria-label={`Amount ${size}`} defaultValue="1,200" />
+        </InputGroup>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    for (const [size, height] of [
+      ['sm', 24],
+      ['md', 32],
+    ] as const) {
+      const trigger = canvas.getByRole('button', { name: `Currency ${size}` });
+
+      await expect(trigger.getBoundingClientRect().height).toBe(height);
+      await expect(
+        canvas.getByTestId(`group-${size}`).getBoundingClientRect().height,
+      ).toBe(height);
+    }
+  },
 };
