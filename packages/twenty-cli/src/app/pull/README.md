@@ -191,12 +191,15 @@ unrelated files are refused.
 
 Public assets unchanged on the server preserve local edits; remote changes use
 the usual overwrite report. Missing remote assets leave local files untouched.
-If the remote package omits `twenty-sdk`, pull retains the local SDK dependency
-so the workspace custom app remains usable with the CLI.
+Pull retains the local `twenty-sdk` and any local `devDependencies` the remote
+package does not declare in any dependency field, so the workspace custom app
+remains usable with the CLI. The remote version wins for every package it
+declares, and runtime `dependencies` removed remotely are not restored.
 
 The baseline stores remote `dependencyFingerprints` separately from written
 `sourceFingerprints` for this case. Other exported dependency contents are
-copied exactly. Dependency files unchanged on the server preserve local edits;
+copied exactly, so `yarn.lock` can lack the retained packages until the next
+`yarn install`. Dependency files unchanged on the server preserve local edits;
 remote changes replace local contents and use the usual overwrite report.
 Missing remote files leave local files untouched.
 
