@@ -111,7 +111,9 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
           label: t(SETTINGS_LAYOUT_PAGE.label),
           path: SETTINGS_LAYOUT_PAGE.path,
           Icon: SETTINGS_LAYOUT_PAGE.Icon,
-          isHidden: !permissionFlagMap[PermissionFlagType.LAYOUTS],
+          isHidden:
+            !permissionFlagMap[PermissionFlagType.NAVIGATION_UPDATE] ||
+            !permissionFlagMap[PermissionFlagType.RECORD_LAYOUT_UPDATE],
         },
         {
           label: t(SETTINGS_MEMBERS_PAGE.label),

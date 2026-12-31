@@ -152,7 +152,9 @@ const SidePanelRecordCreationForm = ({
 
   const draftRecord = recordCreationFormDraft ?? initialDraftRecord;
 
-  const hasLayoutsPermission = useHasPermissionFlag(PermissionFlagType.LAYOUTS);
+  const canUpdateRecordLayouts = useHasPermissionFlag(
+    PermissionFlagType.RECORD_LAYOUT_UPDATE,
+  );
 
   const { openRecordCreationFormSettingsInSidePanel } =
     useOpenRecordCreationFormSettingsInSidePanel();
@@ -380,7 +382,7 @@ const SidePanelRecordCreationForm = ({
     ],
   });
 
-  const isOptionsDropdownShown = canCreateAnother || hasLayoutsPermission;
+  const isOptionsDropdownShown = canCreateAnother || canUpdateRecordLayouts;
 
   return (
     <StyledContainer ref={containerRef} tabIndex={-1}>
@@ -468,7 +470,7 @@ const SidePanelRecordCreationForm = ({
                   onClick={handleCreateAnotherClick}
                 >{t`Create another`}</Dropdown.ActionItem>
               )}
-              {hasLayoutsPermission && (
+              {canUpdateRecordLayouts && (
                 <Dropdown.ActionItem
                   startIcon={<IconEdit />}
                   onClick={() =>
