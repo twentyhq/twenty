@@ -50,7 +50,6 @@ import {
   type FieldManifest,
   type FrontComponentManifest,
   type InboxChannelManifest,
-  type InstalledApplicationManifest,
   type IndexManifest,
   type ValidationRuleManifest,
   type LogicFunctionManifest,
@@ -132,7 +131,6 @@ export const buildManifest = async (
   const mcpServers: McpServerManifest[] = [];
   const relatedRecordPaths: RelatedRecordPathManifest[] = [];
   const inboxChannels: InboxChannelManifest[] = [];
-  const installedApplications: InstalledApplicationManifest[] = [];
   const events: EventManifest[] = [];
   const logicFunctions: LogicFunctionManifest[] = [];
   const frontComponents: FrontComponentManifest[] = [];
@@ -173,7 +171,6 @@ export const buildManifest = async (
   const mcpServersFilePaths: string[] = [];
   const relatedRecordPathsFilePaths: string[] = [];
   const inboxChannelsFilePaths: string[] = [];
-  const installedApplicationsFilePaths: string[] = [];
   const eventsFilePaths: string[] = [];
   const logicFunctionsFilePaths: string[] = [];
   const frontComponentsFilePaths: string[] = [];
@@ -395,19 +392,6 @@ export const buildManifest = async (
         errors.push(...extract.errors);
         warnings.push(...(extract.warnings ?? []));
         inboxChannelsFilePaths.push(relativePath);
-        break;
-      }
-      case 'installedApplications': {
-        const extract =
-          await extractManifestFromFile<InstalledApplicationManifest>({
-            appPath,
-            filePath,
-            bundledDefinitions,
-          });
-        installedApplications.push(extract.config);
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        installedApplicationsFilePaths.push(relativePath);
         break;
       }
       case 'events': {
@@ -917,7 +901,6 @@ export const buildManifest = async (
         validationRules: validationRules.sort(byId),
         relatedRecordPaths: relatedRecordPaths.sort(byId),
         inboxChannels: inboxChannels.sort(byId),
-        installedApplications: installedApplications.sort(byId),
       };
 
   const entityFilePaths: EntityFilePaths = {
@@ -936,7 +919,6 @@ export const buildManifest = async (
     mcpServers: mcpServersFilePaths,
     relatedRecordPaths: relatedRecordPathsFilePaths,
     inboxChannels: inboxChannelsFilePaths,
-    installedApplications: installedApplicationsFilePaths,
     events: eventsFilePaths,
     logicFunctions: logicFunctionsFilePaths,
     frontComponents: frontComponentsFilePaths,

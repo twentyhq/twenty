@@ -186,9 +186,6 @@ export { defineNavigationMenuItem } from '@/sdk/define/navigation-menu-items/def
 export { defineInboxChannel } from '@/sdk/define/inbox-channels/define-inbox-channel';
 export type { InboxChannelManifest } from 'twenty-shared/application';
 
-export { defineInstalledApplication } from '@/sdk/define/installed-applications/define-installed-application';
-export type { InstalledApplicationManifest } from 'twenty-shared/application';
-
 export { defineObject } from '@/sdk/define/objects/define-object';
 export {
   STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS as STANDARD_OBJECT,
