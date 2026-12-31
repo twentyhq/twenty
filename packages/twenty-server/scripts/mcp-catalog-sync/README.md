@@ -27,7 +27,8 @@ with `--add`:
 
 Only list a server Twenty can sign in to without a pre-registered OAuth app:
 its authorization server must offer dynamic client registration or client ID
-metadata documents. Asana, Docusign, GitHub and HubSpot do not.
+metadata documents. Asana, Docusign, GitHub and HubSpot do not. It must also accept
+any Twenty address: Intercom only accepts callback addresses it has approved.
 
 Skip a vendor that already has an app in `packages/twenty-apps`: add the MCP
 server to that app instead.

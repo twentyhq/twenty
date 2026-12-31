@@ -10,8 +10,8 @@ export const settingsAiOverviewStorySections = {
   mcpSection: (
     <Section.Root>
       <Section.Header
-        title="MCP Server"
-        description="Connect AI assistants like Claude or Cursor to your workspace via the Model Context Protocol"
+        title="Twenty MCP server"
+        description="Let AI assistants like Claude or Cursor work with your workspace"
       />
       <SettingsCard
         Icon={<IconSparkles />}

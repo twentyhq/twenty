@@ -35,6 +35,7 @@ import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 import { PublicEndpointGuard } from 'src/engine/guards/public-endpoint.guard';
+import { McpServerToolSyncService } from 'src/engine/metadata-modules/mcp-server/services/mcp-server-tool-sync.service';
 
 @Controller(`${ApiPath.Auth}/apps`)
 @UseGuards(PublicEndpointGuard, NoPermissionGuard)
@@ -44,6 +45,7 @@ export class ConnectionProviderOAuthController {
   constructor(
     private readonly oauthProviderService: ConnectionProviderService,
     private readonly oauthProviderFlowService: ConnectionProviderOAuthFlowService,
+    private readonly mcpServerToolSyncService: McpServerToolSyncService,
     private readonly customFlowService: ConnectionProviderCustomFlowService,
     private readonly flowRedirectService: ConnectionProviderFlowRedirectService,
     private readonly flowCookieService: ConnectionProviderFlowCookieService,
@@ -67,7 +69,7 @@ export class ConnectionProviderOAuthController {
       client_id: buildOAuthDiscoveryClientMetadataUrl(serverUrl),
       ...buildOAuthDiscoveryClientMetadata({
         serverUrl,
-        frontendUrl: this.domainServerConfigService.getFrontUrl().toString(),
+        frontendUrl: this.domainServerConfigService.getBaseUrl().toString(),
       }),
     });
   }
@@ -232,12 +234,23 @@ export class ConnectionProviderOAuthController {
     }
 
     try {
-      const { workspaceId, applicationId, redirectLocation } =
-        await this.oauthProviderFlowService.completeAuthorizationFlow({
-          code,
-          state,
-          browserNonces,
-        });
+      const {
+        connectionProviderId,
+        workspaceId,
+        userWorkspaceId,
+        applicationId,
+        redirectLocation,
+      } = await this.oauthProviderFlowService.completeAuthorizationFlow({
+        code,
+        state,
+        browserNonces,
+      });
+
+      await this.mcpServerToolSyncService.syncToolsAfterSignIn({
+        connectionProviderId,
+        workspaceId,
+        userWorkspaceId,
+      });
 
       return await this.flowRedirectService.redirectToConnectedApplication({
         res,

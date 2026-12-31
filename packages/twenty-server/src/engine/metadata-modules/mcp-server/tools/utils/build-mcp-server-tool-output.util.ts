@@ -4,6 +4,29 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { type McpServerDTO } from 'src/engine/metadata-modules/mcp-server/dtos/mcp-server.dto';
 import { toMcpServerToolResult } from 'src/engine/metadata-modules/mcp-server/tools/utils/to-mcp-server-tool-result.util';
 
+const buildMessage = ({
+  mcpServer,
+  action,
+}: {
+  mcpServer: McpServerDTO;
+  action: string;
+}): string => {
+  const subject = `${action} the MCP server "${mcpServer.label}"`;
+
+  if (isDefined(mcpServer.toolsSyncError)) {
+    return `${subject}, but its tools could not be synced: ${mcpServer.toolsSyncError}`;
+  }
+
+  if (
+    isDefined(mcpServer.connectionProviderId) &&
+    !isDefined(mcpServer.toolsSyncedAt)
+  ) {
+    return `${subject}. It requires signing in: its tools load once an account is connected from Settings`;
+  }
+
+  return `${subject} with ${mcpServer.tools.length} tool(s)`;
+};
+
 // A server saved with a failed sync is still saved, so the call succeeds and the message carries the sync error
 export const buildMcpServerToolOutput = ({
   mcpServer,
@@ -13,8 +36,6 @@ export const buildMcpServerToolOutput = ({
   action: string;
 }): ToolOutput => ({
   success: true,
-  message: isDefined(mcpServer.toolsSyncError)
-    ? `${action} the MCP server "${mcpServer.label}", but its tools could not be synced: ${mcpServer.toolsSyncError}`
-    : `${action} the MCP server "${mcpServer.label}" with ${mcpServer.tools.length} tool(s)`,
+  message: buildMessage({ mcpServer, action }),
   result: toMcpServerToolResult(mcpServer),
 });

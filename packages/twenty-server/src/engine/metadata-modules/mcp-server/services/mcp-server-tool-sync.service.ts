@@ -12,6 +12,8 @@ import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 
 const SYNC_ERROR_MAX_LENGTH = 500;
+// The browser waits for this sync before it returns to Twenty
+const SIGN_IN_TOOL_SYNC_TIMEOUT_MS = 5_000;
 
 type McpServerToSync = Pick<
   FlatMcpServer,
@@ -69,6 +71,50 @@ export class McpServerToolSyncService {
     await this.workspaceManyOrAllFlatEntityMapsCacheService.invalidateFlatEntityMaps(
       { workspaceId, flatMapsKeys: ['flatMcpServerMaps'] },
     );
+  }
+
+  // Never throws: the account is already connected, a failed sync must not report the sign-in as failed.
+  async syncToolsAfterSignIn({
+    connectionProviderId,
+    workspaceId,
+    userWorkspaceId,
+  }: {
+    connectionProviderId: string;
+    workspaceId: string;
+    userWorkspaceId: string;
+  }): Promise<void> {
+    try {
+      const { flatMcpServerMaps } =
+        await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+          { workspaceId, flatMapsKeys: ['flatMcpServerMaps'] },
+        );
+
+      const mcpServersToSync = Object.values(
+        flatMcpServerMaps.byUniversalIdentifier,
+      )
+        .filter(isDefined)
+        .filter(
+          (mcpServer) =>
+            mcpServer.isActive &&
+            mcpServer.connectionProviderId === connectionProviderId &&
+            (!isDefined(mcpServer.toolsSyncedAt) ||
+              isDefined(mcpServer.toolsSyncError)),
+        );
+
+      await Promise.all(
+        mcpServersToSync.map((mcpServer) =>
+          this.syncTools({
+            ...mcpServer,
+            userWorkspaceId,
+            timeoutMs: SIGN_IN_TOOL_SYNC_TIMEOUT_MS,
+          }),
+        ),
+      );
+    } catch (error) {
+      this.logger.error(
+        `Failed to sync MCP server tools after sign-in to connection provider ${connectionProviderId} in workspace ${workspaceId}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
   }
 
   private async fetchSanitizedTools(

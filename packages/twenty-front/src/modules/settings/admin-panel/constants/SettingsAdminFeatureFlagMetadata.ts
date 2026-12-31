@@ -30,7 +30,7 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
   },
   [FeatureFlagKey.IS_MCP_SERVERS_ENABLED]: {
     label: msg`MCP servers`,
-    description: msg`Register external MCP servers in Developers settings and expose their tools to AI chat.`,
+    description: msg`Connect external MCP servers in Apps settings so AI chat, agents and workflows can use their tools.`,
   },
   // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
   [FeatureFlagKey.IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS]: {
