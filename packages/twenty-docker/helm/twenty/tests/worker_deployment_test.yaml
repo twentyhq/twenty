@@ -82,7 +82,7 @@ tests:
           value: wait-for-server
       - matchRegex:
           path: spec.template.spec.initContainers[1].command[2]
-          pattern: "http://my-twenty-twenty-server:3000/client-config"
+          pattern: "://my-twenty-twenty-server:3000/client-config"
 
   - it: does not wait for a server running another image
     set:

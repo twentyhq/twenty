@@ -30,8 +30,8 @@ spec:
             - sh
             - -c
             - |
-              until curl -fsS --max-time 5 http://twentycrm-server:3000/client-config | grep -qF "${APP_VERSION:+\"appVersion\":\"$APP_VERSION\"}"; do
-                echo "Waiting for server ${APP_VERSION}..."
+              until curl -fsk --max-time 5 "{http,https}://twentycrm-server:3000/client-config" | grep -qF "${APP_VERSION:+\"appVersion\":\"$APP_VERSION\"}"; do
+                echo "Waiting for a server on release ${APP_VERSION}. If the server runs another release, redeploy it with this image."
                 sleep 5
               done
       containers:

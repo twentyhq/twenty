@@ -36,8 +36,8 @@ resource "kubernetes_deployment" "twentycrm_worker" {
           name  = "wait-for-server"
           image = var.twentycrm_server_image
           command = ["sh", "-c", <<-EOT
-            until curl -fsS --max-time 5 http://${kubernetes_service.twentycrm_server.metadata.0.name}:3000/client-config | grep -qF "$${APP_VERSION:+\"appVersion\":\"$APP_VERSION\"}"; do
-              echo "Waiting for server $${APP_VERSION}..."
+            until curl -fsk --max-time 5 "{http,https}://${kubernetes_service.twentycrm_server.metadata.0.name}:3000/client-config" | grep -qF "$${APP_VERSION:+\"appVersion\":\"$APP_VERSION\"}"; do
+              echo "Waiting for a server on release $${APP_VERSION}. If the server runs another release, redeploy it with this image."
               sleep 5
             done
           EOT
