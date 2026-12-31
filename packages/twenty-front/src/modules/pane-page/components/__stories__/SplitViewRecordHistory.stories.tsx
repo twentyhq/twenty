@@ -463,6 +463,22 @@ export const OpeningFocusesSecondPaneAndClosingRestoresListRow: StoryObj<
         mockedCompanyRecords[1].name,
       ),
     );
+
+    pressKey('Enter', { metaKey: true });
+    await userEvent.click(
+      await canvas.findByRole('link', { name: 'Jane Doe' }),
+    );
+    await canvas.findByRole('link', { name: 'Deal' });
+    await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
+    await canvas.findByText('All Companies');
+
+    pressKey('Escape');
+    await expectSecondPaneToClose();
+    await waitFor(() =>
+      expect(getFocusedCompanyRow()).toHaveTextContent(
+        mockedCompanyRecords[1].name,
+      ),
+    );
   },
 };
 

@@ -80,17 +80,27 @@ export const RecordIndexPaneBlurCleanupEffect = () => {
       store.get(focusedRecordBoardCardIndexes) ??
       store.get(activeRecordBoardCardIndexes);
 
-    store.set(recordIndexFocusToRestore, {
-      tableRowRecordId: isDefined(tableRowIndex)
-        ? (store.get(recordIndexAllRecordIds)[tableRowIndex] ?? null)
-        : null,
-      boardCardRecordId: isDefined(boardCardIndexes)
-        ? (store.get(recordBoardRecordIdsByColumn)[
-            boardCardIndexes.columnIndex
-          ]?.[boardCardIndexes.rowIndex] ?? null)
-        : null,
-      listRowRecordId: store.get(focusedRecordListRowRecordId),
-    });
+    const tableRowRecordId = isDefined(tableRowIndex)
+      ? (store.get(recordIndexAllRecordIds)[tableRowIndex] ?? null)
+      : null;
+    const boardCardRecordId = isDefined(boardCardIndexes)
+      ? (store.get(recordBoardRecordIdsByColumn)[
+          boardCardIndexes.columnIndex
+        ]?.[boardCardIndexes.rowIndex] ?? null)
+      : null;
+    const listRowRecordId = store.get(focusedRecordListRowRecordId);
+
+    if (
+      isDefined(tableRowRecordId) ||
+      isDefined(boardCardRecordId) ||
+      isDefined(listRowRecordId)
+    ) {
+      store.set(recordIndexFocusToRestore, {
+        tableRowRecordId,
+        boardCardRecordId,
+        listRowRecordId,
+      });
+    }
 
     unfocusRecordTableCell();
     unfocusRecordTableRow();
