@@ -31,7 +31,6 @@ const isSsoSuiteEnabled =
   isSsoTestIdentityProviderConfigured;
 
 const jestConfig: JestConfigWithTsJest = {
-  // Write inline snapshots without Prettier; oxfmt is this repo's formatter.
   prettierPath: null,
   silent: false,
   errorOnDeprecated: true,

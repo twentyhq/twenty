@@ -4,7 +4,6 @@ const require = createRequire(import.meta.url);
 const isCI = process.env.CI === 'true';
 
 const jestConfig = {
-  // Write inline snapshots without Prettier; oxfmt is this repo's formatter.
   prettierPath: null,
   // to enable logs, comment out the following line
   silent: true,
