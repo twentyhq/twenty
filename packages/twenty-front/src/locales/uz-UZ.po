@@ -30023,7 +30023,7 @@ msgstr "Sinov elektron xatini yuborish"
 #. js-lingui-id: uWY2W3
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Send the logic functions of apps that declare no outbound hosts, workflow code steps and HTTP requests through the egress proxy too. Their runs can then reach public hosts only."
-msgstr ""
+msgstr "Chiquvchi hostlar ko‘rsatilmagan ilovalarning mantiq funksiyalari, Workflow kod qadamlari va HTTP so‘rovlarini ham egress proksi orqali yuboring. Shunda ularning ishga tushirilishlari faqat ommaviy hostlarga kira oladi."
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts

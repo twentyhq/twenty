@@ -30023,7 +30023,7 @@ msgstr "Wyślij wiadomość testową"
 #. js-lingui-id: uWY2W3
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Send the logic functions of apps that declare no outbound hosts, workflow code steps and HTTP requests through the egress proxy too. Their runs can then reach public hosts only."
-msgstr ""
+msgstr "Wysyłaj również przez proxy ruchu wychodzącego funkcje logiczne aplikacji, które nie deklarują hostów wychodzących, kroki kodu Workflow i żądania HTTP. Ich uruchomienia mogą wtedy docierać tylko do hostów publicznych."
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts
