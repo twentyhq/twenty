@@ -293,7 +293,7 @@ If you plan to [publish your app](/developers/extend/apps/operations/publishing)
 | Field | Description |
 |-------|-------------|
 | `author` | Author or company name |
-| `category` | App category for marketplace filtering |
+| `categories` | One or two marketplace sections to list the app in: `Talk to Twenty`, `Messaging channels`, `Calls & meetings`, `Data & enrichment`, `Productivity`, `Customer insights` or `Other`. Put the main one first |
 | `logo` | Path to your app logo bundled in `public/` (e.g., `public/logo.png`) |
 | `galleryImages` | Array of gallery image paths bundled in `public/` (e.g., `public/screenshot-1.png`) |
 | `aboutDescription` | Longer markdown description for the "About" tab. Not a `defineApplication()` option: the build always fills it from your app's `README.md`. Images do not render, and raw HTML shows as plain text |
@@ -302,6 +302,10 @@ If you plan to [publish your app](/developers/extend/apps/operations/publishing)
 | `termsUrl` | Link to terms of service |
 | `emailSupport` | Support email address |
 | `issueReportUrl` | Link to issue tracker |
+
+<Note>
+`category` is deprecated. Apps that still declare it are listed in the closest section, or in `Other`.
+</Note>
 
 <Note>
 `logoUrl` and `screenshots` are deprecated aliases of `logo` and `galleryImages`. External absolute URLs (`http://` or `https://`) are not supported for these fields: they are dropped with a warning at build time. Bundle the images in your app's `public/` folder instead.

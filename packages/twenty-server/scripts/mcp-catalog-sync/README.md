@@ -18,6 +18,8 @@ with `--add`:
 - A vendor missing from the registry, or listed there with an API-key header
   only, is read from the connector directory instead. Check that its URL is on
   the vendor's own domain before committing.
+- `categories` is ours: the sync keeps it, and an added entry starts in `Other`.
+  Set the sections it belongs to, two at most, before committing.
 - An entry whose content changed gets its patch version bumped, which is what
   upgrades the app in workspaces that installed it.
 

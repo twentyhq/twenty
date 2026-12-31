@@ -5,6 +5,7 @@ import * as prettier from 'prettier';
 import semver from 'semver';
 import { z } from 'zod';
 
+import { type ApplicationCategory } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { BUNDLED_MCP_SERVERS } from 'src/engine/core-modules/application/application-bundled/mcp-servers/constants/bundled-mcp-servers.constant';
@@ -32,6 +33,7 @@ const CATALOG_PATH = path.resolve(
 );
 
 const INITIAL_VERSION = '1.0.0';
+const DEFAULT_CATEGORIES: ApplicationCategory[] = ['Other'];
 
 const registryResponseSchema = z.object({ server: mcpRegistryServerSchema });
 
@@ -154,14 +156,21 @@ const main = async () => {
       }
 
       if (!isDefined(committedMcpServer)) {
-        return { ...mcpServer, version: INITIAL_VERSION };
+        return {
+          ...mcpServer,
+          version: INITIAL_VERSION,
+          categories: DEFAULT_CATEGORIES,
+        };
       }
 
-      const { version: committedVersion, ...committedContent } =
-        committedMcpServer;
+      const {
+        version: committedVersion,
+        categories,
+        ...committedContent
+      } = committedMcpServer;
 
       if (isEqual(mcpServer, committedContent)) {
-        return { ...mcpServer, version: committedVersion };
+        return { ...mcpServer, version: committedVersion, categories };
       }
 
       const bumpedVersion = semver.inc(committedVersion, 'patch');
@@ -173,7 +182,7 @@ const main = async () => {
       }
 
       // Workspaces only upgrade an installed app when its version increases
-      return { ...mcpServer, version: bumpedVersion };
+      return { ...mcpServer, version: bumpedVersion, categories };
     }),
   );
 

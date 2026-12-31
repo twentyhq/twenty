@@ -17,32 +17,20 @@ import { SettingsRow } from 'twenty-ui/components/settings';
 import { IconEyeOff } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { SettingsApplicationLoadErrorBanner } from '@/settings/applications/components/SettingsApplicationLoadErrorBanner';
-import { SettingsAvailableApplicationCard } from '~/pages/settings/applications/components/SettingsAvailableApplicationCard';
+import { APPLICATION_CATEGORY_SECTIONS } from '@/settings/applications/constants/ApplicationCategorySections';
+import { SettingsAvailableApplicationCards } from '~/pages/settings/applications/components/SettingsAvailableApplicationCards';
 import { filterMarketplaceApps } from '~/pages/settings/applications/utils/filterMarketplaceApps';
+import { groupMarketplaceAppsByCategory } from '~/pages/settings/applications/utils/groupMarketplaceAppsByCategory';
 import { SettingsSearchFilterTrigger } from '@/settings/components/SettingsSearchFilterTrigger';
 
 const StyledSearchInputContainer = styled.div`
   padding-bottom: ${themeCssVariables.spacing[2]};
 `;
 
-const StyledContentContainer = styled.div`
+const StyledUnlistedContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[3]};
-`;
-
-const StyledUnlistedContainer = styled.div`
-  margin-top: ${themeCssVariables.spacing[3]};
-`;
-
-const StyledCardsGrid = styled.div`
-  display: grid;
-  gap: ${themeCssVariables.spacing[3]};
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-
-  @media (max-width: 800px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
 `;
 
 const StyledEmptyState = styled.div`
@@ -103,7 +91,9 @@ export const SettingsApplicationsAvailableTab = () => {
     listedApplications.length === 0 &&
     unlistedApplications.length > 0;
 
-  const hasNoApplications = textFilteredApplications.length === 0;
+  const isEmpty =
+    listedApplications.length === 0 &&
+    (!showUnlisted || unlistedApplications.length === 0);
 
   const unlistedCount = unlistedApplications.length;
 
@@ -124,80 +114,93 @@ export const SettingsApplicationsAvailableTab = () => {
   };
 
   return (
-    <Section.Root>
-      <StyledSearchInputContainer>
-        <SearchInput
-          placeholder={t`Search an application`}
-          value={searchTerm}
-          onValueChange={setSearchTerm}
-          actions={
-            <DropdownRoot dropdownId="marketplace-filter-dropdown" type="panel">
-              <SettingsSearchFilterTrigger ariaLabel={t`Filter applications`} />
-              <DropdownContent
-                side="bottom"
-                align="end"
-                sideOffset={8}
-                alignOffset={0}
+    <>
+      <Section.Root>
+        <StyledSearchInputContainer>
+          <SearchInput
+            placeholder={t`Search an application`}
+            value={searchTerm}
+            onValueChange={setSearchTerm}
+            actions={
+              <DropdownRoot
+                dropdownId="marketplace-filter-dropdown"
+                type="panel"
               >
-                <Dropdown.Section>
-                  <SettingsRow
-                    startElement={<IconEyeOff />}
-                    onCheckedChange={() => setShowUnlisted(!showUnlisted)}
-                    checked={showUnlisted}
-                  >{t`Show unlisted apps`}</SettingsRow>
-                </Dropdown.Section>
-              </DropdownContent>
-            </DropdownRoot>
-          }
-        />
-      </StyledSearchInputContainer>
-
-      {hasNoApplications ||
-      (!showUnlisted && listedApplications.length === 0) ? (
-        <SettingsEmptyPlaceholder padding="4">
-          <StyledEmptyState role="status">
-            {getEmptyStateMessage()}
-            {showUnlistedHint && (
-              <Button
-                variant="link"
-                color="accent"
-                size="sm"
-                type="button"
-                onClick={() => setShowUnlisted(true)}
-              >
-                {t`Show all applications`}
-              </Button>
-            )}
-          </StyledEmptyState>
-        </SettingsEmptyPlaceholder>
-      ) : (
-        <StyledContentContainer>
-          {listedApplications.length > 0 && (
-            <StyledCardsGrid>
-              {listedApplications.map((application) => (
-                <SettingsAvailableApplicationCard
-                  key={application.id}
-                  application={application}
+                <SettingsSearchFilterTrigger
+                  ariaLabel={t`Filter applications`}
                 />
-              ))}
-            </StyledCardsGrid>
-          )}
+                <DropdownContent
+                  side="bottom"
+                  align="end"
+                  sideOffset={8}
+                  alignOffset={0}
+                >
+                  <Dropdown.Section>
+                    <SettingsRow
+                      startElement={<IconEyeOff />}
+                      onCheckedChange={() => setShowUnlisted(!showUnlisted)}
+                      checked={showUnlisted}
+                    >{t`Show unlisted apps`}</SettingsRow>
+                  </Dropdown.Section>
+                </DropdownContent>
+              </DropdownRoot>
+            }
+          />
+        </StyledSearchInputContainer>
 
-          {showUnlisted && unlistedApplications.length > 0 && (
-            <StyledUnlistedContainer>
-              <InlineBanner status="warning">{t`Applications below have not been reviewed by Twenty. Use at your own risk.`}</InlineBanner>
-              <StyledCardsGrid>
-                {unlistedApplications.map((application) => (
-                  <SettingsAvailableApplicationCard
-                    key={application.id}
-                    application={application}
-                  />
-                ))}
-              </StyledCardsGrid>
-            </StyledUnlistedContainer>
-          )}
-        </StyledContentContainer>
+        {isEmpty && (
+          <SettingsEmptyPlaceholder padding="4">
+            <StyledEmptyState role="status">
+              {getEmptyStateMessage()}
+              {showUnlistedHint && (
+                <Button
+                  variant="link"
+                  color="accent"
+                  size="sm"
+                  type="button"
+                  onClick={() => setShowUnlisted(true)}
+                >
+                  {t`Show all applications`}
+                </Button>
+              )}
+            </StyledEmptyState>
+          </SettingsEmptyPlaceholder>
+        )}
+
+        {hasSearchTerm && listedApplications.length > 0 && (
+          <SettingsAvailableApplicationCards
+            applications={listedApplications}
+          />
+        )}
+      </Section.Root>
+
+      {!hasSearchTerm &&
+        groupMarketplaceAppsByCategory(listedApplications).map(
+          ({ category, marketplaceApps: categoryApplications }) => (
+            <Section.Root key={category}>
+              <Section.Header
+                title={t(APPLICATION_CATEGORY_SECTIONS[category].title)}
+                description={t(
+                  APPLICATION_CATEGORY_SECTIONS[category].description,
+                )}
+              />
+              <SettingsAvailableApplicationCards
+                applications={categoryApplications}
+              />
+            </Section.Root>
+          ),
+        )}
+
+      {showUnlisted && unlistedApplications.length > 0 && (
+        <Section.Root>
+          <StyledUnlistedContainer>
+            <InlineBanner status="warning">{t`Applications below have not been reviewed by Twenty. Use at your own risk.`}</InlineBanner>
+            <SettingsAvailableApplicationCards
+              applications={unlistedApplications}
+            />
+          </StyledUnlistedContainer>
+        </Section.Root>
       )}
-    </Section.Root>
+    </>
   );
 };

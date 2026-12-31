@@ -30,8 +30,12 @@ export class MarketplaceAppDTO {
   author: string;
 
   @IsString()
-  @Field()
+  @Field({ deprecationReason: 'Use categories instead' })
   category: string;
+
+  @IsString({ each: true })
+  @Field(() => [String])
+  categories: string[];
 
   @IsOptional()
   @IsString()

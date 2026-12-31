@@ -2422,6 +2422,8 @@ export interface LoginToken {
 
 export interface MarketplaceApp {
     author: Scalars['String']
+    categories: Scalars['String'][]
+    /** @deprecated Use categories instead */
     category: Scalars['String']
     connectUrl?: Scalars['String']
     description: Scalars['String']
@@ -2439,6 +2441,8 @@ export interface MarketplaceAppDetail {
     author?: Scalars['String']
     billingPrices: ApplicationBillingPrice[]
     billsCredits: Scalars['Boolean']
+    categories: Scalars['String'][]
+    /** @deprecated Use categories instead */
     category?: Scalars['String']
     connectUrl?: Scalars['String']
     content?: ApplicationContent
@@ -7871,6 +7875,8 @@ export interface MarkAppChannelThreadAsReadInput {messageChannelId: Scalars['UUI
 
 export interface MarketplaceAppGenqlSelection{
     author?: boolean | number
+    categories?: boolean | number
+    /** @deprecated Use categories instead */
     category?: boolean | number
     connectUrl?: boolean | number
     description?: boolean | number
@@ -7889,6 +7895,8 @@ export interface MarketplaceAppDetailGenqlSelection{
     author?: boolean | number
     billingPrices?: ApplicationBillingPriceGenqlSelection
     billsCredits?: boolean | number
+    categories?: boolean | number
+    /** @deprecated Use categories instead */
     category?: boolean | number
     connectUrl?: boolean | number
     content?: ApplicationContentGenqlSelection

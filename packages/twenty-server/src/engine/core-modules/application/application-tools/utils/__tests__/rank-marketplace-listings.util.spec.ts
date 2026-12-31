@@ -3,14 +3,14 @@ import { rankMarketplaceListings } from 'src/engine/core-modules/application/app
 const PYLON = {
   name: 'Pylon',
   description: 'Manage support issues',
-  category: 'MCP servers',
+  categories: ['Productivity'],
   author: 'Pylon',
 };
 
 const LINEAR = {
   name: 'Linear',
   description: 'Manage issues',
-  category: 'MCP servers',
+  categories: ['Productivity'],
   author: 'Linear',
 };
 

@@ -10,7 +10,8 @@
     "websiteUrl": "https://amplitude.com/",
     "logoUrl": "https://twenty-icons.com/amplitude.com",
     "url": "https://mcp.amplitude.com/mcp",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "categories": ["Customer insights"]
   },
   {
     "registryName": "com.intercom.mcp/intercom",
@@ -23,7 +24,8 @@
     "websiteUrl": "https://intercom.com",
     "logoUrl": "https://twenty-icons.com/intercom.com",
     "url": "https://mcp.intercom.com/mcp",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "categories": ["Customer insights"]
   },
   {
     "registryName": "app.linear/linear",
@@ -36,7 +38,8 @@
     "websiteUrl": "https://linear.app",
     "logoUrl": "https://static.linear.app/integrations/mcp/icon-256.png",
     "url": "https://mcp.linear.app/mcp",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "categories": ["Productivity"]
   },
   {
     "registryName": "com.notion/mcp",
@@ -49,7 +52,8 @@
     "websiteUrl": "https://notion.com",
     "logoUrl": "https://twenty-icons.com/notion.com",
     "url": "https://mcp.notion.com/mcp",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "categories": ["Productivity"]
   },
   {
     "registryName": "com.pandadoc/pandadoc",
@@ -62,7 +66,8 @@
     "websiteUrl": "https://www.pandadoc.com",
     "logoUrl": "https://twenty-icons.com/pandadoc.com",
     "url": "https://mcp.pandadoc.com/v1/mcp",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "categories": ["Productivity"]
   },
   {
     "registryName": "io.github.PostHog/mcp",
@@ -75,7 +80,8 @@
     "websiteUrl": "https://posthog.com",
     "logoUrl": "https://twenty-icons.com/posthog.com",
     "url": "https://mcp.posthog.com/mcp",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "categories": ["Customer insights"]
   },
   {
     "registryName": "com.usepylon/mcp",
@@ -88,7 +94,8 @@
     "websiteUrl": "https://www.usepylon.com/",
     "logoUrl": "https://twenty-icons.com/usepylon.com",
     "url": "https://mcp.usepylon.com/",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "categories": ["Customer insights"]
   },
   {
     "registryName": "com.stripe/mcp",
@@ -101,6 +108,7 @@
     "websiteUrl": "https://stripe.com",
     "logoUrl": "https://twenty-icons.com/stripe.com",
     "url": "https://mcp.stripe.com",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "categories": ["Customer insights"]
   }
 ]

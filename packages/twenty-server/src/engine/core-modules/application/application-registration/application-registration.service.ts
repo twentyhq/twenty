@@ -9,6 +9,7 @@ import * as bcrypt from 'bcrypt';
 import isEqual from 'lodash.isequal';
 import {
   type ApplicationBilling,
+  type ApplicationCategory,
   TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
   type Manifest,
 } from 'twenty-shared/application';
@@ -35,6 +36,7 @@ import { shouldRefreshApplicationRegistrationOnInstall } from 'src/engine/core-m
 import { type BundledApplication } from 'src/engine/core-modules/application/application-bundled/types/bundled-application.type';
 import { MARKETPLACE_CATALOG_CACHE_ENTITY_ID } from 'src/engine/core-modules/application/application-marketplace/constants/marketplace-apps-cache.constant';
 import { MARKETPLACE_FEATURED_APPLICATIONS } from 'src/engine/core-modules/application/application-marketplace/constants/marketplace-featured-applications.constant';
+import { resolveMarketplaceApplicationCategories } from 'src/engine/core-modules/application/application-marketplace/utils/resolve-marketplace-application-categories.util';
 import { ALL_OAUTH_SCOPES } from 'src/engine/core-modules/application/application-oauth/constants/oauth-scopes';
 import { ApplicationRegistrationVariableService } from 'src/engine/core-modules/application/application-registration-variable/application-registration-variable.service';
 import {
@@ -129,7 +131,7 @@ export type ApplicationRegistrationCatalogCard = {
   isListed: boolean;
   description: string | null;
   author: string | null;
-  category: string | null;
+  categories: ApplicationCategory[];
   logoUrl: string | null;
   requiredServerVersionRange: string | null;
   hasMcpServers: boolean;
@@ -1306,7 +1308,11 @@ export class ApplicationRegistrationService {
       isListed: registration.isListed,
       description: registration.description,
       author: getApplicationAuthorDisplayName(registration.author),
-      category: registration.category,
+      categories: resolveMarketplaceApplicationCategories({
+        universalIdentifier: registration.universalIdentifier,
+        category: registration.category,
+        manifestApplication: registration.manifest?.application,
+      }),
       logoUrl:
         this.applicationRegistrationAssetUrlService.buildLogoUrl(registration),
       requiredServerVersionRange:
