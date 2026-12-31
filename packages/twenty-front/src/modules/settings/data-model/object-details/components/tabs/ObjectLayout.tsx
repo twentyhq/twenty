@@ -7,6 +7,7 @@ import { IconAddressBook, IconPencil, IconReload } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { useCanCustomizeLayout } from '@/layout-customization/hooks/useCanCustomizeLayout';
 import { useEnterLayoutCustomizationMode } from '@/layout-customization/hooks/useEnterLayoutCustomizationMode';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
@@ -49,7 +50,10 @@ export const ObjectLayout = ({ objectMetadataItem }: ObjectLayoutProps) => {
   const { t } = useLingui();
   const navigateApp = useNavigateApp();
   const { enterLayoutCustomizationMode } = useEnterLayoutCustomizationMode();
-  const hasLayoutsPermission = useHasPermissionFlag(PermissionFlagType.LAYOUTS);
+  const canCustomizeLayout = useCanCustomizeLayout();
+  const canUpdateRecordLayouts = useHasPermissionFlag(
+    PermissionFlagType.RECORD_LAYOUT_UPDATE,
+  );
   const { openDialog } = useDialog();
   const { resetPageLayoutToDefault } = useResetPageLayoutToDefault();
 
@@ -67,7 +71,7 @@ export const ObjectLayout = ({ objectMetadataItem }: ObjectLayoutProps) => {
   const firstRecord = records[0];
 
   const handleCustomizeRecordPage = () => {
-    if (!hasLayoutsPermission || !isDefined(firstRecord)) {
+    if (!canCustomizeLayout || !isDefined(firstRecord)) {
       return;
     }
 
@@ -92,7 +96,7 @@ export const ObjectLayout = ({ objectMetadataItem }: ObjectLayoutProps) => {
   };
 
   const handleConfirmReset = async () => {
-    if (!hasLayoutsPermission || !isDefined(pageLayout)) {
+    if (!canUpdateRecordLayouts || !isDefined(pageLayout)) {
       return;
     }
 
@@ -131,7 +135,7 @@ export const ObjectLayout = ({ objectMetadataItem }: ObjectLayoutProps) => {
                     size="sm"
                     startIcon={<IconPencil />}
                     onClick={handleCustomizeRecordPage}
-                    disabled={!hasLayoutsPermission || !isDefined(firstRecord)}
+                    disabled={!canCustomizeLayout || !isDefined(firstRecord)}
                     variant="solid"
                     color="accent"
                   >{t`Customize`}</Button>
@@ -157,7 +161,7 @@ export const ObjectLayout = ({ objectMetadataItem }: ObjectLayoutProps) => {
           size="sm"
           startIcon={<IconReload />}
           onClick={handleResetPageLayout}
-          disabled={!hasLayoutsPermission || !isDefined(pageLayout)}
+          disabled={!canUpdateRecordLayouts || !isDefined(pageLayout)}
           variant="outline"
         >{t`Reset to default`}</Button>
       </Section.Root>

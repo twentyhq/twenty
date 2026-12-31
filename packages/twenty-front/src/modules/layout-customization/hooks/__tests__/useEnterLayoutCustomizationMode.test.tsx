@@ -8,6 +8,7 @@ import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { currentNavigationMenuTabIdState } from '@/navigation-menu-item/common/states/currentNavigationMenuTabIdState';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNavigationDrawerExpanded';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 jest.mock('@/settings/roles/hooks/useHasPermissionFlag');
 jest.mock('@/side-panel/hooks/useNavigateSidePanel', () => ({
@@ -44,8 +45,11 @@ describe('useEnterLayoutCustomizationMode', () => {
     mockUseActiveNavigationMenuTab.mockReturnValue(null);
   });
 
-  it('should return false and not enable customization mode when user lacks LAYOUTS permission', () => {
-    mockUseHasPermissionFlag.mockReturnValue(false);
+  it('should return false and not enable customization mode when the user cannot update both the navigation and the record pages', () => {
+    mockUseHasPermissionFlag.mockImplementation(
+      (permissionFlag) =>
+        permissionFlag !== PermissionFlagType.RECORD_LAYOUT_UPDATE,
+    );
     const store = createStore();
     const wrapper = getWrapper(store);
 
@@ -59,7 +63,7 @@ describe('useEnterLayoutCustomizationMode', () => {
     expect(store.get(isLayoutCustomizationModeEnabledState.atom)).toBe(false);
   });
 
-  it('should return true and enable customization mode when user has LAYOUTS permission', () => {
+  it('should return true and enable customization mode when the user can update the navigation and the record pages', () => {
     mockUseHasPermissionFlag.mockReturnValue(true);
     const store = createStore();
     const wrapper = getWrapper(store);
