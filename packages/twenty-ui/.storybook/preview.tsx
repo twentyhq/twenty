@@ -12,11 +12,13 @@ import '@ui/theme/theme-dark.css';
 import { ThemeProvider } from '@ui/theme';
 import { waitForStorybookFontsLoaded } from '@ui/testing';
 
+import { inspectStoryPrimitives } from './inspectStoryPrimitives';
 import './setupMonacoEnvironment';
 
 const preview: Preview = {
   tags: ['autodocs'],
   loaders: [waitForStorybookFontsLoaded],
+  beforeEach: inspectStoryPrimitives,
   parameters: {
     a11y: {
       test: 'error',
