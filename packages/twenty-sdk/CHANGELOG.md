@@ -108,6 +108,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Removed
 
+- **`defineInstalledApplication` and `InstalledApplicationManifest` in `twenty-sdk/define`.** This alpha helper shipped in 2.76 and 2.77 behind a feature flag. Delete the files in `src/installed-applications` when you upgrade.
+
 - **The per-file multipart fallback in `twenty app deploy` and `twenty app dev`.** Application files are only uploaded straight to file storage now (`createApplicationFileUploads`, PUT, `completeApplicationFileUploads`). The CLI no longer falls back to the `uploadApplicationFile` mutation on a server that lacks the batch mutations, so deploying to a server older than the direct upload fails instead of degrading.
 
 ### Added
