@@ -18,6 +18,8 @@ import { act, renderHook } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { type ReactNode } from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
+import { enableLayoutCustomizationMode } from '~/testing/utils/enableLayoutCustomizationMode';
 
 jest.mock('@/ai-chat/hooks/useReturnFromExpandedAiChat');
 jest.mock('@/ai-chat/composer/hooks/useSwitchToNewAiChat');
@@ -53,6 +55,7 @@ const renderSwitchNavigationDrawerMode = ({
   mobileNavigationDrawer = 'main',
   currentNavigationMenuTabId = null,
   isLayoutCustomizationModeEnabled = false,
+  customizationPermissionFlags,
 }: {
   pathname: string;
   memorizedUrl?: string;
@@ -60,14 +63,15 @@ const renderSwitchNavigationDrawerMode = ({
   mobileNavigationDrawer?: 'main' | 'settings';
   currentNavigationMenuTabId?: string | null;
   isLayoutCustomizationModeEnabled?: boolean;
+  customizationPermissionFlags?: PermissionFlagType[];
 }) => {
   const store = createStore();
 
   store.set(currentNavigationMenuTabIdState.atom, currentNavigationMenuTabId);
-  store.set(
-    isLayoutCustomizationModeEnabledState.atom,
-    isLayoutCustomizationModeEnabled,
-  );
+
+  if (isLayoutCustomizationModeEnabled) {
+    enableLayoutCustomizationMode(store, customizationPermissionFlags);
+  }
 
   store.set(navigationMemorizedUrlState.atom, memorizedUrl);
   store.set(navigationDrawerExpandedMemorizedState.atom, expandedMemorized);
@@ -160,6 +164,24 @@ describe('useSwitchNavigationDrawerTab', () => {
     expect(store.get(navigationMenuTabIdToOpenFirstItemState.atom)).toBe(
       'chats-tab-id',
     );
+  });
+
+  it('opens tabs as usual while customizing when the user cannot update the navigation', () => {
+    const { result, store } = renderSwitchNavigationDrawerMode({
+      pathname: '/objects/people',
+      isLayoutCustomizationModeEnabled: true,
+      customizationPermissionFlags: [PermissionFlagType.RECORD_LAYOUT_UPDATE],
+    });
+
+    act(() => result.current.switchToNavigationMenuTab('chats-tab-id'));
+
+    expect(store.get(navigationMenuTabIdToOpenFirstItemState.atom)).toBe(
+      'chats-tab-id',
+    );
+
+    act(() => result.current.switchToNavigationMenuTab(null));
+
+    expect(result.current.location.pathname).toBe(DEFAULT_HOME_PAGE_PATH);
   });
 
   it('does not hand the chat it leaves off to the side panel when switching back to Home', () => {
