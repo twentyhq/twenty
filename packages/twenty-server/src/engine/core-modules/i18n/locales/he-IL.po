@@ -3717,7 +3717,7 @@ msgstr "עותק"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Change avatar"
-msgstr ""
+msgstr "שנה תמונת פרופיל"
 
 #. js-lingui-id: abq5Mk
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -16294,11 +16294,6 @@ msgstr "תלויות הפרודקשן של היישום גדולות מדי כד
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "ההרשאות שהיישום ביקש השתנו. יש לבדוק אותן שוב לפני האישור."
 
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "היישומים המותקנים בסביבת עבודה זו אינם תואמים לאלה שהוגדרו בקוד. משוך את הגרסה האחרונה, התקן את היישומים החסרים או מחק את הקבצים של אלה שאינך משתמש בהם עוד."
-
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."
@@ -20279,17 +20274,17 @@ msgstr "לא ניתן היה להשלים את החיבור. אנא נסה שו�
 #. js-lingui-id: wE7fAf
 #: src/engine/core-modules/application/connection-provider/__tests__/connection-provider-flow-redirect.service.spec.ts
 msgid "We could not connect to {providerName}."
-msgstr ""
+msgstr "לא הצלחנו להתחבר אל {providerName}."
 
 #. js-lingui-id: k0fj6s
 #: src/engine/core-modules/application/connection-provider/oauth-client/drivers/discovered-oauth-client.driver.ts
 msgid "We could not connect to {providerName}. Try again, or contact support if it keeps failing."
-msgstr ""
+msgstr "לא הצלחנו להתחבר אל {providerName}. נסו שוב, או פנו לתמיכה אם הבעיה נמשכת."
 
 #. js-lingui-id: 1Xa8hF
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not connect to this provider. Try again, or contact support if it keeps failing."
-msgstr ""
+msgstr "לא הצלחנו להתחבר לספק זה. נסו שוב, או פנו לתמיכה אם הבעיה נמשכת."
 
 #. js-lingui-id: SO+/3j
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -21384,7 +21379,7 @@ msgstr "ניתן לעדכן רשומה אחת בלבד עם שדה קבצים ב
 #. js-lingui-id: Emstmp
 #: src/engine/twenty-orm/repository/workspace-repository.ts
 msgid "You can only update one record with icon field at once."
-msgstr ""
+msgstr "ניתן לעדכן רשומה אחת בלבד עם שדה סמל בכל פעם."
 
 #. js-lingui-id: 4ysDL0
 #: src/engine/twenty-orm/repository/workspace-repository.ts

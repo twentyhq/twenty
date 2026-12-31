@@ -193,6 +193,54 @@ Nota il primo argomento: una colonna appartiene allo spazio dei nomi dell’appl
   `defineViewField()` per quello stesso campo su una vista di sistema entra in conflitto con essa.
 </Warning>
 
+## Viste iniziali e relative colonne {#initial-views-and-their-columns}
+
+<Note>
+  `getInitialViewUniversalIdentifier` e
+  `getInitialViewFieldUniversalIdentifier` sono disponibili da `twenty-sdk` 2.78
+  in poi.
+</Note>
+
+Un oggetto creato nell'interfaccia utente riceve anche una **vista iniziale**, l'elenco modificabile "Tutti" che il suo creatore può personalizzare. È separata dalla vista di sistema sopra e il suo identificatore deriva dall'applicazione proprietaria della **vista**:
+
+```ts
+import {
+  getInitialViewUniversalIdentifier,
+  getInitialViewFieldUniversalIdentifier,
+} from 'twenty-sdk/define';
+
+const allRocketsViewId = getInitialViewUniversalIdentifier({
+  viewApplicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
+  objectUniversalIdentifier: ROCKET_OBJECT_UNIVERSAL_IDENTIFIER,
+});
+
+const allRocketsNameColumnId = getInitialViewFieldUniversalIdentifier({
+  applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
+  viewUniversalIdentifier: allRocketsViewId,
+  fieldMetadataUniversalIdentifier: ROCKET_NAME_FIELD_UNIVERSAL_IDENTIFIER,
+});
+```
+
+`getInitialViewFieldUniversalIdentifier` risolve una colonna della vista iniziale. Per una vista di sistema, usa `getSystemViewFieldUniversalIdentifier`.
+
+## Campi di indice {#index-fields}
+
+`getIndexFieldUniversalIdentifier`, disponibile anch'esso da `twenty-sdk` 2.78 in poi, risolve l'identificatore di un campo elencato in uno dei tuoi indici:
+
+```ts
+import { getIndexFieldUniversalIdentifier } from 'twenty-sdk/define';
+
+const rocketNameIndexFieldId = getIndexFieldUniversalIdentifier({
+  applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
+  indexUniversalIdentifier: ROCKET_NAME_INDEX_UNIVERSAL_IDENTIFIER,
+  fieldUniversalIdentifier: ROCKET_NAME_FIELD_UNIVERSAL_IDENTIFIER,
+});
+```
+
+Per un campo composito, passa anche il `subFieldName` usato dall'indice.
+
+Queste chiamate, come quelle della vista iniziale, si trovano principalmente nel codice sorgente scritto da [`twenty app pull`](/it/developers/extend/apps/operations/sync-and-recovery#pulling-an-installed-app-back-to-source).
+
 ## Oggetti standard di Twenty {#standard-twenty-objects}
 
 Per un oggetto **standard** di Twenty (Person, Company, Opportunity, …), non hai bisogno di derivare nulla: gli identificatori sono costanti pre-calcolate che puoi importare direttamente, sia per i campi che per le viste.

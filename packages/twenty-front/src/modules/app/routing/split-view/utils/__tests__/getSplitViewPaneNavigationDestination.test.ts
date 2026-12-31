@@ -9,6 +9,8 @@ import { type PanePosition } from '@/pane-page/types/PanePosition';
 const routeObjects = [
   { path: AppPath.RecordIndexPage },
   { path: AppPath.RecordShowPage },
+  { path: AppPath.WorkflowIndexPage },
+  { path: AppPath.WorkflowCoreShowPage },
 ];
 
 type PaneNavigation = {
@@ -96,6 +98,32 @@ describe('getSplitViewPaneNavigationDestination', () => {
           shouldStayInPane: true,
         }),
       ).toBe(to);
+    },
+  );
+
+  it.each([
+    {
+      to: '/workflow/onboarding',
+      expectedPath: '/workflow/onboarding/split/object/company/acme',
+    },
+    {
+      to: '/object/company/globex',
+      expectedPath: '/object/company/globex/split/object/company/acme',
+    },
+    { to: '/settings/profile', expectedPath: null },
+  ])(
+    'keeps a navigation to $to from a first pane that is not a list or a record in that pane',
+    ({ to, expectedPath }) => {
+      expect(
+        getPaneNavigationResult({
+          splitViewPath: '/workflows/split/object/company/acme',
+          sourcePanePosition: 'first',
+          to,
+        }),
+      ).toEqual({
+        splitViewPath: expectedPath,
+        destinationPanePosition: 'first',
+      });
     },
   );
 
