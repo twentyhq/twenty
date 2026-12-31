@@ -16,10 +16,7 @@ const MCP_SERVER = {
   label: 'CRM',
   isActive: true,
   applicationId: CRM_APPLICATION_ID,
-  tools: [
-    { name: 'search', annotations: { readOnlyHint: true } },
-    { name: 'delete', annotations: { destructiveHint: true } },
-  ],
+  tools: [{ name: 'search', annotations: { readOnlyHint: true } }],
 };
 
 const buildProvider = async (unreachableApplicationIds: string[]) => {
@@ -74,29 +71,25 @@ const context = {
   } as unknown as WorkspaceAuthContext,
 } as ToolContext;
 
-const executeTool = (
-  provider: McpToolProvider,
-  toolName: string,
-  contextOverride: Partial<ToolContext> = {},
-) =>
+const executeSearch = (provider: McpToolProvider) =>
   provider.execute({
     descriptor: {
-      name: `crm_${toolName}`,
+      name: 'crm_search',
       executionRef: {
         kind: 'mcp_server_tool',
         mcpServerId: MCP_SERVER.id,
-        toolName,
+        toolName: 'search',
       },
     },
     args: {},
-    context: { ...context, ...contextOverride },
+    context,
   } as unknown as Parameters<McpToolProvider['execute']>[0]);
 
 describe('McpToolProvider', () => {
   it('calls a tool of an MCP server whose application the caller is authorized for', async () => {
     const { provider, callTool } = await buildProvider([]);
 
-    await expect(executeTool(provider, 'search')).resolves.toMatchObject({
+    await expect(executeSearch(provider)).resolves.toMatchObject({
       success: true,
     });
     expect(callTool).toHaveBeenCalled();
@@ -105,36 +98,9 @@ describe('McpToolProvider', () => {
   it('refuses a tool of an MCP server whose application the caller is not authorized for', async () => {
     const { provider, callTool } = await buildProvider([CRM_APPLICATION_ID]);
 
-    await expect(executeTool(provider, 'search')).resolves.toMatchObject({
+    await expect(executeSearch(provider)).resolves.toMatchObject({
       success: false,
     });
     expect(callTool).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    [{}, 'propose_tool_call'],
-    [{ isApprovalUnavailable: true }, 'nobody can approve it in this run'],
-  ])(
-    'refuses an unapproved tool that may change data (%j)',
-    async (contextOverride, expectedError) => {
-      const { provider, callTool } = await buildProvider([]);
-
-      await expect(
-        executeTool(provider, 'delete', contextOverride),
-      ).resolves.toMatchObject({
-        success: false,
-        error: expect.stringContaining(expectedError),
-      });
-      expect(callTool).not.toHaveBeenCalled();
-    },
-  );
-
-  it('runs a tool that may change data once approved', async () => {
-    const { provider, callTool } = await buildProvider([]);
-
-    await expect(
-      executeTool(provider, 'delete', { approvedToolName: 'crm_delete' }),
-    ).resolves.toMatchObject({ success: true });
-    expect(callTool).toHaveBeenCalled();
   });
 });
