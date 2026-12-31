@@ -1,6 +1,7 @@
 import { type TwentyPermissionFlag } from 'twenty-shared/application';
 import {
   ItemPermissionFlag,
+  PermissionFlagType,
   TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
 } from 'twenty-shared/constants';
 
@@ -87,7 +88,7 @@ describe('buildLayoutsPermissionFlagReplacement', () => {
     expect(
       buildReplacement({
         heldFlags: [
-          { role: 'sales', permissionFlag: 'LAYOUTS' },
+          { role: 'sales', permissionFlag: PermissionFlagType.LAYOUTS },
           { role: 'sales', permissionFlag: ItemPermissionFlag.PAGE_UPDATE },
         ],
       }),
@@ -106,11 +107,11 @@ describe('buildLayoutsPermissionFlagReplacement', () => {
     expect(
       buildReplacement({
         heldFlags: [
-          { role: 'sales', permissionFlag: 'VIEWS' },
-          { role: 'grant', permissionFlag: 'LAYOUTS' },
+          { role: 'sales', permissionFlag: PermissionFlagType.VIEWS },
+          { role: 'grant', permissionFlag: PermissionFlagType.LAYOUTS },
           {
             role: 'sales',
-            permissionFlag: 'LAYOUTS',
+            permissionFlag: PermissionFlagType.LAYOUTS,
             application: INSTALLED_APPLICATION,
           },
         ],
@@ -121,7 +122,9 @@ describe('buildLayoutsPermissionFlagReplacement', () => {
   it('should keep LAYOUTS when the workspace lacks one of the actions', () => {
     expect(
       buildReplacement({
-        heldFlags: [{ role: 'sales', permissionFlag: 'LAYOUTS' }],
+        heldFlags: [
+          { role: 'sales', permissionFlag: PermissionFlagType.LAYOUTS },
+        ],
         availableFlags: LAYOUTS_PERMISSION_FLAG_REPLACEMENTS.slice(1),
       }),
     ).toEqual(NOTHING);
