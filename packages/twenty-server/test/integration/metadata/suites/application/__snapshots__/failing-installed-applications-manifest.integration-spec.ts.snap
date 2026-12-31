@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Installed applications manifest should fail to plan the workspace custom application declaring an application that is not installed 1`] = `
 {

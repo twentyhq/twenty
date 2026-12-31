@@ -1,3 +1,6 @@
+/** @jest-config-loader ts-node */
+// Node's native TypeScript loading can't resolve the src/ paths ts-node registers.
+
 import dotenv from 'dotenv';
 import { type JestConfigWithTsJest, pathsToModuleNameMapper } from 'ts-jest';
 

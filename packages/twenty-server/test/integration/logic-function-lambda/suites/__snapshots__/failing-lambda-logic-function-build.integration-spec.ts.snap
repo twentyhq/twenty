@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Building a logic function on the Lambda driver should fail when its source imports a file through a glob import 1`] = `
 {

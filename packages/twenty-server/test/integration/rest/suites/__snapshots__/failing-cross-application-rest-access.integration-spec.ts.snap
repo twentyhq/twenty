@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Application token REST access to another application should fail with a user-bound application token should refuse the SDK client module of another application 1`] = `
 {

@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Logic functions on the Lambda driver are refused by the egress proxy reports the refusal of an uncaught fetch in the run error 1`] = `
 {

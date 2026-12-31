@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Marketplace application roles on dev sync of a LOCAL application refuses a standalone role assignable to members and writes nothing 1`] = `
 {

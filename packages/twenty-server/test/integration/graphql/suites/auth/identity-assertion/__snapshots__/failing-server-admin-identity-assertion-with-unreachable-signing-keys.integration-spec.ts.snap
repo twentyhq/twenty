@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Requests into the server admin workspace when its signing keys cannot be fetched should refuse a valid assertion 1`] = `
 {

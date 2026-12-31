@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Joining a workspace with the address of a pending invitation and no invitation token should fail when logging in to the workspace with an account that has not verified its email 1`] = `
 {

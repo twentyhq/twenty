@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Manifest sync should refuse moving a page layout tab to another page layout should keep the tab on its original page layout 1`] = `
 {

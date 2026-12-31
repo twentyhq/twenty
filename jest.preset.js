@@ -1,4 +1,7 @@
-const nxPreset = require('@nx/jest/preset').default;
+// Nx's default transform runs ts-jest against a tsconfig.spec.json no package
+// has; every config here declares its own transform instead.
+const { transform: _nxTransform, ...nxPreset } =
+  require('@nx/jest/preset').default;
 
 module.exports = {
   ...nxPreset,
@@ -6,4 +9,3 @@ module.exports = {
   // which breaks Lingui's module resolution
   testEnvironmentOptions: {},
 };
-

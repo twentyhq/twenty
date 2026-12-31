@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Sync application should fail when an agent uses a role the application does not own should fail when an agent role is changed to a role owned by another application 1`] = `
 {

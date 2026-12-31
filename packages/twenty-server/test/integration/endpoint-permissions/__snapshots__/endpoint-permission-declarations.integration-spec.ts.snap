@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`endpoint permission declarations should match the auth principals, permission flags, feature flags and application target of every mounted endpoint 1`] = `
 [

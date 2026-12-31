@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Logic function runs report why the outbound host guard refused a fetch (integration) reports the refused host for a host the app does not declare 1`] = `
 {

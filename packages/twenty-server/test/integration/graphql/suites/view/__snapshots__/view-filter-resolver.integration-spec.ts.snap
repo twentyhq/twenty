@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`View Filter Resolver createViewFilter should reject a view filter with an operand incompatible with the field type 1`] = `
 {

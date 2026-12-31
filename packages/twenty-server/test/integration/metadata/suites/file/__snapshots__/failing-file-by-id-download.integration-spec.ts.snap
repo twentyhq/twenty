@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`File-by-id controller download should fail should respond 403 when the URL fileId does not match the token payload 1`] = `
 {

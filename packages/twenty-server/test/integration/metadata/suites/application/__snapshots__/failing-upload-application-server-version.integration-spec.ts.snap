@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Publish application is gated by the instance server version rejects publishing when the app declares a blank engines.twenty 1`] = `
 {

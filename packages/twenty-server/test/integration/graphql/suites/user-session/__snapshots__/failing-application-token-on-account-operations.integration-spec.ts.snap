@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Account operations with an application token should fail with an application token bound to nobody should refuse a client config query 1`] = `
 {

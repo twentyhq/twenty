@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Sync application should fail when declaring a role at a reserved identifier should fail when declaring a role at its own base access role identifier 1`] = `
 {

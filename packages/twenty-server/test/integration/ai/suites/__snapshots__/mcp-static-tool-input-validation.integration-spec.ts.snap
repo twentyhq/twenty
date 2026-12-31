@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`MCP static tool input validation (integration) should refuse create_agent with a label of the wrong type without creating an agent 1`] = `
 {

@@ -19,7 +19,7 @@ describe('castAppTokenToWorkspaceInvitation', () => {
       expiresAt: new Date(),
     } as AppTokenEntity;
 
-    expect(() => castAppTokenToWorkspaceInvitationUtil(appToken)).toThrowError(
+    expect(() => castAppTokenToWorkspaceInvitationUtil(appToken)).toThrow(
       new WorkspaceInvitationException(
         `Token type must be one of "${INVITATION_APP_TOKEN_TYPES.join('", "')}"`,
         WorkspaceInvitationExceptionCode.INVALID_APP_TOKEN_TYPE,
@@ -53,7 +53,7 @@ describe('castAppTokenToWorkspaceInvitation', () => {
       expiresAt: new Date(),
     } as AppTokenEntity;
 
-    expect(() => castAppTokenToWorkspaceInvitationUtil(appToken)).toThrowError(
+    expect(() => castAppTokenToWorkspaceInvitationUtil(appToken)).toThrow(
       new WorkspaceInvitationException(
         `Invitation corrupted: Missing email in context`,
         WorkspaceInvitationExceptionCode.INVITATION_CORRUPTED,

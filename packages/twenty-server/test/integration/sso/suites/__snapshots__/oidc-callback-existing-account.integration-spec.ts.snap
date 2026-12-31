@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`OIDC callback sign-in existing accounts that are not members of the workspace refuses an existing account presenting a personal invite token from another workspace 1`] = `
 {

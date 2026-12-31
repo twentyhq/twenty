@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Two-factor authentication sign-in with an unverified email should fail when an authenticator is provisioned from the sign-up login token 1`] = `
 {

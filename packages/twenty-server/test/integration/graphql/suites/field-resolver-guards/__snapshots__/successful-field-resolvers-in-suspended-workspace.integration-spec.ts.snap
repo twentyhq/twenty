@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Field resolvers in a suspended workspace should still refuse a root not allowed in a suspended workspace 1`] = `
 {

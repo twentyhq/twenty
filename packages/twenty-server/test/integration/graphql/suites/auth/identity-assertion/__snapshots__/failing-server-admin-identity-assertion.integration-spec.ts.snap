@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Requests refused in the server admin workspace behind an identity-aware proxy should refuse a request with an assertion for another audience 1`] = `
 {

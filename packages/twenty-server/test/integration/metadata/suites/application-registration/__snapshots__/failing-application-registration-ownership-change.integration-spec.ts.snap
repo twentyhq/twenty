@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Application registration ownership change without a user session should fail with a user-bound application token should refuse claimApplicationRegistrationOwnership and keep the owner 1`] = `
 {

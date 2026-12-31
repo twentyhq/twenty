@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Administration operations with an application token should fail with a user-bound application token should refuse assignRoleToAgent 1`] = `
 {
