@@ -21,6 +21,11 @@ export const RecordListScrollToFocusedRowEffect = () => {
       recordListId,
     );
 
+  const focusedRecordListRowRecordIdAtom = useAtomComponentStateCallbackState(
+    focusedRecordListRowRecordIdComponentState,
+    recordListId,
+  );
+
   const focusedRecordListRowRecordId = useAtomComponentStateValue(
     focusedRecordListRowRecordIdComponentState,
   );
@@ -47,6 +52,18 @@ export const RecordListScrollToFocusedRowEffect = () => {
     store,
     isRecordIndexFocusRestoredWithoutScroll,
   ]);
+
+  useEffect(
+    () =>
+      store.sub(focusedRecordListRowRecordIdAtom, () =>
+        store.set(isRecordIndexFocusRestoredWithoutScroll, false),
+      ),
+    [
+      store,
+      focusedRecordListRowRecordIdAtom,
+      isRecordIndexFocusRestoredWithoutScroll,
+    ],
+  );
 
   return null;
 };

@@ -211,26 +211,20 @@ export const RecordIndexPaneFocusEffect = () => {
       refocusRecordWhenRecordIndexIsFocused();
     };
 
-    const scrollToFocusedRecordAgain = () =>
-      store.set(isRecordIndexFocusRestoredWithoutScroll, false);
-
     syncFocusWithFocusedPane();
 
-    const unsubscribeCallbacks = [
-      store.sub(focusedPanePositionState.atom, syncFocusWithFocusedPane),
-      store.sub(
-        currentFocusIdSelector.atom,
-        refocusRecordWhenRecordIndexIsFocused,
-      ),
-      store.sub(focusedRecordTableRowIndex, scrollToFocusedRecordAgain),
-      store.sub(focusedRecordBoardCardIndexes, scrollToFocusedRecordAgain),
-      store.sub(focusedRecordListRowRecordId, scrollToFocusedRecordAgain),
-    ];
+    const unsubscribeFromFocusedPanePosition = store.sub(
+      focusedPanePositionState.atom,
+      syncFocusWithFocusedPane,
+    );
+    const unsubscribeFromCurrentFocusId = store.sub(
+      currentFocusIdSelector.atom,
+      refocusRecordWhenRecordIndexIsFocused,
+    );
 
     return () => {
-      for (const unsubscribe of unsubscribeCallbacks) {
-        unsubscribe();
-      }
+      unsubscribeFromFocusedPanePosition();
+      unsubscribeFromCurrentFocusId();
     };
   }, [
     store,

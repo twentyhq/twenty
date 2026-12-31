@@ -19,6 +19,11 @@ export const RecordBoardScrollToFocusedCardEffect = () => {
       recordBoardId,
     );
 
+  const focusedRecordBoardCardIndexesAtom = useAtomComponentStateCallbackState(
+    focusedRecordBoardCardIndexesComponentState,
+    recordBoardId,
+  );
+
   const focusedRecordBoardCardIndexes = useAtomComponentStateValue(
     focusedRecordBoardCardIndexesComponentState,
     recordBoardId,
@@ -57,6 +62,18 @@ export const RecordBoardScrollToFocusedCardEffect = () => {
     store,
     isRecordIndexFocusRestoredWithoutScroll,
   ]);
+
+  useEffect(
+    () =>
+      store.sub(focusedRecordBoardCardIndexesAtom, () =>
+        store.set(isRecordIndexFocusRestoredWithoutScroll, false),
+      ),
+    [
+      store,
+      focusedRecordBoardCardIndexesAtom,
+      isRecordIndexFocusRestoredWithoutScroll,
+    ],
+  );
 
   return null;
 };
