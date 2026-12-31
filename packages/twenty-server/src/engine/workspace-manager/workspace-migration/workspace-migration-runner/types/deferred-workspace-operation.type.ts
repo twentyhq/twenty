@@ -38,6 +38,7 @@ type DeferredWorkspaceOperationPayloadByName = {
       | RecordAccessGroupPlanRecordStep
     )[];
   };
+  sync_accessGroups: { isRelatedRecordPathChanged: boolean };
   compute_storedFormulaFields: {
     objectMetadataId: string;
     formulaFieldMetadataIds: string[];

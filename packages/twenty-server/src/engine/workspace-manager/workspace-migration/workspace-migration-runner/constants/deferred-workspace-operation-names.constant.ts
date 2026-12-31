@@ -8,6 +8,7 @@ export const DEFERRED_WORKSPACE_OPERATION_NAMES = {
   delete_logicFunctionResources: 'delete_logicFunctionResources',
   delete_workflowRuns: 'delete_workflowRuns',
   compute_recordAccessGroupIds: 'compute_recordAccessGroupIds',
+  sync_accessGroups: 'sync_accessGroups',
   compute_storedFormulaFields: 'compute_storedFormulaFields',
 } as const satisfies {
   [TName in DeferredWorkspaceOperationName]: TName;
