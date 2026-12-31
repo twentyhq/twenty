@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Core workflow reads through an application should fail called by a member through the application reading a private member workflow should refuse to compute a step output schema from the workflow version 1`] = `
 {

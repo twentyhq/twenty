@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`applySaveRoleInputOrThrow should list every problem at once, with where it is and how to fix it 1`] = `
 "Nothing was changed. Fix these 10 problems and call save_role again:

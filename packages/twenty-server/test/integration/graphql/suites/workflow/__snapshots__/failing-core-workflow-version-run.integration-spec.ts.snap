@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Core workflow version runs should fail with a member session without the WORKFLOWS permission should refuse to run a workspace workflow through the GraphQL API 1`] = `
 {

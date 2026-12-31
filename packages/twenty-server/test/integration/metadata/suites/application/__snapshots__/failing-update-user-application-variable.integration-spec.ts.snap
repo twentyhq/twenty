@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Updating the workspace value of a user application variable should fail should refuse to set a workspace value on a user variable 1`] = `
 {
