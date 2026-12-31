@@ -16,6 +16,7 @@ import {
   ConnectedAccountRefreshAccessTokenException,
   ConnectedAccountRefreshAccessTokenExceptionCode,
 } from 'src/engine/metadata-modules/connected-account/exceptions/connected-account-refresh-tokens.exception';
+import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import {
   WebhookSubscriptionDriverException,
   WebhookSubscriptionDriverExceptionCode,
@@ -24,16 +25,20 @@ import { WebhookSubscriptionDriverFactory } from 'src/modules/connected-account/
 import { WebhookSubscriptionExceptionHandlerService } from 'src/modules/connected-account/webhook-subscription-manager/services/webhook-subscription-exception-handler.service';
 import { WebhookSubscriptionStatusService } from 'src/modules/connected-account/webhook-subscription-manager/services/webhook-subscription-status.service';
 import { WorkspaceActivationService } from 'src/modules/connected-account/webhook-subscription-manager/services/workspace-activation.service';
+import { type WebhookSubscriptionChannelReference } from 'src/modules/connected-account/webhook-subscription-manager/types/webhook-subscription-channel-reference.type';
 import {
+  type WebhookSubscribableChannel,
   type WebhookSubscriptionContext,
   type WebhookSubscriptionResult,
 } from 'src/modules/connected-account/webhook-subscription-manager/types/webhook-subscription-driver.type';
 
 @Injectable()
-export class CalendarWebhookSubscriptionService {
+export class WebhookSubscriptionService {
   constructor(
     @InjectRepository(ConnectedAccountEntity)
     private readonly connectedAccountRepository: Repository<ConnectedAccountEntity>,
+    @InjectRepository(MessageChannelEntity)
+    private readonly messageChannelRepository: Repository<MessageChannelEntity>,
     @InjectRepository(CalendarChannelEntity)
     private readonly calendarChannelRepository: Repository<CalendarChannelEntity>,
     private readonly workspaceActivationService: WorkspaceActivationService,
@@ -44,9 +49,10 @@ export class CalendarWebhookSubscriptionService {
   ) {}
 
   async createSubscription(
-    calendarChannelId: string,
-    workspaceId: string,
+    channelReference: WebhookSubscriptionChannelReference,
   ): Promise<void> {
+    const { channelType, workspaceId } = channelReference;
+
     const isWorkspaceServiceable =
       await this.workspaceActivationService.isWorkspaceServiceable(workspaceId);
 
@@ -54,16 +60,15 @@ export class CalendarWebhookSubscriptionService {
       return;
     }
 
-    const calendarChannel = await this.calendarChannelRepository.findOne({
-      where: { id: calendarChannelId, workspaceId },
-      relations: ['connectedAccount'],
-    });
+    const channel = await this.findChannel(channelReference, [
+      'connectedAccount',
+    ]);
 
-    if (!isDefined(calendarChannel?.connectedAccount)) {
+    if (!isDefined(channel?.connectedAccount)) {
       return;
     }
 
-    const { connectedAccount } = calendarChannel;
+    const { connectedAccount } = channel;
 
     if (
       !this.webhookSubscriptionDriverFactory.isProviderSupported(
@@ -74,8 +79,7 @@ export class CalendarWebhookSubscriptionService {
     }
 
     if (
-      calendarChannel.webhookSubscriptionStatus ===
-      WebhookSubscriptionStatus.ACTIVE
+      channel.webhookSubscriptionStatus === WebhookSubscriptionStatus.ACTIVE
     ) {
       return;
     }
@@ -86,15 +90,15 @@ export class CalendarWebhookSubscriptionService {
 
     // Keep any existing watch live until the replacement is created, then stop it.
     const previousSubscription = isDefined(
-      calendarChannel.webhookSubscriptionExternalId,
+      channel.webhookSubscriptionExternalId,
     )
-      ? this.toContext(calendarChannel)
+      ? this.toContext(channelType, channel)
       : null;
 
     const clientState =
       await this.webhookSubscriptionStatusService.claimSubscriptionCreation(
-        WebhookSubscriptionChannelType.CALENDAR,
-        calendarChannel.id,
+        channelType,
+        channel.id,
         workspaceId,
       );
 
@@ -106,27 +110,30 @@ export class CalendarWebhookSubscriptionService {
 
     try {
       result = await driver.createSubscription(
-        calendarChannel.connectedAccountId,
-        WebhookSubscriptionChannelType.CALENDAR,
+        channel.connectedAccountId,
+        channelType,
         clientState,
       );
     } catch (error) {
       await this.webhookSubscriptionStatusService.resetPendingSubscription(
-        WebhookSubscriptionChannelType.CALENDAR,
-        calendarChannel.id,
+        channelType,
+        channel.id,
       );
 
       this.metricsService.incrementCounterBy({
         key: MetricsKeys.ConnectedAccountWebhookSubscriptionCreationFailed,
         amount: 1,
-        attributes: this.buildMetricAttributes(connectedAccount.provider),
+        attributes: this.buildMetricAttributes(
+          channelType,
+          connectedAccount.provider,
+        ),
       });
 
       await this.webhookSubscriptionExceptionHandlerService.handleDriverException(
         error,
         'CREATE',
-        WebhookSubscriptionChannelType.CALENDAR,
-        calendarChannel,
+        channelType,
+        channel,
         workspaceId,
       );
 
@@ -135,8 +142,8 @@ export class CalendarWebhookSubscriptionService {
 
     const hasSettledClaim =
       await this.webhookSubscriptionStatusService.settleClaimedSubscription(
-        WebhookSubscriptionChannelType.CALENDAR,
-        calendarChannel.id,
+        channelType,
+        channel.id,
         workspaceId,
         clientState,
         result,
@@ -145,8 +152,8 @@ export class CalendarWebhookSubscriptionService {
     if (!hasSettledClaim) {
       await driver
         .deleteSubscription({
-          connectedAccountId: calendarChannel.connectedAccountId,
-          channelType: WebhookSubscriptionChannelType.CALENDAR,
+          connectedAccountId: channel.connectedAccountId,
+          channelType,
           externalSubscriptionId: result.externalSubscriptionId,
           externalResourceId: result.externalResourceId,
           clientState,
@@ -159,7 +166,10 @@ export class CalendarWebhookSubscriptionService {
     this.metricsService.incrementCounterBy({
       key: MetricsKeys.ConnectedAccountWebhookSubscriptionCreated,
       amount: 1,
-      attributes: this.buildMetricAttributes(connectedAccount.provider),
+      attributes: this.buildMetricAttributes(
+        channelType,
+        connectedAccount.provider,
+      ),
     });
 
     if (isDefined(previousSubscription)) {
@@ -170,19 +180,16 @@ export class CalendarWebhookSubscriptionService {
   }
 
   async recreateSubscription({
-    calendarChannelId,
-    workspaceId,
     removedSubscriptionId,
-  }: {
-    calendarChannelId: string;
-    workspaceId: string;
+    ...channelReference
+  }: WebhookSubscriptionChannelReference & {
     removedSubscriptionId: string | null;
   }): Promise<void> {
     const cleared =
       await this.webhookSubscriptionStatusService.clearRemovedSubscription(
-        WebhookSubscriptionChannelType.CALENDAR,
-        calendarChannelId,
-        workspaceId,
+        channelReference.channelType,
+        channelReference.channelId,
+        channelReference.workspaceId,
         removedSubscriptionId,
       );
 
@@ -190,16 +197,14 @@ export class CalendarWebhookSubscriptionService {
       return;
     }
 
-    await this.createSubscription(calendarChannelId, workspaceId);
+    await this.createSubscription(channelReference);
   }
 
-  async renewSubscription({
-    calendarChannelId,
-    workspaceId,
-  }: {
-    calendarChannelId: string;
-    workspaceId: string;
-  }): Promise<void> {
+  async renewSubscription(
+    channelReference: WebhookSubscriptionChannelReference,
+  ): Promise<void> {
+    const { channelType, workspaceId } = channelReference;
+
     const isWorkspaceServiceable =
       await this.workspaceActivationService.isWorkspaceServiceable(workspaceId);
 
@@ -207,25 +212,23 @@ export class CalendarWebhookSubscriptionService {
       return;
     }
 
-    const calendarChannel = await this.calendarChannelRepository.findOne({
-      where: { id: calendarChannelId, workspaceId },
-      relations: ['connectedAccount'],
-    });
+    const channel = await this.findChannel(channelReference, [
+      'connectedAccount',
+    ]);
 
-    if (!isDefined(calendarChannel)) {
+    if (!isDefined(channel)) {
       return;
     }
 
     if (
-      calendarChannel.webhookSubscriptionStatus !==
-      WebhookSubscriptionStatus.ACTIVE
+      channel.webhookSubscriptionStatus !== WebhookSubscriptionStatus.ACTIVE
     ) {
-      await this.createSubscription(calendarChannelId, workspaceId);
+      await this.createSubscription(channelReference);
 
       return;
     }
 
-    const { connectedAccount } = calendarChannel;
+    const { connectedAccount } = channel;
 
     if (!isDefined(connectedAccount)) {
       return;
@@ -245,65 +248,69 @@ export class CalendarWebhookSubscriptionService {
 
     try {
       const result = await driver.renewSubscription(
-        this.toContext(calendarChannel),
+        this.toContext(channelType, channel),
       );
 
       await this.webhookSubscriptionStatusService.markAsActive(
-        WebhookSubscriptionChannelType.CALENDAR,
-        calendarChannel.id,
+        channelType,
+        channel.id,
         result,
       );
 
       this.metricsService.incrementCounterBy({
         key: MetricsKeys.ConnectedAccountWebhookSubscriptionRenewed,
         amount: 1,
-        attributes: this.buildMetricAttributes(connectedAccount.provider),
+        attributes: this.buildMetricAttributes(
+          channelType,
+          connectedAccount.provider,
+        ),
       });
     } catch (error) {
       this.metricsService.incrementCounterBy({
         key: MetricsKeys.ConnectedAccountWebhookSubscriptionRenewalFailed,
         amount: 1,
-        attributes: this.buildMetricAttributes(connectedAccount.provider),
+        attributes: this.buildMetricAttributes(
+          channelType,
+          connectedAccount.provider,
+        ),
       });
 
       const recoveryAction =
         await this.webhookSubscriptionExceptionHandlerService.handleDriverException(
           error,
           'RENEW',
-          WebhookSubscriptionChannelType.CALENDAR,
-          calendarChannel,
-          calendarChannel.workspaceId,
+          channelType,
+          channel,
+          channel.workspaceId,
         );
 
       if (recoveryAction === 'RECREATE') {
-        await this.createSubscription(calendarChannelId, workspaceId);
+        await this.createSubscription(channelReference);
       }
     }
   }
 
   async deleteSubscription(
-    calendarChannelId: string,
-    workspaceId: string,
+    channelReference: WebhookSubscriptionChannelReference,
   ): Promise<void> {
-    const calendarChannel = await this.calendarChannelRepository.findOne({
-      where: { id: calendarChannelId, workspaceId },
-    });
+    const { channelType } = channelReference;
 
-    if (!isDefined(calendarChannel)) {
+    const channel = await this.findChannel(channelReference);
+
+    if (!isDefined(channel)) {
       return;
     }
 
     if (
-      calendarChannel.webhookSubscriptionStatus !==
-      WebhookSubscriptionStatus.ACTIVE
+      channel.webhookSubscriptionStatus !== WebhookSubscriptionStatus.ACTIVE
     ) {
       return;
     }
 
     const connectedAccount = await this.connectedAccountRepository.findOne({
       where: {
-        id: calendarChannel.connectedAccountId,
-        workspaceId: calendarChannel.workspaceId,
+        id: channel.connectedAccountId,
+        workspaceId: channel.workspaceId,
       },
     });
 
@@ -324,17 +331,20 @@ export class CalendarWebhookSubscriptionService {
     );
 
     try {
-      await driver.deleteSubscription(this.toContext(calendarChannel));
+      await driver.deleteSubscription(this.toContext(channelType, channel));
 
       await this.webhookSubscriptionStatusService.markAsExpired(
-        WebhookSubscriptionChannelType.CALENDAR,
-        calendarChannelId,
+        channelType,
+        channelReference.channelId,
       );
 
       this.metricsService.incrementCounterBy({
         key: MetricsKeys.ConnectedAccountWebhookSubscriptionDeleted,
         amount: 1,
-        attributes: this.buildMetricAttributes(connectedAccount.provider),
+        attributes: this.buildMetricAttributes(
+          channelType,
+          connectedAccount.provider,
+        ),
       });
     } catch (error) {
       if (
@@ -349,8 +359,8 @@ export class CalendarWebhookSubscriptionService {
           case ConnectedAccountRefreshAccessTokenExceptionCode.INVALID_REFRESH_TOKEN:
           case ConnectedAccountRefreshAccessTokenExceptionCode.REFRESH_TOKEN_NOT_FOUND:
             await this.webhookSubscriptionStatusService.markAsExpired(
-              WebhookSubscriptionChannelType.CALENDAR,
-              calendarChannelId,
+              channelType,
+              channelReference.channelId,
             );
 
             return;
@@ -360,46 +370,69 @@ export class CalendarWebhookSubscriptionService {
       this.metricsService.incrementCounterBy({
         key: MetricsKeys.ConnectedAccountWebhookSubscriptionDeletionFailed,
         amount: 1,
-        attributes: this.buildMetricAttributes(connectedAccount.provider),
+        attributes: this.buildMetricAttributes(
+          channelType,
+          connectedAccount.provider,
+        ),
       });
 
       throw error;
     }
   }
 
-  async revokeSubscription({
-    calendarChannelId,
-    workspaceId,
-  }: {
-    calendarChannelId: string;
-    workspaceId: string;
-  }): Promise<void> {
+  async revokeSubscription(
+    channelReference: WebhookSubscriptionChannelReference,
+  ): Promise<void> {
     const isWorkspaceServiceable =
-      await this.workspaceActivationService.isWorkspaceServiceable(workspaceId);
+      await this.workspaceActivationService.isWorkspaceServiceable(
+        channelReference.workspaceId,
+      );
 
     if (isWorkspaceServiceable) {
       return;
     }
 
-    await this.deleteSubscription(calendarChannelId, workspaceId);
+    await this.deleteSubscription(channelReference);
   }
 
-  private buildMetricAttributes(provider: string) {
+  private findChannel(
+    {
+      channelType,
+      channelId,
+      workspaceId,
+    }: WebhookSubscriptionChannelReference,
+    relations: string[] = [],
+  ): Promise<WebhookSubscribableChannel | null> {
+    const findOptions = { where: { id: channelId, workspaceId }, relations };
+
+    return channelType === WebhookSubscriptionChannelType.CALENDAR
+      ? this.calendarChannelRepository.findOne(findOptions)
+      : this.messageChannelRepository.findOne(findOptions);
+  }
+
+  private buildMetricAttributes(
+    channelType: WebhookSubscriptionChannelType,
+    provider: string,
+  ) {
     return {
-      channel_type: WebhookSubscriptionChannelType.CALENDAR,
+      channel_type: channelType,
       provider,
     };
   }
 
   private toContext(
-    calendarChannel: CalendarChannelEntity,
+    channelType: WebhookSubscriptionChannelType,
+    channel: WebhookSubscribableChannel,
   ): WebhookSubscriptionContext {
     return {
-      connectedAccountId: calendarChannel.connectedAccountId,
-      channelType: WebhookSubscriptionChannelType.CALENDAR,
-      externalSubscriptionId: calendarChannel.webhookSubscriptionExternalId,
-      externalResourceId: calendarChannel.webhookSubscriptionExternalResourceId,
-      clientState: calendarChannel.webhookSubscriptionClientState ?? '',
+      connectedAccountId: channel.connectedAccountId,
+      channelType,
+      externalSubscriptionId: channel.webhookSubscriptionExternalId,
+      externalResourceId:
+        'webhookSubscriptionExternalResourceId' in channel
+          ? channel.webhookSubscriptionExternalResourceId
+          : null,
+      clientState: channel.webhookSubscriptionClientState ?? '',
     };
   }
 }

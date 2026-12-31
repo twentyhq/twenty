@@ -5,7 +5,10 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import { type LifecycleEventType } from '@microsoft/microsoft-graph-types';
 import { isNonEmptyString } from '@sniptt/guards';
-import { type AssertUnreachable } from 'twenty-shared/types';
+import {
+  type AssertUnreachable,
+  WebhookSubscriptionChannelType,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { In, Repository } from 'typeorm';
 
@@ -13,7 +16,7 @@ import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handl
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
-import { CalendarWebhookSubscriptionService } from 'src/modules/connected-account/webhook-subscription-manager/services/calendar-webhook-subscription.service';
+import { WebhookSubscriptionService } from 'src/modules/connected-account/webhook-subscription-manager/services/webhook-subscription.service';
 import { WebhookSyncTriggerService } from 'src/modules/connected-account/webhook-subscription-manager/services/webhook-sync-trigger.service';
 import { type MicrosoftGraphNotification } from 'src/modules/connected-account-sync-webhooks/types/microsoft-graph-notification.type';
 import { type WebhookNotificationHandler } from 'src/modules/connected-account-sync-webhooks/types/webhook-notification-handler.type';
@@ -29,7 +32,7 @@ export class MicrosoftCalendarNotificationHandler implements WebhookNotification
   constructor(
     @InjectRepository(CalendarChannelEntity)
     private readonly calendarChannelRepository: Repository<CalendarChannelEntity>,
-    private readonly calendarWebhookSubscriptionService: CalendarWebhookSubscriptionService,
+    private readonly webhookSubscriptionService: WebhookSubscriptionService,
     private readonly webhookSyncTriggerService: WebhookSyncTriggerService,
     private readonly metricsService: MetricsService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
@@ -135,8 +138,9 @@ export class MicrosoftCalendarNotificationHandler implements WebhookNotification
   }): Promise<void> {
     switch (lifecycleEvent) {
       case 'subscriptionRemoved':
-        await this.calendarWebhookSubscriptionService.recreateSubscription({
-          calendarChannelId: calendarChannel.id,
+        await this.webhookSubscriptionService.recreateSubscription({
+          channelType: WebhookSubscriptionChannelType.CALENDAR,
+          channelId: calendarChannel.id,
           workspaceId: calendarChannel.workspaceId,
           removedSubscriptionId,
         });
@@ -146,8 +150,9 @@ export class MicrosoftCalendarNotificationHandler implements WebhookNotification
         );
         break;
       case 'reauthorizationRequired':
-        await this.calendarWebhookSubscriptionService.renewSubscription({
-          calendarChannelId: calendarChannel.id,
+        await this.webhookSubscriptionService.renewSubscription({
+          channelType: WebhookSubscriptionChannelType.CALENDAR,
+          channelId: calendarChannel.id,
           workspaceId: calendarChannel.workspaceId,
         });
         break;
