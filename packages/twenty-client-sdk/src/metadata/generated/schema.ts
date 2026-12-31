@@ -3793,6 +3793,8 @@ export interface Query {
     timelineActivityTypes: TimelineActivityType[]
     /** The triggers of one logic function, agent or workflow: pass exactly one id */
     triggers: Trigger[]
+    /** The triggers an event starts, among those whose target the caller may read */
+    triggersOfEvent: Trigger[]
     twoFactorAuthenticationBackupCodeStatus: TwoFactorAuthenticationBackupCodeStatus
     twoFactorAuthenticationRecoveryStatus: TwoFactorAuthenticationRecoveryStatus
     unsubscribeTopics: UnsubscribeTopic[]
@@ -4352,6 +4354,7 @@ export interface Trigger {
     isActive: Scalars['Boolean']
     logicFunctionId?: Scalars['UUID']
     settings: TriggerSettings
+    targetName?: Scalars['String']
     /** How the target runs: instructions and conversation for an agent, null otherwise */
     targetSettings?: Scalars['JSON']
     type: TriggerType
@@ -9345,6 +9348,8 @@ export interface QueryGenqlSelection{
     timelineActivityTypes?: TimelineActivityTypeGenqlSelection
     /** The triggers of one logic function, agent or workflow: pass exactly one id */
     triggers?: (TriggerGenqlSelection & { __args?: {agentId?: (Scalars['UUID'] | null), logicFunctionId?: (Scalars['UUID'] | null), workflowId?: (Scalars['UUID'] | null)} })
+    /** The triggers an event starts, among those whose target the caller may read */
+    triggersOfEvent?: (TriggerGenqlSelection & { __args: {eventUniversalIdentifier: Scalars['UUID']} })
     twoFactorAuthenticationBackupCodeStatus?: TwoFactorAuthenticationBackupCodeStatusGenqlSelection
     twoFactorAuthenticationRecoveryStatus?: (TwoFactorAuthenticationRecoveryStatusGenqlSelection & { __args: {userId: Scalars['UUID']} })
     unsubscribeTopics?: UnsubscribeTopicGenqlSelection
@@ -9988,6 +9993,7 @@ export interface TriggerGenqlSelection{
     isActive?: boolean | number
     logicFunctionId?: boolean | number
     settings?: TriggerSettingsGenqlSelection
+    targetName?: boolean | number
     /** How the target runs: instructions and conversation for an agent, null otherwise */
     targetSettings?: boolean | number
     type?: boolean | number

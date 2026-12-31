@@ -80,6 +80,62 @@ export class TriggerTargetAccessService {
     return accessibleTarget;
   }
 
+  async findReadableTargetIds({
+    workspaceId,
+    authContext,
+    callingApplication,
+  }: TriggerCaller): Promise<Set<string>> {
+    const [
+      { flatLogicFunctionMaps, flatAgentMaps, flatWorkflowMaps },
+      canReadLogicFunctions,
+      isAgentReadable,
+      isWorkflowReadable,
+    ] = await Promise.all([
+      this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatLogicFunctionMaps',
+        'flatAgentMaps',
+        'flatWorkflowMaps',
+      ]),
+      this.settingPermissionsService.hasPermissionFlag({
+        authContext,
+        permissionFlag: PERMISSION_FLAG_BY_TARGET_KIND.logicFunction.read,
+      }),
+      this.itemAccessService.buildIsPermittedToCaller({
+        workspaceId,
+        metadataName: 'agent',
+        permissionFlag: PERMISSION_FLAG_BY_TARGET_KIND.agent.read,
+        authContext,
+      }),
+      this.itemAccessService.buildIsPermittedToCaller({
+        workspaceId,
+        metadataName: 'workflow',
+        permissionFlag: ItemPermissionFlag.WORKFLOW_READ,
+        authContext,
+      }),
+    ]);
+
+    const readableTargets = await this.applicationAccessService.filterReachable(
+      {
+        items: [
+          ...Object.values(flatLogicFunctionMaps.byUniversalIdentifier)
+            .filter(isDefined)
+            .filter(() => canReadLogicFunctions),
+          ...Object.values(flatAgentMaps.byUniversalIdentifier)
+            .filter(isDefined)
+            .filter(isAgentReadable),
+          ...Object.values(flatWorkflowMaps.byUniversalIdentifier)
+            .filter(isDefined)
+            .filter(isWorkflowReadable),
+        ],
+        authContext,
+        callingApplication,
+        operation: 'read',
+      },
+    );
+
+    return new Set(readableTargets.map(({ id }) => id));
+  }
+
   private async findPermittedTargetOrThrow({
     target,
     operation,

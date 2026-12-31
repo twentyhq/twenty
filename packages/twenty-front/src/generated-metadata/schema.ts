@@ -7082,6 +7082,8 @@ export type Query = {
   timelineActivityTypes: Array<TimelineActivityType>;
   /** The triggers of one logic function, agent or workflow: pass exactly one id */
   triggers: Array<Trigger>;
+  /** The triggers an event starts, among those whose target the caller may read */
+  triggersOfEvent: Array<Trigger>;
   twoFactorAuthenticationBackupCodeStatus: TwoFactorAuthenticationBackupCodeStatus;
   twoFactorAuthenticationRecoveryStatus: TwoFactorAuthenticationRecoveryStatus;
   unsubscribeTopics: Array<UnsubscribeTopic>;
@@ -7670,6 +7672,11 @@ export type QueryTriggersArgs = {
   agentId?: InputMaybe<Scalars['UUID']['input']>;
   logicFunctionId?: InputMaybe<Scalars['UUID']['input']>;
   workflowId?: InputMaybe<Scalars['UUID']['input']>;
+};
+
+
+export type QueryTriggersOfEventArgs = {
+  eventUniversalIdentifier: Scalars['UUID']['input'];
 };
 
 
@@ -8573,6 +8580,7 @@ export type Trigger = {
   isActive: Scalars['Boolean']['output'];
   logicFunctionId?: Maybe<Scalars['UUID']['output']>;
   settings: TriggerSettings;
+  targetName?: Maybe<Scalars['String']['output']>;
   /** How the target runs: instructions and conversation for an agent, null otherwise */
   targetSettings?: Maybe<Scalars['JSON']['output']>;
   type: TriggerType;

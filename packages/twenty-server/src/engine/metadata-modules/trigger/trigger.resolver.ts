@@ -4,9 +4,10 @@ import {
   UseInterceptors,
   UsePipes,
 } from '@nestjs/common';
-import { Args, Mutation, Query } from '@nestjs/graphql';
+import { Args, Mutation, Parent, Query, ResolveField } from '@nestjs/graphql';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
+import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
@@ -19,6 +20,7 @@ import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { ApplicationTargetGuard } from 'src/engine/guards/application-target.guard';
+import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 import { ConnectedAccountGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/connected-account/interceptors/connected-account-graphql-api-exception.interceptor';
 import { TRIGGER_ACCESS_POLICY } from 'src/engine/metadata-modules/trigger/constants/trigger-access-policy.constant';
 import { TRIGGER_CREATE_DELETE_ACCESS_POLICY } from 'src/engine/metadata-modules/trigger/constants/trigger-create-delete-access-policy.constant';
@@ -62,6 +64,37 @@ export class TriggerResolver {
     return this.triggerService.findTriggersOfTarget({
       targetIds,
       caller: { workspaceId, authContext, callingApplication },
+    });
+  }
+
+  @Query(() => [TriggerDTO], {
+    description:
+      'The triggers an event starts, among those whose target the caller may read',
+  })
+  @UseGuards(AccessPolicyGuard(TRIGGER_ACCESS_POLICY))
+  async triggersOfEvent(
+    @Args('eventUniversalIdentifier', { type: () => UUIDScalarType })
+    eventUniversalIdentifier: string,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
+    @AuthApplication({ allowUndefined: true })
+    callingApplication: FlatApplication | undefined,
+  ): Promise<TriggerDTO[]> {
+    return this.triggerService.findReadableTriggersOfEvent({
+      eventUniversalIdentifier,
+      caller: { workspaceId, authContext, callingApplication },
+    });
+  }
+
+  @ResolveField(() => String, { nullable: true })
+  @UseGuards(NoPermissionGuard)
+  async targetName(
+    @Parent() trigger: TriggerDTO,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+  ): Promise<string | null> {
+    return this.triggerService.findTargetName({
+      targetIds: trigger,
+      workspaceId,
     });
   }
 
