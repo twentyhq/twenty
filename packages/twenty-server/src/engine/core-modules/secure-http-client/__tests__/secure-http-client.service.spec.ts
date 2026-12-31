@@ -1,7 +1,8 @@
 import * as http from 'http';
-import { type AddressInfo } from 'net';
 
 import { Test } from '@nestjs/testing';
+
+import { isDefined } from 'twenty-shared/utils';
 
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { SecureHttpClientService } from 'src/engine/core-modules/secure-http-client/secure-http-client.service';
@@ -88,7 +89,14 @@ describe('SecureHttpClientService', () => {
       await new Promise<void>((resolve) =>
         server.listen(0, '127.0.0.1', resolve),
       );
-      serverUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
+
+      const address = server.address();
+
+      if (!isDefined(address) || typeof address === 'string') {
+        throw new Error('Test server has no port');
+      }
+
+      serverUrl = `http://127.0.0.1:${address.port}/`;
     });
 
     afterAll(async () => {
