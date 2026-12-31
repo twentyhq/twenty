@@ -174,6 +174,10 @@ export const SETTINGS_ROLE_ITEM_TYPES: SettingsRoleItemType[] = [
         ...SETTINGS_ROLE_ITEM_ACTIONS.create,
       },
       {
+        itemPermissionFlag: ItemPermissionFlag.PAGE_CREATE_PRIVATE,
+        ...SETTINGS_ROLE_ITEM_ACTIONS.createPrivate,
+      },
+      {
         itemPermissionFlag: ItemPermissionFlag.PAGE_DELETE,
         ...SETTINGS_ROLE_ITEM_ACTIONS.delete,
       },
