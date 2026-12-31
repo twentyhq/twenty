@@ -51,19 +51,15 @@ const SERVER_BINDING_REJECTION_CODES: EnterpriseExceptionCode[] = [
 export class EnterpriseResolver {
   constructor(private readonly enterprisePlanService: EnterprisePlanService) {}
 
-  private throwIfServerBindingRejected(): void {
-    const rejectionCode =
-      this.enterprisePlanService.getLastRefreshRejectionCode();
+  private throwIfServerBindingRejected(rejectionCode: string | null): void {
+    const serverBindingRejectionCode = SERVER_BINDING_REJECTION_CODES.find(
+      (code) => code === rejectionCode,
+    );
 
-    if (
-      isDefined(rejectionCode) &&
-      SERVER_BINDING_REJECTION_CODES.includes(
-        rejectionCode as EnterpriseExceptionCode,
-      )
-    ) {
+    if (isDefined(serverBindingRejectionCode)) {
       throw new EnterpriseException(
-        `Enterprise key rejected: ${rejectionCode}`,
-        rejectionCode as EnterpriseExceptionCode,
+        `Enterprise key rejected: ${serverBindingRejectionCode}`,
+        serverBindingRejectionCode,
       );
     }
   }
@@ -92,11 +88,12 @@ export class EnterpriseResolver {
 
   @Mutation(() => Boolean)
   async refreshEnterpriseValidityToken(): Promise<boolean> {
-    const refreshed = await this.enterprisePlanService.refreshValidityToken();
+    const { isRefreshed, rejectionCode } =
+      await this.enterprisePlanService.refreshValidityToken();
 
-    this.throwIfServerBindingRejected();
+    this.throwIfServerBindingRejected(rejectionCode);
 
-    return refreshed;
+    return isRefreshed;
   }
 
   @Mutation(() => EnterpriseLicenseInfoDTO)
@@ -128,9 +125,10 @@ export class EnterpriseResolver {
 
       await this.enterprisePlanService.setEnterpriseKey(enterpriseKey);
 
-      await this.enterprisePlanService.refreshValidityToken();
+      const { rejectionCode } =
+        await this.enterprisePlanService.refreshValidityToken();
 
-      this.throwIfServerBindingRejected();
+      this.throwIfServerBindingRejected(rejectionCode);
 
       const seatCount = await this.enterprisePlanService.getBillableSeatCount();
 

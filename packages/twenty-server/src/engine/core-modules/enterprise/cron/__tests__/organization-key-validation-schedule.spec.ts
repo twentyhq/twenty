@@ -40,7 +40,10 @@ describe('organization key validation schedule', () => {
     enterprisePlanService.getOrCreateServerId.mockResolvedValue(
       'server-example',
     );
-    enterprisePlanService.refreshValidityToken.mockResolvedValue(true);
+    enterprisePlanService.refreshValidityToken.mockResolvedValue({
+      isRefreshed: true,
+      rejectionCode: null,
+    });
     enterprisePlanService.getBillableSeatCount.mockResolvedValue(2);
     enterprisePlanService.reportSeats.mockResolvedValue(true);
 
