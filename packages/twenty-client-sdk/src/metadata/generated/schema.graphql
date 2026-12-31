@@ -5780,6 +5780,7 @@ input ShareableMetadataInput {
 
 enum ShareableMetadataName {
   AGENT
+  PAGE_LAYOUT
   VIEW
   WORKFLOW
 }

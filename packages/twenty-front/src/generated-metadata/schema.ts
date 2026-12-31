@@ -8373,6 +8373,7 @@ export type ShareableMetadataInput = {
 
 export enum ShareableMetadataName {
   AGENT = 'AGENT',
+  PAGE_LAYOUT = 'PAGE_LAYOUT',
   VIEW = 'VIEW',
   WORKFLOW = 'WORKFLOW'
 }
