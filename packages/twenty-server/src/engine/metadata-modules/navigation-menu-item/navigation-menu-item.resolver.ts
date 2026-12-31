@@ -128,10 +128,13 @@ export class NavigationMenuItemResolver {
   async navigationMenuItem(
     @Args('id', { type: () => UUIDScalarType }) id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthUserWorkspaceId({ allowUndefined: true })
+    userWorkspaceId: string | undefined,
   ): Promise<NavigationMenuItemDTO | null> {
     return await this.navigationMenuItemService.findById({
       id,
       workspaceId: workspace.id,
+      userWorkspaceId,
     });
   }
 
