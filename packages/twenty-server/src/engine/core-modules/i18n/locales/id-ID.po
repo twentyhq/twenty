@@ -3713,6 +3713,12 @@ msgctxt "fieldMetadata.label"
 msgid "Cc"
 msgstr "Tembusan"
 
+#. js-lingui-id: t+u9vD
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Change avatar"
+msgstr ""
+
 #. js-lingui-id: abq5Mk
 #: src/engine/core-modules/workspace/workspace.exception.ts
 msgid "Changing log retention requires an Organization subscription."
