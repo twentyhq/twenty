@@ -2,10 +2,14 @@ import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { createStore, Provider as JotaiProvider } from 'jotai';
 import { MemoryRouter } from 'react-router-dom';
 
+import { SIDE_PANEL_FOCUS_ID } from '@/side-panel/constants/SidePanelFocusId';
 import { TriggerTypeList } from '@/triggers/components/TriggerTypeList';
 import { type TriggerTargetId } from '@/triggers/types/TriggerTargetId';
+import { focusStackState } from '@/ui/utilities/focus/states/focusStackState';
+import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
 import { TriggerType } from '~/generated-metadata/graphql';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
@@ -69,14 +73,33 @@ jest.mock('@/triggers/components/AppEventIcon', () => ({
   AppEventIcon: () => null,
 }));
 
-const renderList = (targetId: TriggerTargetId) =>
+const renderList = (targetId: TriggerTargetId) => {
+  const store = createStore();
+
+  store.set(focusStackState.atom, [
+    {
+      focusId: SIDE_PANEL_FOCUS_ID,
+      componentInstance: {
+        componentType: FocusComponentType.SIDE_PANEL,
+        componentInstanceId: SIDE_PANEL_FOCUS_ID,
+      },
+      globalHotkeysConfig: {
+        enableGlobalHotkeysWithModifiers: true,
+        enableGlobalHotkeysConflictingWithKeyboard: true,
+      },
+    },
+  ]);
+
   render(
-    <I18nProvider i18n={i18n}>
-      <MemoryRouter>
-        <TriggerTypeList targetId={targetId} />
-      </MemoryRouter>
-    </I18nProvider>,
+    <JotaiProvider store={store}>
+      <I18nProvider i18n={i18n}>
+        <MemoryRouter>
+          <TriggerTypeList targetId={targetId} />
+        </MemoryRouter>
+      </I18nProvider>
+    </JotaiProvider>,
   );
+};
 
 describe('TriggerTypeList', () => {
   beforeEach(() => {
@@ -138,6 +161,7 @@ describe('TriggerTypeList', () => {
       },
     });
   });
+
   it('keeps system events collapsed until they are expanded', async () => {
     renderList({ agentId: 'agent-1' });
 
@@ -150,9 +174,47 @@ describe('TriggerTypeList', () => {
     );
     await userEvent.click(screen.getByRole('button', dataExport));
 
+    expect(mockCreateTrigger).toHaveBeenCalledTimes(1);
     expect(mockCreateTrigger).toHaveBeenCalledWith(
       expect.objectContaining({
         type: TriggerType.APP_EVENT,
+        settings: expect.objectContaining({
+          eventUniversalIdentifier: 'twenty-event',
+        }),
+      }),
+    );
+  });
+
+  it('opens system events and picks one with the keyboard', async () => {
+    renderList({ agentId: 'agent-1' });
+
+    const optionsBeforeSystemEvents = [
+      'Record is created',
+      'Record is updated',
+      'Record is deleted',
+      'Record is created or updated',
+      'Record is permanently deleted',
+      'Record is restored',
+      'On a schedule',
+      'Order shipped',
+    ];
+
+    await userEvent.keyboard(
+      '{ArrowDown}'.repeat(optionsBeforeSystemEvents.length),
+    );
+    await userEvent.keyboard('{Enter}');
+
+    expect(
+      screen.getByRole('button', { name: 'Collapse System events' }),
+    ).toBeInTheDocument();
+    expect(mockCreateTrigger).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{ArrowDown}');
+    await userEvent.keyboard('{Enter}');
+
+    expect(mockCreateTrigger).toHaveBeenCalledTimes(1);
+    expect(mockCreateTrigger).toHaveBeenCalledWith(
+      expect.objectContaining({
         settings: expect.objectContaining({
           eventUniversalIdentifier: 'twenty-event',
         }),

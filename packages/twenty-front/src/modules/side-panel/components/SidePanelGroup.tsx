@@ -7,7 +7,7 @@ import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { SidePanelGroupCollapsibleHeading } from '@/side-panel/components/SidePanelGroupCollapsibleHeading';
 import { SidePanelGroupHeading } from '@/side-panel/components/SidePanelGroupHeading';
-import { type CommandMenuItemSectionContext } from '@/command-menu-item/types/CommandMenuItemSectionContext';
+import { type SidePanelGroupContext } from '@/side-panel/types/SidePanelGroupContext';
 import { useLingui } from '@lingui/react/macro';
 
 const StyledSection = styled.div`
@@ -59,7 +59,7 @@ type SidePanelGroupCollapsible = {
 type SidePanelGroupProps = {
   heading: string;
   Icon?: IconComponent;
-  context?: CommandMenuItemSectionContext;
+  context?: SidePanelGroupContext;
   collapsible?: SidePanelGroupCollapsible;
   children: ReactNode;
 };
