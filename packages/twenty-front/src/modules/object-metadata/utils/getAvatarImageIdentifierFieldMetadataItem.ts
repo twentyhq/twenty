@@ -12,7 +12,8 @@ export const getAvatarImageIdentifierFieldMetadataItem = (
   const imageIdentifierFieldMetadataItem =
     getImageIdentifierFieldMetadataItem(objectMetadataItem);
 
-  return imageIdentifierFieldMetadataItem?.type === FieldMetadataType.AVATAR
+  return imageIdentifierFieldMetadataItem?.type === FieldMetadataType.AVATAR ||
+    imageIdentifierFieldMetadataItem?.type === FieldMetadataType.ICON
     ? imageIdentifierFieldMetadataItem
     : undefined;
 };

@@ -2,7 +2,9 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, waitFor, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
+import { FieldDisplay } from '@/object-record/record-field/ui/components/FieldDisplay';
 import { AvatarFieldDisplay } from '@/object-record/record-field/ui/meta-types/display/components/AvatarFieldDisplay';
+import { FieldMetadataType } from '~/generated-metadata/graphql';
 import { getAvatarFieldDecorator } from '~/testing/decorators/getAvatarFieldDecorator';
 import { IconsProviderDecorator } from '~/testing/decorators/IconsProviderDecorator';
 
@@ -77,6 +79,21 @@ export const Image: Story = {
         IMAGE_URL,
       );
     });
+  },
+};
+
+export const IconFieldType: Story = {
+  render: () => <FieldDisplay />,
+  decorators: [
+    getAvatarFieldDecorator(
+      { emoji: '🌱', backgroundColor: 'green' },
+      FieldMetadataType.ICON,
+    ),
+    IconsProviderDecorator,
+    ComponentDecorator,
+  ],
+  play: async ({ canvasElement }) => {
+    expect(await within(canvasElement).findByText('🌱')).toBeVisible();
   },
 };
 

@@ -11,9 +11,10 @@ import {
   FieldInputEventContext,
   type FieldInputEvent,
 } from '@/object-record/record-field/ui/contexts/FieldInputEventContext';
-import { AvatarFieldDisplay } from '@/object-record/record-field/ui/meta-types/display/components/AvatarFieldDisplay';
-import { AvatarFieldInput } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInput';
+import { FieldDisplay } from '@/object-record/record-field/ui/components/FieldDisplay';
+import { FieldInput } from '@/object-record/record-field/ui/components/FieldInput';
 import { recordStoreFamilySelector } from '@/object-record/record-store/states/selectors/recordStoreFamilySelector';
+import { FieldMetadataType } from '~/generated-metadata/graphql';
 import { FieldInputAnchorDecorator } from '~/testing/decorators/FieldInputAnchorDecorator';
 import { getAvatarFieldDecorator } from '~/testing/decorators/getAvatarFieldDecorator';
 import { IconsProviderDecorator } from '~/testing/decorators/IconsProviderDecorator';
@@ -55,9 +56,9 @@ const AvatarFieldInputExample = ({
         },
       }}
     >
-      {isOpen && <AvatarFieldInput />}
+      {isOpen && <FieldInput />}
       <div data-testid="persisted-avatar">
-        <AvatarFieldDisplay />
+        <FieldDisplay />
       </div>
       <Button>Outside picker</Button>
     </FieldInputEventContext.Provider>
@@ -140,6 +141,43 @@ export const PickColorsThenIcon: Story = {
           iconColor: 'blue',
           emoji: null,
           backgroundColor: 'sky',
+          files: null,
+        },
+      });
+      expect(body.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(
+      within(canvasElement)
+        .getByTestId('persisted-avatar')
+        .querySelector('svg'),
+    ).toBeInTheDocument();
+  },
+};
+
+export const PickIconOnEmptyIconField: Story = {
+  decorators: [
+    getAvatarFieldDecorator(null, FieldMetadataType.ICON),
+    ...SHARED_DECORATORS,
+  ],
+  play: async ({ canvasElement, args }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const popup = await body.findByRole('dialog', { name: 'Avatar' });
+
+    await userEvent.type(
+      within(popup).getByRole('searchbox', { name: 'Search icon' }),
+      'rocket',
+    );
+    await userEvent.click(
+      await within(popup).findByRole('option', { name: 'Icon Rocket' }),
+    );
+
+    await waitFor(() => {
+      expect(args.onSubmit).toHaveBeenLastCalledWith({
+        newValue: {
+          iconName: 'IconRocket',
+          iconColor: null,
+          emoji: null,
+          backgroundColor: null,
           files: null,
         },
       });

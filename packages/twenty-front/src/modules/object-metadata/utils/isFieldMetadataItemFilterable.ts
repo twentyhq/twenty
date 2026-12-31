@@ -33,6 +33,7 @@ export const isFieldMetadataItemFilterable = (field: FieldMetadataItem) => {
     FieldMetadataType.FILES,
     FieldMetadataType.RAW_JSON,
     FieldMetadataType.AVATAR,
+    FieldMetadataType.ICON,
   ].includes(field.type);
 
   const isFieldFilterable =

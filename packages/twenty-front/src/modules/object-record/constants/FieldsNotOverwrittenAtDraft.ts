@@ -9,4 +9,5 @@ export const FIELD_NOT_OVERWRITTEN_AT_DRAFT = [
   FieldMetadataType.SELECT,
   FieldMetadataType.FILES,
   FieldMetadataType.AVATAR,
+  FieldMetadataType.ICON,
 ];
