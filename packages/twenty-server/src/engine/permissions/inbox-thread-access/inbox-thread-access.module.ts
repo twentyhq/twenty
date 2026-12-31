@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { CacheLockModule } from 'src/engine/core-modules/cache-lock/cache-lock.module';
+import { UpgradeStatusModule } from 'src/engine/core-modules/upgrade/upgrade-status.module';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { SyncInboxThreadRulesJob } from 'src/engine/permissions/internal/inbox-thread-access/jobs/sync-inbox-thread-rules.job';
 import { InboxThreadRuleSyncListener } from 'src/engine/permissions/internal/inbox-thread-access/listeners/inbox-thread-rule-sync.listener';
@@ -17,6 +18,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     WorkspaceCacheModule,
     CacheLockModule,
     PrincipalBaseAccessRoleModule,
+    UpgradeStatusModule,
     WorkspaceMigrationModule,
   ],
   providers: [

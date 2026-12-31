@@ -33,11 +33,13 @@ export const buildInboxThreadPrincipalObjectRecordsPermissions = ({
   inboxChannelIdsByUserWorkspaceId,
   inboxChannelIdsByApplicationId,
   allInboxChannelIds,
+  isParticipantRuleKept = false,
 }: {
   principal: BaseAccessRolePrincipal;
   inboxChannelIdsByUserWorkspaceId: Map<string, string[]>;
   inboxChannelIdsByApplicationId: Map<string, string[]>;
   allInboxChannelIds: string[];
+  isParticipantRuleKept?: boolean;
 }): ObjectRecordsPermissionsManifest[] => {
   const accessibleChannelIds = findAccessibleChannelIds({
     principal,
@@ -56,5 +58,6 @@ export const buildInboxThreadPrincipalObjectRecordsPermissions = ({
     }),
     accessibleChannelIds,
     isHeldByWorkspaceMember: principal.type === 'userWorkspace',
+    isParticipantRuleKept,
   });
 };

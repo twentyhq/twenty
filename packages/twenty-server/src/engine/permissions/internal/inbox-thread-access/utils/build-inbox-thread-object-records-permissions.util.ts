@@ -7,7 +7,9 @@ import {
   RowLevelPermissionPredicateGroupLogicalOperator,
   RowLevelPermissionPredicateOperand,
 } from 'twenty-shared/types';
-import { v5 } from 'uuid';
+
+import { INBOX_THREAD_PARTICIPANT_RULE_SEED } from 'src/engine/permissions/internal/inbox-thread-access/constants/inbox-thread-participant-rule-seed.constant';
+import { buildInboxThreadRuleUniversalIdentifier } from 'src/engine/permissions/internal/inbox-thread-access/utils/build-inbox-thread-rule-universal-identifier.util';
 
 const { inboxThread, inboxThreadParticipant, workspaceMember } =
   STANDARD_OBJECTS;
@@ -22,6 +24,7 @@ const buildRule = ({
   roleUniversalIdentifier: string;
   seed: string;
   predicate: {
+    operand?: RowLevelPermissionPredicateOperand;
     fieldUniversalIdentifier: string;
     relationFieldUniversalIdentifier?: string;
     workspaceMemberFieldUniversalIdentifier?: string;
@@ -30,8 +33,12 @@ const buildRule = ({
   canSoftDeleteRecords: boolean;
   canUpdateRecords?: boolean;
 }): RowLevelRecordsPermissionsManifest => {
-  const buildUniversalIdentifier = (kind: string) =>
-    v5(`agentChatThread:${seed}:${kind}`, roleUniversalIdentifier);
+  const buildUniversalIdentifier = (kind: 'rule' | 'group' | 'predicate') =>
+    buildInboxThreadRuleUniversalIdentifier({
+      roleUniversalIdentifier,
+      seed,
+      kind,
+    });
 
   return {
     universalIdentifier: buildUniversalIdentifier('rule'),
@@ -55,9 +62,13 @@ const buildRule = ({
   };
 };
 
-const buildWorkspaceMemberThreadRules = (
-  roleUniversalIdentifier: string,
-): RowLevelRecordsPermissionsManifest[] => [
+const buildWorkspaceMemberThreadRules = ({
+  roleUniversalIdentifier,
+  isParticipantRuleKept,
+}: {
+  roleUniversalIdentifier: string;
+  isParticipantRuleKept: boolean;
+}): RowLevelRecordsPermissionsManifest[] => [
   buildRule({
     roleUniversalIdentifier,
     seed: 'owner',
@@ -89,33 +100,54 @@ const buildWorkspaceMemberThreadRules = (
   ),
   buildRule({
     roleUniversalIdentifier,
-    seed: 'participant',
+    seed: 'member',
     predicate: {
-      relationFieldUniversalIdentifier:
-        inboxThread.fields.participants.universalIdentifier,
+      operand: RowLevelPermissionPredicateOperand.CONTAINS,
       fieldUniversalIdentifier:
-        inboxThreadParticipant.fields.workspaceMember.universalIdentifier,
+        inboxThread.fields.writerWorkspaceMemberIds.universalIdentifier,
       workspaceMemberFieldUniversalIdentifier:
         workspaceMember.fields.id.universalIdentifier,
     },
     canSoftDeleteRecords: false,
   }),
+  ...(isParticipantRuleKept
+    ? [
+        buildRule({
+          roleUniversalIdentifier,
+          seed: INBOX_THREAD_PARTICIPANT_RULE_SEED,
+          predicate: {
+            relationFieldUniversalIdentifier:
+              inboxThread.fields.participants.universalIdentifier,
+            fieldUniversalIdentifier:
+              inboxThreadParticipant.fields.workspaceMember.universalIdentifier,
+            workspaceMemberFieldUniversalIdentifier:
+              workspaceMember.fields.id.universalIdentifier,
+          },
+          canSoftDeleteRecords: false,
+        }),
+      ]
+    : []),
 ];
 
 export const buildInboxThreadObjectRecordsPermissions = ({
   roleUniversalIdentifier,
   accessibleChannelIds,
   isHeldByWorkspaceMember,
+  isParticipantRuleKept,
 }: {
   roleUniversalIdentifier: string;
   accessibleChannelIds: string[];
   isHeldByWorkspaceMember: boolean;
+  isParticipantRuleKept: boolean;
 }): ObjectRecordsPermissionsManifest[] => [
   {
     objectUniversalIdentifier: inboxThread.universalIdentifier,
     rowLevelRecordsPermissions: [
       ...(isHeldByWorkspaceMember
-        ? buildWorkspaceMemberThreadRules(roleUniversalIdentifier)
+        ? buildWorkspaceMemberThreadRules({
+            roleUniversalIdentifier,
+            isParticipantRuleKept,
+          })
         : []),
       ...(accessibleChannelIds.length > 0
         ? [

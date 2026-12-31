@@ -15,6 +15,7 @@ import { type InboxThreadParticipantRow } from 'src/engine/metadata-modules/ai/a
 import { buildNextInboxLastMentionedAt } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-next-inbox-last-mentioned-at.util';
 import { buildNextInboxThreadParticipantUpdatedAt } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-next-inbox-thread-participant-updated-at.util';
 import { throwInboxThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-inbox-thread-not-found.util';
+import { getWorkspaceAgentHistoryTable } from 'src/engine/metadata-modules/ai/ai-history/utils/get-workspace-agent-history-table.util';
 import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
@@ -57,13 +58,19 @@ export class InboxParticipantWriterService {
     await this.sharingService.getParticipantObjectMetadataId(workspaceId);
 
     await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
-      (scope) =>
-        this.upsertParticipantInboxState({
+      async (scope) => {
+        await this.addThreadMembers({
+          scope,
+          threadId,
+          memberIds: participantWorkspaceMemberIds,
+        });
+        await this.upsertParticipantInboxState({
           scope,
           threads: [{ id: threadId }],
           memberIds: participantWorkspaceMemberIds,
           shouldMarkAsMentioned: reason === InboxDeliveryReason.MENTION,
-        }),
+        });
+      },
       buildSystemAuthContext(workspaceId),
       { lite: true },
     );
@@ -110,6 +117,51 @@ export class InboxParticipantWriterService {
     ) {
       throwInboxThreadNotFound();
     }
+  }
+
+  // Members are what the chat access rules read. A single update keeps
+  // concurrent additions, and does not block a first open of the chat
+  private async addThreadMembers({
+    scope,
+    threadId,
+    memberIds,
+  }: {
+    scope: WorkspaceTransactionScope;
+    threadId: string;
+    memberIds: string[];
+  }): Promise<void> {
+    const { workspaceId } = scope;
+    const threadTable =
+      getWorkspaceAgentHistoryTable(workspaceId)('inboxThread');
+    const updatedThreads = await scope.executeRawQuery(
+      `WITH updated AS (
+         UPDATE ${threadTable} thread
+         SET "writerWorkspaceMemberIds" = COALESCE(thread."writerWorkspaceMemberIds", '{}') || ARRAY(
+           SELECT member.id FROM unnest($2::text[]) AS member(id)
+           WHERE member.id IS DISTINCT FROM thread."workspaceMemberId"::text
+             AND NOT member.id = ANY(COALESCE(thread."writerWorkspaceMemberIds", '{}'))
+         )
+         WHERE thread.id = $1 AND EXISTS (
+           SELECT 1 FROM unnest($2::text[]) AS member(id)
+           WHERE member.id IS DISTINCT FROM thread."workspaceMemberId"::text
+             AND NOT member.id = ANY(COALESCE(thread."writerWorkspaceMemberIds", '{}'))
+         )
+         RETURNING thread.id
+       )
+       SELECT id FROM updated`,
+      [threadId, memberIds],
+    );
+
+    if (!isNonEmptyArray(updatedThreads)) {
+      return;
+    }
+
+    await this.threadAccessService.recomputeThreadsAccess({
+      workspaceId,
+      threadIds: [threadId],
+      participantIds: [],
+      transactionScope: scope,
+    });
   }
 
   private async upsertParticipantInboxState({

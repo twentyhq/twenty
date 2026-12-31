@@ -51,6 +51,7 @@ import { WorkspaceMigrationRunnerModule } from 'src/engine/workspace-manager/wor
     RecordAccessGroupPlanService,
     RecordAccessGroupInMemoryPlanExecutorService,
     AccessGroupSyncSchedulerService,
+    AccessGroupSyncService,
   ],
 })
 export class AccessGroupComputationModule {}

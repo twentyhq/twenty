@@ -5,6 +5,7 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 export type AccessGroupValueLookupKey = {
   memberFieldKey: string | null;
   columnName: string;
+  isArrayColumn: boolean;
   relationHop: {
     targetFlatObjectMetadata: FlatObjectMetadata;
     sourceColumnName: string;

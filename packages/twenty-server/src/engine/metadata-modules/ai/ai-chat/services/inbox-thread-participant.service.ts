@@ -380,7 +380,7 @@ export class InboxThreadParticipantService {
   }: InboxThreadAccessArgs & {
     text: string | null;
   }): Promise<InboxThreadActivity> {
-    const { rows, before, after } = await this.threadRepository.query(
+    const { activity, before, after } = await this.threadRepository.query(
       workspaceId,
       async ({ manager, table }) => {
         const before = await this.findOne({
@@ -396,7 +396,10 @@ export class InboxThreadParticipantService {
           senderWorkspaceMemberId: workspaceMemberId,
         });
 
-        const rows = await manager.query<InboxThreadActivity[]>(
+        // The outer SELECT still reads the thread as it was before the update
+        const rows = await manager.query<
+          (InboxThreadActivity & { wasMember: boolean })[]
+        >(
           `WITH thread AS (
              UPDATE ${table('inboxThread')}
              SET "updatedAt" = now(),
@@ -420,7 +423,11 @@ export class InboxThreadParticipantService {
                "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
              RETURNING id, "workspaceMemberId"
            )
-           SELECT ${INBOX_THREAD_ACTIVITY_COLUMNS} FROM thread`,
+           SELECT ${INBOX_THREAD_ACTIVITY_COLUMNS}, (
+             SELECT $2::uuid::text = ANY(COALESCE(previous."writerWorkspaceMemberIds", '{}'))
+             FROM ${table('inboxThread')} AS previous WHERE previous.id = $1
+           ) AS "wasMember"
+           FROM thread`,
           [
             threadId,
             workspaceMemberId,
@@ -428,6 +435,12 @@ export class InboxThreadParticipantService {
             activityValues.lastActivityAt,
           ],
         );
+
+        if (rows.length !== 1) {
+          return throwInboxThreadNotFound();
+        }
+
+        const [{ wasMember, ...activity }] = rows;
 
         const after = await this.findOne({
           manager,
@@ -437,11 +450,13 @@ export class InboxThreadParticipantService {
           threadId,
         });
 
-        if (!isDefined(before) && isDefined(after)) {
+        const isParticipantCreated = !isDefined(before) && isDefined(after);
+
+        if (isParticipantCreated || !wasMember) {
           await this.threadAccessService.recomputeThreadsAccess({
             workspaceId,
             threadIds: [threadId],
-            participantIds: [after.id],
+            participantIds: isParticipantCreated ? [after.id] : [],
             transactionScope: {
               workspaceId,
               executeRawQuery: (sql, parameters = []) =>
@@ -450,13 +465,9 @@ export class InboxThreadParticipantService {
           });
         }
 
-        return { rows, before, after };
+        return { activity, before, after };
       },
     );
-
-    if (rows.length !== 1) {
-      return throwInboxThreadNotFound();
-    }
 
     if (isDefined(after)) {
       await this.participantEventService.emitParticipantWritten({
@@ -466,7 +477,7 @@ export class InboxThreadParticipantService {
       });
     }
 
-    return rows[0];
+    return activity;
   }
 
   async countMembers({

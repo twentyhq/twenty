@@ -3,6 +3,7 @@
 import {
   FieldMetadataType,
   type RowLevelPermissionPredicate,
+  RowLevelPermissionPredicateOperand,
 } from 'twenty-shared/types';
 import {
   isDefined,
@@ -24,6 +25,20 @@ const SINGLE_VALUE_FIELD_TYPES: FieldMetadataType[] = [
   FieldMetadataType.SELECT,
   FieldMetadataType.RELATION,
 ];
+
+// The filter matches substrings, which equals membership only in the bare ids the platform writes
+const isMemberIdListPredicate = ({
+  predicate,
+  fieldMetadata,
+}: {
+  predicate: RowLevelPermissionPredicate;
+  fieldMetadata: OrmFlatFieldMetadata;
+}): boolean =>
+  fieldMetadata.type === FieldMetadataType.ARRAY &&
+  fieldMetadata.isSystem &&
+  predicate.operand === RowLevelPermissionPredicateOperand.CONTAINS &&
+  isDefined(predicate.workspaceMemberFieldMetadataId) &&
+  !isDefined(predicate.relationFieldMetadataId);
 
 const findSingleValueColumnName = ({
   fieldMetadata,
@@ -91,16 +106,23 @@ export const resolveAccessGroupValueLookupKey = ({
     flatEntityId: predicate.fieldMetadataId,
     flatEntityMaps: metadataMaps.flatFieldMetadataMaps,
   });
-  const columnName = findSingleValueColumnName({
-    fieldMetadata,
-    flatFieldMetadataMaps: metadataMaps.flatFieldMetadataMaps,
-  });
+  const isArrayColumn =
+    isDefined(fieldMetadata) &&
+    isMemberIdListPredicate({ predicate, fieldMetadata });
+  const columnName = isArrayColumn
+    ? fieldMetadata.name
+    : findSingleValueColumnName({
+        fieldMetadata,
+        flatFieldMetadataMaps: metadataMaps.flatFieldMetadataMaps,
+      });
   const isMemberBound = isDefined(predicate.workspaceMemberFieldMetadataId);
 
   if (
     !isDefined(fieldMetadata) ||
     !isDefined(columnName) ||
     isDefined(predicate.subFieldName) ||
+    (!isArrayColumn &&
+      predicate.operand !== RowLevelPermissionPredicateOperand.IS) ||
     (isMemberBound &&
       !isMemberValueComparableToField({
         predicate,
@@ -114,7 +136,7 @@ export const resolveAccessGroupValueLookupKey = ({
   const memberFieldKey = isMemberBound ? buildMemberFieldKey(predicate) : null;
 
   if (!isDefined(predicate.relationFieldMetadataId)) {
-    return { memberFieldKey, columnName, relationHop: null };
+    return { memberFieldKey, columnName, isArrayColumn, relationHop: null };
   }
 
   const relationFieldMetadata = findFlatEntityByIdInFlatEntityMaps({
@@ -138,6 +160,7 @@ export const resolveAccessGroupValueLookupKey = ({
   return {
     memberFieldKey,
     columnName,
+    isArrayColumn,
     relationHop: {
       targetFlatObjectMetadata,
       ...findRelationJoinColumnsOrThrow({

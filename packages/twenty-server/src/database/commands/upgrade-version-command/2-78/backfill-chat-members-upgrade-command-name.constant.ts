@@ -1,0 +1,2 @@
+export const BACKFILL_CHAT_MEMBERS_UPGRADE_COMMAND_NAME =
+  '2.78.0_BackfillChatMembersCommand_1798705713214';

@@ -83,6 +83,20 @@ export const buildAccessGroupValueLookupIdsExpression = ({
 
   const keyValueExpressions: KeyValueExpression[] = lookup.keys.map(
     (key, keyIndex) => {
+      const hopAlias = escapeIdentifier(
+        `access_group_value_lookup_${lookupIndex}_${keyIndex}`,
+      );
+
+      if (key.isArrayColumn) {
+        return {
+          valueExpression: `${hopAlias}."value"`,
+          fromExpressions: [
+            `unnest(${quotedTableAlias}.${escapeIdentifier(key.columnName)}) AS ${hopAlias}("value")`,
+          ],
+          joinConditions: [],
+        };
+      }
+
       if (!isDefined(key.relationHop)) {
         return {
           valueExpression: `${quotedTableAlias}.${escapeIdentifier(key.columnName)}`,
@@ -90,10 +104,6 @@ export const buildAccessGroupValueLookupIdsExpression = ({
           joinConditions: [],
         };
       }
-
-      const hopAlias = escapeIdentifier(
-        `access_group_value_lookup_${lookupIndex}_${keyIndex}`,
-      );
 
       return {
         valueExpression: `${hopAlias}.${escapeIdentifier(key.columnName)}`,

@@ -2,7 +2,6 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { isNonEmptyArray } from 'twenty-shared/utils';
-import { Equal, IsNull, Or } from 'typeorm';
 
 import { InboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-delivery-reason.enum';
 import { InboxParticipantWriterService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-participant-writer.service';
@@ -11,17 +10,12 @@ import { InboxThreadRecordEventService } from 'src/engine/metadata-modules/ai/ai
 import { type InboxDeliveryResult } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-delivery-result.type';
 import { type InboxThreadAccessArgs } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-thread-access-args.type';
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
-import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
-import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
-import { InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 
 @Injectable()
 export class InboxDeliveryService {
   private readonly logger = new Logger(InboxDeliveryService.name);
 
   constructor(
-    @InjectAgentHistoryRepository('inboxThread')
-    private readonly threadRepository: AgentHistoryRepository<InboxThreadWorkspaceEntity>,
     private readonly sharingService: InboxSharingService,
     private readonly inboxParticipantWriterService: InboxParticipantWriterService,
     private readonly threadRecordEventService: InboxThreadRecordEventService,
@@ -138,66 +132,11 @@ export class InboxDeliveryService {
       reason,
     });
 
-    await this.appendDeliveredWriterWorkspaceMemberIds({
-      workspaceId: access.workspaceId,
-      threadId: access.threadId,
-      workspaceMemberIds: deliveredWorkspaceMemberIds,
-    });
-
     await this.threadRecordEventService.emitThreadUpdated({
       workspaceId: access.workspaceId,
       threadBefore: thread,
     });
 
     return deliveredWorkspaceMemberIds;
-  }
-
-  private async appendDeliveredWriterWorkspaceMemberIds({
-    workspaceId,
-    threadId,
-    workspaceMemberIds,
-  }: {
-    workspaceId: string;
-    threadId: string;
-    workspaceMemberIds: string[];
-  }): Promise<void> {
-    while (true) {
-      const thread = await this.threadRepository.findOneOrFail(workspaceId, {
-        where: { id: threadId },
-        select: ['id', 'workspaceMemberId', 'writerWorkspaceMemberIds'],
-      });
-      const existingWriterWorkspaceMemberIdSet = new Set(
-        thread.writerWorkspaceMemberIds ?? [],
-      );
-      const newWriterWorkspaceMemberIds = [
-        ...new Set(workspaceMemberIds),
-      ].filter(
-        (workspaceMemberId) =>
-          workspaceMemberId !== thread.workspaceMemberId &&
-          !existingWriterWorkspaceMemberIdSet.has(workspaceMemberId),
-      );
-      const result = await this.threadRepository.update(
-        workspaceId,
-        {
-          id: threadId,
-          workspaceMemberId: thread.workspaceMemberId ?? IsNull(),
-          writerWorkspaceMemberIds: isNonEmptyArray(
-            thread.writerWorkspaceMemberIds,
-          )
-            ? Equal(thread.writerWorkspaceMemberIds)
-            : Or(IsNull(), Equal([])),
-        },
-        {
-          writerWorkspaceMemberIds: [
-            ...(thread.writerWorkspaceMemberIds ?? []),
-            ...newWriterWorkspaceMemberIds,
-          ],
-        },
-      );
-
-      if (result.affected > 0) {
-        return;
-      }
-    }
   }
 }

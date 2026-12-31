@@ -1,9 +1,6 @@
 /* @license Enterprise */
 
-import {
-  type RowLevelPermissionPredicate,
-  RowLevelPermissionPredicateOperand,
-} from 'twenty-shared/types';
+import { type RowLevelPermissionPredicate } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
@@ -40,7 +37,6 @@ const findLookedUpMemberPredicates = ({
 
     if (
       !isDefined(predicate.workspaceMemberFieldMetadataId) ||
-      predicate.operand !== RowLevelPermissionPredicateOperand.IS ||
       !isMemberFieldReadOnce ||
       !isRlsPredicateAtRootConjunction({ predicate, predicateGroups })
     ) {

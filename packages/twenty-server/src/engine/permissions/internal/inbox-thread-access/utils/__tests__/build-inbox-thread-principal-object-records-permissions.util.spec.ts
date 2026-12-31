@@ -18,6 +18,7 @@ const SECOND_DIRECT_MESSAGE_MEMBER =
   inboxThread.fields.directMessageSecondWorkspaceMemberId.universalIdentifier;
 const PARTICIPANT =
   inboxThreadParticipant.fields.workspaceMember.universalIdentifier;
+const MEMBERS = inboxThread.fields.writerWorkspaceMemberIds.universalIdentifier;
 const CHANNEL = inboxThread.fields.channelId.universalIdentifier;
 
 const findRules = (principal: BaseAccessRolePrincipal) =>
@@ -46,7 +47,7 @@ const MEMBER_THREAD_RULES: ExpectedRule[] = [
   [THREAD, OWNER, undefined],
   [THREAD, FIRST_DIRECT_MESSAGE_MEMBER, undefined],
   [THREAD, SECOND_DIRECT_MESSAGE_MEMBER, undefined],
-  [THREAD, PARTICIPANT, undefined],
+  [THREAD, MEMBERS, undefined],
 ];
 const OWN_PARTICIPANT_RULE: ExpectedRule = [
   inboxThreadParticipant.universalIdentifier,
