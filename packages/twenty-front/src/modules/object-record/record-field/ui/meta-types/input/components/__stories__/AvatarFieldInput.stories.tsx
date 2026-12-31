@@ -189,6 +189,7 @@ export const PickIconOnEmptyIconField: Story = {
       });
       expect(body.queryByRole('dialog')).not.toBeInTheDocument();
     });
+    expect(args.onSubmit).toHaveBeenCalledTimes(1);
     expect(
       within(canvasElement)
         .getByTestId('persisted-avatar')
