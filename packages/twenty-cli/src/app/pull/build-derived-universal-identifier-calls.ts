@@ -169,40 +169,42 @@ export const buildDerivedUniversalIdentifierCalls = ({
     viewUniversalIdentifier,
     fieldMetadataUniversalIdentifier,
   } of viewFields) {
-    if (systemViewUniversalIdentifiers.has(viewUniversalIdentifier)) {
-      const argument = {
-        fieldMetadataApplicationUniversalIdentifier:
-          applicationUniversalIdentifier,
-        viewUniversalIdentifier,
-        fieldMetadataUniversalIdentifier,
-      };
-
-      if (
-        helpers.getSystemViewFieldUniversalIdentifier?.(argument) ===
-        universalIdentifier
-      ) {
-        callByUniversalIdentifier.set(universalIdentifier, {
-          helperName: 'getSystemViewFieldUniversalIdentifier',
-          argument,
-        });
-      }
-
-      continue;
-    }
-
-    const argument = {
+    const isSystemView = systemViewUniversalIdentifiers.has(
+      viewUniversalIdentifier,
+    );
+    const systemViewFieldArgument = {
+      fieldMetadataApplicationUniversalIdentifier:
+        applicationUniversalIdentifier,
+      viewUniversalIdentifier,
+      fieldMetadataUniversalIdentifier,
+    };
+    const initialViewFieldArgument = {
       applicationUniversalIdentifier,
       viewUniversalIdentifier,
       fieldMetadataUniversalIdentifier,
     };
 
     if (
-      helpers.getInitialViewFieldUniversalIdentifier?.(argument) ===
-      universalIdentifier
+      isSystemView &&
+      helpers.getSystemViewFieldUniversalIdentifier?.(
+        systemViewFieldArgument,
+      ) === universalIdentifier
+    ) {
+      callByUniversalIdentifier.set(universalIdentifier, {
+        helperName: 'getSystemViewFieldUniversalIdentifier',
+        argument: systemViewFieldArgument,
+      });
+    }
+
+    if (
+      !isSystemView &&
+      helpers.getInitialViewFieldUniversalIdentifier?.(
+        initialViewFieldArgument,
+      ) === universalIdentifier
     ) {
       callByUniversalIdentifier.set(universalIdentifier, {
         helperName: 'getInitialViewFieldUniversalIdentifier',
-        argument,
+        argument: initialViewFieldArgument,
       });
     }
   }

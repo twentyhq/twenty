@@ -17,17 +17,16 @@ const isTypescriptExpression = (value: object): value is TypescriptExpression =>
 
 const TYPESCRIPT_CALL = Symbol('typescriptCall');
 
-export type TypescriptCall = {
-  [TYPESCRIPT_CALL]: { callee: string; argument: Record<string, string> };
-};
-
-export const typescriptCall = ({
-  callee,
-  argument,
-}: {
+type TypescriptCallParts = {
   callee: string;
   argument: Record<string, string>;
-}): TypescriptCall => ({ [TYPESCRIPT_CALL]: { callee, argument } });
+};
+
+export type TypescriptCall = { [TYPESCRIPT_CALL]: TypescriptCallParts };
+
+export const typescriptCall = (parts: TypescriptCallParts): TypescriptCall => ({
+  [TYPESCRIPT_CALL]: parts,
+});
 
 const isTypescriptCall = (value: object): value is TypescriptCall =>
   TYPESCRIPT_CALL in value;
