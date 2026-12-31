@@ -21366,6 +21366,11 @@ msgstr "Egyszerre legfeljebb {QUERY_MAX_RECORDS} csevegést rendelhet hozzá."
 msgid "You can only update one record with files field at once."
 msgstr "Egyszerre csak egy, fájlok mezőt tartalmazó rekord frissíthető."
 
+#. js-lingui-id: Emstmp
+#: src/engine/twenty-orm/repository/workspace-repository.ts
+msgid "You can only update one record with icon field at once."
+msgstr ""
+
 #. js-lingui-id: 4ysDL0
 #: src/engine/twenty-orm/repository/workspace-repository.ts
 #: src/engine/twenty-orm/repository/workspace-repository.ts

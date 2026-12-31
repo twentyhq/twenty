@@ -21372,6 +21372,11 @@ msgstr "Du kan bara tilldela upp till {QUERY_MAX_RECORDS} chattar åt gången."
 msgid "You can only update one record with files field at once."
 msgstr "Du kan bara uppdatera fältet filer för en post i taget."
 
+#. js-lingui-id: Emstmp
+#: src/engine/twenty-orm/repository/workspace-repository.ts
+msgid "You can only update one record with icon field at once."
+msgstr ""
+
 #. js-lingui-id: 4ysDL0
 #: src/engine/twenty-orm/repository/workspace-repository.ts
 #: src/engine/twenty-orm/repository/workspace-repository.ts

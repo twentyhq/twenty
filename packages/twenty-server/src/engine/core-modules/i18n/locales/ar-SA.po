@@ -21366,6 +21366,11 @@ msgstr "يمكنك إسناد ما يصل إلى {QUERY_MAX_RECORDS} محادث�
 msgid "You can only update one record with files field at once."
 msgstr "يمكنك تحديث سجل واحد فقط باستخدام حقل الملفات في كل مرة."
 
+#. js-lingui-id: Emstmp
+#: src/engine/twenty-orm/repository/workspace-repository.ts
+msgid "You can only update one record with icon field at once."
+msgstr ""
+
 #. js-lingui-id: 4ysDL0
 #: src/engine/twenty-orm/repository/workspace-repository.ts
 #: src/engine/twenty-orm/repository/workspace-repository.ts

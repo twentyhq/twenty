@@ -21361,6 +21361,11 @@ msgstr "You can only assign up to {QUERY_MAX_RECORDS} chats at once."
 msgid "You can only update one record with files field at once."
 msgstr "You can only update one record with files field at once."
 
+#. js-lingui-id: Emstmp
+#: src/engine/twenty-orm/repository/workspace-repository.ts
+msgid "You can only update one record with icon field at once."
+msgstr "You can only update one record with icon field at once."
+
 #. js-lingui-id: 4ysDL0
 #: src/engine/twenty-orm/repository/workspace-repository.ts
 #: src/engine/twenty-orm/repository/workspace-repository.ts

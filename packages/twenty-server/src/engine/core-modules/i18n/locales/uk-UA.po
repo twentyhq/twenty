@@ -21366,6 +21366,11 @@ msgstr "Ви можете призначити лише до {QUERY_MAX_RECORDS}
 msgid "You can only update one record with files field at once."
 msgstr "Ви можете оновити лише один запис з полем для файлів за один раз."
 
+#. js-lingui-id: Emstmp
+#: src/engine/twenty-orm/repository/workspace-repository.ts
+msgid "You can only update one record with icon field at once."
+msgstr ""
+
 #. js-lingui-id: 4ysDL0
 #: src/engine/twenty-orm/repository/workspace-repository.ts
 #: src/engine/twenty-orm/repository/workspace-repository.ts
