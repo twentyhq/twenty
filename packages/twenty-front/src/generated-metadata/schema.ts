@@ -2905,6 +2905,8 @@ export enum EventLogTable {
 export type EventMetadata = {
   __typename?: 'EventMetadata';
   applicationId: Scalars['UUID']['output'];
+  /** Whether the caller may add a trigger that listens to it */
+  canStartTrigger: Scalars['Boolean']['output'];
   description?: Maybe<Scalars['String']['output']>;
   icon?: Maybe<Scalars['String']['output']>;
   id: Scalars['UUID']['output'];

@@ -304,6 +304,8 @@ export class SignInUpService {
         roleId: params.roleId,
       });
 
+      this.emitUserSignedUp({ user, workspace: params.workspace });
+
       return user;
     }
 
@@ -334,10 +336,14 @@ export class SignInUpService {
       userData: { type: 'newUserWithPicture', newUserWithPicture },
     });
 
-    return await this.createNewUserForWorkspace({
+    const user = await this.createNewUserForWorkspace({
       workspace,
       newUserWithPicture,
     });
+
+    this.emitUserSignedUp({ user });
+
+    return user;
   }
 
   private async createNewUserForWorkspace({
@@ -473,13 +479,6 @@ export class SignInUpService {
       ],
       undefined,
     );
-
-    void this.eventLogEmitterService
-      .createContext({
-        workspaceId: savedUser.currentWorkspace?.id,
-        userId: savedUser.id,
-      })
-      .emitWorkspaceEvent('userSignedUp', {});
 
     void this.metricsService.incrementCounterForEvent({
       key: MetricsKeys.SignUpSuccess,
@@ -848,6 +847,10 @@ export class SignInUpService {
         .createContext({ workspaceId: workspace.id })
         .emitWorkspaceEvent('workspaceCreated', {});
 
+      if (userData.type === 'newUserWithPicture') {
+        this.emitUserSignedUp({ user, workspace });
+      }
+
       if (this.billingService.isBillingEnabled()) {
         await this.billingService.ensureBillingCustomer({
           userEmail: email,
@@ -895,12 +898,29 @@ export class SignInUpService {
 
     const shouldGrantServerAdmin = !(await this.hasServerAdmin());
 
-    return this.saveNewUser(
+    const user = await this.saveNewUser(
       await this.computePartialUserFromUserPayload(newUserParams, authParams),
       {
         canImpersonate: shouldGrantServerAdmin,
         canAccessFullAdminPanel: shouldGrantServerAdmin,
       },
     );
+
+    this.emitUserSignedUp({ user });
+
+    return user;
+  }
+
+  // The workspace is only passed once the user is a member of it
+  private emitUserSignedUp({
+    user,
+    workspace,
+  }: {
+    user: Pick<UserEntity, 'id'>;
+    workspace?: Pick<WorkspaceEntity, 'id'>;
+  }): void {
+    void this.eventLogEmitterService
+      .createContext({ workspaceId: workspace?.id, userId: user.id })
+      .emitWorkspaceEvent('userSignedUp', {});
   }
 }

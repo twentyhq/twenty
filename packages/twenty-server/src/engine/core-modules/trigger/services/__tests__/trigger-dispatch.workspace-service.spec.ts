@@ -22,6 +22,8 @@ import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queu
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { type OccurrenceConnectedAccount } from 'src/engine/core-modules/trigger/types/occurrence-connected-account.type';
+import { STANDARD_EVENT_METADATA_DEFINITIONS } from 'src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant';
+import { EventTriggerAccessService } from 'src/engine/metadata-modules/event-metadata/services/event-trigger-access.service';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { TriggerDispatchWorkspaceService } from 'src/engine/core-modules/trigger/services/trigger-dispatch.workspace-service';
 import {
@@ -239,6 +241,7 @@ describe('TriggerDispatchWorkspaceService', () => {
   let logWarning: jest.SpyInstance;
   let resolveMemberAuthContext: jest.Mock;
   let isApplicationReachable: jest.Mock;
+  let canListenToEvent: jest.Mock;
   let service: TriggerDispatchWorkspaceService;
 
   beforeEach(async () => {
@@ -266,6 +269,7 @@ describe('TriggerDispatchWorkspaceService', () => {
     });
     resolveMemberAuthContext = jest.fn();
     isApplicationReachable = jest.fn().mockResolvedValue(true);
+    canListenToEvent = jest.fn().mockResolvedValue(true);
 
     const claims = new Set<string>();
     filterReadableEvents = jest.fn(
@@ -310,6 +314,10 @@ describe('TriggerDispatchWorkspaceService', () => {
         {
           provide: ApplicationAccessService,
           useValue: { isReachable: isApplicationReachable },
+        },
+        {
+          provide: EventTriggerAccessService,
+          useValue: { canListenToEvent },
         },
         { provide: WorkspaceCacheService, useValue: { getOrRecompute } },
         {
@@ -1187,6 +1195,66 @@ describe('TriggerDispatchWorkspaceService', () => {
         conversationTargetService.enqueueAppEventRun,
       ).not.toHaveBeenCalled();
     });
+  });
+
+  describe("dispatchAppEventOccurrence of one of Twenty's own events", () => {
+    const { universalIdentifier: eventUniversalIdentifier } =
+      STANDARD_EVENT_METADATA_DEFINITIONS.workspaceDataExportRequested;
+
+    const dispatchStandardEvent = () =>
+      service.dispatchAppEventOccurrence({
+        workspaceId: WORKSPACE_ID,
+        emittingApplicationId: APPLICATION_ID,
+        eventUniversalIdentifier,
+        occurrence: OCCURRENCE,
+      });
+
+    it('should reach every kind of target, whatever application owns the trigger', async () => {
+      const targetServices = [
+        logicFunctionTargetService,
+        agentTargetService,
+        workflowTargetService,
+      ];
+
+      for (const { findTriggers } of targetServices) {
+        findTriggers.mockResolvedValue([
+          buildAppEventTrigger({
+            applicationId: OTHER_APPLICATION_ID,
+            settings: { eventUniversalIdentifier },
+          }),
+        ]);
+      }
+
+      await dispatchStandardEvent();
+
+      for (const { enqueueAppEventRun } of targetServices) {
+        expect(enqueueAppEventRun).toHaveBeenCalledTimes(1);
+      }
+    });
+
+    it.each([
+      [true, 1],
+      [false, 0],
+    ])(
+      'should reach a conversation only while its member can follow them (%s)',
+      async (canFollow, expectedRunCount) => {
+        resolveMemberAuthContext.mockResolvedValue({ application: undefined });
+        canListenToEvent.mockResolvedValue(canFollow);
+        conversationTargetService.findTriggers.mockResolvedValue([
+          buildAppEventTrigger({
+            applicationId: OTHER_APPLICATION_ID,
+            target: CONVERSATION_TARGET,
+            settings: { eventUniversalIdentifier },
+          }),
+        ]);
+
+        await dispatchStandardEvent();
+
+        expect(
+          conversationTargetService.enqueueAppEventRun,
+        ).toHaveBeenCalledTimes(expectedRunCount);
+      },
+    );
   });
 
   describe('enqueueDueCronTriggerDispatches', () => {

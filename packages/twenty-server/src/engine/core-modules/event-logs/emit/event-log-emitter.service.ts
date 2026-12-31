@@ -11,6 +11,8 @@ import {
   type TrackEventName,
   type TrackEventProperties,
 } from 'src/engine/core-modules/event-logs/emit/events.type';
+import { StandardEventTriggerEnqueuerService } from 'src/engine/core-modules/event-logs/emit/standard-event-trigger-enqueuer.service';
+import { type WorkspaceEventOccurrence } from 'src/engine/core-modules/event-logs/emit/types/workspace-event-occurrence.type';
 import { WorkspaceEventSinkService } from 'src/engine/core-modules/event-logs/ingest/workspace-event-sink.service';
 import { type ApplicationLogEntry } from 'src/engine/core-modules/event-logs/producers/application-log/application-log-entry.interface';
 import { buildApplicationLogEnvelopes } from 'src/engine/core-modules/event-logs/producers/application-log/build-application-log-envelopes';
@@ -28,6 +30,7 @@ export class EventLogEmitterService {
 
   constructor(
     private readonly workspaceEventSinkService: WorkspaceEventSinkService,
+    private readonly standardEventTriggerEnqueuerService: StandardEventTriggerEnqueuerService,
   ) {}
 
   isEnabled(): boolean {
@@ -75,6 +78,32 @@ export class EventLogEmitterService {
     }
   }
 
+  async emitWorkspaceEvents<T extends TrackEventName>({
+    event,
+    occurrences,
+  }: {
+    event: T;
+    occurrences: WorkspaceEventOccurrence<T>[];
+  }): Promise<{ success: boolean }> {
+    const [result] = await Promise.all([
+      this.emit(() =>
+        occurrences.map(({ contextFields, properties, occurredAt }) =>
+          buildWorkspaceEventEnvelope(
+            computeEventContextFields(contextFields),
+            event,
+            properties,
+            occurredAt,
+          ),
+        ),
+      ),
+      ...occurrences.map((occurrence) =>
+        this.enqueueTriggersOrLogError({ event, occurrence }),
+      ),
+    ]);
+
+    return result;
+  }
+
   createContext(context?: EventContextFields) {
     const contextFields = computeEventContextFields(context);
 
@@ -83,9 +112,10 @@ export class EventLogEmitterService {
         event: T,
         properties: TrackEventProperties<T>,
       ) =>
-        this.emit(() =>
-          buildWorkspaceEventEnvelope(contextFields, event, properties),
-        ),
+        this.emitWorkspaceEvents({
+          event,
+          occurrences: [{ contextFields, properties, occurredAt: new Date() }],
+        }),
       createObjectEvent: <T extends TrackEventName>(
         event: T,
         properties: TrackEventProperties<T> & {
@@ -94,22 +124,38 @@ export class EventLogEmitterService {
           isCustom?: boolean;
         },
       ) =>
-        this.emit(() =>
+        this.emit(() => [
           buildObjectEventEnvelope(contextFields, event, properties),
-        ),
+        ]),
       createPageviewEvent: (
         name: string,
         properties: Partial<PageviewProperties>,
       ) =>
-        this.emit(() => buildPageviewEnvelope(contextFields, name, properties)),
+        this.emit(() => [
+          buildPageviewEnvelope(contextFields, name, properties),
+        ]),
     };
   }
 
+  private async enqueueTriggersOrLogError<T extends TrackEventName>(args: {
+    event: T;
+    occurrence: WorkspaceEventOccurrence<T>;
+  }): Promise<void> {
+    try {
+      await this.standardEventTriggerEnqueuerService.enqueueIfListenedTo(args);
+    } catch (error) {
+      this.logger.error(
+        `Failed to enqueue the triggers of ${args.event}`,
+        error,
+      );
+    }
+  }
+
   private async emit(
-    buildEnvelope: () => WorkspaceEventEnvelope,
+    buildEnvelopes: () => WorkspaceEventEnvelope[],
   ): Promise<{ success: boolean }> {
     try {
-      await this.dispatch([buildEnvelope()]);
+      await this.dispatch(buildEnvelopes());
 
       return { success: true };
     } catch (error) {
