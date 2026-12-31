@@ -1,0 +1,2 @@
+export const SWITCH_TO_CHAT_ACCESS_RULES_UPGRADE_COMMAND_NAME =
+  '2.72.0_SwitchRemainingWorkspacesToChatAccessRulesCommand_1797087157000';

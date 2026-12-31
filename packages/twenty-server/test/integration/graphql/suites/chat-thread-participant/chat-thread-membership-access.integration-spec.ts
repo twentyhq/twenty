@@ -63,10 +63,14 @@ const readThreadAccessAsJony = async (threadId: string) => {
   );
 };
 
-const expectJonyAccess = async (
-  threadId: string,
-  permissions: { canRead: boolean; canUpdate: boolean },
-) => {
+const expectJonyAccess = async ({
+  threadId,
+  ...permissions
+}: {
+  threadId: string;
+  canRead: boolean;
+  canUpdate: boolean;
+}) => {
   const response = await readThreadAccessAsJony(threadId);
 
   expect(response.body.errors).toBeUndefined();
@@ -124,7 +128,7 @@ describe('Chat access of members and viewers', () => {
 
       await runWithJonyReadingEveryChat(async () => {
         await runInboxActionAsJony(action, threadId);
-        await expectJonyAccess(threadId, { canRead: true, canUpdate: false });
+        await expectJonyAccess({ threadId, canRead: true, canUpdate: false });
       });
 
       await expectNoJonyAccess(threadId);
@@ -153,7 +157,7 @@ describe('Chat access of members and viewers', () => {
 
     await runWithJonyReadingEveryChat(async () => {
       await runInboxActionAsJony('READ', threadId);
-      await expectJonyAccess(threadId, { canRead: true, canUpdate: false });
+      await expectJonyAccess({ threadId, canRead: true, canUpdate: false });
     });
 
     await expectNoJonyAccess(threadId);
@@ -171,7 +175,7 @@ describe('Chat access of members and viewers', () => {
     const threadId = await createThreadInChannel(channelId);
 
     await runInboxActionAsJony('READ', threadId);
-    await expectJonyAccess(threadId, { canRead: true, canUpdate: true });
+    await expectJonyAccess({ threadId, canRead: true, canUpdate: true });
 
     assertGraphQLSuccessfulResponse(
       await updateChannel(channelId, { roleIds: [adminRoleId] }),
@@ -200,7 +204,7 @@ describe('Chat access of members and viewers', () => {
     );
     await waitForChatAccessRuleSync();
 
-    await expectJonyAccess(threadId, { canRead: true, canUpdate: true });
+    await expectJonyAccess({ threadId, canRead: true, canUpdate: true });
   });
 
   it.each([
@@ -234,10 +238,10 @@ describe('Chat access of members and viewers', () => {
         await makeMember(threadId);
       });
 
-      await expectJonyAccess(threadId, { canRead: true, canUpdate: true });
+      await expectJonyAccess({ threadId, canRead: true, canUpdate: true });
 
       await runInboxActionAsJony('UNSUBSCRIBE', threadId);
-      await expectJonyAccess(threadId, { canRead: true, canUpdate: true });
+      await expectJonyAccess({ threadId, canRead: true, canUpdate: true });
       expect(
         (
           await findThreadParticipants(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN)

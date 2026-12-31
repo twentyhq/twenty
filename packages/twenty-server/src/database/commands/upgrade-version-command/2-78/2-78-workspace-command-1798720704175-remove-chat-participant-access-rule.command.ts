@@ -9,8 +9,7 @@ import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/deco
 import { InboxThreadRuleSyncService } from 'src/engine/permissions/inbox-thread-access/services/inbox-thread-rule-sync.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
-// A separate command because the rule sync keeps the participant rule until
-// the backfill is recorded as completed
+// Separate because the rule sync keeps the rule until the backfill is recorded as completed
 @RegisteredWorkspaceCommand('2.78.0', 1798720704175)
 @Command({
   name: 'upgrade:2-78:remove-chat-participant-access-rule',

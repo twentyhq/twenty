@@ -9,15 +9,9 @@ import {
   buildWorkspaceLockKey,
   WORKSPACE_LOCK_OPTIONS,
 } from 'src/engine/core-modules/workspace/constants/workspace-lock.constant';
-import { UpgradeMigrationService } from 'src/engine/core-modules/upgrade/services/upgrade-migration.service';
-import { UpgradeSequenceReaderService } from 'src/engine/core-modules/upgrade/services/upgrade-sequence-reader.service';
+import { UpgradeStatusService } from 'src/engine/core-modules/upgrade/services/upgrade-status.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { BACKFILL_CHAT_MEMBERS_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-78/backfill-chat-members-upgrade-command-name.constant';
-import { type FlatRowLevelPermissionRuleMaps } from 'src/engine/metadata-modules/row-level-permission-predicate/types/flat-row-level-permission-rule-maps.type';
-import { INBOX_THREAD_PARTICIPANT_RULE_SEED } from 'src/engine/permissions/internal/inbox-thread-access/constants/inbox-thread-participant-rule-seed.constant';
-import { buildInboxThreadRuleUniversalIdentifier } from 'src/engine/permissions/internal/inbox-thread-access/utils/build-inbox-thread-rule-universal-identifier.util';
-import { type BaseAccessRolePrincipal } from 'src/engine/permissions/internal/principal-base-access-role/types/principal-base-access-role.type';
-import { getPrincipalBaseAccessRoleUniversalIdentifier } from 'src/engine/permissions/principal-base-access-role/utils/get-principal-base-access-role-universal-identifier.util';
 import { INBOX_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/internal/inbox-thread-access/constants/inbox-object-universal-identifiers.constant';
 import { buildInboxThreadPrincipalObjectRecordsPermissions } from 'src/engine/permissions/internal/inbox-thread-access/utils/build-inbox-thread-principal-object-records-permissions.util';
 import { findInboxThreadAccessibleChannelIdsByApplicationId } from 'src/engine/permissions/internal/inbox-thread-access/utils/find-inbox-thread-accessible-channel-ids-by-application-id.util';
@@ -35,8 +29,7 @@ export class InboxThreadRuleSyncService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly principalBaseAccessRoleService: PrincipalBaseAccessRoleService,
     private readonly cacheLockService: CacheLockService,
-    private readonly upgradeMigrationService: UpgradeMigrationService,
-    private readonly upgradeSequenceReaderService: UpgradeSequenceReaderService,
+    private readonly upgradeStatusService: UpgradeStatusService,
   ) {}
 
   async syncWorkspace(workspaceId: string): Promise<void> {
@@ -70,7 +63,6 @@ export class InboxThreadRuleSyncService {
       rolesAccess,
       flatAgentChatChannelMaps,
       flatAgentChatChannelRoleMaps,
-      flatRowLevelPermissionRuleMaps,
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
       'flatWorkspaceMemberMaps',
       'flatApplicationMaps',
@@ -81,7 +73,6 @@ export class InboxThreadRuleSyncService {
       'rolesAccess',
       'flatAgentChatChannelMaps',
       'flatAgentChatChannelRoleMaps',
-      'flatRowLevelPermissionRuleMaps',
     ]);
 
     const inboxChannelIdsByUserWorkspaceId =
@@ -117,11 +108,12 @@ export class InboxThreadRuleSyncService {
         flatAgentChatChannelRoleMaps,
       });
 
-    const isParticipantRuleKept = await this.isParticipantRuleKept({
-      workspaceId,
-      principals,
-      flatRowLevelPermissionRuleMaps,
-    });
+    // TODO(@FelixMalfait): remove the participant rule once 2.78 leaves the cross-upgrade window
+    const isParticipantRuleKept =
+      !(await this.upgradeStatusService.hasWorkspaceCompletedCommand({
+        workspaceId,
+        commandName: BACKFILL_CHAT_MEMBERS_UPGRADE_COMMAND_NAME,
+      }));
 
     await this.principalBaseAccessRoleService.syncPrincipalBaseAccessRoles({
       workspaceId,
@@ -144,55 +136,5 @@ export class InboxThreadRuleSyncService {
         },
       })),
     });
-  }
-
-  // Remove once 2.78 leaves the cross-upgrade window
-  private async isParticipantRuleKept({
-    workspaceId,
-    principals,
-    flatRowLevelPermissionRuleMaps,
-  }: {
-    workspaceId: string;
-    principals: BaseAccessRolePrincipal[];
-    flatRowLevelPermissionRuleMaps: FlatRowLevelPermissionRuleMaps;
-  }): Promise<boolean> {
-    const hasParticipantRule = principals.some((principal) =>
-      isDefined(
-        flatRowLevelPermissionRuleMaps.byUniversalIdentifier[
-          buildInboxThreadRuleUniversalIdentifier({
-            roleUniversalIdentifier:
-              getPrincipalBaseAccessRoleUniversalIdentifier({ principal }),
-            seed: INBOX_THREAD_PARTICIPANT_RULE_SEED,
-            kind: 'rule',
-          })
-        ],
-      ),
-    );
-
-    if (!hasParticipantRule) {
-      return false;
-    }
-
-    const lastCommand = (
-      await this.upgradeMigrationService.getWorkspaceLastAttemptedCommandName([
-        workspaceId,
-      ])
-    ).get(workspaceId);
-
-    if (!isDefined(lastCommand)) {
-      return false;
-    }
-
-    // Workspaces created after the backfill start past it, with no record of it
-    const stepNames = this.upgradeSequenceReaderService.getUpgradeStepNames();
-    const backfillIndex = stepNames.indexOf(
-      BACKFILL_CHAT_MEMBERS_UPGRADE_COMMAND_NAME,
-    );
-    const lastCommandIndex = stepNames.indexOf(lastCommand.name);
-
-    return (
-      lastCommandIndex < backfillIndex ||
-      (lastCommandIndex === backfillIndex && lastCommand.status !== 'completed')
-    );
   }
 }

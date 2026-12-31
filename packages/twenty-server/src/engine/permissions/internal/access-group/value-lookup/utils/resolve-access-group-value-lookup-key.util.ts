@@ -31,8 +31,11 @@ const isMemberIdListPredicate = ({
   predicate,
   fieldMetadata,
 }: {
-  predicate: RowLevelPermissionPredicate;
-  fieldMetadata: OrmFlatFieldMetadata;
+  predicate: Pick<
+    RowLevelPermissionPredicate,
+    'operand' | 'workspaceMemberFieldMetadataId' | 'relationFieldMetadataId'
+  >;
+  fieldMetadata: Pick<OrmFlatFieldMetadata, 'type' | 'isSystem'>;
 }): boolean =>
   fieldMetadata.type === FieldMetadataType.ARRAY &&
   fieldMetadata.isSystem &&

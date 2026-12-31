@@ -177,6 +177,33 @@ export class UpgradeStatusService {
     );
   }
 
+  async hasWorkspaceCompletedCommand({
+    workspaceId,
+    commandName,
+  }: {
+    workspaceId: string;
+    commandName: string;
+  }): Promise<boolean> {
+    const lastCommand = (
+      await this.upgradeMigrationService.getWorkspaceLastAttemptedCommandName([
+        workspaceId,
+      ])
+    ).get(workspaceId);
+    const stepNames = this.upgradeSequenceReaderService.getUpgradeStepNames();
+    const lastCommandIndex = stepNames.indexOf(lastCommand?.name ?? '');
+
+    // A workspace being created, or already upgraded by a newer version than this one
+    if (!isDefined(lastCommand) || lastCommandIndex === -1) {
+      return true;
+    }
+
+    const commandIndex = stepNames.indexOf(commandName);
+
+    return lastCommand.status === 'completed'
+      ? lastCommandIndex >= commandIndex
+      : lastCommandIndex > commandIndex;
+  }
+
   async getInstanceAndWorkspaceCountsStatus(): Promise<InstanceAndWorkspaceCountsUpgradeStatus | null> {
     const refreshLockOwnerToken =
       await this.upgradeStatusCacheService.tryAcquireRefreshLock();

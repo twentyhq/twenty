@@ -7,9 +7,7 @@ import {
   RowLevelPermissionPredicateGroupLogicalOperator,
   RowLevelPermissionPredicateOperand,
 } from 'twenty-shared/types';
-
-import { INBOX_THREAD_PARTICIPANT_RULE_SEED } from 'src/engine/permissions/internal/inbox-thread-access/constants/inbox-thread-participant-rule-seed.constant';
-import { buildInboxThreadRuleUniversalIdentifier } from 'src/engine/permissions/internal/inbox-thread-access/utils/build-inbox-thread-rule-universal-identifier.util';
+import { v5 } from 'uuid';
 
 const { inboxThread, inboxThreadParticipant, workspaceMember } =
   STANDARD_OBJECTS;
@@ -33,12 +31,8 @@ const buildRule = ({
   canSoftDeleteRecords: boolean;
   canUpdateRecords?: boolean;
 }): RowLevelRecordsPermissionsManifest => {
-  const buildUniversalIdentifier = (kind: 'rule' | 'group' | 'predicate') =>
-    buildInboxThreadRuleUniversalIdentifier({
-      roleUniversalIdentifier,
-      seed,
-      kind,
-    });
+  const buildUniversalIdentifier = (kind: string) =>
+    v5(`agentChatThread:${seed}:${kind}`, roleUniversalIdentifier);
 
   return {
     universalIdentifier: buildUniversalIdentifier('rule'),
@@ -114,7 +108,7 @@ const buildWorkspaceMemberThreadRules = ({
     ? [
         buildRule({
           roleUniversalIdentifier,
-          seed: INBOX_THREAD_PARTICIPANT_RULE_SEED,
+          seed: 'participant',
           predicate: {
             relationFieldUniversalIdentifier:
               inboxThread.fields.participants.universalIdentifier,

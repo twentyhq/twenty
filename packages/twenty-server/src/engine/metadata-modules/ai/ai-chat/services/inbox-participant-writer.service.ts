@@ -119,8 +119,7 @@ export class InboxParticipantWriterService {
     }
   }
 
-  // Members are what the chat access rules read. A single update keeps
-  // concurrent additions, and does not block a first open of the chat
+  // One update, since locking the thread first can deadlock with a first open
   private async addThreadMembers({
     scope,
     threadId,

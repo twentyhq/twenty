@@ -6,7 +6,9 @@ import { v5 } from 'uuid';
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
+import { SWITCH_TO_CHAT_ACCESS_RULES_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-78/switch-to-chat-access-rules-upgrade-command-name.constant';
 import { buildBackfillChatMembersQuery } from 'src/database/commands/upgrade-version-command/2-78/utils/build-backfill-chat-members-query.util';
+import { buildFindChatShareMoveQuery } from 'src/database/commands/upgrade-version-command/2-78/utils/build-find-chat-share-move-query.util';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { InboxThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-access.service';
 import { getWorkspaceAgentHistoryTable } from 'src/engine/metadata-modules/ai/ai-history/utils/get-workspace-agent-history-table.util';
@@ -96,26 +98,24 @@ export class BackfillChatMembersCommand extends ProvisionedWorkspaceCommandRunne
     scope: WorkspaceTransactionScope;
     roleUniversalIdentifiers: string[];
   }): Promise<void> {
-    const [{ movedToRulesAt }] = await scope.executeRawQuery(
-      `SELECT min("createdAt")::text AS "movedToRulesAt"
-       FROM core."rowLevelPermissionRule"
-       WHERE "workspaceId" = $1 AND "universalIdentifier" = ANY($2::uuid[])`,
+    const [{ startedAt, endedAt }] = await scope.executeRawQuery(
+      buildFindChatShareMoveQuery(),
       [
         scope.workspaceId,
         roleUniversalIdentifiers.map((roleUniversalIdentifier) =>
           v5('agentChatThread:owner:rule', roleUniversalIdentifier),
         ),
+        SWITCH_TO_CHAT_ACCESS_RULES_UPGRADE_COMMAND_NAME,
       ],
     );
 
     await scope.executeRawQuery(
       buildBackfillChatMembersQuery(buildTables(scope.workspaceId)),
-      [movedToRulesAt],
+      [startedAt, endedAt],
     );
   }
 
-  // Done here rather than by the worker: chat lists read the stored access
-  // groups, and the next command drops the rule those still rely on
+  // Chat lists read stored access groups, and the next command drops the rule those rely on
   private async recomputeAccessOfMemberThreads(
     workspaceId: string,
   ): Promise<void> {

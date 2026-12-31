@@ -3,12 +3,8 @@ type BackfillChatMembersTables = {
   participant: string;
 };
 
-// Participants do not say why they exist, so only rows that prove more than a view count:
-// - the chat mentioned the member or is assigned to them
-// - the 2.72 move to access rules inserted the row for a share, which it
-//   archived with its own transaction time
-// - the row predates that move in a chat outside channels, where the move
-//   deleted the rows of members the chat was not shared with
+// $1 to $2 is when shares became participants. Outside channels, older rows
+// also prove a share: the move deleted those of members without one
 export const buildBackfillChatMembersQuery = ({
   thread,
   participant,
@@ -32,6 +28,7 @@ export const buildBackfillChatMembersQuery = ({
         OR participant."workspaceMemberId" = thread."assigneeId"
         OR participant."createdAt" IN (SELECT "createdAt" FROM moved_at)
         OR (thread."channelId" IS NULL AND participant."createdAt" < $1::timestamptz)
+        OR participant."createdAt" BETWEEN $1::timestamptz AND $2::timestamptz
       )
     GROUP BY participant."threadId"
   )

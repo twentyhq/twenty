@@ -127,4 +127,60 @@ describe('UpgradeStatusService completed versions', () => {
       'slow-instance': true,
     });
   });
+
+  it.each<{
+    description: string;
+    cursor: UpgradeCursor | null;
+    expected: boolean;
+  }>([
+    {
+      description: 'a workspace before the command',
+      cursor: { name: OLDEST_COMMAND, status: 'completed' },
+      expected: false,
+    },
+    {
+      description: 'a workspace whose run of the command failed',
+      cursor: { name: MIDDLE_COMMAND, status: 'failed' },
+      expected: false,
+    },
+    {
+      description: 'a workspace that completed the command',
+      cursor: { name: MIDDLE_COMMAND, status: 'completed' },
+      expected: true,
+    },
+    {
+      description: 'a workspace whose run of a later command failed',
+      cursor: { name: NEWEST_WORKSPACE_COMMAND, status: 'failed' },
+      expected: true,
+    },
+    {
+      description: 'a workspace upgraded by a newer version',
+      cursor: { name: 'unknown-command', status: 'completed' },
+      expected: true,
+    },
+    {
+      description: 'a workspace being created',
+      cursor: null,
+      expected: true,
+    },
+  ])(
+    'tells whether $description has completed it',
+    async ({ cursor, expected }) => {
+      getUpgradeStepNames.mockReturnValue([
+        OLDEST_COMMAND,
+        MIDDLE_COMMAND,
+        NEWEST_WORKSPACE_COMMAND,
+      ]);
+      getWorkspaceLastAttemptedCommandName.mockResolvedValue(
+        new Map(cursor ? [[WORKSPACE_ID, cursor]] : []),
+      );
+
+      await expect(
+        service.hasWorkspaceCompletedCommand({
+          workspaceId: WORKSPACE_ID,
+          commandName: MIDDLE_COMMAND,
+        }),
+      ).resolves.toBe(expected);
+    },
+  );
 });
