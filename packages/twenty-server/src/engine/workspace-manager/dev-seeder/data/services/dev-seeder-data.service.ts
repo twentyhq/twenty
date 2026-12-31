@@ -360,12 +360,12 @@ export class DevSeederDataService {
     schemaName,
     workspaceId,
     featureFlags,
-    light = false,
+    light,
   }: {
     schemaName: string;
     workspaceId: string;
     featureFlags?: Record<FeatureFlagKey, boolean>;
-    light?: boolean;
+    light: boolean;
   }) {
     const objectMetadataItems =
       await this.objectMetadataService.findManyWithinWorkspace(workspaceId);
@@ -455,7 +455,7 @@ export class DevSeederDataService {
     attachmentSeeds,
     featureFlags,
     objectMetadataItems,
-    light = false,
+    light,
   }: {
     entityManager: EntityManager;
     schemaName: string;
@@ -463,7 +463,7 @@ export class DevSeederDataService {
     attachmentSeeds: RecordSeedConfig['recordSeeds'];
     featureFlags?: Record<FeatureFlagKey, boolean>;
     objectMetadataItems: FlatObjectMetadata[];
-    light?: boolean;
+    light: boolean;
   }) {
     const batches = getRecordSeedsBatches({
       workspaceId,

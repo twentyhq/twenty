@@ -140,8 +140,12 @@ export class TimelineActivitySeederService {
   }) {
     const calendarEventParticipants = getCalendarEventParticipantDataSeeds({
       workspaceId,
+      light: false,
     });
-    const messageParticipants = getMessageParticipantDataSeeds({ workspaceId });
+    const messageParticipants = getMessageParticipantDataSeeds({
+      workspaceId,
+      light: false,
+    });
     const timelineActivities: TimelineActivitySeedData[] = [];
     const metadataIds = await this.getObjectMetadataIds(workspaceId);
     const resolveTimelineActivityType =

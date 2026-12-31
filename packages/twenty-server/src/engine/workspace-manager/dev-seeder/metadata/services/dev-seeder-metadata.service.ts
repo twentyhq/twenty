@@ -190,10 +190,10 @@ export class DevSeederMetadataService {
 
   public async seed({
     workspaceId,
-    light = false,
+    light,
   }: {
     workspaceId: string;
-    light?: boolean;
+    light: boolean;
   }) {
     const config = this.getConfig(workspaceId, light);
 
@@ -268,10 +268,10 @@ export class DevSeederMetadataService {
 
   public async seedRelations({
     workspaceId,
-    light = false,
+    light,
   }: {
     workspaceId: string;
-    light?: boolean;
+    light: boolean;
   }) {
     const config = this.getConfig(workspaceId, light);
 

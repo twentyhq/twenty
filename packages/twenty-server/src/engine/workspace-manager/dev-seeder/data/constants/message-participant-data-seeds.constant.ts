@@ -307,10 +307,10 @@ const GENERATE_MESSAGE_PARTICIPANT_SEEDS = ({
 
 export const getMessageParticipantDataSeeds = ({
   workspaceId,
-  light = false,
+  light,
 }: {
   workspaceId: string;
-  light?: boolean;
+  light: boolean;
 }): MessageParticipantDataSeed[] => {
   return GENERATE_MESSAGE_PARTICIPANT_SEEDS({ workspaceId, light });
 };

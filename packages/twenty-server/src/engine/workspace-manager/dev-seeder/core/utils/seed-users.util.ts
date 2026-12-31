@@ -19,13 +19,13 @@ export const RANDOM_USER_IDS = randomUserIds;
 type SeedUsersArgs = {
   queryRunner: QueryRunner;
   schemaName: string;
-  light?: boolean;
+  light: boolean;
 };
 
 export const seedUsers = async ({
   queryRunner,
   schemaName,
-  light = false,
+  light,
 }: SeedUsersArgs) => {
   const originalUsers = [
     {

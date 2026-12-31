@@ -33,14 +33,14 @@ type SeedUserWorkspacesArgs = {
   queryRunner: QueryRunner;
   schemaName: string;
   workspaceId: string;
-  light?: boolean;
+  light: boolean;
 };
 
 export const seedUserWorkspaces = async ({
   queryRunner,
   schemaName,
   workspaceId,
-  light = false,
+  light,
 }: SeedUserWorkspacesArgs) => {
   let userWorkspaces: Pick<
     UserWorkspaceEntity,

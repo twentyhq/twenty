@@ -101,10 +101,10 @@ export const WORKSPACE_MEMBER_DATA_SEEDS: WorkspaceMemberDataSeed[] = [
 
 export const getWorkspaceMemberDataSeeds = ({
   workspaceId,
-  light = false,
+  light,
 }: {
   workspaceId: string;
-  light?: boolean;
+  light: boolean;
 }): WorkspaceMemberDataSeed[] => {
   // Tests and light seeds get only the original members (Scott is appended for
   // Apple to back the impersonation escalation test).
