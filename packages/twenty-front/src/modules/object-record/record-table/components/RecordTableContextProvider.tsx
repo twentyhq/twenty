@@ -10,13 +10,11 @@ import { useUpdateOneRecord } from '@/object-record/hooks/useUpdateOneRecord';
 import { isObjectReadOnly } from '@/object-record/read-only/utils/isObjectReadOnly';
 import { visibleRecordFieldsComponentSelector } from '@/object-record/record-field/states/visibleRecordFieldsComponentSelector';
 import { type RecordUpdateHookParams } from '@/object-record/record-field/ui/contexts/FieldContext';
-import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { RECORD_TABLE_COLUMN_MIN_WIDTH } from '@/object-record/record-table/constants/RecordTableColumnMinWidth';
 import { RecordTableUpdateContext } from '@/object-record/record-table/contexts/RecordTableUpdateContext';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useIsTouchDevice } from 'twenty-ui/utilities';
-import { OpenRecordIn } from 'twenty-shared/types';
 
 type RecordTableContextProviderProps = {
   viewBarId: string;
@@ -67,15 +65,10 @@ export const RecordTableContextProvider = ({
     [updateOneRecord],
   );
 
-  const openRecordIn = useResolveOpenRecordIn(objectNameSingular);
-
   const isTouchDevice = useIsTouchDevice();
 
   // A tap synthesises its mouse events after the finger lifts, so mouse down only helps real pointers.
-  const triggerEvent =
-    openRecordIn === OpenRecordIn.SIDE_PANEL || isTouchDevice
-      ? 'CLICK'
-      : 'MOUSE_DOWN';
+  const triggerEvent = isTouchDevice ? 'CLICK' : 'MOUSE_DOWN';
 
   return (
     <RecordTableContextInternalProvider
