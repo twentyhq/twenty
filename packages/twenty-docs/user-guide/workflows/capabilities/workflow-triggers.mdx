@@ -131,16 +131,18 @@ Starts the workflow when a GET or POST request is received from an external serv
 The URL only starts runs once the workflow is activated. Before that, use **Test** to run the workflow. For POST, Test uses the expected body as sample data.
 </Note>
 
-## App Event
+## Event
 
-Starts the workflow when an installed app reports one of its events, such as a message received. Each app's events are listed under **Apps** in the trigger picker, and only appear once an installed app declares events.
+Starts the workflow when an installed app reports one of its events, such as a message received, or when something happens in your workspace, such as a sign-in or a data export request. Both are listed under **Events** in the trigger picker.
+
+Workspace events only appear if your role has the Security permission. You also need it to activate a workflow that uses one.
 
 **Configuration**:
-- Pick the event. Each option shows the app it comes from.
+- Pick the event. Each option shows the app it comes from, or **Standard** for workspace events.
 - The event's properties are available to the following steps as variables, such as `{{trigger.properties.text}}`, along with `{{trigger.occurredAt}}`.
 
 <Note>
-**Test** runs the workflow with a sample event built from the properties the app declares.
+**Test** runs the workflow with a sample event built from the event's properties.
 </Note>
 
 ## Choosing the Right Trigger
@@ -154,6 +156,7 @@ Starts the workflow when an installed app reports one of its events, such as a m
 | User-initiated action | Launch Manually |
 | Recurring reports | On a Schedule |
 | External integration | Webhook or On a Schedule|
-| Something happened in an installed app | App Event |
+| Something happened in an installed app | Event |
+| Sign-in, data export or other workspace activity | Event |
 
 <PageBanner illustration="section-apps-logic" />

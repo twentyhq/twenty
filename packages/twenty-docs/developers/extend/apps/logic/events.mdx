@@ -146,7 +146,7 @@ export default defineAgent({
 
 ## Triggering a workflow
 
-Every event your app declares shows up in the workflow builder, under **Apps** in the trigger list, labelled with its `label`. A workspace member picks it as the trigger of a workflow, and each emitted occurrence starts a run.
+Every event your app declares shows up in the workflow builder, under **Events** in the trigger list, labelled with its `label`. A workspace member picks it as the trigger of a workflow, and each emitted occurrence starts a run.
 
 - The steps read the occurrence as `{{trigger.id}}`, `{{trigger.occurredAt}}` and `{{trigger.properties.<name>}}`. The variable picker lists the properties from the event's `schema`, with their `label`.
 - The member can add **Conditions** on the occurrence under the event, on any of its properties. A workflow only starts for the occurrences that match them; the others create no run.
