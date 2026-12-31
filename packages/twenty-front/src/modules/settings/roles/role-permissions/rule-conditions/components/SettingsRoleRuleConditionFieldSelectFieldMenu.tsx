@@ -16,7 +16,7 @@ import {
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { useAdvancedFilterFieldSelectDropdown } from '@/object-record/advanced-filter/hooks/useAdvancedFilterFieldSelectDropdown';
-import { useApplyAdvancedFilterSourceField } from '@/object-record/advanced-filter/hooks/useApplyAdvancedFilterSourceField';
+import { useApplyAdvancedFilter } from '@/object-record/advanced-filter/hooks/useApplyAdvancedFilter';
 import { usePushFocusForLeafFieldValuePicker } from '@/object-record/advanced-filter/hooks/usePushFocusForLeafFieldValuePicker';
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
 import { isCompositeFilterableFieldType } from '@/object-record/object-filter-dropdown/utils/isCompositeFilterableFieldType';
@@ -96,8 +96,7 @@ export const SettingsRoleRuleConditionFieldSelectFieldMenu = ({
     )
     .sort((a, b) => a.label.localeCompare(b.label));
 
-  const { applyAdvancedFilterSourceField } =
-    useApplyAdvancedFilterSourceField();
+  const { applyAdvancedFilter } = useApplyAdvancedFilter();
 
   const { pushFocusForLeafFieldValuePicker } =
     usePushFocusForLeafFieldValuePicker();
@@ -113,7 +112,7 @@ export const SettingsRoleRuleConditionFieldSelectFieldMenu = ({
       return;
     }
 
-    applyAdvancedFilterSourceField({
+    applyAdvancedFilter({
       sourceFieldMetadataItem: selectedFieldMetadataItem,
       recordFilterId,
     });

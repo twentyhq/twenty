@@ -1,7 +1,7 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { useAdvancedFilterFieldMetadataItems } from '@/object-record/advanced-filter/hooks/useAdvancedFilterFieldMetadataItems';
 import { useAdvancedFilterFieldSelectDropdown } from '@/object-record/advanced-filter/hooks/useAdvancedFilterFieldSelectDropdown';
-import { useApplyAdvancedFilterSourceField } from '@/object-record/advanced-filter/hooks/useApplyAdvancedFilterSourceField';
+import { useApplyAdvancedFilter } from '@/object-record/advanced-filter/hooks/useApplyAdvancedFilter';
 import { usePushFocusForLeafFieldValuePicker } from '@/object-record/advanced-filter/hooks/usePushFocusForLeafFieldValuePicker';
 import { getAdvancedFilterFieldSubPage } from '@/object-record/advanced-filter/utils/getAdvancedFilterFieldSubPage';
 import { visibleRecordFieldsComponentSelector } from '@/object-record/record-field/states/visibleRecordFieldsComponentSelector';
@@ -64,8 +64,7 @@ export const AdvancedFilterFieldSelectMenu = ({
     .toSorted((firstField, secondField) =>
       firstField.label.localeCompare(secondField.label),
     );
-  const { applyAdvancedFilterSourceField } =
-    useApplyAdvancedFilterSourceField();
+  const { applyAdvancedFilter } = useApplyAdvancedFilter();
   const { pushFocusForLeafFieldValuePicker } =
     usePushFocusForLeafFieldValuePicker();
 
@@ -80,7 +79,7 @@ export const AdvancedFilterFieldSelectMenu = ({
       return;
     }
 
-    applyAdvancedFilterSourceField({
+    applyAdvancedFilter({
       sourceFieldMetadataItem: fieldMetadataItem,
       recordFilterId,
     });

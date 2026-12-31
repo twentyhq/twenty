@@ -9,7 +9,7 @@ import { Dropdown } from 'twenty-ui/components/navigation';
 import { useIcons } from 'twenty-ui/icon/provider';
 
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
-import { useApplyAdvancedFilterCompositeSubField } from '@/object-record/advanced-filter/hooks/useApplyAdvancedFilterCompositeSubField';
+import { useApplyAdvancedFilter } from '@/object-record/advanced-filter/hooks/useApplyAdvancedFilter';
 import { getCompositeSubFieldLabel } from '@/object-record/object-filter-dropdown/utils/getCompositeSubFieldLabel';
 import { isCompositeFilterableFieldType } from '@/object-record/object-filter-dropdown/utils/isCompositeFilterableFieldType';
 import { ICON_NAME_BY_SUB_FIELD } from '@/object-record/record-filter/constants/IconNameBySubField';
@@ -29,8 +29,7 @@ export const SettingsRoleRuleConditionFieldSelectSubFieldMenu = ({
 }: SettingsRoleRuleConditionFieldSelectSubFieldMenuProps) => {
   const { t } = useLingui();
   const { getIcon } = useIcons();
-  const { applyAdvancedFilterCompositeSubField } =
-    useApplyAdvancedFilterCompositeSubField();
+  const { applyAdvancedFilter } = useApplyAdvancedFilter();
 
   const filterType = getFilterTypeFromFieldType(fieldMetadataItem.type);
 
@@ -57,7 +56,7 @@ export const SettingsRoleRuleConditionFieldSelectSubFieldMenu = ({
   });
 
   const handleSelectFilter = (subFieldName: CompositeFieldSubFieldName) => {
-    applyAdvancedFilterCompositeSubField({
+    applyAdvancedFilter({
       sourceFieldMetadataItem: fieldMetadataItem,
       subFieldName,
       recordFilterId,
