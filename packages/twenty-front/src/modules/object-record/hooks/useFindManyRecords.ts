@@ -18,6 +18,7 @@ import { useObjectPermissionsForObject } from '@/object-record/hooks/useObjectPe
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { type OnFindManyRecordsCompleted } from '@/object-record/types/OnFindManyRecordsCompleted';
 import { getQueryIdentifier } from '@/object-record/utils/getQueryIdentifier';
+import { reloadLoadedFindManyRecords } from '@/object-record/utils/reloadLoadedFindManyRecords';
 import {
   type RecordGqlOperationFilter,
   type RecordGqlFields,
@@ -100,16 +101,18 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
     operationType: 'read',
   });
 
+  const findManyRecordsVariables = {
+    filter: withSoftDeleteFilter,
+    orderBy,
+    lastCursor: cursorFilter?.cursor ?? undefined,
+    limit,
+    ...relationsWithArgumentsVariables,
+  };
+
   const { data, loading, error, fetchMore, refetch } =
     useQuery<RecordGqlOperationFindManyResult>(findManyRecordsQuery, {
       skip: skip || !isDefined(objectMetadataItem) || !hasReadPermission,
-      variables: {
-        filter: withSoftDeleteFilter,
-        orderBy,
-        lastCursor: cursorFilter?.cursor ?? undefined,
-        limit,
-        ...relationsWithArgumentsVariables,
-      },
+      variables: findManyRecordsVariables,
       fetchPolicy: fetchPolicy,
       client: apolloCoreClient,
     });
@@ -139,6 +142,14 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
       objectMetadataItem,
     });
 
+  const reloadLoadedRecords = () =>
+    reloadLoadedFindManyRecords({
+      apolloClient: apolloCoreClient,
+      findManyRecordsQuery,
+      findManyRecordsVariables,
+      objectNamePlural: objectMetadataItem.namePlural,
+    });
+
   const pageInfo = data?.[objectMetadataItem.namePlural]?.pageInfo;
 
   const totalCount = data?.[objectMetadataItem.namePlural]?.totalCount;
@@ -154,5 +165,6 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
     hasNextPage,
     pageInfo,
     refetch,
+    reloadLoadedRecords,
   };
 };

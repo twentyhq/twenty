@@ -104,6 +104,19 @@ describe('getImageIdentifierFieldValue', () => {
       ).toBe('https://example.com/a.png');
     });
 
+    it('returns the url of the image of an Icon field', () => {
+      expect(
+        getImageIdentifierFieldValue(
+          buildRecord(
+            buildAvatarValue([
+              { fileId: 'file-id', url: 'https://example.com/a.png' },
+            ]),
+          ),
+          buildFieldMetadataItem(FieldMetadataType.ICON),
+        ),
+      ).toBe('https://example.com/a.png');
+    });
+
     it('returns null when the avatar holds no image', () => {
       expect(
         getImageIdentifierFieldValue(

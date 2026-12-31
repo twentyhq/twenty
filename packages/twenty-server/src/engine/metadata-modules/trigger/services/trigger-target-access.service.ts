@@ -4,6 +4,7 @@ import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 
 import { buildPermissionFlagDeniedException } from 'src/engine/guards/utils/build-permission-flag-denied-exception.util';
+import { AgentAccessService } from 'src/engine/metadata-modules/ai/ai-agent/services/agent-access.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import {
   TriggerException,
@@ -13,7 +14,6 @@ import { type TriggerCaller } from 'src/engine/metadata-modules/trigger/types/tr
 import { type TriggerTarget } from 'src/engine/metadata-modules/trigger/types/trigger-target.type';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { ItemAccessService } from 'src/engine/permissions/metadata-permissions/services/item-access.service';
-import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -42,7 +42,7 @@ export class TriggerTargetAccessService {
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly settingPermissionsService: SettingPermissionsService,
-    private readonly metadataVisibilityService: MetadataVisibilityService,
+    private readonly agentAccessService: AgentAccessService,
     private readonly itemAccessService: ItemAccessService,
     private readonly applicationAccessService: ApplicationAccessService,
   ) {}
@@ -80,6 +80,62 @@ export class TriggerTargetAccessService {
     return accessibleTarget;
   }
 
+  async findReadableTargetIds({
+    workspaceId,
+    authContext,
+    callingApplication,
+  }: TriggerCaller): Promise<Set<string>> {
+    const [
+      { flatLogicFunctionMaps, flatAgentMaps, flatWorkflowMaps },
+      canReadLogicFunctions,
+      isAgentReadable,
+      isWorkflowReadable,
+    ] = await Promise.all([
+      this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatLogicFunctionMaps',
+        'flatAgentMaps',
+        'flatWorkflowMaps',
+      ]),
+      this.settingPermissionsService.hasPermissionFlag({
+        authContext,
+        permissionFlag: PERMISSION_FLAG_BY_TARGET_KIND.logicFunction.read,
+      }),
+      this.itemAccessService.buildIsPermittedToCaller({
+        workspaceId,
+        metadataName: 'agent',
+        permissionFlag: PERMISSION_FLAG_BY_TARGET_KIND.agent.read,
+        authContext,
+      }),
+      this.itemAccessService.buildIsPermittedToCaller({
+        workspaceId,
+        metadataName: 'workflow',
+        permissionFlag: ItemPermissionFlag.WORKFLOW_READ,
+        authContext,
+      }),
+    ]);
+
+    const readableTargets = await this.applicationAccessService.filterReachable(
+      {
+        items: [
+          ...Object.values(flatLogicFunctionMaps.byUniversalIdentifier)
+            .filter(isDefined)
+            .filter(() => canReadLogicFunctions),
+          ...Object.values(flatAgentMaps.byUniversalIdentifier)
+            .filter(isDefined)
+            .filter(isAgentReadable),
+          ...Object.values(flatWorkflowMaps.byUniversalIdentifier)
+            .filter(isDefined)
+            .filter(isWorkflowReadable),
+        ],
+        authContext,
+        callingApplication,
+        operation: 'read',
+      },
+    );
+
+    return new Set(readableTargets.map(({ id }) => id));
+  }
+
   private async findPermittedTargetOrThrow({
     target,
     operation,
@@ -107,31 +163,13 @@ export class TriggerTargetAccessService {
           flatEntityMaps: flatLogicFunctionMaps,
         });
       }
-      case 'agent': {
-        await this.assertHasPermissionFlagOrThrow({
-          caller,
+      case 'agent':
+        return this.agentAccessService.findPermittedAgent({
+          agentId: target.id,
+          workspaceId: caller.workspaceId,
           permissionFlag: PERMISSION_FLAG_BY_TARGET_KIND.agent[operation],
+          authContext: caller.authContext,
         });
-
-        const [{ flatAgentMaps }, isVisibleToCaller] = await Promise.all([
-          this.workspaceCacheService.getOrRecompute(caller.workspaceId, [
-            'flatAgentMaps',
-          ]),
-          this.metadataVisibilityService.buildIsVisibleToCaller({
-            workspaceId: caller.workspaceId,
-            metadataName: 'agent',
-            authContext: caller.authContext,
-          }),
-        ]);
-        const flatAgent = findFlatEntityByIdInFlatEntityMaps({
-          flatEntityId: target.id,
-          flatEntityMaps: flatAgentMaps,
-        });
-
-        return isDefined(flatAgent) && isVisibleToCaller(flatAgent)
-          ? flatAgent
-          : undefined;
-      }
       case 'workflow': {
         if (operation === 'update') {
           throw new TriggerException({
@@ -171,7 +209,7 @@ export class TriggerTargetAccessService {
     permissionFlag,
   }: {
     caller: TriggerCaller;
-    permissionFlag: (typeof PERMISSION_FLAG_BY_TARGET_KIND)[keyof typeof PERMISSION_FLAG_BY_TARGET_KIND][TriggerTargetOperation];
+    permissionFlag: (typeof PERMISSION_FLAG_BY_TARGET_KIND)['logicFunction'][TriggerTargetOperation];
   }): Promise<void> {
     if (
       !(await this.settingPermissionsService.hasPermissionFlag({

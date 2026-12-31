@@ -8,9 +8,13 @@ import { isDefined } from 'twenty-shared/utils';
 import { v4, v7 } from 'uuid';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { buildPermissionFlagDeniedException } from 'src/engine/guards/utils/build-permission-flag-denied-exception.util';
+import { EventTriggerAccessService } from 'src/engine/metadata-modules/event-metadata/services/event-trigger-access.service';
 import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
+import { resolveEffectiveAgent } from 'src/engine/metadata-modules/flat-agent/utils/resolve-effective-agent.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
+import { isFlatTriggerOfType } from 'src/engine/metadata-modules/flat-trigger/utils/is-flat-trigger-of-type.util';
 import { fromFlatTriggerToTriggerDto } from 'src/engine/metadata-modules/flat-trigger/utils/from-flat-trigger-to-trigger-dto.util';
 import { fromTriggerSettingsToUniversalTriggerSettings } from 'src/engine/metadata-modules/flat-trigger/utils/from-trigger-settings-to-universal-trigger-settings.util';
 import { type CreateTriggerInput } from 'src/engine/metadata-modules/trigger/dtos/create-trigger.input';
@@ -26,6 +30,7 @@ import { type FollowableAppEvent } from 'src/engine/metadata-modules/trigger/typ
 import { type TriggerCaller } from 'src/engine/metadata-modules/trigger/types/trigger-caller.type';
 import { type TriggerTargetIds } from 'src/engine/metadata-modules/trigger/types/trigger-target-ids.type';
 import { type TriggerTarget } from 'src/engine/metadata-modules/trigger/types/trigger-target.type';
+import { assertRouteAuthenticationChangeAllowedOrThrow } from 'src/engine/metadata-modules/trigger/utils/assert-route-authentication-change-allowed-or-throw.util';
 import { computeTriggerSettingsOrThrow } from 'src/engine/metadata-modules/trigger/utils/compute-trigger-settings-or-throw.util';
 import { getTriggerTargetOrThrow } from 'src/engine/metadata-modules/trigger/utils/get-trigger-target-or-throw.util';
 import { parseAgentTriggerTargetSettingsOrThrow } from 'src/engine/metadata-modules/trigger/utils/parse-agent-trigger-target-settings-or-throw.util';
@@ -38,6 +43,7 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 export class TriggerService {
   constructor(
     private readonly applicationService: ApplicationService,
+    private readonly eventTriggerAccessService: EventTriggerAccessService,
     private readonly followableAppEventService: FollowableAppEventService,
     private readonly triggerTargetAccessService: TriggerTargetAccessService,
     private readonly workspaceCacheService: WorkspaceCacheService,
@@ -70,6 +76,79 @@ export class TriggerService {
       .map((flatTrigger) =>
         fromFlatTriggerToTriggerDto({ flatTrigger, ...maps }),
       );
+  }
+
+  async findReadableTriggersOfEvent({
+    eventUniversalIdentifier,
+    caller,
+  }: {
+    eventUniversalIdentifier: string;
+    caller: TriggerCaller;
+  }): Promise<TriggerDTO[]> {
+    const [{ flatTriggerMaps, ...maps }, readableTargetIds] = await Promise.all(
+      [
+        this.loadMaps(caller.workspaceId),
+        this.triggerTargetAccessService.findReadableTargetIds(caller),
+      ],
+    );
+
+    return Object.values(flatTriggerMaps.byUniversalIdentifier)
+      .filter(isDefined)
+      .filter(
+        (flatTrigger) =>
+          isFlatTriggerOfType(flatTrigger, 'APP_EVENT') &&
+          flatTrigger.settings.eventUniversalIdentifier ===
+            eventUniversalIdentifier,
+      )
+      .filter(({ logicFunctionId, agentId, workflowId }) =>
+        [logicFunctionId, agentId, workflowId].some(
+          (targetId) => isDefined(targetId) && readableTargetIds.has(targetId),
+        ),
+      )
+      .sort((first, second) => first.createdAt.localeCompare(second.createdAt))
+      .map((flatTrigger) =>
+        fromFlatTriggerToTriggerDto({ flatTrigger, ...maps }),
+      );
+  }
+
+  async findTargetName({
+    targetIds,
+    workspaceId,
+  }: {
+    targetIds: TriggerTargetIds;
+    workspaceId: string;
+  }): Promise<string | null> {
+    const { kind, id: flatEntityId } = getTriggerTargetOrThrow(targetIds);
+    const { flatLogicFunctionMaps, flatAgentMaps, flatWorkflowMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatLogicFunctionMaps',
+        'flatAgentMaps',
+        'flatWorkflowMaps',
+      ]);
+
+    if (kind === 'agent') {
+      const flatAgent = findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId,
+        flatEntityMaps: flatAgentMaps,
+      });
+
+      return isDefined(flatAgent)
+        ? resolveEffectiveAgent(flatAgent).label
+        : null;
+    }
+
+    const target =
+      kind === 'workflow'
+        ? findFlatEntityByIdInFlatEntityMaps({
+            flatEntityId,
+            flatEntityMaps: flatWorkflowMaps,
+          })
+        : findFlatEntityByIdInFlatEntityMaps({
+            flatEntityId,
+            flatEntityMaps: flatLogicFunctionMaps,
+          });
+
+    return target?.name ?? null;
   }
 
   async createTrigger({
@@ -108,6 +187,7 @@ export class TriggerService {
       }),
       ...maps,
     });
+
     const createdAt = new Date().toISOString();
     const flatTrigger: FlatTrigger = {
       id: v7(),
@@ -180,6 +260,18 @@ export class TriggerService {
       });
     }
 
+    if (
+      update.isActive === true &&
+      !flatTrigger.isActive &&
+      isFlatTriggerOfType(flatTrigger, 'APP_EVENT') &&
+      !(await this.eventTriggerAccessService.canListenToEvent({
+        eventUniversalIdentifier: flatTrigger.settings.eventUniversalIdentifier,
+        authContext: caller.authContext,
+      }))
+    ) {
+      throw buildPermissionFlagDeniedException();
+    }
+
     const settings =
       isDefined(update.settings) && flatTrigger.type !== 'ONCE'
         ? computeTriggerSettingsOrThrow({
@@ -193,6 +285,15 @@ export class TriggerService {
             ...maps,
           })
         : undefined;
+
+    if (isDefined(settings)) {
+      assertRouteAuthenticationChangeAllowedOrThrow({
+        settings,
+        storedSettings: flatTrigger.settings,
+        caller,
+      });
+    }
+
     const updatedFlatTrigger: FlatTrigger = {
       ...flatTrigger,
       isActive: update.isActive ?? flatTrigger.isActive,

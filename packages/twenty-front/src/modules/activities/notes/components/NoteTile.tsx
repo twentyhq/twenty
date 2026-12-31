@@ -2,10 +2,10 @@ import { styled } from '@linaria/react';
 import { useActivityFieldComponentInstanceId } from '@/activities/hooks/useActivityFieldComponentInstanceId';
 import { type Note } from '@/activities/types/Note';
 import { useObjectMorphJunctionConfigOrThrow } from '@/object-record/record-field/ui/hooks/useObjectMorphJunctionConfigOrThrow';
-import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { FieldContextProvider } from '@/object-record/record-field/ui/components/FieldContextProvider';
 import { RecordFieldComponentInstanceContext } from '@/object-record/record-field/ui/states/contexts/RecordFieldComponentInstanceContext';
+import { useOpenRecordShowPage } from '@/object-record/record-index/hooks/useOpenRecordShowPage';
 import { RecordInlineCell } from '@/object-record/record-inline-cell/components/RecordInlineCell';
 import { getRecordFieldInputInstanceId } from '@/object-record/utils/getRecordFieldInputId';
 import { getRichTextFieldTextLines } from '@/object-record/record-field/ui/utils/getRichTextFieldTextLines';
@@ -74,7 +74,7 @@ export const NoteTile = ({
   isSingleNote: boolean;
 }) => {
   const { t } = useLingui();
-  const { openRecordInSidePanel } = useOpenRecordInSidePanel();
+  const { openRecordShowPage } = useOpenRecordShowPage();
 
   const body = getRichTextFieldTextLines(note?.bodyV2).join('\n');
 
@@ -94,9 +94,10 @@ export const NoteTile = ({
     <StyledCard isSingleNote={isSingleNote}>
       <StyledCardDetailsContainer
         onClick={() =>
-          openRecordInSidePanel({
+          openRecordShowPage({
             recordId: note.id,
             objectNameSingular: StandardObjectNameSingular.Note,
+            shouldOpenBesideCurrentPage: true,
           })
         }
       >

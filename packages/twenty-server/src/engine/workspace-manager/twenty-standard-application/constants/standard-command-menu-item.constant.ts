@@ -616,6 +616,46 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     engineComponentKey: EngineComponentKey.SEE_RUNS_WORKFLOW,
     hotKeys: null,
   },
+  seeSettingsWorkflow: {
+    universalIdentifier: '7718ab6c-16f2-4fb5-8fd3-09cb38329411',
+    label: i18nLabel(
+      msg({ message: `Workflow Settings`, context: 'commandMenuItem.label' }),
+    ),
+    icon: 'IconAdjustments',
+    isPinned: true,
+    position: 30,
+    shortLabel: i18nLabel(
+      msg({ message: `Settings`, context: 'commandMenuItem.shortLabel' }),
+    ),
+    availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
+    conditionalAvailabilityExpression:
+      'numberOfSelectedRecords == 1 and noneDefined(selectedRecords, "deletedAt")',
+    availabilityObjectMetadataUniversalIdentifier: null,
+    availabilityNativePageKey: 'workflows',
+    frontComponentUniversalIdentifier: null,
+    engineComponentKey: EngineComponentKey.SEE_SETTINGS_WORKFLOW,
+    hotKeys: null,
+  },
+  shareWorkflow: {
+    universalIdentifier: 'af95cfb1-d556-4a66-bf65-fd028edaab34',
+    label: i18nLabel(
+      msg({ message: `Share Workflow`, context: 'commandMenuItem.label' }),
+    ),
+    icon: 'IconShare',
+    isPinned: false,
+    position: 31,
+    shortLabel: i18nLabel(
+      msg({ message: `Share`, context: 'commandMenuItem.shortLabel' }),
+    ),
+    availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
+    conditionalAvailabilityExpression:
+      'numberOfSelectedRecords == 1 and featureFlags.IS_METADATA_SHARING_ENABLED and noneDefined(selectedRecords, "deletedAt")',
+    availabilityObjectMetadataUniversalIdentifier: null,
+    availabilityNativePageKey: 'workflows',
+    frontComponentUniversalIdentifier: null,
+    engineComponentKey: EngineComponentKey.SHARE_WORKFLOW,
+    hotKeys: null,
+  },
   seeAllWorkflowRuns: {
     universalIdentifier: 'b7a3c1de-58f4-4e0b-8d26-94c5e17f3a60',
     label: i18nLabel(
@@ -1182,6 +1222,24 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     engineComponentKey: EngineComponentKey.SHARE_RECORD,
     hotKeys: null,
   },
+  changeRecordAvatar: {
+    universalIdentifier: 'b8bb4e06-0df9-4983-b89c-7f91572f1c4f',
+    label: i18nLabel(
+      msg({ message: `Change avatar`, context: 'commandMenuItem.label' }),
+    ),
+    icon: 'IconUserCircle',
+    isPinned: false,
+    position: 3.5,
+    shortLabel: null,
+    availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
+    conditionalAvailabilityExpression:
+      'numberOfSelectedRecords == 1 and not isSelectAll and not isLayoutCustomizationModeEnabled and objectPermissions.canUpdateObjectRecords and not includes(objectPermissions.uneditableFields, objectMetadataItem.imageIdentifierFieldMetadataId) and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)',
+    availabilityObjectMetadataUniversalIdentifier:
+      STANDARD_OBJECTS.inboxThread.universalIdentifier,
+    frontComponentUniversalIdentifier: null,
+    engineComponentKey: EngineComponentKey.CHANGE_RECORD_AVATAR,
+    hotKeys: null,
+  },
   replyToEmailThread: {
     universalIdentifier: '8f015cbd-c764-434e-a6c6-bb7581b4be44',
     label: i18nLabel(
@@ -1431,12 +1489,32 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     ),
     availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
     conditionalAvailabilityExpression:
-      'featureFlags.IS_FUNCTIONS_PAGE_ENABLED and (permissionFlags.WORKFLOWS or permissionFlags.LOGIC_FUNCTION_READ)',
+      'permissionFlags.WORKFLOWS or permissionFlags.LOGIC_FUNCTION_READ',
     availabilityObjectMetadataUniversalIdentifier: null,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.NAVIGATION,
     hotKeys: ['G', 'F'],
     payload: { path: '/functions' },
+  },
+  goToWebhooks: {
+    universalIdentifier: 'f56c1fcb-3fd9-4780-be06-114886dac3a4',
+    label: i18nLabel(
+      msg({ message: `Webhooks`, context: 'commandMenuItem.label' }),
+    ),
+    icon: 'IconWebhook',
+    isPinned: false,
+    position: 46.875,
+    shortLabel: i18nLabel(
+      msg({ message: `Webhooks`, context: 'commandMenuItem.shortLabel' }),
+    ),
+    availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
+    conditionalAvailabilityExpression:
+      'permissionFlags.API_KEYS_AND_WEBHOOKS or permissionFlags.WEBHOOK_READ',
+    availabilityObjectMetadataUniversalIdentifier: null,
+    frontComponentUniversalIdentifier: null,
+    engineComponentKey: EngineComponentKey.NAVIGATION,
+    hotKeys: null,
+    payload: { path: '/outgoing-webhooks' },
   },
   goToSettings: {
     universalIdentifier: 'ef9aba44-0068-453e-930a-f8c182af18ee',

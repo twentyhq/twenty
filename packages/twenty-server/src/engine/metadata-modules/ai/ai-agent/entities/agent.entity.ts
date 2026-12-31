@@ -19,6 +19,7 @@ import { AGENT_AND_SKILL_OVERRIDABLE_ENTITY_UPGRADE_COMMAND_NAME } from 'src/dat
 import { ADD_AVATAR_TO_AGENT_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-58/add-avatar-to-agent-upgrade-command-name.constant';
 import { DROP_IS_CUSTOM_FROM_AGENT_SKILL_VIEW_INDEX_AND_AGENT_CHAT_CHANNEL_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-54/drop-is-custom-from-agent-skill-view-index-and-agent-chat-channel-upgrade-command-name.constant';
 import { ADD_AGENT_PRIVACY_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-61/add-agent-privacy-upgrade-command-name.constant';
+import { ADD_HUMAN_REVIEW_TO_AGENT_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-78/add-human-review-to-agent-upgrade-command-name.constant';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
 import { WasRemovedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-removed-in-upgrade.decorator';
@@ -26,6 +27,7 @@ import { AgentResponseFormat } from 'src/engine/metadata-modules/ai/ai-agent/typ
 import { ModelConfiguration } from 'src/engine/metadata-modules/ai/ai-agent/types/model-configuration.type';
 import { NavigationMenuItemEntity } from 'src/engine/metadata-modules/navigation-menu-item/entities/navigation-menu-item.entity';
 import {
+  type AgentHumanReview,
   type AiChatAssistantAvatarColor,
   type AiChatAssistantAvatarShape,
   type AiChatAssistantAvatarFace,
@@ -45,6 +47,7 @@ export type AgentOverrides = {
   modelId?: ModelId;
   responseFormat?: AgentResponseFormat;
   modelConfiguration?: ModelConfiguration | null;
+  humanReview?: AgentHumanReview | null;
   isActive?: boolean;
 };
 
@@ -156,10 +159,24 @@ export class AgentEntity
   modelConfiguration: JsonbProperty<ModelConfiguration> | null;
 
   @WasIntroducedInUpgrade({
+    upgradeCommandName: ADD_HUMAN_REVIEW_TO_AGENT_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ nullable: true, type: 'jsonb' })
+  humanReview: JsonbProperty<AgentHumanReview> | null;
+
+  @WasIntroducedInUpgrade({
     upgradeCommandName: ADD_TRIGGERS_TO_AGENT_UPGRADE_COMMAND_NAME,
   })
-  @Column({ nullable: false, type: 'jsonb', default: [] })
-  triggers: JsonbProperty<AgentTrigger[]>;
+  // Triggers have their own table; nothing reads this column through the entity, dropped in 2.79
+  @Column({
+    type: 'jsonb',
+    nullable: false,
+    default: [],
+    select: false,
+    insert: false,
+    update: false,
+  })
+  triggers: WasRemovedInUpgrade<JsonbProperty<AgentTrigger[]>>;
 
   @OneToMany(
     () => NavigationMenuItemEntity,

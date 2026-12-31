@@ -31,7 +31,13 @@ export const useOpenRecordFromIndexView = () => {
   const store = useStore();
 
   const openRecordFromIndexView = useCallback(
-    ({ recordId }: { recordId: string }) => {
+    ({
+      recordId,
+      shouldOpenBesideCurrentPage = false,
+    }: {
+      recordId: string;
+      shouldOpenBesideCurrentPage?: boolean;
+    }) => {
       const parentView = buildRecordShowParentView({
         store,
         recordIndexId,
@@ -56,7 +62,10 @@ export const useOpenRecordFromIndexView = () => {
         return;
       }
 
-      if (openRecordIn === OpenRecordIn.SIDE_PANEL) {
+      if (
+        !shouldOpenBesideCurrentPage &&
+        openRecordIn === OpenRecordIn.SIDE_PANEL
+      ) {
         openRecordInSidePanel({
           recordId,
           objectNameSingular,
@@ -77,6 +86,7 @@ export const useOpenRecordFromIndexView = () => {
       openRecordShowPage({
         objectNameSingular,
         recordId,
+        shouldOpenBesideCurrentPage,
         onDestinationPageInitialization: setParentViewOn,
       });
     },

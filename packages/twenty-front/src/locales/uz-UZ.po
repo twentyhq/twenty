@@ -300,6 +300,12 @@ msgstr "{0, plural, one {# boshqa} other {# boshqalar}}"
 msgid "{0, plural, one {# record-level permission} other {# record-level permissions}}"
 msgstr "{0, plural, one {# yozuv darajasidagi ruxsat} other {# yozuv darajasidagi ruxsatlar}}"
 
+#. js-lingui-id: Cwe7mf
+#. placeholder {0}: installRequests.length
+#: src/pages/settings/applications/SettingsApplications.tsx
+msgid "{0, plural, one {# request} other {# requests}}"
+msgstr "{0, plural, one {# so‘rov} other {# so‘rov}}"
+
 #. js-lingui-id: zHa4lw
 #. placeholder {0}: parts.length
 #: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
@@ -742,6 +748,11 @@ msgstr "{applicationsCount} pullik ilova"
 msgid "{applicationsCount} paid apps"
 msgstr "{applicationsCount} ta pullik ilova"
 
+#. js-lingui-id: PYLkQz
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
+msgid "{appName} installed"
+msgstr "{appName} o‘rnatildi"
+
 #. js-lingui-id: ST9xGf
 #: src/pages/settings/accounts/SettingsApplicationPreferencesDetail.tsx
 #: src/pages/settings/accounts/SettingsBuiltInAccountApp.tsx
@@ -834,6 +845,11 @@ msgstr "{count, plural, one {{formattedCount} o‘zgarish} other {{formattedCoun
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "{count, plural, one {{formattedCount} page view} other {{formattedCount} page views}}"
 msgstr "{count, plural, one {{formattedCount} sahifa ko‘rishi} other {{formattedCount} sahifa ko‘rishi}}"
+
+#. js-lingui-id: TR+MX+
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "{count, plural, one {{formattedCount} run} other {{formattedCount} runs}}"
+msgstr "{count, plural, one {{formattedCount} ishga tushirish} other {{formattedCount} ishga tushirish}}"
 
 #. js-lingui-id: JBM5me
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -970,7 +986,7 @@ msgid "{deletedCount, plural, one {Successfully deleted {deletedCount} job} othe
 msgstr "{deletedCount, plural, one {Muvaffaqiyatli o‘chirildi: {deletedCount} ta ish} other {Muvaffaqiyatli o‘chirildi: {deletedCount} ta ish}}"
 
 #. js-lingui-id: ANUXpJ
-#: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
+#: src/modules/triggers/hooks/useGetTriggerDescription.ts
 msgid "{details} · Paused"
 msgstr "{details} · To‘xtatilgan"
 
@@ -1725,6 +1741,11 @@ msgstr "{totalSeconds} soniya"
 msgid "{typeLabel} field"
 msgstr "{typeLabel} maydoni"
 
+#. js-lingui-id: gtt3B7
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
+msgid "{typeLabel}, paused"
+msgstr "{typeLabel}, to‘xtatib turilgan"
+
 #. js-lingui-id: fzpQ2b
 #: src/modules/ui/input/components/internal/date/components/RelativeDatePickerHeader.tsx
 msgid "{unitCount, plural, one {Day} other {Days}}"
@@ -2234,7 +2255,7 @@ msgid "A recorder will join when the meeting starts."
 msgstr "Uchrashuv boshlanganda yozib oluvchi qo‘shiladi."
 
 #. js-lingui-id: fdM8v5
-#: src/modules/settings/developers/validation-schemas/webhookFormSchema.ts
+#: src/modules/webhooks/validation-schemas/webhookFormSchema.ts
 msgid "A role is required"
 msgstr "Rol majburiy"
 
@@ -2299,10 +2320,10 @@ msgid "Abort"
 msgstr "Bekor qilish"
 
 #. js-lingui-id: uyJsf6
+#: src/modules/logic-functions/components/tabs/LogicFunctionSettingsTab.tsx
 #: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionNewForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerFormFields.tsx
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
@@ -2342,6 +2363,11 @@ msgstr "Majburiyatdan ortiq"
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Accent color"
 msgstr "Urg‘u rangi"
+
+#. js-lingui-id: g3UF2V
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
+msgid "Accept"
+msgstr "Qabul qilish"
 
 #. js-lingui-id: nJJAYH
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
@@ -2716,6 +2742,11 @@ msgstr "Trigger qo‘shish"
 msgid "Add a video conferencing link"
 msgstr "Video konferensiya havolasini qo‘shish"
 
+#. js-lingui-id: nL9iOu
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "Add a Webhook"
+msgstr "Vebhuk qo‘shish"
+
 #. js-lingui-id: 9ZokcY
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
 msgid "Add a Workflow"
@@ -2904,11 +2935,11 @@ msgstr "Maydon qo‘shish"
 msgid "Add file"
 msgstr "Fayl qo‘shish"
 
-#. js-lingui-id: yCsT+y
+#. js-lingui-id: ku9jrE
 #: src/modules/ai-chat/composer/components/AiChatAddMenu.tsx
 #: src/modules/ai-chat/composer/components/AiChatAddMenu.tsx
-msgid "Add files, records or skills"
-msgstr "Fayllar, yozuvlar yoki ko'nikmalarni qo'shish"
+msgid "Add files, records, skills or tools"
+msgstr "Fayllar, yozuvlar, ko‘nikmalar yoki vositalarni qo‘shish"
 
 #. js-lingui-id: vCSBPD
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelCreateRootFilterButton.tsx
@@ -3247,8 +3278,8 @@ msgid "Add topic"
 msgstr "Mavzu qo‘shish"
 
 #. js-lingui-id: tVVIF0
-#: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
-#: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
+#: src/modules/triggers/components/TriggersSection.tsx
+#: src/modules/triggers/hooks/useOpenTriggerSidePanelPage.ts
 msgid "Add trigger"
 msgstr "Trigger qo‘shish"
 
@@ -3327,6 +3358,11 @@ msgstr "Birinchi Agentingizni qo‘shing"
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Add your first Function"
 msgstr "Birinchi funksiyangizni qo‘shing"
+
+#. js-lingui-id: 6K22l4
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "Add your first Webhook"
+msgstr "Birinchi vebhukingizni qo‘shing"
 
 #. js-lingui-id: fcbR/4
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
@@ -3568,6 +3604,7 @@ msgstr "agent"
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip.tsx
 #: src/modules/object-core/commands/hooks/useCoreAgentSectionContexts.tsx
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypeLabels.ts
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentStepAgentField.tsx
 msgid "Agent"
 msgstr "Agent"
@@ -3622,6 +3659,7 @@ msgstr "Agent veb-qidiruvi"
 #: src/modules/navigation-menu-item/display/built-in-sections/components/NavigationMenuAiAgentsSection.tsx
 #: src/modules/navigation-menu-item/display/native-page/constants/NativePageNavigationMenuItemConfigs.ts
 #: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemAutomationOptions.ts
+#: src/modules/object-core/agents/components/SidePanelShareAgentPage.tsx
 #: src/modules/object-core/agents/utils/getCoreAgentBreadcrumbLinks.ts
 #: src/modules/object-core/commands/hooks/useCoreAgentSectionContexts.tsx
 #: src/modules/object-core/commands/hooks/useCoreAgentSectionContexts.tsx
@@ -3634,6 +3672,16 @@ msgstr "Agent veb-qidiruvi"
 #: src/pages/settings/ai/components/SettingsAiModelsTab.tsx
 msgid "Agents"
 msgstr "Agentlar"
+
+#. js-lingui-id: pF5hLP
+#: src/modules/triggers/constants/AgentTriggerTargetDefinition.ts
+msgid "Agents can't answer HTTP requests"
+msgstr "Agentlar HTTP so‘rovlariga javob bera olmaydi"
+
+#. js-lingui-id: SzpZO6
+#: src/modules/triggers/constants/AgentTriggerTargetDefinition.ts
+msgid "Agents need a specific object and event"
+msgstr "Agentlarga muayyan obyekt va hodisa kerak"
 
 #. js-lingui-id: 3y9hVY
 #: src/modules/object-record/record-group/components/RecordGroupAggregateDropdown.tsx
@@ -3749,9 +3797,9 @@ msgid "AI shapes your workspace around your data."
 msgstr "Sun’iy intellekt ish joyingizni ma’lumotlaringiz asosida shakllantiradi."
 
 #. js-lingui-id: X5Mx4I
-#: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionTestFields.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionToolTriggerSection.tsx
+#: src/modules/logic-functions/components/LogicFunctionTestFields.tsx
+#: src/modules/logic-functions/components/triggers/LogicFunctionToolTriggerSection.tsx
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
 msgid "AI tool"
 msgstr "AI vositasi"
 
@@ -3885,8 +3933,8 @@ msgstr "Tekislash"
 #: src/modules/settings/billing/components/SettingsBillingLimitsFilterDropdown.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitsFilterDropdown.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitsFilterDropdown.tsx
-#: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
 #: src/modules/views/view-picker/components/ViewPickerDropdown.tsx
+#: src/modules/webhooks/components/WebhookEventsForm.tsx
 msgid "All"
 msgstr "Hammasi"
 
@@ -3894,6 +3942,11 @@ msgstr "Hammasi"
 #: src/modules/workflow/workflow-variables/utils/generate/generateFindRecordsOutputSchema.ts
 msgid "All {objectLabelPlural}"
 msgstr "Barcha {objectLabelPlural}"
+
+#. js-lingui-id: Mxjwaz
+#: src/modules/triggers/components/TriggerAppEventForm.tsx
+msgid "All accounts"
+msgstr "Barcha hisoblar"
 
 #. js-lingui-id: cF7bEt
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
@@ -4018,19 +4071,21 @@ msgid "All messages"
 msgstr "Barcha xabarlar"
 
 #. js-lingui-id: ypSiuQ
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 msgid "All Metadata"
 msgstr "Barcha metadata"
 
 #. js-lingui-id: zIk4M6
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/side-panel/components/SidePanelObjectFilterDropdownContent.tsx
+#: src/modules/triggers/components/TriggerRecordEventForm.tsx
+#: src/modules/triggers/hooks/useGetTriggerDescription.ts
 msgid "All objects"
 msgstr "Barcha obyektlar"
 
 #. js-lingui-id: aFE/OW
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
 #: src/modules/settings/event-logs/components/EventLogFilters.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 msgid "All Objects"
 msgstr "Barcha obyektlar"
 
@@ -4050,6 +4105,11 @@ msgstr "Barcha ruxsatlar"
 #: src/modules/settings/unsubscribers/components/filter-dropdown/SettingsUnsubscribersFilterDropdown.tsx
 msgid "All reasons"
 msgstr "Barcha sabablar"
+
+#. js-lingui-id: I5xeZa
+#: src/modules/object-core/webhooks/utils/getCoreWebhookEventsText.ts
+msgid "All record events"
+msgstr "Barcha yozuv hodisalari"
 
 #. js-lingui-id: RQWvR0
 #: src/modules/ai/permissions/components/AiPermissionsRecordAccessSection.tsx
@@ -4251,11 +4311,6 @@ msgstr "OAuth oqimlari uchun ruxsat etilgan yo‘naltirish URI manzillari"
 msgid "Allows"
 msgstr "Ruxsat beradi"
 
-#. js-lingui-id: MMCGJ4
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Alpha. Export the installed apps with the workspace custom app, and check them when it is applied from code."
-msgstr "Alpha. O‘rnatilgan ilovalarni ish maydonining maxsus ilovasi yordamida eksport qiling va ular kod orqali qo‘llanilganda tekshiring."
-
 #. js-lingui-id: Yn0ZH1
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -4337,6 +4392,11 @@ msgstr "Summa"
 msgid "Amount Micros"
 msgstr "Miqdor (mikro birliklarda)"
 
+#. js-lingui-id: 8arc24
+#: src/modules/applications/components/AuthorizeInstallRequest.tsx
+msgid "An admin declined your request to connect {appName}."
+msgstr "Administrator {appName} ulanish so‘rovingizni rad etdi."
+
 #. js-lingui-id: cWvO4Z
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "An aggregate is too costly to compute on every read"
@@ -4407,10 +4467,10 @@ msgstr "Rasmni yuklashda xatolik yuz berdi."
 msgid "An error occurred."
 msgstr "Xatolik yuz berdi."
 
-#. js-lingui-id: fK2RVN
-#: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
-msgid "An event emitted by this agent's app"
-msgstr "Ushbu agent ilovasidan yuborilgan hodisa"
+#. js-lingui-id: 0oRqzh
+#: src/modules/triggers/hooks/useGetTriggerDescription.ts
+msgid "An event emitted by its app"
+msgstr "Uning ilovasi tomonidan yuborilgan hodisa"
 
 #. js-lingui-id: RGEGJZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
@@ -4431,6 +4491,11 @@ msgstr "O‘zgarishlaringizni tekshirishda ichki xatolik yuz berdi. Iltimos, tex
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
 msgid "An Invoices object linked to Subscriptions and Companies."
 msgstr "Obunalar va Kompaniyalarga bog'langan Hisob-fakturalar obyekti."
+
+#. js-lingui-id: LDuFmO
+#: src/modules/triggers/hooks/useGetTriggerDescription.ts
+msgid "An object that no longer exists"
+msgstr "Endi mavjud bo'lmagan obyekt"
 
 #. js-lingui-id: U+NKyj
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
@@ -4494,6 +4559,11 @@ msgstr "Istalgan"
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterCompositeSubFieldSelectMenu.tsx
 msgid "Any {0} field"
 msgstr "Istalgan {0} maydoni"
+
+#. js-lingui-id: mtxEEe
+#: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
+msgid "Any app"
+msgstr "Istalgan ilova"
 
 #. js-lingui-id: I8f+hC
 #: src/modules/views/components/AnyFieldSearchChip.tsx
@@ -4577,6 +4647,7 @@ msgid "API Keys"
 msgstr "API kalitlari"
 
 #. js-lingui-id: 8GKTlg
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "API name"
 msgstr "API nomi"
@@ -4649,19 +4720,15 @@ msgstr "ilova"
 #: src/modules/log-console/constants/LogConsoleApplicationLogFilterFields.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTableColumns.tsx
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
 #: src/modules/settings/roles/components/SettingsRolesTableHeader.tsx
-#: src/pages/settings/ai/components/SettingsAgentToolsTable.tsx
 #: src/pages/settings/ai/constants/SettingsSkillTableMetadata.ts
 #: src/pages/settings/data-model/constants/SettingsObjectTableMetadata.ts
 msgid "App"
 msgstr "Ilova"
-
-#. js-lingui-id: MoTJs0
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "App access editing"
-msgstr "Ilovaga kirishni tahrirlash"
 
 #. js-lingui-id: Y5ZsYw
 #: src/modules/settings/applications/components/SettingsApplicationsInstalledAppsSection.tsx
@@ -4672,12 +4739,6 @@ msgstr "Ilova konfiguratsiyasini yuklab bo‘lmadi. Ulanishingizni tekshiring va
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDangerZone.tsx
 msgid "App deleted successfully"
 msgstr "Ilova muvaffaqiyatli o‘chirildi"
-
-#. js-lingui-id: 1mPfpo
-#: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
-msgid "App event"
-msgstr "Ilova hodisasi"
 
 #. js-lingui-id: Oh+wHS
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -4804,7 +4865,6 @@ msgstr "ilova o‘zgaruvchisi"
 #: src/pages/settings/applications/SettingsApplications.tsx
 #: src/pages/settings/applications/SettingsApplicationTimelineActivityTypeDetail.tsx
 #: src/pages/settings/layout/components/SettingsLayoutDetailScaffold.tsx
-#: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
 msgid "Applications"
 msgstr "Ilovalar"
 
@@ -4927,7 +4987,7 @@ msgstr "ilovalar"
 #: src/modules/settings/roles/hooks/useSettingsRoleSubPageLinks.ts
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
-#: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
@@ -4939,6 +4999,11 @@ msgstr "Ilovalar"
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 msgid "Apps installed in this workspace or connected by its members"
 msgstr "Bu ish maydonida o‘rnatilgan yoki uning a’zolari tomonidan ulangan ilovalar"
+
+#. js-lingui-id: TULpry
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
+msgid "Apps members asked to connect. Accepting one installs it for the workspace."
+msgstr "A'zolar ulanishni so‘ragan ilovalar. Birini qabul qilish uni ish maydoni uchun o‘rnatadi."
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -5006,11 +5071,6 @@ msgstr "Ushbu bog‘liq {relationObjectLabelSingular}ni o‘chirib tashlashga is
 #: src/pages/settings/ai/components/SettingsSkillDangerZone.tsx
 msgid "Are you sure you want to delete this skill? This action cannot be undone."
 msgstr "Ushbu skillni o‘chirmoqchi ekanligingizga ishonchingiz komilmi? Bu amalni ortga qaytarib bo‘lmaydi."
-
-#. js-lingui-id: 0Cs5HS
-#: src/pages/settings/ai/SettingsToolDetail.tsx
-msgid "Are you sure you want to delete this tool? This action cannot be undone."
-msgstr "Haqiqatan ham bu asbobni o‘chirib tashlamoqchimisiz? Bu amalni ortga qaytarib bo‘lmaydi."
 
 #. js-lingui-id: EySr+c
 #. placeholder {0}: objectMetadataItem.labelPlural
@@ -5186,6 +5246,11 @@ msgstr "AI’dan so‘rash"
 #: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
 msgid "Ask AI to fill this form"
 msgstr "Ushbu shaklni toʻldirish uchun AI’dan soʻrang"
+
+#. js-lingui-id: BvMYtP
+#: src/modules/applications/components/AuthorizeInstallRequest.tsx
+msgid "Ask an admin"
+msgstr "Administratordan so‘rash"
 
 #. js-lingui-id: IRCQfx
 #: src/modules/ai-chat/usage/components/AiChatQuotaLimitExhaustedMessage.tsx
@@ -5363,12 +5428,12 @@ msgid "At least one authentication method must be enabled"
 msgstr "Hech bo‘lmaganda bitta autentifikatsiya usuli yoqilgan bo‘lishi kerak"
 
 #. js-lingui-id: bc0jgU
-#: src/modules/settings/developers/validation-schemas/webhookFormSchema.ts
+#: src/modules/webhooks/validation-schemas/webhookFormSchema.ts
 msgid "At least one complete operation is required"
 msgstr "Kamida bitta to‘liq operatsiya talab qilinadi"
 
 #. js-lingui-id: cm+jmT
-#: src/modules/settings/developers/validation-schemas/webhookFormSchema.ts
+#: src/modules/webhooks/validation-schemas/webhookFormSchema.ts
 msgid "At least one operation is required"
 msgstr "Kamida bitta operatsiya talab qilinadi"
 
@@ -5685,6 +5750,7 @@ msgid "Avatar"
 msgstr "Avatar"
 
 #. js-lingui-id: JC0nnT
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Avatar type"
 msgstr "Avatar turi"
@@ -5775,7 +5841,7 @@ msgid "Background"
 msgstr "Fon"
 
 #. js-lingui-id: MLZyiY
-#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputBackgroundColorPicker.tsx
 msgid "Background color"
 msgstr "Fon rangi"
 
@@ -5852,6 +5918,11 @@ msgstr "Bcc"
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "BCC"
 msgstr "BCC"
+
+#. js-lingui-id: DoYRAs
+#: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
+msgid "Before emailing a customer. Leave empty to let the agent decide."
+msgstr "Mijozga e-pochta yuborishdan oldin. Agent qaror qilishi uchun bo‘sh qoldiring."
 
 #. js-lingui-id: 0RN/5C
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
@@ -6272,7 +6343,7 @@ msgid "Bundled"
 msgstr "Birlashtirilgan"
 
 #. js-lingui-id: 9emr42
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
+#: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
 msgid "Bundled with {applicationName}"
 msgstr "{applicationName} bilan birga yetkazib beriladi"
 
@@ -6623,6 +6694,11 @@ msgstr "Ko‘rib bo‘lmaydi"
 msgid "Can't be seen on any record"
 msgstr "Hech qaysi yozuvda ko'rib bo'lmaydi"
 
+#. js-lingui-id: bJoZ8f
+#: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
+msgid "Can't run: nobody is set for it to run as"
+msgstr "Ishga tushirib bo‘lmadi: uni ishga tushirish uchun hech kim belgilanmagan"
+
 #. js-lingui-id: YXzPl1
 #: src/pages/settings/profile/SettingsTwoFactorAuthenticationMethod.tsx
 msgid "Can't scan? Copy the"
@@ -6942,6 +7018,7 @@ msgstr "{name} sozlamasini o‘zgartirish"
 #. js-lingui-id: VyTYmS
 #: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
 #: src/modules/object-record/record-show/components/RecordIdentifierBarAvatarPicker.tsx
+#: src/modules/side-panel/hooks/useOpenChangeRecordAvatarInSidePanel.ts
 msgid "Change avatar"
 msgstr "Avatarni o‘zgartirish"
 
@@ -7040,6 +7117,7 @@ msgstr "kanal"
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientPicker.tsx
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip.tsx
+#: src/modules/object-core/agents/components/CoreAgentReviewerSelect.tsx
 msgid "Channel"
 msgstr "Kanal"
 
@@ -7661,6 +7739,7 @@ msgstr "Almashish buferi uchun xavfsiz ulanish (HTTPS) talab qilinadi. Nusxa ko�
 #. js-lingui-id: yz7wBu
 #: src/modules/ai-chat/components/AiChatCloseButton.tsx
 #: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
+#: src/modules/applications/components/AuthorizeActionButtons.tsx
 #: src/modules/front-components/media-session/components/FrontComponentMediaPermissionModal.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
@@ -7813,7 +7892,7 @@ msgid "Code that apps and workflows run"
 msgstr "Ilovalar va ish jarayonlari bajaradigan kod"
 
 #. js-lingui-id: bKJYIa
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx
+#: src/modules/logic-functions/components/tabs/LogicFunctionCodeEditorTab.tsx
 msgid "Code your function"
 msgstr "Funktsiyangizni kodlang"
 
@@ -8200,7 +8279,7 @@ msgid "Condition"
 msgstr "Shart"
 
 #. js-lingui-id: jZ2sd2
-#: src/modules/object-core/agents/components/CoreAgentTriggerConditionInput.tsx
+#: src/modules/triggers/components/TriggerConditionInput.tsx
 msgid "Condition (Optional)"
 msgstr "Shart (Ixtiyoriy)"
 
@@ -9009,7 +9088,7 @@ msgid "Core"
 msgstr "Yadro"
 
 #. js-lingui-id: u9zl2y
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 msgid "Core Objects"
 msgstr "Asosiy obyektlar"
 
@@ -9069,6 +9148,11 @@ msgstr "Bu suhbatni {objectLabel} ga biriktirib bo‘lmadi"
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Could not be proposed"
 msgstr "Taklif qilib bo‘lmadi"
+
+#. js-lingui-id: 9aT57j
+#: src/modules/object-core/workflows/hooks/useSetCoreWorkflowPrivate.ts
+msgid "Could not change who can see this workflow"
+msgstr "Bu ish jarayonini kim ko‘rishi mumkinligini o‘zgartirib bo‘lmadi"
 
 #. js-lingui-id: T8ACay
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
@@ -9394,6 +9478,7 @@ msgid "create"
 msgstr "yaratish"
 
 #. js-lingui-id: hYgDIe
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemActions.ts
 #: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
@@ -9638,9 +9723,10 @@ msgstr "Hodisani butun kunlik hodisa sifatida yarating"
 msgid "Create view"
 msgstr "Ko‘rinish yaratish"
 
-#. js-lingui-id: SiPp29
-#: src/pages/settings/developers/SettingsDevelopers.tsx
-msgid "Create webhook"
+#. js-lingui-id: dkAPxi
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "Create Webhook"
 msgstr "Webhook yaratish"
 
 #. js-lingui-id: FdtSNC
@@ -9664,7 +9750,7 @@ msgstr "Ish maydoningizni yarating"
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceDataExportSection.tsx
-#: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
+#: src/modules/webhooks/components/WebhookEventsForm.tsx
 #: src/pages/settings/admin-panel/SettingsAdminUserDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
@@ -9913,9 +9999,7 @@ msgid "Crimson"
 msgstr "Crimson"
 
 #. js-lingui-id: 6Oaeoc
-#: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionTestFields.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
 msgid "Cron"
 msgstr "Cron"
 
@@ -9929,11 +10013,6 @@ msgstr "Cron (maxsus)"
 #: src/utils/cron-to-human/utils/parseCronExpression.ts
 msgid "Cron expression is required"
 msgstr "Cron ifodasi talab qilinadi"
-
-#. js-lingui-id: rV1+uS
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
-msgid "Cron triggers pass no payload — the handler is called with an empty object."
-msgstr "Cron triggerlari hech qanday payload uzatmaydi — handler bo‘sh obyekt bilan chaqiriladi."
 
 #. js-lingui-id: zovbHa
 #: src/modules/triggers/components/TriggerScheduleFields.tsx
@@ -10009,6 +10088,7 @@ msgstr "Joriy sana"
 
 #. js-lingui-id: aQm4W7
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Current image"
 msgstr "Joriy tasvir"
 
@@ -10078,7 +10158,6 @@ msgstr "maxsus"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/fields/forms/date/utils/getDisplayFormatLabel.ts
 #: src/modules/settings/data-model/utils/getSettingsObjectFieldType.ts
-#: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
 msgid "Custom"
 msgstr "Maxsus"
 
@@ -10382,7 +10461,6 @@ msgstr "Har kuni, 30 kun saqlanadi"
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerDangerZone.tsx
 #: src/modules/settings/profile/constants/SettingsProfilePage.ts
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
@@ -10392,7 +10470,6 @@ msgstr "Har kuni, 30 kun saqlanadi"
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDangerZone.tsx
 #: src/pages/settings/ai/components/SettingsSkillDangerZone.tsx
-#: src/pages/settings/ai/SettingsToolDetail.tsx
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
 msgid "Danger zone"
@@ -10448,11 +10525,11 @@ msgid "Dashboard widget · Sample data"
 msgstr "Boshqaruv paneli vidjeti · Namuna ma’lumotlar"
 
 #. js-lingui-id: HKH+W+
-#: src/modules/object-core/agents/components/CoreAgentTriggerTypeList.tsx
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
 #: src/modules/side-panel/pages/page-layout/constants/ChartSettingsHeadings.ts
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
 #: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
+#: src/modules/triggers/components/TriggerTypeList.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/utils/getActionHeaderTypeOrThrow.ts
 msgid "Data"
 msgstr "Ma’lumotlar"
@@ -10467,6 +10544,12 @@ msgstr "Ma’lumot va ko‘rsatish"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceDataExportSection.tsx
 msgid "Data export"
 msgstr "Ma’lumotlarni eksport qilish"
+
+#. js-lingui-id: it5WsF
+#: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
+#: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
+msgid "Data export requested"
+msgstr "Ma’lumotlarni eksport qilish so‘raldi"
 
 #. js-lingui-id: xpZXLn
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
@@ -10527,6 +10610,7 @@ msgid "Data Residency"
 msgstr "Ma’lumotlar joylashuvi"
 
 #. js-lingui-id: r+cVRP
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectSearchSection.tsx
 msgid "Data type"
@@ -10543,10 +10627,8 @@ msgid "Database configuration is currently disabled."
 msgstr "Ma’lumotlar bazasi konfiguratsiyasi hozirda o‘chirib qo‘yilgan."
 
 #. js-lingui-id: lP42oc
-#: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionTestFields.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection.tsx
 msgid "Database event"
 msgstr "Ma’lumotlar bazasi hodisasi"
 
@@ -10731,6 +10813,11 @@ msgstr "Nosozliklarni tuzatish"
 msgid "Decide which Sub-address fields you want to display"
 msgstr "Qaysi quyi‑manzil maydonlarini ko‘rsatishni xohlayotganingizni tanlang"
 
+#. js-lingui-id: jbq7j2
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
+msgid "Decline"
+msgstr "Rad etish"
+
 #. js-lingui-id: NdfaZV
 #: src/modules/settings/components/SettingsCounter.tsx
 msgid "Decrease value"
@@ -10741,7 +10828,7 @@ msgstr "Qiymatni kamaytirish"
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
 #: src/modules/ai-chat/constants/AiChatAssistantAvatarFaceLabels.ts
 #: src/modules/ai/components/AiModelPinSelect.tsx
-#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputIconColorPicker.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
 #: src/modules/settings/admin-panel/config-variables/constants/ConfigVariableSourceOptions.ts
 #: src/modules/settings/data-model/fields/forms/address/components/MultiSelectAddressFields.tsx
@@ -10825,11 +10912,6 @@ msgstr "Obyektingizning nomi va tavsifini belgilang"
 msgid "Define the name and instructions for this skill"
 msgstr "Ushbu skill uchun nom va ko‘rsatmalarni belgilang"
 
-#. js-lingui-id: ErLA3E
-#: src/pages/settings/ai/SettingsToolDetail.tsx
-msgid "Define what this tool does"
-msgstr "Ushbu asbob nima qilishini aniqlang"
-
 #. js-lingui-id: bQkkFU
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
 msgid "Define what will be visible to other users in your workspace"
@@ -10860,6 +10942,11 @@ msgstr "Sanagacha kechiktirish"
 msgid "Delayed"
 msgstr "Kechiktirilgan"
 
+#. js-lingui-id: 5IJNjO
+#: src/modules/triggers/components/TriggerCronSpreadField.tsx
+msgid "Delays the runs by a fixed time within this window, so that every workspace does not start at once"
+msgstr "Ushbu vaqt oralig‘ida ishga tushirishlarni belgilangan vaqtga kechiktiradi, shunda barcha ish joylari bir vaqtda boshlanmaydi"
+
 #. js-lingui-id: HNlEFZ
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "delete"
@@ -10872,6 +10959,7 @@ msgstr "o‘chirish"
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhookContent.tsx
 #: src/modules/object-record/record-field-list/record-detail-section/relation/components/RecordDetailRelationRecordsListItem.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
@@ -10885,8 +10973,6 @@ msgstr "o‘chirish"
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
 #: src/modules/settings/data-model/objects/components/SettingsObjectInactiveMenuDropDown.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
 #: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
 #: src/modules/settings/domains/components/SettingsCustomDomain.tsx
@@ -10915,8 +11001,6 @@ msgstr "o‘chirish"
 #: src/pages/settings/ai/components/SettingsSkillDangerZone.tsx
 #: src/pages/settings/ai/components/SettingsSkillDangerZone.tsx
 #: src/pages/settings/ai/components/SettingsSkillInactiveMenuDropDown.tsx
-#: src/pages/settings/ai/SettingsToolDetail.tsx
-#: src/pages/settings/ai/SettingsToolDetail.tsx
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
@@ -10942,6 +11026,16 @@ msgstr "{fieldLabel} maydonini o‘chirib tashlaysizmi?"
 #: src/modules/object-core/agents/utils/getDeleteCoreAgentsConfirmationContent.ts
 msgid "Delete {numberOfCoreAgents} agents?"
 msgstr "{numberOfCoreAgents} ta agentni o‘chirib tashlaysizmi?"
+
+#. js-lingui-id: kt/xbb
+#: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
+msgid "Delete {numberOfCoreLogicFunctions} functions?"
+msgstr "{numberOfCoreLogicFunctions} ta funksiya o‘chirilsinmi?"
+
+#. js-lingui-id: Rhw/IF
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
+msgid "Delete {numberOfCoreWebhooks} webhooks?"
+msgstr "{numberOfCoreWebhooks} ta webhook o‘chirilsinmi?"
 
 #. js-lingui-id: DKQlby
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
@@ -11098,19 +11192,30 @@ msgid "Delete Folder"
 msgstr "Jildni oʻchirish"
 
 #. js-lingui-id: EK7v7W
-#: src/modules/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog.tsx
+#: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
 msgid "Delete function"
 msgstr "Funksiyani o‘chirish"
 
 #. js-lingui-id: FQsEIi
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
 msgid "Delete Function"
 msgstr "Funksiyani o‘chirish"
 
 #. js-lingui-id: 2Y1RfP
-#: src/modules/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog.tsx
+#: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
 msgid "Delete function?"
 msgstr "Funksiya o‘chirilsinmi?"
+
+#. js-lingui-id: JSfPXz
+#: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
+msgid "Delete functions"
+msgstr "Funksiyalarni o‘chirish"
+
+#. js-lingui-id: 8Z2FZq
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
+msgid "Delete Functions"
+msgstr "Funksiyalarni o‘chirish"
 
 #. js-lingui-id: k/RLDM
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
@@ -11259,21 +11364,6 @@ msgstr "Ushbu rolni o‘chirib, uning aʼzolariga yangi rol tayinlash"
 msgid "Delete this rule?"
 msgstr "Ushbu qoida o‘chirilsinmi?"
 
-#. js-lingui-id: UvEQr6
-#: src/pages/settings/ai/SettingsToolDetail.tsx
-msgid "Delete this tool"
-msgstr "Ushbu asbobni o‘chirish"
-
-#. js-lingui-id: KSOhjo
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
-msgid "Delete this webhook"
-msgstr "Ushbu webhookni o‘chirish"
-
-#. js-lingui-id: rQiOWg
-#: src/pages/settings/ai/SettingsToolDetail.tsx
-msgid "Delete Tool"
-msgstr "Asbobni o‘chirish"
-
 #. js-lingui-id: jPvFKE
 #: src/modules/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod.tsx
 msgid "Delete Two-Factor Authentication Method"
@@ -11290,9 +11380,30 @@ msgid "Delete view"
 msgstr "Koʻrinishni oʻchirish"
 
 #. js-lingui-id: snMaH4
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
 msgid "Delete webhook"
 msgstr "Webhookni o‘chirish"
+
+#. js-lingui-id: zdyslo
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+msgid "Delete Webhook"
+msgstr "Webhookni o‘chirish"
+
+#. js-lingui-id: P2lres
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
+msgid "Delete webhook?"
+msgstr "Webhookni o‘chirish?"
+
+#. js-lingui-id: aXeKxk
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
+msgid "Delete webhooks"
+msgstr "Webhooklarni o‘chirish"
+
+#. js-lingui-id: rkE8Pi
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+msgid "Delete Webhooks"
+msgstr "Webhooklarni o‘chirish"
 
 #. js-lingui-id: tWD0z0
 #: src/modules/side-panel/pages/page-layout/components/WidgetSettingsFooter.tsx
@@ -11342,7 +11453,7 @@ msgstr "Butun ish maydoningizni o‘chiring"
 #: src/modules/object-record/record-group/components/RecordGroupRelationChip.tsx
 #: src/modules/object-record/record-index/hooks/useHandleToggleTrashColumnFilter.ts
 #: src/modules/object-record/record-show/utils/getRecordGroupByValueLabel.ts
-#: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
+#: src/modules/webhooks/components/WebhookEventsForm.tsx
 msgid "Deleted"
 msgstr "Oʻchirildi"
 
@@ -11451,7 +11562,10 @@ msgstr "AI’dan nima qilinishini xohlayotganingizni tasvirlab bering..."
 
 #. js-lingui-id: Nu4oKW
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
+#: src/modules/logic-functions/components/tabs/LogicFunctionSettingsTab.tsx
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
+#: src/modules/object-core/webhooks/constants/CoreWebhookFilterFields.ts
+#: src/modules/object-core/webhooks/constants/CoreWebhookTableColumns.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentOverview.tsx
 #: src/modules/settings/applications/components/SettingsApplicationTableHeaderRow.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -11464,19 +11578,17 @@ msgstr "AI’dan nima qilinishini xohlayotganingizni tasvirlab bering..."
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 #: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
-#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionNewForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsTable.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
 #: src/modules/validation-rules/constants/ValidationRuleFormDefinition.ts
+#: src/modules/webhooks/constants/WebhookFormDefinition.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/ai/constants/SettingsSkillFormDefinition.ts
-#: src/pages/settings/ai/SettingsToolDetail.tsx
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
@@ -12124,6 +12236,11 @@ msgstr "Ko‘chirish uchun torting"
 msgid "Drag to move, click for options"
 msgstr "Ko‘chirish uchun sudrang, parametrlar uchun bosing"
 
+#. js-lingui-id: xMqVIU
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
+msgid "Drop an image here"
+msgstr "Rasmni bu yerga tashlang"
+
 #. js-lingui-id: VIbDgE
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupEditor.tsx
 msgid "Drop fields here"
@@ -12166,6 +12283,8 @@ msgid "Duplicate widget"
 msgstr "Vidjetni nusxalash"
 
 #. js-lingui-id: lkz6PL
+#: src/modules/log-console/constants/LogConsoleFunctionRunColumns.tsx
+#: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
 #: src/modules/object-core/workflows/components/CoreWorkflowRunsTab.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsAiAgentDetail.tsx
@@ -12335,15 +12454,15 @@ msgstr "Tahrirlash"
 msgid "Edit {fieldLabel}"
 msgstr "{fieldLabel}ni tahrirlash"
 
-#. js-lingui-id: Fw7UIN
-#: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
-msgid "Edit {label}, {description}"
-msgstr "{label}, {description}ni tahrirlash"
-
 #. js-lingui-id: fGxkii
 #: src/modules/settings/roles/role-permissions/object-overrides/utils/getOperationLabel.ts
 msgid "Edit {objectLabel}"
 msgstr "{objectLabel}ni tahrirlash"
+
+#. js-lingui-id: yD6PSA
+#: src/modules/triggers/components/TriggersSection.tsx
+msgid "Edit {triggerLabel}"
+msgstr "{triggerLabel}ni tahrirlash"
 
 #. js-lingui-id: 9B436y
 #: src/pages/settings/accounts/SettingsAccountsEditImapSmtpCaldavConnection.tsx
@@ -12535,8 +12654,9 @@ msgid "Edited"
 msgstr "Tahrirlangan"
 
 #. js-lingui-id: uBAxNB
-#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevelOptions.ts
-#: src/modules/settings/logic-functions/hooks/useLogicFunctionDetail.ts
+#: src/modules/logic-functions/hooks/useLogicFunctionDetail.ts
+#: src/modules/metadata-sharing/constants/MetadataShareAccessLevels.ts
+#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevels.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetLayoutDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
 msgid "Editor"
@@ -12546,6 +12666,11 @@ msgstr "Muharrir"
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
 msgid "Effort"
 msgstr "Sa'y-harakat"
+
+#. js-lingui-id: cb8OFP
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Egress proxy for all logic functions"
+msgstr "Barcha mantiqiy funksiyalar uchun chiqish proksisi"
 
 #. js-lingui-id: hpAStM
 #: src/modules/object-record/record-merge/utils/getPositionWordLabel.ts
@@ -12846,6 +12971,7 @@ msgid "Embedding this workspace"
 msgstr "Ushbu ish maydonini joylashtirish"
 
 #. js-lingui-id: tKlWWY
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Emoji"
@@ -13026,7 +13152,7 @@ msgstr "Endpoint"
 
 #. js-lingui-id: T3juzf
 #: src/modules/log-console/constants/LogConsoleSources.tsx
-#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
+#: src/modules/webhooks/constants/WebhookFormDefinition.ts
 msgid "Endpoint URL"
 msgstr "Endpoint URL"
 
@@ -13132,6 +13258,11 @@ msgstr "Raqam kiriting"
 msgid "Enter a number between 1 and {QUERY_MAX_RECORDS_FROM_RELATION}"
 msgstr "1 va {QUERY_MAX_RECORDS_FROM_RELATION} orasidagi sonni kiriting"
 
+#. js-lingui-id: TzfKt6
+#: src/modules/triggers/components/TriggerRouteForm.tsx
+msgid "Enter a path"
+msgstr "Yo‘l kiriting"
+
 #. js-lingui-id: 93ebCf
 #: src/modules/object-record/record-field/ui/form-types/components/FormUuidFieldInput.tsx
 msgid "Enter a UUID"
@@ -13203,6 +13334,11 @@ msgstr "Elementlar massivini yoki o‘zgaruvchi ifodasini kiriting"
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Enter BCC emails, comma-separated"
 msgstr "Vergul bilan ajratilgan BCC e‑pochtalarni kiriting"
+
+#. js-lingui-id: 7YXnW/
+#: src/modules/triggers/components/TriggerCronSpreadField.tsx
+msgid "Enter between {minimum} and {maximum} minutes"
+msgstr "{minimum} va {maximum} daqiqa orasidagi qiymatni kiriting"
 
 #. js-lingui-id: lcPZCR
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
@@ -13482,7 +13618,10 @@ msgid "Erasure of soft-deleted records"
 msgstr "Yumshoq o‘chirilgan yozuvlarni butunlay o‘chirish"
 
 #. js-lingui-id: SlfejT
+#: src/modules/log-console/constants/LogConsoleFunctionRunColumns.tsx
+#: src/modules/log-console/constants/LogConsoleFunctionRunStatuses.ts
 #: src/modules/log-console/constants/LogConsoleLevels.ts
+#: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleWebhookColumns.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunDetails.tsx
 #: src/modules/object-core/workflows/components/CoreWorkflowRecentFailedRuns.tsx
@@ -13676,11 +13815,6 @@ msgstr "Xatolar"
 msgid "Escape"
 msgstr "Chiqish"
 
-#. js-lingui-id: JLxMta
-#: src/pages/settings/developers/SettingsDevelopers.tsx
-msgid "Establish Webhook endpoints for notifications on asynchronous events."
-msgstr "Asinxron hodisalar bo‘yicha bildirishnomalar uchun Webhook endpointlarini yarating."
-
 #. js-lingui-id: KBehd2
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "Estimate a probability"
@@ -13723,8 +13857,12 @@ msgstr "hodisa"
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleWebhookColumns.tsx
 #: src/modules/log-console/utils/__tests__/getLogConsoleFieldFilters.test.ts
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
+#: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/triggers/components/TriggerAppEventFields.tsx
+#: src/modules/triggers/components/TriggerRecordEventActionSelect.tsx
+#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
@@ -13736,13 +13874,36 @@ msgstr "Hodisa"
 msgid "Event type"
 msgstr "Hodisa turi"
 
+#. js-lingui-id: 2RMfqV
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
+#: src/pages/settings/data-model/SettingsEventTypeDetail.tsx
+#: src/pages/settings/data-model/SettingsObjects.tsx
+#: src/pages/settings/data-model/SettingsObjects.tsx
+msgid "Event types"
+msgstr "Hodisa turlari"
+
+#. js-lingui-id: 2cfBYv
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
+msgid "Event types could not be loaded. Check your connection and try again."
+msgstr "Hodisa turlarini yuklab bo‘lmadi. Ulanishingizni tekshiring va qayta urinib ko‘ring."
+
+#. js-lingui-id: r9qmL+
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Event types tab in the data model settings"
+msgstr "Ma'lumotlar modeli sozlamalaridagi hodisa turlari varaqasi"
+
 #. js-lingui-id: poC90w
 #: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
 msgid "Event visibility"
 msgstr "Tadbir ko‘rinishi"
 
 #. js-lingui-id: tst44n
+#: src/modules/object-core/webhooks/constants/CoreWebhookFilterFields.ts
+#: src/modules/object-core/webhooks/constants/CoreWebhookTableColumns.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringIssuesTable.tsx
+#: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
+#: src/modules/triggers/components/TriggerTypeList.tsx
 msgid "Events"
 msgstr "Hodisalar"
 
@@ -13904,7 +14065,9 @@ msgstr ""
 #. js-lingui-id: PsQmAw
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityVisibilitySettings.tsx
 #: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemVisibilityOption.ts
+#: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
 #: src/modules/object-core/workflows/constants/CoreWorkflowVisibilityOptions.ts
+#: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
@@ -13920,7 +14083,7 @@ msgstr "{workspaceName}dagi barchaga"
 #. js-lingui-id: oWqLzP
 #: src/modules/ai-chat/composer/constants/AiChatChannelAccessDescription.ts
 msgid "Everyone with access can read and reply"
-msgstr ""
+msgstr "Kirish huquqiga ega har bir kishi o‘qishi va javob berishi mumkin"
 
 #. js-lingui-id: 2/si3Y
 #: src/modules/object-record/record-sharing/utils/getRecordSharingGeneralAccess.ts
@@ -14220,23 +14383,27 @@ msgstr "Ma'lumotlaringizni o'rganing"
 msgid "Export data"
 msgstr "Maʼlumotlarni eksport qilish"
 
+#. js-lingui-id: tUuWJD
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "Export ID"
+msgstr "Eksport ID"
+
 #. js-lingui-id: ciTEKZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
 msgid "Exported arrow function should be named \"main\""
 msgstr "Eksport qilingan arrow function \"main\" deb nomlanishi kerak"
 
 #. js-lingui-id: leUV74
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionWorkflowActionTriggerSection.tsx
+#: src/modules/logic-functions/components/triggers/LogicFunctionWorkflowActionTriggerSection.tsx
 msgid "Exposes the function as a step in the workflow builder"
 msgstr "Funksiyani ish jarayoni yaratuvchisidagi bosqich sifatida ochib beradi"
 
 #. js-lingui-id: Kh6fBo
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionToolTriggerSection.tsx
+#: src/modules/logic-functions/components/triggers/LogicFunctionToolTriggerSection.tsx
 msgid "Exposes the function as a tool that AI agents can call"
 msgstr "Funksiyani AI agentlari chaqira oladigan asbob sifatida ochib beradi"
 
 #. js-lingui-id: 1JBTZV
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
 #: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Expression"
 msgstr "Ifoda"
@@ -14452,10 +14619,20 @@ msgstr "Obunani bekor qilish mavzusini yaratib bo‘lmadi."
 msgid "Failed to create workflow"
 msgstr "Ish jarayonini yaratib bo‘lmadi"
 
-#. js-lingui-id: qzWRef
+#. js-lingui-id: TvR9zi
 #: src/modules/object-core/agents/hooks/useDeleteSelectedCoreAgents.ts
-msgid "Failed to delete {deletionErrorCount} of {selectedCoreAgentCount} agents"
-msgstr "{selectedCoreAgentCount} ta agentdan {deletionErrorCount} tasini o‘chirib bo‘lmadi"
+msgid "Failed to delete {failedCount} of {selectedCount} agents"
+msgstr "{selectedCount} ta agentdan {failedCount} tasini o‘chirib bo‘lmadi"
+
+#. js-lingui-id: uKruYw
+#: src/modules/object-core/logic-functions/hooks/useDeleteSelectedCoreLogicFunctions.ts
+msgid "Failed to delete {failedCount} of {selectedCount} functions"
+msgstr "{selectedCount} ta funksiyadan {failedCount} tasini o‘chirib bo‘lmadi"
+
+#. js-lingui-id: pxIyEj
+#: src/modules/object-core/webhooks/hooks/useDeleteSelectedCoreWebhooks.ts
+msgid "Failed to delete {failedCount} of {selectedCount} webhooks"
+msgstr "{selectedCount} ta webhookdan {failedCount} tasini o‘chirib bo‘lmadi"
 
 #. js-lingui-id: AXveCw
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -14481,11 +14658,6 @@ msgstr "Limitni o‘chirib bo‘lmadi."
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 msgid "Failed to delete the rule."
 msgstr "Qoidani o‘chirish muvaffaqiyatsiz tugadi."
-
-#. js-lingui-id: AUprM8
-#: src/pages/settings/ai/SettingsToolDetail.tsx
-msgid "Failed to delete tool"
-msgstr "Asbobni o‘chirish muvaffaqiyatsiz tugadi"
 
 #. js-lingui-id: HUBJsk
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
@@ -14638,7 +14810,7 @@ msgid "Failed to load usage limits."
 msgstr "Foydalanish limitlarini yuklab bo‘lmadi."
 
 #. js-lingui-id: nKkohy
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhookContent.tsx
 msgid "Failed to load webhook"
 msgstr "Webhook’ni yuklab bo‘lmadi"
 
@@ -15006,12 +15178,12 @@ msgstr "maydon"
 #. js-lingui-id: AXjA78
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterFieldSelect.tsx
 #: src/modules/settings/applications/constants/ApplicationContentFilterLabels.ts
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetLayoutDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutRecordPageWidgetTypeSelect.tsx
 #: src/modules/side-panel/pages/page-layout/utils/getFieldLabelWithSubField.ts
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowFormFieldSettingsSelect.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
@@ -15289,16 +15461,15 @@ msgid "Files and translations that ship with it."
 msgstr "U bilan birga yetkazib beriladigan fayllar va tarjimalar."
 
 #. js-lingui-id: BZGmTs
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionTestFields.tsx
+#: src/modules/logic-functions/components/LogicFunctionTestFields.tsx
 msgid "Fill with sample input from"
 msgstr "Namuna kirishni quyidagidan to‘ldiring"
 
 #. js-lingui-id: o7J4JM
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
-#: src/modules/object-core/agents/hooks/useOpenCoreAgentFiltersSidePanel.ts
 #: src/modules/object-core/filters/components/CoreObjectFilterButton.tsx
-#: src/modules/object-core/workflows/hooks/useOpenCoreWorkflowFiltersSidePanel.ts
+#: src/modules/object-core/filters/hooks/useOpenCoreObjectFiltersSidePanel.ts
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableColumnHeadDropdownMenu.tsx
 #: src/modules/settings/components/SettingsSearchFilterTrigger.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
@@ -15344,6 +15515,11 @@ msgstr "Yozuv identifikatori bo‘yicha filtrlang"
 msgid "Filter conversations"
 msgstr "Suhbatlarni filtrlash"
 
+#. js-lingui-id: lkhpm9
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
+msgid "Filter functions"
+msgstr "Funksiyalarni filtrlash"
+
 #. js-lingui-id: /VmB4B
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterRecordFilterGroupOptionsDropdown.tsx
 msgid "Filter group rule options"
@@ -15379,6 +15555,11 @@ msgstr "Ushbu ko‘rinishda faqat quyidagilarni ko‘rsatish uchun filtrlash: "
 msgid "Filter timeline"
 msgstr "Vaqt jadvalini filtrlash"
 
+#. js-lingui-id: WZqzf4
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+msgid "Filter webhooks"
+msgstr "Webhooklarni filtrlash"
+
 #. js-lingui-id: iTs6Ck
 #: src/modules/object-core/commands/hooks/useCoreObjectsCommands.ts
 msgid "Filter workflows"
@@ -15390,9 +15571,9 @@ msgid "filtering"
 msgstr "filtrlash"
 
 #. js-lingui-id: cSev+j
-#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
+#: src/modules/webhooks/constants/WebhookFormDefinition.ts
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Filters"
 msgstr "Filtrlar"
@@ -15661,11 +15842,6 @@ msgstr "Format"
 msgid "Format e.g. d-MMM-y (qqq''yy)"
 msgstr "Format, masalan: d-MMM-y (qqq''yy)"
 
-#. js-lingui-id: xMJhWJ
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
-msgid "Format: [Minute] [Hour] [Day of Month] [Month] [Day of Week]"
-msgstr "Format: [Daqiqa] [Soat] [Oyning kuni] [Oy] [Hafta kuni]"
-
 #. js-lingui-id: 4JsQoY
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Formats"
@@ -15869,7 +16045,7 @@ msgid "Full"
 msgstr "To‘liq"
 
 #. js-lingui-id: scmRyR
-#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevelOptions.ts
+#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevels.ts
 msgid "Full access"
 msgstr "To‘liq kirish huquqi"
 
@@ -15927,7 +16103,10 @@ msgstr "To‘liq moslashtiriladigan"
 #. js-lingui-id: YMZBxa
 #: src/modules/log-console/constants/LogConsoleApplicationLogColumns.tsx
 #: src/modules/log-console/constants/LogConsoleApplicationLogFilterFields.tsx
+#: src/modules/log-console/constants/LogConsoleFunctionRunColumns.tsx
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleHelperDetails.tsx
 msgid "Function"
@@ -15938,20 +16117,15 @@ msgstr "Funksiya"
 msgid "Function / event"
 msgstr "Funksiya / hodisa"
 
-#. js-lingui-id: 3KlJeH
-#: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
-msgid "Function details"
-msgstr "Funksiya tafsilotlari"
-
 #. js-lingui-id: Gr1GVh
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx
+#: src/modules/logic-functions/components/tabs/LogicFunctionCodeEditorTab.tsx
 msgid "Function files"
 msgstr "Funksiya fayllari"
 
-#. js-lingui-id: AHOl4W
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionLabelContainer.tsx
-msgid "Function name"
-msgstr "Funksiya nomi"
+#. js-lingui-id: 5K/eZn
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "Function ID"
+msgstr "Funksiya ID"
 
 #. js-lingui-id: p7n73I
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionShowContent.tsx
@@ -15964,6 +16138,7 @@ msgid "Function run"
 msgstr "Funksiya ishga tushirilishi"
 
 #. js-lingui-id: CpTy3p
+#: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringKpis.tsx
 msgid "Function runs"
 msgstr "Funksiya ishga tushirishlari"
@@ -15982,27 +16157,13 @@ msgstr "Funksiya qadami"
 #: src/modules/ai/permissions/components/AiPermissionsApplicationAccess.tsx
 #: src/modules/navigation-menu-item/display/native-page/constants/NativePageNavigationMenuItemConfigs.ts
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
 #: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionBreadcrumbLinks.ts
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Functions"
 msgstr "Funksiyalar"
-
-#. js-lingui-id: tkr79G
-#: src/utils/title-utils.ts
-msgid "Functions - Settings"
-msgstr "Funksiyalar - Sozlamalar"
-
-#. js-lingui-id: /0/Ryh
-#: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
-msgid "Functions are not enabled for this workspace."
-msgstr "Bu ish maydoni uchun funksiyalar yoqilmagan."
-
-#. js-lingui-id: dOkga/
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Functions page"
-msgstr "Funksiyalar sahifasi"
 
 #. js-lingui-id: arkG3W
 #: src/modules/settings/privacy/components/SettingsPrivacyCompliance.tsx
@@ -16438,6 +16599,11 @@ msgstr "Ushbu yozuvdan bir nechta maydonlarni guruhlash"
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupRenameInput.tsx
 msgid "Group name"
 msgstr "Guruh nomi"
+
+#. js-lingui-id: OD7PbV
+#: src/modules/triggers/components/TriggerRecordEventForm.tsx
+msgid "Group records"
+msgstr "Yozuvlarni guruhlash"
 
 #. js-lingui-id: 6JlTu+
 #: src/modules/object-record/record-group/components/RecordGroupReorderConfirmationModal.tsx
@@ -16957,14 +17123,12 @@ msgid "HTML email"
 msgstr "HTML elektron pochta"
 
 #. js-lingui-id: LUTGt0
-#: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionTestFields.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
 msgid "HTTP"
 msgstr "HTTP"
 
 #. js-lingui-id: DUhAFW
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerWebhookForm.tsx
+#: src/modules/triggers/components/TriggerHttpMethodSelect.tsx
 msgid "HTTP method"
 msgstr "HTTP usuli"
 
@@ -17015,7 +17179,7 @@ msgid "https://example.com/embed"
 msgstr "https://example.com/embed"
 
 #. js-lingui-id: 0yRnXS
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "https://example.com/webhook"
 msgstr "https://example.com/webhook"
 
@@ -17029,6 +17193,11 @@ msgstr "https://mcp.example.com/mcp"
 #: src/modules/workflow/workflow-steps/workflow-actions/utils/getActionHeaderTypeOrThrow.ts
 msgid "Human Input"
 msgstr "Inson kiritishi"
+
+#. js-lingui-id: O4Vcwk
+#: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
+msgid "Human review"
+msgstr "Inson tomonidan ko‘rib chiqish"
 
 #. js-lingui-id: mkWad2
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -17061,6 +17230,7 @@ msgid "iCal UID"
 msgstr "iCal UID"
 
 #. js-lingui-id: wwu18a
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 #: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
@@ -17071,6 +17241,12 @@ msgstr "iCal UID"
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Icon"
 msgstr "Ikonka"
+
+#. js-lingui-id: nddU4i
+#: src/modules/settings/data-model/constants/SettingsNonCompositeFieldTypeConfigs.ts
+msgctxt "Field type"
+msgid "Icon"
+msgstr ""
 
 #. js-lingui-id: DMpF70
 #: src/modules/inbox/components/NavigationDrawerInboxChannelActionsDropdown.tsx
@@ -17083,7 +17259,7 @@ msgid "Icon and Name"
 msgstr "Belgi va nom"
 
 #. js-lingui-id: ELJlha
-#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputIconColorPicker.tsx
 msgid "Icon color"
 msgstr "Belgi rangi"
 
@@ -17103,14 +17279,15 @@ msgid "Icon on destination"
 msgstr "Mo‘ljaldagi belgi"
 
 #. js-lingui-id: mcmuCe
+#: src/modules/ui/input/components/IconPickerInline.tsx
 #: src/modules/ui/input/components/IconPickerMenu.tsx
 #: src/modules/ui/input/components/IconPickerMenu.tsx
 msgid "Icons"
 msgstr "Ikonkalar"
 
 #. js-lingui-id: S0kLOH
+#: src/modules/object-metadata/components/ObjectFieldsMultiSelect.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
-#: src/modules/workflow/components/WorkflowEditUpdateEventFieldsMultiSelect.tsx
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 #: src/pages/settings/admin-panel/SettingsAdminUserDetail.tsx
 msgid "ID"
@@ -17125,6 +17302,11 @@ msgstr "Identifikatsiya provayderi"
 #: src/modules/settings/security/components/sso/SettingsSsoSamlForm.tsx
 msgid "Identity Provider Metadata XML"
 msgstr "Identifikatsiya provayderi metadata XML"
+
+#. js-lingui-id: QSzGDE
+#: src/modules/log-console/constants/LogConsoleFunctionRunStatuses.ts
+msgid "Idle"
+msgstr "Bo‘sh turibdi"
 
 #. js-lingui-id: 5Iw/up
 #: src/modules/settings/security/utils/parseSamlMetadataFromXmlFile.ts
@@ -17150,6 +17332,11 @@ msgstr "Agar ushbu elektron pochta manzili roʻyxatdan oʻtgan bo‘lsa, parolni
 #: src/modules/object-record/record-index/components/RecordIndexEmptyState.tsx
 msgid "If this is unexpected, please verify your settings."
 msgstr "Agar bu kutilmagan boʻlsa, iltimos sozlamalaringizni tekshiring."
+
+#. js-lingui-id: 96UzjV
+#: src/modules/workflow/run-identity/components/PublishWorkflowAsMeDialog.tsx
+msgid "If you publish it as yourself, its automatic runs will use your access from now on. Steps that need access you don't have will fail."
+msgstr "Agar uni o‘zingiz nomidan nashr qilsangiz, bundan buyon uning avtomatik ishga tushirilishlari sizning kirish huquqlaringizdan foydalanadi. Sizda mavjud bo‘lmagan kirish huquqini talab qiladigan qadamlar bajarilmaydi."
 
 #. js-lingui-id: Yn4NZ1
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -17199,6 +17386,7 @@ msgstr "rasm"
 
 #. js-lingui-id: hG89Ed
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
@@ -17575,7 +17763,7 @@ msgstr "indeks"
 
 #. js-lingui-id: EIrE3l
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 msgid "Index"
 msgstr "Indeks"
 
@@ -17647,10 +17835,10 @@ msgid "Initial values"
 msgstr "Boshlang‘ich qiymatlar"
 
 #. js-lingui-id: XU5AOg
+#: src/modules/logic-functions/components/LogicFunctionTestFields.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunDetails.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionTestFields.tsx
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 #: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsAiAgentDetail.tsx
@@ -17665,11 +17853,6 @@ msgstr "Kiritish"
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectApiNamesForm.tsx
 msgid "Input must be in camel case and cannot start with a number"
 msgstr "Kiritiladigan qiymat camelCase formatida bo‘lishi va raqam bilan boshlanmasligi kerak"
-
-#. js-lingui-id: VmBcTm
-#: src/pages/settings/ai/SettingsToolDetail.tsx
-msgid "Input parameters accepted by this tool"
-msgstr "Ushbu asbob qabul qiladigan kiritish parametrlari"
 
 #. js-lingui-id: /6i28D
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormFieldSettings.tsx
@@ -17686,11 +17869,6 @@ msgstr "Kirish tokenlari"
 #: src/modules/side-panel/hooks/useOpenEmailBlockSettingsInSidePanel.ts
 msgid "Insert"
 msgstr "Kiritish"
-
-#. js-lingui-id: Dlxuac
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
-msgid "Insert a JSON input, then press \"Run Function\"."
-msgstr "JSON kiritmani kiriting, so‘ng \"Run Function\" tugmasini bosing."
 
 #. js-lingui-id: UsX21s
 #: src/modules/workflow/workflow-diagram/workflow-edges/components/WorkflowDiagramDefaultEdgeEditable.tsx
@@ -17810,10 +17988,10 @@ msgstr "O‘rnatilgan"
 msgid "Installed apps"
 msgstr "O‘rnatilgan ilovalar"
 
-#. js-lingui-id: eh8UVP
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Installed apps as code"
-msgstr "O‘rnatilgan ilovalar kod sifatida"
+#. js-lingui-id: ZRGYoa
+#: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
+msgid "Installed apps stay allowed until an admin removes them"
+msgstr "O‘rnatilgan ilovalar administrator ularni o‘chirib tashlamaguncha ruxsat etilgan bo‘lib qoladi"
 
 #. js-lingui-id: yLPa3F
 #: src/modules/settings/applications/components/SettingsApplicationActionButton.tsx
@@ -18126,11 +18304,10 @@ msgstr "{selectedRecipientCount} ta taklif qilish"
 msgid "Invite as"
 msgstr "Sifatida taklif qilish"
 
-#. js-lingui-id: n+SzcH
-#. placeholder {0}: getRecordShareAccessLevelLabel(value)
+#. js-lingui-id: Yjl20Q
 #: src/modules/object-record/record-sharing/components/RecordSharingInvitationAccessPicker.tsx
-msgid "Invite as {0}"
-msgstr "{0} sifatida taklif qilish"
+msgid "Invite as {accessLevelLabel}"
+msgstr "{accessLevelLabel} sifatida taklif qilish"
 
 #. js-lingui-id: 0M8+El
 #: src/modules/settings/members/constants/SettingsMembersPage.ts
@@ -18963,6 +19140,7 @@ msgstr "Oxirgi sinxronlash: {lastSynced}"
 #. js-lingui-id: o1zvNS
 #: src/modules/object-core/agents/constants/CoreAgentTableColumns.tsx
 #: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTableColumns.tsx
+#: src/modules/object-core/webhooks/constants/CoreWebhookTableColumns.tsx
 #: src/modules/object-core/workflows/constants/CoreWorkflowFilterFields.ts
 #: src/modules/object-core/workflows/constants/WorkflowCoreTableColumns.tsx
 msgid "Last update"
@@ -19188,11 +19366,6 @@ msgstr "{host} mikrofoningizdan foydalanishiga ruxsat bering"
 #: src/modules/marketplace/utils/buildApplicationIframeMediaPermissionSummary.ts
 msgid "Let {host} use your microphone and camera"
 msgstr "{host} mikrofoningiz va kamerangizdan foydalanishiga ruxsat bering"
-
-#. js-lingui-id: c/H8B+
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let admins give an installed marketplace app record access beyond what it asks for, from the app's Access tab."
-msgstr "Ma'murlarga o‘rnatilgan marketplace ilovasiga u so‘raganidan ortiqroq yozuvga kirish huquqini ilovaning Kirish yorlig‘idan berishga ruxsat bering."
 
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -19590,8 +19763,7 @@ msgid "Live metadata access was not granted for this preview."
 msgstr "Ushbu oldindan ko'rish uchun jonli metama'lumotlarga kirishga ruxsat berilmadi."
 
 #. js-lingui-id: C5bVie
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerWebhookForm.tsx
+#: src/modules/triggers/components/TriggerLiveUrlField.tsx
 msgid "Live URL"
 msgstr "Ishchi URL"
 
@@ -19701,6 +19873,7 @@ msgstr "Elektron pochtalar yuklanmoqda"
 
 #. js-lingui-id: lwb3JB
 #: src/modules/ai-chat/messages/components/AiChatMessageReactionPickerContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Loading emojis"
 msgstr "Emojilar yuklanmoqda"
@@ -19729,6 +19902,7 @@ msgstr "Ko'proq chatlar yuklanmoqda..."
 #: src/modules/activities/components/CustomResolverFetchMoreLoader.tsx
 #: src/modules/object-record/record-picker/multiple-record-picker/components/MultipleRecordPickerFetchMoreLoader.tsx
 #: src/modules/settings/event-logs/components/EventLogResultsTable.tsx
+#: src/modules/ui/input/components/IconPickerInline.tsx
 #: src/modules/ui/input/components/IconPickerMenu.tsx
 msgid "Loading more..."
 msgstr "Yana yuklanmoqda..."
@@ -19773,6 +19947,11 @@ msgstr "Skilllar yuklanmoqda..."
 #: src/modules/page-layout/widgets/email-thread/components/MessageThreadWidget.tsx
 msgid "Loading thread"
 msgstr "Xatlar zanjiri yuklanmoqda"
+
+#. js-lingui-id: Paij1F
+#: src/modules/ai-chat/composer/components/AiChatAddMenuToolsPage.tsx
+msgid "Loading tools"
+msgstr "Asboblar yuklanmoqda"
 
 #. js-lingui-id: KOolcu
 #: src/modules/getting-started/components/GettingStartedPageContent.tsx
@@ -19909,8 +20088,6 @@ msgstr "Mantiq funksiyasi ushbu davrdagi har bir o'rnatishda ishga tushadi"
 #. js-lingui-id: QTVVDd
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
-#: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
-#: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
 msgid "Logic functions"
 msgstr "Mantiq funksiyalari"
 
@@ -20122,11 +20299,6 @@ msgstr "Obunani bekor qilishni boshqarish"
 msgid "Manage unsubscribers, opt-out topics, and the page recipients see"
 msgstr "Obunani bekor qilganlar, obunani bekor qilish mavzulari va qabul qiluvchilar ko‘radigan sahifani boshqarish"
 
-#. js-lingui-id: waFx9W
-#: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
-msgid "Managed"
-msgstr "Boshqariladigan"
-
 #. js-lingui-id: sByWNI
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordRecipient.tsx
 msgid "Managed access"
@@ -20248,7 +20420,7 @@ msgid "Maximum email addresses"
 msgstr "Maksimal e-pochta manzillari soni"
 
 #. js-lingui-id: 9UHNQc
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionNewForm.tsx
+#: src/modules/logic-functions/components/tabs/LogicFunctionSettingsTab.tsx
 msgid "Maximum execution time in seconds (1-900)"
 msgstr "Maksimal bajarilish vaqti soniyalarda (1-900)"
 
@@ -20444,6 +20616,12 @@ msgstr "A’zolar - Sozlamalar"
 msgid "Members & invitees"
 msgstr "A’zolar va taklif qilinganlar"
 
+#. js-lingui-id: eSu5AN
+#: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
+msgid "Members can connect"
+msgstr "A'zolar ulanishi mumkin"
+
 #. js-lingui-id: tajf6H
 #: src/modules/settings/applications/components/SettingsApplicationConnectedMembersSection.tsx
 msgid "Members who let this app access the workspace on their behalf"
@@ -20600,8 +20778,8 @@ msgstr "xabarlar provayderi"
 #. js-lingui-id: 6GBt0m
 #: src/modules/settings/accounts/components/SettingsAccountsCalendarVisibilitySettingsCard.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsMessageVisibilityCard.tsx
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
 #: src/modules/settings/developers/constants/SettingsPlaygroundFormSchemaSelectOptions.ts
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 #: src/modules/workflow/workflow-variables/utils/generate/computeStepOutputSchema.ts
 msgid "Metadata"
 msgstr "Metadata"
@@ -20615,11 +20793,6 @@ msgstr "Metadata faylini yaratib bo‘lmadi"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Metadata sharing"
 msgstr "Metadata almashish"
-
-#. js-lingui-id: fiPesM
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
-msgid "Method"
-msgstr "Metod"
 
 #. js-lingui-id: 1iY5xv
 #: src/modules/media-access/components/MediaAccessSessionRow.tsx
@@ -21209,11 +21382,6 @@ msgstr "mening {dynamicValueLabel}"
 msgid "My apps"
 msgstr "Mening ilovalarim"
 
-#. js-lingui-id: XTGSZU
-#: src/modules/views/view-picker/components/ViewPickerListContent.tsx
-msgid "My unlisted views"
-msgstr "Mening ro‘yxatga kiritilmagan ko‘rinishlarim"
-
 #. js-lingui-id: /alAyH
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "my-skill"
@@ -21231,8 +21399,10 @@ msgstr "N/A"
 #. js-lingui-id: 6YtxFj
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWorkspaceCreationForm.tsx
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
+#: src/modules/logic-functions/components/tabs/LogicFunctionSettingsTab.tsx
 #: src/modules/object-core/agents/constants/CoreAgentFilterFields.ts
 #: src/modules/object-core/agents/constants/CoreAgentTableColumns.tsx
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionFilterFields.ts
 #: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTableColumns.tsx
 #: src/modules/object-core/workflows/components/CoreWorkflowRecentFailedRuns.tsx
 #: src/modules/object-core/workflows/components/CoreWorkflowRunsTab.tsx
@@ -21252,13 +21422,14 @@ msgstr "N/A"
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableTable.tsx
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 #: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectSearchSection.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectValidationRulesSection.tsx
 #: src/modules/settings/developers/components/SettingsApiKeysTable.tsx
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionNewForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerFormFields.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsTable.tsx
 #: src/modules/settings/members/components/MemberInfosTab.tsx
@@ -21285,7 +21456,6 @@ msgstr "N/A"
 #: src/pages/settings/admin-panel/SettingsAdminUserDetail.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
-#: src/pages/settings/ai/components/SettingsAgentToolsTable.tsx
 #: src/pages/settings/ai/constants/SettingsSkillFormDefinition.ts
 #: src/pages/settings/ai/constants/SettingsSkillTableMetadata.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
@@ -21302,7 +21472,7 @@ msgid "Name"
 msgstr "Nomi"
 
 #. js-lingui-id: LPBy3P
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionNewForm.tsx
+#: src/modules/logic-functions/components/tabs/LogicFunctionSettingsTab.tsx
 msgid "Name and describe your function"
 msgstr "Funktsiyangizga nom bering va tasvirlab bering"
 
@@ -21497,7 +21667,6 @@ msgstr "Hech qachon, Twenty yoki provayderlar tomonidan"
 #: src/modules/ai-chat/messages/components/AiChatMessage.tsx
 #: src/modules/chat/components/ChatMessageDaySeparator.tsx
 #: src/modules/object-record/record-board/record-board-column/components/RecordBoardColumnNewRecordButton.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerNewForm.tsx
 #: src/modules/ui/navigation/navigation-drawer/components/NavigationDrawerItem.tsx
 #: src/pages/settings/accounts/SettingsNewAccount.tsx
@@ -21787,9 +21956,9 @@ msgstr "Yangi ichki oyna"
 msgid "New task"
 msgstr "Yangi vazifa"
 
-#. js-lingui-id: IQ+GEj
-#: src/pages/settings/ai/SettingsAI.tsx
-msgid "New Tool"
+#. js-lingui-id: nj9wkk
+#: src/modules/ai-chat/composer/components/AiChatAddMenuToolsPage.tsx
+msgid "New tool"
 msgstr "Yangi asbob"
 
 #. js-lingui-id: DZ+rCl
@@ -21799,7 +21968,8 @@ msgid "New Unsubscribe Topic"
 msgstr "Yangi obunani bekor qilish mavzusi"
 
 #. js-lingui-id: U1DAok
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhookContent.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
 msgid "New Webhook"
 msgstr "Yangi Webhook"
 
@@ -21926,6 +22096,7 @@ msgstr "To‘qqizinchi"
 #. js-lingui-id: 1UzENP
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
@@ -22092,7 +22263,7 @@ msgid "No available tabs"
 msgstr "Mavjud ichki oynalar yo‘q"
 
 #. js-lingui-id: JovN0g
-#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputBackgroundColorPicker.tsx
 msgid "No background"
 msgstr "Fonsiz"
 
@@ -22298,6 +22469,7 @@ msgstr "Elektron pochta zanjirlari topilmadi"
 
 #. js-lingui-id: quWMra
 #: src/modules/ai-chat/messages/components/AiChatMessageReactionPickerContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "No emoji found"
 msgstr "Emoji topilmadi"
@@ -22318,6 +22490,11 @@ msgstr "Bu davrda xatolar yoki ogohlantirishlar yo‘q"
 #: src/modules/settings/event-logs/components/EventLogResultsTable.tsx
 msgid "No event logs found"
 msgstr "Hodisa jurnallari topilmadi"
+
+#. js-lingui-id: d8XawS
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
+msgid "No event types found"
+msgstr "Hodisa turlari topilmadi"
 
 #. js-lingui-id: l7y8S8
 #: src/modules/activities/calendar/components/CalendarEventsEmptyState.tsx
@@ -22392,6 +22569,16 @@ msgstr "Bepul soatlar yo‘q"
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 msgid "No function ran in this period"
 msgstr "Bu davrda hech qanday funksiya ishga tushmadi"
+
+#. js-lingui-id: lYy+US
+#: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
+msgid "No Functions found"
+msgstr "Funksiyalar topilmadi"
+
+#. js-lingui-id: jHDQ2X
+#: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
+msgid "No Functions match your filters. Try removing some of them."
+msgstr "Hech qanday funksiyalar filtrlaringizga mos kelmaydi. Ulardan ayrimlarini olib tashlab ko‘ring."
 
 #. js-lingui-id: 9kCSLK
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
@@ -22554,6 +22741,11 @@ msgstr "Eslatmalar yoʻq"
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 msgid "No objects found"
 msgstr "Hech qanday obyekt topilmadi"
+
+#. js-lingui-id: Y9ukrA
+#: src/modules/object-core/agents/components/CoreAgentReviewerSelect.tsx
+msgid "No one, the agent never asks"
+msgstr "Hech kim, agent hech qachon so‘ramaydi"
 
 #. js-lingui-id: XIpopT
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartAggregateOperationSelectionDropdownContent.tsx
@@ -22742,6 +22934,7 @@ msgstr "Natijalar yo‘q"
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartDataSourceDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableDataSourceDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableGroupByDropdownContent.tsx
+#: src/modules/ui/input/components/IconPickerInline.tsx
 #: src/modules/ui/input/components/ThemeColorPickerMenu.tsx
 msgid "No results found"
 msgstr "Hech qanday natija topilmadi"
@@ -22817,6 +23010,11 @@ msgstr "Ushbu yozuvda nutq aniqlanmadi."
 msgid "No speech was detected, so there is nothing to summarize."
 msgstr "Nutq aniqlanmadi, shuning uchun umumlashtirish uchun hech narsa yo‘q."
 
+#. js-lingui-id: Wu+tiS
+#: src/modules/triggers/components/TriggerCronSpreadField.tsx
+msgid "No spread"
+msgstr "Taqsimlash yo‘q"
+
 #. js-lingui-id: eeoVfm
 #: src/modules/activities/emails/components/CampaignSentEnvelope.tsx
 msgid "No subject"
@@ -22841,6 +23039,11 @@ msgstr "Matn mazmuni yo‘q"
 #: src/modules/ai/permissions/utils/getAiPermissionsApplicationToolsText.ts
 msgid "No tools"
 msgstr "Vositalar yo‘q"
+
+#. js-lingui-id: CPxEQr
+#: src/modules/ai-chat/composer/components/AiChatAddMenuToolsPage.tsx
+msgid "No tools found"
+msgstr "Hech qanday asbob topilmadi"
 
 #. js-lingui-id: SCvh4h
 #: src/modules/ai/permissions/components/AiPermissionsApplicationAccess.tsx
@@ -22880,14 +23083,9 @@ msgid "No transcript is available yet."
 msgstr "Transkript hali mavjud emas."
 
 #. js-lingui-id: ZCTuAQ
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
+#: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
 msgid "No trigger is configured for this function."
 msgstr "Ushbu funksiya uchun hech qanday trigger sozlanmagan."
-
-#. js-lingui-id: g/fpDP
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
-msgid "No trigger is enabled. Toggle one of the options above to choose how this function gets invoked."
-msgstr "Hech bir trigger yoqilmagan. Funksiya qanday chaqirilishini tanlash uchun yuqoridagi variantlardan birini yoqing."
 
 #. js-lingui-id: 96i2d6
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
@@ -22971,6 +23169,16 @@ msgstr "Bu davrda hech qanday versiya qayd etilmadi"
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 msgid "No view found"
 msgstr "Hech qanday ko‘rinish topilmadi"
+
+#. js-lingui-id: 5a1RJu
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "No Webhooks found"
+msgstr "Webhooklar topilmadi"
+
+#. js-lingui-id: Qs8Krg
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "No Webhooks match your filters. Try removing some of them."
+msgstr "Hech qanday Webhook filtrlaringizga mos kelmadi. Ulardan ayrimlarini olib tashlab ko‘ring."
 
 #. js-lingui-id: 0uWxPM
 #: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
@@ -23284,6 +23492,11 @@ msgstr "Hali hech narsa yuborilmadi. Kampaniya qoralamalaringizga qaytadi va uni
 msgid "Nothing runs until every request is answered"
 msgstr "Har bir so‘rovga javob berilmaguncha hech narsa ishga tushmaydi"
 
+#. js-lingui-id: MUHj8o
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
+msgid "Nothing starts on this event yet"
+msgstr "Bu hodisada hali hech narsa boshlanmagan"
+
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
 msgid "Nothing to see"
@@ -23467,8 +23680,8 @@ msgstr "obyekt"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 #: src/modules/side-panel/components/SidePanelObjectFilterDropdownContent.tsx
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateRecord.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionDeleteRecord.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionUpdateRecord.tsx
@@ -23536,6 +23749,7 @@ msgstr "Obyektning yagona maydonlari"
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 #: src/pages/settings/data-model/SettingsObjectIndexes.tsx
 #: src/pages/settings/data-model/SettingsObjectOverview.tsx
+#: src/pages/settings/data-model/SettingsObjects.tsx
 #: src/pages/settings/data-model/SettingsObjects.tsx
 #: src/pages/settings/data-model/SettingsObjects.tsx
 #: src/pages/settings/data-model/SettingsObjectSearch.tsx
@@ -23783,6 +23997,16 @@ msgstr "Faqat {applicationName} ko‘rishi mumkin"
 msgid "Only applications published to npm can be claimed this way."
 msgstr "Bu tarzda faqat npm’da chop etilgan ilovalarning egaligini tasdiqlash mumkin."
 
+#. js-lingui-id: taAJRl
+#: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
+msgid "Only apps installed by an admin"
+msgstr "Faqat administrator o‘rnatgan ilovalar"
+
+#. js-lingui-id: nAaAL8
+#: src/modules/applications/components/AuthorizeInstallRequest.tsx
+msgid "Only apps installed by an admin can connect to this workspace. Ask an admin to install {appName}."
+msgstr "Bu ish maydoniga faqat administrator tomonidan o‘rnatilgan ilovalar ulanishi mumkin. Administratordan {appName} ilovasini o‘rnatishni so‘rang."
+
 #. js-lingui-id: Bo34mz
 #: src/modules/applications/components/AuthorizeClientIdentityNotice.tsx
 msgid "Only continue if you started this connection from {appName}."
@@ -23855,6 +24079,11 @@ msgstr "faqat {dayName} kuni"
 msgid "only on {remainingDays} and {lastDay}"
 msgstr "faqat {remainingDays} va {lastDay} kunlari"
 
+#. js-lingui-id: S+7+ew
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
+msgid "Only one image can be used as an avatar"
+msgstr "Avatar sifatida faqat bitta rasmdan foydalanish mumkin"
+
 #. js-lingui-id: YSJayJ
 #: src/modules/object-record/record-sharing/utils/getRecordSharingReadOnlyDescription.ts
 msgid "Only the creator of this record and people with full access to it can change who has access."
@@ -23864,6 +24093,26 @@ msgstr "Bu yozuvni faqat yaratuvchisi va unga to‘liq kira oladiganlar kimning 
 #: src/modules/object-record/record-sharing/utils/getRecordSharingReadOnlyDescription.ts
 msgid "Only the creator of this record, people with full access to it and admins can change who has access."
 msgstr "Bu yozuvni faqat yaratuvchisi, unga to‘liq kira oladiganlar va administratorlar kimning kirish huquqiga ega ekanini o‘zgartira oladi."
+
+#. js-lingui-id: TNCKsh
+#: src/modules/object-core/agents/components/SidePanelShareAgentPage.tsx
+msgid "Only the person who created this agent can change who has access."
+msgstr "Ushbu agentga kim kira olishini faqat uni yaratgan shaxs o‘zgartirishi mumkin."
+
+#. js-lingui-id: 6eceoO
+#: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
+msgid "Only the person who created this view can change who has access."
+msgstr "Bu ko‘rinishga kim kira olishini faqat uni yaratgan shaxs o‘zgartira oladi."
+
+#. js-lingui-id: NsgZWG
+#: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
+msgid "Only the person who created this workflow can change this"
+msgstr "Buni faqat ushbu ish jarayonini yaratgan shaxs o‘zgartirishi mumkin"
+
+#. js-lingui-id: G72c4c
+#: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
+msgid "Only the person who created this workflow can change who has access."
+msgstr "Bu ish jarayonini yaratgan shaxsgina kim ruxsatga ega ekanini o‘zgartira oladi."
 
 #. js-lingui-id: saaSLd
 #: src/modules/activities/emails/components/EmailThreadNotShared.tsx
@@ -24096,10 +24345,10 @@ msgstr "Tizim sozlamalarini ochish"
 msgid "Open Twenty's official ChatGPT integration for your workspace."
 msgstr "Ish maydoningiz uchun Twenty ning rasmiy ChatGPT integratsiyasini oching."
 
-#. js-lingui-id: tirDue
+#. js-lingui-id: ooWvds
 #: src/modules/log-console/constants/LogConsoleSources.tsx
-msgid "Open webhook settings"
-msgstr "Webhook sozlamalarini ochish"
+msgid "Open webhook"
+msgstr "Webhookni ochish"
 
 #. js-lingui-id: oL8AXI
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
@@ -24250,7 +24499,7 @@ msgid "Optional context shown to recipients on the preferences page."
 msgstr "Afzalliklar sahifasida oluvchilarga ko‘rsatiladigan ixtiyoriy kontekst."
 
 #. js-lingui-id: hY8F2i
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "Optional secret used to compute the HMAC signature for webhook payloads"
 msgstr "Webhook yuklamalari uchun HMAC imzosini hisoblashda ishlatiladigan ixtiyoriy maxfiy kalit"
 
@@ -24298,6 +24547,11 @@ msgstr "yoki"
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "Or"
 msgstr "Yoki"
+
+#. js-lingui-id: wmk9D1
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
+msgid "or pick one from your computer"
+msgstr "yoki kompyuteringizdan birini tanlang"
 
 #. js-lingui-id: LB8WVl
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
@@ -24448,8 +24702,8 @@ msgid "Other workspaces rely on this app's server route, which is served from th
 msgstr "Boshqa ish maydonlari ushbu ish maydonidan taqdim etiladigan ilovaning server yo‘nalishiga tayanadi. Bu yerdan o‘chirishdan oldin ilova egaligini u o‘rnatilgan boshqa ish maydoniga o‘tkazing yoki uni barcha boshqa ish maydonlaridan o‘chirib tashlang."
 
 #. js-lingui-id: NuKR0h
-#: src/modules/object-core/agents/components/CoreAgentTriggerTypeList.tsx
 #: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
+#: src/modules/triggers/components/TriggerTypeList.tsx
 msgid "Others"
 msgstr "Boshqalar"
 
@@ -24725,11 +24979,6 @@ msgstr "Ushbu ish maydoniga o‘rnatilgan pullik ilovalar. Narxlar hisob-faktura
 msgid "paragraph"
 msgstr "paragraf"
 
-#. js-lingui-id: F18WP3
-#: src/pages/settings/ai/SettingsToolDetail.tsx
-msgid "Parameters"
-msgstr "Parametrlar"
-
 #. js-lingui-id: MZHPuB
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 #: src/modules/side-panel/hooks/useOpenAiChatParticipantsInSidePanel.ts
@@ -24840,7 +25089,7 @@ msgid "Paste your Organization key here"
 msgstr "Tashkilot kalitingizni bu yerga joylashtiring"
 
 #. js-lingui-id: I6gXOa
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/triggers/components/TriggerRouteForm.tsx
 msgid "Path"
 msgstr "Yo‘l"
 
@@ -24851,6 +25100,11 @@ msgstr "Yo‘l"
 #: src/modules/settings/event-logs/components/SettingsLogs.tsx
 msgid "Pause"
 msgstr "Pauza"
+
+#. js-lingui-id: mVQyvm
+#: src/modules/triggers/components/TriggerPauseButton.tsx
+msgid "Pause {triggerLabel}"
+msgstr "{triggerLabel}ni to'xtatib turish"
 
 #. js-lingui-id: 03eLh4
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -24887,6 +25141,12 @@ msgstr "To‘lov usuli qo‘shildi."
 #: src/modules/settings/billing/components/UpdatePaymentMethodModal.tsx
 msgid "Payment method added. Retrying your payment..."
 msgstr "To‘lov usuli qo‘shildi. To‘lovingiz qayta urinib ko‘rilmoqda..."
+
+#. js-lingui-id: 8Lx2X7
+#: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
+#: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
+msgid "Payment received"
+msgstr "To‘lov qabul qilindi"
 
 #. js-lingui-id: OvqmUS
 #: src/modules/settings/billing/hooks/useWaitForPaymentRecovery.tsx
@@ -24933,10 +25193,25 @@ msgstr "Men xat yuborgan va xat olgan odamlar."
 msgid "People I’ve sent emails to."
 msgstr "Men xat yuborgan odamlar."
 
-#. js-lingui-id: XFoNbi
-#: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
-msgid "People you add get this record even if their role can't access {objectLabelPlural}. Field permissions still apply."
-msgstr "Siz qo‘shgan odamlar, hatto ularning roli {objectLabelPlural}ga kira olmasa ham, bu yozuvni oladi. Maydon ruxsatlari baribir qo‘llaniladi."
+#. js-lingui-id: MCcFDr
+#: src/modules/object-core/agents/components/SidePanelShareAgentPage.tsx
+msgid "People you add get this agent even if their role can't access Agents."
+msgstr "Siz qo‘shgan odamlar, hatto ularning roli Agentlarga kira olmasa ham, bu agentga ega bo‘ladi."
+
+#. js-lingui-id: WNsVMJ
+#: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordPage.tsx
+msgid "People you add get this record even if their role can't access {labelPlural}. Field permissions still apply."
+msgstr "Siz qo‘shgan odamlar, hatto ularning roli {labelPlural}ga kira olmasa ham, bu yozuvni oladi. Maydon ruxsatlari hali ham amal qiladi."
+
+#. js-lingui-id: TFW3Ke
+#: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
+msgid "People you add get this workflow even if their role can't access Workflows."
+msgstr "Qo‘shgan odamlaringiz, hatto ularning roli Workflows xizmatiga kira olmasa ham, bu ish jarayoniga ega bo‘ladi."
+
+#. js-lingui-id: j1MFtm
+#: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
+msgid "People you add see this view, with only the records their role gives them."
+msgstr "Siz qo‘shgan odamlar bu ko‘rinishni faqat ularning roli ruxsat beradigan yozuvlar bilan ko‘radi."
 
 #. js-lingui-id: VloFYI
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
@@ -25053,6 +25328,7 @@ msgstr "Ruxsat belgilari"
 
 #. js-lingui-id: 9cDpsw
 #: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
+#: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/roles/components/SettingsRoleSubPageLayout.tsx
@@ -25081,6 +25357,11 @@ msgstr "Shaxs yaratildi"
 #: src/modules/activities/emails/hooks/useCampaignVariables.ts
 msgid "Person ID"
 msgstr "Shaxs ID"
+
+#. js-lingui-id: FohTzx
+#: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
+msgid "Person who starts it"
+msgstr "Uni boshlaydigan shaxs"
 
 #. js-lingui-id: 7MuXko
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
@@ -25347,8 +25628,8 @@ msgid "Please enter a valid http(s) URL"
 msgstr "Iltimos, yaroqli http(s) URL kiriting"
 
 #. js-lingui-id: jEw0Mr
-#: src/modules/settings/developers/validation-schemas/webhookFormSchema.ts
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardIframeSettings.tsx
+#: src/modules/webhooks/validation-schemas/webhookFormSchema.ts
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationRedirectURIsInput.tsx
 msgid "Please enter a valid URL"
 msgstr "Iltimos, yaroqli URL kiriting"
@@ -25382,11 +25663,6 @@ msgstr "Ushbu ilovani o‘chirib tashlashni xohlayotganingizni tasdiqlash uchun 
 #: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 msgid "Please type \"{confirmationValue}\" to confirm you want to uninstall this application."
 msgstr "Ushbu ilovani o‘chirib tashlamoqchi ekanligingizni tasdiqlash uchun \"{confirmationValue}\" ni kiriting."
-
-#. js-lingui-id: GbtYRD
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
-msgid "Please type \"yes\" to confirm you want to delete this webhook."
-msgstr "Ushbu webhookni o‘chirmoqchi ekanligingizni tasdiqlash uchun iltimos, \"yes\" deb yozing."
 
 #. js-lingui-id: dzcUZq
 #: src/modules/settings/profile/components/DeleteAccount.tsx
@@ -25817,6 +26093,8 @@ msgid "Prompt"
 msgstr "Prompt"
 
 #. js-lingui-id: l/UFPv
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 msgid "Properties"
@@ -25909,6 +26187,16 @@ msgstr "Ommaviy mavzular oluvchilar afzalliklari sahifasida aks etadi."
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Publish"
 msgstr "Nashr qilish"
+
+#. js-lingui-id: vV4ELM
+#: src/modules/workflow/run-identity/components/PublishWorkflowAsMeDialog.tsx
+msgid "Publish and run as me"
+msgstr "Nashr qilish va mening nomimdan ishga tushirish"
+
+#. js-lingui-id: pWnP/3
+#: src/modules/workflow/run-identity/components/PublishWorkflowAsMeDialog.tsx
+msgid "Publish and run as you?"
+msgstr "Nashr qilinsin va sizning nomingizdan ishga tushirilsinmi?"
 
 #. js-lingui-id: 8iG+CN
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
@@ -26711,6 +26999,11 @@ msgstr "Yo‘naltirish URL manzili buferga nusxalandi"
 msgid "Redirection URI"
 msgstr "Yo‘naltirish URI manzili"
 
+#. js-lingui-id: +eWtCT
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
+msgid "Redirects to"
+msgstr "Yo‘naltiradi"
+
 #. js-lingui-id: lCF0wC
 #: src/modules/log-console/components/LogConsoleResults.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
@@ -26781,6 +27074,11 @@ msgstr "Ishlab chiqish instansiyasi sifatida ro‘yxatdan o‘tkazildi. Ushbu in
 #: src/modules/applications/components/AuthorizeClientIdentityNotice.tsx
 msgid "Registered with Twenty as the official {appName}"
 msgstr "Twenty’da rasmiy {appName} sifatida ro‘yxatdan o‘tgan"
+
+#. js-lingui-id: p3jjjW
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
+msgid "Registered with Twenty as the official {name}"
+msgstr "Twenty’da rasmiy {name} sifatida ro‘yxatdan o‘tgan"
 
 #. js-lingui-id: 1t/NnN
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
@@ -26904,6 +27202,8 @@ msgstr "Masofaviy"
 
 #. js-lingui-id: t/YqKh
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/object-record/record-group/components/RecordGroupReorderConfirmationModal.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu.tsx
@@ -26977,15 +27277,15 @@ msgstr "{label} filtrini olib tashlash"
 msgid "Remove {label} sort"
 msgstr "{label} saralashini olib tashlash"
 
-#. js-lingui-id: elnmVe
-#: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
-msgid "Remove {label}, {description}"
-msgstr "{label}, {description}ni olib tashlash"
-
 #. js-lingui-id: 7RLmNA
 #: src/modules/settings/security/components/SettingsSecurityIframeOriginsTable.tsx
 msgid "Remove {origin}"
 msgstr "{origin} manzilini olib tashlash"
+
+#. js-lingui-id: 76QaZG
+#: src/modules/triggers/components/TriggersSection.tsx
+msgid "Remove {triggerLabel}"
+msgstr "{triggerLabel} manzilini olib tashlash"
 
 #. js-lingui-id: kL4wuJ
 #: src/modules/object-record/record-sharing/components/RecordSharingAccessLevelOptions.tsx
@@ -27045,7 +27345,7 @@ msgstr "Maydonni olib tashlash"
 
 #. js-lingui-id: rn2/2V
 #: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
-#: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
+#: src/modules/webhooks/components/WebhookEventsForm.tsx
 msgid "Remove filter"
 msgstr "Filterni olib tashlash"
 
@@ -27074,6 +27374,7 @@ msgstr "Yon paneldan olib tashlash"
 
 #. js-lingui-id: 5ywtDz
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Remove image"
 msgstr "Tasvirni olib tashlash"
 
@@ -27319,6 +27620,7 @@ msgstr "Quyidagi kunlarda takrorlash"
 
 #. js-lingui-id: YOzD/a
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Replace image"
 msgstr "Tasvirni almashtirish"
 
@@ -27385,6 +27687,16 @@ msgstr "So‘rov bajarilmadi"
 msgid "Request form"
 msgstr "So‘rov shakli"
 
+#. js-lingui-id: AjOUps
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
+msgid "Request to connect {appName} declined"
+msgstr "{appName} ulanish so‘rovi rad etildi"
+
+#. js-lingui-id: Wcv9QD
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
+msgid "Requested by"
+msgstr "So‘rov yuborgan"
+
 #. js-lingui-id: taXrne
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
@@ -27405,13 +27717,13 @@ msgstr "so‘rovlar"
 
 #. js-lingui-id: PWfg7v
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 msgid "Requests"
 msgstr "So‘rovlar"
 
 #. js-lingui-id: +gFBV8
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/triggers/components/TriggerRouteForm.tsx
 msgid "Require authentication"
 msgstr "Autentifikatsiyani talab qilish"
 
@@ -27422,6 +27734,7 @@ msgstr "majburiy"
 
 #. js-lingui-id: TMLAx2
 #: src/modules/settings/ai/components/SettingsToolParameterTable.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 msgid "Required"
 msgstr "Majburiy"
 
@@ -27548,7 +27861,7 @@ msgid "Resize {label} column"
 msgstr "{label} ustunining o‘lchamini o‘zgartirish"
 
 #. js-lingui-id: NlGeAu
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionTestFields.tsx
+#: src/modules/logic-functions/components/LogicFunctionTestFields.tsx
 msgid "Resize input"
 msgstr "Kiritish maydonining o‘lchamini o‘zgartirish"
 
@@ -27673,6 +27986,8 @@ msgid "Restoring {objectLabel}"
 msgstr "{objectLabel} tiklanmoqda"
 
 #. js-lingui-id: rNDhLF
+#: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
+#: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordGeneralAccessItem.tsx
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordGeneralAccessItem.tsx
 msgid "Restricted"
@@ -27691,6 +28006,11 @@ msgstr "Natija"
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
 msgid "Resume"
 msgstr "Davom ettirish"
+
+#. js-lingui-id: 0JPPbl
+#: src/modules/triggers/components/TriggerPauseButton.tsx
+msgid "Resume {triggerLabel}"
+msgstr "{triggerLabel}ni davom ettirish"
 
 #. js-lingui-id: nBz1I/
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
@@ -27786,6 +28106,16 @@ msgstr "Media ruxsatini ko‘rib chiqish"
 msgid "Reviewed by Twenty"
 msgstr "Twenty tomonidan ko‘rib chiqilgan"
 
+#. js-lingui-id: Ipfhs6
+#: src/modules/object-core/agents/components/CoreAgentReviewerSelect.tsx
+msgid "Reviewer"
+msgstr "Ko‘rib chiquvchi"
+
+#. js-lingui-id: U1uGfC
+#: src/modules/object-core/agents/components/CoreAgentReviewerSelect.tsx
+msgid "Reviewer not available"
+msgstr "Ko‘rib chiquvchi mavjud emas"
+
 #. js-lingui-id: GXsAby
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantRowDropdownMenu.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantsTable.tsx
@@ -27854,9 +28184,9 @@ msgstr "rol"
 #. js-lingui-id: GDvlUT
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 #: src/modules/settings/developers/components/SettingsApiKeysTable.tsx
-#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
 #: src/modules/side-panel/pages/share-record/hooks/useSidePanelShareRecordInvitation.ts
+#: src/modules/webhooks/constants/WebhookFormDefinition.ts
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -28061,10 +28391,10 @@ msgstr "Ish jarayonini ishga tushiring va uning bajarilishini ko‘rish uchun bu
 msgid "Run code"
 msgstr "Kodni ishga tushirish"
 
-#. js-lingui-id: UPaWvi
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
-msgid "Run Function"
-msgstr "Funksiyani ishga tushirish"
+#. js-lingui-id: Lafl5A
+#: src/modules/triggers/components/TriggerRecordEventForm.tsx
+msgid "Run once per batch of changes"
+msgstr "Har bir o‘zgarishlar to‘plami uchun bir marta ishga tushirish"
 
 #. js-lingui-id: gdJPPW
 #: src/modules/object-core/agents/components/CoreAgentTestForm.tsx
@@ -28081,6 +28411,11 @@ msgstr "Bu vosita haqiqatan ishga tushirilsinmi?"
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
 msgid "Run tool"
 msgstr "Vositanı ishga tushirish"
+
+#. js-lingui-id: cHgIaD
+#: src/modules/metadata-sharing/constants/MetadataShareAccessLevels.ts
+msgid "Runner"
+msgstr "Ishga tushiruvchi"
 
 #. js-lingui-id: RiQMUh
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
@@ -28148,11 +28483,46 @@ msgstr "Har bir versiya bo‘yicha ishga tushirishlar va xatoliklar"
 msgid "Runs appear here once this workflow is triggered"
 msgstr "Bu ish jarayoni ishga tushirilgach, ishga tushirishlar shu yerda ko‘rinadi"
 
+#. js-lingui-id: +fCFAh
+#: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
+msgid "Runs as"
+msgstr "Quyidagi sifatida ishga tushadi"
+
+#. js-lingui-id: qJC3Gb
+#: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
+msgid "Runs as {name}"
+msgstr "{name} sifatida ishga tushadi"
+
+#. js-lingui-id: PE7+aY
+#: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
+msgid "Runs as {name}, no longer available"
+msgstr "{name} sifatida ishga tushadi, endi mavjud emas"
+
+#. js-lingui-id: gYOc7e
+#: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
+msgid "Runs as someone who is no longer available"
+msgstr "Endi mavjud bo'lmagan kimdir sifatida ishga tushadi"
+
+#. js-lingui-id: 1AfLG9
+#: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
+msgid "Runs as the API key {name}"
+msgstr "{name} API kaliti sifatida ishga tushadi"
+
+#. js-lingui-id: +tFKmm
+#: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
+msgid "Runs as the app {name}"
+msgstr "{name} ilovasi sifatida ishga tushadi"
+
 #. js-lingui-id: NQVS6K
 #: src/modules/object-core/agents/components/CoreAgentOverviewTab.tsx
 #: src/modules/object-core/workflows/components/CoreWorkflowOverviewTab.tsx
 msgid "Runs per day"
 msgstr "Kuniga ishga tushirishlar"
+
+#. js-lingui-id: +fFnC7
+#: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
+msgid "Runs with the role {name}"
+msgstr "{name} roli bilan ishga tushadi"
 
 #. js-lingui-id: Y16LgE
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
@@ -28208,7 +28578,7 @@ msgid "Sample data"
 msgstr "Namuna ma’lumotlari"
 
 #. js-lingui-id: 3hNFUc
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionTriggerPayloadFormat.tsx
+#: src/modules/triggers/components/TriggerSampleInput.tsx
 msgid "Sample input"
 msgstr "Namunaviy kiritma"
 
@@ -28359,6 +28729,11 @@ msgstr "Rejalashtirilgan o‘zgarish"
 msgid "Scheduled maintenance: {startFormatted} — {endFormatted}"
 msgstr "Rejalashtirilgan texnik xizmat: {startFormatted} — {endFormatted}"
 
+#. js-lingui-id: cvrcqJ
+#: src/modules/triggers/utils/getTriggerSampleInputHint.ts
+msgid "Schedules pass no payload, so your handler receives an empty object."
+msgstr "Jadvallar hech qanday payload uzatmaydi, shuning uchun handler’ingiz bo‘sh obyektni qabul qiladi."
+
 #. js-lingui-id: QJ8HBJ
 #: src/modules/settings/developers/components/PlaygroundSetupForm.tsx
 msgid "Schema"
@@ -28425,7 +28800,6 @@ msgstr "SDK"
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 #: src/modules/settings/data-model/fields/forms/address/components/MultiSelectAddressFields.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentWorkspaceMemberPickerDropdown.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentWorkspaceMemberPickerDropdown.tsx
 #: src/modules/side-panel/components/SidePanelObjectFilterDropdownContent.tsx
@@ -28447,6 +28821,7 @@ msgstr "SDK"
 #: src/modules/ui/input/components/SelectInput.tsx
 #: src/modules/ui/layout/dropdown/components/DropdownMenuSearchInput.tsx
 #: src/modules/ui/layout/overlay/components/OverlayMenuListSearchRow.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 #: src/pages/settings/data-model/SettingsObjectSearch.tsx
 #: src/pages/settings/data-model/SettingsObjectSearch.tsx
 #: src/pages/settings/data-model/SettingsObjectSearch.tsx
@@ -28520,11 +28895,6 @@ msgstr "Skillni qidiring..."
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
 msgid "Search a team member..."
 msgstr "Jamoa aʼzosini qidiring..."
-
-#. js-lingui-id: VNmPqQ
-#: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
-msgid "Search a tool..."
-msgstr "Asbobni qidirish..."
 
 #. js-lingui-id: JVbOF1
 #: src/modules/page-layout/widgets/timeline/components/WidgetActionTimelineFilter.tsx
@@ -28653,6 +29023,7 @@ msgstr "Elektron pochta zanjirlarini qidirish"
 
 #. js-lingui-id: Sb71rQ
 #: src/modules/ai-chat/messages/components/AiChatMessageReactionPickerContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Search emojis"
 msgstr "Emojilarni qidirish"
@@ -28730,12 +29101,19 @@ msgstr "Jildlarni qidiring..."
 msgid "Search for a user..."
 msgstr "Foydalanuvchini qidiring..."
 
+#. js-lingui-id: Lkymgo
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
+msgid "Search for an event type..."
+msgstr "Hodisa turini qidiring..."
+
 #. js-lingui-id: ofuw3g
 #: src/pages/settings/data-model/SettingsObjectTable.tsx
 msgid "Search for an object..."
 msgstr "Obyektni qidiring..."
 
 #. js-lingui-id: lnwW17
+#: src/modules/ui/input/components/IconPickerInline.tsx
+#: src/modules/ui/input/components/IconPickerInline.tsx
 #: src/modules/ui/input/components/IconPickerMenu.tsx
 #: src/modules/ui/input/components/IconPickerMenu.tsx
 msgid "Search icon"
@@ -28816,7 +29194,6 @@ msgstr "Rollarni qidiring"
 
 #. js-lingui-id: BlLxpG
 #: src/modules/ai-chat/composer/components/AiChatAddMenuSkillsPage.tsx
-#: src/modules/ai-chat/composer/components/AiChatAddMenuSkillsPage.tsx
 msgid "Search skills"
 msgstr "Skilllarni qidirish"
 
@@ -28826,6 +29203,11 @@ msgstr "Skilllarni qidirish"
 msgid "Search steps and fields"
 msgstr "Qadamlar va maydonlarni qidirish"
 
+#. js-lingui-id: mW8qA2
+#: src/modules/ai-chat/composer/components/AiChatAddMenuToolsPage.tsx
+msgid "Search tools"
+msgstr "Asboblarni qidirish"
+
 #. js-lingui-id: D4Stbw
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 msgid "Search views"
@@ -28834,7 +29216,7 @@ msgstr "Ko‘rinishlarni qidiring"
 #. js-lingui-id: YIix5Y
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation/components/MainNavigationDrawerSearchField.tsx
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 msgid "Search..."
 msgstr "Qidirish..."
 
@@ -28980,12 +29362,12 @@ msgid "Seconds"
 msgstr "Soniyalar"
 
 #. js-lingui-id: 8VEDbV
-#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
+#: src/modules/webhooks/constants/WebhookFormDefinition.ts
 msgid "Secret"
 msgstr "Maxfiy kalit"
 
 #. js-lingui-id: e1v+J3
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "Secret (optional)"
 msgstr "Maxfiy kalit (ixtiyoriy)"
 
@@ -29072,11 +29454,6 @@ msgstr "Ilova sahifasini ko‘rish"
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
 msgid "See data model settings"
 msgstr "Ma’lumotlar modeli sozlamalarini ko‘rish"
-
-#. js-lingui-id: RpeN29
-#: src/modules/settings/ai/components/SettingsToolParameterTable.tsx
-msgid "See function"
-msgstr "Funksiyani ko‘rish"
 
 #. js-lingui-id: kuQBTx
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
@@ -29407,8 +29784,8 @@ msgid "Select date & time"
 msgstr "Sana va vaqtni tanlang"
 
 #. js-lingui-id: hR/4+8
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
+#: src/modules/webhooks/components/WebhookEntitySelect.tsx
 msgid "Select entity"
 msgstr "Obyektni tanlang"
 
@@ -29528,7 +29905,7 @@ msgid "Select the default value for this boolean field"
 msgstr "Ushbu mantiqiy (boolean) maydon uchun standart qiymatni tanlang"
 
 #. js-lingui-id: xraglu
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "Select the events you wish to send to this endpoint"
 msgstr "Ushbu yakuniy nuqtaga yubormoqchi bo‘lgan hodisalarni tanlang"
 
@@ -29579,6 +29956,11 @@ msgstr "Tanlov"
 #: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
 msgid "Send"
 msgstr "Yuborish"
+
+#. js-lingui-id: BhPaw3
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+msgid "Send a request to your endpoint each time something changes in your workspace."
+msgstr "Ish maydoningizda biror narsa o‘zgarganida endpointingizga so‘rov yuboring."
 
 #. js-lingui-id: mjK8F3
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -29674,6 +30056,11 @@ msgstr "Sinov elektron xatini yuborish"
 #: src/modules/side-panel/hooks/useOpenSendCampaignTestInSidePanel.ts
 msgid "Send Test Email"
 msgstr "Sinov elektron xatini yuborish"
+
+#. js-lingui-id: uWY2W3
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Send the logic functions of apps that declare no outbound hosts, workflow code steps and HTTP requests through the egress proxy too. Their runs can then reach public hosts only."
+msgstr "Chiquvchi hostlar ko‘rsatilmagan ilovalarning mantiq funksiyalari, Workflow kod qadamlari va HTTP so‘rovlarini ham egress proksi orqali yuboring. Shunda ularning ishga tushirilishlari faqat ommaviy hostlarga kira oladi."
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts
@@ -29782,10 +30169,10 @@ msgid "Server administrator access updated."
 msgstr "Server administratori huquqlari yangilandi."
 
 #. js-lingui-id: WJSW19
-#: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
+#: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Server route"
 msgstr "Server marshruti"
 
@@ -29952,6 +30339,7 @@ msgstr "<0>Maʼlumotlar bazangiz</0> sozlanmoqda..."
 #: src/modules/ai/permissions/components/AiPermissionsPanel.tsx
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
 #: src/modules/command-menu-item/utils/getCommandMenuItemSubtitle.ts
+#: src/modules/logic-functions/hooks/useLogicFunctionDetail.ts
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
@@ -29959,7 +30347,6 @@ msgstr "<0>Maʼlumotlar bazangiz</0> sozlanmoqda..."
 #: src/modules/object-record/record-merge/hooks/useMergeRecordsContainerTabs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
-#: src/modules/settings/logic-functions/hooks/useLogicFunctionDetail.ts
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -30028,10 +30415,22 @@ msgid "Shape, color, face"
 msgstr "Shakl, rang, yuz"
 
 #. js-lingui-id: Z8lGw6
+#: src/modules/object-core/agents/hooks/useOpenShareAgentSidePanel.ts
+#: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
+#: src/modules/object-core/workflows/hooks/useOpenShareWorkflowSidePanel.ts
+#: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
 #: src/modules/side-panel/hooks/useOpenShareRecordInSidePanel.ts
+#: src/modules/views/sharing/hooks/useOpenShareViewSidePanel.ts
+#: src/modules/views/view-picker/components/ViewPickerOptionDropdown.tsx
 msgid "Share"
 msgstr "Ulashish"
+
+#. js-lingui-id: +EbiPZ
+#: src/modules/object-core/commands/hooks/useCoreAgentPageCommands.ts
+#: src/modules/object-core/commands/hooks/useCoreAgentsSelectionCommands.ts
+msgid "Share Agent"
+msgstr "Agentni ulashish"
 
 #. js-lingui-id: ErsUGa
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
@@ -30231,11 +30630,6 @@ msgstr "Maydonni ko‘rsatish"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one."
 msgstr "Asbob komponentni ko‘rsatganda, uni Claude va ChatGPT kabi MCP Apps’ni qo‘llab-quvvatlaydigan AI mijozlari ichida ko‘rsating."
-
-#. js-lingui-id: Eo3BDq
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Show Functions in the sidebar and the command menu, with a list and a page for each function."
-msgstr "Funksiyalarni yon panelda va buyruqlar menyusida, har bir funksiya uchun ro‘yxat va sahifa bilan ko‘rsatish."
 
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''
@@ -30937,6 +31331,11 @@ msgstr "Bir nechta qiymatlarni ajratish"
 msgid "Split view"
 msgstr "Bo‘lingan ko‘rinish"
 
+#. js-lingui-id: GjA3Vt
+#: src/modules/triggers/components/TriggerCronSpreadField.tsx
+msgid "Spread over minutes (Optional)"
+msgstr "Daqiqalar bo‘yicha taqsimlash (Ixtiyoriy)"
+
 #. js-lingui-id: vnS6Rf
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
@@ -30986,7 +31385,6 @@ msgstr "Mustaqil"
 #. js-lingui-id: TJBHlP
 #: src/modules/applications/utils/getApplicationDisplayName.ts
 #: src/modules/settings/data-model/utils/getSettingsObjectFieldType.ts
-#: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
 msgid "Standard"
 msgstr "Standart"
 
@@ -31051,10 +31449,10 @@ msgstr "Boshlandi"
 msgid "Started automatically"
 msgstr "Avtomatik ravishda boshlandi"
 
-#. js-lingui-id: HkgQrr
+#. js-lingui-id: vk/ABw
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
-msgid "Started by the {eventName} app event"
-msgstr "{eventName} ilova hodisasi tomonidan ishga tushirilgan"
+msgid "Started by the {eventName} event"
+msgstr ""
 
 #. js-lingui-id: BWWnfa
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
@@ -31143,6 +31541,8 @@ msgid "Statistics"
 msgstr "Statistika"
 
 #. js-lingui-id: uAQUqI
+#: src/modules/log-console/constants/LogConsoleFunctionRunColumns.tsx
+#: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleWebhookStatusColumn.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
@@ -31523,6 +31923,7 @@ msgid "subtitle"
 msgstr "taglavha"
 
 #. js-lingui-id: zzDlyQ
+#: src/modules/log-console/constants/LogConsoleFunctionRunStatuses.ts
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
 #: src/modules/ui/feedback/toast/utils/getLocalizedToastProps.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowRunStepLogsCodeDetail.tsx
@@ -32054,8 +32455,6 @@ msgstr "Xizmat ko‘rsatish shartlari"
 #. js-lingui-id: NnH3pK
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx
-#: src/modules/settings/logic-functions/hooks/useLogicFunctionDetail.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionCode.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionCode.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/WorkflowEditActionHttpRequest.tsx
@@ -32093,6 +32492,7 @@ msgstr "Funksiyani sinash"
 
 #. js-lingui-id: y92k37
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
 msgid "Test Function"
 msgstr "Funksiyani sinash"
@@ -32106,11 +32506,6 @@ msgstr "Qadamni sinash"
 #: src/modules/workflow/workflow-variables/components/WorkflowVariablesDropdownTestStepItem.tsx
 msgid "Test this step to see its outputs"
 msgstr "Natijalarini ko‘rish uchun bu qadamni sinab ko‘ring"
-
-#. js-lingui-id: 3nWPN6
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
-msgid "Test your function"
-msgstr "Funksiyangizni sinab ko‘ring"
 
 #. js-lingui-id: 4WDbC6
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
@@ -32291,6 +32686,11 @@ msgstr "Hisoblangan miqdorning valyutasi: \"USD\" kabi qoʻshtirnoq ichidagi kod
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
 msgid "The Data Processing Agreement could not be loaded. Please try again."
 msgstr "Maʼlumotlarni qayta ishlash bo‘yicha kelishuvni yuklab bo‘lmadi. Iltimos, qayta urinib ko‘ring."
+
+#. js-lingui-id: ZQ0vr6
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
+msgid "The data sent with each event"
+msgstr "Har bir hodisa bilan yuborilgan ma'lumotlar"
 
 #. js-lingui-id: 0H+RG6
 #: src/modules/validation-rules/constants/ValidationRuleKeywords.ts
@@ -32544,7 +32944,7 @@ msgid "The relation configuration could not be resolved."
 msgstr "Aloqa konfiguratsiyasini aniqlab bo‘lmadi."
 
 #. js-lingui-id: baXgIX
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "The role attached to this webhook."
 msgstr "Ushbu vebxukka biriktirilgan rol."
 
@@ -32694,6 +33094,11 @@ msgstr "Tadbirning barcha tafsilotlari jamoangiz bilan bo‘lishiladi."
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypePoolLabels.ts
 msgid "The whole workspace"
 msgstr "Butun ish maydoni"
+
+#. js-lingui-id: gxZzAK
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
+msgid "The workflows, agents and functions this event starts"
+msgstr "Ushbu hodisa ishga tushiradigan ish jarayonlari, agentlar va funksiyalar"
 
 #. js-lingui-id: bEXHAZ
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
@@ -32894,7 +33299,7 @@ msgid "This agent normally starts when its app emits an event, with that event. 
 msgstr "Bu agent odatda uning ilovasi hodisa yuz berganda, o‘sha hodisa bilan ishga tushadi. U uni qanday boshqarishini ko‘rish uchun bitta hodisani tavsiflang."
 
 #. js-lingui-id: PGt3yj
-#: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
+#: src/modules/triggers/constants/AgentTriggerTargetDefinition.ts
 msgid "This agent only runs when a workflow, an app or the API calls it."
 msgstr "Bu agent faqat ish jarayoni, ilova yoki API uni chaqirganda ishga tushadi."
 
@@ -32907,6 +33312,16 @@ msgstr "Bu agent o‘z rolini boshqa aʼzolar yoki agentlar bilan baham ko‘rad
 #: src/modules/applications/components/AuthorizeClientIdentityNotice.tsx
 msgid "This app calls itself {appName}, but Twenty could not confirm it is. Only continue if you started this connection from {appName}."
 msgstr "Bu ilova o‘zini {appName} deb ataydi, ammo Twenty buni tasdiqlay olmadi. Faqat bu ulanishni {appName} orqali boshlagan bo‘lsangiz davom eting."
+
+#. js-lingui-id: sWOU2b
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
+msgid "This app calls itself {name}, but Twenty could not confirm it is."
+msgstr "Bu ilova o‘zini {name} deb ataydi, ammo Twenty bu shunday ekanini tasdiqlay olmadi."
+
+#. js-lingui-id: mUYBme
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
+msgid "This app chose its own name and logo. Check where it redirects."
+msgstr "Bu ilova o‘z nomi va logotipini tanlagan. Qayerga yo‘naltirishini tekshiring."
 
 #. js-lingui-id: 3jroCi
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationMonitoring.tsx
@@ -33079,6 +33494,11 @@ msgstr "Bu elektron pochtani yuborib bo‘lmaydi"
 msgid "This evening"
 msgstr "Bugun kechqurun"
 
+#. js-lingui-id: Ctfg+F
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
+msgid "This event has no properties"
+msgstr "Bu hodisaning xususiyatlari yo‘q"
+
 #. js-lingui-id: own57K
 #: src/modules/activities/files/components/DocumentViewer.tsx
 msgid "This file cannot be previewed because it is hosted locally."
@@ -33099,10 +33519,15 @@ msgstr "Bu fayl PNG, JPEG, GIF yoki WebP emas"
 msgid "This file type cannot be previewed. Please download the file to view it."
 msgstr "Bu turdagi faylni oldindan ko‘rib bo‘lmaydi. Iltimos, uni ko‘rish uchun faylni yuklab oling."
 
-#. js-lingui-id: 2UWdFd
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
-msgid "This function has no trigger configured, so it can only be invoked from the Test tab or by other functions."
-msgstr "Ushbu funksiya uchun trigger sozlanmagan, shu sababli u faqat Test ichki oynasidan yoki boshqa funksiyalar tomonidan chaqirilishi mumkin."
+#. js-lingui-id: pO9siE
+#: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
+msgid "This function has no trigger configured, so it can only be run with the Test button or called by other functions."
+msgstr "Bu funksiya uchun trigger sozlanmagan, shuning uchun uni faqat Test tugmasi orqali ishga tushirish yoki boshqa funksiyalar orqali chaqirish mumkin."
+
+#. js-lingui-id: Qmwsag
+#: src/modules/triggers/constants/LogicFunctionTriggerTargetDefinition.ts
+msgid "This function only runs when a workflow, an agent, an app or a test calls it."
+msgstr "Bu funksiya faqat ish jarayoni, agent, ilova yoki test uni chaqirganda ishga tushadi."
 
 #. js-lingui-id: uH29XK
 #: src/modules/front-components/media-session/components/FrontComponentMediaPermissionModal.tsx
@@ -33221,6 +33646,16 @@ msgstr "Bu quyidagilarni hamda ularning barcha sinxronlashtirilgan elektron poch
 msgid "This permanently deletes these {numberOfCoreAgents} agents. This action cannot be undone."
 msgstr "Bu {numberOfCoreAgents} ta agentni butunlay o‘chiradi. Bu amalni qaytarib bo‘lmaydi."
 
+#. js-lingui-id: rrM6tz
+#: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
+msgid "This permanently deletes these {numberOfCoreLogicFunctions} functions. Anything that calls them will stop working. This action cannot be undone."
+msgstr "Bu {numberOfCoreLogicFunctions} ta funksiyani butunlay o‘chiradi. Ularni chaqiradigan barcha narsalar ishlashdan to‘xtaydi. Bu amalni bekor qilib bo‘lmaydi."
+
+#. js-lingui-id: R75LDK
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
+msgid "This permanently deletes these {numberOfCoreWebhooks} webhooks. Their endpoints will stop receiving events. This action cannot be undone."
+msgstr "Bu {numberOfCoreWebhooks} ta webhookni butunlay o‘chiradi. Ularning endpointlari hodisalarni qabul qilishni to‘xtatadi. Bu amalni bekor qilib bo‘lmaydi."
+
 #. js-lingui-id: uFl6b9
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
 msgid "This permanently deletes these {numberOfCoreWorkflows} workflows and all their run history. This action cannot be undone."
@@ -33232,9 +33667,14 @@ msgid "This permanently deletes this agent. This action cannot be undone."
 msgstr "Bu agentni butunlay o‘chiradi. Bu amalni qaytarib bo‘lmaydi."
 
 #. js-lingui-id: Be2GwZ
-#: src/modules/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog.tsx
+#: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
 msgid "This permanently deletes this function. Anything that calls it will stop working. This action cannot be undone."
 msgstr "Bu funksiya butunlay o‘chiriladi. Uni chaqiradigan barcha narsalar ishlashdan to‘xtaydi. Bu amalni ortga qaytarib bo‘lmaydi."
+
+#. js-lingui-id: 3lxGad
+#: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
+msgid "This permanently deletes this webhook. Its endpoint will stop receiving events. This action cannot be undone."
+msgstr "Bu webhookni butunlay o‘chiradi. Uning endpointi hodisalarni qabul qilishni to‘xtatadi. Bu amalni bekor qilib bo‘lmaydi."
 
 #. js-lingui-id: riRzbk
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
@@ -33342,6 +33782,11 @@ msgstr "Bu darhol ushbu ish maydonidan {0} kreditni qaytarib oladi. Bekor qilish
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
 msgid "This tool is no longer offered by its MCP server. Sync the server tools or pick another tool."
 msgstr "Bu vosita endi MCP serveri tomonidan taqdim etilmaydi. Server vositalarini sinxronlang yoki boshqa vositani tanlang."
+
+#. js-lingui-id: 9tNxNO
+#: src/modules/triggers/components/TriggerSettingsLoader.tsx
+msgid "This trigger no longer exists."
+msgstr "Bu trigger endi mavjud emas."
 
 #. js-lingui-id: MMGDfe
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableHelpText.tsx
@@ -33523,8 +33968,8 @@ msgid "Timeline activity types"
 msgstr "Vaqt jadvali faoliyati turlari"
 
 #. js-lingui-id: xY9s5E
+#: src/modules/logic-functions/components/tabs/LogicFunctionSettingsTab.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionNewForm.tsx
 msgid "Timeout"
 msgstr "Taymaut"
 
@@ -33744,27 +34189,17 @@ msgstr "Asbob chaqiriqlari"
 msgid "Tool calls ({0})"
 msgstr "Asbob chaqiriqlari ({0})"
 
-#. js-lingui-id: SrWh42
-#: src/pages/settings/ai/hooks/useCreateTool.ts
-msgid "Tool created"
-msgstr "Asbob yaratildi"
-
-#. js-lingui-id: i5A3/7
-#: src/pages/settings/ai/SettingsToolDetail.tsx
-msgid "Tool deleted"
-msgstr "Asbob o‘chirildi"
-
 #. js-lingui-id: YsAptn
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
 msgid "Tool not found"
 msgstr "Vosita topilmadi"
 
 #. js-lingui-id: xdA/+p
+#: src/modules/ai-chat/composer/components/AiChatAddMenu.tsx
+#: src/modules/ai-chat/composer/components/AiChatAddMenuToolsPage.tsx
 #: src/modules/ai/permissions/components/AiPermissionsPanel.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunDetails.tsx
-#: src/modules/settings/ai/constants/SettingsAiPage.ts
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
-#: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
 msgid "Tools"
 msgstr "Asboblar"
 
@@ -33997,7 +34432,6 @@ msgstr "trigger"
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
 #: src/modules/getting-started/components/GettingStartedWorkflowPreview.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunSource.tsx
-#: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/side-panel/components/SidePanelWorkflowStepInfo.tsx
 #: src/modules/side-panel/components/SidePanelWorkflowStepInfo.tsx
@@ -34031,28 +34465,21 @@ msgid "Trigger Type"
 msgstr "Trigger turi"
 
 #. js-lingui-id: 34nxyb
+#: src/modules/logic-functions/hooks/useLogicFunctionDetail.ts
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionFilterFields.ts
 #: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTableColumns.tsx
-#: src/modules/settings/logic-functions/hooks/useLogicFunctionDetail.ts
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
+#: src/modules/triggers/components/TriggersSection.tsx
 msgid "Triggers"
 msgstr "Triggerlar"
 
-#. js-lingui-id: zk64Yo
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
-msgid "Triggers the function at regular intervals"
-msgstr "Funksiyani muntazam intervalda ishga tushiradi"
-
-#. js-lingui-id: /oEL03
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection.tsx
-msgid "Triggers the function when a record changes"
-msgstr "Yozuv o‘zgarganda funksiyani ishga tushiradi"
-
-#. js-lingui-id: YdQqyX
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
-msgid "Triggers the function with an HTTP request"
-msgstr "HTTP so‘rovi bilan funksiyani ishga tushiradi"
+#. js-lingui-id: qS1txF
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
+msgid "Triggers could not be loaded. Check your connection and try again."
+msgstr "Triggerlarni yuklab bo‘lmadi. Ulanishingizni tekshirib, qayta urinib ko‘ring."
 
 #. js-lingui-id: jejLb4
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
+#: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
 msgid "Triggers the function with an HTTP request on the server"
 msgstr "Serverda HTTP so‘rovi orqali funksiyani ishga tushiradi"
 
@@ -34756,6 +35183,11 @@ msgstr "Cheklanmagan"
 msgid "Unlisted"
 msgstr "Ro‘yxatga kiritilmagan"
 
+#. js-lingui-id: /qdA5N
+#: src/modules/views/view-picker/components/ViewPickerListContent.tsx
+msgid "Unlisted views"
+msgstr "Ro‘yxatga kiritilmagan ko‘rinishlar"
+
 #. js-lingui-id: 8vc1Dy
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Unlock premium features like SSO, row-level security, and audit logs."
@@ -34868,6 +35300,7 @@ msgstr "Kishi hamma narsaga obunani bekor qilgan"
 
 #. js-lingui-id: uxfv+n
 #: src/modules/activities/emails/hooks/useUploadEmailImage.ts
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Unsupported image format"
 msgstr "Tasvir formati qo‘llab-quvvatlanmaydi"
 
@@ -34889,9 +35322,11 @@ msgstr "{snoozedUntilDay} gacha"
 #: src/modules/object-core/components/cells/CoreObjectNameCell.tsx
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhookContent.tsx
 #: src/modules/object-record/record-title-cell/components/RecordTitleCellTextFieldDisplay.tsx
 #: src/modules/object-record/record-title-cell/components/RecordTitleFullNameFieldDisplay.tsx
 #: src/modules/page-layout/hooks/usePageLayoutAddTabStrategy.ts
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 #: src/modules/settings/data-model/fields/preview/hooks/usePreviewRecord.ts
 #: src/modules/ui/field/display/components/GlobalFilePreviewModal.tsx
 #: src/modules/ui/field/display/utils/getChipLabel.tsx
@@ -34969,6 +35404,11 @@ msgstr "Kredit to‘plamingizdagi foydalanilmagan kreditlar to‘plamning 2 baro
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 msgid "Unused credits roll over, up to 2× your plan's credits (max {rolloverCapDisplay})."
 msgstr "Foydalanilmagan kreditlar rejangizdagi kreditlarning 2 barobarigacha (maksimal {rolloverCapDisplay}) keyingi davrga o‘tkaziladi."
+
+#. js-lingui-id: VBTGXl
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
+msgid "Unverified"
+msgstr "Tasdiqlanmagan"
 
 #. js-lingui-id: j5CWO4
 #: src/modules/settings/admin-panel/utils/getUpgradeHealthStatusBadge.ts
@@ -35090,18 +35530,13 @@ msgstr "yangilangan"
 
 #. js-lingui-id: +b7T3G
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
-#: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
+#: src/modules/webhooks/components/WebhookEventsForm.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
 msgid "Updated"
 msgstr "Yangilangan"
-
-#. js-lingui-id: DNM+xk
-#: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
-msgid "Updated (on specific fields)"
-msgstr "Yangilangan (muayyan maydonlarda)"
 
 #. js-lingui-id: ccNyRS
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -35330,6 +35765,7 @@ msgstr "Fayllarni yuklash"
 
 #. js-lingui-id: 6MxxvO
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Upload image"
 msgstr "Tasvirni yuklash"
 
@@ -35367,6 +35803,7 @@ msgstr "{fileName} fayli yuklanmoqda"
 
 #. js-lingui-id: GxkJXS
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
 #: src/modules/object-record/record-form/components/RecordFormFilesFieldInput.tsx
 msgid "Uploading..."
@@ -35403,7 +35840,10 @@ msgid "URI is required"
 msgstr "URI majburiy"
 
 #. js-lingui-id: IagCbF
+#: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemLinkEditor.tsx
+#: src/modules/object-core/webhooks/constants/CoreWebhookFilterFields.ts
+#: src/modules/object-core/webhooks/constants/CoreWebhookTableColumns.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormLinksFieldInput.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/LinksFieldEditInputs.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/LinksFieldInput.tsx
@@ -35411,8 +35851,6 @@ msgstr "URI majburiy"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm.tsx
-#: src/modules/settings/developers/components/SettingsWebhooksTable.tsx
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerFormFields.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersTable.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/WorkflowEditActionHttpRequest.tsx
@@ -35420,15 +35858,15 @@ msgid "URL"
 msgstr "URL"
 
 #. js-lingui-id: UtDm3q
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
+#: src/modules/triggers/components/TriggerLiveUrlField.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
 msgid "URL copied to clipboard"
 msgstr "URL almashish buferiga nusxalandi"
 
 #. js-lingui-id: HtrFfw
-#: src/modules/settings/developers/validation-schemas/webhookFormSchema.ts
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
+#: src/modules/webhooks/validation-schemas/webhookFormSchema.ts
 msgid "URL is required"
 msgstr "URL majburiy"
 
@@ -35557,11 +35995,6 @@ msgstr "API kaliti yoki kirish kalitlari juftligidan foydalaning, ikkalasidan ha
 #: src/pages/settings/ai/components/SettingsAgentSkillsTab.tsx
 msgid "Use filter to see existing skills or create your own"
 msgstr "Mavjud ko‘nikmalarni ko‘rish yoki o‘zingiznikini yaratish uchun filtrdan foydalaning"
-
-#. js-lingui-id: cVOIgV
-#: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
-msgid "Use filter to see existing tools or create your own"
-msgstr "Mavjud asboblarni ko‘rish yoki o‘zingiznikini yaratish uchun filtrdan foydalaning"
 
 #. js-lingui-id: 1Y7Unr
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
@@ -35892,6 +36325,7 @@ msgid "Variables"
 msgstr "O‘zgaruvchilar"
 
 #. js-lingui-id: QDEWii
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
 #: src/modules/settings/emailing-domains/utils/getEmailingDomainStatusDisplay.ts
 msgid "Verified"
 msgstr "Tasdiqlangan"
@@ -36005,13 +36439,23 @@ msgstr "ko‘rinish"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldDisabledActionDropdown.tsx
 #: src/modules/settings/data-model/objects/components/SettingsObjectInactiveMenuDropDown.tsx
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 #: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
 #: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "View"
 msgstr "Ko‘rinish"
+
+#. js-lingui-id: W3w/Rf
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
+msgid "View {label}"
+msgstr "{label}ni ko‘rish"
+
+#. js-lingui-id: rswoI3
+#: src/modules/triggers/components/TriggersSection.tsx
+msgid "View {triggerLabel}"
+msgstr "{triggerLabel}ni ko‘rish"
 
 #. js-lingui-id: noHthC
 #: src/modules/settings/usage/components/SettingsUsageAnalyticsSection.tsx
@@ -36041,7 +36485,7 @@ msgid "view field"
 msgstr "ko‘rinish maydoni"
 
 #. js-lingui-id: cZPDyy
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 msgid "View Field"
 msgstr "Ko‘rinish maydoni"
 
@@ -36147,7 +36591,8 @@ msgid "View workspace"
 msgstr "Ish maydonini ko‘rish"
 
 #. js-lingui-id: M/TIv1
-#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevelOptions.ts
+#: src/modules/metadata-sharing/constants/MetadataShareAccessLevels.ts
+#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevels.ts
 msgid "Viewer"
 msgstr "Ko‘ruvchi"
 
@@ -36158,6 +36603,7 @@ msgstr "Ko‘ruvchi"
 #: src/modules/settings/layout/components/SettingsLayoutItemsStats.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutDashboardWidgetTypeSelect.tsx
+#: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Views"
 msgstr "Ko‘rinishlar"
@@ -36169,6 +36615,8 @@ msgstr "To‘q binafsha"
 
 #. js-lingui-id: 2q/Q7x
 #: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemVisibilityOption.ts
+#: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
+#: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
 #: src/modules/object-core/workflows/constants/WorkflowCoreTableColumns.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
@@ -36263,10 +36711,25 @@ msgstr "Kutilmoqda"
 msgid "Waiting Children"
 msgstr "Kutilayotgan quyi ishlar"
 
+#. js-lingui-id: UfzKo2
+#: src/modules/object-core/agents/utils/getCoreAgentRunWaitingLabel.ts
+msgid "Waiting for {channelName}"
+msgstr "{channelName} kutilmoqda"
+
+#. js-lingui-id: dbeEf9
+#: src/modules/object-core/agents/utils/getCoreAgentRunWaitingLabel.ts
+msgid "Waiting for {memberName}"
+msgstr "{memberName} kutilmoqda"
+
 #. js-lingui-id: 7YxIQV
 #: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
 msgid "Waiting for a form to be filled in"
 msgstr "Forma to‘ldirilishini kutish"
+
+#. js-lingui-id: /qW1bv
+#: src/modules/applications/components/AuthorizeInstallRequest.tsx
+msgid "Waiting for an admin to accept your request. Once they do, connect {appName} again."
+msgstr "Administrator so‘rovingizni qabul qilishini kuting. U qabul qilgach, {appName} ilovasini yana ulang."
 
 #. js-lingui-id: TdQd9Q
 #: src/modules/ai-chat/message-content/components/TerminalOutput.tsx
@@ -36277,6 +36740,11 @@ msgstr "Natija kutilmoqda..."
 #: src/modules/media-access/components/MediaAccessSessionRow.tsx
 msgid "Waiting for permission"
 msgstr "Ruxsat kutilmoqda"
+
+#. js-lingui-id: N6oHir
+#: src/modules/object-core/agents/utils/getCoreAgentRunWaitingLabel.ts
+msgid "Waiting for you"
+msgstr "Siz kutilmoqdasiz"
 
 #. js-lingui-id: oEVtpW
 #: src/modules/ai-chat/messages/components/AiChatMessageWaitingStatus.tsx
@@ -36469,12 +36937,12 @@ msgid "We will activate your paid plan. Do you want to proceed?"
 msgstr "Pullik rejangizni faollashtiramiz. Davom etishni xohlaysizmi?"
 
 #. js-lingui-id: KIfYq0
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "We will send a POST request to this endpoint for each new event in application/json format"
 msgstr "Har bir yangi hodisa uchun biz ushbu endpointga application/json formatida POST so‘rov yuboramiz"
 
 #. js-lingui-id: K4HbuR
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 msgid "We will send a POST request to this endpoint for each new event in application/json format."
 msgstr "Har bir yangi hodisa uchun biz ushbu endpointga application/json formatida POST so‘rov yuboramiz."
 
@@ -36510,19 +36978,21 @@ msgid "webhook"
 msgstr "webhook"
 
 #. js-lingui-id: TRDppN
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
 #: src/modules/object-record/object-filter-dropdown/constants/ActorSourceFilterOptions.ts
-#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
+#: src/modules/webhooks/constants/WebhookMetadataOptions.ts
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "Webhook"
 msgstr "Webhook"
 
 #. js-lingui-id: Tvdycs
-#: src/modules/settings/developers/hooks/useWebhookForm.ts
+#: src/modules/webhooks/hooks/useWebhookForm.ts
 msgid "Webhook {targetUrl} created successfully"
 msgstr "Webhook {targetUrl} muvaffaqiyatli yaratildi"
 
 #. js-lingui-id: otr01y
-#: src/modules/settings/developers/hooks/useWebhookForm.ts
+#: src/modules/webhooks/hooks/useWebhookForm.ts
 msgid "Webhook {targetUrl} updated successfully"
 msgstr "Webhook {targetUrl} muvaffaqiyatli yangilandi"
 
@@ -36532,7 +37002,7 @@ msgid "Webhook Call"
 msgstr "Webhook chaqiruvi"
 
 #. js-lingui-id: 2X4ecw
-#: src/modules/settings/developers/hooks/useWebhookForm.ts
+#: src/modules/object-core/webhooks/components/CoreWebhookDeleteConfirmationDialog.tsx
 msgid "Webhook deleted successfully"
 msgstr "Webhook muvaffaqiyatli o‘chirildi"
 
@@ -36541,21 +37011,26 @@ msgstr "Webhook muvaffaqiyatli o‘chirildi"
 msgid "Webhook ID"
 msgstr "Webhook IDsi"
 
-#. js-lingui-id: 8bfORM
-#: src/modules/settings/developers/hooks/useWebhookForm.ts
-msgid "Webhook ID is required for deletion"
-msgstr "Webhook’ni o‘chirish uchun Webhook ID majburiy"
-
 #. js-lingui-id: +Fb+7w
-#: src/modules/settings/developers/hooks/useWebhookForm.ts
+#: src/modules/webhooks/hooks/useWebhookForm.ts
 msgid "Webhook ID is required for updates"
 msgstr "Webhook’ni yangilash uchun Webhook ID majburiy"
 
+#. js-lingui-id: mnANRQ
+#: src/modules/object-core/webhooks/components/CoreWebhookContent.tsx
+msgid "Webhook not found"
+msgstr "Webhook topilmadi."
+
 #. js-lingui-id: v1kQyJ
 #: src/modules/log-console/constants/LogConsoleSources.tsx
+#: src/modules/navigation-menu-item/display/native-page/constants/NativePageNavigationMenuItemConfigs.ts
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+#: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
+#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+#: src/modules/object-core/webhooks/utils/getCoreWebhookBreadcrumbLinks.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
-#: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
 msgid "Webhooks"
 msgstr "Webhooklar"
 
@@ -36657,6 +37132,11 @@ msgstr "Ish maydoni ilovani o‘rnatganda ko‘radigan va to‘laydigan narsa"
 msgid "What AI model should your agent run on"
 msgstr "Agentingiz qaysi AI modelida ishlashi kerak"
 
+#. js-lingui-id: ZR7+kT
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
+msgid "What can happen in this workspace, from Twenty and from your apps"
+msgstr "Ushbu ish maydonida Twenty va ilovalaringizdan nimalar sodir bo‘lishi mumkin"
+
 #. js-lingui-id: ivJ1Xk
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts
 msgid "What can you do?"
@@ -36708,7 +37188,7 @@ msgid "What should change on this rule?"
 msgstr "Ushbu qoida bo‘yicha nima o‘zgarishi kerak?"
 
 #. js-lingui-id: kel/zl
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
+#: src/modules/webhooks/components/WebhookFormAi.tsx
 msgid "What should change on this webhook?"
 msgstr "Bu vebhukda nima o‘zgarishi kerak?"
 
@@ -36743,7 +37223,7 @@ msgid "What should this skill teach agents?"
 msgstr "Bu ko‘nikma agentlarga nimani o‘rgatishi kerak?"
 
 #. js-lingui-id: EvWXkF
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
+#: src/modules/webhooks/components/WebhookFormAi.tsx
 msgid "What should this webhook send, and where?"
 msgstr "Bu vebhuk nimani va qayerga yuborishi kerak?"
 
@@ -36804,9 +37284,14 @@ msgid "When should the agent stop and ask you? E.g. before sending any email or 
 msgstr "Agent qachon to‘xtab, sizdan so‘rashi kerak? Masalan, istalgan elektron xatni yuborishdan yoki kelishuv summasini o‘zgartirishdan oldin. Hech qachon to‘xtamasligi uchun bo‘sh qoldiring."
 
 #. js-lingui-id: vn42KP
-#: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
+#: src/modules/triggers/constants/AgentTriggerTargetDefinition.ts
 msgid "When should this agent run on its own"
 msgstr "Bu agent qachon mustaqil ravishda ishga tushishi kerak"
+
+#. js-lingui-id: VFkYrD
+#: src/modules/triggers/constants/LogicFunctionTriggerTargetDefinition.ts
+msgid "When should this function run on its own"
+msgstr "Bu funksiya qachon mustaqil ishga tushishi kerak"
 
 #. js-lingui-id: 7pDj1C
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
@@ -36832,6 +37317,11 @@ msgstr "Kalit qachon o‘chirib qo‘yilishini ko‘rsating"
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "When the value of this formula is computed"
 msgstr "Ushbu formulaning qiymati qachon hisoblanishi"
+
+#. js-lingui-id: 2RWuMa
+#: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
+msgid "When to ask"
+msgstr "Qachon so‘rash kerak"
 
 #. js-lingui-id: kKHjOh
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -36893,6 +37383,11 @@ msgstr "Qaysi so‘rov tezroq bo‘lishi kerak?"
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
 msgid "Who can see and do what."
 msgstr "Kim nimani ko‘rishi va qilishi mumkinligi."
+
+#. js-lingui-id: h49Gbc
+#: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
+msgid "Who can the agent ask in the inbox when it runs on its own?"
+msgstr "Agent mustaqil ishlaganda kiruvchi xabarlar qutisida kimdan so‘rashi mumkin?"
 
 #. js-lingui-id: 9y+sLE
 #: src/modules/workflow/workflow-variables/utils/getWorkflowVariableSpecialItems.ts
@@ -37021,14 +37516,15 @@ msgstr "ish jarayoni"
 #: src/modules/object-core/commands/hooks/useCoreObjectsCommands.ts
 #: src/modules/object-record/object-filter-dropdown/constants/ActorSourceFilterOptions.ts
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypeLabels.ts
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 #: src/pages/object-core/WorkflowCoreShowPage.tsx
 msgid "Workflow"
 msgstr "Ish jarayoni"
 
 #. js-lingui-id: eQ/LA/
-#: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
+#: src/modules/logic-functions/components/triggers/LogicFunctionWorkflowActionTriggerSection.tsx
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionWorkflowActionTriggerSection.tsx
 msgid "Workflow action"
 msgstr "Ish jarayoni amali"
 
@@ -37062,6 +37558,11 @@ msgstr "Ish jarayoni topilmadi."
 msgid "Workflow sections"
 msgstr "Ish jarayoni bo‘limlari"
 
+#. js-lingui-id: B18yOy
+#: src/modules/object-core/workflows/hooks/useOpenCoreWorkflowSettingsSidePanel.ts
+msgid "Workflow settings"
+msgstr "Ish jarayoni sozlamalari"
+
 #. js-lingui-id: 1p/qH4
 #: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
 msgid "Workflow step results"
@@ -37092,6 +37593,7 @@ msgstr "Ish jarayoni versiyalari"
 #: src/modules/navigation-menu-item/display/native-page/constants/NativePageNavigationMenuItemConfigs.ts
 #: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemAutomationOptions.ts
 #: src/modules/object-core/commands/hooks/useCoreObjectsCommands.ts
+#: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
@@ -37101,10 +37603,10 @@ msgstr "Ish jarayoni versiyalari"
 msgid "Workflows"
 msgstr "Ish jarayonlari"
 
-#. js-lingui-id: IEGx83
+#. js-lingui-id: xglCi1
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
-msgid "Workflows, agents, functions, views, settings pages and actions"
-msgstr "Workflows, agentlar, funksiyalar, ko'rinishlar, sozlamalar sahifalari va amallar"
+msgid "Workflows, agents, functions, webhooks, views, settings pages and actions"
+msgstr "Workflows, agentlar, funksiyalar, webhooklar, ko‘rinishlar, sozlamalar sahifalari va amallar"
 
 #. js-lingui-id: H2Xc6F
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
@@ -37132,11 +37634,11 @@ msgstr "Jamoangiz uchun ishlaydigan ish jarayonlari, funksiyalar, agentlar va vo
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/UsageLimitSpenderGroups.ts
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypeLabels.ts
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
 #: src/modules/settings/domains/components/SettingsCustomDomain.tsx
 #: src/modules/settings/domains/components/SettingsSubdomain.tsx
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
+#: src/modules/settings/mcp-servers/components/SettingsMcpServerFormLayout.tsx
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/modules/views/view-picker/components/ViewPickerListContent.tsx
@@ -37147,7 +37649,6 @@ msgstr "Jamoangiz uchun ishlaydigan ish jarayonlari, funksiyalar, agentlar va vo
 #: src/pages/settings/ai/SettingsAI.tsx
 #: src/pages/settings/ai/SettingsAiPrompts.tsx
 #: src/pages/settings/ai/SettingsAiUsageUserDetail.tsx
-#: src/pages/settings/ai/SettingsToolDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
 #: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
@@ -37172,6 +37673,7 @@ msgstr "Jamoangiz uchun ishlaydigan ish jarayonlari, funksiyalar, agentlar va vo
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
+#: src/pages/settings/data-model/SettingsEventTypeDetail.tsx
 #: src/pages/settings/data-model/SettingsNewObject.tsx
 #: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
@@ -37191,8 +37693,6 @@ msgstr "Jamoangiz uchun ishlaydigan ish jarayonlari, funksiyalar, agentlar va vo
 #: src/pages/settings/layout/SettingsLayout.tsx
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
 #: src/pages/settings/legal/SettingsLegalDpaNew.tsx
-#: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
-#: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
 #: src/pages/settings/members/SettingsWorkspaceMember.tsx
 #: src/pages/settings/members/SettingsWorkspaceMembers.tsx
 #: src/pages/settings/security/SettingsSecurityApprovedAccessDomain.tsx
@@ -37209,6 +37709,12 @@ msgstr "Ish maydoniga kirish huquqi ilova tomonidan ham boshqariladi."
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
 msgid "Workspace communications"
 msgstr "Ish maydoni kommunikatsiyalari"
+
+#. js-lingui-id: tPe+ak
+#: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
+#: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
+msgid "Workspace created"
+msgstr "Ish maydoni yaratildi"
 
 #. js-lingui-id: fQ8teq
 #: src/modules/auth/sign-in-up/hooks/useSignUpInNewWorkspace.ts
@@ -37393,11 +37899,10 @@ msgstr "{target} ga yozish"
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldDescriptionForm.tsx
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleNameForm.tsx
+#: src/modules/webhooks/components/WebhookFormSections.tsx
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
-#: src/pages/settings/ai/SettingsToolDetail.tsx
 msgid "Write a description"
 msgstr "Tavsif yozing"
 
@@ -37439,7 +37944,7 @@ msgid "Write the email"
 msgstr "Elektron xatni yozish"
 
 #. js-lingui-id: zeCIJi
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx
+#: src/modules/logic-functions/components/tabs/LogicFunctionCodeEditorTab.tsx
 msgid "Write your function (in typescript) below"
 msgstr "Funktsiyangizni (typescript tilida) quyida yozing"
 
@@ -37515,8 +38020,6 @@ msgstr "Sariq"
 
 #. js-lingui-id: 3d1wCB
 #: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDangerZone.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
@@ -37531,6 +38034,7 @@ msgstr "ha"
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdmins.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
 #: src/modules/settings/ai/components/SettingsToolParameterTable.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
@@ -37620,6 +38124,11 @@ msgstr "Siz 2 yoki undan ortiq ish maydoniga tegishli bo‘lganingiz uchun email
 msgid "You cannot impersonate your own account"
 msgstr "O‘zingizning akkauntingizni taqlid qilib kira olmaysiz"
 
+#. js-lingui-id: E+JkV1
+#: src/modules/object-core/agents/components/CoreAgentsPermissionGate.tsx
+msgid "You do not have permission to access agents."
+msgstr "Sizda agentlarga kirish huquqi yo‘q."
+
 #. js-lingui-id: 5jrJWQ
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
 msgid "You do not have permission to access functions."
@@ -37629,6 +38138,11 @@ msgstr "Sizda funksiyalarga kirish huquqi yo‘q."
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetForbiddenDisplay.tsx
 msgid "You do not have permission to access the {objectName} object"
 msgstr "Sizda {objectName} obyektiga kirish huquqi yo‘q"
+
+#. js-lingui-id: tHfzLX
+#: src/modules/object-core/webhooks/components/CoreWebhooksPermissionGate.tsx
+msgid "You do not have permission to access webhooks."
+msgstr "Sizda webhooklarga kirish huquqi yo‘q."
 
 #. js-lingui-id: wOO/5N
 #: src/modules/object-core/workflows/components/CoreWorkflowsPermissionGate.tsx
@@ -37814,18 +38328,28 @@ msgstr "Ma’lumotlaringiz"
 msgid "Your GitHub account does not own the organization that publishes this package. If you are an owner, grant this app access to the organization on GitHub's authorization screen (Organization access section)."
 msgstr "Sizning GitHub hisobingiz ushbu paketni chop etadigan tashkilot egasi emas. Agar siz egasi bo‘lsangiz, GitHub avtorizatsiya oynasida (Organization access bo‘limi) ushbu ilovaga tashkilotga kirish huquqini bering."
 
+#. js-lingui-id: bTE2M6
+#: src/modules/triggers/utils/getTriggerSampleInputHint.ts
+msgid "Your handler receives one entry in \"events\" per record changed. \"after\" holds the new state, \"before\" the previous one, and \"updatedFields\" the names of the fields that changed."
+msgstr "Handler’ingiz har bir o‘zgartirilgan yozuv uchun \"events\" ichida bitta yozuvni qabul qiladi. \"after\" yangi holatni, \"before\" avvalgi holatni, \"updatedFields\" esa o‘zgargan maydonlar nomlarini saqlaydi."
+
 #. js-lingui-id: leFkCA
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection.tsx
+#: src/modules/triggers/utils/getTriggerSampleInputHint.ts
 msgid "Your handler receives this event object. \"after\" holds the new state, \"before\" the previous one (null for created), and \"updatedFields\" lists the field names that changed on update."
 msgstr "Handler’ingiz ushbu hodisa obyektini qabul qiladi. \"after\" yangi holatni, \"before\" esa avvalgisini (yaratilganda null) saqlaydi va \"updatedFields\" yangilanishda o‘zgargan maydon nomlarini ro‘yxatlaydi."
 
+#. js-lingui-id: ChCjRD
+#: src/modules/triggers/utils/getTriggerSampleInputHint.ts
+msgid "Your handler receives this event object. \"properties\" holds what the app sent with the event."
+msgstr "Handler’ingiz ushbu hodisa obyektini qabul qiladi. \"properties\" ilova hodisa bilan yuborgan ma’lumotlarni saqlaydi."
+
 #. js-lingui-id: aNI1bz
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/triggers/utils/getTriggerSampleInputHint.ts
 msgid "Your handler receives this object. The body holds the parsed JSON sent by the client."
 msgstr "Handler’ingiz ushbu obyektni qabul qiladi. body mijoz yuborgan tahlil qilingan JSON’ni saqlaydi."
 
 #. js-lingui-id: GJewTO
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/triggers/utils/getTriggerSampleInputHint.ts
 msgid "Your handler receives this object. The body is empty because GET requests carry no payload."
 msgstr "Handler’ingiz ushbu obyektni qabul qiladi. body bo‘sh, chunki GET so‘rovlari payload uzatmaydi."
 

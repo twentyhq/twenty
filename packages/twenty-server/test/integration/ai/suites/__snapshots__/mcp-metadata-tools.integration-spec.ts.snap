@@ -1,7 +1,456 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`MCP metadata tools (integration) should describe the metadata tools to the model 1`] = `
 [
+  {
+    "description": "List what starts a logic function, an agent or a workflow on its own: schedules, record changes, application events and http routes. Pass exactly one id.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "agentId": {
+          "format": "uuid",
+          "type": "string",
+        },
+        "logicFunctionId": {
+          "format": "uuid",
+          "type": "string",
+        },
+        "workflowId": {
+          "format": "uuid",
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "name": "list_triggers",
+  },
+  {
+    "description": "Add a trigger to a logic function or an agent, so it starts on its own. It keeps firing after this conversation: confirm it with the user first. The trigger of a workflow is part of the workflow, and the triggers of an installed application come with it.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "agentId": {
+          "description": "Agent to start. Pass it or logicFunctionId, not both.",
+          "format": "uuid",
+          "type": "string",
+        },
+        "agentRun": {
+          "additionalProperties": false,
+          "description": "How the agent runs. Only with agentId.",
+          "properties": {
+            "conversation": {
+              "additionalProperties": false,
+              "description": "Where the runs of this trigger write. RUN (default): a new conversation each time it fires. TRIGGER: every run continues the same conversation, so the agent sees what it did on earlier firings.",
+              "properties": {
+                "scope": {
+                  "enum": [
+                    "RUN",
+                    "TRIGGER",
+                  ],
+                  "type": "string",
+                },
+              },
+              "required": [
+                "scope",
+              ],
+              "type": "object",
+            },
+            "instructions": {
+              "anyOf": [
+                {
+                  "maxLength": 10000,
+                  "type": "string",
+                },
+                {
+                  "type": "null",
+                },
+              ],
+              "description": "What the agent should do when this trigger fires, on top of its prompt (e.g. 'Post a summary of the new deal in a note on the company').",
+            },
+          },
+          "type": "object",
+        },
+        "definition": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "pattern": {
+                  "description": "Standard 5-field cron pattern in UTC (e.g. '0 9 * * 1' for every Monday at 9:00).",
+                  "type": "string",
+                },
+                "spreadMs": {
+                  "description": "Delays each workspace by a fixed share of this window, between 120000 and 86400000 milliseconds.",
+                  "type": "number",
+                },
+                "type": {
+                  "const": "CRON",
+                  "type": "string",
+                },
+              },
+              "required": [
+                "type",
+                "pattern",
+              ],
+              "type": "object",
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "description": "What happens to the record. Required for an agent; without it, a logic function runs for every action.",
+                  "enum": [
+                    "created",
+                    "updated",
+                    "upserted",
+                    "deleted",
+                    "destroyed",
+                    "restored",
+                  ],
+                  "type": "string",
+                },
+                "batchMode": {
+                  "description": "When true, events fired close together are grouped into a single run.",
+                  "type": "boolean",
+                },
+                "condition": {
+                  "description": "Expression the record must meet for the trigger to fire, using the object's field names (e.g. "stage == 'CUSTOMER' and previous.stage != 'CUSTOMER'"). previous.<field> reads the value before an update. A relation to one record reads its target's fields (company.employees > 100).",
+                  "type": "string",
+                },
+                "objectName": {
+                  "description": "Singular name of the object to listen to (e.g. 'opportunity'). Required for an agent; without it, a logic function runs for every object.",
+                  "type": "string",
+                },
+                "type": {
+                  "const": "DATABASE_EVENT",
+                  "type": "string",
+                },
+                "watchedFieldNames": {
+                  "description": "Only for 'updated' and 'upserted': names of the fields that must change for the trigger to fire (e.g. 'stage', 'company').",
+                  "items": {
+                    "type": "string",
+                  },
+                  "type": "array",
+                },
+              },
+              "required": [
+                "type",
+              ],
+              "type": "object",
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "condition": {
+                  "description": "Expression the event must meet for the trigger to fire (e.g. "event.status == 'paid'").",
+                  "type": "string",
+                },
+                "connectedAccountId": {
+                  "description": "Only events received through this connected account.",
+                  "format": "uuid",
+                  "type": "string",
+                },
+                "eventUniversalIdentifier": {
+                  "description": "Universal identifier of the application event to listen to.",
+                  "format": "uuid",
+                  "type": "string",
+                },
+                "type": {
+                  "const": "APP_EVENT",
+                  "type": "string",
+                },
+              },
+              "required": [
+                "type",
+                "eventUniversalIdentifier",
+              ],
+              "type": "object",
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "forwardedRequestHeaders": {
+                  "description": "Names of the request headers passed to the logic function.",
+                  "items": {
+                    "type": "string",
+                  },
+                  "type": "array",
+                },
+                "httpMethods": {
+                  "items": {
+                    "enum": [
+                      "GET",
+                      "POST",
+                      "PUT",
+                      "PATCH",
+                      "DELETE",
+                    ],
+                    "type": "string",
+                  },
+                  "minItems": 1,
+                  "type": "array",
+                },
+                "isAuthRequired": {
+                  "description": "Whether the caller must be authenticated. An agent cannot change it.",
+                  "type": "boolean",
+                },
+                "path": {
+                  "description": "Path of the route, with optional parameters (e.g. '/orders/:id').",
+                  "type": "string",
+                },
+                "type": {
+                  "const": "ROUTE",
+                  "type": "string",
+                },
+              },
+              "required": [
+                "type",
+                "path",
+                "httpMethods",
+                "isAuthRequired",
+              ],
+              "type": "object",
+            },
+          ],
+          "description": "When the trigger fires. CRON: on a schedule. DATABASE_EVENT: when records change. APP_EVENT: when an application emits an event. ROUTE: when an http route is called (logic functions only).",
+        },
+        "isActive": {
+          "description": "Whether the trigger starts runs. Defaults to true.",
+          "type": "boolean",
+        },
+        "logicFunctionId": {
+          "description": "Logic function to start. Pass it or agentId, not both.",
+          "format": "uuid",
+          "type": "string",
+        },
+      },
+      "required": [
+        "definition",
+      ],
+      "type": "object",
+    },
+    "name": "create_trigger",
+  },
+  {
+    "description": "Change, pause or resume a trigger of a logic function or an agent. A trigger shipped by an installed application can only be paused or resumed. Confirm changes with the user first.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "agentRun": {
+          "additionalProperties": false,
+          "description": "How the agent runs. Only the fields you pass are changed. Only for the trigger of an agent.",
+          "properties": {
+            "conversation": {
+              "additionalProperties": false,
+              "description": "Where the runs of this trigger write. RUN (default): a new conversation each time it fires. TRIGGER: every run continues the same conversation, so the agent sees what it did on earlier firings.",
+              "properties": {
+                "scope": {
+                  "enum": [
+                    "RUN",
+                    "TRIGGER",
+                  ],
+                  "type": "string",
+                },
+              },
+              "required": [
+                "scope",
+              ],
+              "type": "object",
+            },
+            "instructions": {
+              "anyOf": [
+                {
+                  "maxLength": 10000,
+                  "type": "string",
+                },
+                {
+                  "type": "null",
+                },
+              ],
+              "description": "What the agent should do when this trigger fires, on top of its prompt (e.g. 'Post a summary of the new deal in a note on the company').",
+            },
+          },
+          "type": "object",
+        },
+        "definition": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "pattern": {
+                  "description": "Standard 5-field cron pattern in UTC (e.g. '0 9 * * 1' for every Monday at 9:00).",
+                  "type": "string",
+                },
+                "spreadMs": {
+                  "description": "Delays each workspace by a fixed share of this window, between 120000 and 86400000 milliseconds.",
+                  "type": "number",
+                },
+                "type": {
+                  "const": "CRON",
+                  "type": "string",
+                },
+              },
+              "required": [
+                "type",
+                "pattern",
+              ],
+              "type": "object",
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "description": "What happens to the record. Required for an agent; without it, a logic function runs for every action.",
+                  "enum": [
+                    "created",
+                    "updated",
+                    "upserted",
+                    "deleted",
+                    "destroyed",
+                    "restored",
+                  ],
+                  "type": "string",
+                },
+                "batchMode": {
+                  "description": "When true, events fired close together are grouped into a single run.",
+                  "type": "boolean",
+                },
+                "condition": {
+                  "description": "Expression the record must meet for the trigger to fire, using the object's field names (e.g. "stage == 'CUSTOMER' and previous.stage != 'CUSTOMER'"). previous.<field> reads the value before an update. A relation to one record reads its target's fields (company.employees > 100).",
+                  "type": "string",
+                },
+                "objectName": {
+                  "description": "Singular name of the object to listen to (e.g. 'opportunity'). Required for an agent; without it, a logic function runs for every object.",
+                  "type": "string",
+                },
+                "type": {
+                  "const": "DATABASE_EVENT",
+                  "type": "string",
+                },
+                "watchedFieldNames": {
+                  "description": "Only for 'updated' and 'upserted': names of the fields that must change for the trigger to fire (e.g. 'stage', 'company').",
+                  "items": {
+                    "type": "string",
+                  },
+                  "type": "array",
+                },
+              },
+              "required": [
+                "type",
+              ],
+              "type": "object",
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "condition": {
+                  "description": "Expression the event must meet for the trigger to fire (e.g. "event.status == 'paid'").",
+                  "type": "string",
+                },
+                "connectedAccountId": {
+                  "description": "Only events received through this connected account.",
+                  "format": "uuid",
+                  "type": "string",
+                },
+                "eventUniversalIdentifier": {
+                  "description": "Universal identifier of the application event to listen to.",
+                  "format": "uuid",
+                  "type": "string",
+                },
+                "type": {
+                  "const": "APP_EVENT",
+                  "type": "string",
+                },
+              },
+              "required": [
+                "type",
+                "eventUniversalIdentifier",
+              ],
+              "type": "object",
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "forwardedRequestHeaders": {
+                  "description": "Names of the request headers passed to the logic function.",
+                  "items": {
+                    "type": "string",
+                  },
+                  "type": "array",
+                },
+                "httpMethods": {
+                  "items": {
+                    "enum": [
+                      "GET",
+                      "POST",
+                      "PUT",
+                      "PATCH",
+                      "DELETE",
+                    ],
+                    "type": "string",
+                  },
+                  "minItems": 1,
+                  "type": "array",
+                },
+                "isAuthRequired": {
+                  "description": "Whether the caller must be authenticated. An agent cannot change it.",
+                  "type": "boolean",
+                },
+                "path": {
+                  "description": "Path of the route, with optional parameters (e.g. '/orders/:id').",
+                  "type": "string",
+                },
+                "type": {
+                  "const": "ROUTE",
+                  "type": "string",
+                },
+              },
+              "required": [
+                "type",
+                "path",
+                "httpMethods",
+                "isAuthRequired",
+              ],
+              "type": "object",
+            },
+          ],
+          "description": "Replaces when the trigger fires, so pass every setting to keep. Its type cannot change: delete the trigger and create another one instead.",
+        },
+        "id": {
+          "description": "Id of the trigger, as returned by list_triggers",
+          "format": "uuid",
+          "type": "string",
+        },
+        "isActive": {
+          "description": "Set to false to pause the trigger without deleting it.",
+          "type": "boolean",
+        },
+      },
+      "required": [
+        "id",
+      ],
+      "type": "object",
+    },
+    "name": "update_trigger",
+  },
+  {
+    "description": "Delete a trigger of a logic function or an agent. To stop it for a while, pause it with update_trigger instead.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Id of the trigger, as returned by list_triggers",
+          "format": "uuid",
+          "type": "string",
+        },
+      },
+      "required": [
+        "id",
+      ],
+      "type": "object",
+    },
+    "name": "delete_trigger",
+  },
   {
     "description": "List the objects of the data model, returned as { objects: [...] }. Filter to a single object by id or objectName (singular or plural). Set includeFields to also return each object's fields ({id, name, type, label}) — enough to build a dashboard or view without a separate list_fields call. System objects are otherwise returned as compact {id, nameSingular, namePlural}. Keep includeFullSystemObjects at its default (false); only set it true when you specifically need a system object's full configuration.",
     "inputSchema": {
@@ -525,6 +974,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                   "EMAILS",
                   "FILES",
                   "FULL_NAME",
+                  "ICON",
                   "LINKS",
                   "MORPH_RELATION",
                   "MULTI_SELECT",

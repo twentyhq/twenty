@@ -77,6 +77,12 @@ const personFields: Record<string, RecordExportSelectedField> = {
     label: 'Avatar',
     type: FieldMetadataType.FILES,
   },
+  picture: {
+    kind: 'field',
+    name: 'picture',
+    label: 'Picture',
+    type: FieldMetadataType.ICON,
+  },
   companyId: { kind: 'joinColumn', relationFieldLabel: 'Company' },
   company: {
     kind: 'manyToOneRelation',
@@ -333,6 +339,29 @@ describe('buildRecordExportColumnsFromSelection', () => {
         fieldName: 'avatarFile',
         label: 'Avatar',
         type: FieldMetadataType.FILES,
+      },
+    ]);
+  });
+
+  it('exports an icon field whole, whatever it selects of its value', () => {
+    expect(
+      buildColumns([
+        selection({
+          fieldName: 'picture',
+          selections: [
+            selection({ fieldName: 'emoji' }),
+            selection({
+              fieldName: 'files',
+              selections: [selection({ fieldName: 'url' })],
+            }),
+          ],
+        }),
+      ]).slice(1),
+    ).toEqual([
+      {
+        fieldName: 'picture',
+        label: 'Picture',
+        type: FieldMetadataType.ICON,
       },
     ]);
   });

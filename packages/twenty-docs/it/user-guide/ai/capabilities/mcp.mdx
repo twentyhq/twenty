@@ -149,6 +149,8 @@ Le connessioni MCP ereditano le autorizzazioni dell'utente autenticato (OAuth) o
 * **OAuth**: si applica il ruolo dell'utente nello spazio di lavoro. Un ruolo può anche bloccare un client: disattiva **Tutte le app**, oppure il client stesso, nelle app del ruolo. I membri che hanno solo quel ruolo non possono più connetterlo e le connessioni esistenti smettono di funzionare.
 * **Chiave API**: assegna un ruolo alla chiave API in **Impostazioni → Membri → Ruoli**. Vedi [Autorizzazioni](/it/user-guide/permissions-access/capabilities/permissions).
 
+Per scegliere quali client possono connettersi, vai a **Impostazioni → Generale → Sicurezza** e imposta **I membri possono connettersi** su **Solo app installate da un amministratore**. I client già installati restano consentiti. Un membro che prova a connetterne un altro può chiedere a un amministratore, che accetta o rifiuta la richiesta in **Impostazioni → App → Installate**. Un amministratore può anche installare un client connettendolo.
+
 ## Configurazione self-hosted {#self-hosted-configuration}
 
 Per le istanze self-hosted, sostituisci `{your-workspace-url}` con l'URL del tuo server. Assicurati che `SERVER_URL` nel tuo ambiente corrisponda all'URL pubblico della tua istanza Twenty — viene utilizzato per generare i metadati di discovery OAuth.

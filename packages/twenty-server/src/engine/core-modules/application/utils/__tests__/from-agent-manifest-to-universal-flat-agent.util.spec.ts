@@ -30,7 +30,6 @@ describe('fromAgentManifestToUniversalFlatAgent', () => {
       modelId: AUTO_SELECT_WORKSPACE_DEFAULT_MODEL_ID,
       responseFormat: { type: 'text' },
       modelConfiguration: null,
-      triggers: [],
       isSystem: false,
     });
   });

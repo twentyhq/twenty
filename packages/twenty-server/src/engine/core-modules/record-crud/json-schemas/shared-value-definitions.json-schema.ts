@@ -7,6 +7,40 @@ const STRING: JSONSchema7 = { type: 'string' };
 const NUMBER: JSONSchema7 = { type: 'number' };
 const TAG_COLOR: JSONSchema7 = { type: 'string', enum: [...TAG_COLORS] };
 
+const GLYPH_AND_COLOR_VALUE_PROPERTIES = {
+  iconName: {
+    description:
+      'Tabler icon name in PascalCase with the "Icon" prefix, for example "IconBug"',
+    type: 'string',
+  },
+  iconColor: TAG_COLOR,
+  emoji: {
+    description: 'One emoji character, for example "🚀", not a shortcode',
+    type: 'string',
+  },
+  backgroundColor: TAG_COLOR,
+} as const;
+
+const buildGlyphOrImageValueJsonSchema = ({
+  description,
+  filesDescription,
+}: {
+  description: string;
+  filesDescription: string;
+}) =>
+  ({
+    type: 'object',
+    description,
+    properties: {
+      ...GLYPH_AND_COLOR_VALUE_PROPERTIES,
+      files: {
+        ...FILES_VALUE_JSON_SCHEMA,
+        description: filesDescription,
+        maxItems: 1,
+      },
+    },
+  }) satisfies JSONSchema7;
+
 export const SHARED_VALUE_JSON_SCHEMAS = {
   UuidValue: { type: 'string', format: 'uuid' },
   LinksValue: {
@@ -42,30 +76,18 @@ export const SHARED_VALUE_JSON_SCHEMAS = {
     type: 'object',
     properties: { firstName: STRING, lastName: STRING },
   },
-  AvatarValue: {
-    type: 'object',
+  AvatarValue: buildGlyphOrImageValueJsonSchema({
     description:
       'Holds one of an icon, an emoji or an image: set only one of iconName, emoji or files, which clears the other two. Colors are kept.',
-    properties: {
-      iconName: {
-        description:
-          'Tabler icon name in PascalCase with the "Icon" prefix, for example "IconBug"',
-        type: 'string',
-      },
-      iconColor: TAG_COLOR,
-      emoji: {
-        description: 'One emoji character, for example "🚀", not a shortcode',
-        type: 'string',
-      },
-      backgroundColor: TAG_COLOR,
-      files: {
-        ...FILES_VALUE_JSON_SCHEMA,
-        description:
-          'One image, as [{ fileId, label }] with the fileId of an uploaded file (complete_file_upload). An empty array removes the image.',
-        maxItems: 1,
-      },
-    },
-  },
+    filesDescription:
+      'One image, as [{ fileId, label }] with the fileId of an uploaded file (complete_file_upload). An empty array removes the image.',
+  }),
+  IconValue: buildGlyphOrImageValueJsonSchema({
+    description:
+      'Holds one of an icon, an emoji or an image: set only one of iconName, emoji or files. The value is written whole, so pass the colors to keep with it: a property left out is cleared.',
+    filesDescription:
+      'One image, as [{ fileId, label }] with the fileId of an uploaded file (complete_file_upload).',
+  }),
   AddressValue: {
     type: 'object',
     properties: {

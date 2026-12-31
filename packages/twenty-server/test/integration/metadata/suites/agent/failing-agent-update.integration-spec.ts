@@ -87,6 +87,17 @@ describe('Agent update should fail', () => {
       },
     },
     {
+      title: 'when updating with a reviewer that names nobody',
+      context: {
+        input: (testSetup) => ({
+          id: testSetup.testAgentId,
+          humanReview: {
+            reviewer: { type: 'WORKSPACE_MEMBER', workspaceMemberId: 'nobody' },
+          },
+        }),
+      },
+    },
+    {
       title: 'when updating with empty label',
       context: {
         input: (testSetup) => ({

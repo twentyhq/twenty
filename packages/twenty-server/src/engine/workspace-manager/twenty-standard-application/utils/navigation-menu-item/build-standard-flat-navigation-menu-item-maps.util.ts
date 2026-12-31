@@ -45,6 +45,7 @@ const FOLDERS = [
       'automationsFolderAllAgents',
       'automationsFolderAllWorkflows',
       'automationsFolderAllFunctions',
+      'automationsFolderAllWebhooks',
     ],
   },
   {

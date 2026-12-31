@@ -345,7 +345,6 @@ msgstr "En instrumentpanel"
 
 #. js-lingui-id: 79heIx
 #: src/engine/core-modules/application/application-manifest/utils/resolve-database-event-trigger-manifest-settings-or-throw.util.ts
-#: src/engine/core-modules/application/application-manifest/utils/to-stored-database-event-trigger-settings-or-throw.util.ts
 msgid "A database event trigger in this application is invalid."
 msgstr "En databashändelseutlösare i den här applikationen är ogiltig."
 
@@ -497,6 +496,11 @@ msgstr "En logikfunktion kan endast kräva systemets behörighetsflaggor eller f
 msgid "A logic function requires a permission flag of another application."
 msgstr "En logikfunktion kräver en behörighetsflagga från en annan applikation."
 
+#. js-lingui-id: X5cJAL
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "A logic function, agent or workflow cannot have more than {MAX_TRIGGERS_PER_TARGET} triggers"
+msgstr "En logikfunktion, agent eller workflow kan inte ha fler än {MAX_TRIGGERS_PER_TARGET} utlösare"
+
 #. js-lingui-id: 0sxIdH
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
 msgid "A marketing email can only be sent to one recipient at a time, so each person gets their own unsubscribe link."
@@ -523,6 +527,30 @@ msgstr "En marknadsplatsapplikationsroll kan endast tilldelas agenter"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-marketplace-application-role-assignability-errors.util.ts
 msgid "A marketplace application role can only be assigned to agents."
 msgstr "En marknadsplatsapplikationsroll kan endast tilldelas agenter."
+
+#. js-lingui-id: akRaEO
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member confirmed a new email address"
+msgstr "En medlem bekräftade en ny e-postadress"
+
+#. js-lingui-id: BE+k0u
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member requested an export of the workspace data"
+msgstr "En medlem begärde en export av arbetsytans data"
+
+#. js-lingui-id: dePRtD
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member signed in or out, or a session was revoked"
+msgstr "En medlem loggade in eller ut, eller så återkallades en session"
+
+#. js-lingui-id: gUDzU1
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member's access to server administration changed"
+msgstr "En medlems åtkomst till serveradministration ändrades"
 
 #. js-lingui-id: Ty4Tgr
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -653,6 +681,12 @@ msgstr "Ett sökvägssegment innehåller ogiltiga tecken. Endast alfanumeriska t
 msgid "A path segment exceeds the maximum length of 255 characters"
 msgstr "Ett sökvägssegment överskrider den maximala längden på 255 tecken"
 
+#. js-lingui-id: WWA/nx
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A payment for the workspace succeeded"
+msgstr "En betalning för arbetsytan lyckades"
+
 #. js-lingui-id: W6LTzL
 #: src/engine/core-modules/billing/billing.exception.ts
 #: src/engine/core-modules/billing/utils/billing-graphql-api-exception-handler.util.ts
@@ -697,6 +731,42 @@ msgstr "En posthändelse kan endast bevaka relationer som pekar på en enskild p
 msgctxt "objectMetadata.description"
 msgid "A record linked to an inbox thread"
 msgstr "En post kopplad till en inkorgstråd"
+
+#. js-lingui-id: mhbBYa
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was created on any object"
+msgstr "En post skapades på ett valfritt objekt"
+
+#. js-lingui-id: /018U9
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was created, or updated when it already existed, on any object"
+msgstr "En post skapades eller uppdaterades om den redan fanns på ett valfritt objekt"
+
+#. js-lingui-id: WE4mCW
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was moved to trash on any object"
+msgstr "En post flyttades till papperskorgen på ett valfritt objekt"
+
+#. js-lingui-id: gEfyQy
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was permanently deleted on any object"
+msgstr "En post raderades permanent på ett valfritt objekt"
+
+#. js-lingui-id: D2Zg2n
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was restored from trash on any object"
+msgstr "En post återställdes från papperskorgen på ett valfritt objekt"
+
+#. js-lingui-id: f1KDOH
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was updated on any object"
+msgstr "En post uppdaterades på ett valfritt objekt"
 
 #. js-lingui-id: sieBE7
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
@@ -813,6 +883,12 @@ msgstr "Ett urvalsfilter kräver ett aktivt källfält"
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "A select filter source field must be a select or multi-select field"
 msgstr "Ett urvalsfilters källfält måste vara ett urvals- eller flervalsfält"
+
+#. js-lingui-id: 7QJiM1
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A server variable of an app changed. Its value is never included"
+msgstr "En servervariabel för en app ändrades. Dess värde inkluderas aldrig"
 
 #. js-lingui-id: 0o9ZVT
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -1148,6 +1224,12 @@ msgstr "Ett visibleItemLimit måste vara ett heltal mellan {NAVIGATION_MENU_ITEM
 msgid "A watched field is not on the object of its trigger"
 msgstr "Ett övervakat fält finns inte på utlösarens objekt"
 
+#. js-lingui-id: ZKXaSu
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A webhook was called, whether or not the endpoint accepted it"
+msgstr "En webhook anropades, oavsett om slutpunkten accepterade den eller inte"
+
 #. js-lingui-id: SMhyGZ
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
 msgid "A webhook with this configuration already exists."
@@ -1421,11 +1503,6 @@ msgstr "Agenten \"{label}\" är arkiverad eller tillhör ett annat steg i arbets
 msgid "Agent \"{label}\" is archived."
 msgstr "Agenten \"{label}\" är arkiverad."
 
-#. js-lingui-id: 53k9lg
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent app event trigger eventUniversalIdentifier must be a UUID"
-msgstr "Agentappens händelseutlösare eventUniversalIdentifier måste vara en UUID"
-
 #. js-lingui-id: kmAKx+
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Agent execution failed."
@@ -1469,51 +1546,6 @@ msgstr "Körning av agentsteg misslyckades."
 msgctxt "fieldMetadata.description"
 msgid "Agent that reacted, empty for members and the chat assistant"
 msgstr "Agent som reagerade, tomt för medlemmar och chattassistenten"
-
-#. js-lingui-id: +EJ5D1
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger conversation scope must be \"RUN\" or \"TRIGGER\""
-msgstr "Konversationsomfånget för agentutlösaren måste vara \"RUN\" eller \"TRIGGER\""
-
-#. js-lingui-id: FwHD8A
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger ids must be unique"
-msgstr "ID för agentutlösare måste vara unika"
-
-#. js-lingui-id: pkpppn
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger ids must be UUIDs"
-msgstr "ID för agentutlösare måste vara UUID-värden"
-
-#. js-lingui-id: DEjYze
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger instructions cannot exceed {maxLength} characters"
-msgstr "Instruktioner för agentutlösare får inte överstiga {maxLength} tecken"
-
-#. js-lingui-id: IB9Gyw
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger instructions must be text or null"
-msgstr "Instruktioner för agentutlösare måste vara text eller null"
-
-#. js-lingui-id: JCVBEh
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger isActive must be true or false"
-msgstr "Agentutlösarens isActive måste vara true eller false"
-
-#. js-lingui-id: R0xjlO
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger settings must be an object"
-msgstr "Inställningar för agentutlösare måste vara ett objekt"
-
-#. js-lingui-id: UwmMbv
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger type must be one of: {supportedTypes}"
-msgstr "Typen av agentutlösare måste vara en av följande: {supportedTypes}"
-
-#. js-lingui-id: 9UuLk+
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent triggers must be a list"
-msgstr "Agentutlösare måste vara en lista"
 
 #. js-lingui-id: fX04ru
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -1645,12 +1677,6 @@ msgctxt "fieldMetadata.label"
 msgid "Amount"
 msgstr "Belopp"
 
-#. js-lingui-id: /BH1B7
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "An agent cannot have more than {maxTriggers} triggers"
-msgstr "En agent kan inte ha fler än {maxTriggers} utlösare"
-
 #. js-lingui-id: KfRVdE
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "An agent drafts a follow-up for every deal about to close."
@@ -1666,11 +1692,6 @@ msgstr "En agent som installerats av en applikation kan inte byta namn."
 msgid "An agent shapes your objects and fields around how you work."
 msgstr "En agent utformar dina objekt och fält utifrån hur du arbetar."
 
-#. js-lingui-id: 4vJ4de
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "An agent trigger is invalid"
-msgstr "En agentutlösare är ogiltig"
-
 #. js-lingui-id: pZEIPj
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-name-uniqueness.util.ts
 msgid "An agent with this name already exists"
@@ -1683,6 +1704,7 @@ msgstr "En agent med detta namn finns redan."
 
 #. js-lingui-id: 3fi2Kw
 #: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-application-editing-own-grant-errors.util.ts
 msgid "An app can't change its own access. Do it from the app's settings."
 msgstr "En app kan inte ändra sin egen åtkomst. Gör det i appens inställningar."
 
@@ -1715,6 +1737,11 @@ msgstr "En applikation kan bara starta sina egna arbetsflöden."
 #: src/engine/core-modules/application/utils/to-requested-iframe-media-permissions-or-throw.util.ts
 msgid "An application can request iframe media access for up to {MAX_ALLOWED_IFRAME_ORIGINS} origins"
 msgstr "En applikation kan begära åtkomst till iframe-media för upp till {MAX_ALLOWED_IFRAME_ORIGINS} ursprung"
+
+#. js-lingui-id: iEFNBT
+#: src/engine/core-modules/application/application-manifest/converters/from-resolvable-trigger-manifest-to-universal-flat-trigger.util.ts
+msgid "An application event trigger in this application is invalid."
+msgstr "En utlösare för applikationshändelser i den här applikationen är ogiltig."
 
 #. js-lingui-id: SC8Bk0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -1808,6 +1835,16 @@ msgstr "En extern tjänst tog för lång tid på sig att svara."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-validator.service.ts
 msgid "An extra column cannot show the record name"
 msgstr "En extra kolumn kan inte visa postnamnet"
+
+#. js-lingui-id: 6Dfm2B
+#: src/engine/metadata-modules/flat-field-metadata/utils/normalize-icon-default-value-or-throw.util.ts
+msgid "An icon field cannot take an image as its default value."
+msgstr "Ett ikonfält kan inte ha en bild som standardvärde."
+
+#. js-lingui-id: FKrjLS
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
+msgid "An icon field holds only one of an icon, an emoji or an image."
+msgstr "Ett ikonfält innehåller endast en ikon, en emoji eller en bild."
 
 #. js-lingui-id: P/8dT5
 #: src/engine/metadata-modules/index-metadata/index-field-metadata.exception.ts
@@ -1925,6 +1962,11 @@ msgstr "En annan applikation i detta arbetsutrymme har redan registrerat en beh�
 msgid "Another recovery code was just generated for this member. Refresh the page to see it."
 msgstr "En annan återställningskod har just genererats för denna medlem. Uppdatera sidan för att se den."
 
+#. js-lingui-id: 2dAdgX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-is-unique.util.ts
+msgid "Another route trigger already answers this method and path"
+msgstr "En annan ruttutlösare hanterar redan den här metoden och sökvägen"
+
 #. js-lingui-id: wsmbFt
 #. placeholder {0}: flatSettingsMenuItem.position
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-settings-menu-item-validator.service.ts
@@ -1958,6 +2000,11 @@ msgstr "Ett annat menyalternativ för inställningar i denna applikation använd
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Another timeline activity type already handles this action, object, and target relation"
 msgstr "En annan tidslinjeaktivitetstyp hanterar redan denna åtgärd, detta objekt och denna målrelation."
+
+#. js-lingui-id: qWS95f
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-is-unique.util.ts
+msgid "Another trigger already answers this method and path"
+msgstr "En annan utlösare hanterar redan den här metoden och sökvägen"
 
 #. js-lingui-id: SmSZhy
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
@@ -1997,6 +2044,11 @@ msgstr "Apostrof och punkt"
 msgid "App event trigger connectedAccountId must be a UUID"
 msgstr "Anslutet konto-ID för utlösare för apphändelser måste vara ett UUID"
 
+#. js-lingui-id: 1lYnF6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "App event trigger references event \"{eventUniversalIdentifier}\", which cannot start a trigger"
+msgstr "Apphändelseutlösaren refererar till händelsen \"{eventUniversalIdentifier}\", som inte kan starta en utlösare"
+
 #. js-lingui-id: m47YpU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "App event trigger references event \"{eventUniversalIdentifier}\", which its application does not declare"
@@ -2011,6 +2063,12 @@ msgstr "Utlösare för apphändelser refererar till händelsen \"{eventUniversal
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "App installed"
 msgstr "App installerad"
+
+#. js-lingui-id: OLCuVi
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "App server variable updated"
+msgstr "Appens servervariabel uppdaterades"
 
 #. js-lingui-id: 5nw74G
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -2591,7 +2649,6 @@ msgid "Average"
 msgstr "Genomsnittlig"
 
 #. js-lingui-id: EaJzRw
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Batch mode of a database event trigger must be true or false"
 msgstr "Batchläget för en databasutlösare måste vara true eller false"
@@ -3655,6 +3712,12 @@ msgstr "Det går inte att uppdatera egenskaper för standardfärdighet (endast �
 msgctxt "fieldMetadata.label"
 msgid "Cc"
 msgstr "Cc"
+
+#. js-lingui-id: t+u9vD
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Change avatar"
+msgstr "Ändra avatar"
 
 #. js-lingui-id: abq5Mk
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -4856,6 +4919,12 @@ msgctxt "permissionFlag.label"
 msgid "Create views"
 msgstr "Skapa vyer"
 
+#. js-lingui-id: 3eIg/6
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create webhooks"
+msgstr "Skapa webhooks"
+
 #. js-lingui-id: f+tB/R
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -5084,18 +5153,15 @@ msgstr "Cron-mönstret \"{pattern}\" är ogiltigt"
 
 #. js-lingui-id: sJbCNC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util.ts
 msgid "Cron trigger spread must be between 2 minutes and 24 hours."
 msgstr "Spridningen för Cron-utlösaren måste vara mellan 2 minuter och 24 timmar."
 
 #. js-lingui-id: GbygrC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util.ts
 msgid "Cron trigger spreadMs must be an integer between {CRON_TRIGGER_MIN_SPREAD_MS} and {CRON_TRIGGER_MAX_SPREAD_MS}"
 msgstr "Spridningen för Cron-utlösaren spreadMs måste vara ett heltal mellan {CRON_TRIGGER_MIN_SPREAD_MS} och {CRON_TRIGGER_MAX_SPREAD_MS}"
 
 #. js-lingui-id: ViG9dm
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
 msgid "Cron triggers need a valid cron pattern such as \"0 9 * * 1\""
@@ -5110,6 +5176,18 @@ msgstr "Anpassat kommandomenyalternativ kan inte återställas till standardvär
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-connection-provider-validator.service.ts
 msgid "Custom connection provider is missing its authorize or callback logic function"
 msgstr "Den anpassade anslutningsleverantören saknar sin authorize- eller callback-logikfunktion"
+
+#. js-lingui-id: g+rCf0
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Custom domain activated"
+msgstr "Anpassad domän aktiverad"
+
+#. js-lingui-id: uEsb3u
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Custom domain deactivated"
+msgstr "Anpassad domän inaktiverad"
 
 #. js-lingui-id: 8vxOU0
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -5205,6 +5283,12 @@ msgctxt "objectMetadata.labelPlural"
 msgid "Dashboards"
 msgstr "Instrumentpaneler"
 
+#. js-lingui-id: JhsYa6
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Data export requested"
+msgstr "Dataexport begärd"
+
 #. js-lingui-id: lJDD6I
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Data imported"
@@ -5255,11 +5339,6 @@ msgstr "Åtgärden för en databasutlösare måste vara en av följande: {suppor
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Database event trigger references object \"{objectReference}\", which was not found"
 msgstr "Databasutlösare refererar till objektet \"{objectReference}\", som inte hittades"
-
-#. js-lingui-id: EMLSIx
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Database event triggers need an event name such as \"company.created\""
-msgstr "Databashändelseutlösare behöver ett händelsenamn, till exempel \"company.created\""
 
 #. js-lingui-id: IakS6+
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -5624,6 +5703,12 @@ msgctxt "permissionFlag.label"
 msgid "Delete views"
 msgstr "Ta bort vyer"
 
+#. js-lingui-id: O1z4FL
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete webhooks"
+msgstr "Ta bort webhooks"
+
 #. js-lingui-id: 78JFFU
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
@@ -5981,11 +6066,6 @@ msgstr "Duplicera arbetsflöde"
 msgid "Duplicated option {field}"
 msgstr "Duplicerad alternativ {field}"
 
-#. js-lingui-id: YNySNZ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Each agent trigger must be an object"
-msgstr "Varje agentutlösare måste vara ett objekt"
-
 #. js-lingui-id: CRI2qP
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
@@ -6062,6 +6142,12 @@ msgctxt "permissionFlag.label"
 msgid "Edit views"
 msgstr "Redigera vyer"
 
+#. js-lingui-id: D4FQT7
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit webhooks"
+msgstr "Redigera webhooks"
+
 #. js-lingui-id: SMfHYb
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
@@ -6130,6 +6216,12 @@ msgstr "Postposition för e‑postkampanj"
 #: src/engine/core-modules/user/services/user.service.ts
 msgid "Email can only be updated when you belong to a single workspace."
 msgstr ""
+
+#. js-lingui-id: 5k0nlo
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Email changed"
+msgstr "E-postadress ändrad"
 
 #. js-lingui-id: MYgdAv
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
@@ -7929,6 +8021,11 @@ msgctxt "permissionFlag.label"
 msgid "HTTP Request"
 msgstr "HTTP-förfrågan"
 
+#. js-lingui-id: 9YSfmO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
+msgid "Human review must name a workspace member or an inbox channel as reviewer"
+msgstr "Mänsklig granskning måste ange en arbetsytemedlem eller en inkorgskanal som granskare"
+
 #. js-lingui-id: 9fdUrJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -7940,6 +8037,11 @@ msgstr "iCal UID"
 msgctxt "fieldMetadata.label"
 msgid "iCal UID"
 msgstr "iCal UID"
+
+#. js-lingui-id: CsfZaW
+#: src/engine/metadata-modules/flat-field-metadata/services/flat-field-metadata-type-validator.service.ts
+msgid "Icon fields are not available yet."
+msgstr "Ikonfält är ännu inte tillgängliga."
 
 #. js-lingui-id: 59damQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -8075,6 +8177,12 @@ msgstr "Imitera"
 msgctxt "permissionFlag.description"
 msgid "Impersonate workspace users"
 msgstr "Agera som användare i arbetsytan"
+
+#. js-lingui-id: 3mDlHp
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Impersonation"
+msgstr "Impersonering"
 
 #. js-lingui-id: jTDnNG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -9033,6 +9141,11 @@ msgstr "Ogiltig begäran."
 msgid "Invalid response format type"
 msgstr "Ogiltig svarformatstyp"
 
+#. js-lingui-id: mOEpAE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
+msgid "Invalid reviewer"
+msgstr "Ogiltig granskare"
+
 #. js-lingui-id: ppA1Aq
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
 msgid "Invalid row level permission predicate data."
@@ -9237,6 +9350,11 @@ msgstr "Ogiltigt värde för position: \"{inspectedValue}\""
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-rich-text-field-or-throw.util.ts
 msgid "Invalid value for rich text."
 msgstr "Ogiltigt värde för formaterad text."
+
+#. js-lingui-id: v7a9G/
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
+msgid "Invalid value for the icon field."
+msgstr "Ogiltigt värde för ikonfältet."
 
 #. js-lingui-id: ZjemzY
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-uuid-field-or-throw.util.ts
@@ -10261,6 +10379,12 @@ msgctxt "fieldMetadata.label"
 msgid "Member field values"
 msgstr "Medlemsfältvärden"
 
+#. js-lingui-id: g2P6R/
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Member signed up"
+msgstr "Medlem registrerade sig"
+
 #. js-lingui-id: ShvN1D
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -11239,6 +11363,11 @@ msgstr "Inga giltiga mottagare har angetts"
 msgid "No verified sending domain matches this from address."
 msgstr "Ingen verifierad avsändardomän matchar denna avsändaradress."
 
+#. js-lingui-id: t3bTBA
+#: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
+msgid "Nobody is set for this workflow to run as."
+msgstr "Ingen har angetts för att köra detta arbetsflöde som."
+
 #. js-lingui-id: HoTzOf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-validator.service.ts
 msgid "Non-canonical view fields are not supported in widget views"
@@ -11739,6 +11868,11 @@ msgstr "Endast ett fält som länkar till en post kan sorteras efter ett fält i
 msgid "Only a field linking to one record can use a field of that record"
 msgstr "Endast ett fält som länkar till en post kan använda ett fält från den posten"
 
+#. js-lingui-id: weGs8j
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "Only a person or an API key can change whether a route requires authentication."
+msgstr "Endast en person eller en API-nyckel kan ändra om en rutt kräver autentisering."
+
 #. js-lingui-id: S/A6ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "Only a relation field can be filtered by a field of the related records"
@@ -11854,21 +11988,10 @@ msgstr "Endast icke-kanoniska vyfält kan visa ett fält för en relaterad post"
 msgid "Only one full-height widget is allowed per tab"
 msgstr "Endast en widget med full höjd tillåts per flik"
 
-#. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
-msgid "Only private items can be shared."
-msgstr "Endast privata objekt kan delas."
-
 #. js-lingui-id: z5wmse
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Only the application that owns the target can change its triggers."
 msgstr "Endast applikationen som äger målet kan ändra dess utlösare."
-
-#. js-lingui-id: gJqtB1
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
-msgid "Only the application that owns this agent can change its triggers"
-msgstr "Endast applikationen som äger denna agent kan ändra dess utlösare"
 
 #. js-lingui-id: f2mc1F
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util.ts
@@ -11929,6 +12052,12 @@ msgstr "Öppna chatt"
 msgctxt "commandMenuItem.shortLabel"
 msgid "Open chat"
 msgstr "Öppna chatt"
+
+#. js-lingui-id: jRlwBx
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Open inbox channels"
+msgstr "Öppna inkorgskanaler"
 
 #. js-lingui-id: +ee5JG
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -12538,6 +12667,12 @@ msgstr "payload måste innehålla egenskapen \"path\" som inte får vara tom"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "Payload must contain a path"
 msgstr "Payload måste innehålla en sökväg"
+
+#. js-lingui-id: 5wIwTw
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Payment received"
+msgstr "Betalning mottagen"
 
 #. js-lingui-id: cY5kNG
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -13294,6 +13429,30 @@ msgstr "Mottagare"
 msgid "Reconnect {handle} in Settings to send from it."
 msgstr "Återanslut {handle} i Inställningar för att skicka från den."
 
+#. js-lingui-id: 9f/eo3
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record created"
+msgstr "Post skapad"
+
+#. js-lingui-id: dt1+tA
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record created or updated"
+msgstr "Post skapad eller uppdaterad"
+
+#. js-lingui-id: nslbXn
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record deleted"
+msgstr "Post raderad"
+
+#. js-lingui-id: dOzRAj
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record destroyed"
+msgstr "Post permanent raderad"
+
 #. js-lingui-id: EESfI5
 #: src/engine/permissions/permissions.exception.ts
 msgid "Record does not satisfy security constraints."
@@ -13315,6 +13474,12 @@ msgstr "Post hittades inte"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Record not found."
 msgstr "Post hittades inte."
+
+#. js-lingui-id: 4T/sGW
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record restored"
+msgstr "Post återställd"
 
 #. js-lingui-id: 9ZMtCZ
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -13358,6 +13523,12 @@ msgstr "Postmål"
 msgctxt "fieldMetadata.description"
 msgid "Record the chat is attached to"
 msgstr "Post som chatten är bifogad till"
+
+#. js-lingui-id: ZYouix
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record updated"
+msgstr "Post uppdaterad"
 
 #. js-lingui-id: tsYhp1
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -14210,6 +14381,11 @@ msgstr "Rutt hittades inte."
 msgid "Route path already exists."
 msgstr "Ruttsökväg finns redan."
 
+#. js-lingui-id: eNYNcl
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger forwardedRequestHeaders cannot include credential headers: {headerNames}"
+msgstr "Ruttutlösarens forwardedRequestHeaders kan inte innehålla autentiseringshuvuden: {headerNames}"
+
 #. js-lingui-id: 0+zYLu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger forwardedRequestHeaders must be an array of strings"
@@ -14231,6 +14407,7 @@ msgid "Route trigger path must be a route pattern starting with \"/\", such as \
 msgstr "Ruttutlösarens path måste vara ett ruttmönster som börjar med \"/\", till exempel \"/orders/:id\""
 
 #. js-lingui-id: k2dqAu
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
 msgid "Route triggers cannot forward credential headers"
 msgstr "Ruttutlösare kan inte vidarebefordra autentiseringsrubriker"
@@ -14648,6 +14825,18 @@ msgctxt "commandMenuItem.label"
 msgid "See Versions History"
 msgstr "Se versionshistorik"
 
+#. js-lingui-id: Mdf9Pq
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See views"
+msgstr "Visa vyer"
+
+#. js-lingui-id: BAwZN3
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See webhooks"
+msgstr "Visa webhooks"
+
 #. js-lingui-id: gIacCF
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -14819,6 +15008,12 @@ msgstr "September"
 msgid "Server administrator access changed"
 msgstr "Serveradministratörsbehörighet har ändrats"
 
+#. js-lingui-id: PiUsHl
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Server administrator access updated"
+msgstr "Serveradministratörsåtkomst uppdaterad"
+
 #. js-lingui-id: uK5uBy
 #: src/engine/core-modules/application/application-key-value/services/application-key-value.service.ts
 msgid "Server keys require the application publisher workspace to have the application installed."
@@ -14877,6 +15072,7 @@ msgid "Settings"
 msgstr "Inställningar"
 
 #. js-lingui-id: vGWuPM
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Settings"
@@ -14954,6 +15150,7 @@ msgstr "Flera applikationer deklarerar denna serverrutt. Använd URL:en för app
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "Dela"
@@ -14982,6 +15179,12 @@ msgstr "Andel levererade mottagare som öppnade e-postmeddelandet, exklusive int
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "Dela med arbetsytan"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr "Dela arbetsflöde"
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -15037,6 +15240,12 @@ msgstr "Logga in för att exportera poster."
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "Sign up is disabled."
 msgstr "Registrering är inaktiverad."
+
+#. js-lingui-id: px9m6M
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Sign-in and sessions"
+msgstr "Inloggning och sessioner"
 
 #. js-lingui-id: 4AomZC
 #: src/engine/core-modules/auth/auth.exception.ts
@@ -15149,6 +15358,18 @@ msgstr "Vissa av de valda behörigheterna är ogiltiga. Vänligen försök igen 
 #: src/engine/permissions/role-assignment/role-assignment-write.service.ts
 msgid "Some workspace memberships could not be found. They may no longer have access to this workspace."
 msgstr ""
+
+#. js-lingui-id: VY/Z2v
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "Someone created their account"
+msgstr "Någon skapade sitt konto"
+
+#. js-lingui-id: SV3mMe
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "Someone requested, started or ended the impersonation of a member"
+msgstr "Någon begärde, startade eller avslutade utgivningen av sig för att vara en medlem"
 
 #. js-lingui-id: eAMUPx
 #: src/engine/core-modules/onboarding/onboarding.exception.ts
@@ -15604,7 +15825,7 @@ msgstr ""
 #. js-lingui-id: 1ext81
 #: src/engine/core-modules/impersonation/constants/impersonation-denial-by-reason.constant.ts
 msgid "Suspended members cannot impersonate or be impersonated."
-msgstr ""
+msgstr "Avstängda medlemmar kan inte utge sig för att vara någon annan eller bli imiterade."
 
 #. js-lingui-id: uHrdjd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -16079,11 +16300,6 @@ msgstr "Programmets produktionsberoenden är för stora för att installeras. Fl
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "Applikationens begärda behörigheter har ändrats. Granska dem igen innan du godkänner."
 
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "Applikationerna som är installerade i den här arbetsytan stämmer inte överens med dem som har deklarerats i koden. Hämta den senaste versionen, installera de saknade applikationerna eller ta bort filerna för dem som du inte längre använder."
-
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."
@@ -16150,31 +16366,16 @@ msgstr "Komponentberoendena kunde inte verifieras. Försök skapa komponenten ig
 msgid "The condition of a database event trigger is not a valid expression tree"
 msgstr "Villkoret för en databasutlösare är inte ett giltigt uttrycksträd"
 
-#. js-lingui-id: Ebgiv3
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "The condition of a database event trigger must be text"
-msgstr "Villkoret för en databashändelseutlösare måste vara text"
-
 #. js-lingui-id: 5MyW6T
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "The condition of a trigger is invalid"
 msgstr "Villkoret för en utlösare är ogiltigt"
 
-#. js-lingui-id: kxzWhP
-#: src/engine/metadata-modules/ai/ai-agent-trigger/utils/add-agent-trigger-condition-trees-or-throw.util.ts
-msgid "The condition of an agent trigger is invalid"
-msgstr "Villkoret för en agentutlösare är ogiltigt"
-
 #. js-lingui-id: Tq73Q8
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "The condition of an app event trigger is not a valid expression tree"
 msgstr "Villkoret för en utlösare för apphändelser är inte ett giltigt uttrycksträd"
-
-#. js-lingui-id: 2l+SMV
-#: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
-msgid "The condition of the database event trigger is invalid"
-msgstr "Villkoret för databashändelseutlösaren är ogiltigt"
 
 #. js-lingui-id: odbiqA
 #. placeholder {0}: connectedAccount.provider
@@ -16252,6 +16453,18 @@ msgstr "Skaparen av posten"
 msgid "The current record cannot be selected on page layout filters."
 msgstr "Den aktuella posten kan inte väljas i sidlayoutfilter."
 
+#. js-lingui-id: F9xFgx
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "The custom domain of the workspace became active"
+msgstr "Arbetsytans anpassade domän aktiverades"
+
+#. js-lingui-id: v4rA+q
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "The custom domain of the workspace stopped being active"
+msgstr "Arbetsytans anpassade domän slutade vara aktiv"
+
 #. js-lingui-id: Jx3FUl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -16278,6 +16491,11 @@ msgstr "Standardrollen kan inte raderas."
 #: src/engine/metadata-modules/role/role.service.ts
 msgid "The default role for this workspace could not be found. Please contact support for assistance."
 msgstr "Standardrollen för denna arbetsyta kunde inte hittas. Vänligen kontakta support för hjälp."
+
+#. js-lingui-id: iERw4Z
+#: src/engine/metadata-modules/flat-field-metadata/utils/normalize-icon-default-value-or-throw.util.ts
+msgid "The default value of an icon field must set an icon or an emoji."
+msgstr "Standardvärdet för ett ikonfält måste ange en ikon eller en emoji."
 
 #. js-lingui-id: mkzyoh
 #: src/engine/core-modules/enterprise/enterprise.exception.ts
@@ -16549,6 +16767,11 @@ msgstr "Logikfunktionen som ska köras vid frånkoppling hittades inte."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "The logic function, agent or workflow of a trigger was not found"
 msgstr "Logikfunktionen, agenten eller workflowen för en utlösare hittades inte"
+
+#. js-lingui-id: NdbDwi
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "The logic function, agent or workflow of the trigger was not found."
+msgstr "Utlösarens logikfunktion, agent eller workflow hittades inte."
 
 #. js-lingui-id: CzflYl
 #: src/engine/api/mcp/exceptions/mcp.exception.ts
@@ -16944,6 +17167,11 @@ msgstr "Utlösaren hänvisar till ett objekt, ett fält eller en händelse som i
 msgid "The Twenty standard application cannot have a role application entry"
 msgstr "Standardapplikationen Twenty kan inte ha en rollapplikationspost"
 
+#. js-lingui-id: Yg4wFA
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "The type and target of a trigger cannot change"
+msgstr "En utlösares typ och mål kan inte ändras"
+
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -17108,6 +17336,11 @@ msgstr "Dessa poster innehåller data i fält som din roll inte kan se. Be någo
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "These two relation fields do not point to the same object"
 msgstr "Dessa två relationsfält pekar inte på samma objekt"
+
+#. js-lingui-id: Qy7+Ia
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
+msgid "This access level is not available."
+msgstr "Den här åtkomstnivån är inte tillgänglig."
 
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -17473,6 +17706,11 @@ msgstr "Denna slutpunkt har flyttats. Anropa den på {publicFunctionUrl} iställ
 msgid "This endpoint is no longer available on /s/. Use the dedicated public domain URL instead."
 msgstr "Denna slutpunkt är inte längre tillgänglig på /s/. Använd den dedikerade publika domän-URL:en istället."
 
+#. js-lingui-id: taSO4k
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "This event cannot start a trigger"
+msgstr "Den här händelsen kan inte starta en utlösare"
+
 #. js-lingui-id: jBNDRQ
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 msgid "This export belongs to another session. Please create a new export."
@@ -17683,7 +17921,7 @@ msgstr "Denna medlem har inte konfigurerat tvåfaktorsautentisering, så det fin
 #. js-lingui-id: dk//KJ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
 msgid "This member is suspended. Reactivate them instead of sending an invitation."
-msgstr ""
+msgstr "Den här medlemmen är avstängd. Återaktivera medlemmen i stället för att skicka en inbjudan."
 
 #. js-lingui-id: NW6Nmf
 #: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
@@ -17880,6 +18118,11 @@ msgstr "Denna begäran väntar inte längre på ett svar."
 msgid "This request is still getting ready. Try again in a moment."
 msgstr "Denna begäran förbereds fortfarande. Försök igen om en stund."
 
+#. js-lingui-id: SUUWf5
+#: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
+msgid "This request was already handled."
+msgstr "Denna begäran har redan hanterats."
+
 #. js-lingui-id: T6c4z3
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "This role already has access to the channel"
@@ -17940,6 +18183,11 @@ msgstr "Den här sparade komponenten har tagits bort. Skapa ett nytt utkast."
 #: src/engine/core-modules/application/application-key-value/services/application-key-value.service.ts
 msgid "This server key is already claimed by another workspace."
 msgstr "Denna servernyckel har redan tagits i anspråk av en annan arbetsyta."
+
+#. js-lingui-id: 3FXaP8
+#: src/engine/core-modules/workspace/services/workspace.service.ts
+msgid "This setting is not available until the upgrade has completed."
+msgstr "Den här inställningen är inte tillgänglig förrän uppgraderingen har slutförts."
 
 #. js-lingui-id: Dd6gl+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-settings-menu-item-validator.service.ts
@@ -18075,6 +18323,11 @@ msgstr "Den här arbetsflödesidentifieraren matchar mer än ett arbetsflöde."
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 msgid "This workflow is managed by an application and is read-only"
 msgstr "Detta arbetsflöde hanteras av en applikation och är skrivskyddat"
+
+#. js-lingui-id: Mzz8Eq
+#: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
+msgid "This workflow runs as {name}. You can't publish as {name}."
+msgstr "Detta arbetsflöde körs som {name}. Du kan inte publicera som {name}."
 
 #. js-lingui-id: ZyyOUp
 #: src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception.ts
@@ -19998,18 +20251,12 @@ msgstr "Det övervakade fältet \"{watchedField}\" finns inte på utlösarens ob
 msgid "Watched fields of a database event trigger must be a list of fields"
 msgstr "Övervakade fält för en databasutlösare måste vara en lista med fält"
 
-#. js-lingui-id: aIwQPa
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Watched fields of a database event trigger must be field names"
-msgstr "Övervakade fält för en databashändelseutlösare måste vara fältnamn"
-
 #. js-lingui-id: gV5AWD
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields of a trigger must be a list of fields"
 msgstr "Övervakade fält för en utlösare måste vara en lista med fält"
 
 #. js-lingui-id: 0ngZ7S
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields only apply to \"updated\" and \"upserted\" database event triggers"
 msgstr "Övervakade fält gäller endast för databashändelseutlösare av typen \"updated\" och \"upserted\""
@@ -20029,6 +20276,21 @@ msgstr "Vi har för närvarande ett tillfälligt problem med vår databas. Vänl
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not complete the connection. Please try again."
 msgstr "Vi kunde inte slutföra anslutningen. Försök igen."
+
+#. js-lingui-id: wE7fAf
+#: src/engine/core-modules/application/connection-provider/__tests__/connection-provider-flow-redirect.service.spec.ts
+msgid "We could not connect to {providerName}."
+msgstr "Vi kunde inte ansluta till {providerName}."
+
+#. js-lingui-id: k0fj6s
+#: src/engine/core-modules/application/connection-provider/oauth-client/drivers/discovered-oauth-client.driver.ts
+msgid "We could not connect to {providerName}. Try again, or contact support if it keeps failing."
+msgstr "Vi kunde inte ansluta till {providerName}. Försök igen eller kontakta supporten om det fortsätter att misslyckas."
+
+#. js-lingui-id: 1Xa8hF
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "We could not connect to this provider. Try again, or contact support if it keeps failing."
+msgstr "Vi kunde inte ansluta till den här leverantören. Försök igen eller kontakta supporten om det fortsätter att misslyckas."
 
 #. js-lingui-id: SO+/3j
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -20130,6 +20392,12 @@ msgstr "Vi bekräftar tiden via e-post."
 msgid "We're {companyName}, a company in {industry}. Look at the data I imported and suggest the objects, fields and views we need to run our business. Ask me before creating anything."
 msgstr "Vi är {companyName}, ett företag inom {industry}. Granska data jag importerade och föreslå de objekt, fält och vyer vi behöver för att driva vår verksamhet. Fråga mig innan du skapar något."
 
+#. js-lingui-id: yseoww
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Webhook delivered"
+msgstr "Webhook levererad"
+
 #. js-lingui-id: mnANRQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-webhook-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-webhook-validator.service.ts
@@ -20142,6 +20410,18 @@ msgstr "Webhook hittades inte"
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
 msgid "Webhook not found."
 msgstr "Webhook hittades inte."
+
+#. js-lingui-id: W89v4A
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Webhooks"
+msgstr "Webhooks"
+
+#. js-lingui-id: HejG7E
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Webhooks"
+msgstr "Webhooks"
 
 #. js-lingui-id: VAcXNz
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -20314,6 +20594,11 @@ msgstr "Vem som får läsa en post i ett privat objekt"
 msgctxt "fieldMetadata.description"
 msgid "Who receives the access"
 msgstr "Vem som får åtkomsten"
+
+#. js-lingui-id: R/Az/P
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+msgid "Who this workflow runs as changed, please reload and retry"
+msgstr "Vem det här arbetsflödet körs som har ändrats, ladda om och försök igen"
 
 #. js-lingui-id: /paixI
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -20557,6 +20842,12 @@ msgstr "Arbetsflödeskörningsstatus"
 msgctxt "objectMetadata.labelPlural"
 msgid "Workflow Runs"
 msgstr "Arbetsflödeskörningar"
+
+#. js-lingui-id: vPwRXk
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Workflow Settings"
+msgstr "Inställningar för arbetsflöden"
 
 #. js-lingui-id: dD9Vpa
 #: src/modules/workflow/common/exceptions/workflow-version-step.exception.ts
@@ -21091,6 +21382,11 @@ msgstr "Du kan bara tilldela upp till {QUERY_MAX_RECORDS} chattar åt gången."
 msgid "You can only update one record with files field at once."
 msgstr "Du kan bara uppdatera fältet filer för en post i taget."
 
+#. js-lingui-id: Emstmp
+#: src/engine/twenty-orm/repository/workspace-repository.ts
+msgid "You can only update one record with icon field at once."
+msgstr "Du kan bara uppdatera en post med ikonfält åt gången."
+
 #. js-lingui-id: 4ysDL0
 #: src/engine/twenty-orm/repository/workspace-repository.ts
 #: src/engine/twenty-orm/repository/workspace-repository.ts
@@ -21106,6 +21402,11 @@ msgstr "Du kan inte generera en återställningskod för denna medlem."
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
 msgid "You can't generate a recovery code for yourself. Reset two-factor authentication from your profile instead."
 msgstr "Du kan inte generera en återställningskod åt dig själv. Återställ i stället tvåfaktorsautentisering från din profil."
+
+#. js-lingui-id: aqEXEH
+#: src/modules/workflow/workflow-trigger/exceptions/workflow-trigger.exception.ts
+msgid "You can't publish a workflow that runs as someone else."
+msgstr "Du kan inte publicera ett arbetsflöde som körs som någon annan."
 
 #. js-lingui-id: 1SQnFB
 #: src/engine/permissions/role-assignment/role-assignment-write.service.ts
@@ -21322,6 +21623,11 @@ msgstr "Du har nått det maximala antalet licensuppdateringar som tillåts idag 
 msgid "You have reached the maximum number of server transfers allowed in the last 30 days for this Organization key. Please try again later."
 msgstr "Du har nått det maximala antalet serveröverföringar som tillåts under de senaste 30 dagarna för den här Organization-nyckeln. Försök igen senare."
 
+#. js-lingui-id: 1y2jzl
+#: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
+msgid "You have too many pending requests. Ask an admin to review them first."
+msgstr "Du har för många väntande begäranden. Be en administratör att först granska dem."
+
 #. js-lingui-id: GFlHFf
 #: src/modules/blocklist/utils/build-blocklist-mutation-context-or-throw.util.ts
 msgid "You must be authenticated to manage the blocklist."
@@ -21343,7 +21649,7 @@ msgstr "Du behöver behörigheten Applikationer för att ändra vad en app kan k
 #. js-lingui-id: 3LlswU
 #: src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util.ts
 msgid "Your access to this workspace is suspended. Contact a workspace admin."
-msgstr ""
+msgstr "Din åtkomst till den här arbetsytan är avstängd. Kontakta en administratör för arbetsytan."
 
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts

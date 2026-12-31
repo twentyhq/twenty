@@ -566,6 +566,26 @@ export class WorkflowRunWorkspaceService {
     }
   }
 
+  async assertWorkflowRunIsReadableByRequesterOrThrow({
+    workflowRunId,
+    authContext,
+  }: {
+    workflowRunId: string;
+    authContext?: WorkspaceAuthContext;
+  }): Promise<void> {
+    if (
+      !(await this.isWorkflowRunReadableByRequester({
+        workflowRunId,
+        authContext,
+      }))
+    ) {
+      throw new WorkflowRunException(
+        `Workflow run not found: ${workflowRunId}`,
+        WorkflowRunExceptionCode.WORKFLOW_RUN_NOT_FOUND,
+      );
+    }
+  }
+
   async getWorkflowRunOrFail({
     workflowRunId,
     workspaceId,

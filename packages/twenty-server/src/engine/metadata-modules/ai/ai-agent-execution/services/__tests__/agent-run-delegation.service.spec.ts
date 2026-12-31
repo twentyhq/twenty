@@ -32,6 +32,7 @@ const buildAgent = (overrides: Record<string, unknown>) => ({
   description: null,
   isActive: true,
   isSystem: false,
+  isPrivate: false,
   applicationId: 'application-id',
   ...overrides,
 });
@@ -42,12 +43,14 @@ const buildService = ({
   isParentAtWork = false,
   agents = [],
   reachableApplicationIds = ['application-id'],
+  runnableAgentIds = [],
 }: {
   parentCallerWaitingState?: 'WAITING' | 'NOT_READY' | 'GONE';
   parentWakeUp?: { id: string } | null;
   isParentAtWork?: boolean;
   agents?: ReturnType<typeof buildAgent>[];
   reachableApplicationIds?: string[];
+  runnableAgentIds?: string[];
 } = {}) => {
   const parentHandler = {
     getWaitingState: jest.fn().mockResolvedValue(parentCallerWaitingState),
@@ -62,6 +65,12 @@ const buildService = ({
   const service = new AgentRunDelegationService(
     { getHandlerOrThrow: () => parentHandler } as never,
     agentRunSuspensionService as never,
+    {
+      buildIsPermittedToCaller:
+        async () =>
+        ({ id }: { id: string }) =>
+          runnableAgentIds.includes(id),
+    } as never,
     {
       resolveReachableApplications: jest.fn().mockResolvedValue({
         type: 'some',
@@ -121,6 +130,20 @@ describe('AgentRunDelegationService', () => {
 
       await expect(findDelegation({ service })).resolves.toMatchObject({
         agents: [{ id: 'reachable', label: 'Reachable', description: null }],
+      });
+    });
+
+    it('offers a private agent only to a run that may run it', async () => {
+      const { service } = buildService({
+        agents: [
+          buildAgent({ id: 'private', isPrivate: true }),
+          buildAgent({ id: 'shared-with-run', isPrivate: true }),
+        ],
+        runnableAgentIds: ['shared-with-run'],
+      });
+
+      await expect(findDelegation({ service })).resolves.toMatchObject({
+        agents: [{ id: 'shared-with-run' }],
       });
     });
 

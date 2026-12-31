@@ -3,6 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type ApplicationContentDTO } from 'src/engine/core-modules/application/application-content/dtos/application-content.dto';
 import { countByKey } from 'src/engine/core-modules/application/application-content/utils/count-by-key.util';
 import { findByUniversalIdentifier } from 'src/engine/core-modules/application/application-content/utils/find-by-universal-identifier.util';
+import { isRolePermissionFlagOnOneItem } from 'src/engine/metadata-modules/role-permission-flag/utils/is-role-permission-flag-on-one-item.util';
 import { getNavigationMenuItemContentLabel } from 'src/engine/core-modules/application/application-content/utils/get-navigation-menu-item-content-label.util';
 import { findFlatTriggersOfTarget } from 'src/engine/metadata-modules/flat-trigger/utils/find-flat-triggers-of-target.util';
 import { getLogicFunctionTriggerTag } from 'src/engine/core-modules/application/application-content/utils/get-logic-function-trigger-tag.util';
@@ -180,7 +181,10 @@ export const buildApplicationContentFromFlatEntityMaps = ({
       frontComponentUniversalIdentifier,
   });
   const roleCountByPermissionFlag = countByKey({
-    items: findOwned(flatEntityMaps.flatRolePermissionFlagMaps),
+    items: findOwned(flatEntityMaps.flatRolePermissionFlagMaps).filter(
+      (rolePermissionFlag) =>
+        !isRolePermissionFlagOnOneItem(rolePermissionFlag),
+    ),
     getKey: (rolePermissionFlag) =>
       rolePermissionFlag.permissionFlagUniversalIdentifier,
   });

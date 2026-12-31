@@ -24,6 +24,7 @@ export const unshareWorkflow = ({
             shares {
               principalType
               principalId
+              accessLevel
             }
           }
         }

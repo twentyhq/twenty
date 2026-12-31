@@ -21,6 +21,8 @@ export const getChatReferenceIdentitySegment = (
       return identity.applicationId;
     case 'skill':
       return identity.skillId;
+    case 'tool':
+      return identity.toolName;
     default:
       return assertUnreachable(identity);
   }

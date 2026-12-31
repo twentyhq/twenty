@@ -102,6 +102,7 @@ export type FieldMetadataDefaultValueMapping = {
   [FieldMetadataType.ACTOR]: FieldMetadataDefaultActor | null;
   [FieldMetadataType.ARRAY]: string[] | null;
   [FieldMetadataType.AVATAR]: FieldMetadataDefaultValueAvatar | null;
+  [FieldMetadataType.ICON]: Partial<FieldMetadataDefaultValueAvatar> | null;
 };
 
 export type FieldMetadataFunctionDefaultValue =

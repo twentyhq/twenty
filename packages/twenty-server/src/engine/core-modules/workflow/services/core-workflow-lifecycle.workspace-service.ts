@@ -3,6 +3,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 
 import { PostgresAdvisoryLockService } from 'src/database/typeorm/postgres-advisory-lock.service';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type AllFlatEntityOperationByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
@@ -21,10 +22,14 @@ import {
 } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { type WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
+import { type RunIdentity } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
+import { CoreWorkflowRunIdentityService } from 'src/engine/core-modules/workflow/services/core-workflow-run-identity.service';
 import { buildCoreWorkflowNotFoundException } from 'src/engine/core-modules/workflow/utils/build-core-workflow-not-found-exception.util';
 import { getCoreWorkflowVersionEditLockKey } from 'src/engine/core-modules/workflow/utils/get-core-workflow-version-edit-lock-key.util';
 import { CommandMenuItemService } from 'src/engine/metadata-modules/command-menu-item/command-menu-item.service';
 import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
+import { buildPermissionFlagDeniedException } from 'src/engine/guards/utils/build-permission-flag-denied-exception.util';
+import { EventTriggerAccessService } from 'src/engine/metadata-modules/event-metadata/services/event-trigger-access.service';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { WorkflowVersionValidationWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-validation/workflow-version-validation.workspace-service';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
@@ -58,12 +63,14 @@ export class CoreWorkflowLifecycleWorkspaceService {
     private readonly coreDataSource: DataSource,
     private readonly postgresAdvisoryLockService: PostgresAdvisoryLockService,
     private readonly coreWorkflowAccessService: CoreWorkflowAccessService,
+    private readonly coreWorkflowRunIdentityService: CoreWorkflowRunIdentityService,
     private readonly workflowMetadataReadService: WorkflowMetadataReadService,
     private readonly workflowVersionValidationWorkspaceService: WorkflowVersionValidationWorkspaceService,
     private readonly commandMenuItemService: CommandMenuItemService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
+    private readonly eventTriggerAccessService: EventTriggerAccessService,
   ) {}
 
   async validateCoreWorkflowVersion({
@@ -132,6 +139,23 @@ export class CoreWorkflowLifecycleWorkspaceService {
       },
     );
 
+    if (
+      trigger?.type === WorkflowTriggerType.APP_EVENT &&
+      !(await this.eventTriggerAccessService.canListenToEvent({
+        eventUniversalIdentifier: trigger.settings.eventUniversalIdentifier,
+        authContext: workspaceAuthContextStorage.getStore(),
+      }))
+    ) {
+      throw buildPermissionFlagDeniedException();
+    }
+
+    const runAs =
+      trigger?.type === WorkflowTriggerType.MANUAL
+        ? undefined
+        : await this.coreWorkflowRunIdentityService.findIdentityHeldByCallerOrThrow(
+            { workspaceId, coreWorkflowId: coreWorkflow.id },
+          );
+
     assertVersionStatusIsActivableOrThrow({
       status: coreWorkflowVersion.status,
       isLastPublishedVersion:
@@ -166,10 +190,27 @@ export class CoreWorkflowLifecycleWorkspaceService {
         }
 
         const [lockedCoreWorkflow] = await this.coreDataSource.query(
-          `SELECT "lastPublishedCoreWorkflowVersionId" FROM core."workflow"
-             WHERE "id" = $1 AND "workspaceId" = $2`,
-          [coreWorkflow.id, workspaceId],
+          `SELECT "lastPublishedCoreWorkflowVersionId",
+                  "runAs" IS NOT DISTINCT FROM $3::jsonb AS "isRunAsUnchanged"
+             FROM core."workflow" WHERE "id" = $1 AND "workspaceId" = $2`,
+          [
+            coreWorkflow.id,
+            workspaceId,
+            isDefined(coreWorkflow.runAs)
+              ? JSON.stringify(coreWorkflow.runAs)
+              : null,
+          ],
         );
+
+        if (isDefined(runAs) && lockedCoreWorkflow?.isRunAsUnchanged !== true) {
+          throw new WorkflowTriggerException(
+            'Who the workflow runs as changed during activation',
+            WorkflowTriggerExceptionCode.INVALID_INPUT,
+            {
+              userFriendlyMessage: msg`Who this workflow runs as changed, please reload and retry`,
+            },
+          );
+        }
 
         const activeVersions = await this.coreDataSource.query(
           `SELECT id FROM core."workflowVersion" WHERE "coreWorkflowId" = $1 AND "workspaceId" = $2 AND status = 'ACTIVE'`,
@@ -229,6 +270,7 @@ export class CoreWorkflowLifecycleWorkspaceService {
           coreWorkflowUpdate: {
             coreWorkflowId: coreWorkflow.id,
             lastPublishedCoreWorkflowVersionId: coreWorkflowVersion.id,
+            runAs,
           },
         });
 
@@ -384,6 +426,7 @@ export class CoreWorkflowLifecycleWorkspaceService {
     coreWorkflowUpdate?: {
       coreWorkflowId: string;
       lastPublishedCoreWorkflowVersionId: string | null;
+      runAs?: RunIdentity;
     };
   }): Promise<void> {
     const { flatWorkflowVersionMaps, flatWorkflowMaps } =
@@ -413,6 +456,9 @@ export class CoreWorkflowLifecycleWorkspaceService {
             }),
             lastPublishedCoreWorkflowVersionId:
               coreWorkflowUpdate.lastPublishedCoreWorkflowVersionId,
+            ...(isDefined(coreWorkflowUpdate.runAs)
+              ? { runAs: coreWorkflowUpdate.runAs }
+              : {}),
           },
         ]
       : [];

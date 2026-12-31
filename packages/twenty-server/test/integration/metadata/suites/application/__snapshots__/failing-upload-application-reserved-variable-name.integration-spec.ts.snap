@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Publish application should fail on reserved variable names should refuse a reserved application variable before creating a registration 1`] = `
 {

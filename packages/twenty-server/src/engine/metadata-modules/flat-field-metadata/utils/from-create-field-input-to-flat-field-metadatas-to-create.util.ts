@@ -160,7 +160,8 @@ export const fromCreateFieldInputToFlatFieldMetadatasToCreate = async ({
         },
       };
     }
-    case FieldMetadataType.AVATAR: {
+    case FieldMetadataType.AVATAR:
+    case FieldMetadataType.ICON: {
       return {
         status: 'success',
         result: {

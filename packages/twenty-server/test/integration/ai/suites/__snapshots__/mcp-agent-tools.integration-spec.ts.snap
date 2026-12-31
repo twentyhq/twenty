@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`MCP agent tools (integration) should describe the agent tools to the model 1`] = `
 [
@@ -23,6 +23,63 @@ Write the prompt as standing instructions for every run, and put what to do for 
         "description": {
           "description": "Optional short description",
           "type": "string",
+        },
+        "humanReview": {
+          "anyOf": [
+            {
+              "properties": {
+                "instructions": {
+                  "type": "string",
+                },
+                "reviewer": {
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "WORKSPACE_MEMBER",
+                          "type": "string",
+                        },
+                        "workspaceMemberId": {
+                          "format": "uuid",
+                          "type": "string",
+                        },
+                      },
+                      "required": [
+                        "type",
+                        "workspaceMemberId",
+                      ],
+                      "type": "object",
+                    },
+                    {
+                      "properties": {
+                        "inboxChannelId": {
+                          "format": "uuid",
+                          "type": "string",
+                        },
+                        "type": {
+                          "const": "INBOX_CHANNEL",
+                          "type": "string",
+                        },
+                      },
+                      "required": [
+                        "type",
+                        "inboxChannelId",
+                      ],
+                      "type": "object",
+                    },
+                  ],
+                },
+              },
+              "required": [
+                "reviewer",
+              ],
+              "type": "object",
+            },
+            {
+              "type": "null",
+            },
+          ],
+          "description": "Who the agent asks in the inbox when a trigger started it and it needs an answer or an approval, with optional instructions on when to ask. Defaults to the user creating the agent; null means it never asks. It cannot ask while the inbox is off.",
         },
         "icon": {
           "description": "Optional icon identifier (e.g. "IconRobot")",
@@ -65,6 +122,63 @@ Its triggers are changed with update_trigger, which can also pause them. Confirm
       "properties": {
         "description": {
           "type": "string",
+        },
+        "humanReview": {
+          "anyOf": [
+            {
+              "properties": {
+                "instructions": {
+                  "type": "string",
+                },
+                "reviewer": {
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "WORKSPACE_MEMBER",
+                          "type": "string",
+                        },
+                        "workspaceMemberId": {
+                          "format": "uuid",
+                          "type": "string",
+                        },
+                      },
+                      "required": [
+                        "type",
+                        "workspaceMemberId",
+                      ],
+                      "type": "object",
+                    },
+                    {
+                      "properties": {
+                        "inboxChannelId": {
+                          "format": "uuid",
+                          "type": "string",
+                        },
+                        "type": {
+                          "const": "INBOX_CHANNEL",
+                          "type": "string",
+                        },
+                      },
+                      "required": [
+                        "type",
+                        "inboxChannelId",
+                      ],
+                      "type": "object",
+                    },
+                  ],
+                },
+              },
+              "required": [
+                "reviewer",
+              ],
+              "type": "object",
+            },
+            {
+              "type": "null",
+            },
+          ],
+          "description": "New reviewer the agent asks in the inbox, with optional instructions on when to ask, or null so it never asks. It cannot ask while the inbox is off.",
         },
         "icon": {
           "type": "string",

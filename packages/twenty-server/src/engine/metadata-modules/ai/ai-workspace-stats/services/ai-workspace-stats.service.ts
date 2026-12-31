@@ -29,7 +29,6 @@ export class AiWorkspaceStatsService {
         workspaceId,
         flatMapsKeys: ['flatSkillMaps'],
       }),
-      // the full role-scoped catalog, to match the Tools tab
       this.toolRegistryService.getCatalog({ workspaceId, authContext }),
     ]);
 

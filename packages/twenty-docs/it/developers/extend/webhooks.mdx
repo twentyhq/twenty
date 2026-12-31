@@ -13,12 +13,14 @@ Twenty invia un HTTP POST al tuo URL ogni volta che un record viene creato, aggi
 
 ## Crea un Webhook {#create-a-webhook}
 
-1. Vai a **Impostazioni → Sviluppatori → Webhook**
-2. Clicca su **Crea webhook**
+1. Apri **Webhooks** dalla cartella **Automazioni** nella barra laterale oppure premi `Cmd+K` (`Ctrl+K` su Windows) e digita "Webhooks"
+2. Clicca **Crea**
 3. Inserisci l'URL del tuo webhook (deve essere pubblicamente accessibile)
 4. Clicca su **Salva**
 
 Il webhook si attiva immediatamente e inizia a inviare notifiche.
+
+Il tuo ruolo determina cosa puoi fare con i webhook: **Visualizzare**, **Modificare**, **Creare** ed **Eliminare**, nella riga **Webhook** delle relative [autorizzazioni](/it/user-guide/permissions-access/capabilities/permissions). Per creare o modificare un webhook, ti serve anche l'autorizzazione **Ruoli**, poiché ogni webhook è associato a un ruolo.
 
 <VimeoEmbed videoId="928786708" title="Creazione di un webhook" />
 
@@ -26,7 +28,7 @@ Il webhook si attiva immediatamente e inizia a inviare notifiche.
 
 **Modifica**: Fai clic sul webhook → Aggiorna URL → **Salva**
 
-**Elimina**: Fai clic sul webhook → **Elimina** → Conferma
+**Elimina**: Fai clic sul webhook → **Elimina** → Conferma. Per eliminarne più di uno, selezionali nell'elenco, premi `Cmd+K` e scegli **Elimina webhook**
 
 ## Eventi {#events}
 

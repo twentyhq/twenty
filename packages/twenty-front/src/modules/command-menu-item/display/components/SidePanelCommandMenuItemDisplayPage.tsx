@@ -9,7 +9,7 @@ import { COMMAND_MENU_SEE_IN_SEARCH_RESULTS_ITEM_ID } from '@/command-menu-item/
 import { CommandMenuContext } from '@/command-menu-item/contexts/CommandMenuContext';
 import { CommandMenuAskAiFallbackItem } from '@/command-menu-item/display/components/CommandMenuAskAiFallbackItem';
 import { CommandMenuItemRenderer } from '@/command-menu-item/display/components/CommandMenuItemRenderer';
-import { CommandMenuItemSectionGroup } from '@/command-menu-item/display/components/CommandMenuItemSectionGroup';
+import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { useCommandMenuAppActions } from '@/command-menu-item/display/hooks/useCommandMenuAppActions';
 import { useCommandMenuItemCurrentViewSectionContext } from '@/command-menu-item/display/hooks/useCommandMenuItemCurrentViewSectionContext';
 import { useCommandMenuItemObjectSectionContext } from '@/command-menu-item/display/hooks/useCommandMenuItemObjectSectionContext';
@@ -543,7 +543,7 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
           const heading = getSectionHeading(section);
 
           return (
-            <CommandMenuItemSectionGroup
+            <SidePanelGroup
               heading={heading}
               Icon={SECTION_ICONS[section]}
               context={getSectionContext(section)}
@@ -564,7 +564,7 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
               key={section}
             >
               {renderSectionRows(section)}
-            </CommandMenuItemSectionGroup>
+            </SidePanelGroup>
           );
         })}
       </SidePanelList>

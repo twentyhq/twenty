@@ -294,6 +294,17 @@ describe('parseChatReferences', () => {
         displayName: 'Workflow building',
       },
     },
+    {
+      name: 'a tool',
+      text: 'Use [[tool:mcp__linear__create-issue:Create issue]]',
+      reference: {
+        kind: 'tool',
+        fullMatch: '[[tool:mcp__linear__create-issue:Create issue]]',
+        index: 4,
+        toolName: 'mcp__linear__create-issue',
+        displayName: 'Create issue',
+      },
+    },
   ])('should find $name', ({ text, reference }) => {
     expect(parseChatReferences(text)).toEqual([reference]);
   });

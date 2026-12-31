@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import DataLoader from 'dataloader';
 import { type ApplicationBilling } from 'twenty-shared/application';
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { type APP_LOCALES } from 'twenty-shared/translations';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -57,6 +58,13 @@ import { type ObjectMetadataEntity } from 'src/engine/metadata-modules/object-me
 import { type SearchFieldMetadataDTO } from 'src/engine/metadata-modules/search-field-metadata/dtos/search-field-metadata.dto';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
 import { resolveEffectiveTranslatedFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-translated-flat-entity.util';
+import { ItemAccessService } from 'src/engine/permissions/metadata-permissions/services/item-access.service';
+import { type VisibilityCandidate } from 'src/engine/permissions/metadata-permissions/types/visibility-candidate.type';
+import { isPrivatableEntityOwnedByCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-owned-by-caller.util';
+import { type AgentCallerPermissionsDTO } from 'src/engine/metadata-modules/ai/ai-agent/dtos/agent-caller-permissions.dto';
+import { type AgentPermissionFlag } from 'src/engine/metadata-modules/ai/ai-agent/types/agent-permission-flag.type';
+import { type ViewPermissionFlag } from 'src/engine/metadata-modules/view/types/view-permission-flag.type';
+import { type ViewCallerPermissionsDTO } from 'src/engine/metadata-modules/view/dtos/view-caller-permissions.dto';
 import { type AgentDTO } from 'src/engine/metadata-modules/ai/ai-agent/dtos/agent.dto';
 import { fromFlatAgentWithRoleIdToAgentDto } from 'src/engine/metadata-modules/flat-agent/utils/from-agent-entity-to-agent-dto.util';
 import { fromFlatRowLevelPermissionPredicateGroupToDto } from 'src/engine/metadata-modules/flat-row-level-permission-predicate/utils/from-flat-row-level-permission-predicate-group-to-dto.util';
@@ -133,6 +141,16 @@ export type ViewFiltersByViewIdLoaderPayload = {
   viewId: string;
 };
 
+export type AgentCallerPermissionsLoaderPayload = {
+  workspaceId: string;
+  agent: VisibilityCandidate;
+};
+
+export type ViewCallerPermissionsLoaderPayload = {
+  workspaceId: string;
+  view: VisibilityCandidate;
+};
+
 export type ViewSortsByViewIdLoaderPayload = {
   workspaceId: string;
   viewId: string;
@@ -207,6 +225,7 @@ export class DataloaderService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly rowLevelPermissionPredicateService: RowLevelPermissionPredicateService,
     private readonly metadataVisibilityService: MetadataVisibilityService,
+    private readonly itemAccessService: ItemAccessService,
   ) {}
 
   createLoaders(): IDataloaders {
@@ -227,6 +246,10 @@ export class DataloaderService {
       this.createViewFieldsByViewFieldGroupIdLoader();
     const viewFieldsByViewIdLoader = this.createViewFieldsByViewIdLoader();
     const viewFiltersByViewIdLoader = this.createViewFiltersByViewIdLoader();
+    const agentCallerPermissionsLoader =
+      this.createAgentCallerPermissionsLoader();
+    const viewCallerPermissionsLoader =
+      this.createViewCallerPermissionsLoader();
     const viewSortsByViewIdLoader = this.createViewSortsByViewIdLoader();
     const viewGroupsByViewIdLoader = this.createViewGroupsByViewIdLoader();
     const viewFilterGroupsByViewIdLoader =
@@ -379,6 +402,8 @@ export class DataloaderService {
       viewFieldsByViewFieldGroupIdLoader,
       viewFieldsByViewIdLoader,
       viewFiltersByViewIdLoader,
+      agentCallerPermissionsLoader,
+      viewCallerPermissionsLoader,
       viewSortsByViewIdLoader,
       viewGroupsByViewIdLoader,
       viewFilterGroupsByViewIdLoader,
@@ -914,6 +939,56 @@ export class DataloaderService {
           viewId,
         }).map(fromFlatViewFilterToViewFilterDto),
       );
+    });
+  }
+
+  private createAgentCallerPermissionsLoader() {
+    return new DataLoader<
+      AgentCallerPermissionsLoaderPayload,
+      AgentCallerPermissionsDTO
+    >(async (dataLoaderParams) => {
+      const buildIsPermitted = (permissionFlag: AgentPermissionFlag) =>
+        this.itemAccessService.buildIsPermittedToCaller({
+          workspaceId: dataLoaderParams[0].workspaceId,
+          metadataName: 'agent',
+          permissionFlag,
+        });
+      const [isUpdatable, isDeletable, isRunnable] = await Promise.all([
+        buildIsPermitted(ItemPermissionFlag.AGENT_UPDATE),
+        buildIsPermitted(ItemPermissionFlag.AGENT_DELETE),
+        buildIsPermitted(ItemPermissionFlag.AGENT_RUN),
+      ]);
+
+      return dataLoaderParams.map(({ agent }) => ({
+        canUpdate: isUpdatable(agent),
+        canDelete: isDeletable(agent),
+        canRun: isRunnable(agent),
+        canShare: isPrivatableEntityOwnedByCaller({ privatableEntity: agent }),
+      }));
+    });
+  }
+
+  private createViewCallerPermissionsLoader() {
+    return new DataLoader<
+      ViewCallerPermissionsLoaderPayload,
+      ViewCallerPermissionsDTO
+    >(async (dataLoaderParams) => {
+      const buildIsPermitted = (permissionFlag: ViewPermissionFlag) =>
+        this.itemAccessService.buildIsPermittedToCaller({
+          workspaceId: dataLoaderParams[0].workspaceId,
+          metadataName: 'view',
+          permissionFlag,
+        });
+      const [isUpdatable, isDeletable] = await Promise.all([
+        buildIsPermitted(ItemPermissionFlag.VIEW_UPDATE),
+        buildIsPermitted(ItemPermissionFlag.VIEW_DELETE),
+      ]);
+
+      return dataLoaderParams.map(({ view }) => ({
+        canUpdate: isUpdatable(view),
+        canDelete: isDeletable(view),
+        canShare: isPrivatableEntityOwnedByCaller({ privatableEntity: view }),
+      }));
     });
   }
 

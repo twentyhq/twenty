@@ -16,12 +16,12 @@ const MEMBER: PartialWorkspaceMember = {
 };
 
 const MEMBER_SHARE: RecordSharingFieldsFragment['shares'][number] = {
+  __typename: 'RecordSharingGrantDTO',
   id: 'member-share',
   principalId: MEMBER.id,
   principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
   accessLevel: RecordShareAccessLevel.READ,
   rowCause: RecordShareRowCause.MANUAL,
-  __typename: 'RecordSharingGrantDTO',
   principalRoleId: null,
 };
 
@@ -164,9 +164,7 @@ describe('getRecordSharingSearchResults', () => {
           {
             id: MEMBER.id,
             label: 'Sales',
-            __typename: 'RecordSharingRoleDTO',
             canRead: null,
-            canUpdate: null,
           },
         ],
       },

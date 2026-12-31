@@ -1,5 +1,4 @@
-import { ToolCategory } from 'twenty-shared/ai';
-import { FeatureFlagKey } from 'twenty-shared/types';
+import { agentHumanReviewSchema, ToolCategory } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
@@ -27,16 +26,19 @@ const updateAgentInputSchema = z.strictObject({
     .nullable()
     .optional()
     .describe('New role of the agent, or null to remove its role'),
+  humanReview: agentHumanReviewSchema
+    .nullable()
+    .optional()
+    .describe(
+      'New reviewer the agent asks in the inbox, with optional instructions on when to ask, or null so it never asks. It cannot ask while the inbox is off.',
+    ),
 });
 
 @DefineTool({
   name: 'update_agent',
   isDestructive: true,
   category: ToolCategory.AGENT,
-  accessPolicy: {
-    ...AGENT_UPDATE_ACCESS_POLICY,
-    requiredFeatureFlags: [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED],
-  },
+  accessPolicy: AGENT_UPDATE_ACCESS_POLICY,
   description: `Update an AI agent. Only the fields you pass are changed.
 
 Its triggers are changed with update_trigger, which can also pause them. Confirm a change of role with the user first.`,

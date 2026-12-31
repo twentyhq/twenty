@@ -5,7 +5,6 @@ export const SETTINGS_AI_TABS = {
     MCP: 'mcp',
     MODELS: 'models',
     SKILLS: 'skills',
-    TOOLS: 'tools',
     USAGE: 'usage',
   },
 } as const;

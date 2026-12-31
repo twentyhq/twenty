@@ -10,7 +10,9 @@ import { AppPath } from 'twenty-shared/types';
 import { AppConnectionHeader } from '@/applications/components/AppConnectionHeader';
 import { AuthorizeActionButtons } from '@/applications/components/AuthorizeActionButtons';
 import { AuthorizeClientIdentityNotice } from '@/applications/components/AuthorizeClientIdentityNotice';
+import { AuthorizeInstallRequest } from '@/applications/components/AuthorizeInstallRequest';
 import { OAUTH_SCOPE_LABELS } from '@/applications/constants/OAuthScopeLabels';
+import { useIsLogged } from '@/auth/hooks/useIsLogged';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useRedirect } from '@/domain-manager/hooks/useRedirect';
 import { useGlobalHotkeys } from '@/ui/utilities/hotkey/hooks/useGlobalHotkeys';
@@ -36,6 +38,8 @@ import {
 import {
   AuthorizeAppDocument,
   FindApplicationRegistrationByClientIdDocument,
+  OAuthClientInstallRequestStatus,
+  OAuthClientInstallRequestStatusDocument,
 } from '~/generated-metadata/graphql';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 import { getErrorMessageFromApolloError } from '~/utils/get-error-message-from-apollo-error.util';
@@ -191,6 +195,21 @@ export const Authorize = () => {
     skip: !isDefined(clientId),
   });
 
+  const isLogged = useIsLogged();
+  const { data: installRequestData, loading: isInstallRequestLoading } =
+    useQuery(OAuthClientInstallRequestStatusDocument, {
+      variables: { clientId: clientId ?? '' },
+      skip: !isDefined(clientId) || !isLogged,
+      fetchPolicy: 'network-only',
+    });
+  // The server refuses the consent anyway, so a failed lookup falls back to it
+  const installRequestStatus =
+    installRequestData?.oAuthClientInstallRequestStatus ??
+    OAuthClientInstallRequestStatus.NOT_NEEDED;
+  const canAuthorize =
+    !isInstallRequestLoading &&
+    installRequestStatus === OAuthClientInstallRequestStatus.NOT_NEEDED;
+
   const applicationRegistration = data?.findApplicationRegistrationByClientId;
   const [authorizeApp] = useMutation(AuthorizeAppDocument);
   const [authorizeError, setAuthorizeError] = useState<string | null>(null);
@@ -261,6 +280,7 @@ export const Authorize = () => {
       if (
         keyboardEvent.target instanceof HTMLButtonElement ||
         loading ||
+        !canAuthorize ||
         isAuthorizing ||
         !isDefined(applicationRegistration)
       ) {
@@ -272,6 +292,7 @@ export const Authorize = () => {
     containsModifier: false,
     dependencies: [
       loading,
+      canAuthorize,
       isAuthorizing,
       applicationRegistration,
       clientId,
@@ -301,7 +322,13 @@ export const Authorize = () => {
     );
   }
 
-  if (loading || !applicationRegistration || !isDefined(redirectUrl)) {
+  if (
+    loading ||
+    isInstallRequestLoading ||
+    !applicationRegistration ||
+    !isDefined(clientId) ||
+    !isDefined(redirectUrl)
+  ) {
     return null;
   }
 
@@ -370,7 +397,7 @@ export const Authorize = () => {
               </StyledScopeList>
             </StyledPermissionSection>
           )}
-          {isNonEmptyString(redirectHost) && (
+          {canAuthorize && isNonEmptyString(redirectHost) && (
             <StyledRedirectNotice>
               <Trans>
                 After you connect, you will be redirected to{' '}
@@ -381,11 +408,21 @@ export const Authorize = () => {
           {authorizeError && (
             <StyledErrorText>{authorizeError}</StyledErrorText>
           )}
-          <AuthorizeActionButtons
-            onCancel={() => navigate(AppPath.Index)}
-            onAuthorize={handleAuthorize}
-            isLoading={isAuthorizing}
-          />
+          {installRequestStatus ===
+          OAuthClientInstallRequestStatus.NOT_NEEDED ? (
+            <AuthorizeActionButtons
+              onCancel={() => navigate(AppPath.Index)}
+              onAuthorize={handleAuthorize}
+              isLoading={isAuthorizing}
+            />
+          ) : (
+            <AuthorizeInstallRequest
+              appName={appName}
+              clientId={clientId}
+              status={installRequestStatus}
+              onCancel={() => navigate(AppPath.Index)}
+            />
+          )}
         </StyledAuthContent>
       </StyledCardWrapper>
     </StyledAuthContent>

@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Applications acting with their grant role should fail should refuse a LOCAL application acting alone updating a company it only reads 1`] = `
 {

@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`MCP database tool input schemas should list the input schemas of the note database tools: create_many_notes 1`] = `
 {

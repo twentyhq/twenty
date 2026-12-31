@@ -173,7 +173,7 @@ describe('Tool listings narrow to the delegated application role', () => {
       expect(result.isError).toBe(true);
       expect(JSON.parse(result.content[0].text)).toMatchObject({
         success: false,
-        message: 'Tool "list_webhooks" needs the "Developers" permission',
+        message: 'Tool "list_webhooks" needs the "See webhooks" permission',
       });
     });
   });

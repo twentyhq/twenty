@@ -424,6 +424,9 @@ import { AddOauthClientInstallRequestFastInstanceCommand } from 'src/database/co
 import { AddIsOauthClientInstallRestrictedToWorkspaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-slow-1798531442537-add-is-oauth-client-install-restricted-to-workspace';
 import { ReconcileWorkflowTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-slow-1798546411695-reconcile-workflow-triggers';
 import { AddSuspendedAtToUserWorkspaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-slow-1798567499152-add-suspended-at-to-user-workspace';
+import { AddAgentIdToRolePermissionFlagFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-instance-command-fast-1798657080475-add-agent-id-to-role-permission-flag';
+import { AddViewIdToRolePermissionFlagFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-instance-command-fast-1798657456522-add-view-id-to-role-permission-flag';
+import { AddHumanReviewToAgentFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-instance-command-fast-1798662951991-add-human-review-to-agent';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -850,4 +853,7 @@ export const INSTANCE_COMMANDS = [
   AddIsOauthClientInstallRestrictedToWorkspaceSlowInstanceCommand,
   ReconcileWorkflowTriggersSlowInstanceCommand,
   AddSuspendedAtToUserWorkspaceSlowInstanceCommand,
+  AddAgentIdToRolePermissionFlagFastInstanceCommand,
+  AddViewIdToRolePermissionFlagFastInstanceCommand,
+  AddHumanReviewToAgentFastInstanceCommand,
 ];

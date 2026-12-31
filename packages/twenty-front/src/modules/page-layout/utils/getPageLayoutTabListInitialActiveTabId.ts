@@ -7,6 +7,7 @@ type GetPageLayoutTabListInitialActiveTabIdParams = {
   defaultTabToFocusOnMobileAndSidePanelId?: string;
   isMobile: boolean;
   isInSidePanel: boolean;
+  isInNarrowPane: boolean;
 };
 
 export const getPageLayoutTabListInitialActiveTabId = ({
@@ -15,6 +16,7 @@ export const getPageLayoutTabListInitialActiveTabId = ({
   defaultTabToFocusOnMobileAndSidePanelId,
   isMobile,
   isInSidePanel,
+  isInNarrowPane,
 }: GetPageLayoutTabListInitialActiveTabIdParams): string | null => {
   const activeTabExists = tabs.some((tab) => tab.id === activeTabId);
 
@@ -22,10 +24,11 @@ export const getPageLayoutTabListInitialActiveTabId = ({
     return activeTabId;
   }
 
-  const isOnMobileOrSidePanel = isMobile || isInSidePanel;
+  const isOnMobileOrSidePanelOrNarrowPane =
+    isMobile || isInSidePanel || isInNarrowPane;
 
   if (
-    isOnMobileOrSidePanel &&
+    isOnMobileOrSidePanelOrNarrowPane &&
     isDefined(defaultTabToFocusOnMobileAndSidePanelId)
   ) {
     const defaultTabExists = tabs.some(

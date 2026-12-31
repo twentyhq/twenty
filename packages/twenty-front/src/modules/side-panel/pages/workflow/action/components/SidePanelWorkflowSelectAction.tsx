@@ -6,6 +6,7 @@ import { logicFunctionsSelector } from '@/logic-functions/states/logicFunctionsS
 import { type LogicFunction } from '@/logic-functions/types/LogicFunction';
 import { useFindManyMcpServers } from '@/mcp-servers/hooks/useFindManyMcpServers';
 import { getMcpServerToolLabel } from '@/mcp-servers/utils/getMcpServerToolLabel';
+import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { AgentMenuItem } from '@/side-panel/pages/workflow/action/components/AgentMenuItem';
 import { McpToolMenuItem } from '@/side-panel/pages/workflow/action/components/McpToolMenuItem';
 import { ToolMenuItem } from '@/side-panel/pages/workflow/action/components/ToolMenuItem';
@@ -15,7 +16,6 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { useWorkspaceFeatureFlagsMap } from '@/workspace/hooks/useWorkspaceFeatureFlagsMap';
 import { type WorkflowActionType } from '@/workflow/types/Workflow';
 import { SidePanelStepListContainer } from '@/workflow/workflow-steps/components/SidePanelWorkflowSelectStepContainer';
-import { SidePanelWorkflowSelectStepTitle } from '@/workflow/workflow-steps/components/SidePanelWorkflowSelectStepTitle';
 import { AI_ACTIONS } from '@/workflow/workflow-steps/workflow-actions/constants/AiActions';
 import { CORE_ACTIONS } from '@/workflow/workflow-steps/workflow-actions/constants/CoreActions';
 import { FLOW_ACTIONS } from '@/workflow/workflow-steps/workflow-actions/constants/FlowActions';
@@ -24,7 +24,7 @@ import { RECORD_ACTIONS } from '@/workflow/workflow-steps/workflow-actions/const
 import { getLogicFunctionActionConnectionInput } from '@/workflow/workflow-steps/workflow-actions/logic-function-action/utils/getLogicFunctionActionConnectionInput';
 import { useQuery } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import {
   isAgentRunnableAsWorkflowStep,
@@ -178,66 +178,53 @@ export const SidePanelWorkflowSelectAction = ({
 
   return (
     <SidePanelStepListContainer>
-      <SidePanelWorkflowSelectStepTitle>
-        {t`Data`}
-      </SidePanelWorkflowSelectStepTitle>
-      <WorkflowActionMenuItems
-        actions={RECORD_ACTIONS.filter(isActionEnabled)}
-        onClick={handleActionClick}
-      />
+      <SidePanelGroup heading={t`Data`}>
+        <WorkflowActionMenuItems
+          actions={RECORD_ACTIONS.filter(isActionEnabled)}
+          onClick={handleActionClick}
+        />
+      </SidePanelGroup>
 
-      <SidePanelWorkflowSelectStepTitle>
-        {t`AI`}
-      </SidePanelWorkflowSelectStepTitle>
-      <WorkflowActionMenuItems
-        actions={aiActions.filter(isActionEnabled)}
-        onClick={handleActionClick}
-      />
+      <SidePanelGroup heading={t`AI`}>
+        <WorkflowActionMenuItems
+          actions={aiActions.filter(isActionEnabled)}
+          onClick={handleActionClick}
+        />
+      </SidePanelGroup>
 
-      {stepAgents.length > 0 && (
-        <>
-          <SidePanelWorkflowSelectStepTitle>
-            {t`Agents`}
-          </SidePanelWorkflowSelectStepTitle>
-          {stepAgents.map((agent) => (
-            <AgentMenuItem
-              key={agent.id}
-              agent={agent}
-              onClick={() => handleAgentClick(agent.id)}
-            />
-          ))}
-        </>
-      )}
+      <SidePanelGroup heading={t`Agents`}>
+        {stepAgents.map((agent) => (
+          <AgentMenuItem
+            key={agent.id}
+            agent={agent}
+            onClick={() => handleAgentClick(agent.id)}
+          />
+        ))}
+      </SidePanelGroup>
 
-      <SidePanelWorkflowSelectStepTitle>
-        {t`Flow`}
-      </SidePanelWorkflowSelectStepTitle>
-      <WorkflowActionMenuItems
-        actions={FLOW_ACTIONS.filter(isActionEnabled)}
-        onClick={handleActionClick}
-      />
+      <SidePanelGroup heading={t`Flow`}>
+        <WorkflowActionMenuItems
+          actions={FLOW_ACTIONS.filter(isActionEnabled)}
+          onClick={handleActionClick}
+        />
+      </SidePanelGroup>
 
-      <SidePanelWorkflowSelectStepTitle>
-        {t`Core`}
-      </SidePanelWorkflowSelectStepTitle>
-      <WorkflowActionMenuItems
-        actions={CORE_ACTIONS.filter(isActionEnabled)}
-        onClick={handleActionClick}
-      />
+      <SidePanelGroup heading={t`Core`}>
+        <WorkflowActionMenuItems
+          actions={CORE_ACTIONS.filter(isActionEnabled)}
+          onClick={handleActionClick}
+        />
+      </SidePanelGroup>
 
-      <SidePanelWorkflowSelectStepTitle>
-        {t`Human Input`}
-      </SidePanelWorkflowSelectStepTitle>
-      <WorkflowActionMenuItems
-        actions={HUMAN_INPUT_ACTIONS.filter(isActionEnabled)}
-        onClick={handleActionClick}
-      />
+      <SidePanelGroup heading={t`Human Input`}>
+        <WorkflowActionMenuItems
+          actions={HUMAN_INPUT_ACTIONS.filter(isActionEnabled)}
+          onClick={handleActionClick}
+        />
+      </SidePanelGroup>
 
       {mcpServersWithTools.map((mcpServer) => (
-        <Fragment key={mcpServer.id}>
-          <SidePanelWorkflowSelectStepTitle>
-            {mcpServer.label}
-          </SidePanelWorkflowSelectStepTitle>
+        <SidePanelGroup key={mcpServer.id} heading={mcpServer.label}>
           {mcpServer.tools.map((tool) => (
             <McpToolMenuItem
               key={tool.name}
@@ -251,23 +238,18 @@ export const SidePanelWorkflowSelectAction = ({
               }
             />
           ))}
-        </Fragment>
+        </SidePanelGroup>
       ))}
 
-      {toolFunctions.length > 0 && (
-        <>
-          <SidePanelWorkflowSelectStepTitle>
-            {t`Other`}
-          </SidePanelWorkflowSelectStepTitle>
-          {toolFunctions.map((fn) => (
-            <ToolMenuItem
-              key={fn.id}
-              logicFunction={fn}
-              onClick={() => handleFunctionClick(fn)}
-            />
-          ))}
-        </>
-      )}
+      <SidePanelGroup heading={t`Other`}>
+        {toolFunctions.map((fn) => (
+          <ToolMenuItem
+            key={fn.id}
+            logicFunction={fn}
+            onClick={() => handleFunctionClick(fn)}
+          />
+        ))}
+      </SidePanelGroup>
     </SidePanelStepListContainer>
   );
 };

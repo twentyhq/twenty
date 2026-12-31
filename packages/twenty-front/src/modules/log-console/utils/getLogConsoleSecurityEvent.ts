@@ -78,6 +78,16 @@ export const getLogConsoleSecurityEvent = (
         color: 'orange',
         severity: 'warning',
       };
+    case 'WorkspaceDataExportRequested':
+      return {
+        label: msg`Data export requested`,
+        color: 'orange',
+        severity: 'warning',
+      };
+    case 'Workspace Created':
+      return { label: msg`Workspace created`, color: 'green' };
+    case 'Payment Received':
+      return { label: msg`Payment received`, color: 'green' };
     default:
       return undefined;
   }

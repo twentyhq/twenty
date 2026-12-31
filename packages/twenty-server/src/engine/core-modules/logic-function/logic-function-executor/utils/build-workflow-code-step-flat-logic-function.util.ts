@@ -1,4 +1,3 @@
-import { LEGACY_LOGIC_FUNCTION_TRIGGER_SETTINGS } from 'src/engine/metadata-modules/logic-function/constants/legacy-logic-function-trigger-settings.constant';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { NON_PERSISTED_EXECUTOR_NAME_PREFIXES } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/non-persisted-executor-name-prefixes';
 import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
@@ -43,7 +42,6 @@ export const buildWorkflowCodeStepFlatLogicFunction = ({
     checksum: null,
     isBuildUpToDate: true,
     executionMode: LogicFunctionExecutionMode.LIVE,
-    ...LEGACY_LOGIC_FUNCTION_TRIGGER_SETTINGS,
     serverRouteTriggerSettings: null,
     toolTriggerSettings: null,
     workflowActionTriggerSettings: null,

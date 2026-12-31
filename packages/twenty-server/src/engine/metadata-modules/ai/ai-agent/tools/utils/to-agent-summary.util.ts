@@ -11,6 +11,7 @@ export const toAgentSummary = (
     | 'prompt'
     | 'modelId'
     | 'roleId'
+    | 'humanReview'
     | 'applicationId'
   >,
 ) => ({
@@ -22,5 +23,6 @@ export const toAgentSummary = (
   prompt: agent.prompt,
   modelId: agent.modelId,
   roleId: agent.roleId,
+  humanReview: agent.humanReview,
   applicationId: agent.applicationId,
 });

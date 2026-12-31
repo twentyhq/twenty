@@ -3,6 +3,7 @@ import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
+import { isApiKeyAuthContext } from 'src/engine/core-modules/auth/guards/is-api-key-auth-context.guard';
 import { isApplicationAuthContext } from 'src/engine/core-modules/auth/guards/is-application-auth-context.guard';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -45,7 +46,9 @@ export class ListInboxChannelsTool extends BaseTool<
     if (
       !isDefined(authContext) ||
       (!isUserAuthContext(authContext) &&
-        !isApplicationAuthContext(authContext))
+        !isApplicationAuthContext(authContext) &&
+        // An API key only gets here when it runs an agent
+        !isApiKeyAuthContext(authContext))
     ) {
       return {
         success: false,

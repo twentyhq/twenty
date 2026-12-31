@@ -28,7 +28,14 @@ import { buildApplication } from '@/app/bundles/build-application';
 import { manifestUpdateChecksums } from '@/app/manifest/manifest-update-checksums';
 import {
   EMPTY_YARN_LOCK_CONTENT,
+  getFieldUniversalIdentifier,
+  getIndexFieldUniversalIdentifier,
+  getInitialViewUniversalIdentifier,
+  getInitialViewFieldUniversalIdentifier,
   getAgentTriggerUniversalIdentifier,
+  getSystemViewFieldUniversalIdentifier,
+  getSystemViewUniversalIdentifier,
+  SYSTEM_VIEW_KEYS,
 } from 'twenty-shared/application';
 import { collectSourceFingerprints } from '@/app/pull/collect-source-fingerprints';
 import { pullApplication } from '@/app/pull/pull-application';
@@ -65,6 +72,8 @@ const TARGET: AppPullTarget = {
 };
 const OBJECT_PATH = 'src/objects/pet.object.ts';
 const BASE_PATH = '.twenty/cli/pull-base.json';
+const APPLICATION_PATH = 'src/application.config.ts';
+const CONSTANT_PATH = 'src/constants/universal-identifiers.ts';
 const APPLICATION_EXPORT_COVERAGE_STATUSES = [
   'EXPORTED',
   'UNSUPPORTED',
@@ -1091,9 +1100,9 @@ export default defineLogicFunction({ universalIdentifier: '${entry.universalIden
   });
   it('rejects a different application and accepts the same UUID in uppercase', async () => {
     requireSuccess(await pull());
-    const source = await read('src/application.config.ts');
+    const source = await read(CONSTANT_PATH);
     await writeFile(
-      join(appPath, 'src/application.config.ts'),
+      join(appPath, CONSTANT_PATH),
       source.replace(APPLICATION_IDENTIFIER, OTHER_IDENTIFIER),
     );
     expect(await pull()).toMatchObject({
@@ -1104,7 +1113,7 @@ export default defineLogicFunction({ universalIdentifier: '${entry.universalIden
       },
     });
     await writeFile(
-      join(appPath, 'src/application.config.ts'),
+      join(appPath, CONSTANT_PATH),
       source.replace(
         APPLICATION_IDENTIFIER,
         APPLICATION_IDENTIFIER.toUpperCase(),
@@ -1556,6 +1565,412 @@ export const main = async () => ({});
       });
     },
   );
+
+  describe('application identifier constant', () => {
+    const nameIdentifier = getFieldUniversalIdentifier({
+      applicationUniversalIdentifier: APPLICATION_IDENTIFIER,
+      objectUniversalIdentifier: OBJECT_IDENTIFIER,
+      name: 'name',
+    });
+    const createRoleExport = ({
+      label = 'Admin',
+      displayName = 'Pets',
+    }: { label?: string; displayName?: string } = {}) => {
+      const exported = createExport();
+      const [petObject] = exported.manifest.objects;
+
+      return {
+        ...exported,
+        manifest: {
+          ...exported.manifest,
+          application: { ...exported.manifest.application, displayName },
+          objects: [
+            {
+              ...petObject,
+              labelIdentifierFieldMetadataUniversalIdentifier: nameIdentifier,
+              fields: petObject.fields.map((field) => ({
+                ...field,
+                universalIdentifier: nameIdentifier,
+              })),
+            },
+          ],
+          roles: [
+            {
+              universalIdentifier: OTHER_IDENTIFIER,
+              label,
+              description: '',
+              recordsPermissions: {
+                objects: [
+                  {
+                    objectUniversalIdentifier: OBJECT_IDENTIFIER,
+                    uneditableFields: [nameIdentifier],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      };
+    };
+    const rolePath = 'src/roles/admin.role.ts';
+    const importRoleInApplication = async (source: string) =>
+      writeFile(
+        join(appPath, APPLICATION_PATH),
+        `import role from './roles/admin.role';\n${source.replace(
+          '  displayName:',
+          '  defaultRoleUniversalIdentifier: role.config.universalIdentifier,\n  displayName:',
+        )}`,
+      );
+
+    it('lets the application definition import a pulled definition', async () => {
+      requireSuccess(await pull(createRoleExport()));
+
+      expect(await read(CONSTANT_PATH)).toBe(
+        `export const APPLICATION_UNIVERSAL_IDENTIFIER =\n  '${APPLICATION_IDENTIFIER}';\n`,
+      );
+      expect(await read(APPLICATION_PATH)).toContain(
+        'universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,',
+      );
+
+      await importRoleInApplication(await read(APPLICATION_PATH));
+      requireSuccess(await pull(createRoleExport({ label: 'Owner' })));
+
+      expect(await read(rolePath)).toContain(
+        "import { APPLICATION_UNIVERSAL_IDENTIFIER } from '../constants/universal-identifiers';",
+      );
+      expect((await buildManifest(appPath)).errors).toEqual([]);
+      requireSuccess(await pull(createRoleExport({ label: 'Admin' })));
+    });
+
+    it('keeps literals when the application definition holds the identifier and imports other files', async () => {
+      await mkdir(join(appPath, 'src/roles'), { recursive: true });
+      await importRoleInApplication(
+        `import { defineApplication } from 'twenty-sdk/define';
+export default defineApplication({
+  universalIdentifier: '${APPLICATION_IDENTIFIER}',
+  displayName: 'Pets',
+  description: '',
+});
+`,
+      );
+      await writeFile(
+        join(appPath, rolePath),
+        `import { defineRole } from 'twenty-sdk/define';
+export default defineRole({
+  universalIdentifier: '${OTHER_IDENTIFIER}',
+  label: 'Admin',
+  description: '',
+});
+`,
+      );
+      requireSuccess(await pull(createRoleExport({ label: 'Owner' })));
+
+      expect(await read(rolePath)).toContain(`'${nameIdentifier}'`);
+      expect((await buildManifest(appPath)).errors).toEqual([]);
+      requireSuccess(await pull(createRoleExport({ label: 'Admin' })));
+    });
+
+    it('reuses the constant an existing application definition imports and never rewrites it', async () => {
+      const constantSource = `export const APPLICATION_UNIVERSAL_IDENTIFIER = '${APPLICATION_IDENTIFIER}';
+export const LOCAL_CONSTANT = 'local';
+`;
+      await mkdir(join(appPath, 'src/constants'), { recursive: true });
+      await writeFile(join(appPath, CONSTANT_PATH), constantSource);
+      await writeFile(
+        join(appPath, APPLICATION_PATH),
+        `import { defineApplication } from 'twenty-sdk/define';
+import { APPLICATION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+export default defineApplication({
+  universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
+  displayName: 'Pets',
+  description: '',
+});
+`,
+      );
+      await writeFile(
+        join(appPath, 'tsconfig.json'),
+        '{"compilerOptions":{"paths":{"src/*":["./src/*"]}}}',
+      );
+
+      requireSuccess(await pull(createRoleExport()));
+      requireSuccess(await pull(createRoleExport({ displayName: 'Animals' })));
+
+      expect(await read(rolePath)).toContain(
+        "import { APPLICATION_UNIVERSAL_IDENTIFIER } from '../constants/universal-identifiers';",
+      );
+      const applicationSource = await read(APPLICATION_PATH);
+      expect(applicationSource).toContain("displayName: 'Animals'");
+      expect(applicationSource).toContain(
+        'universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,',
+      );
+      expect(await read(CONSTANT_PATH)).toBe(constantSource);
+      expect((await buildManifest(appPath)).errors).toEqual([]);
+    });
+
+    it('imports an existing application definition that holds the identifier and imports only the SDK', async () => {
+      await mkdir(join(appPath, 'src'));
+      await writeFile(
+        join(appPath, APPLICATION_PATH),
+        `import { defineApplication } from 'twenty-sdk/define';
+export default defineApplication({
+  universalIdentifier: '${APPLICATION_IDENTIFIER}',
+  displayName: 'Pets',
+  description: '',
+});
+`,
+      );
+      requireSuccess(await pull(createRoleExport()));
+
+      expect(await read(rolePath)).toContain(
+        "import application from '../application.config';",
+      );
+      await expect(read(CONSTANT_PATH)).rejects.toMatchObject({
+        code: 'ENOENT',
+      });
+      expect((await buildManifest(appPath)).errors).toEqual([]);
+    });
+
+    it('leaves an unrelated file at the default constant path untouched', async () => {
+      const unrelatedSource = "export const UNRELATED = 'unrelated';\n";
+      await mkdir(join(appPath, 'src/constants'), { recursive: true });
+      await writeFile(join(appPath, CONSTANT_PATH), unrelatedSource);
+
+      requireSuccess(await pull(createRoleExport()));
+
+      expect(await read(CONSTANT_PATH)).toBe(unrelatedSource);
+      expect(await read(rolePath)).toContain(`'${nameIdentifier}'`);
+      expect((await buildManifest(appPath)).errors).toEqual([]);
+    });
+  });
+
+  it('writes identifiers derived from the application identifier as helper calls that follow another application identifier', async () => {
+    const otherApplicationIdentifier = '12121212-1212-4121-8121-121212121212';
+    const deriveViewIdentifiers = (applicationUniversalIdentifier: string) => {
+      const createdAt = getFieldUniversalIdentifier({
+        applicationUniversalIdentifier,
+        objectUniversalIdentifier: OBJECT_IDENTIFIER,
+        name: 'createdAt',
+      });
+      const initialView = getInitialViewUniversalIdentifier({
+        viewApplicationUniversalIdentifier: applicationUniversalIdentifier,
+        objectUniversalIdentifier: OBJECT_IDENTIFIER,
+      });
+      const viewField = getInitialViewFieldUniversalIdentifier({
+        applicationUniversalIdentifier,
+        viewUniversalIdentifier: initialView,
+        fieldMetadataUniversalIdentifier: createdAt,
+      });
+
+      const systemView = getSystemViewUniversalIdentifier({
+        objectMetadataApplicationUniversalIdentifier:
+          applicationUniversalIdentifier,
+        objectUniversalIdentifier: OBJECT_IDENTIFIER,
+        viewKey: SYSTEM_VIEW_KEYS.INDEX,
+      });
+      const systemViewField = getSystemViewFieldUniversalIdentifier({
+        fieldMetadataApplicationUniversalIdentifier:
+          applicationUniversalIdentifier,
+        viewUniversalIdentifier: systemView,
+        fieldMetadataUniversalIdentifier: createdAt,
+      });
+
+      return { createdAt, initialView, viewField, systemView, systemViewField };
+    };
+    const source = deriveViewIdentifiers(APPLICATION_IDENTIFIER);
+    const exported = createExport();
+    const withDerivedIdentifiers = {
+      ...exported,
+      manifest: {
+        ...exported.manifest,
+        views: [
+          {
+            universalIdentifier: source.initialView,
+            name: 'All Pets',
+            objectUniversalIdentifier: OBJECT_IDENTIFIER,
+            type: 'TABLE',
+            fields: [
+              {
+                universalIdentifier: source.viewField,
+                fieldMetadataUniversalIdentifier: source.createdAt,
+                position: 0,
+              },
+            ],
+          },
+        ],
+        viewFields: [
+          {
+            universalIdentifier: source.systemViewField,
+            viewUniversalIdentifier: source.systemView,
+            fieldMetadataUniversalIdentifier: source.createdAt,
+            position: 0,
+          },
+        ],
+      },
+    };
+
+    const pulled = requireSuccess(await pull(withDerivedIdentifiers));
+    const viewWrite = pulled.writes.find(
+      (write) => write.universalIdentifier === source.initialView,
+    );
+    assert(viewWrite);
+    const viewSource = await read(viewWrite.relativePath);
+
+    expect(viewSource).toContain(
+      "import { APPLICATION_UNIVERSAL_IDENTIFIER } from '../constants/universal-identifiers';",
+    );
+    expect(viewSource).not.toContain(APPLICATION_IDENTIFIER);
+    expect(viewSource).not.toContain(source.createdAt);
+
+    const systemViewFieldWrite = pulled.writes.find(
+      (write) => write.universalIdentifier === source.systemViewField,
+    );
+    assert(systemViewFieldWrite);
+    const systemViewFieldSource = await read(systemViewFieldWrite.relativePath);
+
+    expect(systemViewFieldSource).toContain(
+      'getSystemViewFieldUniversalIdentifier({',
+    );
+    expect(systemViewFieldSource).not.toContain(APPLICATION_IDENTIFIER);
+    expect(systemViewFieldSource).not.toContain(source.systemView);
+    expect(systemViewFieldSource).not.toContain(source.createdAt);
+
+    const sourceBuild = await buildManifest(appPath);
+    expect(sourceBuild.errors).toEqual([]);
+    expect(sourceBuild.manifest?.views).toMatchObject([
+      {
+        universalIdentifier: source.initialView,
+        fields: [
+          {
+            universalIdentifier: source.viewField,
+            fieldMetadataUniversalIdentifier: source.createdAt,
+          },
+        ],
+      },
+    ]);
+    expect(sourceBuild.manifest?.viewFields).toMatchObject([
+      {
+        universalIdentifier: source.systemViewField,
+        viewUniversalIdentifier: source.systemView,
+        fieldMetadataUniversalIdentifier: source.createdAt,
+      },
+    ]);
+
+    await writeFile(
+      join(appPath, CONSTANT_PATH),
+      (await read(CONSTANT_PATH)).replace(
+        APPLICATION_IDENTIFIER,
+        otherApplicationIdentifier,
+      ),
+    );
+    const target = deriveViewIdentifiers(otherApplicationIdentifier);
+    const targetBuild = await buildManifest(appPath);
+
+    expect(targetBuild.errors).toEqual([]);
+    expect(targetBuild.manifest?.views).toMatchObject([
+      {
+        universalIdentifier: target.initialView,
+        fields: [
+          {
+            universalIdentifier: target.viewField,
+            fieldMetadataUniversalIdentifier: target.createdAt,
+          },
+        ],
+      },
+    ]);
+    expect(targetBuild.manifest?.viewFields).toMatchObject([
+      {
+        universalIdentifier: target.systemViewField,
+        viewUniversalIdentifier: target.systemView,
+        fieldMetadataUniversalIdentifier: target.createdAt,
+      },
+    ]);
+  });
+
+  it('pulls a changed index back from another workspace after its application identifier is swapped', async () => {
+    const otherApplicationIdentifier = '12121212-1212-4121-8121-121212121212';
+    const indexIdentifier = 'cdcdcdcd-cdcd-4cdc-8cdc-cdcdcdcdcdcd';
+    const pullIndex = async ({
+      applicationUniversalIdentifier,
+      isUnique,
+      workspaceId,
+    }: {
+      applicationUniversalIdentifier: string;
+      isUnique: boolean;
+      workspaceId: string;
+    }) => {
+      const exported = createExport();
+
+      return pullApplication({
+        appPath,
+        applicationExport: parseAppExport({
+          value: {
+            ...exported,
+            application: {
+              ...exported.application,
+              universalIdentifier: applicationUniversalIdentifier,
+            },
+            manifest: {
+              ...exported.manifest,
+              application: {
+                ...exported.manifest.application,
+                universalIdentifier: applicationUniversalIdentifier,
+              },
+              indexes: [
+                {
+                  universalIdentifier: indexIdentifier,
+                  objectUniversalIdentifier: OBJECT_IDENTIFIER,
+                  indexType: 'BTREE',
+                  isUnique,
+                  fields: [
+                    {
+                      universalIdentifier: getIndexFieldUniversalIdentifier({
+                        applicationUniversalIdentifier,
+                        indexUniversalIdentifier: indexIdentifier,
+                        fieldUniversalIdentifier: FIELD_IDENTIFIER,
+                      }),
+                      fieldUniversalIdentifier: FIELD_IDENTIFIER,
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+          universalIdentifier: applicationUniversalIdentifier,
+        }),
+        target: { ...TARGET, workspaceId },
+        signal: new AbortController().signal,
+      });
+    };
+
+    requireSuccess(
+      await pullIndex({
+        applicationUniversalIdentifier: APPLICATION_IDENTIFIER,
+        isUnique: false,
+        workspaceId: WORKSPACE_IDENTIFIER,
+      }),
+    );
+
+    await writeFile(
+      join(appPath, CONSTANT_PATH),
+      (await read(CONSTANT_PATH)).replace(
+        APPLICATION_IDENTIFIER,
+        otherApplicationIdentifier,
+      ),
+    );
+
+    const pulledBack = requireSuccess(
+      await pullIndex({
+        applicationUniversalIdentifier: otherApplicationIdentifier,
+        isUnique: true,
+        workspaceId: '34343434-3434-4343-8343-343434343434',
+      }),
+    );
+
+    expect(pulledBack.skipped).toEqual([]);
+    expect((await buildManifest(appPath)).manifest?.indexes).toMatchObject([
+      { universalIdentifier: indexIdentifier, isUnique: true },
+    ]);
+  });
 
   it('writes the source of a code step next to its workflow, which reads it back', async () => {
     const workflowPath = 'src/workflows/greet-new-pets.workflow.ts';
@@ -2497,7 +2912,10 @@ export default defineAgent(${JSON.stringify(
         },
       }),
     );
-    expect(data.writes).toHaveLength(1);
+    expect(data.writes.map(({ relativePath }) => relativePath)).toEqual([
+      APPLICATION_PATH,
+      CONSTANT_PATH,
+    ]);
     expect(JSON.parse(await read(BASE_PATH)).manifest).toEqual({
       application: exported.manifest.application,
       fields: null,

@@ -3,7 +3,7 @@ import { SegmentedControl } from 'twenty-ui/components/input';
 import { IconDeviceDesktop, IconDeviceMobile, IconEdit } from 'twenty-ui/icon';
 
 import { campaignEmailPreviewDeviceState } from '@/activities/emails/states/campaignEmailPreviewDeviceState';
-import { CommandMenuItemSectionGroup } from '@/command-menu-item/display/components/CommandMenuItemSectionGroup';
+import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { SidePanelGroupFormContainer } from '@/side-panel/components/SidePanelGroupFormContainer';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 
@@ -15,7 +15,7 @@ export const EmailViewSection = () => {
     useAtomState(campaignEmailPreviewDeviceState);
 
   return (
-    <CommandMenuItemSectionGroup heading={t`View`}>
+    <SidePanelGroup heading={t`View`}>
       <SidePanelGroupFormContainer>
         <SegmentedControl<EmailView>
           aria-label={t`View`}
@@ -38,6 +38,6 @@ export const EmailViewSection = () => {
           ]}
         />
       </SidePanelGroupFormContainer>
-    </CommandMenuItemSectionGroup>
+    </SidePanelGroup>
   );
 };

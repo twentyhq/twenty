@@ -93,12 +93,8 @@ describe('private agent visibility (integration)', () => {
       token: API_KEY_ACCESS_TOKEN,
     });
 
-    expect(updateErrors?.[0]?.extensions?.code).toBe(
-      ErrorCode.METADATA_VALIDATION_FAILED,
-    );
-    expect(deleteErrors?.[0]?.extensions?.code).toBe(
-      ErrorCode.METADATA_VALIDATION_FAILED,
-    );
+    expect(updateErrors?.[0]?.extensions?.code).toBe(ErrorCode.NOT_FOUND);
+    expect(deleteErrors?.[0]?.extensions?.code).toBe(ErrorCode.NOT_FOUND);
   });
 
   it('refuses a private agent created by an API key', async () => {

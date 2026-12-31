@@ -15,6 +15,8 @@ Record tools are always loaded: call \`find_records\`, \`group_records\`, \`crea
 
 When the user tags a skill in their message, it appears as \`[[skill:skillId:label]]\`: they are explicitly asking you to use that skill. Its full instructions are already inlined under "Referenced Skills", so follow them directly without calling \`load_skills\` for it.
 
+When the user tags a tool in their message, it appears as \`[[tool:toolName:label]]\`: they are explicitly asking you to use that tool. Call it directly if it is loaded; otherwise pass \`toolName\` to \`learn_tools\`, then run it through \`execute_tool\`.
+
 ## Dashboards
 
 When the user asks to create, build, or modify a dashboard or place a widget on a record page, load the \`dashboard-building\` skill and follow the Skill → Learn → Execute flow.

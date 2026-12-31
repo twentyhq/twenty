@@ -27,7 +27,6 @@ import { navigationMenuItemsSelector } from '@/navigation-menu-item/common/state
 import { getNavigationMenuItemColor } from '@/navigation-menu-item/common/utils/getNavigationMenuItemColor';
 import { NavigationMenuItemIcon } from '@/navigation-menu-item/display/components/NavigationMenuItemIcon';
 import { NATIVE_PAGE_NAVIGATION_MENU_ITEM_CONFIGS } from '@/navigation-menu-item/display/native-page/constants/NativePageNavigationMenuItemConfigs';
-import { hasNativePageFeatureFlag } from '@/navigation-menu-item/display/native-page/utils/hasNativePageFeatureFlag';
 import { hasNativePagePermission } from '@/navigation-menu-item/display/native-page/utils/hasNativePagePermission';
 import { type NavigationMenuItemSection } from '@/navigation-menu-item/common/types/NavigationMenuItemSection';
 import { type NavigationMenuItemOption } from '@/navigation-menu-item/edit/types/NavigationMenuItemOption';
@@ -47,7 +46,6 @@ import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFla
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { ViewKey } from '@/views/types/ViewKey';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
-import { useWorkspaceFeatureFlagsMap } from '@/workspace/hooks/useWorkspaceFeatureFlagsMap';
 
 type UseNavigationMenuItemAddOptionsParams = {
   section: NavigationMenuItemSection;
@@ -134,16 +132,11 @@ export const useNavigationMenuItemAddOptions = ({
       addItem,
     });
 
-  const featureFlagsMap = useWorkspaceFeatureFlagsMap();
   const nativePageKeysAlreadyAdded = new Set(
     currentItems.map((item) => item.nativePageKey),
   );
   const nativePageItems: NavigationMenuItemOption[] = NATIVE_PAGE_KEYS.filter(
     (nativePageKey) =>
-      hasNativePageFeatureFlag({
-        item: { nativePageKey },
-        featureFlagsMap,
-      }) &&
       hasNativePagePermission({
         item: { nativePageKey },
         permissionFlagMap,

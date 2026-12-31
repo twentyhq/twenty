@@ -19,8 +19,8 @@ import { useOpenCoreLogicFunctionTestSidePanel } from '@/object-core/logic-funct
 import { getCoreLogicFunctionBreadcrumbLinks } from '@/object-core/logic-functions/utils/getCoreLogicFunctionBreadcrumbLinks';
 import { RecordShowPageResourceEffect } from '@/object-record/record-show/components/RecordShowPageResourceEffect';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
-import { SettingsLogicFunctionDetailTabContent } from '@/settings/logic-functions/components/SettingsLogicFunctionDetailTabContent';
-import { useLogicFunctionDetail } from '@/settings/logic-functions/hooks/useLogicFunctionDetail';
+import { LogicFunctionDetailTabContent } from '@/logic-functions/components/LogicFunctionDetailTabContent';
+import { useLogicFunctionDetail } from '@/logic-functions/hooks/useLogicFunctionDetail';
 import { SidePanelToggleButton } from '@/side-panel/components/SidePanelToggleButton';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';
@@ -56,7 +56,6 @@ export const CoreLogicFunctionContent = ({
     logicFunctionId: logicFunction.id,
     applicationId: logicFunction.applicationId,
     tabListComponentInstanceId,
-    hasTestTab: false,
   });
   const { formValues, onChange, loading, isReadonly, tabs, activeTabId } =
     logicFunctionDetail;
@@ -161,7 +160,7 @@ export const CoreLogicFunctionContent = ({
           }
         />
         <SettingsPageContainer>
-          <SettingsLogicFunctionDetailTabContent
+          <LogicFunctionDetailTabContent
             logicFunctionId={logicFunction.id}
             logicFunctionDetail={logicFunctionDetail}
           />

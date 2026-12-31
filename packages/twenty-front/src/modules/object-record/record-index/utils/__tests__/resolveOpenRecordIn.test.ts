@@ -55,6 +55,42 @@ describe('resolveOpenRecordIn', () => {
     );
   });
 
+  describe('when the record opens beside the current page', () => {
+    it.each([
+      [ObjectOpenRecordIn.USER_CHOICE, OpenRecordIn.SIDE_PANEL],
+      [ObjectOpenRecordIn.USER_CHOICE, OpenRecordIn.RECORD_PAGE],
+      [ObjectOpenRecordIn.SIDE_PANEL, OpenRecordIn.SIDE_PANEL],
+      [ObjectOpenRecordIn.SPLIT_VIEW, OpenRecordIn.RECORD_PAGE],
+    ])(
+      'opens in split view whatever the member prefers (%s, %s)',
+      (objectOpenRecordIn, openRecordInPreference) => {
+        expect(
+          resolve({
+            objectOpenRecordIn,
+            openRecordInPreference,
+            shouldOpenBesideCurrentPage: true,
+          }),
+        ).toBe(OpenRecordIn.SPLIT_VIEW);
+      },
+    );
+
+    it('keeps the record page when the object pins it', () => {
+      expect(
+        resolve({
+          objectOpenRecordIn: ObjectOpenRecordIn.RECORD_PAGE,
+          openRecordInPreference: OpenRecordIn.SPLIT_VIEW,
+          shouldOpenBesideCurrentPage: true,
+        }),
+      ).toBe(OpenRecordIn.RECORD_PAGE);
+    });
+
+    it('falls back to the record page on mobile', () => {
+      expect(
+        resolve({ shouldOpenBesideCurrentPage: true, isMobile: true }),
+      ).toBe(OpenRecordIn.RECORD_PAGE);
+    });
+  });
+
   describe('on mobile', () => {
     it.each([
       ObjectOpenRecordIn.SIDE_PANEL,

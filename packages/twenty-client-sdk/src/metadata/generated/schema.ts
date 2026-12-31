@@ -27,8 +27,10 @@ export interface Agent {
     avatarColor?: Scalars['String']
     avatarFace?: Scalars['String']
     avatarShape?: Scalars['String']
+    callerPermissions: AgentCallerPermissions
     createdAt: Scalars['DateTime']
     description?: Scalars['String']
+    humanReview?: Scalars['JSON']
     icon?: Scalars['String']
     id: Scalars['UUID']
     isActive: Scalars['Boolean']
@@ -46,6 +48,14 @@ export interface Agent {
     universalIdentifier: Scalars['UUID']
     updatedAt: Scalars['DateTime']
     __typename: 'Agent'
+}
+
+export interface AgentCallerPermissions {
+    canDelete: Scalars['Boolean']
+    canRun: Scalars['Boolean']
+    canShare: Scalars['Boolean']
+    canUpdate: Scalars['Boolean']
+    __typename: 'AgentCallerPermissions'
 }
 
 export interface AgentChatChannel {
@@ -228,6 +238,10 @@ export interface AgentRun {
     threadId?: Scalars['UUID']
     threadTitle?: Scalars['String']
     toolNames: Scalars['String'][]
+    /** Inbox channel whose members must answer before a waiting run continues */
+    waitingForInboxChannelId?: Scalars['UUID']
+    /** Member who must answer before a waiting run continues */
+    waitingForWorkspaceMemberId?: Scalars['UUID']
     __typename: 'AgentRun'
 }
 
@@ -1168,7 +1182,7 @@ export interface BillingProduct {
 
 
 /** The different billing products available */
-export type BillingProductKey = 'APPLICATION' | 'BASE_PRODUCT' | 'RESOURCE_CREDIT'
+export type BillingProductKey = 'APPLICATION' | 'BASE_PRODUCT' | 'FULL_SEAT' | 'RESOURCE_CREDIT'
 
 export interface BillingProductMetadata {
     isLegacy?: Scalars['String']
@@ -1752,7 +1766,7 @@ export interface EmitAppEventOutput {
     __typename: 'EmitAppEventOutput'
 }
 
-export type EngineComponentKey = 'ACTIVATE_WORKFLOW' | 'ADD_NODE_WORKFLOW' | 'ADD_TO_FAVORITES' | 'ADD_TO_MESSAGE_LIST' | 'ADD_VIEW_TO_MESSAGE_LIST' | 'ASK_AI' | 'ASSIGN_AI_CHAT' | 'CANCEL_DASHBOARD_LAYOUT' | 'CANCEL_MESSAGE_CAMPAIGN' | 'COMPOSE_CAMPAIGN' | 'COMPOSE_EMAIL' | 'CREATE_NEW_RECORD' | 'CREATE_NEW_VIEW' | 'DEACTIVATE_WORKFLOW' | 'DELETE_MULTIPLE_RECORDS' | 'DELETE_RECORDS' | 'DELETE_SINGLE_RECORD' | 'DESTROY_MULTIPLE_RECORDS' | 'DESTROY_RECORDS' | 'DESTROY_SINGLE_RECORD' | 'DISCARD_DRAFT_WORKFLOW' | 'DUPLICATE_DASHBOARD' | 'DUPLICATE_MESSAGE_CAMPAIGN' | 'DUPLICATE_MESSAGE_LIST' | 'DUPLICATE_WORKFLOW' | 'EDIT_DASHBOARD_LAYOUT' | 'EDIT_RECORD_PAGE_LAYOUT' | 'EMAIL_BLOCK_SETTINGS' | 'EMAIL_PAGE_STYLE' | 'EXPORT_RECORDS' | 'EXPORT_VIEW' | 'FRONT_COMPONENT_RENDERER' | 'GO_TO_COMPANIES' | 'GO_TO_DASHBOARDS' | 'GO_TO_NOTES' | 'GO_TO_OPPORTUNITIES' | 'GO_TO_PEOPLE' | 'GO_TO_RUNS' | 'GO_TO_SETTINGS' | 'GO_TO_TASKS' | 'GO_TO_WORKFLOWS' | 'HIDE_DELETED_RECORDS' | 'IMPORT_RECORDS' | 'LINK_AI_CHAT_TO_RECORDS' | 'MANAGE_AI_CHAT_PARTICIPANTS' | 'MARK_AI_CHAT_AS_DONE' | 'MARK_AI_CHAT_AS_READ' | 'MARK_AI_CHAT_AS_UNREAD' | 'MERGE_MULTIPLE_RECORDS' | 'MERGE_WITH_RECORD' | 'MOVE_AI_CHAT_TO_CHANNEL' | 'NAVIGATE_TO_NEXT_RECORD' | 'NAVIGATE_TO_PREVIOUS_RECORD' | 'NAVIGATION' | 'NEW_AI_CHAT' | 'REMOVE_FROM_FAVORITES' | 'REOPEN_AI_CHAT' | 'REPLY_TO_EMAIL_THREAD' | 'RESTORE_MULTIPLE_RECORDS' | 'RESTORE_RECORDS' | 'RESTORE_SINGLE_RECORD' | 'RETRY_WORKFLOW_RUN' | 'SAVE_DASHBOARD_LAYOUT' | 'SEARCH_RECORDS' | 'SEARCH_RECORDS_FALLBACK' | 'SEE_ACTIVE_VERSION_WORKFLOW' | 'SEE_DELETED_RECORDS' | 'SEE_RUNS_WORKFLOW' | 'SEE_RUNS_WORKFLOW_VERSION' | 'SEE_VERSIONS_WORKFLOW' | 'SEE_VERSIONS_WORKFLOW_VERSION' | 'SEE_WORKFLOW_WORKFLOW_RUN' | 'SEE_WORKFLOW_WORKFLOW_VERSION' | 'SEND_MESSAGE_CAMPAIGN' | 'SEND_MESSAGE_CAMPAIGN_TEST' | 'SHARE_RECORD' | 'SNOOZE_AI_CHAT' | 'STOP_WORKFLOW_RUN' | 'SUBSCRIBE_TO_AI_CHAT' | 'TEST_WORKFLOW' | 'TIDY_UP_WORKFLOW' | 'TOGGLE_WORKFLOW_VISIBILITY' | 'TRIGGER_WORKFLOW_VERSION' | 'UNSUBSCRIBE_FROM_AI_CHAT' | 'UPDATE_MULTIPLE_RECORDS' | 'USE_AS_DRAFT_WORKFLOW_VERSION' | 'VIEW_PREVIOUS_AI_CHATS'
+export type EngineComponentKey = 'ACTIVATE_WORKFLOW' | 'ADD_NODE_WORKFLOW' | 'ADD_TO_FAVORITES' | 'ADD_TO_MESSAGE_LIST' | 'ADD_VIEW_TO_MESSAGE_LIST' | 'ASK_AI' | 'ASSIGN_AI_CHAT' | 'CANCEL_DASHBOARD_LAYOUT' | 'CANCEL_MESSAGE_CAMPAIGN' | 'CHANGE_RECORD_AVATAR' | 'COMPOSE_CAMPAIGN' | 'COMPOSE_EMAIL' | 'CREATE_NEW_RECORD' | 'CREATE_NEW_VIEW' | 'DEACTIVATE_WORKFLOW' | 'DELETE_MULTIPLE_RECORDS' | 'DELETE_RECORDS' | 'DELETE_SINGLE_RECORD' | 'DESTROY_MULTIPLE_RECORDS' | 'DESTROY_RECORDS' | 'DESTROY_SINGLE_RECORD' | 'DISCARD_DRAFT_WORKFLOW' | 'DUPLICATE_DASHBOARD' | 'DUPLICATE_MESSAGE_CAMPAIGN' | 'DUPLICATE_MESSAGE_LIST' | 'DUPLICATE_WORKFLOW' | 'EDIT_DASHBOARD_LAYOUT' | 'EDIT_RECORD_PAGE_LAYOUT' | 'EMAIL_BLOCK_SETTINGS' | 'EMAIL_PAGE_STYLE' | 'EXPORT_RECORDS' | 'EXPORT_VIEW' | 'FRONT_COMPONENT_RENDERER' | 'GO_TO_COMPANIES' | 'GO_TO_DASHBOARDS' | 'GO_TO_NOTES' | 'GO_TO_OPPORTUNITIES' | 'GO_TO_PEOPLE' | 'GO_TO_RUNS' | 'GO_TO_SETTINGS' | 'GO_TO_TASKS' | 'GO_TO_WORKFLOWS' | 'HIDE_DELETED_RECORDS' | 'IMPORT_RECORDS' | 'LINK_AI_CHAT_TO_RECORDS' | 'MANAGE_AI_CHAT_PARTICIPANTS' | 'MARK_AI_CHAT_AS_DONE' | 'MARK_AI_CHAT_AS_READ' | 'MARK_AI_CHAT_AS_UNREAD' | 'MERGE_MULTIPLE_RECORDS' | 'MERGE_WITH_RECORD' | 'MOVE_AI_CHAT_TO_CHANNEL' | 'NAVIGATE_TO_NEXT_RECORD' | 'NAVIGATE_TO_PREVIOUS_RECORD' | 'NAVIGATION' | 'NEW_AI_CHAT' | 'REMOVE_FROM_FAVORITES' | 'REOPEN_AI_CHAT' | 'REPLY_TO_EMAIL_THREAD' | 'RESTORE_MULTIPLE_RECORDS' | 'RESTORE_RECORDS' | 'RESTORE_SINGLE_RECORD' | 'RETRY_WORKFLOW_RUN' | 'SAVE_DASHBOARD_LAYOUT' | 'SEARCH_RECORDS' | 'SEARCH_RECORDS_FALLBACK' | 'SEE_ACTIVE_VERSION_WORKFLOW' | 'SEE_DELETED_RECORDS' | 'SEE_RUNS_WORKFLOW' | 'SEE_RUNS_WORKFLOW_VERSION' | 'SEE_SETTINGS_WORKFLOW' | 'SEE_VERSIONS_WORKFLOW' | 'SEE_VERSIONS_WORKFLOW_VERSION' | 'SEE_WORKFLOW_WORKFLOW_RUN' | 'SEE_WORKFLOW_WORKFLOW_VERSION' | 'SEND_MESSAGE_CAMPAIGN' | 'SEND_MESSAGE_CAMPAIGN_TEST' | 'SHARE_RECORD' | 'SHARE_WORKFLOW' | 'SNOOZE_AI_CHAT' | 'STOP_WORKFLOW_RUN' | 'SUBSCRIBE_TO_AI_CHAT' | 'TEST_WORKFLOW' | 'TIDY_UP_WORKFLOW' | 'TOGGLE_WORKFLOW_VISIBILITY' | 'TRIGGER_WORKFLOW_VERSION' | 'UNSUBSCRIBE_FROM_AI_CHAT' | 'UPDATE_MULTIPLE_RECORDS' | 'USE_AS_DRAFT_WORKFLOW_VERSION' | 'VIEW_PREVIOUS_AI_CHATS'
 
 export interface EnqueueJobResult {
     enqueued: Scalars['Boolean']
@@ -1826,6 +1840,8 @@ export type EventLogTable = 'APPLICATION_LOG' | 'OBJECT_EVENT' | 'PAGEVIEW' | 'U
 
 export interface EventMetadata {
     applicationId: Scalars['UUID']
+    /** Whether the caller may add a trigger that listens to it */
+    canStartTrigger: Scalars['Boolean']
     description?: Scalars['String']
     icon?: Scalars['String']
     id: Scalars['UUID']
@@ -1850,7 +1866,7 @@ export interface FeatureFlag {
     __typename: 'FeatureFlag'
 }
 
-export type FeatureFlagKey = 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_ALL_VIEWS_ENABLED' | 'IS_APPLICATION_GRANT_EDIT_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_FUNCTIONS_PAGE_ENABLED' | 'IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT'
+export type FeatureFlagKey = 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_ALL_VIEWS_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED' | 'IS_EVENT_TYPES_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT'
 
 export interface Field {
     applicationId: Scalars['UUID']
@@ -1919,7 +1935,7 @@ export interface FieldEdge {
 
 
 /** Type of the field */
-export type FieldMetadataType = 'ACTOR' | 'ADDRESS' | 'ARRAY' | 'AVATAR' | 'BOOLEAN' | 'CURRENCY' | 'DATE' | 'DATE_TIME' | 'EMAILS' | 'FILES' | 'FULL_NAME' | 'LINKS' | 'MORPH_RELATION' | 'MULTI_SELECT' | 'NUMBER' | 'NUMERIC' | 'PHONES' | 'POSITION' | 'RATING' | 'RAW_JSON' | 'RELATION' | 'RICH_TEXT' | 'SELECT' | 'TEXT' | 'TS_VECTOR' | 'UUID'
+export type FieldMetadataType = 'ACTOR' | 'ADDRESS' | 'ARRAY' | 'AVATAR' | 'BOOLEAN' | 'CURRENCY' | 'DATE' | 'DATE_TIME' | 'EMAILS' | 'FILES' | 'FULL_NAME' | 'ICON' | 'LINKS' | 'MORPH_RELATION' | 'MULTI_SELECT' | 'NUMBER' | 'NUMERIC' | 'PHONES' | 'POSITION' | 'RATING' | 'RAW_JSON' | 'RELATION' | 'RICH_TEXT' | 'SELECT' | 'TEXT' | 'TS_VECTOR' | 'UUID'
 
 export interface FieldPermission {
     canReadFieldValue?: Scalars['Boolean']
@@ -2666,7 +2682,10 @@ export interface MetadataEvent {
 /** Metadata Event Action */
 export type MetadataEventAction = 'CREATED' | 'DELETED' | 'UPDATED'
 
+export type MetadataShareAccessLevel = 'EDITOR' | 'RUNNER' | 'VIEWER'
+
 export interface MetadataShareDTO {
+    accessLevel: MetadataShareAccessLevel
     id: Scalars['ID']
     principalId: Scalars['UUID']
     principalType: RecordSharePrincipalType
@@ -2674,8 +2693,15 @@ export interface MetadataShareDTO {
 }
 
 export interface MetadataSharingDTO {
+    roles: MetadataSharingRoleDTO[]
     shares: MetadataShareDTO[]
     __typename: 'MetadataSharingDTO'
+}
+
+export interface MetadataSharingRoleDTO {
+    id: Scalars['UUID']
+    label: Scalars['String']
+    __typename: 'MetadataSharingRoleDTO'
 }
 
 export interface MetadataTranslation {
@@ -2733,6 +2759,7 @@ export interface MinimalView {
 export type ModelFamily = 'CLAUDE' | 'GEMINI' | 'GPT' | 'GROK' | 'MISTRAL'
 
 export interface Mutation {
+    acceptOAuthClientInstallRequest: Scalars['Boolean']
     activateSkill: Skill
     activateWorkspace: Workspace
     addAgentChatMessageReaction: AgentMessageReactionSummary[]
@@ -2816,6 +2843,7 @@ export interface Mutation {
     createViewSort: ViewSort
     createWebhook: Webhook
     deactivateSkill: Skill
+    declineOAuthClientInstallRequest: Scalars['Boolean']
     deleteAgentChatChannel: Scalars['Boolean']
     deleteAppKeyValue: Scalars['Boolean']
     deleteAppMessageChannel: MessageChannel
@@ -2925,6 +2953,7 @@ export interface Mutation {
     /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
     reopenAgentChatThreadInChannel: Scalars['Boolean']
     reportAppConnectionAuthFailure: Scalars['Boolean']
+    requestOAuthClientInstall: OAuthClientInstallRequestStatus
     resendEmailVerificationToken: ResendEmailVerificationToken
     resendWorkspaceInvitation: SendInvitations
     resetAiChatAssistantProfile: AiChatAssistantProfile
@@ -3129,6 +3158,16 @@ export interface NotesConfiguration {
     configurationType: WidgetConfigurationType
     __typename: 'NotesConfiguration'
 }
+
+export interface OAuthClientInstallRequest {
+    applicationRegistration: PublicApplicationRegistration
+    id: Scalars['UUID']
+    redirectUris: Scalars['String'][]
+    userId: Scalars['UUID']
+    __typename: 'OAuthClientInstallRequest'
+}
+
+export type OAuthClientInstallRequestStatus = 'CAN_REQUEST' | 'DECLINED' | 'NOT_NEEDED' | 'PENDING'
 
 export interface Object {
     applicationId: Scalars['UUID']
@@ -3457,7 +3496,7 @@ export interface PermissionFlag {
     __typename: 'PermissionFlag'
 }
 
-export type PermissionFlagType = 'AGENT_CREATE' | 'AGENT_CREATE_PRIVATE' | 'AGENT_DELETE' | 'AGENT_READ' | 'AGENT_RUN' | 'AGENT_UPDATE' | 'AI' | 'AI_SETTINGS' | 'API_KEYS_AND_WEBHOOKS' | 'APPLICATIONS' | 'BILLING' | 'CODE_INTERPRETER_TOOL' | 'CONNECTED_ACCOUNTS' | 'CREATE_CALENDAR_EVENT_TOOL' | 'DATA_MODEL' | 'DOWNLOAD_FILE' | 'EXPORT_CSV' | 'HTTP_REQUEST_TOOL' | 'IMPERSONATE' | 'IMPORT_CSV' | 'LAYOUTS' | 'LOGIC_FUNCTION_CREATE' | 'LOGIC_FUNCTION_DELETE' | 'LOGIC_FUNCTION_READ' | 'LOGIC_FUNCTION_RUN' | 'LOGIC_FUNCTION_UPDATE' | 'MARKETPLACE_APPS' | 'PROFILE_INFORMATION' | 'READ_PRIVATE_CHANNELS' | 'ROLES' | 'SECURITY' | 'SEND_EMAIL_TOOL' | 'SSO_BYPASS' | 'UPLOAD_FILE' | 'VIEWS' | 'VIEW_CREATE' | 'VIEW_DELETE' | 'VIEW_UPDATE' | 'WORKFLOWS' | 'WORKFLOW_CREATE' | 'WORKFLOW_CREATE_PRIVATE' | 'WORKFLOW_DELETE' | 'WORKFLOW_READ' | 'WORKFLOW_RUN' | 'WORKFLOW_UPDATE' | 'WORKSPACE' | 'WORKSPACE_MEMBERS'
+export type PermissionFlagType = 'AGENT_CREATE' | 'AGENT_CREATE_PRIVATE' | 'AGENT_DELETE' | 'AGENT_READ' | 'AGENT_RUN' | 'AGENT_UPDATE' | 'AI' | 'AI_SETTINGS' | 'API_KEYS_AND_WEBHOOKS' | 'APPLICATIONS' | 'BILLING' | 'CODE_INTERPRETER_TOOL' | 'CONNECTED_ACCOUNTS' | 'CREATE_CALENDAR_EVENT_TOOL' | 'DATA_MODEL' | 'DOWNLOAD_FILE' | 'EXPORT_CSV' | 'FRONT_COMPONENT_CREATE' | 'FRONT_COMPONENT_DELETE' | 'FRONT_COMPONENT_UPDATE' | 'HTTP_REQUEST_TOOL' | 'IMPERSONATE' | 'IMPORT_CSV' | 'INBOX_CHANNEL_OPEN' | 'LAYOUTS' | 'LOGIC_FUNCTION_CREATE' | 'LOGIC_FUNCTION_DELETE' | 'LOGIC_FUNCTION_READ' | 'LOGIC_FUNCTION_RUN' | 'LOGIC_FUNCTION_UPDATE' | 'MARKETPLACE_APPS' | 'NAVIGATION_UPDATE' | 'PAGE_CREATE' | 'PAGE_CREATE_PRIVATE' | 'PAGE_DELETE' | 'PAGE_READ' | 'PAGE_UPDATE' | 'PROFILE_INFORMATION' | 'READ_PRIVATE_CHANNELS' | 'RECORD_LAYOUT_UPDATE' | 'ROLES' | 'SECURITY' | 'SEND_EMAIL_TOOL' | 'SSO_BYPASS' | 'UPLOAD_FILE' | 'VIEWS' | 'VIEW_CREATE' | 'VIEW_DELETE' | 'VIEW_READ' | 'VIEW_UPDATE' | 'WEBHOOK_CREATE' | 'WEBHOOK_DELETE' | 'WEBHOOK_READ' | 'WEBHOOK_UPDATE' | 'WORKFLOWS' | 'WORKFLOW_CREATE' | 'WORKFLOW_CREATE_PRIVATE' | 'WORKFLOW_DELETE' | 'WORKFLOW_READ' | 'WORKFLOW_RUN' | 'WORKFLOW_UPDATE' | 'WORKSPACE' | 'WORKSPACE_MEMBERS'
 
 export interface PieChartConfiguration {
     aggregateFieldMetadataId: Scalars['UUID']
@@ -3738,10 +3777,12 @@ export interface Query {
     myUserApplicationVariables: WorkspaceMemberApplicationVariables[]
     navigationMenuItem?: NavigationMenuItem
     navigationMenuItems: NavigationMenuItem[]
+    oAuthClientInstallRequestStatus: OAuthClientInstallRequestStatus
     object: Object
     objectRecordCounts: ObjectRecordCount[]
     objects: ObjectConnection
     onlineWorkspaceMemberIds: Scalars['UUID'][]
+    pendingOAuthClientInstallRequests: OAuthClientInstallRequest[]
     pieChartData: PieChartData
     previewMessageCampaignAudience: CampaignAudiencePreviewDTO
     previewMessageCampaignSend: PreviewMessageCampaignSendOutputDTO
@@ -3756,6 +3797,8 @@ export interface Query {
     timelineActivityTypes: TimelineActivityType[]
     /** The triggers of one logic function, agent or workflow: pass exactly one id */
     triggers: Trigger[]
+    /** The triggers an event starts, among those whose target the caller may read */
+    triggersOfEvent: Trigger[]
     twoFactorAuthenticationBackupCodeStatus: TwoFactorAuthenticationBackupCodeStatus
     twoFactorAuthenticationRecoveryStatus: TwoFactorAuthenticationRecoveryStatus
     unsubscribeTopics: UnsubscribeTopic[]
@@ -4168,7 +4211,7 @@ export interface SetupSso {
     __typename: 'SetupSso'
 }
 
-export type ShareableMetadataName = 'WORKFLOW'
+export type ShareableMetadataName = 'AGENT' | 'VIEW' | 'WORKFLOW'
 
 export interface SignUp {
     isEmailVerified: Scalars['Boolean']
@@ -4315,6 +4358,7 @@ export interface Trigger {
     isActive: Scalars['Boolean']
     logicFunctionId?: Scalars['UUID']
     settings: TriggerSettings
+    targetName?: Scalars['String']
     /** How the target runs: instructions and conversation for an agent, null otherwise */
     targetSettings?: Scalars['JSON']
     type: TriggerType
@@ -4696,6 +4740,7 @@ export interface View {
     calendarEndFieldMetadataId?: Scalars['UUID']
     calendarFieldMetadataId?: Scalars['UUID']
     calendarLayout?: ViewCalendarLayout
+    callerPermissions: ViewCallerPermissions
     createdAt: Scalars['DateTime']
     createdByUserWorkspaceId?: Scalars['UUID']
     groupLoadLimit?: Scalars['Int']
@@ -4735,6 +4780,13 @@ export interface View {
 }
 
 export type ViewCalendarLayout = 'DAY' | 'MONTH' | 'WEEK'
+
+export interface ViewCallerPermissions {
+    canDelete: Scalars['Boolean']
+    canShare: Scalars['Boolean']
+    canUpdate: Scalars['Boolean']
+    __typename: 'ViewCallerPermissions'
+}
 
 export interface ViewConfiguration {
     configurationType: WidgetConfigurationType
@@ -4971,6 +5023,7 @@ export interface Workspace {
     isInternalMessagesImportEnabled: Scalars['Boolean']
     isMicrosoftAuthBypassEnabled: Scalars['Boolean']
     isMicrosoftAuthEnabled: Scalars['Boolean']
+    isOAuthClientInstallRestricted?: Scalars['Boolean']
     isPasswordAuthBypassEnabled: Scalars['Boolean']
     isPasswordAuthEnabled: Scalars['Boolean']
     isPublicInviteLinkEnabled: Scalars['Boolean']
@@ -5134,8 +5187,10 @@ export interface AgentGenqlSelection{
     avatarColor?: boolean | number
     avatarFace?: boolean | number
     avatarShape?: boolean | number
+    callerPermissions?: AgentCallerPermissionsGenqlSelection
     createdAt?: boolean | number
     description?: boolean | number
+    humanReview?: boolean | number
     icon?: boolean | number
     id?: boolean | number
     isActive?: boolean | number
@@ -5152,6 +5207,15 @@ export interface AgentGenqlSelection{
     roleId?: boolean | number
     universalIdentifier?: boolean | number
     updatedAt?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface AgentCallerPermissionsGenqlSelection{
+    canDelete?: boolean | number
+    canRun?: boolean | number
+    canShare?: boolean | number
+    canUpdate?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -5344,6 +5408,10 @@ export interface AgentRunGenqlSelection{
     threadId?: boolean | number
     threadTitle?: boolean | number
     toolNames?: boolean | number
+    /** Inbox channel whose members must answer before a waiting run continues */
+    waitingForInboxChannelId?: boolean | number
+    /** Member who must answer before a waiting run continues */
+    waitingForWorkspaceMemberId?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -6788,7 +6856,7 @@ export interface ConnectionParametersInput {connectionSecurity?: (EmailConnectio
 
 export interface CreateAgentChatChannelInput {color?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),name: Scalars['String'],roleIds: Scalars['UUID'][]}
 
-export interface CreateAgentInput {avatarColor?: (Scalars['String'] | null),avatarFace?: (Scalars['String'] | null),avatarShape?: (Scalars['String'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),isPrivate?: (Scalars['Boolean'] | null),label: Scalars['String'],modelConfiguration?: (Scalars['JSON'] | null),modelId: Scalars['String'],name?: (Scalars['String'] | null),prompt: Scalars['String'],responseFormat?: (Scalars['JSON'] | null),roleId?: (Scalars['UUID'] | null)}
+export interface CreateAgentInput {avatarColor?: (Scalars['String'] | null),avatarFace?: (Scalars['String'] | null),avatarShape?: (Scalars['String'] | null),description?: (Scalars['String'] | null),humanReview?: (Scalars['JSON'] | null),icon?: (Scalars['String'] | null),isPrivate?: (Scalars['Boolean'] | null),label: Scalars['String'],modelConfiguration?: (Scalars['JSON'] | null),modelId: Scalars['String'],name?: (Scalars['String'] | null),prompt: Scalars['String'],responseFormat?: (Scalars['JSON'] | null),roleId?: (Scalars['UUID'] | null)}
 
 export interface CreateApiKeyInput {expiresAt: Scalars['String'],name: Scalars['String'],revokedAt?: (Scalars['String'] | null),roleId: Scalars['UUID']}
 
@@ -7209,6 +7277,8 @@ export interface EventLogRecordGenqlSelection{
 
 export interface EventMetadataGenqlSelection{
     applicationId?: boolean | number
+    /** Whether the caller may add a trigger that listens to it */
+    canStartTrigger?: boolean | number
     description?: boolean | number
     icon?: boolean | number
     id?: boolean | number
@@ -8111,6 +8181,7 @@ export interface MetadataEventGenqlSelection{
 }
 
 export interface MetadataShareDTOGenqlSelection{
+    accessLevel?: boolean | number
     id?: boolean | number
     principalId?: boolean | number
     principalType?: boolean | number
@@ -8119,7 +8190,15 @@ export interface MetadataShareDTOGenqlSelection{
 }
 
 export interface MetadataSharingDTOGenqlSelection{
+    roles?: MetadataSharingRoleDTOGenqlSelection
     shares?: MetadataShareDTOGenqlSelection
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface MetadataSharingRoleDTOGenqlSelection{
+    id?: boolean | number
+    label?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -8181,6 +8260,7 @@ export interface MinimalViewGenqlSelection{
 }
 
 export interface MutationGenqlSelection{
+    acceptOAuthClientInstallRequest?: { __args: {id: Scalars['UUID']} }
     activateSkill?: (SkillGenqlSelection & { __args: {id: Scalars['UUID']} })
     activateWorkspace?: (WorkspaceGenqlSelection & { __args: {data: ActivateWorkspaceInput} })
     addAgentChatMessageReaction?: (AgentMessageReactionSummaryGenqlSelection & { __args: {emoji: Scalars['String'], messageId: Scalars['UUID']} })
@@ -8264,6 +8344,7 @@ export interface MutationGenqlSelection{
     createViewSort?: (ViewSortGenqlSelection & { __args: {input: CreateViewSortInput} })
     createWebhook?: (WebhookGenqlSelection & { __args: {input: CreateWebhookInput} })
     deactivateSkill?: (SkillGenqlSelection & { __args: {id: Scalars['UUID']} })
+    declineOAuthClientInstallRequest?: { __args: {id: Scalars['UUID']} }
     deleteAgentChatChannel?: { __args: {channelId: Scalars['UUID'], destinationChannelId?: (Scalars['UUID'] | null)} }
     deleteAppKeyValue?: { __args: {key: Scalars['String'], scope?: (AppKeyValueScope | null)} }
     deleteAppMessageChannel?: (MessageChannelGenqlSelection & { __args: {id: Scalars['UUID']} })
@@ -8373,6 +8454,7 @@ export interface MutationGenqlSelection{
     /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
     reopenAgentChatThreadInChannel?: { __args: {threadId: Scalars['UUID']} }
     reportAppConnectionAuthFailure?: { __args: {input: ReportAppConnectionAuthFailureInput} }
+    requestOAuthClientInstall?: { __args: {clientId: Scalars['String']} }
     resendEmailVerificationToken?: (ResendEmailVerificationTokenGenqlSelection & { __args: {affiliatePartnerName?: (Scalars['String'] | null), email: Scalars['String'], origin: Scalars['String']} })
     resendWorkspaceInvitation?: (SendInvitationsGenqlSelection & { __args: {appTokenId: Scalars['String']} })
     resetAiChatAssistantProfile?: AiChatAssistantProfileGenqlSelection
@@ -8409,7 +8491,7 @@ export interface MutationGenqlSelection{
     setBillingPartnerCode?: (BillingPartnerCodeGenqlSelection & { __args: {partnerCode: Scalars['String']} })
     setEnterpriseKey?: (EnterpriseLicenseInfoDTOGenqlSelection & { __args: {enterpriseKey: Scalars['String']} })
     setInboxAttentionPreferences?: (UserWorkspaceGenqlSelection & { __args: {input: SetInboxAttentionPreferencesInput} })
-    setMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {metadata: ShareableMetadataInput, principal: RecordSharePrincipalInput} })
+    setMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {accessLevel: MetadataShareAccessLevel, metadata: ShareableMetadataInput, principal: RecordSharePrincipalInput} })
     setRecordPrivate?: (RecordSharingDTOGenqlSelection & { __args: {isPrivate: Scalars['Boolean'], target: RecordTargetInput} })
     setRecordShare?: (RecordSharingDTOGenqlSelection & { __args: {accessLevel: RecordShareAccessLevel, principal: RecordSharePrincipalInput, target: RecordTargetInput} })
     setResourceCreditSubscriptionPrice?: (BillingUpdateGenqlSelection & { __args: {priceId: Scalars['String']} })
@@ -8576,6 +8658,15 @@ export interface NavigationMenuItemGenqlSelection{
 
 export interface NotesConfigurationGenqlSelection{
     configurationType?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface OAuthClientInstallRequestGenqlSelection{
+    applicationRegistration?: PublicApplicationRegistrationGenqlSelection
+    id?: boolean | number
+    redirectUris?: boolean | number
+    userId?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -9239,6 +9330,7 @@ export interface QueryGenqlSelection{
     myUserApplicationVariables?: WorkspaceMemberApplicationVariablesGenqlSelection
     navigationMenuItem?: (NavigationMenuItemGenqlSelection & { __args: {id: Scalars['UUID']} })
     navigationMenuItems?: NavigationMenuItemGenqlSelection
+    oAuthClientInstallRequestStatus?: { __args: {clientId: Scalars['String']} }
     object?: (ObjectGenqlSelection & { __args: {
     /** The id of the record to find. */
     id: Scalars['UUID']} })
@@ -9249,6 +9341,7 @@ export interface QueryGenqlSelection{
     /** Limit or page results. */
     paging: CursorPaging} })
     onlineWorkspaceMemberIds?: boolean | number
+    pendingOAuthClientInstallRequests?: OAuthClientInstallRequestGenqlSelection
     pieChartData?: (PieChartDataGenqlSelection & { __args: {input: PieChartDataInput} })
     previewMessageCampaignAudience?: (CampaignAudiencePreviewDTOGenqlSelection & { __args: {input: PreviewMessageCampaignAudienceInput} })
     previewMessageCampaignSend?: (PreviewMessageCampaignSendOutputDTOGenqlSelection & { __args: {input: PreviewMessageCampaignSendInput} })
@@ -9263,6 +9356,8 @@ export interface QueryGenqlSelection{
     timelineActivityTypes?: TimelineActivityTypeGenqlSelection
     /** The triggers of one logic function, agent or workflow: pass exactly one id */
     triggers?: (TriggerGenqlSelection & { __args?: {agentId?: (Scalars['UUID'] | null), logicFunctionId?: (Scalars['UUID'] | null), workflowId?: (Scalars['UUID'] | null)} })
+    /** The triggers an event starts, among those whose target the caller may read */
+    triggersOfEvent?: (TriggerGenqlSelection & { __args: {eventUniversalIdentifier: Scalars['UUID']} })
     twoFactorAuthenticationBackupCodeStatus?: TwoFactorAuthenticationBackupCodeStatusGenqlSelection
     twoFactorAuthenticationRecoveryStatus?: (TwoFactorAuthenticationRecoveryStatusGenqlSelection & { __args: {userId: Scalars['UUID']} })
     unsubscribeTopics?: UnsubscribeTopicGenqlSelection
@@ -9906,6 +10001,7 @@ export interface TriggerGenqlSelection{
     isActive?: boolean | number
     logicFunctionId?: boolean | number
     settings?: TriggerSettingsGenqlSelection
+    targetName?: boolean | number
     /** How the target runs: instructions and conversation for an agent, null otherwise */
     targetSettings?: boolean | number
     type?: boolean | number
@@ -10067,7 +10163,7 @@ export interface UnsubscribeTopicGenqlSelection{
 
 export interface UpdateAgentChatChannelInput {color?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),name?: (Scalars['String'] | null),position?: (Scalars['Float'] | null),roleIds?: (Scalars['UUID'][] | null)}
 
-export interface UpdateAgentInput {avatarColor?: (Scalars['String'] | null),avatarFace?: (Scalars['String'] | null),avatarShape?: (Scalars['String'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],isActive?: (Scalars['Boolean'] | null),isPrivate?: (Scalars['Boolean'] | null),label?: (Scalars['String'] | null),modelConfiguration?: (Scalars['JSON'] | null),modelId?: (Scalars['String'] | null),name?: (Scalars['String'] | null),prompt?: (Scalars['String'] | null),responseFormat?: (Scalars['JSON'] | null),roleId?: (Scalars['UUID'] | null)}
+export interface UpdateAgentInput {avatarColor?: (Scalars['String'] | null),avatarFace?: (Scalars['String'] | null),avatarShape?: (Scalars['String'] | null),description?: (Scalars['String'] | null),humanReview?: (Scalars['JSON'] | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],isActive?: (Scalars['Boolean'] | null),isPrivate?: (Scalars['Boolean'] | null),label?: (Scalars['String'] | null),modelConfiguration?: (Scalars['JSON'] | null),modelId?: (Scalars['String'] | null),name?: (Scalars['String'] | null),prompt?: (Scalars['String'] | null),responseFormat?: (Scalars['JSON'] | null),roleId?: (Scalars['UUID'] | null)}
 
 export interface UpdateApiKeyInput {expiresAt?: (Scalars['String'] | null),id: Scalars['UUID'],name?: (Scalars['String'] | null),revokedAt?: (Scalars['String'] | null)}
 
@@ -10259,7 +10355,7 @@ export interface UpdateWorkspaceAllowedEmbeddingOriginsInput {operation: Scalars
 
 export interface UpdateWorkspaceIframeMediaPermissionsInput {camera: Scalars['Boolean'],microphone: Scalars['Boolean'],origin: Scalars['String']}
 
-export interface UpdateWorkspaceInput {accentColor?: (Scalars['String'] | null),aiAdditionalInstructions?: (Scalars['String'] | null),aiAgentModelTier?: (AiModelTier | null),aiChatAssistantProfile?: (AiChatAssistantProfileInput | null),aiChatDirectMessageAssistantMode?: (AiChatAssistantMode | null),aiChatInboxAssistantMode?: (AiChatAssistantMode | null),aiChatModelTier?: (AiModelTier | null),aiDataPolicy?: (AiDataPolicyInput | null),aiEvaluationModelId?: (Scalars['String'] | null),aiModelIdByTier?: (Scalars['JSON'] | null),allowImpersonation?: (Scalars['Boolean'] | null),customDomain?: (Scalars['String'] | null),defaultRoleId?: (Scalars['UUID'] | null),displayName?: (Scalars['String'] | null),editableProfileFields?: (Scalars['String'][] | null),eventLogRetentionDays?: (Scalars['Float'] | null),inviteHash?: (Scalars['String'] | null),isAutoModelSelectionEnabled?: (Scalars['Boolean'] | null),isCampaignClickTrackingEnabled?: (Scalars['Boolean'] | null),isCampaignOpenTrackingEnabled?: (Scalars['Boolean'] | null),isGoogleAuthBypassEnabled?: (Scalars['Boolean'] | null),isGoogleAuthEnabled?: (Scalars['Boolean'] | null),isInternalImportEnabled?: (Scalars['Boolean'] | null),isInternalMessagesImportEnabled?: (Scalars['Boolean'] | null),isMicrosoftAuthBypassEnabled?: (Scalars['Boolean'] | null),isMicrosoftAuthEnabled?: (Scalars['Boolean'] | null),isPasswordAuthBypassEnabled?: (Scalars['Boolean'] | null),isPasswordAuthEnabled?: (Scalars['Boolean'] | null),isPublicInviteLinkEnabled?: (Scalars['Boolean'] | null),isTwoFactorAuthenticationEnforced?: (Scalars['Boolean'] | null),logo?: (Scalars['String'] | null),subdomain?: (Scalars['String'] | null),trashRetentionDays?: (Scalars['Float'] | null),uiScale?: (Scalars['String'] | null),workspaceDiscoverability?: (WorkspaceDiscoverability | null)}
+export interface UpdateWorkspaceInput {accentColor?: (Scalars['String'] | null),aiAdditionalInstructions?: (Scalars['String'] | null),aiAgentModelTier?: (AiModelTier | null),aiChatAssistantProfile?: (AiChatAssistantProfileInput | null),aiChatDirectMessageAssistantMode?: (AiChatAssistantMode | null),aiChatInboxAssistantMode?: (AiChatAssistantMode | null),aiChatModelTier?: (AiModelTier | null),aiDataPolicy?: (AiDataPolicyInput | null),aiEvaluationModelId?: (Scalars['String'] | null),aiModelIdByTier?: (Scalars['JSON'] | null),allowImpersonation?: (Scalars['Boolean'] | null),customDomain?: (Scalars['String'] | null),defaultRoleId?: (Scalars['UUID'] | null),displayName?: (Scalars['String'] | null),editableProfileFields?: (Scalars['String'][] | null),eventLogRetentionDays?: (Scalars['Float'] | null),inviteHash?: (Scalars['String'] | null),isAutoModelSelectionEnabled?: (Scalars['Boolean'] | null),isCampaignClickTrackingEnabled?: (Scalars['Boolean'] | null),isCampaignOpenTrackingEnabled?: (Scalars['Boolean'] | null),isGoogleAuthBypassEnabled?: (Scalars['Boolean'] | null),isGoogleAuthEnabled?: (Scalars['Boolean'] | null),isInternalImportEnabled?: (Scalars['Boolean'] | null),isInternalMessagesImportEnabled?: (Scalars['Boolean'] | null),isMicrosoftAuthBypassEnabled?: (Scalars['Boolean'] | null),isMicrosoftAuthEnabled?: (Scalars['Boolean'] | null),isOAuthClientInstallRestricted?: (Scalars['Boolean'] | null),isPasswordAuthBypassEnabled?: (Scalars['Boolean'] | null),isPasswordAuthEnabled?: (Scalars['Boolean'] | null),isPublicInviteLinkEnabled?: (Scalars['Boolean'] | null),isTwoFactorAuthenticationEnforced?: (Scalars['Boolean'] | null),logo?: (Scalars['String'] | null),subdomain?: (Scalars['String'] | null),trashRetentionDays?: (Scalars['Float'] | null),uiScale?: (Scalars['String'] | null),workspaceDiscoverability?: (WorkspaceDiscoverability | null)}
 
 export interface UpdateWorkspaceMemberSettingsInput {update: Scalars['JSON'],workspaceMemberId: Scalars['UUID']}
 
@@ -10595,6 +10691,7 @@ export interface ViewGenqlSelection{
     calendarEndFieldMetadataId?: boolean | number
     calendarFieldMetadataId?: boolean | number
     calendarLayout?: boolean | number
+    callerPermissions?: ViewCallerPermissionsGenqlSelection
     createdAt?: boolean | number
     createdByUserWorkspaceId?: boolean | number
     groupLoadLimit?: boolean | number
@@ -10630,6 +10727,14 @@ export interface ViewGenqlSelection{
     viewGroups?: ViewGroupGenqlSelection
     viewSorts?: ViewSortGenqlSelection
     workspaceId?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface ViewCallerPermissionsGenqlSelection{
+    canDelete?: boolean | number
+    canShare?: boolean | number
+    canUpdate?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -10903,6 +11008,7 @@ export interface WorkspaceGenqlSelection{
     isInternalMessagesImportEnabled?: boolean | number
     isMicrosoftAuthBypassEnabled?: boolean | number
     isMicrosoftAuthEnabled?: boolean | number
+    isOAuthClientInstallRestricted?: boolean | number
     isPasswordAuthBypassEnabled?: boolean | number
     isPasswordAuthEnabled?: boolean | number
     isPublicInviteLinkEnabled?: boolean | number
@@ -11049,6 +11155,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isAgent = (obj?: { __typename?: any } | null): obj is Agent => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isAgent"')
       return Agent_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const AgentCallerPermissions_possibleTypes: string[] = ['AgentCallerPermissions']
+    export const isAgentCallerPermissions = (obj?: { __typename?: any } | null): obj is AgentCallerPermissions => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isAgentCallerPermissions"')
+      return AgentCallerPermissions_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -12997,6 +13111,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const MetadataSharingRoleDTO_possibleTypes: string[] = ['MetadataSharingRoleDTO']
+    export const isMetadataSharingRoleDTO = (obj?: { __typename?: any } | null): obj is MetadataSharingRoleDTO => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isMetadataSharingRoleDTO"')
+      return MetadataSharingRoleDTO_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const MetadataTranslation_possibleTypes: string[] = ['MetadataTranslation']
     export const isMetadataTranslation = (obj?: { __typename?: any } | null): obj is MetadataTranslation => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isMetadataTranslation"')
@@ -13057,6 +13179,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isNotesConfiguration = (obj?: { __typename?: any } | null): obj is NotesConfiguration => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isNotesConfiguration"')
       return NotesConfiguration_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const OAuthClientInstallRequest_possibleTypes: string[] = ['OAuthClientInstallRequest']
+    export const isOAuthClientInstallRequest = (obj?: { __typename?: any } | null): obj is OAuthClientInstallRequest => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isOAuthClientInstallRequest"')
+      return OAuthClientInstallRequest_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -14157,6 +14287,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const ViewCallerPermissions_possibleTypes: string[] = ['ViewCallerPermissions']
+    export const isViewCallerPermissions = (obj?: { __typename?: any } | null): obj is ViewCallerPermissions => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isViewCallerPermissions"')
+      return ViewCallerPermissions_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const ViewConfiguration_possibleTypes: string[] = ['ViewConfiguration']
     export const isViewConfiguration = (obj?: { __typename?: any } | null): obj is ViewConfiguration => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isViewConfiguration"')
@@ -14616,6 +14754,7 @@ export const enumBillingPlanKey = {
 export const enumBillingProductKey = {
    APPLICATION: 'APPLICATION' as const,
    BASE_PRODUCT: 'BASE_PRODUCT' as const,
+   FULL_SEAT: 'FULL_SEAT' as const,
    RESOURCE_CREDIT: 'RESOURCE_CREDIT' as const
 }
 
@@ -14738,6 +14877,7 @@ export const enumEngineComponentKey = {
    ASSIGN_AI_CHAT: 'ASSIGN_AI_CHAT' as const,
    CANCEL_DASHBOARD_LAYOUT: 'CANCEL_DASHBOARD_LAYOUT' as const,
    CANCEL_MESSAGE_CAMPAIGN: 'CANCEL_MESSAGE_CAMPAIGN' as const,
+   CHANGE_RECORD_AVATAR: 'CHANGE_RECORD_AVATAR' as const,
    COMPOSE_CAMPAIGN: 'COMPOSE_CAMPAIGN' as const,
    COMPOSE_EMAIL: 'COMPOSE_EMAIL' as const,
    CREATE_NEW_RECORD: 'CREATE_NEW_RECORD' as const,
@@ -14798,6 +14938,7 @@ export const enumEngineComponentKey = {
    SEE_DELETED_RECORDS: 'SEE_DELETED_RECORDS' as const,
    SEE_RUNS_WORKFLOW: 'SEE_RUNS_WORKFLOW' as const,
    SEE_RUNS_WORKFLOW_VERSION: 'SEE_RUNS_WORKFLOW_VERSION' as const,
+   SEE_SETTINGS_WORKFLOW: 'SEE_SETTINGS_WORKFLOW' as const,
    SEE_VERSIONS_WORKFLOW: 'SEE_VERSIONS_WORKFLOW' as const,
    SEE_VERSIONS_WORKFLOW_VERSION: 'SEE_VERSIONS_WORKFLOW_VERSION' as const,
    SEE_WORKFLOW_WORKFLOW_RUN: 'SEE_WORKFLOW_WORKFLOW_RUN' as const,
@@ -14805,6 +14946,7 @@ export const enumEngineComponentKey = {
    SEND_MESSAGE_CAMPAIGN: 'SEND_MESSAGE_CAMPAIGN' as const,
    SEND_MESSAGE_CAMPAIGN_TEST: 'SEND_MESSAGE_CAMPAIGN_TEST' as const,
    SHARE_RECORD: 'SHARE_RECORD' as const,
+   SHARE_WORKFLOW: 'SHARE_WORKFLOW' as const,
    SNOOZE_AI_CHAT: 'SNOOZE_AI_CHAT' as const,
    STOP_WORKFLOW_RUN: 'STOP_WORKFLOW_RUN' as const,
    SUBSCRIBE_TO_AI_CHAT: 'SUBSCRIBE_TO_AI_CHAT' as const,
@@ -14835,14 +14977,13 @@ export const enumFeatureFlagKey = {
    IS_AI_CHAT_INBOX_ENABLED: 'IS_AI_CHAT_INBOX_ENABLED' as const,
    IS_AI_DATA_POLICY_ENABLED: 'IS_AI_DATA_POLICY_ENABLED' as const,
    IS_ALL_VIEWS_ENABLED: 'IS_ALL_VIEWS_ENABLED' as const,
-   IS_APPLICATION_GRANT_EDIT_ENABLED: 'IS_APPLICATION_GRANT_EDIT_ENABLED' as const,
    IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS: 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' as const,
    IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED: 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' as const,
    IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED: 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' as const,
    IS_DASHBOARD_FILTERS_ENABLED: 'IS_DASHBOARD_FILTERS_ENABLED' as const,
+   IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED: 'IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED' as const,
+   IS_EVENT_TYPES_ENABLED: 'IS_EVENT_TYPES_ENABLED' as const,
    IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED: 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' as const,
-   IS_FUNCTIONS_PAGE_ENABLED: 'IS_FUNCTIONS_PAGE_ENABLED' as const,
-   IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED: 'IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED' as const,
    IS_INTERNAL_IMPORT_COLUMN_ENABLED: 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' as const,
    IS_MCP_APPS_ENABLED: 'IS_MCP_APPS_ENABLED' as const,
    IS_MCP_SERVERS_ENABLED: 'IS_MCP_SERVERS_ENABLED' as const,
@@ -14873,6 +15014,7 @@ export const enumFieldMetadataType = {
    EMAILS: 'EMAILS' as const,
    FILES: 'FILES' as const,
    FULL_NAME: 'FULL_NAME' as const,
+   ICON: 'ICON' as const,
    LINKS: 'LINKS' as const,
    MORPH_RELATION: 'MORPH_RELATION' as const,
    MULTI_SELECT: 'MULTI_SELECT' as const,
@@ -15063,6 +15205,12 @@ export const enumMetadataEventAction = {
    UPDATED: 'UPDATED' as const
 }
 
+export const enumMetadataShareAccessLevel = {
+   EDITOR: 'EDITOR' as const,
+   RUNNER: 'RUNNER' as const,
+   VIEWER: 'VIEWER' as const
+}
+
 export const enumMetadataTranslationProvenance = {
    INHERITED: 'INHERITED' as const,
    SHIPPED: 'SHIPPED' as const,
@@ -15091,6 +15239,13 @@ export const enumNavigationMenuItemType = {
    TAB: 'TAB' as const,
    VIEW: 'VIEW' as const,
    WORKFLOW: 'WORKFLOW' as const
+}
+
+export const enumOAuthClientInstallRequestStatus = {
+   CAN_REQUEST: 'CAN_REQUEST' as const,
+   DECLINED: 'DECLINED' as const,
+   NOT_NEEDED: 'NOT_NEEDED' as const,
+   PENDING: 'PENDING' as const
 }
 
 export const enumObjectOpenRecordIn = {
@@ -15179,9 +15334,13 @@ export const enumPermissionFlagType = {
    DATA_MODEL: 'DATA_MODEL' as const,
    DOWNLOAD_FILE: 'DOWNLOAD_FILE' as const,
    EXPORT_CSV: 'EXPORT_CSV' as const,
+   FRONT_COMPONENT_CREATE: 'FRONT_COMPONENT_CREATE' as const,
+   FRONT_COMPONENT_DELETE: 'FRONT_COMPONENT_DELETE' as const,
+   FRONT_COMPONENT_UPDATE: 'FRONT_COMPONENT_UPDATE' as const,
    HTTP_REQUEST_TOOL: 'HTTP_REQUEST_TOOL' as const,
    IMPERSONATE: 'IMPERSONATE' as const,
    IMPORT_CSV: 'IMPORT_CSV' as const,
+   INBOX_CHANNEL_OPEN: 'INBOX_CHANNEL_OPEN' as const,
    LAYOUTS: 'LAYOUTS' as const,
    LOGIC_FUNCTION_CREATE: 'LOGIC_FUNCTION_CREATE' as const,
    LOGIC_FUNCTION_DELETE: 'LOGIC_FUNCTION_DELETE' as const,
@@ -15189,8 +15348,15 @@ export const enumPermissionFlagType = {
    LOGIC_FUNCTION_RUN: 'LOGIC_FUNCTION_RUN' as const,
    LOGIC_FUNCTION_UPDATE: 'LOGIC_FUNCTION_UPDATE' as const,
    MARKETPLACE_APPS: 'MARKETPLACE_APPS' as const,
+   NAVIGATION_UPDATE: 'NAVIGATION_UPDATE' as const,
+   PAGE_CREATE: 'PAGE_CREATE' as const,
+   PAGE_CREATE_PRIVATE: 'PAGE_CREATE_PRIVATE' as const,
+   PAGE_DELETE: 'PAGE_DELETE' as const,
+   PAGE_READ: 'PAGE_READ' as const,
+   PAGE_UPDATE: 'PAGE_UPDATE' as const,
    PROFILE_INFORMATION: 'PROFILE_INFORMATION' as const,
    READ_PRIVATE_CHANNELS: 'READ_PRIVATE_CHANNELS' as const,
+   RECORD_LAYOUT_UPDATE: 'RECORD_LAYOUT_UPDATE' as const,
    ROLES: 'ROLES' as const,
    SECURITY: 'SECURITY' as const,
    SEND_EMAIL_TOOL: 'SEND_EMAIL_TOOL' as const,
@@ -15199,7 +15365,12 @@ export const enumPermissionFlagType = {
    VIEWS: 'VIEWS' as const,
    VIEW_CREATE: 'VIEW_CREATE' as const,
    VIEW_DELETE: 'VIEW_DELETE' as const,
+   VIEW_READ: 'VIEW_READ' as const,
    VIEW_UPDATE: 'VIEW_UPDATE' as const,
+   WEBHOOK_CREATE: 'WEBHOOK_CREATE' as const,
+   WEBHOOK_DELETE: 'WEBHOOK_DELETE' as const,
+   WEBHOOK_READ: 'WEBHOOK_READ' as const,
+   WEBHOOK_UPDATE: 'WEBHOOK_UPDATE' as const,
    WORKFLOWS: 'WORKFLOWS' as const,
    WORKFLOW_CREATE: 'WORKFLOW_CREATE' as const,
    WORKFLOW_CREATE_PRIVATE: 'WORKFLOW_CREATE_PRIVATE' as const,
@@ -15288,6 +15459,8 @@ export const enumSettingsMenuItemScope = {
 }
 
 export const enumShareableMetadataName = {
+   AGENT: 'AGENT' as const,
+   VIEW: 'VIEW' as const,
    WORKFLOW: 'WORKFLOW' as const
 }
 

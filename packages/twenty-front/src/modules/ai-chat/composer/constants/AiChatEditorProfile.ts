@@ -3,6 +3,7 @@ import { MentionSuggestion } from '@/mention/extensions/MentionSuggestion';
 import { MentionTag } from '@/mention/extensions/MentionTag';
 import { SkillSuggestion } from '@/skill-suggestion/extensions/SkillSuggestion';
 import { SkillTag } from '@/skill-suggestion/extensions/SkillTag';
+import { ToolTag } from '@/tool-reference/extensions/ToolTag';
 
 export const AI_CHAT_EDITOR_PROFILE = {
   chrome: 'document',
@@ -14,5 +15,6 @@ export const AI_CHAT_EDITOR_PROFILE = {
     MentionSuggestion,
     SkillTag,
     SkillSuggestion,
+    ToolTag,
   ],
 } satisfies AdvancedTextEditorProfile;

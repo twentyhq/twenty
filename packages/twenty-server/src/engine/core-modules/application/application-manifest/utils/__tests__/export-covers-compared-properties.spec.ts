@@ -902,6 +902,8 @@ const EXPORTED_KINDS: ExportedKind[] = [
       scope: ONE_ITEM_PERMISSION_GAP,
       workflowUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
       inboxChannelUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
+      agentUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
+      viewUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
     },
   },
   {
@@ -1081,9 +1083,12 @@ const EXPORTED_KINDS: ExportedKind[] = [
     metadataName: 'agent',
     emittedProperties: Object.keys(EXPORTED_AGENT_MANIFEST),
     renamedProperties: {},
-    workspaceLocalProperties: [...WORKSPACE_LOCAL_PROPERTIES, 'isPrivate'],
+    workspaceLocalProperties: [
+      ...WORKSPACE_LOCAL_PROPERTIES,
+      'isPrivate',
+      'humanReview',
+    ],
     knownGaps: {
-      triggers: 'written from the trigger rows of the agent',
       modelConfiguration:
         'no manifest slot; an agent with one is reported as unsupported',
       isSystem:

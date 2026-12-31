@@ -8,6 +8,7 @@ import {
   IsUUID,
 } from 'class-validator';
 import {
+  type AgentHumanReview,
   type AiChatAssistantAvatarColor,
   type AiChatAssistantAvatarShape,
   type AiChatAssistantAvatarFace,
@@ -102,4 +103,7 @@ export class AgentDTO {
 
   @Field(() => GraphQLJSON, { nullable: true })
   modelConfiguration?: ModelConfiguration;
+
+  @Field(() => GraphQLJSON, { nullable: true })
+  humanReview?: AgentHumanReview;
 }

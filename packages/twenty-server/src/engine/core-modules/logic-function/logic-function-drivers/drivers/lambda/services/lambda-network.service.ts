@@ -9,6 +9,7 @@ import {
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-driver.type';
 import { buildEgressProxyUrl } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-egress-proxy-url.util';
 import { importEgressProxyTokenKey } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/import-egress-proxy-token-key.util';
+import { type ProxiedOutboundHosts } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/proxied-outbound-hosts.type';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 
 @Injectable()
@@ -47,7 +48,7 @@ export class LambdaNetworkService {
   async getEgressProxyUrl(claims: {
     workspaceId: string;
     logicFunctionId: string;
-    allowedOutboundHosts: string[];
+    allowedOutboundHosts: ProxiedOutboundHosts;
     timeoutMs: number;
   }): Promise<string | undefined> {
     const egressProxyConfig = this.getEgressProxyConfig();

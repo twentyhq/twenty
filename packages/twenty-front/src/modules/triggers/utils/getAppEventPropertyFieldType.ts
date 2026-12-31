@@ -3,7 +3,7 @@ import { FieldMetadataType } from 'twenty-shared/types';
 
 export const getAppEventPropertyFieldType = ({
   type,
-}: Pick<InputJsonSchema, 'type'>): FieldMetadataType => {
+}: Pick<InputJsonSchema, 'type'>) => {
   switch (type) {
     case 'number':
     case 'integer':

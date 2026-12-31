@@ -269,6 +269,8 @@ export const createSettingsAiIntegrationStoryFixture = () => {
               customDomain: workspace.customDomain ?? null,
               displayName: workspace.displayName ?? null,
               logo: workspace.logo ?? null,
+              isOAuthClientInstallRestricted:
+                workspace.isOAuthClientInstallRestricted ?? null,
               defaultRole: null,
             },
           },

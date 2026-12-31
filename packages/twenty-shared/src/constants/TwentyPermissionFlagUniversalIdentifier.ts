@@ -29,7 +29,30 @@ export const TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER = {
   [ItemPermissionFlag.AGENT_UPDATE]: '47e9c802-7b63-4a94-aedc-d2ab7f9212ef',
   [ItemPermissionFlag.AGENT_DELETE]: '950b2421-acbe-4182-956d-d9d0daf083c9',
   [ItemPermissionFlag.AGENT_RUN]: '17f4de98-dbdc-4c94-9d3d-893ca2cc0163',
+  [ItemPermissionFlag.WEBHOOK_READ]: 'c5db5964-7e05-4e1b-aa86-6d4b466e8303',
+  [ItemPermissionFlag.WEBHOOK_CREATE]: '61eb812e-1f4d-40ae-a977-1999dc751159',
+  [ItemPermissionFlag.WEBHOOK_UPDATE]: 'd3db37ba-435b-4990-8418-d151eb038d2c',
+  [ItemPermissionFlag.WEBHOOK_DELETE]: '51c1c7bf-7723-46db-a67d-af07225fd0cb',
+  [ItemPermissionFlag.VIEW_READ]: 'cbb3265e-3551-4f80-8253-1bb787239363',
   [ItemPermissionFlag.VIEW_CREATE]: '615ec978-158a-4a72-8683-af9198c14ab5',
   [ItemPermissionFlag.VIEW_UPDATE]: '8b77ca29-c2b5-4cae-9847-8a797e0a779b',
   [ItemPermissionFlag.VIEW_DELETE]: '14ce880d-be63-4690-abc6-96cfefe5d89c',
+  [ItemPermissionFlag.PAGE_READ]: 'fc5aaeb0-9519-42e9-8c4b-681eaf0dd879',
+  [ItemPermissionFlag.PAGE_CREATE]: '5ec5ae40-f059-4f92-a4db-adffc0093a75',
+  [ItemPermissionFlag.PAGE_CREATE_PRIVATE]:
+    '6f307144-63a0-45e6-b46a-30bce32d64e0',
+  [ItemPermissionFlag.PAGE_UPDATE]: 'c0658777-6661-4a75-a5f9-fb624d8e3ec4',
+  [ItemPermissionFlag.PAGE_DELETE]: '4ecbf825-1fb0-44aa-b75a-4ce2370e8289',
+  [ItemPermissionFlag.RECORD_LAYOUT_UPDATE]:
+    '8a9bb9a5-4c62-42d0-bd7a-bf1401b86d5b',
+  [ItemPermissionFlag.NAVIGATION_UPDATE]:
+    '8f2e7182-eee3-4f06-bafa-db8be640008f',
+  [ItemPermissionFlag.FRONT_COMPONENT_CREATE]:
+    '8ea8057d-4a99-4b9d-adf0-4c688d342a99',
+  [ItemPermissionFlag.FRONT_COMPONENT_UPDATE]:
+    '30bf328a-ec09-47a7-8b21-1f2541f6cb46',
+  [ItemPermissionFlag.FRONT_COMPONENT_DELETE]:
+    'd813a9b8-4418-490f-8523-727588379437',
+  [ItemPermissionFlag.INBOX_CHANNEL_OPEN]:
+    '78be9e3a-37f8-4597-ae8f-fded2dca1a7a',
 } as const satisfies Record<TwentyPermissionFlag, string>;

@@ -195,6 +195,54 @@ Note the first argument: a column is namespaced by the application owning the **
   `defineViewField()` for that same field on a system view conflicts with it.
 </Warning>
 
+## Initial views and their columns
+
+<Note>
+  `getInitialViewUniversalIdentifier` and
+  `getInitialViewFieldUniversalIdentifier` are available from `twenty-sdk` 2.78
+  onward.
+</Note>
+
+An object created in the UI also gets an **initial view**, the editable "All" list its creator can customize. It is separate from the system view above, and its identifier derives from the application owning the **view**:
+
+```ts
+import {
+  getInitialViewUniversalIdentifier,
+  getInitialViewFieldUniversalIdentifier,
+} from 'twenty-sdk/define';
+
+const allRocketsViewId = getInitialViewUniversalIdentifier({
+  viewApplicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
+  objectUniversalIdentifier: ROCKET_OBJECT_UNIVERSAL_IDENTIFIER,
+});
+
+const allRocketsNameColumnId = getInitialViewFieldUniversalIdentifier({
+  applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
+  viewUniversalIdentifier: allRocketsViewId,
+  fieldMetadataUniversalIdentifier: ROCKET_NAME_FIELD_UNIVERSAL_IDENTIFIER,
+});
+```
+
+`getInitialViewFieldUniversalIdentifier` resolves a column of the initial view. For a system view, use `getSystemViewFieldUniversalIdentifier`.
+
+## Index fields
+
+`getIndexFieldUniversalIdentifier`, also available from `twenty-sdk` 2.78 onward, resolves the identifier of a field listed in one of your indexes:
+
+```ts
+import { getIndexFieldUniversalIdentifier } from 'twenty-sdk/define';
+
+const rocketNameIndexFieldId = getIndexFieldUniversalIdentifier({
+  applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
+  indexUniversalIdentifier: ROCKET_NAME_INDEX_UNIVERSAL_IDENTIFIER,
+  fieldUniversalIdentifier: ROCKET_NAME_FIELD_UNIVERSAL_IDENTIFIER,
+});
+```
+
+For a composite field, also pass the `subFieldName` the index uses.
+
+You mostly meet these calls, like the initial view ones, in source written by [`twenty app pull`](/developers/extend/apps/operations/sync-and-recovery#pulling-an-installed-app-back-to-source).
+
 ## Standard Twenty objects
 
 For a **standard** Twenty object (Person, Company, Opportunity, …), you don't need to derive anything: the identifiers are pre-computed constants you can import directly, for both fields and views.

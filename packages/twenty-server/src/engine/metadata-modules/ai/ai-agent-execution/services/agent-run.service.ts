@@ -13,6 +13,7 @@ import {
   type RunAgentResult,
   type RunAgentThread,
 } from 'twenty-shared/application';
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { type ActorMetadata } from 'twenty-shared/types';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { agentResponseFormatSchema } from 'twenty-shared/workflow';
@@ -51,6 +52,7 @@ import { buildAgentRunThreadId } from 'src/engine/metadata-modules/ai/ai-agent-e
 import { parseAgentInputOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/parse-agent-input-or-throw.util';
 import { resolveRunAgentMessagesOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/resolve-run-agent-messages-or-throw.util';
 import { AGENT_RUN_BASE_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/agent-run-base-system-prompt.constant';
+import { AgentAccessService } from 'src/engine/metadata-modules/ai/ai-agent/services/agent-access.service';
 import { AgentEntity } from 'src/engine/metadata-modules/ai/ai-agent/entities/agent.entity';
 import { resolveEffectiveAgent } from 'src/engine/metadata-modules/flat-agent/utils/resolve-effective-agent.util';
 import { InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
@@ -103,6 +105,7 @@ export class AgentRunService implements AgentRunCallerHandler, OnModuleInit {
   private readonly logger = new Logger(AgentRunService.name);
 
   constructor(
+    private readonly agentAccessService: AgentAccessService,
     private readonly agentActorContextService: AgentActorContextService,
     private readonly agentRunnerService: AgentRunnerService,
     private readonly inboxThreadService: InboxThreadService,
@@ -176,6 +179,13 @@ export class AgentRunService implements AgentRunCallerHandler, OnModuleInit {
           callingApplication: callerApplication,
           operation: 'trigger',
         }),
+    });
+
+    await this.agentAccessService.findPermittedAgentOrThrow({
+      agentId: agent.id,
+      workspaceId: workspace.id,
+      permissionFlag: ItemPermissionFlag.AGENT_RUN,
+      authContext,
     });
 
     if (!agent.isActive) {

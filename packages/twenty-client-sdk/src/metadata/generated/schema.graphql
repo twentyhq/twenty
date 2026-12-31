@@ -27,8 +27,10 @@ type Agent {
   avatarColor: String
   avatarFace: String
   avatarShape: String
+  callerPermissions: AgentCallerPermissions!
   createdAt: DateTime!
   description: String
+  humanReview: JSON
   icon: String
   id: UUID!
   isActive: Boolean!
@@ -44,6 +46,13 @@ type Agent {
   roleId: UUID
   universalIdentifier: UUID!
   updatedAt: DateTime!
+}
+
+type AgentCallerPermissions {
+  canDelete: Boolean!
+  canRun: Boolean!
+  canShare: Boolean!
+  canUpdate: Boolean!
 }
 
 type AgentChatChannel {
@@ -240,6 +249,12 @@ type AgentRun {
   threadId: UUID
   threadTitle: String
   toolNames: [String!]!
+
+  """Inbox channel whose members must answer before a waiting run continues"""
+  waitingForInboxChannelId: UUID
+
+  """Member who must answer before a waiting run continues"""
+  waitingForWorkspaceMemberId: UUID
 }
 
 type AgentRunInsights {
@@ -1329,6 +1344,7 @@ type BillingProduct {
 enum BillingProductKey {
   APPLICATION
   BASE_PRODUCT
+  FULL_SEAT
   RESOURCE_CREDIT
 }
 
@@ -1823,6 +1839,7 @@ input CreateAgentInput {
   avatarFace: String
   avatarShape: String
   description: String
+  humanReview: JSON
   icon: String
   isPrivate: Boolean
   label: String!
@@ -2534,6 +2551,7 @@ enum EngineComponentKey {
   ASSIGN_AI_CHAT
   CANCEL_DASHBOARD_LAYOUT
   CANCEL_MESSAGE_CAMPAIGN
+  CHANGE_RECORD_AVATAR
   COMPOSE_CAMPAIGN
   COMPOSE_EMAIL
   CREATE_NEW_RECORD
@@ -2594,6 +2612,7 @@ enum EngineComponentKey {
   SEE_DELETED_RECORDS
   SEE_RUNS_WORKFLOW
   SEE_RUNS_WORKFLOW_VERSION
+  SEE_SETTINGS_WORKFLOW
   SEE_VERSIONS_WORKFLOW
   SEE_VERSIONS_WORKFLOW_VERSION
   SEE_WORKFLOW_WORKFLOW_RUN
@@ -2601,6 +2620,7 @@ enum EngineComponentKey {
   SEND_MESSAGE_CAMPAIGN
   SEND_MESSAGE_CAMPAIGN_TEST
   SHARE_RECORD
+  SHARE_WORKFLOW
   SNOOZE_AI_CHAT
   STOP_WORKFLOW_RUN
   SUBSCRIBE_TO_AI_CHAT
@@ -2741,6 +2761,9 @@ enum EventLogTable {
 
 type EventMetadata {
   applicationId: UUID!
+
+  """Whether the caller may add a trigger that listens to it"""
+  canStartTrigger: Boolean!
   description: String
   icon: String
   id: UUID!
@@ -2779,14 +2802,13 @@ enum FeatureFlagKey {
   IS_AI_CHAT_INBOX_ENABLED
   IS_AI_DATA_POLICY_ENABLED
   IS_ALL_VIEWS_ENABLED
-  IS_APPLICATION_GRANT_EDIT_ENABLED
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS
   IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED
   IS_DASHBOARD_FILTERS_ENABLED
+  IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED
+  IS_EVENT_TYPES_ENABLED
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED
-  IS_FUNCTIONS_PAGE_ENABLED
-  IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED
   IS_INTERNAL_IMPORT_COLUMN_ENABLED
   IS_MCP_APPS_ENABLED
   IS_MCP_SERVERS_ENABLED
@@ -2888,6 +2910,7 @@ enum FieldMetadataType {
   EMAILS
   FILES
   FULL_NAME
+  ICON
   LINKS
   MORPH_RELATION
   MULTI_SELECT
@@ -3825,14 +3848,27 @@ enum MetadataEventAction {
   UPDATED
 }
 
+enum MetadataShareAccessLevel {
+  EDITOR
+  RUNNER
+  VIEWER
+}
+
 type MetadataShareDTO {
+  accessLevel: MetadataShareAccessLevel!
   id: ID!
   principalId: UUID!
   principalType: RecordSharePrincipalType!
 }
 
 type MetadataSharingDTO {
+  roles: [MetadataSharingRoleDTO!]!
   shares: [MetadataShareDTO!]!
+}
+
+type MetadataSharingRoleDTO {
+  id: UUID!
+  label: String!
 }
 
 type MetadataTranslation {
@@ -3909,6 +3945,7 @@ enum ModelFamily {
 }
 
 type Mutation {
+  acceptOAuthClientInstallRequest(id: UUID!): Boolean!
   activateSkill(id: UUID!): Skill!
   activateWorkspace(data: ActivateWorkspaceInput!): Workspace!
   addAgentChatMessageReaction(emoji: String!, messageId: UUID!): [AgentMessageReactionSummary!]!
@@ -3993,6 +4030,7 @@ type Mutation {
   createViewSort(input: CreateViewSortInput!): ViewSort!
   createWebhook(input: CreateWebhookInput!): Webhook!
   deactivateSkill(id: UUID!): Skill!
+  declineOAuthClientInstallRequest(id: UUID!): Boolean!
   deleteAgentChatChannel(channelId: UUID!, destinationChannelId: UUID): Boolean!
   deleteAppKeyValue(key: String!, scope: AppKeyValueScope = WORKSPACE): Boolean!
   deleteAppMessageChannel(id: UUID!): MessageChannel!
@@ -4097,6 +4135,7 @@ type Mutation {
   renewToken(appToken: String!): AuthTokens! @deprecated(reason: "Refresh tokens are no longer issued; this is removed once the last one expires.")
   reopenAgentChatThreadInChannel(threadId: UUID!): Boolean! @deprecated(reason: "Use updateAgentChatThreadChannelInboxState instead")
   reportAppConnectionAuthFailure(input: ReportAppConnectionAuthFailureInput!): Boolean!
+  requestOAuthClientInstall(clientId: String!): OAuthClientInstallRequestStatus!
   resendEmailVerificationToken(affiliatePartnerName: String, email: String!, origin: String!): ResendEmailVerificationToken!
   resendWorkspaceInvitation(appTokenId: String!): SendInvitations!
   resetAiChatAssistantProfile: AiChatAssistantProfile!
@@ -4133,7 +4172,7 @@ type Mutation {
   setBillingPartnerCode(partnerCode: String!): BillingPartnerCode!
   setEnterpriseKey(enterpriseKey: String!): EnterpriseLicenseInfoDTO!
   setInboxAttentionPreferences(input: SetInboxAttentionPreferencesInput!): UserWorkspace!
-  setMetadataShare(metadata: ShareableMetadataInput!, principal: RecordSharePrincipalInput!): MetadataSharingDTO!
+  setMetadataShare(accessLevel: MetadataShareAccessLevel!, metadata: ShareableMetadataInput!, principal: RecordSharePrincipalInput!): MetadataSharingDTO!
   setRecordPrivate(isPrivate: Boolean!, target: RecordTargetInput!): RecordSharingDTO!
   setRecordShare(accessLevel: RecordShareAccessLevel!, principal: RecordSharePrincipalInput!, target: RecordTargetInput!): RecordSharingDTO!
   setResourceCreditSubscriptionPrice(priceId: String!): BillingUpdate!
@@ -4299,6 +4338,20 @@ enum NavigationMenuItemType {
 
 type NotesConfiguration {
   configurationType: WidgetConfigurationType!
+}
+
+type OAuthClientInstallRequest {
+  applicationRegistration: PublicApplicationRegistration!
+  id: UUID!
+  redirectUris: [String!]!
+  userId: UUID!
+}
+
+enum OAuthClientInstallRequestStatus {
+  CAN_REQUEST
+  DECLINED
+  NOT_NEEDED
+  PENDING
 }
 
 type Object {
@@ -4714,9 +4767,13 @@ enum PermissionFlagType {
   DATA_MODEL
   DOWNLOAD_FILE
   EXPORT_CSV
+  FRONT_COMPONENT_CREATE
+  FRONT_COMPONENT_DELETE
+  FRONT_COMPONENT_UPDATE
   HTTP_REQUEST_TOOL
   IMPERSONATE
   IMPORT_CSV
+  INBOX_CHANNEL_OPEN
   LAYOUTS
   LOGIC_FUNCTION_CREATE
   LOGIC_FUNCTION_DELETE
@@ -4724,8 +4781,15 @@ enum PermissionFlagType {
   LOGIC_FUNCTION_RUN
   LOGIC_FUNCTION_UPDATE
   MARKETPLACE_APPS
+  NAVIGATION_UPDATE
+  PAGE_CREATE
+  PAGE_CREATE_PRIVATE
+  PAGE_DELETE
+  PAGE_READ
+  PAGE_UPDATE
   PROFILE_INFORMATION
   READ_PRIVATE_CHANNELS
+  RECORD_LAYOUT_UPDATE
   ROLES
   SECURITY
   SEND_EMAIL_TOOL
@@ -4734,7 +4798,12 @@ enum PermissionFlagType {
   VIEWS
   VIEW_CREATE
   VIEW_DELETE
+  VIEW_READ
   VIEW_UPDATE
+  WEBHOOK_CREATE
+  WEBHOOK_DELETE
+  WEBHOOK_READ
+  WEBHOOK_UPDATE
   WORKFLOWS
   WORKFLOW_CREATE
   WORKFLOW_CREATE_PRIVATE
@@ -5042,6 +5111,7 @@ type Query {
   myUserApplicationVariables: [WorkspaceMemberApplicationVariables!]!
   navigationMenuItem(id: UUID!): NavigationMenuItem
   navigationMenuItems: [NavigationMenuItem!]!
+  oAuthClientInstallRequestStatus(clientId: String!): OAuthClientInstallRequestStatus!
   object(
     """The id of the record to find."""
     id: UUID!
@@ -5055,6 +5125,7 @@ type Query {
     paging: CursorPaging! = {first: 10}
   ): ObjectConnection!
   onlineWorkspaceMemberIds: [UUID!]!
+  pendingOAuthClientInstallRequests: [OAuthClientInstallRequest!]!
   pieChartData(input: PieChartDataInput!): PieChartData!
   previewMessageCampaignAudience(input: PreviewMessageCampaignAudienceInput!): CampaignAudiencePreviewDTO!
   previewMessageCampaignSend(input: PreviewMessageCampaignSendInput!): PreviewMessageCampaignSendOutputDTO!
@@ -5072,6 +5143,11 @@ type Query {
   The triggers of one logic function, agent or workflow: pass exactly one id
   """
   triggers(agentId: UUID, logicFunctionId: UUID, workflowId: UUID): [Trigger!]!
+
+  """
+  The triggers an event starts, among those whose target the caller may read
+  """
+  triggersOfEvent(eventUniversalIdentifier: UUID!): [Trigger!]!
   twoFactorAuthenticationBackupCodeStatus: TwoFactorAuthenticationBackupCodeStatus!
   twoFactorAuthenticationRecoveryStatus(userId: UUID!): TwoFactorAuthenticationRecoveryStatus!
   unsubscribeTopics: [UnsubscribeTopic!]!
@@ -5703,6 +5779,8 @@ input ShareableMetadataInput {
 }
 
 enum ShareableMetadataName {
+  AGENT
+  VIEW
   WORKFLOW
 }
 
@@ -5872,6 +5950,7 @@ type Trigger {
   isActive: Boolean!
   logicFunctionId: UUID
   settings: TriggerSettings!
+  targetName: String
 
   """
   How the target runs: instructions and conversation for an agent, null otherwise
@@ -6057,6 +6136,7 @@ input UpdateAgentInput {
   avatarFace: String
   avatarShape: String
   description: String
+  humanReview: JSON
   icon: String
   id: UUID!
   isActive: Boolean
@@ -6674,6 +6754,7 @@ input UpdateWorkspaceInput {
   isInternalMessagesImportEnabled: Boolean
   isMicrosoftAuthBypassEnabled: Boolean
   isMicrosoftAuthEnabled: Boolean
+  isOAuthClientInstallRestricted: Boolean
   isPasswordAuthBypassEnabled: Boolean
   isPasswordAuthEnabled: Boolean
   isPublicInviteLinkEnabled: Boolean
@@ -7139,6 +7220,7 @@ type View {
   calendarEndFieldMetadataId: UUID
   calendarFieldMetadataId: UUID
   calendarLayout: ViewCalendarLayout
+  callerPermissions: ViewCallerPermissions!
   createdAt: DateTime!
   createdByUserWorkspaceId: UUID
   groupLoadLimit: Int
@@ -7178,6 +7260,12 @@ enum ViewCalendarLayout {
   DAY
   MONTH
   WEEK
+}
+
+type ViewCallerPermissions {
+  canDelete: Boolean!
+  canShare: Boolean!
+  canUpdate: Boolean!
 }
 
 type ViewConfiguration {
@@ -7557,6 +7645,7 @@ type Workspace {
   isInternalMessagesImportEnabled: Boolean! @deprecated(reason: "Use isInternalImportEnabled")
   isMicrosoftAuthBypassEnabled: Boolean!
   isMicrosoftAuthEnabled: Boolean!
+  isOAuthClientInstallRestricted: Boolean
   isPasswordAuthBypassEnabled: Boolean!
   isPasswordAuthEnabled: Boolean!
   isPublicInviteLinkEnabled: Boolean!

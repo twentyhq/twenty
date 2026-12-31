@@ -4,7 +4,9 @@ import { SETTINGS_DEVELOPERS_TABS } from '@/settings/developers/constants/Settin
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsTabBar } from '@/settings/components/layout/SettingsTabBar';
 import { useSettingsActiveTabId } from '@/settings/components/layout/useSettingsActiveTabId';
+import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
+import { isNonEmptyArray } from '@sniptt/guards';
 import { Navigate, useLocation } from 'react-router-dom';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
@@ -13,7 +15,10 @@ import { IconSparkle2 } from 'twenty-ui/icon';
 import coverDark from '~/pages/settings/applications/assets/cover-dark.png';
 import coverLight from '~/pages/settings/applications/assets/cover-light.png';
 import { SettingsApplicationsAvailableTab } from '~/pages/settings/applications/tabs/SettingsApplicationsAvailableTab';
+import { SettingsApplicationInstallRequestsSection } from '@/settings/applications/components/SettingsApplicationInstallRequestsSection';
 import { SettingsApplicationsInstalledAppsSection } from '@/settings/applications/components/SettingsApplicationsInstalledAppsSection';
+import { SettingsMcpServersSection } from '@/settings/mcp-servers/components/SettingsMcpServersSection';
+import { usePendingApplicationInstallRequests } from '@/settings/applications/hooks/usePendingApplicationInstallRequests';
 import { SETTINGS_APPLICATIONS_PAGE } from '@/settings/applications/constants/SettingsApplicationsPage';
 import { SETTINGS_APPLICATIONS_TABS } from '@/settings/applications/constants/SettingsApplicationsTabs';
 
@@ -33,6 +38,7 @@ const INSTALLED_TAB =
 export const SettingsApplications = () => {
   const { t } = useLingui();
   const location = useLocation();
+  const { installRequests } = usePendingApplicationInstallRequests();
 
   const tabs = [
     {
@@ -45,6 +51,12 @@ export const SettingsApplications = () => {
       id: SETTINGS_APPLICATIONS_TABS.TABS_IDS.INSTALLED,
       title: t(INSTALLED_TAB.label),
       Icon: INSTALLED_TAB.Icon,
+      pill: isNonEmptyArray(installRequests)
+        ? plural(installRequests.length, {
+            one: '# request',
+            other: '# requests',
+          })
+        : undefined,
     },
   ];
 
@@ -58,7 +70,13 @@ export const SettingsApplications = () => {
       case SETTINGS_APPLICATIONS_TABS.TABS_IDS.MARKETPLACE:
         return <SettingsApplicationsAvailableTab />;
       case SETTINGS_APPLICATIONS_TABS.TABS_IDS.INSTALLED:
-        return <SettingsApplicationsInstalledAppsSection />;
+        return (
+          <>
+            <SettingsApplicationInstallRequestsSection />
+            <SettingsApplicationsInstalledAppsSection />
+            <SettingsMcpServersSection />
+          </>
+        );
       default:
         return <SettingsApplicationsAvailableTab />;
     }

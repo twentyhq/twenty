@@ -4,7 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type IconComponent } from 'twenty-ui/icon';
 
 import { getAiPermissionsRecordAccessItemId } from '@/ai/permissions/utils/getAiPermissionsRecordAccessItemId';
-import { CommandMenuItemSectionGroup } from '@/command-menu-item/display/components/CommandMenuItemSectionGroup';
+import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { CommandMenuItemSwitch } from '@/command-menu/components/CommandMenuItemSwitch';
 import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataIcon';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
@@ -54,7 +54,7 @@ export const AiPermissionsRecordAccessSection = ({
   });
 
   return (
-    <CommandMenuItemSectionGroup
+    <SidePanelGroup
       heading={heading}
       Icon={Icon}
       context={
@@ -109,6 +109,6 @@ export const AiPermissionsRecordAccessSection = ({
           </SelectableListItem>
         );
       })}
-    </CommandMenuItemSectionGroup>
+    </SidePanelGroup>
   );
 };

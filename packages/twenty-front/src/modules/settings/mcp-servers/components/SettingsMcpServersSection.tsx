@@ -35,7 +35,7 @@ export const SettingsMcpServersSection = () => {
         <NavigationButton
           startIcon={<IconPlus />}
           size="sm"
-          to={getSettingsPath(SettingsPath.AiNewMcpServer)}
+          to={getSettingsPath(SettingsPath.NewMcpServer)}
           variant="outline"
         >{t`Add MCP server`}</NavigationButton>
       </TableFooter>

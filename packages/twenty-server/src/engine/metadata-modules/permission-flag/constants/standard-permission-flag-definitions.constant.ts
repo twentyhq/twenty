@@ -11,6 +11,7 @@ import {
   TOOL_PERMISSION_FLAGS,
   TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
 } from 'twenty-shared/constants';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type PermissionFlagEntity } from 'src/engine/metadata-modules/permission-flag/permission-flag.entity';
 import { i18nLabel } from 'src/engine/workspace-manager/twenty-standard-application/utils/i18n-label.util';
@@ -503,6 +504,21 @@ const ITEM_PERMISSION_FLAG_LABELS: Record<ItemPermissionFlagType, string> = {
   [ItemPermissionFlag.AGENT_RUN]: i18nLabel(
     msg({ message: 'Run agents', context: 'permissionFlag.label' }),
   ),
+  [ItemPermissionFlag.WEBHOOK_READ]: i18nLabel(
+    msg({ message: 'See webhooks', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.WEBHOOK_CREATE]: i18nLabel(
+    msg({ message: 'Create webhooks', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.WEBHOOK_UPDATE]: i18nLabel(
+    msg({ message: 'Edit webhooks', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.WEBHOOK_DELETE]: i18nLabel(
+    msg({ message: 'Delete webhooks', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.VIEW_READ]: i18nLabel(
+    msg({ message: 'See views', context: 'permissionFlag.label' }),
+  ),
   [ItemPermissionFlag.VIEW_CREATE]: i18nLabel(
     msg({ message: 'Create views', context: 'permissionFlag.label' }),
   ),
@@ -511,6 +527,51 @@ const ITEM_PERMISSION_FLAG_LABELS: Record<ItemPermissionFlagType, string> = {
   ),
   [ItemPermissionFlag.VIEW_DELETE]: i18nLabel(
     msg({ message: 'Delete views', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.PAGE_READ]: i18nLabel(
+    msg({ message: 'See pages', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.PAGE_CREATE]: i18nLabel(
+    msg({ message: 'Create pages', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.PAGE_CREATE_PRIVATE]: i18nLabel(
+    msg({ message: 'Create private pages', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.PAGE_UPDATE]: i18nLabel(
+    msg({ message: 'Edit pages', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.PAGE_DELETE]: i18nLabel(
+    msg({ message: 'Delete pages', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.RECORD_LAYOUT_UPDATE]: i18nLabel(
+    msg({
+      message: 'Customize record pages and forms',
+      context: 'permissionFlag.label',
+    }),
+  ),
+  [ItemPermissionFlag.NAVIGATION_UPDATE]: i18nLabel(
+    msg({
+      message: 'Customize the workspace navigation',
+      context: 'permissionFlag.label',
+    }),
+  ),
+  [ItemPermissionFlag.FRONT_COMPONENT_CREATE]: i18nLabel(
+    msg({
+      message: 'Create front components',
+      context: 'permissionFlag.label',
+    }),
+  ),
+  [ItemPermissionFlag.FRONT_COMPONENT_UPDATE]: i18nLabel(
+    msg({ message: 'Edit front components', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.FRONT_COMPONENT_DELETE]: i18nLabel(
+    msg({
+      message: 'Delete front components',
+      context: 'permissionFlag.label',
+    }),
+  ),
+  [ItemPermissionFlag.INBOX_CHANNEL_OPEN]: i18nLabel(
+    msg({ message: 'Open inbox channels', context: 'permissionFlag.label' }),
   ),
 };
 
@@ -529,17 +590,49 @@ const ITEM_PERMISSION_FLAGS: StandardPermissionFlag[] = Object.values(
   })),
 );
 
+const STANDALONE_ITEM_PERMISSION_FLAGS: StandardPermissionFlag[] = [
+  {
+    key: ItemPermissionFlag.VIEW_READ,
+    label: ITEM_PERMISSION_FLAG_LABELS[ItemPermissionFlag.VIEW_READ],
+    description: null,
+    icon: 'IconTable',
+    ...RELEVANT_FOR_EVERYONE,
+  },
+  {
+    key: ItemPermissionFlag.PAGE_READ,
+    label: ITEM_PERMISSION_FLAG_LABELS[ItemPermissionFlag.PAGE_READ],
+    description: null,
+    icon: 'IconLayoutDashboard',
+    ...RELEVANT_FOR_EVERYONE,
+  },
+  {
+    key: ItemPermissionFlag.INBOX_CHANNEL_OPEN,
+    label: ITEM_PERMISSION_FLAG_LABELS[ItemPermissionFlag.INBOX_CHANNEL_OPEN],
+    description: null,
+    icon: 'IconHash',
+    ...RELEVANT_FOR_EVERYONE,
+  },
+];
+
 export const STANDARD_PERMISSION_FLAG_DEFINITIONS: StandardPermissionFlagDefinition[] =
-  [...BROAD_PERMISSION_FLAGS, ...ITEM_PERMISSION_FLAGS].map(
-    (standardPermissionFlag, position) => ({
+  [
+    ...BROAD_PERMISSION_FLAGS,
+    ...ITEM_PERMISSION_FLAGS,
+    ...STANDALONE_ITEM_PERMISSION_FLAGS,
+  ].map((standardPermissionFlag, position) => {
+    const grantingPermissionFlagType = getGrantingPermissionFlagType(
+      standardPermissionFlag.key,
+    );
+
+    return {
       ...standardPermissionFlag,
       universalIdentifier:
         TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[standardPermissionFlag.key],
-      permissionType: TOOL_PERMISSION_FLAGS.includes(
-        getGrantingPermissionFlagType(standardPermissionFlag.key),
-      )
-        ? 'tool'
-        : 'settings',
+      permissionType:
+        isDefined(grantingPermissionFlagType) &&
+        TOOL_PERMISSION_FLAGS.includes(grantingPermissionFlagType)
+          ? 'tool'
+          : 'settings',
       position,
-    }),
-  );
+    };
+  });

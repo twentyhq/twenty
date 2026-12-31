@@ -24,6 +24,7 @@ const discardWorkflowDraftSchema = z.strictObject({
   accessPolicy: {
     authPrincipals: WORKFLOW_TOOL_AUTH_PRINCIPALS,
     requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_UPDATE],
+    acceptsPermissionOnOneItem: true,
   },
   icon: 'IconSettingsAutomation',
   isDestructive: true,

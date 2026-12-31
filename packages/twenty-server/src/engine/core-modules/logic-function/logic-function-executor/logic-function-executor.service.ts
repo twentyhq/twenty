@@ -17,6 +17,7 @@ import {
   type LogicFunctionExecutionContext,
   type LogicFunctionRetryContext,
 } from 'twenty-shared/logic-function';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 import { v4 } from 'uuid';
@@ -39,12 +40,13 @@ import { FlatApplication } from 'src/engine/core-modules/application/types/flat-
 import { ApplicationTokenService } from 'src/engine/core-modules/auth/token/services/application-token.service';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
-import { LOGIC_FUNCTION_EXECUTED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/logic-function/logic-function-executed';
 import { EventLogLiveService } from 'src/engine/core-modules/event-logs/live/event-log-live.service';
 import { parseApplicationLogLines } from 'src/engine/core-modules/event-logs/producers/application-log/parse-application-log-lines';
 import { FileStorageDriverFactory } from 'src/engine/core-modules/file-storage/file-storage-driver.factory';
+import { ANY_PUBLIC_HOST } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/any-public-host.constant';
 import { LogicFunctionDriverFactory } from 'src/engine/core-modules/logic-function/logic-function-drivers/logic-function-driver.factory';
 import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
+import { type ProxiedOutboundHosts } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/proxied-outbound-hosts.type';
 import { LogicFunctionExecutionThrottleService } from 'src/engine/core-modules/logic-function/logic-function-execution-throttle/logic-function-execution-throttle.service';
 import { ALLOWED_OUTBOUND_HOSTS_ENV_VARIABLE_NAME } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/allowed-outbound-hosts-env-variable-name.constant';
 import { ENGINE_INJECTED_SECRET_ENV_VARIABLE_NAMES } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/engine-injected-secret-env-variable-names.constant';
@@ -332,7 +334,7 @@ export class LogicFunctionExecutorService {
     | (LogicFunctionEnsureExecutorUpToDateParams & {
         env: Record<string, string>;
         secretValues: string[];
-        proxiedOutboundHosts: string[] | undefined;
+        proxiedOutboundHosts: ProxiedOutboundHosts | undefined;
       })
     | null
   > {
@@ -344,7 +346,7 @@ export class LogicFunctionExecutorService {
       } = await this.getFlatEntitiesOrThrow({ workspaceId, logicFunctionId });
 
       // The bundle's module scope may read process.env, and real executions reuse the warmed module.
-      const { envVariables, secretValues, allowedOutboundHosts } =
+      const { envVariables, secretValues, proxiedOutboundHosts } =
         await this.getExecutionEnvVariables({
           workspaceId,
           flatApplication,
@@ -356,7 +358,7 @@ export class LogicFunctionExecutorService {
         flatApplication,
         env: envVariables,
         secretValues,
-        proxiedOutboundHosts: allowedOutboundHosts ?? undefined,
+        proxiedOutboundHosts,
       };
     } catch (error) {
       this.logger.warn(
@@ -479,7 +481,7 @@ export class LogicFunctionExecutorService {
     retry = { retryCount: 0, maxRetries: 0 },
     withheldServerVariableNames,
   }: ExecutionArgs): Promise<LogicFunctionExecuteResult> {
-    const { envVariables, secretValues, allowedOutboundHosts } =
+    const { envVariables, secretValues, proxiedOutboundHosts } =
       await this.getExecutionEnvVariables({
         workspaceId,
         flatApplication,
@@ -533,7 +535,7 @@ export class LogicFunctionExecutorService {
         context,
         env: envVariables,
         timeoutMs: flatLogicFunction.timeoutSeconds * 1_000,
-        proxiedOutboundHosts: allowedOutboundHosts ?? undefined,
+        proxiedOutboundHosts,
       });
     } catch (error) {
       const redactionSecretValues = await getRedactionSecretValues();
@@ -890,8 +892,28 @@ export class LogicFunctionExecutorService {
       secretValues: Object.entries(envVariables)
         .filter(([key]) => secretKeys.has(key))
         .map(([, value]) => value),
-      allowedOutboundHosts,
+      // Behind the flag, apps that declare nothing go through the proxy too.
+      proxiedOutboundHosts:
+        allowedOutboundHosts ??
+        ((await this.isEgressProxyForAllLogicFunctionsEnabled(workspaceId))
+          ? ANY_PUBLIC_HOST
+          : undefined),
     };
+  }
+
+  private async isEgressProxyForAllLogicFunctionsEnabled(
+    workspaceId: string,
+  ): Promise<boolean> {
+    const { featureFlagsMap } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['featureFlagsMap'],
+    );
+
+    return (
+      featureFlagsMap[
+        FeatureFlagKey.IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED
+      ] === true
+    );
   }
 
   private async buildFunctionsBaseUrl({
@@ -1027,7 +1049,7 @@ export class LogicFunctionExecutorService {
       .createContext({
         workspaceId,
       })
-      .insertWorkspaceEvent(LOGIC_FUNCTION_EXECUTED_EVENT, {
+      .emitWorkspaceEvent('logicFunctionExecuted', {
         duration: result.duration,
         status: result.status,
         ...(result.error && {

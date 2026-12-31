@@ -1,11 +1,9 @@
 import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
 
 import { type RecordSharingInvitationRecipient } from '@/object-record/record-sharing/types/RecordSharingInvitationRecipient';
+import { type Sharing } from '@/object-record/record-sharing/types/Sharing';
 import { type PartialWorkspaceMember } from '@/settings/roles/types/RoleWithPartialMembers';
-import {
-  RecordSharePrincipalType,
-  type RecordSharingFieldsFragment,
-} from '~/generated-metadata/graphql';
+import { RecordSharePrincipalType } from '~/generated-metadata/graphql';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 export const getRecordSharingInvitationRecipients = ({
@@ -15,8 +13,8 @@ export const getRecordSharingInvitationRecipients = ({
   roleLabel,
 }: {
   workspaceMembers: PartialWorkspaceMember[];
-  shares: RecordSharingFieldsFragment['shares'];
-  roles: RecordSharingFieldsFragment['roles'];
+  shares: Sharing<string>['shares'];
+  roles: Sharing<string>['roles'];
   roleLabel: string;
 }): RecordSharingInvitationRecipient[] => {
   const hasExistingShare = ({

@@ -8,6 +8,7 @@ import {
   type FieldRelationMetadata,
 } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { isFieldAvatar } from '@/object-record/record-field/ui/types/guards/isFieldAvatar';
+import { isFieldIcon } from '@/object-record/record-field/ui/types/guards/isFieldIcon';
 import { isFieldAvatarValue } from '@/object-record/record-field/ui/types/guards/isFieldAvatarValue';
 import { isFieldAddress } from '@/object-record/record-field/ui/types/guards/isFieldAddress';
 import { isFieldAddressValue } from '@/object-record/record-field/ui/types/guards/isFieldAddressValue';
@@ -165,7 +166,8 @@ export const usePersistField = ({
         isFieldFiles(fieldDefinition) && isFieldFilesValue(valueToPersist);
 
       const fieldIsAvatar =
-        isFieldAvatar(fieldDefinition) && isFieldAvatarValue(valueToPersist);
+        (isFieldAvatar(fieldDefinition) || isFieldIcon(fieldDefinition)) &&
+        isFieldAvatarValue(valueToPersist);
 
       const fieldIsUIReadOnly = !(
         fieldDefinition.metadata.isUIEditable ?? true

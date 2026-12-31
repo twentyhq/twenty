@@ -1,6 +1,7 @@
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
@@ -189,11 +190,13 @@ describe('LogicFunctionExecutorService.warmUp', () => {
   const createWarmUpExecutorService = async ({
     isApplicationStopped = false,
     allowedOutboundHosts = null,
+    isEgressProxyForAllLogicFunctionsEnabled = false,
     driverEnsureExecutorUpToDate = jest.fn().mockResolvedValue(undefined),
     driverWarmUp = jest.fn().mockResolvedValue(undefined),
   }: {
     isApplicationStopped?: boolean;
     allowedOutboundHosts?: string[] | null;
+    isEgressProxyForAllLogicFunctionsEnabled?: boolean;
     driverEnsureExecutorUpToDate?: jest.Mock;
     driverWarmUp?: jest.Mock;
   } = {}) => {
@@ -231,6 +234,10 @@ describe('LogicFunctionExecutorService.warmUp', () => {
           provide: WorkspaceCacheService,
           useValue: {
             getOrRecompute: jest.fn().mockResolvedValue({
+              featureFlagsMap: {
+                [FeatureFlagKey.IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED]:
+                  isEgressProxyForAllLogicFunctionsEnabled,
+              },
               flatLogicFunctionMaps: {
                 byUniversalIdentifier: {
                   'logic-function-universal-identifier': flatLogicFunction,
@@ -371,6 +378,49 @@ describe('LogicFunctionExecutorService.warmUp', () => {
     });
 
     expect(driverWarmUp.mock.calls[0][0].proxiedOutboundHosts).toBeUndefined();
+  });
+
+  it('warms up a function whose app declares no outbound hosts through the egress proxy to any public host, once its workspace has the flag', async () => {
+    const {
+      logicFunctionExecutorService,
+      driverEnsureExecutorUpToDate,
+      driverWarmUp,
+    } = await createWarmUpExecutorService({
+      isEgressProxyForAllLogicFunctionsEnabled: true,
+    });
+
+    await logicFunctionExecutorService.warmUp({
+      workspaceId: 'workspace-id',
+      logicFunctionId: 'logic-function-id',
+    });
+
+    expect(driverEnsureExecutorUpToDate).toHaveBeenCalledWith(
+      expect.objectContaining({ isEgressProxyEnabled: true }),
+    );
+
+    const [{ proxiedOutboundHosts, env }] = driverWarmUp.mock.calls[0];
+
+    expect(proxiedOutboundHosts).toBe('any-public-host');
+    expect(env).not.toHaveProperty('TWENTY_ALLOWED_OUTBOUND_HOSTS');
+  });
+
+  it('keeps a declared list of outbound hosts as is when the workspace has the flag', async () => {
+    const { logicFunctionExecutorService, driverWarmUp } =
+      await createWarmUpExecutorService({
+        allowedOutboundHosts: ['api.example.com'],
+        isEgressProxyForAllLogicFunctionsEnabled: true,
+      });
+
+    await logicFunctionExecutorService.warmUp({
+      workspaceId: 'workspace-id',
+      logicFunctionId: 'logic-function-id',
+    });
+
+    expect(driverWarmUp).toHaveBeenCalledWith(
+      expect.objectContaining({
+        proxiedOutboundHosts: expect.arrayContaining(['api.example.com']),
+      }),
+    );
   });
 
   it.each([[['api.example.com']], [[]]])(

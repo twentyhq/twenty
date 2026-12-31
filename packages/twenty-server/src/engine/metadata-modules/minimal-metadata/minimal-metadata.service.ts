@@ -4,6 +4,7 @@ import {
   ALL_METADATA_NAME,
   type AllMetadataName,
 } from 'twenty-shared/metadata';
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { hasObjectMetadataLabelPlaceholder } from 'twenty-shared/i18n';
 import { type APP_LOCALES, SOURCE_LOCALE } from 'twenty-shared/translations';
 import { isDefined, uncapitalize } from 'twenty-shared/utils';
@@ -25,6 +26,7 @@ import { belongsToTwentyStandardApp } from 'src/engine/metadata-modules/utils/be
 import { buildViewNameObjectLabels } from 'src/engine/metadata-modules/view/utils/build-view-name-object-labels.util';
 import { fromFlatViewToViewDto } from 'src/engine/metadata-modules/view/utils/from-flat-view-to-view-dto.util';
 import { resolveViewName } from 'src/engine/metadata-modules/view/utils/resolve-view-name.util';
+import { addSharedViewsToHash } from 'src/engine/metadata-modules/minimal-metadata/utils/add-shared-views-to-hash.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type WorkspaceCacheKeyName } from 'src/engine/workspace-cache/types/workspace-cache-key.type';
 import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
@@ -62,6 +64,8 @@ export class MinimalMetadataService {
     const [
       { flatObjectMetadataMaps, flatApplicationMaps },
       visibleFlatViewById,
+      sharedViewUniversalIdentifiers,
+      updatableSharedViewUniversalIdentifiers,
       cacheHashes,
     ] = await Promise.all([
       this.workspaceCacheService.getOrRecompute(workspaceId, [
@@ -69,6 +73,14 @@ export class MinimalMetadataService {
         'flatObjectMetadataMaps',
       ]),
       this.metadataVisibilityService.findVisibleFlatViewById(workspaceId),
+      this.metadataVisibilityService.findUniversalIdentifiersSharedWithCaller({
+        workspaceId,
+        permissionFlag: ItemPermissionFlag.VIEW_READ,
+      }),
+      this.metadataVisibilityService.findUniversalIdentifiersSharedWithCaller({
+        workspaceId,
+        permissionFlag: ItemPermissionFlag.VIEW_UPDATE,
+      }),
       this.workspaceCacheService.getCacheHashes(
         workspaceId,
         ALL_FLAT_ENTITY_MAPS_PROPERTIES as WorkspaceCacheKeyName[],
@@ -89,7 +101,17 @@ export class MinimalMetadataService {
           return undefined;
         }
 
-        return { collectionName: metadataName, hash };
+        return {
+          collectionName: metadataName,
+          hash:
+            metadataName === 'view'
+              ? addSharedViewsToHash({
+                  hash,
+                  sharedViewUniversalIdentifiers,
+                  updatableSharedViewUniversalIdentifiers,
+                })
+              : hash,
+        };
       })
       .filter(isDefined);
 

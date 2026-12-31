@@ -129,7 +129,7 @@ xdescribe('Microsoft dev tests : get message list service', () => {
           },
         ],
       }),
-    ).rejects.toThrowError(
+    ).rejects.toThrow(
       /Resource not found for the segment|Badly formed content/g,
     );
   });

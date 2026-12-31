@@ -30,6 +30,7 @@ export const UPDATE_WORKSPACE = gql`
       isMicrosoftAuthEnabled
       isPasswordAuthEnabled
       isTwoFactorAuthenticationEnforced
+      isOAuthClientInstallRestricted
       isInternalImportEnabled
       defaultRole {
         ...RoleFragment

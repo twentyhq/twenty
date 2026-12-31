@@ -20,6 +20,8 @@ with `--add`:
   the vendor's own domain before committing.
 - `categories` is ours: the sync keeps it, and an added entry starts in `Other`.
   Set the sections it belongs to, two at most, before committing.
+- A vendor in neither is written by hand in the JSON file. The script keeps
+  such an entry as committed.
 - An entry whose content changed gets its patch version bumped, which is what
   upgrades the app in workspaces that installed it.
 

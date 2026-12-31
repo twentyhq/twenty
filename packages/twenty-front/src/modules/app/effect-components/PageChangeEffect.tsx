@@ -19,9 +19,8 @@ import { useResetFocusStackToFocusItem } from '@/ui/utilities/focus/hooks/useRes
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
-import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
+import { useFocusedPaneLocation } from '@/pane-page/hooks/useFocusedPaneLocation';
 import { focusedPanePageIdSelector } from '@/pane-page/states/selectors/focusedPanePageIdSelector';
-import { getPaneLocation } from '@/pane-page/utils/getPaneLocation';
 import { useStore } from 'jotai';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -44,14 +43,10 @@ export const PageChangeEffect = () => {
   const location = useLocation();
   const workspaceRouteObjects = useWorkspaceRouteObjects();
 
-  const focusedPanePosition = useAtomStateValue(focusedPanePositionState);
   const focusedPanePageId = useAtomStateValue(focusedPanePageIdSelector);
   const [previousFocusedPanePageId, setPreviousFocusedPanePageId] =
     useState(focusedPanePageId);
-  const focusedPanePathname = getPaneLocation({
-    location,
-    panePosition: focusedPanePosition,
-  }).pathname;
+  const { pathname: focusedPanePathname } = useFocusedPaneLocation();
 
   const sidePanelPathFromUrl = new URLSearchParams(location.search).get(
     SIDE_PANEL_PATH_SEARCH_PARAM,
@@ -214,7 +209,8 @@ export const PageChangeEffect = () => {
         isMatchingPathname(
           focusedPanePathname,
           AppPath.LogicFunctionIndexPage,
-        ): {
+        ) ||
+        isMatchingPathname(focusedPanePathname, AppPath.WebhookIndexPage): {
         resetFocusStackToRecordIndex({
           shouldKeepItemsAbovePage: hasOnlyFocusedPaneChanged,
         });

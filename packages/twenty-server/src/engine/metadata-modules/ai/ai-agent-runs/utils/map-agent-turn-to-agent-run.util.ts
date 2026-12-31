@@ -3,6 +3,10 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { toDisplayCredits } from 'src/engine/core-modules/usage/utils/to-display-credits.util';
 import { type AgentRunDTO } from 'src/engine/metadata-modules/ai/ai-agent-runs/dtos/agent-run.dto';
+import {
+  type AgentRunAwaitedThread,
+  getAgentRunAwaitedReviewer,
+} from 'src/engine/metadata-modules/ai/ai-agent-runs/utils/get-agent-run-awaited-reviewer.util';
 import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
 import { type AgentTurnWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-turn.workspace-entity';
 
@@ -36,7 +40,7 @@ type AgentRunSourceTurn = Pick<
   | 'outputCredits'
   | 'createdBy'
 > & {
-  thread?: { title: string | null } | null;
+  thread?: ({ title: string | null } & AgentRunAwaitedThread) | null;
   messages?: AgentRunMessage[] | null;
 };
 
@@ -91,6 +95,7 @@ export const mapAgentTurnToAgentRun = (
     threadId: turn.threadId,
     threadTitle: turn.thread?.title ?? null,
     status: turn.status,
+    ...getAgentRunAwaitedReviewer(turn),
     errorMessage: turn.error?.message ?? null,
     createdAt: new Date(turn.createdAt),
     startedAt: toDate(turn.startedAt),

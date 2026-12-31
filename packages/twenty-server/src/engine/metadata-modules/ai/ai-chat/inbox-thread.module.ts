@@ -16,7 +16,7 @@ import { EndInboxThreadSnoozeJob } from 'src/engine/metadata-modules/ai/ai-chat/
 import { MoveDeletedInboxChannelThreadsJob } from 'src/engine/metadata-modules/ai/ai-chat/jobs/move-deleted-inbox-channel-threads.job';
 import { InboxChannelMetadataSyncListener } from 'src/engine/metadata-modules/ai/ai-chat/listeners/inbox-channel-metadata-sync.listener';
 import { InboxAssistantPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-assistant-policy.service';
-import { InboxChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-access.service';
+import { InboxChannelAccessModule } from 'src/engine/metadata-modules/ai/ai-chat/inbox-channel-access.module';
 import { InboxChannelService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel.service';
 import { InboxChannelThreadsService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-threads.service';
 import { InboxDirectMessageIdentityService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-direct-message-identity.service';
@@ -41,6 +41,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
 // without its streaming, tool and workflow dependencies
 @Module({
   imports: [
+    InboxChannelAccessModule,
     InboxChannelModule,
     InboxThreadAccessModule,
     InboxThreadLifecycleModule,
@@ -63,7 +64,6 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     InboxParticipantWriterService,
 
     InboxAssistantPolicyService,
-    InboxChannelAccessService,
     InboxChannelMetadataSyncListener,
     InboxThreadAccessService,
     InboxChannelService,
@@ -85,7 +85,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     provideWorkspaceScopedRepository(RoleEntity),
   ],
   exports: [
-    InboxChannelAccessService,
+    InboxChannelAccessModule,
     InboxAssistantParticipationService,
     InboxDeliveryService,
     InboxAssistantPolicyService,

@@ -3879,6 +3879,7 @@
                     "root": "it/developers/extend/apps/logic/overview",
                     "pages": [
                       "it/developers/extend/apps/logic/logic-functions",
+                      "it/developers/extend/apps/logic/triggers",
                       "it/developers/extend/apps/logic/key-value-store",
                       "it/developers/extend/apps/logic/background-jobs",
                       "it/developers/extend/apps/logic/skills-and-agents",

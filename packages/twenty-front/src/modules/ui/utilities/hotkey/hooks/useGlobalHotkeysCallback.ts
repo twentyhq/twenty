@@ -1,9 +1,10 @@
-import { useCallback } from 'react';
+import { useCallback, useContext } from 'react';
 
 import { PageFocusId } from '@/types/PageFocusId';
 import { DEBUG_FOCUS_STACK } from '@/ui/utilities/focus/constants/DebugFocusStack';
 import { currentGlobalHotkeysConfigSelector } from '@/ui/utilities/focus/states/currentGlobalHotkeysConfigSelector';
 import { focusStackState } from '@/ui/utilities/focus/states/focusStackState';
+import { IsHotkeyBoundaryActiveContext } from '@/ui/utilities/hotkey/contexts/IsHotkeyBoundaryActiveContext';
 import { isKeyboardEventComposing } from '@/ui/utilities/hotkey/utils/isKeyboardEventComposing';
 import { useStore } from 'jotai';
 import { Key } from 'ts-key-enum';
@@ -17,6 +18,7 @@ export const useGlobalHotkeysCallback = (
   dependencies?: OptionsOrDependencyArray,
 ) => {
   const store = useStore();
+  const isHotkeyBoundaryActive = useContext(IsHotkeyBoundaryActiveContext);
 
   const dependencyArray = Array.isArray(dependencies) ? dependencies : [];
 
@@ -36,6 +38,10 @@ export const useGlobalHotkeysCallback = (
       preventDefault?: boolean;
       enableOnSettingsPage?: boolean;
     }) => {
+      if (!isHotkeyBoundaryActive()) {
+        return;
+      }
+
       const currentGlobalHotkeysConfig = store.get(
         currentGlobalHotkeysConfigSelector.atom,
       );
@@ -101,6 +107,6 @@ export const useGlobalHotkeysCallback = (
       return callback(keyboardEvent, hotkeysEvent);
     },
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [...dependencyArray, store],
+    [...dependencyArray, store, isHotkeyBoundaryActive],
   );
 };

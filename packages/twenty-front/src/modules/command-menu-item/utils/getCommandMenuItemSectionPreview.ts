@@ -2,9 +2,9 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { type Nullable } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { COMMAND_MENU_SECTION_PREVIEW_ITEM_COUNT } from '@/command-menu-item/constants/CommandMenuSectionPreviewItemCount';
 import { type CommandMenuItemSection } from '@/command-menu-item/types/CommandMenuItemSection';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { getSidePanelGroupPreview } from '@/side-panel/utils/getSidePanelGroupPreview';
 
 type PreviewedCommandMenuItem = {
   label: string;
@@ -87,20 +87,14 @@ export const getCommandMenuItemSectionPreview = ({
   sectionHeading: string;
   commandMenuItems: PreviewedCommandMenuItem[];
   objectMetadataItems: PreviewObjectMetadataItem[];
-}): string => {
-  const previewLabels = commandMenuItems
-    .slice(0, COMMAND_MENU_SECTION_PREVIEW_ITEM_COUNT)
-    .map((commandMenuItem) =>
+}): string =>
+  getSidePanelGroupPreview(
+    commandMenuItems.map((commandMenuItem) =>
       getPreviewLabel({
         section,
         sectionHeading,
         commandMenuItem,
         objectMetadataItems,
       }),
-    );
-
-  const hasMoreItems =
-    commandMenuItems.length > COMMAND_MENU_SECTION_PREVIEW_ITEM_COUNT;
-
-  return `${previewLabels.join(', ')}${hasMoreItems ? '…' : ''}`;
-};
+    ),
+  );

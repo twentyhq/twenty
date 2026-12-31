@@ -16,6 +16,7 @@ import { isWorkspaceSetupChatActiveState } from '@/ai-chat/states/isWorkspaceSet
 import { type ViewWithRelations } from '@/views/types/ViewWithRelations';
 import {
   FindManySkillsForSuggestionDocument,
+  GetToolIndexDocument,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
@@ -83,6 +84,28 @@ const skillsApolloMock = {
           icon: 'IconSettingsAutomation',
           isActive: true,
           isSystem: false,
+        },
+      ],
+    },
+  },
+  maxUsageCount: Number.POSITIVE_INFINITY,
+};
+
+const toolIndexApolloMock = {
+  request: { query: GetToolIndexDocument },
+  result: {
+    data: {
+      getToolIndex: [
+        {
+          __typename: 'ToolIndexEntry',
+          name: 'send_email',
+          label: 'Send Email',
+          description: 'Sends an email',
+          category: 'ACTION',
+          objectName: null,
+          operation: null,
+          icon: 'IconMail',
+          frontComponentId: null,
         },
       ],
     },
@@ -199,7 +222,7 @@ const renderWithReferences = (
   } = {},
 ) => {
   const Wrapper = getJestMetadataAndApolloMocksWrapper({
-    apolloMocks: [skillsApolloMock],
+    apolloMocks: [skillsApolloMock, toolIndexApolloMock],
     onInitializeJotaiStore: (store) => {
       setTestViewsInMetadataStore(store, views);
       store.set(currentUserWorkspaceState.atom, {
@@ -235,6 +258,16 @@ describe('ChatReferenceChip', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     openRoutedPageInSidePanelMock.mockReturnValue('side-panel-page-id');
+  });
+
+  it('should show a tool as a chip that does not link anywhere', () => {
+    renderWithReferences(
+      <TextWithChatReferences text="Use [[tool:send_email:Send Email]] now" />,
+    );
+
+    expect(screen.getByText('Send Email')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.queryByText(/tool:send_email/)).not.toBeInTheDocument();
   });
 
   it.each(referenceCases)(

@@ -1,50 +1,15 @@
 import { type MessageDescriptor } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
-import { isDefined } from 'twenty-shared/utils';
 
-import { type CoreLogicFunctionTableRow } from '@/object-core/logic-functions/types/CoreLogicFunctionTableRow';
-import { TriggerType } from '~/generated-metadata/graphql';
+import { CORE_LOGIC_FUNCTION_TRIGGER_OPTIONS } from '@/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions';
+import { type CoreLogicFunctionTriggerFields } from '@/object-core/logic-functions/types/CoreLogicFunctionTriggerFields';
+import { getCoreLogicFunctionTriggers } from '@/object-core/logic-functions/utils/getCoreLogicFunctionTriggers';
 
-type CoreLogicFunctionTriggers = Pick<
-  CoreLogicFunctionTableRow,
-  | 'triggerTypes'
-  | 'serverRouteTriggerSettings'
-  | 'toolTriggerSettings'
-  | 'workflowActionTriggerSettings'
->;
+export const getCoreLogicFunctionTriggerLabels = (
+  logicFunction: CoreLogicFunctionTriggerFields,
+): MessageDescriptor[] => {
+  const triggers = getCoreLogicFunctionTriggers(logicFunction);
 
-export const getCoreLogicFunctionTriggerLabels = ({
-  triggerTypes,
-  serverRouteTriggerSettings,
-  toolTriggerSettings,
-  workflowActionTriggerSettings,
-}: CoreLogicFunctionTriggers): MessageDescriptor[] =>
-  [
-    {
-      isTriggeredBy: triggerTypes.includes(TriggerType.ROUTE),
-      label: msg`HTTP`,
-    },
-    {
-      isTriggeredBy: isDefined(serverRouteTriggerSettings),
-      label: msg`Server route`,
-    },
-    {
-      isTriggeredBy: triggerTypes.includes(TriggerType.CRON),
-      label: msg`Cron`,
-    },
-    {
-      isTriggeredBy: triggerTypes.includes(TriggerType.DATABASE_EVENT),
-      label: msg`Database event`,
-    },
-    {
-      isTriggeredBy: triggerTypes.includes(TriggerType.APP_EVENT),
-      label: msg`App event`,
-    },
-    { isTriggeredBy: isDefined(toolTriggerSettings), label: msg`AI tool` },
-    {
-      isTriggeredBy: isDefined(workflowActionTriggerSettings),
-      label: msg`Workflow action`,
-    },
-  ]
-    .filter(({ isTriggeredBy }) => isTriggeredBy)
-    .map(({ label }) => label);
+  return CORE_LOGIC_FUNCTION_TRIGGER_OPTIONS.filter(({ value }) =>
+    triggers.includes(value),
+  ).map(({ label }) => label);
+};

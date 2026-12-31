@@ -139,6 +139,13 @@ export const STANDARD_NAVIGATION_MENU_ITEMS = {
     folderUniversalIdentifier: '20202020-b007-4b07-8b07-c0aba11c0007',
     position: 2,
   },
+  automationsFolderAllWebhooks: {
+    universalIdentifier: '20202020-b01d-4b1d-8b1d-c0aba11c001d',
+    type: NavigationMenuItemType.NATIVE_PAGE,
+    nativePageKey: 'webhooks',
+    folderUniversalIdentifier: '20202020-b007-4b07-8b07-c0aba11c0007',
+    position: 3,
+  },
   chatsTab: {
     universalIdentifier: '20202020-b016-4b16-8b16-c0aba11c0016',
     type: NavigationMenuItemType.TAB,

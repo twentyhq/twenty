@@ -35,7 +35,7 @@ export const SettingsRolePermissionsTwentySection = ({
     <Section.Root>
       <Section.Header
         title={t`Twenty`}
-        description={t`Workflows, agents, functions, views, settings pages and actions`}
+        description={t`Workflows, agents, functions, webhooks, views, settings pages and actions`}
       />
       <Table>
         <TableRow

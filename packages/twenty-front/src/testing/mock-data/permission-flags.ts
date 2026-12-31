@@ -124,9 +124,13 @@ export const mockedPermissionFlags: GetPermissionFlagsQuery['getPermissionFlags'
         label: itemPermissionFlag,
         description: '',
         icon: 'IconLock',
-        permissionType: ['WORKFLOWS', 'AI_SETTINGS'].includes(
-          getGrantingPermissionFlagType(itemPermissionFlag),
-        )
+        permissionType: [
+          null,
+          'WORKFLOWS',
+          'AI_SETTINGS',
+          'LAYOUTS',
+          'APPLICATIONS',
+        ].includes(getGrantingPermissionFlagType(itemPermissionFlag))
           ? 'settings'
           : 'tool',
         position: 20 + index,

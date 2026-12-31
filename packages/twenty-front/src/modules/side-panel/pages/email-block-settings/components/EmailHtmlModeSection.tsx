@@ -4,7 +4,7 @@ import { ListItemButton } from 'twenty-ui/components/navigation';
 import { IconCode, IconTrash } from 'twenty-ui/icon';
 
 import { activeEmailEditorState } from '@/activities/emails/states/activeEmailEditorState';
-import { CommandMenuItemSectionGroup } from '@/command-menu-item/display/components/CommandMenuItemSectionGroup';
+import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { ListItemIconContainer } from '@/ui/navigation/list-item/components/ListItemIconContainer';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
@@ -24,7 +24,7 @@ export const EmailHtmlModeSection = () => {
   const Icon = isHtmlMode ? IconTrash : IconCode;
 
   return (
-    <CommandMenuItemSectionGroup heading={t`HTML`}>
+    <SidePanelGroup heading={t`HTML`}>
       <ListItemButton
         color={isHtmlMode ? 'danger' : undefined}
         startIcon={
@@ -36,6 +36,6 @@ export const EmailHtmlModeSection = () => {
       >
         {isHtmlMode ? t`Discard HTML and start over` : t`Switch to HTML`}
       </ListItemButton>
-    </CommandMenuItemSectionGroup>
+    </SidePanelGroup>
   );
 };

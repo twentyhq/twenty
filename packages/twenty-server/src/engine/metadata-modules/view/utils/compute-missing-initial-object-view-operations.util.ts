@@ -1,5 +1,5 @@
 import { OBJECT_UNIVERSAL_IDENTIFIERS_WITHOUT_INITIAL_VIEW } from 'src/engine/metadata-modules/view/constants/initial-object-view-defaults.constant';
-import { getInitialObjectViewUniversalIdentifier } from 'src/engine/metadata-modules/view/utils/get-initial-object-view-universal-identifier.util';
+import { getInitialViewUniversalIdentifier } from 'twenty-shared/application';
 import { ViewKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -87,12 +87,11 @@ export const computeMissingInitialObjectViewOperations = ({
       continue;
     }
 
-    const initialViewUniversalIdentifier =
-      getInitialObjectViewUniversalIdentifier({
-        viewApplicationUniversalIdentifier:
-          initialViewApplicationUniversalIdentifier,
-        objectUniversalIdentifier: flatObjectMetadata.universalIdentifier,
-      });
+    const initialViewUniversalIdentifier = getInitialViewUniversalIdentifier({
+      viewApplicationUniversalIdentifier:
+        initialViewApplicationUniversalIdentifier,
+      objectUniversalIdentifier: flatObjectMetadata.universalIdentifier,
+    });
 
     const existingInitialFlatView =
       flatViewMaps.byUniversalIdentifier[initialViewUniversalIdentifier];

@@ -1,0 +1,257 @@
+---
+title: Trigger
+description: Esegui una funzione logica o un agente in base a una pianificazione, a un evento o tramite HTTP.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Panoramica {#overview}
+
+Un trigger avvia una [logic function](/it/developers/extend/apps/logic/logic-functions) o un [agente](/it/developers/extend/apps/logic/skills-and-agents) della tua app. Dichiaralo in `triggers` della function o dell'agente che avvia:
+
+```ts src/logic-functions/nightly-sweep.ts
+import { defineLogicFunction } from 'twenty-sdk/define';
+
+export default defineLogicFunction({
+  universalIdentifier: 'b7c2e4d1-0f5a-4c3e-9d8b-6a1f2e3c4d5b',
+  name: 'nightly-sweep',
+  handler: async () => {
+    // ...
+  },
+  triggers: [
+    {
+      universalIdentifier: '5b0c8f3e-2a7d-4e1b-9c64-1f8a3d5e7b92',
+      type: 'CRON',
+      settings: { pattern: '0 3 * * *' },
+    },
+  ],
+});
+```
+
+Una function o un agente può avere fino a 20 trigger, inclusi più trigger dello stesso tipo. Ciascuno ha queste proprietà:
+
+| Proprietà                      | Descrizione                                                                                             |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `universalIdentifier`          | Un UUID che non cambia mai.                                                                             |
+| `type`                         | `CRON`, `EVENT` o `ROUTE`.                                                                              |
+| `impostazioni`                 | Dipende da `type`, come descritto di seguito.                                                           |
+| `isActive`                     | Facoltativo, `true` per impostazione predefinita. Vedi [Mettere in pausa un trigger](#pause-a-trigger). |
+| `instructions`, `conversation` | Facoltativo, solo per un agente. Vedi [Trigger dell'agente](#agent-triggers).                           |
+
+<Note>
+  `triggers` su una logic function richiede twenty-sdk 2.78 o successivo e un server con versione 2.78 o successiva. Dichiara `"engines": { "twenty": ">=2.78.0" }` nel `package.json` della tua app: un server meno recente non crea questi trigger.
+</Note>
+
+## Cosa accetta ciascuna destinazione {#what-each-target-accepts}
+
+| `type`                             | Funzione logica                          | Agente                        |
+| ---------------------------------- | ---------------------------------------- | ----------------------------- |
+| `CRON`                             | Sì                                       | Sì                            |
+| `EVENT` sui record                 | Sì, su un oggetto o su tutti gli oggetti | Sì, su un oggetto e un'azione |
+| `EVENT` sugli eventi della tua app | Sì                                       | Sì                            |
+| `ROUTE`                            | Sì                                       | No                            |
+
+Altri tre modi per chiamare una logic function non sono trigger di questo tipo. Restano su `defineLogicFunction()`: [route del server](/it/developers/extend/apps/logic/logic-functions#server-route-trigger) e [strumenti di IA e azioni del workflow](/it/developers/extend/apps/logic/logic-functions#exposing-a-function-as-an-ai-tool-or-workflow-action). Un workflow dichiara il proprio trigger in [`defineWorkflow()`](/it/developers/extend/apps/logic/workflows).
+
+## Esegui su un programma {#run-on-a-schedule}
+
+Un trigger `CRON` viene eseguito quando il suo modello corrisponde, nel fuso orario del server.
+
+| Impostazione | Descrizione                                                                |
+| ------------ | -------------------------------------------------------------------------- |
+| `pattern`    | Un'espressione cron, come `0 9 * 1` per ogni lunedì alle 09:00.            |
+| `spreadMs`   | Facoltativo. Sposta le corse di ogni workspace, come descritto di seguito. |
+
+### Diffondi un cron tra i workspace {#spread-a-cron-across-workspaces}
+
+Un modello corrisponde allo stesso minuto in ogni spazio di lavoro che ha installato l'app. Aggiungi `spreadMs` per spostare le corse di ogni workspace con il proprio offset:
+
+```ts src/logic-functions/nightly-sweep.ts
+export default defineLogicFunction({
+  ...,
+  triggers: [
+    {
+      universalIdentifier: '5b0c8f3e-2a7d-4e1b-9c64-1f8a3d5e7b92',
+      type: 'CRON',
+      settings: { pattern: '0 3 * * *', spreadMs: 60 * 60 * 1000 },
+    },
+  ],
+});
+```
+
+Ogni workspace ottiene un offset in `[0, spreadMs)`, arrotondato al minuto e derivato dallo spazio di lavoro e dal trigger `universalIdentifier`, quindi rimane lo stesso da una corsa all'altra. Il modello viene valutato molto più tardi nello spazio di lavoro: con l'esempio sopra, un workspace con offset di 37 minuti funziona a 03:37 ogni giorno.
+
+* `spreadMs` è un numero intero compreso tra `120000` (2 minuti) e `86400000` (24 ore).
+* Lo spostamento si sposta quando il cron funziona, non quanto spesso. Un cron che corre ogni minuto funziona ancora ogni minuto, e un cron orario con un `spreadMs` 24 ore funziona ancora una volta all'ora in ogni spazio di lavoro.
+* Non c'è spazio minimo tra gli spazi di lavoro e non c'è limite su quanti processi nello stesso minuto: gli spostamenti sono distribuiti, non coordinati.
+* Cambiando `spreadMs` o il `universalIdentifier` del trigger cambia l'offset, quindi l'esecuzione intorno al cambiamento può essere saltata o accadere due volte.
+* Senza `spreadMs`, il cron corre al minuto il suo modello corrisponde.
+
+## Esegui quando un record cambia {#run-when-a-record-changes}
+
+Un trigger `EVENT` con `on: 'recordEvent'` viene eseguito quando un record viene creato, aggiornato o eliminato. Questo viene eseguito quando un'opportunità si sposta nella fase del cliente:
+
+```ts src/logic-functions/start-onboarding.ts
+import {
+  defineLogicFunction,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
+
+const OPPORTUNITY = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity;
+
+export default defineLogicFunction({
+  ...,
+  triggers: [
+    {
+      universalIdentifier: '9e2d4c7a-6b1f-4a83-8d50-7c3e1b9f2a64',
+      type: 'EVENT',
+      settings: {
+        on: 'recordEvent',
+        objectUniversalIdentifier: OPPORTUNITY.universalIdentifier,
+        action: 'updated',
+        watchedFieldUniversalIdentifiers: [
+          OPPORTUNITY.fields.stage.universalIdentifier,
+        ],
+        condition: "stage == 'CUSTOMER' and previous.stage != 'CUSTOMER'",
+      },
+    },
+  ],
+});
+```
+
+| Impostazione                       | Descrizione                                                                                                                                                                   |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `on`                               | `'recordEvent'`.                                                                                                                                                              |
+| `objectUniversalIdentifier`        | L'oggetto da ascoltare. Lascialo fuori per ascoltare ogni oggetto. Un agente ne ha bisogno.                                                                                   |
+| `azione`                           | `created`, `updated`, `deleted`, `destroyed`, `restored`, `upserted`, or `*` per tutti loro. Un agente non può usare `*`.                                                     |
+| `watchedFieldUniversalIdentifiers` | Opzionale, per `updated` e `upserted`. Cambia solo uno di questi campi dell'oggetto avvia un'esecuzione. Le relazioni con molti record non possono essere elencate.           |
+| `condizione`                       | Opzionale [espressione della regola](/it/user-guide/data-model/capabilities/validation-rules#write-a-condition) il record deve soddisfare. Richiede `objectUniversalIdentifier`. |
+| `batchMode`                        | Facoltativo. Quando `true`, una esecuzione riceve diversi record. Un lotto contiene fino a 200 record per una funzione logica e 20 per un agente.                             |
+
+La sincronizzazione fallisce quando un oggetto o un campo è sconosciuto, o quando la condizione legge un campo che l'oggetto non ha. Una condizione legge il record nel modo in cui l'API restituisce, come una regola di convalida:
+
+* `company.id` è la società collegata, e `company.employees > 100` legge uno dei suoi campi. I campi correlati vengono letti quando l'evento viene spedito, con i permessi dell'applicazione. Un record correlato che l'applicazione non può leggere i conti come vuoti.
+* `previous.` legge il record come prima di un aggiornamento: i suoi campi e l'id di un record a cui ha puntato. `previous.company.id != company.id` si incontra quando l'azienda è cambiata. Nessun altro campo di un record correlato può essere letto come era.
+* `event` legge l'evento stesso, come `event.userId` o `event.properties.updatedFields`.
+
+Vedi [cosa riceve la funzione](/it/developers/extend/apps/logic/logic-functions#database-event-trigger-payload) e [come gestire un lotto](/it/developers/extend/apps/logic/logic-functions#batching-database-events). Un agente non è stato avviato dai suoi cambiamenti.
+
+## Esegui su un evento della tua app {#run-on-an-event-of-your-app}
+
+Un trigger `EVENT` con `on: 'appEvent'` viene eseguito ogni volta che la tua app emette uno dei suoi [events](/it/developers/extend/apps/logic/events):
+
+```ts src/logic-functions/on-message-added.ts
+import { defineLogicFunction } from 'twenty-sdk/define';
+
+import { MESSAGE_ADDED_EVENT_UNIVERSAL_IDENTIFIER } from 'src/events/message-added.event';
+
+export default defineLogicFunction({
+  ...,
+  triggers: [
+    {
+      universalIdentifier: '2f7b9d1c-4e85-4c3a-b6d2-8a0e5f1c7b39',
+      type: 'EVENT',
+      settings: {
+        on: 'appEvent',
+        eventUniversalIdentifier: MESSAGE_ADDED_EVENT_UNIVERSAL_IDENTIFIER,
+      },
+    },
+  ],
+});
+```
+
+| Impostazione               | Descrizione                                                                                                                         |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `on`                       | `'appEvent'`.                                                                                                                       |
+| `eventUniversalIdentifier` | Un evento la tua app dichiara. La sincronizzazione non riesce in caso di un evento di un'altra app o di uno degli eventi di Twenty. |
+| `condizione`               | Espressione opzionale sull'occorrenza, letta come `event`, come `event.properties.text != ''`.                                      |
+
+## Esegui su una richiesta HTTP {#run-on-an-http-request}
+
+Un trigger `ROUTE` espone una funzione logica su un percorso:
+
+```ts src/logic-functions/create-post-card.ts
+import { defineLogicFunction, HTTPMethod } from 'twenty-sdk/define';
+
+export default defineLogicFunction({
+  ...,
+  triggers: [
+    {
+      universalIdentifier: 'c6a18e5f-3d94-4b72-a0e7-5d2f9b8c1e43',
+      type: 'ROUTE',
+      settings: {
+        path: '/post-card/create',
+        httpMethods: [HTTPMethod.POST],
+        isAuthRequired: true,
+      },
+    },
+  ],
+});
+```
+
+| Impostazione              | Descrizione                                                                                                                         |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `percorso`                | Inizia con `/`. Un segmento come `:id` è un parametro.                                                                              |
+| `httpMethods`             | Uno o più di `GET`, `POST`, `PUT`, `PATCH` e `DELETE`.                                                                              |
+| `isAuthRequired`          | `true` quando il chiamante deve presentare un token valido, `false` per un percorso pubblico. Lo dichiara sempre.                   |
+| `forwardedRequestHeaders` | Facoltativo. La [richiesta intestazioni](/it/developers/extend/apps/logic/logic-functions#forwardedrequestheaders) riceve la funzione. |
+
+Due percorsi della tua app non possono condividere un metodo e un percorso. I nomi dei parametri non contano: `/orders/:id` e `/orders/:orderId` sono lo stesso percorso.
+
+Nel codice app, prefisso il percorso con `/s/` quando si utilizza `RestApiClient`. Vedi [cosa riceve la funzione](/it/developers/extend/apps/logic/logic-functions#route-trigger-payload), e [come chiamare un percorso da un componente anteriore](/it/developers/extend/apps/layout/front-components#calling-a-logic-function).
+
+## Attivazione agente {#agent-triggers}
+
+Un trigger può dire all'agente cosa fare, e scegliere la conversazione che esegue scrivendo a:
+
+```ts src/agents/deal-watcher.ts
+import {
+  defineAgent,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
+
+const OPPORTUNITY = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity;
+
+export default defineAgent({
+  ...,
+  triggers: [
+    {
+      universalIdentifier: 'c1f0a7b2-5d3e-4f6a-8b9c-0d1e2f3a4b5c',
+      type: 'EVENT',
+      settings: {
+        on: 'recordEvent',
+        objectUniversalIdentifier: OPPORTUNITY.universalIdentifier,
+        action: 'updated',
+        condition: "stage == 'CUSTOMER' and previous.stage != 'CUSTOMER'",
+      },
+      instructions: 'Draft the onboarding plan for this new customer.',
+    },
+  ],
+});
+```
+
+* `instructions` (opzionale, fino a 10.000 caratteri) vengono aggiunti al prompt dell'agente per l'esecuzione di questo trigger avvia.
+* `conversation` (opzionale) imposta a quale conversazione scrive un'esecuzione. Con `{ scope: 'RUN' }`, il default, ogni sparo inizia una nuova conversazione. Con `{ scope: 'TRIGGER' }`, ogni esecuzione del trigger continua la stessa conversazione, quindi l'agente vede cosa ha fatto in sparo precedente. Un fuoco che trova che la conversazione in pausa in un'attesa inizia una conversazione propria.
+
+Ogni esecuzione viene visualizzata nelle esecuzioni dell'agente, con il record o l'evento app che lo ha avviato. I trigger di un agente condividono il suo limite di esecuzione: una volta raggiunto, l'agente salta il fuoco.
+
+## Pausa un trigger {#pause-a-trigger}
+
+Uno spazio di lavoro che ha installato l'app vede i suoi trigger sulla pagina della funzione o dell'agente. Può fermarli e riprenderli. Non può modificarli o eliminarli.
+
+`isActive` è letto solo quando il trigger è installato per la prima volta. Impostalo su `false` per spedire un trigger che lo spazio di lavoro si accende da solo. Successivamente le sincronizzazioni e gli aggiornamenti mantengono quello che lo spazio di lavoro ha scelto.
+
+## Impostazioni obsolete su una funzione logica {#deprecated-settings-on-a-logic-function}
+
+Prima di `triggers`, una funzione logica ha preso una impostazione per tipo di trigger. Queste impostazioni sono deprecate. Continuano a funzionare, e la costruzione avverte quando una funzione ne usa:
+
+| Impostazione obsoleta          | In `triggers`                                                                                       |
+| ------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `cronTriggerSettings`          | `type: 'CRON'`, stesse impostazioni                                                                 |
+| `eventTriggerSettings`         | `type: 'EVENT'`, stesse impostazioni                                                                |
+| `databaseEventTriggerSettings` | `type: 'EVENT'`, con `on: 'recordEvent'` e identificatori al posto di `eventName` e `updatedFields` |
+| `httpRouteTriggerSettings`     | `type: 'ROUTE'`, con un elenco `httpMethods` al posto di `httpMethod`                               |
+
+Quando sposti un'impostazione su `triggers`, rimuovi quella deprecata nello stesso cambiamento. Altrimenti la funzione viene eseguita due volte. Il trigger ottiene un nuovo identificatore, così Venti sostituisce il vecchio: uno spazio di lavoro che lo aveva messo in pausa deve metterlo in pausa di nuovo, e un `spreadMs` cambiamenti di compensazione.
+
+<PageBanner illustration="card-page-logic-functions" />

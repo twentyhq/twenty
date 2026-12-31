@@ -11,6 +11,7 @@ export enum TriggerExceptionCode {
   TRIGGER_MISSING_TARGET = 'TRIGGER_MISSING_TARGET',
   TRIGGER_TARGET_NOT_FOUND = 'TRIGGER_TARGET_NOT_FOUND',
   TRIGGER_TARGET_NOT_ALLOWED = 'TRIGGER_TARGET_NOT_ALLOWED',
+  ROUTE_AUTHENTICATION_CHANGE_NOT_ALLOWED = 'ROUTE_AUTHENTICATION_CHANGE_NOT_ALLOWED',
 }
 
 const getTriggerExceptionUserFriendlyMessage = (code: TriggerExceptionCode) => {
@@ -27,6 +28,8 @@ const getTriggerExceptionUserFriendlyMessage = (code: TriggerExceptionCode) => {
       return msg`The logic function, agent or workflow of the trigger was not found.`;
     case TriggerExceptionCode.TRIGGER_TARGET_NOT_ALLOWED:
       return msg`Only the application that owns the target can change its triggers.`;
+    case TriggerExceptionCode.ROUTE_AUTHENTICATION_CHANGE_NOT_ALLOWED:
+      return msg`Only a person or an API key can change whether a route requires authentication.`;
     default:
       assertUnreachable(code);
   }

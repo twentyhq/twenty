@@ -50,6 +50,24 @@ describe('buildPhaseUpdateParamsOrThrow', () => {
     ]);
   });
 
+  it('rewrites the seat item of a product on the FULL_SEAT key', () => {
+    const phase = buildPhaseUpdateParamsOrThrow({
+      currentPhase: buildPhase([
+        { price: BASE_PRICE_ID, quantity: 3 },
+        { price: CREDIT_PRICE_ID, quantity: 1 },
+      ]),
+      productKeyByPriceId: new Map([
+        ...productKeyByPriceId,
+        [BASE_PRICE_ID, BillingProductKey.FULL_SEAT],
+      ]),
+      toUpdatePrices,
+      startDate: NEW_START,
+      endDate: undefined,
+    });
+
+    expect(phase.items?.[0]).toEqual({ price: 'price_base_year', quantity: 7 });
+  });
+
   it('replaces the application items of the phase with the target ones', () => {
     const phase = buildPhaseUpdateParamsOrThrow({
       currentPhase: buildPhase([
@@ -142,7 +160,7 @@ describe('buildPhaseUpdateParamsOrThrow', () => {
     ).toThrow('Subscription schedule phase has no resource credit item');
   });
 
-  it('throws when the phase carries no base product item', () => {
+  it('throws when the phase carries no full seat item', () => {
     expect(() =>
       buildPhaseUpdateParamsOrThrow({
         currentPhase: buildPhase([{ price: CREDIT_PRICE_ID, quantity: 1 }]),
@@ -151,7 +169,7 @@ describe('buildPhaseUpdateParamsOrThrow', () => {
         startDate: NEW_START,
         endDate: undefined,
       }),
-    ).toThrow('Subscription schedule phase has no base product item');
+    ).toThrow('Subscription schedule phase has no full seat item');
   });
 
   it('throws when the base product price is missing from the catalog', () => {
@@ -166,7 +184,7 @@ describe('buildPhaseUpdateParamsOrThrow', () => {
         startDate: NEW_START,
         endDate: undefined,
       }),
-    ).toThrow('Subscription schedule phase has no base product item');
+    ).toThrow('Subscription schedule phase has no full seat item');
   });
 
   it('sets the end date only when one is given', () => {

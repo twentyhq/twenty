@@ -249,7 +249,9 @@ export class DropCodeStepLogicFunctionsCommand extends ProvisionedWorkspaceComma
       ]);
 
     // other applications own the functions they declare, only the custom application's are code step functions
-    return Object.values(flatLogicFunctionMaps.byUniversalIdentifier)
+    const unreferencedCodeStepFlatLogicFunctions = Object.values(
+      flatLogicFunctionMaps.byUniversalIdentifier,
+    )
       .filter(isDefined)
       .filter(
         ({ id, deletedAt, applicationId }) =>
@@ -258,7 +260,38 @@ export class DropCodeStepLogicFunctionsCommand extends ProvisionedWorkspaceComma
           !referencedLogicFunctionIds.has(id) &&
           applicationId === workspaceCustomApplicationId,
       )
-      .filter(hasNoTriggerOutsideWorkflows);
+      .filter(hasNoServerRouteOrToolTrigger);
+
+    const triggeredLogicFunctionIds = await this.findTriggeredLogicFunctionIds({
+      dataSource,
+      logicFunctionIds: unreferencedCodeStepFlatLogicFunctions.map(
+        ({ id }) => id,
+      ),
+    });
+
+    return unreferencedCodeStepFlatLogicFunctions.filter(
+      ({ id }) => !triggeredLogicFunctionIds.has(id),
+    );
+  }
+
+  // The entity stopped selecting these columns in 2.78
+  private async findTriggeredLogicFunctionIds({
+    dataSource,
+    logicFunctionIds,
+  }: {
+    dataSource: DataSource;
+    logicFunctionIds: string[];
+  }): Promise<Set<string>> {
+    const rows: { id: string }[] = await dataSource.query(
+      `SELECT id FROM core."logicFunction"
+       WHERE id = ANY($1)
+         AND ("cronTriggerSettings" IS NOT NULL
+           OR "databaseEventTriggerSettings" IS NOT NULL
+           OR "httpRouteTriggerSettings" IS NOT NULL)`,
+      [logicFunctionIds],
+    );
+
+    return new Set(rows.map(({ id }) => id));
   }
 
   private async findResumableRunReferences({
@@ -460,9 +493,6 @@ export class DropCodeStepLogicFunctionsCommand extends ProvisionedWorkspaceComma
 }
 
 // the CODE step builder gave every function the seed workflow action settings, and LOGIC_FUNCTION steps count as references
-const hasNoTriggerOutsideWorkflows = (flatLogicFunction: FlatLogicFunction) =>
-  !isDefined(flatLogicFunction.cronTriggerSettings) &&
-  !isDefined(flatLogicFunction.databaseEventTriggerSettings) &&
-  !isDefined(flatLogicFunction.httpRouteTriggerSettings) &&
+const hasNoServerRouteOrToolTrigger = (flatLogicFunction: FlatLogicFunction) =>
   !isDefined(flatLogicFunction.serverRouteTriggerSettings) &&
   !isDefined(flatLogicFunction.toolTriggerSettings);

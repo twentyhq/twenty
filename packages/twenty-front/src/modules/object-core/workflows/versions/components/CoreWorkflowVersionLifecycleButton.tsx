@@ -55,6 +55,7 @@ export const CoreWorkflowVersionLifecycleButton = ({
         });
       } else {
         await activateWorkflowVersion({
+          coreWorkflowId: workflowId,
           workflowVersionId: coreWorkflowVersionId,
         });
       }

@@ -1,11 +1,10 @@
 import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
 import { type OnDestinationPageInitialization } from '@/app/types/OnDestinationPageInitialization';
-import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
-import { contextStoreCurrentPageTypeComponentState } from '@/context-store/states/contextStoreCurrentPageTypeComponentState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { type RecordShowPageDestination } from '@/object-record/record-index/types/RecordShowPageDestination';
 import { getRecordShowPagePath } from '@/object-record/record-index/utils/getRecordShowPagePath';
+import { keepActiveTabWhenReplacingSecondPaneRecord } from '@/object-record/record-index/utils/keepActiveTabWhenReplacingSecondPaneRecord';
 import { resolveOpenRecordIn } from '@/object-record/record-index/utils/resolveOpenRecordIn';
 import { shouldOpenRecordInSecondPane } from '@/object-record/record-index/utils/shouldOpenRecordInSecondPane';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
@@ -18,6 +17,7 @@ import { useIsMobile } from 'twenty-ui/utilities';
 
 type OpenRecordShowPageOptions = {
   objectNameSingular: string;
+  shouldOpenBesideCurrentPage?: boolean;
   onDestinationPageInitialization?: OnDestinationPageInitialization;
 } & RecordShowPageDestination;
 
@@ -25,11 +25,11 @@ export const useOpenRecordShowPage = () => {
   const store = useStore();
   const appNavigator = useContext(AppNavigatorContext);
   const pane = useContext(PaneContext);
-  const contextStoreInstanceId = useContextStoreInstanceId();
   const isMobile = useIsMobile();
 
   const openRecordShowPage = useCallback(
     ({
+      shouldOpenBesideCurrentPage,
       onDestinationPageInitialization,
       ...destination
     }: OpenRecordShowPageOptions) => {
@@ -47,7 +47,16 @@ export const useOpenRecordShowPage = () => {
         objectOpenRecordIn: objectMetadataItem?.openRecordIn,
         openRecordInPreference: store.get(openRecordInPreferenceState.atom),
         isMobile,
+        shouldOpenBesideCurrentPage,
       });
+
+      if (isDefined(pane) && store.get(isSplitViewOpenSelector.atom)) {
+        keepActiveTabWhenReplacingSecondPaneRecord({
+          secondPaneLocation: pane.getLocation('second'),
+          destinationPath: recordShowPagePath,
+          store,
+        });
+      }
 
       if (
         isDefined(pane) &&
@@ -56,12 +65,9 @@ export const useOpenRecordShowPage = () => {
           isLayoutCustomizationModeEnabled: store.get(
             isLayoutCustomizationModeEnabledState.atom,
           ),
-          isInSplitView: store.get(isSplitViewOpenSelector.atom),
-          pageType: store.get(
-            contextStoreCurrentPageTypeComponentState.atomFamily({
-              instanceId: contextStoreInstanceId,
-            }),
-          ),
+          sourcePanePosition: pane.panePosition,
+          sourcePaneLocation: pane.getLocation(),
+          destinationPath: recordShowPagePath,
         })
       ) {
         pane.openInSecondPane({ to: recordShowPagePath, options });
@@ -72,7 +78,7 @@ export const useOpenRecordShowPage = () => {
       assertIsDefinedOrThrow(appNavigator);
       appNavigator.push(recordShowPagePath, undefined, options);
     },
-    [appNavigator, contextStoreInstanceId, isMobile, pane, store],
+    [appNavigator, isMobile, pane, store],
   );
 
   return { openRecordShowPage };
