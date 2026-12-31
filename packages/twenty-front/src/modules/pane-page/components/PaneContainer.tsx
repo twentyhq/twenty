@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { useStore } from 'jotai';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useCallback, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -13,6 +13,7 @@ import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { SIDE_PANEL_WIDTH_VAR } from '@/side-panel/states/sidePanelWidthState';
 import { PAGE_CARD_FRAME_VARIABLES } from '@/ui/layout/page/constants/PageCardFrameVariables';
+import { IsHotkeyBoundaryActiveContext } from '@/ui/utilities/hotkey/contexts/IsHotkeyBoundaryActiveContext';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 import '@/pane-page/components/pane-transitions.css';
@@ -101,6 +102,11 @@ export const PaneContainer = ({
 
   const focusPane = () => setFocusedPanePosition({ store, panePosition });
 
+  const isPaneFocused = useCallback(
+    () => store.get(focusedPanePositionState.atom) === panePosition,
+    [store, panePosition],
+  );
+
   return (
     <StyledPane
       ref={setPaneElement}
@@ -115,7 +121,9 @@ export const PaneContainer = ({
       onFocusCapture={focusPane}
     >
       <PaneWidthEffect paneElement={paneElement} panePosition={panePosition} />
-      {children}
+      <IsHotkeyBoundaryActiveContext.Provider value={isPaneFocused}>
+        {children}
+      </IsHotkeyBoundaryActiveContext.Provider>
     </StyledPane>
   );
 };
