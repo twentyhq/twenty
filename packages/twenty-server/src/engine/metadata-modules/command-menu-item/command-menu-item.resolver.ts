@@ -16,6 +16,9 @@ import { type I18nContext } from 'src/engine/core-modules/i18n/types/i18n-contex
 import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { type IDataloaders } from 'src/engine/dataloaders/dataloader.interface';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { AllowSuspendedWorkspace } from 'src/engine/decorators/auth/allow-suspended-workspace.decorator';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
@@ -74,6 +77,7 @@ export class CommandMenuItemResolver {
     private readonly commandMenuItemService: CommandMenuItemService,
     private readonly frontComponentService: FrontComponentService,
     private readonly coreWorkflowAccessService: CoreWorkflowAccessService,
+    private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
   @ResolveField(() => String)
@@ -150,10 +154,12 @@ export class CommandMenuItemResolver {
   @AllowSuspendedWorkspace()
   async commandMenuItems(
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<CommandMenuItemDTO[]> {
-    return await this.withoutNonRunnableWorkflowItems({
+    return await this.withoutNonRunnableItems({
       commandMenuItems: await this.commandMenuItemService.findAll(workspace.id),
       workspaceId: workspace.id,
+      authContext,
     });
   }
 
@@ -162,6 +168,7 @@ export class CommandMenuItemResolver {
   async commandMenuItem(
     @Args('id', { type: () => UUIDScalarType }) id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<CommandMenuItemDTO | null> {
     const commandMenuItem = await this.commandMenuItemService.findById(
       id,
@@ -172,12 +179,11 @@ export class CommandMenuItemResolver {
       return null;
     }
 
-    const [visibleCommandMenuItem] = await this.withoutNonRunnableWorkflowItems(
-      {
-        commandMenuItems: [commandMenuItem],
-        workspaceId: workspace.id,
-      },
-    );
+    const [visibleCommandMenuItem] = await this.withoutNonRunnableItems({
+      commandMenuItems: [commandMenuItem],
+      workspaceId: workspace.id,
+      authContext,
+    });
 
     return visibleCommandMenuItem ?? null;
   }
@@ -225,6 +231,47 @@ export class CommandMenuItemResolver {
   }
 
   // manual trigger items are workspace-wide and would otherwise leak private workflow names
+  private async withoutNonRunnableItems({
+    commandMenuItems,
+    workspaceId,
+    authContext,
+  }: {
+    commandMenuItems: CommandMenuItemDTO[];
+    workspaceId: string;
+    authContext: WorkspaceAuthContext;
+  }): Promise<CommandMenuItemDTO[]> {
+    const itemsWithRunnableWorkflow =
+      await this.withoutNonRunnableWorkflowItems({
+        commandMenuItems,
+        workspaceId,
+      });
+
+    if (
+      !itemsWithRunnableWorkflow.some(({ frontComponentId }) =>
+        isDefined(frontComponentId),
+      )
+    ) {
+      return itemsWithRunnableWorkflow;
+    }
+
+    const reachableFrontComponents =
+      await this.applicationAccessService.filterReachable({
+        items: await this.frontComponentService.findAll(workspaceId),
+        authContext,
+        callingApplication: undefined,
+        operation: 'read',
+      });
+    const reachableFrontComponentIds = new Set(
+      reachableFrontComponents.map(({ id }) => id),
+    );
+
+    return itemsWithRunnableWorkflow.filter(
+      ({ frontComponentId }) =>
+        !isDefined(frontComponentId) ||
+        reachableFrontComponentIds.has(frontComponentId),
+    );
+  }
+
   private async withoutNonRunnableWorkflowItems({
     commandMenuItems,
     workspaceId,
