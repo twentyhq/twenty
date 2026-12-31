@@ -1,4 +1,4 @@
-import { groupMarketplaceAppsByCategory } from '~/pages/settings/applications/utils/groupMarketplaceAppsByCategory';
+import { groupMarketplaceAppsByCategory } from '@/marketplace/utils/groupMarketplaceAppsByCategory';
 
 const SLACK = { name: 'Slack', categories: ['Talk to Twenty'] };
 const TELEGRAM = {

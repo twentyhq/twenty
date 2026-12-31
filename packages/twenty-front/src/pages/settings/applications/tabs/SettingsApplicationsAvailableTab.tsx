@@ -20,7 +20,7 @@ import { SettingsApplicationLoadErrorBanner } from '@/settings/applications/comp
 import { APPLICATION_CATEGORY_SECTIONS } from '@/settings/applications/constants/ApplicationCategorySections';
 import { SettingsAvailableApplicationCards } from '~/pages/settings/applications/components/SettingsAvailableApplicationCards';
 import { filterMarketplaceApps } from '~/pages/settings/applications/utils/filterMarketplaceApps';
-import { groupMarketplaceAppsByCategory } from '~/pages/settings/applications/utils/groupMarketplaceAppsByCategory';
+import { groupMarketplaceAppsByCategory } from '@/marketplace/utils/groupMarketplaceAppsByCategory';
 import { SettingsSearchFilterTrigger } from '@/settings/components/SettingsSearchFilterTrigger';
 
 const StyledSearchInputContainer = styled.div`

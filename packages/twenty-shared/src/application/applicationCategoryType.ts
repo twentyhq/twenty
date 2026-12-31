@@ -15,4 +15,6 @@ export const MAX_APPLICATION_CATEGORIES = 2;
 export const isKnownApplicationCategory = (
   category: unknown,
 ): category is ApplicationCategory =>
-  (APPLICATION_CATEGORIES as readonly unknown[]).includes(category);
+  APPLICATION_CATEGORIES.some(
+    (applicationCategory) => applicationCategory === category,
+  );

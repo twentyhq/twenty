@@ -3,7 +3,8 @@ import {
   TWENTY_PUBLIC_APP_UNIVERSAL_IDENTIFIERS,
 } from 'twenty-shared/application';
 
-// Covers published versions whose manifest only has the deprecated `category`
+// Covers published versions whose manifest only has the deprecated `category`.
+// Drop an entry once its app is published with `categories`.
 export const FIRST_PARTY_APPLICATION_CATEGORIES = new Map<
   string,
   ApplicationCategory[]
