@@ -12,7 +12,11 @@ import { ViewToolOutputService } from 'src/engine/metadata-modules/view/tools/se
 import { ViewModule } from 'src/engine/metadata-modules/view/view.module';
 
 @Module({
-  imports: [ViewModule, WorkspaceManyOrAllFlatEntityMapsCacheModule],
+  imports: [
+    PageLayoutAccessModule,
+    ViewModule,
+    WorkspaceManyOrAllFlatEntityMapsCacheModule,
+  ],
   providers: [
     ViewToolIdentifierService,
     ViewToolOutputService,
