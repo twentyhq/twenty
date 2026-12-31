@@ -10,7 +10,10 @@ import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/
 import { LINKEDIN_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-sender-account-tool-input-schema-property.constant';
 import { LINKEDIN_DAILY_PROFILE_LOOKUP_LIMIT } from 'src/constants/linkedin-daily-profile-lookup-limit.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
-import { LINKEDIN_VISIT_PROFILE_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import {
+  LINKEDIN_VISIT_PROFILE_ACTION_UNIVERSAL_IDENTIFIER,
+  USE_LINKEDIN_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
 import { consumeLinkedinProfileLookupOrThrow } from 'src/logic-functions/utils/consume-linkedin-profile-lookup-or-throw.util';
 import { findLinkedinActionSenderOrThrow } from 'src/logic-functions/utils/find-linkedin-action-sender-or-throw.util';
 import { getLinkedinActionRecipientIdentifierOrThrow } from 'src/logic-functions/utils/get-linkedin-action-recipient-identifier-or-throw.util';
@@ -75,6 +78,9 @@ export const linkedinVisitProfileActionHandler = async (
 export default defineLogicFunction({
   universalIdentifier: LINKEDIN_VISIT_PROFILE_ACTION_UNIVERSAL_IDENTIFIER,
   name: 'linkedin-visit-profile-action',
+  requiredPermissionFlagUniversalIdentifiers: [
+    USE_LINKEDIN_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+  ],
   description:
     'Visits a LinkedIn profile from a connected LinkedIn account, so the visit shows in its "Who viewed your profile".',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,

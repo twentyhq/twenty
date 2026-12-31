@@ -7,7 +7,10 @@ import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/
 import { LINKEDIN_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-sender-account-tool-input-schema-property.constant';
 import { LINKEDIN_RECIPIENT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-recipient-input-schema-property.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
-import { LINKEDIN_SEND_MESSAGE_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import {
+  LINKEDIN_SEND_MESSAGE_ACTION_UNIVERSAL_IDENTIFIER,
+  USE_LINKEDIN_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
 import { findLinkedinActionSenderOrThrow } from 'src/logic-functions/utils/find-linkedin-action-sender-or-throw.util';
 import { getLinkedinActionRecipientOrThrow } from 'src/logic-functions/utils/get-linkedin-action-recipient-or-throw.util';
 import { getLinkedinSendDeadlineAtMs } from 'src/logic-functions/utils/get-linkedin-send-deadline-at-ms.util';
@@ -65,6 +68,9 @@ export const linkedinSendMessageActionHandler = async (
 export default defineLogicFunction({
   universalIdentifier: LINKEDIN_SEND_MESSAGE_ACTION_UNIVERSAL_IDENTIFIER,
   name: 'linkedin-send-message-action',
+  requiredPermissionFlagUniversalIdentifiers: [
+    USE_LINKEDIN_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+  ],
   description:
     'Sends a LinkedIn message, with optional attachments, to an existing conversation with a profile from a connected LinkedIn account.',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,

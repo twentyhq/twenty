@@ -2,7 +2,10 @@ import { defineLogicFunction, STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twen
 
 import { PDL_PERSON_REQUIRED_FIELD_VALUES } from 'src/constants/pdl-person-required-field-values';
 import { UPDATE_FIELDS_OPTION_VALUES } from 'src/constants/update-fields-option-values';
-import { PDL_LOGIC_FUNCTION_CONSTANTS } from 'src/constants/universal-identifiers';
+import {
+  PDL_LOGIC_FUNCTION_CONSTANTS,
+  USE_PEOPLE_DATA_LABS_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
 import { enrichPersonCore } from 'src/logic-functions/handlers/enrich-person';
 import { type SingleEnrichInput } from 'src/types/single-enrich-input';
 
@@ -11,6 +14,9 @@ const handler = (input: SingleEnrichInput) => enrichPersonCore({ input });
 export default defineLogicFunction({
   universalIdentifier: PDL_LOGIC_FUNCTION_CONSTANTS.enrichPerson.universalIdentifier,
   name: 'enrich-person',
+  requiredPermissionFlagUniversalIdentifiers: [
+    USE_PEOPLE_DATA_LABS_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+  ],
   description:
     'Enrich a single Person record with People Data Labs data (job, location, social profiles, etc.) given its record id.',
   timeoutSeconds: 60,

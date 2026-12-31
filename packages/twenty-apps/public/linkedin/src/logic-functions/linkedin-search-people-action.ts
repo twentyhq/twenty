@@ -6,7 +6,10 @@ import { isDefined } from 'twenty-sdk/utils';
 import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-connected-account-input-schema-property.constant';
 import { LINKEDIN_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-sender-account-tool-input-schema-property.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
-import { LINKEDIN_SEARCH_PEOPLE_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import {
+  LINKEDIN_SEARCH_PEOPLE_ACTION_UNIVERSAL_IDENTIFIER,
+  USE_LINKEDIN_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
 import { collectLinkedinSearchResults } from 'src/logic-functions/utils/collect-linkedin-search-results.util';
 import { findLinkedinActionSenderOrThrow } from 'src/logic-functions/utils/find-linkedin-action-sender-or-throw.util';
 import { getLinkedinSearchMaxResultsOrThrow } from 'src/logic-functions/utils/get-linkedin-search-max-results-or-throw.util';
@@ -120,6 +123,9 @@ export const linkedinSearchPeopleActionHandler = async (
 export default defineLogicFunction({
   universalIdentifier: LINKEDIN_SEARCH_PEOPLE_ACTION_UNIVERSAL_IDENTIFIER,
   name: 'linkedin-search-people-action',
+  requiredPermissionFlagUniversalIdentifiers: [
+    USE_LINKEDIN_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+  ],
   description:
     'Searches LinkedIn people from a connected LinkedIn account by keywords, name, title, company and network distance.',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,

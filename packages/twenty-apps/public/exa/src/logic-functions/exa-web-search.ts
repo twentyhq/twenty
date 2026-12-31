@@ -10,6 +10,7 @@ import {
   EXA_ALL_CATEGORIES,
   type ExaWebSearchHandlerInput,
 } from './types/exa-web-search-input.type';
+import { USE_EXA_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER } from '../permission-flags/use-exa.permission-flag';
 
 // Number of sentences surfaced per result — keeps the snippet compact
 // enough for an LLM to read many results without blowing the context.
@@ -132,6 +133,9 @@ const handler = async (
 export default defineLogicFunction({
   universalIdentifier: '4c6f9b2a-5d8e-4c2a-af18-3e0b9c6a7e4f',
   name: 'exa_web_search',
+  requiredPermissionFlagUniversalIdentifiers: [
+    USE_EXA_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+  ],
   description:
     'Structured web search powered by Exa. Returns entity-aware results with category filtering (companies, people, publications, news, and other content types). Prefer this when the query benefits from structured data or a specific category. For general real-time web browsing, prefer the native `web_search` tool when it is available.',
   timeoutSeconds: 30,
