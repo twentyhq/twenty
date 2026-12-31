@@ -101,6 +101,7 @@ jest.mock('@/app/routing/components/WorkspaceRouteObjectsProvider', () => {
     useWorkspaceRouteObjects: () => [
       { path: AppPath.RecordIndexPage },
       { path: AppPath.RecordShowPage },
+      { path: AppPath.PageLayoutPage },
       {
         path: getAppPath(AppPath.RecordIndexPage, {
           objectNamePlural: 'workflows',
@@ -696,5 +697,27 @@ describe('usePageChangeEffectNavigateLocation — suspended workspace settings p
     setupMockState();
 
     expect(usePageChangeEffectNavigateLocation()).toEqual(res);
+  });
+});
+
+describe('usePageChangeEffectNavigateLocation — page layout in a split view pane', () => {
+  it('redirects to not found when the first pane shows a page layout that is not a standalone page', () => {
+    const splitViewPathname = `${getAppPath(AppPath.PageLayoutPage, {
+      pageLayoutId: 'record-page-layout-id',
+    })}/split/object/company/record-id`;
+
+    setupMockIsMatchingLocation(splitViewPathname);
+    setupMockCanDisplaySplitView(true);
+    setupMockOnboardingStatus(OnboardingStatus.COMPLETED);
+    setupMockIsWorkspaceActivationStatusEqualsTo(false);
+    setupMockIsLogged(true);
+    setupMockIsOnAWorkspace(true);
+    setupMockUseQuery({
+      data: { getPageLayout: { type: PageLayoutType.RECORD_PAGE } },
+    });
+    setupMockUsePathname(splitViewPathname);
+    setupMockState();
+
+    expect(usePageChangeEffectNavigateLocation()).toEqual(AppPath.NotFound);
   });
 });

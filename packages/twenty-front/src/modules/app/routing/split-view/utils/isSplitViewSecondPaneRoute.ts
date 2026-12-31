@@ -1,10 +1,10 @@
 import { AppPath } from 'twenty-shared/types';
 
 import { type PaneRoute } from '@/app/routing/split-view/types/PaneRoute';
-import { isSplitViewPaneRoute } from '@/app/routing/split-view/utils/isSplitViewPaneRoute';
+import { isSplitViewRecordPaneRoute } from '@/app/routing/split-view/utils/isSplitViewRecordPaneRoute';
 
 export const isSplitViewSecondPaneRoute = (
   paneRoute: Pick<PaneRoute, 'routePath'>,
 ) =>
-  isSplitViewPaneRoute(paneRoute) ||
+  isSplitViewRecordPaneRoute(paneRoute) ||
   paneRoute.routePath === AppPath.AiChatInbox;

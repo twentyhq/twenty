@@ -21,7 +21,7 @@ import { useIsWorkspaceActivationStatusEqualsTo } from '@/workspace/hooks/useIsW
 import { isValidReturnToPath } from '@/auth/utils/isValidReturnToPath';
 import { useQuery } from '@apollo/client/react';
 import { isNonEmptyString } from '@sniptt/guards';
-import { matchPath, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { AppPath, SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath, isDefined } from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
@@ -65,9 +65,10 @@ export const usePageChangeEffectNavigateLocation = () => {
   const routeObjects = useWorkspaceRouteObjects();
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
   const canDisplaySplitView = useCanDisplaySplitView();
-  const isSomePaneOnRecordIndexPageOfUnknownObject = getDisplayedPaneRoutes(
+  const displayedPaneRoutes = getDisplayedPaneRoutes(
     resolvePaneRoutes({ routeObjects, location, canDisplaySplitView }),
-  ).some(
+  );
+  const isSomePaneOnRecordIndexPageOfUnknownObject = displayedPaneRoutes.some(
     ({ routePath, params: { objectNamePlural } }) =>
       routePath === AppPath.RecordIndexPage &&
       !objectMetadataItems?.some(
@@ -77,18 +78,15 @@ export const usePageChangeEffectNavigateLocation = () => {
   );
   const isMinimalMetadataReady = useAtomStateValue(isMinimalMetadataReadyState);
 
-  const pageLayoutId = matchPath(AppPath.PageLayoutPage, location.pathname)
-    ?.params.pageLayoutId;
-  const isOnPageLayoutPage = isMatchingLocation(
-    location,
-    AppPath.PageLayoutPage,
-  );
+  const pageLayoutId = displayedPaneRoutes.find(
+    ({ routePath }) => routePath === AppPath.PageLayoutPage,
+  )?.params.pageLayoutId;
 
   const { data: pageLayoutData, loading: isPageLayoutLoading } = useQuery(
     FindOnePageLayoutTypeDocument,
     {
       variables: { id: pageLayoutId ?? '' },
-      skip: !isOnPageLayoutPage || !isDefined(pageLayoutId),
+      skip: !isDefined(pageLayoutId),
     },
   );
   const verifyEmailRedirectPath = useAtomStateValue(
@@ -222,7 +220,6 @@ export const usePageChangeEffectNavigateLocation = () => {
   }
 
   if (
-    isOnPageLayoutPage &&
     isDefined(pageLayoutId) &&
     !isPageLayoutLoading &&
     (!isDefined(pageLayoutData?.getPageLayout) ||
