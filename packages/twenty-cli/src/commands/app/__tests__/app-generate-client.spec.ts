@@ -51,6 +51,7 @@ const expectIdentityReadOnce = () => {
   expect(readAppIdentity).toHaveBeenCalledWith({
     appPath,
     signal: expect.any(AbortSignal),
+    target: expect.objectContaining({ apiUrl: server.url }),
   });
 };
 

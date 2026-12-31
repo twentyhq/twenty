@@ -60,6 +60,7 @@ describe('isolated CLI source worker', () => {
     const result = await readAppIdentity({
       appPath,
       signal: controller.signal,
+      target: undefined,
     });
 
     expect(result.application?.universalIdentifier).toBe(
@@ -87,8 +88,13 @@ describe('isolated CLI source worker', () => {
     `),
     );
     expect(
-      (await readAppIdentity({ appPath, signal: controller.signal }))
-        .application,
+      (
+        await readAppIdentity({
+          appPath,
+          signal: controller.signal,
+          target: undefined,
+        })
+      ).application,
     ).not.toBeNull();
   });
 
@@ -99,7 +105,11 @@ describe('isolated CLI source worker', () => {
     );
     await writeFile(join(appPath, 'app.ts'), sourceApplication());
     await expect(
-      readAppIdentity({ appPath, signal: controller.signal }),
+      readAppIdentity({
+        appPath,
+        signal: controller.signal,
+        target: undefined,
+      }),
     ).rejects.toMatchObject({ code: 'SDK_SOURCE_UNSUPPORTED' });
   });
 
@@ -109,7 +119,11 @@ describe('isolated CLI source worker', () => {
       sourceApplication('process.exit(17);'),
     );
     await expect(
-      readAppIdentity({ appPath, signal: controller.signal }),
+      readAppIdentity({
+        appPath,
+        signal: controller.signal,
+        target: undefined,
+      }),
     ).rejects.toMatchObject({
       code: 'WORKER_FAILED',
       details: { exitCode: 17 },
@@ -126,7 +140,11 @@ describe('isolated CLI source worker', () => {
       while (true) {}
     `),
     );
-    const result = readAppIdentity({ appPath, signal: controller.signal }).then(
+    const result = readAppIdentity({
+      appPath,
+      signal: controller.signal,
+      target: undefined,
+    }).then(
       (value) => ({ value }),
       (error: unknown) => ({ error }),
     );

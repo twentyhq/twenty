@@ -48,11 +48,13 @@ const runAppOperation = async <TData>({
   operation,
   parseData,
   context: { options, output, outputMode, signal },
+  workspaceApplicationUniversalIdentifier,
   useHeldBuild,
 }: {
   operation: AppOperation;
   parseData: (data: unknown) => { data: TData } | undefined;
   context: CommandContext;
+  workspaceApplicationUniversalIdentifier?: string;
   useHeldBuild?: (
     heldBuild: AppOperationResult<TData> & {
       project: AppProject;
@@ -115,6 +117,7 @@ const runAppOperation = async <TData>({
           }
         : { type: 'typecheckSource', appPath: project.path },
     signal,
+    workspaceApplicationUniversalIdentifier,
     ...(isDefined(useHeldBuild)
       ? {
           useHeldSnapshot: async (heldBuild) => {
@@ -151,9 +154,11 @@ const runAppOperation = async <TData>({
 
 export const runAppBuild = ({
   context,
+  workspaceApplicationUniversalIdentifier,
   useHeldBuild,
 }: {
   context: CommandContext;
+  workspaceApplicationUniversalIdentifier: string | undefined;
   useHeldBuild?: (
     heldBuild: AppOperationResult<ToolingBuild> & {
       project: AppProject;
@@ -165,6 +170,7 @@ export const runAppBuild = ({
     operation: 'build',
     parseData: parseBuildData,
     context,
+    workspaceApplicationUniversalIdentifier,
     useHeldBuild,
   });
 

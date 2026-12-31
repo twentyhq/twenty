@@ -23,6 +23,7 @@ export const runAppUninstallCommand: CommandRun<TargetCommandContext> = async (
 
   const universalIdentifier = await readApplicationIdentifier({
     context,
+    operation: 'uninstalled',
     onIdentityRead: () => completedPhases.push('identity'),
   }).catch((error: unknown) => {
     throw fail(error, 'identity');

@@ -17,6 +17,10 @@ import { isToolingDiagnostic } from '@/app/parse-tooling-result';
 import { formatToolingDiagnostic } from '@/app/format-tooling-diagnostic';
 import { recordPullBase } from '@/app/record-pull-base';
 import { resolveAppProject } from '@/app/project/resolve-app-project';
+import { confirmWorkspaceApplicationTarget } from '@/app/workspace-application/confirm-workspace-application-target';
+import { fetchWorkspaceApplicationOrThrow } from '@/app/workspace-application/fetch-workspace-application-or-throw';
+import { isWorkspaceApplicationProject } from '@/app/workspace-application/is-workspace-application-project';
+import { resolveWorkspaceApplication } from '@/app/workspace-application/resolve-workspace-application';
 import {
   readBooleanOption,
   readStringOption,
@@ -34,6 +38,20 @@ export const runAppDevCommand: CommandRun<TargetCommandContext> = async (
     explicitPath: readStringOption(context.options, 'path'),
     workingDirectory: process.cwd(),
   });
+  let workspaceApplication = await resolveWorkspaceApplication({
+    appPath: project.path,
+    target: context.target,
+    signal: context.signal,
+  });
+
+  if (isDefined(workspaceApplication)) {
+    await confirmWorkspaceApplicationTarget({
+      appPath: project.path,
+      workspaceApplication,
+      context,
+    });
+  }
+
   const { output, emit } = createDevOutput(context);
   const generateClient = createDevClientGenerator({ appPath: project.path });
   let watcher: Awaited<ReturnType<typeof watchAppInputs>>;
@@ -91,9 +109,23 @@ export const runAppDevCommand: CommandRun<TargetCommandContext> = async (
       );
 
       try {
+        const isWorkspaceApplication = await isWorkspaceApplicationProject(
+          project.path,
+        );
+
+        if (isWorkspaceApplication && !isDefined(workspaceApplication)) {
+          workspaceApplication = await fetchWorkspaceApplicationOrThrow({
+            target: context.target,
+            signal,
+          });
+        }
+
         const snapshot = await buildDevSnapshot({
           appPath: project.path,
           signal,
+          workspaceApplicationUniversalIdentifier: isWorkspaceApplication
+            ? workspaceApplication?.universalIdentifier
+            : undefined,
           updateWatchInputs: watcher.update,
           warn: (warning) => {
             if (!hasWarnedAboutNode) {

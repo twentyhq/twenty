@@ -14,11 +14,13 @@ import { type CliWarning } from '@/output/types/cli-warning.type';
 export const buildDevSnapshot = async ({
   appPath,
   signal,
+  workspaceApplicationUniversalIdentifier,
   updateWatchInputs,
   warn,
 }: {
   appPath: string;
   signal: AbortSignal;
+  workspaceApplicationUniversalIdentifier: string | undefined;
   updateWatchInputs: (inputs: WatchInputs, success: boolean) => Promise<void>;
   warn?: (warning: CliWarning) => void;
 }) => {
@@ -40,6 +42,7 @@ export const buildDevSnapshot = async ({
         collectWatchInputs: true,
       },
       signal,
+      workspaceApplicationUniversalIdentifier,
       useHeldSnapshot: async ({ result }) => {
         const parsed = parseToolingResult({
           value: result,

@@ -43,9 +43,14 @@ export const runAppPullCommand: CommandRun<TargetCommandContext> = async (
     ? await readAppIdentity({
         appPath: project.path,
         signal,
+        target,
         warn: output.warn,
       })
-    : { application: null, diagnostics: [] };
+    : {
+        application: null,
+        diagnostics: [],
+        workspaceApplicationUniversalIdentifier: undefined,
+      };
   const workspace = await fetchWorkspaceOrThrow({
     target,
     signal,
@@ -93,6 +98,8 @@ export const runAppPullCommand: CommandRun<TargetCommandContext> = async (
       applicationExport,
     },
     signal,
+    workspaceApplicationUniversalIdentifier:
+      identity.workspaceApplicationUniversalIdentifier,
   }).catch((error: unknown) => {
     throw new CliError({
       code: error instanceof CliError ? error.code : 'PULL_FAILED',

@@ -2,6 +2,7 @@ import { type WatchInputs } from '@/app/dev/types/watch-inputs.type';
 import { fork } from 'node:child_process';
 
 import { isString } from '@sniptt/guards';
+import { WORKSPACE_APPLICATION_UNIVERSAL_IDENTIFIER_ENVIRONMENT_VARIABLE } from 'twenty-shared/application';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { APP_WORKER } from '@/app/constants/app-worker.constant';
@@ -41,6 +42,7 @@ const isWorkerResponse = (value: unknown): value is AppWorkerResponse =>
 export const runAppWorker = async ({
   request,
   signal,
+  workspaceApplicationUniversalIdentifier,
   useHeldSnapshot,
 }: {
   request: Extract<
@@ -57,6 +59,7 @@ export const runAppWorker = async ({
     }
   >;
   signal: AbortSignal;
+  workspaceApplicationUniversalIdentifier?: string;
   useHeldSnapshot?: (heldBuild: HeldBuild) => Promise<void>;
 }) => {
   signal.throwIfAborted();
@@ -64,7 +67,15 @@ export const runAppWorker = async ({
   const { modulePath, execArgv } = getAppWorkerLaunch();
   const worker = fork(modulePath, [], {
     cwd: request.appPath,
-    env: createAppWorkerEnvironment(process.env),
+    env: {
+      ...createAppWorkerEnvironment(process.env),
+      ...(isDefined(workspaceApplicationUniversalIdentifier)
+        ? {
+            [WORKSPACE_APPLICATION_UNIVERSAL_IDENTIFIER_ENVIRONMENT_VARIABLE]:
+              workspaceApplicationUniversalIdentifier,
+          }
+        : {}),
+    },
     execArgv,
     serialization: 'json',
     stdio: ['ignore', 'pipe', 'pipe', 'ipc'],

@@ -19,7 +19,7 @@ const TYPESCRIPT_CALL = Symbol('typescriptCall');
 
 type TypescriptCallParts = {
   callee: string;
-  argument: Record<string, string>;
+  argument: Record<string, string | TypescriptExpression>;
 };
 
 export type TypescriptCall = { [TYPESCRIPT_CALL]: TypescriptCallParts };

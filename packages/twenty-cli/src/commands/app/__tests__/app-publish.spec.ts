@@ -120,6 +120,10 @@ describe.skipIf(process.platform === 'win32')('app publish', () => {
       await mkdir(dirname(join(snapshotDirectory, file)), { recursive: true });
       await writeFile(join(snapshotDirectory, file), content);
     }
+    await writeFile(
+      join(appPath, 'package.json'),
+      JSON.stringify({ devDependencies: { 'twenty-sdk': '9.9.9' } }),
+    );
     build = {
       buildId: 'build-1',
       directory: snapshotDirectory,

@@ -10,14 +10,16 @@ import { resolveSourceSdk } from '@/app/project/resolve-source-sdk';
 import { runAppWorker } from '@/app/run-app-worker';
 import { toWorkerOutputDiagnostics } from '@/app/to-worker-output-diagnostics';
 import { readStringOption } from '@/catalog/read-command-values';
-import { type CommandContext } from '@/catalog/types/command-context.type';
+import { resolveWorkspaceApplication } from '@/app/workspace-application/resolve-workspace-application';
+import { type TargetCommandContext } from '@/catalog/types/target-command-context.type';
 
 export const readExecManifest = async ({
   options,
   output,
   outputMode,
   signal,
-}: CommandContext) => {
+  target,
+}: TargetCommandContext) => {
   const project = await resolveAppProject({
     explicitPath: readStringOption(options, 'path'),
     workingDirectory: process.cwd(),
@@ -27,10 +29,18 @@ export const readExecManifest = async ({
     warn: output.warn,
   });
 
+  const workspaceApplication = await resolveWorkspaceApplication({
+    appPath: project.path,
+    target,
+    signal,
+  });
+
   output.progress({ message: `Reading app definitions in ${project.path}…` });
   const worker = await runAppWorker({
     request: { type: 'buildManifest', appPath: project.path },
     signal,
+    workspaceApplicationUniversalIdentifier:
+      workspaceApplication?.universalIdentifier,
   });
   signal.throwIfAborted();
   const result = parseToolingResult({

@@ -29,6 +29,7 @@ export const readTargetBoundPullBase = async ({
   dependencyFingerprints?: Record<string, string>;
   publicAssetFingerprints?: Record<string, string>;
   remoteSourceFingerprints?: Record<string, string>;
+  recordedTarget?: PullTarget;
 }> => {
   await assertPullPaths({ appPath, relativePaths: [PULL_BASE_FILE_PATH] });
 
@@ -82,7 +83,11 @@ export const readTargetBoundPullBase = async ({
       base.applicationUniversalIdentifier.toLowerCase() !==
         applicationUniversalIdentifier.toLowerCase()
     ) {
-      return { status: 'other-target', manifest: null };
+      return {
+        status: 'other-target',
+        manifest: null,
+        recordedTarget: baseTarget,
+      };
     }
 
     return {

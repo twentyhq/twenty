@@ -40,7 +40,11 @@ export const runAppGenerateClientCommand: CommandRun<
     });
   }
 
-  const identity = await readAppIdentity({ appPath: project.path, signal });
+  const identity = await readAppIdentity({
+    appPath: project.path,
+    signal,
+    target,
+  });
 
   if (!isDefined(identity.application)) {
     throw new CliError({

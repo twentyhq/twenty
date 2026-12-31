@@ -1,0 +1,2 @@
+export const WORKSPACE_APPLICATION_UNIVERSAL_IDENTIFIER_HELPER_NAME =
+  'getWorkspaceApplicationUniversalIdentifier';

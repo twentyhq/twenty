@@ -19,6 +19,7 @@ export const runAppAddCommand: CommandRun = async (context) => {
   const identity = await readAppIdentity({
     appPath: project.path,
     signal,
+    target: undefined,
     warn: output.warn,
   });
 
@@ -37,6 +38,9 @@ export const runAppAddCommand: CommandRun = async (context) => {
   const { entity, name, files } = await prepareAppAddFiles({
     context,
     applicationUniversalIdentifier: identity.application.universalIdentifier,
+    isWorkspaceApplication: isDefined(
+      identity.workspaceApplicationUniversalIdentifier,
+    ),
   });
   const cleanupPaths = await writeAppAddFiles({
     appPath: project.path,

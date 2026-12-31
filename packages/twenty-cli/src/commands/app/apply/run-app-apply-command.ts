@@ -14,6 +14,8 @@ import { collectSourceFingerprints } from '@/app/pull/collect-source-fingerprint
 import { type PullBaseRecording, recordPullBase } from '@/app/record-pull-base';
 import { resolveAppProject } from '@/app/project/resolve-app-project';
 import { runAppBuild } from '@/app/run-app-operation';
+import { confirmWorkspaceApplicationTarget } from '@/app/workspace-application/confirm-workspace-application-target';
+import { resolveWorkspaceApplication } from '@/app/workspace-application/resolve-workspace-application';
 import {
   readBooleanOption,
   readStringOption,
@@ -32,6 +34,20 @@ export const runAppApplyCommand: CommandRun<TargetCommandContext> = async (
     explicitPath: readStringOption(context.options, 'path'),
     workingDirectory: process.cwd(),
   });
+  const workspaceApplication = await resolveWorkspaceApplication({
+    appPath: appProject.path,
+    target: context.target,
+    signal: context.signal,
+  });
+
+  if (isDefined(workspaceApplication)) {
+    await confirmWorkspaceApplicationTarget({
+      appPath: appProject.path,
+      workspaceApplication,
+      context,
+    });
+  }
+
   const sourceFingerprints = await collectSourceFingerprints(
     appProject.path,
   ).catch(() => undefined);
@@ -43,6 +59,8 @@ export const runAppApplyCommand: CommandRun<TargetCommandContext> = async (
     diagnostics,
   } = await runAppBuild({
     context,
+    workspaceApplicationUniversalIdentifier:
+      workspaceApplication?.universalIdentifier,
     useHeldBuild: async (heldBuild) => {
       applyResult = await applyAppBuild({
         build: heldBuild.data,

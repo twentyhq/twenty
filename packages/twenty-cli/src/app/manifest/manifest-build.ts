@@ -779,7 +779,7 @@ export const buildManifest = async (
 
   if (applicationConfig && !resolvedDefaultRoleUniversalIdentifier) {
     errors.push(
-      'Application must declare a default role: either pass `defaultRoleUniversalIdentifier` to defineApplication() or mark a role file with defineApplicationRole()',
+      'Application must declare a default role: mark a role file with defineApplicationRole(), or pass `defaultRoleUniversalIdentifier` to defineApplication()',
     );
   }
 

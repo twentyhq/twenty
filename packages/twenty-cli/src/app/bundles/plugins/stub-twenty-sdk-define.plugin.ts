@@ -1,6 +1,7 @@
 import type * as esbuild from 'esbuild';
 
-import { isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
+import { WORKSPACE_APPLICATION_UNIVERSAL_IDENTIFIER_ENVIRONMENT_VARIABLE } from 'twenty-shared/application';
+import { isDefined, isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
 
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
@@ -92,14 +93,37 @@ const __anyHandler = {
 const __anyStub = new Proxy(() => undefined, __anyHandler);
 `;
 
+// These read the CLI worker's environment, which does not exist where bundles run
+const buildWorkspaceApplicationExportSources = (
+  universalIdentifier: string | undefined,
+): Record<string, string> => {
+  if (!isDefined(universalIdentifier)) {
+    return {};
+  }
+
+  const value = JSON.stringify(universalIdentifier);
+
+  return {
+    defineWorkspaceApplication: `(config) => __defineFactoryStub({ ...config, universalIdentifier: ${value} })`,
+    getWorkspaceApplicationUniversalIdentifier: `() => ${value}`,
+  };
+};
+
 export const buildStubModuleSource = (
   twentySdkDefine: Record<string, unknown>,
+  workspaceApplicationUniversalIdentifier?: string,
 ): string => {
+  const workspaceApplicationExportSources =
+    buildWorkspaceApplicationExportSources(
+      workspaceApplicationUniversalIdentifier,
+    );
   const stubbedExports = partitionDefineExports(twentySdkDefine);
   const exportLines: string[] = [];
 
   for (const name of stubbedExports.factories) {
-    exportLines.push(`export const ${name} = __defineFactoryStub;`);
+    exportLines.push(
+      `export const ${name} = ${workspaceApplicationExportSources[name] ?? '__defineFactoryStub'};`,
+    );
   }
   for (const name of stubbedExports.plainData) {
     exportLines.push(
@@ -107,7 +131,9 @@ export const buildStubModuleSource = (
     );
   }
   for (const name of stubbedExports.any) {
-    exportLines.push(`export const ${name} = __anyStub;`);
+    exportLines.push(
+      `export const ${name} = ${workspaceApplicationExportSources[name] ?? '__anyStub'};`,
+    );
   }
 
   return `${STUB_PRELUDE}\n${exportLines.join('\n')}\n`;
@@ -126,6 +152,9 @@ export const createStubTwentySdkDefinePlugin = (
     build.onLoad({ filter: /.*/, namespace: VIRTUAL_NAMESPACE }, () => ({
       contents: buildStubModuleSource(
         createRequire(join(appPath, 'package.json'))('twenty-sdk/define'),
+        process.env[
+          WORKSPACE_APPLICATION_UNIVERSAL_IDENTIFIER_ENVIRONMENT_VARIABLE
+        ],
       ),
       loader: 'js',
     }));

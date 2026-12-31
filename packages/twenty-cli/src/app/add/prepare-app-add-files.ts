@@ -41,9 +41,11 @@ const invalidInput = (message: string) =>
 export const prepareAppAddFiles = async ({
   context,
   applicationUniversalIdentifier,
+  isWorkspaceApplication,
 }: {
   context: CommandContext;
   applicationUniversalIdentifier: string;
+  isWorkspaceApplication: boolean;
 }) => {
   const { options, signal } = context;
   const interactive = isInteractionAllowed(context);
@@ -210,6 +212,7 @@ export const prepareAppAddFiles = async ({
         objectUniversalIdentifier,
         nameFieldUniversalIdentifier,
         applicationUniversalIdentifier,
+        isWorkspaceApplication,
         ...companions,
       });
       break;

@@ -9,6 +9,7 @@ import { resolveSourceSdk } from '@/app/project/resolve-source-sdk';
 import { runAppWorker } from '@/app/run-app-worker';
 import { toWorkerOutputDiagnostics } from '@/app/to-worker-output-diagnostics';
 import { parseExtractionLocale } from '@/app/translations/parse-extraction-locale';
+import { getOfflineWorkspaceApplicationUniversalIdentifier } from '@/app/workspace-application/get-offline-workspace-application-universal-identifier';
 import { readStringOption } from '@/catalog/read-command-values';
 import { type CommandRun } from '@/catalog/types/command-run.type';
 import { formatSuccessLine } from '@/output/style';
@@ -28,6 +29,8 @@ export const runAppTranslationsExtractCommand: CommandRun = async (context) => {
   const worker = await runAppWorker({
     request: { type: 'extractTranslations', appPath: project.path, locale },
     signal,
+    workspaceApplicationUniversalIdentifier:
+      await getOfflineWorkspaceApplicationUniversalIdentifier(project.path),
   });
   const result = parseToolingResult({
     value: worker.result,

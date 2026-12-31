@@ -24,6 +24,7 @@ normally installed globally.
 | [dev](dev/README.md)                     | Watch build inputs and schedule builds and remote apply              |
 | [exec](exec/README.md)                   | Execute an installed logic function                                  |
 | [function-logs](function-logs/README.md) | Stream application function logs                                     |
+| [workspace-application](workspace-application/README.md) | Resolve the identifier of `defineWorkspaceApplication` projects from the target |
 
 ## Worker and snapshot guarantees
 

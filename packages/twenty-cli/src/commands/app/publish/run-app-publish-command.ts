@@ -2,11 +2,13 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { assertMarketplaceAppRolesOrThrow } from '@/app/deployment/assert-app-roles-allowed';
 import { assertToolFrontComponentsUseApprovalCardOrThrow } from '@/app/deployment/assert-tool-front-components-use-approval-card';
+import { resolveAppProject } from '@/app/project/resolve-app-project';
 import { publishAppToServer } from '@/app/publish/publish-app-to-server';
 import { resolveCommandTarget } from '@/program/resolve-command-target';
 import { publishAppToNpm } from '@/app/publish/publish-app-to-npm';
 import { withPackedApp } from '@/app/publish/with-packed-app';
 import { runAppBuild } from '@/app/run-app-operation';
+import { assertNotWorkspaceApplicationProject } from '@/app/workspace-application/assert-not-workspace-application-project';
 import {
   readBooleanOption,
   readStringOption,
@@ -45,11 +47,22 @@ export const runAppPublishCommand: CommandRun = async (context) => {
   }
 
   const target = isPrivate ? await resolveCommandTarget(context) : undefined;
+  const appProject = await resolveAppProject({
+    explicitPath: readStringOption(context.options, 'path'),
+    workingDirectory: process.cwd(),
+  });
+
+  await assertNotWorkspaceApplicationProject({
+    appPath: appProject.path,
+    operation: 'published',
+  });
+
   let published:
     | Awaited<ReturnType<typeof publishAppToNpm | typeof publishAppToServer>>
     | undefined;
   const { project, diagnostics } = await runAppBuild({
     context,
+    workspaceApplicationUniversalIdentifier: undefined,
     useHeldBuild: async ({ project, data: build }) => {
       assertMarketplaceAppRolesOrThrow({ build });
       assertToolFrontComponentsUseApprovalCardOrThrow({ build });

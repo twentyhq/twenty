@@ -37,6 +37,7 @@ export const runAppLogsCommand: CommandRun<TargetCommandContext> = async (
   const identity = await readAppIdentity({
     appPath: project.path,
     signal,
+    target,
     warn,
   });
   if (!isDefined(identity.application)) {

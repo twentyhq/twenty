@@ -5,7 +5,10 @@ import { isString } from '@sniptt/guards';
 import { isValidUniversalIdentifier } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
-import { extractDefineEntity } from '@/app/source/extract-define-entity';
+import {
+  DEFINE_ENTITY_KEYS,
+  extractDefineEntity,
+} from '@/app/source/extract-define-entity';
 import { extractManifestFromFile } from '@/app/source/extract-manifest-from-file';
 import { listApplicationSourceFiles } from '@/app/source/list-application-source-files';
 import { type AppSourceIdentity } from '@/app/source/types/app-source-identity.type';
@@ -29,12 +32,12 @@ export const readApplicationIdentity = async ({
   for (const filePath of filePaths) {
     signal.throwIfAborted();
 
-    if (
-      extractDefineEntity({
-        fileContent: await readFile(filePath, 'utf8'),
-        filePath: filePath,
-      }) !== 'defineApplication'
-    ) {
+    const definer = extractDefineEntity({
+      fileContent: await readFile(filePath, 'utf8'),
+      filePath,
+    });
+
+    if (!isDefined(definer) || DEFINE_ENTITY_KEYS[definer] !== 'application') {
       continue;
     }
 

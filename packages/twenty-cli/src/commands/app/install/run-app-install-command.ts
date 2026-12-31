@@ -14,6 +14,7 @@ export const runAppInstallCommand: CommandRun<TargetCommandContext> = async (
   const completedPhases: AppInstallPhase[] = [];
   const universalIdentifier = await readApplicationIdentifier({
     context,
+    operation: 'installed',
     onIdentityRead: () => completedPhases.push('identity'),
   }).catch((error: unknown) => {
     throw createInstallFailure({

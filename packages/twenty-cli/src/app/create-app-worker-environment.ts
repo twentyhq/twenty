@@ -1,3 +1,5 @@
+import { WORKSPACE_APPLICATION_UNIVERSAL_IDENTIFIER_ENVIRONMENT_VARIABLE } from 'twenty-shared/application';
+
 import { PROXY_HEADER_ENVIRONMENT_VARIABLE } from '@/proxy-headers/constants/proxy-header-environment-variable.constant';
 import { TARGET_ENVIRONMENT_VARIABLE } from '@/target/constants/target-environment-variable.constant';
 
@@ -6,6 +8,7 @@ const SCRUBBED_ENVIRONMENT_VARIABLES = new Set<string>([
   ...Object.values(PROXY_HEADER_ENVIRONMENT_VARIABLE),
   'TWENTY_APP_ACCESS_TOKEN',
   'TWENTY_APP_APPLICATION_ACCESS_TOKEN',
+  WORKSPACE_APPLICATION_UNIVERSAL_IDENTIFIER_ENVIRONMENT_VARIABLE,
 ]);
 
 const CREDENTIAL_ENVIRONMENT_VARIABLE_PATTERN =

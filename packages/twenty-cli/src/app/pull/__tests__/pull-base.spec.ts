@@ -196,6 +196,7 @@ describe('target-bound CLI pull base', () => {
       expect(await read(target, identifier)).toEqual({
         status: 'other-target',
         manifest: null,
+        recordedTarget: TARGET,
       });
     },
   );

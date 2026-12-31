@@ -7,6 +7,8 @@ import {
   type AppPlanAction,
   type AppPlanSummary,
 } from '@/app/deployment/types/app-plan.type';
+import { formatWorkspace } from '@/app/workspace-application/format-workspace';
+import { type WorkspaceApplication } from '@/app/workspace-application/workspace-application.type';
 import { formatDataValue } from '@/data/format-data-value';
 import { boldText, colorText, dimText } from '@/output/style';
 
@@ -380,18 +382,23 @@ export const formatAppPlanActions = ({
 export const formatAppPlan = ({
   applicationName,
   apiUrl,
+  workspace,
   actions,
   summary,
   inferDeletionFromMissingEntities,
 }: {
   applicationName: string;
   apiUrl: string;
+  workspace?: WorkspaceApplication['workspace'];
   actions: AppPlanAction[];
   summary: AppPlanSummary;
   inferDeletionFromMissingEntities: boolean | undefined;
 }) =>
   [
     `Plan for ${formatDataValue(applicationName)} on ${apiUrl}`,
+    ...(isDefined(workspace)
+      ? [`Workspace: ${formatWorkspace(workspace)}`]
+      : []),
     formatAppPlanActions({
       actions,
       summary,

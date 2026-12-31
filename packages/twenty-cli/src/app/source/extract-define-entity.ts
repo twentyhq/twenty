@@ -4,6 +4,7 @@ import { CODE_STEP_FILE_SUFFIX } from '@/app/constants/code-step-file-suffix.con
 
 export const DEFINE_ENTITY_KEYS = {
   defineApplication: 'application',
+  defineWorkspaceApplication: 'application',
   defineApplicationRole: 'roles',
   defineField: 'fields',
   defineIndex: 'indexes',

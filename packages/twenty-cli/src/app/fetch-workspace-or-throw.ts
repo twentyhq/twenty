@@ -10,10 +10,12 @@ export const fetchWorkspaceOrThrow = async ({
   target,
   signal,
   shouldIncludeCustomApplication = false,
+  shouldIncludeFeatureFlags = false,
 }: {
   target: ResolvedTarget;
   signal: AbortSignal;
   shouldIncludeCustomApplication?: boolean;
+  shouldIncludeFeatureFlags?: boolean;
 }) => {
   const client = createMetadataClient({ target, signal });
   const data = await client.query({
@@ -21,6 +23,9 @@ export const fetchWorkspaceOrThrow = async ({
       id: true,
       ...(shouldIncludeCustomApplication
         ? { workspaceCustomApplication: { universalIdentifier: true } }
+        : {}),
+      ...(shouldIncludeFeatureFlags
+        ? { displayName: true, featureFlags: { key: true, value: true } }
         : {}),
     },
   });
