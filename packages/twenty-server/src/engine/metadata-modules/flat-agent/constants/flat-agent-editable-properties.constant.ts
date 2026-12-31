@@ -12,5 +12,6 @@ export const FLAT_AGENT_EDITABLE_PROPERTIES = [
   'modelId',
   'responseFormat',
   'modelConfiguration',
+  'humanReview',
   'isActive',
 ] as const satisfies MetadataEntityPropertyName<'agent'>[];

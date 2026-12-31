@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Section } from 'twenty-ui/components/layout';
 
+import { CoreAgentHumanReviewSection } from '@/object-core/agents/components/CoreAgentHumanReviewSection';
 import { CoreAgentModelSection } from '@/object-core/agents/components/CoreAgentModelSection';
 import { CoreAgentPermissionsSection } from '@/object-core/agents/components/CoreAgentPermissionsSection';
 import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
@@ -51,6 +52,9 @@ export const CoreAgentSettingsContent = ({
           disabled={isReadOnly}
         />
       </Section.Root>
+      {areTriggersEnabled && (
+        <CoreAgentHumanReviewSection agent={agent} isReadOnly={isReadOnly} />
+      )}
       <CoreAgentPermissionsSection agent={agent} isReadOnly={isReadOnly} />
       <CoreAgentModelSection
         formValues={formValues}

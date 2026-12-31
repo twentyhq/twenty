@@ -24,6 +24,63 @@ Write the prompt as standing instructions for every run, and put what to do for 
           "description": "Optional short description",
           "type": "string",
         },
+        "humanReview": {
+          "anyOf": [
+            {
+              "properties": {
+                "instructions": {
+                  "type": "string",
+                },
+                "reviewer": {
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "WORKSPACE_MEMBER",
+                          "type": "string",
+                        },
+                        "workspaceMemberId": {
+                          "format": "uuid",
+                          "type": "string",
+                        },
+                      },
+                      "required": [
+                        "type",
+                        "workspaceMemberId",
+                      ],
+                      "type": "object",
+                    },
+                    {
+                      "properties": {
+                        "inboxChannelId": {
+                          "format": "uuid",
+                          "type": "string",
+                        },
+                        "type": {
+                          "const": "INBOX_CHANNEL",
+                          "type": "string",
+                        },
+                      },
+                      "required": [
+                        "type",
+                        "inboxChannelId",
+                      ],
+                      "type": "object",
+                    },
+                  ],
+                },
+              },
+              "required": [
+                "reviewer",
+              ],
+              "type": "object",
+            },
+            {
+              "type": "null",
+            },
+          ],
+          "description": "Who the agent asks in the inbox when a trigger started it and it needs an answer or an approval, with optional instructions on when to ask. Defaults to the user creating the agent; null means it never asks.",
+        },
         "icon": {
           "description": "Optional icon identifier (e.g. "IconRobot")",
           "type": "string",
@@ -65,6 +122,63 @@ Its triggers are changed with update_trigger, which can also pause them. Confirm
       "properties": {
         "description": {
           "type": "string",
+        },
+        "humanReview": {
+          "anyOf": [
+            {
+              "properties": {
+                "instructions": {
+                  "type": "string",
+                },
+                "reviewer": {
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "type": {
+                          "const": "WORKSPACE_MEMBER",
+                          "type": "string",
+                        },
+                        "workspaceMemberId": {
+                          "format": "uuid",
+                          "type": "string",
+                        },
+                      },
+                      "required": [
+                        "type",
+                        "workspaceMemberId",
+                      ],
+                      "type": "object",
+                    },
+                    {
+                      "properties": {
+                        "inboxChannelId": {
+                          "format": "uuid",
+                          "type": "string",
+                        },
+                        "type": {
+                          "const": "INBOX_CHANNEL",
+                          "type": "string",
+                        },
+                      },
+                      "required": [
+                        "type",
+                        "inboxChannelId",
+                      ],
+                      "type": "object",
+                    },
+                  ],
+                },
+              },
+              "required": [
+                "reviewer",
+              ],
+              "type": "object",
+            },
+            {
+              "type": "null",
+            },
+          ],
+          "description": "New reviewer the agent asks in the inbox, with optional instructions on when to ask, or null so it never asks",
         },
         "icon": {
           "type": "string",

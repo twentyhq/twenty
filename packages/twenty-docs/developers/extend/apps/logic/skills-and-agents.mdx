@@ -112,6 +112,8 @@ export default defineAgent({
 });
 ```
 
+A triggered agent works on its own until someone picks a reviewer under **Human review** on its page in Twenty. From then on it can ask that person or inbox channel a question or propose an action, and it waits for their answer in the inbox. The agent decides when to ask, so say it in its `prompt` if an action needs an approval.
+
 See [Triggers](/developers/extend/apps/logic/triggers) for the settings of each type, what an agent accepts, and [`instructions` and `conversation`](/developers/extend/apps/logic/triggers#agent-triggers). The earlier `DATABASE_EVENT` trigger with an `eventName` is deprecated: it still works, but the build warns about it.
 
 By default an agent returns free-form text. To get structured output, set `responseFormat` to `{ type: 'json' }` and provide a `schema`:

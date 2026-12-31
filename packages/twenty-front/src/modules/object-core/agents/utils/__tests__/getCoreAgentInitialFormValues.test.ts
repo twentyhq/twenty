@@ -26,6 +26,9 @@ const agent = {
     canShare: true,
   },
   modelConfiguration: { webSearch: { enabled: true } },
+  humanReview: {
+    reviewer: { type: 'WORKSPACE_MEMBER', workspaceMemberId: 'member-id' },
+  },
   applicationId: 'application-id',
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
@@ -44,6 +47,9 @@ describe('getCoreAgentInitialFormValues', () => {
       modelId: 'anthropic/claude-sonnet-5',
       prompt: 'You qualify leads.',
       modelConfiguration: { webSearch: { enabled: true } },
+      humanReview: {
+        reviewer: { type: 'WORKSPACE_MEMBER', workspaceMemberId: 'member-id' },
+      },
     });
   });
 
