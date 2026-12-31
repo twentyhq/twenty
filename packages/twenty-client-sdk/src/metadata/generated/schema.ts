@@ -351,6 +351,8 @@ export interface Analytics {
     __typename: 'Analytics'
 }
 
+export type AnalyticsType = 'PAGEVIEW' | 'TRACK'
+
 export interface ApiConfig {
     mutationMaximumAffectedRecords: Scalars['Float']
     __typename: 'ApiConfig'
@@ -8502,7 +8504,7 @@ export interface MutationGenqlSelection{
     syncApplication?: (WorkspaceMigrationGenqlSelection & { __args: {dryRun?: (Scalars['Boolean'] | null), inferDeletionFromMissingEntities?: (Scalars['Boolean'] | null), manifest: Scalars['JSON']} })
     syncMarketplaceCatalog?: boolean | number
     syncMcpServerTools?: (McpServerGenqlSelection & { __args: {id: Scalars['UUID']} })
-    trackAnalytics?: (AnalyticsGenqlSelection & { __args: {name: Scalars['String'], properties?: (Scalars['JSON'] | null)} })
+    trackAnalytics?: (AnalyticsGenqlSelection & { __args: {event?: (Scalars['String'] | null), name?: (Scalars['String'] | null), properties?: (Scalars['JSON'] | null), type: AnalyticsType} })
     transferApplicationRegistrationOwnership?: (ApplicationRegistrationGenqlSelection & { __args: {applicationRegistrationId: Scalars['String'], targetWorkspaceSubdomain: Scalars['String']} })
     triggerAddPeopleToMessageListJob?: (TriggerAddPeopleToMessageListJobResultGenqlSelection & { __args: {input: TriggerAddPeopleToMessageListJobInput} })
     triggerInstallApplication?: (TriggerInstallApplicationResultGenqlSelection & { __args: {input: TriggerInstallApplicationInput} })
@@ -14625,6 +14627,11 @@ export const enumAllMetadataName = {
    webhook: 'webhook' as const,
    workflow: 'workflow' as const,
    workflowVersion: 'workflowVersion' as const
+}
+
+export const enumAnalyticsType = {
+   PAGEVIEW: 'PAGEVIEW' as const,
+   TRACK: 'TRACK' as const
 }
 
 export const enumAppKeyValueScope = {

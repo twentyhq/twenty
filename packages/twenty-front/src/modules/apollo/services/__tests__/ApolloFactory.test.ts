@@ -130,8 +130,18 @@ const makeRequestWithContext = async (context?: Record<string, unknown>) => {
   await client.mutate({
     context,
     mutation: gql`
-      mutation TrackAnalytics($name: String!, $properties: JSON) {
-        trackAnalytics(name: $name, properties: $properties) {
+      mutation TrackAnalytics(
+        $type: AnalyticsType!
+        $event: String
+        $name: String
+        $properties: JSON
+      ) {
+        trackAnalytics(
+          type: $type
+          event: $event
+          name: $name
+          properties: $properties
+        ) {
           success
         }
       }

@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { v4 } from 'uuid';
 import { useMutation } from '@apollo/client/react';
 import {
+  AnalyticsType,
   type MutationTrackAnalyticsArgs,
   TrackAnalyticsDocument,
 } from '~/generated-metadata/graphql';
@@ -33,9 +34,13 @@ export const useTrackPageview = () => {
   const [trackAnalytics] = useMutation(TrackAnalyticsDocument);
 
   return useCallback(
-    ({ name, properties }: MutationTrackAnalyticsArgs) => {
+    ({
+      name,
+      properties,
+    }: Pick<MutationTrackAnalyticsArgs, 'name' | 'properties'>) => {
       trackAnalytics({
         variables: {
+          type: AnalyticsType.PAGEVIEW,
           name,
           properties: { ...properties, sessionId: getSessionId() },
         },
