@@ -5131,6 +5131,11 @@ type Query {
   The triggers of one logic function, agent or workflow: pass exactly one id
   """
   triggers(agentId: UUID, logicFunctionId: UUID, workflowId: UUID): [Trigger!]!
+
+  """
+  The triggers an event starts, among those whose target the caller may read
+  """
+  triggersOfEvent(eventUniversalIdentifier: UUID!): [Trigger!]!
   twoFactorAuthenticationBackupCodeStatus: TwoFactorAuthenticationBackupCodeStatus!
   twoFactorAuthenticationRecoveryStatus(userId: UUID!): TwoFactorAuthenticationRecoveryStatus!
   unsubscribeTopics: [UnsubscribeTopic!]!
@@ -5933,6 +5938,7 @@ type Trigger {
   isActive: Boolean!
   logicFunctionId: UUID
   settings: TriggerSettings!
+  targetName: String
 
   """
   How the target runs: instructions and conversation for an agent, null otherwise
