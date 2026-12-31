@@ -31,12 +31,9 @@ describe('shouldOpenRecordInSecondPane', () => {
     ).toBe(false);
   });
 
-  it.each([OpenRecordIn.RECORD_PAGE, OpenRecordIn.SIDE_PANEL])(
-    'does not open the second pane for a record that opens in %s',
-    (openRecordIn) => {
-      expect(shouldOpen({ openRecordIn })).toBe(false);
-    },
-  );
+  it('does not open the second pane for a record that opens in full page', () => {
+    expect(shouldOpen({ openRecordIn: OpenRecordIn.RECORD_PAGE })).toBe(false);
+  });
 
   it('does not open the second pane while the layout is being customized', () => {
     expect(shouldOpen({ isLayoutCustomizationModeEnabled: true })).toBe(false);

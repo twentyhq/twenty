@@ -4,7 +4,6 @@ import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadat
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getFieldMetadataItemById } from '@/object-metadata/utils/getFieldMetadataItemById';
-import { resolveOpenRecordIn } from '@/object-record/record-index/utils/resolveOpenRecordIn';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
 import { type ToolCallApprovalResponse } from 'twenty-shared/ai';
@@ -24,7 +23,6 @@ import { type AppLocale } from 'twenty-shared/translations';
 import {
   AppPath,
   FieldMetadataType,
-  OpenRecordIn,
   SidePanelPages,
   type EnqueueSnackbarParams,
   type RecordGqlOperationFilter,
@@ -45,13 +43,11 @@ import { setRecordPageActiveTabId } from '@/page-layout/utils/setRecordPageActiv
 import { useNavigateSidePanel } from '@/side-panel/hooks/useNavigateSidePanel';
 import { useOpenComposeEmailInSidePanel } from '@/side-panel/hooks/useOpenComposeEmailInSidePanel';
 import { useOpenFrontComponentInSidePanel } from '@/side-panel/hooks/useOpenFrontComponentInSidePanel';
-import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { useOpenRichTextInSidePanel } from '@/side-panel/hooks/useOpenRichTextInSidePanel';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { isPageLayoutSidePanelPage } from '@/side-panel/pages/page-layout/utils/isPageLayoutSidePanelPage';
 import { useOpenRoutedPageInSidePanel } from '@/side-panel/routing/hooks/useOpenRoutedPageInSidePanel';
 import { sidePanelSearchState } from '@/side-panel/states/sidePanelSearchState';
-import { openRecordInPreferenceState } from '@/workspace-member/states/openRecordInPreferenceState';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
@@ -65,7 +61,6 @@ import {
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { useToast } from 'twenty-ui/components/feedback';
 import { useIcons } from 'twenty-ui/icon/provider';
-import { useIsMobile } from 'twenty-ui/utilities';
 import { FileFolder } from '~/generated-metadata/graphql';
 import { useCopyToClipboard } from '~/hooks/useCopyToClipboard';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
@@ -194,13 +189,10 @@ export const useFrontComponentExecutionContext = ({
   const { openAskAiPageWithPreprompt } = useOpenAskAiPageWithPreprompt();
   const { startFrontComponentAiChat } = useStartFrontComponentAiChat();
   const { navigateSidePanel } = useNavigateSidePanel();
-  const { openRecordInSidePanel: openRecordInSidePanelInternal } =
-    useOpenRecordInSidePanel();
   const { openRoutedPageInSidePanel } = useOpenRoutedPageInSidePanel();
   const { openRichTextInSidePanel } = useOpenRichTextInSidePanel();
   const { openComposeEmailInSidePanel } = useOpenComposeEmailInSidePanel();
   const { openFrontComponentInSidePanel } = useOpenFrontComponentInSidePanel();
-  const isMobile = useIsMobile();
   const { objectMetadataItems } = useObjectMetadataItems();
   const selectedObjectMetadataItem = useAtomFamilySelectorValue(
     objectMetadataItemFamilySelector,
@@ -343,42 +335,20 @@ export const useFrontComponentExecutionContext = ({
       }
 
       if (params.page === SidePanelPages.ViewRecord) {
-        const { recordId, objectNameSingular, tab, resetNavigationStack } =
-          params;
+        const { recordId, objectNameSingular, tab } = params;
 
-        const objectMetadataItem = objectMetadataItems.find(
-          (item) => item.nameSingular === objectNameSingular,
-        );
-
-        const resolvedOpenRecordIn = resolveOpenRecordIn({
-          objectOpenRecordIn: objectMetadataItem?.openRecordIn,
-          openRecordInPreference: store.get(openRecordInPreferenceState.atom),
-          isMobile,
-        });
-
-        if (resolvedOpenRecordIn !== OpenRecordIn.SIDE_PANEL) {
-          if (isDefined(tab)) {
-            setRecordPageActiveTabId({
-              recordId,
-              objectNameSingular,
-              tabId: tab,
-              store,
-            });
-          }
-
-          await navigate(AppPath.RecordShowPage, {
+        if (isDefined(tab)) {
+          setRecordPageActiveTabId({
+            recordId,
             objectNameSingular,
-            objectRecordId: recordId,
+            tabId: tab,
+            store,
           });
-
-          return;
         }
 
-        openRecordInSidePanelInternal({
-          recordId,
+        await navigate(AppPath.RecordShowPage, {
           objectNameSingular,
-          tab,
-          resetNavigationStack,
+          objectRecordId: recordId,
         });
 
         return;
