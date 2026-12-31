@@ -51,7 +51,6 @@ describe('EventLogEmitterResolver', () => {
     });
 
     const input = {
-      type: 'pageview' as const,
       name: 'Test Page',
       properties: {},
     };
@@ -69,39 +68,6 @@ describe('EventLogEmitterResolver', () => {
     expect(result).toBe('Pageview created');
   });
 
-  it('should handle a valid track input', async () => {
-    const mockInsertWorkspaceEvent = jest
-      .fn()
-      .mockResolvedValue('Track created');
-
-    auditService.createContext.mockReturnValue({
-      insertWorkspaceEvent: mockInsertWorkspaceEvent,
-      createObjectEvent: jest.fn(),
-      createPageviewEvent: jest.fn(),
-    });
-
-    const input = {
-      type: 'track' as const,
-      event: 'Custom Domain Activated' as const,
-      properties: {},
-    };
-    const result = await resolver.trackAnalytics(
-      input,
-      { id: 'workspace-2' } as WorkspaceEntity,
-      { id: 'user-2' } as UserEntity,
-    );
-
-    expect(auditService.createContext).toHaveBeenCalledWith({
-      workspaceId: 'workspace-2',
-      userId: 'user-2',
-    });
-    expect(mockInsertWorkspaceEvent).toHaveBeenCalledWith(
-      'Custom Domain Activated',
-      {},
-    );
-    expect(result).toBe('Track created');
-  });
-
   it('should handle object event creation', async () => {
     const mockInsertObjectEvent = jest
       .fn()
@@ -114,7 +80,7 @@ describe('EventLogEmitterResolver', () => {
     });
 
     const input = {
-      event: 'Object Record Created' as const,
+      event: 'Object Record Created',
       recordId: 'test-record-id',
       objectMetadataId: 'test-object-metadata-id',
       properties: { additionalData: 'test-data' },
@@ -131,34 +97,32 @@ describe('EventLogEmitterResolver', () => {
       userId: 'user-3',
     });
 
-    expect(mockInsertObjectEvent).toHaveBeenCalledWith(
-      'Object Record Created',
-      {
-        additionalData: 'test-data',
-        recordId: 'test-record-id',
-        objectMetadataId: 'test-object-metadata-id',
-        isCustom: true,
-      },
-    );
+    expect(mockInsertObjectEvent).toHaveBeenCalledWith('recordCreated', {
+      additionalData: 'test-data',
+      recordId: 'test-record-id',
+      objectMetadataId: 'test-object-metadata-id',
+      isCustom: true,
+    });
     expect(result).toBe('Object event created');
   });
 
-  it('should throw an EventLogEmitterException for invalid input', async () => {
-    const invalidInput = { type: 'invalid' };
-
+  it('should refuse an object event that does not exist', async () => {
     await expect(
-      resolver.trackAnalytics(invalidInput as any, undefined, undefined),
-    ).rejects.toThrowError(
-      new EventLogEmitterException(
-        'Invalid analytics input',
-        EventLogEmitterExceptionCode.INVALID_TYPE,
+      resolver.createObjectEvent(
+        {
+          event: 'Unknown Event',
+          recordId: 'test-record-id',
+          objectMetadataId: 'test-object-metadata-id',
+        },
+        { id: 'workspace-3' } as WorkspaceEntity,
+        undefined,
       ),
-    );
+    ).rejects.toThrow('Unknown event Unknown Event');
   });
 
   it('should throw an EventLogEmitterException when workspace is missing for createObjectEvent', async () => {
     const input = {
-      event: 'Object Record Created' as const,
+      event: 'Object Record Created',
       recordId: 'test-record-id',
       objectMetadataId: 'test-object-metadata-id',
     };

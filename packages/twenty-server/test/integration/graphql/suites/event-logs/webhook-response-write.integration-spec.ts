@@ -8,7 +8,6 @@ import {
 import { gql } from 'graphql-tag';
 import { v4 as uuidv4 } from 'uuid';
 
-import { WEBHOOK_RESPONSE_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/webhook/webhook-response';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
@@ -72,7 +71,7 @@ describe('Webhook response event write (integration)', () => {
       query: `
         SELECT timestamp, properties
         FROM workspaceEvent
-        WHERE event = '${WEBHOOK_RESPONSE_EVENT}' AND workspaceId = '${SEED_APPLE_WORKSPACE_ID}'
+        WHERE event = 'Webhook Response' AND workspaceId = '${SEED_APPLE_WORKSPACE_ID}'
       `,
       format: 'JSONEachRow',
     });
@@ -141,7 +140,7 @@ describe('Webhook response event write (integration)', () => {
     }).catch(() => {});
 
     await clickHouseClient.command({
-      query: `ALTER TABLE workspaceEvent DELETE WHERE event = '${WEBHOOK_RESPONSE_EVENT}' AND workspaceId = '${SEED_APPLE_WORKSPACE_ID}'`,
+      query: `ALTER TABLE workspaceEvent DELETE WHERE event = 'Webhook Response' AND workspaceId = '${SEED_APPLE_WORKSPACE_ID}'`,
     });
     await clickHouseClient.close();
 

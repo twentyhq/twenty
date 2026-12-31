@@ -2,7 +2,6 @@ import { useCallback } from 'react';
 import { v4 } from 'uuid';
 import { useMutation } from '@apollo/client/react';
 import {
-  AnalyticsType,
   type MutationTrackAnalyticsArgs,
   TrackAnalyticsDocument,
 } from '~/generated-metadata/graphql';
@@ -30,27 +29,18 @@ export const setSessionId = (domain?: string): void => {
   document.cookie = cookie;
 };
 
-export const useEventTracker = () => {
-  const [createEventMutation] = useMutation(TrackAnalyticsDocument);
+export const useTrackPageview = () => {
+  const [trackAnalytics] = useMutation(TrackAnalyticsDocument);
 
   return useCallback(
-    (
-      type: AnalyticsType,
-      payload: Omit<MutationTrackAnalyticsArgs, 'type'>,
-    ) => {
-      createEventMutation({
+    ({ name, properties }: MutationTrackAnalyticsArgs) => {
+      trackAnalytics({
         variables: {
-          type,
-          ...payload,
-          properties: {
-            ...payload.properties,
-            ...(type === AnalyticsType['PAGEVIEW']
-              ? { sessionId: getSessionId() }
-              : {}),
-          },
+          name,
+          properties: { ...properties, sessionId: getSessionId() },
         },
       });
     },
-    [createEventMutation],
+    [trackAnalytics],
   );
 };

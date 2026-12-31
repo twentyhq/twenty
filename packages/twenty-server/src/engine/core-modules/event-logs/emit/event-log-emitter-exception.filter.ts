@@ -12,7 +12,6 @@ import { UserInputError } from 'src/engine/core-modules/graphql/utils/graphql-er
 export class EventLogEmitterExceptionFilter implements ExceptionFilter {
   catch(exception: EventLogEmitterException) {
     switch (exception.code) {
-      case EventLogEmitterExceptionCode.INVALID_TYPE:
       case EventLogEmitterExceptionCode.INVALID_INPUT:
         throw new UserInputError(exception);
       default: {

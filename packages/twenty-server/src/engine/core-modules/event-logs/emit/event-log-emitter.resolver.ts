@@ -1,6 +1,8 @@
 import { UseFilters, UseGuards, UsePipes } from '@nestjs/common';
 import { Args, Mutation } from '@nestjs/graphql';
 
+import { isDefined } from 'twenty-shared/utils';
+
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { EventLogEmitterExceptionFilter } from 'src/engine/core-modules/event-logs/emit/event-log-emitter-exception.filter';
 import {
@@ -8,6 +10,7 @@ import {
   EventLogEmitterExceptionCode,
 } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.exception';
 import { CreateObjectEventInput } from 'src/engine/core-modules/event-logs/emit/dtos/create-object-event.input';
+import { findTrackEventNameByLogName } from 'src/engine/core-modules/event-logs/emit/utils/find-track-event-name-by-log-name.util';
 import { PreventNestToAutoLogGraphqlErrorsFilter } from 'src/engine/core-modules/graphql/filters/prevent-nest-to-auto-log-graphql-errors.filter';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
@@ -20,11 +23,7 @@ import { PublicEndpointGuard } from 'src/engine/guards/public-endpoint.guard';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 
 import { Analytics } from './dtos/analytics.dto';
-import {
-  CreateAnalyticsInputV2,
-  isPageviewAnalyticsInput,
-  isTrackAnalyticsInput,
-} from './dtos/create-analytics.input';
+import { TrackAnalyticsInput } from './dtos/track-analytics.input';
 import { EventLogEmitterService } from './event-log-emitter.service';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 
@@ -70,12 +69,21 @@ export class EventLogEmitterResolver {
       );
     }
 
+    const event = findTrackEventNameByLogName(createObjectEventInput.event);
+
+    if (!isDefined(event)) {
+      throw new EventLogEmitterException(
+        `Unknown event ${createObjectEventInput.event}`,
+        EventLogEmitterExceptionCode.INVALID_INPUT,
+      );
+    }
+
     const eventLogContext = this.eventLogEmitterService.createContext({
       workspaceId: workspace.id,
       userId: user?.id,
     });
 
-    return eventLogContext.createObjectEvent(createObjectEventInput.event, {
+    return eventLogContext.createObjectEvent(event, {
       ...createObjectEventInput.properties,
       recordId: createObjectEventInput.recordId,
       objectMetadataId: createObjectEventInput.objectMetadataId,
@@ -87,8 +95,7 @@ export class EventLogEmitterResolver {
   @UseGuards(PublicEndpointGuard, NoPermissionGuard)
   @AllowSuspendedWorkspace()
   async trackAnalytics(
-    @Args()
-    createAnalyticsInput: CreateAnalyticsInputV2,
+    @Args() { name, properties }: TrackAnalyticsInput,
     @AuthWorkspace({ allowUndefined: true })
     workspace: WorkspaceEntity | undefined,
     @AuthUser({ allowUndefined: true }) user: UserEntity | undefined,
@@ -98,23 +105,6 @@ export class EventLogEmitterResolver {
       userId: user?.id,
     });
 
-    if (isPageviewAnalyticsInput(createAnalyticsInput)) {
-      return eventLogContext.createPageviewEvent(
-        createAnalyticsInput.name,
-        createAnalyticsInput.properties ?? {},
-      );
-    }
-
-    if (isTrackAnalyticsInput(createAnalyticsInput)) {
-      return eventLogContext.insertWorkspaceEvent(
-        createAnalyticsInput.event,
-        createAnalyticsInput.properties ?? {},
-      );
-    }
-
-    throw new EventLogEmitterException(
-      'Invalid analytics input',
-      EventLogEmitterExceptionCode.INVALID_TYPE,
-    );
+    return eventLogContext.createPageviewEvent(name, properties ?? {});
   }
 }
