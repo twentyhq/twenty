@@ -19,16 +19,12 @@ import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { useAtomComponentSelectorCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorCallbackState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 export const RecordIndexPaneBlurCleanupEffect = () => {
   const { recordIndexId } = useRecordIndexContextOrThrow();
 
   const store = useStore();
   const pane = useContext(PaneContext);
-  const focusedPanePosition = useAtomStateValue(focusedPanePositionState);
-  const isInUnfocusedPane =
-    isDefined(pane) && pane.panePosition !== focusedPanePosition;
 
   const recordIndexFocusToRestore = useAtomComponentStateCallbackState(
     recordIndexFocusToRestoreComponentState,
@@ -69,46 +65,55 @@ export const RecordIndexPaneBlurCleanupEffect = () => {
   const { unfocusRecordListRow } = useFocusedRecordListRow(recordIndexId);
 
   useEffect(() => {
-    if (!isInUnfocusedPane) {
-      return;
-    }
+    const leaveFocusWhenPaneIsUnfocused = () => {
+      if (!isDefined(pane) || pane.isFocused()) {
+        return;
+      }
 
-    const tableRowIndex =
-      store.get(focusedRecordTableRowIndex) ??
-      store.get(activeRecordTableRowIndex);
-    const boardCardIndexes =
-      store.get(focusedRecordBoardCardIndexes) ??
-      store.get(activeRecordBoardCardIndexes);
+      const tableRowIndex =
+        store.get(focusedRecordTableRowIndex) ??
+        store.get(activeRecordTableRowIndex);
+      const boardCardIndexes =
+        store.get(focusedRecordBoardCardIndexes) ??
+        store.get(activeRecordBoardCardIndexes);
 
-    const tableRowRecordId = isDefined(tableRowIndex)
-      ? (store.get(recordIndexAllRecordIds)[tableRowIndex] ?? null)
-      : null;
-    const boardCardRecordId = isDefined(boardCardIndexes)
-      ? (store.get(recordBoardRecordIdsByColumn)[
-          boardCardIndexes.columnIndex
-        ]?.[boardCardIndexes.rowIndex] ?? null)
-      : null;
-    const listRowRecordId = store.get(focusedRecordListRowRecordId);
+      const tableRowRecordId = isDefined(tableRowIndex)
+        ? (store.get(recordIndexAllRecordIds)[tableRowIndex] ?? null)
+        : null;
+      const boardCardRecordId = isDefined(boardCardIndexes)
+        ? (store.get(recordBoardRecordIdsByColumn)[
+            boardCardIndexes.columnIndex
+          ]?.[boardCardIndexes.rowIndex] ?? null)
+        : null;
+      const listRowRecordId = store.get(focusedRecordListRowRecordId);
 
-    if (
-      isDefined(tableRowRecordId) ||
-      isDefined(boardCardRecordId) ||
-      isDefined(listRowRecordId)
-    ) {
-      store.set(recordIndexFocusToRestore, {
-        tableRowRecordId,
-        boardCardRecordId,
-        listRowRecordId,
-      });
-    }
+      if (
+        isDefined(tableRowRecordId) ||
+        isDefined(boardCardRecordId) ||
+        isDefined(listRowRecordId)
+      ) {
+        store.set(recordIndexFocusToRestore, {
+          tableRowRecordId,
+          boardCardRecordId,
+          listRowRecordId,
+        });
+      }
 
-    unfocusRecordTableCell();
-    unfocusRecordTableRow();
-    unfocusBoardCard();
-    unfocusRecordListRow();
+      unfocusRecordTableCell();
+      unfocusRecordTableRow();
+      unfocusBoardCard();
+      unfocusRecordListRow();
+    };
+
+    leaveFocusWhenPaneIsUnfocused();
+
+    return store.sub(
+      focusedPanePositionState.atom,
+      leaveFocusWhenPaneIsUnfocused,
+    );
   }, [
-    isInUnfocusedPane,
     store,
+    pane,
     recordIndexFocusToRestore,
     focusedRecordTableRowIndex,
     activeRecordTableRowIndex,
