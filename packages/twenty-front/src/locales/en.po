@@ -4306,11 +4306,6 @@ msgstr "Allowed redirect URIs for OAuth flows"
 msgid "Allows"
 msgstr "Allows"
 
-#. js-lingui-id: MMCGJ4
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Alpha. Export the installed apps with the workspace custom app, and check them when it is applied from code."
-msgstr "Alpha. Export the installed apps with the workspace custom app, and check them when it is applied from code."
-
 #. js-lingui-id: Yn0ZH1
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -4740,13 +4735,6 @@ msgstr "App configuration could not be loaded. Check your connection and try aga
 msgid "App deleted successfully"
 msgstr "App deleted successfully"
 
-#. js-lingui-id: 1mPfpo
-#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
-#: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
-msgid "App event"
-msgstr "App event"
-
 #. js-lingui-id: Oh+wHS
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -4995,8 +4983,6 @@ msgstr "apps"
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
-#: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
-#: src/modules/triggers/components/TriggerTypeList.tsx
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
@@ -13866,9 +13852,12 @@ msgstr "event"
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleWebhookColumns.tsx
 #: src/modules/log-console/utils/__tests__/getLogConsoleFieldFilters.test.ts
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
+#: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/triggers/components/TriggerAppEventFields.tsx
 #: src/modules/triggers/components/TriggerRecordEventActionSelect.tsx
+#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
@@ -13908,6 +13897,8 @@ msgstr "Event visibility"
 #: src/modules/object-core/webhooks/constants/CoreWebhookFilterFields.ts
 #: src/modules/object-core/webhooks/constants/CoreWebhookTableColumns.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringIssuesTable.tsx
+#: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
+#: src/modules/triggers/components/TriggerTypeList.tsx
 msgid "Events"
 msgstr "Events"
 
@@ -17985,11 +17976,6 @@ msgstr "Installed"
 #: src/modules/settings/applications/components/SettingsApplicationsInstalledAppsSection.tsx
 msgid "Installed apps"
 msgstr "Installed apps"
-
-#. js-lingui-id: eh8UVP
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Installed apps as code"
-msgstr "Installed apps as code"
 
 #. js-lingui-id: ZRGYoa
 #: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
@@ -31452,10 +31438,10 @@ msgstr "Started"
 msgid "Started automatically"
 msgstr "Started automatically"
 
-#. js-lingui-id: HkgQrr
+#. js-lingui-id: vk/ABw
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
-msgid "Started by the {eventName} app event"
-msgstr "Started by the {eventName} app event"
+msgid "Started by the {eventName} event"
+msgstr "Started by the {eventName} event"
 
 #. js-lingui-id: BWWnfa
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx

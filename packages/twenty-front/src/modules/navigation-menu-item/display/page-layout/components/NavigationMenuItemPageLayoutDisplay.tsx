@@ -1,7 +1,7 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { useLocation } from 'react-router-dom';
 
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { useFocusedPaneLocation } from '@/pane-page/hooks/useFocusedPaneLocation';
 import { NavigationMenuItemIcon } from '@/navigation-menu-item/display/components/NavigationMenuItemIcon';
 import { getPageLayoutNavigationMenuItemComputedLink } from '@/navigation-menu-item/display/page-layout/utils/getPageLayoutNavigationMenuItemComputedLink';
 import type { NavigationMenuItemSectionContentProps } from '@/navigation-menu-item/display/sections/types/NavigationMenuItemSectionContentProps';
@@ -22,12 +22,13 @@ export const NavigationMenuItemPageLayoutDisplay = ({
     isLayoutCustomizationModeEnabledState,
   );
 
-  const location = useLocation();
+  const focusedPaneLocation = useFocusedPaneLocation();
 
   const label = item.name ?? '';
   const computedLink = getPageLayoutNavigationMenuItemComputedLink(item);
 
-  const isActive = computedLink !== '' && location.pathname === computedLink;
+  const isActive =
+    computedLink !== '' && focusedPaneLocation.pathname === computedLink;
 
   return (
     <>

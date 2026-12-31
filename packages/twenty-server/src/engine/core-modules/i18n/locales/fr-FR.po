@@ -3717,7 +3717,7 @@ msgstr "Cc"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Change avatar"
-msgstr ""
+msgstr "Changer l’avatar"
 
 #. js-lingui-id: abq5Mk
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -16294,11 +16294,6 @@ msgstr "Les dépendances de production de l'application sont trop volumineuses p
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "Les autorisations demandées par l'application ont changé. Examinez-les à nouveau avant d'approuver."
 
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "Les applications installées dans cet espace de travail ne correspondent pas à celles déclarées dans le code. Récupérez la dernière version, installez les applications manquantes ou supprimez les fichiers de celles que vous n’utilisez plus."
-
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."
@@ -20279,17 +20274,17 @@ msgstr "Nous n’avons pas pu terminer la connexion. Veuillez réessayer."
 #. js-lingui-id: wE7fAf
 #: src/engine/core-modules/application/connection-provider/__tests__/connection-provider-flow-redirect.service.spec.ts
 msgid "We could not connect to {providerName}."
-msgstr ""
+msgstr "Nous n’avons pas pu nous connecter à {providerName}."
 
 #. js-lingui-id: k0fj6s
 #: src/engine/core-modules/application/connection-provider/oauth-client/drivers/discovered-oauth-client.driver.ts
 msgid "We could not connect to {providerName}. Try again, or contact support if it keeps failing."
-msgstr ""
+msgstr "Nous n’avons pas pu nous connecter à {providerName}. Réessayez ou contactez l’assistance si le problème persiste."
 
 #. js-lingui-id: 1Xa8hF
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not connect to this provider. Try again, or contact support if it keeps failing."
-msgstr ""
+msgstr "Nous n’avons pas pu nous connecter à ce fournisseur. Réessayez ou contactez l’assistance si le problème persiste."
 
 #. js-lingui-id: SO+/3j
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -21384,7 +21379,7 @@ msgstr "Vous ne pouvez mettre à jour qu'un seul enregistrement à la fois avec 
 #. js-lingui-id: Emstmp
 #: src/engine/twenty-orm/repository/workspace-repository.ts
 msgid "You can only update one record with icon field at once."
-msgstr ""
+msgstr "Vous ne pouvez mettre à jour qu'un seul enregistrement à la fois avec un champ d'icône."
 
 #. js-lingui-id: 4ysDL0
 #: src/engine/twenty-orm/repository/workspace-repository.ts

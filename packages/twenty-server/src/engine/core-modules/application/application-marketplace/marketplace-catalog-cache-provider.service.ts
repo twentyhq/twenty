@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { CoreEntityCache } from 'src/engine/core-entity-cache/decorators/core-entity-cache.decorator';
 import { CoreEntityCacheProvider } from 'src/engine/core-entity-cache/interfaces/core-entity-cache-provider.service';
+import { isDiscontinuedBundledApplication } from 'src/engine/core-modules/application/application-bundled/utils/is-discontinued-bundled-application.util';
 import { MARKETPLACE_FEATURED_APPLICATIONS } from 'src/engine/core-modules/application/application-marketplace/constants/marketplace-featured-applications.constant';
 import { MarketplaceAppDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app.dto';
 import { ApplicationVersionValidationService } from 'src/engine/core-modules/application/application-package/application-version-validation.service';
@@ -52,8 +53,11 @@ export class MarketplaceCatalogCacheProviderService extends CoreEntityCacheProvi
   }
 
   async computeForCache(): Promise<Record<string, MarketplaceAppDTO>> {
-    const registrations =
+    const catalogCards =
       await this.applicationRegistrationService.findManyCatalogCards();
+    const registrations = catalogCards.filter(
+      (catalogCard) => !isDiscontinuedBundledApplication(catalogCard),
+    );
 
     if (registrations.length === 0) {
       return {};

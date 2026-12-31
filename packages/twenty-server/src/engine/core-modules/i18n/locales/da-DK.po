@@ -3717,7 +3717,7 @@ msgstr "Cc"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Change avatar"
-msgstr ""
+msgstr "Skift avatar"
 
 #. js-lingui-id: abq5Mk
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -16294,11 +16294,6 @@ msgstr "Applikationens produktionsafhængigheder er for store til at kunne insta
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "Applikationens anmodede tilladelser er ændret. Gennemgå dem igen, før du godkender."
 
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "De applikationer, der er installeret i dette arbejdsområde, matcher ikke dem, der er angivet i koden. Hent den nyeste version, installer de manglende applikationer, eller slet filerne for dem, du ikke længere bruger."
-
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."
@@ -20279,17 +20274,17 @@ msgstr "Vi kunne ikke fuldføre forbindelsen. Prøv igen."
 #. js-lingui-id: wE7fAf
 #: src/engine/core-modules/application/connection-provider/__tests__/connection-provider-flow-redirect.service.spec.ts
 msgid "We could not connect to {providerName}."
-msgstr ""
+msgstr "Vi kunne ikke oprette forbindelse til {providerName}."
 
 #. js-lingui-id: k0fj6s
 #: src/engine/core-modules/application/connection-provider/oauth-client/drivers/discovered-oauth-client.driver.ts
 msgid "We could not connect to {providerName}. Try again, or contact support if it keeps failing."
-msgstr ""
+msgstr "Vi kunne ikke oprette forbindelse til {providerName}. Prøv igen, eller kontakt support, hvis det fortsat mislykkes."
 
 #. js-lingui-id: 1Xa8hF
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not connect to this provider. Try again, or contact support if it keeps failing."
-msgstr ""
+msgstr "Vi kunne ikke oprette forbindelse til denne udbyder. Prøv igen, eller kontakt support, hvis det fortsat mislykkes."
 
 #. js-lingui-id: SO+/3j
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -21384,7 +21379,7 @@ msgstr "Du kan kun opdatere én post ad gangen med filfeltet."
 #. js-lingui-id: Emstmp
 #: src/engine/twenty-orm/repository/workspace-repository.ts
 msgid "You can only update one record with icon field at once."
-msgstr ""
+msgstr "Du kan kun opdatere én post ad gangen med ikonfeltet."
 
 #. js-lingui-id: 4ysDL0
 #: src/engine/twenty-orm/repository/workspace-repository.ts

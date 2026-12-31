@@ -6,7 +6,7 @@ import { SPLIT_VIEW_SECOND_PANE_URL_FRAGMENT_SEARCH_PARAMETER } from '@/app/rout
 import { SPLIT_VIEW_SECOND_PANE_SEARCH_PARAMETER_PREFIX } from '@/app/routing/split-view/constants/SplitViewSecondPaneSearchParameterPrefix';
 import { type SplitViewPaneLocations } from '@/app/routing/split-view/types/SplitViewPaneLocations';
 import { getPaneRoute } from '@/app/routing/split-view/utils/getPaneRoute';
-import { isSplitViewPaneRoute } from '@/app/routing/split-view/utils/isSplitViewPaneRoute';
+import { isSplitViewFirstPaneRoute } from '@/app/routing/split-view/utils/isSplitViewFirstPaneRoute';
 import { isSplitViewSecondPaneRoute } from '@/app/routing/split-view/utils/isSplitViewSecondPaneRoute';
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 
@@ -32,7 +32,7 @@ export const buildSplitViewPathFromPaneLocations = ({
     });
 
   const arePaneRoutesSplittable =
-    isSplitViewPaneRoute(getPaneRouteFromPathname(firstPanePathname)) &&
+    isSplitViewFirstPaneRoute(getPaneRouteFromPathname(firstPanePathname)) &&
     isSplitViewSecondPaneRoute(getPaneRouteFromPathname(secondPanePathname));
 
   if (!arePaneRoutesSplittable) {

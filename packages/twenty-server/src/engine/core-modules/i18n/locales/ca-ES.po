@@ -3717,7 +3717,7 @@ msgstr "Cc"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Change avatar"
-msgstr ""
+msgstr "Canvia l'avatar"
 
 #. js-lingui-id: abq5Mk
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -16294,11 +16294,6 @@ msgstr "Les dependències de producció de l'aplicació són massa grans per ins
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "Els permisos sol·licitats per l'aplicació han canviat. Reviseu-los de nou abans d'aprovar-los."
 
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "Les aplicacions instal·lades en aquest espai de treball no coincideixen amb les declarades al codi. Baixeu l'última versió, instal·leu les aplicacions que falten o suprimiu els fitxers de les que ja no feu servir."
-
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."
@@ -20279,17 +20274,17 @@ msgstr "No hem pogut completar la connexió. Torna-ho a provar."
 #. js-lingui-id: wE7fAf
 #: src/engine/core-modules/application/connection-provider/__tests__/connection-provider-flow-redirect.service.spec.ts
 msgid "We could not connect to {providerName}."
-msgstr ""
+msgstr "No ens hem pogut connectar a {providerName}."
 
 #. js-lingui-id: k0fj6s
 #: src/engine/core-modules/application/connection-provider/oauth-client/drivers/discovered-oauth-client.driver.ts
 msgid "We could not connect to {providerName}. Try again, or contact support if it keeps failing."
-msgstr ""
+msgstr "No ens hem pogut connectar a {providerName}. Torneu-ho a provar o poseu-vos en contacte amb el servei d'assistència si continua fallant."
 
 #. js-lingui-id: 1Xa8hF
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not connect to this provider. Try again, or contact support if it keeps failing."
-msgstr ""
+msgstr "No ens hem pogut connectar a aquest proveïdor. Torneu-ho a provar o poseu-vos en contacte amb el servei d'assistència si continua fallant."
 
 #. js-lingui-id: SO+/3j
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -21384,7 +21379,7 @@ msgstr "Només pots actualitzar un sol registre amb el camp de fitxers alhora."
 #. js-lingui-id: Emstmp
 #: src/engine/twenty-orm/repository/workspace-repository.ts
 msgid "You can only update one record with icon field at once."
-msgstr ""
+msgstr "Només pots actualitzar un sol registre amb el camp d'icona alhora."
 
 #. js-lingui-id: 4ysDL0
 #: src/engine/twenty-orm/repository/workspace-repository.ts

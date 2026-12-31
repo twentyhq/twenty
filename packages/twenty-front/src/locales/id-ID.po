@@ -1744,7 +1744,7 @@ msgstr "bidang {typeLabel}"
 #. js-lingui-id: gtt3B7
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "{typeLabel}, paused"
-msgstr ""
+msgstr "{typeLabel}, dijeda"
 
 #. js-lingui-id: fzpQ2b
 #: src/modules/ui/input/components/internal/date/components/RelativeDatePickerHeader.tsx
@@ -4311,11 +4311,6 @@ msgstr "URI pengalihan yang diizinkan untuk alur OAuth"
 msgid "Allows"
 msgstr "Mengizinkan"
 
-#. js-lingui-id: MMCGJ4
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Alpha. Export the installed apps with the workspace custom app, and check them when it is applied from code."
-msgstr "Alpha. Ekspor aplikasi terinstal dengan aplikasi kustom ruang kerja, dan periksa aplikasi tersebut saat diterapkan dari kode."
-
 #. js-lingui-id: Yn0ZH1
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -4745,13 +4740,6 @@ msgstr "Konfigurasi aplikasi tidak dapat dimuat. Periksa koneksi Anda dan coba l
 msgid "App deleted successfully"
 msgstr "Aplikasi berhasil dihapus"
 
-#. js-lingui-id: 1mPfpo
-#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
-#: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
-msgid "App event"
-msgstr "Peristiwa aplikasi"
-
 #. js-lingui-id: Oh+wHS
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -5000,8 +4988,6 @@ msgstr "aplikasi"
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
-#: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
-#: src/modules/triggers/components/TriggerTypeList.tsx
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
@@ -12253,7 +12239,7 @@ msgstr "Seret untuk memindahkan, klik untuk opsi"
 #. js-lingui-id: xMqVIU
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Drop an image here"
-msgstr ""
+msgstr "Letakkan gambar di sini"
 
 #. js-lingui-id: VIbDgE
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupEditor.tsx
@@ -13871,9 +13857,12 @@ msgstr "acara"
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleWebhookColumns.tsx
 #: src/modules/log-console/utils/__tests__/getLogConsoleFieldFilters.test.ts
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
+#: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/triggers/components/TriggerAppEventFields.tsx
 #: src/modules/triggers/components/TriggerRecordEventActionSelect.tsx
+#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
@@ -13913,6 +13902,8 @@ msgstr "Visibilitas acara"
 #: src/modules/object-core/webhooks/constants/CoreWebhookFilterFields.ts
 #: src/modules/object-core/webhooks/constants/CoreWebhookTableColumns.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringIssuesTable.tsx
+#: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
+#: src/modules/triggers/components/TriggerTypeList.tsx
 msgid "Events"
 msgstr "Acara"
 
@@ -17990,11 +17981,6 @@ msgstr "Terinstal"
 #: src/modules/settings/applications/components/SettingsApplicationsInstalledAppsSection.tsx
 msgid "Installed apps"
 msgstr "Aplikasi terinstal"
-
-#. js-lingui-id: eh8UVP
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Installed apps as code"
-msgstr "Aplikasi terinstal sebagai kode"
 
 #. js-lingui-id: ZRGYoa
 #: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
@@ -23503,7 +23489,7 @@ msgstr "Tidak ada yang dijalankan hingga setiap permintaan dijawab"
 #. js-lingui-id: MUHj8o
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "Nothing starts on this event yet"
-msgstr ""
+msgstr "Belum ada yang dimulai oleh peristiwa ini"
 
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
@@ -24090,7 +24076,7 @@ msgstr "hanya pada {remainingDays} dan {lastDay}"
 #. js-lingui-id: S+7+ew
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Only one image can be used as an avatar"
-msgstr ""
+msgstr "Hanya satu gambar yang dapat digunakan sebagai avatar"
 
 #. js-lingui-id: YSJayJ
 #: src/modules/object-record/record-sharing/utils/getRecordSharingReadOnlyDescription.ts
@@ -24559,7 +24545,7 @@ msgstr "Atau"
 #. js-lingui-id: wmk9D1
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "or pick one from your computer"
-msgstr ""
+msgstr "atau pilih satu dari komputer Anda"
 
 #. js-lingui-id: LB8WVl
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
@@ -31457,10 +31443,10 @@ msgstr "Dimulai"
 msgid "Started automatically"
 msgstr "Dimulai secara otomatis"
 
-#. js-lingui-id: HkgQrr
+#. js-lingui-id: vk/ABw
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
-msgid "Started by the {eventName} app event"
-msgstr "Dimulai oleh peristiwa aplikasi {eventName}"
+msgid "Started by the {eventName} event"
+msgstr ""
 
 #. js-lingui-id: BWWnfa
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
@@ -33106,7 +33092,7 @@ msgstr "Seluruh ruang kerja"
 #. js-lingui-id: gxZzAK
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "The workflows, agents and functions this event starts"
-msgstr ""
+msgstr "Alur kerja, agen, dan fungsi yang dimulai oleh peristiwa ini"
 
 #. js-lingui-id: bEXHAZ
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
@@ -34486,7 +34472,7 @@ msgstr "Pemicu"
 #. js-lingui-id: qS1txF
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "Triggers could not be loaded. Check your connection and try again."
-msgstr ""
+msgstr "Pemicu tidak dapat dimuat. Periksa koneksi Anda dan coba lagi."
 
 #. js-lingui-id: jejLb4
 #: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
@@ -36460,7 +36446,7 @@ msgstr "Tampilan"
 #. js-lingui-id: W3w/Rf
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "View {label}"
-msgstr ""
+msgstr "Lihat {label}"
 
 #. js-lingui-id: rswoI3
 #: src/modules/triggers/components/TriggersSection.tsx

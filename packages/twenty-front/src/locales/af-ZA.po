@@ -1744,7 +1744,7 @@ msgstr "{typeLabel}-veld"
 #. js-lingui-id: gtt3B7
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "{typeLabel}, paused"
-msgstr ""
+msgstr "{typeLabel}, onderbreek"
 
 #. js-lingui-id: fzpQ2b
 #: src/modules/ui/input/components/internal/date/components/RelativeDatePickerHeader.tsx
@@ -4311,11 +4311,6 @@ msgstr "Toegelate herleidings-URI's vir OAuth-vloeie"
 msgid "Allows"
 msgstr "Laat toe"
 
-#. js-lingui-id: MMCGJ4
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Alpha. Export the installed apps with the workspace custom app, and check them when it is applied from code."
-msgstr "Alfa. Voer die geïnstalleerde toepassings uit met die werkruimte se pasgemaakte toepassing, en gaan hulle na wanneer dit vanuit kode toegepas word."
-
 #. js-lingui-id: Yn0ZH1
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -4745,13 +4740,6 @@ msgstr "Appkonfigurasie kon nie gelaai word nie. Gaan jou verbinding na en probe
 msgid "App deleted successfully"
 msgstr "App suksesvol verwyder"
 
-#. js-lingui-id: 1mPfpo
-#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
-#: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
-msgid "App event"
-msgstr "Toepassingsgebeurtenis"
-
 #. js-lingui-id: Oh+wHS
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -5000,8 +4988,6 @@ msgstr "apps"
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
-#: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
-#: src/modules/triggers/components/TriggerTypeList.tsx
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
@@ -12253,7 +12239,7 @@ msgstr "Sleep om te skuif, klik vir opsies"
 #. js-lingui-id: xMqVIU
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Drop an image here"
-msgstr ""
+msgstr "Los 'n beeld hier"
 
 #. js-lingui-id: VIbDgE
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupEditor.tsx
@@ -13871,9 +13857,12 @@ msgstr "geleentheid"
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleWebhookColumns.tsx
 #: src/modules/log-console/utils/__tests__/getLogConsoleFieldFilters.test.ts
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
+#: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/triggers/components/TriggerAppEventFields.tsx
 #: src/modules/triggers/components/TriggerRecordEventActionSelect.tsx
+#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
@@ -13913,6 +13902,8 @@ msgstr "Gebeurtenissigbaarheid"
 #: src/modules/object-core/webhooks/constants/CoreWebhookFilterFields.ts
 #: src/modules/object-core/webhooks/constants/CoreWebhookTableColumns.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringIssuesTable.tsx
+#: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
+#: src/modules/triggers/components/TriggerTypeList.tsx
 msgid "Events"
 msgstr "Gebeure"
 
@@ -17990,11 +17981,6 @@ msgstr "Geïnstalleer"
 #: src/modules/settings/applications/components/SettingsApplicationsInstalledAppsSection.tsx
 msgid "Installed apps"
 msgstr "Geïnstalleerde toepassings"
-
-#. js-lingui-id: eh8UVP
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Installed apps as code"
-msgstr "Geïnstalleerde toepassings as kode"
 
 #. js-lingui-id: ZRGYoa
 #: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
@@ -23503,7 +23489,7 @@ msgstr "Niks loop totdat elke versoek beantwoord is nie"
 #. js-lingui-id: MUHj8o
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "Nothing starts on this event yet"
-msgstr ""
+msgstr "Niks begin nog met hierdie gebeurtenis nie"
 
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
@@ -24090,7 +24076,7 @@ msgstr "slegs op {remainingDays} en {lastDay}"
 #. js-lingui-id: S+7+ew
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Only one image can be used as an avatar"
-msgstr ""
+msgstr "Slegs een beeld kan as 'n avatar gebruik word"
 
 #. js-lingui-id: YSJayJ
 #: src/modules/object-record/record-sharing/utils/getRecordSharingReadOnlyDescription.ts
@@ -24559,7 +24545,7 @@ msgstr "Of"
 #. js-lingui-id: wmk9D1
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "or pick one from your computer"
-msgstr ""
+msgstr "of kies een vanaf jou rekenaar"
 
 #. js-lingui-id: LB8WVl
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
@@ -31457,10 +31443,10 @@ msgstr "Begin"
 msgid "Started automatically"
 msgstr "Outomaties begin"
 
-#. js-lingui-id: HkgQrr
+#. js-lingui-id: vk/ABw
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
-msgid "Started by the {eventName} app event"
-msgstr "Begin deur die {eventName}-toepassinggebeurtenis"
+msgid "Started by the {eventName} event"
+msgstr ""
 
 #. js-lingui-id: BWWnfa
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
@@ -33106,7 +33092,7 @@ msgstr "Die hele werksruimte"
 #. js-lingui-id: gxZzAK
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "The workflows, agents and functions this event starts"
-msgstr ""
+msgstr "Die werkstrome, agente en funksies wat hierdie gebeurtenis begin"
 
 #. js-lingui-id: bEXHAZ
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
@@ -34484,7 +34470,7 @@ msgstr "Snellers"
 #. js-lingui-id: qS1txF
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "Triggers could not be loaded. Check your connection and try again."
-msgstr ""
+msgstr "Snellers kon nie gelaai word nie. Gaan jou verbinding na en probeer weer."
 
 #. js-lingui-id: jejLb4
 #: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
@@ -36458,7 +36444,7 @@ msgstr "Aansig"
 #. js-lingui-id: W3w/Rf
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 msgid "View {label}"
-msgstr ""
+msgstr "Bekyk {label}"
 
 #. js-lingui-id: rswoI3
 #: src/modules/triggers/components/TriggersSection.tsx

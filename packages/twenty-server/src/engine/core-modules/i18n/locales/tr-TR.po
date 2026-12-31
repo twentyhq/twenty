@@ -3717,7 +3717,7 @@ msgstr "Cc"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Change avatar"
-msgstr ""
+msgstr "Avatarı Değiştir"
 
 #. js-lingui-id: abq5Mk
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -16294,11 +16294,6 @@ msgstr "Uygulamanın üretim bağımlılıkları kurulamayacak kadar büyük. Ma
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "Uygulamanın talep ettiği izinler değişti. Onaylamadan önce bunları tekrar inceleyin."
 
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "Bu çalışma alanında yüklü uygulamalar, kodda belirtilenlerle eşleşmiyor. En son sürümü çekin, eksik uygulamaları yükleyin veya artık kullanmadığınız uygulamaların dosyalarını silin."
-
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."
@@ -20279,17 +20274,17 @@ msgstr "Bağlantıyı tamamlayamadık. Lütfen tekrar deneyin."
 #. js-lingui-id: wE7fAf
 #: src/engine/core-modules/application/connection-provider/__tests__/connection-provider-flow-redirect.service.spec.ts
 msgid "We could not connect to {providerName}."
-msgstr ""
+msgstr "{providerName} ile bağlantı kuramadık."
 
 #. js-lingui-id: k0fj6s
 #: src/engine/core-modules/application/connection-provider/oauth-client/drivers/discovered-oauth-client.driver.ts
 msgid "We could not connect to {providerName}. Try again, or contact support if it keeps failing."
-msgstr ""
+msgstr "{providerName} ile bağlantı kuramadık. Tekrar deneyin veya sorun devam ederse destek ekibiyle iletişime geçin."
 
 #. js-lingui-id: 1Xa8hF
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not connect to this provider. Try again, or contact support if it keeps failing."
-msgstr ""
+msgstr "Bu sağlayıcıyla bağlantı kuramadık. Tekrar deneyin veya sorun devam ederse destek ekibiyle iletişime geçin."
 
 #. js-lingui-id: SO+/3j
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -21384,7 +21379,7 @@ msgstr "Bir seferde yalnızca dosyalar alanına sahip tek bir kaydı güncelleye
 #. js-lingui-id: Emstmp
 #: src/engine/twenty-orm/repository/workspace-repository.ts
 msgid "You can only update one record with icon field at once."
-msgstr ""
+msgstr "Bir seferde simge alanına sahip yalnızca bir kaydı güncelleyebilirsiniz."
 
 #. js-lingui-id: 4ysDL0
 #: src/engine/twenty-orm/repository/workspace-repository.ts

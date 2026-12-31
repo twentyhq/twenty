@@ -65,6 +65,35 @@ describe('getAvatarGlyph', () => {
     ).toBeUndefined();
   });
 
+  it('returns the glyph of an Icon image identifier', () => {
+    expect(
+      getAvatarGlyph({
+        record: buildRecord({ iconName: 'IconDog', iconColor: 'blue' }),
+        imageIdentifierFieldMetadataItem: {
+          name: 'mark',
+          type: FieldMetadataType.ICON,
+        },
+      }),
+    ).toEqual({
+      iconName: 'IconDog',
+      iconColor: 'blue',
+      emoji: null,
+      backgroundColor: null,
+    });
+  });
+
+  it('returns undefined when the Icon image identifier is empty', () => {
+    expect(
+      getAvatarGlyph({
+        record: { __typename: 'Pet', id: 'record-id', mark: null },
+        imageIdentifierFieldMetadataItem: {
+          name: 'mark',
+          type: FieldMetadataType.ICON,
+        },
+      }),
+    ).toBeUndefined();
+  });
+
   it('returns undefined when the image identifier is not an Avatar field', () => {
     expect(
       getAvatarGlyph({

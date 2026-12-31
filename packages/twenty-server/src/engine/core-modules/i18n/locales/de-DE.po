@@ -3717,7 +3717,7 @@ msgstr "Cc"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Change avatar"
-msgstr ""
+msgstr "Avatar ändern"
 
 #. js-lingui-id: abq5Mk
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -16294,11 +16294,6 @@ msgstr "Die Produktionsabhängigkeiten der Anwendung sind zu groß, um installie
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "Die von der Anwendung angeforderten Berechtigungen haben sich geändert. Überprüfen Sie sie erneut, bevor Sie zustimmen."
 
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "Die in diesem Arbeitsbereich installierten Anwendungen stimmen nicht mit den im Code deklarierten überein. Rufen Sie die neueste Version ab, installieren Sie die fehlenden Anwendungen oder löschen Sie die Dateien derjenigen, die Sie nicht mehr verwenden."
-
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."
@@ -20279,17 +20274,17 @@ msgstr "Die Verbindung konnte nicht abgeschlossen werden. Bitte versuchen Sie es
 #. js-lingui-id: wE7fAf
 #: src/engine/core-modules/application/connection-provider/__tests__/connection-provider-flow-redirect.service.spec.ts
 msgid "We could not connect to {providerName}."
-msgstr ""
+msgstr "Wir konnten keine Verbindung zu {providerName} herstellen."
 
 #. js-lingui-id: k0fj6s
 #: src/engine/core-modules/application/connection-provider/oauth-client/drivers/discovered-oauth-client.driver.ts
 msgid "We could not connect to {providerName}. Try again, or contact support if it keeps failing."
-msgstr ""
+msgstr "Wir konnten keine Verbindung zu {providerName} herstellen. Versuchen Sie es erneut oder wenden Sie sich an den Support, wenn das Problem weiterhin besteht."
 
 #. js-lingui-id: 1Xa8hF
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not connect to this provider. Try again, or contact support if it keeps failing."
-msgstr ""
+msgstr "Wir konnten keine Verbindung zu diesem Anbieter herstellen. Versuchen Sie es erneut oder wenden Sie sich an den Support, wenn das Problem weiterhin besteht."
 
 #. js-lingui-id: SO+/3j
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -21384,7 +21379,7 @@ msgstr "Sie können gleichzeitig nur einen Datensatz mit dem Dateifeld aktualisi
 #. js-lingui-id: Emstmp
 #: src/engine/twenty-orm/repository/workspace-repository.ts
 msgid "You can only update one record with icon field at once."
-msgstr ""
+msgstr "Sie können gleichzeitig nur einen Datensatz mit dem Symbolfeld aktualisieren."
 
 #. js-lingui-id: 4ysDL0
 #: src/engine/twenty-orm/repository/workspace-repository.ts

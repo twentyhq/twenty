@@ -1,9 +1,10 @@
-import { matchPath, useLocation } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+
+import { useFocusedPaneLocation } from '@/pane-page/hooks/useFocusedPaneLocation';
+import { isMatchingPathname } from '~/utils/isMatchingPathname';
 
 export const useIsCoreAgentsIndexPage = () => {
-  const location = useLocation();
+  const { pathname } = useFocusedPaneLocation();
 
-  return isDefined(matchPath(AppPath.AgentIndexPage, location.pathname));
+  return isMatchingPathname(pathname, AppPath.AgentIndexPage);
 };
