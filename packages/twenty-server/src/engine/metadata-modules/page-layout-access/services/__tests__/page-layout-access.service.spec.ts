@@ -273,6 +273,33 @@ describe('PageLayoutAccessService', () => {
     );
   });
 
+  describe('assertCanUseViewsOrThrow', () => {
+    it.each([
+      ['unused-widget-view', [], true],
+      ['record-widget-view', [], false],
+      ['record-widget-view', [ItemPermissionFlag.PAGE_UPDATE], false],
+      ['record-widget-view', [ItemPermissionFlag.RECORD_LAYOUT_UPDATE], true],
+      ['index-view', [ItemPermissionFlag.PAGE_UPDATE], false],
+    ])(
+      'should check a new page reusing %s with %j (allowed: %s)',
+      async (viewId, permissionFlags, isAllowed) => {
+        const result = buildService({
+          permissionFlags,
+        }).assertCanUseViewsOrThrow({
+          workspaceId: WORKSPACE_ID,
+          viewReferences: [{ viewId }],
+          authContext,
+        });
+
+        await (isAllowed
+          ? expect(result).resolves.toBeUndefined()
+          : expect(result).rejects.toThrow(
+              PermissionsExceptionMessage.PERMISSION_DENIED,
+            ));
+      },
+    );
+  });
+
   describe('assertCanDeleteOrThrow', () => {
     it('should not let a dashboard update delete the layout', async () => {
       await expect(
