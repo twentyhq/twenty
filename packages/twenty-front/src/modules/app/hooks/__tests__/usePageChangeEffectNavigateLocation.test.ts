@@ -9,7 +9,11 @@ import { generatePath, useLocation } from 'react-router-dom';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { AppPath, SettingsPath } from 'twenty-shared/types';
 import { getAppPath, getSettingsPath } from 'twenty-shared/utils';
-import { OnboardingStatus, PageLayoutType } from '~/generated-metadata/graphql';
+import {
+  FindOnePageLayoutTypeDocument,
+  OnboardingStatus,
+  PageLayoutType,
+} from '~/generated-metadata/graphql';
 
 import { useIsCurrentLocationOnAWorkspace } from '@/domain-manager/hooks/useIsCurrentLocationOnAWorkspace';
 import { usePageChangeEffectNavigateLocation } from '@/app/hooks/usePageChangeEffectNavigateLocation';
@@ -712,6 +716,7 @@ describe('usePageChangeEffectNavigateLocation — page layout in a split view pa
     setupMockIsWorkspaceActivationStatusEqualsTo(false);
     setupMockIsLogged(true);
     setupMockIsOnAWorkspace(true);
+    jest.mocked(useQuery).mockClear();
     setupMockUseQuery({
       data: { getPageLayout: { type: PageLayoutType.RECORD_PAGE } },
     });
@@ -719,5 +724,10 @@ describe('usePageChangeEffectNavigateLocation — page layout in a split view pa
     setupMockState();
 
     expect(usePageChangeEffectNavigateLocation()).toEqual(AppPath.NotFound);
+    expect(useQuery).toHaveBeenCalledTimes(1);
+    expect(useQuery).toHaveBeenCalledWith(FindOnePageLayoutTypeDocument, {
+      variables: { id: 'record-page-layout-id' },
+      skip: false,
+    });
   });
 });
