@@ -65,7 +65,10 @@ export class McpToolProvider implements ToolProvider {
       : mcpServers;
 
     return buildMcpToolTargets(upToDateMcpServers).map((target) => {
-      const indexEntry = fromMcpToolTargetToToolIndexEntry(target);
+      const indexEntry = fromMcpToolTargetToToolIndexEntry({
+        ...target,
+        isApprovalUnavailable: context.isApprovalUnavailable,
+      });
 
       return includeSchemas
         ? { ...indexEntry, inputSchema: target.tool.inputSchema }
@@ -104,7 +107,9 @@ export class McpToolProvider implements ToolProvider {
       return {
         success: false,
         message: `Tool ${toolName} requires approval`,
-        error: `${toolName} may change data: propose it with ${PROPOSE_TOOL_CALL_TOOL_NAME} and let the user approve it.`,
+        error: context.isApprovalUnavailable
+          ? `${toolName} may change data and nobody can approve it in this run, so it was not run. Do not retry it, and say in your reply that it was not done.`
+          : `${toolName} may change data: propose it with ${PROPOSE_TOOL_CALL_TOOL_NAME} and let the user approve it.`,
       };
     }
 
