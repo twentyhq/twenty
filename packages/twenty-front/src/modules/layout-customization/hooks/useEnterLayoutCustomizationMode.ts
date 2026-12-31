@@ -7,6 +7,7 @@ import { IconPencil } from 'twenty-ui/icon';
 
 import { commandMenuItemsDraftState } from '@/command-menu-item/edit/states/commandMenuItemsDraftState';
 import { commandMenuItemsSelector } from '@/command-menu-item/states/commandMenuItemsSelector';
+import { useCanCustomizeLayout } from '@/layout-customization/hooks/useCanCustomizeLayout';
 import { activeCustomizationPageLayoutIdsState } from '@/layout-customization/states/activeCustomizationPageLayoutIdsState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { currentNavigationMenuTabIdState } from '@/navigation-menu-item/common/states/currentNavigationMenuTabIdState';
@@ -16,7 +17,6 @@ import { navigationMenuItemsSelector } from '@/navigation-menu-item/common/state
 import { filterWorkspaceNavigationMenuItems } from '@/navigation-menu-item/common/utils/filterWorkspaceNavigationMenuItems';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
 import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
-import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { useNavigateSidePanel } from '@/side-panel/hooks/useNavigateSidePanel';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfoSelector';
@@ -24,18 +24,16 @@ import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNaviga
 import { useToast } from 'twenty-ui/components/feedback';
 import { useIsMobile } from 'twenty-ui/utilities';
 
-import { PermissionFlagType } from '~/generated-metadata/graphql';
-
 export const useEnterLayoutCustomizationMode = () => {
   const store = useStore();
   const { navigateSidePanel } = useNavigateSidePanel();
   const { enqueueToast } = useToast();
-  const hasLayoutsPermission = useHasPermissionFlag(PermissionFlagType.LAYOUTS);
+  const canCustomizeLayout = useCanCustomizeLayout();
   const isMobile = useIsMobile();
   const activeNavigationMenuTabId = useActiveNavigationMenuTab()?.id;
 
   const enterLayoutCustomizationMode = useCallback((): boolean => {
-    if (!hasLayoutsPermission) {
+    if (!canCustomizeLayout) {
       return false;
     }
 
@@ -113,7 +111,7 @@ export const useEnterLayoutCustomizationMode = () => {
   }, [
     activeNavigationMenuTabId,
     enqueueToast,
-    hasLayoutsPermission,
+    canCustomizeLayout,
     isMobile,
     navigateSidePanel,
     store,
