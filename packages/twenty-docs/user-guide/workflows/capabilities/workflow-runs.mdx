@@ -9,6 +9,20 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 A **Run** is a record of a workflow execution. Every time a workflow is triggered—whether by a record event, schedule, manual action, or webhook—a new run is created.
 
+## Who a run acts as
+
+Each run uses someone's access to read and change records:
+- A run that a member starts manually acts as that member.
+- An automatic run (record event, schedule, webhook) acts as the identity saved on the workflow: a member, an app, an API key, or a role. A new workflow runs as the person who created it.
+
+Each run records its identity when it starts, so changing the workflow later does not affect runs already in progress. The run shows who it acted as.
+
+To see who a workflow runs as, select it and click **Settings**. Under **Permissions**, **Runs as** shows the identity, or **Person who starts it** for a manual workflow. When nobody is set, or that identity is no longer available, a warning explains why the workflow can't run, and the workflow editor shows the reason in a red tag. When nobody is set, each automatic run fails with the error "This workflow does not say who it runs as".
+
+### Publishing a workflow that runs as someone else
+
+You can only activate an automatic workflow that runs with an identity you hold: your own, within the access you currently have, or the workflow's own role if you have the **Roles** permission. Otherwise Twenty shows a dialog that names who the workflow runs as and says you can't publish as them. Click **Publish and run as me** to make the workflow run as you and activate it. Its automatic runs then use your access, and steps that need access you don't have will fail.
+
 ## Viewing Runs
 
 ### From the Workflow Editor
