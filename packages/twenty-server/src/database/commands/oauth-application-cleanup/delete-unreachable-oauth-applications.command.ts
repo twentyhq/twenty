@@ -18,6 +18,7 @@ import {
   type WorkspaceCommandOptions,
 } from 'src/database/commands/command-runners/workspace.command-runner';
 import { OAuthApplicationCleanupException } from 'src/database/commands/oauth-application-cleanup/oauth-application-cleanup.exception';
+import { findApplicationIdsUsedByAutomations } from 'src/database/commands/oauth-application-cleanup/utils/find-application-ids-used-by-automations.util';
 import { findApplicationsOwnRoles } from 'src/database/commands/oauth-application-cleanup/utils/find-applications-own-roles.util';
 import { findReferencedApplicationIds } from 'src/database/commands/oauth-application-cleanup/utils/find-referenced-application-ids.util';
 import { isDuplicableOAuthApplication } from 'src/database/commands/oauth-application-cleanup/utils/is-duplicable-oauth-application.util';
@@ -89,19 +90,27 @@ export class DeleteUnreachableOAuthApplicationsCommand extends ProvisionedWorksp
     }
 
     const applicationIds = applications.map(({ id }) => id);
-    const [referencedApplicationIds, restrictedApplicationIds] =
-      await Promise.all([
-        findReferencedApplicationIds({
-          dataSource: this.coreDataSource,
-          applicationIds,
-          workspaceId,
-        }),
-        this.findApplicationIdsRestrictedByRole({
-          entityManager: this.coreDataSource.manager,
-          applicationIds,
-          workspaceId,
-        }),
-      ]);
+    const [
+      referencedApplicationIds,
+      restrictedApplicationIds,
+      automationApplicationIds,
+    ] = await Promise.all([
+      findReferencedApplicationIds({
+        dataSource: this.coreDataSource,
+        applicationIds,
+        workspaceId,
+      }),
+      this.findApplicationIdsRestrictedByRole({
+        entityManager: this.coreDataSource.manager,
+        applicationIds,
+        workspaceId,
+      }),
+      findApplicationIdsUsedByAutomations({
+        entityManager: this.coreDataSource.manager,
+        applicationIds,
+        workspaceId,
+      }),
+    ]);
 
     for (const application of applications) {
       const { id, name, universalIdentifier } = application;
@@ -114,6 +123,13 @@ export class DeleteUnreachableOAuthApplicationsCommand extends ProvisionedWorksp
 
       if (restrictedApplicationIds.has(id)) {
         this.logger.log(`Kept ${label}: a role blocks or limits it`);
+        continue;
+      }
+
+      if (automationApplicationIds.has(id)) {
+        this.logger.log(
+          `Kept ${label}: a workflow or a conversation trigger runs through it`,
+        );
         continue;
       }
 
@@ -217,9 +233,15 @@ export class DeleteUnreachableOAuthApplicationsCommand extends ProvisionedWorksp
         applicationIds: [id],
         workspaceId,
       });
+    const automationApplicationIds = await findApplicationIdsUsedByAutomations({
+      entityManager,
+      applicationIds: [id],
+      workspaceId,
+    });
 
     if (
       restrictedApplicationIds.has(id) ||
+      automationApplicationIds.has(id) ||
       !isOAuthApplicationUnreachable({
         applicationCreatedAt: createdAt,
         authorizations,
@@ -227,7 +249,8 @@ export class DeleteUnreachableOAuthApplicationsCommand extends ProvisionedWorksp
       })
     ) {
       throw new OAuthApplicationCleanupException({
-        message: 'a member signed in or a role changed meanwhile',
+        message:
+          'a member signed in, a role changed or an automation was created meanwhile',
         code: 'APPLICATION_IN_USE',
       });
     }

@@ -23,7 +23,7 @@ import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-q
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { type OccurrenceConnectedAccount } from 'src/engine/core-modules/trigger/types/occurrence-connected-account.type';
 import { STANDARD_EVENT_METADATA_DEFINITIONS } from 'src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant';
-import { StandardEventAccessService } from 'src/engine/metadata-modules/event-metadata/services/standard-event-access.service';
+import { EventTriggerAccessService } from 'src/engine/metadata-modules/event-metadata/services/event-trigger-access.service';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { TriggerDispatchWorkspaceService } from 'src/engine/core-modules/trigger/services/trigger-dispatch.workspace-service';
 import {
@@ -241,7 +241,7 @@ describe('TriggerDispatchWorkspaceService', () => {
   let logWarning: jest.SpyInstance;
   let resolveMemberAuthContext: jest.Mock;
   let isApplicationReachable: jest.Mock;
-  let canFollowStandardEvents: jest.Mock;
+  let canListenToEvent: jest.Mock;
   let service: TriggerDispatchWorkspaceService;
 
   beforeEach(async () => {
@@ -269,7 +269,7 @@ describe('TriggerDispatchWorkspaceService', () => {
     });
     resolveMemberAuthContext = jest.fn();
     isApplicationReachable = jest.fn().mockResolvedValue(true);
-    canFollowStandardEvents = jest.fn().mockResolvedValue(true);
+    canListenToEvent = jest.fn().mockResolvedValue(true);
 
     const claims = new Set<string>();
     filterReadableEvents = jest.fn(
@@ -316,8 +316,8 @@ describe('TriggerDispatchWorkspaceService', () => {
           useValue: { isReachable: isApplicationReachable },
         },
         {
-          provide: StandardEventAccessService,
-          useValue: { canFollowStandardEvents },
+          provide: EventTriggerAccessService,
+          useValue: { canListenToEvent },
         },
         { provide: WorkspaceCacheService, useValue: { getOrRecompute } },
         {
@@ -1239,7 +1239,7 @@ describe('TriggerDispatchWorkspaceService', () => {
       'should reach a conversation only while its member can follow them (%s)',
       async (canFollow, expectedRunCount) => {
         resolveMemberAuthContext.mockResolvedValue({ application: undefined });
-        canFollowStandardEvents.mockResolvedValue(canFollow);
+        canListenToEvent.mockResolvedValue(canFollow);
         conversationTargetService.findTriggers.mockResolvedValue([
           buildAppEventTrigger({
             applicationId: OTHER_APPLICATION_ID,

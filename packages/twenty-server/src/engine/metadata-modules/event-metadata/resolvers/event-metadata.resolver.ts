@@ -20,8 +20,7 @@ import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 import { ApplicationTranslationCatalogService } from 'src/engine/metadata-modules/application-translation-catalog/services/application-translation-catalog.service';
 import { EventMetadataDTO } from 'src/engine/metadata-modules/event-metadata/dtos/event-metadata.dto';
-import { StandardEventAccessService } from 'src/engine/metadata-modules/event-metadata/services/standard-event-access.service';
-import { canEventStartTrigger } from 'src/engine/metadata-modules/event-metadata/utils/can-event-start-trigger.util';
+import { EventTriggerAccessService } from 'src/engine/metadata-modules/event-metadata/services/event-trigger-access.service';
 import { resolveEffectiveEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-entity-property.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -46,7 +45,7 @@ export class EventMetadataResolver {
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly applicationTranslationCatalogService: ApplicationTranslationCatalogService,
-    private readonly standardEventAccessService: StandardEventAccessService,
+    private readonly eventTriggerAccessService: EventTriggerAccessService,
   ) {}
 
   @ResolveField(() => String)
@@ -99,12 +98,9 @@ export class EventMetadataResolver {
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatEventMetadataMaps',
       ]);
-    const canCallerFollowEvent =
-      await this.standardEventAccessService.buildCanCallerFollowEvent(
-        authContext,
-      );
-
-    return Object.values(flatEventMetadataMaps.byUniversalIdentifier)
+    const readableFlatEventMetadatas = Object.values(
+      flatEventMetadataMaps.byUniversalIdentifier,
+    )
       .filter(isDefined)
       .filter((flatEventMetadata) =>
         isApplicationInCallingApplicationScope({
@@ -113,8 +109,10 @@ export class EventMetadataResolver {
           operation: 'read',
           workspaceCustomApplicationId,
         }),
-      )
-      .map((flatEventMetadata) => ({
+      );
+
+    return Promise.all(
+      readableFlatEventMetadatas.map(async (flatEventMetadata) => ({
         id: flatEventMetadata.id,
         universalIdentifier: flatEventMetadata.universalIdentifier,
         applicationId: flatEventMetadata.applicationId,
@@ -123,9 +121,12 @@ export class EventMetadataResolver {
         description: flatEventMetadata.description ?? null,
         icon: flatEventMetadata.icon ?? null,
         schema: flatEventMetadata.schema,
-        supportsTriggers: canEventStartTrigger(flatEventMetadata),
-        canStartTrigger: canCallerFollowEvent(flatEventMetadata),
-      }));
+        canStartTrigger: await this.eventTriggerAccessService.canListenToEvent({
+          eventUniversalIdentifier: flatEventMetadata.universalIdentifier,
+          authContext,
+        }),
+      })),
+    );
   }
 
   private async resolveTranslatableProperty({

@@ -2,8 +2,6 @@ import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
-import { AUTH_SESSION_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/auth-session/auth-session';
-import { WEBHOOK_RESPONSE_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/webhook/webhook-response';
 import { StandardEventTriggerEnqueuerService } from 'src/engine/core-modules/event-logs/emit/standard-event-trigger-enqueuer.service';
 import { WorkspaceEventSinkService } from 'src/engine/core-modules/event-logs/ingest/workspace-event-sink.service';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
@@ -83,7 +81,7 @@ describe('EventLogEmitterService', () => {
     service.createContext({ workspaceId: WORKSPACE_ID, userId: USER_ID });
 
   const emitSignIn = () =>
-    createContext().emitWorkspaceEvent(AUTH_SESSION_EVENT, {
+    createContext().emitWorkspaceEvent('authSession', {
       action: 'user_signed_in',
     });
 
@@ -105,12 +103,14 @@ describe('EventLogEmitterService', () => {
     });
   });
 
-  it('should never start a trigger from an event a client may report', async () => {
-    await createContext().insertWorkspaceEvent(AUTH_SESSION_EVENT, {
-      action: 'user_signed_in',
-    });
+  it('should only log an event that cannot start a trigger, or that no workspace can listen to', async () => {
+    await createContext().emitWorkspaceEvent('workspaceCreated', {});
+    await service
+      .createContext({ userId: USER_ID })
+      .emitWorkspaceEvent('userSignedUp', {});
 
-    expect(ingest).toHaveBeenCalledTimes(1);
+    expect(ingest).toHaveBeenCalledTimes(2);
+    expect(getOrRecompute).not.toHaveBeenCalled();
     expect(add).not.toHaveBeenCalled();
   });
 
@@ -172,7 +172,7 @@ describe('EventLogEmitterService', () => {
     };
 
     await service.emitWorkspaceEvents({
-      event: WEBHOOK_RESPONSE_EVENT,
+      event: 'webhookDelivered',
       occurrences: [occurrence, occurrence],
     });
 

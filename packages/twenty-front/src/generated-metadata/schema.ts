@@ -488,11 +488,6 @@ export type Analytics = {
   success: Scalars['Boolean']['output'];
 };
 
-export enum AnalyticsType {
-  PAGEVIEW = 'PAGEVIEW',
-  TRACK = 'TRACK'
-}
-
 export type ApiConfig = {
   __typename?: 'ApiConfig';
   mutationMaximumAffectedRecords: Scalars['Float']['output'];
@@ -2838,16 +2833,6 @@ export type EnterpriseSubscriptionStatusDto = {
   status: Scalars['String']['output'];
 };
 
-export type EventListener = {
-  __typename?: 'EventListener';
-  agentId?: Maybe<Scalars['UUID']['output']>;
-  isActive: Scalars['Boolean']['output'];
-  logicFunctionId?: Maybe<Scalars['UUID']['output']>;
-  name?: Maybe<Scalars['String']['output']>;
-  triggerId: Scalars['UUID']['output'];
-  workflowId?: Maybe<Scalars['UUID']['output']>;
-};
-
 export type EventLogDateRangeInput = {
   end?: InputMaybe<Scalars['DateTime']['input']>;
   start?: InputMaybe<Scalars['DateTime']['input']>;
@@ -2923,8 +2908,6 @@ export type EventMetadata = {
   label: Scalars['String']['output'];
   name: Scalars['String']['output'];
   schema: Scalars['JSON']['output'];
-  /** Whether triggers can listen to it at all */
-  supportsTriggers: Scalars['Boolean']['output'];
   universalIdentifier: Scalars['UUID']['output'];
 };
 
@@ -5757,10 +5740,8 @@ export type MutationSyncMcpServerToolsArgs = {
 
 
 export type MutationTrackAnalyticsArgs = {
-  event?: InputMaybe<Scalars['String']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
   properties?: InputMaybe<Scalars['JSON']['input']>;
-  type: AnalyticsType;
 };
 
 
@@ -6979,8 +6960,6 @@ export type Query = {
   enterpriseCheckoutSession?: Maybe<Scalars['String']['output']>;
   enterprisePortalSession?: Maybe<Scalars['String']['output']>;
   enterpriseSubscriptionStatus?: Maybe<EnterpriseSubscriptionStatusDto>;
-  /** The logic functions, agents and workflows an event starts, among those the caller may read */
-  eventListeners: Array<EventListener>;
   eventLogs: EventLogQueryResult;
   exportApplication: ApplicationExport;
   field: Field;
@@ -7275,11 +7254,6 @@ export type QueryEnterpriseCheckoutSessionArgs = {
 
 export type QueryEnterprisePortalSessionArgs = {
   returnUrlPath?: InputMaybe<Scalars['String']['input']>;
-};
-
-
-export type QueryEventListenersArgs = {
-  eventUniversalIdentifier: Scalars['UUID']['input'];
 };
 
 

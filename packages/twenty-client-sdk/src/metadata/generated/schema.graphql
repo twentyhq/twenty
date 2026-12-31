@@ -454,11 +454,6 @@ type Analytics {
   success: Boolean!
 }
 
-enum AnalyticsType {
-  PAGEVIEW
-  TRACK
-}
-
 type ApiConfig {
   mutationMaximumAffectedRecords: Float!
 }
@@ -2696,15 +2691,6 @@ type EnterpriseSubscriptionStatusDTO {
   status: String!
 }
 
-type EventListener {
-  agentId: UUID
-  isActive: Boolean!
-  logicFunctionId: UUID
-  name: String
-  triggerId: UUID!
-  workflowId: UUID
-}
-
 input EventLogDateRangeInput {
   end: DateTime
   start: DateTime
@@ -2777,9 +2763,6 @@ type EventMetadata {
   label: String!
   name: String!
   schema: JSON!
-
-  """Whether triggers can listen to it at all"""
-  supportsTriggers: Boolean!
   universalIdentifier: UUID!
 }
 
@@ -4204,7 +4187,7 @@ type Mutation {
   syncApplication(dryRun: Boolean, inferDeletionFromMissingEntities: Boolean, manifest: JSON!): WorkspaceMigration!
   syncMarketplaceCatalog: Boolean!
   syncMcpServerTools(id: UUID!): McpServer!
-  trackAnalytics(event: String, name: String, properties: JSON, type: AnalyticsType!): Analytics!
+  trackAnalytics(name: String!, properties: JSON): Analytics!
   transferApplicationRegistrationOwnership(applicationRegistrationId: String!, targetWorkspaceSubdomain: String!): ApplicationRegistration!
   triggerAddPeopleToMessageListJob(input: TriggerAddPeopleToMessageListJobInput!): TriggerAddPeopleToMessageListJobResult!
   triggerInstallApplication(input: TriggerInstallApplicationInput!): TriggerInstallApplicationResult!
@@ -5006,11 +4989,6 @@ type Query {
   enterpriseCheckoutSession(billingInterval: String): String
   enterprisePortalSession(returnUrlPath: String): String
   enterpriseSubscriptionStatus: EnterpriseSubscriptionStatusDTO
-
-  """
-  The logic functions, agents and workflows an event starts, among those the caller may read
-  """
-  eventListeners(eventUniversalIdentifier: UUID!): [EventListener!]!
   eventLogs(input: EventLogQueryInput!): EventLogQueryResult!
   exportApplication(shouldIncludeDependencies: Boolean = false, shouldIncludeLogicFunctionSources: Boolean = false, shouldIncludePublicAssets: Boolean = false, shouldIncludeSourceDependencies: Boolean = false, shouldIncludeSourceFiles: Boolean = false, universalIdentifier: UUID!): ApplicationExport!
   field(

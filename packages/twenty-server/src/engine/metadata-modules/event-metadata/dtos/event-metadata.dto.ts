@@ -31,9 +31,6 @@ export class EventMetadataDTO {
   @Field(() => graphqlTypeJson)
   schema: InputJsonSchema;
 
-  @Field({ description: 'Whether triggers can listen to it at all' })
-  supportsTriggers: boolean;
-
   @Field({
     description: 'Whether the caller may add a trigger that listens to it',
   })

@@ -1,7 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-import { isNonEmptyString } from '@sniptt/guards';
-
 import {
   buildObjectEventEnvelope,
   buildPageviewEnvelope,
@@ -14,7 +12,7 @@ import {
   type TrackEventProperties,
 } from 'src/engine/core-modules/event-logs/emit/events.type';
 import { StandardEventTriggerEnqueuerService } from 'src/engine/core-modules/event-logs/emit/standard-event-trigger-enqueuer.service';
-import { type StandardTriggerTrackEventName } from 'src/engine/core-modules/event-logs/emit/types/standard-trigger-track-event-name.type';
+import { type WorkspaceEventOccurrence } from 'src/engine/core-modules/event-logs/emit/types/workspace-event-occurrence.type';
 import { WorkspaceEventSinkService } from 'src/engine/core-modules/event-logs/ingest/workspace-event-sink.service';
 import { type ApplicationLogEntry } from 'src/engine/core-modules/event-logs/producers/application-log/application-log-entry.interface';
 import { buildApplicationLogEnvelopes } from 'src/engine/core-modules/event-logs/producers/application-log/build-application-log-envelopes';
@@ -25,12 +23,6 @@ import {
   type EventContextFields,
   type WorkspaceEventEnvelope,
 } from 'src/engine/core-modules/event-logs/types/workspace-event-envelope.type';
-
-type WorkspaceEventOccurrence<T extends TrackEventName> = {
-  contextFields: EventContextFields;
-  properties: TrackEventProperties<T>;
-  occurredAt: Date;
-};
 
 @Injectable()
 export class EventLogEmitterService {
@@ -86,8 +78,7 @@ export class EventLogEmitterService {
     }
   }
 
-  // For events the server observed itself: what a client reports goes through insertWorkspaceEvent and never starts a trigger
-  async emitWorkspaceEvents<T extends StandardTriggerTrackEventName>({
+  async emitWorkspaceEvents<T extends TrackEventName>({
     event,
     occurrences,
   }: {
@@ -117,7 +108,7 @@ export class EventLogEmitterService {
     const contextFields = computeEventContextFields(context);
 
     return {
-      emitWorkspaceEvent: <T extends StandardTriggerTrackEventName>(
+      emitWorkspaceEvent: <T extends TrackEventName>(
         event: T,
         properties: TrackEventProperties<T>,
       ) =>
@@ -125,13 +116,6 @@ export class EventLogEmitterService {
           event,
           occurrences: [{ contextFields, properties, occurredAt: new Date() }],
         }),
-      insertWorkspaceEvent: <T extends TrackEventName>(
-        event: T,
-        properties: TrackEventProperties<T>,
-      ) =>
-        this.emit(() => [
-          buildWorkspaceEventEnvelope(contextFields, event, properties),
-        ]),
       createObjectEvent: <T extends TrackEventName>(
         event: T,
         properties: TrackEventProperties<T> & {
@@ -153,34 +137,15 @@ export class EventLogEmitterService {
     };
   }
 
-  private async enqueueTriggersOrLogError<
-    T extends StandardTriggerTrackEventName,
-  >({
-    event,
-    occurrence: {
-      contextFields: { workspaceId, userId },
-      properties,
-      occurredAt,
-    },
-  }: {
+  private async enqueueTriggersOrLogError<T extends TrackEventName>(args: {
     event: T;
     occurrence: WorkspaceEventOccurrence<T>;
   }): Promise<void> {
-    if (!isNonEmptyString(workspaceId)) {
-      return;
-    }
-
     try {
-      await this.standardEventTriggerEnqueuerService.enqueueIfListenedTo({
-        workspaceId,
-        userId,
-        event,
-        properties,
-        occurredAt,
-      });
+      await this.standardEventTriggerEnqueuerService.enqueueIfListenedTo(args);
     } catch (error) {
       this.logger.error(
-        `Failed to enqueue the triggers of ${event} in workspace ${workspaceId}`,
+        `Failed to enqueue the triggers of ${args.event}`,
         error,
       );
     }

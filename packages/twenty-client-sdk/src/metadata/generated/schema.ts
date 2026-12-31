@@ -351,8 +351,6 @@ export interface Analytics {
     __typename: 'Analytics'
 }
 
-export type AnalyticsType = 'PAGEVIEW' | 'TRACK'
-
 export interface ApiConfig {
     mutationMaximumAffectedRecords: Scalars['Float']
     __typename: 'ApiConfig'
@@ -1810,16 +1808,6 @@ export interface EnterpriseSubscriptionStatusDTO {
     __typename: 'EnterpriseSubscriptionStatusDTO'
 }
 
-export interface EventListener {
-    agentId?: Scalars['UUID']
-    isActive: Scalars['Boolean']
-    logicFunctionId?: Scalars['UUID']
-    name?: Scalars['String']
-    triggerId: Scalars['UUID']
-    workflowId?: Scalars['UUID']
-    __typename: 'EventListener'
-}
-
 export type EventLogFilterOperand = 'IS' | 'IS_NOT'
 
 export interface EventLogPageInfo {
@@ -1858,8 +1846,6 @@ export interface EventMetadata {
     label: Scalars['String']
     name: Scalars['String']
     schema: Scalars['JSON']
-    /** Whether triggers can listen to it at all */
-    supportsTriggers: Scalars['Boolean']
     universalIdentifier: Scalars['UUID']
     __typename: 'EventMetadata'
 }
@@ -3690,8 +3676,6 @@ export interface Query {
     enterpriseCheckoutSession?: Scalars['String']
     enterprisePortalSession?: Scalars['String']
     enterpriseSubscriptionStatus?: EnterpriseSubscriptionStatusDTO
-    /** The logic functions, agents and workflows an event starts, among those the caller may read */
-    eventListeners: EventListener[]
     eventLogs: EventLogQueryResult
     exportApplication: ApplicationExport
     field: Field
@@ -7247,17 +7231,6 @@ export interface EnterpriseSubscriptionStatusDTOGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface EventListenerGenqlSelection{
-    agentId?: boolean | number
-    isActive?: boolean | number
-    logicFunctionId?: boolean | number
-    name?: boolean | number
-    triggerId?: boolean | number
-    workflowId?: boolean | number
-    __typename?: boolean | number
-    __scalar?: boolean | number
-}
-
 export interface EventLogDateRangeInput {end?: (Scalars['DateTime'] | null),start?: (Scalars['DateTime'] | null)}
 
 export interface EventLogFieldFilterInput {field: Scalars['String'],operand: EventLogFilterOperand,values: Scalars['String'][]}
@@ -7303,8 +7276,6 @@ export interface EventMetadataGenqlSelection{
     label?: boolean | number
     name?: boolean | number
     schema?: boolean | number
-    /** Whether triggers can listen to it at all */
-    supportsTriggers?: boolean | number
     universalIdentifier?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
@@ -8531,7 +8502,7 @@ export interface MutationGenqlSelection{
     syncApplication?: (WorkspaceMigrationGenqlSelection & { __args: {dryRun?: (Scalars['Boolean'] | null), inferDeletionFromMissingEntities?: (Scalars['Boolean'] | null), manifest: Scalars['JSON']} })
     syncMarketplaceCatalog?: boolean | number
     syncMcpServerTools?: (McpServerGenqlSelection & { __args: {id: Scalars['UUID']} })
-    trackAnalytics?: (AnalyticsGenqlSelection & { __args: {event?: (Scalars['String'] | null), name?: (Scalars['String'] | null), properties?: (Scalars['JSON'] | null), type: AnalyticsType} })
+    trackAnalytics?: (AnalyticsGenqlSelection & { __args: {name: Scalars['String'], properties?: (Scalars['JSON'] | null)} })
     transferApplicationRegistrationOwnership?: (ApplicationRegistrationGenqlSelection & { __args: {applicationRegistrationId: Scalars['String'], targetWorkspaceSubdomain: Scalars['String']} })
     triggerAddPeopleToMessageListJob?: (TriggerAddPeopleToMessageListJobResultGenqlSelection & { __args: {input: TriggerAddPeopleToMessageListJobInput} })
     triggerInstallApplication?: (TriggerInstallApplicationResultGenqlSelection & { __args: {input: TriggerInstallApplicationInput} })
@@ -9245,8 +9216,6 @@ export interface QueryGenqlSelection{
     enterpriseCheckoutSession?: { __args: {billingInterval?: (Scalars['String'] | null)} } | boolean | number
     enterprisePortalSession?: { __args: {returnUrlPath?: (Scalars['String'] | null)} } | boolean | number
     enterpriseSubscriptionStatus?: EnterpriseSubscriptionStatusDTOGenqlSelection
-    /** The logic functions, agents and workflows an event starts, among those the caller may read */
-    eventListeners?: (EventListenerGenqlSelection & { __args: {eventUniversalIdentifier: Scalars['UUID']} })
     eventLogs?: (EventLogQueryResultGenqlSelection & { __args: {input: EventLogQueryInput} })
     exportApplication?: (ApplicationExportGenqlSelection & { __args: {shouldIncludeDependencies?: (Scalars['Boolean'] | null), shouldIncludeLogicFunctionSources?: (Scalars['Boolean'] | null), shouldIncludePublicAssets?: (Scalars['Boolean'] | null), shouldIncludeSourceDependencies?: (Scalars['Boolean'] | null), shouldIncludeSourceFiles?: (Scalars['Boolean'] | null), universalIdentifier: Scalars['UUID']} })
     field?: (FieldGenqlSelection & { __args: {
@@ -12470,14 +12439,6 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
-    const EventListener_possibleTypes: string[] = ['EventListener']
-    export const isEventListener = (obj?: { __typename?: any } | null): obj is EventListener => {
-      if (!obj?.__typename) throw new Error('__typename is missing in "isEventListener"')
-      return EventListener_possibleTypes.includes(obj.__typename)
-    }
-    
-
-
     const EventLogPageInfo_possibleTypes: string[] = ['EventLogPageInfo']
     export const isEventLogPageInfo = (obj?: { __typename?: any } | null): obj is EventLogPageInfo => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isEventLogPageInfo"')
@@ -14664,11 +14625,6 @@ export const enumAllMetadataName = {
    webhook: 'webhook' as const,
    workflow: 'workflow' as const,
    workflowVersion: 'workflowVersion' as const
-}
-
-export const enumAnalyticsType = {
-   PAGEVIEW: 'PAGEVIEW' as const,
-   TRACK: 'TRACK' as const
 }
 
 export const enumAppKeyValueScope = {

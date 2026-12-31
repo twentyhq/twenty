@@ -1,5 +1,3 @@
-import { type TrackEventName } from 'src/engine/core-modules/event-logs/emit/events.type';
-
 import { makePageview, makeTrackEvent } from './analytics.util';
 
 describe('makePageview', () => {
@@ -55,9 +53,9 @@ describe('makePageview', () => {
 });
 
 describe('makeTrackEvent', () => {
-  it('should keep the event name and its properties', () => {
+  it('should store the event under its log name with its properties', () => {
     expect(
-      makeTrackEvent('AuthSession', { action: 'user_signed_in' }),
+      makeTrackEvent('authSession', { action: 'user_signed_in' }),
     ).toMatchObject({
       type: 'track',
       event: 'AuthSession',
@@ -71,15 +69,6 @@ describe('makeTrackEvent', () => {
     ['a missing required property', {}],
     ['an unknown property', { action: 'user_signed_in', other: 'value' }],
   ])('should reject %s', (_description, properties) => {
-    expect(() => makeTrackEvent('AuthSession', properties as never)).toThrow();
+    expect(() => makeTrackEvent('authSession', properties as never)).toThrow();
   });
-
-  it.each(['Unknown Event', 'constructor'])(
-    'should reject the undeclared event %s',
-    (event) => {
-      expect(() =>
-        makeTrackEvent(event as TrackEventName, {} as never),
-      ).toThrow(`Schema for event ${event} is not implemented`);
-    },
-  );
 });

@@ -50,8 +50,8 @@ import { ConversationTriggerTargetService } from 'src/engine/metadata-modules/ai
 import { AgentTriggerTargetService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-target.service';
 import { type OccurrenceConnectedAccount } from 'src/engine/core-modules/trigger/types/occurrence-connected-account.type';
 import { isConnectedAccountUsableByCaller } from 'src/engine/metadata-modules/connected-account/utils/is-connected-account-usable-by-caller.util';
-import { StandardEventAccessService } from 'src/engine/metadata-modules/event-metadata/services/standard-event-access.service';
-import { isStandardTriggerEvent } from 'src/engine/metadata-modules/event-metadata/utils/is-standard-trigger-event.util';
+import { EventTriggerAccessService } from 'src/engine/metadata-modules/event-metadata/services/event-trigger-access.service';
+import { getEventTriggerRule } from 'src/engine/metadata-modules/event-metadata/utils/get-event-trigger-rule.util';
 import { runOncePerAppEventOccurrence } from 'src/engine/metadata-modules/event-metadata/utils/run-once-per-app-event-occurrence.util';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { RecordEventPermissionsReadService } from 'src/engine/permissions/record-event-permissions-read.service';
@@ -80,7 +80,7 @@ export class TriggerDispatchWorkspaceService {
     private readonly userWorkspaceAuthContextService: UserWorkspaceAuthContextService,
     private readonly recordEventPermissionsReadService: RecordEventPermissionsReadService,
     private readonly applicationAccessService: ApplicationAccessService,
-    private readonly standardEventAccessService: StandardEventAccessService,
+    private readonly eventTriggerAccessService: EventTriggerAccessService,
     private readonly databaseEventTriggerConditionService: DatabaseEventTriggerConditionService,
     private readonly cronTriggerDeduplicationService: CronTriggerDeduplicationService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
@@ -150,7 +150,9 @@ export class TriggerDispatchWorkspaceService {
     occurrence: EventOccurrence;
     connectedAccount?: OccurrenceConnectedAccount;
   }): Promise<void> {
-    const isStandardEvent = isStandardTriggerEvent(eventUniversalIdentifier);
+    const { isOpenToEveryApplication } = getEventTriggerRule(
+      eventUniversalIdentifier,
+    );
 
     await this.runForEachTargetService({
       workspaceId,
@@ -166,7 +168,8 @@ export class TriggerDispatchWorkspaceService {
                 connectedAccountId: connectedAccount?.id,
               },
               canListenToOtherApplications:
-                isStandardEvent || targetService.canListenToOtherApplications,
+                isOpenToEveryApplication ||
+                targetService.canListenToOtherApplications,
             }) &&
             this.isAppEventOccurrenceMatchingCondition({
               trigger,
@@ -185,7 +188,7 @@ export class TriggerDispatchWorkspaceService {
             !(await this.canMemberFollowAppEventOccurrence({
               member: { ...member, workspaceId },
               emittingApplicationId,
-              isStandardEvent,
+              eventUniversalIdentifier,
               connectedAccount,
             }))
           ) {
@@ -465,12 +468,12 @@ export class TriggerDispatchWorkspaceService {
   private async canMemberFollowAppEventOccurrence({
     member,
     emittingApplicationId,
-    isStandardEvent,
+    eventUniversalIdentifier,
     connectedAccount,
   }: {
     member: TriggerActingMember & { workspaceId: string };
     emittingApplicationId: string;
-    isStandardEvent: boolean;
+    eventUniversalIdentifier: string;
     connectedAccount: OccurrenceConnectedAccount | undefined;
   }): Promise<boolean> {
     if (
@@ -486,17 +489,12 @@ export class TriggerDispatchWorkspaceService {
 
     const authContext = await this.findMemberAuthContext(member);
 
-    if (
-      isStandardEvent &&
-      !(await this.standardEventAccessService.canFollowStandardEvents(
-        authContext ?? undefined,
-      ))
-    ) {
-      return false;
-    }
-
     return (
       isDefined(authContext) &&
+      (await this.eventTriggerAccessService.canListenToEvent({
+        eventUniversalIdentifier,
+        authContext,
+      })) &&
       (await this.applicationAccessService.isReachable({
         authContext,
         callingApplication: authContext.application,

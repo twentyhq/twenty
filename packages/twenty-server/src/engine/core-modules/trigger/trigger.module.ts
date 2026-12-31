@@ -12,7 +12,7 @@ import { TriggerDispatchWorkspaceService } from 'src/engine/core-modules/trigger
 import { UserWorkspaceModule } from 'src/engine/core-modules/user-workspace/user-workspace.module';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AiAgentTriggerModule } from 'src/engine/metadata-modules/ai/ai-agent-trigger/ai-agent-trigger.module';
-import { StandardEventAccessModule } from 'src/engine/metadata-modules/event-metadata/standard-event-access.module';
+import { EventTriggerAccessModule } from 'src/engine/metadata-modules/event-metadata/event-trigger-access.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { RecordShareModule } from 'src/engine/permissions/record-share/record-share.module';
 import { AiConversationTriggerModule } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/ai-conversation-trigger.module';
@@ -27,7 +27,7 @@ import { AutomatedTriggerModule } from 'src/modules/workflow/workflow-trigger/au
     UserWorkspaceModule,
     PermissionsModule,
     RecordShareModule,
-    StandardEventAccessModule,
+    EventTriggerAccessModule,
     WorkspaceCacheModule,
     DatabaseEventTriggerConditionModule,
     LogicFunctionTriggerModule,

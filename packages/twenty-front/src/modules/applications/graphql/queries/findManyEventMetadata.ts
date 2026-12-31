@@ -11,7 +11,6 @@ export const FIND_MANY_EVENT_METADATA = gql`
       description
       icon
       schema
-      supportsTriggers
       canStartTrigger
     }
   }

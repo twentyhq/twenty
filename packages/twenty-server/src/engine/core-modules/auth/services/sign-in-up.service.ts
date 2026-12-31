@@ -17,8 +17,6 @@ import { POSTGRESQL_ERROR_CODES } from 'src/engine/workspace-query-executor/cons
 import { USER_SIGNUP_EVENT_NAME } from 'src/engine/api/graphql/workspace-query-runner/constants/user-signup-event-name.constants';
 import { type QueryFailedErrorWithCode } from 'src/engine/api/graphql/workspace-query-runner/utils/workspace-query-runner-graphql-api-exception-handler.util';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
-import { USER_SIGNUP_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/user/user-signup';
-import { WORKSPACE_CREATED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/workspace/workspace-created';
 import {
   type AppTokenEntity,
   AppTokenType,
@@ -306,9 +304,7 @@ export class SignInUpService {
         roleId: params.roleId,
       });
 
-      void this.eventLogEmitterService
-        .createContext({ workspaceId: params.workspace.id, userId: user.id })
-        .emitWorkspaceEvent(USER_SIGNUP_EVENT, {});
+      this.emitUserSignedUp({ user, workspace: params.workspace });
 
       return user;
     }
@@ -345,7 +341,7 @@ export class SignInUpService {
       newUserWithPicture,
     });
 
-    this.logSignUpWithoutMembership(user);
+    this.emitUserSignedUp({ user });
 
     return user;
   }
@@ -849,12 +845,10 @@ export class SignInUpService {
 
       void this.eventLogEmitterService
         .createContext({ workspaceId: workspace.id })
-        .insertWorkspaceEvent(WORKSPACE_CREATED_EVENT, {});
+        .emitWorkspaceEvent('workspaceCreated', {});
 
       if (userData.type === 'newUserWithPicture') {
-        void this.eventLogEmitterService
-          .createContext({ workspaceId: workspace.id, userId: user.id })
-          .insertWorkspaceEvent(USER_SIGNUP_EVENT, {});
+        this.emitUserSignedUp({ user, workspace });
       }
 
       if (this.billingService.isBillingEnabled()) {
@@ -912,17 +906,21 @@ export class SignInUpService {
       },
     );
 
-    this.logSignUpWithoutMembership(user);
+    this.emitUserSignedUp({ user });
 
     return user;
   }
 
-  // Not a member of any workspace yet, so there is none whose triggers could start
-  private logSignUpWithoutMembership({
-    id: userId,
-  }: Pick<UserEntity, 'id'>): void {
+  // The workspace is only passed once the user is a member of it
+  private emitUserSignedUp({
+    user,
+    workspace,
+  }: {
+    user: Pick<UserEntity, 'id'>;
+    workspace?: Pick<WorkspaceEntity, 'id'>;
+  }): void {
     void this.eventLogEmitterService
-      .createContext({ userId })
-      .insertWorkspaceEvent(USER_SIGNUP_EVENT, {});
+      .createContext({ workspaceId: workspace?.id, userId: user.id })
+      .emitWorkspaceEvent('userSignedUp', {});
   }
 }

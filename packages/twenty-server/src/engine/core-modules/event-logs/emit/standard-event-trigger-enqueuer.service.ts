@@ -1,20 +1,19 @@
 import { Injectable } from '@nestjs/common';
 
 import { isNonEmptyString } from '@sniptt/guards';
-import { type InputJsonSchema } from 'twenty-shared/logic-function';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
-import { type TrackEventProperties } from 'src/engine/core-modules/event-logs/emit/events.type';
-import { type StandardTriggerTrackEventName } from 'src/engine/core-modules/event-logs/emit/types/standard-trigger-track-event-name.type';
+import { TRACK_EVENT_DEFINITIONS } from 'src/engine/core-modules/event-logs/emit/constants/track-event-definitions.constant';
+import { type TrackEventName } from 'src/engine/core-modules/event-logs/emit/events.type';
+import { type TrackEventDefinition } from 'src/engine/core-modules/event-logs/emit/types/track-event-definition.type';
+import { type WorkspaceEventOccurrence } from 'src/engine/core-modules/event-logs/emit/types/workspace-event-occurrence.type';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { DISPATCH_STANDARD_EVENT_TRIGGERS_JOB_NAME } from 'src/engine/core-modules/trigger/constants/dispatch-standard-event-triggers-job-name.constant';
 import { type DispatchStandardEventTriggersJobData } from 'src/engine/core-modules/trigger/types/dispatch-standard-event-triggers-job-data.type';
 import { isTriggerOfType } from 'src/engine/core-modules/trigger/utils/is-trigger-of-type.util';
-import { STANDARD_EVENT_METADATA_DEFINITIONS } from 'src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant';
-import { STANDARD_TRIGGER_EVENT_NAME_BY_TRACK_EVENT_NAME } from 'src/engine/metadata-modules/event-metadata/constants/standard-trigger-event-name-by-track-event-name.constant';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()
@@ -25,25 +24,30 @@ export class StandardEventTriggerEnqueuerService {
     private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
-  async enqueueIfListenedTo<TEvent extends StandardTriggerTrackEventName>({
-    workspaceId,
-    userId,
+  async enqueueIfListenedTo<TEvent extends TrackEventName>({
     event,
-    properties,
-    occurredAt,
+    occurrence: {
+      contextFields: { workspaceId, userId },
+      properties,
+      occurredAt,
+    },
   }: {
-    workspaceId: string;
-    userId: string | null | undefined;
     event: TEvent;
-    properties: TrackEventProperties<TEvent>;
-    occurredAt: Date;
+    occurrence: WorkspaceEventOccurrence<TEvent>;
   }): Promise<void> {
-    const eventName = STANDARD_TRIGGER_EVENT_NAME_BY_TRACK_EVENT_NAME[event];
     const {
-      universalIdentifier: eventUniversalIdentifier,
+      universalIdentifier,
+      triggerPermissionFlag,
       schema,
-    }: { universalIdentifier: string; schema: InputJsonSchema } =
-      STANDARD_EVENT_METADATA_DEFINITIONS[eventName];
+    }: TrackEventDefinition = TRACK_EVENT_DEFINITIONS[event];
+
+    if (
+      !isNonEmptyString(workspaceId) ||
+      !isDefined(universalIdentifier) ||
+      !isDefined(triggerPermissionFlag)
+    ) {
+      return;
+    }
 
     const { flatTriggerMaps, flatEventMetadataMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
@@ -57,11 +61,10 @@ export class StandardEventTriggerEnqueuerService {
         (flatTrigger) =>
           flatTrigger.isActive &&
           isTriggerOfType(flatTrigger, 'APP_EVENT') &&
-          flatTrigger.settings.eventUniversalIdentifier ===
-            eventUniversalIdentifier,
+          flatTrigger.settings.eventUniversalIdentifier === universalIdentifier,
       );
     const flatEventMetadata =
-      flatEventMetadataMaps.byUniversalIdentifier[eventUniversalIdentifier];
+      flatEventMetadataMaps.byUniversalIdentifier[universalIdentifier];
 
     if (!isListenedTo || !isDefined(flatEventMetadata)) {
       return;
@@ -72,10 +75,10 @@ export class StandardEventTriggerEnqueuerService {
       {
         workspaceId,
         emittingApplicationId: flatEventMetadata.applicationId,
-        eventUniversalIdentifier,
+        eventUniversalIdentifier: universalIdentifier,
         occurrence: {
           id: v4(),
-          type: eventName,
+          type: event,
           occurredAt: occurredAt.toISOString(),
           properties: {
             // The logs keep the acting user in a column of its own, which triggers do not see

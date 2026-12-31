@@ -28,7 +28,8 @@ import { buildCoreWorkflowNotFoundException } from 'src/engine/core-modules/work
 import { getCoreWorkflowVersionEditLockKey } from 'src/engine/core-modules/workflow/utils/get-core-workflow-version-edit-lock-key.util';
 import { CommandMenuItemService } from 'src/engine/metadata-modules/command-menu-item/command-menu-item.service';
 import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
-import { StandardEventAccessService } from 'src/engine/metadata-modules/event-metadata/services/standard-event-access.service';
+import { buildPermissionFlagDeniedException } from 'src/engine/guards/utils/build-permission-flag-denied-exception.util';
+import { EventTriggerAccessService } from 'src/engine/metadata-modules/event-metadata/services/event-trigger-access.service';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { WorkflowVersionValidationWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-validation/workflow-version-validation.workspace-service';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
@@ -69,7 +70,7 @@ export class CoreWorkflowLifecycleWorkspaceService {
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
-    private readonly standardEventAccessService: StandardEventAccessService,
+    private readonly eventTriggerAccessService: EventTriggerAccessService,
   ) {}
 
   async validateCoreWorkflowVersion({
@@ -138,11 +139,14 @@ export class CoreWorkflowLifecycleWorkspaceService {
       },
     );
 
-    if (trigger?.type === WorkflowTriggerType.APP_EVENT) {
-      await this.standardEventAccessService.assertCanFollowEventOrThrow({
+    if (
+      trigger?.type === WorkflowTriggerType.APP_EVENT &&
+      !(await this.eventTriggerAccessService.canListenToEvent({
         eventUniversalIdentifier: trigger.settings.eventUniversalIdentifier,
         authContext: workspaceAuthContextStorage.getStore(),
-      });
+      }))
+    ) {
+      throw buildPermissionFlagDeniedException();
     }
 
     const runAs =

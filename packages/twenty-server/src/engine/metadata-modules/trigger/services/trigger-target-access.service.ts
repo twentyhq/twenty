@@ -13,10 +13,6 @@ import {
 import { type TriggerCaller } from 'src/engine/metadata-modules/trigger/types/trigger-caller.type';
 import { type TriggerTarget } from 'src/engine/metadata-modules/trigger/types/trigger-target.type';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
-import {
-  PermissionsException,
-  PermissionsExceptionCode,
-} from 'src/engine/permissions/permissions.exception';
 import { ItemAccessService } from 'src/engine/permissions/metadata-permissions/services/item-access.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -27,7 +23,6 @@ type AccessibleTriggerTarget = {
   id: string;
   universalIdentifier: string;
   applicationId: string;
-  name: string | null;
 };
 
 const PERMISSION_FLAG_BY_TARGET_KIND = {
@@ -85,33 +80,6 @@ export class TriggerTargetAccessService {
     return accessibleTarget;
   }
 
-  async findReadableTarget({
-    target,
-    caller,
-  }: {
-    target: TriggerTarget;
-    caller: TriggerCaller;
-  }): Promise<AccessibleTriggerTarget | undefined> {
-    try {
-      return await this.findAccessibleTargetOrThrow({
-        target,
-        operation: 'read',
-        caller,
-      });
-    } catch (error) {
-      if (
-        (error instanceof PermissionsException &&
-          error.code === PermissionsExceptionCode.PERMISSION_DENIED) ||
-        (error instanceof TriggerException &&
-          error.code === TriggerExceptionCode.TRIGGER_TARGET_NOT_FOUND)
-      ) {
-        return undefined;
-      }
-
-      throw error;
-    }
-  }
-
   private async findPermittedTargetOrThrow({
     target,
     operation,
@@ -139,18 +107,13 @@ export class TriggerTargetAccessService {
           flatEntityMaps: flatLogicFunctionMaps,
         });
       }
-      case 'agent': {
-        const flatAgent = await this.agentAccessService.findPermittedAgent({
+      case 'agent':
+        return this.agentAccessService.findPermittedAgent({
           agentId: target.id,
           workspaceId: caller.workspaceId,
           permissionFlag: PERMISSION_FLAG_BY_TARGET_KIND.agent[operation],
           authContext: caller.authContext,
         });
-
-        return isDefined(flatAgent)
-          ? { ...flatAgent, name: flatAgent.label }
-          : undefined;
-      }
       case 'workflow': {
         if (operation === 'update') {
           throw new TriggerException({

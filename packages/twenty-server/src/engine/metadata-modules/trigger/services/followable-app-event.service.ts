@@ -6,7 +6,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { findActiveFlatApplicationById } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-id.util';
 import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
 import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
-import { StandardEventAccessService } from 'src/engine/metadata-modules/event-metadata/services/standard-event-access.service';
+import { EventTriggerAccessService } from 'src/engine/metadata-modules/event-metadata/services/event-trigger-access.service';
 import { type FollowableAppEvent } from 'src/engine/metadata-modules/trigger/types/followable-app-event.type';
 import { type TriggerCaller } from 'src/engine/metadata-modules/trigger/types/trigger-caller.type';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
@@ -18,7 +18,7 @@ export class FollowableAppEventService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly applicationAccessService: ApplicationAccessService,
     private readonly connectedAccountMetadataService: ConnectedAccountMetadataService,
-    private readonly standardEventAccessService: StandardEventAccessService,
+    private readonly eventTriggerAccessService: EventTriggerAccessService,
   ) {}
 
   async findFollowableAppEvents({
@@ -31,15 +31,11 @@ export class FollowableAppEventService {
         'flatEventMetadataMaps',
         'flatApplicationMaps',
       ]);
-    const canCallerFollowEvent =
-      await this.standardEventAccessService.buildCanCallerFollowEvent(
-        authContext,
-      );
     const reachableFlatEventMetadatas =
       await this.applicationAccessService.filterReachable({
-        items: Object.values(flatEventMetadataMaps.byUniversalIdentifier)
-          .filter(isDefined)
-          .filter(canCallerFollowEvent),
+        items: Object.values(
+          flatEventMetadataMaps.byUniversalIdentifier,
+        ).filter(isDefined),
         authContext,
         callingApplication,
         operation: 'read',
@@ -53,7 +49,13 @@ export class FollowableAppEventService {
           applicationId,
         );
 
-        if (!isDefined(application)) {
+        if (
+          !isDefined(application) ||
+          !(await this.eventTriggerAccessService.canListenToEvent({
+            eventUniversalIdentifier: flatEventMetadata.universalIdentifier,
+            authContext,
+          }))
+        ) {
           return undefined;
         }
 
