@@ -369,7 +369,15 @@ export const EscapeClosesFocusedSecondPane: StoryObj<
       canvas.getByRole('button', { name: 'Close split view' }),
     ).toBeInTheDocument();
 
-    fireEvent.pointerDown(secondPaneRecordLink);
+    const secondPaneTextInput = document.createElement('input');
+    secondPaneRecordLink.after(secondPaneTextInput);
+    fireEvent.pointerDown(secondPaneTextInput);
+    const isEscapeLeftToTextInput = fireEvent.keyDown(secondPaneTextInput, {
+      key: 'Escape',
+      code: 'Escape',
+    });
+    await expect(isEscapeLeftToTextInput).toBe(true);
+
     pressEscape();
     await waitFor(() =>
       expect(
