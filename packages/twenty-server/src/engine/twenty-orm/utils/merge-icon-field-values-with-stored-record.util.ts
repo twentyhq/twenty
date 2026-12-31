@@ -1,3 +1,4 @@
+import { isUndefined } from '@sniptt/guards';
 import { isPlainObject } from 'twenty-shared/utils';
 
 import { type WorkspaceColumnShape } from 'src/engine/twenty-orm/table-shape/types/workspace-table-shape.type';
@@ -7,7 +8,7 @@ const pickWrittenProperties = (value: unknown): Record<string, unknown> =>
   isPlainObject(value)
     ? Object.fromEntries(
         Object.entries(value).filter(
-          ([, propertyValue]) => propertyValue !== undefined,
+          ([, propertyValue]) => !isUndefined(propertyValue),
         ),
       )
     : {};
