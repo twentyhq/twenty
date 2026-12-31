@@ -1,8 +1,11 @@
+import { isRecordIndexFocusRestoredWithoutScrollComponentState } from '@/object-record/record-index/states/isRecordIndexFocusRestoredWithoutScrollComponentState';
 import { RecordListComponentInstanceContext } from '@/object-record/record-list/states/contexts/RecordListComponentInstanceContext';
 import { focusedRecordListRowRecordIdComponentState } from '@/object-record/record-list/states/focusedRecordListRowRecordIdComponentState';
 import { getRecordListRowElementId } from '@/object-record/record-list/utils/getRecordListRowElementId';
 import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
+import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useStore } from 'jotai';
 import { useEffect } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -11,12 +14,22 @@ export const RecordListScrollToFocusedRowEffect = () => {
     RecordListComponentInstanceContext,
   );
 
+  const store = useStore();
+  const isRecordIndexFocusRestoredWithoutScroll =
+    useAtomComponentStateCallbackState(
+      isRecordIndexFocusRestoredWithoutScrollComponentState,
+      recordListId,
+    );
+
   const focusedRecordListRowRecordId = useAtomComponentStateValue(
     focusedRecordListRowRecordIdComponentState,
   );
 
   useEffect(() => {
-    if (!isDefined(focusedRecordListRowRecordId)) {
+    if (
+      !isDefined(focusedRecordListRowRecordId) ||
+      store.get(isRecordIndexFocusRestoredWithoutScroll)
+    ) {
       return;
     }
 
@@ -28,7 +41,12 @@ export const RecordListScrollToFocusedRowEffect = () => {
         }),
       )
       ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }, [recordListId, focusedRecordListRowRecordId]);
+  }, [
+    recordListId,
+    focusedRecordListRowRecordId,
+    store,
+    isRecordIndexFocusRestoredWithoutScroll,
+  ]);
 
   return null;
 };

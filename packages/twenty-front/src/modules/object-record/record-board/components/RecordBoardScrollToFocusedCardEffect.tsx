@@ -1,12 +1,22 @@
+import { useStore } from 'jotai';
 import { useContext, useEffect } from 'react';
 
 import { RecordBoardContext } from '@/object-record/record-board/contexts/RecordBoardContext';
 import { focusedRecordBoardCardIndexesComponentState } from '@/object-record/record-board/states/focusedRecordBoardCardIndexesComponentState';
 import { isRecordBoardCardFocusActiveComponentState } from '@/object-record/record-board/states/isRecordBoardCardFocusActiveComponentState';
+import { isRecordIndexFocusRestoredWithoutScrollComponentState } from '@/object-record/record-index/states/isRecordIndexFocusRestoredWithoutScrollComponentState';
+import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 
 export const RecordBoardScrollToFocusedCardEffect = () => {
   const { recordBoardId } = useContext(RecordBoardContext);
+
+  const store = useStore();
+  const isRecordIndexFocusRestoredWithoutScroll =
+    useAtomComponentStateCallbackState(
+      isRecordIndexFocusRestoredWithoutScrollComponentState,
+      recordBoardId,
+    );
 
   const focusedRecordBoardCardIndexes = useAtomComponentStateValue(
     focusedRecordBoardCardIndexesComponentState,
@@ -19,7 +29,11 @@ export const RecordBoardScrollToFocusedCardEffect = () => {
   );
 
   useEffect(() => {
-    if (!isRecordBoardCardFocusActive || !focusedRecordBoardCardIndexes) {
+    if (
+      !isRecordBoardCardFocusActive ||
+      !focusedRecordBoardCardIndexes ||
+      store.get(isRecordIndexFocusRestoredWithoutScroll)
+    ) {
       return;
     }
 
@@ -36,7 +50,12 @@ export const RecordBoardScrollToFocusedCardEffect = () => {
     if (focusElement instanceof HTMLElement) {
       focusElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
-  }, [focusedRecordBoardCardIndexes, isRecordBoardCardFocusActive]);
+  }, [
+    focusedRecordBoardCardIndexes,
+    isRecordBoardCardFocusActive,
+    store,
+    isRecordIndexFocusRestoredWithoutScroll,
+  ]);
 
   return null;
 };

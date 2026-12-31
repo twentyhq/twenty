@@ -1,3 +1,4 @@
+import { isRecordIndexFocusRestoredWithoutScrollComponentState } from '@/object-record/record-index/states/isRecordIndexFocusRestoredWithoutScrollComponentState';
 import { recordIndexAllRecordIdsComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexAllRecordIdsComponentSelector';
 import { RECORD_TABLE_ROW_HEIGHT } from '@/object-record/record-table/constants/RecordTableRowHeight';
 import { useRecordTableContextOrThrow } from '@/object-record/record-table/contexts/RecordTableContext';
@@ -5,12 +6,21 @@ import { getRecordTableCellId } from '@/object-record/record-table/utils/getReco
 import { focusedRecordTableRowIndexComponentState } from '@/object-record/record-table/states/focusedRecordTableRowIndexComponentState';
 import { isRecordTableRowFocusActiveComponentState } from '@/object-record/record-table/states/isRecordTableRowFocusActiveComponentState';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
+import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useStore } from 'jotai';
 import { useEffect } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 export const RecordTableScrollToFocusedRowEffect = () => {
   const { recordTableId } = useRecordTableContextOrThrow();
+
+  const store = useStore();
+  const isRecordIndexFocusRestoredWithoutScroll =
+    useAtomComponentStateCallbackState(
+      isRecordIndexFocusRestoredWithoutScrollComponentState,
+      recordTableId,
+    );
 
   const focusedRecordTableRowIndex = useAtomComponentStateValue(
     focusedRecordTableRowIndexComponentState,
@@ -31,7 +41,8 @@ export const RecordTableScrollToFocusedRowEffect = () => {
     if (
       !isRecordTableRowFocusActive ||
       !isDefined(focusedRecordTableRowIndex) ||
-      !allRecordIds?.length
+      !allRecordIds?.length ||
+      store.get(isRecordIndexFocusRestoredWithoutScroll)
     ) {
       return;
     }
@@ -65,6 +76,8 @@ export const RecordTableScrollToFocusedRowEffect = () => {
     focusedRecordTableRowIndex,
     isRecordTableRowFocusActive,
     allRecordIds,
+    store,
+    isRecordIndexFocusRestoredWithoutScroll,
   ]);
 
   return null;
