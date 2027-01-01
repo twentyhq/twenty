@@ -84,8 +84,6 @@ const uploadBuiltHandlerFile = async ({
   builtHandlerPath: string;
   builtHandlerCode: string;
 }) => {
-  jest.useRealTimers();
-
   await uploadApplicationFile({
     applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
     fileFolder: 'BuiltLogicFunction',
@@ -95,8 +93,6 @@ const uploadBuiltHandlerFile = async ({
     contentType: 'application/javascript',
     expectToFail: false,
   });
-
-  jest.useFakeTimers();
 };
 
 describe('RouteTrigger suspended workspace (integration)', () => {
@@ -152,8 +148,6 @@ describe('RouteTrigger suspended workspace (integration)', () => {
     });
 
     applicationAccessToken = applicationTokenPair.applicationAccessToken.token;
-
-    jest.useRealTimers();
   }, 60000);
 
   afterAll(async () => {

@@ -51,9 +51,6 @@ const installApplication = async ({
   });
 
   if (shouldIncludeFrontComponent) {
-    // setupApplicationForSync leaves fake timers on, which stall the upload
-    jest.useRealTimers();
-
     await uploadApplicationFile({
       applicationUniversalIdentifier,
       fileFolder: 'BuiltFrontComponent',
@@ -65,8 +62,6 @@ const installApplication = async ({
       contentType: 'application/javascript',
       expectToFail: false,
     });
-
-    jest.useFakeTimers();
   }
 
   const manifest = buildBaseManifest({
@@ -187,8 +182,6 @@ describe('MCP front component resource (integration)', () => {
     });
 
     otherApplicationToken = otherTokenPair.applicationAccessToken.token;
-
-    jest.useRealTimers();
 
     // The session tool hands this URL to the view; reading it here keeps the module route under test on its own
     componentUrl = new URL(
