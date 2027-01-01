@@ -18103,7 +18103,7 @@ msgstr "Цей дозвіл вимкнено для об’єкта, і його
 #. js-lingui-id: gN3lwS
 #: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
 msgid "This person or role can't be added to a channel."
-msgstr ""
+msgstr "Цю особу або роль не можна додати до каналу."
 
 #. js-lingui-id: wJWFt2
 #: src/engine/core-modules/billing/billing.exception.ts

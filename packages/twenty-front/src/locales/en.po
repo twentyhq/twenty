@@ -1250,6 +1250,11 @@ msgstr "{label} (deprecated)"
 msgid "{label} filter"
 msgstr "{label} filter"
 
+#. js-lingui-id: tCR7eZ
+#: src/modules/settings/members/components/MemberPermissionsTab.tsx
+msgid "{label} role"
+msgstr "{label} role"
+
 #. js-lingui-id: SJ7pLq
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
@@ -2375,6 +2380,7 @@ msgstr "Accepted and signed DPAs for this workspace, with their template version
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissionsTable.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 msgid "Access"
@@ -11510,6 +11516,7 @@ msgstr "Deleted {successfulCount} of {totalCount} connections. Could not delete:
 
 #. js-lingui-id: +UxBoG
 #: src/modules/object-record/record-sharing/utils/getRecordShareLabel.ts
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 msgid "Deleted member"
 msgstr "Deleted member"
 
@@ -18631,6 +18638,16 @@ msgstr "items"
 msgid "Items"
 msgstr "Items"
 
+#. js-lingui-id: N6zfh2
+#: src/modules/settings/roles/role/components/SettingsRole.tsx
+msgid "Items people shared with this role, on top of the permissions above"
+msgstr "Items people shared with this role, on top of the permissions above"
+
+#. js-lingui-id: qJ7vbm
+#: src/modules/settings/members/components/MemberPermissionsTab.tsx
+msgid "Items shared with {memberFirstName} or with their role"
+msgstr "Items shared with {memberFirstName} or with their role"
+
 #. js-lingui-id: +qz/bj
 #: src/modules/workflow/workflow-steps/workflow-actions/iterator-action/components/WorkflowEditActionIterator.tsx
 msgid "Items to iterate over"
@@ -18656,20 +18673,20 @@ msgstr "Its chats move to {destinationChannelName}. This cannot be undone."
 msgid "Its code could not be moved into the step, so it cannot be edited here."
 msgstr "Its code could not be moved into the step, so it cannot be edited here."
 
-#. js-lingui-id: KYYts9
+#. js-lingui-id: BwpMGw
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
-msgid "Its triggers on these records may not run until its role gives it access."
-msgstr "Its triggers on these records may not run until its role gives it access."
+msgid "Its triggers on these records may not run until it can see them."
+msgstr "Its triggers on these records may not run until it can see them."
 
 #. js-lingui-id: Ot74V3
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Its triggers on these records may not run until you save."
 msgstr "Its triggers on these records may not run until you save."
 
-#. js-lingui-id: MuWpVj
+#. js-lingui-id: rcT0SK
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
-msgid "Its triggers on these records may not run. Giving access lets it see all of them."
-msgstr "Its triggers on these records may not run. Giving access lets it see all of them."
+msgid "Its triggers on these records may not run. Giving access lets it see all {grantableObjectLabels}."
+msgstr "Its triggers on these records may not run. Giving access lets it see all {grantableObjectLabels}."
 
 #. js-lingui-id: J6OYmT
 #: src/modules/ui/input/hooks/useColorLabels.ts
@@ -21508,6 +21525,7 @@ msgstr "N/A"
 #: src/modules/settings/roles/role-permissions/inbox-channels/components/SettingsRolePermissionsInboxChannelsSection.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
@@ -24868,6 +24886,7 @@ msgid "Own database schema"
 msgstr "Own database schema"
 
 #. js-lingui-id: LtI9AS
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordRecipient.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
@@ -30566,10 +30585,20 @@ msgstr "Shared inbox"
 msgid "Shared inbox emails"
 msgstr "Shared inbox emails"
 
+#. js-lingui-id: 9WxqFZ
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
+msgid "Shared items"
+msgstr "Shared items"
+
 #. js-lingui-id: hkY6lZ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
 msgid "Shared record"
 msgstr "Shared record"
+
+#. js-lingui-id: jqnSi6
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
+msgid "Shared with"
+msgstr "Shared with"
 
 #. js-lingui-id: wxSZkW
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
@@ -35427,6 +35456,7 @@ msgstr "Until {snoozedUntilDay}"
 #: src/modules/page-layout/hooks/usePageLayoutAddTabStrategy.ts
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 #: src/modules/settings/data-model/fields/preview/hooks/usePreviewRecord.ts
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/ui/field/display/components/GlobalFilePreviewModal.tsx
 #: src/modules/ui/field/display/utils/getChipLabel.tsx
 #: src/pages/object-core/WorkflowCoreShowPage.tsx

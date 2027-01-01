@@ -1255,6 +1255,11 @@ msgstr "{label} (застарело)"
 msgid "{label} filter"
 msgstr "Филтер {label}"
 
+#. js-lingui-id: tCR7eZ
+#: src/modules/settings/members/components/MemberPermissionsTab.tsx
+msgid "{label} role"
+msgstr ""
+
 #. js-lingui-id: SJ7pLq
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
@@ -2380,6 +2385,7 @@ msgstr "Прихваћени и потписани DPA споразуми за �
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissionsTable.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 msgid "Access"
@@ -3103,7 +3109,7 @@ msgstr "Додајте људе или све"
 #. js-lingui-id: jsfM8s
 #: src/modules/object-record/record-sharing/components/RecordSharingInvitation.tsx
 msgid "Add people or roles"
-msgstr ""
+msgstr "Додајте особе или улоге"
 
 #. js-lingui-id: 7RdLYg
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldInput.tsx
@@ -6717,7 +6723,7 @@ msgstr "Не може да се види ни у једном запису"
 #. js-lingui-id: Zh2yqw
 #: src/modules/inbox/sharing/components/SidePanelShareInboxChannelPage.tsx
 msgid "Can't open channels yet: needs a role with AI access"
-msgstr ""
+msgstr "Још није могуће отворити канале: потребна је улога са приступом ВИ"
 
 #. js-lingui-id: bJoZ8f
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
@@ -8638,7 +8644,7 @@ msgstr "Повежите се са овим радним простором"
 #. js-lingui-id: OzfDF/
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
 msgid "Connect tools like Linear or Notion so AI chat, agents and workflows can use them"
-msgstr ""
+msgstr "Повежите алате као што су Linear или Notion како би AI ћаскање, агенти и радни токови могли да их користе"
 
 #. js-lingui-id: YLx3sC
 #: src/modules/settings/accounts/components/SettingsAccountsListEmptyStateCard.tsx
@@ -11515,6 +11521,7 @@ msgstr "Обрисано је {successfulCount} од {totalCount} веза. Ни
 
 #. js-lingui-id: +UxBoG
 #: src/modules/object-record/record-sharing/utils/getRecordShareLabel.ts
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 msgid "Deleted member"
 msgstr "Обрисани члан"
 
@@ -14489,7 +14496,7 @@ msgstr "ID спољног догађаја"
 #. js-lingui-id: hkRggJ
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
 msgid "External MCP servers"
-msgstr ""
+msgstr "Спољни MCP сервери"
 
 #. js-lingui-id: ejIVcx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -16413,7 +16420,7 @@ msgstr "GitHub ауторизација није успела или је одб
 #. js-lingui-id: bjHHHH
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Give read access"
-msgstr ""
+msgstr "Омогућите приступ за читање"
 
 #. js-lingui-id: 6fEjwu
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
@@ -18636,6 +18643,16 @@ msgstr ""
 msgid "Items"
 msgstr "Ставке"
 
+#. js-lingui-id: N6zfh2
+#: src/modules/settings/roles/role/components/SettingsRole.tsx
+msgid "Items people shared with this role, on top of the permissions above"
+msgstr ""
+
+#. js-lingui-id: qJ7vbm
+#: src/modules/settings/members/components/MemberPermissionsTab.tsx
+msgid "Items shared with {memberFirstName} or with their role"
+msgstr ""
+
 #. js-lingui-id: +qz/bj
 #: src/modules/workflow/workflow-steps/workflow-actions/iterator-action/components/WorkflowEditActionIterator.tsx
 msgid "Items to iterate over"
@@ -18661,20 +18678,20 @@ msgstr "Његови четови се премештају у {destinationChann
 msgid "Its code could not be moved into the step, so it cannot be edited here."
 msgstr "Његов код није могао бити премештен у корак, па се овде не може уређивати."
 
-#. js-lingui-id: KYYts9
+#. js-lingui-id: BwpMGw
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
-msgid "Its triggers on these records may not run until its role gives it access."
-msgstr ""
+msgid "Its triggers on these records may not run until it can see them."
+msgstr "Његови окидачи за ове записе можда неће бити покренути док не буде могао да их види."
 
 #. js-lingui-id: Ot74V3
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Its triggers on these records may not run until you save."
-msgstr ""
+msgstr "Његови окидачи над овим записима можда се неће покренути док не сачувате."
 
-#. js-lingui-id: MuWpVj
+#. js-lingui-id: rcT0SK
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
-msgid "Its triggers on these records may not run. Giving access lets it see all of them."
-msgstr ""
+msgid "Its triggers on these records may not run. Giving access lets it see all {grantableObjectLabels}."
+msgstr "Његови окидачи за ове записе можда неће бити покренути. Давање приступа му омогућава да види све {grantableObjectLabels}."
 
 #. js-lingui-id: J6OYmT
 #: src/modules/ui/input/hooks/useColorLabels.ts
@@ -19443,7 +19460,7 @@ msgstr "Дозволите да {host} користи ваш микрофон и
 #. js-lingui-id: tBmrQ7
 #: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
 msgid "Let AI assistants like Claude or Cursor work with your workspace"
-msgstr ""
+msgstr "Омогућите AI помоћницима као што су Claude или Cursor да раде са вашим радним простором"
 
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -21513,6 +21530,7 @@ msgstr "N/A"
 #: src/modules/settings/roles/role-permissions/inbox-channels/components/SettingsRolePermissionsInboxChannelsSection.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
@@ -24873,6 +24891,7 @@ msgid "Own database schema"
 msgstr "Сопствена шема базе података"
 
 #. js-lingui-id: LtI9AS
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordRecipient.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
@@ -25042,7 +25061,7 @@ msgstr ""
 #. js-lingui-id: v8fxDX
 #: src/modules/inbox/sharing/constants/InboxChannelAccessLevels.ts
 msgid "Participant"
-msgstr ""
+msgstr "Учесник"
 
 #. js-lingui-id: MZHPuB
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
@@ -25276,7 +25295,7 @@ msgstr "Особе које додате добијају овај ток пос
 #. js-lingui-id: NDjKWe
 #: src/modules/inbox/sharing/components/SidePanelShareInboxChannelPage.tsx
 msgid "People you add read and reply in this channel. Access to all channels is set on each role."
-msgstr ""
+msgstr "Особе које додате могу да читају и одговарају на овом каналу. Приступ свим каналима подешава се за сваку улогу."
 
 #. js-lingui-id: j1MFtm
 #: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
@@ -28733,7 +28752,7 @@ msgstr "Сачувајте ове кодове на безбедном мест�
 #. js-lingui-id: aSRUOj
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Save to let this agent see {unsavedObjectLabels}"
-msgstr ""
+msgstr "Сачувајте да бисте омогућили овом агенту да види {unsavedObjectLabels}"
 
 #. js-lingui-id: kv9Dnn
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
@@ -30571,10 +30590,20 @@ msgstr "Дељено пријемно сандуче"
 msgid "Shared inbox emails"
 msgstr "Имејлови дељеног пријемног сандучета"
 
+#. js-lingui-id: 9WxqFZ
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
+msgid "Shared items"
+msgstr ""
+
 #. js-lingui-id: hkY6lZ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
 msgid "Shared record"
 msgstr "Дељени запис"
+
+#. js-lingui-id: jqnSi6
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
+msgid "Shared with"
+msgstr ""
 
 #. js-lingui-id: wxSZkW
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
@@ -33368,7 +33397,7 @@ msgstr "Ова адреса је већ заузета"
 #. js-lingui-id: eaUfsf
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "This agent can't see {objectLabels}"
-msgstr ""
+msgstr "Овај агент не може да види {objectLabels}"
 
 #. js-lingui-id: 3/k/dA
 #: src/modules/object-core/agents/components/SidePanelCoreAgentPermissionsPage.tsx
@@ -34313,7 +34342,7 @@ msgstr "Алати још нису синхронизовани"
 #. js-lingui-id: PMtAUv
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
 msgid "Tools load when an account is connected"
-msgstr ""
+msgstr "Алатке се учитавају када је налог повезан"
 
 #. js-lingui-id: WWy8TN
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBoxSidesInput.tsx
@@ -35430,6 +35459,7 @@ msgstr "До {snoozedUntilDay}"
 #: src/modules/page-layout/hooks/usePageLayoutAddTabStrategy.ts
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 #: src/modules/settings/data-model/fields/preview/hooks/usePreviewRecord.ts
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/ui/field/display/components/GlobalFilePreviewModal.tsx
 #: src/modules/ui/field/display/utils/getChipLabel.tsx
 #: src/pages/object-core/WorkflowCoreShowPage.tsx
@@ -37896,7 +37926,7 @@ msgstr "Отпремање лога радног простора није ус�
 #. js-lingui-id: zjV5Mb
 #: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
 msgid "Workspace MCP server"
-msgstr ""
+msgstr "MCP сервер простора за рад"
 
 #. js-lingui-id: CbGxon
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts

@@ -18103,7 +18103,7 @@ msgstr "Aquest permís està desactivat a l'objecte i no es pot concedir"
 #. js-lingui-id: gN3lwS
 #: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
 msgid "This person or role can't be added to a channel."
-msgstr ""
+msgstr "Aquesta persona o rol no es pot afegir a un canal."
 
 #. js-lingui-id: wJWFt2
 #: src/engine/core-modules/billing/billing.exception.ts

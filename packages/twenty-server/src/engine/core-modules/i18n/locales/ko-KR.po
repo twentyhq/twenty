@@ -18103,7 +18103,7 @@ msgstr "이 권한은 객체에서 비활성화되어 있어 부여할 수 없�
 #. js-lingui-id: gN3lwS
 #: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
 msgid "This person or role can't be added to a channel."
-msgstr ""
+msgstr "이 사람 또는 역할은 채널에 추가할 수 없습니다."
 
 #. js-lingui-id: wJWFt2
 #: src/engine/core-modules/billing/billing.exception.ts

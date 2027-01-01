@@ -18103,7 +18103,7 @@ msgstr "Denne tillatelsen er deaktivert på objektet og kan ikke gis"
 #. js-lingui-id: gN3lwS
 #: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
 msgid "This person or role can't be added to a channel."
-msgstr ""
+msgstr "Denne personen eller rollen kan ikke legges til i en kanal."
 
 #. js-lingui-id: wJWFt2
 #: src/engine/core-modules/billing/billing.exception.ts

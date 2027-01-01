@@ -18103,7 +18103,7 @@ msgstr "Ez az engedély le van tiltva az objektumon, és nem adható meg"
 #. js-lingui-id: gN3lwS
 #: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
 msgid "This person or role can't be added to a channel."
-msgstr ""
+msgstr "Ez a személy vagy szerepkör nem adható hozzá egy csatornához."
 
 #. js-lingui-id: wJWFt2
 #: src/engine/core-modules/billing/billing.exception.ts
