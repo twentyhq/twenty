@@ -71,7 +71,7 @@ export const OverviewNavigationAndInstructionsPersistence: Story = {
       expect(overview).toHaveAttribute('aria-current', 'page'),
     );
     expect(
-      canvas.getByRole('heading', { name: 'Twenty MCP server' }),
+      canvas.getByRole('heading', { name: 'Workspace MCP server' }),
     ).toBeVisible();
     expect(canvas.getByRole('heading', { name: 'Behavior' })).toBeVisible();
     expect(

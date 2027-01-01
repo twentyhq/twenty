@@ -51,7 +51,7 @@ export const Default: Story = {
     const headings = await canvas.findAllByRole('heading', { level: 2 });
 
     expect(headings.map(({ textContent }) => textContent)).toEqual([
-      'Twenty MCP server',
+      'Workspace MCP server',
       'Workspace Instructions',
       'System Prompt',
     ]);
@@ -88,7 +88,7 @@ export const WithSections: Story = {
       'Avatar',
       'Behavior',
       'At a glance',
-      'Twenty MCP server',
+      'Workspace MCP server',
       'Workspace Instructions',
       'System Prompt',
     ]);

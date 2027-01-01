@@ -11,6 +11,7 @@ import { ApplicationRegistrationModule } from 'src/engine/core-modules/applicati
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { ConnectionProviderCustomController } from 'src/engine/core-modules/application/connection-provider/connection-provider-custom.controller';
 import { ConnectionProviderFlowRedirectService } from 'src/engine/core-modules/application/connection-provider/connection-provider-flow-redirect.service';
+import { ConnectionSignInHookModule } from 'src/engine/core-modules/application/connection-provider/connection-sign-in-hook.module';
 import { ConnectionProviderOAuthController } from 'src/engine/core-modules/application/connection-provider/connection-provider-oauth.controller';
 import { ConnectionProviderModule } from 'src/engine/core-modules/application/connection-provider/connection-provider.module';
 import { ApplicationConnectionsModule } from 'src/engine/core-modules/application/connection-provider/connections/application-connections.module';
@@ -72,7 +73,6 @@ import { OAuthClientAccessModule } from 'src/engine/permissions/application-acce
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { CalendarCommonModule } from 'src/modules/calendar/common/calendar-common.module';
-import { McpServerClientModule } from 'src/engine/metadata-modules/mcp-server/mcp-server-client.module';
 import { ConnectedAccountModule } from 'src/modules/connected-account/connected-account.module';
 import { EmailAliasManagerModule } from 'src/modules/connected-account/email-alias-manager/email-alias-manager.module';
 import { MessagingCommonModule } from 'src/modules/messaging/common/messaging-common.module';
@@ -127,7 +127,7 @@ import { AuthService } from './services/auth.service';
     OAuthClientAccessModule,
     ApplicationModule,
     ConnectionProviderModule,
-    McpServerClientModule,
+    ConnectionSignInHookModule,
     ApplicationConnectionsModule,
     WorkspaceCacheModule,
     SecureHttpClientModule,

@@ -4,11 +4,14 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { type McpServerDTO } from 'src/engine/metadata-modules/mcp-server/dtos/mcp-server.dto';
 import { toMcpServerToolResult } from 'src/engine/metadata-modules/mcp-server/tools/utils/to-mcp-server-tool-result.util';
 
+type McpServerToolOutputSource = Pick<McpServerDTO, 'connectionProviderId'> &
+  Parameters<typeof toMcpServerToolResult>[0];
+
 const buildMessage = ({
   mcpServer,
   action,
 }: {
-  mcpServer: McpServerDTO;
+  mcpServer: McpServerToolOutputSource;
   action: string;
 }): string => {
   const subject = `${action} the MCP server "${mcpServer.label}"`;
@@ -32,7 +35,7 @@ export const buildMcpServerToolOutput = ({
   mcpServer,
   action,
 }: {
-  mcpServer: McpServerDTO;
+  mcpServer: McpServerToolOutputSource;
   action: string;
 }): ToolOutput => ({
   success: true,

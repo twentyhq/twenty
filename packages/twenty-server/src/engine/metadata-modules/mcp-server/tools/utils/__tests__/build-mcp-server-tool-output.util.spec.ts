@@ -1,16 +1,17 @@
-import { type McpServerDTO } from 'src/engine/metadata-modules/mcp-server/dtos/mcp-server.dto';
 import { buildMcpServerToolOutput } from 'src/engine/metadata-modules/mcp-server/tools/utils/build-mcp-server-tool-output.util';
 
-const buildMcpServer = (overrides: Partial<McpServerDTO>): McpServerDTO =>
-  ({
-    id: 'mcp-server-id',
-    label: 'Linear',
-    connectionProviderId: null,
-    tools: [],
-    toolsSyncedAt: null,
-    toolsSyncError: null,
-    ...overrides,
-  }) as McpServerDTO;
+const mcpServer = {
+  id: 'mcp-server-id',
+  name: 'linear',
+  label: 'Linear',
+  url: 'https://mcp.linear.app/mcp',
+  isActive: true,
+  signInScope: null,
+  connectionProviderId: null,
+  tools: [],
+  toolsSyncedAt: null,
+  toolsSyncError: null,
+};
 
 describe('buildMcpServerToolOutput', () => {
   it.each([
@@ -38,7 +39,7 @@ describe('buildMcpServerToolOutput', () => {
   ])('%s', (_title, overrides, message) => {
     expect(
       buildMcpServerToolOutput({
-        mcpServer: buildMcpServer(overrides),
+        mcpServer: { ...mcpServer, ...overrides },
         action: 'Connected',
       }),
     ).toMatchObject({ success: true, message });

@@ -1,7 +1,9 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
+import { ConnectionSignInHookService } from 'src/engine/core-modules/application/connection-provider/connection-sign-in-hook.service';
+import { type ConnectionSignIn } from 'src/engine/core-modules/application/connection-provider/types/connection-sign-in.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type FlatMcpServer } from 'src/engine/metadata-modules/flat-mcp-server/types/flat-mcp-server.type';
 import { McpServerEntity } from 'src/engine/metadata-modules/mcp-server/entities/mcp-server.entity';
@@ -12,8 +14,6 @@ import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 
 const SYNC_ERROR_MAX_LENGTH = 500;
-// The browser waits for this sync before it returns to Twenty
-const SIGN_IN_TOOL_SYNC_TIMEOUT_MS = 5_000;
 
 type McpServerToSync = Pick<
   FlatMcpServer,
@@ -25,7 +25,7 @@ type McpServerToSync = Pick<
 };
 
 @Injectable()
-export class McpServerToolSyncService {
+export class McpServerToolSyncService implements OnModuleInit {
   private readonly logger = new Logger(McpServerToolSyncService.name);
 
   constructor(
@@ -33,7 +33,15 @@ export class McpServerToolSyncService {
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     @InjectWorkspaceScopedRepository(McpServerEntity)
     private readonly mcpServerRepository: WorkspaceScopedRepository<McpServerEntity>,
+    private readonly connectionSignInHookService: ConnectionSignInHookService,
   ) {}
+
+  onModuleInit(): void {
+    this.connectionSignInHookService.register(
+      'mcp-server-tool-sync',
+      (signIn) => this.syncToolsAfterSignIn(signIn),
+    );
+  }
 
   // Never throws: an unreachable server must not block saving its settings, the reason lands in toolsSyncError.
   async syncTools(mcpServer: McpServerToSync): Promise<void> {
@@ -73,48 +81,33 @@ export class McpServerToolSyncService {
     );
   }
 
-  // Never throws: the account is already connected, a failed sync must not report the sign-in as failed.
-  async syncToolsAfterSignIn({
+  private async syncToolsAfterSignIn({
     connectionProviderId,
     workspaceId,
     userWorkspaceId,
-  }: {
-    connectionProviderId: string;
-    workspaceId: string;
-    userWorkspaceId: string;
-  }): Promise<void> {
-    try {
-      const { flatMcpServerMaps } =
-        await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-          { workspaceId, flatMapsKeys: ['flatMcpServerMaps'] },
-        );
-
-      const mcpServersToSync = Object.values(
-        flatMcpServerMaps.byUniversalIdentifier,
-      )
-        .filter(isDefined)
-        .filter(
-          (mcpServer) =>
-            mcpServer.isActive &&
-            mcpServer.connectionProviderId === connectionProviderId &&
-            (!isDefined(mcpServer.toolsSyncedAt) ||
-              isDefined(mcpServer.toolsSyncError)),
-        );
-
-      await Promise.all(
-        mcpServersToSync.map((mcpServer) =>
-          this.syncTools({
-            ...mcpServer,
-            userWorkspaceId,
-            timeoutMs: SIGN_IN_TOOL_SYNC_TIMEOUT_MS,
-          }),
-        ),
+  }: ConnectionSignIn): Promise<void> {
+    const { flatMcpServerMaps } =
+      await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        { workspaceId, flatMapsKeys: ['flatMcpServerMaps'] },
       );
-    } catch (error) {
-      this.logger.error(
-        `Failed to sync MCP server tools after sign-in to connection provider ${connectionProviderId} in workspace ${workspaceId}: ${error instanceof Error ? error.message : String(error)}`,
+
+    const mcpServersToSync = Object.values(
+      flatMcpServerMaps.byUniversalIdentifier,
+    )
+      .filter(isDefined)
+      .filter(
+        (mcpServer) =>
+          mcpServer.isActive &&
+          mcpServer.connectionProviderId === connectionProviderId &&
+          (!isDefined(mcpServer.toolsSyncedAt) ||
+            isDefined(mcpServer.toolsSyncError)),
       );
-    }
+
+    await Promise.all(
+      mcpServersToSync.map((mcpServer) =>
+        this.syncTools({ ...mcpServer, userWorkspaceId }),
+      ),
+    );
   }
 
   private async fetchSanitizedTools(

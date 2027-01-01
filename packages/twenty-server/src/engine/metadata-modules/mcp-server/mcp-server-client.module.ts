@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { ConnectionSignInHookModule } from 'src/engine/core-modules/application/connection-provider/connection-sign-in-hook.module';
 import { SecureHttpClientModule } from 'src/engine/core-modules/secure-http-client/secure-http-client.module';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { ConnectedAccountTokenEncryptionModule } from 'src/engine/metadata-modules/connected-account/services/connected-account-token-encryption.module';
@@ -15,6 +16,7 @@ import { RefreshTokensManagerModule } from 'src/modules/connected-account/refres
 
 @Module({
   imports: [
+    ConnectionSignInHookModule,
     WorkspaceManyOrAllFlatEntityMapsCacheModule,
     ConnectedAccountTokenEncryptionModule,
     RefreshTokensManagerModule,

@@ -21,6 +21,7 @@ import { ConnectionProviderFlowRedirectService } from 'src/engine/core-modules/a
 import { ConnectionProviderOAuthFlowService } from 'src/engine/core-modules/application/connection-provider/connection-provider-oauth-flow.service';
 import { ConnectionProviderException } from 'src/engine/core-modules/application/connection-provider/connection-provider.exception';
 import { ConnectionProviderService } from 'src/engine/core-modules/application/connection-provider/connection-provider.service';
+import { ConnectionSignInHookService } from 'src/engine/core-modules/application/connection-provider/connection-sign-in-hook.service';
 import {
   AuthException,
   AuthExceptionCode,
@@ -35,7 +36,6 @@ import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 import { PublicEndpointGuard } from 'src/engine/guards/public-endpoint.guard';
-import { McpServerToolSyncService } from 'src/engine/metadata-modules/mcp-server/services/mcp-server-tool-sync.service';
 
 @Controller(`${ApiPath.Auth}/apps`)
 @UseGuards(PublicEndpointGuard, NoPermissionGuard)
@@ -45,7 +45,7 @@ export class ConnectionProviderOAuthController {
   constructor(
     private readonly oauthProviderService: ConnectionProviderService,
     private readonly oauthProviderFlowService: ConnectionProviderOAuthFlowService,
-    private readonly mcpServerToolSyncService: McpServerToolSyncService,
+    private readonly connectionSignInHookService: ConnectionSignInHookService,
     private readonly customFlowService: ConnectionProviderCustomFlowService,
     private readonly flowRedirectService: ConnectionProviderFlowRedirectService,
     private readonly flowCookieService: ConnectionProviderFlowCookieService,
@@ -246,7 +246,7 @@ export class ConnectionProviderOAuthController {
         browserNonces,
       });
 
-      await this.mcpServerToolSyncService.syncToolsAfterSignIn({
+      await this.connectionSignInHookService.runHooks({
         connectionProviderId,
         workspaceId,
         userWorkspaceId,

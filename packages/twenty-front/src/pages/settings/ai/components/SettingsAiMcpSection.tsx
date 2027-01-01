@@ -14,7 +14,7 @@ export const SettingsAiMcpSection = () => {
   return (
     <Section.Root>
       <Section.Header
-        title={t`Twenty MCP server`}
+        title={t`Workspace MCP server`}
         description={t`Let AI assistants like Claude or Cursor work with your workspace`}
       />
       <SettingsCard
