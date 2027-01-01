@@ -223,7 +223,7 @@ export class InboxChannelMetadataService {
     // Computed from the roles compared below, so a role added meanwhile is never deleted
     const roleIds = getRoleIds?.(
       findManyFlatEntityByIdInFlatEntityMaps({
-        flatEntityIds: currentChannelRoles.map(({ roleId }) => roleId),
+        flatEntityIds: currentRolePermissionFlags.map(({ roleId }) => roleId),
         flatEntityMaps: channelMaps.flatRoleMaps,
       }),
     );
