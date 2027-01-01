@@ -24,11 +24,10 @@ import {
   createMcpServer,
   deleteMcpServer,
 } from 'test/integration/metadata/suites/utils/mcp-server-test.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { updateConfigVariable } from 'test/integration/twenty-config/utils/update-config-variable.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
-import { FeatureFlagKey, FieldActorSource } from 'twenty-shared/types';
+import { FieldActorSource } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 import { type AgentRunPersonaService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-persona.service';
@@ -49,13 +48,6 @@ const otherServerName = `other_${suffix}`;
 const searchToolName = `mcp__${grantedServerName}__search_docs`;
 const deleteToolName = `mcp__${grantedServerName}__delete_page`;
 const otherSearchToolName = `mcp__${otherServerName}__search_docs`;
-
-const setMcpServersEnabled = (value: boolean) =>
-  updateFeatureFlag({
-    featureFlag: FeatureFlagKey.IS_MCP_SERVERS_ENABLED,
-    value,
-    expectToFail: false,
-  });
 
 const executeTool = (
   toolName: string,
@@ -208,7 +200,6 @@ describe('MCP server tools of an agent run (integration)', () => {
   };
 
   beforeAll(async () => {
-    await setMcpServersEnabled(true);
     await updateConfigVariable({
       input: {
         key: 'OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS',
@@ -357,21 +348,6 @@ describe('MCP server tools of an agent run (integration)', () => {
 
     expect(refusedOutput).toMatchObject({ success: false });
     expect(callToolSpy).not.toHaveBeenCalled();
-  });
-
-  it('keeps them from every agent while the feature is off', async () => {
-    await setMcpServersEnabled(false);
-
-    try {
-      const { prompt } = await runAgent({
-        spec: { agentId: grantedAgentId },
-        toolLoadingStrategy: 'lazy',
-      });
-
-      expect(prompt).not.toContain('mcp__');
-    } finally {
-      await setMcpServersEnabled(true);
-    }
   });
 
   it('refuses a tool that may change data when nobody can approve it', async () => {

@@ -3,7 +3,6 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { findConnectionProvidersByApplication } from 'test/integration/metadata/suites/connection-provider/utils/find-connection-providers-by-application.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import {
   createMcpServer,
   deleteMcpServer,
@@ -11,7 +10,6 @@ import {
   getMcpServerValidationErrorCodes,
   updateMcpServer,
 } from 'test/integration/metadata/suites/utils/mcp-server-test.util';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -30,12 +28,6 @@ describe('mcpServersResolver (e2e)', () => {
   let otherApplicationConnectionProviderId: string;
 
   beforeAll(async () => {
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_MCP_SERVERS_ENABLED,
-      value: true,
-      expectToFail: false,
-    });
-
     await setupApplicationForSync({
       applicationUniversalIdentifier: OTHER_APPLICATION_IDENTIFIER,
       name: 'MCP server provider check',

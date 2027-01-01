@@ -3,12 +3,10 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { updateMcpServer } from 'test/integration/metadata/suites/utils/mcp-server-test.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import {
   type ConnectionProviderManifest,
   type McpServerManifest,
 } from 'twenty-shared/application';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { v4 as uuidv4 } from 'uuid';
 
 const TEST_APP_ID = uuidv4();
@@ -174,11 +172,6 @@ describe('MCP server manifest sync', () => {
   }, 60000);
 
   it('keeps an MCP server the workspace deactivated on re-sync', async () => {
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_MCP_SERVERS_ENABLED,
-      value: true,
-      expectToFail: false,
-    });
     await syncMcpServers({ mcpServers: [buildMcpServer()] });
 
     const [mcpServer] = await findMcpServers();
