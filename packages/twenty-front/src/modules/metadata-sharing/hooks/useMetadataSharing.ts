@@ -77,6 +77,19 @@ export const useMetadataSharing = ({
     }
   };
 
+  const setShare: SharingState<MetadataShareAccessLevel>['setShare'] = ({
+    principal,
+    accessLevel,
+  }) =>
+    changeSharing(
+      async () =>
+        (
+          await setShareMutation({
+            variables: { metadata, principal, accessLevel },
+          })
+        ).data?.setMetadataShare,
+    );
+
   return {
     sharing: canManageSharing
       ? buildSharing(data?.metadataSharing)
@@ -84,17 +97,7 @@ export const useMetadataSharing = ({
     loading,
     error,
     saving: savingShare || removingShare,
-    setShare: hasSharePermission
-      ? ({ principal, accessLevel }) =>
-          changeSharing(
-            async () =>
-              (
-                await setShareMutation({
-                  variables: { metadata, principal, accessLevel },
-                })
-              ).data?.setMetadataShare,
-          )
-      : undefined,
+    setShare: hasSharePermission ? setShare : undefined,
     removeShare: ({ principal }) =>
       changeSharing(
         async () =>

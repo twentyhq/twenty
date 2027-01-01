@@ -113,7 +113,10 @@ export class MetadataSharingService {
       authContext,
     });
 
-    await this.assertCanShareOrThrow({ metadata, authContext });
+    await this.assertCanShareOrThrow({
+      metadataName: metadata.metadataName,
+      authContext,
+    });
 
     const permissionFlagUniversalIdentifiers =
       getMetadataSharePermissionFlagUniversalIdentifiers({
@@ -170,11 +173,12 @@ export class MetadataSharingService {
   }
 
   private async assertCanShareOrThrow({
-    metadata,
+    metadataName,
     authContext,
-  }: MetadataSharingArgs): Promise<void> {
+  }: Pick<ShareableMetadataInput, 'metadataName'> &
+    Pick<MetadataSharingArgs, 'authContext'>): Promise<void> {
     const permissionFlag =
-      SHARE_PERMISSION_FLAG_BY_SHAREABLE_METADATA_NAME[metadata.metadataName];
+      SHARE_PERMISSION_FLAG_BY_SHAREABLE_METADATA_NAME[metadataName];
 
     if (
       !(await this.settingPermissionsService.hasPermissionFlag({
@@ -183,7 +187,7 @@ export class MetadataSharingService {
       }))
     ) {
       throw new ForbiddenError(
-        `'${permissionFlag}' is required to share a ${metadata.metadataName}`,
+        `'${permissionFlag}' is required to share a ${metadataName}`,
         { userFriendlyMessage: msg`Your role doesn't let you share this.` },
       );
     }

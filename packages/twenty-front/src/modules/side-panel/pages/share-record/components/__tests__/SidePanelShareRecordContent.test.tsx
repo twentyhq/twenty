@@ -217,8 +217,16 @@ describe('Share record side panel', () => {
     await user.click(
       await screen.findByRole('button', { name: /Alice Smith/ }),
     );
-    await user.click(await screen.findByText('Remove access'));
 
+    const removeAccess = await screen.findByText('Remove access');
+
+    expect(
+      screen.getByRole('menuitemradio', { name: 'Editor' }),
+    ).toBeDisabled();
+
+    await user.click(removeAccess);
+
+    expect(removeShare).toHaveBeenCalledTimes(1);
     expect(removeShare).toHaveBeenCalledWith({
       principal: { workspaceMemberId: 'alice-member' },
     });
