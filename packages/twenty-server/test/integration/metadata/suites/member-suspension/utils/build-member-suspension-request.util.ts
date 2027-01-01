@@ -11,7 +11,7 @@ type MemberSuspensionMutationName =
 
 type MemberSuspensionResult = { id: string; suspendedAt: string | null };
 
-const changeMemberSuspension =
+export const buildMemberSuspensionRequest =
   <TMutationName extends MemberSuspensionMutationName>(
     mutationName: TMutationName,
   ) =>
@@ -53,11 +53,3 @@ const changeMemberSuspension =
 
     return { data: response.body.data, errors: response.body.errors };
   };
-
-export const suspendWorkspaceMember = changeMemberSuspension(
-  'suspendWorkspaceMember',
-);
-
-export const reactivateWorkspaceMember = changeMemberSuspension(
-  'reactivateWorkspaceMember',
-);

@@ -26,6 +26,5 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     WorkspaceCacheModule,
   ],
   providers: [UserWorkspaceSuspensionService, UserWorkspaceSuspensionResolver],
-  exports: [UserWorkspaceSuspensionService],
 })
 export class UserWorkspaceSuspensionModule {}
