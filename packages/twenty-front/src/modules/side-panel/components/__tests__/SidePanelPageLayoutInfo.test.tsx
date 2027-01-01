@@ -22,7 +22,8 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { SidePanelPages } from 'twenty-shared/types';
 import { IconPerspective } from 'twenty-ui/icon';
-import { PageLayoutType } from '~/generated-metadata/graphql';
+import { PageLayoutType, PageLayoutWidth } from '~/generated-metadata/graphql';
+import { MOCKED_DATE } from '~/testing/constants/MockedDate';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
 
 const SIDE_PANEL_PAGE_ID = 'tab-settings-page';
@@ -79,6 +80,16 @@ const renderDashboardWithNewTab = () => {
     id: instanceId,
     type: PageLayoutType.DASHBOARD,
   };
+  const persistedPageLayout: PageLayout = {
+    ...draft,
+    applicationId: '',
+    universalIdentifier: instanceId,
+    isSystemSideEffect: false,
+    width: PageLayoutWidth.WIDE,
+    tabs: [persistedTab],
+    createdAt: MOCKED_DATE,
+    updatedAt: MOCKED_DATE,
+  };
 
   render(<DashboardWithNewTab />, {
     wrapper: getJestMetadataAndApolloMocksWrapper({
@@ -86,7 +97,7 @@ const renderDashboardWithNewTab = () => {
       onInitializeJotaiStore: (store) => {
         store.set(
           pageLayoutPersistedComponentState.atomFamily({ instanceId }),
-          { ...draft, tabs: [persistedTab] } as unknown as PageLayout,
+          persistedPageLayout,
         );
         store.set(draftAtom, draft);
         store.set(isInEditModeAtom, true);
