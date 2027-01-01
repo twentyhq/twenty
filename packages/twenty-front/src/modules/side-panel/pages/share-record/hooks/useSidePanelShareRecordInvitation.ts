@@ -112,7 +112,7 @@ export const useSidePanelShareRecordInvitation = <TAccessLevel extends string>({
         ? { roleId: recipient.id }
         : { workspaceMemberId: recipient.id };
 
-    return setShare({ principal, accessLevel });
+    return setShare?.({ principal, accessLevel });
   };
 
   const onInvite = async (): Promise<boolean> => {

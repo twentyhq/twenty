@@ -1258,7 +1258,7 @@ msgstr "Filtro {label}"
 #. js-lingui-id: tCR7eZ
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
 msgid "{label} role"
-msgstr ""
+msgstr "Ruolo {label}"
 
 #. js-lingui-id: SJ7pLq
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
@@ -18646,12 +18646,12 @@ msgstr "Elementi"
 #. js-lingui-id: N6zfh2
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
 msgid "Items people shared with this role, on top of the permissions above"
-msgstr ""
+msgstr "Elementi che le persone hanno condiviso con questo ruolo, oltre alle autorizzazioni sopra indicate"
 
 #. js-lingui-id: qJ7vbm
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
 msgid "Items shared with {memberFirstName} or with their role"
-msgstr ""
+msgstr "Elementi condivisi con {memberFirstName} o con il relativo ruolo"
 
 #. js-lingui-id: +qz/bj
 #: src/modules/workflow/workflow-steps/workflow-actions/iterator-action/components/WorkflowEditActionIterator.tsx
@@ -30593,7 +30593,7 @@ msgstr "Email della posta in arrivo condivisa"
 #. js-lingui-id: 9WxqFZ
 #: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 msgid "Shared items"
-msgstr ""
+msgstr "Elementi condivisi"
 
 #. js-lingui-id: hkY6lZ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
@@ -30603,7 +30603,7 @@ msgstr "Record condiviso"
 #. js-lingui-id: jqnSi6
 #: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 msgid "Shared with"
-msgstr ""
+msgstr "Condiviso con"
 
 #. js-lingui-id: wxSZkW
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
@@ -35791,6 +35791,11 @@ msgstr "Passa a {rowLevelPermissionsPlanLabel} per aggiungere autorizzazioni a l
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 msgid "Upgrade to {rowLevelPermissionsPlanLabel} to set record-level conditions."
 msgstr "Passa a {rowLevelPermissionsPlanLabel} per impostare condizioni a livello di record."
+
+#. js-lingui-id: llTojJ
+#: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordUpgradeCard.tsx
+msgid "Upgrade to {sharingPlanLabel} to add people or roles."
+msgstr ""
 
 #. js-lingui-id: +X4C45
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx

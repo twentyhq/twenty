@@ -1258,7 +1258,7 @@ msgstr "מסנן {label}"
 #. js-lingui-id: tCR7eZ
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
 msgid "{label} role"
-msgstr ""
+msgstr "תפקיד {label}"
 
 #. js-lingui-id: SJ7pLq
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
@@ -18646,12 +18646,12 @@ msgstr "פריטים"
 #. js-lingui-id: N6zfh2
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
 msgid "Items people shared with this role, on top of the permissions above"
-msgstr ""
+msgstr "פריטים שאנשים שיתפו עם תפקיד זה, בנוסף להרשאות שלמעלה"
 
 #. js-lingui-id: qJ7vbm
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
 msgid "Items shared with {memberFirstName} or with their role"
-msgstr ""
+msgstr "פריטים ששותפו עם {memberFirstName} או עם התפקיד שלהם"
 
 #. js-lingui-id: +qz/bj
 #: src/modules/workflow/workflow-steps/workflow-actions/iterator-action/components/WorkflowEditActionIterator.tsx
@@ -30593,7 +30593,7 @@ msgstr "הודעות דוא\"ל של תיבת דואר נכנס משותפת"
 #. js-lingui-id: 9WxqFZ
 #: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 msgid "Shared items"
-msgstr ""
+msgstr "פריטים ששותפו"
 
 #. js-lingui-id: hkY6lZ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
@@ -30603,7 +30603,7 @@ msgstr "רשומה משותפת"
 #. js-lingui-id: jqnSi6
 #: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 msgid "Shared with"
-msgstr ""
+msgstr "שותף עם"
 
 #. js-lingui-id: wxSZkW
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
@@ -35789,6 +35789,11 @@ msgstr "שדרגו ל-{rowLevelPermissionsPlanLabel} כדי להוסיף הרש�
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 msgid "Upgrade to {rowLevelPermissionsPlanLabel} to set record-level conditions."
 msgstr "שדרגו ל-{rowLevelPermissionsPlanLabel} כדי להגדיר תנאים ברמת הרשומה."
+
+#. js-lingui-id: llTojJ
+#: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordUpgradeCard.tsx
+msgid "Upgrade to {sharingPlanLabel} to add people or roles."
+msgstr ""
 
 #. js-lingui-id: +X4C45
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx

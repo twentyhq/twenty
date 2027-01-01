@@ -1258,7 +1258,7 @@ msgstr "{label} 篩選條件"
 #. js-lingui-id: tCR7eZ
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
 msgid "{label} role"
-msgstr ""
+msgstr "{label} 角色"
 
 #. js-lingui-id: SJ7pLq
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
@@ -18646,12 +18646,12 @@ msgstr "項目"
 #. js-lingui-id: N6zfh2
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
 msgid "Items people shared with this role, on top of the permissions above"
-msgstr ""
+msgstr "除了上述權限外，人們與此角色共用的項目"
 
 #. js-lingui-id: qJ7vbm
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
 msgid "Items shared with {memberFirstName} or with their role"
-msgstr ""
+msgstr "與 {memberFirstName} 或其角色共用的項目"
 
 #. js-lingui-id: +qz/bj
 #: src/modules/workflow/workflow-steps/workflow-actions/iterator-action/components/WorkflowEditActionIterator.tsx
@@ -30593,7 +30593,7 @@ msgstr "共用收件匣電子郵件"
 #. js-lingui-id: 9WxqFZ
 #: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 msgid "Shared items"
-msgstr ""
+msgstr "共用項目"
 
 #. js-lingui-id: hkY6lZ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
@@ -30603,7 +30603,7 @@ msgstr "已分享的記錄"
 #. js-lingui-id: jqnSi6
 #: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 msgid "Shared with"
-msgstr ""
+msgstr "共用對象"
 
 #. js-lingui-id: wxSZkW
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
@@ -35789,6 +35789,11 @@ msgstr "升級至 {rowLevelPermissionsPlanLabel} 以新增記錄層級權限"
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 msgid "Upgrade to {rowLevelPermissionsPlanLabel} to set record-level conditions."
 msgstr "升級至 {rowLevelPermissionsPlanLabel} 以設定記錄層級條件。"
+
+#. js-lingui-id: llTojJ
+#: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordUpgradeCard.tsx
+msgid "Upgrade to {sharingPlanLabel} to add people or roles."
+msgstr ""
 
 #. js-lingui-id: +X4C45
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx

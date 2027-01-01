@@ -15271,6 +15271,11 @@ msgstr "A shareWith olyan munkaterületi tagot nevez meg, aki nem tartozik ehhez
 msgid "shareWith names the same principal more than once"
 msgstr "A shareWith ugyanazt a jogosultat többször nevezi meg"
 
+#. js-lingui-id: e6aEVY
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing-entitlement.service.ts
+msgid "Sharing requires the Organization plan."
+msgstr ""
+
 #. js-lingui-id: K9lEbt
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"

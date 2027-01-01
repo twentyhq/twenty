@@ -149,6 +149,33 @@ describe('WorkspaceSelectQueryBuilder relation-keyed where', () => {
     );
   });
 
+  it('should apply the permission and soft-delete predicates of every nested relation filter', () => {
+    const { queryBuilder } = buildQueryBuilder();
+
+    queryBuilder
+      .setFindOptions({ select: { id: true } })
+      .where({ people: { person: { person: { name: Equal('Twenty') } } } });
+
+    const aliases = queryBuilder.getJoinAliases().map(({ name }) => name);
+
+    expect(aliases).toHaveLength(3);
+
+    for (const alias of aliases) {
+      queryBuilder.addJoinCondition(alias, `"${alias}"."name" <> 'hidden'`);
+    }
+
+    const existsFilters = queryBuilder.getQuery().split('EXISTS (').slice(1);
+
+    expect(existsFilters).toHaveLength(3);
+
+    for (const [index, alias] of aliases.entries()) {
+      expect(existsFilters[index]).toContain(
+        `AND "${alias}"."name" <> 'hidden'`,
+      );
+      expect(existsFilters.join()).toContain(`"${alias}"."deletedAt" IS NULL`);
+    }
+  });
+
   it('should expose the filtered relation as a join attribute so permissions resolve it', () => {
     const { queryBuilder } = buildQueryBuilder();
 
@@ -234,6 +261,35 @@ describe('WorkspaceSelectQueryBuilder relation-keyed where', () => {
 
     expect(text).toContain('EXISTS (');
     expect(text).not.toContain('__ormExistsFilter');
+  });
+
+  it('should keep the permission predicate of a relation filter copied twice', () => {
+    const { queryBuilder } = buildQueryBuilder();
+
+    queryBuilder
+      .setFindOptions({ select: { id: true } })
+      .where({ people: { name: Equal('Twenty') } });
+
+    const copiedQueryBuilder = queryBuilder.clone();
+
+    copiedQueryBuilder.addJoinCondition(
+      'person_people_filter',
+      '"person_people_filter"."name" <> \'hidden\'',
+    );
+    copiedQueryBuilder.copyWhereFrom(queryBuilder);
+
+    const existsFilters = copiedQueryBuilder
+      .getQuery()
+      .split('EXISTS (')
+      .slice(1);
+
+    expect(existsFilters).toHaveLength(2);
+
+    for (const existsFilter of existsFilters) {
+      expect(existsFilter).toContain(
+        'AND "person_people_filter"."name" <> \'hidden\'',
+      );
+    }
   });
 
   it('should reject a relation filter on a mutation', () => {

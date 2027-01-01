@@ -5,6 +5,7 @@ import { RelationType } from 'src/engine/metadata-modules/field-metadata/interfa
 import {
   buildCountStatement,
   buildSelectStatement,
+  type ExistsFilterClause,
   type SelectStatementState,
 } from 'src/engine/twenty-orm/sql/utils/build-select-statement.util';
 import { type WorkspaceTableShape } from 'src/engine/twenty-orm/table-shape/types/workspace-table-shape.type';
@@ -51,6 +52,26 @@ const buildState = (
   distinctOnExpressions: [],
   includeDeleted: false,
   allowPlainToManyJoins: false,
+  ...overrides,
+});
+
+const buildExistsFilterClause = (
+  overrides: Pick<
+    ExistsFilterClause,
+    | 'token'
+    | 'alias'
+    | 'parentAlias'
+    | 'relationFieldName'
+    | 'correlationCondition'
+    | 'conditionClauses'
+  >,
+): ExistsFilterClause => ({
+  targetTableShape: {
+    ...personTableShape,
+    objectMetadataId: `${overrides.alias}-object-id`,
+    tableName: overrides.alias,
+  },
+  additionalOnConditions: [],
   ...overrides,
 });
 
@@ -258,6 +279,119 @@ describe('buildSelectStatement', () => {
     );
     expect(sql).toContain(
       'WHERE "task"."personId" = "person"."id" AND NOT COALESCE(("person"."x" = :x), FALSE) AND',
+    );
+  });
+
+  it('should leave a computed text that looks like a placeholder unchanged', () => {
+    const tableSource = `(SELECT "record"."id", ('see __exists_note__'::text)::text AS "label" FROM "records" AS "record")`;
+
+    const sql = buildSelectStatement(
+      buildState({
+        whereClauses: [
+          { operator: 'and', sql: '__exists_task__' },
+          { operator: 'and', sql: '__exists_note__' },
+        ],
+        existsFilterClauses: [
+          buildExistsFilterClause({
+            token: '__exists_task__',
+            alias: 'task',
+            parentAlias: 'person',
+            relationFieldName: 'tasks',
+            correlationCondition: '"task"."personId" = "person"."id"',
+            conditionClauses: [{ operator: 'and', sql: '"task"."label" = :a' }],
+          }),
+          buildExistsFilterClause({
+            token: '__exists_note__',
+            alias: 'note',
+            parentAlias: 'person',
+            relationFieldName: 'notes',
+            correlationCondition: '"note"."personId" = "person"."id"',
+            conditionClauses: [{ operator: 'and', sql: '"note"."label" = :b' }],
+          }),
+        ],
+        tableSourceByObjectMetadataId: {
+          'task-object-id': tableSource,
+          'note-object-id': tableSource,
+        },
+        includeDeleted: true,
+      }),
+    );
+
+    expect(sql.slice(sql.indexOf('WHERE'))).toBe(
+      `WHERE EXISTS (SELECT 1 FROM ${tableSource} AS "task" WHERE "task"."personId" = "person"."id" AND "task"."label" = :a) ` +
+        `AND EXISTS (SELECT 1 FROM ${tableSource} AS "note" WHERE "note"."personId" = "person"."id" AND "note"."label" = :b)`,
+    );
+  });
+
+  it('should render a nested relation filter in the conditions of its parent only', () => {
+    const tableSource = `(SELECT "record"."id", ('see __exists_note__'::text)::text AS "label" FROM "records" AS "record")`;
+
+    const sql = buildSelectStatement(
+      buildState({
+        unreadableRelationConditions: {
+          task: { notes: ['"task"."x" = :x'] },
+        },
+        whereClauses: [{ operator: 'and', sql: '__exists_task__' }],
+        existsFilterClauses: [
+          buildExistsFilterClause({
+            token: '__exists_task__',
+            alias: 'task',
+            parentAlias: 'person',
+            relationFieldName: 'tasks',
+            correlationCondition: '"task"."personId" = "person"."id"',
+            conditionClauses: [{ operator: 'and', sql: '__exists_note__' }],
+          }),
+          buildExistsFilterClause({
+            token: '__exists_note__',
+            alias: 'note',
+            parentAlias: 'task',
+            relationFieldName: 'notes',
+            correlationCondition: '"note"."taskId" = "task"."id"',
+            conditionClauses: [{ operator: 'and', sql: '"note"."id" = :a' }],
+          }),
+        ],
+        tableSourceByObjectMetadataId: { 'task-object-id': tableSource },
+        includeDeleted: true,
+      }),
+    );
+
+    expect(sql.slice(sql.indexOf('WHERE'))).toBe(
+      `WHERE EXISTS (SELECT 1 FROM ${tableSource} AS "task" WHERE "task"."personId" = "person"."id" AND ` +
+        '(CASE WHEN COALESCE(("task"."x" = :x), FALSE) THEN NULL ELSE ' +
+        `EXISTS (SELECT 1 FROM "${SCHEMA_NAME}"."note" AS "note" WHERE "note"."taskId" = "task"."id" AND ` +
+        'NOT COALESCE(("task"."x" = :x), FALSE) AND "note"."id" = :a) END))',
+    );
+  });
+
+  it('should leave a placeholder inside the quoted text of a condition unchanged', () => {
+    const sql = buildSelectStatement(
+      buildState({
+        whereClauses: [
+          { operator: 'and', sql: '__exists_task__' },
+          {
+            operator: 'and',
+            sql: `"person"."label" = 'it''s __exists_task__'`,
+          },
+        ],
+        existsFilterClauses: [
+          buildExistsFilterClause({
+            token: '__exists_task__',
+            alias: 'task',
+            parentAlias: 'person',
+            relationFieldName: 'tasks',
+            correlationCondition: '"task"."personId" = "person"."id"',
+            conditionClauses: [
+              { operator: 'and', sql: `"task"."label" = '__exists_task__'` },
+            ],
+          }),
+        ],
+        includeDeleted: true,
+      }),
+    );
+
+    expect(sql.slice(sql.indexOf('WHERE'))).toBe(
+      `WHERE EXISTS (SELECT 1 FROM "${SCHEMA_NAME}"."task" AS "task" WHERE "task"."personId" = "person"."id" AND "task"."label" = '__exists_task__') ` +
+        `AND "person"."label" = 'it''s __exists_task__'`,
     );
   });
 
