@@ -1,3 +1,4 @@
+import { APP_PATH_OPTION } from '@/catalog/constants/app-path-option.constant';
 import { type TargetCommandDefinition } from '@/catalog/types/command-definition.type';
 
 export const APP_UNINSTALL_COMMAND_DEFINITION: TargetCommandDefinition = {
@@ -5,11 +6,7 @@ export const APP_UNINSTALL_COMMAND_DEFINITION: TargetCommandDefinition = {
   description:
     'Uninstall the app from the workspace, deleting its objects, fields and their data',
   options: [
-    {
-      flags: '--path <directory>',
-      description:
-        'App directory (default: the app containing the current folder)',
-    },
+    APP_PATH_OPTION,
     {
       flags: '--universal-identifier <id>',
       description:

@@ -1,16 +1,10 @@
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
-import { createToolingFailure } from '@/app/create-tooling-failure';
-import { formatToolingDiagnostic } from '@/app/format-tooling-diagnostic';
-import {
-  parseBuildData,
-  parseNullData,
-  parseToolingResult,
-} from '@/app/parse-tooling-result';
+import { readWorkerDataOrThrow } from '@/app/read-worker-result';
+import { parseBuildData, parseNullData } from '@/app/parse-tooling-result';
 import { resolveAppProject } from '@/app/project/resolve-app-project';
 import { resolveSourceSdk } from '@/app/project/resolve-source-sdk';
 import { runAppWorker } from '@/app/run-app-worker';
-import { toWorkerOutputDiagnostics } from '@/app/to-worker-output-diagnostics';
 import { type AppOperation } from '@/app/types/app-operation.type';
 import { type AppProject } from '@/app/project/types/app-project.type';
 import { type AppWorkerOutput } from '@/app/types/app-worker-output.type';
@@ -74,35 +68,16 @@ const runAppOperation = async <TData>({
   });
 
   const startedAt = performance.now();
-  const readBuildResult = ({
-    result,
-    output: workerOutput,
-  }: {
+  const readBuildResult = (worker: {
     result: unknown;
     output: AppWorkerOutput;
-  }): AppOperationResult<TData> => {
-    const toolingResult = parseToolingResult({ value: result, parseData });
-    const diagnostics = [
-      ...toolingResult.diagnostics,
-      ...toWorkerOutputDiagnostics(workerOutput),
-    ];
-
-    if (outputMode === 'human') {
-      for (const diagnostic of diagnostics) {
-        output.progress({ message: formatToolingDiagnostic(diagnostic) });
-      }
-    }
-
-    if (!toolingResult.success) {
-      throw createToolingFailure({
-        error: toolingResult.error,
-        diagnostics,
-        sdkVersion: sdk.version,
-      });
-    }
-
-    return { data: toolingResult.data, diagnostics };
-  };
+  }): AppOperationResult<TData> =>
+    readWorkerDataOrThrow({
+      worker,
+      parseData,
+      context: { output, outputMode },
+      sdkVersion: sdk.version,
+    });
   let heldBuildResult: AppOperationResult<TData> | undefined;
 
   const workerRun = await runAppWorker({

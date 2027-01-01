@@ -202,6 +202,53 @@ const toFailure = (error: unknown): AppWorkerResponse => ({
     : {}),
 });
 
+const runToolingRequest = async (
+  request: Exclude<
+    AppWorkerRequest,
+    { type: 'bundleSnapshot' | 'release' | 'cancel' }
+  >,
+) => {
+  const options = { ...request, signal: abortController.signal };
+
+  switch (options.type) {
+    case 'pull': {
+      const { pullSource } = await import('@/app/worker/pull-source');
+
+      return pullSource(options);
+    }
+    case 'typecheckSource': {
+      const { typecheckApplication } =
+        await import('@/app/typecheck/typecheck-application');
+
+      return typecheckApplication(options);
+    }
+    case 'extractTranslations': {
+      const { extractSourceTranslations } =
+        await import('@/app/worker/extract-source-translations');
+
+      return extractSourceTranslations(options);
+    }
+    case 'buildManifest': {
+      const { buildSourceManifest } =
+        await import('@/app/worker/build-source-manifest');
+
+      return buildSourceManifest(options);
+    }
+    case 'readSourceIdentity': {
+      const { readSourceIdentity } =
+        await import('@/app/worker/read-source-identity');
+
+      return readSourceIdentity(options);
+    }
+    case 'generateSourceClient': {
+      const { generateApplicationClient } =
+        await import('@/app/client/generate-application-client');
+
+      return generateApplicationClient(options);
+    }
+  }
+};
+
 process.on('SIGINT', () => undefined);
 
 process.on('disconnect', () => {
@@ -237,19 +284,6 @@ process.on('message', (message: unknown) => {
       (error: unknown) => respond(toFailure(error)),
     );
 
-    return;
-  }
-
-  if (request.type === 'pull') {
-    import('@/app/worker/pull-source')
-      .then(async ({ pullSource }) => {
-        const result = await pullSource({
-          ...request,
-          signal: abortController.signal,
-        });
-        respond({ type: 'result', result, isSnapshotHeld: false });
-      })
-      .catch((error: unknown) => respond(toFailure(error)));
     return;
   }
 
@@ -293,79 +327,8 @@ process.on('message', (message: unknown) => {
     return;
   }
 
-  if (request.type === 'typecheckSource') {
-    import('@/app/typecheck/typecheck-application')
-      .then(async ({ typecheckApplication }) => {
-        const result = await typecheckApplication({
-          appPath: request.appPath,
-          signal: abortController.signal,
-        });
-
-        respond({ type: 'result', result, isSnapshotHeld: false });
-      })
-      .catch((error: unknown) => respond(toFailure(error)));
-
-    return;
-  }
-
-  if (request.type === 'extractTranslations') {
-    import('@/app/worker/extract-source-translations')
-      .then(async ({ extractSourceTranslations }) => {
-        const result = await extractSourceTranslations({
-          appPath: request.appPath,
-          locale: request.locale,
-          signal: abortController.signal,
-        });
-        respond({ type: 'result', result, isSnapshotHeld: false });
-      })
-      .catch((error: unknown) => respond(toFailure(error)));
-
-    return;
-  }
-
-  if (request.type === 'buildManifest') {
-    import('@/app/worker/build-source-manifest')
-      .then(async ({ buildSourceManifest }) => {
-        const result = await buildSourceManifest({
-          appPath: request.appPath,
-          signal: abortController.signal,
-        });
-
-        respond({ type: 'result', result, isSnapshotHeld: false });
-      })
-      .catch((error: unknown) => respond(toFailure(error)));
-
-    return;
-  }
-
-  if (request.type === 'readSourceIdentity') {
-    import('@/app/worker/read-source-identity')
-      .then(async ({ readSourceIdentity }) => {
-        const result = await readSourceIdentity({
-          appPath: request.appPath,
-          signal: abortController.signal,
-        });
-
-        respond({ type: 'result', result, isSnapshotHeld: false });
-      })
-      .catch((error: unknown) => respond(toFailure(error)));
-
-    return;
-  }
-
-  if (request.type === 'generateSourceClient') {
-    import('@/app/client/generate-application-client')
-      .then(async ({ generateApplicationClient }) => {
-        const result = await generateApplicationClient({
-          appPath: request.appPath,
-          schema: request.schema,
-          signal: abortController.signal,
-        });
-
-        respond({ type: 'result', result, isSnapshotHeld: false });
-      })
-      .catch((error: unknown) => respond(toFailure(error)));
-
-    return;
-  }
+  runToolingRequest(request).then(
+    (result) => respond({ type: 'result', result, isSnapshotHeld: false }),
+    (error: unknown) => respond(toFailure(error)),
+  );
 });

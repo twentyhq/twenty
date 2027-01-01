@@ -1,7 +1,7 @@
 import type * as esbuild from 'esbuild';
 import { readFile } from 'node:fs/promises';
 
-import { unwrapDefineFrontComponentToDirectExport } from './utils/unwrap-define-front-component-to-direct-export';
+import { unwrapDefineFrontComponentToDirectExport } from './unwrap-define-front-component-to-direct-export';
 
 export const jsxTransformToRemoteDomWorkerFormatPlugin: esbuild.Plugin = {
   name: 'jsx-transform-to-remote-dom-worker-format-plugin',

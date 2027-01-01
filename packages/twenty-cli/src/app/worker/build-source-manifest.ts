@@ -1,6 +1,6 @@
 import { stop } from 'esbuild';
 
-import { getToolingErrorContext } from '@/app/get-tooling-error-context';
+import { createFailedToolingResult } from '@/app/create-failed-tooling-result';
 import { buildAndValidateManifest } from '@/app/manifest/build-and-validate-manifest';
 import { type AppManifest } from '@/app/manifest/types/app-manifest.type';
 import { resolveSourceSdk } from '@/app/project/resolve-source-sdk';
@@ -9,7 +9,6 @@ import {
   type ToolingDiagnostic,
   type ToolingResult,
 } from '@/app/types/tooling-result.type';
-import { CliError } from '@/output/cli-error';
 
 export const buildSourceManifest = async ({
   appPath,
@@ -62,19 +61,12 @@ export const buildSourceManifest = async ({
       diagnostics,
     };
   } catch (error) {
-    return {
-      success: false,
-      error: {
-        code: signal.aborted
-          ? 'CANCELLED'
-          : error instanceof CliError
-            ? error.code
-            : 'MANIFEST_BUILD_FAILED',
-        message: error instanceof Error ? error.message : String(error),
-        ...getToolingErrorContext(error),
-      },
+    return createFailedToolingResult({
+      error,
+      fallbackCode: 'MANIFEST_BUILD_FAILED',
+      isCancelled: signal.aborted,
       diagnostics,
-    };
+    });
   } finally {
     await stop();
   }

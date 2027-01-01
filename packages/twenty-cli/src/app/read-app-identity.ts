@@ -2,11 +2,10 @@ import { isNull, isString } from '@sniptt/guards';
 import { isValidUniversalIdentifier } from 'twenty-shared/application';
 import { isPlainObject } from 'twenty-shared/utils';
 
-import { parseToolingResult } from '@/app/parse-tooling-result';
+import { readWorkerResult } from '@/app/read-worker-result';
 import { resolveSourceSdk } from '@/app/project/resolve-source-sdk';
 import { runAppWorker } from '@/app/run-app-worker';
 import { type AppSourceIdentity } from '@/app/source/types/app-source-identity.type';
-import { toWorkerOutputDiagnostics } from '@/app/to-worker-output-diagnostics';
 import { CliError } from '@/output/cli-error';
 import { createCancelledError } from '@/output/create-cancelled-error';
 import { type CliWarning } from '@/output/types/cli-warning.type';
@@ -64,14 +63,11 @@ export const readAppIdentity = async ({
     throw createCancelledError();
   }
 
-  const result = parseToolingResult({
-    value: worker.result,
+  const result = readWorkerResult({
+    worker,
     parseData: parseIdentity,
   });
-  const diagnostics = [
-    ...result.diagnostics,
-    ...toWorkerOutputDiagnostics(worker.output),
-  ];
+  const { diagnostics } = result;
 
   if (!result.success) {
     throw new CliError({

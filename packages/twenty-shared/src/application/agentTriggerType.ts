@@ -4,10 +4,7 @@ import {
 } from '@/application/logicFunctionManifestType';
 import { type AppEventTriggerSettings } from '@/application/appEventTriggerSettingsType';
 import { type AGENT_TRIGGER_CONVERSATION_SCOPES } from '@/application/constants/AgentTriggerConversationScopes';
-import { type AGENT_TRIGGER_TYPES } from '@/application/constants/AgentTriggerTypes';
 import { type EventTriggerManifestSettings } from '@/application/eventTriggerManifestSettingsType';
-
-export type AgentTriggerType = (typeof AGENT_TRIGGER_TYPES)[number];
 
 export type AgentTriggerConversationScope =
   (typeof AGENT_TRIGGER_CONVERSATION_SCOPES)[number];

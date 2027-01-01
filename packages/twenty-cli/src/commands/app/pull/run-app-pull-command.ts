@@ -1,17 +1,16 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { reportToolingDiagnostics } from '@/app/report-tooling-diagnostics';
+import { readWorkerResult } from '@/app/read-worker-result';
 import { fetchAppExport } from '@/app/fetch-app-export';
 import { fetchWorkspaceOrThrow } from '@/app/fetch-workspace-or-throw';
 import { createPullProject } from '@/app/pull/create-pull-project';
-import { formatToolingDiagnostic } from '@/app/format-tooling-diagnostic';
-import { parseToolingResult } from '@/app/parse-tooling-result';
 import { formatPullReport } from '@/app/pull/format-pull-report';
 import { parsePullData } from '@/app/pull/parse-pull-data';
 import { PULL_MINIMUM_SDK_VERSION } from '@/app/pull/pull-minimum-sdk-version.constant';
 import { readAppIdentity } from '@/app/read-app-identity';
 import { resolveAppProject } from '@/app/project/resolve-app-project';
 import { runAppWorker } from '@/app/run-app-worker';
-import { toWorkerOutputDiagnostics } from '@/app/to-worker-output-diagnostics';
 import {
   readBooleanOption,
   readStringOption,
@@ -26,7 +25,7 @@ import { commandText, formatSuccessLine } from '@/output/style';
 export const runAppPullCommand: CommandRun<TargetCommandContext> = async (
   context,
 ) => {
-  const { options, target, signal, output, outputMode } = context;
+  const { options, target, signal, output } = context;
   let project = await resolveAppProject({
     explicitPath: readStringOption(options, 'path'),
     workingDirectory: process.cwd(),
@@ -106,22 +105,14 @@ export const runAppPullCommand: CommandRun<TargetCommandContext> = async (
     });
   });
 
-  const result = parseToolingResult({
-    value: worker.result,
+  const result = readWorkerResult({
+    worker,
     parseData: parsePullData,
   });
 
-  const diagnostics = [
-    ...identity.diagnostics,
-    ...result.diagnostics,
-    ...toWorkerOutputDiagnostics(worker.output),
-  ];
+  const diagnostics = [...identity.diagnostics, ...result.diagnostics];
 
-  if (outputMode === 'human') {
-    for (const diagnostic of diagnostics) {
-      output.progress({ message: formatToolingDiagnostic(diagnostic) });
-    }
-  }
+  reportToolingDiagnostics({ diagnostics, context });
 
   if (!result.success) {
     throw new CliError({

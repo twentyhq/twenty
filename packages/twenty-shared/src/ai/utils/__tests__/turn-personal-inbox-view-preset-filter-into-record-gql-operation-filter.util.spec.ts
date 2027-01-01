@@ -1,6 +1,5 @@
-import { INBOX_THREAD_PRESET_FILTER } from '@/ai/constants/inbox-thread-preset-filter.const';
 import { InboxThreadConversationType } from '@/ai/types/InboxThreadConversationType';
-import { computeInboxThreadPresetFilterGqlFilter } from '@/ai/utils/compute-inbox-thread-preset-filter-gql-filter.util';
+import { turnPersonalInboxViewPresetFilterIntoRecordGqlOperationFilter } from '@/ai/utils/turn-personal-inbox-view-preset-filter-into-record-gql-operation-filter.util';
 import { type RecordGqlOperationFilter } from '@/types/RecordGqlOperationFilter';
 import { isPlainObject } from '@/utils/typeguard/isPlainObject';
 
@@ -9,6 +8,13 @@ const WORKSPACE_MEMBER_ID = '20202020-463f-435b-828c-107e007a2711';
 const NOT_DIRECT_MESSAGE = {
   conversationType: { neq: InboxThreadConversationType.DIRECT_MESSAGE },
 };
+
+const PRESET_FILTERS = [
+  'INBOX_OPEN',
+  'INBOX_SNOOZED',
+  'INBOX_DONE',
+  'INBOX_MENTIONS',
+] as const;
 
 const OPEN_PARTICIPANT = {
   workspaceMemberId: { eq: WORKSPACE_MEMBER_ID },
@@ -35,16 +41,16 @@ const collectParticipantFilters = (filter: unknown): unknown[] => {
 
 const computeFilter = (
   presetFilter: Parameters<
-    typeof computeInboxThreadPresetFilterGqlFilter
+    typeof turnPersonalInboxViewPresetFilterIntoRecordGqlOperationFilter
   >[0]['presetFilter'],
 ): RecordGqlOperationFilter =>
-  computeInboxThreadPresetFilterGqlFilter({
+  turnPersonalInboxViewPresetFilterIntoRecordGqlOperationFilter({
     presetFilter,
     workspaceMemberId: WORKSPACE_MEMBER_ID,
   });
 
-describe('computeInboxThreadPresetFilterGqlFilter', () => {
-  it.each(Object.values(INBOX_THREAD_PRESET_FILTER))(
+describe('turnPersonalInboxViewPresetFilterIntoRecordGqlOperationFilter', () => {
+  it.each(PRESET_FILTERS)(
     'reads only the member own participant row for %s',
     (presetFilter) => {
       const participantFilters = collectParticipantFilters(
@@ -61,7 +67,7 @@ describe('computeInboxThreadPresetFilterGqlFilter', () => {
     },
   );
 
-  it.each(Object.values(INBOX_THREAD_PRESET_FILTER))(
+  it.each(PRESET_FILTERS)(
     'leaves direct messages out of %s',
     (presetFilter) => {
       expect(computeFilter(presetFilter)).toMatchObject(NOT_DIRECT_MESSAGE);
@@ -69,14 +75,14 @@ describe('computeInboxThreadPresetFilterGqlFilter', () => {
   );
 
   it('keeps a filed chat open once it has newer activity', () => {
-    expect(computeFilter('active')).toEqual({
+    expect(computeFilter('INBOX_OPEN')).toEqual({
       ...NOT_DIRECT_MESSAGE,
       participants: OPEN_PARTICIPANT,
     });
   });
 
   it('counts a mention until it is resolved', () => {
-    expect(computeFilter('mentions')).toEqual({
+    expect(computeFilter('INBOX_MENTIONS')).toEqual({
       ...NOT_DIRECT_MESSAGE,
       participants: {
         ...OPEN_PARTICIPANT,
@@ -93,23 +99,8 @@ describe('computeInboxThreadPresetFilterGqlFilter', () => {
     });
   });
 
-  it.each([
-    ['assigned', { eq: WORKSPACE_MEMBER_ID }],
-    ['assignedToAnyone', { is: 'NOT_NULL' }],
-    ['unassigned', { is: 'NULL' }],
-  ] as const)(
-    'filters open chats on their assignee for %s',
-    (presetFilter, assigneeId) => {
-      expect(computeFilter(presetFilter)).toEqual({
-        ...NOT_DIRECT_MESSAGE,
-        assigneeId,
-        participants: OPEN_PARTICIPANT,
-      });
-    },
-  );
-
   it('lists snoozed chats without activity since they were filed', () => {
-    expect(computeFilter('snoozed')).toEqual({
+    expect(computeFilter('INBOX_SNOOZED')).toEqual({
       ...NOT_DIRECT_MESSAGE,
       or: [
         {
@@ -134,7 +125,7 @@ describe('computeInboxThreadPresetFilterGqlFilter', () => {
   });
 
   it('lists unsubscribed chats under done whatever their activity', () => {
-    expect(computeFilter('done')).toMatchObject({
+    expect(computeFilter('INBOX_DONE')).toMatchObject({
       or: expect.arrayContaining([
         {
           participants: {

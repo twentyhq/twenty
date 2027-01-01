@@ -13,6 +13,3 @@ export type SettingsFormAiListItem = Exclude<
   Extract<SettingsFormAiValue, unknown[]>[number],
   string
 >;
-
-export type SettingsFormAiValidationError =
-  SettingsFormAiForm['validationErrors'][number];

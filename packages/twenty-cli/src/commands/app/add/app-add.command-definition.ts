@@ -1,3 +1,4 @@
+import { APP_PATH_OPTION } from '@/catalog/constants/app-path-option.constant';
 import { type LocalCommandDefinition } from '@/catalog/types/command-definition.type';
 
 export const APP_ADD_COMMAND_DEFINITION: LocalCommandDefinition = {
@@ -13,11 +14,7 @@ export const APP_ADD_COMMAND_DEFINITION: LocalCommandDefinition = {
     },
   ],
   options: [
-    {
-      flags: '--path <directory>',
-      description:
-        'App directory (default: the app containing the current folder)',
-    },
+    APP_PATH_OPTION,
     {
       flags: '--name <name>',
       description: 'Definition name; also determines the generated filename',

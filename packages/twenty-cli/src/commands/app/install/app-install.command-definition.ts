@@ -1,14 +1,11 @@
+import { APP_PATH_OPTION } from '@/catalog/constants/app-path-option.constant';
 import { type TargetCommandDefinition } from '@/catalog/types/command-definition.type';
 
 export const APP_INSTALL_COMMAND_DEFINITION: TargetCommandDefinition = {
   path: ['app', 'install'],
   description: 'Install a registered app package in the target workspace',
   options: [
-    {
-      flags: '--path <directory>',
-      description:
-        'App directory (default: the app containing the current folder)',
-    },
+    APP_PATH_OPTION,
     {
       flags: '--universal-identifier <id>',
       description:
