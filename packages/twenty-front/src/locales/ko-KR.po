@@ -16401,6 +16401,11 @@ msgstr "GIN (전문 검색 및 JSONB)"
 msgid "GitHub authorization failed or was denied. Please connect your GitHub account again."
 msgstr "GitHub 권한 부여가 실패했거나 거부되었습니다. GitHub 계정을 다시 연결하세요."
 
+#. js-lingui-id: bjHHHH
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "Give read access"
+msgstr ""
+
 #. js-lingui-id: 6fEjwu
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Gives the AI"
@@ -18646,6 +18651,21 @@ msgstr "채팅이 {destinationChannelName} 채널로 이동합니다. 이 작업
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionCode.tsx
 msgid "Its code could not be moved into the step, so it cannot be edited here."
 msgstr "해당 코드를 단계로 이동할 수 없어 여기에서 편집할 수 없습니다."
+
+#. js-lingui-id: KYYts9
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "Its triggers on these records may not run until its role gives it access."
+msgstr ""
+
+#. js-lingui-id: Ot74V3
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "Its triggers on these records may not run until you save."
+msgstr ""
+
+#. js-lingui-id: MuWpVj
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "Its triggers on these records may not run. Giving access lets it see all of them."
+msgstr ""
 
 #. js-lingui-id: J6OYmT
 #: src/modules/ui/input/hooks/useColorLabels.ts
@@ -28708,6 +28728,11 @@ msgstr "설정 저장"
 msgid "Save these codes somewhere safe, like a password manager. Each code works once. You won't be able to see them again."
 msgstr "이 코드를 비밀번호 관리자와 같은 안전한 곳에 저장하세요. 각 코드는 한 번만 사용할 수 있습니다. 다시 볼 수 없습니다."
 
+#. js-lingui-id: aSRUOj
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "Save to let this agent see {unsavedObjectLabels}"
+msgstr ""
+
 #. js-lingui-id: kv9Dnn
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
 msgid "Save your changes first"
@@ -33335,6 +33360,11 @@ msgstr "이 작업을 수행하면 이 폴더와 내부의 내비게이션 메�
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWorkspaceCreationForm.tsx
 msgid "This address is already taken"
 msgstr "이 주소는 이미 사용 중입니다"
+
+#. js-lingui-id: eaUfsf
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "This agent can't see {objectLabels}"
+msgstr ""
 
 #. js-lingui-id: 3/k/dA
 #: src/modules/object-core/agents/components/SidePanelCoreAgentPermissionsPage.tsx
