@@ -24,7 +24,6 @@ type SettingsApplicationVariableInputProps = {
   options?: ApplicationVariableOption[] | null;
   onChange: (serializedValue: string) => void;
   placeholder?: string;
-  disabled?: boolean;
   isSecret?: boolean;
 };
 
@@ -71,7 +70,6 @@ export const SettingsApplicationVariableInput = ({
   options,
   onChange,
   placeholder,
-  disabled,
   isSecret,
 }: SettingsApplicationVariableInputProps) => {
   const { t } = useLingui();
@@ -87,7 +85,6 @@ export const SettingsApplicationVariableInput = ({
               newValue === true ? 'true' : newValue === false ? 'false' : '',
             )
           }
-          readonly={disabled}
         />
       );
 
@@ -100,7 +97,6 @@ export const SettingsApplicationVariableInput = ({
             onChange(isDefined(newValue) ? String(newValue) : '')
           }
           placeholder={placeholder}
-          readonly={disabled}
         />
       );
 
@@ -110,7 +106,6 @@ export const SettingsApplicationVariableInput = ({
           defaultValue={value === '' ? undefined : value}
           onChange={(newValue) => onChange(newValue ?? '')}
           placeholder={placeholder}
-          readonly={disabled}
         />
       );
 
@@ -120,7 +115,6 @@ export const SettingsApplicationVariableInput = ({
           defaultValue={value === '' ? undefined : value}
           onChange={(newValue) => onChange(newValue ?? '')}
           placeholder={placeholder}
-          readonly={disabled}
         />
       );
 
@@ -130,7 +124,6 @@ export const SettingsApplicationVariableInput = ({
           defaultValue={value === '' ? undefined : value}
           options={toSelectOptions(options)}
           onChange={(newValue) => onChange(newValue ?? '')}
-          readonly={disabled}
           isNullable
         />
       );
@@ -144,7 +137,6 @@ export const SettingsApplicationVariableInput = ({
             onChange(Array.isArray(newValue) ? JSON.stringify(newValue) : '')
           }
           placeholder={placeholder}
-          readonly={disabled}
         />
       );
 
@@ -156,7 +148,6 @@ export const SettingsApplicationVariableInput = ({
             onChange(Array.isArray(newValue) ? JSON.stringify(newValue) : '')
           }
           placeholder={placeholder}
-          readonly={disabled}
         />
       );
 
@@ -166,7 +157,6 @@ export const SettingsApplicationVariableInput = ({
           defaultValue={value === '' ? null : value}
           onChange={(newValue) => onChange(newValue ?? '')}
           placeholder={placeholder}
-          readonly={disabled}
         />
       );
 
@@ -176,7 +166,6 @@ export const SettingsApplicationVariableInput = ({
           defaultValue={parseRichTextValue(value)}
           onChange={(newValue) => onChange(JSON.stringify(newValue))}
           placeholder={placeholder}
-          readonly={disabled}
         />
       );
 
@@ -186,7 +175,6 @@ export const SettingsApplicationVariableInput = ({
           value={value}
           onChange={onChange}
           placeholder={placeholder ?? t`Value`}
-          readOnly={disabled}
           type={isSecret ? 'password' : undefined}
           ignorePasswordManagers={isSecret}
           fullWidth

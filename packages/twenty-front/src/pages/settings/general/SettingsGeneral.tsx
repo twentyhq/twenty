@@ -105,7 +105,6 @@ export const SettingsGeneral = () => {
         <Section.Root>
           <SettingsPreviewCard
             hasPreviewGutter={false}
-            isPreviewTitleVisible={false}
             preview={<WorkspaceAccentColorPreview />}
           />
         </Section.Root>

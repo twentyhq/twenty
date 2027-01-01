@@ -5,10 +5,9 @@ import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type SettingsRoleFieldsSelectMode } from '@/settings/roles/role-permissions/field-permissions/types/SettingsRoleFieldsSelectMode';
 import { type SettingsRoleFieldsSelectState } from '@/settings/roles/role-permissions/field-permissions/types/SettingsRoleFieldsSelectState';
-import { getReadOnlyFieldLockedReason } from '@/settings/roles/role-permissions/field-permissions/utils/getReadOnlyFieldLockedReason';
+import { getFieldLockedReason } from '@/settings/roles/role-permissions/field-permissions/utils/getFieldLockedReason';
 import { getUserFacingFieldMetadataItemsSortedByLabel } from '@/settings/roles/role-permissions/field-permissions/utils/getUserFacingFieldMetadataItemsSortedByLabel';
 import { isFieldAllowed } from '@/settings/roles/role-permissions/field-permissions/utils/isFieldAllowed';
 
@@ -30,55 +29,6 @@ const getRoleWideLockedReason = ({
   return isFieldAllowed({ ...field, mode })
     ? undefined
     : msg`Can't be edited on any record`;
-};
-
-const getLockedReason = ({
-  field,
-  fieldRestrictions,
-  mode,
-}: {
-  field: Pick<
-    FieldMetadataItem,
-    | 'isUIEditable'
-    | 'isNullable'
-    | 'type'
-    | 'name'
-    | 'isSystem'
-    | 'universalIdentifier'
-  >;
-  fieldRestrictions: FieldRestrictionsManifest | undefined;
-  mode: SettingsRoleFieldsSelectMode;
-}): MessageDescriptor | undefined => {
-  const readOnlyFieldLockedReason = getReadOnlyFieldLockedReason({
-    field,
-    fieldRestrictions,
-    mode,
-  });
-
-  if (isDefined(readOnlyFieldLockedReason)) {
-    return readOnlyFieldLockedReason;
-  }
-
-  // The server rejects these on a record-level permission: an unreadable column reads as null
-  if (
-    field.isNullable === false ||
-    field.type === FieldMetadataType.MORPH_RELATION
-  ) {
-    return mode === 'read' ? msg`Always visible` : msg`Always editable`;
-  }
-
-  if (
-    mode === 'update' &&
-    !isFieldAllowed({
-      fieldRestrictions,
-      fieldUniversalIdentifier: field.universalIdentifier,
-      mode: 'read',
-    })
-  ) {
-    return msg`Can't be seen`;
-  }
-
-  return undefined;
 };
 
 export const getRecordLevelPermissionFieldsSelectState = ({
@@ -119,10 +69,14 @@ export const getRecordLevelPermissionFieldsSelectState = ({
       allowedFieldIds.push(field.id);
     }
 
-    const lockedReason = getLockedReason({
+    const lockedReason = getFieldLockedReason({
       field,
       fieldRestrictions: ruleFieldRestrictions,
       mode,
+      // The server rejects these on a record-level permission: an unreadable column reads as null
+      isAlwaysAllowed:
+        field.isNullable === false ||
+        field.type === FieldMetadataType.MORPH_RELATION,
     });
 
     if (isDefined(lockedReason)) {

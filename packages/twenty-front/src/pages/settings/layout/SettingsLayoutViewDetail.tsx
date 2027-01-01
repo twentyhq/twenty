@@ -4,10 +4,8 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { useParams } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 import { useApplicationManifest } from '~/pages/settings/layout/hooks/useApplicationManifest';
-import {
-  type DetailRow,
-  SettingsLayoutDetailScaffold,
-} from '~/pages/settings/layout/components/SettingsLayoutDetailScaffold';
+import { SettingsLayoutDetailScaffold } from '~/pages/settings/layout/components/SettingsLayoutDetailScaffold';
+import { type SettingsApplicationDetailRow } from '~/pages/settings/applications/components/SettingsApplicationDetailRowsSection';
 import { SettingsLayoutItemTable } from '~/pages/settings/layout/components/SettingsLayoutItemTable';
 import { useLingui } from '@lingui/react/macro';
 
@@ -50,20 +48,18 @@ export const SettingsLayoutViewDetail = () => {
     flattenedFieldMetadataItems.find((f) => f.universalIdentifier === uid)
       ?.label ?? uid;
 
-  const detailRows: DetailRow[] = isDefined(view)
+  const detailRows: SettingsApplicationDetailRow[] = isDefined(view)
     ? [
         {
-          key: 'universalIdentifier',
           label: t`Universal identifier`,
           value: view.universalIdentifier,
         },
-        { key: 'type', label: t`Type`, value: view.type ?? t`Table` },
+        { label: t`Type`, value: view.type ?? t`Table` },
         {
-          key: 'object',
           label: t`Object`,
           value: objectLabel ?? view.objectUniversalIdentifier,
         },
-        { key: 'icon', label: t`Icon`, value: view.icon ?? t`Not set` },
+        { label: t`Icon`, value: view.icon ?? t`Not set` },
       ]
     : [];
 

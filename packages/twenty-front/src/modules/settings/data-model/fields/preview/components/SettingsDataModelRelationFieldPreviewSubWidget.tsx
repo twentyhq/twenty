@@ -14,8 +14,6 @@ export type SettingsDataModelRelationFieldPreviewSubWidgetProps = {
   >;
   objectNameSingulars: string[];
   fieldPreviewTargetObjectNameSingular: string;
-  withFieldLabel?: boolean;
-  className?: string;
   pluralizeLabel?: boolean;
 };
 
@@ -26,11 +24,9 @@ const StyledCardContainer = styled.div`
 `;
 
 export const SettingsDataModelRelationFieldPreviewSubWidget = ({
-  className,
   fieldMetadataItem,
   objectNameSingulars,
   fieldPreviewTargetObjectNameSingular,
-  withFieldLabel = true,
   pluralizeLabel = false,
 }: SettingsDataModelRelationFieldPreviewSubWidgetProps) => {
   const { objectMetadataItems } = useObjectMetadataItems();
@@ -42,7 +38,7 @@ export const SettingsDataModelRelationFieldPreviewSubWidget = ({
     .filter(isDefined);
 
   return (
-    <StyledCardContainer className={className}>
+    <StyledCardContainer>
       <SettingsDataModelPreviewMiniCard
         isFramed
         header={
@@ -57,7 +53,6 @@ export const SettingsDataModelRelationFieldPreviewSubWidget = ({
           relationTargetObjectNameSingular={
             fieldPreviewTargetObjectNameSingular
           }
-          withFieldLabel={withFieldLabel}
         />
       </SettingsDataModelPreviewMiniCard>
     </StyledCardContainer>

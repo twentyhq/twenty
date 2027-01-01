@@ -47,27 +47,20 @@ export const useRetryJobs = ({
             children: t`All failed jobs have been retried`,
           });
         } else if (retriedCount > 0) {
+          enqueueToast({
+            status: 'success',
+            children: plural(retriedCount, {
+              one: `Successfully retried ${retriedCount} job`,
+              other: `Successfully retried ${retriedCount} jobs`,
+            }),
+          });
+
           if (failedResults.length > 0) {
-            enqueueToast({
-              status: 'success',
-              children: plural(retriedCount, {
-                one: `Successfully retried ${retriedCount} job`,
-                other: `Successfully retried ${retriedCount} jobs`,
-              }),
-            });
             enqueueToast({
               status: 'error',
               children: plural(failedResults.length, {
                 one: `# job could not be retried`,
                 other: `# jobs could not be retried`,
-              }),
-            });
-          } else {
-            enqueueToast({
-              status: 'success',
-              children: plural(retriedCount, {
-                one: `Successfully retried ${retriedCount} job`,
-                other: `Successfully retried ${retriedCount} jobs`,
               }),
             });
           }

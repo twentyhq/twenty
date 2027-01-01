@@ -11,8 +11,6 @@ type ApiKeyAssignableRole = Pick<
 type SettingsDevelopersRoleSelectorProps = {
   value?: string | null | undefined;
   onChange: (roleId: string) => void;
-  label?: string;
-  description?: string;
   roles: ApiKeyAssignableRole[];
   disabled?: boolean;
 };
@@ -20,8 +18,6 @@ type SettingsDevelopersRoleSelectorProps = {
 export const SettingsDevelopersRoleSelector = ({
   value,
   onChange,
-  label,
-  description,
   roles,
   disabled = false,
 }: SettingsDevelopersRoleSelectorProps) => {
@@ -54,8 +50,6 @@ export const SettingsDevelopersRoleSelector = ({
       options={options}
       value={selectValue}
       onChange={onChange}
-      label={label}
-      description={description}
       disabled={disabled}
       withSearchInput
       fullWidth

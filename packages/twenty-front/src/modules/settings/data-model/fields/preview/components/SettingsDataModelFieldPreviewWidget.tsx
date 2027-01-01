@@ -15,35 +15,30 @@ const StyledContainer = styled.div`
 `;
 
 type SettingsDataModelFieldPreviewWidgetProps = {
-  className?: string;
   fieldMetadataItem: Pick<
     FieldMetadataItem,
     'icon' | 'label' | 'type' | 'defaultValue' | 'options' | 'settings'
   >;
   objectNameSingular: string;
   withFieldLabel?: boolean;
-  pluralizeLabel?: boolean;
-  fullWidth?: boolean;
 };
 
 export const SettingsDataModelFieldPreviewWidget = ({
-  className,
   fieldMetadataItem,
   objectNameSingular,
   withFieldLabel = true,
-  pluralizeLabel = false,
 }: SettingsDataModelFieldPreviewWidgetProps) => {
   const { objectMetadataItem } = useObjectMetadataItem({
     objectNameSingular,
   });
 
   return (
-    <StyledContainer className={className}>
+    <StyledContainer>
       <SettingsDataModelPreviewMiniCard
         header={
           <SettingsDataModelObjectPreview
             objectMetadataItems={[objectMetadataItem]}
-            pluralizeLabel={pluralizeLabel}
+            pluralizeLabel={false}
             typeTag={
               withFieldLabel &&
               isFieldTypeSupportedInSettings(fieldMetadataItem.type) ? (

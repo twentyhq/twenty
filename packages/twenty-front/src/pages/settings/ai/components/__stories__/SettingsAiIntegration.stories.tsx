@@ -2,6 +2,7 @@ import { isCookieAuthActiveState } from '@/auth/states/isCookieAuthActiveState';
 import { SettingsProtectedRouteWrapper } from '@/settings/components/SettingsProtectedRouteWrapper';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
+import { Route, Routes } from 'react-router-dom';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { DEFAULT_AI_CHAT_ASSISTANT_PROFILE } from 'twenty-shared/ai';
 import {
@@ -49,11 +50,17 @@ const meta = {
   },
   parameters: { mockingDate: null, msw: { handlers: fixture.handlers } },
   render: () => (
-    <SettingsProtectedRouteWrapper
-      settingsPermission={PermissionFlagType.AI_SETTINGS}
-    >
-      <SettingsAI />
-    </SettingsProtectedRouteWrapper>
+    <Routes>
+      <Route
+        element={
+          <SettingsProtectedRouteWrapper
+            settingsPermission={PermissionFlagType.AI_SETTINGS}
+          />
+        }
+      >
+        <Route path="*" element={<SettingsAI />} />
+      </Route>
+    </Routes>
   ),
 } satisfies Meta<SettingsAiIntegrationStoryArgs>;
 

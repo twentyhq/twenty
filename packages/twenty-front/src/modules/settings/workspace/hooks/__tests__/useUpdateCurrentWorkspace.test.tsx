@@ -3,15 +3,15 @@ import { createStore, Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { useOptimisticWorkspaceUpdate } from '@/settings/workspace/hooks/useOptimisticWorkspaceUpdate';
-import { type WorkspaceAppearance } from '@/settings/workspace/types/WorkspaceAppearance';
+import { useUpdateCurrentWorkspace } from '@/settings/workspace/hooks/useUpdateCurrentWorkspace';
+import { type CurrentWorkspaceUpdate } from '@/settings/workspace/types/CurrentWorkspaceUpdate';
 import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 
 const mockUpdateWorkspace = jest.fn();
 const mockEnqueueToast = jest.fn();
 
 jest.mock('@apollo/client/react', () => ({
-  useMutation: () => [mockUpdateWorkspace],
+  useMutation: () => [mockUpdateWorkspace, { loading: false }],
 }));
 
 jest.mock('twenty-ui/components/feedback', () => ({
@@ -27,7 +27,7 @@ const renderOptimisticUpdate = () => {
     uiScale: 'Normal',
   });
 
-  const { result } = renderHook(() => useOptimisticWorkspaceUpdate(), {
+  const { result } = renderHook(() => useUpdateCurrentWorkspace(), {
     wrapper: ({ children }: { children: ReactNode }) => (
       <JotaiProvider store={store}>{children}</JotaiProvider>
     ),
@@ -35,7 +35,7 @@ const renderOptimisticUpdate = () => {
 
   return {
     store,
-    updateWorkspaceOptimistically: result.current.updateWorkspaceOptimistically,
+    updateCurrentWorkspace: result.current.updateCurrentWorkspace,
   };
 };
 
@@ -61,7 +61,7 @@ const pendingSave = () => {
   };
 };
 
-const expectSavedInputs = (inputs: WorkspaceAppearance[]) => {
+const expectSavedInputs = (inputs: CurrentWorkspaceUpdate[]) => {
   expect(mockUpdateWorkspace).toHaveBeenCalledTimes(inputs.length);
   inputs.forEach((input, index) =>
     expect(mockUpdateWorkspace).toHaveBeenNthCalledWith(index + 1, {
@@ -70,23 +70,23 @@ const expectSavedInputs = (inputs: WorkspaceAppearance[]) => {
   );
 };
 
-describe('useOptimisticWorkspaceUpdate', () => {
+describe('useUpdateCurrentWorkspace', () => {
   afterEach(() => {
     mockUpdateWorkspace.mockReset();
     mockEnqueueToast.mockReset();
   });
 
   it('sends picks made during a pending save once it settles', async () => {
-    const { store, updateWorkspaceOptimistically } = renderOptimisticUpdate();
+    const { store, updateCurrentWorkspace } = renderOptimisticUpdate();
     const redSave = pendingSave();
     const queuedSave = pendingSave();
 
     let savesPromise: Promise<void> = Promise.resolve();
 
     act(() => {
-      savesPromise = updateWorkspaceOptimistically({ accentColor: 'red' });
-      void updateWorkspaceOptimistically({ accentColor: 'violet' });
-      void updateWorkspaceOptimistically({ uiScale: 'Large' });
+      savesPromise = updateCurrentWorkspace({ accentColor: 'red' });
+      void updateCurrentWorkspace({ accentColor: 'violet' });
+      void updateCurrentWorkspace({ uiScale: 'Large' });
     });
 
     expect(store.get(currentWorkspaceState.atom)).toMatchObject({
@@ -115,16 +115,16 @@ describe('useOptimisticWorkspaceUpdate', () => {
     expect(mockEnqueueToast).not.toHaveBeenCalled();
   });
 
-  it('restores the last saved appearance and warns when a save fails', async () => {
-    const { store, updateWorkspaceOptimistically } = renderOptimisticUpdate();
+  it('restores the last saved workspace and warns when a save fails', async () => {
+    const { store, updateCurrentWorkspace } = renderOptimisticUpdate();
     const redSave = pendingSave();
     const violetSave = pendingSave();
 
     let savesPromise: Promise<void> = Promise.resolve();
 
     act(() => {
-      savesPromise = updateWorkspaceOptimistically({ accentColor: 'red' });
-      void updateWorkspaceOptimistically({ accentColor: 'violet' });
+      savesPromise = updateCurrentWorkspace({ accentColor: 'red' });
+      void updateCurrentWorkspace({ accentColor: 'violet' });
     });
 
     await act(async () => {
@@ -141,14 +141,14 @@ describe('useOptimisticWorkspaceUpdate', () => {
   });
 
   it('drops queued picks when the first save fails', async () => {
-    const { store, updateWorkspaceOptimistically } = renderOptimisticUpdate();
+    const { store, updateCurrentWorkspace } = renderOptimisticUpdate();
     const redSave = pendingSave();
 
     let savesPromise: Promise<void> = Promise.resolve();
 
     act(() => {
-      savesPromise = updateWorkspaceOptimistically({ accentColor: 'red' });
-      void updateWorkspaceOptimistically({ accentColor: 'violet' });
+      savesPromise = updateCurrentWorkspace({ accentColor: 'red' });
+      void updateCurrentWorkspace({ accentColor: 'violet' });
     });
 
     await act(async () => {

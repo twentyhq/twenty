@@ -23,15 +23,7 @@ const StyledComboInputContainer = styled.div`
   }
 `;
 
-type NameFieldProps = {
-  autoSave?: boolean;
-  onNameUpdate?: (name: string) => void;
-};
-
-export const NameField = ({
-  autoSave = true,
-  onNameUpdate,
-}: NameFieldProps) => {
+export const NameField = () => {
   const { t } = useLingui();
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const setCurrentWorkspace = useSetAtomState(currentWorkspaceState);
@@ -59,12 +51,6 @@ export const NameField = ({
           displayName: name,
         };
       });
-      if (isDefined(onNameUpdate)) {
-        onNameUpdate(displayName);
-      }
-      if (!autoSave || !name) {
-        return;
-      }
       try {
         const result = await updateWorkspace({
           variables: {

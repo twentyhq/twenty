@@ -12,11 +12,8 @@ export const SettingsUsage = () => {
   return (
     <SettingsPageLayout
       title={t`Usage`}
+      section="workspace"
       links={[
-        {
-          children: <Trans>Workspace</Trans>,
-          href: getSettingsPath(SettingsPath.General),
-        },
         {
           children: t(SETTINGS_BILLING_PAGE.label),
           href: getSettingsPath(SettingsPath.Billing),

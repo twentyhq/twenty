@@ -1,8 +1,10 @@
+import { useAssignRole } from '@/settings/roles/hooks/useAssignRole';
+import { settingsNewRoleTargetsFamilyState } from '@/settings/roles/states/settingsNewRoleTargetsFamilyState';
+import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
+import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
+import { isDefined } from 'twenty-shared/utils';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
-import { useUpdateAgentRole } from '@/settings/roles/hooks/useUpdateAgentRole';
-import { useUpdateApiKeyRole } from '@/settings/roles/hooks/useUpdateApiKeyRole';
-import { useUpdateWorkspaceMemberRole } from '@/settings/roles/hooks/useUpdateWorkspaceMemberRole';
 import { RoleAssignmentSection } from '@/settings/roles/role-assignment/components/RoleAssignmentSection';
 import { SettingsRoleAssignmentConfirmationModal } from '@/settings/roles/role-assignment/components/SettingsRoleAssignmentConfirmationModal';
 import { type SettingsRoleAssignmentConfirmationModalSelectedRoleTarget } from '@/settings/roles/role-assignment/types/SettingsRoleAssignmentConfirmationModalSelectedRoleTarget';
@@ -31,9 +33,22 @@ import { ROLE_TARGET_CONFIG } from '@/settings/roles/role-assignment/constants/R
 import { buildRoleMaps } from '@/settings/roles/role-assignment/utils/buildRoleMaps';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
+const findByIdOrThrow = <TItem extends { id: string }>(
+  items: TItem[] | undefined,
+  id: string,
+): TItem => {
+  const item = items?.find((candidate) => candidate.id === id);
+
+  if (!isDefined(item)) {
+    throw new Error(doNotTranslate('Role target not found'));
+  }
+
+  return item;
+};
+
 type SettingsRoleAssignmentProps = {
   roleId: string;
-  isCreateMode?: boolean;
+  isCreateMode: boolean;
 };
 
 export const SettingsRoleAssignment = ({
@@ -48,16 +63,15 @@ export const SettingsRoleAssignment = ({
   const roleTargets = useSettingsRoleTargets(roleId);
 
   const navigateSettings = useNavigateSettings();
-  const {
-    addWorkspaceMemberToRoleAndUpdateState,
-    updateWorkspaceMemberRoleDraftState,
-  } = useUpdateWorkspaceMemberRole(roleId);
-
-  const { addAgentToRoleAndUpdateState, updateAgentRoleDraftState } =
-    useUpdateAgentRole(roleId);
-
-  const { addApiKeyToRoleAndUpdateState, updateApiKeyRoleDraftState } =
-    useUpdateApiKeyRole(roleId);
+  const { assignRole } = useAssignRole();
+  const setSettingsPersistedRole = useSetAtomFamilyState(
+    settingsPersistedRoleFamilyState,
+    roleId,
+  );
+  const setSettingsNewRoleTargets = useSetAtomFamilyState(
+    settingsNewRoleTargetsFamilyState,
+    roleId,
+  );
 
   const { data: agentsData } = useQuery(FindManyAgentsDocument);
   const { data: apiKeysData } = useQuery(GetApiKeysDocument);
@@ -99,86 +113,90 @@ export const SettingsRoleAssignment = ({
     modalInstanceId,
   );
 
-  const handleConfirm = async () => {
-    if (!selectedRoleTarget || !isDialogOpened) {
+  const assignToPersistedRole = async ({
+    entityType,
+    id,
+  }: SettingsRoleAssignmentConfirmationModalSelectedRoleTarget) => {
+    const updatedWorkspaceMember = await assignRole({
+      roleId,
+      targetType: entityType,
+      targetId: id,
+      shouldRefetchRoles: entityType !== 'member',
+    });
+
+    if (!isDefined(updatedWorkspaceMember)) {
       return;
     }
 
-    if (!isCreateMode) {
-      switch (selectedRoleTarget.entityType) {
-        case 'member':
-          await addWorkspaceMemberToRoleAndUpdateState({
-            workspaceMemberId: selectedRoleTarget.id,
-          });
-          break;
-        case 'agent':
-          await addAgentToRoleAndUpdateState({
-            agentId: selectedRoleTarget.id,
-          });
-          break;
-        case 'apiKey':
-          await addApiKeyToRoleAndUpdateState({
-            apiKeyId: selectedRoleTarget.id,
-          });
-          break;
+    const { name, userEmail, userId } = updatedWorkspaceMember;
+
+    setSettingsPersistedRole((persistedRole) =>
+      isDefined(persistedRole)
+        ? {
+            ...persistedRole,
+            workspaceMembers: [
+              ...persistedRole.workspaceMembers,
+              { id: updatedWorkspaceMember.id, name, userEmail, userId },
+            ],
+          }
+        : persistedRole,
+    );
+  };
+
+  const addToNewRoleTargets = ({
+    entityType,
+    id,
+  }: SettingsRoleAssignmentConfirmationModalSelectedRoleTarget) => {
+    switch (entityType) {
+      case 'member': {
+        const member = findByIdOrThrow(currentWorkspaceMembers, id);
+        const { name, userEmail, userId, avatarUrl } = member;
+
+        setSettingsNewRoleTargets((newRoleTargets) => ({
+          ...newRoleTargets,
+          workspaceMembers: [
+            ...newRoleTargets.workspaceMembers,
+            { id, name, userEmail, userId, avatarUrl },
+          ],
+        }));
+        break;
       }
+      case 'agent': {
+        const agent = findByIdOrThrow(agentsData?.findManyAgents, id);
+
+        setSettingsNewRoleTargets((newRoleTargets) => ({
+          ...newRoleTargets,
+          agents: [...newRoleTargets.agents, agent],
+        }));
+        break;
+      }
+      case 'apiKey': {
+        const { name, expiresAt, revokedAt } = findByIdOrThrow(
+          apiKeysData?.apiKeys,
+          id,
+        );
+
+        setSettingsNewRoleTargets((newRoleTargets) => ({
+          ...newRoleTargets,
+          apiKeys: [
+            ...newRoleTargets.apiKeys,
+            { __typename: 'ApiKeyForRole', id, name, expiresAt, revokedAt },
+          ],
+        }));
+        break;
+      }
+    }
+  };
+
+  const handleConfirm = async () => {
+    if (!isDefined(selectedRoleTarget) || !isDialogOpened) {
+      return;
+    }
+
+    if (isCreateMode) {
+      addToNewRoleTargets(selectedRoleTarget);
     } else {
-      switch (selectedRoleTarget.entityType) {
-        case 'member': {
-          const member = currentWorkspaceMembers.find(
-            (member) => member.id === selectedRoleTarget.id,
-          );
-
-          if (!member) {
-            throw new Error(doNotTranslate('Workspace member not found'));
-          }
-
-          updateWorkspaceMemberRoleDraftState({
-            workspaceMember: {
-              id: member.id,
-              name: member.name,
-              userEmail: member.userEmail,
-              userId: member.userId,
-              avatarUrl: member.avatarUrl,
-            },
-          });
-          break;
-        }
-        case 'agent': {
-          const agent = agentsData?.findManyAgents.find(
-            (agent) => agent.id === selectedRoleTarget.id,
-          );
-
-          if (!agent) {
-            throw new Error(doNotTranslate('Agent not found'));
-          }
-
-          updateAgentRoleDraftState({
-            agent,
-          });
-          break;
-        }
-        case 'apiKey': {
-          const apiKeyData = apiKeysData?.apiKeys.find(
-            (apiKey) => apiKey.id === selectedRoleTarget.id,
-          );
-
-          if (!apiKeyData) {
-            throw new Error(doNotTranslate('API key not found'));
-          }
-
-          updateApiKeyRoleDraftState({
-            apiKey: {
-              __typename: 'ApiKeyForRole',
-              id: apiKeyData.id,
-              name: apiKeyData.name,
-              expiresAt: apiKeyData.expiresAt,
-              revokedAt: apiKeyData.revokedAt,
-            },
-          });
-          break;
-        }
-      }
+      await assignToPersistedRole(selectedRoleTarget);
     }
 
     handleModalClose();

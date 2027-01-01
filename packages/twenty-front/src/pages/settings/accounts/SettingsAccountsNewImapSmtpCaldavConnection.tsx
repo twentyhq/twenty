@@ -7,7 +7,6 @@ import { SettingsPageContainer } from '@/settings/components/SettingsPageContain
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsPath } from 'twenty-shared/types';
 
-import { getSettingsPath } from 'twenty-shared/utils';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 
 import { SettingsAccountsConnectionForm } from '@/settings/accounts/components/SettingsAccountsConnectionForm';
@@ -34,14 +33,8 @@ export const SettingsAccountsNewImapSmtpCaldavConnection = () => {
     <FormProvider {...formMethods}>
       <SettingsPageLayout
         title={t`New Account`}
-        links={[
-          {
-            children: t`User`,
-            href: getSettingsPath(SettingsPath.ProfilePage),
-          },
-          accountsBreadcrumbLink,
-          { children: t`New Account` },
-        ]}
+        section="user"
+        links={[accountsBreadcrumbLink, { children: t`New Account` }]}
         actionButton={
           <SaveAndCancelButtons
             isSaveDisabled={!canSave}

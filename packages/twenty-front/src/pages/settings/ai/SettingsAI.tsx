@@ -95,13 +95,8 @@ export const SettingsAI = () => {
           >{t`New Skill`}</NavigationButton>
         ) : undefined
       }
-      links={[
-        {
-          children: t`Workspace`,
-          href: getSettingsPath(SettingsPath.General),
-        },
-        { children: pageLabel },
-      ]}
+      section="workspace"
+      links={[{ children: pageLabel }]}
     >
       <SettingsPageContainer>
         {isMcpTab && (

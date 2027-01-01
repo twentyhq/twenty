@@ -3,10 +3,8 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { useParams } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 import { useApplicationManifest } from '~/pages/settings/layout/hooks/useApplicationManifest';
-import {
-  type DetailRow,
-  SettingsLayoutDetailScaffold,
-} from '~/pages/settings/layout/components/SettingsLayoutDetailScaffold';
+import { SettingsLayoutDetailScaffold } from '~/pages/settings/layout/components/SettingsLayoutDetailScaffold';
+import { type SettingsApplicationDetailRow } from '~/pages/settings/applications/components/SettingsApplicationDetailRowsSection';
 import { SettingsLayoutItemTable } from '~/pages/settings/layout/components/SettingsLayoutItemTable';
 import { useLingui } from '@lingui/react/macro';
 
@@ -36,16 +34,14 @@ export const SettingsLayoutPageLayoutDetail = () => {
     ? findObjectLabel(pageLayout.objectUniversalIdentifier)
     : undefined;
 
-  const detailRows: DetailRow[] = isDefined(pageLayout)
+  const detailRows: SettingsApplicationDetailRow[] = isDefined(pageLayout)
     ? [
         {
-          key: 'universalIdentifier',
           label: t`Universal identifier`,
           value: pageLayout.universalIdentifier,
         },
-        { key: 'type', label: t`Type`, value: pageLayout.type ?? t`Default` },
+        { label: t`Type`, value: pageLayout.type ?? t`Default` },
         {
-          key: 'object',
           label: t`Object`,
           value: objectLabel ?? pageLayout.objectUniversalIdentifier,
         },

@@ -42,27 +42,20 @@ export const useDeleteJobs = ({
         const failedResults = results.filter((r) => !r.success);
 
         if (deletedCount > 0) {
+          enqueueToast({
+            status: 'success',
+            children: plural(deletedCount, {
+              one: `Successfully deleted ${deletedCount} job`,
+              other: `Successfully deleted ${deletedCount} jobs`,
+            }),
+          });
+
           if (failedResults.length > 0) {
-            enqueueToast({
-              status: 'success',
-              children: plural(deletedCount, {
-                one: `Successfully deleted ${deletedCount} job`,
-                other: `Successfully deleted ${deletedCount} jobs`,
-              }),
-            });
             enqueueToast({
               status: 'error',
               children: plural(failedResults.length, {
                 one: `# job could not be deleted`,
                 other: `# jobs could not be deleted`,
-              }),
-            });
-          } else {
-            enqueueToast({
-              status: 'success',
-              children: plural(deletedCount, {
-                one: `Successfully deleted ${deletedCount} job`,
-                other: `Successfully deleted ${deletedCount} jobs`,
               }),
             });
           }

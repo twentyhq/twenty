@@ -89,7 +89,6 @@ export const SettingsUnsubscribePreview = () => {
         description={t`Preview of the page recipients see when they unsubscribe`}
       />
       <SettingsPreviewCard
-        isPreviewTitleVisible={false}
         preview={
           <ThemeProvider
             colorScheme={colorScheme}

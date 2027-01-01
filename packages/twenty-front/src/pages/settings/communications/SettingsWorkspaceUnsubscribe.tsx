@@ -44,11 +44,8 @@ export const SettingsWorkspaceUnsubscribe = () => {
   return (
     <SettingsPageLayout
       title={t`Unsubscribe`}
+      section="workspace"
       links={[
-        {
-          children: t`Workspace`,
-          href: getSettingsPath(SettingsPath.General),
-        },
         {
           children: t(SETTINGS_COMMUNICATION_PAGE.label),
           href: getSettingsPath(SettingsPath.WorkspaceCommunications),

@@ -15,7 +15,6 @@ import {
   IconCircleOff,
   IconList,
   IconMap,
-  IconRefresh,
   type IconComponentProps,
 } from 'twenty-ui/icon';
 import { type SelectOption } from 'twenty-ui/primitives/input';
@@ -25,7 +24,6 @@ import { stripSimpleQuotesFromString } from '~/utils/string/stripSimpleQuotesFro
 
 type SettingsDataModelFieldAddressFormProps = {
   disabled?: boolean;
-  defaultCountry?: string;
   existingFieldMetadataId: string;
 };
 
@@ -114,7 +112,6 @@ export const SettingsDataModelFieldAddressForm = ({
               description={t`Decide which Sub-address fields you want to display`}
             >
               <MultiSelectAddressFields<string>
-                dropdownId="addressSubFieldsId"
                 options={DEFAULT_SELECTION_ADDRESS_WITH_MESSAGES.map(
                   (option) => ({
                     ...option,
@@ -123,12 +120,7 @@ export const SettingsDataModelFieldAddressForm = ({
                 )}
                 values={values}
                 onChange={onChange}
-                callToActionButton={{
-                  text: t`Reset to default`,
-                  onClick: resetDefaultValueField,
-                  Icon: IconRefresh,
-                }}
-                selectSizeVariant="small"
+                onReset={resetDefaultValueField}
               />
             </SettingsOptionCardContentSelect>
           );

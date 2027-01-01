@@ -17,14 +17,10 @@ import { useLingui } from '@lingui/react/macro';
 
 type SettingsRoleRuleConditionVariablePickerProps = {
   instanceId: string;
-  disabled?: boolean;
-  multiline?: boolean;
 };
 
 export const SettingsRoleRuleConditionVariablePicker = ({
   instanceId,
-  disabled,
-  multiline,
 }: SettingsRoleRuleConditionVariablePickerProps) => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -37,15 +33,14 @@ export const SettingsRoleRuleConditionVariablePicker = ({
   const { recordFilterId, onSelect } = pickerContext;
 
   return (
-    <VariablePickerContainer isReadonly={disabled} multiline={multiline}>
+    <VariablePickerContainer>
       <DropdownRoot
         dropdownId={`rule-condition-me-picker-${instanceId}-${recordFilterId}`}
         type="picker"
       >
         <Dropdown.Trigger
-          render={<VariablePickerTrigger disabled={disabled} />}
+          render={<VariablePickerTrigger />}
           nativeButton={false}
-          disabled={disabled}
           aria-label={t`Select a current user field`}
         >
           <IconVariablePlus size={theme.icon.size.sm} />

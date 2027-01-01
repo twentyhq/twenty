@@ -68,7 +68,6 @@ export const SettingsDiscoveryHeroCard = ({
     <>
       <SettingsPreviewCard
         hasPreviewGutter={false}
-        isPreviewTitleVisible={false}
         preview={
           <StyledCoverContainer coverHeight={coverHeight}>
             <StyledImage src={src} alt="" aria-hidden />

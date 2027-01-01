@@ -10,7 +10,6 @@ import { SettingsWorkspaceEmailSyncSection } from '@/settings/workspace/componen
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsTabBar } from '@/settings/components/layout/SettingsTabBar';
 import { SettingsPath } from 'twenty-shared/types';
-import { getSettingsPath } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
 import {
   IconBrandWhatsapp,
@@ -81,13 +80,8 @@ export const SettingsWorkspaceCommunications = () => {
           }
         />
       }
-      links={[
-        {
-          children: t`Workspace`,
-          href: getSettingsPath(SettingsPath.General),
-        },
-        { children: pageLabel },
-      ]}
+      section="workspace"
+      links={[{ children: pageLabel }]}
     >
       <SettingsPageContainer>
         <Section.Root>
@@ -140,7 +134,7 @@ export const SettingsWorkspaceCommunications = () => {
               description={t`Measure engagement on the campaigns this workspace sends`}
             />
             <Card.Root>
-              <OpenTrackingSwitch divider />
+              <OpenTrackingSwitch />
               <ClickTrackingSwitch />
             </Card.Root>
           </Section.Root>

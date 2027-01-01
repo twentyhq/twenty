@@ -17,15 +17,13 @@ export type TableItem = {
 type SettingsTableCardProps = {
   items: TableItem[];
   gridAutoColumns?: string;
-  labelAlign?: 'left' | 'center' | 'right';
-  valueAlign?: 'left' | 'center' | 'right';
+  valueAlign?: 'left' | 'right';
   className?: string;
 };
 
 export const SettingsTableCard = ({
   items,
   gridAutoColumns,
-  labelAlign = 'left',
   valueAlign = 'left',
   className,
 }: SettingsTableCardProps) => {
@@ -39,7 +37,6 @@ export const SettingsTableCard = ({
         {items.map((item, index) => (
           <TableRow key={index + item.label} gridAutoColumns={gridAutoColumns}>
             <TableCell
-              align={labelAlign}
               color={themeCssVariables.font.color.tertiary}
               gap={themeCssVariables.spacing[2]}
               overflow="hidden"

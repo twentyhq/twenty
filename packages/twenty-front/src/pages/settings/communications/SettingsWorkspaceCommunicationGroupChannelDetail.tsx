@@ -155,11 +155,8 @@ export const SettingsWorkspaceCommunicationGroupChannelDetail = () => {
           onEscape={() => setDisplayNameDraft(null)}
         />
       }
+      section="workspace"
       links={[
-        {
-          children: t`Workspace`,
-          href: getSettingsPath(SettingsPath.General),
-        },
         {
           children: t(SETTINGS_COMMUNICATION_PAGE.label),
           href: getSettingsPath(SettingsPath.WorkspaceCommunications),

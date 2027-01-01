@@ -49,7 +49,6 @@ export const SettingsAdminHealthAccountSyncCountersTable = ({
       <StyledSettingsTableCard
         items={items}
         gridAutoColumns="1fr 1fr"
-        labelAlign="left"
         valueAlign="right"
       />
     </Section.Root>

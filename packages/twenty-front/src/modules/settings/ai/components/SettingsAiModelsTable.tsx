@@ -19,10 +19,8 @@ import { TableCell } from '@/ui/layout/table/components/TableCell';
 import { TableHeader } from '@/ui/layout/table/components/TableHeader';
 import { TableRow } from '@/ui/layout/table/components/TableRow';
 
-const GRID_COLUMNS = '1fr 120px 40px';
-const GRID_COLUMNS_WITHOUT_PROVIDER = '1fr 40px';
-const GRID_COLUMNS_WITH_REMOVE = '1fr 120px 40px 32px';
-const GRID_COLUMNS_WITH_REMOVE_WITHOUT_PROVIDER = '1fr 40px 32px';
+const GRID_COLUMNS = '1fr 40px';
+const GRID_COLUMNS_WITH_REMOVE = '1fr 40px 32px';
 
 const StyledModelNameCell = styled.div`
   align-items: center;
@@ -61,9 +59,6 @@ const hoverCardTooltipClass = css`
 const sanitizeIdForSelector = (id: string): string =>
   id.replace(/[^a-zA-Z0-9-_]/g, '_');
 
-const getProviderDisplayLabel = (model: AiModelSummary): string =>
-  model.providerLabel ?? model.providerName ?? '';
-
 type SettingsAiModelsTableProps<TModel extends AiModelSummary> = {
   models: TModel[];
   isChecked: (model: TModel) => boolean;
@@ -71,8 +66,6 @@ type SettingsAiModelsTableProps<TModel extends AiModelSummary> = {
   onToggle: (modelId: string, isCurrentlyChecked: boolean) => void;
   onToggleAll?: (shouldCheckAll: boolean) => void;
   onRemove?: (model: TModel) => void;
-  showProviderColumn?: boolean;
-  anchorPrefix?: string;
 };
 
 export const SettingsAiModelsTable = <TModel extends AiModelSummary>({
@@ -82,8 +75,6 @@ export const SettingsAiModelsTable = <TModel extends AiModelSummary>({
   onToggle,
   onToggleAll,
   onRemove,
-  showProviderColumn = true,
-  anchorPrefix,
 }: SettingsAiModelsTableProps<TModel>) => {
   const { t } = useLingui();
   const hoveredRowRef = useRef<HTMLDivElement>(null);
@@ -92,13 +83,7 @@ export const SettingsAiModelsTable = <TModel extends AiModelSummary>({
 
   const hoveredModel = models.find((model) => model.modelId === hoveredModelId);
   const hasRemove = isDefined(onRemove);
-  const gridColumns = hasRemove
-    ? showProviderColumn
-      ? GRID_COLUMNS_WITH_REMOVE
-      : GRID_COLUMNS_WITH_REMOVE_WITHOUT_PROVIDER
-    : showProviderColumn
-      ? GRID_COLUMNS
-      : GRID_COLUMNS_WITHOUT_PROVIDER;
+  const gridColumns = hasRemove ? GRID_COLUMNS_WITH_REMOVE : GRID_COLUMNS;
 
   const toggleableModels = models.filter(
     (model) => !(isDisabled?.(model) ?? false),
@@ -117,11 +102,6 @@ export const SettingsAiModelsTable = <TModel extends AiModelSummary>({
           <TableHeader>
             <Trans>Name</Trans>
           </TableHeader>
-          {showProviderColumn && (
-            <TableHeader align="right">
-              <Trans>Provider</Trans>
-            </TableHeader>
-          )}
           <TableHeader align="right">
             {isDefined(onToggleAll) && (
               <Checkbox
@@ -146,19 +126,13 @@ export const SettingsAiModelsTable = <TModel extends AiModelSummary>({
             return (
               <TableRow
                 key={model.modelId}
-                id={anchorPrefix ? `${anchorPrefix}-${safeId}` : undefined}
+                id={`provider-model-row-${safeId}`}
                 gridTemplateColumns={gridColumns}
-                onMouseEnter={
-                  anchorPrefix
-                    ? (event) => {
-                        hoveredRowRef.current = event.currentTarget;
-                        setHoveredModelId(model.modelId);
-                      }
-                    : undefined
-                }
-                onMouseLeave={
-                  anchorPrefix ? () => setHoveredModelId(null) : undefined
-                }
+                onMouseEnter={(event) => {
+                  hoveredRowRef.current = event.currentTarget;
+                  setHoveredModelId(model.modelId);
+                }}
+                onMouseLeave={() => setHoveredModelId(null)}
                 onClick={
                   disabled ? undefined : () => onToggle(model.modelId, checked)
                 }
@@ -193,14 +167,6 @@ export const SettingsAiModelsTable = <TModel extends AiModelSummary>({
                     )}
                   </StyledModelNameCell>
                 </TableCell>
-                {showProviderColumn && (
-                  <TableCell
-                    align="right"
-                    color={themeCssVariables.font.color.tertiary}
-                  >
-                    {getProviderDisplayLabel(model)}
-                  </TableCell>
-                )}
                 <TableCell
                   align="right"
                   onClick={(event) => event.stopPropagation()}
@@ -233,7 +199,7 @@ export const SettingsAiModelsTable = <TModel extends AiModelSummary>({
         </TableBody>
       </Table>
 
-      {anchorPrefix && hoveredModel && (
+      {hoveredModel && (
         <Tooltip.Root key={hoveredModel.modelId} open>
           <Tooltip.Portal>
             <Tooltip.Positioner

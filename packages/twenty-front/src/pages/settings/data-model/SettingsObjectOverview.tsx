@@ -10,11 +10,8 @@ export const SettingsObjectOverview = () => {
   const { t } = useLingui();
   return (
     <SettingsPageLayout
+      section="workspace"
       links={[
-        {
-          children: t`Workspace`,
-          href: getSettingsPath(SettingsPath.General),
-        },
         { children: t`Objects`, href: getSettingsPath(SettingsPath.Objects) },
         {
           children: t`Overview`,

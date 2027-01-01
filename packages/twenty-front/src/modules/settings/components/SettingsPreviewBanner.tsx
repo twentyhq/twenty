@@ -14,7 +14,6 @@ export const SettingsPreviewBanner = ({
 }: SettingsPreviewBannerProps) => (
   <SettingsPreviewCard
     hasPreviewGutter={false}
-    isPreviewTitleVisible={false}
     preview={
       <SettingsPreviewCover isHeightFixed={isHeightFixed}>
         {children}

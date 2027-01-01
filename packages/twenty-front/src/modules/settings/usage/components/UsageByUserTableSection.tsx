@@ -29,18 +29,14 @@ const GRID_TEMPLATE_COLUMNS = '1fr 120px 36px';
 
 type UsageByUserTableSectionProps = {
   title: string;
-  description: string;
   operationTypes?: UsageOperationType[];
-  skip?: boolean;
   getDetailPath: (userWorkspaceId: string) => string;
   showAvatar?: boolean;
 };
 
 export const UsageByUserTableSection = ({
   title,
-  description,
   operationTypes,
-  skip,
   getDetailPath,
   showAvatar = false,
 }: UsageByUserTableSectionProps) => {
@@ -52,7 +48,6 @@ export const UsageByUserTableSection = ({
   const { analytics, isInitialLoading, period, setPeriod, periodOptions } =
     useUsageAnalyticsData({
       operationTypes,
-      skip,
     });
 
   if (isInitialLoading) {
@@ -80,7 +75,7 @@ export const UsageByUserTableSection = ({
     <Section.Root>
       <Section.Header
         title={title}
-        description={description}
+        description={t`Click a user to see their daily breakdown.`}
         actions={
           <Select
             dropdownId={`${title.replace(/\s+/g, '-').toLowerCase()}-period`}

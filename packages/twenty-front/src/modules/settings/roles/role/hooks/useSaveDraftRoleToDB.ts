@@ -1,14 +1,12 @@
+import { useAssignRole } from '@/settings/roles/hooks/useAssignRole';
 import { getRoleManifestToSave } from '@/settings/roles/role/utils/getRoleManifestToSave';
-import { useUpdateAgentRole } from '@/settings/roles/hooks/useUpdateAgentRole';
-import { useUpdateApiKeyRole } from '@/settings/roles/hooks/useUpdateApiKeyRole';
-import { useUpdateWorkspaceMemberRole } from '@/settings/roles/hooks/useUpdateWorkspaceMemberRole';
 import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
 import { type RoleTargets } from '@/settings/roles/types/RoleWithPartialMembers';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 import { useApolloClient, useMutation } from '@apollo/client/react';
 import { type RoleManifest } from 'twenty-shared/application';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import {
   GetRolesDocument,
   SaveRoleDocument,
@@ -28,9 +26,7 @@ export const useSaveDraftRoleToDB = ({
   onSuccess?: (savedRoleId: string) => void | Promise<void>;
 }) => {
   const [saveRole] = useMutation(SaveRoleDocument);
-  const { addWorkspaceMembersToRole } = useUpdateWorkspaceMemberRole(roleId);
-  const { addAgentsToRole } = useUpdateAgentRole(roleId);
-  const { addApiKeysToRole } = useUpdateApiKeyRole(roleId);
+  const { assignRole } = useAssignRole();
 
   const setSettingsPersistedRole = useSetAtomFamilyState(
     settingsPersistedRoleFamilyState,
@@ -56,27 +52,28 @@ export const useSaveDraftRoleToDB = ({
   };
 
   const assignEntitiesToRole = async (savedRoleId: string) => {
-    const { workspaceMembers, agents, apiKeys } = newRoleTargets;
+    const { workspaceMembers = [], agents = [], apiKeys = [] } = newRoleTargets;
 
-    if (draftRole.canBeAssignedToUsers && isNonEmptyArray(workspaceMembers)) {
-      await addWorkspaceMembersToRole({
-        roleId: savedRoleId,
-        workspaceMemberIds: workspaceMembers.map(({ id }) => id),
-      });
+    const assignTargets = (
+      targetType: 'member' | 'agent' | 'apiKey',
+      targets: { id: string }[],
+    ) =>
+      Promise.all(
+        targets.map(({ id }) =>
+          assignRole({ roleId: savedRoleId, targetType, targetId: id }),
+        ),
+      );
+
+    if (draftRole.canBeAssignedToUsers) {
+      await assignTargets('member', workspaceMembers);
     }
 
-    if (draftRole.canBeAssignedToAgents && isNonEmptyArray(agents)) {
-      await addAgentsToRole({
-        roleId: savedRoleId,
-        agentIds: agents.map(({ id }) => id),
-      });
+    if (draftRole.canBeAssignedToAgents) {
+      await assignTargets('agent', agents);
     }
 
-    if (draftRole.canBeAssignedToApiKeys && isNonEmptyArray(apiKeys)) {
-      await addApiKeysToRole({
-        roleId: savedRoleId,
-        apiKeyIds: apiKeys.map(({ id }) => id),
-      });
+    if (draftRole.canBeAssignedToApiKeys) {
+      await assignTargets('apiKey', apiKeys);
     }
   };
 

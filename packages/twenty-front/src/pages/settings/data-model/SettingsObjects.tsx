@@ -96,11 +96,8 @@ export const SettingsObjects = () => {
           >{t`Add object`}</NavigationButton>
         ))
       }
+      section="workspace"
       links={[
-        {
-          children: t`Workspace`,
-          href: getSettingsPath(SettingsPath.General),
-        },
         { children: isEventTypesTabActive ? t`Event types` : t`Objects` },
       ]}
       secondaryBar={
