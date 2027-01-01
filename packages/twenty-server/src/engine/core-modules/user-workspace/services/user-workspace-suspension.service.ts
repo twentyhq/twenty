@@ -104,7 +104,7 @@ export class UserWorkspaceSuspensionService {
   private async markAsSuspended({
     id: userWorkspaceId,
     workspaceId,
-  }: UserWorkspaceEntity): Promise<void> {
+  }: Pick<UserWorkspaceEntity, 'id' | 'workspaceId'>): Promise<void> {
     await this.cacheLockService.withLock(async () => {
       await this.assertAnotherActiveAdminRemainsOrThrow({
         userWorkspaceId,
@@ -181,7 +181,7 @@ export class UserWorkspaceSuspensionService {
   private async invalidateMembershipCaches({
     id: userWorkspaceId,
     workspaceId,
-  }: UserWorkspaceEntity): Promise<void> {
+  }: Pick<UserWorkspaceEntity, 'id' | 'workspaceId'>): Promise<void> {
     await this.coreEntityCacheService.invalidate(
       'userWorkspaceEntity',
       userWorkspaceId,

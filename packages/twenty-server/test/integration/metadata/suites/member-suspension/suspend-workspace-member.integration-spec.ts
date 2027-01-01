@@ -19,6 +19,7 @@ import {
   MessageChannelType,
   MessageChannelVisibility,
 } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { In } from 'typeorm';
 
 import { type UserSessionService } from 'src/engine/core-modules/user-session/services/user-session.service';
@@ -49,7 +50,7 @@ const findSuspendedUserWorkspaceIds = async () => {
   });
 
   return userWorkspaces
-    .filter(({ suspendedAt }) => suspendedAt !== null)
+    .filter(({ suspendedAt }) => isDefined(suspendedAt))
     .map(({ id }) => id);
 };
 
