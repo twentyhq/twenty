@@ -23,6 +23,7 @@ Il costo varia in base al lavoro. Le automazioni quotidiane e i messaggi AI rapi
 | Invia un messaggio di chat AI rapido o uno step AI semplice                                    | Una frazione di un centesimo                         | Centinaia per credito                  |
 | Esegui una grande attività di agente AI (ad es. "configura 10 oggetti dello spazio di lavoro") | Può arrivare a **~$1 o più**                         | Alcuni per credito                     |
 | Esegui una ricerca web con AI                                                                  | Un costo fisso per ricerca                           | Centinaia di ricerche per credito      |
+| Esegui codice dalla chat IA o da un agente IA                                                  | $0.0001 + $0.0001 al secondo di tempo di esecuzione  | **Migliaia di esecuzioni per credito** |
 
 <Note>
 Per la maggior parte dei team, le automazioni standard sono di fatto gratuite — noterai un impatto sul saldo solo quando ti affidi alle funzionalità AI o esegui nodi di codice pesanti. È voluto: i crediti inclusi sono pensati per permetterti di costruire senza dover controllare un contatore.
@@ -49,6 +50,8 @@ Quando un'azione chiama un modello AI, misuriamo esattamente i token utilizzati 
 
 Il costo varia in base al modello: un modello leggero è drasticamente più economico per messaggio rispetto a un modello di ragionamento di fascia alta. Puoi vedere la ripartizione per azione — incluso quale modello è stato utilizzato — in **Impostazioni → Fatturazione** facendo clic su **Visualizza utilizzo**.
 
+Quando la chat IA o un agente IA esegue codice, ad esempio per analizzare un file o creare un foglio di calcolo, tale esecuzione viene addebitata alla stessa tariffa di una [funzione logica](#how-logic-function-runs-are-metered), oltre ai token. Conta solo il tempo di esecuzione del codice, anche quando non riesce o supera il limite di tempo. Se il sandbox non si avvia mai, non viene addebitato nulla.
+
 ## Cosa è incluso
 
 Ogni abbonamento include **crediti del workspace**, condivisi dall'intero workspace. L'importo dipende dal tuo piano e dal numero di utenti:
@@ -67,7 +70,7 @@ Questi crediti sono pensati per coprire comodamente le automazioni quotidiane. U
 
 ## Utilizzo personale dell'AI {#personal-ai-usage}
 
-Nei piani Pro, Organization ed Enterprise, ciascun membro riceve anche una quota settimanale di IA personale. La chat AI e la ricerca web la utilizzano prima dei crediti del workspace:
+Nei piani Pro, Organization ed Enterprise, ciascun membro riceve anche una quota settimanale di IA personale. La chat IA, la ricerca web e l'esecuzione di codice dalla chat lo utilizzano prima dei crediti dello spazio di lavoro:
 
 | Piano                                               | Utilizzo personale dell'AI                      |
 | --------------------------------------------------- | ----------------------------------------------- |
