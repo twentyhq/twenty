@@ -297,7 +297,7 @@ describe('Suspend and reactivate a workspace member', () => {
         await setTimeout(300);
       });
 
-    await Promise.allSettled([
+    const results = await Promise.allSettled([
       suspendWorkspaceMember({
         input: PHIL,
         token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
@@ -310,6 +310,15 @@ describe('Suspend and reactivate a workspace member', () => {
 
     slowLastAdminCheck.mockRestore();
 
+    expect(results.map(({ status }) => status).sort()).toEqual([
+      'fulfilled',
+      'rejected',
+    ]);
+    expect(
+      String(
+        results.find((result) => result.status === 'rejected')?.reason.message,
+      ),
+    ).toContain(PermissionsExceptionMessage.CANNOT_SUSPEND_LAST_ADMIN);
     expect(await findSuspendedUserWorkspaceIds()).toHaveLength(1);
   });
 });
