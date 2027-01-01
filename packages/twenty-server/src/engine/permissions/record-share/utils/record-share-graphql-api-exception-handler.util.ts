@@ -3,6 +3,7 @@
 import { assertUnreachable } from 'twenty-shared/utils';
 
 import {
+  ForbiddenError,
   InternalServerError,
   UserInputError,
 } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
@@ -17,6 +18,8 @@ export const recordShareGraphqlApiExceptionHandler = (
   switch (error.code) {
     case RecordShareExceptionCode.INVALID_SHARE_WITH:
       throw new UserInputError(error);
+    case RecordShareExceptionCode.SHARING_NOT_ENTITLED:
+      throw new ForbiddenError(error);
     case RecordShareExceptionCode.TRANSACTION_SCOPE_WORKSPACE_MISMATCH:
       throw new InternalServerError(error);
     default: {

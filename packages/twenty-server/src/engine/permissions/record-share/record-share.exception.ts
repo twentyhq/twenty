@@ -7,6 +7,7 @@ import { CustomException } from 'src/utils/custom-exception';
 
 export enum RecordShareExceptionCode {
   INVALID_SHARE_WITH = 'INVALID_SHARE_WITH',
+  SHARING_NOT_ENTITLED = 'SHARING_NOT_ENTITLED',
   TRANSACTION_SCOPE_WORKSPACE_MISMATCH = 'TRANSACTION_SCOPE_WORKSPACE_MISMATCH',
 }
 
