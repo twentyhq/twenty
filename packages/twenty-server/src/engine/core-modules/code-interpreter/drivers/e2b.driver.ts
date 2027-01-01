@@ -138,8 +138,8 @@ export class E2BDriver implements CodeInterpreterDriver {
       const outputFiles: OutputFile[] = [];
       let chartCounter = 0;
 
-      const execution = await runWithDuration(
-        () =>
+      const execution = await runWithDuration({
+        run: () =>
           sandbox.runCode(envSetup + code, {
             onStdout: (data) => callbacks?.onStdout?.(data.line),
             onStderr: (data) => callbacks?.onStderr?.(data.line),
@@ -161,8 +161,8 @@ export class E2BDriver implements CodeInterpreterDriver {
               await callbacks?.onResult?.(outputFile);
             },
           }),
-        callbacks?.onRunEnd,
-      );
+        onRunEnd: callbacks?.onRunEnd,
+      });
 
       try {
         const outputDir = await sandbox.files.list('/home/user/output');

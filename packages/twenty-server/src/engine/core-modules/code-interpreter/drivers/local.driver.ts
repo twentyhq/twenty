@@ -155,10 +155,10 @@ export class LocalDriver implements CodeInterpreterDriver {
     let response: KernelResponse;
 
     try {
-      response = await runWithDuration(
-        () => this.runInSession(session, submission, timeoutMs),
-        callbacks?.onRunEnd,
-      );
+      response = await runWithDuration({
+        run: () => this.runInSession(session, submission, timeoutMs),
+        onRunEnd: callbacks?.onRunEnd,
+      });
     } catch (error) {
       session.hasExited = true;
       if (this.sessions.get(sessionId) === session) {
@@ -229,8 +229,8 @@ export class LocalDriver implements CodeInterpreterDriver {
       const timeoutMs =
         this.options.timeoutMs ?? DEFAULT_CODE_INTERPRETER_TIMEOUT_MS;
 
-      const { stdout, stderr, exitCode, error } = await runWithDuration(
-        () =>
+      const { stdout, stderr, exitCode, error } = await runWithDuration({
+        run: () =>
           this.runPythonScript(
             scriptPath,
             workDir,
@@ -239,8 +239,8 @@ export class LocalDriver implements CodeInterpreterDriver {
             timeoutMs,
             callbacks,
           ),
-        callbacks?.onRunEnd,
-      );
+        onRunEnd: callbacks?.onRunEnd,
+      });
 
       const outputFiles = await this.collectOutputFiles(outputDir, callbacks);
 

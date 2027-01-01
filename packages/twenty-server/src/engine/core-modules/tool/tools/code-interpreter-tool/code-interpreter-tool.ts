@@ -44,7 +44,7 @@ import {
   type CodeInterpreterInput,
 } from 'src/engine/core-modules/tool/tools/code-interpreter-tool/types/code-interpreter-input.type';
 import { buildCodeInterpreterSpenders } from 'src/engine/core-modules/tool/tools/code-interpreter-tool/utils/build-code-interpreter-spenders.util';
-import { buildCodeInterpreterUsage } from 'src/engine/core-modules/tool/tools/code-interpreter-tool/utils/build-code-interpreter-usage.util';
+import { buildCodeExecutionUsage } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-code-execution-usage.util';
 import { type ToolExecutionContext } from 'src/engine/core-modules/tool/types/tool-execution-context.type';
 import { type ToolInput } from 'src/engine/core-modules/tool/types/tool-input.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
@@ -351,7 +351,13 @@ export class CodeInterpreterTool implements Tool {
     try {
       await this.usageLimitQuotaService.charge({
         workspaceId,
-        events: buildCodeInterpreterUsage({ durationMs, spenders }),
+        events: buildCodeExecutionUsage({
+          durationMs,
+          isBillingExempt: false,
+          resourceType: UsageResourceType.AI,
+          resourceId: spenders.agentId ?? null,
+          spenders,
+        }),
       });
     } catch (error) {
       this.logger.error(
