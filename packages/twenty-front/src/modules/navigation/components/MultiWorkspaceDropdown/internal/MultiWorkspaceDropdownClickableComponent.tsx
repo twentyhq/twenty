@@ -43,19 +43,17 @@ export const MultiWorkspaceDropdownClickableComponent = ({
           currentWorkspace?.logo ?? DEFAULT_WORKSPACE_LOGO,
         )}
       />
-      <>
-        <StyledLabelWrapper aria-hidden={!isNavigationDrawerExpanded}>
-          <NavigationDrawerAnimatedCollapseWrapper>
-            <StyledLabel>{currentWorkspace?.displayName ?? ''}</StyledLabel>
-          </NavigationDrawerAnimatedCollapseWrapper>
-        </StyledLabelWrapper>
+      <StyledLabelWrapper aria-hidden={!isNavigationDrawerExpanded}>
         <NavigationDrawerAnimatedCollapseWrapper>
-          <StyledIconChevronDown
-            size={theme.icon.size.md}
-            stroke={theme.icon.stroke.sm}
-          />
+          <StyledLabel>{currentWorkspace?.displayName ?? ''}</StyledLabel>
         </NavigationDrawerAnimatedCollapseWrapper>
-      </>
+      </StyledLabelWrapper>
+      <NavigationDrawerAnimatedCollapseWrapper>
+        <StyledIconChevronDown
+          size={theme.icon.size.md}
+          stroke={theme.icon.stroke.sm}
+        />
+      </NavigationDrawerAnimatedCollapseWrapper>
     </StyledContainer>
   );
 };

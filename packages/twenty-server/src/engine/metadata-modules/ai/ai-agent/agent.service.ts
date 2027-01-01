@@ -457,7 +457,14 @@ export class AgentService {
           allFlatEntityOperationByMetadataName: {
             agent: { ...emptyOperation, ...agent },
             roleTarget: { ...emptyOperation, ...roleTarget },
-            navigationMenuItem: { ...emptyOperation, ...navigationMenuItem },
+            ...(isDefined(navigationMenuItem)
+              ? {
+                  navigationMenuItem: {
+                    ...emptyOperation,
+                    ...navigationMenuItem,
+                  },
+                }
+              : {}),
           },
         },
       );

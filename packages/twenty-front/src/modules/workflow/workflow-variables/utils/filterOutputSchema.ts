@@ -44,10 +44,9 @@ const keepSelectableRecords = (
       return isSelectable ? field : undefined;
     }
 
-    const value = keepSelectableRecords(
-      field.value,
-      recordListObjectMetadataIds,
-    );
+    const value = isDefined(field.value)
+      ? keepSelectableRecords(field.value, recordListObjectMetadataIds)
+      : undefined;
 
     return isDefined(value) ? ({ ...field, value } as SchemaField) : undefined;
   };

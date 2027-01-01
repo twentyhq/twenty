@@ -106,6 +106,7 @@ const loadReadme = async (appPath: string): Promise<string | undefined> => {
     return undefined;
   }
 };
+
 export const buildManifest = async (
   appPath: string,
 ): Promise<{
@@ -480,6 +481,17 @@ export const buildManifest = async (
     ...applicationConfigRest
   } = applicationConfig;
 
+  // A fixed key order keeps the manifest hash independent of source file names
+  const orderedSingleApplicationEntities: SingleApplicationEntities =
+    Object.fromEntries(
+      Object.keys(SINGLE_APPLICATION_ENTITY_LABELS)
+        .filter((key) => key in singleApplicationEntities)
+        .map((key) => [
+          key,
+          singleApplicationEntities[key as SingleApplicationEntityKey],
+        ]),
+    );
+
   const application: ApplicationManifest = {
     ...applicationConfigRest,
     logo: applicationConfig.logo,
@@ -489,7 +501,7 @@ export const buildManifest = async (
     yarnLockChecksum: null,
     packageJsonChecksum: '',
     requiredServerVersionRange: getEngineVersionRange(appPath),
-    ...singleApplicationEntities,
+    ...orderedSingleApplicationEntities,
     ...(isDefined(sharedDependencies)
       ? { frontComponentSharedDependencies: sharedDependencies }
       : {}),

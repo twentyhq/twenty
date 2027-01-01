@@ -1,6 +1,6 @@
 import { useMutation } from '@apollo/client/react';
 import { useStore } from 'jotai';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isEmptyObject } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
 import {
@@ -35,19 +35,30 @@ export const useUpdateCurrentWorkspace = () => {
     try {
       await updateWorkspace({ variables: { input: update } });
     } catch (error) {
-      const unsavedUpdate =
-        store.get(pendingWorkspaceUpdateState.atom) ?? update;
+      const queuedUpdate = Object.fromEntries(
+        Object.entries(
+          store.get(pendingWorkspaceUpdateState.atom) ?? {},
+        ).filter(([key]) => !(key in update)),
+      );
 
-      store.set(pendingWorkspaceUpdateState.atom, null);
       setStoredWorkspace(
         Object.fromEntries(
-          Object.keys(unsavedUpdate).map((key) => [
+          Object.keys(update).map((key) => [
             key,
             lastSavedWorkspace[key as keyof CurrentWorkspaceUpdate],
           ]),
         ),
       );
       enqueueToast(getToastOptionsFromError({ error }));
+
+      if (isEmptyObject(queuedUpdate)) {
+        store.set(pendingWorkspaceUpdateState.atom, null);
+
+        return;
+      }
+
+      store.set(pendingWorkspaceUpdateState.atom, queuedUpdate);
+      await saveUpdate({ update: queuedUpdate, lastSavedWorkspace });
 
       return;
     }

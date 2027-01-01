@@ -160,4 +160,33 @@ describe('useUpdateCurrentWorkspace', () => {
     expectSavedInputs([{ accentColor: 'red' }]);
     expect(mockEnqueueToast).toHaveBeenCalledTimes(1);
   });
+
+  it('still saves another setting queued behind a failed save', async () => {
+    const { store, updateCurrentWorkspace } = renderOptimisticUpdate();
+    const redSave = pendingSave();
+    const scaleSave = pendingSave();
+
+    let savesPromise: Promise<void> = Promise.resolve();
+
+    act(() => {
+      savesPromise = updateCurrentWorkspace({ accentColor: 'red' });
+      void updateCurrentWorkspace({ uiScale: 'Large' });
+    });
+
+    await act(async () => {
+      redSave.fail();
+    });
+
+    await act(async () => {
+      scaleSave.succeed();
+      await savesPromise;
+    });
+
+    expect(store.get(currentWorkspaceState.atom)).toMatchObject({
+      accentColor: 'blue',
+      uiScale: 'Large',
+    });
+    expectSavedInputs([{ accentColor: 'red' }, { uiScale: 'Large' }]);
+    expect(mockEnqueueToast).toHaveBeenCalledTimes(1);
+  });
 });

@@ -152,6 +152,13 @@ export class FieldPermissionService {
     const flatEntityToUpdate: UniversalFlatFieldPermission[] = [];
     const flatEntityToDelete: UniversalFlatFieldPermission[] = [];
 
+    const desiredByKey = new Map(
+      desiredFieldPermissions.map((desired) => [
+        keyFrom(desired.fieldPermissionInput),
+        desired,
+      ]),
+    );
+
     const currentByKey = new Map(
       currentFieldPermissions.map((fieldPermission) => [
         keyFrom(fieldPermission),
@@ -159,10 +166,7 @@ export class FieldPermissionService {
       ]),
     );
 
-    for (const {
-      fieldPermissionInput,
-      isMirrored,
-    } of desiredFieldPermissions) {
+    for (const { fieldPermissionInput, isMirrored } of desiredByKey.values()) {
       const current = currentByKey.get(keyFrom(fieldPermissionInput));
 
       if (!isDefined(current)) {
