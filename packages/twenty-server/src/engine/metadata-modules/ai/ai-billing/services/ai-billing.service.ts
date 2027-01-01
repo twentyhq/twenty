@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import { BillingService } from 'src/engine/core-modules/billing/services/billing.service';
 import { UsageLimitQuotaService } from 'src/engine/core-modules/usage-limit/services/usage-limit-quota.service';
 import { UsageQuotaAdmissionService } from 'src/engine/core-modules/usage-limit/services/usage-quota-admission.service';
 import { type QuotaDebitResult } from 'src/engine/core-modules/usage-limit/types/quota-debit-result.type';
@@ -37,7 +38,14 @@ export class AiBillingService {
     private readonly aiModelRegistryService: AiModelRegistryService,
     private readonly usageQuotaAdmissionService: UsageQuotaAdmissionService,
     private readonly usageLimitQuotaService: UsageLimitQuotaService,
+    private readonly billingService: BillingService,
   ) {}
+
+  async arePremiumModelsAllowed(workspaceId: string): Promise<boolean> {
+    return !(await this.billingService.isTrialingWithoutPaymentMethod(
+      workspaceId,
+    ));
+  }
 
   async assertAiExecutionAllowed({
     workspaceId,

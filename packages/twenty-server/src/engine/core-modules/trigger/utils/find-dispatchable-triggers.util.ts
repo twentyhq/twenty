@@ -45,5 +45,20 @@ export const findDispatchableTriggers = <TTarget extends TriggerTarget>({
     .flatMap((flatTrigger) => {
       const target = findTarget(flatTrigger);
 
-      return isDefined(target) ? [{ ...flatTrigger, target }] : [];
+      if (!isDefined(target)) {
+        return [];
+      }
+
+      const { universalIdentifier, applicationId, type, settings } =
+        flatTrigger;
+
+      return [
+        {
+          universalIdentifier,
+          applicationId,
+          type,
+          settings,
+          target,
+        } as DispatchableTrigger<TTarget>,
+      ];
     });

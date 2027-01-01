@@ -54,6 +54,7 @@ export enum AiExceptionCode {
   THREAD_AWAITING_ANSWER = 'THREAD_AWAITING_ANSWER',
   CHAT_RECIPIENTS_CANNOT_REPLY = 'CHAT_RECIPIENTS_CANNOT_REPLY',
   MODEL_NOT_ALLOWED_BY_DATA_POLICY = 'MODEL_NOT_ALLOWED_BY_DATA_POLICY',
+  PREMIUM_MODEL_REQUIRES_PAYMENT_METHOD = 'PREMIUM_MODEL_REQUIRES_PAYMENT_METHOD',
 }
 
 const getAiExceptionUserFriendlyMessage = (code: AiExceptionCode) => {
@@ -152,6 +153,8 @@ const getAiExceptionUserFriendlyMessage = (code: AiExceptionCode) => {
       return msg`None of the people you picked can reply in this chat. Add ${INBOX_ASSISTANT_NAME} or someone who can reply.`;
     case AiExceptionCode.MODEL_NOT_ALLOWED_BY_DATA_POLICY:
       return msg`No AI model meets this workspace's privacy settings.`;
+    case AiExceptionCode.PREMIUM_MODEL_REQUIRES_PAYMENT_METHOD:
+      return msg`This model is not included in a free trial without a credit card. Add a card or pick another model.`;
     default:
       assertUnreachable(code);
   }

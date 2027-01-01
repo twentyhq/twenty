@@ -15274,7 +15274,7 @@ msgstr "Το shareWith ορίζει την ίδια οντότητα περισ�
 #. js-lingui-id: e6aEVY
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing-entitlement.service.ts
 msgid "Sharing requires the Organization plan."
-msgstr ""
+msgstr "Η κοινοποίηση απαιτεί το πρόγραμμα Organization."
 
 #. js-lingui-id: K9lEbt
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -18008,6 +18008,11 @@ msgstr "Αυτό το μοντέλο δεν μπορεί να απαντήσει
 #: src/engine/core-modules/workspace/workspace.exception.ts
 msgid "This model cannot be used for this tier."
 msgstr "Αυτό το μοντέλο δεν μπορεί να χρησιμοποιηθεί για αυτό το επίπεδο."
+
+#. js-lingui-id: buwoug
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This model is not included in a free trial without a credit card. Add a card or pick another model."
+msgstr ""
 
 #. js-lingui-id: /XKGep
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
@@ -21713,7 +21718,7 @@ msgid "You need the Applications permission to change what an app can access."
 msgstr "Χρειάζεστε το δικαίωμα Εφαρμογές για να αλλάξετε σε τι μπορεί να έχει πρόσβαση μια εφαρμογή."
 
 #. js-lingui-id: 3LlswU
-#: src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util.ts
+#: src/engine/core-modules/user-workspace/member-suspended.exception.ts
 msgid "Your access to this workspace is suspended. Contact a workspace admin."
 msgstr "Η πρόσβασή σας σε αυτόν τον χώρο εργασίας είναι σε αναστολή. Επικοινωνήστε με έναν διαχειριστή του χώρου εργασίας."
 

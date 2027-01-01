@@ -65,7 +65,13 @@ describe('findDispatchableTriggers', () => {
     const flatTrigger = buildFlatTrigger(overrides);
 
     expect(findTriggers(flatTrigger)).toEqual([
-      { ...flatTrigger, target: TARGET },
+      {
+        universalIdentifier: flatTrigger.universalIdentifier,
+        applicationId: flatTrigger.applicationId,
+        type: flatTrigger.type,
+        settings: flatTrigger.settings,
+        target: TARGET,
+      },
     ]);
   });
 

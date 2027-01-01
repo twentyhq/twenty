@@ -15274,7 +15274,7 @@ msgstr "shareWith especifica el mismo principal más de una vez"
 #. js-lingui-id: e6aEVY
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing-entitlement.service.ts
 msgid "Sharing requires the Organization plan."
-msgstr ""
+msgstr "Compartir requiere el plan de organización."
 
 #. js-lingui-id: K9lEbt
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -18008,6 +18008,11 @@ msgstr "Este modelo no puede responder a una de las preguntas formuladas."
 #: src/engine/core-modules/workspace/workspace.exception.ts
 msgid "This model cannot be used for this tier."
 msgstr "Este modelo no se puede utilizar para este nivel."
+
+#. js-lingui-id: buwoug
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This model is not included in a free trial without a credit card. Add a card or pick another model."
+msgstr ""
 
 #. js-lingui-id: /XKGep
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
@@ -21713,7 +21718,7 @@ msgid "You need the Applications permission to change what an app can access."
 msgstr "Necesitas el permiso Aplicaciones para cambiar a qué puede acceder una aplicación."
 
 #. js-lingui-id: 3LlswU
-#: src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util.ts
+#: src/engine/core-modules/user-workspace/member-suspended.exception.ts
 msgid "Your access to this workspace is suspended. Contact a workspace admin."
 msgstr "Tu acceso a este espacio de trabajo está suspendido. Ponte en contacto con un administrador del espacio de trabajo."
 

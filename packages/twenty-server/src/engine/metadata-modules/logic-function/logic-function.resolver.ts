@@ -31,6 +31,7 @@ import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.ent
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { ApplicationTargetArg } from 'src/engine/decorators/auth/application-target-arg.decorator';
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
+import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { AllowSuspendedWorkspace } from 'src/engine/decorators/auth/allow-suspended-workspace.decorator';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -52,6 +53,7 @@ import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/uti
 import { logicFunctionGraphQLApiExceptionHandler } from 'src/engine/metadata-modules/logic-function/utils/logic-function-graphql-api-exception-handler.utils';
 import { APPLICATION_KEEPALIVE_INTERVAL_MS } from 'src/engine/subscriptions/constants/application-keepalive-interval-ms.constant';
 import { SubscriptionChannel } from 'src/engine/subscriptions/enums/subscription-channel.enum';
+import { SubscriberMembershipService } from 'src/engine/subscriptions/subscriber-membership.service';
 import { SubscriptionService } from 'src/engine/subscriptions/subscription.service';
 import { wrapAsyncIteratorWithLifecycle } from 'src/engine/subscriptions/utils/wrap-async-iterator-with-lifecycle';
 import { EventLogLiveService } from 'src/engine/core-modules/event-logs/live/event-log-live.service';
@@ -144,6 +146,7 @@ export class LogicFunctionResolver {
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly subscriptionService: SubscriptionService,
     private readonly eventLogLiveService: EventLogLiveService,
+    private readonly subscriberMembershipService: SubscriberMembershipService,
     private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
@@ -453,6 +456,8 @@ export class LogicFunctionResolver {
     @AuthWorkspace() workspace: WorkspaceEntity,
     @AuthApplication({ allowUndefined: true })
     callingApplication: FlatApplication | undefined,
+    @AuthUserWorkspaceId({ allowUndefined: true })
+    userWorkspaceId: string | undefined,
   ) {
     // Register CLI presence (refreshed by the heartbeat) so the executor only publishes when watched.
     await this.eventLogLiveService.markWatched(
@@ -477,6 +482,8 @@ export class LogicFunctionResolver {
     });
 
     return wrapAsyncIteratorWithLifecycle(() => iterator, {
+      shouldClose: () =>
+        this.subscriberMembershipService.hasEnded(userWorkspaceId),
       onHeartbeat: async () => {
         await this.eventLogLiveService.markWatched(
           workspace.id,

@@ -3,6 +3,7 @@ import { getCoreRepository } from 'test/integration/utils/get-core-repository.ut
 
 import { type CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 export const setUserWorkspaceSuspendedAt = async ({
   userWorkspaceId,
@@ -11,12 +12,19 @@ export const setUserWorkspaceSuspendedAt = async ({
   userWorkspaceId: string;
   suspendedAt: Date | null;
 }) => {
-  await getCoreRepository<UserWorkspaceEntity>(UserWorkspaceEntity).update(
-    userWorkspaceId,
-    { suspendedAt },
-  );
+  const userWorkspaceRepository =
+    getCoreRepository<UserWorkspaceEntity>(UserWorkspaceEntity);
+
+  await userWorkspaceRepository.update(userWorkspaceId, { suspendedAt });
+
+  const { workspaceId } = await userWorkspaceRepository.findOneByOrFail({
+    id: userWorkspaceId,
+  });
 
   await getAppProviderByClassName<CoreEntityCacheService>(
     'CoreEntityCacheService',
   ).invalidate('userWorkspaceEntity', userWorkspaceId);
+  await getAppProviderByClassName<WorkspaceCacheService>(
+    'WorkspaceCacheService',
+  ).invalidateAndRecompute(workspaceId, ['flatWorkspaceMemberMaps']);
 };

@@ -1,6 +1,6 @@
 import { googleIdentityHandlers } from 'test/integration/google/mocks/google-identity-handlers.util';
 import { googleTokenHandlers } from 'test/integration/google/mocks/google-token-handlers.util';
-import { completeGoogleSignIn } from 'test/integration/graphql/utils/complete-google-sign-in.util';
+import { completeSocialSignIn } from 'test/integration/graphql/utils/complete-social-sign-in.util';
 import { deleteWorkspaceInvitationsByEmail } from 'test/integration/graphql/utils/seed-workspace-invitation.util';
 import { signUp } from 'test/integration/graphql/utils/sign-up.util';
 import { sendInvitations } from 'test/integration/graphql/suites/user-session/utils/send-invitations.util';
@@ -72,7 +72,10 @@ describe('Google sign-in onto an unverified password account', () => {
   it('signs in from the default domain, clearing the unverified password', async () => {
     await signUpWithPassword();
 
-    const location = await completeGoogleSignIn({});
+    const location = await completeSocialSignIn({
+      provider: 'google',
+      state: {},
+    });
 
     expect(location).toContain('ssoExchangeToken=');
     await expectPasswordClearedAndSessionsRevoked();
@@ -87,8 +90,9 @@ describe('Google sign-in onto an unverified password account', () => {
       token: await getYcombinatorAdminAccessToken(),
     });
 
-    const location = await completeGoogleSignIn({
-      workspaceId: SEED_YCOMBINATOR_WORKSPACE_ID,
+    const location = await completeSocialSignIn({
+      provider: 'google',
+      state: { workspaceId: SEED_YCOMBINATOR_WORKSPACE_ID },
     });
 
     expect(location).toContain('loginToken=');

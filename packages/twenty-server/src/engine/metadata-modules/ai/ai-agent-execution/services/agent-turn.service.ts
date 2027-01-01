@@ -237,7 +237,12 @@ export class AgentTurnService {
 
     const registeredModel = this.aiModelRegistryService.resolveModelForAgent(
       { modelId },
-      { ...workspace, effectiveAiDataPolicy: aiDataPolicy },
+      {
+        ...workspace,
+        effectiveAiDataPolicy: aiDataPolicy,
+        arePremiumModelsAllowed:
+          await this.aiBillingService.arePremiumModelsAllowed(workspace.id),
+      },
     );
     const modelConfig = this.aiModelRegistryService.getEffectiveModelConfig(
       registeredModel.modelId,

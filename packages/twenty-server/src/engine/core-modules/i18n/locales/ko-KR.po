@@ -15274,7 +15274,7 @@ msgstr "shareWith에서 동일한 주체를 두 번 이상 지정했습니다"
 #. js-lingui-id: e6aEVY
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing-entitlement.service.ts
 msgid "Sharing requires the Organization plan."
-msgstr ""
+msgstr "공유하려면 조직 플랜이 필요합니다."
 
 #. js-lingui-id: K9lEbt
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -18008,6 +18008,11 @@ msgstr "이 모델은 질문 중 하나에 답변할 수 없습니다."
 #: src/engine/core-modules/workspace/workspace.exception.ts
 msgid "This model cannot be used for this tier."
 msgstr "이 모델은 이 티어에서 사용할 수 없습니다."
+
+#. js-lingui-id: buwoug
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This model is not included in a free trial without a credit card. Add a card or pick another model."
+msgstr ""
 
 #. js-lingui-id: /XKGep
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
@@ -21713,7 +21718,7 @@ msgid "You need the Applications permission to change what an app can access."
 msgstr "앱이 액세스할 수 있는 항목을 변경하려면 애플리케이션 권한이 필요합니다."
 
 #. js-lingui-id: 3LlswU
-#: src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util.ts
+#: src/engine/core-modules/user-workspace/member-suspended.exception.ts
 msgid "Your access to this workspace is suspended. Contact a workspace admin."
 msgstr "이 워크스페이스에 대한 액세스가 정지되었습니다. 워크스페이스 관리자에게 문의하세요."
 

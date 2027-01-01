@@ -62,6 +62,7 @@ export const aiGraphqlApiExceptionHandler = (error: Error) => {
       case AiExceptionCode.CHAT_CHANNEL_IS_STANDARD:
       case AiExceptionCode.CHAT_CHANNEL_IS_FROM_APPLICATION:
       case AiExceptionCode.MODEL_NOT_ALLOWED_BY_DATA_POLICY:
+      case AiExceptionCode.PREMIUM_MODEL_REQUIRES_PAYMENT_METHOD:
         throw new ForbiddenError(error);
       case AiExceptionCode.AGENT_EXECUTION_FAILED:
       case AiExceptionCode.API_KEY_NOT_CONFIGURED:

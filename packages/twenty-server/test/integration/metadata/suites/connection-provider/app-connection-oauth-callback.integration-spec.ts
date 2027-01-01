@@ -2,6 +2,7 @@ import { createHash } from 'crypto';
 
 import { http, HttpResponse } from 'msw';
 import request from 'supertest';
+import { setUserWorkspaceSuspendedAt } from 'test/integration/graphql/utils/set-user-workspace-suspended-at.util';
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
@@ -29,6 +30,7 @@ import { type SecretEncryptionService } from 'src/engine/core-modules/secret-enc
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { type ConnectedAccountTokenEncryptionService } from 'src/engine/metadata-modules/connected-account/services/connected-account-token-encryption.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 
 const APPLICATION_IDENTIFIER = v4();
 const PROVIDER_IDENTIFIER = v4();
@@ -339,6 +341,30 @@ describe('app connection OAuth callback', () => {
       'signed in as the requesting user',
     );
     expect(browserCookie).toBeUndefined();
+  });
+
+  it('saves nothing when the member is suspended after starting the sign-in', async () => {
+    const state = await authorize();
+
+    await setUserWorkspaceSuspendedAt({
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+      suspendedAt: new Date(),
+    });
+
+    try {
+      const redirect = await callback(state, 'team-a:first');
+
+      expect(redirect.searchParams.get('errorMessage')).toBe(
+        'User is suspended in this workspace',
+      );
+      expect(await readAccounts()).toEqual([]);
+      expect(readExecutions(onConnectExecutionsUrl)).toEqual([]);
+    } finally {
+      await setUserWorkspaceSuspendedAt({
+        userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+        suspendedAt: null,
+      });
+    }
   });
 
   it('stores the identified account on first connect and runs onConnect for it', async () => {
