@@ -25,6 +25,7 @@ export const AGENT_FRAGMENT = gql`
       canShare
     }
     modelConfiguration
+    humanReview
     applicationId
     createdAt
     updatedAt

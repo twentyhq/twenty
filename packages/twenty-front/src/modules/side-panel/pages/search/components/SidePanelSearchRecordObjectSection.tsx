@@ -1,4 +1,4 @@
-import { CommandMenuItemSectionGroup } from '@/command-menu-item/display/components/CommandMenuItemSectionGroup';
+import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataIcon';
 import { SidePanelSearchRecordItem } from '@/side-panel/pages/search/components/SidePanelSearchRecordItem';
 import { type SearchResultItemGroup } from '@/side-panel/pages/search/types/SearchResultItemGroup';
@@ -20,7 +20,7 @@ export const SidePanelSearchRecordObjectSection = ({
   const theme = useTheme();
 
   return (
-    <CommandMenuItemSectionGroup
+    <SidePanelGroup
       heading={capitalize(searchResultItemGroup.objectLabelPlural)}
       context={{
         icon: (
@@ -39,6 +39,6 @@ export const SidePanelSearchRecordObjectSection = ({
           anchorRef={previewedItemId === item.id ? previewAnchorRef : undefined}
         />
       ))}
-    </CommandMenuItemSectionGroup>
+    </SidePanelGroup>
   );
 };

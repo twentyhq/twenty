@@ -11,12 +11,6 @@ import {
   computeEventContextFields,
 } from 'src/engine/core-modules/event-logs/emit/build-event-envelope';
 import { type TrackEventName } from 'src/engine/core-modules/event-logs/emit/events.type';
-import { OBJECT_RECORD_CREATED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/object-event/object-record-created';
-import { OBJECT_RECORD_DELETED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/object-event/object-record-delete';
-import { OBJECT_RECORD_DESTROYED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/object-event/object-record-destroyed';
-import { OBJECT_RECORD_RESTORED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/object-event/object-record-restored';
-import { OBJECT_RECORD_UPDATED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/object-event/object-record-updated';
-import { OBJECT_RECORD_UPSERTED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/object-event/object-record-upserted';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { Process } from 'src/engine/core-modules/message-queue/decorators/process.decorator';
 import { Processor } from 'src/engine/core-modules/message-queue/decorators/processor.decorator';
@@ -32,12 +26,12 @@ export type CreateEventLogFromInternalEventData =
   };
 
 const OBJECT_EVENT_BY_SUFFIX = {
-  '.created': OBJECT_RECORD_CREATED_EVENT,
-  '.updated': OBJECT_RECORD_UPDATED_EVENT,
-  '.deleted': OBJECT_RECORD_DELETED_EVENT,
-  '.upserted': OBJECT_RECORD_UPSERTED_EVENT,
-  '.restored': OBJECT_RECORD_RESTORED_EVENT,
-  '.destroyed': OBJECT_RECORD_DESTROYED_EVENT,
+  '.created': 'recordCreated',
+  '.updated': 'recordUpdated',
+  '.deleted': 'recordDeleted',
+  '.upserted': 'recordUpserted',
+  '.restored': 'recordRestored',
+  '.destroyed': 'recordDestroyed',
 } as const;
 
 @Processor(MessageQueue.eventLogQueue)
@@ -139,7 +133,7 @@ export class CreateEventLogFromInternalEvent {
     event: TrackEventName;
   }) {
     return {
-      ...(event === OBJECT_RECORD_DESTROYED_EVENT ? {} : eventData.properties),
+      ...(event === 'recordDestroyed' ? {} : eventData.properties),
       eventId: eventData.eventId,
       recordId: eventData.recordId,
       objectMetadataId: batch.objectMetadata.id,

@@ -4,7 +4,6 @@ import { Args, Mutation, Query } from '@nestjs/graphql';
 
 import { msg } from '@lingui/core/macro';
 import graphqlTypeJson from 'graphql-type-json';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { CoreResolver } from 'src/engine/api/graphql/graphql-config/decorators/core-resolver.decorator';
@@ -87,7 +86,6 @@ const WORKFLOW_MCP_TOOL_STEP_ACCESS_POLICY: AccessPolicy = {
   },
   requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_UPDATE],
   acceptsPermissionOnOneItem: true,
-  requiredFeatureFlags: [FeatureFlagKey.IS_MCP_SERVERS_ENABLED],
 };
 
 // Inline code runs with the workspace custom application's token, which no app or OAuth caller may borrow

@@ -6,7 +6,7 @@ const resolve = (
 ) =>
   resolveOpenRecordIn({
     objectOpenRecordIn: ObjectOpenRecordIn.USER_CHOICE,
-    openRecordInPreference: OpenRecordIn.SIDE_PANEL,
+    openRecordInPreference: OpenRecordIn.RECORD_PAGE,
     isMobile: false,
     ...overrides,
   });
@@ -22,7 +22,7 @@ describe('resolveOpenRecordIn', () => {
   });
 
   describe('when the object leaves the choice to the member', () => {
-    it.each(Object.values(OpenRecordIn))(
+    it.each([OpenRecordIn.RECORD_PAGE, OpenRecordIn.SPLIT_VIEW] as const)(
       'follows the member preference (%s)',
       (openRecordInPreference) => {
         expect(resolve({ openRecordInPreference })).toBe(
@@ -34,40 +34,47 @@ describe('resolveOpenRecordIn', () => {
 
   describe('when the object pins a destination', () => {
     it.each([
-      [ObjectOpenRecordIn.SIDE_PANEL, OpenRecordIn.SIDE_PANEL],
-      [ObjectOpenRecordIn.RECORD_PAGE, OpenRecordIn.RECORD_PAGE],
-      [ObjectOpenRecordIn.SPLIT_VIEW, OpenRecordIn.SPLIT_VIEW],
-    ])(
+      [
+        ObjectOpenRecordIn.RECORD_PAGE,
+        OpenRecordIn.SPLIT_VIEW,
+        OpenRecordIn.RECORD_PAGE,
+      ],
+      [
+        ObjectOpenRecordIn.SPLIT_VIEW,
+        OpenRecordIn.RECORD_PAGE,
+        OpenRecordIn.SPLIT_VIEW,
+      ],
+    ] as const)(
       'ignores the member preference (%s)',
-      (objectOpenRecordIn, expectedOpenRecordIn) => {
-        const otherPreference =
-          expectedOpenRecordIn === OpenRecordIn.SIDE_PANEL
-            ? OpenRecordIn.RECORD_PAGE
-            : OpenRecordIn.SIDE_PANEL;
-
-        expect(
-          resolve({
-            objectOpenRecordIn,
-            openRecordInPreference: otherPreference,
-          }),
-        ).toBe(expectedOpenRecordIn);
+      (objectOpenRecordIn, openRecordInPreference, expectedOpenRecordIn) => {
+        expect(resolve({ objectOpenRecordIn, openRecordInPreference })).toBe(
+          expectedOpenRecordIn,
+        );
       },
     );
+
+    it('opens in split view an object still set to the side panel', () => {
+      expect(
+        resolve({
+          objectOpenRecordIn: ObjectOpenRecordIn.SIDE_PANEL,
+          openRecordInPreference: OpenRecordIn.RECORD_PAGE,
+        }),
+      ).toBe(OpenRecordIn.SPLIT_VIEW);
+    });
   });
 
   describe('when the record opens beside the current page', () => {
     it.each([
-      [ObjectOpenRecordIn.USER_CHOICE, OpenRecordIn.SIDE_PANEL],
-      [ObjectOpenRecordIn.USER_CHOICE, OpenRecordIn.RECORD_PAGE],
-      [ObjectOpenRecordIn.SIDE_PANEL, OpenRecordIn.SIDE_PANEL],
-      [ObjectOpenRecordIn.SPLIT_VIEW, OpenRecordIn.RECORD_PAGE],
+      ObjectOpenRecordIn.USER_CHOICE,
+      ObjectOpenRecordIn.SIDE_PANEL,
+      ObjectOpenRecordIn.SPLIT_VIEW,
     ])(
-      'opens in split view whatever the member prefers (%s, %s)',
-      (objectOpenRecordIn, openRecordInPreference) => {
+      'opens in split view when the member prefers the full page (%s)',
+      (objectOpenRecordIn) => {
         expect(
           resolve({
             objectOpenRecordIn,
-            openRecordInPreference,
+            openRecordInPreference: OpenRecordIn.RECORD_PAGE,
             shouldOpenBesideCurrentPage: true,
           }),
         ).toBe(OpenRecordIn.SPLIT_VIEW);

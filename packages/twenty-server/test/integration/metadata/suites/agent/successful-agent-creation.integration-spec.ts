@@ -8,6 +8,7 @@ import { createOneRole } from 'test/integration/metadata/suites/role/utils/creat
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 
 import { type CreateAgentInput } from 'src/engine/metadata-modules/ai/ai-agent/dtos/create-agent.input';
+import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 describe('Agent creation should succeed', () => {
   let createdAgentId: string;
@@ -44,7 +45,29 @@ describe('Agent creation should succeed', () => {
       responseFormat: { type: 'text' },
       roleId: null,
       modelConfiguration: null,
+      humanReview: {
+        reviewer: {
+          type: 'WORKSPACE_MEMBER',
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+        },
+      },
     });
+  });
+
+  it('should create an agent that never asks for a review', async () => {
+    const { data } = await createOneAgent({
+      expectToFail: false,
+      input: {
+        label: 'Unreviewed Agent',
+        prompt: 'You are a helpful test assistant',
+        modelId: TEST_AI_MODEL_ID,
+        humanReview: null,
+      },
+    });
+
+    createdAgentId = data?.createOneAgent?.id;
+
+    expect(data.createOneAgent.humanReview).toBeNull();
   });
 
   it('should create agent with all optional fields', async () => {

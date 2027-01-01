@@ -8,6 +8,8 @@ import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/cre
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
 import { updateOneAgent } from 'test/integration/metadata/suites/agent/utils/update-one-agent.util';
 
+import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
+
 describe('Agent update should succeed', () => {
   let testAgentId: string;
 
@@ -66,6 +68,30 @@ describe('Agent update should succeed', () => {
       label: 'Original Agent Label',
       description: 'Updated description for the agent',
     });
+  });
+
+  it('should update who reviews for the agent, then remove them', async () => {
+    const humanReview = {
+      reviewer: {
+        type: 'WORKSPACE_MEMBER' as const,
+        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
+      },
+      instructions: 'Before emailing a customer',
+    };
+
+    const { data: reviewedData } = await updateOneAgent({
+      expectToFail: false,
+      input: { id: testAgentId, humanReview },
+    });
+
+    expect(reviewedData.updateOneAgent.humanReview).toEqual(humanReview);
+
+    const { data: unreviewedData } = await updateOneAgent({
+      expectToFail: false,
+      input: { id: testAgentId, humanReview: null },
+    });
+
+    expect(unreviewedData.updateOneAgent.humanReview).toBeNull();
   });
 
   it('should update agent icon', async () => {

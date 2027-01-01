@@ -4,7 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { pathExists } from '@/app/fs-utils';
 import { type PullWrite } from '@/app/pull/plan-pull-writes';
-import { preserveLocalSdkDependency } from '@/app/pull/preserve-local-sdk-dependency';
+import { preserveLocalDependencies } from '@/app/pull/preserve-local-dependencies';
 import { type AppExportFile } from '@/app/types/app-export.type';
 import { hashContent } from '@/utils/hash-content';
 
@@ -40,7 +40,7 @@ export const planDependencyWrites = async ({
 
     const content =
       path === 'package.json' && isDefined(existingContent)
-        ? preserveLocalSdkDependency({
+        ? preserveLocalDependencies({
             content: remoteContent,
             existingContent,
           })

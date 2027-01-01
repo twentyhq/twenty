@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Application token mutations on a registration should fail on another registration of the same workspace with a user-bound application token should refuse createApplicationRegistrationBillingPrice and leave the registration unchanged 1`] = `
 {

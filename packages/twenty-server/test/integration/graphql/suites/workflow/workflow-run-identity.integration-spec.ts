@@ -6,6 +6,7 @@ import {
   activateCoreWorkflowVersion,
   createCoreWorkflow,
   createCoreWorkflowVersionStep,
+  deactivateCoreWorkflowVersion,
   deleteCoreWorkflows,
   updateCoreWorkflowVersionStep,
   updateCoreWorkflowVersionTrigger,
@@ -657,6 +658,35 @@ describe('identity of a workflow run (integration)', () => {
         expect(await countCompanies(companyName)).toBe(1);
       },
     );
+
+    it('holds a workflow of the member it publishes with full access to a later limit', async () => {
+      await saveOAuthClientRecordsPermissions({
+        applicationId,
+        recordsPermissions: FULL_ACCESS,
+      });
+
+      const { coreWorkflowId, coreWorkflowVersionId, companyName } =
+        await createCompanyWorkflow({ trigger: WEBHOOK_TRIGGER });
+
+      await deactivateCoreWorkflowVersion({ coreWorkflowVersionId });
+      await activateCoreWorkflowVersion({
+        coreWorkflowVersionId,
+        token: clientToken,
+      });
+
+      expect((await runThroughWebhook(coreWorkflowId))?.status).toBe(
+        'COMPLETED',
+      );
+      expect(await countCompanies(companyName)).toBe(1);
+
+      await saveOAuthClientRecordsPermissions({
+        applicationId,
+        recordsPermissions: READ_ONLY,
+      });
+
+      expect((await runThroughWebhook(coreWorkflowId))?.status).toBe('FAILED');
+      expect(await countCompanies(companyName)).toBe(1);
+    });
 
     it('refuses its automatic runs once the client is uninstalled', async () => {
       await saveOAuthClientRecordsPermissions({

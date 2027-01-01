@@ -107,6 +107,7 @@ export const useSaveCoreAgent = (agent: CoreAgent) => {
               modelId: draft.modelId,
               prompt: draft.prompt,
               modelConfiguration: draft.modelConfiguration,
+              humanReview: draft.humanReview,
             },
           },
         });

@@ -12,9 +12,7 @@ import {
   deleteMcpServer,
   updateMcpServer,
 } from 'test/integration/metadata/suites/utils/mcp-server-test.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { updateConfigVariable } from 'test/integration/twenty-config/utils/update-config-variable.util';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { v4 as uuidv4 } from 'uuid';
 
 describe('testMcpToolStep (integration)', () => {
@@ -24,11 +22,6 @@ describe('testMcpToolStep (integration)', () => {
   let workflowVersionId: string;
 
   beforeAll(async () => {
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_MCP_SERVERS_ENABLED,
-      value: true,
-      expectToFail: false,
-    });
     await updateConfigVariable({
       input: {
         key: 'OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS',

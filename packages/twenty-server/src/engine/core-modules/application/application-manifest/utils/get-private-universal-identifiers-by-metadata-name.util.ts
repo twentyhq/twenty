@@ -9,6 +9,9 @@ export const getPrivateUniversalIdentifiersByMetadataName = (
   allFlatEntityMaps: AllFlatEntityMaps,
 ): PrivateUniversalIdentifiersByMetadataName => {
   const privateIdentifiers: PrivateUniversalIdentifiersByMetadataName = {
+    pageLayout: new Set(),
+    pageLayoutTab: new Set(),
+    pageLayoutFilter: new Set(),
     view: new Set(),
     workflow: new Set(),
     agent: new Set(),
@@ -24,6 +27,20 @@ export const getPrivateUniversalIdentifiersByMetadataName = (
     )) {
       if (isDefined(flatEntity) && flatEntity.isPrivate) {
         privateIdentifiers[metadataName].add(universalIdentifier);
+      }
+    }
+  }
+
+  for (const metadataName of ['pageLayoutTab', 'pageLayoutFilter'] as const) {
+    for (const part of Object.values(
+      allFlatEntityMaps[getMetadataFlatEntityMapsKey(metadataName)]
+        .byUniversalIdentifier,
+    )) {
+      if (
+        isDefined(part) &&
+        privateIdentifiers.pageLayout.has(part.pageLayoutUniversalIdentifier)
+      ) {
+        privateIdentifiers[metadataName].add(part.universalIdentifier);
       }
     }
   }

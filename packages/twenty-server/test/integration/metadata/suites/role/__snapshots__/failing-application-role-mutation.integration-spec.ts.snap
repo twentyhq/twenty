@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Workspace mutations on a role owned by an application should fail should refuse deleting the requested role of an application 1`] = `
 {

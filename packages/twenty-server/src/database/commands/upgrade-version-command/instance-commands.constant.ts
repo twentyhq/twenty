@@ -426,6 +426,9 @@ import { ReconcileWorkflowTriggersSlowInstanceCommand } from 'src/database/comma
 import { AddSuspendedAtToUserWorkspaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-slow-1798567499152-add-suspended-at-to-user-workspace';
 import { AddAgentIdToRolePermissionFlagFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-instance-command-fast-1798657080475-add-agent-id-to-role-permission-flag';
 import { AddViewIdToRolePermissionFlagFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-instance-command-fast-1798657456522-add-view-id-to-role-permission-flag';
+import { AddHumanReviewToAgentFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-instance-command-fast-1798662951991-add-human-review-to-agent';
+import { AddPageLayoutIdToRolePermissionFlagFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-instance-command-fast-1798726500000-add-page-layout-id-to-role-permission-flag';
+import { AddPrivacyToPageLayoutFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-instance-command-fast-1798723800000-add-privacy-to-page-layout';
 import { DropMetadataShareCoreTableFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-79/2-79-instance-command-fast-1798648207519-drop-metadata-share-core-table';
 
 export const INSTANCE_COMMANDS = [
@@ -855,5 +858,8 @@ export const INSTANCE_COMMANDS = [
   AddSuspendedAtToUserWorkspaceSlowInstanceCommand,
   AddAgentIdToRolePermissionFlagFastInstanceCommand,
   AddViewIdToRolePermissionFlagFastInstanceCommand,
+  AddHumanReviewToAgentFastInstanceCommand,
+  AddPrivacyToPageLayoutFastInstanceCommand,
+  AddPageLayoutIdToRolePermissionFlagFastInstanceCommand,
   DropMetadataShareCoreTableFastInstanceCommand,
 ];

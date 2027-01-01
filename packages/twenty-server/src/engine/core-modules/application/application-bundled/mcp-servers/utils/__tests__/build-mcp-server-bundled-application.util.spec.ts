@@ -16,6 +16,7 @@ const STRIPE: BundledMcpServer = {
   websiteUrl: 'https://stripe.com',
   logoUrl: 'https://twenty-icons.com/stripe.com',
   url: 'https://mcp.stripe.com',
+  categories: ['Customer insights'],
 };
 
 describe('buildMcpServerBundledApplication', () => {
@@ -30,6 +31,7 @@ describe('buildMcpServerBundledApplication', () => {
       displayName: 'Stripe',
       author: 'Stripe',
       logo: 'https://twenty-icons.com/stripe.com',
+      categories: ['Customer insights'],
     });
     expect(connectionProvider).toMatchObject({
       type: 'oauth-discovery',

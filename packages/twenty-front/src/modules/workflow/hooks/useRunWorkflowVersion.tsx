@@ -12,6 +12,8 @@ import { getObjectTypename } from '@/object-record/cache/utils/getObjectTypename
 import { getRecordNodeFromRecord } from '@/object-record/cache/utils/getRecordNodeFromRecord';
 import { useGenerateDepthRecordGqlFieldsFromObject } from '@/object-record/graphql/record-gql-fields/hooks/useGenerateDepthRecordGqlFieldsFromObject';
 import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
+import { useOpenRecordShowPage } from '@/object-record/record-index/hooks/useOpenRecordShowPage';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { computeOptimisticCreateRecordBaseRecordInput } from '@/object-record/utils/computeOptimisticCreateRecordBaseRecordInput';
@@ -20,7 +22,7 @@ import { useChangeQueryListenState } from '@/sse-db-event/hooks/useChangeQueryLi
 import { getWorkflowRunSseQueryId } from '@/workflow/utils/getWorkflowRunSseQueryId';
 import { type WorkflowRun } from '@/workflow/types/Workflow';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useCallback } from 'react';
+import { useCallback, useContext } from 'react';
 import { useMutation } from '@apollo/client/react';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
@@ -29,6 +31,7 @@ import { useStore } from 'jotai';
 
 export const useRunWorkflowVersion = () => {
   const store = useStore();
+  const isLaunchedFromPane = isDefined(useContext(PaneContext));
   const apolloCoreClient = useApolloCoreClient();
   const [mutateCore] = useMutation(RunCoreWorkflowVersionDocument, {
     client: apolloCoreClient,
@@ -58,6 +61,7 @@ export const useRunWorkflowVersion = () => {
     });
 
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
+  const { openRecordShowPage } = useOpenRecordShowPage();
   const { changeQueryIdListenState } = useChangeQueryListenState();
 
   const setRecordInStore = useCallback(
@@ -160,9 +164,20 @@ export const useRunWorkflowVersion = () => {
       throw error;
     }
 
-    openRecordInSidePanel({
+    const workflowRunRecord = {
       objectNameSingular: StandardObjectNameSingular.WorkflowRun,
       recordId: workflowRunId,
+    };
+
+    if (!isLaunchedFromPane) {
+      openRecordInSidePanel(workflowRunRecord);
+
+      return;
+    }
+
+    openRecordShowPage({
+      ...workflowRunRecord,
+      shouldOpenBesideCurrentPage: true,
     });
   };
 

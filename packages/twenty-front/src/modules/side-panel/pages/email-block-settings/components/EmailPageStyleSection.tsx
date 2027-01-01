@@ -9,7 +9,7 @@ import {
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { useLiveEditorState } from '@/advanced-text-editor/hooks/useLiveEditorState';
-import { CommandMenuItemSectionGroup } from '@/command-menu-item/display/components/CommandMenuItemSectionGroup';
+import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { SidePanelGroupFormContainer } from '@/side-panel/components/SidePanelGroupFormContainer';
 import { EmailBlockSettingsFieldInput } from '@/side-panel/pages/email-block-settings/components/EmailBlockSettingsFieldInput';
 import {
@@ -100,20 +100,20 @@ export const EmailPageStyleSection = ({
 
   return (
     <>
-      <CommandMenuItemSectionGroup heading={t`Page`}>
+      <SidePanelGroup heading={t`Page`}>
         <SidePanelGroupFormContainer>
           <StyledFields>
             {EMAIL_PAGE_THEME_FIELDS.map(renderThemeField)}
           </StyledFields>
         </SidePanelGroupFormContainer>
-      </CommandMenuItemSectionGroup>
-      <CommandMenuItemSectionGroup heading={t`Body`}>
+      </SidePanelGroup>
+      <SidePanelGroup heading={t`Body`}>
         <SidePanelGroupFormContainer>
           <StyledFields>
             {EMAIL_BODY_THEME_FIELDS.map(renderThemeField)}
           </StyledFields>
         </SidePanelGroupFormContainer>
-      </CommandMenuItemSectionGroup>
+      </SidePanelGroup>
     </>
   );
 };

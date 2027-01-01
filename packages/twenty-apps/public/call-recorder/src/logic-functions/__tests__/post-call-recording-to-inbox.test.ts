@@ -246,7 +246,6 @@ const seed = ({
         currentWorkspace: {
           featureFlags: [
             { key: 'IS_AI_CHAT_INBOX_ENABLED', value: isInboxEnabled },
-            { key: 'IS_MCP_SERVERS_ENABLED', value: true },
           ],
         },
       };

@@ -41,4 +41,18 @@ describe('getAgentInboxSenderDetails', () => {
       description: 'The "Welcome new deals" workflow',
     });
   });
+
+  it('attributes an agent message to no application', () => {
+    expect(
+      getAgentInboxSenderDetails({
+        type: 'agent',
+        agentId: 'agent-id',
+        agentLabel: 'Lead qualifier',
+      }),
+    ).toEqual({
+      key: 'agent:agent-id',
+      applicationId: null,
+      description: 'The "Lead qualifier" agent',
+    });
+  });
 });

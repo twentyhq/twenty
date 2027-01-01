@@ -57,14 +57,12 @@ import {
   type FakeMcpServer,
   startFakeMcpServer,
 } from 'test/integration/metadata/suites/utils/mcp-server-fake-server.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { updateConfigVariable } from 'test/integration/twenty-config/utils/update-config-variable.util';
 import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import {
   type EachTestingContext,
   eachTestingContextFilter,
@@ -705,12 +703,6 @@ describe('Application token access to another application should fail', () => {
         applicationId: callingApplication.id,
       }),
     ]);
-
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_MCP_SERVERS_ENABLED,
-      value: true,
-      expectToFail: false,
-    });
 
     await updateConfigVariable({
       input: {

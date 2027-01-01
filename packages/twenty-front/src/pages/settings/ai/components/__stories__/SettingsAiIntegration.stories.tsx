@@ -70,7 +70,9 @@ export const OverviewNavigationAndInstructionsPersistence: Story = {
     await waitFor(() =>
       expect(overview).toHaveAttribute('aria-current', 'page'),
     );
-    expect(canvas.getByRole('heading', { name: 'MCP Server' })).toBeVisible();
+    expect(
+      canvas.getByRole('heading', { name: 'Workspace MCP server' }),
+    ).toBeVisible();
     expect(canvas.getByRole('heading', { name: 'Behavior' })).toBeVisible();
     expect(
       await canvas.findByRole('heading', { name: 'Avatar' }),

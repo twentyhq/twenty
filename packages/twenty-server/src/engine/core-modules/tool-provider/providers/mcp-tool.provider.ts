@@ -5,10 +5,8 @@ import {
   PROPOSE_TOOL_CALL_TOOL_NAME,
   ToolCategory,
 } from 'twenty-shared/ai';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
 import {
   type ToolProvider,
@@ -35,7 +33,6 @@ export class McpToolProvider implements ToolProvider {
   readonly category = ToolCategory.MCP;
 
   constructor(
-    private readonly featureFlagService: FeatureFlagService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly mcpServerClientService: McpServerClientService,
     private readonly mcpServerToolSyncService: McpServerToolSyncService,
@@ -43,11 +40,8 @@ export class McpToolProvider implements ToolProvider {
     private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
-  async isAvailable(context: ToolContext): Promise<boolean> {
-    return this.featureFlagService.isFeatureEnabled(
-      FeatureFlagKey.IS_MCP_SERVERS_ENABLED,
-      context.workspaceId,
-    );
+  async isAvailable(_context: ToolContext): Promise<boolean> {
+    return true;
   }
 
   async generateDescriptors(
@@ -65,7 +59,10 @@ export class McpToolProvider implements ToolProvider {
       : mcpServers;
 
     return buildMcpToolTargets(upToDateMcpServers).map((target) => {
-      const indexEntry = fromMcpToolTargetToToolIndexEntry(target);
+      const indexEntry = fromMcpToolTargetToToolIndexEntry({
+        ...target,
+        isApprovalUnavailable: context.isApprovalUnavailable,
+      });
 
       return includeSchemas
         ? { ...indexEntry, inputSchema: target.tool.inputSchema }
@@ -104,7 +101,9 @@ export class McpToolProvider implements ToolProvider {
       return {
         success: false,
         message: `Tool ${toolName} requires approval`,
-        error: `${toolName} may change data: propose it with ${PROPOSE_TOOL_CALL_TOOL_NAME} and let the user approve it.`,
+        error: context.isApprovalUnavailable
+          ? `${toolName} may change data and nobody can approve it in this run, so it was not run. Do not retry it, and say in your reply that it was not done.`
+          : `${toolName} may change data: propose it with ${PROPOSE_TOOL_CALL_TOOL_NAME} and let the user approve it.`,
       };
     }
 

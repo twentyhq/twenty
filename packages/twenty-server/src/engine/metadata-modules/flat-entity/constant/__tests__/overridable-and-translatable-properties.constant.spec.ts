@@ -26,6 +26,7 @@ describe('registry-derived override property maps', () => {
         'modelId',
         'responseFormat',
         'modelConfiguration',
+        'humanReview',
         'isActive',
       ],
       ['createdByUserWorkspaceId', 'isPrivate'],

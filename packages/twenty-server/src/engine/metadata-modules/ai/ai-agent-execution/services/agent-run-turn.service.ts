@@ -235,6 +235,7 @@ export class AgentRunTurnService {
       executionContext,
       toolLoadingStrategy,
       toolsetOverride,
+      canAskHumans,
     });
     const extraTools = toolsetOverride?.extraTools ?? {};
 
@@ -560,9 +561,14 @@ export class AgentRunTurnService {
     executionContext: { authContext, actorMetadata },
     toolLoadingStrategy,
     toolsetOverride,
+    canAskHumans,
   }: Pick<
     Required<ConfiguredAgentRunTurnInput>,
-    'persona' | 'workspaceId' | 'executionContext' | 'toolLoadingStrategy'
+    | 'persona'
+    | 'workspaceId'
+    | 'executionContext'
+    | 'toolLoadingStrategy'
+    | 'canAskHumans'
   > &
     Pick<
       AgentRunTurnInput,
@@ -584,6 +590,7 @@ export class AgentRunTurnService {
       authContext: runAuthContext,
       application: persona.application,
       actorMetadata,
+      isApprovalUnavailable: !canAskHumans,
       excludedToolNames: new Set([
         ...OUTPUT_NAVIGATION_TOOL_NAMES,
         ...AGENT_RUN_EXCLUDED_TOOL_NAMES,
@@ -629,6 +636,7 @@ export class AgentRunTurnService {
             !isScoped ||
             category === ToolCategory.DATABASE_CRUD ||
             category === ToolCategory.LOGIC_FUNCTION ||
+            category === ToolCategory.MCP ||
             SCOPED_AGENT_RUN_ACTION_TOOL_NAMES.has(name),
         };
   }

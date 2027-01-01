@@ -10,10 +10,6 @@ jest.mock('@/object-core/agents/hooks/useCanReadCoreAgentRuns', () => ({
   useCanReadCoreAgentRuns: () => canReadCoreAgentRuns,
 }));
 
-jest.mock('@/workspace/hooks/useIsFeatureEnabled', () => ({
-  useIsFeatureEnabled: () => true,
-}));
-
 const renderActiveTab = ({
   initialHasRuns,
   hash = '',

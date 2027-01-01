@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
+import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
@@ -44,6 +45,7 @@ import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 import { DashboardSyncService } from 'src/modules/dashboard-sync/services/dashboard-sync.service';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 
 @Injectable()
 export class PageLayoutService {
@@ -53,6 +55,7 @@ export class PageLayoutService {
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
     private readonly dashboardSyncService: DashboardSyncService,
+    private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
 
   async findByWorkspaceId(workspaceId: string): Promise<PageLayoutDTO[]> {
@@ -60,13 +63,16 @@ export class PageLayoutService {
       flatPageLayoutMaps,
       flatPageLayoutTabMaps,
       flatPageLayoutWidgetMaps,
-    } = await this.getPageLayoutFlatEntityMaps(workspaceId);
+      isVisibleToCaller,
+    } = await this.getVisiblePageLayoutsContext(workspaceId);
 
     const activeLayouts = Object.values(
       flatPageLayoutMaps.byUniversalIdentifier,
     )
       .filter(isDefined)
-      .filter((layout) => !isDefined(layout.deletedAt))
+      .filter(
+        (layout) => !isDefined(layout.deletedAt) && isVisibleToCaller(layout),
+      )
       .sort(compareFlatPageLayoutsByCreation);
 
     return reconstructFlatPageLayoutsWithTabsAndWidgets({
@@ -91,14 +97,15 @@ export class PageLayoutService {
       flatPageLayoutMaps,
       flatPageLayoutTabMaps,
       flatPageLayoutWidgetMaps,
-    } = await this.getPageLayoutFlatEntityMaps(workspaceId);
+      isVisibleToCaller,
+    } = await this.getVisiblePageLayoutsContext(workspaceId);
 
     const activeLayouts = this.findActiveFlatPageLayouts({
       objectMetadataId,
       pageLayoutType,
       flatObjectMetadataMaps,
       flatPageLayoutMaps,
-    });
+    }).filter(isVisibleToCaller);
 
     return reconstructFlatPageLayoutsWithTabsAndWidgets({
       layouts: activeLayouts,
@@ -123,13 +130,14 @@ export class PageLayoutService {
       flatPageLayoutMaps,
       flatPageLayoutTabMaps,
       flatPageLayoutWidgetMaps,
-    } = await this.getPageLayoutFlatEntityMaps(workspaceId);
+      isVisibleToCaller,
+    } = await this.getVisiblePageLayoutsContext(workspaceId);
     const activeLayouts = this.findActiveFlatPageLayouts({
       objectMetadataId,
       pageLayoutType,
       flatObjectMetadataMaps,
       flatPageLayoutMaps,
-    });
+    }).filter(isVisibleToCaller);
     const page = paginateMetadataOrderedItems({
       items: activeLayouts,
       pagination,
@@ -156,7 +164,8 @@ export class PageLayoutService {
       flatPageLayoutMaps,
       flatPageLayoutTabMaps,
       flatPageLayoutWidgetMaps,
-    } = await this.getPageLayoutFlatEntityMaps(workspaceId);
+      isVisibleToCaller,
+    } = await this.getVisiblePageLayoutsContext(workspaceId);
 
     const flatLayout = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: id,
@@ -164,7 +173,9 @@ export class PageLayoutService {
     });
 
     const isLayoutNotFound =
-      !isDefined(flatLayout) || isDefined(flatLayout.deletedAt);
+      !isDefined(flatLayout) ||
+      isDefined(flatLayout.deletedAt) ||
+      !isVisibleToCaller(flatLayout);
 
     if (isLayoutNotFound) {
       throw new PageLayoutException(
@@ -183,6 +194,18 @@ export class PageLayoutService {
         flatPageLayoutWidgetMaps,
       }),
     );
+  }
+
+  private async getVisiblePageLayoutsContext(workspaceId: string) {
+    const [flatEntityMaps, isVisibleToCaller] = await Promise.all([
+      this.getPageLayoutFlatEntityMaps(workspaceId),
+      this.metadataVisibilityService.buildIsVisibleToCaller({
+        workspaceId,
+        metadataName: 'pageLayout',
+      }),
+    ]);
+
+    return { ...flatEntityMaps, isVisibleToCaller };
   }
 
   private async getPageLayoutFlatEntityMaps(workspaceId: string): Promise<{
@@ -307,6 +330,7 @@ export class PageLayoutService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext: workspaceAuthContextStorage.getStore(),
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },
@@ -384,6 +408,7 @@ export class PageLayoutService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext: workspaceAuthContextStorage.getStore(),
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },

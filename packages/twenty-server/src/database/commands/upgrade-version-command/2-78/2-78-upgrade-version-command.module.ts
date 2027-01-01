@@ -8,6 +8,8 @@ import { AddWebhooksToAutomationsNavigationCommand } from 'src/database/commands
 import { CreateWebhookPermissionFlagsCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798647499260-create-webhook-permission-flags.command';
 import { CreateStandardEventMetadataCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798651667677-create-standard-event-metadata.command';
 import { AddShareWorkflowCommandMenuItemCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798655722767-add-share-workflow-command-menu-item.command';
+import { AddChangeRecordAvatarCommandMenuItemCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798711501920-add-change-record-avatar-command-menu-item.command';
+import { CreatePageLayoutAndFrontComponentPermissionFlagsCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-workspace-command-1798720783851-create-page-layout-and-front-component-permission-flags.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
@@ -27,6 +29,8 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     CreateWebhookPermissionFlagsCommand,
     CreateStandardEventMetadataCommand,
     AddShareWorkflowCommandMenuItemCommand,
+    AddChangeRecordAvatarCommandMenuItemCommand,
+    CreatePageLayoutAndFrontComponentPermissionFlagsCommand,
   ],
 })
 export class V2_78_UpgradeVersionCommandModule {}

@@ -7,7 +7,6 @@ import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/type
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { TRIGGER_ACCESS_POLICY } from 'src/engine/metadata-modules/trigger/constants/trigger-access-policy.constant';
 import { TriggerService } from 'src/engine/metadata-modules/trigger/services/trigger.service';
-import { TriggerToolAccessService } from 'src/engine/metadata-modules/trigger/tools/services/trigger-tool-access.service';
 import { TriggerToolDefinitionService } from 'src/engine/metadata-modules/trigger/tools/services/trigger-tool-definition.service';
 import { getTriggerCallerFromToolContext } from 'src/engine/metadata-modules/trigger/tools/utils/get-trigger-caller-from-tool-context.util';
 
@@ -31,7 +30,6 @@ export class ListTriggersTool extends BaseTool<typeof listTriggersInputSchema> {
 
   constructor(
     private readonly triggerService: TriggerService,
-    private readonly triggerToolAccessService: TriggerToolAccessService,
     private readonly triggerToolDefinitionService: TriggerToolDefinitionService,
   ) {
     super();
@@ -41,13 +39,6 @@ export class ListTriggersTool extends BaseTool<typeof listTriggersInputSchema> {
     input,
     context,
   }: ToolExecuteArgs<typeof listTriggersInputSchema>): Promise<ToolOutput> {
-    await this.triggerToolAccessService.assertAgentToolsEnabledForTargetOrThrow(
-      {
-        agentId: input.agentId,
-        workspaceId: context.workspaceId,
-      },
-    );
-
     const triggers = await this.triggerService.findTriggersOfTarget({
       targetIds: input,
       caller: getTriggerCallerFromToolContext(context),

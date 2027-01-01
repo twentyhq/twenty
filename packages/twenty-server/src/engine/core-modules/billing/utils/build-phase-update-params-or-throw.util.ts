@@ -11,6 +11,7 @@ import {
 } from 'src/engine/core-modules/billing/billing.exception';
 import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
 import { type SubscriptionStripePrices } from 'src/engine/core-modules/billing/types/subscription-stripe-prices.type';
+import { isFullSeatProductKey } from 'src/engine/core-modules/billing/utils/is-full-seat-product-key.util';
 import { resolveManagedItemPrice } from 'src/engine/core-modules/billing/utils/resolve-managed-item-price.util';
 
 export const buildPhaseUpdateParamsOrThrow = ({
@@ -35,8 +36,14 @@ export const buildPhaseUpdateParamsOrThrow = ({
     getProductKey(price),
   );
 
-  const assertPhaseHolds = (productKey: BillingProductKey, label: string) => {
-    if (resolvedProductKeys.includes(productKey)) {
+  const assertPhaseHolds = ({
+    isHeld,
+    label,
+  }: {
+    isHeld: boolean;
+    label: string;
+  }) => {
+    if (isHeld) {
       return;
     }
 
@@ -49,8 +56,14 @@ export const buildPhaseUpdateParamsOrThrow = ({
     );
   };
 
-  assertPhaseHolds(BillingProductKey.BASE_PRODUCT, 'base product');
-  assertPhaseHolds(BillingProductKey.RESOURCE_CREDIT, 'resource credit');
+  assertPhaseHolds({
+    isHeld: resolvedProductKeys.some(isFullSeatProductKey),
+    label: 'full seat',
+  });
+  assertPhaseHolds({
+    isHeld: resolvedProductKeys.includes(BillingProductKey.RESOURCE_CREDIT),
+    label: 'resource credit',
+  });
 
   return {
     start_date: startDate,

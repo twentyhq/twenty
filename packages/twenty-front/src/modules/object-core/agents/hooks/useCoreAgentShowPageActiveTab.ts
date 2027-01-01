@@ -7,8 +7,6 @@ import { type CoreAgentShowPageTabId } from '@/object-core/agents/types/CoreAgen
 import { getCoreAgentShowPageTabs } from '@/object-core/agents/utils/getCoreAgentShowPageTabs';
 import { getCoreAgentShowPageTabListComponentInstanceId } from '@/object-core/agents/utils/getCoreAgentShowPageTabListComponentInstanceId';
 import { useTabListActiveTabId } from '@/ui/layout/tab-list/hooks/useTabListActiveTabId';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 type UseCoreAgentShowPageActiveTabArgs = {
   agentId: string;
@@ -26,14 +24,10 @@ export const useCoreAgentShowPageActiveTab = ({
     setHasRunsOnLoad(hasRuns);
   }
 
-  const isTurnsTabAvailable = useIsFeatureEnabled(
-    FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
-  );
   const canReadCoreAgentRuns = useCanReadCoreAgentRuns();
 
   const { visibleTabIds, defaultTabId } = getCoreAgentShowPageTabs({
     canReadCoreAgentRuns,
-    isTurnsTabAvailable,
     hasRuns: hasRunsOnLoad,
   });
 

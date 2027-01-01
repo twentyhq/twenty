@@ -4,12 +4,10 @@ import {
   type ApplicationWithVariable,
   setupApplicationWithVariable,
 } from 'test/integration/metadata/suites/application/utils/setup-application-with-variable.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { deleteMcpServer } from 'test/integration/metadata/suites/utils/mcp-server-test.util';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 type McpServerResult = { id: string; name: string; label: string };
@@ -22,12 +20,6 @@ describe('MCP server tools (integration)', () => {
   let applicationToken: string;
 
   beforeAll(async () => {
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_MCP_SERVERS_ENABLED,
-      value: true,
-      expectToFail: false,
-    });
-
     application = await setupApplicationWithVariable({
       name: 'MCP Server Tools Probe',
       variableKey: 'MCP_SERVER_TOOLS_PROBE',

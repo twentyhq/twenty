@@ -22,7 +22,13 @@ const baseTurn = {
     workspaceMemberId: null,
     context: {},
   },
-  thread: { title: 'Lead qualification' },
+  thread: {
+    title: 'Lead qualification',
+    pendingQuestionMessageId: null,
+    assigneeId: null,
+    channelId: null,
+    workspaceMemberId: 'owner-id',
+  },
 };
 
 describe('mapAgentTurnToAgentRun', () => {

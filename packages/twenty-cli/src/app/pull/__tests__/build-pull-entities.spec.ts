@@ -1078,32 +1078,6 @@ describe('buildPullEntities', () => {
     ).toBe('src/related-record-paths/81818181.related-record-path.ts');
   });
 
-  it('should write installed applications into src/installed-applications, named after the application', () => {
-    const installedApplication = {
-      universalIdentifier: '81818181-8181-4181-8181-818181818181',
-      name: 'Last contact',
-      version: '1.2.0',
-    };
-    const { entities, skipped } = buildPullEntities({
-      manifest: buildManifest({
-        installedApplications: [installedApplication],
-      }),
-    });
-    const entity = entities.find(
-      (candidate) => candidate.kind === 'installedApplication',
-    );
-
-    expect(skipped).toEqual([]);
-    expect(entity).toMatchObject({
-      definer: 'defineInstalledApplication',
-      config: installedApplication,
-      parentName: null,
-    });
-    expect(
-      `${entity?.defaultFolder}/${entity?.fileBaseName}${entity?.fileSuffix}`,
-    ).toBe('src/installed-applications/last-contact.installed-application.ts');
-  });
-
   it('should build a manifest that has no views, view fields, page layouts and page layout tabs properties without producing their entities', () => {
     const {
       views: _views,

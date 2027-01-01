@@ -47,7 +47,7 @@ describe('planDependencyWrites', () => {
     );
   });
 
-  it('retains the local SDK dev dependency when the custom app only declares runtime dependencies', async () => {
+  it('retains local dev dependencies when the custom app only declares runtime dependencies', async () => {
     await writeFile(
       join(appPath, 'package.json'),
       JSON.stringify({
@@ -57,7 +57,7 @@ describe('planDependencyWrites', () => {
     const plan = await planDependencyWrites({ appPath, files });
     expect(JSON.parse(plan.writes[0].content)).toEqual({
       name: 'app',
-      devDependencies: { 'twenty-sdk': '2.52.0' },
+      devDependencies: { 'twenty-sdk': '2.52.0', 'local-only-tool': '1.0.0' },
     });
     expect(plan.fingerprints['package.json']).toBe(
       hashContent(files[0].content),
@@ -80,6 +80,59 @@ describe('planDependencyWrites', () => {
       files: [{ ...files[0], content }],
     });
     expect(plan.writes[0].content).toBe(content);
+  });
+
+  it('retains local dev dependencies when the remote already declares the SDK', async () => {
+    await writeFile(
+      join(appPath, 'package.json'),
+      JSON.stringify({
+        devDependencies: { 'twenty-sdk': '2.44.0', typescript: '5.9.3' },
+      }),
+    );
+    const plan = await planDependencyWrites({
+      appPath,
+      files: [
+        {
+          ...files[0],
+          content: '{"devDependencies":{"twenty-sdk":"2.52.0"}}\n',
+        },
+      ],
+    });
+    expect(JSON.parse(plan.writes[0].content)).toEqual({
+      devDependencies: { 'twenty-sdk': '2.52.0', typescript: '5.9.3' },
+    });
+  });
+
+  it.each([
+    'dependencies',
+    'devDependencies',
+    'peerDependencies',
+    'optionalDependencies',
+  ])('uses the remote version of a package declared in %s', async (field) => {
+    await writeFile(
+      join(appPath, 'package.json'),
+      JSON.stringify({ devDependencies: { react: '18.0.0' } }),
+    );
+    const content = JSON.stringify({ [field]: { react: '19.2.0' } });
+    const plan = await planDependencyWrites({
+      appPath,
+      files: [{ ...files[0], content }],
+    });
+    expect(plan.writes[0].content).toBe(content);
+  });
+
+  it('does not restore runtime dependencies removed remotely', async () => {
+    await writeFile(
+      join(appPath, 'package.json'),
+      JSON.stringify({
+        dependencies: { lodash: '4.17.21', 'twenty-sdk': '2.52.0' },
+      }),
+    );
+    const plan = await planDependencyWrites({ appPath, files });
+    expect(JSON.parse(plan.writes[0].content)).toEqual({
+      name: 'app',
+      dependencies: { 'twenty-sdk': '2.52.0' },
+    });
   });
 
   it('leaves local files in place when no dependency files are exported', async () => {

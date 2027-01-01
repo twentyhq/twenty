@@ -9,11 +9,12 @@ const format = (
 ) => formatSubscriptionItemValue({ item, currency: 'USD', formatNumber });
 
 describe('formatSubscriptionItemValue', () => {
-  it('calls a base-product quantity seats', () => {
-    expect(
-      format({ productKey: BillingProductKey.BASE_PRODUCT, quantity: 3 }),
-    ).toBe('3 seats');
-  });
+  it.each([BillingProductKey.FULL_SEAT, BillingProductKey.BASE_PRODUCT])(
+    'calls the quantity of a product on the %s key seats',
+    (productKey) => {
+      expect(format({ productKey, quantity: 3 })).toBe('3 seats');
+    },
+  );
 
   it('does not call a metered quantity seats', () => {
     expect(

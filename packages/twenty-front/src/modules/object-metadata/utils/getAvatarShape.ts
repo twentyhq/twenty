@@ -32,6 +32,7 @@ export const getAvatarShape = (
         return 'square';
       case FieldMetadataType.FILES:
       case FieldMetadataType.AVATAR:
+      case FieldMetadataType.ICON:
         return 'circle';
     }
   }

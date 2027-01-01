@@ -233,49 +233,56 @@ describe('MCP agent tools (integration)', () => {
     expect(await listAgentIds()).not.toContain(agent.id);
   });
 
-  it('refuses to touch the triggers of an agent while agents are off', async () => {
-    const created = await executeTool<AgentSummary>('create_agent', {
-      label: `Gated agent ${randomUUID().slice(0, 8)}`,
-      prompt: 'Wait for a schedule.',
-    });
-
-    jestExpectToBeDefined(created.result);
-    createdAgentIds.push(created.result.id);
-
-    const agentId = created.result.id;
-    const definition = { type: 'CRON', pattern: '0 9 * * 1' };
-    const trigger = await executeTool<TriggerSummary>('create_trigger', {
-      agentId,
-      definition,
-    });
-
-    jestExpectToBeDefined(trigger.result);
-
-    const { id } = trigger.result;
-
+  it('manages agents and their triggers while the inbox is off', async () => {
     await setAiChatInboxEnabled(false);
 
     try {
-      for (const [toolName, toolArguments] of [
-        ['list_triggers', { agentId }],
-        ['create_trigger', { agentId, definition }],
-        ['update_trigger', { id, isActive: false }],
-        ['delete_trigger', { id }],
-      ] as const) {
-        const refused = await executeTool(toolName, toolArguments);
+      const catalog = await getMcpToolCatalog({ token: API_KEY_ACCESS_TOKEN });
 
-        expect(refused.success).toBe(false);
-        expect(refused.error).toContain('is not enabled for this workspace');
-      }
+      expect(catalog[ToolCategory.AGENT]?.map(({ name }) => name)).toEqual(
+        AGENT_TOOL_NAMES,
+      );
+
+      const created = await executeTool<AgentSummary>('create_agent', {
+        label: `Inboxless agent ${randomUUID().slice(0, 8)}`,
+        prompt: 'Wait for a schedule.',
+      });
+
+      jestExpectToBeDefined(created.result);
+
+      const agentId = created.result.id;
+
+      createdAgentIds.push(agentId);
+      expect(await listAgentIds()).toContain(agentId);
+
+      const trigger = await executeTool<TriggerSummary>('create_trigger', {
+        agentId,
+        definition: { type: 'CRON', pattern: '0 9 * * 1' },
+      });
+
+      jestExpectToBeDefined(trigger.result);
+
+      const { id } = trigger.result;
+      const paused = await executeTool<TriggerSummary>('update_trigger', {
+        id,
+        isActive: false,
+      });
+
+      expect(paused.result).toMatchObject({ id, isActive: false });
+
+      const listed = await executeTool<TriggerSummary[]>('list_triggers', {
+        agentId,
+      });
+
+      expect(listed.result).toMatchObject([{ id, isActive: false }]);
+      expect((await executeTool('delete_trigger', { id })).success).toBe(true);
+      expect((await executeTool('delete_agent', { id: agentId })).success).toBe(
+        true,
+      );
+      createdAgentIds.splice(createdAgentIds.indexOf(agentId), 1);
     } finally {
       await setAiChatInboxEnabled(true);
     }
-
-    const listed = await executeTool<TriggerSummary[]>('list_triggers', {
-      agentId,
-    });
-
-    expect(listed.result).toMatchObject([{ id, isActive: true }]);
   });
 
   it('refuses to run an agent that does not exist', async () => {
@@ -344,42 +351,6 @@ describe('MCP agent tools (integration)', () => {
           toolName === 'run_agent'
             ? 'needs the "Run agents"'
             : 'needs the "See agents"',
-      });
-    });
-  });
-
-  describe('with the AI chat inbox disabled', () => {
-    beforeAll(async () => {
-      await setAiChatInboxEnabled(false);
-    });
-
-    afterAll(async () => {
-      await setAiChatInboxEnabled(true);
-    });
-
-    it('should hide the agent category from the catalog', async () => {
-      const catalog = await getMcpToolCatalog({ token: API_KEY_ACCESS_TOKEN });
-
-      expect(Object.keys(catalog)).not.toContain(ToolCategory.AGENT);
-    });
-
-    it('should report the agent tools as not found, with no permission to ask for', async () => {
-      const result = await callMcpTool({
-        toolName: 'learn_tools',
-        toolArguments: { toolNames: AGENT_TOOL_NAMES },
-        token: API_KEY_ACCESS_TOKEN,
-      });
-      const payload = JSON.parse(result.content[0].text);
-
-      expect(payload.notFound).toEqual(AGENT_TOOL_NAMES);
-      expect(payload.permissionDenied).toBeUndefined();
-    });
-
-    it.each(AGENT_TOOL_NAMES)('should refuse %s', async (toolName) => {
-      await expectToolRefused({
-        toolName,
-        token: API_KEY_ACCESS_TOKEN,
-        refusal: 'not found',
       });
     });
   });

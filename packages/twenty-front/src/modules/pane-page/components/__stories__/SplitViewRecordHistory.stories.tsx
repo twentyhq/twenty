@@ -4,6 +4,7 @@ import { useLayoutEffect, useState } from 'react';
 import {
   createMemoryRouter,
   RouterProvider,
+  useLocation,
   useParams,
 } from 'react-router-dom';
 import {
@@ -24,6 +25,7 @@ import {
 } from 'twenty-shared/utils';
 
 import { AppNavigatorProvider } from '@/app/components/AppNavigatorProvider';
+import { MainAppLayoutWithSidePanel } from '@/app/components/MainAppLayoutWithSidePanel';
 import { WorkspaceRouteObjectsProvider } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { RecordChip } from '@/object-record/components/RecordChip';
@@ -33,7 +35,6 @@ import { recordStoreFamilyState } from '@/object-record/record-store/states/reco
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { getSplitViewRecordHistoryMocks } from '@/pane-page/components/__stories__/getSplitViewRecordHistoryMocks';
 import { PanePageHistoryEffect } from '@/pane-page/components/PanePageHistoryEffect';
-import { Panes } from '@/pane-page/components/Panes';
 import { canAnimateSplitView } from '@/pane-page/utils/canAnimateSplitView';
 import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
@@ -97,11 +98,36 @@ const RecordPageWithRelatedRecordLink = () => {
   );
 };
 
+const onPaneRouteRender = fn();
+
+const PaneRouteRenderEffect = () => {
+  const { pathname } = useLocation();
+
+  useLayoutEffect(() => {
+    onPaneRouteRender(pathname);
+  });
+
+  return null;
+};
+
 const routeObjects = [
-  { path: AppPath.RecordIndexPage, element: <RecordIndexPage /> },
+  {
+    path: AppPath.RecordIndexPage,
+    element: (
+      <>
+        <PaneRouteRenderEffect />
+        <RecordIndexPage />
+      </>
+    ),
+  },
   {
     path: AppPath.RecordShowPage,
-    element: <RecordPageWithRelatedRecordLink />,
+    element: (
+      <>
+        <PaneRouteRenderEffect />
+        <RecordPageWithRelatedRecordLink />
+      </>
+    ),
   },
 ];
 
@@ -143,7 +169,7 @@ const SplitViewRecordHistory = ({
           element: (
             <WorkspaceRouteObjectsProvider routeObjects={routeObjects} />
           ),
-          children: [{ path: '*', element: <Panes /> }],
+          children: [{ path: '*', element: <MainAppLayoutWithSidePanel /> }],
         },
       ],
       { initialEntries: [initialPath] },
@@ -182,6 +208,38 @@ const meta: Meta<typeof SplitViewRecordHistory> = {
 };
 
 export default meta;
+
+export const CommandMenuKeepsPaneRoutesStable: StoryObj<
+  typeof SplitViewRecordHistory
+> = {
+  args: {
+    initialPath: `/objects/companies/split/object/company/${mockedCompanyRecords[0].id}?viewId=${allCompaniesView.id}`,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByText('All Companies', {}, { timeout: 3000 });
+    await canvas.findByRole('link', { name: 'Jane Doe' });
+    await expect(onPaneRouteRender).toHaveBeenCalledWith('/objects/companies');
+    await expect(onPaneRouteRender).toHaveBeenCalledWith(
+      `/object/company/${mockedCompanyRecords[0].id}`,
+    );
+    onPaneRouteRender.mockClear();
+
+    const toggleCommandMenu = () => userEvent.keyboard('{Meta>}k{/Meta}');
+
+    await toggleCommandMenu();
+    const search = await canvas.findByRole('textbox', { name: 'Search' });
+    await waitFor(() => expect(search).toHaveFocus());
+    await userEvent.keyboard('ac');
+    await expect(search).toHaveValue('ac');
+
+    await toggleCommandMenu();
+    await expect(
+      canvas.queryByRole('separator', { name: 'Resize side panel' }),
+    ).not.toBeInTheDocument();
+    await expect(onPaneRouteRender).not.toHaveBeenCalled();
+  },
+};
 
 export const RelatedRecords: StoryObj<typeof SplitViewRecordHistory> = {
   play: async ({ canvasElement }) => {
@@ -344,3 +402,86 @@ export const OpenSecondPaneInFullPage: StoryObj<typeof SplitViewRecordHistory> =
       await canvas.findByRole('button', { name: 'Close split view' });
     },
   };
+
+export const EscapeClosesFocusedSecondPane: StoryObj<
+  typeof SplitViewRecordHistory
+> = {
+  args: {
+    initialPath: `/object/company/${mockedCompanyRecords[0].id}/split/object/person/jane`,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const firstPaneRecordLink = await canvas.findByRole('link', {
+      name: 'Jane Doe',
+    });
+    const secondPaneRecordLink = await canvas.findByRole('link', {
+      name: 'Deal',
+    });
+    const pressEscape = () =>
+      fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' });
+
+    fireEvent.pointerDown(firstPaneRecordLink);
+    const isEscapeLeftUnhandled = pressEscape();
+    await expect(isEscapeLeftUnhandled).toBe(true);
+    await expect(
+      canvas.getByRole('button', { name: 'Close split view' }),
+    ).toBeInTheDocument();
+
+    const secondPaneTextInput = document.createElement('input');
+    secondPaneRecordLink.after(secondPaneTextInput);
+    fireEvent.pointerDown(secondPaneTextInput);
+    const isEscapeLeftToTextInput = fireEvent.keyDown(secondPaneTextInput, {
+      key: 'Escape',
+      code: 'Escape',
+    });
+    await expect(isEscapeLeftToTextInput).toBe(true);
+
+    pressEscape();
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole('button', { name: 'Close split view' }),
+      ).not.toBeInTheDocument(),
+    );
+    await expect(
+      await canvas.findByRole('link', { name: 'Jane Doe' }),
+    ).toBeInTheDocument();
+  },
+};
+
+export const FullPageShortcutFollowsFocusedPane: StoryObj<
+  typeof SplitViewRecordHistory
+> = {
+  args: {
+    initialPath: `/object/company/${mockedCompanyRecords[0].id}/split/object/person/jane`,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const firstPaneRecordLink = await canvas.findByRole('link', {
+      name: 'Jane Doe',
+    });
+    const secondPaneRecordLink = await canvas.findByRole('link', {
+      name: 'Deal',
+    });
+    const pressFullPageShortcut = () =>
+      fireEvent.keyDown(document.body, {
+        key: 'Enter',
+        code: 'Enter',
+        metaKey: true,
+      });
+
+    fireEvent.pointerDown(firstPaneRecordLink);
+    const isShortcutLeftUnhandled = pressFullPageShortcut();
+    await expect(isShortcutLeftUnhandled).toBe(true);
+
+    fireEvent.pointerDown(secondPaneRecordLink);
+    pressFullPageShortcut();
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole('link', { name: 'Jane Doe' }),
+      ).not.toBeInTheDocument(),
+    );
+    await expect(
+      await canvas.findByRole('link', { name: 'Deal' }),
+    ).toBeInTheDocument();
+  },
+};

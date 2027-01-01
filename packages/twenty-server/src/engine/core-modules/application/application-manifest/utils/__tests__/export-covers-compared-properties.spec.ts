@@ -763,7 +763,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
     renamedProperties: {
       objectMetadataUniversalIdentifier: 'objectUniversalIdentifier',
     },
-    workspaceLocalProperties: [],
+    workspaceLocalProperties: ['isPrivate'],
     knownGaps: PAGE_LAYOUT_KIND_GAPS,
   },
   {
@@ -904,6 +904,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
       inboxChannelUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
       agentUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
       viewUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
+      pageLayoutUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
     },
   },
   {
@@ -1083,7 +1084,11 @@ const EXPORTED_KINDS: ExportedKind[] = [
     metadataName: 'agent',
     emittedProperties: Object.keys(EXPORTED_AGENT_MANIFEST),
     renamedProperties: {},
-    workspaceLocalProperties: [...WORKSPACE_LOCAL_PROPERTIES, 'isPrivate'],
+    workspaceLocalProperties: [
+      ...WORKSPACE_LOCAL_PROPERTIES,
+      'isPrivate',
+      'humanReview',
+    ],
     knownGaps: {
       modelConfiguration:
         'no manifest slot; an agent with one is reported as unsupported',
