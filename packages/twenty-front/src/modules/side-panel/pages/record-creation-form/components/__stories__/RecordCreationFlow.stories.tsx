@@ -410,8 +410,10 @@ const submitCompany = async (canvasElement: HTMLElement, shortcut?: string) => {
     'Created Acme with 10 employees',
   );
   await expect(canvas.getByRole('status')).toHaveTextContent('Stored: Acme');
-  await expect(canvas.getByRole('status')).toHaveTextContent(
-    'Opened: /object/company/',
+  await waitFor(() =>
+    expect(canvas.getByRole('status')).toHaveTextContent(
+      'Opened: /object/company/',
+    ),
   );
   await expect(createCompanyRequest).toHaveBeenCalledTimes(1);
   await expect(createCompanyRequest).toHaveBeenCalledWith(
