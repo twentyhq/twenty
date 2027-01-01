@@ -3823,6 +3823,7 @@ export interface Query {
     rolesBypassingChannelVisibility: RolesBypassingChannelVisibility
     skill?: Skill
     skills: Skill[]
+    suspendedUserWorkspaces: UserWorkspace[]
     timelineActivityTypes: TimelineActivityType[]
     /** The triggers of one logic function, agent or workflow: pass exactly one id */
     triggers: Trigger[]
@@ -9415,6 +9416,7 @@ export interface QueryGenqlSelection{
     rolesBypassingChannelVisibility?: RolesBypassingChannelVisibilityGenqlSelection
     skill?: (SkillGenqlSelection & { __args: {id: Scalars['UUID']} })
     skills?: SkillGenqlSelection
+    suspendedUserWorkspaces?: UserWorkspaceGenqlSelection
     timelineActivityTypes?: TimelineActivityTypeGenqlSelection
     /** The triggers of one logic function, agent or workflow: pass exactly one id */
     triggers?: (TriggerGenqlSelection & { __args?: {agentId?: (Scalars['UUID'] | null), logicFunctionId?: (Scalars['UUID'] | null), workflowId?: (Scalars['UUID'] | null)} })

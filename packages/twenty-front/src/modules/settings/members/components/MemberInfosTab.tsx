@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { MemberEmailField } from '@/settings/members/components/MemberEmailField';
 import { MemberNameFields } from '@/settings/members/components/MemberNameFields';
+import { MemberSuspensionSection } from '@/settings/members/components/MemberSuspensionSection';
 import { MemberTwoFactorAuthenticationRecoverySection } from '@/settings/members/components/MemberTwoFactorAuthenticationRecoverySection';
 import { WorkspaceMemberPictureUploader } from '@/settings/workspace-member/components/WorkspaceMemberPictureUploader';
 import { type WorkspaceMember } from '@/workspace-member/types/WorkspaceMember';
@@ -18,6 +19,7 @@ type MemberInfosTabProps = {
   onImpersonate?: () => void;
   onDelete: () => void;
   twoFactorAuthenticationRecoveryUserId?: string;
+  isSuspended?: boolean;
 };
 
 const StyledNameRow = styled.div`
@@ -37,6 +39,7 @@ export const MemberInfosTab = ({
   onImpersonate,
   onDelete,
   twoFactorAuthenticationRecoveryUserId,
+  isSuspended,
 }: MemberInfosTabProps) => {
   const { t } = useLingui();
   const [firstName, setFirstName] = useState(member.name.firstName);
@@ -92,6 +95,14 @@ export const MemberInfosTab = ({
           key={twoFactorAuthenticationRecoveryUserId}
           userId={twoFactorAuthenticationRecoveryUserId}
           memberName={`${firstName} ${lastName}`.trim()}
+        />
+      )}
+
+      {isDefined(isSuspended) && (
+        <MemberSuspensionSection
+          workspaceMemberId={member.id}
+          memberName={`${firstName} ${lastName}`.trim()}
+          isSuspended={isSuspended}
         />
       )}
 

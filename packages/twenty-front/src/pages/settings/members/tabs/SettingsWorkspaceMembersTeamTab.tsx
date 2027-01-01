@@ -7,6 +7,7 @@ import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnch
 import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
 import { SETTINGS_MEMBERS_SECTION_IDS } from '@/settings/members/constants/SettingsMembersSectionIds';
 import { SETTINGS_MEMBERS_TABS } from '@/settings/members/constants/SettingsMembersTabs';
+import { useSuspendedUserIds } from '@/settings/members/hooks/useSuspendedUserIds';
 import { buildMemberIdsWithMatchingRoleByTermKey } from '@/settings/members/utils/buildMemberIdsWithMatchingRoleByTermKey';
 import { SettingsRolesQueryEffect } from '@/settings/roles/components/SettingsRolesQueryEffect';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
@@ -39,7 +40,7 @@ import {
   IconHierarchy,
   IconListDetails,
 } from 'twenty-ui/icon';
-import { Avatar } from 'twenty-ui/primitives/data-display';
+import { Avatar, Status } from 'twenty-ui/primitives/data-display';
 import { Button } from 'twenty-ui/primitives/input';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
@@ -63,6 +64,12 @@ const StyledIconWrapper = styled.div`
   align-items: center;
   display: flex;
   margin-right: ${themeCssVariables.spacing[2]};
+`;
+
+const StyledStatusWrapper = styled.div`
+  display: flex;
+  flex-shrink: 0;
+  margin-left: ${themeCssVariables.spacing[2]};
 `;
 
 const StyledTextContainerWithEllipsis = styled.div`
@@ -107,6 +114,7 @@ export const SettingsWorkspaceMembersTeamTab = () => {
   const canReadRoles = useHasPermissionFlag(PermissionFlagType.ROLES);
   const roles = useSettingsAllRoles();
   const memberRoleMap = buildRoleMaps(roles).member;
+  const { suspendedUserIds } = useSuspendedUserIds();
 
   const [debouncedSearchFilter] = useDebounce(searchFilter, 300);
 
@@ -328,6 +336,11 @@ export const SettingsWorkspaceMembersTeamTab = () => {
                             workspaceMember.name.lastName}
                         </StyledTextContainerWithEllipsis>
                       </Tooltip>
+                      {suspendedUserIds?.includes(workspaceMember.userId) && (
+                        <StyledStatusWrapper>
+                          <Status color="orange">{t`Suspended`}</Status>
+                        </StyledStatusWrapper>
+                      )}
                     </TableCell>
                     <TableCell>
                       <StyledTextContainerWithEllipsis>

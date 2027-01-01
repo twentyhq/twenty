@@ -7145,6 +7145,7 @@ export type Query = {
   rolesBypassingChannelVisibility: RolesBypassingChannelVisibility;
   skill?: Maybe<Skill>;
   skills: Array<Skill>;
+  suspendedUserWorkspaces: Array<UserWorkspace>;
   timelineActivityTypes: Array<TimelineActivityType>;
   /** The triggers of one logic function, agent or workflow: pass exactly one id */
   triggers: Array<Trigger>;

@@ -1,5 +1,5 @@
 import { UseFilters, UseGuards } from '@nestjs/common';
-import { Args, Mutation } from '@nestjs/graphql';
+import { Args, Mutation, Query } from '@nestjs/graphql';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
@@ -20,6 +20,15 @@ export class UserWorkspaceSuspensionResolver {
   constructor(
     private readonly userWorkspaceSuspensionService: UserWorkspaceSuspensionService,
   ) {}
+
+  @Query(() => [UserWorkspaceEntity])
+  async suspendedUserWorkspaces(
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+  ): Promise<UserWorkspaceEntity[]> {
+    return this.userWorkspaceSuspensionService.findSuspendedUserWorkspaces(
+      workspaceId,
+    );
+  }
 
   @Mutation(() => UserWorkspaceEntity)
   async suspendWorkspaceMember(

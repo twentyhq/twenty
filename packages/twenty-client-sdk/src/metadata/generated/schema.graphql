@@ -5162,6 +5162,7 @@ type Query {
   rolesBypassingChannelVisibility: RolesBypassingChannelVisibility!
   skill(id: UUID!): Skill
   skills: [Skill!]!
+  suspendedUserWorkspaces: [UserWorkspace!]!
   timelineActivityTypes: [TimelineActivityType!]!
 
   """

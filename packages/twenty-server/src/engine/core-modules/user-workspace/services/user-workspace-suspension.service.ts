@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { isDefined } from 'twenty-shared/utils';
-import { IsNull, Repository } from 'typeorm';
+import { IsNull, Not, Repository } from 'typeorm';
 
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
@@ -33,6 +33,15 @@ export class UserWorkspaceSuspensionService {
     private readonly coreEntityCacheService: CoreEntityCacheService,
     private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
+
+  async findSuspendedUserWorkspaces(
+    workspaceId: string,
+  ): Promise<UserWorkspaceEntity[]> {
+    return await this.userWorkspaceRepository.findBy({
+      workspaceId,
+      suspendedAt: Not(IsNull()),
+    });
+  }
 
   async suspendWorkspaceMember({
     workspaceMemberId,

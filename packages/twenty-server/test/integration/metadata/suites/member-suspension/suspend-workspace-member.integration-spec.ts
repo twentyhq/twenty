@@ -8,6 +8,7 @@ import {
   reactivateWorkspaceMember,
   suspendWorkspaceMember,
 } from 'test/integration/metadata/suites/member-suspension/utils/change-member-suspension.util';
+import { findSuspendedUserWorkspaces } from 'test/integration/metadata/suites/member-suspension/utils/find-suspended-user-workspaces.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { findUserWorkspaceRoleTargets } from 'test/integration/utils/find-user-workspace-role-targets.util';
@@ -132,6 +133,26 @@ describe('Suspend and reactivate a workspace member', () => {
     await updateWorkspaceMemberRole({
       input: { ...PHIL, roleId: guestRoleId },
     });
+  });
+
+  it('lists suspended members to callers who can manage members', async () => {
+    await suspendWorkspaceMember({ input: PHIL });
+
+    const { data } = await findSuspendedUserWorkspaces({});
+
+    expect(data.suspendedUserWorkspaces).toEqual([
+      {
+        id: USER_WORKSPACE_DATA_SEED_IDS.PHIL,
+        userId: USER_DATA_SEED_IDS.PHIL,
+      },
+    ]);
+
+    const { errors } = await findSuspendedUserWorkspaces({
+      expectToFail: true,
+      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    });
+
+    expect(errors[0].extensions.code).toBe('FORBIDDEN');
   });
 
   it('locks the member out, then gives the same role back on reactivation', async () => {

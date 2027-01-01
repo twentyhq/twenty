@@ -27,6 +27,7 @@ import { useUpdateOneRecord } from '@/object-record/hooks/useUpdateOneRecord';
 import { MemberInfosTab } from '@/settings/members/components/MemberInfosTab';
 import { MemberPermissionsTab } from '@/settings/members/components/MemberPermissionsTab';
 import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
+import { useSuspendedUserIds } from '@/settings/members/hooks/useSuspendedUserIds';
 import { useWorkspaceMemberRoles } from '@/settings/members/hooks/useWorkspaceMemberRoles';
 import { type WorkspaceMember } from '@/workspace-member/types/WorkspaceMember';
 import { useMutation } from '@apollo/client/react';
@@ -68,6 +69,8 @@ export const SettingsWorkspaceMember = () => {
     allRoles,
     loading: rolesLoading,
   } = useWorkspaceMemberRoles(workspaceMemberId);
+
+  const { suspendedUserIds } = useSuspendedUserIds();
 
   const { record: member, loading } = useFindOneRecord<WorkspaceMember>({
     objectNameSingular: StandardObjectNameSingular.WorkspaceMember,
@@ -190,6 +193,14 @@ export const SettingsWorkspaceMember = () => {
 
   const isLoading = loading || rolesLoading || !member;
 
+  const isOtherMember =
+    isDefined(member?.userId) &&
+    isDefined(currentUser?.id) &&
+    member.userId !== currentUser.id;
+
+  const isSuspended =
+    isDefined(member?.userId) && suspendedUserIds?.includes(member.userId);
+
   return (
     <>
       <SettingsRolesQueryEffect />
@@ -235,23 +246,18 @@ export const SettingsWorkspaceMember = () => {
               <MemberInfosTab
                 member={member}
                 onImpersonate={
-                  canImpersonate &&
-                  isDefined(member.userId) &&
-                  isDefined(currentUser?.id) &&
-                  member.userId !== currentUser.id
+                  canImpersonate && isOtherMember && !isSuspended
                     ? handleImpersonate
                     : undefined
                 }
                 onNameChange={debouncedUpdateName}
                 onDelete={() => openDialog(DELETE_MEMBER_MODAL_ID)}
                 twoFactorAuthenticationRecoveryUserId={
-                  canManageTwoFactorAuthenticationRecovery &&
-                  isDefined(member.userId) &&
-                  isDefined(currentUser?.id) &&
-                  member.userId !== currentUser.id
+                  canManageTwoFactorAuthenticationRecovery && isOtherMember
                     ? member.userId
                     : undefined
                 }
+                isSuspended={isOtherMember ? isSuspended : undefined}
               />
             )}
 
