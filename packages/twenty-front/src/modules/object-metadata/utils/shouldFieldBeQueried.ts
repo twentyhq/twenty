@@ -19,7 +19,7 @@ export const shouldFieldBeQueried = ({
   >;
   objectRecord?: ObjectRecord;
   recordGqlFields?: RecordGqlFields;
-}): any => {
+}): boolean => {
   const isJoinColumn: boolean =
     (isFieldRelation(fieldMetadata) || isFieldMorphRelation(fieldMetadata)) &&
     getRelationIdFieldNames(fieldMetadata).includes(gqlField);
