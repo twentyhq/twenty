@@ -19,6 +19,7 @@ import { INBOX_CHANNEL_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-c
 import { INBOX_CHANNEL_SETTINGS_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-chat/constants/inbox-channel-settings-access-policy.constant';
 import { InboxChannelDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-channel.dto';
 import { InboxChannelRoleDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-channel-role.dto';
+import { InboxChannelSharingDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-channel-sharing.dto';
 import { InboxChannelSummaryDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-channel-summary.dto';
 import { InboxChannelThreadIdsDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-channel-thread-ids.dto';
 import { InboxChannelAssignmentFilter } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-channel-assignment-filter.enum';
@@ -27,11 +28,13 @@ import { InboxChannelThreadStatus } from 'src/engine/metadata-modules/ai/ai-chat
 import { InboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-action.enum';
 import { CreateInboxChannelInput } from 'src/engine/metadata-modules/ai/ai-chat/dtos/create-inbox-channel.input';
 import { UpdateInboxChannelInput } from 'src/engine/metadata-modules/ai/ai-chat/dtos/update-inbox-channel.input';
+import { InboxChannelSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service';
 import { InboxChannelService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel.service';
 import { InboxChannelThreadsService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-threads.service';
 import { InboxThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-triage.service';
 import { InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { getAgentInboxCallerAuthContextOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-agent-inbox-caller-auth-context-or-throw.util';
+import { RecordSharePrincipalInput } from 'src/engine/permissions/record-share/dtos/record-sharing.dto';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { IS_CUSTOM_DEPRECATION_REASON } from 'src/engine/metadata-modules/utils/constants/is-custom-deprecation-reason.constant';
 import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai/interceptors/ai-graphql-api-exception.interceptor';
@@ -48,6 +51,7 @@ import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 export class InboxChannelResolver {
   constructor(
     private readonly channelService: InboxChannelService,
+    private readonly channelSharingService: InboxChannelSharingService,
     private readonly threadService: InboxThreadService,
     private readonly triageService: InboxThreadTriageService,
     private readonly channelThreadsService: InboxChannelThreadsService,
@@ -122,7 +126,46 @@ export class InboxChannelResolver {
     });
   }
 
-  @Query(() => [InboxChannelRoleDTO])
+  @Query(() => InboxChannelSharingDTO)
+  @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_SETTINGS_ACCESS_POLICY))
+  async agentChatChannelSharing(
+    @Args('channelId', { type: () => UUIDScalarType }) channelId: string,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ): Promise<InboxChannelSharingDTO> {
+    return this.channelSharingService.findSharing({ workspace, channelId });
+  }
+
+  @Mutation(() => InboxChannelSharingDTO)
+  @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_SETTINGS_ACCESS_POLICY))
+  async setAgentChatChannelShare(
+    @Args('channelId', { type: () => UUIDScalarType }) channelId: string,
+    @Args('principal') principal: RecordSharePrincipalInput,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ): Promise<InboxChannelSharingDTO> {
+    return this.channelSharingService.setShare({
+      workspace,
+      channelId,
+      principal,
+    });
+  }
+
+  @Mutation(() => InboxChannelSharingDTO)
+  @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_SETTINGS_ACCESS_POLICY))
+  async removeAgentChatChannelShare(
+    @Args('channelId', { type: () => UUIDScalarType }) channelId: string,
+    @Args('principal') principal: RecordSharePrincipalInput,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ): Promise<InboxChannelSharingDTO> {
+    return this.channelSharingService.removeShare({
+      workspace,
+      channelId,
+      principal,
+    });
+  }
+
+  @Query(() => [InboxChannelRoleDTO], {
+    deprecationReason: 'Use agentChatChannelSharing instead',
+  })
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_SETTINGS_ACCESS_POLICY))
   async agentChatChannelRoles(
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,

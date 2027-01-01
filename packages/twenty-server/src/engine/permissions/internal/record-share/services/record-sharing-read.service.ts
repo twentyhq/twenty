@@ -29,7 +29,7 @@ import {
   type RecordSharingDTO,
   type RecordSharingGrantDTO,
   type RecordSharingRoleDTO,
-} from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
+} from 'src/engine/permissions/record-share/dtos/record-sharing.dto';
 import { isRecordSharingEnabled } from 'src/engine/permissions/record-share/utils/is-record-sharing-enabled.util';
 import { isPrivateRecordsEnabled } from 'src/engine/permissions/internal/private-record/utils/is-private-records-enabled.util';
 import { type RecordSharingArgs } from 'src/engine/permissions/internal/record-share/types/record-sharing-args.type';

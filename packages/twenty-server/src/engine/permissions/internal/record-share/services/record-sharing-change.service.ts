@@ -10,7 +10,7 @@ import { PrincipalPermissionsReadService } from 'src/engine/permissions/principa
 import { RecordAccessService } from 'src/engine/permissions/internal/record-access/services/record-access.service';
 import { RecordSharingReadService } from 'src/engine/permissions/internal/record-share/services/record-sharing-read.service';
 import { RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
-import { type RecordSharingDTO } from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
+import { type RecordSharingDTO } from 'src/engine/permissions/record-share/dtos/record-sharing.dto';
 import { type RecordSharingArgs } from 'src/engine/permissions/internal/record-share/types/record-sharing-args.type';
 import { findRecordSharingFlatObjectMetadataOrThrow } from 'src/engine/permissions/internal/record-share/utils/find-record-sharing-flat-object-metadata-or-throw.util';
 import { RecordPermissionQueryService } from 'src/engine/permissions/internal/record-permission-repository/services/record-permission-query.service';

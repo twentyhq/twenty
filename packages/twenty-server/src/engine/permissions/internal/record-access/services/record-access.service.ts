@@ -9,6 +9,7 @@ import {
 import {
   canAccessThroughAllRecordsOrRlsPermission,
   isDefined,
+  isNonEmptyArray,
 } from 'twenty-shared/utils';
 
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
@@ -331,7 +332,12 @@ export class RecordAccessService {
           objectAccessRequest,
           tableAlias,
           principalsAccessGroupCompactIds,
-          principalsRelatedRecordPathAccessGroupCompactIds,
+          // Callers negate this condition to hide a field, so no group has to give false rather than SQL that can be null
+          principalsRelatedRecordPathAccessGroupCompactIds: isNonEmptyArray(
+            principalsRelatedRecordPathAccessGroupCompactIds,
+          )
+            ? principalsRelatedRecordPathAccessGroupCompactIds
+            : undefined,
         }),
     );
   }

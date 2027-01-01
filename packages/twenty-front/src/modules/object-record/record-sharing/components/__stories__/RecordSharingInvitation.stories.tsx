@@ -21,6 +21,7 @@ const InvitationStory = ({
   selectedRecipients,
   hasInvalidAccessLevel,
   canInvite,
+  canInviteEveryone,
   isSubmitting,
   search: initialSearch,
   onSearchChange,
@@ -33,6 +34,7 @@ const InvitationStory = ({
       selectedRecipients={selectedRecipients}
       hasInvalidAccessLevel={hasInvalidAccessLevel}
       canInvite={canInvite}
+      canInviteEveryone={canInviteEveryone}
       isSubmitting={isSubmitting}
       search={search}
       onSearchChange={(nextSearch) => {
@@ -55,6 +57,7 @@ const meta = {
     selectedRecipients: [],
     hasInvalidAccessLevel: false,
     canInvite: true,
+    canInviteEveryone: true,
     onSearchChange: fn(),
     onInvite: fn(),
   },

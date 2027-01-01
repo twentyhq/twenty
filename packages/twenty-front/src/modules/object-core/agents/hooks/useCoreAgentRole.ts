@@ -69,6 +69,7 @@ export const useCoreAgentRole = (
     roleId,
     isNewRole,
     role: isDraftRoleReady ? coreAgentDraftRole : undefined,
+    savedRole: isDraftRoleReady ? coreAgentInitialDraftRole : undefined,
     updateRole,
     canEditRole,
     isRoleDirty:
