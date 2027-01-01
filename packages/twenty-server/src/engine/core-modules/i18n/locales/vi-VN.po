@@ -4887,7 +4887,7 @@ msgstr "Tạo lượt tải tệp lên"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create front components"
-msgstr ""
+msgstr "Tạo các thành phần giao diện"
 
 #. js-lingui-id: 9mkKqT
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -4899,7 +4899,7 @@ msgstr "Tạo hàm"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create pages"
-msgstr ""
+msgstr "Tạo các trang"
 
 #. js-lingui-id: XpC2Gp
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -4911,7 +4911,7 @@ msgstr "Tạo tác nhân riêng tư"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create private pages"
-msgstr ""
+msgstr "Tạo các trang riêng tư"
 
 #. js-lingui-id: b0Usph
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -5253,13 +5253,13 @@ msgstr "Tùy chỉnh bố cục trang và cấu trúc giao diện người dùng
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Customize record pages and forms"
-msgstr ""
+msgstr "Tùy chỉnh các trang và biểu mẫu bản ghi"
 
 #. js-lingui-id: Y2zSwp
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Customize the workspace navigation"
-msgstr ""
+msgstr "Tùy chỉnh điều hướng không gian làm việc"
 
 #. js-lingui-id: gmoxtb
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5715,7 +5715,7 @@ msgstr "Xóa tác nhân"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete front components"
-msgstr ""
+msgstr "Xóa các thành phần giao diện"
 
 #. js-lingui-id: GncdyH
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -5727,7 +5727,7 @@ msgstr "Xóa hàm"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete pages"
-msgstr ""
+msgstr "Xóa trang"
 
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
@@ -6152,7 +6152,7 @@ msgstr "Chỉnh sửa cấu trúc dữ liệu và các trường"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit front components"
-msgstr ""
+msgstr "Chỉnh sửa các thành phần giao diện"
 
 #. js-lingui-id: RiarkX
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -6182,7 +6182,7 @@ msgstr "Chỉnh sửa thông tin hồ sơ của mình"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit pages"
-msgstr ""
+msgstr "Chỉnh sửa trang"
 
 #. js-lingui-id: YIPW8n
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -10260,11 +10260,6 @@ msgstr "Quản lý các quy trình công việc"
 msgid "Manage your apps in settings."
 msgstr "Quản lý ứng dụng của bạn trong phần cài đặt."
 
-#. js-lingui-id: Ff72+G
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "Managing applications is required."
-msgstr "Cần có quyền quản lý ứng dụng."
-
 #. js-lingui-id: paJTob
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -11964,7 +11959,7 @@ msgstr "Chỉ quản trị viên máy chủ mới có thể quản lý mã khôi
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
 msgid "Only a standalone page can be private"
-msgstr ""
+msgstr "Chỉ một trang độc lập mới có thể ở chế độ riêng tư"
 
 #. js-lingui-id: /XTwTq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
@@ -14859,7 +14854,7 @@ msgstr "Xem hàm"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "See pages"
-msgstr ""
+msgstr "Xem trang"
 
 #. js-lingui-id: VGVS7x
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -21780,6 +21775,11 @@ msgstr "Không thể thêm tín dụng bạn đã mua. Vui lòng liên hệ bộ
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Your records are in, organized around how you work."
 msgstr "Các bản ghi của bạn đã được nhập và sắp xếp theo cách bạn làm việc."
+
+#. js-lingui-id: Ej8rkE
+#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+msgid "Your role cannot create components."
+msgstr "Vai trò của bạn không thể tạo thành phần."
 
 #. js-lingui-id: vAscP2
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts

@@ -4887,7 +4887,7 @@ msgstr "Bestandsupload maken"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create front components"
-msgstr ""
+msgstr "Frontendcomponenten maken"
 
 #. js-lingui-id: 9mkKqT
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -4899,7 +4899,7 @@ msgstr "Functies maken"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create pages"
-msgstr ""
+msgstr "Pagina's maken"
 
 #. js-lingui-id: XpC2Gp
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -4911,7 +4911,7 @@ msgstr "Privéagents maken"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create private pages"
-msgstr ""
+msgstr "Privépagina's maken"
 
 #. js-lingui-id: b0Usph
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -5253,13 +5253,13 @@ msgstr "Pas paginalay-outs en UI-structuur aan"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Customize record pages and forms"
-msgstr ""
+msgstr "Recordpagina's en formulieren aanpassen"
 
 #. js-lingui-id: Y2zSwp
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Customize the workspace navigation"
-msgstr ""
+msgstr "Werkruimtenavigatie aanpassen"
 
 #. js-lingui-id: gmoxtb
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5715,7 +5715,7 @@ msgstr "Agents verwijderen"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete front components"
-msgstr ""
+msgstr "Frontendcomponenten verwijderen"
 
 #. js-lingui-id: GncdyH
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -5727,7 +5727,7 @@ msgstr "Functies verwijderen"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete pages"
-msgstr ""
+msgstr "Pagina's verwijderen"
 
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
@@ -6152,7 +6152,7 @@ msgstr "Bewerk gegevensstructuur en velden"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit front components"
-msgstr ""
+msgstr "Frontendcomponenten bewerken"
 
 #. js-lingui-id: RiarkX
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -6182,7 +6182,7 @@ msgstr "Eigen profielinformatie bewerken"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit pages"
-msgstr ""
+msgstr "Pagina's bewerken"
 
 #. js-lingui-id: YIPW8n
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -10260,11 +10260,6 @@ msgstr "Workflows beheren"
 msgid "Manage your apps in settings."
 msgstr "Beheer je apps in de instellingen."
 
-#. js-lingui-id: Ff72+G
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "Managing applications is required."
-msgstr "Het beheren van applicaties is vereist."
-
 #. js-lingui-id: paJTob
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -11964,7 +11959,7 @@ msgstr "Alleen een serverbeheerder kan herstelcodes voor dit lid beheren."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
 msgid "Only a standalone page can be private"
-msgstr ""
+msgstr "Alleen een zelfstandige pagina kan privé zijn"
 
 #. js-lingui-id: /XTwTq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
@@ -14859,7 +14854,7 @@ msgstr "Functies bekijken"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "See pages"
-msgstr ""
+msgstr "Pagina's bekijken"
 
 #. js-lingui-id: VGVS7x
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -21780,6 +21775,11 @@ msgstr "Je aangeschafte credits konden niet worden toegevoegd. Neem contact op m
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Your records are in, organized around how you work."
 msgstr "Je records zijn ingevoerd en georganiseerd rond je werkwijze."
+
+#. js-lingui-id: Ej8rkE
+#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+msgid "Your role cannot create components."
+msgstr "Uw rol kan geen componenten maken."
 
 #. js-lingui-id: vAscP2
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts

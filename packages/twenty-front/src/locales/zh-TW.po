@@ -5281,7 +5281,7 @@ msgstr "要求人工輸入"
 #. js-lingui-id: J5BtaS
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Ask questions and update records from the tools you already use"
-msgstr ""
+msgstr "從您已使用的工具提問並更新記錄"
 
 #. js-lingui-id: mc9nK2
 #: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
@@ -5796,6 +5796,7 @@ msgstr "十億"
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathPicker.tsx
 #: src/modules/side-panel/components/SidePanelBackButton.tsx
 #: src/modules/spreadsheet-import/components/StepNavigationButton.tsx
+#: src/modules/workflow/workflow-diagram/components/WorkflowRunStepInPaneHeader.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowDropdownStepOutputItems.tsx
 #: src/modules/workflow/workflow-variables/components/WorkflowVariablesDropdownStepItems.tsx
 #: src/pages/onboarding/BookCall.tsx
@@ -6243,7 +6244,7 @@ msgstr "這個輸出欄位的簡要說明"
 #. js-lingui-id: qHt14A
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Bring your conversations with customers into Twenty"
-msgstr ""
+msgstr "將您與客戶的對話帶入 Twenty"
 
 #. js-lingui-id: IjfaX/
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterFieldSelect.tsx
@@ -6636,7 +6637,7 @@ msgstr "通話"
 #. js-lingui-id: x6cnfv
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Calls & meetings"
-msgstr ""
+msgstr "通話與會議"
 
 #. js-lingui-id: rT2cV+
 #: src/modules/media-access/components/MediaAccessSessionRow.tsx
@@ -8195,7 +8196,7 @@ msgstr "完成設定"
 #. js-lingui-id: ZpGs+q
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Complete your records and search the web"
-msgstr ""
+msgstr "完善您的記錄並搜尋網路"
 
 #. js-lingui-id: 2PsTzL
 #: src/modules/workflow/workflow-diagram/utils/generateNodesAndEdgesForIteratorNode.ts
@@ -8244,6 +8245,11 @@ msgstr "元件預覽"
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Component preview with sample data"
 msgstr "含範例資料的元件預覽"
+
+#. js-lingui-id: RRa/CR
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
+msgid "Components"
+msgstr "組件"
 
 #. js-lingui-id: rYRNgS
 #: src/modules/activities/emails/hooks/useComposeEmailRelatedRecordAction.ts
@@ -10350,7 +10356,7 @@ msgstr "客戶交易需要金額"
 #. js-lingui-id: VCW39P
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Customer insights"
-msgstr ""
+msgstr "客戶洞察"
 
 #. js-lingui-id: AdXh0n
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
@@ -10553,7 +10559,7 @@ msgstr "儀表板小工具 · 範例資料"
 #. js-lingui-id: Tqv050
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
 msgid "Dashboards and pages"
-msgstr ""
+msgstr "儀表板與頁面"
 
 #. js-lingui-id: HKH+W+
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
@@ -10567,7 +10573,7 @@ msgstr "數據"
 #. js-lingui-id: 9C9Cor
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Data & enrichment"
-msgstr ""
+msgstr "資料與充實"
 
 #. js-lingui-id: nxnCld
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
@@ -14133,7 +14139,7 @@ msgstr "所有內容"
 #. js-lingui-id: MYCnaz
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Everything else"
-msgstr ""
+msgstr "其他所有內容"
 
 #. js-lingui-id: BnV3Mw
 #: src/modules/applications/utils/getCustomApplicationReadme.ts
@@ -17284,7 +17290,7 @@ msgstr "圖標"
 #: src/modules/settings/data-model/constants/SettingsNonCompositeFieldTypeConfigs.ts
 msgctxt "Field type"
 msgid "Icon"
-msgstr ""
+msgstr "圖標"
 
 #. js-lingui-id: DMpF70
 #: src/modules/inbox/components/NavigationDrawerInboxChannelActionsDropdown.tsx
@@ -17878,7 +17884,7 @@ msgstr "初始值"
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
-#: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
+#: src/modules/workflow/workflow-steps/components/WorkflowRunStepView.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsAiAgentDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowEditActionLogicFunction.tsx
@@ -20147,7 +20153,7 @@ msgstr "登出"
 #. js-lingui-id: w/bY7R
 #: src/modules/logic-functions/components/LogicFunctionLogs.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobDetailsExpandable.tsx
-#: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
+#: src/modules/workflow/workflow-steps/components/WorkflowRunStepView.tsx
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 #: src/pages/settings/general/SettingsGeneral.tsx
 msgid "Logs"
@@ -20811,7 +20817,7 @@ msgstr "訊息"
 #. js-lingui-id: I9tZpz
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Messaging channels"
-msgstr ""
+msgstr "訊息通道"
 
 #. js-lingui-id: MlyoA4
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -23284,7 +23290,7 @@ msgid "No, read the guide"
 msgstr "否，閱讀指南"
 
 #. js-lingui-id: Ah7JCB
-#: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
+#: src/modules/workflow/workflow-steps/components/WorkflowRunStepView.tsx
 msgid "Node"
 msgstr "節點"
 
@@ -24325,12 +24331,6 @@ msgstr "打開Outlook"
 msgid "Open record"
 msgstr "開啟記錄"
 
-#. js-lingui-id: aL6QIz
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
-#: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
-msgid "Open records alongside the current page"
-msgstr "在目前頁面旁邊開啟記錄"
-
 #. js-lingui-id: EBIp8F
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
 #: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
@@ -24791,8 +24791,8 @@ msgstr "Outlook"
 #: src/modules/logic-functions/components/LogicFunctionExecutionResult.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
-#: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
 #: src/modules/workflow/components/WorkflowStepExecutionResult.tsx
+#: src/modules/workflow/workflow-steps/components/WorkflowRunStepView.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/AgentOutputSchemaBuilder.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsAiAgentDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
@@ -26109,7 +26109,7 @@ msgstr "產品新聞與提示，每月一次"
 #. js-lingui-id: N42ane
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Productivity"
-msgstr ""
+msgstr "生產力"
 
 #. js-lingui-id: N0/YTc
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
@@ -26135,7 +26135,7 @@ msgstr ""
 #. js-lingui-id: sxfzcw
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Projects, documents and everyday work"
-msgstr ""
+msgstr "專案、文件與日常工作"
 
 #. js-lingui-id: W9uQXX
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
@@ -26973,7 +26973,7 @@ msgstr "已排定錄音"
 #. js-lingui-id: eo6JZE
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Recordings, transcripts and summaries"
-msgstr ""
+msgstr "錄音、逐字稿與摘要"
 
 #. js-lingui-id: ECgtG5
 #: src/modules/object-record/record-filter/utils/computeRelationFilterDisplayValue.ts
@@ -30796,9 +30796,6 @@ msgid "Side by side"
 msgstr "並排"
 
 #. js-lingui-id: P7rcbf
-#: src/modules/navigation/constants/OpenRecordInOptions.ts
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
-#: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Side panel"
 msgstr "側邊面板"
@@ -31510,7 +31507,7 @@ msgstr "已自動啟動"
 #. js-lingui-id: vk/ABw
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
 msgid "Started by the {eventName} event"
-msgstr ""
+msgstr "由 {eventName} 事件啟動"
 
 #. js-lingui-id: BWWnfa
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
@@ -32288,12 +32285,12 @@ msgstr "系統 › 通知"
 #. js-lingui-id: EGUomm
 #: src/modules/triggers/components/TriggerAppEventFields.tsx
 msgid "System event"
-msgstr ""
+msgstr "系統事件"
 
 #. js-lingui-id: rbz1fF
 #: src/modules/triggers/components/TriggerTypePicker.tsx
 msgid "System events"
-msgstr ""
+msgstr "系統事件"
 
 #. js-lingui-id: bbR21S
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
@@ -32436,7 +32433,7 @@ msgstr "聯絡我們的團隊"
 #. js-lingui-id: 0ccGts
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "Talk to Twenty"
-msgstr ""
+msgstr "與 Twenty 對話"
 
 #. js-lingui-id: bcrHWv
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
@@ -37319,7 +37316,7 @@ msgstr "此欄位的名稱及其包含的內容"
 #. js-lingui-id: Jfly16
 #: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 msgid "What your customers pay, ask and do"
-msgstr ""
+msgstr "客戶的付款、詢問與行為"
 
 #. js-lingui-id: RlSr4h
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
@@ -37642,7 +37639,7 @@ msgid "Workflow settings"
 msgstr "工作流程設定"
 
 #. js-lingui-id: 1p/qH4
-#: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
+#: src/modules/workflow/workflow-steps/components/WorkflowRunStepView.tsx
 msgid "Workflow step results"
 msgstr "工作流程步驟結果"
 

@@ -17,12 +17,6 @@ const objectOpenRecordInOptions = [
     cardMedia: <OpenRecordInCardMedia type="member-preference" />,
   },
   {
-    value: ObjectOpenRecordIn.SIDE_PANEL,
-    title: msg`Side panel`,
-    description: msg`Open records alongside the current page`,
-    cardMedia: <OpenRecordInCardMedia type="side-panel" />,
-  },
-  {
     value: ObjectOpenRecordIn.RECORD_PAGE,
     title: msg`Full page`,
     description: msg`Open records on a dedicated page`,
@@ -48,12 +42,17 @@ export const ObjectOpenRecordInPicker = ({
     });
   };
 
+  const selectedOpenRecordIn =
+    objectMetadataItem.openRecordIn === ObjectOpenRecordIn.SIDE_PANEL
+      ? ObjectOpenRecordIn.SPLIT_VIEW
+      : objectMetadataItem.openRecordIn;
+
   return (
     <SettingsRadioSettingsCard
       name="object-open-record-in"
       onChange={handleChange}
       options={objectOpenRecordInOptions}
-      value={objectMetadataItem.openRecordIn}
+      value={selectedOpenRecordIn}
     />
   );
 };

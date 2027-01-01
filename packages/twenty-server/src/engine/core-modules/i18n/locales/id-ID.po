@@ -4887,7 +4887,7 @@ msgstr "Buat Pengunggahan File"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create front components"
-msgstr ""
+msgstr "Buat komponen depan"
 
 #. js-lingui-id: 9mkKqT
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -4899,7 +4899,7 @@ msgstr "Buat fungsi"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create pages"
-msgstr ""
+msgstr "Buat halaman"
 
 #. js-lingui-id: XpC2Gp
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -4911,7 +4911,7 @@ msgstr "Buat agen pribadi"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create private pages"
-msgstr ""
+msgstr "Buat halaman pribadi"
 
 #. js-lingui-id: b0Usph
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -5253,13 +5253,13 @@ msgstr "Menyesuaikan tata letak halaman dan struktur UI"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Customize record pages and forms"
-msgstr ""
+msgstr "Sesuaikan halaman rekaman dan formulir"
 
 #. js-lingui-id: Y2zSwp
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Customize the workspace navigation"
-msgstr ""
+msgstr "Sesuaikan navigasi ruang kerja"
 
 #. js-lingui-id: gmoxtb
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5715,7 +5715,7 @@ msgstr "Hapus agen"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete front components"
-msgstr ""
+msgstr "Hapus komponen depan"
 
 #. js-lingui-id: GncdyH
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -5727,7 +5727,7 @@ msgstr "Hapus fungsi"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete pages"
-msgstr ""
+msgstr "Hapus halaman"
 
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
@@ -6152,7 +6152,7 @@ msgstr "Sunting struktur data dan bidang"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit front components"
-msgstr ""
+msgstr "Edit komponen depan"
 
 #. js-lingui-id: RiarkX
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -6182,7 +6182,7 @@ msgstr "Sunting informasi profil Anda sendiri"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit pages"
-msgstr ""
+msgstr "Edit halaman"
 
 #. js-lingui-id: YIPW8n
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -10260,11 +10260,6 @@ msgstr "Kelola alur kerja"
 msgid "Manage your apps in settings."
 msgstr "Kelola aplikasi Anda di pengaturan."
 
-#. js-lingui-id: Ff72+G
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "Managing applications is required."
-msgstr "Mengelola aplikasi diperlukan."
-
 #. js-lingui-id: paJTob
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -11964,7 +11959,7 @@ msgstr "Hanya administrator server yang dapat mengelola kode pemulihan untuk ang
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
 msgid "Only a standalone page can be private"
-msgstr ""
+msgstr "Hanya halaman mandiri yang dapat bersifat privat"
 
 #. js-lingui-id: /XTwTq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
@@ -14859,7 +14854,7 @@ msgstr "Lihat fungsi"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "See pages"
-msgstr ""
+msgstr "Lihat halaman"
 
 #. js-lingui-id: VGVS7x
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -21780,6 +21775,11 @@ msgstr "Kredit yang Anda beli tidak dapat ditambahkan. Silakan hubungi dukungan.
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Your records are in, organized around how you work."
 msgstr "Rekaman Anda sudah masuk, terorganisasi sesuai cara Anda bekerja."
+
+#. js-lingui-id: Ej8rkE
+#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+msgid "Your role cannot create components."
+msgstr "Peran Anda tidak dapat membuat komponen."
 
 #. js-lingui-id: vAscP2
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts

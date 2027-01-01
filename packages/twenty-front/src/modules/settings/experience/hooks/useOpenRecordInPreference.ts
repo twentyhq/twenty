@@ -1,20 +1,18 @@
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
-import { DEFAULT_OPEN_RECORD_IN_PREFERENCE } from '@/object-record/record-index/constants/DefaultOpenRecordInPreference';
-import { useUpdateWorkspaceMemberSettings } from '@/workspace-member/hooks/useUpdateWorkspaceMemberSettings';
+import { type OpenRecordInWithoutSidePanel } from '@/object-record/record-index/types/OpenRecordInWithoutSidePanel';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useUpdateWorkspaceMemberSettings } from '@/workspace-member/hooks/useUpdateWorkspaceMemberSettings';
+import { openRecordInPreferenceState } from '@/workspace-member/states/openRecordInPreferenceState';
 import { useCallback } from 'react';
-import { type OpenRecordIn } from 'twenty-shared/types';
 
 export const useOpenRecordInPreference = () => {
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
+  const openRecordInPreference = useAtomStateValue(openRecordInPreferenceState);
 
   const { updateWorkspaceMemberSettings } = useUpdateWorkspaceMemberSettings();
 
-  const openRecordInPreference =
-    currentWorkspaceMember?.openRecordIn ?? DEFAULT_OPEN_RECORD_IN_PREFERENCE;
-
   const setOpenRecordInPreference = useCallback(
-    async (value: OpenRecordIn) => {
+    async (value: OpenRecordInWithoutSidePanel) => {
       if (!currentWorkspaceMember) {
         return;
       }
