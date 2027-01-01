@@ -80,7 +80,7 @@ export const SidePanelShareRecordContent = <TAccessLevel extends string>({
     loading,
     error,
     saving,
-    requiresUpgrade = false,
+    isUpgradeRequired = false,
     setPrivate,
     setShare,
     removeShare,
@@ -143,7 +143,7 @@ export const SidePanelShareRecordContent = <TAccessLevel extends string>({
 
   return (
     <StyledContainer>
-      {canManageSharing && !isDefined(error) && requiresUpgrade && (
+      {canManageSharing && !isDefined(error) && isUpgradeRequired && (
         <SidePanelShareRecordUpgradeCard />
       )}
       {canManageSharing && !isDefined(error) && isDefined(setShare) && (

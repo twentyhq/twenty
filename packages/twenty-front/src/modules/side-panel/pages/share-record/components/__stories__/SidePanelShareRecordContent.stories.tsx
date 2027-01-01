@@ -257,7 +257,7 @@ export const PlanWithoutSharing: Story = {
       loading: false,
       error: undefined,
       saving: false,
-      requiresUpgrade: true,
+      isUpgradeRequired: true,
       setPrivate,
       removeShare,
       refetch,

@@ -18,7 +18,8 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { FeatureFlagKey } from 'twenty-shared/types';
 
-import { type EnterprisePlanService } from 'src/engine/core-modules/enterprise/services/enterprise-plan.service';
+import { BillingEntitlementKey } from 'src/engine/core-modules/billing/enums/billing-entitlement-key.enum';
+import { type BillingSubscriptionService } from 'src/engine/core-modules/billing/services/billing-subscription.service';
 import { MetadataShareAccessLevel } from 'src/engine/permissions/metadata-share/enums/metadata-share-access-level.enum';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
@@ -79,12 +80,15 @@ describe('Metadata sharing without the sharing entitlement', () => {
 
     jest
       .spyOn(
-        getAppProviderByClassName<EnterprisePlanService>(
-          'EnterprisePlanService',
+        getAppProviderByClassName<BillingSubscriptionService>(
+          'BillingSubscriptionService',
         ),
-        'isValid',
+        'getWorkspaceEntitlementValue',
       )
-      .mockReturnValue(false);
+      .mockImplementation(
+        async (_workspaceId, key) =>
+          key !== BillingEntitlementKey.RECORD_SHARING,
+      );
   });
 
   afterAll(async () => {

@@ -82,14 +82,14 @@ const renderSharing = ({
   sharingOverrides = {},
   isLoading = false,
   canAddShares = true,
-  requiresUpgrade = false,
+  isUpgradeRequired = false,
   error,
   getShareNote,
 }: {
   sharingOverrides?: Partial<RecordSharingFieldsFragment>;
   isLoading?: boolean;
   canAddShares?: boolean;
-  requiresUpgrade?: boolean;
+  isUpgradeRequired?: boolean;
   error?: Error;
   getShareNote?: (share: { id: string }) => string | undefined;
 } = {}) =>
@@ -104,7 +104,7 @@ const renderSharing = ({
         sharing: { ...sharing, ...sharingOverrides },
         setPrivate,
         setShare: canAddShares ? setShare : undefined,
-        requiresUpgrade,
+        isUpgradeRequired,
         removeShare,
         refetch,
         loading: isLoading,
@@ -214,7 +214,7 @@ describe('Share record side panel', () => {
 
     renderSharing({
       canAddShares: false,
-      requiresUpgrade: true,
+      isUpgradeRequired: true,
       sharingOverrides: { shares: [buildShare({})] },
     });
 

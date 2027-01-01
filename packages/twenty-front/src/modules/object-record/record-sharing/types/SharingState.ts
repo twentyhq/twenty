@@ -6,7 +6,7 @@ export type SharingState<TAccessLevel extends string> = {
   loading: boolean;
   error: Error | undefined;
   saving: boolean;
-  requiresUpgrade?: boolean;
+  isUpgradeRequired?: boolean;
   // Each change resolves to undefined when it failed
   // Left out when access cannot be given to everyone
   setPrivate?: (isPrivate: boolean) => Promise<unknown>;
