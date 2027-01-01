@@ -168,6 +168,9 @@ export class BaseWorkspaceMigrationRunnerActionHandlerService<
   }: WorkspaceMigrationActionRunnerArgs<
     AllUniversalWorkspaceMigrationAction<'create'>
   >): Promise<MetadataFlatEntity<TMetadataName>[]> {
+    const preallocatedIdByUniversalIdentifier: Record<string, string> =
+      preallocatedIdByUniversalIdentifierByMetadataName?.[this.metadataName] ??
+      {};
     const idByUniversalIdentifier = Object.fromEntries(
       action.flatEntities.map(({ universalIdentifier }) => [
         universalIdentifier,
@@ -175,6 +178,21 @@ export class BaseWorkspaceMigrationRunnerActionHandlerService<
           v7(),
       ]),
     );
+    const isEveryIdPreallocated = Object.entries(idByUniversalIdentifier).every(
+      ([universalIdentifier, id]) =>
+        preallocatedIdByUniversalIdentifier[universalIdentifier] === id,
+    );
+    // Entities of one batch can reference each other before reaching the maps.
+    // Copying the ids of the whole migration for each action would be quadratic.
+    const knownIdByUniversalIdentifierByMetadataName = isEveryIdPreallocated
+      ? preallocatedIdByUniversalIdentifierByMetadataName
+      : {
+          ...preallocatedIdByUniversalIdentifierByMetadataName,
+          [this.metadataName]: {
+            ...preallocatedIdByUniversalIdentifier,
+            ...idByUniversalIdentifier,
+          },
+        };
     const flatEntities: MetadataFlatEntity<TMetadataName>[] = [];
 
     for (const universalFlatEntity of action.flatEntities) {
@@ -193,16 +211,8 @@ export class BaseWorkspaceMigrationRunnerActionHandlerService<
               string | null | undefined
             >,
             flatEntityMaps: allFlatEntityMaps,
-            // Entities of one batch can reference each other before reaching the maps
-            preallocatedIdByUniversalIdentifierByMetadataName: {
-              ...preallocatedIdByUniversalIdentifierByMetadataName,
-              [this.metadataName]: {
-                ...preallocatedIdByUniversalIdentifierByMetadataName?.[
-                  this.metadataName
-                ],
-                ...idByUniversalIdentifier,
-              },
-            },
+            preallocatedIdByUniversalIdentifierByMetadataName:
+              knownIdByUniversalIdentifierByMetadataName,
           }),
           ...(await this.resolveAdditionalProperties(
             universalFlatEntity as MetadataUniversalFlatEntity<TMetadataName>,
