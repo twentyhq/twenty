@@ -8,6 +8,8 @@ export const GET_AGENT_RUNS = gql`
       threadTitle
       canReadThread
       status
+      waitingForWorkspaceMemberId
+      waitingForInboxChannelId
       errorMessage
       createdAt
       startedAt

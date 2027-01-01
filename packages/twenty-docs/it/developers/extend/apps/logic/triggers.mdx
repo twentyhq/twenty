@@ -160,11 +160,11 @@ export default defineLogicFunction({
 });
 ```
 
-| Impostazione               | Descrizione                                                                                    |
-| -------------------------- | ---------------------------------------------------------------------------------------------- |
-| `on`                       | `'appEvent'`.                                                                                  |
-| `eventUniversalIdentifier` | Un evento la tua app dichiara. La sincronizzazione fallisce nell'evento di un'altra app.       |
-| `condizione`               | Espressione opzionale sull'occorrenza, letta come `event`, come `event.properties.text != ''`. |
+| Impostazione               | Descrizione                                                                                                                         |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `on`                       | `'appEvent'`.                                                                                                                       |
+| `eventUniversalIdentifier` | Un evento la tua app dichiara. La sincronizzazione non riesce in caso di un evento di un'altra app o di uno degli eventi di Twenty. |
+| `condizione`               | Espressione opzionale sull'occorrenza, letta come `event`, come `event.properties.text != ''`.                                      |
 
 ## Esegui su una richiesta HTTP {#run-on-an-http-request}
 

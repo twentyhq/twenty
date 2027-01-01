@@ -21,6 +21,7 @@ import { ConnectionProviderFlowRedirectService } from 'src/engine/core-modules/a
 import { ConnectionProviderOAuthFlowService } from 'src/engine/core-modules/application/connection-provider/connection-provider-oauth-flow.service';
 import { ConnectionProviderException } from 'src/engine/core-modules/application/connection-provider/connection-provider.exception';
 import { ConnectionProviderService } from 'src/engine/core-modules/application/connection-provider/connection-provider.service';
+import { ConnectionSignInHookService } from 'src/engine/core-modules/application/connection-provider/connection-sign-in-hook.service';
 import {
   AuthException,
   AuthExceptionCode,
@@ -44,6 +45,7 @@ export class ConnectionProviderOAuthController {
   constructor(
     private readonly oauthProviderService: ConnectionProviderService,
     private readonly oauthProviderFlowService: ConnectionProviderOAuthFlowService,
+    private readonly connectionSignInHookService: ConnectionSignInHookService,
     private readonly customFlowService: ConnectionProviderCustomFlowService,
     private readonly flowRedirectService: ConnectionProviderFlowRedirectService,
     private readonly flowCookieService: ConnectionProviderFlowCookieService,
@@ -67,7 +69,7 @@ export class ConnectionProviderOAuthController {
       client_id: buildOAuthDiscoveryClientMetadataUrl(serverUrl),
       ...buildOAuthDiscoveryClientMetadata({
         serverUrl,
-        frontendUrl: this.domainServerConfigService.getFrontUrl().toString(),
+        frontendUrl: this.domainServerConfigService.getBaseUrl().toString(),
       }),
     });
   }
@@ -232,12 +234,23 @@ export class ConnectionProviderOAuthController {
     }
 
     try {
-      const { workspaceId, applicationId, redirectLocation } =
-        await this.oauthProviderFlowService.completeAuthorizationFlow({
-          code,
-          state,
-          browserNonces,
-        });
+      const {
+        connectionProviderId,
+        workspaceId,
+        userWorkspaceId,
+        applicationId,
+        redirectLocation,
+      } = await this.oauthProviderFlowService.completeAuthorizationFlow({
+        code,
+        state,
+        browserNonces,
+      });
+
+      await this.connectionSignInHookService.runHooks({
+        connectionProviderId,
+        workspaceId,
+        userWorkspaceId,
+      });
 
       return await this.flowRedirectService.redirectToConnectedApplication({
         res,

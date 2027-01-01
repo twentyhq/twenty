@@ -532,25 +532,25 @@ msgstr "Peran aplikasi marketplace hanya dapat ditetapkan kepada agen."
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A member confirmed a new email address"
-msgstr ""
+msgstr "Seorang anggota mengonfirmasi alamat email baru"
 
 #. js-lingui-id: BE+k0u
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A member requested an export of the workspace data"
-msgstr ""
+msgstr "Seorang anggota meminta ekspor data ruang kerja"
 
 #. js-lingui-id: dePRtD
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A member signed in or out, or a session was revoked"
-msgstr ""
+msgstr "Seorang anggota masuk atau keluar, atau sebuah sesi dicabut"
 
 #. js-lingui-id: gUDzU1
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A member's access to server administration changed"
-msgstr ""
+msgstr "Akses seorang anggota ke administrasi server berubah"
 
 #. js-lingui-id: Ty4Tgr
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -685,7 +685,7 @@ msgstr "Segmen jalur melebihi panjang maksimum 255 karakter"
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A payment for the workspace succeeded"
-msgstr ""
+msgstr "Pembayaran untuk ruang kerja berhasil"
 
 #. js-lingui-id: W6LTzL
 #: src/engine/core-modules/billing/billing.exception.ts
@@ -736,37 +736,37 @@ msgstr "Rekaman yang ditautkan ke utas kotak masuk"
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A record was created on any object"
-msgstr ""
+msgstr "Sebuah rekaman dibuat pada objek apa pun"
 
 #. js-lingui-id: /018U9
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A record was created, or updated when it already existed, on any object"
-msgstr ""
+msgstr "Sebuah rekaman dibuat, atau diperbarui ketika sudah ada, pada objek apa pun"
 
 #. js-lingui-id: WE4mCW
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A record was moved to trash on any object"
-msgstr ""
+msgstr "Sebuah rekaman dipindahkan ke tempat sampah pada objek apa pun"
 
 #. js-lingui-id: gEfyQy
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A record was permanently deleted on any object"
-msgstr ""
+msgstr "Sebuah rekaman dihapus permanen pada objek apa pun"
 
 #. js-lingui-id: D2Zg2n
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A record was restored from trash on any object"
-msgstr ""
+msgstr "Sebuah rekaman dipulihkan dari tempat sampah pada objek apa pun"
 
 #. js-lingui-id: f1KDOH
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A record was updated on any object"
-msgstr ""
+msgstr "Sebuah rekaman diperbarui pada objek apa pun"
 
 #. js-lingui-id: sieBE7
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
@@ -888,7 +888,7 @@ msgstr "Bidang sumber filter pilihan harus berupa bidang pilihan atau pilihan ga
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A server variable of an app changed. Its value is never included"
-msgstr ""
+msgstr "Variabel server sebuah aplikasi berubah. Nilainya tidak pernah disertakan"
 
 #. js-lingui-id: 0o9ZVT
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -1228,7 +1228,7 @@ msgstr "Bidang yang dipantau tidak terdapat pada objek pemicunya"
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A webhook was called, whether or not the endpoint accepted it"
-msgstr ""
+msgstr "Sebuah webhook dipanggil, terlepas dari apakah endpoint menerimanya atau tidak"
 
 #. js-lingui-id: SMhyGZ
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
@@ -2047,7 +2047,7 @@ msgstr "connectedAccountId pemicu peristiwa aplikasi harus berupa UUID"
 #. js-lingui-id: 1lYnF6
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "App event trigger references event \"{eventUniversalIdentifier}\", which cannot start a trigger"
-msgstr ""
+msgstr "Pemicu peristiwa aplikasi merujuk pada peristiwa \"{eventUniversalIdentifier}\", yang tidak dapat memulai pemicu"
 
 #. js-lingui-id: m47YpU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
@@ -2068,7 +2068,7 @@ msgstr "Aplikasi diinstal"
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "App server variable updated"
-msgstr ""
+msgstr "Variabel server aplikasi diperbarui"
 
 #. js-lingui-id: 5nw74G
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -3713,6 +3713,12 @@ msgctxt "fieldMetadata.label"
 msgid "Cc"
 msgstr "Tembusan"
 
+#. js-lingui-id: t+u9vD
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Change avatar"
+msgstr "Ubah avatar"
+
 #. js-lingui-id: abq5Mk
 #: src/engine/core-modules/workspace/workspace.exception.ts
 msgid "Changing log retention requires an Organization subscription."
@@ -4877,17 +4883,35 @@ msgstr "Buat Kampanye"
 msgid "Create File Upload"
 msgstr "Buat Pengunggahan File"
 
+#. js-lingui-id: Al0FB2
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create front components"
+msgstr "Buat komponen depan"
+
 #. js-lingui-id: 9mkKqT
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create functions"
 msgstr "Buat fungsi"
 
+#. js-lingui-id: H5C2R6
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create pages"
+msgstr "Buat halaman"
+
 #. js-lingui-id: XpC2Gp
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create private agents"
 msgstr "Buat agen pribadi"
+
+#. js-lingui-id: TUyCsy
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create private pages"
+msgstr "Buat halaman pribadi"
 
 #. js-lingui-id: b0Usph
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -5175,13 +5199,13 @@ msgstr "Penyedia koneksi kustom tidak memiliki fungsi logika authorize atau call
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Custom domain activated"
-msgstr ""
+msgstr "Domain kustom diaktifkan"
 
 #. js-lingui-id: uEsb3u
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Custom domain deactivated"
-msgstr ""
+msgstr "Domain kustom dinonaktifkan"
 
 #. js-lingui-id: 8vxOU0
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -5224,6 +5248,18 @@ msgstr "Pelanggan"
 msgctxt "permissionFlag.description"
 msgid "Customize page layouts and UI structure"
 msgstr "Menyesuaikan tata letak halaman dan struktur UI"
+
+#. js-lingui-id: HBkbxM
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Customize record pages and forms"
+msgstr "Sesuaikan halaman rekaman dan formulir"
+
+#. js-lingui-id: Y2zSwp
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Customize the workspace navigation"
+msgstr "Sesuaikan navigasi ruang kerja"
 
 #. js-lingui-id: gmoxtb
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5281,7 +5317,7 @@ msgstr "Dasbor"
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Data export requested"
-msgstr ""
+msgstr "Ekspor data diminta"
 
 #. js-lingui-id: lJDD6I
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -5675,11 +5711,23 @@ msgctxt "permissionFlag.label"
 msgid "Delete agents"
 msgstr "Hapus agen"
 
+#. js-lingui-id: cciNOB
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete front components"
+msgstr "Hapus komponen depan"
+
 #. js-lingui-id: GncdyH
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete functions"
 msgstr "Hapus fungsi"
+
+#. js-lingui-id: 8r1vR4
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete pages"
+msgstr "Hapus halaman"
 
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
@@ -6100,6 +6148,12 @@ msgctxt "permissionFlag.description"
 msgid "Edit data structure and fields"
 msgstr "Sunting struktur data dan bidang"
 
+#. js-lingui-id: 9T6C5F
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit front components"
+msgstr "Edit komponen depan"
+
 #. js-lingui-id: RiarkX
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
@@ -6123,6 +6177,12 @@ msgstr "Sunting Tata Letak"
 msgctxt "permissionFlag.description"
 msgid "Edit own profile information"
 msgstr "Sunting informasi profil Anda sendiri"
+
+#. js-lingui-id: DhGezF
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit pages"
+msgstr "Edit halaman"
 
 #. js-lingui-id: YIPW8n
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -6215,7 +6275,7 @@ msgstr "Email hanya dapat diperbarui jika Anda tergabung dalam satu ruang kerja.
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Email changed"
-msgstr ""
+msgstr "Email diubah"
 
 #. js-lingui-id: MYgdAv
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
@@ -8015,6 +8075,11 @@ msgctxt "permissionFlag.label"
 msgid "HTTP Request"
 msgstr "Permintaan HTTP"
 
+#. js-lingui-id: 9YSfmO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
+msgid "Human review must name a workspace member or an inbox channel as reviewer"
+msgstr "Tinjauan manusia harus menyebutkan anggota ruang kerja atau saluran kotak masuk sebagai peninjau"
+
 #. js-lingui-id: 9fdUrJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -8171,7 +8236,7 @@ msgstr "Menyamar sebagai pengguna ruang kerja"
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Impersonation"
-msgstr ""
+msgstr "Impersonasi"
 
 #. js-lingui-id: jTDnNG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -9129,6 +9194,11 @@ msgstr "Permintaan tidak valid."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-response-format.util.ts
 msgid "Invalid response format type"
 msgstr "Jenis format respons tidak valid"
+
+#. js-lingui-id: mOEpAE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
+msgid "Invalid reviewer"
+msgstr "Peninjau tidak valid"
 
 #. js-lingui-id: ppA1Aq
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
@@ -10190,11 +10260,6 @@ msgstr "Kelola alur kerja"
 msgid "Manage your apps in settings."
 msgstr "Kelola aplikasi Anda di pengaturan."
 
-#. js-lingui-id: Ff72+G
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "Managing applications is required."
-msgstr "Mengelola aplikasi diperlukan."
-
 #. js-lingui-id: paJTob
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -10367,7 +10432,7 @@ msgstr "Nilai bidang anggota"
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Member signed up"
-msgstr ""
+msgstr "Anggota mendaftar"
 
 #. js-lingui-id: ShvN1D
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -11890,6 +11955,12 @@ msgstr "Hanya filter pilihan yang dapat memiliki bidang sumber"
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "Hanya administrator server yang dapat mengelola kode pemulihan untuk anggota ini."
 
+#. js-lingui-id: CnI/Y8
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
+msgid "Only a standalone page can be private"
+msgstr "Hanya halaman mandiri yang dapat bersifat privat"
+
 #. js-lingui-id: /XTwTq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Only a trigger that posts into a conversation can fire once, expire or be private"
@@ -12654,7 +12725,7 @@ msgstr "Payload harus berisi jalur"
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Payment received"
-msgstr ""
+msgstr "Pembayaran diterima"
 
 #. js-lingui-id: cY5kNG
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -13415,25 +13486,25 @@ msgstr "Hubungkan kembali {handle} di Pengaturan untuk mengirim melaluinya."
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Record created"
-msgstr ""
+msgstr "Rekaman dibuat"
 
 #. js-lingui-id: dt1+tA
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Record created or updated"
-msgstr ""
+msgstr "Rekaman dibuat atau diperbarui"
 
 #. js-lingui-id: nslbXn
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Record deleted"
-msgstr ""
+msgstr "Rekaman dihapus"
 
 #. js-lingui-id: dOzRAj
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Record destroyed"
-msgstr ""
+msgstr "Rekaman dimusnahkan"
 
 #. js-lingui-id: EESfI5
 #: src/engine/permissions/permissions.exception.ts
@@ -13461,7 +13532,7 @@ msgstr "Rekaman tidak ditemukan."
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Record restored"
-msgstr ""
+msgstr "Rekaman dipulihkan"
 
 #. js-lingui-id: 9ZMtCZ
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -13510,7 +13581,7 @@ msgstr "Rekaman tempat obrolan dilampirkan"
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Record updated"
-msgstr ""
+msgstr "Rekaman diperbarui"
 
 #. js-lingui-id: tsYhp1
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -14779,6 +14850,12 @@ msgctxt "permissionFlag.label"
 msgid "See functions"
 msgstr "Lihat fungsi"
 
+#. js-lingui-id: J9U03L
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See pages"
+msgstr "Lihat halaman"
+
 #. js-lingui-id: VGVS7x
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -14992,7 +15069,7 @@ msgstr "Akses administrator server berubah"
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Server administrator access updated"
-msgstr ""
+msgstr "Akses administrator server diperbarui"
 
 #. js-lingui-id: uK5uBy
 #: src/engine/core-modules/application/application-key-value/services/application-key-value.service.ts
@@ -15130,6 +15207,7 @@ msgstr "Beberapa aplikasi mendeklarasikan rute server ini. Gunakan URL pendaftar
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "Bagikan"
@@ -15158,6 +15236,12 @@ msgstr "Persentase penerima terkirim yang membuka email, tidak termasuk pembukaa
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "Bagikan dengan Ruang Kerja"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr "Bagikan Alur Kerja"
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -15218,7 +15302,7 @@ msgstr "Pendaftaran dinonaktifkan."
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Sign-in and sessions"
-msgstr ""
+msgstr "Masuk dan sesi"
 
 #. js-lingui-id: 4AomZC
 #: src/engine/core-modules/auth/auth.exception.ts
@@ -15336,13 +15420,13 @@ msgstr "Beberapa keanggotaan ruang kerja tidak ditemukan. Mereka mungkin tidak l
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "Someone created their account"
-msgstr ""
+msgstr "Seseorang membuat akunnya"
 
 #. js-lingui-id: SV3mMe
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "Someone requested, started or ended the impersonation of a member"
-msgstr ""
+msgstr "Seseorang meminta, memulai, atau mengakhiri impersonasi seorang anggota"
 
 #. js-lingui-id: eAMUPx
 #: src/engine/core-modules/onboarding/onboarding.exception.ts
@@ -16271,11 +16355,6 @@ msgstr "Dependensi produksi aplikasi terlalu besar untuk diinstal. Pindahkan pak
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "Izin yang diminta aplikasi telah berubah. Tinjau kembali sebelum menyetujui."
 
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "Aplikasi yang diinstal di ruang kerja ini tidak sesuai dengan aplikasi yang dideklarasikan dalam kode. Tarik versi terbaru, instal aplikasi yang hilang, atau hapus file aplikasi yang tidak lagi Anda gunakan."
-
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."
@@ -16433,13 +16512,13 @@ msgstr "Rekaman saat ini tidak dapat dipilih pada filter tata letak halaman."
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "The custom domain of the workspace became active"
-msgstr ""
+msgstr "Domain kustom ruang kerja menjadi aktif"
 
 #. js-lingui-id: v4rA+q
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "The custom domain of the workspace stopped being active"
-msgstr ""
+msgstr "Domain kustom ruang kerja berhenti menjadi aktif"
 
 #. js-lingui-id: Jx3FUl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
@@ -17313,6 +17392,11 @@ msgstr "Rekaman ini menyimpan data dalam bidang yang tidak dapat dilihat oleh pe
 msgid "These two relation fields do not point to the same object"
 msgstr "Kedua bidang relasi ini tidak mengarah ke objek yang sama"
 
+#. js-lingui-id: Qy7+Ia
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
+msgid "This access level is not available."
+msgstr "Tingkat akses ini tidak tersedia."
+
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "This account is already connected by another member of this workspace."
@@ -17680,7 +17764,7 @@ msgstr "Endpoint ini tidak lagi tersedia di /s/. Gunakan URL domain publik khusu
 #. js-lingui-id: taSO4k
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "This event cannot start a trigger"
-msgstr ""
+msgstr "Peristiwa ini tidak dapat memulai pemicu"
 
 #. js-lingui-id: jBNDRQ
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -20248,6 +20332,21 @@ msgstr "Kami mengalami masalah sementara dengan basis data kami. Silakan coba la
 msgid "We could not complete the connection. Please try again."
 msgstr "Kami tidak dapat menyelesaikan koneksi. Silakan coba lagi."
 
+#. js-lingui-id: wE7fAf
+#: src/engine/core-modules/application/connection-provider/__tests__/connection-provider-flow-redirect.service.spec.ts
+msgid "We could not connect to {providerName}."
+msgstr "Kami tidak dapat terhubung ke {providerName}."
+
+#. js-lingui-id: k0fj6s
+#: src/engine/core-modules/application/connection-provider/oauth-client/drivers/discovered-oauth-client.driver.ts
+msgid "We could not connect to {providerName}. Try again, or contact support if it keeps failing."
+msgstr "Kami tidak dapat terhubung ke {providerName}. Coba lagi, atau hubungi dukungan jika tetap gagal."
+
+#. js-lingui-id: 1Xa8hF
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "We could not connect to this provider. Try again, or contact support if it keeps failing."
+msgstr "Kami tidak dapat terhubung ke penyedia ini. Coba lagi, atau hubungi dukungan jika tetap gagal."
+
 #. js-lingui-id: SO+/3j
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not identify the account you authorized. Please try again."
@@ -20352,7 +20451,7 @@ msgstr "Kami adalah {companyName}, sebuah perusahaan di industri {industry}. Lih
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Webhook delivered"
-msgstr ""
+msgstr "Webhook terkirim"
 
 #. js-lingui-id: mnANRQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-webhook-validator.service.ts
@@ -20550,6 +20649,11 @@ msgstr "Siapa yang dapat membaca rekaman dari objek privat"
 msgctxt "fieldMetadata.description"
 msgid "Who receives the access"
 msgstr "Siapa yang menerima akses"
+
+#. js-lingui-id: R/Az/P
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+msgid "Who this workflow runs as changed, please reload and retry"
+msgstr "Akun yang menjalankan alur kerja ini berubah, silakan muat ulang dan coba lagi"
 
 #. js-lingui-id: /paixI
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -21333,6 +21437,11 @@ msgstr "Anda hanya dapat menetapkan hingga {QUERY_MAX_RECORDS} chat sekaligus."
 msgid "You can only update one record with files field at once."
 msgstr "Anda hanya dapat memperbarui satu rekaman dengan bidang file sekaligus."
 
+#. js-lingui-id: Emstmp
+#: src/engine/twenty-orm/repository/workspace-repository.ts
+msgid "You can only update one record with icon field at once."
+msgstr "Anda hanya dapat memperbarui satu rekaman dengan bidang ikon sekaligus."
+
 #. js-lingui-id: 4ysDL0
 #: src/engine/twenty-orm/repository/workspace-repository.ts
 #: src/engine/twenty-orm/repository/workspace-repository.ts
@@ -21666,6 +21775,11 @@ msgstr "Kredit yang Anda beli tidak dapat ditambahkan. Silakan hubungi dukungan.
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Your records are in, organized around how you work."
 msgstr "Rekaman Anda sudah masuk, terorganisasi sesuai cara Anda bekerja."
+
+#. js-lingui-id: Ej8rkE
+#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+msgid "Your role cannot create components."
+msgstr "Peran Anda tidak dapat membuat komponen."
 
 #. js-lingui-id: vAscP2
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts

@@ -8,7 +8,7 @@ import {
 } from 'react';
 import { Dropdown } from 'twenty-ui/components/navigation';
 
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
 import { NavigationMenuItemDropdownOpenEffect } from '@/navigation-menu-item/edit/effect-components/NavigationMenuItemDropdownOpenEffect';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
@@ -45,8 +45,8 @@ export const MainNavigationDrawerTabMenu = ({
   children,
 }: MainNavigationDrawerTabMenuProps) => {
   const { t } = useLingui();
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
   const [navigationMenuItemIdToRename, setNavigationMenuItemIdToRename] =
     useAtomState(navigationMenuItemIdToRenameState);
@@ -56,7 +56,7 @@ export const MainNavigationDrawerTabMenu = ({
   const handleContextMenu = (event: MouseEvent<HTMLSpanElement>) => {
     event.preventDefault();
 
-    if (isLayoutCustomizationModeEnabled && !isActive) {
+    if (isNavigationCustomizationEnabled && !isActive) {
       onSelect();
     }
 

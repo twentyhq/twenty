@@ -12,12 +12,12 @@ import axios, {
 import { isNonEmptyString, isNumber } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
-import { buildAxiosFetch } from '@lifeomic/axios-fetch';
 import { type FetchLike } from '@modelcontextprotocol/client';
 
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { type OutboundRequestOutcomeDetails } from 'src/engine/core-modules/secure-http-client/outbound-request-outcome-details.type';
 import { type SecureHttpClientConfig } from 'src/engine/core-modules/secure-http-client/secure-http-client-config.type';
+import { buildFetchFromAxiosClient } from 'src/engine/core-modules/secure-http-client/utils/build-fetch-from-axios-client.util';
 import { createSsrfSafeAgent } from 'src/engine/core-modules/secure-http-client/utils/create-ssrf-safe-agent.util';
 import { createSsrfSafeAxiosClient } from 'src/engine/core-modules/secure-http-client/utils/create-ssrf-safe-axios-client.util';
 import { describeOutboundRequestError } from 'src/engine/core-modules/secure-http-client/utils/describe-outbound-request-error.util';
@@ -253,7 +253,7 @@ export class SecureHttpClientService {
       return globalThis.fetch;
     }
 
-    return buildAxiosFetch(this.getHttpClient()) as typeof globalThis.fetch;
+    return buildFetchFromAxiosClient(this.getHttpClient());
   }
 
   createFetchLike({
@@ -263,13 +263,9 @@ export class SecureHttpClientService {
     context: OutboundRequestContext;
     timeoutMs: number;
   }): FetchLike {
-    const axiosFetch = buildAxiosFetch(
+    return buildFetchFromAxiosClient(
       this.getHttpClient({ timeout: timeoutMs }, context),
-      (config, _input, init) =>
-        init?.redirect === 'manual' ? { ...config, maxRedirects: 0 } : config,
     );
-
-    return (url, init) => axiosFetch(url.toString(), init);
   }
 
   // For libraries that only accept an agent (openid-client); undefined means no restriction.

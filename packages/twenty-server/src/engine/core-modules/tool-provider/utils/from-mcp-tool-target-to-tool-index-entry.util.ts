@@ -12,7 +12,8 @@ export const fromMcpToolTargetToToolIndexEntry = ({
   name,
   mcpServer,
   tool,
-}: McpToolTarget): ToolIndexEntry => ({
+  isApprovalUnavailable = false,
+}: McpToolTarget & { isApprovalUnavailable?: boolean }): ToolIndexEntry => ({
   name,
   label: tool.annotations?.title ?? tool.name,
   description: [
@@ -20,7 +21,9 @@ export const fromMcpToolTargetToToolIndexEntry = ({
     `(MCP server: ${mcpServer.label})`,
     ...(isDestructiveMcpServerTool(tool)
       ? [
-          `It may change data: it only runs once approved through ${PROPOSE_TOOL_CALL_TOOL_NAME}.`,
+          isApprovalUnavailable
+            ? 'It may change data and nobody can approve it in this run: calling it is refused.'
+            : `It may change data: it only runs once approved through ${PROPOSE_TOOL_CALL_TOOL_NAME}.`,
         ]
       : []),
   ].join(' '),

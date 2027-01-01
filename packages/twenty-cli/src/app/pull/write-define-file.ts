@@ -1,6 +1,15 @@
 import {
+  APPLICATION_UNIVERSAL_IDENTIFIER_CONSTANT_NAME,
+  type ApplicationIdentifierSource,
+} from '@/app/pull/resolve-application-identifier-source';
+import { type DerivedUniversalIdentifierCall } from '@/app/pull/build-derived-universal-identifier-calls';
+import {
   type EnumSymbolResolver,
+  printString,
   printTypescriptValue,
+  type StringValueResolver,
+  typescriptCall,
+  typescriptExpression,
 } from '@/app/pull/print-typescript-value';
 import {
   AggregateOperations,
@@ -29,6 +38,20 @@ import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 const MAX_IMPORT_LINE_LENGTH = 80;
+
+const APPLICATION_IMPORT_NAME = 'application';
+
+export type DerivedUniversalIdentifierResolution = {
+  applicationUniversalIdentifier: string;
+  callByUniversalIdentifier: ReadonlyMap<
+    string,
+    DerivedUniversalIdentifierCall
+  >;
+  applicationIdentifierImport: {
+    kind: ApplicationIdentifierSource['kind'];
+    path: string;
+  };
+};
 
 export type EnumBinding = {
   path: string[];
@@ -308,13 +331,16 @@ export const writeDefineFile = ({
   config,
   enumBindings = [],
   importStatements = [],
+  derivedUniversalIdentifiers,
 }: {
   definer: string;
   config: unknown;
   enumBindings?: EnumBinding[];
   importStatements?: string[];
+  derivedUniversalIdentifiers?: DerivedUniversalIdentifierResolution;
 }): { content: string; requiredSdkExports: string[] } => {
   const usedSymbols = new Set<string>();
+  const localImportStatements = new Set<string>();
 
   const resolveEnumSymbol: EnumSymbolResolver = ({ path, value }) => {
     const binding = enumBindings.find((candidate) =>
@@ -338,7 +364,51 @@ export const writeDefineFile = ({
     return `${binding.symbol}.${memberName}`;
   };
 
-  const body = printTypescriptValue({ value: config, resolveEnumSymbol });
+  const resolveStringValue: StringValueResolver = (value) => {
+    if (!isDefined(derivedUniversalIdentifiers)) {
+      return undefined;
+    }
+
+    if (value === derivedUniversalIdentifiers.applicationUniversalIdentifier) {
+      const { kind, path } =
+        derivedUniversalIdentifiers.applicationIdentifierImport;
+
+      if (kind === 'constant') {
+        localImportStatements.add(
+          `import { ${APPLICATION_UNIVERSAL_IDENTIFIER_CONSTANT_NAME} } from ${printString(path)};`,
+        );
+
+        return typescriptExpression(
+          APPLICATION_UNIVERSAL_IDENTIFIER_CONSTANT_NAME,
+        );
+      }
+
+      localImportStatements.add(
+        `import ${APPLICATION_IMPORT_NAME} from ${printString(path)};`,
+      );
+
+      return typescriptExpression(
+        `${APPLICATION_IMPORT_NAME}.config.universalIdentifier`,
+      );
+    }
+
+    const call =
+      derivedUniversalIdentifiers.callByUniversalIdentifier.get(value);
+
+    if (!isDefined(call)) {
+      return undefined;
+    }
+
+    usedSymbols.add(call.helperName);
+
+    return typescriptCall({ callee: call.helperName, argument: call.argument });
+  };
+
+  const body = printTypescriptValue({
+    value: config,
+    resolveEnumSymbol,
+    resolveStringValue,
+  });
   const imported = [definer, ...[...usedSymbols].sort()];
   const singleLineImport = `import { ${imported.join(', ')} } from 'twenty-sdk/define';`;
   const importStatement =
@@ -347,7 +417,12 @@ export const writeDefineFile = ({
       : `import {\n${imported.map((name) => `  ${name},`).join('\n')}\n} from 'twenty-sdk/define';`;
 
   return {
-    content: `${[...importStatements, importStatement].join('\n')}
+    content: `${[
+      [...importStatements, importStatement].join('\n'),
+      ...(localImportStatements.size > 0
+        ? [[...localImportStatements].join('\n')]
+        : []),
+    ].join('\n\n')}
 
 export default ${definer}(${body});
 `,

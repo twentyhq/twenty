@@ -26,7 +26,6 @@ import { settings } from 'src/engine/constants/settings';
 import { ApiKeyService } from 'src/engine/core-modules/api-key/services/api-key.service';
 import { AppTokenEntity } from 'src/engine/core-modules/app-token/app-token.entity';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
-import { IMPERSONATION_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/impersonation/impersonation';
 import {
   AuthException,
   AuthExceptionCode,
@@ -1164,7 +1163,7 @@ export class AuthResolver {
         toImpersonateUserWorkspace,
       );
 
-    void eventLogContext.insertWorkspaceEvent(IMPERSONATION_EVENT, {
+    void eventLogContext.emitWorkspaceEvent('impersonation', {
       level: impersonationLevel,
       action: 'token_exchange_attempt',
       message: `Impersonation token exchange attempt for ${targetUserEmail} by ${impersonatorUserWorkspace.user.id}`,
@@ -1177,7 +1176,7 @@ export class AuthResolver {
       );
 
     if (!authorizationResult.allowed) {
-      void eventLogContext.insertWorkspaceEvent(IMPERSONATION_EVENT, {
+      void eventLogContext.emitWorkspaceEvent('impersonation', {
         level: authorizationResult.level,
         action: 'token_exchange_failed',
         message: IMPERSONATION_DENIAL_LOG_MESSAGE_BY_REASON[
@@ -1194,7 +1193,7 @@ export class AuthResolver {
       throw new AuthException(message, exceptionCode, { userFriendlyMessage });
     }
 
-    void eventLogContext.insertWorkspaceEvent(IMPERSONATION_EVENT, {
+    void eventLogContext.emitWorkspaceEvent('impersonation', {
       level: authorizationResult.level,
       action: 'token_exchange_success',
       message: `Impersonation token exchanged for ${targetUserEmail} by userId ${impersonatorUserWorkspace.user.id}`,

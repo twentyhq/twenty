@@ -1,5 +1,5 @@
 import { ToolCategory } from 'twenty-shared/ai';
-import { PermissionFlagType } from 'twenty-shared/constants';
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
@@ -355,7 +355,7 @@ describe('Manifest sync - front component widgetAvailability', () => {
       ]);
     });
 
-    it('allows reading layouts but denies placement without layout permission', async () => {
+    it('allows reading layouts but denies placement without the record page permission', async () => {
       const permissions = getAppProviderByClassName<SettingPermissionsService>(
         'SettingPermissionsService',
       );
@@ -363,7 +363,7 @@ describe('Manifest sync - front component widgetAvailability', () => {
       const permissionCheck = jest
         .spyOn(permissions, 'hasPermissionFlag')
         .mockImplementation((input) =>
-          input.permissionFlag === PermissionFlagType.LAYOUTS
+          input.permissionFlag === ItemPermissionFlag.RECORD_LAYOUT_UPDATE
             ? Promise.resolve(false)
             : hasPermissionFlag(input),
         );
@@ -396,8 +396,7 @@ describe('Manifest sync - front component widgetAvailability', () => {
           }),
         ).toMatchObject({
           success: false,
-          message:
-            'Tool "place_front_component" needs the "Layouts" permission',
+          message: expect.stringContaining('Failed to add widget'),
         });
         const { data } = await findPageLayoutWidgets({
           input: { pageLayoutTabId },

@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Server-level impersonation session outside the server admin workspace should refuse a running session once its impersonator workspace is no longer the server admin workspace 1`] = `
 {

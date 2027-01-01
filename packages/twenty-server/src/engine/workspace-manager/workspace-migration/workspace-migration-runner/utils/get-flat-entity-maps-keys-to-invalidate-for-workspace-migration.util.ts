@@ -38,7 +38,7 @@ const EXTRA_DELETE_AFFECTED_METADATA_NAMES: Partial<
     'rolePermissionFlag',
   ],
   view: ['rolePermissionFlag'],
-  pageLayout: ['pageLayoutFilterBinding'],
+  pageLayout: ['pageLayoutFilterBinding', 'rolePermissionFlag'],
   pageLayoutFilter: ['pageLayoutFilterBinding'],
   pageLayoutTab: ['pageLayoutFilterBinding'],
   pageLayoutWidget: ['pageLayoutFilterBinding'],

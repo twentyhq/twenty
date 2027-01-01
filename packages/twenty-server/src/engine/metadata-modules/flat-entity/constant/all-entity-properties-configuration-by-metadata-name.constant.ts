@@ -1131,6 +1131,12 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       universalProperty: undefined,
       isOverridable: true,
     },
+    humanReview: {
+      toCompare: true,
+      toStringify: true,
+      universalProperty: undefined,
+      isOverridable: true,
+    },
     isActive: {
       isOverridable: true,
       toCompare: true,
@@ -1199,6 +1205,16 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
     },
     width: {
       toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    isPrivate: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    createdByUserWorkspaceId: {
+      toCompare: false,
       toStringify: false,
       universalProperty: undefined,
     },
@@ -1837,6 +1853,11 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       toCompare: true,
       toStringify: false,
       universalProperty: 'viewUniversalIdentifier',
+    },
+    pageLayoutId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'pageLayoutUniversalIdentifier',
     },
     flag: {
       toCompare: false,

@@ -124,9 +124,6 @@ describe('An application acting for a user is bound by both roles', () => {
       sourcePath: 'test-role-intersection',
     });
 
-    // setupApplicationForSync leaves fake timers installed.
-    jest.useRealTimers();
-
     const { errors } = await syncApplication({
       manifest: buildApplicationManifest(),
       expectToFail: false,

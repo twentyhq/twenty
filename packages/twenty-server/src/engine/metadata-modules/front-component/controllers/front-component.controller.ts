@@ -20,6 +20,9 @@ import {
 import { PRESIGNED_URL_NO_STORE_CACHE_CONTROL } from 'src/engine/core-modules/file/interfaces/file-folder.interface';
 import { setFileResponseHeaders } from 'src/engine/core-modules/file/utils/set-file-response-headers.util';
 
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { ApplicationTargetParam } from 'src/engine/decorators/auth/application-target-param.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
@@ -50,7 +53,10 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 export class FrontComponentController {
   private readonly logger = new Logger(FrontComponentController.name);
 
-  constructor(private readonly frontComponentService: FrontComponentService) {}
+  constructor(
+    private readonly frontComponentService: FrontComponentService,
+    private readonly applicationAccessService: ApplicationAccessService,
+  ) {}
 
   @Get([':frontComponentId', ':frontComponentId/:cacheKey'])
   @UseGuards(ApplicationTargetGuard)
@@ -63,7 +69,20 @@ export class FrontComponentController {
     })
     frontComponentId: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ) {
+    const frontComponent = await this.frontComponentService.findByIdOrThrow(
+      frontComponentId,
+      workspace.id,
+    );
+
+    await this.applicationAccessService.assertApplicationsAreReachableOrThrow({
+      applicationIds: [frontComponent.applicationId],
+      authContext,
+      callingApplication: undefined,
+      operation: 'read',
+    });
+
     const fileResponse = await this.frontComponentService
       .getBuiltComponentPresignedUrlOrStream({
         frontComponentId,

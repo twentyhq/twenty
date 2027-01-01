@@ -83,6 +83,7 @@ export { SEARCH_RECORDS_TOOL_NAME } from './constants/search-records-tool-name.c
 export { SKILL_NAME_MAX_LENGTH } from './constants/skill-name-max-length.const';
 export { SKILL_NAME_REGEX } from './constants/skill-name-regex.const';
 export { ToolCategory } from './constants/tool-category.const';
+export { agentHumanReviewSchema } from './schemas/agent-human-review-schema';
 export { agentRunSummarySchema } from './schemas/agent-run-summary-schema';
 export { agentTriggerPromptDetailsSchema } from './schemas/agent-trigger-prompt-details-schema';
 export { agentTriggerRecordValuesSchema } from './schemas/agent-trigger-record-values-schema';
@@ -92,6 +93,7 @@ export { getInboxPreferenceScopeSchema } from './schemas/get-inbox-preference-sc
 export { modelConfigurationSchema } from './schemas/model-configuration-schema';
 export { proposedToolCallSchema } from './schemas/proposed-tool-call-schema';
 export { settingsFormAiFormSchema } from './schemas/settings-form-ai-form-schema';
+export type { AgentHumanReview } from './types/AgentHumanReview';
 export type {
   AgentResponseFormatType,
   AgentTextResponseFormat,

@@ -12,6 +12,7 @@ import {
 } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
+import { isDiscontinuedBundledApplication } from 'src/engine/core-modules/application/application-bundled/utils/is-discontinued-bundled-application.util';
 import { isMcpServerBundledApplication } from 'src/engine/core-modules/application/application-bundled/utils/is-mcp-server-bundled-application.util';
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { buildApplicationContentFromManifest } from 'src/engine/core-modules/application/application-content/utils/build-application-content-from-manifest.util';
@@ -20,6 +21,7 @@ import { MARKETPLACE_CONNECT_LISTINGS } from 'src/engine/core-modules/applicatio
 import { findMarketplaceConnectListing } from 'src/engine/core-modules/application/application-marketplace/utils/find-marketplace-connect-listing.util';
 import { toMarketplaceConnectListingAppDetailDTO } from 'src/engine/core-modules/application/application-marketplace/utils/to-marketplace-connect-listing-app-detail-dto.util';
 import { toMarketplaceConnectListingAppDTO } from 'src/engine/core-modules/application/application-marketplace/utils/to-marketplace-connect-listing-app-dto.util';
+import { resolveMarketplaceApplicationCategories } from 'src/engine/core-modules/application/application-marketplace/utils/resolve-marketplace-application-categories.util';
 import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
 import { MarketplaceAppDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app.dto';
 import { MarketplaceAppDetailDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app-detail.dto';
@@ -146,6 +148,13 @@ export class MarketplaceQueryService {
     const registration =
       await this.findRegistrationByUniversalIdentifier(universalIdentifier);
 
+    if (isDiscontinuedBundledApplication(registration)) {
+      throw new ApplicationRegistrationException(
+        `No application registration found for identifier "${universalIdentifier}"`,
+        ApplicationRegistrationExceptionCode.APPLICATION_REGISTRATION_NOT_FOUND,
+      );
+    }
+
     return this.toMarketplaceAppDetailDTO({
       registration,
       shouldIncludeBillingPrices,
@@ -197,6 +206,12 @@ export class MarketplaceQueryService {
         registration.universalIdentifier,
       );
 
+    const categories = resolveMarketplaceApplicationCategories({
+      universalIdentifier: registration.universalIdentifier,
+      category: registration.category,
+      manifestApplication: manifest?.application,
+    });
+
     return {
       id: registration.id,
       universalIdentifier: registration.universalIdentifier,
@@ -213,10 +228,8 @@ export class MarketplaceQueryService {
         getApplicationAuthorDisplayName(
           registration.author ?? registration.manifest?.application?.author,
         ) ?? undefined,
-      category:
-        registration.category ??
-        registration.manifest?.application?.category ??
-        undefined,
+      category: categories[0],
+      categories,
       logoUrl:
         this.applicationRegistrationAssetUrlService.buildLogoUrl(
           registration,

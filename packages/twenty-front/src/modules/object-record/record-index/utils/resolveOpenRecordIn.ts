@@ -1,8 +1,9 @@
+import { type OpenRecordInWithoutSidePanel } from '@/object-record/record-index/types/OpenRecordInWithoutSidePanel';
 import { ObjectOpenRecordIn, OpenRecordIn } from 'twenty-shared/types';
 
 type ResolveOpenRecordInArgs = {
   objectOpenRecordIn?: ObjectOpenRecordIn;
-  openRecordInPreference: OpenRecordIn;
+  openRecordInPreference: OpenRecordInWithoutSidePanel;
   isMobile: boolean;
   shouldOpenBesideCurrentPage?: boolean;
 };
@@ -11,7 +12,7 @@ const getRequestedOpenRecordIn = ({
   objectOpenRecordIn = ObjectOpenRecordIn.USER_CHOICE,
   openRecordInPreference,
   shouldOpenBesideCurrentPage = false,
-}: Omit<ResolveOpenRecordInArgs, 'isMobile'>): OpenRecordIn => {
+}: Omit<ResolveOpenRecordInArgs, 'isMobile'>): OpenRecordInWithoutSidePanel => {
   if (shouldOpenBesideCurrentPage) {
     return objectOpenRecordIn === ObjectOpenRecordIn.RECORD_PAGE
       ? OpenRecordIn.RECORD_PAGE
@@ -21,10 +22,9 @@ const getRequestedOpenRecordIn = ({
   switch (objectOpenRecordIn) {
     case ObjectOpenRecordIn.USER_CHOICE:
       return openRecordInPreference;
-    case ObjectOpenRecordIn.SIDE_PANEL:
-      return OpenRecordIn.SIDE_PANEL;
     case ObjectOpenRecordIn.RECORD_PAGE:
       return OpenRecordIn.RECORD_PAGE;
+    case ObjectOpenRecordIn.SIDE_PANEL:
     case ObjectOpenRecordIn.SPLIT_VIEW:
       return OpenRecordIn.SPLIT_VIEW;
   }
@@ -35,7 +35,7 @@ export const resolveOpenRecordIn = ({
   openRecordInPreference,
   isMobile,
   shouldOpenBesideCurrentPage,
-}: ResolveOpenRecordInArgs): OpenRecordIn =>
+}: ResolveOpenRecordInArgs): OpenRecordInWithoutSidePanel =>
   isMobile
     ? OpenRecordIn.RECORD_PAGE
     : getRequestedOpenRecordIn({

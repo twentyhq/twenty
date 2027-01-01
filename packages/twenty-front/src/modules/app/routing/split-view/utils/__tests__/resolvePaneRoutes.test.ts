@@ -88,6 +88,27 @@ describe('resolvePaneRoutes', () => {
   });
 
   it.each([
+    { path: '/workflows', routePath: AppPath.WorkflowIndexPage },
+    { path: '/workflow/onboarding', routePath: AppPath.WorkflowCoreShowPage },
+    { path: '/agents', routePath: AppPath.AgentIndexPage },
+    { path: '/agent/helper', routePath: AppPath.AgentShowPage },
+    { path: '/page/dashboard', routePath: AppPath.PageLayoutPage },
+    { path: '/getting-started', routePath: AppPath.GettingStarted },
+  ])('resolves $path as a first page only', ({ path, routePath }) => {
+    expect(
+      resolvePath({ path: `${path}/split/object/company/acme` }),
+    ).toMatchObject({
+      type: 'split',
+      first: { location: { pathname: path }, routePath },
+      second: { location: { pathname: '/object/company/acme' } },
+    });
+    expect(resolvePath({ path: `/objects/companies/split${path}` })).toEqual({
+      type: 'redirect',
+      to: AppPath.NotFound,
+    });
+  });
+
+  it.each([
     {
       name: 'a second page that is not a list or a record',
       path: '/objects/companies/split/settings/profile',

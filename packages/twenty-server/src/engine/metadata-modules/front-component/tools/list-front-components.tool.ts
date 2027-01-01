@@ -1,7 +1,7 @@
 import { ToolCategory } from 'twenty-shared/ai';
 import { z } from 'zod';
 
-import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
@@ -25,7 +25,10 @@ export class ListFrontComponentsTool extends BaseTool<
 > {
   readonly inputSchema = listFrontComponentsInputSchema;
 
-  constructor(private readonly frontComponentService: FrontComponentService) {
+  constructor(
+    private readonly frontComponentService: FrontComponentService,
+    private readonly applicationAccessService: ApplicationAccessService,
+  ) {
     super();
   }
 
@@ -35,24 +38,19 @@ export class ListFrontComponentsTool extends BaseTool<
     typeof listFrontComponentsInputSchema
   >): Promise<ToolOutput> {
     const frontComponents = (
-      await this.frontComponentService.findAll(workspaceId)
-    )
-      .filter((frontComponent) =>
-        isApplicationInCallingApplicationScope({
-          callingApplication: application,
-          applicationId: frontComponent.applicationId,
-          operation: 'read',
-          workspaceCustomApplicationId:
-            authContext?.workspace.workspaceCustomApplicationId,
-        }),
-      )
-      .map(({ id, name, applicationId, isHeadless, widgetAvailability }) => ({
-        id,
-        name,
-        applicationId,
-        isHeadless,
-        widgetAvailability,
-      }));
+      await this.applicationAccessService.filterReachable({
+        items: await this.frontComponentService.findAll(workspaceId),
+        authContext,
+        callingApplication: application,
+        operation: 'read',
+      })
+    ).map(({ id, name, applicationId, isHeadless, widgetAvailability }) => ({
+      id,
+      name,
+      applicationId,
+      isHeadless,
+      widgetAvailability,
+    }));
 
     return {
       success: true,

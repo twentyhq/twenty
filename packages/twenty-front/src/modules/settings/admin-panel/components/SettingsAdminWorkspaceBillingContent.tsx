@@ -33,6 +33,7 @@ import { GET_WORKSPACE_BILLING_ADMIN_PANEL } from '@/settings/admin-panel/graphq
 import { SettingsTableCard } from '@/settings/components/SettingsTableCard';
 import { PlansTags } from '@/settings/billing/components/internal/PlansTags';
 import { SettingsSectionSkeletonLoader } from '@/settings/components/SettingsSectionSkeletonLoader';
+import { isFullSeatProductKey } from '@/settings/billing/utils/isFullSeatProductKey';
 import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
 import { beautifyExactDate } from '~/utils/date-utils';
 import {
@@ -326,12 +327,11 @@ export const SettingsAdminWorkspaceBillingContent = ({
             ]
           : []),
         ...subscription.items.map((item) => ({
-          Icon:
-            item.productKey === BillingProductKey.BASE_PRODUCT
-              ? IconUsers
-              : item.productKey === BillingProductKey.RESOURCE_CREDIT
-                ? IconCoins
-                : IconBox,
+          Icon: isFullSeatProductKey(item.productKey)
+            ? IconUsers
+            : item.productKey === BillingProductKey.RESOURCE_CREDIT
+              ? IconCoins
+              : IconBox,
           label: item.productName || t`Unnamed product`,
           value: (
             <StyledItemValue>

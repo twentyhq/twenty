@@ -55,7 +55,6 @@ export class InstallApplicationTool extends BaseTool<
 
     const reviewedApp =
       await this.applicationToolsService.findReviewedMarketplaceApp({
-        workspaceId,
         universalIdentifier,
       });
 
