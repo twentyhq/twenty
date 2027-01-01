@@ -78,20 +78,19 @@ export const CoreAgentTriggerReadAccessCallout = ({
   if (isNonEmptyArray(unreadableObjectMetadataItems)) {
     const objectLabels = formatObjectLabels(unreadableObjectMetadataItems);
 
-    const grantableObjectMetadataItems =
-      isReadOnly || !canEditRole
-        ? []
-        : unreadableObjectMetadataItems.filter(
-            (objectMetadataItem) =>
-              objectMetadataItem.isUIEditable &&
-              canCoreAgentRoleReadObject({
-                role: getRoleWithReadAccess({
-                  role,
-                  objectMetadataItems: [objectMetadataItem],
-                }),
-                objectMetadataItem,
-              }),
-          );
+    const canEditPermissions = !isReadOnly && canEditRole;
+    const grantableObjectMetadataItems = unreadableObjectMetadataItems.filter(
+      (objectMetadataItem) =>
+        canEditPermissions &&
+        objectMetadataItem.isUIEditable &&
+        canCoreAgentRoleReadObject({
+          role: getRoleWithReadAccess({
+            role,
+            objectMetadataItems: [objectMetadataItem],
+          }),
+          objectMetadataItem,
+        }),
+    );
     const canGrantAccess = isNonEmptyArray(grantableObjectMetadataItems);
     const grantableObjectLabels = formatObjectLabels(
       grantableObjectMetadataItems,
