@@ -2,7 +2,6 @@ import { UseFilters, UseGuards, UseInterceptors } from '@nestjs/common';
 import { Args, Mutation, Query } from '@nestjs/graphql';
 
 import { PermissionFlagType } from 'twenty-shared/constants';
-import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { ApplicationBillingPriceService } from 'src/engine/core-modules/application/application-billing-price/application-billing-price.service';
@@ -17,7 +16,6 @@ import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queu
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
-import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
@@ -48,7 +46,6 @@ export class MarketplaceResolver {
     private readonly marketplaceQueryService: MarketplaceQueryService,
     @InjectMessageQueue(MessageQueue.cronQueue)
     private readonly messageQueueService: MessageQueueService,
-    private readonly featureFlagService: FeatureFlagService,
     private readonly applicationBillingPriceService: ApplicationBillingPriceService,
   ) {}
 
@@ -61,14 +58,11 @@ export class MarketplaceResolver {
       nullable: true,
     })
     universalIdentifiers: string[] | undefined,
-    @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<MarketplaceAppDTO[]> {
     return this.marketplaceQueryService.findManyMarketplaceApps({
       universalIdentifiers,
       shouldIncludeConnectListings: true,
-      shouldIncludeMcpServerApplications: await this.isMcpServersEnabled(
-        workspace.id,
-      ),
+      shouldIncludeMcpServerApplications: true,
     });
   }
 
@@ -81,9 +75,7 @@ export class MarketplaceResolver {
     const detail = await this.marketplaceQueryService.findMarketplaceAppDetail({
       universalIdentifier,
       shouldIncludeConnectListings: true,
-      shouldIncludeMcpServerApplications: await this.isMcpServersEnabled(
-        workspace.id,
-      ),
+      shouldIncludeMcpServerApplications: true,
       shouldIncludeBillingPrices:
         this.applicationBillingPriceService.shouldShowApplicationPrices(),
     });
@@ -106,13 +98,6 @@ export class MarketplaceResolver {
           billingPrices,
         }),
     };
-  }
-
-  private isMcpServersEnabled(workspaceId: string): Promise<boolean> {
-    return this.featureFlagService.isFeatureEnabled(
-      FeatureFlagKey.IS_MCP_SERVERS_ENABLED,
-      workspaceId,
-    );
   }
 
   @Mutation(() => Boolean)

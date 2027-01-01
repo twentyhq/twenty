@@ -5,10 +5,8 @@ import {
   PROPOSE_TOOL_CALL_TOOL_NAME,
   ToolCategory,
 } from 'twenty-shared/ai';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
 import {
   type ToolProvider,
@@ -35,7 +33,6 @@ export class McpToolProvider implements ToolProvider {
   readonly category = ToolCategory.MCP;
 
   constructor(
-    private readonly featureFlagService: FeatureFlagService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly mcpServerClientService: McpServerClientService,
     private readonly mcpServerToolSyncService: McpServerToolSyncService,
@@ -43,11 +40,8 @@ export class McpToolProvider implements ToolProvider {
     private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
-  async isAvailable(context: ToolContext): Promise<boolean> {
-    return this.featureFlagService.isFeatureEnabled(
-      FeatureFlagKey.IS_MCP_SERVERS_ENABLED,
-      context.workspaceId,
-    );
+  async isAvailable(_context: ToolContext): Promise<boolean> {
+    return true;
   }
 
   async generateDescriptors(
