@@ -18012,7 +18012,7 @@ msgstr "Tätä mallia ei voi käyttää tällä tasolla."
 #. js-lingui-id: buwoug
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This model is not included in a free trial without a credit card. Add a card or pick another model."
-msgstr ""
+msgstr "Tämä malli ei sisälly maksuttomaan kokeiluversioon ilman luottokorttia. Lisää kortti tai valitse toinen malli."
 
 #. js-lingui-id: /XKGep
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
