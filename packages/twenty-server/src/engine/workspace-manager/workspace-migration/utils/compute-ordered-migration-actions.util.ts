@@ -107,10 +107,6 @@ export const computeOrderedMigrationActions = (
     ...aggregatedOrchestratorActionsReport.agentChatChannelRole.create,
     ...aggregatedOrchestratorActionsReport.agentChatChannelRole.update,
 
-    // A permission on one item points to a workflow, an agent or an inbox channel
-    ...aggregatedOrchestratorActionsReport.rolePermissionFlag.create,
-    ...aggregatedOrchestratorActionsReport.rolePermissionFlag.update,
-
     // Menu items CASCADE on frontComponentId, so a repointed item would be lost if its old component were deleted first:
     // dropped items go first, then new components, then item repoints, and unreferenced components last
     ...aggregatedOrchestratorActionsReport.commandMenuItem.delete,
@@ -121,6 +117,10 @@ export const computeOrderedMigrationActions = (
 
     // commandMenuItem.pageLayoutId is a non-deferrable FK
     ...aggregatedOrchestratorActionsReport.pageLayout.create,
+
+    // A permission on one item points to that item, so every shareable item exists first
+    ...aggregatedOrchestratorActionsReport.rolePermissionFlag.create,
+    ...aggregatedOrchestratorActionsReport.rolePermissionFlag.update,
 
     ...aggregatedOrchestratorActionsReport.commandMenuItem.create,
     ...aggregatedOrchestratorActionsReport.commandMenuItem.update,
