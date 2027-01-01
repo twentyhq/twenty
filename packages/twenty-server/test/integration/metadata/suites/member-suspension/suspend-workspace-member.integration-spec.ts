@@ -4,11 +4,9 @@ import { setTimeout } from 'node:timers/promises';
 import { arrangeMemberWithPermissionFlags } from 'test/integration/graphql/utils/arrange-member-with-permission-flags.util';
 import { getCurrentUser } from 'test/integration/graphql/utils/get-current-user.util';
 import { setUserWorkspaceSuspendedAt } from 'test/integration/graphql/utils/set-user-workspace-suspended-at.util';
-import {
-  reactivateWorkspaceMember,
-  suspendWorkspaceMember,
-} from 'test/integration/metadata/suites/member-suspension/utils/change-member-suspension.util';
 import { findSuspendedUserWorkspaces } from 'test/integration/metadata/suites/member-suspension/utils/find-suspended-user-workspaces.util';
+import { reactivateWorkspaceMember } from 'test/integration/metadata/suites/member-suspension/utils/reactivate-workspace-member.util';
+import { suspendWorkspaceMember } from 'test/integration/metadata/suites/member-suspension/utils/suspend-workspace-member.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { findUserWorkspaceRoleTargets } from 'test/integration/utils/find-user-workspace-role-targets.util';
