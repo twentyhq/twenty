@@ -2,6 +2,7 @@ import { SettingsSkeletonLoader } from '@/settings/components/SettingsSkeletonLo
 import { useParams } from 'react-router-dom';
 import { useDebouncedCallback } from 'use-debounce';
 
+import { ToastOnQueryErrorEffect } from '@/apollo/components/ToastOnQueryErrorEffect';
 import { useImpersonationSession } from '@/auth/hooks/useImpersonationSession';
 import { useFindOneRecord } from '@/object-record/hooks/useFindOneRecord';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
@@ -70,7 +71,7 @@ export const SettingsWorkspaceMember = () => {
     loading: rolesLoading,
   } = useWorkspaceMemberRoles(workspaceMemberId);
 
-  const { suspendedUserIds } = useSuspendedUserIds();
+  const { suspendedUserIds, suspendedUserIdsError } = useSuspendedUserIds();
 
   const { record: member, loading } = useFindOneRecord<WorkspaceMember>({
     objectNameSingular: StandardObjectNameSingular.WorkspaceMember,
@@ -204,6 +205,7 @@ export const SettingsWorkspaceMember = () => {
   return (
     <>
       <SettingsRolesQueryEffect />
+      <ToastOnQueryErrorEffect error={suspendedUserIdsError} />
       {isLoading ? (
         <SettingsSkeletonLoader />
       ) : (
@@ -244,9 +246,10 @@ export const SettingsWorkspaceMember = () => {
           <SettingsPageContainer>
             {activeTabId === SETTINGS_WORKSPACE_MEMBER_TABS.TABS_IDS.INFOS && (
               <MemberInfosTab
+                key={member.id}
                 member={member}
                 onImpersonate={
-                  canImpersonate && isOtherMember && !isSuspended
+                  canImpersonate && isOtherMember && isSuspended === false
                     ? handleImpersonate
                     : undefined
                 }

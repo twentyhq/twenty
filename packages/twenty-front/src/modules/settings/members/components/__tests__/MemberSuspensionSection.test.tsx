@@ -79,6 +79,11 @@ const renderPage = (mocks: MockedResponse[]) =>
 
 const confirmSuspension = async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Suspend' }));
+  expect(
+    await screen.findByText(
+      /connected apps will be disconnected.*records, role and synced emails are kept/,
+    ),
+  ).toBeInTheDocument();
   await userEvent.click(
     await screen.findByRole('button', { name: 'Suspend member' }),
   );
@@ -161,5 +166,6 @@ it('keeps the member active and says why when the server refuses', async () => {
       }),
     ),
   );
+  expect(enqueueToast).toHaveBeenCalledTimes(1);
   expect(screen.getByRole('button', { name: 'Suspend' })).toBeInTheDocument();
 });

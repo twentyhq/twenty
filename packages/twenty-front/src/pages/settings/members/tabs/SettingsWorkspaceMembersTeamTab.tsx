@@ -1,3 +1,4 @@
+import { ToastOnQueryErrorEffect } from '@/apollo/components/ToastOnQueryErrorEffect';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DROPDOWN_OFFSET_Y } from '@/ui/layout/dropdown/constants/DropdownOffsetY';
@@ -114,7 +115,7 @@ export const SettingsWorkspaceMembersTeamTab = () => {
   const canReadRoles = useHasPermissionFlag(PermissionFlagType.ROLES);
   const roles = useSettingsAllRoles();
   const memberRoleMap = buildRoleMaps(roles).member;
-  const { suspendedUserIds } = useSuspendedUserIds();
+  const { suspendedUserIds, suspendedUserIdsError } = useSuspendedUserIds();
 
   const [debouncedSearchFilter] = useDebounce(searchFilter, 300);
 
@@ -226,6 +227,7 @@ export const SettingsWorkspaceMembersTeamTab = () => {
       sectionId={SETTINGS_MEMBERS_SECTION_IDS.MANAGE_MEMBERS}
     >
       {canReadRoles && <SettingsRolesQueryEffect />}
+      <ToastOnQueryErrorEffect error={suspendedUserIdsError} />
       <Section.Root>
         <Section.Header
           title={t(MANAGE_MEMBERS_SECTION.label)}
