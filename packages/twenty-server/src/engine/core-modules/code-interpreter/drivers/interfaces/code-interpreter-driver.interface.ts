@@ -28,6 +28,7 @@ export type StreamCallbacks = {
   onStdout?: (line: string) => void;
   onStderr?: (line: string) => void;
   onResult?: (result: OutputFile) => Promise<void>;
+  onRunEnd?: (durationMs: number) => void;
 };
 
 export interface CodeInterpreterDriver {

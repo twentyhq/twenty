@@ -55,6 +55,10 @@ describe('buildQuotaDefinitions', () => {
         operationType: UsageOperationType.AI_WORKFLOW_WEB_SEARCH,
         allowedUnits: [UsageUnit.CREDIT, UsageUnit.INVOCATION],
       },
+      {
+        operationType: UsageOperationType.CODE_EXECUTION,
+        allowedUnits: [UsageUnit.CREDIT, UsageUnit.INVOCATION],
+      },
     ]);
   });
 

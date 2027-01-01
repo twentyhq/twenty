@@ -1,5 +1,5 @@
 import { isBillingExemptApplication } from 'src/engine/core-modules/application/application-marketplace/utils/is-billing-exempt-application.util';
-import { buildLogicFunctionExecutionUsage } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-logic-function-execution-usage.util';
+import { buildCodeExecutionUsage } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-code-execution-usage.util';
 import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
 import { UsageResourceType } from 'src/engine/core-modules/usage/enums/usage-resource-type.enum';
 import { UsageUnit } from 'src/engine/core-modules/usage/enums/usage-unit.enum';
@@ -30,7 +30,7 @@ const buildExpectedUsageEvent = ({
   spenders: SPENDERS,
 });
 
-describe('buildLogicFunctionExecutionUsage', () => {
+describe('buildCodeExecutionUsage', () => {
   it.each([
     ['Call Recorder', '8da4b8b5-5edf-4880-b51f-ab6e679ec617'],
     ['Microsoft Teams', '5955f8fe-6724-4749-b770-b849d63d5330'],
@@ -38,9 +38,10 @@ describe('buildLogicFunctionExecutionUsage', () => {
     'counts a %s run at no credits and no runtime',
     (_, universalIdentifier) => {
       expect(
-        buildLogicFunctionExecutionUsage({
+        buildCodeExecutionUsage({
           durationMs: 5_000,
           isBillingExempt: isBillingExemptApplication(universalIdentifier),
+          resourceType: UsageResourceType.LOGIC_FUNCTION,
           resourceId: LOGIC_FUNCTION_ID,
           spenders: SPENDERS,
         }),

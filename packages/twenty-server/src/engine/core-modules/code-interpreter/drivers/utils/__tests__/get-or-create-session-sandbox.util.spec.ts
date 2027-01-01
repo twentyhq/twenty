@@ -27,9 +27,6 @@ const apiKey = 'test-api-key';
 const template = 'test-template';
 const sessionId = 'workspace-1:thread-1';
 const timeoutMs = 600_000;
-const idleTimeoutMs = 300_000;
-// The resolver keeps the sandbox alive for the larger of the two.
-const aliveTimeoutMs = 600_000;
 
 const paginatorOf = (items: ListedSandbox[]) => {
   let fetched = false;
@@ -85,7 +82,6 @@ describe('getOrCreateSessionSandbox', () => {
       template,
       sessionId,
       timeoutMs,
-      idleTimeoutMs,
     });
 
     expect(result).toEqual({ sandbox, isReused: true });
@@ -97,7 +93,7 @@ describe('getOrCreateSessionSandbox', () => {
       },
     });
     expect(mock.connect).toHaveBeenCalledWith('sbx-1', { apiKey });
-    expect(sandbox.setTimeout).toHaveBeenCalledWith(aliveTimeoutMs);
+    expect(sandbox.setTimeout).toHaveBeenCalledWith(timeoutMs);
     expect(mock.create).not.toHaveBeenCalled();
     expect(mock.kill).not.toHaveBeenCalled();
   });
@@ -115,13 +111,12 @@ describe('getOrCreateSessionSandbox', () => {
       template,
       sessionId,
       timeoutMs,
-      idleTimeoutMs,
     });
 
     expect(result).toEqual({ sandbox, isReused: false });
     expect(mock.create).toHaveBeenCalledWith(template, {
       apiKey,
-      timeoutMs: aliveTimeoutMs,
+      timeoutMs,
       lifecycle: { onTimeout: 'pause', autoResume: true },
       metadata: { [SESSION_SANDBOX_METADATA_KEY]: sessionId },
     });
@@ -147,7 +142,6 @@ describe('getOrCreateSessionSandbox', () => {
       template,
       sessionId,
       timeoutMs,
-      idleTimeoutMs,
     });
 
     expect(result).toEqual({ sandbox: keep, isReused: true });
@@ -173,7 +167,6 @@ describe('getOrCreateSessionSandbox', () => {
       template,
       sessionId,
       timeoutMs,
-      idleTimeoutMs,
     });
 
     expect(result).toEqual({ sandbox: created, isReused: false });
@@ -199,11 +192,10 @@ describe('getOrCreateSessionSandbox', () => {
       template,
       sessionId,
       timeoutMs,
-      idleTimeoutMs,
     });
 
     expect(result).toEqual({ sandbox: live, isReused: true });
-    expect(live.setTimeout).toHaveBeenCalledWith(aliveTimeoutMs);
+    expect(live.setTimeout).toHaveBeenCalledWith(timeoutMs);
     expect(mock.kill).toHaveBeenCalledWith('sbx-dead', { apiKey });
     expect(mock.create).not.toHaveBeenCalled();
   });
@@ -224,7 +216,6 @@ describe('getOrCreateSessionSandbox', () => {
       template,
       sessionId,
       timeoutMs,
-      idleTimeoutMs,
     });
 
     expect(result).toEqual({ sandbox: created, isReused: false });
@@ -253,11 +244,10 @@ describe('getOrCreateSessionSandbox', () => {
       template,
       sessionId,
       timeoutMs,
-      idleTimeoutMs,
     });
 
     expect(result).toEqual({ sandbox: created, isReused: false });
-    expect(stale.setTimeout).toHaveBeenCalledWith(aliveTimeoutMs);
+    expect(stale.setTimeout).toHaveBeenCalledWith(timeoutMs);
     expect(stale.kill).toHaveBeenCalledTimes(1);
     expect(mock.create).toHaveBeenCalledTimes(1);
   });
@@ -282,7 +272,6 @@ describe('Participant isolation', () => {
         template,
         sessionId,
         timeoutMs,
-        idleTimeoutMs,
         actorKey: 'editor:direct',
       });
       expect(result.isReused).toBe(false);
@@ -314,7 +303,6 @@ describe('Participant isolation', () => {
         template,
         sessionId,
         timeoutMs,
-        idleTimeoutMs,
         actorKey: 'editor:direct',
       }),
     ).resolves.toEqual({ sandbox, isReused: true });
