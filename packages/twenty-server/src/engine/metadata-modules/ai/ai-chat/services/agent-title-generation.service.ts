@@ -58,6 +58,8 @@ export class AgentTitleGenerationService {
     const defaultModel = this.aiModelRegistryService.findDefaultModelForTier({
       tier: 'fast',
       aiDataPolicy,
+      arePremiumModelsAllowed:
+        await this.aiBillingService.arePremiumModelsAllowed(workspaceId),
     });
 
     if (!defaultModel) {

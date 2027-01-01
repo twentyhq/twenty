@@ -876,7 +876,7 @@ export class AiModelRegistryService {
     }
 
     throw new AiException(
-      `Model ${modelId} requires a payment method during a free trial`,
+      `Model ${modelId} is not included in a free trial without a credit card. Add a card or pick another model.`,
       AiExceptionCode.PREMIUM_MODEL_REQUIRES_PAYMENT_METHOD,
     );
   }

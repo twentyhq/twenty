@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 
-import { addDays, subDays } from 'date-fns';
+import { addDays, subDays, subHours } from 'date-fns';
 import gql from 'graphql-tag';
+import { http, HttpResponse } from 'msw';
 import {
   refreshCurrentBillingSubscription,
   resetBillingCreditState,
@@ -9,6 +10,7 @@ import {
 } from 'test/integration/billing/utils/billing-credit-fixtures.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { makeRestApiRequest } from 'test/integration/rest/utils/make-rest-api-request.util';
+import { setupHttpMock } from 'test/integration/utils/http-mock.util';
 import { mockConfigVariables } from 'test/integration/utils/mock-config-variables.util';
 import { AUTO_SELECT_MODEL_ID_BY_TIER } from 'twenty-shared/ai';
 
@@ -24,10 +26,12 @@ const setSubscription = async ({
   status,
   hasPaymentMethod,
   collectionMethod,
+  trialEnd,
 }: {
   status: string;
   hasPaymentMethod: boolean | null;
   collectionMethod?: string;
+  trialEnd?: Date;
 }) => {
   const now = new Date();
   const isTrialing = status === 'trialing';
@@ -39,7 +43,7 @@ const setSubscription = async ({
     creditAmountMicro: 1_000_000_000,
     status,
     trialStart: isTrialing ? subDays(now, 1) : null,
-    trialEnd: isTrialing ? addDays(now, 6) : null,
+    trialEnd: trialEnd ?? (isTrialing ? addDays(now, 6) : null),
     collectionMethod,
   });
   await global.testDataSource.query(
@@ -59,6 +63,8 @@ const generateText = (modelId: string) =>
   });
 
 describe('premium AI models during a free trial', () => {
+  const httpMock = setupHttpMock();
+
   let calledModelNames: string[];
 
   beforeEach(() => {
@@ -90,34 +96,30 @@ describe('premium AI models during a free trial', () => {
       AI_MODELS_DEFAULT_SMART: [STANDARD_MODEL_ID],
     });
 
-    const originalFetch = globalThis.fetch;
+    httpMock.use(
+      http.post(
+        `${PROVIDER_BASE_URL}/chat/completions`,
+        async ({ request }) => {
+          const { model } = (await request.json()) as { model: string };
 
-    jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
-      if (!String(url).startsWith(PROVIDER_BASE_URL)) {
-        return originalFetch(url, init);
-      }
+          calledModelNames.push(model);
 
-      const { model } = JSON.parse(String(init?.body));
-
-      calledModelNames.push(model);
-
-      return new Response(
-        JSON.stringify({
-          id: 'chatcmpl-1',
-          created: 0,
-          model,
-          choices: [
-            {
-              index: 0,
-              message: { role: 'assistant', content: 'Hi' },
-              finish_reason: 'stop',
-            },
-          ],
-          usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 },
-        }),
-        { status: 200, headers: { 'content-type': 'application/json' } },
-      );
-    });
+          return HttpResponse.json({
+            id: 'chatcmpl-1',
+            created: 0,
+            model,
+            choices: [
+              {
+                index: 0,
+                message: { role: 'assistant', content: 'Hi' },
+                finish_reason: 'stop',
+              },
+            ],
+            usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 },
+          });
+        },
+      ),
+    );
   });
 
   afterEach(() => {
@@ -129,19 +131,20 @@ describe('premium AI models during a free trial', () => {
   });
 
   it.each([
-    ['has no card', false],
-    ['has an unknown payment method', null],
-  ])(
-    'refuses a premium model when the trial %s',
-    async (_label, hasPaymentMethod) => {
-      await setSubscription({ status: 'trialing', hasPaymentMethod });
+    ['the trial has no card', { status: 'trialing' }],
+    ['the first payment was never completed', { status: 'incomplete' }],
+    [
+      'the trial just ended without a card',
+      { status: 'active', trialEnd: subHours(new Date(), 1) },
+    ],
+  ])('refuses a premium model when %s', async (_label, subscription) => {
+    await setSubscription({ ...subscription, hasPaymentMethod: false });
 
-      const response = await generateText(PREMIUM_MODEL_ID);
+    const response = await generateText(PREMIUM_MODEL_ID);
 
-      expect(response.status).toBe(403);
-      expect(calledModelNames).toEqual([]);
-    },
-  );
+    expect(response.status).toBe(403);
+    expect(calledModelNames).toEqual([]);
+  });
 
   it('refuses a chat message on a premium model when the trial has no card', async () => {
     await setSubscription({ status: 'trialing', hasPaymentMethod: false });
