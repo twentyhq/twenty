@@ -8,14 +8,28 @@ import {
   type QueryPlanNode,
 } from 'test/integration/utils/explain-query-plan-nodes-with-seq-scans-disabled.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { revokeRoleWideAccessToChannelObjects } from 'test/integration/utils/role-wide-access-to-channel-objects.util';
+import {
+  grantRoleWideAccessToChannelObjects,
+  revokeRoleWideAccessToChannelObjects,
+} from 'test/integration/utils/role-wide-access-to-channel-objects.util';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type RecordPermissionQueryService } from 'src/engine/permissions/internal/record-permission-repository/services/record-permission-query.service';
 import { compileNamedParameters } from 'src/engine/workspace-query-executor/utils/compile-named-parameters.util';
 
+// With sequential scans disabled, a lookup no index can answer walks a whole
+// index instead: an index scan without an index condition.
+const isFullTableRead = (planNode: QueryPlanNode) =>
+  planNode['Node Type'] === 'Seq Scan' ||
+  (['Index Scan', 'Index Only Scan'].includes(planNode['Node Type']) &&
+    !isDefined(planNode['Index Cond']));
+
 describe('related record lookups of a destroyed message (integration)', () => {
   beforeAll(async () => {
+    await grantRoleWideAccessToChannelObjects();
+  });
+
+  afterAll(async () => {
     await revokeRoleWideAccessToChannelObjects();
   });
 
@@ -82,7 +96,7 @@ describe('related record lookups of a destroyed message (integration)', () => {
     );
     expect(
       tableReads
-        .filter((tableRead) => tableRead['Node Type'] === 'Seq Scan')
+        .filter(isFullTableRead)
         .map((tableRead) => tableRead['Relation Name']),
     ).toEqual([]);
   });
