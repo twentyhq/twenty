@@ -50,6 +50,7 @@ import { getAiModelTiersByDistance } from 'src/engine/metadata-modules/ai/ai-mod
 import { getAvailableEfforts } from 'src/engine/metadata-modules/ai/ai-models/utils/get-available-efforts.util';
 import { getPositiveTokenLimitOrDefault } from 'src/engine/metadata-modules/ai/ai-models/utils/get-positive-token-limit-or-default.util';
 import { inferModelFamily } from 'src/engine/metadata-modules/ai/ai-models/utils/infer-model-family.util';
+import { isPremiumAiModel } from 'src/engine/metadata-modules/ai/ai-models/utils/is-premium-ai-model.util';
 import { isProviderConfigured } from 'src/engine/metadata-modules/ai/ai-models/utils/is-provider-configured.util';
 import { NO_AI_DATA_POLICY } from 'src/engine/metadata-modules/ai/ai-models/constants/no-ai-data-policy.constant';
 import { type WorkspaceAiModelSettings } from 'src/engine/metadata-modules/ai/ai-models/types/workspace-ai-model-settings.type';
@@ -537,30 +538,44 @@ export class AiModelRegistryService {
     });
   }
 
+  private isPremiumModel(modelId: string): boolean {
+    const modelConfig = this.getModelConfig(modelId);
+
+    return isDefined(modelConfig) && isPremiumAiModel(modelConfig);
+  }
+
   private isModelUsable({
     modelId,
     aiDataPolicy,
+    arePremiumModelsAllowed,
   }: {
     modelId: string;
     aiDataPolicy: AiDataPolicy;
+    arePremiumModelsAllowed: boolean;
   }): boolean {
     return (
       this.isModelAdminAllowed(modelId) &&
-      this.isModelCompliantWithDataPolicy({ modelId, aiDataPolicy })
+      this.isModelCompliantWithDataPolicy({ modelId, aiDataPolicy }) &&
+      (arePremiumModelsAllowed || !this.isPremiumModel(modelId))
     );
   }
 
   private getFirstAvailableModelFromList({
     modelIds,
     aiDataPolicy,
+    arePremiumModelsAllowed,
   }: {
     modelIds: string[];
     aiDataPolicy: AiDataPolicy;
+    arePremiumModelsAllowed: boolean;
   }): RegisteredAiModel | undefined {
     for (const modelId of modelIds) {
       const model = this.getModel(modelId);
 
-      if (isDefined(model) && this.isModelUsable({ modelId, aiDataPolicy })) {
+      if (
+        isDefined(model) &&
+        this.isModelUsable({ modelId, aiDataPolicy, arePremiumModelsAllowed })
+      ) {
         return model;
       }
     }
@@ -571,15 +586,18 @@ export class AiModelRegistryService {
   findDefaultModelForTier({
     tier,
     aiDataPolicy,
+    arePremiumModelsAllowed = true,
   }: {
     tier: AiModelTier;
     aiDataPolicy: AiDataPolicy;
+    arePremiumModelsAllowed?: boolean;
   }): RegisteredAiModel | undefined {
     for (const candidateTier of getAiModelTiersByDistance(tier)) {
       const model = this.getFirstAvailableModelFromList({
         modelIds:
           this.preferencesService.getDefaultModelIdsForTier(candidateTier),
         aiDataPolicy,
+        arePremiumModelsAllowed,
       });
 
       if (isDefined(model)) {
@@ -587,10 +605,11 @@ export class AiModelRegistryService {
       }
     }
 
-    const allowedModels = this.getAdminFilteredModels().filter((model) =>
-      this.isModelCompliantWithDataPolicy({
+    const allowedModels = this.getAvailableModels().filter((model) =>
+      this.isModelUsable({
         modelId: model.modelId,
         aiDataPolicy,
+        arePremiumModelsAllowed,
       }),
     );
 
@@ -613,14 +632,27 @@ export class AiModelRegistryService {
   private getDefaultModelForTier({
     tier,
     aiDataPolicy,
+    arePremiumModelsAllowed,
   }: {
     tier: AiModelTier;
     aiDataPolicy: AiDataPolicy;
+    arePremiumModelsAllowed: boolean;
   }): RegisteredAiModel {
-    const model = this.findDefaultModelForTier({ tier, aiDataPolicy });
+    const model = this.findDefaultModelForTier({
+      tier,
+      aiDataPolicy,
+      arePremiumModelsAllowed,
+    });
 
     if (isDefined(model)) {
       return model;
+    }
+
+    if (isDefined(this.findDefaultModelForTier({ tier, aiDataPolicy }))) {
+      throw new AiException(
+        'Only premium AI models are available, and they require a payment method.',
+        AiExceptionCode.PREMIUM_MODEL_REQUIRES_PAYMENT_METHOD,
+      );
     }
 
     if (isDefined(this.findInstanceDefaultModelForTier(tier))) {
@@ -642,6 +674,8 @@ export class AiModelRegistryService {
   ): RegisteredAiModel {
     const aiDataPolicy =
       workspaceSettings?.effectiveAiDataPolicy ?? NO_AI_DATA_POLICY;
+    const arePremiumModelsAllowed =
+      workspaceSettings?.arePremiumModelsAllowed ?? true;
     const pinnedModelId =
       isDefined(workspaceSettings) &&
       !workspaceSettings.isAutoModelSelectionEnabled
@@ -650,7 +684,11 @@ export class AiModelRegistryService {
 
     if (
       isDefined(pinnedModelId) &&
-      this.isModelUsable({ modelId: pinnedModelId, aiDataPolicy })
+      this.isModelUsable({
+        modelId: pinnedModelId,
+        aiDataPolicy,
+        arePremiumModelsAllowed,
+      })
     ) {
       const pinnedModel = this.getModel(pinnedModelId);
 
@@ -659,7 +697,11 @@ export class AiModelRegistryService {
       }
     }
 
-    return this.getDefaultModelForTier({ tier, aiDataPolicy });
+    return this.getDefaultModelForTier({
+      tier,
+      aiDataPolicy,
+      arePremiumModelsAllowed,
+    });
   }
 
   private resolveAutoSelectModel(
@@ -817,6 +859,28 @@ export class AiModelRegistryService {
     }
   }
 
+  // a tier is always accepted here: it falls back to a model the workspace can use
+  assertPremiumModelAllowedOrThrow({
+    modelId,
+    arePremiumModelsAllowed,
+  }: {
+    modelId: string;
+    arePremiumModelsAllowed: boolean;
+  }): void {
+    if (
+      arePremiumModelsAllowed ||
+      isAutoSelectModelId(modelId) ||
+      !this.isPremiumModel(modelId)
+    ) {
+      return;
+    }
+
+    throw new AiException(
+      `Model ${modelId} requires a payment method during a free trial`,
+      AiExceptionCode.PREMIUM_MODEL_REQUIRES_PAYMENT_METHOD,
+    );
+  }
+
   getAdminFilteredModels(): RegisteredAiModel[] {
     return this.getAvailableModels().filter((model) =>
       this.isModelAdminAllowed(model.modelId),
@@ -927,6 +991,11 @@ export class AiModelRegistryService {
       agent?.modelId ?? AUTO_SELECT_WORKSPACE_DEFAULT_MODEL_ID,
       workspaceSettings,
     );
+
+    this.assertPremiumModelAllowedOrThrow({
+      modelId: aiModel.modelId,
+      arePremiumModelsAllowed: workspaceSettings.arePremiumModelsAllowed,
+    });
 
     const registeredModel = this.getModel(aiModel.modelId);
 

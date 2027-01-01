@@ -39,6 +39,7 @@ const USER_FACING_AI_EXCEPTION_CODES = [
   AiExceptionCode.EVALUATION_QUESTION_UNSUPPORTED,
   AiExceptionCode.INVALID_EVALUATION_REQUEST,
   AiExceptionCode.MODEL_NOT_ALLOWED_BY_DATA_POLICY,
+  AiExceptionCode.PREMIUM_MODEL_REQUIRES_PAYMENT_METHOD,
 ];
 
 export const isUserFacingWorkflowExecutorError = (error: unknown): boolean => {

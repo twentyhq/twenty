@@ -30,6 +30,7 @@ import { type InboxTurnOutcome } from 'src/engine/metadata-modules/ai/ai-chat/ty
 import { type InboxStreamClaim } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-stream-recovery.service';
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
 import { tagAiChatStreamScope } from 'src/engine/metadata-modules/ai/ai-chat/utils/tag-ai-chat-stream-scope.util';
+import { AiBillingService } from 'src/engine/metadata-modules/ai/ai-billing/services/ai-billing.service';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { AgentTurnRecorderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-turn-recorder.service';
@@ -69,6 +70,7 @@ export class StreamInboxJob {
     private readonly actorService: InboxActorService,
     private readonly turnRecorderService: AgentTurnRecorderService,
     private readonly workspaceAiDataPolicyService: WorkspaceAiDataPolicyService,
+    private readonly aiBillingService: AiBillingService,
   ) {}
 
   @Process(STREAM_INBOX_JOB_NAME)
@@ -330,6 +332,8 @@ export class StreamInboxJob {
               await this.workspaceAiDataPolicyService.getEffectiveAiDataPolicy(
                 workspace,
               ),
+            arePremiumModelsAllowed:
+              await this.aiBillingService.arePremiumModelsAllowed(workspace.id),
           }
         : undefined;
 
