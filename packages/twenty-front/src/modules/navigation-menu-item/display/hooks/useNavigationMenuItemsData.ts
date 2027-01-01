@@ -1,6 +1,6 @@
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { useConditionalAvailabilityCurrentUserContext } from '@/conditional-availability/conditional-availability-user-context/hooks/useConditionalAvailabilityCurrentUserContext';
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
 import { filterWorkspaceNavigationMenuItems } from '@/navigation-menu-item/common/utils/filterWorkspaceNavigationMenuItems';
 import { navigationMenuItemsSelector } from '@/navigation-menu-item/common/states/navigationMenuItemsSelector';
@@ -22,8 +22,8 @@ export const useNavigationMenuItemsData = (): NavigationMenuItemsData => {
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
   const currentWorkspaceMemberId = currentWorkspaceMember?.id;
   const navigationMenuItems = useAtomStateValue(navigationMenuItemsSelector);
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
   const navigationMenuItemsDraft = useAtomStateValue(
     navigationMenuItemsDraftState,
@@ -47,7 +47,7 @@ export const useNavigationMenuItemsData = (): NavigationMenuItemsData => {
     );
 
   const workspaceNavigationMenuItems =
-    isLayoutCustomizationModeEnabled && isDefined(navigationMenuItemsDraft)
+    isNavigationCustomizationEnabled && isDefined(navigationMenuItemsDraft)
       ? navigationMenuItemsDraft
       : workspaceNavigationMenuItemsFromState;
 

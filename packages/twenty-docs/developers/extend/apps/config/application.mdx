@@ -248,44 +248,6 @@ The role declared with [`defineApplicationRole()`](/developers/extend/apps/confi
 
 When you scaffold a new app, the CLI creates a starter role file at `src/default-role.ts`. See [Roles & Permissions](/developers/extend/apps/config/roles) for the full reference.
 
-## Installed applications of the workspace Custom application
-
-<Warning>
-  `defineInstalledApplication()` is in **alpha** and prone to breaking changes: its fields, the files pull writes and what `plan` and `apply` do with them can change in any release. It only works in workspaces where a server administrator has turned on the `IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED` feature flag. Without it, pull writes no file and the server refuses a declared application.
-</Warning>
-
-The workspace Custom application, the project `twenty app pull` creates for a workspace, can list the other applications installed in that workspace. Each one has its own file:
-
-```ts src/installed-applications/last-contact.installed-application.ts
-import { defineInstalledApplication } from 'twenty-sdk/define';
-
-export default defineInstalledApplication({
-  universalIdentifier: '3d1f6a2e-8b4c-4e7a-9c2d-5f6a7b8c9d0e',
-  name: 'Last contact',
-  version: '1.2.0',
-});
-```
-
-| Field | Description |
-|-------|-------------|
-| `universalIdentifier` | The installed application's `universalIdentifier`. Required |
-| `name` | Optional label. Pull uses it to name the file; it is never compared with the workspace |
-| `version` | Optional exact version, such as `1.2.0`. Ranges like `^1.2.0` are refused. Leave it out to only check that the application is installed |
-
-`twenty app pull` writes these files for you. It leaves out Twenty's standard application and OAuth clients, such as the Twenty CLI or a connected MCP client.
-
-`plan`, `apply` and `dev` compare the files with the workspace and stop with `INSTALLED_APPLICATIONS_MISMATCH` when a declared application is missing or installed at another version. They do not install, upgrade or uninstall applications. An installed application that has no file is left alone.
-
-To resolve a mismatch:
-
-- run `twenty app pull` when the workspace is right, for example after an application upgraded itself;
-- install or upgrade the application when the files are right;
-- delete the file of an application you no longer use, if pull kept it.
-
-<Note>
-Only the workspace Custom application can use `defineInstalledApplication()`. The server refuses any other application that declares one, when it syncs and when it is installed.
-</Note>
-
 ## Marketplace metadata
 
 If you plan to [publish your app](/developers/extend/apps/operations/publishing), these optional fields control how it appears in the marketplace:
@@ -293,7 +255,7 @@ If you plan to [publish your app](/developers/extend/apps/operations/publishing)
 | Field | Description |
 |-------|-------------|
 | `author` | Author or company name |
-| `category` | App category for marketplace filtering |
+| `categories` | One or two marketplace sections to list the app in: `Talk to Twenty`, `Messaging channels`, `Calls & meetings`, `Data & enrichment`, `Productivity`, `Customer insights` or `Other`. Put the main one first |
 | `logo` | Path to your app logo bundled in `public/` (e.g., `public/logo.png`) |
 | `galleryImages` | Array of gallery image paths bundled in `public/` (e.g., `public/screenshot-1.png`) |
 | `aboutDescription` | Longer markdown description for the "About" tab. Not a `defineApplication()` option: the build always fills it from your app's `README.md`. Images do not render, and raw HTML shows as plain text |
@@ -302,6 +264,10 @@ If you plan to [publish your app](/developers/extend/apps/operations/publishing)
 | `termsUrl` | Link to terms of service |
 | `emailSupport` | Support email address |
 | `issueReportUrl` | Link to issue tracker |
+
+<Note>
+`category` is deprecated. Apps that still declare it are listed in the closest section, or in `Other`.
+</Note>
 
 <Note>
 `logoUrl` and `screenshots` are deprecated aliases of `logo` and `galleryImages`. External absolute URLs (`http://` or `https://`) are not supported for these fields: they are dropped with a warning at build time. Bundle the images in your app's `public/` folder instead.

@@ -9,7 +9,7 @@ import { useCampaignEmailEditorVariables } from '@/activities/emails/hooks/useCa
 import { useUploadEmailImage } from '@/activities/emails/hooks/useUploadEmailImage';
 import { EmailImageInsertItem } from '@/side-panel/pages/email-block-settings/components/EmailImageInsertItem';
 import { StyledEmailInsertList } from '@/side-panel/pages/email-block-settings/components/StyledEmailInsertList';
-import { CommandMenuItemSectionGroup } from '@/command-menu-item/display/components/CommandMenuItemSectionGroup';
+import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { ListItemIconContainer } from '@/ui/navigation/list-item/components/ListItemIconContainer';
 
@@ -57,10 +57,10 @@ export const EmailHtmlInsertList = ({
 
   return (
     <StyledEmailInsertList>
-      <CommandMenuItemSectionGroup heading={t`Content`}>
+      <SidePanelGroup heading={t`Content`}>
         <EmailImageInsertItem onImageFilePicked={handleImageFilePicked} />
-      </CommandMenuItemSectionGroup>
-      <CommandMenuItemSectionGroup heading={t`Variables`}>
+      </SidePanelGroup>
+      <SidePanelGroup heading={t`Variables`}>
         {listVariablesWithExistingFallback().map(
           ({ label, name, rawTemplateVariable }) => (
             <ListItemButton
@@ -86,7 +86,7 @@ export const EmailHtmlInsertList = ({
             </ListItemButton>
           ),
         )}
-      </CommandMenuItemSectionGroup>
+      </SidePanelGroup>
     </StyledEmailInsertList>
   );
 };

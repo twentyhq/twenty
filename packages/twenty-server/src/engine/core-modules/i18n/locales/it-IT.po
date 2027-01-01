@@ -532,25 +532,25 @@ msgstr "Un ruolo dell'applicazione del marketplace può essere assegnato solo ag
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A member confirmed a new email address"
-msgstr ""
+msgstr "Un membro ha confermato un nuovo indirizzo email"
 
 #. js-lingui-id: BE+k0u
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A member requested an export of the workspace data"
-msgstr ""
+msgstr "Un membro ha richiesto un'esportazione dei dati dello spazio di lavoro"
 
 #. js-lingui-id: dePRtD
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A member signed in or out, or a session was revoked"
-msgstr ""
+msgstr "Un membro ha effettuato l'accesso o la disconnessione, oppure una sessione è stata revocata"
 
 #. js-lingui-id: gUDzU1
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A member's access to server administration changed"
-msgstr ""
+msgstr "L'accesso di un membro all'amministrazione del server è cambiato"
 
 #. js-lingui-id: Ty4Tgr
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -685,7 +685,7 @@ msgstr "Un segmento di percorso supera la lunghezza massima di 255 caratteri"
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A payment for the workspace succeeded"
-msgstr ""
+msgstr "Un pagamento per lo spazio di lavoro è riuscito"
 
 #. js-lingui-id: W6LTzL
 #: src/engine/core-modules/billing/billing.exception.ts
@@ -736,37 +736,37 @@ msgstr "Un record collegato a una conversazione della posta in arrivo"
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A record was created on any object"
-msgstr ""
+msgstr "È stato creato un record su un qualsiasi oggetto"
 
 #. js-lingui-id: /018U9
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A record was created, or updated when it already existed, on any object"
-msgstr ""
+msgstr "È stato creato un record, oppure aggiornato se esisteva già, su un qualsiasi oggetto"
 
 #. js-lingui-id: WE4mCW
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A record was moved to trash on any object"
-msgstr ""
+msgstr "Un record è stato spostato nel cestino su un qualsiasi oggetto"
 
 #. js-lingui-id: gEfyQy
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A record was permanently deleted on any object"
-msgstr ""
+msgstr "Un record è stato eliminato definitivamente su un qualsiasi oggetto"
 
 #. js-lingui-id: D2Zg2n
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A record was restored from trash on any object"
-msgstr ""
+msgstr "Un record è stato ripristinato dal cestino su un qualsiasi oggetto"
 
 #. js-lingui-id: f1KDOH
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A record was updated on any object"
-msgstr ""
+msgstr "Un record è stato aggiornato su un qualsiasi oggetto"
 
 #. js-lingui-id: sieBE7
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
@@ -888,7 +888,7 @@ msgstr "Il campo di origine di un filtro di selezione deve essere un campo di se
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A server variable of an app changed. Its value is never included"
-msgstr ""
+msgstr "Una variabile del server di un'app è cambiata. Il suo valore non viene mai incluso"
 
 #. js-lingui-id: 0o9ZVT
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -1228,7 +1228,7 @@ msgstr "Un campo monitorato non è presente nell'oggetto del relativo trigger"
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "A webhook was called, whether or not the endpoint accepted it"
-msgstr ""
+msgstr "È stato chiamato un webhook, indipendentemente dal fatto che l'endpoint lo abbia accettato"
 
 #. js-lingui-id: SMhyGZ
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
@@ -2047,7 +2047,7 @@ msgstr "Il connectedAccountId del trigger dell'evento app deve essere un UUID"
 #. js-lingui-id: 1lYnF6
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "App event trigger references event \"{eventUniversalIdentifier}\", which cannot start a trigger"
-msgstr ""
+msgstr "Il trigger dell'evento dell'app fa riferimento all'evento \"{eventUniversalIdentifier}\", che non può avviare un trigger"
 
 #. js-lingui-id: m47YpU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
@@ -2068,7 +2068,7 @@ msgstr "App installata"
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "App server variable updated"
-msgstr ""
+msgstr "Variabile del server dell'app aggiornata"
 
 #. js-lingui-id: 5nw74G
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -3713,6 +3713,12 @@ msgctxt "fieldMetadata.label"
 msgid "Cc"
 msgstr "Cc"
 
+#. js-lingui-id: t+u9vD
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Change avatar"
+msgstr "Cambia avatar"
+
 #. js-lingui-id: abq5Mk
 #: src/engine/core-modules/workspace/workspace.exception.ts
 msgid "Changing log retention requires an Organization subscription."
@@ -4877,17 +4883,35 @@ msgstr "Crea campagna"
 msgid "Create File Upload"
 msgstr "Crea caricamento file"
 
+#. js-lingui-id: Al0FB2
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create front components"
+msgstr "Crea componenti front-end"
+
 #. js-lingui-id: 9mkKqT
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create functions"
 msgstr "Crea funzioni"
 
+#. js-lingui-id: H5C2R6
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create pages"
+msgstr "Crea pagine"
+
 #. js-lingui-id: XpC2Gp
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create private agents"
 msgstr "Crea agenti privati"
+
+#. js-lingui-id: TUyCsy
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create private pages"
+msgstr "Crea pagine private"
 
 #. js-lingui-id: b0Usph
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -5175,13 +5199,13 @@ msgstr "Nel provider di connessione personalizzato manca la funzione logica auth
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Custom domain activated"
-msgstr ""
+msgstr "Dominio personalizzato attivato"
 
 #. js-lingui-id: uEsb3u
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Custom domain deactivated"
-msgstr ""
+msgstr "Dominio personalizzato disattivato"
 
 #. js-lingui-id: 8vxOU0
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -5224,6 +5248,18 @@ msgstr "Cliente"
 msgctxt "permissionFlag.description"
 msgid "Customize page layouts and UI structure"
 msgstr "Personalizza layout di pagina e struttura UI"
+
+#. js-lingui-id: HBkbxM
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Customize record pages and forms"
+msgstr "Personalizza le pagine e i moduli dei record"
+
+#. js-lingui-id: Y2zSwp
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Customize the workspace navigation"
+msgstr "Personalizza la navigazione dello spazio di lavoro"
 
 #. js-lingui-id: gmoxtb
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5281,7 +5317,7 @@ msgstr "Cruscotti"
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Data export requested"
-msgstr ""
+msgstr "Esportazione dei dati richiesta"
 
 #. js-lingui-id: lJDD6I
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -5675,11 +5711,23 @@ msgctxt "permissionFlag.label"
 msgid "Delete agents"
 msgstr "Elimina agenti"
 
+#. js-lingui-id: cciNOB
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete front components"
+msgstr "Elimina componenti front-end"
+
 #. js-lingui-id: GncdyH
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete functions"
 msgstr "Elimina funzioni"
+
+#. js-lingui-id: 8r1vR4
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete pages"
+msgstr "Elimina pagine"
 
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
@@ -6100,6 +6148,12 @@ msgctxt "permissionFlag.description"
 msgid "Edit data structure and fields"
 msgstr "Modifica la struttura dei dati e i campi"
 
+#. js-lingui-id: 9T6C5F
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit front components"
+msgstr "Modifica componenti front-end"
+
 #. js-lingui-id: RiarkX
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
@@ -6123,6 +6177,12 @@ msgstr "Modifica layout"
 msgctxt "permissionFlag.description"
 msgid "Edit own profile information"
 msgstr "Modifica le informazioni del proprio profilo"
+
+#. js-lingui-id: DhGezF
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit pages"
+msgstr "Modifica pagine"
 
 #. js-lingui-id: YIPW8n
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -6215,7 +6275,7 @@ msgstr ""
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Email changed"
-msgstr ""
+msgstr "Email modificata"
 
 #. js-lingui-id: MYgdAv
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
@@ -8015,6 +8075,11 @@ msgctxt "permissionFlag.label"
 msgid "HTTP Request"
 msgstr "Richiesta HTTP"
 
+#. js-lingui-id: 9YSfmO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
+msgid "Human review must name a workspace member or an inbox channel as reviewer"
+msgstr "La revisione umana deve indicare un membro dell'area di lavoro o un canale della posta in arrivo come revisore"
+
 #. js-lingui-id: 9fdUrJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -8171,7 +8236,7 @@ msgstr "Impersonare gli utenti dello spazio di lavoro"
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Impersonation"
-msgstr ""
+msgstr "Impersonificazione"
 
 #. js-lingui-id: jTDnNG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -9129,6 +9194,11 @@ msgstr "Richiesta non valida."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-response-format.util.ts
 msgid "Invalid response format type"
 msgstr "Tipo di formato di risposta non valido"
+
+#. js-lingui-id: mOEpAE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
+msgid "Invalid reviewer"
+msgstr "Revisore non valido"
 
 #. js-lingui-id: ppA1Aq
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
@@ -10190,11 +10260,6 @@ msgstr "Gestisci flussi di lavoro"
 msgid "Manage your apps in settings."
 msgstr "Gestisci le tue app nelle impostazioni."
 
-#. js-lingui-id: Ff72+G
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "Managing applications is required."
-msgstr "È richiesta la gestione delle applicazioni."
-
 #. js-lingui-id: paJTob
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -10367,7 +10432,7 @@ msgstr "Valori dei campi membro"
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Member signed up"
-msgstr ""
+msgstr "Membro registrato"
 
 #. js-lingui-id: ShvN1D
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -11890,6 +11955,12 @@ msgstr "Solo un filtro di selezione può avere un campo di origine"
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "Solo un amministratore del server può gestire i codici di recupero per questo membro."
 
+#. js-lingui-id: CnI/Y8
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
+msgid "Only a standalone page can be private"
+msgstr "Solo una pagina autonoma può essere privata"
+
 #. js-lingui-id: /XTwTq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Only a trigger that posts into a conversation can fire once, expire or be private"
@@ -12654,7 +12725,7 @@ msgstr "Payload deve contenere un percorso"
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Payment received"
-msgstr ""
+msgstr "Pagamento ricevuto"
 
 #. js-lingui-id: cY5kNG
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -13415,25 +13486,25 @@ msgstr "Riconnetti {handle} nelle Impostazioni per inviare da lì."
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Record created"
-msgstr ""
+msgstr "Record creato"
 
 #. js-lingui-id: dt1+tA
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Record created or updated"
-msgstr ""
+msgstr "Record creato o aggiornato"
 
 #. js-lingui-id: nslbXn
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Record deleted"
-msgstr ""
+msgstr "Record eliminato"
 
 #. js-lingui-id: dOzRAj
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Record destroyed"
-msgstr ""
+msgstr "Record distrutto"
 
 #. js-lingui-id: EESfI5
 #: src/engine/permissions/permissions.exception.ts
@@ -13461,7 +13532,7 @@ msgstr "Record non trovato."
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Record restored"
-msgstr ""
+msgstr "Record ripristinato"
 
 #. js-lingui-id: 9ZMtCZ
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -13510,7 +13581,7 @@ msgstr "Record a cui è allegata la chat"
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Record updated"
-msgstr ""
+msgstr "Record aggiornato"
 
 #. js-lingui-id: tsYhp1
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -14779,6 +14850,12 @@ msgctxt "permissionFlag.label"
 msgid "See functions"
 msgstr "Vedi funzioni"
 
+#. js-lingui-id: J9U03L
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See pages"
+msgstr "Visualizza pagine"
+
 #. js-lingui-id: VGVS7x
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -14992,7 +15069,7 @@ msgstr "Accesso dell'amministratore del server modificato"
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Server administrator access updated"
-msgstr ""
+msgstr "Accesso dell'amministratore del server aggiornato"
 
 #. js-lingui-id: uK5uBy
 #: src/engine/core-modules/application/application-key-value/services/application-key-value.service.ts
@@ -15130,6 +15207,7 @@ msgstr "Diverse applicazioni dichiarano questa route del server. Utilizza invece
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr "Condividi"
@@ -15158,6 +15236,12 @@ msgstr "Percentuale di destinatari consegnati che hanno aperto l'email, escluse 
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr "Condividi con lo spazio di lavoro"
+
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr "Condividi workflow"
 
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -15218,7 +15302,7 @@ msgstr "La registrazione è disabilitata."
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Sign-in and sessions"
-msgstr ""
+msgstr "Accesso e sessioni"
 
 #. js-lingui-id: 4AomZC
 #: src/engine/core-modules/auth/auth.exception.ts
@@ -15336,13 +15420,13 @@ msgstr "Alcune appartenenze al workspace non sono state trovate. Potrebbero non 
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "Someone created their account"
-msgstr ""
+msgstr "Qualcuno ha creato il proprio account"
 
 #. js-lingui-id: SV3mMe
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "Someone requested, started or ended the impersonation of a member"
-msgstr ""
+msgstr "Qualcuno ha richiesto, avviato o terminato l'impersonificazione di un membro"
 
 #. js-lingui-id: eAMUPx
 #: src/engine/core-modules/onboarding/onboarding.exception.ts
@@ -16271,11 +16355,6 @@ msgstr "Le dipendenze di produzione dell'applicazione sono troppo grandi per ess
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "Le autorizzazioni richieste dall'applicazione sono cambiate. Riesaminale prima di approvare."
 
-#. js-lingui-id: aznqMs
-#: src/engine/core-modules/application/application.exception.ts
-msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr "Le applicazioni installate in questo spazio di lavoro non corrispondono a quelle dichiarate nel codice. Scarica l'ultima versione, installa le applicazioni mancanti oppure elimina i file di quelle che non utilizzi più."
-
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."
@@ -16433,13 +16512,13 @@ msgstr "Il record corrente non può essere selezionato nei filtri del layout di 
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "The custom domain of the workspace became active"
-msgstr ""
+msgstr "Il dominio personalizzato dello spazio di lavoro è diventato attivo"
 
 #. js-lingui-id: v4rA+q
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.description"
 msgid "The custom domain of the workspace stopped being active"
-msgstr ""
+msgstr "Il dominio personalizzato dello spazio di lavoro ha smesso di essere attivo"
 
 #. js-lingui-id: Jx3FUl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
@@ -17313,6 +17392,11 @@ msgstr "Questi record contengono dati in campi che il tuo ruolo non può visuali
 msgid "These two relation fields do not point to the same object"
 msgstr "Questi due campi di relazione non puntano allo stesso oggetto"
 
+#. js-lingui-id: Qy7+Ia
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
+msgid "This access level is not available."
+msgstr "Questo livello di accesso non è disponibile."
+
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "This account is already connected by another member of this workspace."
@@ -17680,7 +17764,7 @@ msgstr "Questo endpoint non è più disponibile su /s/. Usa invece l'URL di domi
 #. js-lingui-id: taSO4k
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "This event cannot start a trigger"
-msgstr ""
+msgstr "Questo evento non può avviare un trigger"
 
 #. js-lingui-id: jBNDRQ
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -20248,6 +20332,21 @@ msgstr "Stiamo riscontrando un problema temporaneo con il nostro database. Si pr
 msgid "We could not complete the connection. Please try again."
 msgstr "Non è stato possibile completare la connessione. Riprova."
 
+#. js-lingui-id: wE7fAf
+#: src/engine/core-modules/application/connection-provider/__tests__/connection-provider-flow-redirect.service.spec.ts
+msgid "We could not connect to {providerName}."
+msgstr "Impossibile connettersi a {providerName}."
+
+#. js-lingui-id: k0fj6s
+#: src/engine/core-modules/application/connection-provider/oauth-client/drivers/discovered-oauth-client.driver.ts
+msgid "We could not connect to {providerName}. Try again, or contact support if it keeps failing."
+msgstr "Impossibile connettersi a {providerName}. Riprova o contatta il supporto se il problema persiste."
+
+#. js-lingui-id: 1Xa8hF
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "We could not connect to this provider. Try again, or contact support if it keeps failing."
+msgstr "Impossibile connettersi a questo provider. Riprova o contatta il supporto se il problema persiste."
+
 #. js-lingui-id: SO+/3j
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not identify the account you authorized. Please try again."
@@ -20352,7 +20451,7 @@ msgstr "Siamo {companyName}, un'azienda nel settore {industry}. Esamina i dati c
 #: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
 msgctxt "eventMetadata.label"
 msgid "Webhook delivered"
-msgstr ""
+msgstr "Webhook consegnato"
 
 #. js-lingui-id: mnANRQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-webhook-validator.service.ts
@@ -20550,6 +20649,11 @@ msgstr "Chi può leggere un record di un oggetto privato"
 msgctxt "fieldMetadata.description"
 msgid "Who receives the access"
 msgstr "Chi riceve l'accesso"
+
+#. js-lingui-id: R/Az/P
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+msgid "Who this workflow runs as changed, please reload and retry"
+msgstr "L'utente che esegue questo workflow è cambiato, ricarica e riprova"
 
 #. js-lingui-id: /paixI
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -21333,6 +21437,11 @@ msgstr "Puoi assegnare fino a {QUERY_MAX_RECORDS} chat alla volta."
 msgid "You can only update one record with files field at once."
 msgstr "È possibile aggiornare un solo record con il campo files alla volta."
 
+#. js-lingui-id: Emstmp
+#: src/engine/twenty-orm/repository/workspace-repository.ts
+msgid "You can only update one record with icon field at once."
+msgstr "È possibile aggiornare un solo record con il campo icon alla volta."
+
 #. js-lingui-id: 4ysDL0
 #: src/engine/twenty-orm/repository/workspace-repository.ts
 #: src/engine/twenty-orm/repository/workspace-repository.ts
@@ -21666,6 +21775,11 @@ msgstr "Non è stato possibile aggiungere i crediti acquistati. Contatta l'assis
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Your records are in, organized around how you work."
 msgstr "I tuoi record sono stati importati e organizzati in base al tuo modo di lavorare."
+
+#. js-lingui-id: Ej8rkE
+#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+msgid "Your role cannot create components."
+msgstr "Il tuo ruolo non può creare componenti."
 
 #. js-lingui-id: vAscP2
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts

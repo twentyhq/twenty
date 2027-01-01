@@ -26,6 +26,7 @@ const appAgent: FlatAgent = {
   modelId: 'auto',
   responseFormat: { type: 'text' },
   modelConfiguration: null,
+  humanReview: null,
   isSystem: true,
   isActive: true,
   isPrivate: false,

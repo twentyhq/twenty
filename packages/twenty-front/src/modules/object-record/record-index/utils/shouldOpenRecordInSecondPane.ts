@@ -1,18 +1,23 @@
-import { ContextStorePageType, OpenRecordIn } from 'twenty-shared/types';
+import { parsePath, type Path } from 'react-router-dom';
+import { OpenRecordIn } from 'twenty-shared/types';
+
+import { type OpenRecordInWithoutSidePanel } from '@/object-record/record-index/types/OpenRecordInWithoutSidePanel';
+import { type PanePosition } from '@/pane-page/types/PanePosition';
 
 export const shouldOpenRecordInSecondPane = ({
   openRecordIn,
   isLayoutCustomizationModeEnabled,
-  isInSplitView,
-  pageType,
+  sourcePanePosition,
+  sourcePaneLocation,
+  destinationPath,
 }: {
-  openRecordIn: OpenRecordIn;
+  openRecordIn: OpenRecordInWithoutSidePanel;
   isLayoutCustomizationModeEnabled: boolean;
-  isInSplitView: boolean;
-  pageType: ContextStorePageType | null;
+  sourcePanePosition: PanePosition;
+  sourcePaneLocation: Pick<Path, 'pathname'> | null;
+  destinationPath: string;
 }) =>
   openRecordIn === OpenRecordIn.SPLIT_VIEW &&
   !isLayoutCustomizationModeEnabled &&
-  !isInSplitView &&
-  (pageType === ContextStorePageType.Index ||
-    pageType === ContextStorePageType.Record);
+  sourcePanePosition === 'first' &&
+  parsePath(destinationPath).pathname !== sourcePaneLocation?.pathname;

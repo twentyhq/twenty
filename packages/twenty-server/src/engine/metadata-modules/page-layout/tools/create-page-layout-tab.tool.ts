@@ -1,3 +1,4 @@
+import { PageLayoutAccessService } from 'src/engine/metadata-modules/page-layout-access/services/page-layout-access.service';
 import { ToolCategory } from 'twenty-shared/ai';
 import { PageLayoutTabLayoutMode } from 'twenty-shared/types';
 import { getDefaultTabLayoutMode } from 'twenty-shared/utils';
@@ -51,6 +52,7 @@ export class CreatePageLayoutTabTool extends BaseTool<
   readonly inputSchema = createPageLayoutTabSchema;
 
   constructor(
+    private readonly pageLayoutAccessService: PageLayoutAccessService,
     private readonly pageLayoutService: PageLayoutService,
     private readonly pageLayoutTabService: PageLayoutTabService,
   ) {
@@ -62,6 +64,12 @@ export class CreatePageLayoutTabTool extends BaseTool<
     context,
   }: ToolExecuteArgs<typeof createPageLayoutTabSchema>): Promise<ToolOutput> {
     try {
+      await this.pageLayoutAccessService.assertCanUpdateOrThrow({
+        workspaceId: context.workspaceId,
+        pageLayoutIds: [parameters.pageLayoutId],
+        authContext: context.authContext,
+      });
+
       const pageLayout = await this.pageLayoutService.findByIdOrThrow({
         id: parameters.pageLayoutId,
         workspaceId: context.workspaceId,

@@ -1,12 +1,15 @@
 import { useLingui } from '@lingui/react/macro';
 import { Section } from 'twenty-ui/components/layout';
 
+import { CoreAgentHumanReviewSection } from '@/object-core/agents/components/CoreAgentHumanReviewSection';
 import { CoreAgentModelSection } from '@/object-core/agents/components/CoreAgentModelSection';
 import { CoreAgentPermissionsSection } from '@/object-core/agents/components/CoreAgentPermissionsSection';
 import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
 import { type CoreAgentFormValues } from '@/object-core/agents/validation-schemas/coreAgentFormSchema';
 import { TriggersSection } from '@/triggers/components/TriggersSection';
 import { TextArea } from '@/ui/input/components/TextArea';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 type CoreAgentSettingsContentProps = {
   agent: CoreAgent;
@@ -16,7 +19,6 @@ type CoreAgentSettingsContentProps = {
     value: CoreAgentFormValues[keyof CoreAgentFormValues],
   ) => void;
   isReadOnly: boolean;
-  areTriggersEnabled: boolean;
 };
 
 export const CoreAgentSettingsContent = ({
@@ -24,18 +26,18 @@ export const CoreAgentSettingsContent = ({
   formValues,
   onFieldChange,
   isReadOnly,
-  areTriggersEnabled,
 }: CoreAgentSettingsContentProps) => {
   const { t } = useLingui();
+  const isAiChatInboxEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
+  );
 
   return (
     <>
-      {areTriggersEnabled && (
-        <TriggersSection
-          targetId={{ agentId: agent.id }}
-          isReadOnly={isReadOnly}
-        />
-      )}
+      <TriggersSection
+        targetId={{ agentId: agent.id }}
+        isReadOnly={isReadOnly}
+      />
       <Section.Root>
         <Section.Header
           title={t`Instructions`}
@@ -51,6 +53,9 @@ export const CoreAgentSettingsContent = ({
           disabled={isReadOnly}
         />
       </Section.Root>
+      {isAiChatInboxEnabled && (
+        <CoreAgentHumanReviewSection agent={agent} isReadOnly={isReadOnly} />
+      )}
       <CoreAgentPermissionsSection agent={agent} isReadOnly={isReadOnly} />
       <CoreAgentModelSection
         formValues={formValues}

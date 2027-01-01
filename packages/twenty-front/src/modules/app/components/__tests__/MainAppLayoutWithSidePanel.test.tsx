@@ -60,10 +60,6 @@ jest.mock('@/side-panel/routing/components/SidePanelPathUrlSyncEffect', () => ({
   SidePanelPathUrlSyncEffect: () => null,
 }));
 
-jest.mock('@/command-menu/hooks/useCommandMenuHotKeys', () => ({
-  useCommandMenuHotKeys: () => {},
-}));
-
 const paneNavigateRef: {
   first: NavigateFunction | null;
   second: NavigateFunction | null;

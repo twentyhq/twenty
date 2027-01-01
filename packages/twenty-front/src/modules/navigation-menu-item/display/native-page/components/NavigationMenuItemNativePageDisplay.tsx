@@ -1,5 +1,5 @@
 import { isDefined } from 'twenty-shared/utils';
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { NavigationMenuItemIcon } from '@/navigation-menu-item/display/components/NavigationMenuItemIcon';
 import { useIdentifyActiveNavigationMenuItems } from '@/navigation-menu-item/display/hooks/useIdentifyActiveNavigationMenuItems';
 import type { NavigationMenuItemSectionContentProps } from '@/navigation-menu-item/display/sections/types/NavigationMenuItemSectionContentProps';
@@ -20,8 +20,8 @@ export const NavigationMenuItemNativePageDisplay = ({
   isDragging,
   rightOptions,
 }: NavigationMenuItemNativePageDisplayProps) => {
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
 
   const { activeNavigationMenuItemIds } =
@@ -37,12 +37,12 @@ export const NavigationMenuItemNativePageDisplay = ({
       <NavigationDrawerItem
         label={getNavigationMenuItemLabel(item, [], [])}
         to={
-          isLayoutCustomizationModeEnabled || isDragging
+          isNavigationCustomizationEnabled || isDragging
             ? undefined
             : nativePagePath
         }
         onClick={
-          isLayoutCustomizationModeEnabled
+          isNavigationCustomizationEnabled
             ? editModeProps?.onEditModeClick
             : undefined
         }

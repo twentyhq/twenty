@@ -1,20 +1,20 @@
 export const APPLICATION_CATEGORIES = [
-  'Communication',
+  'Talk to Twenty',
+  'Messaging channels',
+  'Calls & meetings',
+  'Data & enrichment',
   'Productivity',
-  'Product management',
-  'Sales',
-  'Marketing',
-  'Enrichment',
-  'Data',
-  'Search',
+  'Customer insights',
   'Other',
 ] as const;
 
-export type KnownApplicationCategory = (typeof APPLICATION_CATEGORIES)[number];
+export type ApplicationCategory = (typeof APPLICATION_CATEGORIES)[number];
 
-export type ApplicationCategory = KnownApplicationCategory | (string & {});
+export const MAX_APPLICATION_CATEGORIES = 2;
 
 export const isKnownApplicationCategory = (
-  category: string,
-): category is KnownApplicationCategory =>
-  (APPLICATION_CATEGORIES as readonly string[]).includes(category);
+  category: unknown,
+): category is ApplicationCategory =>
+  APPLICATION_CATEGORIES.some(
+    (applicationCategory) => applicationCategory === category,
+  );

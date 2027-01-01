@@ -21,8 +21,10 @@ import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-m
 import { PAGE_LAYOUT_TYPES_SUPPORTING_FILTERS } from 'src/engine/metadata-modules/flat-page-layout-filter/constants/page-layout-types-supporting-filters.constant';
 import { validatePageLayoutFilterValue } from 'src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util';
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
+import { findPageLayoutOfPart } from 'src/engine/metadata-modules/page-layout-access/utils/find-page-layout-of-part.util';
 import { getActivePageLayoutFilterBindingsWithValidTarget } from 'src/engine/metadata-modules/page-layout-filter/utils/get-active-page-layout-filter-bindings-with-valid-target.util';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 import { type ChartDataInput } from 'src/modules/dashboard/chart-data/dtos/inputs/chart-data.input';
 import {
   ChartDataException,
@@ -35,6 +37,7 @@ export class ChartPageFilterService {
   constructor(
     private readonly featureFlagService: FeatureFlagService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
 
   async resolvePageFilterRecordFiltersOrThrow({
@@ -91,7 +94,21 @@ export class ChartPageFilterService {
       flatEntityMaps: maps.flatPageLayoutWidgetMaps,
     });
 
-    if (!isDefined(rawWidget) || isDefined(rawWidget.deletedAt)) {
+    const isPageLayoutVisibleToCaller =
+      await this.metadataVisibilityService.buildIsPageLayoutVisibleToCaller({
+        workspaceId,
+      });
+    const isInHiddenPage =
+      isDefined(rawWidget) &&
+      !isPageLayoutVisibleToCaller(
+        findPageLayoutOfPart({ part: rawWidget, ...maps })?.id,
+      );
+
+    if (
+      !isDefined(rawWidget) ||
+      isDefined(rawWidget.deletedAt) ||
+      isInHiddenPage
+    ) {
       throw new ChartDataException(
         'Chart widget was not found',
         ChartDataExceptionCode.WIDGET_NOT_FOUND,

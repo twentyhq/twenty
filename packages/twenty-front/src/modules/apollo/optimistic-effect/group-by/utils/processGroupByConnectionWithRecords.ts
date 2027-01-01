@@ -8,6 +8,7 @@ import { type FieldFunctionOptions } from '@apollo/client/cache';
 
 type ReadFieldFunction = FieldFunctionOptions['readField'];
 type ToReferenceFunction = FieldFunctionOptions['toReference'];
+import { type RecordGqlOperationFilter } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 type ProcessGroupByConnectionWithRecordsArgs = {
@@ -20,7 +21,7 @@ type ProcessGroupByConnectionWithRecordsArgs = {
   };
   records: RecordGqlNode[];
   operation: 'create' | 'update' | 'detach' | 'delete';
-  queryFilter: any;
+  queryFilter: RecordGqlOperationFilter | undefined;
   shouldMatchRootQueryFilter: boolean;
   groupByDimensionValues: readonly string[];
   groupByConfig?:

@@ -140,6 +140,7 @@ export const WorkflowDiagramCanvasBase = ({
   handlePaneContextMenu,
   nodesConnectable = false,
   nodesDraggable = false,
+  shouldUnselectNodeOnSidePanelClose = true,
 }: {
   nodeTypes: Partial<
     Record<
@@ -176,6 +177,7 @@ export const WorkflowDiagramCanvasBase = ({
   startNodeCreation?: (params: StartNodeCreationParams) => void;
   nodesConnectable?: boolean;
   nodesDraggable?: boolean;
+  shouldUnselectNodeOnSidePanelClose?: boolean;
   handlePaneContextMenu?: ({
     x,
     y,
@@ -330,7 +332,10 @@ export const WorkflowDiagramCanvasBase = ({
 
   useListenToSidePanelClosing(() => {
     resetWorkflowInsertStepIds();
-    setWorkflowSelectedNode(undefined);
+
+    if (shouldUnselectNodeOnSidePanelClose) {
+      setWorkflowSelectedNode(undefined);
+    }
   });
 
   const containerRef = useRef<HTMLDivElement>(null);

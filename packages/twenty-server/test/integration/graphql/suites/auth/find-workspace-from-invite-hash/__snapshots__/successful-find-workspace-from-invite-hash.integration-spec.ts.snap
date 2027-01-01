@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`findWorkspaceFromInviteHash should succeed (integration) should return the fields the invite page selects to an unauthenticated caller 1`] = `
 {

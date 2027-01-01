@@ -33,6 +33,7 @@ import { SidePanelSendCampaignPage } from '@/side-panel/pages/send-campaign/comp
 import { SidePanelSendCampaignTestPage } from '@/side-panel/pages/send-campaign-test/components/SidePanelSendCampaignTestPage';
 import { SidePanelStartAppConversationPage } from '@/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage';
 import { SidePanelShareRecordPage } from '@/side-panel/pages/share-record/components/SidePanelShareRecordPage';
+import { SidePanelChangeRecordAvatarPage } from '@/side-panel/pages/change-record-avatar/components/SidePanelChangeRecordAvatarPage';
 import { SidePanelSnoozeAiChatPage } from '@/side-panel/pages/snooze-ai-chat/components/SidePanelSnoozeAiChatPage';
 import { SidePanelAddAiChatParticipantsPage } from '@/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage';
 import { SidePanelAiChatParticipantsPage } from '@/side-panel/pages/ai-chat-participants/components/SidePanelAiChatParticipantsPage';
@@ -165,6 +166,7 @@ export const SIDE_PANEL_PAGES_CONFIG = new Map<
   [SidePanelPages.ShareWorkflow, <SidePanelShareWorkflowPage />],
   [SidePanelPages.ShareAgent, <SidePanelShareAgentPage />],
   [SidePanelPages.ShareView, <SidePanelShareViewPage />],
+  [SidePanelPages.ChangeRecordAvatar, <SidePanelChangeRecordAvatarPage />],
   [SidePanelPages.SnoozeAiChat, <SidePanelSnoozeAiChatPage />],
   [SidePanelPages.AssignAiChat, <SidePanelAssignAiChatPage />],
   [SidePanelPages.AiChatParticipants, <SidePanelAiChatParticipantsPage />],

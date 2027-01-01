@@ -36,7 +36,9 @@ type AuthorizationStartArgs = ConnectionAuthorizationArgs & {
 
 type CallbackResult = {
   connectedAccountId: string;
+  connectionProviderId: string;
   workspaceId: string;
+  userWorkspaceId: string;
   applicationId: string;
   redirectLocation: string | null;
 };
@@ -215,7 +217,9 @@ export class ConnectionProviderOAuthFlowService {
 
     return {
       connectedAccountId: connectedAccount.id,
+      connectionProviderId: provider.id,
       workspaceId: statePayload.workspaceId,
+      userWorkspaceId: statePayload.userWorkspaceId,
       applicationId: provider.applicationId,
       redirectLocation: statePayload.redirectLocation,
     };

@@ -1,6 +1,6 @@
-export type GenericTrackEvent<TEvent extends string = string> = {
+export type GenericTrackEvent = {
   type: 'track';
-  event: TEvent;
+  event: string;
   properties: Record<string, unknown>;
   timestamp: string;
   version: string;

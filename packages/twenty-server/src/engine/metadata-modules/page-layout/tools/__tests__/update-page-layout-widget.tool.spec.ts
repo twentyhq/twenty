@@ -6,6 +6,7 @@ import {
   WidgetType,
 } from 'twenty-shared/types';
 
+import { PageLayoutAccessService } from 'src/engine/metadata-modules/page-layout-access/services/page-layout-access.service';
 import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service';
 import { PageLayoutWidgetService } from 'src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
@@ -60,6 +61,10 @@ const createTool = async (deps: ReturnType<typeof buildDeps>) => {
   const module = await Test.createTestingModule({
     providers: [
       UpdatePageLayoutWidgetTool,
+      {
+        provide: PageLayoutAccessService,
+        useValue: { assertCanUpdateOrThrow: jest.fn() },
+      },
       { provide: PageLayoutToolService, useValue: deps.pageLayoutToolService },
       {
         provide: PageLayoutWidgetService,

@@ -60,6 +60,7 @@ export class AgentCallerConversationService {
     fallbackThreadKey,
     recipientWorkspaceMemberId,
     fallbackRecipientWorkspaceMemberId = null,
+    recipientInboxChannelId,
   }: {
     workspaceId: string;
     sender: AgentInboxSender;
@@ -70,6 +71,8 @@ export class AgentCallerConversationService {
     recipientWorkspaceMemberId: string | null;
     // used without a recipient; a member who cannot have the conversation leaves it to no inbox
     fallbackRecipientWorkspaceMemberId?: string | null;
+    // used instead of a member: the channel's members share the conversation, which no one owns
+    recipientInboxChannelId?: string;
   }): Promise<
     | ({ status: 'OPENED' } & AgentRunConversation)
     // the recipient deleted both the conversation its key names and the fallback one
@@ -84,6 +87,9 @@ export class AgentCallerConversationService {
           threadKey: key,
           title,
           isArchivedOnCreate: true,
+          ...(isDefined(recipientInboxChannelId)
+            ? { channelId: recipientInboxChannelId }
+            : {}),
         });
 
       if (

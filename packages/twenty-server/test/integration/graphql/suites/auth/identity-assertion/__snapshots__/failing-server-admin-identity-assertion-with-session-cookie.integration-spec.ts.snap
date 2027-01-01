@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Cookie-authenticated requests refused in the server admin workspace should keep the session cookie of a request refused for its identity assertion 1`] = `
 {

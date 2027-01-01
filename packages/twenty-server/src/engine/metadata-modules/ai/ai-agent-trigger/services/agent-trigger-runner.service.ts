@@ -1,4 +1,5 @@
-import { AgentRunSuspensionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-suspension.service';
+import { AgentTriggerConversationService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-conversation.service';
+import { buildAgentTriggerRunInstructions } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/build-agent-trigger-run-instructions.util';
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
@@ -17,8 +18,6 @@ import { type AgentRunCallerInput } from 'src/engine/metadata-modules/ai/ai-agen
 import { type AgentRunCallerHandler } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller-handler.type';
 import { type OwnerWaitingState } from 'src/engine/core-modules/pending-wake-up/types/owner-waiting-state.type';
 import { type AgentRunExecutionContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-execution-context.type';
-import { buildAgentRunThreadId } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-thread-id.util';
-import { buildAgentTriggerThreadKey } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/build-agent-trigger-thread-key.util';
 import { AGENT_TRIGGER_BASE_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-trigger/constants/agent-trigger-base-system-prompt.constant';
 import { type RunAgentTriggerJobData } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/run-agent-trigger-job-data.type';
 import { type RunnableAgentTrigger } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/runnable-agent-trigger.type';
@@ -61,7 +60,7 @@ export class AgentTriggerRunnerService
 
   constructor(
     private readonly agentRunnerService: AgentRunnerService,
-    private readonly agentRunSuspensionService: AgentRunSuspensionService,
+    private readonly agentTriggerConversationService: AgentTriggerConversationService,
     private readonly callerHandlerRegistry: AgentRunCallerHandlerRegistryService,
     private readonly agentActorContextService: AgentActorContextService,
     private readonly runIdentityService: RunIdentityService,
@@ -72,46 +71,6 @@ export class AgentTriggerRunnerService
 
   onModuleInit(): void {
     this.callerHandlerRegistry.register('AGENT_TRIGGER', this);
-  }
-
-  // As for a workflow step's keyed conversation: one holding a paused run has no room for
-  // another, so the firing starts its own
-  private async findConversation({
-    workspaceId,
-    agent,
-    trigger,
-  }: {
-    workspaceId: string;
-    agent: Pick<TriggeredRun['agent'], 'id' | 'applicationId'>;
-    trigger: Pick<RunnableAgentTrigger, 'universalIdentifier' | 'conversation'>;
-  }): Promise<{ threadId: string; isCreated: boolean }> {
-    const buildThreadId = (threadKey: string) =>
-      buildAgentRunThreadId({
-        applicationId: agent.applicationId,
-        agentId: agent.id,
-        threadKey,
-      });
-    const ownConversation = {
-      threadId: buildThreadId(
-        buildAgentTriggerThreadKey({
-          universalIdentifier: trigger.universalIdentifier,
-        }),
-      ),
-      isCreated: true,
-    };
-
-    if (trigger.conversation?.scope !== 'TRIGGER') {
-      return ownConversation;
-    }
-
-    const threadId = buildThreadId(buildAgentTriggerThreadKey(trigger));
-    const { isWaiting } =
-      await this.agentRunSuspensionService.findConversationWait({
-        workspaceId,
-        thread: { id: threadId, pendingQuestionMessageId: null },
-      });
-
-    return isWaiting ? ownConversation : { threadId, isCreated: false };
   }
 
   async run({
@@ -136,22 +95,24 @@ export class AgentTriggerRunnerService
         'flatFieldMetadataMaps',
       ]);
 
-    await this.agentRunnerService.start({
-      workspaceId,
-      conversation: await this.findConversation({
+    const { conversation, humanReview } =
+      await this.agentTriggerConversationService.openConversation({
         workspaceId,
         agent,
         trigger,
-      }),
+      });
+
+    await this.agentRunnerService.start({
+      workspaceId,
+      conversation,
       caller: { type: 'AGENT_TRIGGER', ref },
       spec: {
         agentId: agent.id,
         title: agent.label,
         baseSystemPrompt: AGENT_TRIGGER_BASE_SYSTEM_PROMPT,
-        instructions: null,
-        // nobody is there to answer, so the run can wait but not ask
+        instructions: buildAgentTriggerRunInstructions(humanReview),
         capabilities: {
-          canAskHumans: false,
+          canAskHumans: isDefined(humanReview),
           canDelegate: true,
         },
         toolLoadingStrategy: 'lazy',

@@ -5,7 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type PositionType } from '@/command-menu-item/types/PositionType';
 import { createVirtualElementFromPosition } from '@/command-menu-item/utils/createVirtualElementFromPosition';
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { MainNavigationDrawerContextMenuContent } from '@/navigation/components/MainNavigationDrawerContextMenuContent';
 import { MAIN_NAVIGATION_DRAWER_CONTEXT_MENU_DROPDOWN_ID } from '@/navigation/constants/MainNavigationDrawerContextMenuDropdownId';
 import { useCanCustomizeSidebar } from '@/navigation/hooks/useCanCustomizeSidebar';
@@ -30,8 +30,8 @@ export const MainNavigationDrawerContextMenu = ({
   const { t } = useLingui();
   const isSettingsDrawer = useIsSettingsDrawer();
   const canCustomizeSidebar = useCanCustomizeSidebar();
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
   const [position, setPosition] = useState<PositionType>({ x: null, y: null });
   const [targetSectionId, setTargetSectionId] = useState<string | null>(null);
@@ -40,7 +40,7 @@ export const MainNavigationDrawerContextMenu = ({
   const canOpenContextMenu =
     canCustomizeSidebar &&
     !isSettingsDrawer &&
-    !isLayoutCustomizationModeEnabled;
+    !isNavigationCustomizationEnabled;
 
   const handleContextMenu = (event: MouseEvent<HTMLDivElement>) => {
     const target = event.target instanceof Element ? event.target : null;

@@ -1,6 +1,6 @@
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { filterReadableNavigationMenuItems } from '@/navigation-menu-item/common/utils/filterReadableNavigationMenuItems';
 import { isNavigationMenuItemReadable } from '@/navigation-menu-item/common/utils/isNavigationMenuItemReadable';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
@@ -18,8 +18,8 @@ export const useReadableNavigationMenuItems = ({
   topLevelItems,
   folderChildrenById,
 }: UseReadableNavigationMenuItemsArgs) => {
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
   const views = useAtomStateValue(viewsSelector);
@@ -42,10 +42,10 @@ export const useReadableNavigationMenuItems = ({
       isItemReadable,
     });
 
-  const displayTopLevelItems = isLayoutCustomizationModeEnabled
+  const displayTopLevelItems = isNavigationCustomizationEnabled
     ? topLevelItems
     : filteredTopLevelItems;
-  const displayFolderChildrenById = isLayoutCustomizationModeEnabled
+  const displayFolderChildrenById = isNavigationCustomizationEnabled
     ? folderChildrenById
     : filteredFolderChildrenById;
 

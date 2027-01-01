@@ -2,7 +2,7 @@ import { isSafeInternalPath } from 'twenty-shared/utils';
 import { IconArrowUpRight } from 'twenty-ui/icon';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { NavigationMenuItemIcon } from '@/navigation-menu-item/display/components/NavigationMenuItemIcon';
 import { useIdentifyActiveNavigationMenuItems } from '@/navigation-menu-item/display/hooks/useIdentifyActiveNavigationMenuItems';
 import { getLinkNavigationMenuItemComputedLink } from '@/navigation-menu-item/common/utils/getLinkNavigationMenuItemComputedLink';
@@ -19,8 +19,8 @@ export const NavigationMenuItemLinkDisplay = ({
   isDragging,
   rightOptions,
 }: NavigationMenuItemLinkDisplayProps) => {
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
   const theme = useTheme();
 
@@ -31,7 +31,7 @@ export const NavigationMenuItemLinkDisplay = ({
   const computedLink = getLinkNavigationMenuItemComputedLink(item);
   const isInternalLink = isSafeInternalPath(computedLink);
 
-  const defaultRightOptions = !isLayoutCustomizationModeEnabled &&
+  const defaultRightOptions = !isNavigationCustomizationEnabled &&
     !isInternalLink && (
       <IconArrowUpRight
         size={theme.icon.size.sm}
@@ -44,12 +44,12 @@ export const NavigationMenuItemLinkDisplay = ({
     <NavigationDrawerItem
       label={label}
       to={
-        isLayoutCustomizationModeEnabled || isDragging
+        isNavigationCustomizationEnabled || isDragging
           ? undefined
           : computedLink
       }
       onClick={
-        isLayoutCustomizationModeEnabled
+        isNavigationCustomizationEnabled
           ? editModeProps?.onEditModeClick
           : undefined
       }

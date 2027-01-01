@@ -1,5 +1,4 @@
 import { CommandMenuContext } from '@/command-menu-item/contexts/CommandMenuContext';
-import { useSidePanelWorkflowNavigation } from '@/side-panel/pages/workflow/hooks/useSidePanelWorkflowNavigation';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
@@ -9,6 +8,8 @@ import { useWorkflowRunIdOrThrow } from '@/workflow/hooks/useWorkflowRunIdOrThro
 import { workflowVisualizerWorkflowIdComponentState } from '@/workflow/states/workflowVisualizerWorkflowIdComponentState';
 import { type WorkflowRunStepStatus } from '@/workflow/types/Workflow';
 import { WORKFLOW_DIAGRAM_STEP_NODE_BASE_CLICK_OUTSIDE_ID } from '@/workflow/workflow-diagram/constants/WorkflowDiagramStepNodeClickOutsideId';
+import { useIsWorkflowRunStepShownInPane } from '@/workflow/workflow-diagram/hooks/useIsWorkflowRunStepShownInPane';
+import { useOpenWorkflowRunStep } from '@/workflow/workflow-diagram/hooks/useOpenWorkflowRunStep';
 import { workflowSelectedNodeComponentState } from '@/workflow/workflow-diagram/states/workflowSelectedNodeComponentState';
 import { type WorkflowRunDiagramStepNodeData } from '@/workflow/workflow-diagram/types/WorkflowDiagram';
 import { getWorkflowDiagramColors } from '@/workflow/workflow-diagram/utils/getWorkflowDiagramColors';
@@ -100,8 +101,8 @@ export const WorkflowRunDiagramStepNode = ({
 
   const selected = workflowSelectedNode === id;
 
-  const { openWorkflowRunViewStepInSidePanel } =
-    useSidePanelWorkflowNavigation();
+  const { openWorkflowRunStep } = useOpenWorkflowRunStep();
+  const isWorkflowRunStepShownInPane = useIsWorkflowRunStepShownInPane();
 
   const { commandMenuContextApi } = useContext(CommandMenuContext);
   const isInSidePanel = commandMenuContextApi.isInSidePanel;
@@ -126,13 +127,13 @@ export const WorkflowRunDiagramStepNode = ({
       throw new Error(doNotTranslate('Workflow ID must be defined'));
     }
 
-    if (!isInSidePanel) {
+    if (!isInSidePanel && !isWorkflowRunStepShownInPane) {
       setSidePanelNavigationStack([]);
     }
 
     setWorkflowSelectedNode(id);
 
-    openWorkflowRunViewStepInSidePanel({
+    openWorkflowRunStep({
       workflowId: workflowVisualizerWorkflowId,
       workflowRunId,
       title: data.name,

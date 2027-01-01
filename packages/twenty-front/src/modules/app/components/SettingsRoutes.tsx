@@ -1083,7 +1083,10 @@ const createSettingsRouteElements = ({
     <Route
       element={
         <SettingsProtectedRouteWrapper
-          settingsPermission={PermissionFlagType.LAYOUTS}
+          settingsPermission={[
+            PermissionFlagType.NAVIGATION_UPDATE,
+            PermissionFlagType.RECORD_LAYOUT_UPDATE,
+          ]}
         />
       }
     >
@@ -1317,7 +1320,6 @@ const createSettingsRouteElements = ({
       element={
         <SettingsProtectedRouteWrapper
           settingsPermission={PermissionFlagType.APPLICATIONS}
-          requiredFeatureFlag={FeatureFlagKey.IS_MCP_SERVERS_ENABLED}
         />
       }
     >

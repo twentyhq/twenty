@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Applications using access that waits for an approval should fail should refuse an application reading a company its upgrade asks for, before approval 1`] = `
 {

@@ -1,8 +1,8 @@
 import {
+  agentHumanReviewSchema,
   AUTO_SELECT_WORKSPACE_DEFAULT_MODEL_ID,
   ToolCategory,
 } from 'twenty-shared/ai';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -41,15 +41,18 @@ const createAgentInputSchema = z.strictObject({
     .describe(
       'Role the agent acts with. Without a role the agent can neither read nor write any record.',
     ),
+  humanReview: agentHumanReviewSchema
+    .nullable()
+    .optional()
+    .describe(
+      'Who the agent asks in the inbox when a trigger started it and it needs an answer or an approval, with optional instructions on when to ask. Defaults to the user creating the agent; null means it never asks. It cannot ask while the inbox is off.',
+    ),
 });
 
 @DefineTool({
   name: 'create_agent',
   category: ToolCategory.AGENT,
-  accessPolicy: {
-    ...AGENT_CREATE_ACCESS_POLICY,
-    requiredFeatureFlags: [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED],
-  },
+  accessPolicy: AGENT_CREATE_ACCESS_POLICY,
   description: `Create an AI agent that works on its own. Give it triggers with create_trigger (record events, a schedule or application events); it then acts with the tools its role allows, for example posting a note, updating records or sending a summary.
 
 Before creating it, present the plan to the user (prompt, role, triggers) and get their confirmation, since the agent keeps running after this conversation.

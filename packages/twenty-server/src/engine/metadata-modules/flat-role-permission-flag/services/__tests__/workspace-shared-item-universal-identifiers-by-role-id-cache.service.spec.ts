@@ -12,6 +12,7 @@ const buildFlatRolePermissionFlagMaps = (
     | 'inboxChannelUniversalIdentifier'
     | 'agentUniversalIdentifier'
     | 'viewUniversalIdentifier'
+    | 'pageLayoutUniversalIdentifier'
   >[],
 ) =>
   ({
@@ -39,6 +40,7 @@ describe('WorkspaceSharedItemUniversalIdentifiersByRoleIdCacheService', () => {
             inboxChannelUniversalIdentifier: null,
             agentUniversalIdentifier: null,
             viewUniversalIdentifier: null,
+            pageLayoutUniversalIdentifier: null,
           },
           {
             universalIdentifier: 'on-workflow-1',
@@ -48,6 +50,7 @@ describe('WorkspaceSharedItemUniversalIdentifiersByRoleIdCacheService', () => {
             inboxChannelUniversalIdentifier: null,
             agentUniversalIdentifier: null,
             viewUniversalIdentifier: null,
+            pageLayoutUniversalIdentifier: null,
           },
           {
             universalIdentifier: 'on-workflow-2',
@@ -57,6 +60,7 @@ describe('WorkspaceSharedItemUniversalIdentifiersByRoleIdCacheService', () => {
             inboxChannelUniversalIdentifier: null,
             agentUniversalIdentifier: null,
             viewUniversalIdentifier: null,
+            pageLayoutUniversalIdentifier: null,
           },
           {
             universalIdentifier: 'on-workflow-1-for-role-2',
@@ -66,6 +70,7 @@ describe('WorkspaceSharedItemUniversalIdentifiersByRoleIdCacheService', () => {
             inboxChannelUniversalIdentifier: null,
             agentUniversalIdentifier: null,
             viewUniversalIdentifier: null,
+            pageLayoutUniversalIdentifier: null,
           },
           {
             universalIdentifier: 'on-agent-1',
@@ -75,6 +80,7 @@ describe('WorkspaceSharedItemUniversalIdentifiersByRoleIdCacheService', () => {
             inboxChannelUniversalIdentifier: null,
             agentUniversalIdentifier: 'agent-1',
             viewUniversalIdentifier: null,
+            pageLayoutUniversalIdentifier: null,
           },
           {
             universalIdentifier: 'on-view-1',
@@ -84,6 +90,7 @@ describe('WorkspaceSharedItemUniversalIdentifiersByRoleIdCacheService', () => {
             inboxChannelUniversalIdentifier: null,
             agentUniversalIdentifier: null,
             viewUniversalIdentifier: 'view-1',
+            pageLayoutUniversalIdentifier: null,
           },
         ]),
       ),

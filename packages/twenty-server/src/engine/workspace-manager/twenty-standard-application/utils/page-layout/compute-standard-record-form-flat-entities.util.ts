@@ -207,6 +207,8 @@ export const computeStandardRecordFormFlatEntities = ({
       type: PageLayoutType.RECORD_FORM,
       isFirstTabPinned: true,
       width: PageLayoutWidth.WIDE,
+      isPrivate: false,
+      createdByUserWorkspaceId: null,
       objectMetadataId: flatObjectMetadata.id,
       objectMetadataUniversalIdentifier: flatObjectMetadata.universalIdentifier,
       isSystemSideEffect: true,

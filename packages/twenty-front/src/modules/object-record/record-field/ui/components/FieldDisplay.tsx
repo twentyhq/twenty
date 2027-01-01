@@ -50,6 +50,7 @@ import { TextFieldDisplay } from '@/object-record/record-field/ui/meta-types/dis
 import { UuidFieldDisplay } from '@/object-record/record-field/ui/meta-types/display/components/UuidFieldDisplay';
 import { isFieldAddress } from '@/object-record/record-field/ui/types/guards/isFieldAddress';
 import { isFieldAvatar } from '@/object-record/record-field/ui/types/guards/isFieldAvatar';
+import { isFieldIcon } from '@/object-record/record-field/ui/types/guards/isFieldIcon';
 import { isFieldCurrency } from '@/object-record/record-field/ui/types/guards/isFieldCurrency';
 import { isFieldDate } from '@/object-record/record-field/ui/types/guards/isFieldDate';
 import { isFieldDateTime } from '@/object-record/record-field/ui/types/guards/isFieldDateTime';
@@ -157,7 +158,7 @@ export const FieldDisplay = () => {
     <EmailsFieldDisplay />
   ) : isFieldPhones(fieldDefinition) ? (
     <PhonesFieldDisplay />
-  ) : isFieldAvatar(fieldDefinition) ? (
+  ) : isFieldAvatar(fieldDefinition) || isFieldIcon(fieldDefinition) ? (
     <AvatarFieldDisplay />
   ) : null;
 };

@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`On-demand logic function execution from a session with an installed application whose registration the workspace does not own should refuse to delete the function 1`] = `
 {
