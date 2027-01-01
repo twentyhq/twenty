@@ -15271,6 +15271,11 @@ msgstr "shareWith noemt een werkruimtelid dat niet bij deze werkruimte hoort"
 msgid "shareWith names the same principal more than once"
 msgstr "shareWith noemt dezelfde principal meer dan eens"
 
+#. js-lingui-id: e6aEVY
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing-entitlement.service.ts
+msgid "Sharing requires the Organization plan."
+msgstr "Delen vereist het Organisatieplan."
+
 #. js-lingui-id: K9lEbt
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
@@ -18004,6 +18009,11 @@ msgstr "Dit model kan een van de gestelde vragen niet beantwoorden."
 msgid "This model cannot be used for this tier."
 msgstr "Dit model kan niet worden gebruikt voor dit niveau."
 
+#. js-lingui-id: buwoug
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This model is not included in a free trial without a credit card. Add a card or pick another model."
+msgstr ""
+
 #. js-lingui-id: /XKGep
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 #: src/engine/metadata-modules/utils/exceptions/invalid-metadata.exception.ts
@@ -18103,7 +18113,7 @@ msgstr "Deze machtiging is uitgeschakeld voor het object en kan niet worden verl
 #. js-lingui-id: gN3lwS
 #: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
 msgid "This person or role can't be added to a channel."
-msgstr ""
+msgstr "Deze persoon of rol kan niet aan een kanaal worden toegevoegd."
 
 #. js-lingui-id: wJWFt2
 #: src/engine/core-modules/billing/billing.exception.ts

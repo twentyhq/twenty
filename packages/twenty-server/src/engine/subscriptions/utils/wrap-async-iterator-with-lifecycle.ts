@@ -3,6 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 type AsyncIteratorLifecycleOptions<TValue> = {
   initialValue?: TValue;
   onHeartbeat?: () => Promise<boolean>;
+  shouldClose?: () => Promise<boolean>;
   heartbeatIntervalMs?: number;
   heartbeatStart?: 'immediate' | 'on-first-next';
   heartbeatErrorBehavior?: 'ignore' | 'close';
@@ -17,6 +18,7 @@ export function wrapAsyncIteratorWithLifecycle<TValue>(
   const {
     initialValue,
     onHeartbeat,
+    shouldClose,
     heartbeatIntervalMs,
     heartbeatStart = 'on-first-next',
     heartbeatErrorBehavior = 'ignore',
@@ -60,7 +62,7 @@ export function wrapAsyncIteratorWithLifecycle<TValue>(
     if (
       heartbeatStarted ||
       signal.aborted ||
-      !isDefined(onHeartbeat) ||
+      (!isDefined(onHeartbeat) && !isDefined(shouldClose)) ||
       !isDefined(heartbeatIntervalMs)
     ) {
       return;
@@ -71,7 +73,18 @@ export function wrapAsyncIteratorWithLifecycle<TValue>(
         return;
       }
       heartbeat = Promise.resolve()
-        .then(() => (signal.aborted ? false : onHeartbeat()))
+        .then(async () => {
+          if (signal.aborted) {
+            return false;
+          }
+          if (await shouldClose?.()) {
+            void close().catch(() => {});
+
+            return false;
+          }
+
+          return (await onHeartbeat?.()) ?? true;
+        })
         .then((shouldContinue) => {
           if (!shouldContinue) {
             clearInterval(heartbeatInterval);

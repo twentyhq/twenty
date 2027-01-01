@@ -43,6 +43,7 @@ const toChunkPayload = (chunk: Record<string, unknown>): InboxEventPayload => ({
     event: { type: 'stream-chunk', chunk, seq: 1 },
   },
 });
+const VIEWER_USER_WORKSPACE_ID = 'viewer-user-workspace-id';
 const denied = () =>
   new AiException('Thread not found', AiExceptionCode.THREAD_NOT_FOUND);
 const buildResolver = () => {
@@ -76,16 +77,21 @@ const buildResolver = () => {
     subscribeToInbox: jest.fn().mockResolvedValue(iterator),
     publishToAgentChat: jest.fn(),
   };
+  const subscriberMembershipService = {
+    hasEnded: jest.fn().mockResolvedValue(false),
+  };
   const resolver = new InboxSubscriptionResolver(
     subscriptionService as never,
     {} as never,
     conversationAccessService as never,
+    subscriberMembershipService as never,
     { findOne: jest.fn().mockResolvedValue(null) } as never,
   );
   return {
     resolver,
     conversationAccessService,
     subscriptionService,
+    subscriberMembershipService,
     iterator,
     deliver: (value = payload) => resolvePending({ done: false, value }),
   };
@@ -107,9 +113,31 @@ describe('Shared conversation subscriptions', () => {
         WORKSPACE,
         undefined,
         VIEWER_ID,
+        VIEWER_USER_WORKSPACE_ID,
       ),
     ).rejects.toMatchObject({ extensions: { code: 'NOT_FOUND' } });
     expect(subscriptionService.subscribeToInbox).not.toHaveBeenCalled();
+  });
+
+  it('closes once the membership of the viewer has ended, even when the conversation stays readable', async () => {
+    const { resolver, subscriberMembershipService } = buildResolver();
+    const subscription = await resolver.onAgentChatEvent(
+      { threadId: THREAD_ID },
+      WORKSPACE,
+      undefined,
+      VIEWER_ID,
+      VIEWER_USER_WORKSPACE_ID,
+    );
+    await subscription.next();
+    const pending = subscription.next();
+    subscriberMembershipService.hasEnded.mockResolvedValue(true);
+
+    await jest.advanceTimersByTimeAsync(INBOX_KEEPALIVE_INTERVAL_MS);
+
+    await expect(pending).resolves.toEqual({ done: true, value: undefined });
+    expect(subscriberMembershipService.hasEnded).toHaveBeenCalledWith(
+      VIEWER_USER_WORKSPACE_ID,
+    );
   });
 
   it('delivers events to authorized viewers and closes cleanly on disconnect', async () => {
@@ -119,6 +147,7 @@ describe('Shared conversation subscriptions', () => {
       WORKSPACE,
       undefined,
       VIEWER_ID,
+      VIEWER_USER_WORKSPACE_ID,
     );
     await subscription.next();
     const pending = subscription.next();
@@ -147,6 +176,7 @@ describe('Shared conversation subscriptions', () => {
       conversation,
       WORKSPACE,
       APPLICATION,
+      undefined,
       undefined,
     );
 
@@ -182,6 +212,7 @@ describe('Shared conversation subscriptions', () => {
       WORKSPACE,
       undefined,
       VIEWER_ID,
+      VIEWER_USER_WORKSPACE_ID,
     );
 
     await subscription.next();
@@ -212,6 +243,7 @@ describe('Shared conversation subscriptions', () => {
       WORKSPACE,
       undefined,
       VIEWER_ID,
+      VIEWER_USER_WORKSPACE_ID,
     );
     await subscription.next();
     const pending = subscription.next();
@@ -234,6 +266,7 @@ describe('Shared conversation subscriptions', () => {
       WORKSPACE,
       undefined,
       VIEWER_ID,
+      VIEWER_USER_WORKSPACE_ID,
     );
     await subscription.next();
     for (let index = 0; index < 200; index++) {
@@ -254,6 +287,7 @@ describe('Shared conversation subscriptions', () => {
       WORKSPACE,
       undefined,
       VIEWER_ID,
+      VIEWER_USER_WORKSPACE_ID,
     );
     await subscription.next();
     const pending = subscription.next();
@@ -284,6 +318,7 @@ describe('Shared conversation subscriptions', () => {
       { runId: 'run-id' },
       WORKSPACE,
       { id: 'application-id' } as never,
+      undefined,
       undefined,
     );
 

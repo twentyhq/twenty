@@ -5,6 +5,7 @@ import { configureChatParticipationModels } from 'test/integration/ai/utils/conf
 import { createChatParticipationTestContext } from 'test/integration/ai/utils/create-chat-participation-test-context.util';
 import { assign } from 'test/integration/graphql/suites/chat-thread-participant/utils/chat-thread-participant-test.util';
 import { captureInboxWebPushNotifications } from 'test/integration/graphql/suites/web-push/utils/capture-inbox-web-push-notifications.util';
+import { setUserWorkspaceSuspendedAt } from 'test/integration/graphql/utils/set-user-workspace-suspended-at.util';
 import { sendChatParticipationMessage } from 'test/integration/graphql/utils/send-chat-participation-message.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import {
@@ -167,6 +168,36 @@ describe('Agent chat web push notifications', () => {
         renotify: true,
       }),
     ]);
+  });
+
+  it('does not push to a suspended member', async () => {
+    const threadId = context.registerThread();
+
+    await sendMemberMessage({ threadId, text: 'Kicking off the roadmap' });
+    await context.inboxDeliveryService.deliverThreadToMemberInboxes({
+      workspaceId: context.workspaceId,
+      workspaceMemberId: context.workspaceMemberId,
+      threadId,
+      workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
+      reason: InboxDeliveryReason.RECIPIENT,
+    });
+    await waitForAllJobsToFinish();
+    webPush.clearNotifications();
+
+    try {
+      await setUserWorkspaceSuspendedAt({
+        userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+        suspendedAt: new Date(),
+      });
+      await sendMemberMessage({ threadId, text: 'Confidential update' });
+
+      expect(webPush.findNotifications(threadId)).toEqual([]);
+    } finally {
+      await setUserWorkspaceSuspendedAt({
+        userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+        suspendedAt: null,
+      });
+    }
   });
 
   it('silences a followed message when the member turns followed push off', async () => {

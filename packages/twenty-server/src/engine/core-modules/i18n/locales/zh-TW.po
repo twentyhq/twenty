@@ -15271,6 +15271,11 @@ msgstr "shareWith 指定的工作區成員不屬於此工作區"
 msgid "shareWith names the same principal more than once"
 msgstr "shareWith 多次指定相同的主體"
 
+#. js-lingui-id: e6aEVY
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing-entitlement.service.ts
+msgid "Sharing requires the Organization plan."
+msgstr "分享功能需要組織方案。"
+
 #. js-lingui-id: K9lEbt
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
@@ -18004,6 +18009,11 @@ msgstr "此模型無法回答其中一個提出的問題。"
 msgid "This model cannot be used for this tier."
 msgstr "此模型無法用於此層級。"
 
+#. js-lingui-id: buwoug
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This model is not included in a free trial without a credit card. Add a card or pick another model."
+msgstr ""
+
 #. js-lingui-id: /XKGep
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 #: src/engine/metadata-modules/utils/exceptions/invalid-metadata.exception.ts
@@ -18103,7 +18113,7 @@ msgstr "此權限已在物件上停用，無法授與"
 #. js-lingui-id: gN3lwS
 #: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
 msgid "This person or role can't be added to a channel."
-msgstr ""
+msgstr "無法將此人員或角色新增至頻道。"
 
 #. js-lingui-id: wJWFt2
 #: src/engine/core-modules/billing/billing.exception.ts

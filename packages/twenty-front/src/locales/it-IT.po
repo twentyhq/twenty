@@ -1255,6 +1255,11 @@ msgstr "{label} (deprecato)"
 msgid "{label} filter"
 msgstr "Filtro {label}"
 
+#. js-lingui-id: tCR7eZ
+#: src/modules/settings/members/components/MemberPermissionsTab.tsx
+msgid "{label} role"
+msgstr "Ruolo {label}"
+
 #. js-lingui-id: SJ7pLq
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
@@ -2380,6 +2385,7 @@ msgstr "DPA accettati e firmati per questo spazio di lavoro, con la relativa ver
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissionsTable.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 msgid "Access"
@@ -3103,7 +3109,7 @@ msgstr "Aggiungi persone o tutti"
 #. js-lingui-id: jsfM8s
 #: src/modules/object-record/record-sharing/components/RecordSharingInvitation.tsx
 msgid "Add people or roles"
-msgstr ""
+msgstr "Aggiungi persone o ruoli"
 
 #. js-lingui-id: 7RdLYg
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldInput.tsx
@@ -6717,7 +6723,7 @@ msgstr "Non può essere visualizzato in alcun record"
 #. js-lingui-id: Zh2yqw
 #: src/modules/inbox/sharing/components/SidePanelShareInboxChannelPage.tsx
 msgid "Can't open channels yet: needs a role with AI access"
-msgstr ""
+msgstr "Impossibile aprire i canali: è necessario un ruolo con accesso all'IA"
 
 #. js-lingui-id: bJoZ8f
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
@@ -8638,7 +8644,7 @@ msgstr "Connettiti a questo spazio di lavoro"
 #. js-lingui-id: OzfDF/
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
 msgid "Connect tools like Linear or Notion so AI chat, agents and workflows can use them"
-msgstr ""
+msgstr "Collega strumenti come Linear o Notion affinché la chat IA, gli agenti e i workflow possano utilizzarli"
 
 #. js-lingui-id: YLx3sC
 #: src/modules/settings/accounts/components/SettingsAccountsListEmptyStateCard.tsx
@@ -11515,6 +11521,7 @@ msgstr "Eliminate {successfulCount} connessioni su {totalCount}. Impossibile eli
 
 #. js-lingui-id: +UxBoG
 #: src/modules/object-record/record-sharing/utils/getRecordShareLabel.ts
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 msgid "Deleted member"
 msgstr "Membro eliminato"
 
@@ -14489,7 +14496,7 @@ msgstr "ID evento esterno"
 #. js-lingui-id: hkRggJ
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
 msgid "External MCP servers"
-msgstr ""
+msgstr "Server MCP esterni"
 
 #. js-lingui-id: ejIVcx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -16413,7 +16420,7 @@ msgstr "L'autorizzazione GitHub non è riuscita o è stata negata. Connetti di n
 #. js-lingui-id: bjHHHH
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Give read access"
-msgstr ""
+msgstr "Concedi accesso in lettura"
 
 #. js-lingui-id: 6fEjwu
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
@@ -18636,6 +18643,16 @@ msgstr "elementi"
 msgid "Items"
 msgstr "Elementi"
 
+#. js-lingui-id: N6zfh2
+#: src/modules/settings/roles/role/components/SettingsRole.tsx
+msgid "Items people shared with this role, on top of the permissions above"
+msgstr "Elementi che le persone hanno condiviso con questo ruolo, oltre alle autorizzazioni sopra indicate"
+
+#. js-lingui-id: qJ7vbm
+#: src/modules/settings/members/components/MemberPermissionsTab.tsx
+msgid "Items shared with {memberFirstName} or with their role"
+msgstr "Elementi condivisi con {memberFirstName} o con il relativo ruolo"
+
 #. js-lingui-id: +qz/bj
 #: src/modules/workflow/workflow-steps/workflow-actions/iterator-action/components/WorkflowEditActionIterator.tsx
 msgid "Items to iterate over"
@@ -18661,20 +18678,20 @@ msgstr "Le sue chat verranno spostate in {destinationChannelName}. L'operazione 
 msgid "Its code could not be moved into the step, so it cannot be edited here."
 msgstr "Il relativo codice non può essere spostato nel passaggio, pertanto non può essere modificato qui."
 
-#. js-lingui-id: KYYts9
+#. js-lingui-id: BwpMGw
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
-msgid "Its triggers on these records may not run until its role gives it access."
-msgstr ""
+msgid "Its triggers on these records may not run until it can see them."
+msgstr "I relativi trigger su questi record potrebbero non essere eseguiti finché non potrà visualizzarli."
 
 #. js-lingui-id: Ot74V3
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Its triggers on these records may not run until you save."
-msgstr ""
+msgstr "I suoi trigger su questi record potrebbero non essere eseguiti finché non salvi."
 
-#. js-lingui-id: MuWpVj
+#. js-lingui-id: rcT0SK
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
-msgid "Its triggers on these records may not run. Giving access lets it see all of them."
-msgstr ""
+msgid "Its triggers on these records may not run. Giving access lets it see all {grantableObjectLabels}."
+msgstr "I relativi trigger su questi record potrebbero non essere eseguiti. Concedendo l'accesso potrà visualizzare tutti gli {grantableObjectLabels}."
 
 #. js-lingui-id: J6OYmT
 #: src/modules/ui/input/hooks/useColorLabels.ts
@@ -19443,7 +19460,7 @@ msgstr "Consenti a {host} di usare il tuo microfono e la tua fotocamera"
 #. js-lingui-id: tBmrQ7
 #: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
 msgid "Let AI assistants like Claude or Cursor work with your workspace"
-msgstr ""
+msgstr "Consenti agli assistenti IA come Claude o Cursor di lavorare con il tuo spazio di lavoro"
 
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -21513,6 +21530,7 @@ msgstr "N/A"
 #: src/modules/settings/roles/role-permissions/inbox-channels/components/SettingsRolePermissionsInboxChannelsSection.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
@@ -24873,6 +24891,7 @@ msgid "Own database schema"
 msgstr "Schema di database proprio"
 
 #. js-lingui-id: LtI9AS
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordRecipient.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
@@ -25042,7 +25061,7 @@ msgstr ""
 #. js-lingui-id: v8fxDX
 #: src/modules/inbox/sharing/constants/InboxChannelAccessLevels.ts
 msgid "Participant"
-msgstr ""
+msgstr "Partecipante"
 
 #. js-lingui-id: MZHPuB
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
@@ -25276,7 +25295,7 @@ msgstr "Le persone che aggiungi ottengono questo workflow anche se il loro ruolo
 #. js-lingui-id: NDjKWe
 #: src/modules/inbox/sharing/components/SidePanelShareInboxChannelPage.tsx
 msgid "People you add read and reply in this channel. Access to all channels is set on each role."
-msgstr ""
+msgstr "Le persone che aggiungi possono leggere e rispondere in questo canale. L'accesso a tutti i canali è impostato per ciascun ruolo."
 
 #. js-lingui-id: j1MFtm
 #: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
@@ -28733,7 +28752,7 @@ msgstr "Salva questi codici in un luogo sicuro, ad esempio in un gestore di pass
 #. js-lingui-id: aSRUOj
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Save to let this agent see {unsavedObjectLabels}"
-msgstr ""
+msgstr "Salva per consentire a questo agente di vedere {unsavedObjectLabels}"
 
 #. js-lingui-id: kv9Dnn
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
@@ -30571,10 +30590,20 @@ msgstr "Posta in arrivo condivisa"
 msgid "Shared inbox emails"
 msgstr "Email della posta in arrivo condivisa"
 
+#. js-lingui-id: 9WxqFZ
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
+msgid "Shared items"
+msgstr "Elementi condivisi"
+
 #. js-lingui-id: hkY6lZ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
 msgid "Shared record"
 msgstr "Record condiviso"
+
+#. js-lingui-id: jqnSi6
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
+msgid "Shared with"
+msgstr "Condiviso con"
 
 #. js-lingui-id: wxSZkW
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
@@ -33370,7 +33399,7 @@ msgstr "Questo indirizzo è già in uso"
 #. js-lingui-id: eaUfsf
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "This agent can't see {objectLabels}"
-msgstr ""
+msgstr "Questo agente non può vedere {objectLabels}"
 
 #. js-lingui-id: 3/k/dA
 #: src/modules/object-core/agents/components/SidePanelCoreAgentPermissionsPage.tsx
@@ -34315,7 +34344,7 @@ msgstr "Gli strumenti non sono ancora stati sincronizzati"
 #. js-lingui-id: PMtAUv
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
 msgid "Tools load when an account is connected"
-msgstr ""
+msgstr "Gli strumenti si caricano quando è collegato un account"
 
 #. js-lingui-id: WWy8TN
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBoxSidesInput.tsx
@@ -35432,6 +35461,7 @@ msgstr "Fino a {snoozedUntilDay}"
 #: src/modules/page-layout/hooks/usePageLayoutAddTabStrategy.ts
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 #: src/modules/settings/data-model/fields/preview/hooks/usePreviewRecord.ts
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/ui/field/display/components/GlobalFilePreviewModal.tsx
 #: src/modules/ui/field/display/utils/getChipLabel.tsx
 #: src/pages/object-core/WorkflowCoreShowPage.tsx
@@ -35761,6 +35791,11 @@ msgstr "Passa a {rowLevelPermissionsPlanLabel} per aggiungere autorizzazioni a l
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 msgid "Upgrade to {rowLevelPermissionsPlanLabel} to set record-level conditions."
 msgstr "Passa a {rowLevelPermissionsPlanLabel} per impostare condizioni a livello di record."
+
+#. js-lingui-id: llTojJ
+#: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordUpgradeCard.tsx
+msgid "Upgrade to {sharingPlanLabel} to add people or roles."
+msgstr "Passa a {sharingPlanLabel} per aggiungere persone o ruoli."
 
 #. js-lingui-id: +X4C45
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
@@ -37898,7 +37933,7 @@ msgstr "Caricamento del logo del workspace non riuscito"
 #. js-lingui-id: zjV5Mb
 #: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
 msgid "Workspace MCP server"
-msgstr ""
+msgstr "Server MCP dello spazio di lavoro"
 
 #. js-lingui-id: CbGxon
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts

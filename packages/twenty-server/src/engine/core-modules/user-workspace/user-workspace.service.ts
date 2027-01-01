@@ -218,7 +218,7 @@ export class UserWorkspaceService {
         isInboxNotificationPreviewEnabled: true,
         inboxAttentionPreferences: true,
       },
-      where: { workspaceId, userId: In(userIds) },
+      where: { workspaceId, userId: In(userIds), suspendedAt: IsNull() },
     });
 
     return Object.fromEntries(
@@ -533,6 +533,10 @@ export class UserWorkspaceService {
       ]);
     }
 
+    await this.coreEntityCacheService.invalidate(
+      'userWorkspaceEntity',
+      userWorkspaceId,
+    );
     await this.workspaceCacheService.flush(workspaceId, [
       'flatWorkspaceMemberMaps',
     ]);

@@ -105,9 +105,13 @@ export const SidePanelShareRecordRecipient = <TAccessLevel extends string>({
         <RecordSharingAccessLevelOptions
           options={accessLevels.options}
           value={share.accessLevel}
-          onChange={(accessLevel) => {
-            void setShare({ principal, accessLevel });
-          }}
+          onChange={
+            isDefined(setShare)
+              ? (accessLevel) => {
+                  void setShare({ principal, accessLevel });
+                }
+              : undefined
+          }
           onRemove={() => {
             void removeShare({ principal });
           }}

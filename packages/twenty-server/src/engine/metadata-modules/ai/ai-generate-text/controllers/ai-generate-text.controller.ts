@@ -119,7 +119,12 @@ export class AiGenerateTextController {
     const registeredModel =
       await this.aiModelRegistryService.resolveModelForAgent(
         { modelId: resolvedModelId },
-        { ...workspace, effectiveAiDataPolicy: aiDataPolicy },
+        {
+          ...workspace,
+          effectiveAiDataPolicy: aiDataPolicy,
+          arePremiumModelsAllowed:
+            await this.aiBillingService.arePremiumModelsAllowed(workspace.id),
+        },
       );
 
     let result: Awaited<ReturnType<typeof generateText>> | undefined;

@@ -38,6 +38,65 @@ describe('wrapAsyncIteratorWithLifecycle', () => {
     });
   });
 
+  it('ends a blocked stream on the first heartbeat that says it should close', async () => {
+    const onHeartbeat = jest.fn().mockResolvedValue(true);
+    const onCleanup = jest.fn();
+    const shouldClose = jest
+      .fn()
+      .mockRejectedValueOnce(new Error('Cache unavailable'))
+      .mockResolvedValueOnce(false)
+      .mockResolvedValue(true);
+    const stream = wrapAsyncIteratorWithLifecycle(
+      () =>
+        new PubSub().asyncIterator<number>(
+          'events',
+        ) as AsyncIterableIterator<number>,
+      { shouldClose, onHeartbeat, onCleanup, heartbeatIntervalMs: 1_000 },
+    );
+    const pendingRead = stream.next();
+
+    await jest.advanceTimersByTimeAsync(2_000);
+    expect(onHeartbeat).toHaveBeenCalledTimes(1);
+    expect(onCleanup).not.toHaveBeenCalled();
+
+    await jest.advanceTimersByTimeAsync(1_000);
+    await expect(pendingRead).resolves.toEqual({
+      done: true,
+      value: undefined,
+    });
+    expect(onHeartbeat).toHaveBeenCalledTimes(1);
+    expect(onCleanup).toHaveBeenCalledTimes(1);
+  });
+
+  it('checks whether to close without a heartbeat callback', async () => {
+    const onCleanup = jest.fn();
+    const stream = wrapAsyncIteratorWithLifecycle(
+      () =>
+        new PubSub().asyncIterator<number>(
+          'events',
+        ) as AsyncIterableIterator<number>,
+      {
+        shouldClose: jest
+          .fn()
+          .mockResolvedValueOnce(false)
+          .mockResolvedValue(true),
+        onCleanup,
+        heartbeatIntervalMs: 1_000,
+      },
+    );
+    const pendingRead = stream.next();
+
+    await jest.advanceTimersByTimeAsync(1_000);
+    expect(onCleanup).not.toHaveBeenCalled();
+
+    await jest.advanceTimersByTimeAsync(1_000);
+    await expect(pendingRead).resolves.toEqual({
+      done: true,
+      value: undefined,
+    });
+    expect(onCleanup).toHaveBeenCalledTimes(1);
+  });
+
   it('preserves a source error and cleans up once', async () => {
     const error = new Error('Source unavailable');
     const onCleanup = jest.fn();

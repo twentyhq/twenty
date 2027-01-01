@@ -15271,6 +15271,11 @@ msgstr "A shareWith olyan munkaterületi tagot nevez meg, aki nem tartozik ehhez
 msgid "shareWith names the same principal more than once"
 msgstr "A shareWith ugyanazt a jogosultat többször nevezi meg"
 
+#. js-lingui-id: e6aEVY
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing-entitlement.service.ts
+msgid "Sharing requires the Organization plan."
+msgstr "A megosztáshoz szervezeti csomag szükséges."
+
 #. js-lingui-id: K9lEbt
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
@@ -18004,6 +18009,11 @@ msgstr "Ez a modell nem tud válaszolni az egyik feltett kérdésre."
 msgid "This model cannot be used for this tier."
 msgstr "Ez a modell nem használható ehhez a szinthez."
 
+#. js-lingui-id: buwoug
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This model is not included in a free trial without a credit card. Add a card or pick another model."
+msgstr ""
+
 #. js-lingui-id: /XKGep
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 #: src/engine/metadata-modules/utils/exceptions/invalid-metadata.exception.ts
@@ -18103,7 +18113,7 @@ msgstr "Ez az engedély le van tiltva az objektumon, és nem adható meg"
 #. js-lingui-id: gN3lwS
 #: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
 msgid "This person or role can't be added to a channel."
-msgstr ""
+msgstr "Ez a személy vagy szerepkör nem adható hozzá egy csatornához."
 
 #. js-lingui-id: wJWFt2
 #: src/engine/core-modules/billing/billing.exception.ts
