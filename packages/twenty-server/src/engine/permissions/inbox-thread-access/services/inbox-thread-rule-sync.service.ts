@@ -59,7 +59,7 @@ export class InboxThreadRuleSyncService {
       flatRoleTargetMaps,
       rolesAccess,
       flatAgentChatChannelMaps,
-      flatAgentChatChannelRoleMaps,
+      flatRolePermissionFlagMaps,
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
       'flatWorkspaceMemberMaps',
       'flatApplicationMaps',
@@ -69,7 +69,7 @@ export class InboxThreadRuleSyncService {
       'flatRoleTargetMaps',
       'rolesAccess',
       'flatAgentChatChannelMaps',
-      'flatAgentChatChannelRoleMaps',
+      'flatRolePermissionFlagMaps',
     ]);
 
     const inboxChannelIdsByUserWorkspaceId =
@@ -81,7 +81,7 @@ export class InboxThreadRuleSyncService {
         flatRoleTargetMaps,
         rolesAccess,
         flatAgentChatChannelMaps,
-        flatAgentChatChannelRoleMaps,
+        flatRolePermissionFlagMaps,
       });
     const allInboxChannelIds = Object.values(
       flatAgentChatChannelMaps.byUniversalIdentifier,
@@ -102,7 +102,7 @@ export class InboxThreadRuleSyncService {
         flatRoleMaps,
         rolesAccess,
         flatAgentChatChannelMaps,
-        flatAgentChatChannelRoleMaps,
+        flatRolePermissionFlagMaps,
       });
 
     await this.principalBaseAccessRoleService.syncPrincipalBaseAccessRoles({

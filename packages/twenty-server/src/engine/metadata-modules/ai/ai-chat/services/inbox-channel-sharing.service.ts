@@ -11,9 +11,9 @@ import {
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
 import { InboxChannelMetadataService } from 'src/engine/metadata-modules/inbox-channel/services/inbox-channel-metadata.service';
 import { findFlatInboxChannelOrThrow } from 'src/engine/metadata-modules/inbox-channel/utils/find-flat-inbox-channel-or-throw.util';
+import { findInboxChannelFlatRolePermissionFlags } from 'src/engine/metadata-modules/inbox-channel/utils/find-inbox-channel-flat-role-permission-flags.util';
 import { InboxThreadRuleSyncService } from 'src/engine/permissions/inbox-thread-access/services/inbox-thread-rule-sync.service';
 import { type RecordSharePrincipalInput } from 'src/engine/permissions/record-share/dtos/record-sharing.dto';
 import { findPrincipalBaseAccessFlatRole } from 'src/engine/permissions/principal-base-access-role/utils/find-principal-base-access-flat-role.util';
@@ -47,22 +47,22 @@ export class InboxChannelSharingService {
   }: InboxChannelSharingArgs): Promise<InboxChannelSharingDTO> {
     const {
       flatAgentChatChannelMaps,
-      flatAgentChatChannelRoleMaps,
       flatRoleMaps,
+      flatRolePermissionFlagMaps,
       flatRoleTargetMaps,
       flatWorkspaceMemberMaps,
       roleIdsByTarget,
       rolesAccess,
     } = await this.workspaceCacheService.getOrRecompute(workspace.id, [
       'flatAgentChatChannelMaps',
-      'flatAgentChatChannelRoleMaps',
       'flatRoleMaps',
+      'flatRolePermissionFlagMaps',
       'flatRoleTargetMaps',
       'flatWorkspaceMemberMaps',
       'roleIdsByTarget',
       'rolesAccess',
     ]);
-    const { channelRoleIds } = findFlatInboxChannelOrThrow({
+    const channel = findFlatInboxChannelOrThrow({
       flatAgentChatChannelMaps,
       channelId,
     });
@@ -76,9 +76,9 @@ export class InboxChannelSharingService {
         .map(({ id, label }) => ({ id, label })),
       shares: buildInboxChannelShares({
         flatRoles,
-        flatInboxChannelRoles: findManyFlatEntityByIdInFlatEntityMaps({
-          flatEntityIds: channelRoleIds,
-          flatEntityMaps: flatAgentChatChannelRoleMaps,
+        flatRolePermissionFlags: findInboxChannelFlatRolePermissionFlags({
+          channelUniversalIdentifier: channel.universalIdentifier,
+          flatRolePermissionFlagMaps,
         }),
         flatRoleTargetMaps,
         flatWorkspaceMemberMaps,

@@ -1,7 +1,7 @@
 import { type RoleAccess } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type FlatInboxChannelRole } from 'src/engine/metadata-modules/flat-inbox-channel-role/types/flat-inbox-channel-role.type';
+import { type FlatRolePermissionFlag } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag.type';
 import { type FlatInboxChannel } from 'src/engine/metadata-modules/flat-inbox-channel/types/flat-inbox-channel.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -16,14 +16,14 @@ export const findInboxThreadAccessibleChannelIdsByApplicationId = ({
   flatRoleMaps,
   rolesAccess,
   flatAgentChatChannelMaps,
-  flatAgentChatChannelRoleMaps,
+  flatRolePermissionFlagMaps,
 }: {
   applicationIds: string[];
   roleIdsByTarget: Pick<RoleIdsByTarget, 'targetApplicationId'>;
   flatRoleMaps: FlatRoleMaps;
   rolesAccess: Record<string, RoleAccess>;
   flatAgentChatChannelMaps: FlatEntityMaps<FlatInboxChannel>;
-  flatAgentChatChannelRoleMaps: FlatEntityMaps<FlatInboxChannelRole>;
+  flatRolePermissionFlagMaps: FlatEntityMaps<FlatRolePermissionFlag>;
 }): Map<string, string[]> => {
   const rolesByApplicationId = new Map<string, FlatRole[]>();
 
@@ -45,6 +45,6 @@ export const findInboxThreadAccessibleChannelIdsByApplicationId = ({
     rolesByKey: rolesByApplicationId,
     rolesAccess,
     flatAgentChatChannelMaps,
-    flatAgentChatChannelRoleMaps,
+    flatRolePermissionFlagMaps,
   });
 };

@@ -11,7 +11,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatWorkspaceMemberMaps } from 'src/engine/core-modules/user/types/flat-workspace-member-maps.type';
 import { type InboxChannelShareDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-channel-sharing.dto';
-import { type FlatInboxChannelRole } from 'src/engine/metadata-modules/flat-inbox-channel-role/types/flat-inbox-channel-role.type';
+import { type FlatRolePermissionFlag } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag.type';
 import { type FlatRoleTargetMaps } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target-maps.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { type RoleIdsByTarget } from 'src/engine/metadata-modules/role-target/types/role-ids-by-target.type';
@@ -21,7 +21,7 @@ import { MISSING_ROLE_ACCESS } from 'src/engine/permissions/role/constants/missi
 
 export const buildInboxChannelShares = ({
   flatRoles,
-  flatInboxChannelRoles,
+  flatRolePermissionFlags,
   flatRoleTargetMaps,
   flatWorkspaceMemberMaps,
   roleIdsByTarget,
@@ -29,7 +29,7 @@ export const buildInboxChannelShares = ({
   workspaceCustomApplicationId,
 }: {
   flatRoles: FlatRole[];
-  flatInboxChannelRoles: FlatInboxChannelRole[];
+  flatRolePermissionFlags: FlatRolePermissionFlag[];
   flatRoleTargetMaps: FlatRoleTargetMaps;
   flatWorkspaceMemberMaps: Pick<FlatWorkspaceMemberMaps, 'idByUserWorkspaceId'>;
   roleIdsByTarget: Pick<RoleIdsByTarget, 'userWorkspaceId'>;
@@ -45,12 +45,12 @@ export const buildInboxChannelShares = ({
     );
 
   return flatRoles.flatMap((flatRole): InboxChannelShareDTO[] => {
-    const flatInboxChannelRole = flatInboxChannelRoles.find(
+    const flatRolePermissionFlag = flatRolePermissionFlags.find(
       ({ roleId }) => roleId === flatRole.id,
     );
 
     if (isPrincipalBaseAccessRole(flatRole)) {
-      if (!isDefined(flatInboxChannelRole)) {
+      if (!isDefined(flatRolePermissionFlag)) {
         return [];
       }
 
@@ -68,7 +68,7 @@ export const buildInboxChannelShares = ({
 
       return [
         {
-          id: flatInboxChannelRole.id,
+          id: flatRolePermissionFlag.id,
           principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
           principalId: workspaceMemberId,
           rowCause: RecordShareRowCause.MANUAL,
@@ -95,16 +95,16 @@ export const buildInboxChannelShares = ({
       ];
     }
 
-    if (!isDefined(flatInboxChannelRole)) {
+    if (!isDefined(flatRolePermissionFlag)) {
       return [];
     }
 
     return [
       {
         ...roleShare,
-        id: flatInboxChannelRole.id,
+        id: flatRolePermissionFlag.id,
         rowCause:
-          flatInboxChannelRole.applicationId === workspaceCustomApplicationId
+          flatRolePermissionFlag.applicationId === workspaceCustomApplicationId
             ? RecordShareRowCause.MANUAL
             : RecordShareRowCause.APPLICATION,
       },
