@@ -6,10 +6,11 @@ export type SharingState<TAccessLevel extends string> = {
   loading: boolean;
   error: Error | undefined;
   saving: boolean;
+  requiresUpgrade?: boolean;
   // Each change resolves to undefined when it failed
   // Left out when access cannot be given to everyone
   setPrivate?: (isPrivate: boolean) => Promise<unknown>;
-  // Left out when the plan does not include sharing
+  // Left out when shares can only be removed
   setShare?: (share: {
     principal: RecordSharePrincipalInput;
     accessLevel: TAccessLevel;

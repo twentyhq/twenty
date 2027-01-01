@@ -87,6 +87,7 @@ export const useMetadataSharing = ({
     loading,
     error,
     saving: savingShare || removingShare,
+    requiresUpgrade: !hasSharingEntitlement,
     setShare: hasSharingEntitlement
       ? ({ principal, accessLevel }) =>
           changeSharing(

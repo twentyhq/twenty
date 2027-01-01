@@ -81,13 +81,15 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
 const renderSharing = ({
   sharingOverrides = {},
   isLoading = false,
-  isSharingInPlan = true,
+  canAddShares = true,
+  requiresUpgrade = false,
   error,
   getShareNote,
 }: {
   sharingOverrides?: Partial<RecordSharingFieldsFragment>;
   isLoading?: boolean;
-  isSharingInPlan?: boolean;
+  canAddShares?: boolean;
+  requiresUpgrade?: boolean;
   error?: Error;
   getShareNote?: (share: { id: string }) => string | undefined;
 } = {}) =>
@@ -101,7 +103,8 @@ const renderSharing = ({
       sharingState={{
         sharing: { ...sharing, ...sharingOverrides },
         setPrivate,
-        setShare: isSharingInPlan ? setShare : undefined,
+        setShare: canAddShares ? setShare : undefined,
+        requiresUpgrade,
         removeShare,
         refetch,
         loading: isLoading,
@@ -210,7 +213,8 @@ describe('Share record side panel', () => {
     const user = userEvent.setup();
 
     renderSharing({
-      isSharingInPlan: false,
+      canAddShares: false,
+      requiresUpgrade: true,
       sharingOverrides: { shares: [buildShare({})] },
     });
 
@@ -236,6 +240,19 @@ describe('Share record side panel', () => {
       principal: { workspaceMemberId: 'alice-member' },
     });
     expect(setShare).not.toHaveBeenCalled();
+  });
+
+  it('does not suggest an upgrade when shares can only be removed for another reason', async () => {
+    renderSharing({
+      canAddShares: false,
+      sharingOverrides: { shares: [buildShare({})] },
+    });
+
+    expect(
+      await screen.findByRole('button', { name: 'Alice Smith Viewer' }),
+    ).toBeEnabled();
+    expect(screen.queryByText(/^Upgrade to/)).toBeNull();
+    expect(screen.queryByRole('searchbox')).toBeNull();
   });
 
   it('shows the note of the share it belongs to', async () => {

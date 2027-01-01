@@ -52,15 +52,19 @@ describe('useMetadataSharing', () => {
   });
 
   it('lets a workspace whose plan includes sharing add and remove shares', () => {
-    const { setShare, removeShare } = renderMetadataSharing(true);
+    const { requiresUpgrade, setShare, removeShare } =
+      renderMetadataSharing(true);
 
+    expect(requiresUpgrade).toBe(false);
     expect(setShare).toBeDefined();
     expect(removeShare).toBeDefined();
   });
 
   it('only lets a workspace whose plan does not include sharing remove shares', () => {
-    const { setShare, removeShare } = renderMetadataSharing(false);
+    const { requiresUpgrade, setShare, removeShare } =
+      renderMetadataSharing(false);
 
+    expect(requiresUpgrade).toBe(true);
     expect(setShare).toBeUndefined();
     expect(removeShare).toBeDefined();
   });
