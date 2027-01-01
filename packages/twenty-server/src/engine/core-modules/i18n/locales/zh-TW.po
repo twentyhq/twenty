@@ -21718,7 +21718,7 @@ msgid "You need the Applications permission to change what an app can access."
 msgstr "您需要「應用程式」權限，才能變更應用程式可存取的內容。"
 
 #. js-lingui-id: 3LlswU
-#: src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util.ts
+#: src/engine/core-modules/user-workspace/member-suspended.exception.ts
 msgid "Your access to this workspace is suspended. Contact a workspace admin."
 msgstr "您對此工作區的存取權已遭停權。請聯絡工作區管理員。"
 
