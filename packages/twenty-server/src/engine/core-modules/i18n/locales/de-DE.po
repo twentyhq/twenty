@@ -18012,7 +18012,7 @@ msgstr "Dieses Modell kann nicht für diese Stufe verwendet werden."
 #. js-lingui-id: buwoug
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This model is not included in a free trial without a credit card. Add a card or pick another model."
-msgstr ""
+msgstr "Dieses Modell ist nicht in einer kostenlosen Testversion ohne Kreditkarte enthalten. Fügen Sie eine Karte hinzu oder wählen Sie ein anderes Modell aus."
 
 #. js-lingui-id: /XKGep
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
