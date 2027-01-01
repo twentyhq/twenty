@@ -1258,7 +1258,7 @@ msgstr "Filter {label}"
 #. js-lingui-id: tCR7eZ
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
 msgid "{label} role"
-msgstr ""
+msgstr "Peran {label}"
 
 #. js-lingui-id: SJ7pLq
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
@@ -18646,12 +18646,12 @@ msgstr "Item"
 #. js-lingui-id: N6zfh2
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
 msgid "Items people shared with this role, on top of the permissions above"
-msgstr ""
+msgstr "Item yang dibagikan orang kepada peran ini, selain izin di atas"
 
 #. js-lingui-id: qJ7vbm
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
 msgid "Items shared with {memberFirstName} or with their role"
-msgstr ""
+msgstr "Item yang dibagikan dengan {memberFirstName} atau dengan perannya"
 
 #. js-lingui-id: +qz/bj
 #: src/modules/workflow/workflow-steps/workflow-actions/iterator-action/components/WorkflowEditActionIterator.tsx
@@ -30593,7 +30593,7 @@ msgstr "Email kotak masuk bersama"
 #. js-lingui-id: 9WxqFZ
 #: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 msgid "Shared items"
-msgstr ""
+msgstr "Item yang dibagikan"
 
 #. js-lingui-id: hkY6lZ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
@@ -30603,7 +30603,7 @@ msgstr "Catatan yang dibagikan"
 #. js-lingui-id: jqnSi6
 #: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 msgid "Shared with"
-msgstr ""
+msgstr "Dibagikan dengan"
 
 #. js-lingui-id: wxSZkW
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
