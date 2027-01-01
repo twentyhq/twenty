@@ -6,6 +6,7 @@ import { v5 } from 'uuid';
 
 import { buildSystemAuthContext } from 'src/engine/core-modules/auth/utils/build-system-auth-context.util';
 import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.service';
+import { MemberSuspendedException } from 'src/engine/core-modules/user-workspace/member-suspended.exception';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { InboxActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-actor.service';
 import { InboxMemberMessageSenderService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-member-message-sender.service';
@@ -50,13 +51,16 @@ export class ConversationTriggerRunnerService {
       return;
     }
 
-    const conversation = isFlatTriggerExpired(flatTrigger)
-      ? null
-      : await this.findWritableConversation(flatTrigger);
-
-    if (!isDefined(conversation)) {
+    if (isFlatTriggerExpired(flatTrigger)) {
       await this.deleteTrigger(flatTrigger);
 
+      return;
+    }
+
+    const conversation =
+      await this.findWritableConversationOrDeleteTrigger(flatTrigger);
+
+    if (!isDefined(conversation)) {
       return;
     }
 
@@ -71,14 +75,20 @@ export class ConversationTriggerRunnerService {
     }
   }
 
-  private async findWritableConversation({
-    workspaceId,
-    universalIdentifier,
-    inboxThreadId,
-    createdByUserWorkspaceId,
-    targetSettings,
-  }: FlatTrigger): Promise<InboxAuthorizedConversation | null> {
+  private async findWritableConversationOrDeleteTrigger(
+    flatTrigger: FlatTrigger,
+  ): Promise<InboxAuthorizedConversation | null> {
+    const {
+      workspaceId,
+      universalIdentifier,
+      inboxThreadId,
+      createdByUserWorkspaceId,
+      targetSettings,
+    } = flatTrigger;
+
     if (!isDefined(inboxThreadId) || !isDefined(createdByUserWorkspaceId)) {
+      await this.deleteTrigger(flatTrigger);
+
       return null;
     }
 
@@ -92,6 +102,10 @@ export class ConversationTriggerRunnerService {
         sender: { userWorkspaceId: createdByUserWorkspaceId, applicationId },
       });
     } catch (error) {
+      if (error instanceof MemberSuspendedException) {
+        return null;
+      }
+
       if (!isConversationAccessLostError(error)) {
         throw error;
       }
@@ -99,6 +113,7 @@ export class ConversationTriggerRunnerService {
       this.logger.log(
         `Removing trigger ${universalIdentifier} in workspace ${workspaceId}: its member can no longer write in conversation ${inboxThreadId}`,
       );
+      await this.deleteTrigger(flatTrigger);
 
       return null;
     }
