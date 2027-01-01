@@ -1,6 +1,13 @@
 import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
-import { expect, fireEvent, fn, userEvent, within } from 'storybook/test';
+import {
+  expect,
+  fireEvent,
+  fn,
+  userEvent,
+  waitFor,
+  within,
+} from 'storybook/test';
 
 import { Button } from '@ui/primitives/input/Button/Button';
 import { ComponentDecorator } from '@ui/testing';
@@ -160,6 +167,105 @@ export const PointerDrag: Story = {
         await pointer.pointer({ target: handle, keys: '[/MouseLeft]' });
       },
     });
+  },
+};
+
+export const Reset: Story = {
+  args: { axis: 'x', defaultValue: 150, min: 100, max: 220, onReset: fn() },
+  play: async ({ canvasElement, args }) => {
+    const handle = within(canvasElement).getByRole('separator');
+    const pointer = userEvent.setup();
+
+    await expect(handle).toHaveAttribute(
+      'aria-keyshortcuts',
+      'Delete Backspace',
+    );
+
+    await withMockPointerCapture({
+      handle,
+      run: async () => {
+        await pointer.pointer([
+          { target: handle, keys: '[MouseLeft>]', coords: { x: 20 } },
+          { target: handle, coords: { x: 60 } },
+          { target: handle, keys: '[/MouseLeft]' },
+        ]);
+        await expect(handle).toHaveAttribute('aria-valuenow', '190');
+        await pointer.dblClick(handle);
+      },
+    });
+    await expect(args.onReset).toHaveBeenCalledTimes(1);
+    await expect(handle).toHaveAttribute('aria-valuenow', '150');
+
+    handle.focus();
+    await userEvent.keyboard('{ArrowRight}{Delete}');
+    await expect(args.onReset).toHaveBeenCalledTimes(2);
+    await expect(handle).toHaveAttribute('aria-valuenow', '150');
+    await userEvent.keyboard('{ArrowRight}{Backspace}');
+    await expect(args.onReset).toHaveBeenCalledTimes(3);
+    await expect(handle).toHaveAttribute('aria-valuenow', '150');
+  },
+};
+
+export const DragEndingInDoubleClick: Story = {
+  args: {
+    axis: 'x',
+    defaultValue: 150,
+    min: 100,
+    max: 220,
+    onReset: fn(),
+    onDoubleClick: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const handle = within(canvasElement).getByRole('separator');
+    const pointer = userEvent.setup();
+
+    await withMockPointerCapture({
+      handle,
+      run: async () => {
+        await pointer.pointer([
+          { target: handle, keys: '[MouseLeft]', coords: { x: 20 } },
+          { target: handle, keys: '[MouseLeft>]', coords: { x: 20 } },
+          { target: handle, coords: { x: 60 } },
+          { target: handle, keys: '[/MouseLeft]' },
+        ]);
+      },
+    });
+    await expect(args.onDoubleClick).toHaveBeenCalledTimes(1);
+    await expect(args.onReset).not.toHaveBeenCalled();
+    await expect(handle).toHaveAttribute('aria-valuenow', '190');
+  },
+};
+
+export const GapGripOnHover: Story = {
+  args: { axis: 'x', placement: 'gap', style: { height: 100 } },
+  render: (args) => (
+    <div style={{ display: 'flex', gap: 40 }}>
+      <ResizeHandle {...args} aria-label="Without grip" />
+      <ResizeHandle {...args} aria-label="With grip" hasGripOnHover />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const { userEvent: trustedUserEvent } = await import('vitest/browser');
+    const canvas = within(canvasElement);
+    const handle = canvas.getByRole('separator', { name: 'With grip' });
+    const grip = handle.firstElementChild!;
+    const handleBounds = handle.getBoundingClientRect();
+    const gripBounds = grip.getBoundingClientRect();
+
+    await expect(
+      canvas.getByRole('separator', { name: 'Without grip' }),
+    ).toBeEmptyDOMElement();
+    await expect(gripBounds.width).toBe(3);
+    await expect(gripBounds.left + gripBounds.width / 2).toBe(
+      handleBounds.left + handleBounds.width / 2,
+    );
+
+    await trustedUserEvent.unhover(handle);
+    await waitFor(() => expect(grip).toHaveStyle({ opacity: '0' }));
+    await trustedUserEvent.hover(handle);
+    await waitFor(() => expect(grip).toHaveStyle({ opacity: '1' }));
+    await trustedUserEvent.unhover(handle);
+    await waitFor(() => expect(grip).toHaveStyle({ opacity: '0' }));
   },
 };
 

@@ -3,7 +3,7 @@
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import {
   type PermissionsMetadataMaps,
-  type PermissionsObjectAccessRequest,
+  type PermissionsAccessRequest,
 } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
 
 export type RelatedRecordPathUnreadableNestedField = {
@@ -16,7 +16,7 @@ export const findRelatedRecordPathUnreadableNestedFields = ({
   principals,
   metadataMaps: { rolesPermissions, flatFieldMetadataMaps },
   flatObjectMetadata,
-}: Pick<PermissionsObjectAccessRequest, 'principals' | 'flatObjectMetadata'> & {
+}: Pick<PermissionsAccessRequest, 'principals' | 'flatObjectMetadata'> & {
   metadataMaps: Pick<
     PermissionsMetadataMaps,
     'rolesPermissions' | 'flatFieldMetadataMaps'

@@ -9,7 +9,7 @@ import { type AllStandardObjectFieldName } from 'src/engine/workspace-manager/tw
 import { type AllStandardObjectName } from 'src/engine/workspace-manager/twenty-standard-application/types/all-standard-object-name.type';
 import { type AllStandardObjectViewFilterName } from 'src/engine/workspace-manager/twenty-standard-application/types/all-standard-object-view-filter-name.type';
 import { type AllStandardObjectViewName } from 'src/engine/workspace-manager/twenty-standard-application/types/all-standard-object-view-name.type';
-import { type StandardBuilderArgs } from 'src/engine/workspace-manager/twenty-standard-application/types/metadata-standard-buillder-args.type';
+import { type StandardBuilderArgs } from 'src/engine/workspace-manager/twenty-standard-application/types/metadata-standard-builder-args.type';
 
 export type StandardViewFilterRelationTargetField = {
   [TargetObjectName in AllStandardObjectName]: {
@@ -137,5 +137,8 @@ export const createStandardViewFilterFlatMetadata = <
     createdAt: now,
     updatedAt: now,
     deletedAt: null,
+    isActive: true,
+    overrides: null,
+    universalOverrides: null,
   };
 };

@@ -1,6 +1,6 @@
 import { type ConnectedAccount } from '@/accounts/types/ConnectedAccount';
 import { buildConnectedAccountSenderOptions } from '@/accounts/utils/buildConnectedAccountSenderOptions';
-import { filterConnectedAccountsAbleToSendEmail } from '@/accounts/utils/filterConnectedAccountsAbleToSendEmail';
+import { filterConnectedAccountsAbleToPerformEmailOperation } from '@/accounts/utils/filterConnectedAccountsAbleToPerformEmailOperation';
 import { getMissingDraftEmailScopes } from '@/accounts/utils/hasMissingDraftEmailScopes';
 import { EmailBodyEditor } from '@/activities/emails/editor/components/EmailBodyEditor';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
@@ -30,8 +30,14 @@ import { useEmailForm } from '@/workflow/workflow-steps/workflow-actions/hooks/u
 import { WorkflowVariablePicker } from '@/workflow/workflow-variables/components/WorkflowVariablePicker';
 import { useQuery } from '@apollo/client/react';
 import { isNonEmptyString } from '@sniptt/guards';
+import uniqBy from 'lodash.uniqby';
 import { useEffect, useState } from 'react';
-import { ConnectedAccountProvider, SettingsPath } from 'twenty-shared/types';
+import { EMAIL_SENDING_PROVIDERS } from 'twenty-shared/constants';
+import {
+  ConnectedAccountProvider,
+  EmailOperation,
+  SettingsPath,
+} from 'twenty-shared/types';
 import { getSendableEmailHandles, isDefined } from 'twenty-shared/utils';
 import { isStandaloneVariableString } from 'twenty-shared/workflow';
 import { Callout } from 'twenty-ui/components/feedback';
@@ -41,6 +47,8 @@ import { Button } from 'twenty-ui/primitives/input';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 import { useLingui } from '@lingui/react/macro';
+
+const SENDER_PROVIDERS = new Set(EMAIL_SENDING_PROVIDERS);
 
 type WorkflowEditActionEmailBaseProps = {
   action: WorkflowEmailAction;
@@ -121,7 +129,7 @@ export const WorkflowEditActionEmailBase = ({
   const { closeSidePanelMenu } = useSidePanelMenu();
 
   const { accounts: myAccounts, loading: myAccountsLoading } =
-    useMyConnectedAccounts();
+    useMyConnectedAccounts({ providers: SENDER_PROVIDERS });
 
   const configuredAccountId = formData.connectedAccountId;
   const isSenderVariable = isStandaloneVariableString(configuredAccountId);
@@ -189,12 +197,37 @@ export const WorkflowEditActionEmailBase = ({
         }
       : null;
 
-  const sendableAccounts = [
-    ...filterConnectedAccountsAbleToSendEmail(myAccounts),
+  const ableAccounts = filterConnectedAccountsAbleToPerformEmailOperation({
+    connectedAccounts: myAccounts,
+    operation:
+      action.type === 'DRAFT_EMAIL'
+        ? EmailOperation.DRAFT
+        : EmailOperation.SEND,
+  });
+
+  const sharedInboxes = ableAccounts.filter(
+    ({ provider }) => provider === ConnectedAccountProvider.EMAIL_GROUP,
+  );
+
+  const otherSenderAccounts = [
+    ...ableAccounts.filter(
+      ({ provider }) => provider !== ConnectedAccountProvider.EMAIL_GROUP,
+    ),
     ...(isDefined(otherAccount) ? [otherAccount] : []),
   ];
 
-  const senderOptions = buildConnectedAccountSenderOptions(sendableAccounts);
+  const sendableAccounts = [...sharedInboxes, ...otherSenderAccounts];
+
+  const senderOptions = uniqBy(
+    [
+      ...buildConnectedAccountSenderOptions(sharedInboxes).map((option) => ({
+        ...option,
+        contextualText: t`Shared inbox`,
+      })),
+      ...buildConnectedAccountSenderOptions(otherSenderAccounts),
+    ],
+    'value',
+  );
 
   const configuredAccount = ownAccount ?? otherAccount;
 

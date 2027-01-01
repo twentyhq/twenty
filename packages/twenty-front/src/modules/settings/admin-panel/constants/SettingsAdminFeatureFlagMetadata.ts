@@ -28,15 +28,6 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`AI chat inbox`,
     description: msg`Turn the AI tab into an inbox to triage, assign, snooze and follow chats, let workflows send messages and agent questions to a member's inbox, and show a Conversations tab on record pages.`,
   },
-  [FeatureFlagKey.IS_MCP_SERVERS_ENABLED]: {
-    label: msg`MCP servers`,
-    description: msg`Register external MCP servers in Developers settings and expose their tools to AI chat.`,
-  },
-  // TODO(@charlesBochet): remove after 2026-12-27. Temporary channel write access for admins and API keys, only to unblock customers who reported broken links, merges and deletes
-  [FeatureFlagKey.IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED]: {
-    label: msg`Admin channel write access`,
-    description: msg`Turn on for a workspace that reported broken links, merges or deletes. Gives the Admin role back its write access to messages and calendar events, without letting it see more of them.`,
-  },
   // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
   [FeatureFlagKey.IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS]: {
     label: msg`Channel visibility on API keys`,
@@ -66,16 +57,24 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Dashboard filters`,
     description: msg`Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it.`,
   },
+  [FeatureFlagKey.IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED]: {
+    label: msg`Egress proxy for all logic functions`,
+    description: msg`Send the logic functions of apps that declare no outbound hosts, workflow code steps and HTTP requests through the egress proxy too. Their runs can then reach public hosts only.`,
+  },
   [FeatureFlagKey.IS_MCP_APPS_ENABLED]: {
     label: msg`MCP Apps`,
     description: msg`Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one.`,
   },
-  [FeatureFlagKey.IS_SETTINGS_FORM_AI_ENABLED]: {
-    label: msg`AI on settings forms`,
-    description: msg`Show a floating AI input on settings forms that fills the fields for you to review and save.`,
-  },
   [FeatureFlagKey.IS_METADATA_SHARING_ENABLED]: {
     label: msg`Metadata sharing`,
     description: msg`Let creators share their private workflows with other members.`,
+  },
+  [FeatureFlagKey.IS_ALL_VIEWS_ENABLED]: {
+    label: msg`All views`,
+    description: msg`Show views as pills with an All views menu, and edit a view as a draft until it is saved.`,
+  },
+  [FeatureFlagKey.IS_EVENT_TYPES_ENABLED]: {
+    label: msg`Event types`,
+    description: msg`Event types tab in the data model settings`,
   },
 };

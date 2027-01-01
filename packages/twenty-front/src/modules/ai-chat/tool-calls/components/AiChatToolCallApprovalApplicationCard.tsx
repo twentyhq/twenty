@@ -4,7 +4,7 @@ import {
   type ApplicationProposal,
   type ProposedToolCall,
 } from 'twenty-shared/ai';
-import { IconApps, IconSettings, IconTrash } from 'twenty-ui/icon';
+import { IconApps, IconLock, IconSettings, IconTrash } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 
 import { AiChatToolCallApprovalApplicationDetails } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails';
@@ -48,6 +48,13 @@ export const AiChatToolCallApprovalApplicationCard = ({
           Icon: IconSettings,
           approveLabel: t`Save`,
           rejectLabel: t`Skip`,
+        };
+      case 'approvePermissions':
+        return {
+          title: t`Approve ${name} permissions`,
+          Icon: IconLock,
+          approveLabel: t`Approve`,
+          rejectLabel: t`Not now`,
         };
     }
   };

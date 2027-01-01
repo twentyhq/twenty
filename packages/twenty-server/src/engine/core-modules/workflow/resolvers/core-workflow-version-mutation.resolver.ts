@@ -1,7 +1,11 @@
-import { UseFilters, UseGuards, UsePipes } from '@nestjs/common';
+import { ItemPermissionFlag } from 'twenty-shared/constants';
+import {
+  UseFilters,
+  UseGuards,
+  UseInterceptors,
+  UsePipes,
+} from '@nestjs/common';
 import { Args, Mutation } from '@nestjs/graphql';
-
-import { PermissionFlagType } from 'twenty-shared/constants';
 
 import { CoreResolver } from 'src/engine/api/graphql/graphql-config/decorators/core-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
@@ -31,6 +35,7 @@ import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.ent
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
+import { WorkspaceMigrationGraphqlApiExceptionInterceptor } from 'src/engine/workspace-manager/workspace-migration/interceptors/workspace-migration-graphql-api-exception.interceptor';
 
 @CoreResolver()
 @UsePipes(ResolverValidationPipe)
@@ -47,7 +52,8 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
       oauthClient: true,
       application: false,
     },
-    requiredPermissionFlags: [PermissionFlagType.WORKFLOWS],
+    requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_UPDATE],
+    acceptsPermissionOnOneItem: true,
   }),
 )
 @UseFilters(
@@ -59,6 +65,7 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
   WorkflowVersionStepGraphqlApiExceptionFilter,
   WorkflowVersionValidationGraphqlApiExceptionFilter,
 )
+@UseInterceptors(WorkspaceMigrationGraphqlApiExceptionInterceptor)
 export class CoreWorkflowVersionMutationResolver {
   constructor(
     private readonly coreWorkflowVersionMutationWorkspaceService: CoreWorkflowVersionMutationWorkspaceService,

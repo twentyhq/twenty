@@ -11,6 +11,8 @@ import { OAuthAuthorizeController } from 'src/engine/core-modules/application/ap
 import { OAuthDiscoveryController } from 'src/engine/core-modules/application/application-oauth/controllers/oauth-discovery.controller';
 import { OAuthRegistrationController } from 'src/engine/core-modules/application/application-oauth/controllers/oauth-registration.controller';
 import { OAuthTokenController } from 'src/engine/core-modules/application/application-oauth/controllers/oauth-token.controller';
+import { OAuthClientInstallModule } from 'src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.module';
+import { OAuthUserinfoController } from 'src/engine/core-modules/application/application-oauth/controllers/oauth-userinfo.controller';
 import { OAuthClientRegistrationModule } from 'src/engine/core-modules/application/application-oauth/oauth-client-registration/oauth-client-registration.module';
 import { OAuthService } from 'src/engine/core-modules/application/application-oauth/oauth.service';
 import { ApplicationRegistrationModule } from 'src/engine/core-modules/application/application-registration/application-registration.module';
@@ -18,7 +20,10 @@ import { TokenModule } from 'src/engine/core-modules/auth/token/token.module';
 import { ThrottlerModule } from 'src/engine/core-modules/throttler/throttler.module';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { DomainServerConfigModule } from 'src/engine/core-modules/domain/domain-server-config/domain-server-config.module';
+import { JwtAuthGuard } from 'src/engine/guards/jwt-auth.guard';
+import { OAuthClientAccessModule } from 'src/engine/permissions/application-access/oauth-client-access.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
+import { WorkspaceCacheStorageModule } from 'src/engine/workspace-cache-storage/workspace-cache-storage.module';
 
 @Module({
   imports: [
@@ -30,19 +35,24 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     ]),
     ApplicationRegistrationModule,
     OAuthClientRegistrationModule,
+    OAuthClientInstallModule,
+    OAuthClientAccessModule,
     ApplicationAuthorizationModule,
     ApplicationCoreModule,
     TokenModule,
     DomainServerConfigModule,
     ThrottlerModule,
+    WorkspaceCacheStorageModule,
   ],
   controllers: [
     OAuthTokenController,
     OAuthAuthorizeController,
     OAuthDiscoveryController,
     OAuthRegistrationController,
+    OAuthUserinfoController,
   ],
   providers: [
+    JwtAuthGuard,
     OAuthService,
     ApplicationOAuthResolver,
     provideWorkspaceScopedRepository(ApplicationEntity),

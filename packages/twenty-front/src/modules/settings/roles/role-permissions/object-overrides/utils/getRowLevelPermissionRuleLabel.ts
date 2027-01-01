@@ -11,7 +11,7 @@ import {
   mapRLSOperandToRecordFilterOperand,
   resolveRelativeDateFilterStringified,
 } from 'twenty-shared/utils';
-import { type RowLevelPermissionPredicate } from '~/generated-metadata/graphql';
+import { type RulePredicate } from '@/settings/roles/role-permissions/rule-conditions/types/RulePredicate';
 
 type RuleLabelFieldMetadataItem = Pick<
   FieldMetadataItem,
@@ -22,7 +22,7 @@ const getRelationValueLabel = ({
   value,
   recordLabelById,
 }: {
-  value: RowLevelPermissionPredicate['value'];
+  value: RulePredicate['value'];
   recordLabelById?: Map<string, string>;
 }) => {
   const recordIds = (isArray(value) ? value : [value]).filter(isNonEmptyString);
@@ -47,7 +47,7 @@ const getPredicateValueLabel = ({
   dateValueLabel,
 }: {
   predicate: Pick<
-    RowLevelPermissionPredicate,
+    RulePredicate,
     | 'workspaceMemberFieldMetadataId'
     | 'workspaceMemberSubFieldName'
     | 'workspaceMemberRelationFieldMetadataId'
@@ -106,7 +106,7 @@ export const getRowLevelPermissionRuleLabel = ({
   recordLabelById,
   getDateValueLabel,
 }: {
-  predicates: RowLevelPermissionPredicate[];
+  predicates: RulePredicate[];
   objectMetadataItem: {
     fields: Pick<
       FieldMetadataItem,
@@ -115,7 +115,7 @@ export const getRowLevelPermissionRuleLabel = ({
   };
   fieldMetadataItemByIdMap?: Map<string, RuleLabelFieldMetadataItem>;
   recordLabelById?: Map<string, string>;
-  getDateValueLabel?: (predicate: RowLevelPermissionPredicate) => string;
+  getDateValueLabel?: (predicate: RulePredicate) => string;
 }) => {
   const [firstPredicate, ...otherPredicates] = predicates;
 

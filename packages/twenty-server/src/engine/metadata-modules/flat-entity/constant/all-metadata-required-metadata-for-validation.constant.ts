@@ -41,7 +41,9 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
     objectMetadata: true,
     fieldMetadata: true,
   },
-  logicFunction: {},
+  logicFunction: {
+    permissionFlag: true,
+  },
   viewFilter: {
     view: true,
     fieldMetadata: true,
@@ -59,11 +61,14 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
     fieldMetadata: true,
     view: true,
   },
-  role: {},
+  role: {
+    roleTarget: true,
+  },
   roleTarget: {
     role: true,
     agent: true,
     webhook: true,
+    workflow: true,
   },
   agent: {
     role: true,
@@ -85,16 +90,28 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
   rolePermissionFlag: {
     permissionFlag: true,
     role: true,
+    roleTarget: true,
+    workflow: true,
+    agentChatChannel: true,
+    agent: true,
+    view: true,
+    pageLayout: true,
+  },
+  roleApplication: {
+    role: true,
+    roleTarget: true,
   },
   permissionFlag: {
     rolePermissionFlag: true,
   },
   objectPermission: {
     role: true,
+    roleTarget: true,
     objectMetadata: true,
   },
   fieldPermission: {
     role: true,
+    roleTarget: true,
     objectMetadata: true,
     fieldMetadata: true,
     rowLevelPermissionPredicateGroup: true,
@@ -134,11 +151,13 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
     fieldMetadata: true,
     objectMetadata: true,
     role: true,
+    roleTarget: true,
     rowLevelPermissionPredicateGroup: true,
     rowLevelPermissionRule: true,
   },
   rowLevelPermissionPredicateGroup: {
     role: true,
+    roleTarget: true,
     objectMetadata: true,
     rowLevelPermissionRule: true,
   },
@@ -161,6 +180,14 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
   },
   eventMetadata: {
     objectMetadata: true,
+  },
+  trigger: {
+    logicFunction: true,
+    agent: true,
+    workflow: true,
+    objectMetadata: true,
+    fieldMetadata: true,
+    eventMetadata: true,
   },
   searchFieldMetadata: {
     objectMetadata: true,

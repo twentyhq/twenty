@@ -14,14 +14,12 @@ export const buildRecordShareSQLCondition = ({
   objectMetadataId,
   principalIds,
   accessLevels,
-  isUncorrelated = false,
 }: {
   tableAlias: string;
   recordShareTableExpression: string;
   objectMetadataId: string;
   principalIds: string[];
   accessLevels: RecordShareAccessLevel[];
-  isUncorrelated?: boolean;
 }): { sql: string; parameters: ObjectLiteral } => {
   const parameterSuffix = randomBytes(5).toString('hex');
   const objectMetadataIdParameterName = `recordShareObjectMetadataId_${parameterSuffix}`;
@@ -39,14 +37,10 @@ export const buildRecordShareSQLCondition = ({
     `${recordShareAlias}."accessLevel" IN (:...${accessLevelsParameterName})`,
     `${recordShareAlias}."deletedAt" IS NULL`,
   ];
-  const fromRecordShares = `FROM ${recordShareTableExpression} AS ${recordShareAlias}`;
 
   return {
-    // Uncorrelated, Postgres reads the grants once and can OR them with an
-    // indexed row filter instead of probing the share table for every row
-    sql: isUncorrelated
-      ? `${recordId} = ANY(ARRAY(SELECT ${recordShareAlias}."recordId" ${fromRecordShares} WHERE ${grantSQLConditions.join(' AND ')}))`
-      : `EXISTS (SELECT 1 ${fromRecordShares} WHERE ${[`${recordShareAlias}."recordId" = ${recordId}`, ...grantSQLConditions].join(' AND ')})`,
+    // Uncorrelated, so Postgres reads the grants once instead of probing the share table per row
+    sql: `${recordId} = ANY(ARRAY(SELECT ${recordShareAlias}."recordId" FROM ${recordShareTableExpression} AS ${recordShareAlias} WHERE ${grantSQLConditions.join(' AND ')}))`,
     parameters: {
       [objectMetadataIdParameterName]: objectMetadataId,
       [principalIdsParameterName]: principalIds,

@@ -18,8 +18,10 @@ const COLLECTION_BY_MUTATION: Record<string, string> = {
   createCallTargets: 'callTargets',
   createCallRecording: 'callRecordings',
   updateCallRecording: 'callRecordings',
+  updateCallRecordings: 'callRecordings',
   createPerson: 'people',
   updatePeople: 'people',
+  updateCompanies: 'companies',
 };
 
 const isFakeRecord = (value: unknown): value is FakeRecord =>
@@ -77,10 +79,16 @@ const matchesCondition = ({
           isArray(operand) &&
           operand.some((part) => matchesCondition({ value, condition: part }))
         );
+      case 'not':
+        return !matchesCondition({ value, condition: operand });
       case 'eq':
         return value === operand;
+      case 'neq':
+        return isDefined(value) && value !== operand;
       case 'gte':
         return isString(value) && isString(operand) && value >= operand;
+      case 'lt':
+        return isNumber(value) && isNumber(operand) && value < operand;
       case 'in':
         return isArray(operand) && operand.includes(value);
       case 'like':
@@ -103,6 +111,17 @@ const matchesCondition = ({
     }
   });
 
+const hasDeletedAtFilter = (filter: unknown): boolean =>
+  isJsonRecord(filter) &&
+  (isDefined(filter.deletedAt) ||
+    ['and', 'or', 'not'].some((key) => {
+      const parts = filter[key];
+
+      return isArray(parts)
+        ? parts.some(hasDeletedAtFilter)
+        : hasDeletedAtFilter(parts);
+    }));
+
 // Like Twenty's core API: trashed records only match a filter on deletedAt
 const matchesFilter = ({
   record,
@@ -111,8 +130,7 @@ const matchesFilter = ({
   record: FakeRecord;
   filter: unknown;
 }): boolean =>
-  (isJsonRecord(filter) && isDefined(filter.deletedAt)) ===
-    isDefined(record.deletedAt) &&
+  (hasDeletedAtFilter(filter) || !isDefined(record.deletedAt)) &&
   (!isDefined(filter) ||
     matchesCondition({ value: record, condition: filter }));
 
@@ -140,6 +158,10 @@ export const createFakeTwenty = () => {
     records.forEach((record) =>
       getCollection(collection).set(record.id, record),
     );
+  };
+
+  const destroy = ({ collection, id }: { collection: string; id: string }) => {
+    getCollection(collection).delete(id);
   };
 
   const list = (collection: string): FakeRecord[] => [
@@ -267,9 +289,10 @@ export const createFakeTwenty = () => {
       };
 
       if (!isString(parameters.id)) {
+        // Like Twenty's update by filter, trashed records match too
         return [...collection.values()]
           .filter((record) =>
-            matchesFilter({ record, filter: parameters.filter }),
+            matchesCondition({ value: record, condition: parameters.filter }),
           )
           .map(updateRecord);
       }
@@ -337,6 +360,7 @@ export const createFakeTwenty = () => {
     query,
     mutation,
     seed,
+    destroy,
     list,
     setApiAllowance: (requestCount: number) => {
       apiAllowance.remaining = requestCount;

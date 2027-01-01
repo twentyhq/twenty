@@ -1,4 +1,7 @@
 import { isDefined, isPlainObject } from '@/utils';
+import { OUTPUT_SCHEMA_MAX_COLLECTED_PATHS } from '@/workflow/workflow-schema/constants/OutputSchemaMaxCollectedPaths';
+import { VARIABLE_PATH_MAX_LENGTH } from '@/workflow/workflow-schema/constants/VariablePathMaxLength';
+import { getCachedSortedSchemaKeys } from '@/workflow/workflow-schema/utils/get-cached-sorted-schema-keys';
 import { isBoolean, isString } from 'class-validator';
 
 export type ResolvedVariable = {
@@ -8,6 +11,10 @@ export type ResolvedVariable = {
 };
 
 const NOT_FOUND: ResolvedVariable = { found: false };
+
+const UNDESCRIBED_LEAF_TYPES = ['RAW_JSON', 'unknown'];
+
+const LIST_LEAF_TYPES = ['array', 'ARRAY', 'MULTI_SELECT', 'FILES'];
 
 type SchemaField = {
   isLeaf: boolean;
@@ -42,6 +49,28 @@ const fieldResult = (field: SchemaField): ResolvedVariable => ({
   label: isString(field.label) ? field.label : undefined,
 });
 
+const resolveInsideLeaf = (
+  field: SchemaField,
+  segments: string[],
+): ResolvedVariable => {
+  const [segment, ...rest] = segments;
+
+  if (!isString(field.type) || !isString(segment)) {
+    return NOT_FOUND;
+  }
+
+  if (UNDESCRIBED_LEAF_TYPES.includes(field.type)) {
+    return { found: true };
+  }
+
+  const isItemOrLength =
+    /^\d+$/.test(segment) || (segment === 'length' && rest.length === 0);
+
+  return LIST_LEAF_TYPES.includes(field.type) && isItemOrLength
+    ? { found: true }
+    : NOT_FOUND;
+};
+
 const descendIntoField = (
   field: SchemaField,
   segments: string[],
@@ -50,7 +79,28 @@ const descendIntoField = (
     return fieldResult(field);
   }
 
+  if (field.isLeaf) {
+    return resolveInsideLeaf(field, segments);
+  }
+
   return resolveInSchema(field.value, segments);
+};
+
+const hasKeyStartingWith = (sortedKeys: string[], prefix: string): boolean => {
+  let low = 0;
+  let high = sortedKeys.length;
+
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+
+    if (sortedKeys[middle]! < prefix) {
+      low = middle + 1;
+    } else {
+      high = middle;
+    }
+  }
+
+  return sortedKeys[low]?.startsWith(prefix) ?? false;
 };
 
 const resolveInFieldsMap = (
@@ -66,7 +116,11 @@ const resolveInFieldsMap = (
     }
   }
 
-  return NOT_FOUND;
+  const pathPrefix = `${segments.join('.')}.`;
+
+  return hasKeyStartingWith(getCachedSortedSchemaKeys(fields), pathPrefix)
+    ? { found: true }
+    : NOT_FOUND;
 };
 
 const resolveInFindRecords = (
@@ -86,11 +140,7 @@ const resolveInFindRecords = (
   if (searchResultKey === 'all' || searchResultKey === 'totalCount') {
     const field = (schema as Record<string, unknown>)[searchResultKey];
 
-    if (rest.length === 0 && isSchemaField(field)) {
-      return fieldResult(field);
-    }
-
-    return NOT_FOUND;
+    return isSchemaField(field) ? descendIntoField(field, rest) : NOT_FOUND;
   }
 
   return NOT_FOUND;
@@ -152,14 +202,33 @@ export const resolveVariablePathInOutputSchema = ({
 }: {
   schema: unknown;
   propertyPath: string[];
-}): ResolvedVariable => resolveInSchema(schema, propertyPath);
+}): ResolvedVariable =>
+  propertyPath.join('.').length > VARIABLE_PATH_MAX_LENGTH
+    ? NOT_FOUND
+    : resolveInSchema(schema, propertyPath);
 
-const collectFromFieldsMap = (fields: Record<string, unknown>): string[] => {
-  const paths: string[] = [];
-
+const addFieldsMapPaths = ({
+  fields,
+  prefix,
+  paths,
+}: {
+  fields: Record<string, unknown>;
+  prefix: string;
+  paths: string[];
+}): void => {
   for (const [key, field] of Object.entries(fields)) {
+    if (paths.length >= OUTPUT_SCHEMA_MAX_COLLECTED_PATHS) {
+      return;
+    }
+
+    const path = `${prefix}${key}`;
+
+    if (path.length > VARIABLE_PATH_MAX_LENGTH) {
+      continue;
+    }
+
     if (isSchemaField(field)) {
-      paths.push(key);
+      paths.push(path);
 
       if (field.isLeaf) {
         continue;
@@ -168,24 +237,28 @@ const collectFromFieldsMap = (fields: Record<string, unknown>): string[] => {
       const value = field.value;
 
       if (isRecordOutputSchema(value)) {
-        for (const sub of collectFromFieldsMap(value.fields)) {
-          paths.push(`${key}.${sub}`);
-        }
+        addFieldsMapPaths({
+          fields: value.fields,
+          prefix: `${path}.`,
+          paths,
+        });
       } else if (isPlainObject(value)) {
-        for (const sub of collectFromFieldsMap(value)) {
-          paths.push(`${key}.${sub}`);
-        }
+        addFieldsMapPaths({ fields: value, prefix: `${path}.`, paths });
       }
     } else if (isDefined(field)) {
-      paths.push(key);
+      paths.push(path);
 
       if (isPlainObject(field)) {
-        for (const sub of collectFromFieldsMap(field)) {
-          paths.push(`${key}.${sub}`);
-        }
+        addFieldsMapPaths({ fields: field, prefix: `${path}.`, paths });
       }
     }
   }
+};
+
+const collectFromFieldsMap = (fields: Record<string, unknown>): string[] => {
+  const paths: string[] = [];
+
+  addFieldsMapPaths({ fields, prefix: '', paths });
 
   return paths;
 };

@@ -43,6 +43,11 @@ type PickRecordStrategy =
 type PickRecordLoadBalance =
   WorkflowPickRecordAction['settings']['input']['loadBalance'];
 
+const EMPTY_LOAD_BALANCE: NonNullable<PickRecordLoadBalance> = {
+  objectNameSingular: '',
+  fieldName: '',
+};
+
 type PickRecordFormData = {
   objectNameSingular: string;
   strategy: PickRecordStrategy;
@@ -123,7 +128,7 @@ export const WorkflowEditActionPickRecord = ({
             recordIds: updatedFormData.recordIds,
             loadBalance:
               updatedFormData.strategy === 'LOAD_BALANCED'
-                ? updatedFormData.loadBalance
+                ? (updatedFormData.loadBalance ?? EMPTY_LOAD_BALANCE)
                 : undefined,
           },
         },

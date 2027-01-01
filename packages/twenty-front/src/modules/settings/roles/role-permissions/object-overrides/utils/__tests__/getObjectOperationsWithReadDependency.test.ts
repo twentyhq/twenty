@@ -5,16 +5,16 @@ describe('getObjectOperationsWithReadDependency', () => {
     expect(
       getObjectOperationsWithReadDependency({
         previousOperations: [],
-        nextOperations: ['canSoftDeleteObjectRecords'],
+        nextOperations: ['canSoftDeleteAllRecords'],
       }),
-    ).toEqual(['canReadObjectRecords', 'canSoftDeleteObjectRecords']);
+    ).toEqual(['canReadAllRecords', 'canSoftDeleteAllRecords']);
   });
 
   it('should drop every change when See is dropped', () => {
     expect(
       getObjectOperationsWithReadDependency({
-        previousOperations: ['canReadObjectRecords', 'canUpdateObjectRecords'],
-        nextOperations: ['canUpdateObjectRecords'],
+        previousOperations: ['canReadAllRecords', 'canUpdateAllRecords'],
+        nextOperations: ['canUpdateAllRecords'],
       }),
     ).toEqual([]);
   });
@@ -22,9 +22,9 @@ describe('getObjectOperationsWithReadDependency', () => {
   it('should keep the canonical order', () => {
     expect(
       getObjectOperationsWithReadDependency({
-        previousOperations: ['canReadObjectRecords'],
-        nextOperations: ['canDestroyObjectRecords', 'canReadObjectRecords'],
+        previousOperations: ['canReadAllRecords'],
+        nextOperations: ['canDestroyAllRecords', 'canReadAllRecords'],
       }),
-    ).toEqual(['canReadObjectRecords', 'canDestroyObjectRecords']);
+    ).toEqual(['canReadAllRecords', 'canDestroyAllRecords']);
   });
 });

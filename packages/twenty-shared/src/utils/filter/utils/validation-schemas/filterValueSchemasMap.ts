@@ -132,6 +132,8 @@ export const FILTER_VALUE_SCHEMAS_MAP = {
   TS_VECTOR: {
     [ViewFilterOperand.VECTOR_SEARCH]: nonEmptyStringFilterValueSchema,
   },
+  AVATAR: {},
+  ICON: {},
 } as const satisfies FilterValueSchemasMap;
 
 export const COMPOSITE_SUB_FIELD_VALUE_SCHEMAS = {
@@ -149,6 +151,18 @@ export const COMPOSITE_SUB_FIELD_VALUE_SCHEMAS = {
     currencyCode: {
       [ViewFilterOperand.IS]: arrayOfStringsOrVariablesSchema,
       [ViewFilterOperand.IS_NOT]: arrayOfStringsOrVariablesSchema,
+    },
+  },
+  PHONES: {
+    primaryPhoneCategory: {
+      [ViewFilterOperand.CONTAINS]: arrayOfStringsOrVariablesSchema,
+      [ViewFilterOperand.DOES_NOT_CONTAIN]: arrayOfStringsOrVariablesSchema,
+    },
+  },
+  EMAILS: {
+    categories: {
+      [ViewFilterOperand.CONTAINS]: arrayOfStringsOrVariablesSchema,
+      [ViewFilterOperand.DOES_NOT_CONTAIN]: arrayOfStringsOrVariablesSchema,
     },
   },
   ADDRESS: {

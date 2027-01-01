@@ -33,7 +33,7 @@ describe('validateWorkflowAiAgentStep', () => {
       errorCodesFor({
         input: { instructions: 'Qualify the lead.', prompt: '  ' },
       }),
-    ).toEqual(['AI_AGENT_MISSING_PROMPT']);
+    ).toEqual(['MISSING_SETTING']);
   });
 
   it('refuses a step running an agent with its own config', () => {

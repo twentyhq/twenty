@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import {
   Injectable,
   type CanActivate,
@@ -28,6 +29,7 @@ export class CreateViewChildEntityPermissionGuard implements CanActivate {
       return this.viewAccessService.canUserModifyView({
         viewId: null,
         authContext,
+        permissionFlag: ItemPermissionFlag.VIEW_UPDATE,
       });
     }
 
@@ -35,6 +37,7 @@ export class CreateViewChildEntityPermissionGuard implements CanActivate {
       const canModify = await this.viewAccessService.canUserModifyView({
         viewId,
         authContext,
+        permissionFlag: ItemPermissionFlag.VIEW_UPDATE,
       });
 
       if (!canModify) {

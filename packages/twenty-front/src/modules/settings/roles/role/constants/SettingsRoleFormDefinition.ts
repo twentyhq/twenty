@@ -1,9 +1,9 @@
 import { i18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
+import { isString } from '@sniptt/guards';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
 import { SETTINGS_FORM_AI_BOOLEAN_FIELD } from '@/settings-form-ai/constants/SettingsFormAiBooleanField';
-import { toTextOrNull } from '@/settings-form-ai/utils/toTextOrNull';
 import { SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
 import { SETTINGS_ROLE_OBJECT_PERMISSION_KEYS } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionKeys';
 import { getObjectOperationsWithReadDependency } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperationsWithReadDependency';
@@ -19,12 +19,7 @@ export const SETTINGS_ROLE_FORM_DEFINITION = {
   },
   icon: {
     label: msg`Icon`,
-    ai: {
-      type: 'ICON',
-      isNullable: false,
-      toAiValue: toTextOrNull,
-      fromAiValue: (icon) => toTextOrNull(icon) ?? undefined,
-    },
+    ai: { type: 'ICON', isNullable: false },
   },
   description: {
     label: msg`Description`,
@@ -32,8 +27,6 @@ export const SETTINGS_ROLE_FORM_DEFINITION = {
       type: 'TEXT',
       isNullable: true,
       description: doNotTranslate('One sentence on who the role is for.'),
-      toAiValue: toTextOrNull,
-      fromAiValue: (description) => toTextOrNull(description) ?? '',
     },
   },
   assignableTo: {
@@ -83,31 +76,59 @@ export const SETTINGS_ROLE_FORM_DEFINITION = {
           : undefined,
     },
   },
-  hasAllLayoutPermissions: {
-    label: msg`Layout All Access`,
+  hasAllSettingsPages: {
+    label: msg`All settings pages`,
     ai: {
       ...SETTINGS_FORM_AI_BOOLEAN_FIELD,
-      isAvailable: ({ canSwitchAllAccess }) => canSwitchAllAccess,
+      isAvailable: ({ canSwitchAllSettingsPagesAccess }) =>
+        canSwitchAllSettingsPagesAccess,
     },
   },
-  layoutPermissions: {
-    label: msg`Layout permissions`,
+  settingsPages: {
+    label: msg`Settings pages`,
     ai: getPermissionFlagsFieldAi(
-      ({ layoutPermissionFlags }) => layoutPermissionFlags,
+      ({ settingsPagePermissionFlags }) => settingsPagePermissionFlags,
     ),
   },
-  hasAllLogicPermissions: {
-    label: msg`Logic All Access`,
+  hasAllActions: {
+    label: msg`All actions`,
     ai: {
       ...SETTINGS_FORM_AI_BOOLEAN_FIELD,
-      isAvailable: ({ canSwitchAllAccess }) => canSwitchAllAccess,
+      isAvailable: ({ canSwitchAllActionsAccess }) => canSwitchAllActionsAccess,
     },
   },
-  logicPermissions: {
-    label: msg`Logic permissions`,
+  actions: {
+    label: msg`Actions`,
     ai: getPermissionFlagsFieldAi(
-      ({ logicPermissionFlags }) => logicPermissionFlags,
+      ({ actionPermissionFlags }) => actionPermissionFlags,
     ),
+  },
+  canAccessAllApplications: {
+    label: msg`All apps`,
+    ai: {
+      ...SETTINGS_FORM_AI_BOOLEAN_FIELD,
+      description: doNotTranslate(
+        'Default access, with all permissions, for every app without its own setting, including apps installed later.',
+      ),
+    },
+  },
+  usableApplicationIds: {
+    label: msg`Apps`,
+    ai: {
+      type: 'MULTI_SELECT',
+      isNullable: false,
+      description: doNotTranslate(
+        'Installed apps the role can use. An app turned on gets all its permissions.',
+      ),
+      isAvailable: ({ applications }) => applications.length > 0,
+      getOptions: ({ applications }) =>
+        applications.map(({ id, name }) => ({ value: id, label: name })),
+      toAiValue: (applicationIds) => applicationIds,
+      fromAiValue: (applicationIds) =>
+        Array.isArray(applicationIds)
+          ? applicationIds.filter(isString)
+          : undefined,
+    },
   },
   canAccessAllInboxChannels: {
     label: msg`All channels`,

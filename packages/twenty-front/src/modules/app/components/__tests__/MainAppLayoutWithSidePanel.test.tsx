@@ -60,10 +60,6 @@ jest.mock('@/side-panel/routing/components/SidePanelPathUrlSyncEffect', () => ({
   SidePanelPathUrlSyncEffect: () => null,
 }));
 
-jest.mock('@/command-menu/hooks/useCommandMenuHotKeys', () => ({
-  useCommandMenuHotKeys: () => {},
-}));
-
 const paneNavigateRef: {
   first: NavigateFunction | null;
   second: NavigateFunction | null;
@@ -236,9 +232,11 @@ describe('MainAppLayoutWithSidePanel', () => {
     });
 
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/object/company/2');
+      expect(router.state.location.pathname).toBe(
+        '/objects/companies/split/object/company/2',
+      );
     });
-    expect(screen.queryByText('record index page')).not.toBeInTheDocument();
+    expect(screen.getByText('record index page')).toBeInTheDocument();
   });
 
   it('keeps the first page mounted while the second pane opens and closes', async () => {

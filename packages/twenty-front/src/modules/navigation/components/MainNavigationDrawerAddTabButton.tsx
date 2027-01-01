@@ -36,7 +36,6 @@ export const MainNavigationDrawerAddTabButton = ({
       label={t`Add tab`}
       isActive={false}
       isExpanded={isExpanded}
-      isDisabled={false}
       tooltip={t`Add tab`}
       shouldShowTooltip={shouldShowTooltip}
       isLabelHidden={isLabelHidden}

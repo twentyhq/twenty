@@ -1,10 +1,6 @@
-import { ToolCategory } from 'twenty-shared/ai';
-import { VALIDATION_RULE_EXPRESSION_SYNTAX_DESCRIPTION } from 'twenty-shared/constants';
-
 import { type SettingsFormAiConfig } from 'src/engine/metadata-modules/ai/ai-settings-form/types/settings-form-ai-config.type';
 
 export const VALIDATION_RULE_SETTINGS_FORM_AI_CONFIG: SettingsFormAiConfig = {
-  registryToolCategories: [ToolCategory.METADATA],
   registryToolNames: [
     'list_objects',
     'list_fields',
@@ -14,10 +10,5 @@ export const VALIDATION_RULE_SETTINGS_FORM_AI_CONFIG: SettingsFormAiConfig = {
 
 The object's own fields are in the form context. Read a related object's fields with list_objects before using them in a condition.
 
-Condition syntax:
-${VALIDATION_RULE_EXPRESSION_SYNTAX_DESCRIPTION}
-
-Check a condition with validate_validation_rule_expression before you put it in the form.
-
-A new rule starts with a default name, "New rule" translated into the workspace language. Treat that name as a placeholder and replace it with a short name for the condition.`,
+The expression parameter of validate_validation_rule_expression describes the condition syntax. Check a condition with that tool before you put it in the form.`,
 };

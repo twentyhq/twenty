@@ -2,7 +2,7 @@ import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 import { LightIconButton } from 'twenty-ui/components/input';
-import { IconChevronDown, IconVariable, IconX } from 'twenty-ui/icon';
+import { ExpansionChevron, IconVariable, IconX } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
 
@@ -71,17 +71,7 @@ const StyledChevron = styled.span`
   flex-shrink: 0;
   height: ${themeCssVariables.spacing[6]};
   justify-content: center;
-  transition: transform
-    calc(${themeCssVariables.animation.duration.normal} * 1s) ease;
   width: ${themeCssVariables.spacing[6]};
-
-  &[data-expanded='true'] {
-    transform: rotate(-180deg);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
 `;
 
 export const AgentOutputSchemaFieldHeader = ({
@@ -102,8 +92,12 @@ export const AgentOutputSchemaFieldHeader = ({
             {isNonEmptyString(name) ? name : t`Untitled field`}
           </StyledName>
         </StyledTitle>
-        <StyledChevron data-expanded={isExpanded} aria-hidden>
-          <IconChevronDown size={theme.icon.size.sm} />
+        <StyledChevron>
+          <ExpansionChevron
+            isExpanded={isExpanded}
+            variant="disclosure"
+            size={theme.icon.size.sm}
+          />
         </StyledChevron>
       </StyledToggle>
       {isDefined(onRemove) && (

@@ -9,13 +9,9 @@ import { InboxStreamRecoveryService } from 'src/engine/metadata-modules/ai/ai-ch
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { Injectable } from '@nestjs/common';
-import { type TextUIPart } from 'ai';
 
-import {
-  InboxThreadConversationType,
-  type ExtendedUIMessage,
-} from 'twenty-shared/ai';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { type ExtendedUIMessage } from 'twenty-shared/ai';
+import { isDefined } from 'twenty-shared/utils';
 
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
@@ -36,6 +32,7 @@ import {
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
+import { isInboxTriggerMessage } from 'src/engine/metadata-modules/ai/ai-chat/utils/is-inbox-trigger-message.util';
 import { AgentTurnRecorderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-turn-recorder.service';
 
 @Injectable()
@@ -61,14 +58,12 @@ export class InboxStreamingService {
   async startOpeningTurn({
     thread,
     userWorkspaceId,
-    workspaceMemberId,
     workspace,
     context,
     modelId,
   }: {
     thread: InboxThreadWorkspaceEntity;
     userWorkspaceId: string;
-    workspaceMemberId: string;
     workspace: WorkspaceEntity;
     context: string;
     modelId: string;
@@ -94,7 +89,6 @@ export class InboxStreamingService {
         await this.enqueueStreamJob({
           threadId,
           workspaceId,
-          workspaceMemberId,
           streamId,
           userWorkspaceId,
           modelId,
@@ -186,7 +180,6 @@ export class InboxStreamingService {
         await this.enqueueStreamJob({
           threadId,
           workspaceId,
-          workspaceMemberId,
           streamId,
           userWorkspaceId,
           modelId,
@@ -239,7 +232,7 @@ export class InboxStreamingService {
       return;
     }
 
-    const { message, userWorkspaceId, workspaceMemberId } = next;
+    const { message, userWorkspaceId } = next;
     const textPart = message.parts?.find((part) => part.type === 'text');
     const hasFileAttachment = (message.parts ?? []).some(
       (part) => part.type === 'file',
@@ -283,7 +276,6 @@ export class InboxStreamingService {
         await this.enqueueStreamJob({
           threadId,
           workspaceId,
-          workspaceMemberId,
           streamId,
           userWorkspaceId,
           turnId,
@@ -299,12 +291,12 @@ export class InboxStreamingService {
   async enqueueStreamJob({
     threadId,
     workspaceId,
-    workspaceMemberId,
-    turnId,
+    streamId,
+    userWorkspaceId,
+    modelId,
     messageId,
+    turnId,
     browsingContext = null,
-    lastUserMessageText,
-    ...data
   }: Pick<
     StreamInboxJobData,
     | 'threadId'
@@ -314,41 +306,20 @@ export class InboxStreamingService {
     | 'modelId'
     | 'messageId'
   > & {
-    workspaceMemberId: string;
     turnId: string;
     browsingContext?: BrowsingContextType | null;
-    lastUserMessageText?: string;
   }): Promise<void> {
-    const [thread, messages] = await Promise.all([
-      this.threadRepository.findOneOrFail(workspaceId, {
-        where: { id: threadId },
-        select: ['id', 'title', 'conversationType', 'conversationSize'],
-      }),
-      this.loadMessagesFromDB(threadId, workspaceId, workspaceMemberId),
-    ]);
-
     await this.messageQueueService.add<StreamInboxJobData>(
       STREAM_INBOX_JOB_NAME,
       {
-        ...data,
         threadId,
         workspaceId,
+        streamId,
+        userWorkspaceId,
+        modelId,
         messageId,
-        messages,
         browsingContext,
         existingTurnId: turnId,
-        lastUserMessageText:
-          lastUserMessageText ??
-          messages
-            .find(({ id }) => id === messageId)
-            ?.parts.find((part): part is TextUIPart => part.type === 'text')
-            ?.text ??
-          '',
-        hasTitle:
-          thread.conversationType ===
-            InboxThreadConversationType.DIRECT_MESSAGE ||
-          isNonEmptyString(thread.title),
-        conversationSizeTokens: thread.conversationSize,
       },
       {
         workspaceId,
@@ -375,7 +346,12 @@ export class InboxStreamingService {
       ]);
 
     // a run that went on to ask something reads what was sent meanwhile, as a message sent now would skip its question
-    if (isNonEmptyArray(queuedMessages) && isDefined(suspendedRun)) {
+    if (isDefined(suspendedRun)) {
+      // a trigger is no answer to what the run waits on: its message is read once the run goes on
+      if (queuedMessages.every(isInboxTriggerMessage)) {
+        return null;
+      }
+
       await this.agentRunSuspensionService.scheduleContinuation({
         workspaceId,
         threadId,
@@ -398,18 +374,14 @@ export class InboxStreamingService {
           threadId,
           messageId: message.id,
         });
-        const { authContext } =
-          await this.actorService.resolveAuthorizedConversation({
-            workspaceId,
-            threadId,
-            sender,
-          });
+        // refuses a sender who lost access to the conversation since they queued the message
+        await this.actorService.resolveAuthorizedConversation({
+          workspaceId,
+          threadId,
+          sender,
+        });
 
-        return {
-          message,
-          userWorkspaceId: sender.userWorkspaceId,
-          workspaceMemberId: authContext.workspaceMemberId,
-        };
+        return { message, userWorkspaceId: sender.userWorkspaceId };
       } catch (error) {
         // during a rolling upgrade a worker may run an older access policy, so keep the request for another worker
         if (
@@ -451,11 +423,15 @@ export class InboxStreamingService {
     );
   }
 
-  private async loadMessagesFromDB(
-    threadId: string,
-    workspaceId: string,
-    workspaceMemberId: string,
-  ): Promise<ExtendedUIMessage[]> {
+  async loadConversationMessages({
+    threadId,
+    workspaceId,
+    workspaceMemberId,
+  }: {
+    threadId: string;
+    workspaceId: string;
+    workspaceMemberId: string;
+  }): Promise<ExtendedUIMessage[]> {
     const [allMessages, contexts] = await Promise.all([
       this.inboxService.getMessagesForThread({
         threadId,

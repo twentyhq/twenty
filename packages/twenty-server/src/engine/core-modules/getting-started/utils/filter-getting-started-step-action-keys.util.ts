@@ -1,4 +1,4 @@
-import { type PermissionFlagType } from 'twenty-shared/constants';
+import { type TwentyPermissionFlag } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { GETTING_STARTED_STEP_PERMISSION_FLAGS } from 'src/engine/core-modules/getting-started/constants/getting-started-step-permission-flags.constant';
@@ -14,7 +14,7 @@ export const filterGettingStartedStepActionKeys = ({
   hasCalendarBookingPage,
 }: {
   stepActionKeys: GettingStartedStepActionKey[];
-  permissionFlags: Partial<Record<PermissionFlagType, boolean>>;
+  permissionFlags: Partial<Record<TwentyPermissionFlag, boolean>>;
   hasSendingMailbox: boolean;
   hasFeaturedApp: boolean;
   hasCalendarBookingPage: boolean;

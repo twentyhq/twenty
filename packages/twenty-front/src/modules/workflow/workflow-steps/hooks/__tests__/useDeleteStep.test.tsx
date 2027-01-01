@@ -40,15 +40,6 @@ jest.mock('@/workflow/hooks/useWorkflowWithCurrentVersion', () => ({
   useWorkflowWithCurrentVersion: () => undefined,
 }));
 
-jest.mock(
-  '@/workflow/workflow-steps/workflow-actions/ai-agent-action/hooks/useResetWorkflowAiAgentPermissionsStateOnSidePanelClose',
-  () => ({
-    useResetWorkflowAiAgentPermissionsStateOnSidePanelClose: () => ({
-      resetPermissionState: jest.fn(),
-    }),
-  }),
-);
-
 const wrapper = ({ children }: { children: React.ReactNode }) => {
   const workflowVisualizerComponentInstanceId =
     'workflow-visualizer-instance-id';

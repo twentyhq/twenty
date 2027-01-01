@@ -3,6 +3,7 @@ import { buildBaseManifest } from 'test/integration/metadata/suites/application/
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
+import { findTriggers } from 'test/integration/metadata/suites/trigger/utils/find-triggers.util';
 import { type Manifest } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { v4 as uuidv4 } from 'uuid';
@@ -14,7 +15,7 @@ const TEST_SECOND_AGENT_ID = uuidv4();
 const TEST_TRIGGER_ID = uuidv4();
 
 const AGENT_GQL_FIELDS =
-  'id name label description prompt icon applicationId modelId modelConfiguration isSystem triggers';
+  'id name label description prompt icon applicationId modelId modelConfiguration isSystem';
 
 const buildManifest = (overrides?: Partial<Pick<Manifest, 'agents'>>) =>
   buildBaseManifest({ appId: TEST_APP_ID, roleId: TEST_ROLE_ID, overrides });
@@ -305,15 +306,17 @@ describe('Manifest update - agents', () => {
 
       const [agent] = await findAppAgents();
 
-      expect(agent.triggers).toEqual([
+      const { data } = await findTriggers({ input: { agentId: agent.id } });
+
+      expect(data.triggers).toMatchObject([
         {
-          id: TEST_TRIGGER_ID,
           type: 'DATABASE_EVENT',
           isActive: true,
-          instructions: null,
+          targetSettings: { instructions: null },
           settings: {
-            eventName: 'opportunity.updated',
-            updatedFields: ['stage', 'companyId'],
+            objectMetadataId: expect.any(String),
+            action: 'updated',
+            watchedFieldMetadataIds: [expect.any(String), expect.any(String)],
             condition: 'stage == "CUSTOMER" and previous.stage != "CUSTOMER"',
           },
         },

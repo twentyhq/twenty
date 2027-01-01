@@ -228,7 +228,8 @@
               "@/ai-chat/message-content/",
               "@/ai-chat/workspace-setup/",
               "@/ai-chat/suggested-prompts/",
-              "@/ai-chat/dictation/"
+              "@/ai-chat/dictation/",
+              "@/ai-chat/follow-ups/"
             ],
             "ignoredSourcePaths": [
               "/src/modules/ai-chat/instance/",
@@ -241,6 +242,7 @@
               "/src/modules/ai-chat/message-content/",
               "/src/modules/ai-chat/workspace-setup/",
               "/src/modules/ai-chat/suggested-prompts/",
+              "/src/modules/ai-chat/follow-ups/",
               "/src/modules/ai-chat/dictation/",
               "/__tests__/",
               "/__stories__/",

@@ -68,8 +68,6 @@ export class WorkspaceMigrationRunnerService {
     ),
     hasRolesPermissionsChanged = getDerivedCacheTriggers(allFlatEntityMapsKeys)
       .hasRolesPermissionsChanged,
-    hasWorkflowVersionsChanged = getDerivedCacheTriggers(allFlatEntityMapsKeys)
-      .hasWorkflowVersionsChanged,
     hasApplicationVariablesChanged = getDerivedCacheTriggers(
       allFlatEntityMapsKeys,
     ).hasApplicationVariablesChanged,
@@ -78,7 +76,6 @@ export class WorkspaceMigrationRunnerService {
     workspaceId: string;
     hasSchemaMetadataChanged?: boolean;
     hasRolesPermissionsChanged?: boolean;
-    hasWorkflowVersionsChanged?: boolean;
     hasApplicationVariablesChanged?: boolean;
   }): Promise<void> {
     this.logger.perfTime(
@@ -89,14 +86,13 @@ export class WorkspaceMigrationRunnerService {
     const cacheKeyNamesToInvalidate: WorkspaceCacheKeyName[] = [
       ...new Set([
         ...withDerivedFieldMetadataMaps(allFlatEntityMapsKeys),
-        ...(hasRolesPermissionsChanged ? ['rolesPermissions' as const] : []),
+        ...(hasRolesPermissionsChanged
+          ? (['rolesPermissions', 'rolesAccess'] as const)
+          : []),
         // A field change can rewrite the record values this cache holds
         ...(hasRolesPermissionsChanged ||
         allFlatEntityMapsKeys.includes('flatFieldMetadataMaps')
           ? ['rlsWorkspaceMemberRelationValueMaps' as const]
-          : []),
-        ...(hasWorkflowVersionsChanged
-          ? ['workflowAutomatedTriggerMaps' as const]
           : []),
         ...(hasApplicationVariablesChanged
           ? ['userApplicationVariableValueMaps' as const]
@@ -299,8 +295,9 @@ export class WorkspaceMigrationRunnerService {
     const flatEntityMapsKeysToInvalidate =
       getFlatEntityMapsKeysToInvalidateForWorkspaceMigration(actions);
 
-    const { hasWorkflowVersionsChanged, hasApplicationVariablesChanged } =
-      getDerivedCacheTriggers(allFlatEntityMapsKeys);
+    const { hasApplicationVariablesChanged } = getDerivedCacheTriggers(
+      allFlatEntityMapsKeys,
+    );
 
     const cachedAllFlatEntityMaps =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps<
@@ -559,7 +556,6 @@ export class WorkspaceMigrationRunnerService {
           workspaceId,
           hasSchemaMetadataChanged,
           hasRolesPermissionsChanged,
-          hasWorkflowVersionsChanged,
           hasApplicationVariablesChanged,
         });
       } catch (cacheError) {
@@ -592,7 +588,6 @@ export class WorkspaceMigrationRunnerService {
         workspaceId,
         hasSchemaMetadataChanged,
         hasRolesPermissionsChanged,
-        hasWorkflowVersionsChanged,
         hasApplicationVariablesChanged,
       });
 

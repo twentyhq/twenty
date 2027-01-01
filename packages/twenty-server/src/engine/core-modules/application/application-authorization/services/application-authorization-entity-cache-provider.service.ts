@@ -24,7 +24,12 @@ export class ApplicationAuthorizationEntityCacheProviderService extends CoreEnti
   ): Promise<FlatApplicationAuthorization | null> {
     const entity = await this.applicationAuthorizationRepository.findOne({
       where: { id: entityId },
-      select: { id: true, lastAuthorizedAt: true, revokedAt: true },
+      select: {
+        id: true,
+        scopes: true,
+        lastAuthorizedAt: true,
+        revokedAt: true,
+      },
     });
 
     if (!isDefined(entity)) {
@@ -33,6 +38,7 @@ export class ApplicationAuthorizationEntityCacheProviderService extends CoreEnti
 
     return {
       id: entity.id,
+      scopes: entity.scopes,
       lastAuthorizedAt: entity.lastAuthorizedAt?.toISOString() ?? null,
       revokedAt: entity.revokedAt?.toISOString() ?? null,
     };

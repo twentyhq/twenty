@@ -1,6 +1,8 @@
 import { type ApplicationConfig } from '@/sdk/define/application/application-config';
 import { type CommandMenuItemConfig } from '@/sdk/define/command-menu-items/command-menu-item-config';
 import { type LooseEnumValues } from '@/sdk/define/common/types/loose-enum-values.type';
+import { type WithTextConditionalAvailability } from '@/sdk/define/conditional-availability/with-text-conditional-availability.type';
+import { type WithoutRuleExpressions } from '@/sdk/define/conditional-availability/without-rule-expressions.type';
 import { type FrontComponentConfig } from '@/sdk/define/front-component/front-component-config';
 import { type IndexConfig } from '@/sdk/define/indexes/index-config';
 import { type LogicFunctionConfig } from '@/sdk/define/logic-functions/logic-function-config';
@@ -55,13 +57,13 @@ export type DefinableEntity =
   | RoleConfig
   | SkillManifest
   | ViewConfig
-  | StandaloneViewFieldManifest
-  | NavigationMenuItemManifest
+  | WithTextConditionalAvailability<StandaloneViewFieldManifest>
+  | WithTextConditionalAvailability<NavigationMenuItemManifest>
   | InboxChannelManifest
   | RelatedRecordPathManifest
   | PageLayoutConfig
   | PageLayoutTabConfig
-  | StandalonePageLayoutWidgetManifest
+  | WithTextConditionalAvailability<StandalonePageLayoutWidgetManifest>
   | PermissionFlagConfig
   | CommandMenuItemConfig
   | SettingsMenuItemConfig
@@ -69,4 +71,4 @@ export type DefinableEntity =
 
 export type DefineEntity<T extends DefinableEntity = DefinableEntity> = (
   config: LooseEnumValues<T>,
-) => ValidationResult<LooseEnumValues<T>>;
+) => ValidationResult<WithoutRuleExpressions<LooseEnumValues<T>>>;

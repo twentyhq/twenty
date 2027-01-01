@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Workspace access settings with an application token should fail should refuse an invitation with the admin role, creating no invitation 1`] = `
 {
@@ -91,6 +91,16 @@ exports[`Workspace access settings with an application token should fail with a 
 `;
 
 exports[`Workspace access settings with an application token should fail with a user-bound application token should refuse to update isMicrosoftAuthEnabled, which stays unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
+exports[`Workspace access settings with an application token should fail with a user-bound application token should refuse to update isOAuthClientInstallRestricted, which stays unchanged 1`] = `
 {
   "extensions": {
     "code": "FORBIDDEN",
@@ -221,6 +231,16 @@ exports[`Workspace access settings with an application token should fail with an
 `;
 
 exports[`Workspace access settings with an application token should fail with an application token without user binding should refuse to update isMicrosoftAuthEnabled, which stays unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
+exports[`Workspace access settings with an application token should fail with an application token without user binding should refuse to update isOAuthClientInstallRestricted, which stays unchanged 1`] = `
 {
   "extensions": {
     "code": "FORBIDDEN",

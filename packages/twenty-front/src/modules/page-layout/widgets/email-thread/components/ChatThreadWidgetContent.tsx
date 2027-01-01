@@ -3,6 +3,7 @@ import { ChatThreadComposer } from '@/activities/emails/components/ChatThreadCom
 import { ChatThreadDisconnectedBanner } from '@/activities/emails/components/ChatThreadDisconnectedBanner';
 import { ChatThreadMessages } from '@/activities/emails/components/ChatThreadMessages';
 import { useChatThreadCounterparts } from '@/activities/emails/hooks/useChatThreadCounterparts';
+import { useKeepScrollPositionOnPrepend } from '@/activities/emails/hooks/useKeepScrollPositionOnPrepend';
 import { useSendPendingChatMessage } from '@/activities/emails/hooks/useSendPendingChatMessage';
 import { useReplyConnectedAccount } from '@/activities/emails/hooks/useReplyConnectedAccount';
 import { useStickToBottomScroll } from '@/activities/emails/hooks/useStickToBottomScroll';
@@ -74,6 +75,12 @@ export const ChatThreadWidgetContent = ({
   const soleCounterpart = counterparts?.length === 1 ? counterparts[0] : null;
   const { scrollContainerRef, scrollContentRef } = useStickToBottomScroll();
 
+  useKeepScrollPositionOnPrepend({
+    scrollContainerRef,
+    scrollContentRef,
+    firstItemId: messages[0]?.id,
+  });
+
   const connectionProvider = applicationsWithPreferences
     .flatMap(({ connectionProviders }) => connectionProviders)
     .find(({ id }) => id === connectedAccount?.connectionProviderId);
@@ -117,11 +124,11 @@ export const ChatThreadWidgetContent = ({
       <StyledChatThreadBody>
         <StyledWidgetScrollContainer ref={scrollContainerRef}>
           <StyledChatThreadScrollContent ref={scrollContentRef}>
-            <ChatThreadMessages messages={messages} />
             <CustomResolverFetchMoreLoader
               loading={loading}
               onLastRowVisible={onFetchMoreMessages}
             />
+            <ChatThreadMessages messages={messages} />
           </StyledChatThreadScrollContent>
         </StyledWidgetScrollContainer>
         {hasSendPermission &&

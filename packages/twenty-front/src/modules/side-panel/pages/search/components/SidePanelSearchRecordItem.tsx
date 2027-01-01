@@ -1,12 +1,11 @@
 import { useCloseCommandMenu } from '@/command-menu-item/hooks/useCloseCommandMenu';
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
-import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { type SearchResultItem } from '@/side-panel/pages/search/types/SearchResultItem';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { ListItemIconContainer } from '@/ui/navigation/list-item/components/ListItemIconContainer';
 import { type Ref } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AppPath, StandardObjectNameSingular } from 'twenty-shared/types';
+import { AppPath } from 'twenty-shared/types';
 import { getAppPath } from 'twenty-shared/utils';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
@@ -22,31 +21,17 @@ export const SidePanelSearchRecordItem = ({
   anchorRef,
   shouldDisplayObjectLabel = true,
 }: SidePanelSearchRecordItemProps) => {
-  const { openRecordInSidePanel } = useOpenRecordInSidePanel();
   const { closeCommandMenu } = useCloseCommandMenu();
   const navigate = useNavigate();
 
-  const isTaskOrNote = [
-    StandardObjectNameSingular.Task,
-    StandardObjectNameSingular.Note,
-  ].includes(item.objectNameSingular as StandardObjectNameSingular);
-
   const handleClick = () => {
-    if (isTaskOrNote) {
-      openRecordInSidePanel({
-        recordId: item.recordId,
-        objectNameSingular:
-          item.objectNameSingular as StandardObjectNameSingular,
-      });
-    } else {
-      closeCommandMenu();
-      navigate(
-        getAppPath(AppPath.RecordShowPage, {
-          objectNameSingular: item.objectNameSingular,
-          objectRecordId: item.recordId,
-        }),
-      );
-    }
+    closeCommandMenu();
+    navigate(
+      getAppPath(AppPath.RecordShowPage, {
+        objectNameSingular: item.objectNameSingular,
+        objectRecordId: item.recordId,
+      }),
+    );
   };
 
   return (

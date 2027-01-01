@@ -1,5 +1,4 @@
-import { ToolCategory } from 'twenty-shared/ai';
-import { FeatureFlagKey } from 'twenty-shared/types';
+import { agentHumanReviewSchema, ToolCategory } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
@@ -7,12 +6,11 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { fromFlatAgentWithRoleIdToAgentDto } from 'src/engine/metadata-modules/flat-agent/utils/from-agent-entity-to-agent-dto.util';
 import { AgentService } from 'src/engine/metadata-modules/ai/ai-agent/agent.service';
-import { AGENT_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-write-access-policy.constant';
-import { agentTriggersSchema } from 'src/engine/metadata-modules/ai/ai-agent/tools/schemas/agent-trigger.schema';
+import { AGENT_UPDATE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-update-access-policy.constant';
 import { ManageableAgentService } from 'src/engine/metadata-modules/ai/ai-agent/tools/services/manageable-agent.service';
 import { toAgentSummary } from 'src/engine/metadata-modules/ai/ai-agent/tools/utils/to-agent-summary.util';
-import { toAgentTriggers } from 'src/engine/metadata-modules/ai/ai-agent/tools/utils/to-agent-triggers.util';
 import { AiModelRegistryService } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-registry.service';
 import { WorkspaceAiDataPolicyService } from 'src/engine/metadata-modules/ai/ai-models/services/workspace-ai-data-policy.service';
 
@@ -28,10 +26,11 @@ const updateAgentInputSchema = z.strictObject({
     .nullable()
     .optional()
     .describe('New role of the agent, or null to remove its role'),
-  triggers: agentTriggersSchema
+  humanReview: agentHumanReviewSchema
+    .nullable()
     .optional()
     .describe(
-      'Replaces the whole trigger list. To keep an existing trigger, pass it again with its id from list_agents. Pass an empty list to remove all triggers.',
+      'New reviewer the agent asks in the inbox, with optional instructions on when to ask, or null so it never asks. It cannot ask while the inbox is off.',
     ),
 });
 
@@ -39,13 +38,10 @@ const updateAgentInputSchema = z.strictObject({
   name: 'update_agent',
   isDestructive: true,
   category: ToolCategory.AGENT,
-  accessPolicy: {
-    ...AGENT_WRITE_ACCESS_POLICY,
-    requiredFeatureFlags: [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED],
-  },
+  accessPolicy: AGENT_UPDATE_ACCESS_POLICY,
   description: `Update an AI agent. Only the fields you pass are changed.
 
-To pause an agent without deleting it, set isActive to false on its triggers. Confirm changes to the role or triggers with the user first.`,
+Its triggers are changed with update_trigger, which can also pause them. Confirm a change of role with the user first.`,
 })
 export class UpdateAgentTool extends BaseTool<typeof updateAgentInputSchema> {
   readonly inputSchema = updateAgentInputSchema;
@@ -60,7 +56,7 @@ export class UpdateAgentTool extends BaseTool<typeof updateAgentInputSchema> {
   }
 
   async execute({
-    input: { triggers, ...parameters },
+    input: parameters,
     context,
   }: ToolExecuteArgs<typeof updateAgentInputSchema>): Promise<ToolOutput> {
     await this.manageableAgentService.findManageableAgentOrThrow({
@@ -81,10 +77,7 @@ export class UpdateAgentTool extends BaseTool<typeof updateAgentInputSchema> {
     }
 
     const agent = await this.agentService.updateOneAgent({
-      input: {
-        ...parameters,
-        ...(isDefined(triggers) && { triggers: toAgentTriggers(triggers) }),
-      },
+      input: parameters,
       workspaceId: context.workspaceId,
       authContext: context.authContext,
     });
@@ -92,12 +85,7 @@ export class UpdateAgentTool extends BaseTool<typeof updateAgentInputSchema> {
     return {
       success: true,
       message: `Agent "${agent.label}" updated`,
-      result: toAgentSummary(
-        await this.agentService.toAgentDto({
-          flatAgentWithRoleId: agent,
-          workspaceId: context.workspaceId,
-        }),
-      ),
+      result: toAgentSummary(fromFlatAgentWithRoleIdToAgentDto(agent)),
     };
   }
 }

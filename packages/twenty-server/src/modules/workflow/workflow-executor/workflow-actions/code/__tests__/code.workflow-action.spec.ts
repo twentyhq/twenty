@@ -23,6 +23,8 @@ const EXECUTE_RESULT = {
   status: LogicFunctionExecutionStatus.SUCCESS,
 };
 
+const LIMITS = [{ type: 'agent', agentId: 'agent-id' }];
+
 const buildCodeStep = (input: WorkflowCodeActionInput): WorkflowCodeAction => ({
   id: 'code-step-id',
   name: 'Code',
@@ -60,7 +62,7 @@ const buildAction = async ({ isBuildUpToDate = true } = {}) => {
   };
   const workflowExecutionContextService = {
     getExecutionContext: jest.fn().mockResolvedValue({
-      authContext: { type: 'application' },
+      authContext: { type: 'application', limits: LIMITS },
       application: APPLICATION,
       workflowId: 'workflow-id',
     }),
@@ -138,6 +140,7 @@ describe('CodeWorkflowAction', () => {
       code,
       payload: { a: 1, b: 2 },
       workflowId: 'workflow-id',
+      authContext: { type: 'application', limits: LIMITS },
     });
     expect(logicFunctionExecutorService.execute).not.toHaveBeenCalled();
     expect(result).toEqual({ result: { sum: 3 } });
@@ -166,6 +169,7 @@ describe('CodeWorkflowAction', () => {
       logicFunctionId: 'logic-function-id',
       workspaceId: 'workspace-id',
       payload: { a: 1 },
+      authContext: { type: 'application', limits: LIMITS },
     });
     expect(codeStepRunnerService.run).not.toHaveBeenCalled();
   });

@@ -1,5 +1,5 @@
 ---
-title: MCP Server
+title: Workspace MCP Server
 description: Connect AI assistants to your Twenty workspace using the Model Context Protocol.
 ---
 
@@ -17,6 +17,8 @@ Use your **workspace URL** (the URL you use to access Twenty) as the MCP endpoin
 | **Self-Hosted** | `https://{your-domain}/mcp` |
 
 The endpoint speaks MCP protocol `2026-07-28` and the earlier revisions back to `2024-11-05` over Streamable HTTP. Clients on `2026-07-28` call `server/discover` and send each request on its own; older clients start with `initialize` as before.
+
+To use the tools of other products from Twenty instead, see [Connect external MCP servers](/user-guide/ai/how-tos/connect-mcp-servers).
 
 ## Authentication Methods
 
@@ -146,8 +148,10 @@ The extension only accepts skill names made of lowercase letters, digits and sin
 
 MCP connections inherit the permissions of the authenticated user (OAuth) or the role assigned to the API key. To restrict what the MCP server can do:
 
-- **OAuth**: The user's workspace role applies.
+- **OAuth**: The user's workspace role applies. A role can also block a client: turn off **All apps**, or the client itself, in the role's apps. Members with only that role can no longer connect it, and existing connections stop working.
 - **API Key**: Assign a role to the API key under **Settings → Members → Roles**. See [Permissions](/user-guide/permissions-access/capabilities/permissions).
+
+To choose which clients can connect in the first place, go to **Settings → General → Security** and set **Members can connect** to **Only apps installed by an admin**. Clients that are already installed stay allowed. A member who tries another one can ask an admin, who accepts or declines the request in **Settings → Apps → Installed**. An admin can also install a client by connecting it.
 
 ## Self-Hosted Configuration
 
@@ -164,6 +168,9 @@ The MCP endpoint, OAuth endpoints, and discovery metadata all derive from this v
 **"Unauthorized" or 401 errors**
 - OAuth: re-authorize by clearing the stored tokens in your MCP client and reconnecting.
 - API Key: verify the key is valid and hasn't expired. Regenerate it if needed.
+
+**403 error with `insufficient_scope`**
+- The connection only covers the member's profile. Reconnect with a client registered with the `api` [scope](/developers/extend/oauth#scopes).
 
 **OAuth flow doesn't open a browser**
 - Ensure your MCP client supports MCP Authorization. Fall back to the API Key method if it doesn't.

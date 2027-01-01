@@ -1,4 +1,4 @@
-import { MUTLI_SELECT_OPERATION_AGNOSTIC_TEST_CASES } from 'test/integration/metadata/suites/field-metadata/enum/common/multi-select-operation-agnostic-test-cases';
+import { MULTI_SELECT_OPERATION_AGNOSTIC_TEST_CASES } from 'test/integration/metadata/suites/field-metadata/enum/common/multi-select-operation-agnostic-test-cases';
 import { SELECT_OPERATION_AGNOSTIC_TEST_CASES } from 'test/integration/metadata/suites/field-metadata/enum/common/select-operation-agnostic-test-cases';
 import { type FieldMetadataEnumSuccessfulAndFailingTestCases } from 'test/integration/metadata/suites/field-metadata/enum/types/field-metadata-enum-successful-and-failing-test-cases.type';
 import { type UpdateCreateFieldMetadataSelectTestCase } from 'test/integration/metadata/suites/field-metadata/enum/types/update-create-field-metadata-enum-test-case.type';
@@ -33,10 +33,10 @@ export const CREATE_ENUM_FIELD_METADATA_TEST_CASES: Partial<
 > = {
   MULTI_SELECT: {
     failing: [
-      ...MUTLI_SELECT_OPERATION_AGNOSTIC_TEST_CASES.failing,
+      ...MULTI_SELECT_OPERATION_AGNOSTIC_TEST_CASES.failing,
       ...fieldMetadataTypeAgnosticCreateFailingTestCases,
     ],
-    successful: [...MUTLI_SELECT_OPERATION_AGNOSTIC_TEST_CASES.successful],
+    successful: [...MULTI_SELECT_OPERATION_AGNOSTIC_TEST_CASES.successful],
   },
   SELECT: {
     failing: [

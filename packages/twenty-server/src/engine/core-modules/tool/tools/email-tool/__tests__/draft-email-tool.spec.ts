@@ -36,6 +36,7 @@ const baseInput: EmailToolInput = {
 describe('DraftEmailTool', () => {
   let tool: DraftEmailTool;
   let mockComposeEmail: jest.Mock;
+  let mockComposeEmailForWorkflowStep: jest.Mock;
   let mockCreateDraft: jest.Mock;
   let mockGetI18nInstance: jest.Mock;
 
@@ -43,6 +44,7 @@ describe('DraftEmailTool', () => {
     jest.clearAllMocks();
 
     mockComposeEmail = jest.fn();
+    mockComposeEmailForWorkflowStep = jest.fn();
     mockCreateDraft = jest.fn();
     mockGetI18nInstance = jest.fn(() => ({
       _: (descriptor: { id: string; message?: string }) =>
@@ -54,7 +56,10 @@ describe('DraftEmailTool', () => {
         DraftEmailTool,
         {
           provide: EmailComposerService,
-          useValue: { composeEmail: mockComposeEmail },
+          useValue: {
+            composeEmail: mockComposeEmail,
+            composeEmailForWorkflowStep: mockComposeEmailForWorkflowStep,
+          },
         },
         {
           provide: MessagingMessageOutboundService,
@@ -109,6 +114,37 @@ describe('DraftEmailTool', () => {
     expect(result.success).toBe(false);
     expect(result.message).toContain('insufficient permissions');
     expect(mockCreateDraft).not.toHaveBeenCalled();
+  });
+
+  it('holds an agent or MCP call to the mailboxes its caller can use', async () => {
+    mockComposeEmail.mockResolvedValue({
+      success: false,
+      error: { id: 'error', message: 'error' },
+    });
+
+    await tool.execute(baseInput, { workspaceId: 'workspace-1' });
+
+    expect(mockComposeEmail).toHaveBeenCalledTimes(1);
+    expect(mockComposeEmailForWorkflowStep).not.toHaveBeenCalled();
+  });
+
+  it('drafts in the account picked in a workflow step', async () => {
+    mockComposeEmailForWorkflowStep.mockResolvedValue({
+      success: true,
+      data: buildComposedEmail({
+        id: 'account-1',
+        provider: ConnectedAccountProvider.GOOGLE,
+        scopes: [GMAIL_COMPOSE_SCOPE],
+      }),
+    });
+
+    const result = await tool.executeWorkflowStep(baseInput, {
+      workspaceId: 'workspace-1',
+    });
+
+    expect(result.success).toBe(true);
+    expect(mockCreateDraft).toHaveBeenCalledTimes(1);
+    expect(mockComposeEmail).not.toHaveBeenCalled();
   });
 
   it('creates the draft when the resolved account has the compose scope', async () => {

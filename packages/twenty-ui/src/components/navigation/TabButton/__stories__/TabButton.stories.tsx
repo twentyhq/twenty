@@ -238,11 +238,9 @@ export const Catalog: CatalogStory<Story, typeof TabButton> = {
       ],
     },
     layout: 'centered',
-    viewport: {
-      defaultViewport: 'responsive',
-    },
   },
   decorators: [CatalogDecorator],
+  globals: { viewport: { value: 'responsive' } },
 };
 
 export const MatchingTabContent: Story = {

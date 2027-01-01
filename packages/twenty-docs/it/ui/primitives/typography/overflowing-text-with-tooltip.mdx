@@ -96,7 +96,7 @@ export const ImportResult = () => (
 );
 ```
 
-Il contenuto React richiede `tooltipContent` come stringa semplice. Con testo in formato stringa, questa prop può sostituire l'etichetta del tooltip; altrimenti viene usato il testo stesso. Un'etichetta vuota o mancante non apre un tooltip. Gli URL stringa rimangono testo normale. Fornisci i link esplicitamente in `text` o tramite `render`. Il contenuto dei link e la navigazione restano sotto il controllo del chiamante.
+`tooltipContent` accetta il contenuto del testo o del nodo. React content in `text` lo richiede. Con il testo della stringa, può sovrascrivere l'etichetta del suggerimento; altrimenti viene usato il testo stesso. Un'etichetta vuota o mancante non apre un tooltip. Gli URL stringa rimangono testo normale. Fornisci i link esplicitamente in `text` o tramite `render`. Il contenuto dei link e la navigazione restano sotto il controllo del chiamante.
 
 `alwaysShowTooltip` consente il tooltip anche senza troncamento. `tooltipDelay` controlla il ritardo al passaggio del puntatore e per impostazione predefinita è di 500 millisecondi. `tooltipPlace` per impostazione predefinita è `bottom`.
 
@@ -118,7 +118,7 @@ export const DocumentationLink = () => (
 );
 ```
 
-Usa un'unica ancora per l'intera etichetta oppure fornisci singole ancore nel contenuto React con un semplice `tooltipContent`. Il componente non aggiunge ancore proprie. Mantieni informativo il contenuto del tooltip.
+Utilizzare un unico ancoraggio per l'intera etichetta, o fornire singoli ancoraggi in React contenuto con un `tooltipContent`. Il componente non aggiunge ancore proprie. Mantieni informativo il contenuto del tooltip.
 
 ## Migrazione {#migration}
 

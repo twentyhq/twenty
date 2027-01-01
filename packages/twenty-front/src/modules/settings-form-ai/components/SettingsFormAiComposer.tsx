@@ -19,23 +19,23 @@ const COMPOSER_INSET = `calc(${themeCssVariables.spacing[2]} - 1px)`;
 
 const getComposerHeight = ({
   isExpanded,
-  isFolded,
+  isRunning,
 }: {
   isExpanded: boolean;
-  isFolded: boolean;
+  isRunning: boolean;
 }) => {
-  if (isFolded) {
+  if (isRunning) {
     return '0';
   }
 
   return isExpanded ? EXPANDED_HEIGHT : COLLAPSED_HEIGHT;
 };
 
-const StyledComposer = styled.div<{ isExpanded: boolean; isFolded: boolean }>`
+const StyledComposer = styled.div<{ isExpanded: boolean; isRunning: boolean }>`
   cursor: text;
   flex-shrink: 0;
   height: ${getComposerHeight};
-  opacity: ${({ isFolded }) => (isFolded ? 0 : 1)};
+  opacity: ${({ isRunning }) => (isRunning ? 0 : 1)};
   overflow: hidden;
   position: relative;
   transition:
@@ -152,11 +152,9 @@ type SettingsFormAiComposerProps = {
   isRunning: boolean;
   isFollowUp: boolean;
   examplePrompt: string;
-  isFolded: boolean;
   unseenReplyPreview: string | null;
   onTextChange: (text: string) => void;
-  onSend: (text: string) => void;
-  onStop: () => void;
+  onSend: () => void;
 };
 
 export const SettingsFormAiComposer = ({
@@ -165,11 +163,9 @@ export const SettingsFormAiComposer = ({
   isRunning,
   isFollowUp,
   examplePrompt,
-  isFolded,
   unseenReplyPreview,
   onTextChange,
   onSend,
-  onStop,
 }: SettingsFormAiComposerProps) => {
   const { t } = useLingui();
   const { displayName } = useAiChatAssistantProfile();
@@ -181,7 +177,7 @@ export const SettingsFormAiComposer = ({
   const shouldShowUnseenReply = !isExpanded && isDefined(unseenReplyPreview);
 
   const getPlaceholder = () => {
-    if (isFolded || shouldShowUnseenReply) {
+    if (isRunning || shouldShowUnseenReply) {
       return '';
     }
 
@@ -199,8 +195,7 @@ export const SettingsFormAiComposer = ({
       return;
     }
 
-    onSend(text);
-    onTextChange('');
+    onSend();
   };
 
   const handleSendClick = () => {
@@ -246,7 +241,7 @@ export const SettingsFormAiComposer = ({
   return (
     <StyledComposer
       isExpanded={isExpanded}
-      isFolded={isFolded}
+      isRunning={isRunning}
       onClick={focusTextarea}
       onPointerEnter={(event) => setIsHovered(event.pointerType !== 'touch')}
       onPointerLeave={() => setIsHovered(false)}
@@ -259,7 +254,7 @@ export const SettingsFormAiComposer = ({
         {shouldShowUnseenReply && <StyledUnseenDot aria-hidden />}
       </StyledAvatar>
       <StyledTextarea
-        tabIndex={isFolded ? -1 : undefined}
+        tabIndex={isRunning ? -1 : undefined}
         ref={textareaRef}
         isExpanded={isExpanded}
         rows={1}
@@ -273,13 +268,9 @@ export const SettingsFormAiComposer = ({
       {shouldShowUnseenReply && (
         <StyledReplyPreview>{unseenReplyPreview}</StyledReplyPreview>
       )}
-      {!isFolded && (
+      {!isRunning && (
         <StyledActions onClick={(event) => event.stopPropagation()}>
-          <SettingsFormAiSendButton
-            isRunning={isRunning}
-            onSend={handleSendClick}
-            onStop={onStop}
-          />
+          <SettingsFormAiSendButton onSend={handleSendClick} />
         </StyledActions>
       )}
     </StyledComposer>

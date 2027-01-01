@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { ToolCategory } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
@@ -6,8 +7,9 @@ import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/wo
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { CoreWorkflowRunAccessWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-run-access.workspace-service';
 import { withAgentsAdmitted } from 'src/engine/guards/access-policy/utils/with-agents-admitted.util';
-import { WORKFLOW_VERSION_STEP_ACCESS_POLICY } from 'src/engine/core-modules/workflow/constants/workflow-version-step-access-policy.constant';
+import { WORKFLOW_VERSION_STEP_AUTH_PRINCIPALS } from 'src/engine/core-modules/workflow/constants/workflow-version-step-auth-principals.constant';
 import { classifyWorkspaceAuthContext } from 'src/engine/guards/utils/classify-workspace-auth-context.util';
 import { isAuthPrincipalVariantAccepted } from 'src/engine/guards/utils/is-auth-principal-variant-accepted.util';
 import {
@@ -16,8 +18,9 @@ import {
 } from 'src/modules/workflow/common/exceptions/workflow-version-step.exception';
 import { WorkflowRunStatus } from 'src/modules/workflow/common/standard-objects/workflow-run.workspace-entity';
 import { WorkflowRunWorkspaceService } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run.workspace-service';
+import { isWorkflowRunNotFoundError } from 'src/modules/workflow/workflow-runner/utils/is-workflow-run-not-found-error.util';
 import { WorkflowRunnerWorkspaceService } from 'src/modules/workflow/workflow-runner/workspace-services/workflow-runner.workspace-service';
-import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-access-policy.constant';
+import { WORKFLOW_TOOL_AUTH_PRINCIPALS } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-auth-principals.constant';
 import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
 import { type WorkflowToolContext } from 'src/modules/workflow/workflow-tools/types/workflow-tool-context.type';
 import { buildWorkflowRunNotFoundOutput } from 'src/modules/workflow/workflow-tools/utils/build-workflow-run-not-found-output.util';
@@ -91,7 +94,7 @@ const canSubmitForms = (authContext: WorkspaceAuthContext): boolean => {
     isDefined(authPrincipalVariant) &&
     isAuthPrincipalVariantAccepted({
       authPrincipalGuardConfig: withAgentsAdmitted(
-        WORKFLOW_VERSION_STEP_ACCESS_POLICY.authPrincipals,
+        WORKFLOW_VERSION_STEP_AUTH_PRINCIPALS,
       ),
       authPrincipalVariant,
     })
@@ -101,7 +104,11 @@ const canSubmitForms = (authContext: WorkspaceAuthContext): boolean => {
 @DefineTool({
   name: 'update_workflow_run',
   category: ToolCategory.WORKFLOW,
-  accessPolicy: WORKFLOW_TOOL_ACCESS_POLICY,
+  accessPolicy: {
+    authPrincipals: WORKFLOW_TOOL_AUTH_PRINCIPALS,
+    requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_RUN],
+    acceptsPermissionOnOneItem: true,
+  },
   icon: 'IconSettingsAutomation',
   isDestructive: true,
   isOpenWorld: true,
@@ -119,6 +126,7 @@ export class UpdateWorkflowRunTool extends WorkflowBaseTool<
   readonly inputSchema = updateWorkflowRunSchema;
 
   constructor(
+    private readonly coreWorkflowRunAccessWorkspaceService: CoreWorkflowRunAccessWorkspaceService,
     private readonly workflowRunWorkspaceService: WorkflowRunWorkspaceService,
     private readonly workflowRunnerWorkspaceService: WorkflowRunnerWorkspaceService,
   ) {
@@ -142,13 +150,13 @@ export class UpdateWorkflowRunTool extends WorkflowBaseTool<
     }
 
     try {
-      if (
-        !(await this.workflowRunWorkspaceService.isWorkflowRunReadableByRequester(
-          { workflowRunId, authContext: context.authContext },
-        ))
-      ) {
-        return buildWorkflowRunNotFoundOutput(workflowRunId);
-      }
+      await this.coreWorkflowRunAccessWorkspaceService.assertWorkflowRunIsRunnableOrThrow(
+        {
+          workspaceId: context.workspaceId,
+          workflowRunId,
+          authContext: context.authContext,
+        },
+      );
 
       switch (action) {
         case 'STOP':
@@ -159,6 +167,10 @@ export class UpdateWorkflowRunTool extends WorkflowBaseTool<
           return await this.submitForm({ context, parameters });
       }
     } catch (error) {
+      if (isWorkflowRunNotFoundError(error)) {
+        return buildWorkflowRunNotFoundOutput(workflowRunId);
+      }
+
       return {
         success: false,
         error: error.message,

@@ -18,7 +18,7 @@ describe('resolveAcceptedBillingPricesOnInstallCompleted', () => {
     expect(
       resolveAcceptedBillingPricesOnInstallCompleted({
         previousVersion: undefined,
-        manifestBilling: { prices: [buildPrice()] },
+        billingPrices: [buildPrice()],
       }),
     ).toEqual([buildPrice()]);
   });
@@ -27,7 +27,7 @@ describe('resolveAcceptedBillingPricesOnInstallCompleted', () => {
     expect(
       resolveAcceptedBillingPricesOnInstallCompleted({
         previousVersion: null,
-        manifestBilling: undefined,
+        billingPrices: undefined,
       }),
     ).toEqual([]);
   });
@@ -49,7 +49,7 @@ describe('resolveAcceptedBillingPricesOnInstallCompleted', () => {
     expect(
       resolveAcceptedBillingPricesOnInstallCompleted({
         previousVersion: '1.0.0',
-        manifestBilling: { prices },
+        billingPrices: prices,
       }),
     ).toBeUndefined();
   });

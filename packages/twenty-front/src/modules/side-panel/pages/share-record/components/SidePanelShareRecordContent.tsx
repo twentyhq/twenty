@@ -10,16 +10,18 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { RecordSharingInvitation } from '@/object-record/record-sharing/components/RecordSharingInvitation';
 import { RecordSharingInvitationAccessPicker } from '@/object-record/record-sharing/components/RecordSharingInvitationAccessPicker';
 import { RecordSharingInvitationRecipientPicker } from '@/object-record/record-sharing/components/RecordSharingInvitationRecipientPicker';
-import { type useRecordSharing } from '@/object-record/record-sharing/hooks/useRecordSharing';
 import { type RecordSharingInvitationRecipient } from '@/object-record/record-sharing/types/RecordSharingInvitationRecipient';
+import { type Sharing } from '@/object-record/record-sharing/types/Sharing';
+import { type SharingAccessLevels } from '@/object-record/record-sharing/types/SharingAccessLevels';
+import { type SharingState } from '@/object-record/record-sharing/types/SharingState';
 import { getRecordSharingRecipientGroups } from '@/object-record/record-sharing/utils/getRecordSharingRecipientGroups';
-import { getRecordSharingReadOnlyDescription } from '@/object-record/record-sharing/utils/getRecordSharingReadOnlyDescription';
 import { SidePanelShareRecordGeneralAccessItem } from '@/side-panel/pages/share-record/components/SidePanelShareRecordGeneralAccessItem';
 import { SidePanelShareRecordGroup } from '@/side-panel/pages/share-record/components/SidePanelShareRecordGroup';
 import { SidePanelShareRecordList } from '@/side-panel/pages/share-record/components/SidePanelShareRecordList';
 import { SidePanelShareRecordRecipient } from '@/side-panel/pages/share-record/components/SidePanelShareRecordRecipient';
 import { SidePanelShareRecordRetryItem } from '@/side-panel/pages/share-record/components/SidePanelShareRecordRetryItem';
 import { SidePanelShareRecordSkeleton } from '@/side-panel/pages/share-record/components/SidePanelShareRecordSkeleton';
+import { SidePanelShareRecordUpgradeCard } from '@/side-panel/pages/share-record/components/SidePanelShareRecordUpgradeCard';
 import { useSidePanelShareRecordInvitation } from '@/side-panel/pages/share-record/hooks/useSidePanelShareRecordInvitation';
 import { useSidePanelShareRecordSearch } from '@/side-panel/pages/share-record/hooks/useSidePanelShareRecordSearch';
 import { SidePanelFooter } from '@/ui/layout/side-panel/components/SidePanelFooter';
@@ -51,29 +53,41 @@ const StyledSeparator = styled.div`
   padding: ${themeCssVariables.spacing[0.5]} 0;
 `;
 
-type SidePanelShareRecordContentProps = {
-  recordUrl: string;
+type SidePanelShareRecordContentProps<TAccessLevel extends string> = {
+  recordUrl?: string;
   objectLabelPlural: string;
-  sharingState: ReturnType<typeof useRecordSharing>;
+  description: string;
+  readOnlyDescription: string | undefined;
+  accessLevels: SharingAccessLevels<TAccessLevel>;
+  sharingState: SharingState<TAccessLevel>;
+  getShareNote?: (
+    share: Sharing<TAccessLevel>['shares'][number],
+  ) => string | undefined;
 };
 
-export const SidePanelShareRecordContent = ({
+export const SidePanelShareRecordContent = <TAccessLevel extends string>({
   recordUrl,
   objectLabelPlural,
+  description,
+  readOnlyDescription,
+  accessLevels,
   sharingState,
-}: SidePanelShareRecordContentProps) => {
+  getShareNote,
+}: SidePanelShareRecordContentProps<TAccessLevel>) => {
   const { t } = useLingui();
   const {
     sharing,
     loading,
     error,
     saving,
+    isUpgradeRequired = false,
     setPrivate,
     setShare,
     removeShare,
     refetch,
   } = sharingState;
   const invitation = useSidePanelShareRecordInvitation({
+    accessLevels,
     sharing,
     saving,
     setShare,
@@ -119,6 +133,7 @@ export const SidePanelShareRecordContent = ({
   };
   const accessPicker = (
     <RecordSharingInvitationAccessPicker
+      accessLevels={accessLevels}
       value={invitation.accessLevel}
       hasEveryoneRecipient={invitation.hasEveryoneRecipient}
       disabled={invitation.isSubmitting}
@@ -128,7 +143,10 @@ export const SidePanelShareRecordContent = ({
 
   return (
     <StyledContainer>
-      {canManageSharing && !isDefined(error) && (
+      {canManageSharing && !isDefined(error) && isUpgradeRequired && (
+        <SidePanelShareRecordUpgradeCard />
+      )}
+      {canManageSharing && !isDefined(error) && isDefined(setShare) && (
         <RecordSharingInvitation
           searchInputRef={searchInputRef}
           search={search}
@@ -136,6 +154,7 @@ export const SidePanelShareRecordContent = ({
           selectedRecipients={invitation.selectedRecipients}
           hasInvalidAccessLevel={invitation.hasInvalidAccessLevel}
           canInvite={invitation.canInvite}
+          canInviteEveryone={isDefined(setPrivate)}
           isSubmitting={invitation.isSubmitting}
           onInvite={() => void handleInvite()}
         />
@@ -164,21 +183,22 @@ export const SidePanelShareRecordContent = ({
                       />
                     </SidePanelShareRecordGroup>
                   )}
-                  {(!isInviting || matchesGeneralAccess) && (
-                    <SidePanelShareRecordGroup
-                      heading={isInviting ? t`Have access` : t`Everyone`}
-                    >
-                      <SidePanelShareRecordGeneralAccessItem
-                        isPrivate={sharing.isPrivate}
-                        hasManagedGeneralAccess={
-                          sharing.hasManagedGeneralAccess
-                        }
-                        objectLabelPlural={objectLabelPlural}
-                        isSaving={invitation.isSubmitting}
-                        setPrivate={setPrivate}
-                      />
-                    </SidePanelShareRecordGroup>
-                  )}
+                  {isDefined(setPrivate) &&
+                    (!isInviting || matchesGeneralAccess) && (
+                      <SidePanelShareRecordGroup
+                        heading={isInviting ? t`Have access` : t`Everyone`}
+                      >
+                        <SidePanelShareRecordGeneralAccessItem
+                          isPrivate={sharing.isPrivate}
+                          hasManagedGeneralAccess={
+                            sharing.hasManagedGeneralAccess
+                          }
+                          objectLabelPlural={objectLabelPlural}
+                          isSaving={invitation.isSubmitting}
+                          setPrivate={setPrivate}
+                        />
+                      </SidePanelShareRecordGroup>
+                    )}
                   {recipientGroups.map(({ heading, matchingShares }) =>
                     isNonEmptyArray(matchingShares) ? (
                       <SidePanelShareRecordGroup
@@ -189,11 +209,11 @@ export const SidePanelShareRecordContent = ({
                         {matchingShares.map(({ share, label, member }) => (
                           <SidePanelShareRecordRecipient
                             key={share.id}
+                            accessLevels={accessLevels}
                             share={share}
                             label={label}
                             member={member}
-                            roles={sharing.roles}
-                            objectLabelPlural={objectLabelPlural}
+                            note={getShareNote?.(share)}
                             isSaving={invitation.isSubmitting}
                             setShare={setShare}
                             removeShare={removeShare}
@@ -227,38 +247,31 @@ export const SidePanelShareRecordContent = ({
                     <StyledDescription>{t`Workspace access is also managed by an application.`}</StyledDescription>
                   )}
                   {!sharing.hasManagedGeneralAccess && (
-                    <StyledDescription>
-                      {t`People you add get this record even if their role can't access ${objectLabelPlural}. Field permissions still apply.`}
-                    </StyledDescription>
+                    <StyledDescription>{description}</StyledDescription>
                   )}
                 </>
               ) : (
-                <StyledDescription>
-                  {t(
-                    getRecordSharingReadOnlyDescription({
-                      sharing,
-                      objectLabelPlural,
-                    }),
-                  )}
-                </StyledDescription>
+                <StyledDescription>{readOnlyDescription}</StyledDescription>
               ))
             )}
           </SidePanelShareRecordList>
         )}
       </StyledListContainer>
-      <SidePanelFooter
-        actions={[
-          <Button
-            key="copy-link"
-            size="sm"
-            variant="outline"
-            startIcon={<IconLink />}
-            onClick={() => void copyToClipboard(recordUrl)}
-          >
-            {t`Copy link`}
-          </Button>,
-        ]}
-      />
+      {isDefined(recordUrl) && (
+        <SidePanelFooter
+          actions={[
+            <Button
+              key="copy-link"
+              size="sm"
+              variant="outline"
+              startIcon={<IconLink />}
+              onClick={() => void copyToClipboard(recordUrl)}
+            >
+              {t`Copy link`}
+            </Button>,
+          ]}
+        />
+      )}
     </StyledContainer>
   );
 };

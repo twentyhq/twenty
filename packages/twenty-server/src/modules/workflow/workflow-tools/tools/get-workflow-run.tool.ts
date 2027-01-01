@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { StepStatus } from 'twenty-shared/workflow';
 import { z } from 'zod';
@@ -9,7 +10,7 @@ import { ToolCategory } from 'twenty-shared/ai';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-access-policy.constant';
+import { WORKFLOW_TOOL_AUTH_PRINCIPALS } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-auth-principals.constant';
 import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 
@@ -30,7 +31,10 @@ const boundStepOutput = (output: unknown) =>
 @DefineTool({
   name: 'get_workflow_run',
   category: ToolCategory.WORKFLOW,
-  accessPolicy: WORKFLOW_TOOL_ACCESS_POLICY,
+  accessPolicy: {
+    authPrincipals: WORKFLOW_TOOL_AUTH_PRINCIPALS,
+    requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_READ],
+  },
   icon: 'IconSettingsAutomation',
   isReadOnly: true,
   description:

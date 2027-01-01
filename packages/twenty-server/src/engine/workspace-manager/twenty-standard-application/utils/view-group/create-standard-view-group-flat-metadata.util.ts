@@ -7,7 +7,7 @@ import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty
 import { type AllStandardObjectName } from 'src/engine/workspace-manager/twenty-standard-application/types/all-standard-object-name.type';
 import { type AllStandardObjectViewGroupName } from 'src/engine/workspace-manager/twenty-standard-application/types/all-standard-object-view-group-name.type';
 import { type AllStandardObjectViewName } from 'src/engine/workspace-manager/twenty-standard-application/types/all-standard-object-view-name.type';
-import { type StandardBuilderArgs } from 'src/engine/workspace-manager/twenty-standard-application/types/metadata-standard-buillder-args.type';
+import { type StandardBuilderArgs } from 'src/engine/workspace-manager/twenty-standard-application/types/metadata-standard-builder-args.type';
 
 type CreateStandardViewGroupOptions<
   O extends AllStandardObjectName,
@@ -69,5 +69,7 @@ export const createStandardViewGroupFlatMetadata = <
     createdAt: now,
     updatedAt: now,
     deletedAt: null,
+    isActive: true,
+    overrides: null,
   };
 };

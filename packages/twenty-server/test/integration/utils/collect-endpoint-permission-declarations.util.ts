@@ -9,7 +9,7 @@ import { type InstanceWrapper } from '@nestjs/core/injector/instance-wrapper';
 import { RESOLVER_TYPE_METADATA } from '@nestjs/graphql/dist/graphql.constants.js';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
-import { type PermissionFlagType } from 'twenty-shared/constants';
+import { type TwentyPermissionFlag } from 'twenty-shared/application';
 import { type FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
@@ -43,7 +43,7 @@ type AcceptedAuthPrincipals = {
 
 type EndpointPermissionDeclarations = {
   acceptedAuthPrincipals: AcceptedAuthPrincipals | null;
-  requiredPermissionFlags: PermissionFlagType[];
+  requiredPermissionFlags: TwentyPermissionFlag[];
   requiredFeatureFlags: FeatureFlagKey[];
   applicationTarget: ApplicationTarget | null;
 };

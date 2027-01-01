@@ -18,7 +18,8 @@ export type ImpersonationDenialReason =
   | 'SERVER_LEVEL_2FA_PROVISION_REQUIRED'
   | 'SERVER_LEVEL_2FA_VERIFICATION_REQUIRED'
   | 'WORKSPACE_LEVEL_NOT_ALLOWED'
-  | 'TARGET_HAS_ADMIN_PRIVILEGES';
+  | 'TARGET_HAS_ADMIN_PRIVILEGES'
+  | 'MEMBER_SUSPENDED';
 
 export type ImpersonationAuthorizationResult =
   | { allowed: true; level: ImpersonationLevel }
@@ -53,6 +54,13 @@ export class ImpersonationAuthorizationService {
       impersonatorUserWorkspace,
       targetUserWorkspace,
     );
+
+    if (
+      isDefined(impersonatorUserWorkspace.suspendedAt) ||
+      isDefined(targetUserWorkspace.suspendedAt)
+    ) {
+      return { allowed: false, level, reason: 'MEMBER_SUSPENDED' };
+    }
 
     if (level === 'server') {
       const hasServerLevelImpersonatePermission =

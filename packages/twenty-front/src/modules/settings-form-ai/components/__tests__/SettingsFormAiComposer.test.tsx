@@ -9,15 +9,13 @@ import { SettingsFormAiComposer } from '@/settings-form-ai/components/SettingsFo
 type ComposerHarnessProps = {
   isRunning?: boolean;
   isFollowUp?: boolean;
-  onSend?: (text: string) => void;
-  onStop?: () => void;
+  onSend?: () => void;
 };
 
 const ComposerHarness = ({
   isRunning = false,
   isFollowUp = false,
   onSend = jest.fn(),
-  onStop = jest.fn(),
 }: ComposerHarnessProps) => {
   const [text, setText] = useState('');
 
@@ -29,11 +27,9 @@ const ComposerHarness = ({
         isRunning={isRunning}
         isFollowUp={isFollowUp}
         examplePrompt="Every company needs a name"
-        isFolded={false}
         unseenReplyPreview={null}
         onTextChange={setText}
         onSend={onSend}
-        onStop={onStop}
       />
     </I18nProvider>
   );
@@ -43,7 +39,7 @@ const getField = () =>
   screen.getByRole('textbox', { name: 'Ask AI to fill this form' });
 
 describe('SettingsFormAiComposer', () => {
-  it('sends on Enter, then clears and stays ready for a follow-up', async () => {
+  it('sends on Enter and keeps the text until there is an answer', async () => {
     const user = userEvent.setup();
     const onSend = jest.fn();
 
@@ -57,8 +53,7 @@ describe('SettingsFormAiComposer', () => {
     await user.keyboard('{Enter}');
 
     expect(onSend).toHaveBeenCalledTimes(1);
-    expect(onSend).toHaveBeenCalledWith('Make it stricter\nplease');
-    expect(getField()).toHaveValue('');
+    expect(getField()).toHaveValue('Make it stricter\nplease');
     expect(getField()).toHaveFocus();
   });
 
@@ -105,21 +100,16 @@ describe('SettingsFormAiComposer', () => {
     expect(getField()).toHaveAttribute('placeholder', 'Ask a follow-up...');
   });
 
-  it('locks the field while running and stops from the progress button', async () => {
+  it('locks the field while running', async () => {
     const user = userEvent.setup();
     const onSend = jest.fn();
-    const onStop = jest.fn();
 
-    render(<ComposerHarness isRunning onSend={onSend} onStop={onStop} />);
+    render(<ComposerHarness isRunning onSend={onSend} />);
 
     await user.click(getField());
     await user.keyboard('More{Enter}');
 
     expect(getField()).toHaveValue('');
     expect(onSend).not.toHaveBeenCalled();
-
-    await user.click(screen.getByRole('button', { name: 'Stop response' }));
-
-    expect(onStop).toHaveBeenCalledTimes(1);
   });
 });

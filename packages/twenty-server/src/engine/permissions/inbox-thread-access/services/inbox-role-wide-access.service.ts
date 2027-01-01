@@ -35,10 +35,14 @@ const REVOKED_RECORDS_PERMISSIONS = {
 };
 
 const isRevoked = (objectPermission: FlatObjectPermission): boolean =>
-  objectPermission.canReadObjectRecords === false &&
-  objectPermission.canUpdateObjectRecords === false &&
-  objectPermission.canSoftDeleteObjectRecords === false &&
-  objectPermission.canDestroyObjectRecords === false;
+  isDefined(objectPermission.canReadObjectRecords) &&
+  !objectPermission.canReadObjectRecords &&
+  isDefined(objectPermission.canUpdateObjectRecords) &&
+  !objectPermission.canUpdateObjectRecords &&
+  isDefined(objectPermission.canSoftDeleteObjectRecords) &&
+  !objectPermission.canSoftDeleteObjectRecords &&
+  isDefined(objectPermission.canDestroyObjectRecords) &&
+  !objectPermission.canDestroyObjectRecords;
 
 @Injectable()
 export class InboxRoleWideAccessService {

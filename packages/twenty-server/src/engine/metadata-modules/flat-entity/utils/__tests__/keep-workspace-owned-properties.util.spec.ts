@@ -99,6 +99,32 @@ describe('keepWorkspaceOwnedProperties', () => {
     });
   });
 
+  it('should keep a workspace-owned property the workspace holds as null', () => {
+    const shippedWorkflow = {
+      universalIdentifier: 'workflow-universal-identifier',
+      name: 'Quick Lead',
+      runAs: { authority: { type: 'application' }, limits: [] },
+    };
+
+    const result = keepWorkspaceOwnedProperties({
+      metadataName: 'workflow',
+      fromFlatEntityMaps: {
+        byUniversalIdentifier: {
+          'workflow-universal-identifier': { ...shippedWorkflow, runAs: null },
+        },
+      },
+      toFlatEntityMaps: {
+        byUniversalIdentifier: {
+          'workflow-universal-identifier': shippedWorkflow,
+        },
+      },
+    });
+
+    expect(
+      result.byUniversalIdentifier['workflow-universal-identifier'],
+    ).toEqual({ ...shippedWorkflow, runAs: null });
+  });
+
   it('should return the standard entities untouched for a metadata without workspace-owned properties', () => {
     const toFlatEntityMaps = {
       byUniversalIdentifier: {

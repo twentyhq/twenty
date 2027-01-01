@@ -127,7 +127,8 @@ export const useSignInUp = (form: UseFormReturn<Form>) => {
         if (
           !isInviteMode &&
           signInUpMode === SignInUpMode.SignIn &&
-          isOnAWorkspace
+          isOnAWorkspace &&
+          !isDefined(workspacePersonalInviteToken)
         ) {
           return await signInWithCredentialsInWorkspace(
             data.email.toLowerCase().trim(),

@@ -4,11 +4,14 @@ import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { Request } from 'express';
 import { match } from 'path-to-regexp';
+import { type TriggerRouteSettings } from 'twenty-shared/application';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 import { IsNull, Not } from 'typeorm';
 import { HTTPMethod } from 'twenty-shared/types';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { buildWorkspaceAuthContextFromRequest } from 'src/engine/core-modules/auth/utils/build-workspace-auth-context-from-request.util';
 import { AuthException } from 'src/engine/core-modules/auth/auth.exception';
 import { isUsageRefusedError } from 'src/engine/core-modules/billing/utils/is-usage-refused-error.util';
 import { AccessTokenService } from 'src/engine/core-modules/auth/token/services/access-token.service';
@@ -31,13 +34,16 @@ import {
   LogicFunctionException,
   LogicFunctionExceptionCode,
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
-import { LogicFunctionEntity } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
+import { type LogicFunctionEntity } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
   LogicFunctionExecutionException,
   LogicFunctionExecutionExceptionCode,
 } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
+import { TriggerEntity } from 'src/engine/metadata-modules/trigger/entities/trigger.entity';
+import { PermissionsException } from 'src/engine/permissions/permissions.exception';
 import { removeLogicFunctionErrorCauses } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/remove-logic-function-error-causes.util';
 import { CustomException } from 'src/utils/custom-exception';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 
@@ -62,8 +68,10 @@ export class RouteTriggerService {
     private readonly logicFunctionTriggerService: LogicFunctionTriggerService,
     private readonly workspaceDomainsService: WorkspaceDomainsService,
     private readonly twentyConfigService: TwentyConfigService,
-    @InjectWorkspaceScopedRepository(LogicFunctionEntity)
-    private readonly logicFunctionRepository: WorkspaceScopedRepository<LogicFunctionEntity>,
+    @InjectWorkspaceScopedRepository(TriggerEntity)
+    private readonly triggerRepository: WorkspaceScopedRepository<
+      TriggerEntity<'ROUTE'>
+    >,
   ) {}
 
   private async resolveAuthenticationContextForWorkspaceFallback({
@@ -135,29 +143,29 @@ export class RouteTriggerService {
     };
   }
 
-  private findLogicFunctionWithPathParamsOrFail({
+  private findRouteWithPathParamsOrFail({
     httpMethod,
-    logicFunctionsWithHttpRouteTrigger,
+    routeTriggers,
     requestPath,
   }: {
     httpMethod: HTTPMethod;
-    logicFunctionsWithHttpRouteTrigger: LogicFunctionEntity[];
+    routeTriggers: TriggerEntity<'ROUTE'>[];
     requestPath: string;
   }): {
     logicFunction: LogicFunctionEntity;
+    routeSettings: TriggerRouteSettings;
     pathParams: Partial<Record<string, string | string[]>>;
   } {
-    for (const logicFunction of logicFunctionsWithHttpRouteTrigger) {
-      const httpRouteSettings = logicFunction.httpRouteTriggerSettings;
-
+    for (const { logicFunction, settings } of routeTriggers) {
       if (
-        !isDefined(httpRouteSettings) ||
-        httpRouteSettings.httpMethod !== httpMethod
+        !isDefined(logicFunction) ||
+        !isDefined(settings.path) ||
+        !settings.httpMethods.includes(httpMethod)
       ) {
         continue;
       }
 
-      const routeMatcher = match(httpRouteSettings.path, {
+      const routeMatcher = match(settings.path, {
         decode: decodeURIComponent,
       });
       const routeMatched = routeMatcher(requestPath);
@@ -165,6 +173,7 @@ export class RouteTriggerService {
       if (routeMatched) {
         return {
           logicFunction,
+          routeSettings: settings,
           pathParams: routeMatched.params,
         };
       }
@@ -178,10 +187,12 @@ export class RouteTriggerService {
 
   private assertLegacyRouteIsServableOrThrow({
     logicFunction,
+    path,
     workspace,
     isPublicDomain,
   }: {
     logicFunction: LogicFunctionEntity;
+    path: string;
     workspace: RouteTriggerWorkspace;
     isPublicDomain: boolean;
   }) {
@@ -200,7 +211,7 @@ export class RouteTriggerService {
     const publicFunctionUrl =
       this.workspaceDomainsService.buildPublicFunctionUrl({
         workspace,
-        path: logicFunction.httpRouteTriggerSettings?.path ?? '/',
+        path,
       });
 
     if (!isDefined(publicFunctionUrl)) {
@@ -228,6 +239,44 @@ export class RouteTriggerService {
     }
   }
 
+  private async authenticateRouteCallerOrThrow({
+    request,
+    authenticationContext,
+    workspaceId,
+  }: {
+    request: Request;
+    authenticationContext: RawAuthContext | undefined;
+    workspaceId: string;
+  }): Promise<WorkspaceAuthContext> {
+    const routeAuthenticationContext =
+      authenticationContext ??
+      (await this.accessTokenService.validateTokenByRequest(request));
+
+    if (!isDefined(routeAuthenticationContext.workspace)) {
+      throw new RouteTriggerException(
+        'Workspace not found',
+        RouteTriggerExceptionCode.WORKSPACE_NOT_FOUND,
+      );
+    }
+
+    if (routeAuthenticationContext.workspace.id !== workspaceId) {
+      throw new RouteTriggerException(
+        'You are not authorized',
+        RouteTriggerExceptionCode.FORBIDDEN_EXCEPTION,
+      );
+    }
+
+    // Routes authenticate the caller themselves, behind no AccessPolicyGuard
+    if (isDefined(routeAuthenticationContext.agentId)) {
+      throw new RouteTriggerException(
+        'This token is only accepted by MCP',
+        RouteTriggerExceptionCode.FORBIDDEN_EXCEPTION,
+      );
+    }
+
+    return buildWorkspaceAuthContextFromRequest(routeAuthenticationContext);
+  }
+
   private mapErrorToRouteTriggerCode(
     error: unknown,
   ): RouteTriggerExceptionCode {
@@ -238,6 +287,10 @@ export class RouteTriggerService {
         case LogicFunctionExecutionExceptionCode.RATE_LIMIT_EXCEEDED:
           return RouteTriggerExceptionCode.RATE_LIMIT_EXCEEDED;
       }
+    }
+
+    if (error instanceof PermissionsException) {
+      return RouteTriggerExceptionCode.FORBIDDEN_EXCEPTION;
     }
 
     if (error instanceof LogicFunctionException) {
@@ -270,62 +323,38 @@ export class RouteTriggerService {
     const { workspace, applicationId, isPublicDomain, authenticationContext } =
       await this.resolveRouteTriggerRequestContextOrFail(request);
 
-    const logicFunctionsWithHttpRouteTrigger =
-      await this.logicFunctionRepository.find(workspace.id, {
-        where: {
-          httpRouteTriggerSettings: Not(IsNull()),
-          ...(isDefined(applicationId) ? { applicationId } : {}),
-        },
-      });
+    const routeTriggers = await this.triggerRepository.find(workspace.id, {
+      where: {
+        type: 'ROUTE',
+        isActive: true,
+        logicFunctionId: Not(IsNull()),
+        ...(isDefined(applicationId) ? { applicationId } : {}),
+      },
+      relations: { logicFunction: true },
+      order: { createdAt: 'ASC' },
+    });
 
-    const { logicFunction, pathParams } =
-      this.findLogicFunctionWithPathParamsOrFail({
+    const { logicFunction, routeSettings, pathParams } =
+      this.findRouteWithPathParamsOrFail({
         httpMethod,
-        logicFunctionsWithHttpRouteTrigger,
+        routeTriggers,
         requestPath: sanitizeRouteTriggerPath(request.path),
       });
 
     this.assertLegacyRouteIsServableOrThrow({
       logicFunction,
+      path: routeSettings.path ?? '/',
       workspace,
       isPublicDomain,
     });
 
-    const httpRouteSettings = logicFunction.httpRouteTriggerSettings;
-
-    let userWorkspaceId: string | null = null;
-    let userId: string | null = null;
-
-    if (httpRouteSettings?.isAuthRequired) {
-      const routeAuthenticationContext =
-        authenticationContext ??
-        (await this.accessTokenService.validateTokenByRequest(request));
-
-      if (!isDefined(routeAuthenticationContext.workspace)) {
-        throw new RouteTriggerException(
-          'Workspace not found',
-          RouteTriggerExceptionCode.WORKSPACE_NOT_FOUND,
-        );
-      }
-
-      if (routeAuthenticationContext.workspace.id !== workspace.id) {
-        throw new RouteTriggerException(
-          'You are not authorized',
-          RouteTriggerExceptionCode.FORBIDDEN_EXCEPTION,
-        );
-      }
-
-      // Routes authenticate the caller themselves, behind no AccessPolicyGuard
-      if (isDefined(routeAuthenticationContext.agentId)) {
-        throw new RouteTriggerException(
-          'This token is only accepted by MCP',
-          RouteTriggerExceptionCode.FORBIDDEN_EXCEPTION,
-        );
-      }
-
-      userWorkspaceId = routeAuthenticationContext.userWorkspaceId ?? null;
-      userId = routeAuthenticationContext.user?.id ?? null;
-    }
+    const authContext = routeSettings.isAuthRequired
+      ? await this.authenticateRouteCallerOrThrow({
+          request,
+          authenticationContext,
+          workspaceId: workspace.id,
+        })
+      : buildSystemAuthContext(workspace.id);
 
     let outcome;
 
@@ -334,11 +363,9 @@ export class RouteTriggerService {
         logicFunction,
         request,
         pathParameters: pathParams,
-        forwardedRequestHeaders:
-          httpRouteSettings?.forwardedRequestHeaders ?? [],
+        forwardedRequestHeaders: routeSettings.forwardedRequestHeaders ?? [],
         forwardAllHeaders: isPublicDomain,
-        userId,
-        userWorkspaceId,
+        authContext,
       });
     } catch (error) {
       if (

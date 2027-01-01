@@ -5,10 +5,10 @@ import { FIREFLIES_BACKFILL_WORKER_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 's
 import firefliesBackfillLogicFunction from 'src/logic-functions/fireflies-backfill';
 import { LOGIC_FUNCTION_EXECUTION_CONTEXT } from 'src/logic-functions/__tests__/logic-function-execution-context.test-support';
 
-const enqueueJobMock = vi.hoisted(() => vi.fn());
+const enqueueJobsMock = vi.hoisted(() => vi.fn());
 
 vi.mock('twenty-sdk/logic-function', () => ({
-  enqueueJob: enqueueJobMock,
+  enqueueJobs: enqueueJobsMock,
 }));
 
 const buildRoutePayload = (body: object | null): RoutePayload<unknown> => ({
@@ -26,7 +26,7 @@ describe('firefliesBackfillLogicFunction', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubEnv('FIREFLIES_API_KEY', 'fireflies-api-key');
-    enqueueJobMock.mockResolvedValue({ enqueued: true });
+    enqueueJobsMock.mockResolvedValue({ enqueued: true });
   });
 
   afterEach(() => {
@@ -57,7 +57,7 @@ describe('firefliesBackfillLogicFunction', () => {
       outcome: 'invalid-request',
       error: 'Fireflies backfill requires a days window between 1 and 3650',
     });
-    expect(enqueueJobMock).not.toHaveBeenCalled();
+    expect(enqueueJobsMock).not.toHaveBeenCalled();
   });
 
   it('returns not-configured without enqueueing when the API key is missing', async () => {
@@ -72,7 +72,18 @@ describe('firefliesBackfillLogicFunction', () => {
       outcome: 'not-configured',
       error: expect.stringContaining('Fireflies is not configured'),
     });
-    expect(enqueueJobMock).not.toHaveBeenCalled();
+    expect(enqueueJobsMock).not.toHaveBeenCalled();
+  });
+
+  it('fails when the queue refuses the worker job', async () => {
+    enqueueJobsMock.mockResolvedValue({ enqueued: false });
+
+    await expect(
+      firefliesBackfillLogicFunction.config.handler(
+        buildRoutePayload({ days: 30 }),
+        LOGIC_FUNCTION_EXECUTION_CONTEXT,
+      ),
+    ).rejects.toThrow('Failed to enqueue the Fireflies backfill worker');
   });
 
   it('enqueues discovery instead of listing transcripts in the route', async () => {
@@ -82,10 +93,10 @@ describe('firefliesBackfillLogicFunction', () => {
     );
 
     expect(result).toEqual({ outcome: 'started' });
-    expect(enqueueJobMock).toHaveBeenCalledWith({
+    expect(enqueueJobsMock).toHaveBeenCalledWith({
       logicFunctionUniversalIdentifier:
         FIREFLIES_BACKFILL_WORKER_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-      payload: { days: 30 },
+      jobs: [{ payload: { days: 30 } }],
     });
   });
 });

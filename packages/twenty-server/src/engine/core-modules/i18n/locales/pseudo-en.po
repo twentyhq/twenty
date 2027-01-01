@@ -100,6 +100,12 @@ msgstr ""
 msgid "{assignerName} assigned you"
 msgstr ""
 
+#. js-lingui-id: SXDn9j
+#. placeholder {0}: application.name
+#: src/engine/permissions/application-access/application-access.service.ts
+msgid "{callingApplicationName} cannot use the {0} app."
+msgstr ""
+
 #. js-lingui-id: Q0ISF1
 #: src/engine/twenty-orm/utils/compute-relation-connect-query-configs.util.ts
 msgid "{fieldName} and {fieldName}Id cannot be both provided."
@@ -269,6 +275,26 @@ msgctxt "objectMetadata.description"
 msgid "A company"
 msgstr ""
 
+#. js-lingui-id: Z+3ygN
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A condition needs a database event trigger on one known object"
+msgstr ""
+
+#. js-lingui-id: Y9lllK
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A condition needs a trigger on one object"
+msgstr ""
+
+#. js-lingui-id: buyAt/
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A condition of the trigger filter compares the text \"{stepOutputKey}\" instead of a field. Select a field or remove the condition."
+msgstr ""
+
+#. js-lingui-id: YYW/3I
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A condition of the trigger filter has no field. Select a field or remove the condition."
+msgstr ""
+
 #. js-lingui-id: JYntnV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-connection-provider-validator.service.ts
 msgid "A connection provider with this name already exists for this application"
@@ -282,6 +308,18 @@ msgstr ""
 #. js-lingui-id: mxoS4O
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
 msgid "A connection provider without a resource URL can only be linked when the MCP server is created"
+msgstr ""
+
+#. js-lingui-id: CzNWZt
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A conversation cannot have more than {maxTriggers} triggers"
+msgstr ""
+
+#. js-lingui-id: U8M+WG
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "A conversation in the inbox"
 msgstr ""
 
 #. js-lingui-id: v8qK2D
@@ -302,8 +340,12 @@ msgstr ""
 
 #. js-lingui-id: 79heIx
 #: src/engine/core-modules/application/application-manifest/utils/resolve-database-event-trigger-manifest-settings-or-throw.util.ts
-#: src/engine/core-modules/application/application-manifest/utils/to-stored-database-event-trigger-settings-or-throw.util.ts
 msgid "A database event trigger in this application is invalid."
+msgstr ""
+
+#. js-lingui-id: Vb+FC0
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A database event trigger that starts an agent or posts into a conversation needs one object and one action"
 msgstr ""
 
 #. js-lingui-id: RRhkpY
@@ -439,6 +481,21 @@ msgctxt "objectMetadata.description"
 msgid "A link tracked in a campaign"
 msgstr ""
 
+#. js-lingui-id: AymxYa
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-required-permission-flags.util.ts
+msgid "A logic function can only require system permission flags or flags of its own application ({permissionFlagUniversalIdentifier})"
+msgstr ""
+
+#. js-lingui-id: aQTng5
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-required-permission-flags.util.ts
+msgid "A logic function requires a permission flag of another application."
+msgstr ""
+
+#. js-lingui-id: X5cJAL
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "A logic function, agent or workflow cannot have more than {MAX_TRIGGERS_PER_TARGET} triggers"
+msgstr ""
+
 #. js-lingui-id: 0sxIdH
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
 msgid "A marketing email can only be sent to one recipient at a time, so each person gets their own unsubscribe link."
@@ -464,6 +521,36 @@ msgstr ""
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-marketplace-application-role-assignability-errors.util.ts
 msgid "A marketplace application role can only be assigned to agents."
+msgstr ""
+
+#. js-lingui-id: akRaEO
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member confirmed a new email address"
+msgstr ""
+
+#. js-lingui-id: BE+k0u
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member requested an export of the workspace data"
+msgstr ""
+
+#. js-lingui-id: dePRtD
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member signed in or out, or a session was revoked"
+msgstr ""
+
+#. js-lingui-id: gUDzU1
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A member's access to server administration changed"
+msgstr ""
+
+#. js-lingui-id: Ty4Tgr
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "A message in an inbox thread"
 msgstr ""
 
 #. js-lingui-id: Spm4/x
@@ -589,6 +676,12 @@ msgstr ""
 msgid "A path segment exceeds the maximum length of 255 characters"
 msgstr ""
 
+#. js-lingui-id: WWA/nx
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A payment for the workspace succeeded"
+msgstr ""
+
 #. js-lingui-id: W6LTzL
 #: src/engine/core-modules/billing/billing.exception.ts
 #: src/engine/core-modules/billing/utils/billing-graphql-api-exception-handler.util.ts
@@ -626,6 +719,48 @@ msgstr ""
 #. js-lingui-id: HLhFFb
 #: src/engine/core-modules/application/application-manifest/converters/from-workflow-trigger-manifest-to-trigger-or-throw.util.ts
 msgid "A record event can only watch relations that point to a single record."
+msgstr ""
+
+#. js-lingui-id: c+XzSa
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "A record linked to an inbox thread"
+msgstr ""
+
+#. js-lingui-id: mhbBYa
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was created on any object"
+msgstr ""
+
+#. js-lingui-id: /018U9
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was created, or updated when it already existed, on any object"
+msgstr ""
+
+#. js-lingui-id: WE4mCW
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was moved to trash on any object"
+msgstr ""
+
+#. js-lingui-id: gEfyQy
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was permanently deleted on any object"
+msgstr ""
+
+#. js-lingui-id: D2Zg2n
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was restored from trash on any object"
+msgstr ""
+
+#. js-lingui-id: f1KDOH
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A record was updated on any object"
 msgstr ""
 
 #. js-lingui-id: sieBE7
@@ -669,6 +804,11 @@ msgstr ""
 msgid "A relation filter requires an active target object"
 msgstr ""
 
+#. js-lingui-id: c3kEFp
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util.ts
+msgid "A relation on an object owned by another application cannot cascade on delete"
+msgstr ""
+
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "A relation scope can only be set on a one-to-many relation field"
@@ -677,6 +817,12 @@ msgstr ""
 #. js-lingui-id: +RRVJJ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 msgid "A relation scope related record field can only be used on a many-to-one relation field"
+msgstr ""
+
+#. js-lingui-id: k0k2o6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A repeating trigger that posts into a conversation must expire within 30 days"
 msgstr ""
 
 #. js-lingui-id: bx1He3
@@ -700,6 +846,24 @@ msgstr ""
 msgid "A role with this label already exists."
 msgstr ""
 
+#. js-lingui-id: uhuI3S
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+msgid "A route trigger cannot start an agent"
+msgstr ""
+
+#. js-lingui-id: h6OCXW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+msgid "A route trigger that starts a logic function needs a path"
+msgstr ""
+
+#. js-lingui-id: CSI539
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+msgid "A route trigger that starts a workflow takes no path"
+msgstr ""
+
 #. js-lingui-id: qk/eV0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
 msgid "A secret variable cannot have a default value."
@@ -713,6 +877,12 @@ msgstr ""
 #. js-lingui-id: fIzvau
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "A select filter source field must be a select or multi-select field"
+msgstr ""
+
+#. js-lingui-id: 7QJiM1
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A server variable of an app changed. Its value is never included"
 msgstr ""
 
 #. js-lingui-id: 0o9ZVT
@@ -786,6 +956,114 @@ msgstr ""
 #. js-lingui-id: pHg7Hm
 #: src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util.ts
 msgid "A tool card of this app cannot answer approvals, so the app cannot be installed."
+msgstr ""
+
+#. js-lingui-id: SzdLg9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "A trigger is invalid"
+msgstr ""
+
+#. js-lingui-id: bqgxw/
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-application.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-application.util.ts
+msgid "A trigger must belong to the application that owns its target"
+msgstr ""
+
+#. js-lingui-id: rivIYT
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "A trigger must start exactly one logic function, agent or workflow."
+msgstr ""
+
+#. js-lingui-id: HqACSr
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
+msgid "A trigger must start exactly one logic function, agent, workflow or conversation"
+msgstr ""
+
+#. js-lingui-id: RyFlTG
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A trigger references an object that does not exist"
+msgstr ""
+
+#. js-lingui-id: o4bvRY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
+msgid "A trigger that fires once needs a date and time"
+msgstr ""
+
+#. js-lingui-id: bexOnE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
+msgid "A trigger that fires once needs an ISO date and time"
+msgstr ""
+
+#. js-lingui-id: fF9TCX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that fires once takes no expiry"
+msgstr ""
+
+#. js-lingui-id: p0437w
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation cannot fire more than once an hour"
+msgstr ""
+
+#. js-lingui-id: sweQP2
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation is invalid"
+msgstr ""
+
+#. js-lingui-id: k9aB8X
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must be of type CRON, ONCE, DATABASE_EVENT or APP_EVENT"
+msgstr ""
+
+#. js-lingui-id: 7WUH/d
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must be private to a member"
+msgstr ""
+
+#. js-lingui-id: 2zFDXk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must follow a schedule, record changes or app events"
+msgstr ""
+
+#. js-lingui-id: eNb5gh
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must state the application it was created through, or null"
+msgstr ""
+
+#. js-lingui-id: iFsrJg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation needs instructions of at most {maxLength} characters"
+msgstr ""
+
+#. js-lingui-id: P8nKn1
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "A trigger that starts a logic function takes no target settings"
+msgstr ""
+
+#. js-lingui-id: N3XATU
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "A trigger that starts a workflow takes no target settings"
+msgstr ""
+
+#. js-lingui-id: XB4DPv
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "A trigger that starts an agent needs target settings"
+msgstr ""
+
+#. js-lingui-id: k1dxmY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A trigger that starts an agent or posts into a conversation needs one object and one action"
+msgstr ""
+
+#. js-lingui-id: szti6l
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A trigger with a filter must listen to one object and one action."
 msgstr ""
 
 #. js-lingui-id: jFM4QN
@@ -936,6 +1214,17 @@ msgstr ""
 msgid "A visibleItemLimit must be an integer between {NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MIN} and {NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MAX}"
 msgstr ""
 
+#. js-lingui-id: +vjT8D
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A watched field is not on the object of its trigger"
+msgstr ""
+
+#. js-lingui-id: ZKXaSu
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "A webhook was called, whether or not the endpoint accepted it"
+msgstr ""
+
 #. js-lingui-id: SMhyGZ
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
 msgid "A webhook with this configuration already exists."
@@ -976,6 +1265,11 @@ msgstr ""
 #. js-lingui-id: ysZV7o
 #: src/modules/blocklist/blocklist-validation-manager/services/blocklist-validation.service.ts
 msgid "A workspace-wide blocklist entry cannot target a workspace member."
+msgstr ""
+
+#. js-lingui-id: 6ZrjuE
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Accept the invitation from the email link to join this workspace."
 msgstr ""
 
 #. js-lingui-id: spjW+Z
@@ -1124,6 +1418,12 @@ msgstr ""
 msgid "Add at least one output field to the JSON response format"
 msgstr ""
 
+#. js-lingui-id: WpKde+
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Add or remove users"
+msgstr ""
+
 #. js-lingui-id: h82HzE
 #: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
 msgid "Add the relation field in CARD mode, then use update_page_layout_widget to switch it to TABLE."
@@ -1188,11 +1488,6 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Admin Panel"
 msgstr ""
 
-#. js-lingui-id: VmatbA
-#: src/engine/permissions/permissions.exception.ts
-msgid "Admin role not found."
-msgstr ""
-
 #. js-lingui-id: /KrRC2
 #: src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service.ts
 msgid "Agent \"{label}\" is archived or belongs to another workflow step, so a new step cannot run it."
@@ -1201,29 +1496,6 @@ msgstr ""
 #. js-lingui-id: eHJEyS
 #: src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-persona.service.ts
 msgid "Agent \"{label}\" is archived."
-msgstr ""
-
-#. js-lingui-id: 53k9lg
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent app event trigger eventUniversalIdentifier must be a UUID"
-msgstr ""
-
-#. js-lingui-id: xPBilO
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Agent chat thread"
-msgstr ""
-
-#. js-lingui-id: leA1JY
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Agent chat thread target"
-msgstr ""
-
-#. js-lingui-id: vQUuTU
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Agent chat thread targets"
 msgstr ""
 
 #. js-lingui-id: kmAKx+
@@ -1244,42 +1516,6 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Agent ID"
-msgstr ""
-
-#. js-lingui-id: iCdJYt
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Agent message"
-msgstr ""
-
-#. js-lingui-id: kqoj9j
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Agent message"
-msgstr ""
-
-#. js-lingui-id: EQKoWJ
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Agent message part"
-msgstr ""
-
-#. js-lingui-id: EFIY30
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Agent message part"
-msgstr ""
-
-#. js-lingui-id: CMkxK7
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Agent message parts"
-msgstr ""
-
-#. js-lingui-id: JV9atg
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Agent messages"
 msgstr ""
 
 #. js-lingui-id: mDXkHu
@@ -1304,46 +1540,6 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Agent that reacted, empty for members and the chat assistant"
-msgstr ""
-
-#. js-lingui-id: FwHD8A
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger ids must be unique"
-msgstr ""
-
-#. js-lingui-id: pkpppn
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger ids must be UUIDs"
-msgstr ""
-
-#. js-lingui-id: DEjYze
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger instructions cannot exceed {maxLength} characters"
-msgstr ""
-
-#. js-lingui-id: IB9Gyw
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger instructions must be text or null"
-msgstr ""
-
-#. js-lingui-id: JCVBEh
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger isActive must be true or false"
-msgstr ""
-
-#. js-lingui-id: R0xjlO
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger settings must be an object"
-msgstr ""
-
-#. js-lingui-id: UwmMbv
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger type must be one of: {supportedTypes}"
-msgstr ""
-
-#. js-lingui-id: 9UuLk+
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent triggers must be a list"
 msgstr ""
 
 #. js-lingui-id: fX04ru
@@ -1419,6 +1615,12 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "AI"
 msgstr ""
 
+#. js-lingui-id: t9UG+D
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "AI"
+msgstr ""
+
 #. js-lingui-id: t/7WbN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -1470,11 +1672,6 @@ msgctxt "fieldMetadata.label"
 msgid "Amount"
 msgstr ""
 
-#. js-lingui-id: /BH1B7
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "An agent cannot have more than {maxTriggers} triggers"
-msgstr ""
-
 #. js-lingui-id: KfRVdE
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "An agent drafts a follow-up for every deal about to close."
@@ -1490,11 +1687,6 @@ msgstr ""
 msgid "An agent shapes your objects and fields around how you work."
 msgstr ""
 
-#. js-lingui-id: 4vJ4de
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "An agent trigger is invalid"
-msgstr ""
-
 #. js-lingui-id: pZEIPj
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-name-uniqueness.util.ts
 msgid "An agent with this name already exists"
@@ -1503,6 +1695,27 @@ msgstr ""
 #. js-lingui-id: Wnol69
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "An agent with this name already exists."
+msgstr ""
+
+#. js-lingui-id: 3fi2Kw
+#: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-application-editing-own-grant-errors.util.ts
+msgid "An app can't change its own access. Do it from the app's settings."
+msgstr ""
+
+#. js-lingui-id: eVvdrh
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "An app event trigger can only listen to the events of its own application"
+msgstr ""
+
+#. js-lingui-id: CTDav5
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "An app event trigger names an invalid connected account"
+msgstr ""
+
+#. js-lingui-id: F5IF6/
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "An app event trigger references an event that does not exist"
 msgstr ""
 
 #. js-lingui-id: 6KvzX5
@@ -1520,6 +1733,11 @@ msgstr ""
 msgid "An application can request iframe media access for up to {MAX_ALLOWED_IFRAME_ORIGINS} origins"
 msgstr ""
 
+#. js-lingui-id: iEFNBT
+#: src/engine/core-modules/application/application-manifest/converters/from-resolvable-trigger-manifest-to-universal-flat-trigger.util.ts
+msgid "An application event trigger in this application is invalid."
+msgstr ""
+
 #. js-lingui-id: SC8Bk0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "An application timeline activity emitter must target one of its objects"
@@ -1529,6 +1747,17 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "An attachment"
+msgstr ""
+
+#. js-lingui-id: 5uFdX1
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
+msgid "An avatar holds only one of an icon, an emoji or an image."
+msgstr ""
+
+#. js-lingui-id: t2Vt6T
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "An emoji reaction to an inbox message"
 msgstr ""
 
 #. js-lingui-id: eW83iC
@@ -1602,6 +1831,16 @@ msgstr ""
 msgid "An extra column cannot show the record name"
 msgstr ""
 
+#. js-lingui-id: 6Dfm2B
+#: src/engine/metadata-modules/flat-field-metadata/utils/normalize-icon-default-value-or-throw.util.ts
+msgid "An icon field cannot take an image as its default value."
+msgstr ""
+
+#. js-lingui-id: FKrjLS
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
+msgid "An icon field holds only one of an icon, an emoji or an image."
+msgstr ""
+
 #. js-lingui-id: P/8dT5
 #: src/engine/metadata-modules/index-metadata/index-field-metadata.exception.ts
 msgid "An index metadata error occurred."
@@ -1631,6 +1870,11 @@ msgstr ""
 #. js-lingui-id: SeiYVM
 #: src/engine/metadata-modules/mcp-server/mcp-server.exception.ts
 msgid "An MCP server with this name already exists."
+msgstr ""
+
+#. js-lingui-id: +Q4e+b
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
+msgid "An object or an application is listed more than once."
 msgstr ""
 
 #. js-lingui-id: CQ5DXU
@@ -1673,9 +1917,7 @@ msgstr ""
 #: src/database/clickhouse/clickhouse.exception.ts
 #: src/engine/core-modules/cache-storage/exceptions/cache-storage.exception.ts
 #: src/engine/core-modules/emailing-domain/exceptions/email-group-access.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
 #: src/engine/metadata-modules/view-field/filters/view-field-rest-api-exception.filter.ts
 #: src/engine/metadata-modules/view-filter-group/filters/view-filter-group-rest-api-exception.filter.ts
 #: src/engine/metadata-modules/view-filter/filters/view-filter-rest-api-exception.filter.ts
@@ -1715,6 +1957,11 @@ msgstr ""
 msgid "Another recovery code was just generated for this member. Refresh the page to see it."
 msgstr ""
 
+#. js-lingui-id: 2dAdgX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-is-unique.util.ts
+msgid "Another route trigger already answers this method and path"
+msgstr ""
+
 #. js-lingui-id: wsmbFt
 #. placeholder {0}: flatSettingsMenuItem.position
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-settings-menu-item-validator.service.ts
@@ -1749,6 +1996,11 @@ msgstr ""
 msgid "Another timeline activity type already handles this action, object, and target relation"
 msgstr ""
 
+#. js-lingui-id: qWS95f
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-is-unique.util.ts
+msgid "Another trigger already answers this method and path"
+msgstr ""
+
 #. js-lingui-id: SmSZhy
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -1776,20 +2028,41 @@ msgstr ""
 msgid "API key role configuration not found."
 msgstr ""
 
-#. js-lingui-id: tGfHmi
-#: src/engine/permissions/permissions.exception.ts
-msgid "API key role not found."
-msgstr ""
-
 #. js-lingui-id: zrOFFt
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Apostrophe and dot"
 msgstr ""
 
+#. js-lingui-id: UO/0Fr
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "App event trigger connectedAccountId must be a UUID"
+msgstr ""
+
+#. js-lingui-id: 1lYnF6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "App event trigger references event \"{eventUniversalIdentifier}\", which cannot start a trigger"
+msgstr ""
+
+#. js-lingui-id: m47YpU
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "App event trigger references event \"{eventUniversalIdentifier}\", which its application does not declare"
+msgstr ""
+
+#. js-lingui-id: 1XRWxV
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "App event trigger references event \"{eventUniversalIdentifier}\", which was not found"
+msgstr ""
+
 #. js-lingui-id: oABUXG
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "App installed"
+msgstr ""
+
+#. js-lingui-id: OLCuVi
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "App server variable updated"
 msgstr ""
 
 #. js-lingui-id: 5nw74G
@@ -2036,6 +2309,12 @@ msgctxt "commandMenuItem.label"
 msgid "Ask AI"
 msgstr ""
 
+#. js-lingui-id: Prz1zA
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Ask AI"
+msgstr ""
+
 #. js-lingui-id: YWpd8A
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -2061,7 +2340,7 @@ msgid "Assigned tasks"
 msgstr ""
 
 #. js-lingui-id: n0weTx
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Assigned to me"
 msgstr ""
@@ -2269,7 +2548,6 @@ msgstr ""
 
 #. js-lingui-id: cgNV3G
 #: src/engine/core-modules/file/file.exception.ts
-#: src/engine/permissions/permissions.exception.ts
 msgid "Authentication is required."
 msgstr ""
 
@@ -2282,6 +2560,11 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-short-link-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Authored template URL"
+msgstr ""
+
+#. js-lingui-id: 3manyP
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Authorized application not found"
 msgstr ""
 
 #. js-lingui-id: wDnUny
@@ -2302,6 +2585,7 @@ msgid "availabilityNativePageKey and availabilityCoreObjectName must match. avai
 msgstr ""
 
 #. js-lingui-id: bhFnpx
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Avatar"
@@ -2310,6 +2594,26 @@ msgstr ""
 #. js-lingui-id: HgqIng
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Avatar color must be one of: {allowedColors}"
+msgstr ""
+
+#. js-lingui-id: N3rkJS
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value has an unknown emoji"
+msgstr ""
+
+#. js-lingui-id: jcruap
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value has an unknown icon"
+msgstr ""
+
+#. js-lingui-id: u/us2L
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value has an unsupported color"
+msgstr ""
+
+#. js-lingui-id: JWET1e
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value holds only one of an icon or an emoji"
 msgstr ""
 
 #. js-lingui-id: 76APLT
@@ -2340,8 +2644,13 @@ msgid "Average"
 msgstr ""
 
 #. js-lingui-id: EaJzRw
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Batch mode of a database event trigger must be true or false"
+msgstr ""
+
+#. js-lingui-id: 7e+Ez0
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Batch mode of a trigger must be true or false"
 msgstr ""
 
 #. js-lingui-id: Cei2D0
@@ -2359,6 +2668,12 @@ msgstr ""
 #. js-lingui-id: 8mCUlb
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
+msgid "Billing"
+msgstr ""
+
+#. js-lingui-id: mDXeTX
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
 msgid "Billing"
 msgstr ""
 
@@ -2508,6 +2823,12 @@ msgstr ""
 #. js-lingui-id: YYQkoU
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Bring your team into Twenty."
+msgstr ""
+
+#. js-lingui-id: crVaxa
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Browse and install marketplace apps"
 msgstr ""
 
 #. js-lingui-id: pYD4lD
@@ -3197,7 +3518,7 @@ msgid "Canceled"
 msgstr ""
 
 #. js-lingui-id: vxbVwc
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-trigger/utils/assert-version-status-is-activable-or-throw.util.ts
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr ""
 
@@ -3290,16 +3611,6 @@ msgstr ""
 msgid "Cannot modify predicate belonging to a different role."
 msgstr ""
 
-#. js-lingui-id: eiujBX
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Cannot modify predicate group belonging to a different object."
-msgstr ""
-
-#. js-lingui-id: 3niIR5
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Cannot modify predicate group belonging to a different role."
-msgstr ""
-
 #. js-lingui-id: Su850d
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-group-validator.service.ts
 msgid "Cannot modify predicate group to change its object"
@@ -3338,6 +3649,11 @@ msgstr ""
 #. js-lingui-id: uoi9Wy
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Cannot modify predicate to change its role from {existingRoleIdentifier} to {updatedRoleIdentifier}"
+msgstr ""
+
+#. js-lingui-id: rZkW9f
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-requested-permission-removed-error.util.ts
+msgid "Cannot remove a permission the application requests"
 msgstr ""
 
 #. js-lingui-id: Q0diyJ
@@ -3390,6 +3706,12 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Cc"
+msgstr ""
+
+#. js-lingui-id: t+u9vD
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Change avatar"
 msgstr ""
 
 #. js-lingui-id: abq5Mk
@@ -3474,12 +3796,6 @@ msgstr ""
 msgid "Chart filter value is not valid for this operand"
 msgstr ""
 
-#. js-lingui-id: ApLkPY
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Chat"
-msgstr ""
-
 #. js-lingui-id: Resvje
 #: src/engine/metadata-modules/page-layout-tab/constants/standard-page-layout-tab-titles.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-page-layout-tabs.template.ts
@@ -3499,21 +3815,9 @@ msgstr ""
 msgid "Chat message not found."
 msgstr ""
 
-#. js-lingui-id: LmrgKO
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Chat message reaction"
-msgstr ""
-
 #. js-lingui-id: WJ6z/n
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
-msgid "Chat message reactions"
-msgstr ""
-
-#. js-lingui-id: c5Sl+C
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
 msgid "Chat message reactions"
 msgstr ""
 
@@ -3534,18 +3838,6 @@ msgstr ""
 msgid "Chat thread not found."
 msgstr ""
 
-#. js-lingui-id: dkKfLP
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Chat thread participant"
-msgstr ""
-
-#. js-lingui-id: iCLf0Y
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Chat thread participants"
-msgstr ""
-
 #. js-lingui-id: sTkIAU
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -3558,6 +3850,12 @@ msgctxt "fieldMetadata.label"
 msgid "Chat threads"
 msgstr ""
 
+#. js-lingui-id: 1XOjvD
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Chat with AI agents and use AI features"
+msgstr ""
+
 #. js-lingui-id: 9P+QyJ
 #: src/engine/metadata-modules/object-metadata/constants/standard-relation-field-properties.constant.ts
 msgctxt "fieldMetadata.label"
@@ -3567,12 +3865,6 @@ msgstr ""
 #. js-lingui-id: bK/UPN
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-navigation-menu-item.constant.ts
 msgctxt "navigationMenuItem.name"
-msgid "Chats"
-msgstr ""
-
-#. js-lingui-id: 68T2AN
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
 msgid "Chats"
 msgstr ""
 
@@ -3694,6 +3986,7 @@ msgid "Choose between {minimum} and {maximum} credits."
 msgstr ""
 
 #. js-lingui-id: +eCqA7
+#: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
 msgstr ""
@@ -3705,13 +3998,9 @@ msgid "Choose records or Me"
 msgstr ""
 
 #. js-lingui-id: 5S0frv
-#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-app-event-trigger-account-issues.util.ts
+#: src/modules/workflow/workflow-tools/utils/__tests__/build-workflow-validation-report.util.spec.ts
 msgid "Choose the account whose events start the workflow"
-msgstr ""
-
-#. js-lingui-id: Jofmpw
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Choose the app event that starts the workflow"
 msgstr ""
 
 #. js-lingui-id: 8+4T+u
@@ -3839,6 +4128,12 @@ msgstr ""
 
 #. js-lingui-id: T9qjpu
 #: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
+msgid "Code Interpreter"
+msgstr ""
+
+#. js-lingui-id: D8Fvvn
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
 msgid "Code Interpreter"
 msgstr ""
 
@@ -4544,9 +4839,33 @@ msgstr ""
 msgid "Create a kickoff task"
 msgstr ""
 
+#. js-lingui-id: 0zdANg
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create agents"
+msgstr ""
+
+#. js-lingui-id: hcd55G
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Create and configure AI agents"
+msgstr ""
+
 #. js-lingui-id: fbe2ik
 #: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
 msgid "Create Calendar Event"
+msgstr ""
+
+#. js-lingui-id: 5MsXIj
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create Calendar Event"
+msgstr ""
+
+#. js-lingui-id: tFchAF
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Create calendar events via connected accounts"
 msgstr ""
 
 #. js-lingui-id: jiBdgw
@@ -4558,6 +4877,42 @@ msgstr ""
 #. js-lingui-id: AIGOKT
 #: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
 msgid "Create File Upload"
+msgstr ""
+
+#. js-lingui-id: Al0FB2
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create front components"
+msgstr ""
+
+#. js-lingui-id: 9mkKqT
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create functions"
+msgstr ""
+
+#. js-lingui-id: H5C2R6
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create pages"
+msgstr ""
+
+#. js-lingui-id: XpC2Gp
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create private agents"
+msgstr ""
+
+#. js-lingui-id: TUyCsy
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create private pages"
+msgstr ""
+
+#. js-lingui-id: b0Usph
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create private workflows"
 msgstr ""
 
 #. js-lingui-id: oh0oix
@@ -4572,10 +4927,34 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Create View"
 msgstr ""
 
+#. js-lingui-id: TryATi
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create views"
+msgstr ""
+
+#. js-lingui-id: 3eIg/6
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create webhooks"
+msgstr ""
+
 #. js-lingui-id: f+tB/R
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Create Workflow"
+msgstr ""
+
+#. js-lingui-id: qSKac7
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create workflows"
+msgstr ""
+
+#. js-lingui-id: xvnKst
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Create, edit, and delete workspace views"
 msgstr ""
 
 #. js-lingui-id: 4lG6GV
@@ -4787,17 +5166,18 @@ msgid "Cron pattern \"{pattern}\" is invalid"
 msgstr ""
 
 #. js-lingui-id: sJbCNC
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
 msgid "Cron trigger spread must be between 2 minutes and 24 hours."
 msgstr ""
 
 #. js-lingui-id: GbygrC
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
 msgid "Cron trigger spreadMs must be an integer between {CRON_TRIGGER_MIN_SPREAD_MS} and {CRON_TRIGGER_MAX_SPREAD_MS}"
 msgstr ""
 
 #. js-lingui-id: ViG9dm
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
 msgid "Cron triggers need a valid cron pattern such as \"0 9 * * 1\""
 msgstr ""
 
@@ -4809,6 +5189,18 @@ msgstr ""
 #. js-lingui-id: eCtxAR
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-connection-provider-validator.service.ts
 msgid "Custom connection provider is missing its authorize or callback logic function"
+msgstr ""
+
+#. js-lingui-id: g+rCf0
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Custom domain activated"
+msgstr ""
+
+#. js-lingui-id: uEsb3u
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Custom domain deactivated"
 msgstr ""
 
 #. js-lingui-id: 8vxOU0
@@ -4827,7 +5219,6 @@ msgid "Custom object is missing a label identifier field."
 msgstr ""
 
 #. js-lingui-id: iHlVsm
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 msgid "Custom roles are part of the Organization plan."
 msgstr ""
@@ -4846,6 +5237,24 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Customer"
+msgstr ""
+
+#. js-lingui-id: QjYFi4
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Customize page layouts and UI structure"
+msgstr ""
+
+#. js-lingui-id: HBkbxM
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Customize record pages and forms"
+msgstr ""
+
+#. js-lingui-id: Y2zSwp
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Customize the workspace navigation"
 msgstr ""
 
 #. js-lingui-id: gmoxtb
@@ -4900,6 +5309,12 @@ msgctxt "objectMetadata.labelPlural"
 msgid "Dashboards"
 msgstr ""
 
+#. js-lingui-id: JhsYa6
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Data export requested"
+msgstr ""
+
 #. js-lingui-id: lJDD6I
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Data imported"
@@ -4923,6 +5338,12 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Data Model"
 msgstr ""
 
+#. js-lingui-id: WhM7U2
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Data Model"
+msgstr ""
+
 #. js-lingui-id: Bv/LBb
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
@@ -4934,9 +5355,15 @@ msgstr ""
 msgid "Database configuration is disabled."
 msgstr ""
 
-#. js-lingui-id: EMLSIx
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Database event triggers need an event name such as \"company.created\""
+#. js-lingui-id: SxC+wq
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Database event trigger action must be one of: {supportedActions}"
+msgstr ""
+
+#. js-lingui-id: mB/5af
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Database event trigger references object \"{objectReference}\", which was not found"
 msgstr ""
 
 #. js-lingui-id: IakS6+
@@ -5250,6 +5677,12 @@ msgctxt "pageLayout.name"
 msgid "Default Workspace Member Layout"
 msgstr ""
 
+#. js-lingui-id: a+ks0e
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Define user roles and access levels"
+msgstr ""
+
 #. js-lingui-id: cnGeoo
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
@@ -5268,6 +5701,30 @@ msgctxt "commandMenuItem.label"
 msgid "Delete {objectLabel}"
 msgstr ""
 
+#. js-lingui-id: cZdkkw
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete agents"
+msgstr ""
+
+#. js-lingui-id: cciNOB
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete front components"
+msgstr ""
+
+#. js-lingui-id: GncdyH
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete functions"
+msgstr ""
+
+#. js-lingui-id: 8r1vR4
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete pages"
+msgstr ""
+
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
 msgid "Delete the indexes on this formula before computing it on read"
@@ -5276,6 +5733,24 @@ msgstr ""
 #. js-lingui-id: GKRkPC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
 msgid "Delete the relation field together with its targets"
+msgstr ""
+
+#. js-lingui-id: gMdsx3
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete views"
+msgstr ""
+
+#. js-lingui-id: O1z4FL
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete webhooks"
+msgstr ""
+
+#. js-lingui-id: 78JFFU
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete workflows"
 msgstr ""
 
 #. js-lingui-id: pYUji4
@@ -5409,6 +5884,12 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Developers"
 msgstr ""
 
+#. js-lingui-id: mykCP8
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Developers"
+msgstr ""
+
 #. js-lingui-id: Kggq11
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -5532,6 +6013,7 @@ msgid "Done"
 msgstr ""
 
 #. js-lingui-id: yXCB4Q
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Done"
@@ -5541,6 +6023,18 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Dots and comma"
+msgstr ""
+
+#. js-lingui-id: CG6s/j
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Download Files"
+msgstr ""
+
+#. js-lingui-id: gDHPZE
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Download files and attachments"
 msgstr ""
 
 #. js-lingui-id: Hw0zHo
@@ -5610,11 +6104,6 @@ msgstr ""
 msgid "Duplicated option {field}"
 msgstr ""
 
-#. js-lingui-id: YNySNZ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Each agent trigger must be an object"
-msgstr ""
-
 #. js-lingui-id: CRI2qP
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
@@ -5637,10 +6126,34 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Edit"
 msgstr ""
 
+#. js-lingui-id: PXVqu9
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit agents"
+msgstr ""
+
 #. js-lingui-id: AEhPtE
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Edit Dashboard"
+msgstr ""
+
+#. js-lingui-id: NN0oS/
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Edit data structure and fields"
+msgstr ""
+
+#. js-lingui-id: 9T6C5F
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit front components"
+msgstr ""
+
+#. js-lingui-id: RiarkX
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit functions"
 msgstr ""
 
 #. js-lingui-id: 0YMUrV
@@ -5653,6 +6166,42 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Edit Layout"
+msgstr ""
+
+#. js-lingui-id: yOl9UI
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Edit own profile information"
+msgstr ""
+
+#. js-lingui-id: DhGezF
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit pages"
+msgstr ""
+
+#. js-lingui-id: YIPW8n
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit Profile"
+msgstr ""
+
+#. js-lingui-id: jmAngv
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit views"
+msgstr ""
+
+#. js-lingui-id: D4FQT7
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit webhooks"
+msgstr ""
+
+#. js-lingui-id: SMfHYb
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit workflows"
 msgstr ""
 
 #. js-lingui-id: Csg2MU
@@ -5716,6 +6265,12 @@ msgstr ""
 #. js-lingui-id: LT5dFi
 #: src/engine/core-modules/user/services/user.service.ts
 msgid "Email can only be updated when you belong to a single workspace."
+msgstr ""
+
+#. js-lingui-id: 5k0nlo
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Email changed"
 msgstr ""
 
 #. js-lingui-id: MYgdAv
@@ -5848,12 +6403,6 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Emoji"
-msgstr ""
-
-#. js-lingui-id: 042PtJ
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Emoji reaction of a workspace member to a chat message"
 msgstr ""
 
 #. js-lingui-id: xVtEbE
@@ -6247,6 +6796,18 @@ msgctxt "commandMenuItem.label"
 msgid "Export {objectLabel}"
 msgstr ""
 
+#. js-lingui-id: /baoDe
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Export CSV"
+msgstr ""
+
+#. js-lingui-id: EBp6rZ
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Export data to CSV files"
+msgstr ""
+
 #. js-lingui-id: YBwCnL
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 msgid "Export not found."
@@ -6380,11 +6941,6 @@ msgstr ""
 msgid "Failed to retry jobs. Please try again later."
 msgstr ""
 
-#. js-lingui-id: Cr+NSQ
-#: src/engine/permissions/permissions.exception.ts
-msgid "Failed to update field permission."
-msgstr ""
-
 #. js-lingui-id: nrcGtY
 #: src/engine/core-modules/record-crud/exceptions/record-crud.exception.ts
 msgid "Failed to update record."
@@ -6420,6 +6976,16 @@ msgstr ""
 #. js-lingui-id: OxV2Jx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Field \"{fieldName}\" cannot be compared to workspace member field \"{workspaceMemberFieldName}\", their types are not compatible"
+msgstr ""
+
+#. js-lingui-id: TJLqTo
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Field \"{fieldName}\" cannot be watched by a trigger"
+msgstr ""
+
+#. js-lingui-id: DwCdNh
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Field \"{fieldName}\" cannot be watched: only a relation to a single record, or one target of a morph relation, changes on update"
 msgstr ""
 
 #. js-lingui-id: V1MVzr
@@ -7049,23 +7615,35 @@ msgstr ""
 msgid "Forbidden updated properties for relation field metadata"
 msgstr ""
 
-#. js-lingui-id: kuN9I4
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have a defined label and type"
+#. js-lingui-id: oCIRvu
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have a defined label, but \"{name}\" has none"
 msgstr ""
 
-#. js-lingui-id: QK3OvQ
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have unique names"
+#. js-lingui-id: gAEJmc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have unique names, but several are named \"{name}\""
 msgstr ""
 
-#. js-lingui-id: KYP1t5
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action must have at least one field"
+#. js-lingui-id: zjibvB
+#: src/modules/workflow/workflow-builder/workflow-validation/exceptions/__tests__/workflow-version-validation.exception.spec.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" must have at least one field"
+msgstr ""
+
+#. js-lingui-id: h7AbYc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must have an object, but \"{name}\" has none"
+msgstr ""
+
+#. js-lingui-id: 5DQlJv
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must use an existing object, but \"{name}\" uses \"{objectName}\""
 msgstr ""
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "Former member"
 msgstr ""
 
@@ -7080,6 +7658,7 @@ msgid "Formulas computed on save read this one, so it must stay computed on save
 msgstr ""
 
 #. js-lingui-id: JRr+QW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
 msgid "Forwarded request headers must be a list of header names"
 msgstr ""
@@ -7268,6 +7847,18 @@ msgstr ""
 #. js-lingui-id: 64+eWA
 #: src/engine/metadata-modules/logic-function/logic-function.exception.ts
 msgid "Function provider is busy. Try again in a few minutes."
+msgstr ""
+
+#. js-lingui-id: aUbdsX
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Functions"
+msgstr ""
+
+#. js-lingui-id: PvBfj2
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Functions"
 msgstr ""
 
 #. js-lingui-id: xSrz+r
@@ -7474,6 +8065,17 @@ msgstr ""
 msgid "HTTP Request"
 msgstr ""
 
+#. js-lingui-id: xwlYOU
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "HTTP Request"
+msgstr ""
+
+#. js-lingui-id: 9YSfmO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
+msgid "Human review must name a workspace member or an inbox channel as reviewer"
+msgstr ""
+
 #. js-lingui-id: 9fdUrJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -7484,6 +8086,17 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "iCal UID"
+msgstr ""
+
+#. js-lingui-id: CsfZaW
+#: src/engine/metadata-modules/flat-field-metadata/services/flat-field-metadata-type-validator.service.ts
+msgid "Icon fields are not available yet."
+msgstr ""
+
+#. js-lingui-id: 59damQ
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Icon, emoji or image of the chat"
 msgstr ""
 
 #. js-lingui-id: OtYhMx
@@ -7603,6 +8216,24 @@ msgctxt "fieldMetadata.label"
 msgid "Image"
 msgstr ""
 
+#. js-lingui-id: HcQP81
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Impersonate"
+msgstr ""
+
+#. js-lingui-id: Ot5mvj
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Impersonate workspace users"
+msgstr ""
+
+#. js-lingui-id: 3mDlHp
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Impersonation"
+msgstr ""
+
 #. js-lingui-id: jTDnNG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -7613,6 +8244,18 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Import {objectLabelPlural}"
+msgstr ""
+
+#. js-lingui-id: 1gxxXU
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Import CSV"
+msgstr ""
+
+#. js-lingui-id: l/s0Pk
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Import data from CSV files"
 msgstr ""
 
 #. js-lingui-id: vXTVX9
@@ -7644,6 +8287,78 @@ msgstr ""
 msgid "Inbox is not enabled for this workspace."
 msgstr ""
 
+#. js-lingui-id: jgu3vG
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox message"
+msgstr ""
+
+#. js-lingui-id: WuG4bG
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox message part"
+msgstr ""
+
+#. js-lingui-id: OpkasV
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox message parts"
+msgstr ""
+
+#. js-lingui-id: NxVafu
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox message reaction"
+msgstr ""
+
+#. js-lingui-id: DP+tL3
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox message reactions"
+msgstr ""
+
+#. js-lingui-id: 1H/jV5
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox messages"
+msgstr ""
+
+#. js-lingui-id: CU8Jy9
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox thread"
+msgstr ""
+
+#. js-lingui-id: rRd2kS
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox thread participant"
+msgstr ""
+
+#. js-lingui-id: xgF00F
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox thread participants"
+msgstr ""
+
+#. js-lingui-id: v6k2dI
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox thread target"
+msgstr ""
+
+#. js-lingui-id: 3+se/Z
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox thread targets"
+msgstr ""
+
+#. js-lingui-id: fgdf8I
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox threads"
+msgstr ""
+
 #. js-lingui-id: WBGrrQ
 #: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
 msgid "inboxChannelId and agentChatChannelId must match."
@@ -7653,6 +8368,11 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Incoming"
+msgstr ""
+
+#. js-lingui-id: XNhinV
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util.ts
+msgid "Index \"{indexName}\" cannot be created: custom indexes are not included in the workspace plan"
 msgstr ""
 
 #. js-lingui-id: Kfy/ML
@@ -7758,6 +8478,12 @@ msgstr ""
 #. js-lingui-id: 5u6qKW
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Install an app"
+msgstr ""
+
+#. js-lingui-id: Wt5Ay9
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Install and manage workspace apps"
 msgstr ""
 
 #. js-lingui-id: VUEkq2
@@ -7867,6 +8593,11 @@ msgstr ""
 msgid "Invalid avatar shape"
 msgstr ""
 
+#. js-lingui-id: vENBws
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Invalid billing product metadata."
+msgstr ""
+
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
 msgid "Invalid CALDAV credentials. Please check your username and password."
@@ -7900,6 +8631,11 @@ msgstr ""
 #. js-lingui-id: 5CSWB5
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Invalid classification request."
+msgstr ""
+
+#. js-lingui-id: yxYj8A
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-color-sub-field-or-throw.util.ts
+msgid "Invalid color for avatar."
 msgstr ""
 
 #. js-lingui-id: lyfeGa
@@ -8002,11 +8738,6 @@ msgstr ""
 #. js-lingui-id: egz9rA
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid data format."
-msgstr ""
-
-#. js-lingui-id: 4EtFrA
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid day value. Should be integer greater than 1"
 msgstr ""
 
 #. js-lingui-id: i++4Wk
@@ -8214,17 +8945,6 @@ msgstr ""
 msgid "Invalid group by parameter."
 msgstr ""
 
-#. js-lingui-id: MBpeQ6
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer between 0 and 23"
-msgstr ""
-
-#. js-lingui-id: 9xsjn9
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer greater than 1"
-msgstr ""
-
 #. js-lingui-id: 6WLJFQ
 #: src/engine/core-modules/sso/sso.exception.ts
 msgid "Invalid identity provider type."
@@ -8307,20 +9027,9 @@ msgstr ""
 msgid "Invalid messaging provider input."
 msgstr ""
 
-#. js-lingui-id: iBBCnf
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer between 0 and 59"
-msgstr ""
-
-#. js-lingui-id: hYcFSd
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer greater than 1"
-msgstr ""
-
 #. js-lingui-id: dxo2BJ
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
+#: src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-morph-relation-head-on-create-side-effect-handler.service.ts
 msgid "Invalid morph relation field"
 msgstr ""
 
@@ -8347,6 +9056,11 @@ msgstr ""
 #. js-lingui-id: 5ZHOkh
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid object input."
+msgstr ""
+
+#. js-lingui-id: /uGJp3
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util.ts
+msgid "Invalid on delete action"
 msgstr ""
 
 #. js-lingui-id: iZZwJc
@@ -8398,16 +9112,6 @@ msgstr ""
 #. js-lingui-id: HiaWGB
 #: src/engine/workspace-cache/exceptions/workspace-cache.exception.ts
 msgid "Invalid parameters provided."
-msgstr ""
-
-#. js-lingui-id: LI7Gn/
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Invalid permission flag key."
-msgstr ""
-
-#. js-lingui-id: OqxwMi
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Invalid permission flag permission type."
 msgstr ""
 
 #. js-lingui-id: Pt2vVA
@@ -8487,9 +9191,9 @@ msgstr ""
 msgid "Invalid response format type"
 msgstr ""
 
-#. js-lingui-id: hVbdKt
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Invalid role target data."
+#. js-lingui-id: mOEpAE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util.ts
+msgid "Invalid reviewer"
 msgstr ""
 
 #. js-lingui-id: ppA1Aq
@@ -8497,24 +9201,9 @@ msgstr ""
 msgid "Invalid row level permission predicate data."
 msgstr ""
 
-#. js-lingui-id: nwC2sc
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Invalid row level permission predicate group data."
-msgstr ""
-
-#. js-lingui-id: SSt1rf
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
-msgid "Invalid row level permission rule data."
-msgstr ""
-
 #. js-lingui-id: xzNMzS
 #: src/engine/metadata-modules/logic-function/logic-function.exception.ts
 msgid "Invalid seed project configuration."
-msgstr ""
-
-#. js-lingui-id: ApP70c
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid setting type provided in cron trigger"
 msgstr ""
 
 #. js-lingui-id: TwpiII
@@ -8563,9 +9252,9 @@ msgstr ""
 msgid "Invalid timeline activity type input."
 msgstr ""
 
-#. js-lingui-id: sHcAMD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid trigger type for enabling workflow trigger"
+#. js-lingui-id: eIyKQF
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "Invalid trigger."
 msgstr ""
 
 #. js-lingui-id: spfaiG
@@ -8623,6 +9312,11 @@ msgstr ""
 #. js-lingui-id: Y2KtrW
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-address-field-or-throw.util.ts
 msgid "Invalid value for address."
+msgstr ""
+
+#. js-lingui-id: rYRFrP
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
+msgid "Invalid value for avatar."
 msgstr ""
 
 #. js-lingui-id: D9hzmE
@@ -8705,6 +9399,11 @@ msgstr ""
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-rich-text-field-or-throw.util.ts
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-rich-text-field-or-throw.util.ts
 msgid "Invalid value for rich text."
+msgstr ""
+
+#. js-lingui-id: v7a9G/
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
+msgid "Invalid value for the icon field."
 msgstr ""
 
 #. js-lingui-id: ZjemzY
@@ -8895,9 +9594,9 @@ msgstr ""
 msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENTERPRISE_KEY to your .env file manually."
 msgstr ""
 
-#. js-lingui-id: DE2In0
-#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
-msgid "It can only be shared with another member or a role of this workspace."
+#. js-lingui-id: FN7+Ri
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
+msgid "It is already yours."
 msgstr ""
 
 #. js-lingui-id: rjyWPb
@@ -8910,11 +9609,6 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Job Title"
-msgstr ""
-
-#. js-lingui-id: cCj4vg
-#: src/engine/permissions/permissions.exception.ts
-msgid "Join column name is required."
 msgstr ""
 
 #. js-lingui-id: qKYG4b
@@ -9231,6 +9925,12 @@ msgstr ""
 msgid "Layout is required for bar chart widget \"{widgetTitle}\""
 msgstr ""
 
+#. js-lingui-id: wOrcV4
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Layouts"
+msgstr ""
+
 #. js-lingui-id: cI7XDa
 #: src/engine/core-modules/usage-limit/exceptions/usage-limit.exception.ts
 msgid "Limits scoped below the workspace require the Organization plan."
@@ -9431,6 +10131,12 @@ msgctxt "fieldMetadata.label"
 msgid "Location"
 msgstr ""
 
+#. js-lingui-id: 5cprDT
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Log in with another method when single sign-on is required"
+msgstr ""
+
 #. js-lingui-id: V5AXjr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-logic-function-validator.service.ts
 msgid "Logic function already exists"
@@ -9480,9 +10186,21 @@ msgstr ""
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr ""
 
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr ""
+
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Mailbox connected"
+msgstr ""
+
+#. js-lingui-id: d2pXZS
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Make HTTP requests to external APIs"
 msgstr ""
 
 #. js-lingui-id: 07Jk6f
@@ -9497,14 +10215,45 @@ msgctxt "commandMenuItem.label"
 msgid "Make Workflow Private"
 msgstr ""
 
+#. js-lingui-id: nr3hV3
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Manage API keys, webhooks, and apps"
+msgstr ""
+
+#. js-lingui-id: vmmejG
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Manage billing and subscriptions"
+msgstr ""
+
+#. js-lingui-id: jgyZBM
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Manage own app preferences and accounts"
+msgstr ""
+
+#. js-lingui-id: rhwExb
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Manage security policies"
+msgstr ""
+
+#. js-lingui-id: /peAEQ
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Manage Views"
+msgstr ""
+
+#. js-lingui-id: DZLN/R
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Manage workflows"
+msgstr ""
+
 #. js-lingui-id: 0NPa8y
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Manage your apps in settings."
-msgstr ""
-
-#. js-lingui-id: Ff72+G
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "Managing applications is required."
 msgstr ""
 
 #. js-lingui-id: paJTob
@@ -9569,6 +10318,12 @@ msgstr ""
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "Marketing sending is on hold until the unsubscribe domain is verified."
+msgstr ""
+
+#. js-lingui-id: oMPywf
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Marketplace Apps"
 msgstr ""
 
 #. js-lingui-id: CK1KXz
@@ -9669,6 +10424,12 @@ msgctxt "fieldMetadata.label"
 msgid "Member field values"
 msgstr ""
 
+#. js-lingui-id: g2P6R/
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Member signed up"
+msgstr ""
+
 #. js-lingui-id: ShvN1D
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -9707,6 +10468,7 @@ msgid "Members of a role who receive the same evaluated grant"
 msgstr ""
 
 #. js-lingui-id: 3dY3eR
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Mentions"
@@ -10244,11 +11006,6 @@ msgstr ""
 msgid "Min"
 msgstr ""
 
-#. js-lingui-id: G6wJK8
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Minute value cannot exceed 60. For intervals greater than 60 minutes, use the \"Hours\" trigger type or a custom cron expression"
-msgstr ""
-
 #. js-lingui-id: lCnasH
 #: src/engine/workspace-cache/exceptions/workspace-cache.exception.ts
 msgid "Missing decorator configuration."
@@ -10481,7 +11238,7 @@ msgid "Needs Action"
 msgstr ""
 
 #. js-lingui-id: xYrVeE
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Needs input"
 msgstr ""
@@ -10504,6 +11261,7 @@ msgstr ""
 
 #. js-lingui-id: hIQkLb
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "New chat"
 msgstr ""
 
@@ -10561,9 +11319,9 @@ msgstr ""
 msgid "No connected account found for id \"{connectedAccountId}\""
 msgstr ""
 
-#. js-lingui-id: hQQZse
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No event name provided in database event trigger"
+#. js-lingui-id: clzF4d
+#: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
+msgid "No Google, Microsoft or CalDAV account with calendar sync is available to you in this workspace"
 msgstr ""
 
 #. js-lingui-id: oRDTVp
@@ -10576,14 +11334,14 @@ msgstr ""
 msgid "No identifier to search by was found."
 msgstr ""
 
-#. js-lingui-id: 9bu19u
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "No input provided in form step"
-msgstr ""
-
 #. js-lingui-id: jNd9S2
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
 msgid "No mailbox is connected for this action. Connect one in Settings."
+msgstr ""
+
+#. js-lingui-id: ACbmVn
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
+msgid "No member can have this role."
 msgstr ""
 
 #. js-lingui-id: YnSJd+
@@ -10604,18 +11362,13 @@ msgid "No outbound domain configured for {handleDomain}. Verify it under Outboun
 msgstr ""
 
 #. js-lingui-id: MWAUHo
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-cron-trigger-schedule-issues.util.ts
 msgid "No pattern provided in CUSTOM cron trigger"
 msgstr ""
 
 #. js-lingui-id: 2iURlq
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
 msgid "No permissions are set for this role on the selected object. Please set object permissions first."
-msgstr ""
-
-#. js-lingui-id: D2A/H0
-#: src/engine/permissions/permissions.exception.ts
-msgid "No permissions found in datasource."
 msgstr ""
 
 #. js-lingui-id: 9iQhTU
@@ -10633,11 +11386,6 @@ msgstr ""
 msgid "No records were affected."
 msgstr ""
 
-#. js-lingui-id: iHQYLb
-#: src/engine/permissions/permissions.exception.ts
-msgid "No role assigned to the application."
-msgstr ""
-
 #. js-lingui-id: 5ZMHXg
 #: src/engine/permissions/permissions.exception.ts
 msgid "No role found for this user in the workspace."
@@ -10648,31 +11396,6 @@ msgstr ""
 msgid "No role found for user."
 msgstr ""
 
-#. js-lingui-id: pOu4u/
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No schedule provided in cron trigger"
-msgstr ""
-
-#. js-lingui-id: cLUBlS
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No setting type provided in cron trigger"
-msgstr ""
-
-#. js-lingui-id: QwbSxD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No steps provided in workflow version"
-msgstr ""
-
-#. js-lingui-id: 6dP8sB
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No trigger type provided"
-msgstr ""
-
-#. js-lingui-id: /BipSk
-#: src/engine/permissions/utils/permission-graphql-api-exception-handler.util.ts
-msgid "No valid authentication context found."
-msgstr ""
-
 #. js-lingui-id: y+0jrr
 #: src/engine/core-modules/tool/tools/email-tool/email-composer.service.ts
 msgid "No valid recipients specified"
@@ -10681,6 +11404,11 @@ msgstr ""
 #. js-lingui-id: r+kse7
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "No verified sending domain matches this from address."
+msgstr ""
+
+#. js-lingui-id: t3bTBA
+#: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
+msgid "Nobody is set for this workflow to run as."
 msgstr ""
 
 #. js-lingui-id: HoTzOf
@@ -10711,7 +11439,7 @@ msgid "Not found"
 msgstr ""
 
 #. js-lingui-id: 5x1WfW
-#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "Not found."
 msgstr ""
 
@@ -11007,9 +11735,7 @@ msgid "Object metadata not found"
 msgstr ""
 
 #. js-lingui-id: rHce90
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-action-execution.exception.ts
 #: src/modules/dashboard/chart-data/exceptions/chart-data.exception.ts
@@ -11185,6 +11911,11 @@ msgstr ""
 msgid "Only a field linking to one record can use a field of that record"
 msgstr ""
 
+#. js-lingui-id: weGs8j
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "Only a person or an API key can change whether a route requires authentication."
+msgstr ""
+
 #. js-lingui-id: S/A6ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "Only a relation field can be filtered by a field of the related records"
@@ -11218,6 +11949,17 @@ msgstr ""
 #. js-lingui-id: 8Hy+aw
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
 msgid "Only a server administrator can manage recovery codes for this member."
+msgstr ""
+
+#. js-lingui-id: CnI/Y8
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
+msgid "Only a standalone page can be private"
+msgstr ""
+
+#. js-lingui-id: /XTwTq
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Only a trigger that posts into a conversation can fire once, expire or be private"
 msgstr ""
 
 #. js-lingui-id: IaMNjk
@@ -11295,15 +12037,15 @@ msgstr ""
 msgid "Only one full-height widget is allowed per tab"
 msgstr ""
 
-#. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
-msgid "Only private items can be shared."
+#. js-lingui-id: z5wmse
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "Only the application that owns the target can change its triggers."
 msgstr ""
 
-#. js-lingui-id: gJqtB1
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
-msgid "Only the application that owns this agent can change its triggers"
+#. js-lingui-id: f2mc1F
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util.ts
+msgid "Only the application that owns this trigger can change it"
 msgstr ""
 
 #. js-lingui-id: xCGjjr
@@ -11337,11 +12079,12 @@ msgid "Only the workspace custom application can assign roles to applications"
 msgstr ""
 
 #. js-lingui-id: MD1/gU
-#: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "Only the workspace member who created this workflow can delete it"
 msgstr ""
 
 #. js-lingui-id: /Ybnwz
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Open"
@@ -11357,6 +12100,12 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Open chat"
+msgstr ""
+
+#. js-lingui-id: jRlwBx
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Open inbox channels"
 msgstr ""
 
 #. js-lingui-id: +ee5JG
@@ -11895,6 +12644,12 @@ msgstr ""
 msgid "parentId and folderId must match. folderId is deprecated, use parentId."
 msgstr ""
 
+#. js-lingui-id: FWIULs
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "Part of an inbox message"
+msgstr ""
+
 #. js-lingui-id: EBFc2s
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -11960,6 +12715,12 @@ msgstr ""
 #. js-lingui-id: bfB+si
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "Payload must contain a path"
+msgstr ""
+
+#. js-lingui-id: 5wIwTw
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Payment received"
 msgstr ""
 
 #. js-lingui-id: cY5kNG
@@ -12052,11 +12813,6 @@ msgstr ""
 msgid "Permission flag {permissionFlagUniversalIdentifier} not found in this workspace"
 msgstr ""
 
-#. js-lingui-id: 3zRddX
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag already exists."
-msgstr ""
-
 #. js-lingui-id: vUfYBs
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-permission-flag-creation.util.ts
 msgid "Permission flag definition already exists"
@@ -12117,25 +12873,10 @@ msgstr ""
 msgid "Permission flag for this role and setting already exists"
 msgstr ""
 
-#. js-lingui-id: 7A0rAw
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag is still assigned to a role."
-msgstr ""
-
-#. js-lingui-id: 09NaoU
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag key cannot be changed."
-msgstr ""
-
 #. js-lingui-id: 2mZr45
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
 msgid "Permission flag not found"
-msgstr ""
-
-#. js-lingui-id: 3qYOk2
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag not found."
 msgstr ""
 
 #. js-lingui-id: dqLRwc
@@ -12620,11 +13361,6 @@ msgstr ""
 msgid "Rate limit reached. Please try again later."
 msgstr ""
 
-#. js-lingui-id: 8G8dJM
-#: src/engine/permissions/permissions.exception.ts
-msgid "Raw SQL queries are not allowed."
-msgstr ""
-
 #. js-lingui-id: //S9OG
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "React with an emoji."
@@ -12640,12 +13376,6 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Read"
-msgstr ""
-
-#. js-lingui-id: FiHtmb
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Read and inbox state of a member in a chat thread"
 msgstr ""
 
 #. js-lingui-id: XReG0G
@@ -12669,6 +13399,24 @@ msgstr ""
 #. js-lingui-id: qYjUEb
 #: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
 msgid "Read File"
+msgstr ""
+
+#. js-lingui-id: GlP6EN
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Read Private Channel Info"
+msgstr ""
+
+#. js-lingui-id: 1R3SEv
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "Read status and inbox state for a member of a thread"
+msgstr ""
+
+#. js-lingui-id: GyDEXC
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Read the address, owner and account status of every member's channels, not their messages or events"
 msgstr ""
 
 #. js-lingui-id: xrwkkT
@@ -12730,10 +13478,28 @@ msgstr ""
 msgid "Reconnect {handle} in Settings to send from it."
 msgstr ""
 
-#. js-lingui-id: Ba9XCy
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Record an agent chat thread is attached to"
+#. js-lingui-id: 9f/eo3
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record created"
+msgstr ""
+
+#. js-lingui-id: dt1+tA
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record created or updated"
+msgstr ""
+
+#. js-lingui-id: nslbXn
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record deleted"
+msgstr ""
+
+#. js-lingui-id: dOzRAj
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record destroyed"
 msgstr ""
 
 #. js-lingui-id: EESfI5
@@ -12748,7 +13514,7 @@ msgid "Record ID"
 msgstr ""
 
 #. js-lingui-id: kC4rhG
-#: src/engine/permissions/record-share/services/record-sharing-write.service.ts
+#: src/engine/permissions/private-record/services/private-record-write.service.ts
 msgid "Record not found"
 msgstr ""
 
@@ -12756,6 +13522,12 @@ msgstr ""
 #: src/engine/core-modules/record-crud/exceptions/record-crud.exception.ts
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Record not found."
+msgstr ""
+
+#. js-lingui-id: 4T/sGW
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record restored"
 msgstr ""
 
 #. js-lingui-id: 9ZMtCZ
@@ -12799,6 +13571,12 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Record the chat is attached to"
+msgstr ""
+
+#. js-lingui-id: ZYouix
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Record updated"
 msgstr ""
 
 #. js-lingui-id: tsYhp1
@@ -13135,6 +13913,11 @@ msgstr ""
 msgid "Relation scope sort has an invalid direction"
 msgstr ""
 
+#. js-lingui-id: PwYm9H
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-settings-update.util.ts
+msgid "Relation settings must include the relation type"
+msgstr ""
+
 #. js-lingui-id: naAbIC
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
 msgid "Relation type cannot be changed"
@@ -13268,6 +14051,7 @@ msgstr ""
 
 #. js-lingui-id: ke+MID
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
 msgid "Required fields and morph relations cannot be restricted on a row level permission rule."
 msgstr ""
 
@@ -13474,9 +14258,31 @@ msgstr ""
 msgid "Role \"{roleLabel}\" must be owned by the workspace custom application to be assigned to an application"
 msgstr ""
 
-#. js-lingui-id: ViBevc
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Role cannot be assigned to this entity."
+#. js-lingui-id: 1IZ9Xb
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Role application already exists"
+msgstr ""
+
+#. js-lingui-id: mzThTg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Role application not found"
+msgstr ""
+
+#. js-lingui-id: XHxkmt
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Role application to delete not found"
+msgstr ""
+
+#. js-lingui-id: JXJfmE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Role application to update not found"
+msgstr ""
+
+#. js-lingui-id: y5vDza
+#. placeholder {0}: flatRoleApplicationToValidate.universalIdentifier
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Role application with universal identifier {0} already exists"
 msgstr ""
 
 #. js-lingui-id: IJxetQ
@@ -13505,6 +14311,8 @@ msgstr ""
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-object-permission-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-object-permission-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-object-permission-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
@@ -13532,10 +14340,7 @@ msgstr ""
 
 #. js-lingui-id: /BTyf+
 #: src/engine/metadata-modules/ai/ai.exception.ts
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 msgid "Role not found."
 msgstr ""
@@ -13556,15 +14361,10 @@ msgstr ""
 msgid "Role target already exists"
 msgstr ""
 
-#. js-lingui-id: ctpIGF
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Role target is missing identifier."
-msgstr ""
-
-#. js-lingui-id: 3km96z
+#. js-lingui-id: UPze8w
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-targets-only-one-entity.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-targets-only-one-entity.util.ts
-msgid "Role target must have exactly one of: apiKeyId, userWorkspaceId, agentUniversalIdentifier, webhookUniversalIdentifier, or targetApplicationUniversalIdentifier"
+msgid "Role target must have exactly one of: apiKeyId, userWorkspaceId, agentUniversalIdentifier, webhookUniversalIdentifier, workflowUniversalIdentifier, or targetApplicationUniversalIdentifier"
 msgstr ""
 
 #. js-lingui-id: oNYUjk
@@ -13573,11 +14373,6 @@ msgstr ""
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-target-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-target-validator.service.ts
 msgid "Role target not found"
-msgstr ""
-
-#. js-lingui-id: gz6uii
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Role target not found."
 msgstr ""
 
 #. js-lingui-id: +fwgt2
@@ -13600,6 +14395,12 @@ msgstr ""
 #. js-lingui-id: EeAlta
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
+msgid "Roles"
+msgstr ""
+
+#. js-lingui-id: QT/2GN
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
 msgid "Roles"
 msgstr ""
 
@@ -13629,9 +14430,50 @@ msgstr ""
 msgid "Route path already exists."
 msgstr ""
 
+#. js-lingui-id: eNYNcl
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger forwardedRequestHeaders cannot include credential headers: {headerNames}"
+msgstr ""
+
+#. js-lingui-id: 0+zYLu
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger forwardedRequestHeaders must be an array of strings"
+msgstr ""
+
+#. js-lingui-id: 27XgeR
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger httpMethods must list at least one of: {supportedHttpMethods}"
+msgstr ""
+
+#. js-lingui-id: wq9KyC
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger isAuthRequired must be true or false"
+msgstr ""
+
+#. js-lingui-id: Ka+CKk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger path must be a route pattern starting with \"/\", such as \"/orders/:id\""
+msgstr ""
+
 #. js-lingui-id: k2dqAu
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
 msgid "Route triggers cannot forward credential headers"
+msgstr ""
+
+#. js-lingui-id: 6MzpgH
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route triggers must say whether they require authentication"
+msgstr ""
+
+#. js-lingui-id: E6WBNx
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route triggers need a path starting with \"/\", such as \"/orders/:id\""
+msgstr ""
+
+#. js-lingui-id: mfCnfO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route triggers need at least one supported HTTP method"
 msgstr ""
 
 #. js-lingui-id: dFzdKL
@@ -13646,7 +14488,6 @@ msgid "Row level permission predicate already exists"
 msgstr ""
 
 #. js-lingui-id: RwBHMj
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
 msgid "Row level permission predicate feature is disabled."
 msgstr ""
@@ -13668,11 +14509,6 @@ msgstr ""
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Row level permission predicate group not found"
-msgstr ""
-
-#. js-lingui-id: HBfLro
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Row level permission predicate group not found."
 msgstr ""
 
 #. js-lingui-id: vMP7nZ
@@ -13719,11 +14555,6 @@ msgstr ""
 msgid "Row level permission rule already exists"
 msgstr ""
 
-#. js-lingui-id: PrMheT
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
-msgid "Row level permission rule not found."
-msgstr ""
-
 #. js-lingui-id: WmZbv+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-rule-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-rule-validator.service.ts
@@ -13750,6 +14581,30 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Rule"
+msgstr ""
+
+#. js-lingui-id: EYTIec
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Run agents"
+msgstr ""
+
+#. js-lingui-id: BrGrSV
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Run code to analyze files and data"
+msgstr ""
+
+#. js-lingui-id: bjJuUu
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Run functions"
+msgstr ""
+
+#. js-lingui-id: 2xAyNL
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Run workflows"
 msgstr ""
 
 #. js-lingui-id: F1qT/F
@@ -13967,19 +14822,45 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Security"
 msgstr ""
 
+#. js-lingui-id: MfaWa1
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Security"
+msgstr ""
+
+#. js-lingui-id: Tp+sqi
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See agents"
+msgstr ""
+
 #. js-lingui-id: BCRQC8
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "See deleted {objectLabelPlural}"
 msgstr ""
 
+#. js-lingui-id: 1Rmhna
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See functions"
+msgstr ""
+
+#. js-lingui-id: J9U03L
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See pages"
+msgstr ""
+
 #. js-lingui-id: VGVS7x
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "See Runs"
 msgstr ""
 
 #. js-lingui-id: iWhqvt
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "See Runs"
@@ -13997,6 +14878,18 @@ msgctxt "commandMenuItem.label"
 msgid "See Versions History"
 msgstr ""
 
+#. js-lingui-id: Mdf9Pq
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See views"
+msgstr ""
+
+#. js-lingui-id: BAwZN3
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See webhooks"
+msgstr ""
+
 #. js-lingui-id: gIacCF
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -14007,6 +14900,12 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "See Workflow"
+msgstr ""
+
+#. js-lingui-id: g/xrUE
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See workflows"
 msgstr ""
 
 #. js-lingui-id: qWQwt8
@@ -14045,6 +14944,18 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Send Email"
+msgstr ""
+
+#. js-lingui-id: 567NIn
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Send Email"
+msgstr ""
+
+#. js-lingui-id: NkxMQU
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Send emails via connected accounts"
 msgstr ""
 
 #. js-lingui-id: RPQott
@@ -14150,6 +15061,12 @@ msgstr ""
 msgid "Server administrator access changed"
 msgstr ""
 
+#. js-lingui-id: PiUsHl
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Server administrator access updated"
+msgstr ""
+
 #. js-lingui-id: uK5uBy
 #: src/engine/core-modules/application/application-key-value/services/application-key-value.service.ts
 msgid "Server keys require the application publisher workspace to have the application installed."
@@ -14180,6 +15097,12 @@ msgstr ""
 msgid "serverRouteTriggerSettings can only be set by an installed application"
 msgstr ""
 
+#. js-lingui-id: Hq09zg
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Set global workspace preferences"
+msgstr ""
+
 #. js-lingui-id: aMFlAV
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.resolver.ts
 msgid "Set up two-factor authentication before generating backup codes."
@@ -14202,6 +15125,7 @@ msgid "Settings"
 msgstr ""
 
 #. js-lingui-id: vGWuPM
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Settings"
@@ -14279,6 +15203,7 @@ msgstr ""
 #. js-lingui-id: r+zQgZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Share"
 msgstr ""
@@ -14308,6 +15233,12 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Share with Workspace"
 msgstr ""
 
+#. js-lingui-id: ElIESY
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Share Workflow"
+msgstr ""
+
 #. js-lingui-id: tVHa8m
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -14321,18 +15252,23 @@ msgid "Shared record"
 msgstr ""
 
 #. js-lingui-id: 4FadYd
-#: src/engine/permissions/internal/record-share/utils/validate-share-with-principals-or-throw.util.ts
+#: src/engine/permissions/internal/record-share/utils/assert-record-share-principal-exists-or-throw.util.ts
 msgid "shareWith names a role that does not belong to this workspace"
 msgstr ""
 
 #. js-lingui-id: 4PQnEW
-#: src/engine/permissions/internal/record-share/utils/validate-share-with-principals-or-throw.util.ts
+#: src/engine/permissions/internal/record-share/utils/assert-record-share-principal-exists-or-throw.util.ts
 msgid "shareWith names a workspace member that does not belong to this workspace"
 msgstr ""
 
 #. js-lingui-id: qTLqMS
 #: src/engine/permissions/internal/record-share/utils/validate-share-with-arg-or-throw.util.ts
 msgid "shareWith names the same principal more than once"
+msgstr ""
+
+#. js-lingui-id: e6aEVY
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing-entitlement.service.ts
+msgid "Sharing requires the Organization plan."
 msgstr ""
 
 #. js-lingui-id: K9lEbt
@@ -14361,6 +15297,12 @@ msgstr ""
 #. js-lingui-id: e1k+No
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "Sign up is disabled."
+msgstr ""
+
+#. js-lingui-id: px9m6M
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Sign-in and sessions"
 msgstr ""
 
 #. js-lingui-id: 4AomZC
@@ -14432,6 +15374,7 @@ msgid "Snooze time must be in the future."
 msgstr ""
 
 #. js-lingui-id: dVYfIF
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Snoozed"
@@ -14472,6 +15415,18 @@ msgstr ""
 #. js-lingui-id: aPJopM
 #: src/engine/permissions/role-assignment/role-assignment-write.service.ts
 msgid "Some workspace memberships could not be found. They may no longer have access to this workspace."
+msgstr ""
+
+#. js-lingui-id: VY/Z2v
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "Someone created their account"
+msgstr ""
+
+#. js-lingui-id: SV3mMe
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "Someone requested, started or ended the impersonation of a member"
 msgstr ""
 
 #. js-lingui-id: eAMUPx
@@ -14648,6 +15603,12 @@ msgctxt "fieldMetadata.label"
 msgid "Spreadsheet"
 msgstr ""
 
+#. js-lingui-id: sP5+ZY
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "SSO Bypass"
+msgstr ""
+
 #. js-lingui-id: IP+RN5
 #: src/engine/core-modules/sso/sso.exception.ts
 msgid "SSO configuration error."
@@ -14683,11 +15644,6 @@ msgstr ""
 #. js-lingui-id: gBQ8oE
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-permission-flag-not-found-error.util.ts
 msgid "Standard permission flag {standardPermissionFlagKey} ({permissionFlagUniversalIdentifier}) not found in this workspace. Run the workspace upgrade to create it."
-msgstr ""
-
-#. js-lingui-id: Xn/1qY
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Standard permission flags cannot be modified."
 msgstr ""
 
 #. js-lingui-id: H8j7uw
@@ -14920,6 +15876,11 @@ msgstr ""
 #. js-lingui-id: DBC3t5
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
 msgid "Sunday"
+msgstr ""
+
+#. js-lingui-id: 1ext81
+#: src/engine/core-modules/impersonation/constants/impersonation-denial-by-reason.constant.ts
+msgid "Suspended members cannot impersonate or be impersonated."
 msgstr ""
 
 #. js-lingui-id: uHrdjd
@@ -15330,6 +16291,11 @@ msgstr ""
 msgid "The {reservedViewKey} view key is reserved for the engine-owned default view; remove the key from the view definition"
 msgstr ""
 
+#. js-lingui-id: AAHKSO
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The account of the trigger is not valid. Choose the account again."
+msgstr ""
+
 #. js-lingui-id: xAbdAA
 #: src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service.ts
 msgid "The agent this step should run was not found."
@@ -15344,6 +16310,12 @@ msgstr ""
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-option-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-option-validator.service.ts
 msgid "The API value of option \"{optionLabel}\" comes with the field and cannot be changed."
+msgstr ""
+
+#. js-lingui-id: 1sqLDT
+#: src/engine/permissions/permissions.exception.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-requested-permission-removed-error.util.ts
+msgid "The app asks for this permission, so it can't be turned off."
 msgstr ""
 
 #. js-lingui-id: Z4AMcp
@@ -15445,19 +16417,20 @@ msgstr ""
 msgid "The component dependencies could not be verified. Try creating the component again."
 msgstr ""
 
-#. js-lingui-id: Ebgiv3
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "The condition of a database event trigger must be text"
+#. js-lingui-id: gJqJMf
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "The condition of a database event trigger is not a valid expression tree"
 msgstr ""
 
-#. js-lingui-id: kxzWhP
-#: src/engine/metadata-modules/ai/ai-agent-trigger/utils/add-agent-trigger-condition-trees-or-throw.util.ts
-msgid "The condition of an agent trigger is invalid"
+#. js-lingui-id: 5MyW6T
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "The condition of a trigger is invalid"
 msgstr ""
 
-#. js-lingui-id: 2l+SMV
-#: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
-msgid "The condition of the database event trigger is invalid"
+#. js-lingui-id: Tq73Q8
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "The condition of an app event trigger is not a valid expression tree"
 msgstr ""
 
 #. js-lingui-id: odbiqA
@@ -15536,6 +16509,18 @@ msgstr ""
 msgid "The current record cannot be selected on page layout filters."
 msgstr ""
 
+#. js-lingui-id: F9xFgx
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "The custom domain of the workspace became active"
+msgstr ""
+
+#. js-lingui-id: v4rA+q
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.description"
+msgid "The custom domain of the workspace stopped being active"
+msgstr ""
+
 #. js-lingui-id: Jx3FUl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -15563,6 +16548,11 @@ msgstr ""
 msgid "The default role for this workspace could not be found. Please contact support for assistance."
 msgstr ""
 
+#. js-lingui-id: iERw4Z
+#: src/engine/metadata-modules/flat-field-metadata/utils/normalize-icon-default-value-or-throw.util.ts
+msgid "The default value of an icon field must set an icon or an emoji."
+msgstr ""
+
 #. js-lingui-id: mkzyoh
 #: src/engine/core-modules/enterprise/enterprise.exception.ts
 msgid "The development instance slot for this Organization key is already in use on another server."
@@ -15571,6 +16561,12 @@ msgstr ""
 #. js-lingui-id: 22Peto
 #: src/engine/core-modules/approved-access-domain/approved-access-domain.exception.ts
 msgid "The domain does not match your email domain."
+msgstr ""
+
+#. js-lingui-id: NpS448
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-shasum-or-throw.util.ts
+msgid "The downloaded application package does not match its published checksum, so it was not installed."
 msgstr ""
 
 #. js-lingui-id: usKG5/
@@ -15610,9 +16606,9 @@ msgstr ""
 msgid "The export query cannot use fragments or directives."
 msgstr ""
 
-#. js-lingui-id: /7mI9/
+#. js-lingui-id: /sNvaY
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
-msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
+msgid "The export query must be a single findMany query, such as {EXAMPLE_EXPORT_QUERY}."
 msgstr ""
 
 #. js-lingui-id: iyjId3
@@ -15676,6 +16672,11 @@ msgstr ""
 msgid "The field used as record label cannot be a formula"
 msgstr ""
 
+#. js-lingui-id: aqUD29
+#: src/engine/metadata-modules/flat-view-group/utils/from-update-view-group-input-to-flat-view-group-to-update-or-throw.util.ts
+msgid "The field value of a view group owned by an application cannot be changed"
+msgstr ""
+
 #. js-lingui-id: LdhPiK
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
 msgid "The field you are trying to set permissions for could not be found. It may have been deleted."
@@ -15727,6 +16728,11 @@ msgstr ""
 #. js-lingui-id: 9TYO3w
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "The front component used by this timeline activity type is not available"
+msgstr ""
+
+#. js-lingui-id: ILvC0y
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The groups of the trigger filter are not valid. Rebuild the filter."
 msgstr ""
 
 #. js-lingui-id: 840b8q
@@ -15811,6 +16817,16 @@ msgstr ""
 #. js-lingui-id: PgpPoi
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "The logic function to run on disconnect was not found."
+msgstr ""
+
+#. js-lingui-id: T+K6C4
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "The logic function, agent or workflow of a trigger was not found"
+msgstr ""
+
+#. js-lingui-id: NdbDwi
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "The logic function, agent or workflow of the trigger was not found."
 msgstr ""
 
 #. js-lingui-id: CzflYl
@@ -16055,6 +17071,16 @@ msgstr ""
 msgid "The response was interrupted before it could finish."
 msgstr ""
 
+#. js-lingui-id: fFdtxd
+#: src/engine/core-modules/application/application-manifest/scalars/role-manifest.scalar.ts
+msgid "The role could not be saved because it is invalid."
+msgstr ""
+
+#. js-lingui-id: V9fv7x
+#: src/engine/metadata-modules/role/tools/utils/apply-save-role-input-or-throw.util.ts
+msgid "The role was not saved because some of the requested changes are not valid."
+msgstr ""
+
 #. js-lingui-id: Zi9X+u
 #: src/engine/metadata-modules/flat-role/utils/from-delete-role-input-to-flat-role-or-throw.util.ts
 #: src/engine/metadata-modules/flat-role/utils/from-update-role-input-to-flat-role-to-update-or-throw.util.ts
@@ -16075,6 +17101,11 @@ msgstr ""
 #. js-lingui-id: IoxxxC
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
 msgid "The saved component differs from this draft."
+msgstr ""
+
+#. js-lingui-id: XQg5eZ
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The schedule of the trigger is not valid."
 msgstr ""
 
 #. js-lingui-id: i+FcdU
@@ -16157,9 +17188,44 @@ msgstr ""
 msgid "The trigger fields used by this timeline activity type are not available"
 msgstr ""
 
-#. js-lingui-id: kgwfBL
-#: src/engine/metadata-modules/flat-role/utils/get-inbox-channel-access-from-role-input-or-throw.util.ts
-msgid "The two settings for access to all inbox channels must agree."
+#. js-lingui-id: kyKsHh
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter cannot be read. Rebuild the filter."
+msgstr ""
+
+#. js-lingui-id: E5rie/
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter cannot read \"{fieldPath}\". Select another field or remove the condition."
+msgstr ""
+
+#. js-lingui-id: owdzPx
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter compares \"{fieldPath}\" in a way its type does not support. Change the condition or remove it."
+msgstr ""
+
+#. js-lingui-id: Z9zoR5
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter compares \"{fieldPath}\" with a value it cannot use. Change the value or remove the condition."
+msgstr ""
+
+#. js-lingui-id: FIqKum
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter uses the field \"{fieldPath}\", which does not exist or is deactivated. Select another field or remove the condition."
+msgstr ""
+
+#. js-lingui-id: u5frNj
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger refers to an object, a field or an event that does not exist. Set up the trigger again."
+msgstr ""
+
+#. js-lingui-id: 0ZOyaF
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "The Twenty standard application cannot have a role application entry"
+msgstr ""
+
+#. js-lingui-id: Yg4wFA
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "The type and target of a trigger cannot change"
 msgstr ""
 
 #. js-lingui-id: J1prza
@@ -16178,6 +17244,11 @@ msgstr ""
 #: src/engine/core-modules/file/file-upload/services/file-upload.service.ts
 #: src/engine/core-modules/file/file-upload/services/file-upload.service.ts
 msgid "The uploaded file is larger than declared."
+msgstr ""
+
+#. js-lingui-id: 5F19Ra
+#: src/engine/metadata-modules/flat-view-group/utils/from-update-view-group-input-to-flat-view-group-to-update-or-throw.util.ts
+msgid "The value of a group that comes from an application cannot be changed"
 msgstr ""
 
 #. js-lingui-id: 9bYo5E
@@ -16322,6 +17393,11 @@ msgstr ""
 msgid "These two relation fields do not point to the same object"
 msgstr ""
 
+#. js-lingui-id: Qy7+Ia
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
+msgid "This access level is not available."
+msgstr ""
+
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "This account is already connected by another member of this workspace."
@@ -16449,6 +17525,11 @@ msgstr ""
 msgid "This application is being upgraded. Please wait for it to finish before uninstalling it."
 msgstr ""
 
+#. js-lingui-id: gFm2kc
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "This application is not installed in the workspace"
+msgstr ""
+
 #. js-lingui-id: +4NsfJ
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "This application is not installed in this workspace. Ask an admin to install it first."
@@ -16457,6 +17538,11 @@ msgstr ""
 #. js-lingui-id: J6svMA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-scope.util.ts
 msgid "This application variable scope is not supported."
+msgstr ""
+
+#. js-lingui-id: HhxejA
+#: src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util.ts
+msgid "This application version was changed on its registry after it was first seen, so it was not installed."
 msgstr ""
 
 #. js-lingui-id: akCeIt
@@ -16525,11 +17611,6 @@ msgstr ""
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr ""
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr ""
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
@@ -16556,9 +17637,9 @@ msgstr ""
 msgid "This chat is not in a channel."
 msgstr ""
 
-#. js-lingui-id: TjTe43
-#: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
-msgid "This code belongs to a published workflow version. Edit it from a draft."
+#. js-lingui-id: BG+jMe
+#: src/engine/core-modules/application/application-registration/application-registration.exception.ts
+msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
 msgstr ""
 
 #. js-lingui-id: t/Gj4r
@@ -16681,6 +17762,11 @@ msgstr ""
 msgid "This endpoint is no longer available on /s/. Use the dedicated public domain URL instead."
 msgstr ""
 
+#. js-lingui-id: taSO4k
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "This event cannot start a trigger"
+msgstr ""
+
 #. js-lingui-id: jBNDRQ
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 msgid "This export belongs to another session. Please create a new export."
@@ -16709,6 +17795,11 @@ msgstr ""
 #. js-lingui-id: MKqbeR
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 msgid "This field cannot be modified."
+msgstr ""
+
+#. js-lingui-id: +tqWzT
+#: src/engine/twenty-orm/field-operations/files-field-sync/utils/validate-file-mime-type-or-throw.util.ts
+msgid "This field does not accept this type of file."
 msgstr ""
 
 #. js-lingui-id: Bp6UAi
@@ -16858,11 +17949,6 @@ msgstr ""
 msgid "This mailbox is already connected by another workspace member."
 msgstr ""
 
-#. js-lingui-id: KiQGlB
-#: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
-msgid "This MCP server belongs to another application, so this workflow cannot use it."
-msgstr ""
-
 #. js-lingui-id: zNa23j
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
 msgid "This MCP server is inactive. Activate it before testing its tools."
@@ -16888,6 +17974,11 @@ msgstr ""
 msgid "This member hasn't set up two-factor authentication, so there is nothing to recover."
 msgstr ""
 
+#. js-lingui-id: dk//KJ
+#: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
+msgid "This member is suspended. Reactivate them instead of sending an invitation."
+msgstr ""
+
 #. js-lingui-id: NW6Nmf
 #: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
 msgid "This message channel cannot send messages."
@@ -16903,11 +17994,6 @@ msgstr ""
 msgid "This messaging provider's conversation style is not supported."
 msgstr ""
 
-#. js-lingui-id: 6Z/zIt
-#: src/engine/permissions/permissions.exception.ts
-msgid "This method is not allowed."
-msgstr ""
-
 #. js-lingui-id: qr2BW+
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This model cannot answer one of the questions asked."
@@ -16916,6 +18002,11 @@ msgstr ""
 #. js-lingui-id: +AQIHh
 #: src/engine/core-modules/workspace/workspace.exception.ts
 msgid "This model cannot be used for this tier."
+msgstr ""
+
+#. js-lingui-id: buwoug
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This model is not included in a free trial without a credit card. Add a card or pick another model."
 msgstr ""
 
 #. js-lingui-id: /XKGep
@@ -17014,6 +18105,11 @@ msgstr ""
 msgid "This permission is disabled on the object and cannot be granted"
 msgstr ""
 
+#. js-lingui-id: gN3lwS
+#: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
+msgid "This person or role can't be added to a channel."
+msgstr ""
+
 #. js-lingui-id: wJWFt2
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "This plan is not available."
@@ -17088,6 +18184,11 @@ msgstr ""
 msgid "This request is still getting ready. Try again in a moment."
 msgstr ""
 
+#. js-lingui-id: SUUWf5
+#: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
+msgid "This request was already handled."
+msgstr ""
+
 #. js-lingui-id: T6c4z3
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "This role already has access to the channel"
@@ -17147,6 +18248,11 @@ msgstr ""
 #. js-lingui-id: DEJJoY
 #: src/engine/core-modules/application/application-key-value/services/application-key-value.service.ts
 msgid "This server key is already claimed by another workspace."
+msgstr ""
+
+#. js-lingui-id: 3FXaP8
+#: src/engine/core-modules/workspace/services/workspace.service.ts
+msgid "This setting is not available until the upgrade has completed."
 msgstr ""
 
 #. js-lingui-id: Dd6gl+
@@ -17249,6 +18355,11 @@ msgstr ""
 msgid "This version of the application is already installed in this workspace."
 msgstr ""
 
+#. js-lingui-id: ZadTwW
+#: src/engine/metadata-modules/flat-view-group/utils/assert-view-group-field-values-are-available-or-throw.util.ts
+msgid "This view already has a group for this value"
+msgstr ""
+
 #. js-lingui-id: QjHLXv
 #: src/engine/api/common/common-query-runners/view/services/view-record-query.service.ts
 msgid "This view was not found."
@@ -17279,6 +18390,11 @@ msgstr ""
 msgid "This workflow is managed by an application and is read-only"
 msgstr ""
 
+#. js-lingui-id: Mzz8Eq
+#: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
+msgid "This workflow runs as {name}. You can't publish as {name}."
+msgstr ""
+
 #. js-lingui-id: ZyyOUp
 #: src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception.ts
 msgid "This workflow step is not allowed with the permissions of the workflow."
@@ -17292,6 +18408,11 @@ msgstr ""
 #. js-lingui-id: GJdteg
 #: src/engine/core-modules/workflow/exceptions/core-workflow-metadata.exception.ts
 msgid "This workflow version already exists."
+msgstr ""
+
+#. js-lingui-id: bYSFw+
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "This workflow version belongs to another application than its workflow."
 msgstr ""
 
 #. js-lingui-id: xnwLD7
@@ -17622,11 +18743,6 @@ msgctxt "fieldMetadata.label"
 msgid "To do"
 msgstr ""
 
-#. js-lingui-id: /ObxXq
-#: src/engine/permissions/permissions.exception.ts
-msgid "Too many admin candidates found."
-msgstr ""
-
 #. js-lingui-id: wA9Ol8
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "Too many attendees: {attendeeCount}. Maximum allowed is {MAX_EMAIL_RECIPIENTS}."
@@ -17828,9 +18944,80 @@ msgstr ""
 msgid "Transformation failed."
 msgstr ""
 
+#. js-lingui-id: nqyghY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger already exists"
+msgstr ""
+
+#. js-lingui-id: rJe163
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "Trigger already exists."
+msgstr ""
+
+#. js-lingui-id: MeOoFb
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "Trigger conversation scope must be \"RUN\" or \"TRIGGER\""
+msgstr ""
+
+#. js-lingui-id: twkbso
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "Trigger instructions cannot exceed {maxLength} characters"
+msgstr ""
+
+#. js-lingui-id: cxxnii
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "Trigger instructions must be text"
+msgstr ""
+
+#. js-lingui-id: K/yZCI
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "Trigger instructions must be text or null"
+msgstr ""
+
+#. js-lingui-id: cdbFVr
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger isActive must be true or false"
+msgstr ""
+
+#. js-lingui-id: kIVKja
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
+msgid "Trigger must have exactly one of: logicFunctionUniversalIdentifier, agentUniversalIdentifier, workflowUniversalIdentifier, or inboxThreadId"
+msgstr ""
+
+#. js-lingui-id: 0PDeMY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger not found"
+msgstr ""
+
 #. js-lingui-id: VD8J6l
 #: src/engine/core-modules/logic-function/logic-function-trigger/triggers/route/exceptions/route-trigger.exception.ts
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Trigger not found."
+msgstr ""
+
+#. js-lingui-id: bFlZK6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger settings must be an object"
+msgstr ""
+
+#. js-lingui-id: Ibmr2j
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger target not found"
+msgstr ""
+
+#. js-lingui-id: Zy+//w
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger type must be one of: {supportedTypes}"
+msgstr ""
+
+#. js-lingui-id: 8eUlo9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger with this universal identifier already exists"
 msgstr ""
 
 #. js-lingui-id: iZ+j0D
@@ -17882,6 +19069,11 @@ msgctxt "fieldMetadata.label"
 msgid "Turns"
 msgstr ""
 
+#. js-lingui-id: gtHXbo
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Twenty's own permissions are set on the role itself"
+msgstr ""
+
 #. js-lingui-id: T+yZIr
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
 msgid "Two-factor authentication is already set up."
@@ -17919,20 +19111,26 @@ msgctxt "fieldMetadata.label"
 msgid "Type"
 msgstr ""
 
-#. js-lingui-id: Qx95XY
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
-msgid "Udpated field is not a morph relation or a relation"
-msgstr ""
-
 #. js-lingui-id: y1AZAF
 #: src/database/commands/agent-history/agent-history-migration-state.exception.ts
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
 msgid "Unable to access AI history. Please try again."
 msgstr ""
 
+#. js-lingui-id: vTTIK4
+#: src/database/commands/oauth-application-cleanup/oauth-application-cleanup.exception.ts
+msgid "Unable to clean up OAuth applications."
+msgstr ""
+
 #. js-lingui-id: SpmRxi
 #: src/engine/core-modules/application/application.exception.ts
 msgid "Unable to retrieve the application package."
+msgstr ""
+
+#. js-lingui-id: vHiFP/
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
+msgctxt "view.name"
+msgid "Unassigned"
 msgstr ""
 
 #. js-lingui-id: ysWwLd
@@ -17984,9 +19182,19 @@ msgstr ""
 msgid "Unknown disabled object permission action"
 msgstr ""
 
+#. js-lingui-id: ewr513
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-emoji-sub-field-or-throw.util.ts
+msgid "Unknown emoji for avatar."
+msgstr ""
+
 #. js-lingui-id: RREDdT
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
+msgstr ""
+
+#. js-lingui-id: BWoq5p
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-icon-name-sub-field-or-throw.util.ts
+msgid "Unknown icon for avatar."
 msgstr ""
 
 #. js-lingui-id: PvE7Ak
@@ -18003,11 +19211,6 @@ msgstr ""
 #. js-lingui-id: tEncxN
 #: src/engine/permissions/permissions.exception.ts
 msgid "Unknown operation."
-msgstr ""
-
-#. js-lingui-id: BIxgma
-#: src/engine/permissions/permissions.exception.ts
-msgid "Unknown permission required."
 msgstr ""
 
 #. js-lingui-id: o/bbIF
@@ -18235,9 +19438,26 @@ msgctxt "fieldMetadata.label"
 msgid "Updated by"
 msgstr ""
 
+#. js-lingui-id: P2pWsr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
+msgid "Updated field is not a morph relation or a relation"
+msgstr ""
+
 #. js-lingui-id: r5C2wB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
 msgid "Updated field name is not synced with label"
+msgstr ""
+
+#. js-lingui-id: VwlfTQ
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Upload Files"
+msgstr ""
+
+#. js-lingui-id: /AO6wz
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Upload files and attachments"
 msgstr ""
 
 #. js-lingui-id: waPPpZ
@@ -18383,9 +19603,10 @@ msgstr ""
 msgid "User already exists"
 msgstr ""
 
-#. js-lingui-id: 9QHVZ2
-#: src/engine/permissions/permissions.exception.ts
-msgid "User already has a role assigned."
+#. js-lingui-id: euOYGX
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "User Apps"
 msgstr ""
 
 #. js-lingui-id: l9dlVi
@@ -18395,6 +19616,7 @@ msgstr ""
 #: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
 #: src/engine/core-modules/auth/strategies/jwt.auth.strategy.ts
 #: src/engine/core-modules/auth/strategies/jwt.auth.strategy.ts
+#: src/engine/core-modules/user/services/user.service.ts
 msgid "User does not have access to this workspace"
 msgstr ""
 
@@ -18486,6 +19708,12 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "User's preferred time format"
+msgstr ""
+
+#. js-lingui-id: +Qi0ce
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Users"
 msgstr ""
 
 #. js-lingui-id: lgqX2U
@@ -18751,6 +19979,12 @@ msgstr ""
 msgid "View filter group hierarchy exceeds maximum depth of {VIEW_FILTER_GROUP_MAX_DEPTH}"
 msgstr ""
 
+#. js-lingui-id: h6fyaS
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+msgid "View filter group logical operator is required"
+msgstr ""
+
 #. js-lingui-id: LDRmbx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
@@ -18792,6 +20026,12 @@ msgstr ""
 #. js-lingui-id: GzthLy
 #: src/engine/metadata-modules/flat-view-filter/utils/from-update-view-filter-input-to-flat-view-filter-to-update-or-throw.util.ts
 msgid "View filter to update not found"
+msgstr ""
+
+#. js-lingui-id: vcqddI
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
+msgid "View filter value is required"
 msgstr ""
 
 #. js-lingui-id: bM1MKh
@@ -18836,6 +20076,12 @@ msgstr ""
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 msgid "View group to update parent view not found"
+msgstr ""
+
+#. js-lingui-id: BsnrYT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
+msgid "View group visibility and position are required"
 msgstr ""
 
 #. js-lingui-id: M7KWZV
@@ -19021,9 +20267,14 @@ msgctxt "fieldMetadata.label"
 msgid "Voicemail"
 msgstr ""
 
-#. js-lingui-id: 4KUXUa
-#: src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util.ts
-msgid "Wait for event step must have a valid event"
+#. js-lingui-id: ic7qg5
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must have a valid event"
+msgstr ""
+
+#. js-lingui-id: elCFpG
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must use an existing object, but \"{objectName}\" does not exist"
 msgstr ""
 
 #. js-lingui-id: vuzFx0
@@ -19056,14 +20307,29 @@ msgctxt "timelineActivityType.label"
 msgid "was unlinked by"
 msgstr ""
 
-#. js-lingui-id: aIwQPa
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Watched fields of a database event trigger must be field names"
+#. js-lingui-id: s4VuYm
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Watched field \"{watchedField}\" is not on the trigger's object"
+msgstr ""
+
+#. js-lingui-id: Q7orFb
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Watched fields of a database event trigger must be a list of fields"
+msgstr ""
+
+#. js-lingui-id: gV5AWD
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Watched fields of a trigger must be a list of fields"
 msgstr ""
 
 #. js-lingui-id: 0ngZ7S
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields only apply to \"updated\" and \"upserted\" database event triggers"
+msgstr ""
+
+#. js-lingui-id: 6XiiqY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Watched fields only apply to triggers on updated or upserted records"
 msgstr ""
 
 #. js-lingui-id: xvV2NJ
@@ -19075,6 +20341,21 @@ msgstr ""
 #. js-lingui-id: 1QdT9i
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not complete the connection. Please try again."
+msgstr ""
+
+#. js-lingui-id: wE7fAf
+#: src/engine/core-modules/application/connection-provider/__tests__/connection-provider-flow-redirect.service.spec.ts
+msgid "We could not connect to {providerName}."
+msgstr ""
+
+#. js-lingui-id: k0fj6s
+#: src/engine/core-modules/application/connection-provider/oauth-client/drivers/discovered-oauth-client.driver.ts
+msgid "We could not connect to {providerName}. Try again, or contact support if it keeps failing."
+msgstr ""
+
+#. js-lingui-id: 1Xa8hF
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "We could not connect to this provider. Try again, or contact support if it keeps failing."
 msgstr ""
 
 #. js-lingui-id: SO+/3j
@@ -19095,6 +20376,11 @@ msgstr ""
 #. js-lingui-id: j7daTn
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not start the connection. Please try again."
+msgstr ""
+
+#. js-lingui-id: PE12ct
+#: src/engine/core-modules/application/connection-provider/connection-provider-api-key-flow.service.ts
+msgid "We could not verify this key: {appErrorMessage}"
 msgstr ""
 
 #. js-lingui-id: 3Di+o2
@@ -19172,6 +20458,12 @@ msgstr ""
 msgid "We're {companyName}, a company in {industry}. Look at the data I imported and suggest the objects, fields and views we need to run our business. Ask me before creating anything."
 msgstr ""
 
+#. js-lingui-id: yseoww
+#: src/engine/metadata-modules/event-metadata/constants/standard-event-metadata-definitions.constant.ts
+msgctxt "eventMetadata.label"
+msgid "Webhook delivered"
+msgstr ""
+
 #. js-lingui-id: mnANRQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-webhook-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-webhook-validator.service.ts
@@ -19183,6 +20475,18 @@ msgstr ""
 #. js-lingui-id: b8g3PG
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
 msgid "Webhook not found."
+msgstr ""
+
+#. js-lingui-id: W89v4A
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Webhooks"
+msgstr ""
+
+#. js-lingui-id: HejG7E
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Webhooks"
 msgstr ""
 
 #. js-lingui-id: VAcXNz
@@ -19357,6 +20661,11 @@ msgctxt "fieldMetadata.description"
 msgid "Who receives the access"
 msgstr ""
 
+#. js-lingui-id: R/Az/P
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+msgid "Who this workflow runs as changed, please reload and retry"
+msgstr ""
+
 #. js-lingui-id: /paixI
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -19503,9 +20812,9 @@ msgid "Workflow linked to the run."
 msgstr ""
 
 #. js-lingui-id: dNmZ33
-#: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 #: src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service.ts
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-found-exception.util.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
@@ -19600,6 +20909,12 @@ msgctxt "objectMetadata.labelPlural"
 msgid "Workflow Runs"
 msgstr ""
 
+#. js-lingui-id: vPwRXk
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Workflow Settings"
+msgstr ""
+
 #. js-lingui-id: dD9Vpa
 #: src/modules/workflow/common/exceptions/workflow-version-step.exception.ts
 #: src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception.ts
@@ -19616,11 +20931,6 @@ msgstr ""
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
 msgid "Workflow version changed, please reload and retry"
-msgstr ""
-
-#. js-lingui-id: k4DPlQ
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Workflow version does not contain trigger"
 msgstr ""
 
 #. js-lingui-id: my+JB0
@@ -19699,6 +21009,12 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Workflows"
 msgstr ""
 
+#. js-lingui-id: duOLaz
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Workflows"
+msgstr ""
+
 #. js-lingui-id: m34s12
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "workflowVersionId is required when engineComponentKey is TRIGGER_WORKFLOW_VERSION"
@@ -19727,11 +21043,23 @@ msgctxt "navigationMenuItem.name"
 msgid "Workspace"
 msgstr ""
 
+#. js-lingui-id: oAWfBo
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Workspace"
+msgstr ""
+
 #. js-lingui-id: bK8AyJ
 #: src/engine/core-modules/billing-webhook/services/billing-webhook-subscription.service.ts
 #: src/engine/core-modules/billing-webhook/services/billing-webhook-subscription.service.ts
 #: src/engine/core-modules/billing-webhook/services/billing-webhook-subscription.service.ts
 msgid "Workspace {workspaceId} is not found."
+msgstr ""
+
+#. js-lingui-id: 2sonqy
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Workspace Apps"
 msgstr ""
 
 #. js-lingui-id: lNgTSN
@@ -19758,11 +21086,6 @@ msgstr ""
 #. js-lingui-id: fPWuXm
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Workspace fit to your process"
-msgstr ""
-
-#. js-lingui-id: oLh4c+
-#: src/engine/permissions/permissions.exception.ts
-msgid "Workspace ID and role mismatch."
 msgstr ""
 
 #. js-lingui-id: rklt6M
@@ -20115,9 +21438,19 @@ msgstr ""
 msgid "You can merge up to {MUTATION_MAX_MERGE_RECORDS} records at once."
 msgstr ""
 
+#. js-lingui-id: WTQYBP
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "You can only assign up to {QUERY_MAX_RECORDS} chats at once."
+msgstr ""
+
 #. js-lingui-id: 5r5YRW
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
 msgid "You can only update one record with files field at once."
+msgstr ""
+
+#. js-lingui-id: Emstmp
+#: src/engine/twenty-orm/repository/workspace-repository.ts
+msgid "You can only update one record with icon field at once."
 msgstr ""
 
 #. js-lingui-id: 4ysDL0
@@ -20136,9 +21469,20 @@ msgstr ""
 msgid "You can't generate a recovery code for yourself. Reset two-factor authentication from your profile instead."
 msgstr ""
 
+#. js-lingui-id: aqEXEH
+#: src/modules/workflow/workflow-trigger/exceptions/workflow-trigger.exception.ts
+msgid "You can't publish a workflow that runs as someone else."
+msgstr ""
+
 #. js-lingui-id: 1SQnFB
 #: src/engine/permissions/role-assignment/role-assignment-write.service.ts
 msgid "You cannot change your own role. Please ask another administrator to update your role."
+msgstr ""
+
+#. js-lingui-id: 7ETzuC
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot create this workflow"
 msgstr ""
 
 #. js-lingui-id: xqrB9X
@@ -20146,8 +21490,14 @@ msgstr ""
 msgid "You cannot delete a role you are assigned to. Ask another administrator to delete it."
 msgstr ""
 
+#. js-lingui-id: oS1gzN
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot edit this workflow"
+msgstr ""
+
 #. js-lingui-id: y5haJ4
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-read-write-permissions-consistency.util.ts
 msgid "You cannot grant edit permissions without also granting read permissions. Please enable read access first."
 msgstr ""
@@ -20165,6 +21515,11 @@ msgstr ""
 #. js-lingui-id: XFR5me
 #: src/engine/core-modules/admin-panel/services/admin-panel-server-admin.service.ts
 msgid "You cannot revoke admin panel access from the last server administrator."
+msgstr ""
+
+#. js-lingui-id: wwpjaW
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot run this workflow"
 msgstr ""
 
 #. js-lingui-id: YAKRJR
@@ -20334,6 +21689,11 @@ msgstr ""
 msgid "You have reached the maximum number of server transfers allowed in the last 30 days for this Organization key. Please try again later."
 msgstr ""
 
+#. js-lingui-id: 1y2jzl
+#: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
+msgid "You have too many pending requests. Ask an admin to review them first."
+msgstr ""
+
 #. js-lingui-id: GFlHFf
 #: src/modules/blocklist/utils/build-blocklist-mutation-context-or-throw.util.ts
 msgid "You must be authenticated to manage the blocklist."
@@ -20345,6 +21705,16 @@ msgstr ""
 #: src/engine/core-modules/auth/utils/auth-graphql-api-exception-handler.util.ts
 #: src/engine/guards/utils/get-request-or-throw-when-unauthenticated.util.ts
 msgid "You must be authenticated to perform this action."
+msgstr ""
+
+#. js-lingui-id: 6FK6on
+#: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+msgid "You need the Applications permission to change what an app can access."
+msgstr ""
+
+#. js-lingui-id: 3LlswU
+#: src/engine/core-modules/user-workspace/member-suspended.exception.ts
+msgid "Your access to this workspace is suspended. Contact a workspace admin."
 msgstr ""
 
 #. js-lingui-id: LhO0Lj
@@ -20402,6 +21772,11 @@ msgstr ""
 msgid "Your payment method was declined. Please update it and try again."
 msgstr ""
 
+#. js-lingui-id: Cd7c9g
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util.ts
+msgid "Your plan does not include creating indexes."
+msgstr ""
+
 #. js-lingui-id: ycrsQ2
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Your purchased credits could not be added. Please contact support."
@@ -20412,9 +21787,40 @@ msgstr ""
 msgid "Your records are in, organized around how you work."
 msgstr ""
 
+#. js-lingui-id: Ej8rkE
+#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+msgid "Your role cannot create components."
+msgstr ""
+
 #. js-lingui-id: vAscP2
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "Your role cannot delete some of these records, so they cannot be merged."
+msgstr ""
+
+#. js-lingui-id: wVLv07
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
+msgstr ""
+
+#. js-lingui-id: ZOpC54
+#. placeholder {0}: application.name
+#: src/engine/permissions/application-access/application-access.service.ts
+msgid "Your role does not give access to the {0} app."
+msgstr ""
+
+#. js-lingui-id: 8EKFaG
+#: src/engine/permissions/permissions.exception.ts
+msgid "Your role does not give access to this app."
+msgstr ""
+
+#. js-lingui-id: aDeodc
+#: src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service.ts
+msgid "Your role does not grant the permissions {logicFunctionName} requires: {permissionFlagLabels}"
+msgstr ""
+
+#. js-lingui-id: Bb1AaM
+#: src/engine/permissions/permissions.exception.ts
+msgid "Your role does not grant the permissions this action requires."
 msgstr ""
 
 #. js-lingui-id: XxkUFT

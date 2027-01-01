@@ -1,5 +1,5 @@
 import { MessageThreadSidePanelTitle } from '@/activities/emails/components/MessageThreadSidePanelTitle';
-import { ObjectRecordShowPageBreadcrumb } from '@/object-record/record-show/components/ObjectRecordShowPageBreadcrumb';
+import { RecordBreadcrumb } from '@/object-record/record-show/components/RecordBreadcrumb';
 import { RecordIdentifierBarTitle } from '@/object-record/record-show/components/RecordIdentifierBarTitle';
 import { RecordShowPageHeaderRecordTitle } from '@/object-record/record-show/components/RecordShowPageHeaderRecordTitle';
 import { type RecordShowPageHeaderTitleMode } from '@/object-record/record-show/types/RecordShowPageHeaderTitleMode';
@@ -12,15 +12,15 @@ type RecordShowPageHeaderProps = {
   objectRecordId: string;
   title?: React.ReactNode;
   titleMode?: RecordShowPageHeaderTitleMode;
-  titlePrefix?: React.ReactNode;
   titleAccessory?: React.ReactNode;
+  isRecordIdentifierBarHidden?: boolean;
   children?: React.ReactNode;
 };
 
 type RecordShowPageMainHeaderProps = RecordShowPageHeaderProps;
 type RecordShowPagePanelHeaderProps = Omit<
   RecordShowPageHeaderProps,
-  'children' | 'titleMode' | 'titlePrefix'
+  'children' | 'titleMode' | 'isRecordIdentifierBarHidden'
 >;
 
 const RecordShowPageMainHeader = ({
@@ -28,8 +28,8 @@ const RecordShowPageMainHeader = ({
   objectRecordId,
   title,
   titleMode = 'breadcrumb',
-  titlePrefix,
   titleAccessory,
+  isRecordIdentifierBarHidden = false,
   children,
 }: RecordShowPageMainHeaderProps) => {
   if (titleMode === 'record-title') {
@@ -37,7 +37,6 @@ const RecordShowPageMainHeader = ({
       <PageCardHeader
         title={
           <>
-            {titlePrefix}
             {title ?? (
               <RecordShowPageHeaderRecordTitle
                 objectNameSingular={objectNameSingular}
@@ -55,9 +54,10 @@ const RecordShowPageMainHeader = ({
   return (
     <PageCardHeader
       breadcrumb={
-        <ObjectRecordShowPageBreadcrumb
+        <RecordBreadcrumb
           objectNameSingular={objectNameSingular}
           objectRecordId={objectRecordId}
+          isRecordIdentifierBarHidden={isRecordIdentifierBarHidden}
         />
       }
       actionButton={children}
@@ -104,8 +104,8 @@ export const RecordShowPageHeader = ({
   objectRecordId,
   title,
   titleMode,
-  titlePrefix,
   titleAccessory,
+  isRecordIdentifierBarHidden,
   children,
 }: RecordShowPageHeaderProps) => {
   const workspaceSurface = useWorkspaceSurface();
@@ -123,8 +123,8 @@ export const RecordShowPageHeader = ({
       objectRecordId={objectRecordId}
       title={title}
       titleMode={titleMode}
-      titlePrefix={titlePrefix}
       titleAccessory={titleAccessory}
+      isRecordIdentifierBarHidden={isRecordIdentifierBarHidden}
     >
       {children}
     </RecordShowPageMainHeader>

@@ -1,0 +1,92 @@
+import { type EventOccurrence } from 'twenty-shared/application';
+import { type ObjectRecordEvent } from 'twenty-shared/database-events';
+
+import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import {
+  type DispatchableAppEventTrigger,
+  type DispatchableCronTrigger,
+  type DispatchableDatabaseEventTrigger,
+  type DispatchableOnceTrigger,
+  type DispatchableTrigger,
+} from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
+import { type TriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
+import { type WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
+
+export type TriggerWithApplication<TTrigger> = {
+  trigger: TTrigger;
+  application: FlatApplication;
+};
+
+export type TriggerRecordEventMatch<TTarget extends TriggerTarget> =
+  TriggerWithApplication<DispatchableDatabaseEventTrigger<TTarget>> & {
+    events: ObjectRecordEvent[];
+  };
+
+export type TriggerActingMember = {
+  userWorkspaceId: string;
+  // The application the member goes through, whose access limits theirs
+  applicationId: string | null;
+};
+
+// What differs per target once a trigger fired: who it runs as, admission, payload shape and queue
+export type TriggerTargetService<TTarget extends TriggerTarget> = {
+  type: TTarget['type'];
+
+  findTriggers: (
+    workspaceId: string,
+  ) => Promise<DispatchableTrigger<TTarget>[]>;
+
+  isApplicationReady?: (application: FlatApplication) => boolean;
+
+  // Set when runs act as an agent, on top of the application
+  getActingAgentId?: (target: TTarget) => string;
+
+  getActingMember?: (target: TTarget) => TriggerActingMember;
+
+  // Runs once per batch; the returned function gives the events a trigger is matched against
+  prepareRecordEventBatch?: (args: {
+    workspaceEventBatch: WorkspaceEventBatch<ObjectRecordEvent>;
+    triggers: TriggerWithApplication<
+      DispatchableDatabaseEventTrigger<TTarget>
+    >[];
+  }) => Promise<
+    (
+      trigger: TriggerWithApplication<
+        DispatchableDatabaseEventTrigger<TTarget>
+      >,
+    ) => ObjectRecordEvent[]
+  >;
+
+  enqueueRecordEventRuns: (args: {
+    workspaceEventBatch: WorkspaceEventBatch<ObjectRecordEvent>;
+    matches: TriggerRecordEventMatch<TTarget>[];
+    // Deterministic across retries of one dispatch, when the caller has one
+    dispatchId: string | undefined;
+  }) => Promise<void>;
+
+  enqueueCronRun: (
+    args: TriggerWithApplication<DispatchableCronTrigger<TTarget>> & {
+      workspaceId: string;
+      firedAt: Date;
+    },
+  ) => Promise<void>;
+
+  // The run removes the trigger, which is due on every tick until then
+  enqueueOnceRun?: (
+    args: TriggerWithApplication<DispatchableOnceTrigger<TTarget>> & {
+      workspaceId: string;
+      firedAt: Date;
+    },
+  ) => Promise<void>;
+
+  canListenToOtherApplications: boolean;
+
+  // False when skipped, for a retry to try again. Throws when refused, so the emitter can report it
+  enqueueAppEventRun: (
+    args: TriggerWithApplication<DispatchableAppEventTrigger<TTarget>> & {
+      workspaceId: string;
+      occurrence: EventOccurrence;
+      runId: string;
+    },
+  ) => Promise<boolean>;
+};

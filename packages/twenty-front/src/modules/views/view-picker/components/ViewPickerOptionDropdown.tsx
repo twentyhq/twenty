@@ -7,7 +7,11 @@ import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { MenuItemWithOptionDropdown } from '@/ui/navigation/menu-item/components/MenuItemWithOptionDropdown';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
+import { useCanDeleteView } from '@/views/hooks/useCanDeleteView';
+import { useCanShareView } from '@/views/sharing/hooks/useCanShareView';
+import { useOpenShareViewSidePanel } from '@/views/sharing/hooks/useOpenShareViewSidePanel';
 import { type View } from '@/views/types/View';
+import { isViewActionPermitted } from '@/views/utils/isViewActionPermitted';
 import { useDestroyViewFromCurrentState } from '@/views/view-picker/hooks/useDestroyViewFromCurrentState';
 import { viewPickerReferenceViewIdComponentState } from '@/views/view-picker/states/viewPickerReferenceViewIdComponentState';
 import { useLingui } from '@lingui/react/macro';
@@ -19,6 +23,7 @@ import {
   IconHeartOff,
   IconLock,
   IconPencil,
+  IconShare,
   IconTrash,
 } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
@@ -29,18 +34,12 @@ type ViewPickerOptionDropdownProps = {
   isLastView: boolean;
   view: Pick<
     View,
-    | 'id'
-    | 'name'
-    | 'icon'
-    | 'isPrivate'
-    | 'createdByUserWorkspaceId'
-    | 'applicationId'
+    'id' | 'name' | 'icon' | 'isPrivate' | 'callerPermissions' | 'applicationId'
   >;
   onEdit: (event: React.MouseEvent<HTMLElement>, viewId: string) => void;
   handleViewSelect: (viewId: string) => void;
   isCurrentView: boolean;
 };
-
 export const ViewPickerOptionDropdown = ({
   isIndexView,
   isLastView,
@@ -57,7 +56,10 @@ export const ViewPickerOptionDropdown = ({
   const setViewPickerReferenceViewId = useSetAtomComponentState(
     viewPickerReferenceViewIdComponentState,
   );
-  const hasViewsPermission = useHasPermissionFlag(PermissionFlagType.VIEWS);
+  const canUpdateViews = useHasPermissionFlag(PermissionFlagType.VIEW_UPDATE);
+  const canDeleteView = useCanDeleteView(view);
+  const canShareView = useCanShareView(view);
+  const { openShareViewSidePanel } = useOpenShareViewSidePanel();
 
   const { createManyNavigationMenuItems } = useCreateManyNavigationMenuItems();
   const { navigationMenuItems, currentUserWorkspaceId } =
@@ -65,8 +67,11 @@ export const ViewPickerOptionDropdown = ({
 
   const { deleteManyNavigationMenuItems } = useDeleteManyNavigationMenuItems();
 
-  // Users without VIEWS permission can only edit unlisted views (which are always their own, filtered by backend)
-  const canEditView = hasViewsPermission || view.isPrivate;
+  const canEditView = isViewActionPermitted({
+    view,
+    action: 'canUpdate',
+    isPermittedOnWorkspaceViews: canUpdateViews,
+  });
 
   const currentNavigationMenuItem = navigationMenuItems.find(
     (item) =>
@@ -132,21 +137,25 @@ export const ViewPickerOptionDropdown = ({
               {isFavorite ? t`Remove Favorite` : t`Add to Favorite`}
             </Dropdown.ActionItem>
             {!isIndexView && canEditView && (
-              <>
-                <Dropdown.ActionItem
-                  startIcon={<IconPencil />}
-                  onClick={(event) => {
-                    onEdit(event, view.id);
-                  }}
-                >{t`Edit`}</Dropdown.ActionItem>
-                {!isLastView && (
-                  <Dropdown.ActionItem
-                    startIcon={<IconTrash />}
-                    onClick={handleDelete}
-                    color="danger"
-                  >{t`Delete`}</Dropdown.ActionItem>
-                )}
-              </>
+              <Dropdown.ActionItem
+                startIcon={<IconPencil />}
+                onClick={(event) => {
+                  onEdit(event, view.id);
+                }}
+              >{t`Edit`}</Dropdown.ActionItem>
+            )}
+            {canShareView && (
+              <Dropdown.ActionItem
+                startIcon={<IconShare />}
+                onClick={() => openShareViewSidePanel(view.id)}
+              >{t`Share`}</Dropdown.ActionItem>
+            )}
+            {!isIndexView && !isLastView && canDeleteView && (
+              <Dropdown.ActionItem
+                startIcon={<IconTrash />}
+                onClick={handleDelete}
+                color="danger"
+              >{t`Delete`}</Dropdown.ActionItem>
             )}
           </Dropdown.Section>
         }

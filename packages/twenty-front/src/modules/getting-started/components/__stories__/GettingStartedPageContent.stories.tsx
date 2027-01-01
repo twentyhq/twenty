@@ -440,7 +440,7 @@ const FEATURED_MARKETPLACE_APPS_MOCK: MockedResponse = {
         __typename: 'MarketplaceApp',
         ...marketplaceApp,
         author: 'Twenty',
-        category: 'Communication',
+        categories: ['Talk to Twenty'],
         logoUrl: null,
         sourcePackage: null,
         isListed: true,
@@ -748,7 +748,7 @@ const buildFeaturedAppDetail = (
   isListed: true,
   description: null,
   author: 'Twenty',
-  category: 'Communication',
+  categories: ['Talk to Twenty'],
   logoUrl: null,
   websiteUrl: null,
   connectUrl: null,
@@ -759,13 +759,13 @@ const buildFeaturedAppDetail = (
   issueReportUrl: null,
   galleryImages: [],
   installCount: 0,
-  defaultRoleUniversalIdentifier: null,
+  defaultRole: null,
   requestedCapabilities: [],
   requestedIframeMediaPermissions: [],
   billsCredits: false,
   billingPrices: [],
+  planPriceInclusions: [],
   objects: [],
-  roles: [],
 });
 
 export const OptimisticAppInstall: Story = {

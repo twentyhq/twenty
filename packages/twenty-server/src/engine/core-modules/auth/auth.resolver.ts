@@ -26,7 +26,6 @@ import { settings } from 'src/engine/constants/settings';
 import { ApiKeyService } from 'src/engine/core-modules/api-key/services/api-key.service';
 import { AppTokenEntity } from 'src/engine/core-modules/app-token/app-token.entity';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
-import { IMPERSONATION_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/impersonation/impersonation';
 import {
   AuthException,
   AuthExceptionCode,
@@ -49,6 +48,7 @@ import { ValidatePasswordResetTokenDTO } from 'src/engine/core-modules/auth/dto/
 import { ValidatePasswordResetTokenInput } from 'src/engine/core-modules/auth/dto/validate-password-reset-token.input';
 import { VerifyEmailAndGetLoginTokenDTO } from 'src/engine/core-modules/auth/dto/verify-email-and-get-login-token.dto';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
+import { PasswordSignInThrottlerService } from 'src/engine/core-modules/auth/services/password-sign-in-throttler.service';
 import { ResetPasswordService } from 'src/engine/core-modules/auth/services/reset-password.service';
 import { ThrottlerGraphqlApiExceptionFilter } from 'src/engine/core-modules/throttler/filters/throttler-graphql-api-exception.filter';
 import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.service';
@@ -97,12 +97,14 @@ import { UserSessionCookieService } from 'src/engine/core-modules/user-session/s
 import { UserSessionService } from 'src/engine/core-modules/user-session/services/user-session.service';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { UserWorkspaceService } from 'src/engine/core-modules/user-workspace/user-workspace.service';
+import { assertUserWorkspaceIsNotSuspendedOrThrow } from 'src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util';
 import { UserService } from 'src/engine/core-modules/user/services/user.service';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { AuthProviderEnum } from 'src/engine/core-modules/workspace/types/workspace.type';
 import { WorkspaceGraphqlApiExceptionFilter } from 'src/engine/core-modules/workspace/filters/workspace-graphql-api-exception.filter';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthProvider } from 'src/engine/decorators/auth/auth-provider.decorator';
+import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthUser } from 'src/engine/decorators/auth/auth-user.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { AllowSuspendedWorkspace } from 'src/engine/decorators/auth/allow-suspended-workspace.decorator';
@@ -149,7 +151,7 @@ const WORKSPACE_CREATION_ACCESS_POLICY: AccessPolicy = {
 const NEW_WORKSPACE_SIGN_UP_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
     userSession: {
-      standard: true,
+      standard: false,
       impersonated: false,
       playground: false,
       workspaceAgnostic: true,
@@ -222,6 +224,7 @@ export class AuthResolver {
     private readonly userSessionService: UserSessionService,
     private readonly userSessionCookieService: UserSessionCookieService,
     private readonly fileUrlService: FileUrlService,
+    private readonly passwordSignInThrottlerService: PasswordSignInThrottlerService,
   ) {}
 
   @UseGuards(CaptchaGuard, PublicEndpointGuard, NoPermissionGuard)
@@ -286,6 +289,7 @@ export class AuthResolver {
     @Args()
     getLoginTokenFromCredentialsInput: UserCredentialsInput,
     @Args('origin') origin: string,
+    @Context() context: { req: Pick<Request, 'ip'> },
   ): Promise<LoginTokenDTO> {
     const workspace =
       await this.workspaceDomainsService.getWorkspaceByOriginOrDefaultWorkspace(
@@ -301,10 +305,15 @@ export class AuthResolver {
     );
 
     const user =
-      await this.authService.validateLoginWithPasswordAndJoinWorkspaceIfInvited(
-        getLoginTokenFromCredentialsInput,
-        workspace,
-      );
+      await this.passwordSignInThrottlerService.runSignInAttemptOrThrow({
+        email: getLoginTokenFromCredentialsInput.email,
+        clientIp: context.req.ip,
+        attemptSignIn: () =>
+          this.authService.validateLoginWithPasswordAndJoinWorkspaceIfInvited(
+            getLoginTokenFromCredentialsInput,
+            workspace,
+          ),
+      });
 
     const loginToken = await this.loginTokenService.generateLoginToken(
       user.email,
@@ -325,7 +334,12 @@ export class AuthResolver {
     @Context() context: { req: Request },
   ): Promise<AvailableWorkspacesAndAccessTokensDTO> {
     const user =
-      await this.authService.validateLoginWithPassword(userCredentials);
+      await this.passwordSignInThrottlerService.runSignInAttemptOrThrow({
+        email: userCredentials.email,
+        clientIp: context.req.ip,
+        attemptSignIn: () =>
+          this.authService.validateLoginWithPassword(userCredentials),
+      });
 
     const availableWorkspaces =
       await this.userWorkspaceService.findAvailableWorkspacesByEmail(
@@ -628,6 +642,7 @@ export class AuthResolver {
   @AllowSuspendedWorkspace()
   async signUpInWorkspace(
     @Args() signUpInput: SignUpInput,
+    @Context() context: { req: Pick<Request, 'ip'> },
   ): Promise<SignUpDTO> {
     const currentWorkspace = await this.authService.findWorkspaceForSignInUp({
       workspaceInviteHash: signUpInput.workspaceInviteHash,
@@ -635,18 +650,19 @@ export class AuthResolver {
       workspaceId: signUpInput.workspaceId,
     });
 
-    const invitation =
-      currentWorkspace && signUpInput.workspacePersonalInviteToken
-        ? await this.authService.findInvitationForSignInUp({
-            currentWorkspace,
-            workspacePersonalInviteToken:
-              signUpInput.workspacePersonalInviteToken,
-          })
-        : undefined;
-
-    const existingUser = await this.userService.findUserByEmail(
+    const existingUser = await this.userService.findUserByEmailWithWorkspaces(
       signUpInput.email,
     );
+
+    const invitation = isDefined(currentWorkspace)
+      ? await this.authService.findPersonalInvitationForSignInUp({
+          currentWorkspace,
+          email: signUpInput.email,
+          workspacePersonalInviteToken:
+            signUpInput.workspacePersonalInviteToken,
+          isEmailVerified: existingUser?.isEmailVerified ?? false,
+        })
+      : undefined;
 
     const { userData } = this.authService.formatUserDataPayload(
       {
@@ -666,17 +682,23 @@ export class AuthResolver {
         workspace: currentWorkspace,
       }))
     ) {
-      const user = await this.authService.signUpWithoutJoiningWorkspace({
-        newUserPayload: {
+      const user =
+        await this.passwordSignInThrottlerService.runSignInAttemptOrThrow({
           email: signUpInput.email,
-          locale: signUpInput.locale,
-        },
-        workspace: currentWorkspace,
-        authParams: {
-          provider: AuthProviderEnum.Password,
-          password: signUpInput.password,
-        },
-      });
+          clientIp: context.req.ip,
+          attemptSignIn: () =>
+            this.authService.signUpWithoutJoiningWorkspace({
+              newUserPayload: {
+                email: signUpInput.email,
+                locale: signUpInput.locale,
+              },
+              workspace: currentWorkspace,
+              authParams: {
+                provider: AuthProviderEnum.Password,
+                password: signUpInput.password,
+              },
+            }),
+        });
 
       return this.completeSignUpInWorkspace({
         user,
@@ -692,15 +714,21 @@ export class AuthResolver {
       workspace: currentWorkspace,
     });
 
-    const { user, workspace } = await this.authService.signInUp({
-      userData,
-      workspace: currentWorkspace,
-      invitation,
-      authParams: {
-        provider: AuthProviderEnum.Password,
-        password: signUpInput.password,
-      },
-    });
+    const { user, workspace } =
+      await this.passwordSignInThrottlerService.runSignInAttemptOrThrow({
+        email: signUpInput.email,
+        clientIp: context.req.ip,
+        attemptSignIn: () =>
+          this.authService.signInUp({
+            userData,
+            workspace: currentWorkspace,
+            invitation,
+            authParams: {
+              provider: AuthProviderEnum.Password,
+              password: signUpInput.password,
+            },
+          }),
+      });
 
     return this.completeSignUpInWorkspace({ user, workspace, signUpInput });
   }
@@ -1061,6 +1089,8 @@ export class AuthResolver {
         workspaceId,
       });
 
+    assertUserWorkspaceIsNotSuspendedOrThrow({ userWorkspace });
+
     return { user, userWorkspace };
   }
 
@@ -1133,7 +1163,7 @@ export class AuthResolver {
         toImpersonateUserWorkspace,
       );
 
-    void eventLogContext.insertWorkspaceEvent(IMPERSONATION_EVENT, {
+    void eventLogContext.emitWorkspaceEvent('impersonation', {
       level: impersonationLevel,
       action: 'token_exchange_attempt',
       message: `Impersonation token exchange attempt for ${targetUserEmail} by ${impersonatorUserWorkspace.user.id}`,
@@ -1146,7 +1176,7 @@ export class AuthResolver {
       );
 
     if (!authorizationResult.allowed) {
-      void eventLogContext.insertWorkspaceEvent(IMPERSONATION_EVENT, {
+      void eventLogContext.emitWorkspaceEvent('impersonation', {
         level: authorizationResult.level,
         action: 'token_exchange_failed',
         message: IMPERSONATION_DENIAL_LOG_MESSAGE_BY_REASON[
@@ -1163,7 +1193,7 @@ export class AuthResolver {
       throw new AuthException(message, exceptionCode, { userFriendlyMessage });
     }
 
-    void eventLogContext.insertWorkspaceEvent(IMPERSONATION_EVENT, {
+    void eventLogContext.emitWorkspaceEvent('impersonation', {
       level: authorizationResult.level,
       action: 'token_exchange_success',
       message: `Impersonation token exchanged for ${targetUserEmail} by userId ${impersonatorUserWorkspace.user.id}`,
@@ -1199,12 +1229,14 @@ export class AuthResolver {
   async authorizeApp(
     @Args() authorizeAppInput: AuthorizeAppInput,
     @AuthUser() user: AuthContextUser,
+    @AuthUserWorkspaceId() userWorkspaceId: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
     @Context() context: { req: Request },
   ): Promise<AuthorizeAppDTO> {
     return await this.authService.generateAuthorizationCode({
       authorizeAppInput,
       user,
+      userWorkspaceId,
       workspace,
       requestBaseUrl: getRequestBaseUrl(context.req),
       requestIp: context.req.ip,
@@ -1354,15 +1386,24 @@ export class AuthResolver {
   async updatePasswordViaResetToken(
     @Args()
     { passwordResetToken, newPassword }: UpdatePasswordViaResetTokenInput,
+    @Context() context: { req: Pick<Request, 'ip'> },
   ): Promise<InvalidatePasswordDTO> {
-    const { id } =
+    const { id, email } =
       await this.resetPasswordService.validatePasswordResetToken(
         passwordResetToken,
       );
 
     await this.authService.updatePassword(id, newPassword);
 
-    return await this.resetPasswordService.invalidatePasswordResetToken(id);
+    const result =
+      await this.resetPasswordService.invalidatePasswordResetToken(id);
+
+    await this.passwordSignInThrottlerService.refillEmailBuckets({
+      email,
+      clientIp: context.req.ip,
+    });
+
+    return result;
   }
 
   @Query(() => ValidatePasswordResetTokenDTO)

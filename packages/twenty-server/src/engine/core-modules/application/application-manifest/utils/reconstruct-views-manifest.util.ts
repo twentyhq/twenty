@@ -28,6 +28,7 @@ import { getUnexportedViewFieldGroupReason } from 'src/engine/core-modules/appli
 import { getUnresolvableFieldReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unresolvable-field-reason.util';
 import { getUnsupportedViewFilterReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unsupported-view-filter-reason.util';
 import { getUnsupportedViewReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unsupported-view-reason.util';
+import { listConditionalAvailabilityFields } from 'src/engine/core-modules/application/application-manifest/utils/list-conditional-availability-fields.util';
 import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
@@ -145,14 +146,30 @@ export const reconstructViewsManifest = ({
         }),
       canStandAlone: true,
     });
+    const conditionalAvailabilityFields = listConditionalAvailabilityFields({
+      lookup: {
+        objectMaps: [allFlatEntityMaps.flatObjectMetadataMaps],
+        fieldMaps: [allFlatEntityMaps.flatFieldMetadataMaps],
+      },
+      objectUniversalIdentifier:
+        allFlatEntityMaps.flatViewMaps.byUniversalIdentifier[
+          flatViewField.viewUniversalIdentifier
+        ]?.objectMetadataUniversalIdentifier,
+    });
 
     if (decision === 'nested') {
       childrenOf(flatViewField.viewUniversalIdentifier)?.fields.push(
-        fromFlatViewFieldToViewFieldManifest({ flatViewField }),
+        fromFlatViewFieldToViewFieldManifest({
+          flatViewField,
+          conditionalAvailabilityFields,
+        }),
       );
     } else if (decision === 'standalone') {
       viewFields.push(
-        fromFlatViewFieldToStandaloneViewFieldManifest({ flatViewField }),
+        fromFlatViewFieldToStandaloneViewFieldManifest({
+          flatViewField,
+          conditionalAvailabilityFields,
+        }),
       );
     }
   }

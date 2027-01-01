@@ -1,3 +1,4 @@
+import { type RoleManifest } from 'twenty-shared/application';
 import { styled } from '@linaria/react';
 import { Section } from 'twenty-ui/components/layout';
 import { Checkbox } from 'twenty-ui/primitives/input';
@@ -28,11 +29,10 @@ const StyledCheckboxLabel = styled.div`
   gap: ${themeCssVariables.spacing[1]};
 `;
 
-type SettingsRoleApplicabilityValues = {
-  canBeAssignedToUsers: boolean;
-  canBeAssignedToAgents: boolean;
-  canBeAssignedToApiKeys: boolean;
-};
+type SettingsRoleApplicabilityValues = Pick<
+  RoleManifest,
+  'canBeAssignedToUsers' | 'canBeAssignedToAgents' | 'canBeAssignedToApiKeys'
+>;
 
 type SettingsRoleApplicabilityProps = {
   values: SettingsRoleApplicabilityValues;
@@ -73,7 +73,7 @@ export const SettingsRoleApplicability = ({
             </StyledCheckboxLabel>
             <Checkbox
               aria-label={t(option.label)}
-              checked={values[option.key]}
+              checked={values[option.key] ?? false}
               onCheckedChange={(isChecked) => {
                 onApplicabilityChange(option.key, isChecked);
               }}

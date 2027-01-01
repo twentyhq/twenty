@@ -2,13 +2,13 @@ import { useState } from 'react';
 
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
-import { type useRecordSharing } from '@/object-record/record-sharing/hooks/useRecordSharing';
 import { type RecordSharingInvitationRecipient } from '@/object-record/record-sharing/types/RecordSharingInvitationRecipient';
+import { type Sharing } from '@/object-record/record-sharing/types/Sharing';
 import { getRecordSharingSearchResults } from '@/object-record/record-sharing/utils/getRecordSharingSearchResults';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
-type UseSidePanelShareRecordSearchProps = {
-  sharing: ReturnType<typeof useRecordSharing>['sharing'];
+type UseSidePanelShareRecordSearchProps<TAccessLevel extends string> = {
+  sharing: Sharing<TAccessLevel> | undefined;
   recipients: RecordSharingInvitationRecipient[];
   selectedRecipients: RecordSharingInvitationRecipient[];
   generalAccess: Parameters<
@@ -16,12 +16,12 @@ type UseSidePanelShareRecordSearchProps = {
   >[0]['generalAccess'];
 };
 
-export const useSidePanelShareRecordSearch = ({
+export const useSidePanelShareRecordSearch = <TAccessLevel extends string>({
   sharing,
   recipients,
   selectedRecipients,
   generalAccess,
-}: UseSidePanelShareRecordSearchProps) => {
+}: UseSidePanelShareRecordSearchProps<TAccessLevel>) => {
   const [search, setSearch] = useState('');
   const currentWorkspaceMembers = useAtomStateValue(
     currentWorkspaceMembersState,

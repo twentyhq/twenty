@@ -15,7 +15,8 @@ export const buildMcpGenericModeInstructions = (): string =>
     ``,
     `For workflows, metadata, views and dashboards, load the matching skill (list_skills, load_skills) before calling their tools. Skills may name record tools {operation}_{object}: use the record tool with objectName. Call listed tools directly, not through learn_tools or execute_tool.`,
     ``,
-    `Favorites: create_navigation_menu_item with scope 'user'. To attach a file: create_file_upload, PUT the bytes to uploadUrl, complete_file_upload, then use the fileId in a FILES value.`,
+    `Favorites: create_navigation_menu_item with scope 'user'.`,
+    `To attach a file: create_file_upload, PUT the bytes to uploadUrl, complete_file_upload, then use the fileId in a FILES value or an AVATAR's files.`,
     ``,
     `On an argument error, fix the named field and retry once. Summarize results with the total count, not raw JSON.`,
   ].join('\n');

@@ -22,8 +22,10 @@ const resolve = (application: TestApplication | null) =>
     applicationId: INSTALLED_APPLICATION_ID,
     applicationsById: application ? { [application.id]: application } : {},
     workspaceCustomApplicationId: 'workspace-custom-application-id',
-    flatRoleTargetByApplicationIdMaps: {
-      [INSTALLED_APPLICATION_ID]: { roleId: 'installed-app-grant-role-id' },
+    roleIdsByTarget: {
+      targetApplicationId: {
+        [INSTALLED_APPLICATION_ID]: ['installed-app-grant-role-id'],
+      },
     },
   });
 

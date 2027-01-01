@@ -9,19 +9,23 @@ import { LambdaExecutorConfigurationService } from 'src/engine/core-modules/logi
 import { type LambdaLayerManagerService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-layer-manager.service';
 import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 
+const MEMORY_MB = 512;
 const VPC_CONFIG = { subnetIds: ['subnet-0a1'], securityGroupIds: ['sg-0c3'] };
 
 const buildLambdaExecutor = ({
   isInVpc,
   lastUpdateStatus,
+  memorySize = MEMORY_MB,
 }: {
   isInVpc: boolean;
   lastUpdateStatus: LastUpdateStatus;
+  memorySize?: number;
 }): GetFunctionCommandOutput => ({
   Configuration: {
     State: 'Active',
     LastUpdateStatus: lastUpdateStatus,
     Runtime: LOGIC_FUNCTION_RUNTIME,
+    MemorySize: memorySize,
     VpcConfig: isInVpc
       ? {
           SubnetIds: VPC_CONFIG.subnetIds,
@@ -38,6 +42,7 @@ describe('LambdaExecutorConfigurationService.isConfigured', () => {
     {
       hasExpectedLayers: async () => true,
     } as unknown as LambdaLayerManagerService,
+    MEMORY_MB,
     VPC_CONFIG,
   );
 
@@ -62,4 +67,18 @@ describe('LambdaExecutorConfigurationService.isConfigured', () => {
       ).toBe(isConfigured);
     },
   );
+
+  it('is not configured when deployed with another memory size', async () => {
+    expect(
+      await executorConfiguration.isConfigured({
+        flatApplication: { isSdkLayerStale: false } as FlatApplication,
+        lambdaExecutor: buildLambdaExecutor({
+          isInVpc: false,
+          lastUpdateStatus: 'Successful',
+          memorySize: MEMORY_MB / 2,
+        }),
+        isEgressProxied: false,
+      }),
+    ).toBe(false);
+  });
 });

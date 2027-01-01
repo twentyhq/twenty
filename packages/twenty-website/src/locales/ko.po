@@ -8,7 +8,7 @@ msgstr ""
 "Language: ko\n"
 "Project-Id-Version: 05979aaf4e7789e4424376136c855f77\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-14 12:20\n"
+"PO-Revision-Date: 2026-12-24 10:10\n"
 "Last-Translator: \n"
 "Language-Team: Korean\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -135,27 +135,18 @@ msgid "/ seat / month - billed yearly"
 msgstr "/좌석/월 - 연간 결제"
 
 #. js-lingui-id: XUqxHW
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "/user/month"
 msgstr "/사용자/월"
-
-#. js-lingui-id: 0XQjhY
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "/year"
-msgstr "/year"
 
 #. js-lingui-id: UEDohT
 #: src/sections/footer/FooterBottom.tsx
@@ -297,6 +288,16 @@ msgstr "약 100"
 msgid "≈ 2× less"
 msgstr "≈ 2배 더 적음"
 
+#. js-lingui-id: VIKLFF
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "≈ 20,000 workflow steps"
+msgstr "≈ 워크플로 단계 20,000개"
+
+#. js-lingui-id: IJwvyS
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "≈ 200"
+msgstr "약 200"
+
 #. js-lingui-id: af5Bta
 #: src/sections/compare/compare-data.ts
 msgid "≈ 3× less"
@@ -328,7 +329,6 @@ msgid "≈ 7× less"
 msgstr "≈ 7배 더 적음"
 
 #. js-lingui-id: be30i9
-#: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/compare/compare-data.ts
 #: src/sections/compare/compare-data.ts
 msgid "$0"
@@ -414,11 +414,6 @@ msgstr "$175/사용자/월"
 msgid "$18,960"
 msgstr "$18,960"
 
-#. js-lingui-id: EkIZkY
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "$19"
-msgstr "$19"
-
 #. js-lingui-id: buZDJK
 #: src/sections/compare/compare-data.ts
 msgid "$2/conversation"
@@ -453,11 +448,6 @@ msgstr "연 $32,160"
 #: src/sections/compare/compare-data.ts
 msgid "$36,000/yr"
 msgstr "연 $36,000"
-
-#. js-lingui-id: QBR8AB
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "$39"
-msgstr "$39"
 
 #. js-lingui-id: kNzyu3
 #: src/sections/compare/compare-data.ts
@@ -512,12 +502,6 @@ msgstr "$49/사용자/월"
 msgid "$500/user/mo"
 msgstr "$500/사용자/월"
 
-#. js-lingui-id: ThYX+l
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "$50k"
-msgstr "$50k"
-
 #. js-lingui-id: rJXDlT
 #: src/sections/compare/compare-data.ts
 msgid "$54,600"
@@ -537,11 +521,6 @@ msgstr "SSO 포함, 사용자 1인당 월 $79"
 #: src/sections/compare/compare-data.ts
 msgid "$79/user/mo"
 msgstr "$79/사용자/월"
-
-#. js-lingui-id: 8r6DgO
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "$9"
-msgstr "$9"
 
 #. js-lingui-id: RbeSoe
 #: src/sections/compare/compare-data.ts
@@ -588,6 +567,11 @@ msgstr "1번 클릭"
 msgid "1‑800‑YES‑SOFTWARE"
 msgstr "1‑800‑YES‑SOFTWARE"
 
+#. js-lingui-id: gk85TS
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "10 free hours/user/month"
+msgstr "사용자당 월 10시간 무료"
+
 #. js-lingui-id: 6WQdu8
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "100 per minute"
@@ -621,7 +605,14 @@ msgstr "150"
 msgid "150 hrs"
 msgstr "150시간"
 
+#. js-lingui-id: 7tgEva
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "2"
+msgstr "2"
+
 #. js-lingui-id: Ur5nZV
+#: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "2 hours"
 msgstr "2시간"
@@ -669,6 +660,11 @@ msgstr "20 × Sales Enterprise($105)"
 #: src/sections/compare/compare-data.ts
 msgid "20 × Sales Hub Enterprise ($150)"
 msgstr "20 × Sales Hub Enterprise($150)"
+
+#. js-lingui-id: y43uX5
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "20 free hours per user per month"
+msgstr "사용자당 월 20시간 무료"
 
 #. js-lingui-id: ewzpPG
 #: src/sections/partner-programs/partner-levels.data.ts
@@ -749,11 +745,6 @@ msgstr "5,000"
 msgid "50 per minute"
 msgstr "분당 50회"
 
-#. js-lingui-id: bPBd1a
-#: src/sections/pricing-plans/plans-data.ts
-msgid "5x more personal AI usage"
-msgstr "개인 AI 사용량 5배 증가"
-
 #. js-lingui-id: tZvajW
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
 msgid "6 workflows"
@@ -787,6 +778,11 @@ msgstr "템플릿에 들어맞지 않는 비즈니스"
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "A command menu in sections"
 msgstr "섹션으로 구성된 명령 메뉴"
+
+#. js-lingui-id: e1HWPy
+#: src/pricing-state/plans-data.ts
+msgid "A complete open-source CRM"
+msgstr "완전한 오픈 소스 CRM"
 
 #. js-lingui-id: SR9TmK
 #: src/sections/product-hero/ProductHero.tsx
@@ -825,11 +821,6 @@ msgstr ""
 #: src/case-studies/case-study-catalog.ts
 msgid "A CRM they actually own"
 msgstr "실제로 소유하는 CRM"
-
-#. js-lingui-id: Wy0ITC
-#: src/sections/pricing-plans/plans-data.ts
-msgid "A custom agentic CRM for one team."
-msgstr "한 팀을 위한 맞춤형 에이전틱 CRM."
 
 #. js-lingui-id: HSyZ9R
 #: src/sections/problem/Problem.tsx
@@ -989,15 +980,10 @@ msgstr "AC&T는 종료된 벤더 CRM을 셀프 호스팅 Twenty로 대체하여 
 msgid "Access"
 msgstr "액세스"
 
-#. js-lingui-id: Ex+PbS
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Access follows your directory"
-msgstr "디렉터리에 따라 액세스 관리"
-
-#. js-lingui-id: SWc/zk
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Access to our implementation partner network"
-msgstr "구현 파트너 네트워크 이용"
+#. js-lingui-id: 2kmFfP
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Access through linked records"
+msgstr "연결된 레코드를 통한 액세스"
 
 #. js-lingui-id: pd81Qb
 #: src/sections/product-stepper/LayoutVisual/LayoutVisual.tsx
@@ -1236,11 +1222,6 @@ msgstr "Agentforce 1 Sales 에디션"
 msgid "Agentforce list price"
 msgstr "Agentforce 정가"
 
-#. js-lingui-id: vFWpqb
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Agentic workflows"
-msgstr "에이전틱 워크플로"
-
 #. js-lingui-id: HrtCcp
 #: src/sections/compare/compare-data.ts
 msgid "Agents and Data Cloud bundled"
@@ -1266,6 +1247,16 @@ msgstr "집계, 막대, 선, 파이 위젯"
 msgid "Aggregates"
 msgstr "집계"
 
+#. js-lingui-id: M0LyhQ
+#: src/pricing-state/plans-data.ts
+msgid "Agree on post-launch support terms with Twenty"
+msgstr "Twenty와 출시 후 지원 조건 합의"
+
+#. js-lingui-id: M3bz3W
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Agree with Twenty on how bugs and incidents are handled after launch."
+msgstr "출시 후 버그와 인시던트를 처리하는 방법을 Twenty와 합의합니다."
+
 #. js-lingui-id: rp2omj
 #: src/case-studies/case-study-catalog.ts
 msgid "Agribusiness"
@@ -1288,6 +1279,7 @@ msgstr "AI 에이전트"
 
 #. js-lingui-id: HbXHSp
 #: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "AI agents"
 msgstr "AI 에이전트"
 
@@ -1345,6 +1337,7 @@ msgstr "이제 AI 설정에서 각 모델의 제공업체, 100만 토큰당 가�
 #. js-lingui-id: 7psHr1
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "AI tasks/week"
 msgstr "AI 작업/주"
 
@@ -1352,12 +1345,6 @@ msgstr "AI 작업/주"
 #: src/case-studies/case-study-catalog.ts
 msgid "AI-assisted"
 msgstr "AI 지원"
-
-#. js-lingui-id: Vqzy1F
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "Air-gapped deployment"
-msgstr "Air-gapped 배포"
 
 #. js-lingui-id: 7xlBwk
 #: src/partner-application/data/partner-country-options.ts
@@ -1378,6 +1365,11 @@ msgstr "모든 앱"
 #: src/sections/partners-directory/PartnerDetail.tsx
 msgid "All partners"
 msgstr "모든 파트너"
+
+#. js-lingui-id: jFReTf
+#: src/pricing-state/plans-data.ts
+msgid "All Pro features, plus"
+msgstr "Pro의 모든 기능 및 추가 기능"
 
 #. js-lingui-id: LIGwFL
 #: src/sections/three-cards/three-cards.data.ts
@@ -1425,11 +1417,6 @@ msgstr "고객과의 작업을 확인한 후, 자체 리드를 맡길 수 있는
 msgid "An integrator we trust with our own leads."
 msgstr "당사의 리드를 맡길 만큼 신뢰하는 통합 파트너입니다."
 
-#. js-lingui-id: t4V3jR
-#: src/sections/pricing-plans/plans-data.ts
-msgid "And more apps from our marketplace"
-msgstr "마켓플레이스의 더 많은 앱"
-
 #. js-lingui-id: Sbiivs
 #: src/partner-application/data/partner-country-options.ts
 msgid "Andorra 🇦🇩"
@@ -1439,11 +1426,6 @@ msgstr "Andorra 🇦🇩"
 #: src/partner-application/data/partner-country-options.ts
 msgid "Angola 🇦🇴"
 msgstr "Angola 🇦🇴"
-
-#. js-lingui-id: SOLXKf
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Answers from the team that builds it"
-msgstr "만든 팀이 직접 답변"
 
 #. js-lingui-id: qKANz3
 #: src/partner-application/data/partner-country-options.ts
@@ -1511,6 +1493,11 @@ msgstr "CRM 데이터 위에 Twenty를 확장하고 앱을 구축하기 위한 A
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "App logs"
 msgstr "앱 로그"
+
+#. js-lingui-id: STLoN6
+#: src/pricing-state/plans-data.ts
+msgid "App marketplace"
+msgstr "앱 마켓플레이스"
 
 #. js-lingui-id: L/34fX
 #: src/app/[locale]/(site)/apps/[slug]/page.tsx
@@ -1628,6 +1615,11 @@ msgstr "AI에게 채팅에서 업로드한 파일을 레코드에 직접 첨부�
 msgid "Ask AI to build or reconfigure dashboards and views from your workspace data."
 msgstr "AI에게 워크스페이스 데이터로 대시보드와 보기를 구축하거나 재구성하도록 요청하세요."
 
+#. js-lingui-id: Ds8ukc
+#: src/pricing-state/plans-data.ts
+msgid "Ask questions on Discord"
+msgstr "Discord에서 질문하기"
+
 #. js-lingui-id: S+Q+1d
 #: src/sections/product-hero/ProductHero.tsx
 msgid "Ask questions, automate tasks, and get insights with AI that understands your data and helps you move faster every day, end to end across teams."
@@ -1680,6 +1672,7 @@ msgstr "잠재고객 규모 또는 고객 수"
 
 #. js-lingui-id: y2W2Hg
 #: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Audit logs"
 msgstr "감사 로그"
 
@@ -1697,11 +1690,6 @@ msgstr "Austria 🇦🇹"
 #: src/sections/compare/compare-data.ts
 msgid "Auto-renewing term contracts"
 msgstr "자동 갱신 약정 계약"
-
-#. js-lingui-id: fXf/nR
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Automate the busywork"
-msgstr "반복 업무 자동화"
 
 #. js-lingui-id: S+GNkS
 #: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
@@ -1984,10 +1972,10 @@ msgstr "Brightline Studio"
 msgid "Bring *your clients*"
 msgstr "*고객을 유치하세요*"
 
-#. js-lingui-id: ISQOxf
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Bring your own AI models"
-msgstr "자체 AI 모델 사용"
+#. js-lingui-id: MbR/7W
+#: src/pricing-state/plans-data.ts
+msgid "Browse and install apps in your workspace"
+msgstr "워크스페이스에서 앱 탐색 및 설치"
 
 #. js-lingui-id: HuzHnc
 #: src/apps-marketplace/AppsHero.tsx
@@ -2123,6 +2111,16 @@ msgstr "캘린더 / 예약 링크"
 msgid "Calendar View for Objects"
 msgstr "오브젝트용 캘린더 뷰"
 
+#. js-lingui-id: ZChgvl
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Call Recorder"
+msgstr "통화 녹음기"
+
+#. js-lingui-id: wYLT8I
+#: src/pricing-state/plans-data.ts
+msgid "Call recording"
+msgstr "통화 녹음"
+
 #. js-lingui-id: XF6oYz
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Call recordings on record pages"
@@ -2132,11 +2130,6 @@ msgstr "레코드 페이지의 통화 녹음"
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Call recordings that have no video now come with an audio player, so click-to-seek and transcript highlighting work there too."
 msgstr "동영상이 없는 통화 녹화에는 이제 오디오 플레이어가 제공되므로, 클릭하여 탐색 및 대화록 강조 표시도 사용할 수 있습니다."
-
-#. js-lingui-id: zV3oiN
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Calls recorded, leads enriched"
-msgstr "통화는 기록되고, 리드는 보강됩니다"
 
 #. js-lingui-id: 4yFkf9
 #: src/partner-application/data/partner-country-options.ts
@@ -2310,6 +2303,11 @@ msgstr "비공개 이벤트를 가져올지 선택"
 msgid "Choose which part of a name or address field a view should sort by directly from the sort chip."
 msgstr "정렬 칩에서 직접 보기가 이름 또는 주소 필드의 어느 부분을 기준으로 정렬할지 선택하세요."
 
+#. js-lingui-id: Rv+RQb
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Choose which relationships grant access to a record. For example, let users see an opportunity if they own the linked company."
+msgstr "레코드에 대한 액세스를 부여할 관계를 선택하세요. 예를 들어 사용자가 연결된 회사를 소유한 경우 영업 기회를 볼 수 있도록 설정합니다."
+
 #. js-lingui-id: lAAXeW
 #: src/partner-application/partner-application-copy.ts
 msgid "City *"
@@ -2406,10 +2404,10 @@ msgstr "클라우드 또는 셀프 호스팅?"
 msgid "Cloud Pro is $9/user/month and Organization is $39/user/month, billed yearly. Organization adds 5x more AI usage per member, custom roles with field and row-level permissions, and SSO. Self-hosting the open source core is free."
 msgstr "Cloud Pro는 사용자당 월 $9, Organization은 사용자당 월 $39이며, 연 단위로 청구됩니다. Organization은 멤버당 AI 사용량을 5배 더 제공하고, 필드 및 행 수준 권한이 있는 맞춤 역할과 SSO를 추가로 제공합니다. 오픈 소스 코어의 자체 호스팅은 무료입니다."
 
-#. js-lingui-id: WYgF8M
+#. js-lingui-id: NrkaW9
 #: src/platform/routing/static-website-routes.ts
-msgid "Cloud Pro starts at $9/user/month with unlimited custom objects. Self-host the open source core for free, or upgrade to Organization for SSO and row-level permissions."
-msgstr "Cloud Pro는 사용자당 월 9달러(무제한 커스텀 오브젝트 포함)에서 시작합니다. 오픈 소스 코어를 무료로 자체 호스팅하거나, SSO와 행 단위 권한을 위해 Organization으로 업그레이드하세요."
+msgid "Cloud Pro starts at $9/user/month with unlimited custom objects. Self-host the open source core for free, or choose Organization for advanced permissions or Enterprise for SSO."
+msgstr "Cloud Pro는 무제한 커스텀 오브젝트를 포함하여 사용자당 월 $9부터 시작합니다. 오픈 소스 코어를 무료로 자체 호스팅하거나, 고급 권한을 위해 Organization을 선택하거나 SSO를 위해 Enterprise를 선택하세요."
 
 #. js-lingui-id: 1YncLF
 #: src/sections/testimonials/testimonials.data.ts
@@ -2488,7 +2486,7 @@ msgid "Community"
 msgstr "커뮤니티"
 
 #. js-lingui-id: 8CLnho
-#: src/sections/pricing-plans/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Community support"
 msgstr "커뮤니티 지원"
 
@@ -2583,6 +2581,11 @@ msgstr "Google 또는 Microsoft 계정을 연결하면 이메일과 이벤트가
 msgid "Connect your Gmail account to automatically associate emails with relevant 'People' and 'Companies'. Contacts you've emailed will be automatically added to 'People', excluding non-personal emails like ﻿support@ and ﻿team@. Control your privacy by selecting the information you share with your team."
 msgstr "Gmail 계정을 연결해 관련 있는 'People'과 'Companies'에 이메일을 자동으로 연결하세요. 이메일을 주고받은 연락처는 support@, team@ 같은 비개인용 주소를 제외하고 자동으로 'People'에 추가됩니다. 팀과 공유할 정보를 선택해 프라이버시를 제어할 수 있습니다."
 
+#. js-lingui-id: AZb6Kt
+#: src/pricing-state/plans-data.ts
+msgid "Connect your identity provider via SAML or OIDC"
+msgstr "SAML 또는 OIDC를 통해 ID 공급자 연결"
+
 #. js-lingui-id: MVrQxI
 #: src/case-studies/case-study-catalog.ts
 msgid "Connected via API"
@@ -2612,6 +2615,14 @@ msgstr "컨설턴트 및 에이전시"
 #: src/case-studies/case-study-catalog.ts
 msgid "Consulting"
 msgstr "컨설팅"
+
+#. js-lingui-id: Bhgd0l
+#: src/sections/pricing-plans/PlanCard.tsx
+#: src/sections/pricing-plans/PlanCard.tsx
+#: src/sections/pricing-plan-table/PlanTableContent.tsx
+#: src/contact-cal/PaidAddOnBadge.tsx
+msgid "Contact us"
+msgstr "문의하기"
 
 #. js-lingui-id: Oii3vg
 #: src/sections/product-feature/data/feature-tiles.ts
@@ -2663,15 +2674,15 @@ msgstr "기여자 페이지"
 msgid "Control"
 msgstr "제어"
 
-#. js-lingui-id: 4XqT0A
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Control who can see what"
-msgstr "누가 무엇을 볼 수 있는지 제어"
+#. js-lingui-id: 3ma0U4
+#: src/pricing-state/plans-data.ts
+msgid "Control access and keep data accurate."
+msgstr "액세스를 제어하고 데이터의 정확성을 유지합니다."
 
-#. js-lingui-id: 85Qb5T
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Control who does what"
-msgstr "누가 무엇을 하는지 제어"
+#. js-lingui-id: Jc16Sq
+#: src/pricing-state/plans-data.ts
+msgid "Control who can see and edit each record"
+msgstr "각 레코드를 보고 편집할 수 있는 사용자 제어"
 
 #. js-lingui-id: uiJ97K
 #: src/sections/compare/compare-data.ts
@@ -2843,6 +2854,11 @@ msgstr "레코드에서 작업 생성"
 msgid "Create tasks, assign owners, and attach rich notes directly from any record. No tab-switching, no lost context."
 msgstr "작업을 만들고, 담당자를 지정하고, 어떤 레코드에서든 바로 리치 노트를 첨부하세요. 탭 전환도, 컨텍스트 손실도 없습니다."
 
+#. js-lingui-id: DDnjDW
+#: src/pricing-state/plans-data.ts
+msgid "Create your own objects, fields and views"
+msgstr "나만의 오브젝트, 필드 및 보기 만들기"
+
 #. js-lingui-id: egTba/
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Created By"
@@ -2881,6 +2897,7 @@ msgid "credit/user/month"
 msgstr "크레딧/사용자/월"
 
 #. js-lingui-id: CVe7cK
+#: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "credits/user/month"
 msgstr "크레딧/사용자/월"
@@ -2957,16 +2974,7 @@ msgstr "통화"
 msgid "Currency Field"
 msgstr "통화 필드"
 
-#. js-lingui-id: 8Tg/JR
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "Custom"
-msgstr "맞춤형"
-
 #. js-lingui-id: lh6aPn
-#: src/sections/pricing-plans/plans-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Custom AI models"
 msgstr "맞춤형 AI 모델"
@@ -2982,11 +2990,6 @@ msgstr "맞춤형 앱"
 #: src/partner-application/data/partner-scope-options.ts
 msgid "Custom Apps · Scripts · AI/agent integrations"
 msgstr "커스텀 앱 · 스크립트 · AI/에이전트 통합"
-
-#. js-lingui-id: DdD8/a
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Custom data model, apps and automations"
-msgstr "맞춤 데이터 모델, 앱 및 자동화"
 
 #. js-lingui-id: onPW5H
 #: src/platform/releases/ReleaseNotes.tsx
@@ -3008,11 +3011,6 @@ msgstr "커스텀 딜 단계, 드래그 앤 드롭 보드, 실시간 추적으�
 #: src/partner-application/data/partner-scope-options.ts
 msgid "Custom Development"
 msgstr "커스텀 개발"
-
-#. js-lingui-id: Vz1Vq2
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "Custom domain (crm.yourco.com)"
-msgstr "커스텀 도메인(crm.yourco.com)"
 
 #. js-lingui-id: oPwQt4
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -3047,27 +3045,42 @@ msgstr "사용자 지정 레이아웃"
 msgid "Custom objects"
 msgstr "커스텀 오브젝트"
 
+#. js-lingui-id: qHMLjz
+#: src/pricing-state/plans-data.ts
+msgid "Custom objects, pipelines, automations and apps"
+msgstr "커스텀 오브젝트, 파이프라인, 자동화 및 앱"
+
 #. js-lingui-id: 14p823
 #: src/sections/partners-directory/PartnersServices.tsx
 msgid "Custom objects, workflows and apps built on the platform."
 msgstr "플랫폼을 기반으로 구축된 맞춤형 객체, 워크플로 및 앱입니다."
 
+#. js-lingui-id: 2M84k3
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Custom permissions"
+msgstr "커스텀 권한"
+
 #. js-lingui-id: jspdE3
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Custom roles"
 msgstr "맞춤 역할"
 
-#. js-lingui-id: WN2bYG
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Custom roles, permissions and usage limits"
-msgstr "맞춤 역할, 권한 및 사용량 제한"
+#. js-lingui-id: LKbT9u
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Custom roles, field and row-level rules"
+msgstr "커스텀 역할, 필드 및 행 단위 규칙"
 
 #. js-lingui-id: y5pLQH
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Custom sidebar"
 msgstr "사용자 지정 사이드바"
+
+#. js-lingui-id: X9dixY
+#: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
+msgid "Custom SLA for bugs and incidents"
+msgstr "버그 및 인시던트를 위한 커스텀 SLA"
 
 #. js-lingui-id: AbyZbl
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -3075,6 +3088,7 @@ msgid "Custom views"
 msgstr "커스텀 뷰"
 
 #. js-lingui-id: T8n/Qf
+#: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Custom, up to 3 years"
 msgstr "맞춤 설정, 최대 3년"
@@ -3279,43 +3293,37 @@ msgstr "팀 여러분께, 검토를 위해 제안을 제출하게 되어 기쁩�
 msgid "Decide whether records open in the side panel or as a full page, set per object and as your own preference in Settings > Experience."
 msgstr "레코드를 사이드 패널에서 열지 전체 페이지로 열지 결정하고, 객체별로 설정하거나 설정 > 경험에서 개인 기본 설정으로 지정하세요."
 
-#. js-lingui-id: GOEUlt
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Dedicated compute and custom API rates"
-msgstr "전용 컴퓨팅 및 맞춤 API 요금"
-
-#. js-lingui-id: 7f0JvT
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Dedicated scale for large companies."
-msgstr "대기업을 위한 전용 확장성."
-
-#. js-lingui-id: 4UlR5Y
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
+#. js-lingui-id: 6eqGBr
 #: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "Dedicated support & SLA"
-msgstr "전담 지원 및 SLA"
+#: src/pricing-state/plans-data.ts
+msgid "Dedicated Cloud"
+msgstr "전용 클라우드"
 
-#. js-lingui-id: u9GtYn
+#. js-lingui-id: gN2yrA
+#: src/pricing-state/plans-data.ts
+msgid "Dedicated compute and single-tenant isolation"
+msgstr "전용 컴퓨팅 및 단일 테넌트 격리"
+
+#. js-lingui-id: YYpsFs
 #: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Dedicated compute and single-tenant isolation cost extra and are not included in the Enterprise price."
+msgstr "전용 컴퓨팅 및 단일 테넌트 격리에는 추가 비용이 들며 Enterprise 가격에 포함되지 않습니다."
+
+#. js-lingui-id: AjF1KC
 #: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "Dedicated, with SLA"
-msgstr "전용, SLA 포함"
+msgid "Dedicated onboarding contact"
+msgstr "전담 온보딩 담당자"
+
+#. js-lingui-id: jn5f87
+#: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
+msgid "Dedicated onboarding contact at Twenty"
+msgstr "Twenty의 전담 온보딩 담당자"
 
 #. js-lingui-id: 46Erl4
 #: src/sections/product-stepper/LayoutVisual/LayoutVisual.tsx
 msgid "Default position/visibility for field…"
 msgstr "필드의 기본 위치/가시성…"
-
-#. js-lingui-id: s0LyBg
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Delegate 5x more to AI"
-msgstr "AI에 5배 더 많은 업무 위임"
-
-#. js-lingui-id: cL6BYo
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Delegate the CRM chores to AI"
-msgstr "CRM 업무를 AI에 위임"
 
 #. js-lingui-id: IOhXZ5
 #: src/platform/releases/ReleaseNotes.tsx
@@ -3492,17 +3500,6 @@ msgstr "완료"
 #: src/sections/product-feature/TasksVisual/TasksVisual.tsx
 msgid "DONE"
 msgstr "완료"
-
-#. js-lingui-id: SBTQRZ
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "down to fields"
-msgstr "필드 수준까지"
-
-#. js-lingui-id: 6ujaBZ
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "down to fields and rows"
-msgstr "필드 및 행 수준까지"
 
 #. js-lingui-id: HDR0en
 #: src/partner-application/data/partner-country-options.ts
@@ -3748,6 +3745,7 @@ msgstr "이메일 및 캘린더 차단 목록"
 
 #. js-lingui-id: yX/pF3
 #: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Email and chat"
 msgstr "이메일 및 채팅"
 
@@ -3803,10 +3801,10 @@ msgstr "이메일 및 캘린더"
 msgid "Emails and events linked to CRM records"
 msgstr "CRM 레코드에 연결된 이메일과 이벤트"
 
-#. js-lingui-id: a9uuza
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Emails and meetings log themselves"
-msgstr "이메일과 미팅이 자동으로 기록됩니다"
+#. js-lingui-id: 5y7YKT
+#: src/pricing-state/plans-data.ts
+msgid "Emails and meetings"
+msgstr "이메일 및 회의"
 
 #. js-lingui-id: s4kwSO
 #: src/platform/releases/ReleaseNotes.tsx
@@ -3906,11 +3904,11 @@ msgid "Enter a valid link, for example yourcompany.com."
 msgstr "yourcompany.com과 같은 유효한 링크를 입력하세요."
 
 #. js-lingui-id: GpB8YV
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Enterprise"
 msgstr "Enterprise"
 
@@ -3924,11 +3922,6 @@ msgstr "Enterprise 에디션"
 #: src/sections/compare/compare-data.ts
 msgid "Enterprise only"
 msgstr "Enterprise 한정"
-
-#. js-lingui-id: g3FvX+
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Enterprise procurement support"
-msgstr "엔터프라이즈 구매 지원"
 
 #. js-lingui-id: /BbcE4
 #: src/sections/compare/compare-data.ts
@@ -3980,6 +3973,11 @@ msgstr "유럽"
 msgid "Even the training material is a feature worth celebrating."
 msgstr "교육 자료조차 축하할 만한 훌륭한 기능입니다."
 
+#. js-lingui-id: xhOdDx
+#: src/pricing-state/plans-data.ts
+msgid "Even when a partner handles your integration"
+msgstr "파트너가 통합을 처리하는 경우에도"
+
 #. js-lingui-id: Qd7zsX
 #: src/apps-marketplace/AppsHero.tsx
 msgid "Every app is reviewed by our team for security and quality. Install one in a click, it's live in your workspace."
@@ -4016,12 +4014,13 @@ msgid "Everything in Integrator, plus"
 msgstr "Integrator의 모든 혜택에 추가로"
 
 #. js-lingui-id: Gy9kTe
-#: src/sections/pricing-plans/plans-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Everything in Organization, plus"
 msgstr "Organization 플랜의 모든 기능 포함, 추가 제공"
 
 #. js-lingui-id: 4Tqp8y
-#: src/sections/pricing-plans/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Everything in Pro, plus"
 msgstr "Pro 플랜의 모든 기능 포함, 추가 제공"
 
@@ -4131,11 +4130,6 @@ msgstr "페르시아어"
 msgid "Fast path to action"
 msgstr "행동으로 가는 가장 빠른 길"
 
-#. js-lingui-id: 9MAcr1
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Faster answers from our team"
-msgstr "팀의 더 빠른 응답"
-
 #. js-lingui-id: /irOkZ
 #: src/sections/compare/compare-data.ts
 msgid "Faster answers when it matters"
@@ -4210,6 +4204,11 @@ msgstr "필드 단위 권한"
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Field-Level Permissions"
 msgstr "필드 단위 권한"
+
+#. js-lingui-id: Q3VY0k
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Field-level rules"
+msgstr "필드 단위 규칙"
 
 #. js-lingui-id: RnX5oc
 #: src/sections/product-stepper/DataModelVisual/DataModelVisual.tsx
@@ -4301,11 +4300,6 @@ msgstr "Twenty 파트너 찾기 — 공인 오픈 소스 CRM 전문가"
 msgid "Find and install featured apps such as People Data Labs, Last Contact, and Call Recorder directly from the marketplace."
 msgstr "마켓플레이스에서 People Data Labs, Last Contact, Call Recorder 등의 추천 앱을 직접 찾아 설치하세요."
 
-#. js-lingui-id: o/pt/x
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Find experts to roll it out"
-msgstr "도입을 지원할 전문가 찾기"
-
 #. js-lingui-id: wHyJkT
 #: src/sections/pricing-engagement-band/PricingEngagementBand.tsx
 msgid "Find the right partner to implement, customize, and tailor Twenty to your team."
@@ -4395,25 +4389,20 @@ msgstr "푸터"
 msgid "For a firm that once ran on sticky notes, this is more than an upgrade. It is a complete transformation."
 msgstr "한때 메모지 위에서 돌아가던 회사에게, 이것은 단순 업그레이드를 넘어서는 완전한 변혁입니다."
 
+#. js-lingui-id: vnoDvs
+#: src/pricing-state/plans-data.ts
+msgid "For company-wide rollouts."
+msgstr "전사적 도입에 적합합니다."
+
 #. js-lingui-id: ellUhE
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "For experienced Twenty integrators"
 msgstr "경험 많은 Twenty 통합업체용"
 
-#. js-lingui-id: Suco2Z
-#: src/sections/pricing-plans/plans-data.ts
-msgid "For one team, on your servers."
-msgstr "한 팀을 위해, 자체 서버에서."
-
-#. js-lingui-id: jCGEo0
-#: src/sections/pricing-plans/plans-data.ts
-msgid "For several teams, in production."
-msgstr "여러 팀을 위해, 프로덕션 환경에서."
-
-#. js-lingui-id: 761I8E
-#: src/sections/pricing-plans/plans-data.ts
-msgid "For strict compliance, at scale."
-msgstr "엄격한 규정 준수와 대규모 운영을 위해."
+#. js-lingui-id: vr45mO
+#: src/pricing-state/plans-data.ts
+msgid "For one team, hosted by Twenty."
+msgstr "한 팀을 위해 Twenty에서 호스팅합니다."
 
 #. js-lingui-id: yAJC9c
 #: src/sections/why-twenty-editorial/editorials.data.ts
@@ -4448,10 +4437,20 @@ msgstr "매일 Twenty를 기반으로 구축하는 팀이 제공하는 네 가�
 msgid "France 🇫🇷"
 msgstr "France 🇫🇷"
 
+#. js-lingui-id: imjReF
+#: src/pricing-state/plans-data.ts
+msgid "Free and open source on your own servers."
+msgstr "자체 서버에서 무료로 이용하는 오픈 소스."
+
 #. js-lingui-id: tUgSXd
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
 msgid "Free for you!"
 msgstr "당신에겐 무료!"
+
+#. js-lingui-id: yvakHd
+#: src/pricing-state/plans-data.ts
+msgid "Free hours shared across your workspace"
+msgstr "워크스페이스 전체에서 공유되는 무료 시간"
 
 #. js-lingui-id: nLC6tu
 #: src/partners-marketplace/spoken-language-labels.ts
@@ -4459,14 +4458,7 @@ msgstr "당신에겐 무료!"
 msgid "French"
 msgstr "프랑스어"
 
-#. js-lingui-id: GtmO8/
-#: src/sections/pricing-plans/plans-data.ts
-msgid "from"
-msgstr "부터"
-
 #. js-lingui-id: ejVYRQ
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/partner-programs/integrator-step-visuals/PartnerCodeStepVisual.tsx
 msgid "From"
 msgstr "부터"
@@ -4530,11 +4522,6 @@ msgstr "Front 컴포넌트"
 msgid "Full communication history in one place"
 msgstr "한곳에 모인 전체 커뮤니케이션 히스토리"
 
-#. js-lingui-id: 90Xsa/
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Full customization and custom apps"
-msgstr "완전한 맞춤화 및 맞춤 앱"
-
 #. js-lingui-id: bKjaLJ
 #: src/sections/compare/compare-data.ts
 msgid "Full customization included"
@@ -4550,6 +4537,11 @@ msgstr "성명"
 msgid "Full ownership"
 msgstr "완전한 소유권"
 
+#. js-lingui-id: z+v3P5
+#: src/pricing-state/plans-data.ts
+msgid "Full permissions"
+msgstr "모든 권한"
+
 #. js-lingui-id: vS1Nnz
 #: src/sections/compare/compare-data.ts
 msgid "Full sandbox"
@@ -4559,6 +4551,11 @@ msgstr "완전한 샌드박스"
 #: src/sections/compare/compare-data.ts
 msgid "Full workflow automation"
 msgstr "전체 워크플로 자동화"
+
+#. js-lingui-id: TQyEdC
+#: src/pricing-state/plans-data.ts
+msgid "Fully custom data model"
+msgstr "완전히 커스텀 가능한 데이터 모델"
 
 #. js-lingui-id: hdxwWi
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -4603,6 +4600,11 @@ msgstr "독일어"
 #: src/partner-application/data/partner-country-options.ts
 msgid "Germany 🇩🇪"
 msgstr "Germany 🇩🇪"
+
+#. js-lingui-id: W85I60
+#: src/sections/pricing-plans/PlanCard.tsx
+msgid "Get a license"
+msgstr "라이선스 받기"
 
 #. js-lingui-id: zn+MlF
 #: src/platform/routing/static-website-routes.ts
@@ -4683,7 +4685,7 @@ msgid "Good choice!"
 msgstr "좋은 선택입니다!"
 
 #. js-lingui-id: 2Gfu3a
-#: src/sections/pricing-plans/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Google and Microsoft email and calendar sync"
 msgstr "Google 및 Microsoft 이메일과 캘린더 동기화"
 
@@ -4807,11 +4809,6 @@ msgstr "헬프 센터"
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "Help from our team and other partners"
 msgstr "저희 팀과 다른 파트너의 도움"
-
-#. js-lingui-id: WorXzH
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Help from the community"
-msgstr "커뮤니티의 도움"
 
 #. js-lingui-id: xJnMnj
 #: src/sections/product-feature/EmailsVisual/data/threads.ts
@@ -5122,11 +5119,6 @@ msgstr "고객을 위해 Twenty를 도입하세요. 유치하는 모든 고객�
 msgid "Implementation"
 msgstr "구현"
 
-#. js-lingui-id: yHueLx
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "Implementation partners"
-msgstr "구현 파트너"
-
 #. js-lingui-id: t0dRYo
 #: src/sections/compare/compare-data.ts
 msgid "Implementation project (year one, typical)"
@@ -5231,6 +5223,7 @@ msgid "Inbox"
 msgstr "받은편지함"
 
 #. js-lingui-id: C4qYgu
+#: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/compare/compare-data.ts
 #: src/sections/compare/compare-data.ts
 #: src/sections/compare/compare-data.ts
@@ -5257,10 +5250,17 @@ msgid "Included!"
 msgstr "포함!"
 
 #. js-lingui-id: 11h9eK
-#: src/sections/pricing-plans/plans-data.ts
 #: src/sections/partner-programs/partner-levels.data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Includes"
 msgstr "포함 사항"
+
+#. js-lingui-id: R8LmVW
+#: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
+msgid "Index management"
+msgstr "인덱스 관리"
 
 #. js-lingui-id: /c4yUr
 #: src/partner-application/data/partner-country-options.ts
@@ -5724,11 +5724,6 @@ msgstr "Liechtenstein 🇱🇮"
 msgid "Like any regular object, add some custom fields to your tasks and companies or create some custom views to better organize your content."
 msgstr "일반 객체와 마찬가지로, 작업과 회사에 사용자 지정 필드를 추가하거나, 콘텐츠를 더 잘 정리할 수 있도록 사용자 지정 뷰를 생성할 수 있습니다."
 
-#. js-lingui-id: qfiYod
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Limited personal AI usage"
-msgstr "제한된 개인 AI 사용량"
-
 #. js-lingui-id: nlPPL5
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Link emails and meetings to a deal"
@@ -5750,6 +5745,12 @@ msgstr "LinkedIn"
 #: src/sections/case-study-detail/CaseStudyArticleNav.tsx
 msgid "LinkedIn (opens in new tab)"
 msgstr "LinkedIn (새 탭에서 열기)"
+
+#. js-lingui-id: ZAl4Is
+#: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
+msgid "LinkedIn messaging"
+msgstr "LinkedIn 메시지"
 
 #. js-lingui-id: Gg69LR
 #: src/partner-application/partner-application-copy.ts
@@ -5871,12 +5872,6 @@ msgstr "보내기 전에 법무팀을 함께 포함하세요."
 msgid "Lower CRM cost"
 msgstr "CRM 비용 절감"
 
-#. js-lingui-id: kpIevo
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "LTS releases"
-msgstr "LTS 릴리스"
-
 #. js-lingui-id: J13skq
 #: src/partner-application/data/partner-country-options.ts
 msgid "Luxembourg 🇱🇺"
@@ -5932,6 +5927,11 @@ msgstr "Mali 🇲🇱"
 #: src/partner-application/data/partner-country-options.ts
 msgid "Malta 🇲🇹"
 msgstr "Malta 🇲🇹"
+
+#. js-lingui-id: uuJWlp
+#: src/pricing-state/plans-data.ts
+msgid "Manage access across teams."
+msgstr "팀 전반의 액세스를 관리합니다."
 
 #. js-lingui-id: Si4WyF
 #: src/case-studies/case-study-catalog.ts
@@ -6133,10 +6133,10 @@ msgstr "월간 또는 연간 요금, 언제든 해지 가능"
 msgid "Monthly, once your balance reaches $50. Each commission is released 30 days after the customer pays, to cover refunds. Once paid, it's yours."
 msgstr "잔액이 $50에 도달하면 매월 지급됩니다. 환불에 대비해 각 수수료는 고객이 결제한 후 30일 뒤에 지급됩니다. 지급된 금액은 귀하의 것입니다."
 
-#. js-lingui-id: W87SCX
-#: src/sections/pricing-plans/plans-data.ts
-msgid "More AI and control for several teams."
-msgstr "여러 팀을 위한 더 많은 AI와 제어 기능."
+#. js-lingui-id: 3e74in
+#: src/pricing-state/plans-data.ts
+msgid "More control and priority support."
+msgstr "더 많은 제어 기능과 우선 지원."
 
 #. js-lingui-id: paxFAm
 #: src/platform/releases/ReleaseNotes.tsx
@@ -6416,7 +6416,6 @@ msgid "Nine Dots Ventures"
 msgstr "Nine Dots Ventures"
 
 #. js-lingui-id: 1UzENP
-#: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/PlanTableContent.tsx
 msgid "No"
 msgstr "아니요"
@@ -6430,6 +6429,11 @@ msgstr "현재 사용 가능한 앱이 없습니다"
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "No apps match your filters"
 msgstr "필터에 맞는 앱이 없습니다"
+
+#. js-lingui-id: 4PyD3b
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "No free hours"
+msgstr "무료 시간 없음"
 
 #. js-lingui-id: 6tRXQ4
 #: src/partner-application/partner-application-copy.ts
@@ -6586,6 +6590,11 @@ msgstr "하나의 CRM 위에서"
 msgid "On an opportunity, the Emails and Calendar widgets have a Link action to add any of the company’s email threads and meetings, not only the ones with its point of contact."
 msgstr "영업 기회에서 이메일 및 캘린더 위젯은 연락처가 포함된 회사의 이메일 스레드와 회의뿐 아니라 모든 이메일 스레드와 회의를 추가할 수 있는 연결 작업을 제공합니다."
 
+#. js-lingui-id: 2+Sas3
+#: src/sections/faq/faq.data.ts
+msgid "On Cloud, only Enterprise includes SSO. When you self-host, both Organization and Enterprise include SSO via SAML or OIDC. Both hosting options include SCIM provisioning on Enterprise only."
+msgstr "Cloud에서는 Enterprise에만 SSO가 포함됩니다. 자체 호스팅 시 Organization과 Enterprise 모두 SAML 또는 OIDC를 통한 SSO를 포함합니다. 두 호스팅 옵션 모두 Enterprise에만 SCIM 프로비저닝을 포함합니다."
+
 #. js-lingui-id: vSdM7d
 #: src/sections/compare/compare-data.ts
 msgid "On Dynamics 365"
@@ -6726,10 +6735,10 @@ msgid "Opportunity"
 msgstr "기회"
 
 #. js-lingui-id: ucgZ0o
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Organization"
 msgstr "조직"
 
@@ -6824,6 +6833,16 @@ msgstr "패키지형 CRM은 모든 회사를 똑같이 보이게 만듭니다. T
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
 msgid "Pagination builds character."
 msgstr "페이지네이션은 인성을 단련시켜 줍니다."
+
+#. js-lingui-id: qLP5Bl
+#: src/contact-cal/PaidAddOnBadge.tsx
+msgid "Paid add-on"
+msgstr "유료 추가 기능"
+
+#. js-lingui-id: BU4ts+
+#: src/contact-cal/PaidAddOnBadge.tsx
+msgid "Paid add-on — Contact us"
+msgstr "유료 추가 기능 — 문의하기"
 
 #. js-lingui-id: 8E8Xoy
 #: src/sections/partner-programs/IntegratorLedger.tsx
@@ -6940,6 +6959,7 @@ msgid "People that teams trust *to pick their tools*"
 msgstr "팀이 *도구를 선택할 때* 신뢰하는 사람들"
 
 #. js-lingui-id: nU1kSZ
+#: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "per member"
@@ -7196,12 +7216,10 @@ msgstr "프린시펄 & 설립자, Alternative Partners"
 
 #. js-lingui-id: 1hKEom
 #: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Priority"
 msgstr "우선순위"
 
 #. js-lingui-id: k62X/2
-#: src/sections/pricing-plans/plans-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Priority support"
 msgstr "우선 지원"
@@ -7228,10 +7246,10 @@ msgid "Private calendar events are imported again by default. Turn on Exclude pr
 msgstr "기본적으로 비공개 캘린더 이벤트를 다시 가져옵니다. 제외하려면 캘린더 설정에서 비공개 이벤트 제외를 켜세요. 이를 변경하면 캘린더가 다시 동기화됩니다."
 
 #. js-lingui-id: 3fPjUY
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Pro"
 msgstr "Pro"
 
@@ -7389,12 +7407,6 @@ msgstr "읽기/편집/삭제 권한"
 #: src/sections/partner-programs/creator-step-visuals/CreatorLinkStepVisual.tsx
 msgid "Reader pitches in Twenty"
 msgstr "Twenty의 독자 제안"
-
-#. js-lingui-id: PvsAB9
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Ready for your security review"
-msgstr "보안 검토 준비 완료"
 
 #. js-lingui-id: AMRZJT
 #: src/app/[locale]/(site)/partners/creators/page.tsx
@@ -7595,6 +7607,11 @@ msgstr "리포트"
 msgid "Reports & Dashboards"
 msgstr "리포트 및 대시보드"
 
+#. js-lingui-id: C1eHzJ
+#: src/pricing-state/plans-data.ts
+msgid "Require a deal amount before marking it won"
+msgstr "거래를 수주로 표시하기 전에 거래 금액 요구"
+
 #. js-lingui-id: 0NRPk+
 #: src/sections/compare/compare-data.ts
 msgid "Required onboarding on paid tiers"
@@ -7630,12 +7647,6 @@ msgstr "내비게이션 바와 사이드 패널 크기 조절"
 #: src/apps-marketplace/AppDetail.tsx
 msgid "Resources"
 msgstr "리소스"
-
-#. js-lingui-id: a5Mb5Q
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Response times you can count on"
-msgstr "신뢰할 수 있는 응답 시간"
 
 #. js-lingui-id: oC2l7f
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -7738,18 +7749,7 @@ msgstr "Romania 🇷🇴"
 msgid "Romanian"
 msgstr "루마니아어"
 
-#. js-lingui-id: muOXax
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Room for several teams"
-msgstr "여러 팀을 위한 여유"
-
-#. js-lingui-id: WRJqac
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Room to grow, at any scale"
-msgstr "어떤 규모에서든 성장할 여유"
-
 #. js-lingui-id: Wdh41P
-#: src/sections/pricing-plans/plans-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Row-level permissions"
 msgstr "행 단위 권한"
@@ -7763,11 +7763,6 @@ msgstr "직접 데이터로 비교해 보기"
 #: src/case-studies/case-study-stories.ts
 msgid "Running mock interview programs for hundreds of students sounds straightforward. In practice, universities and training institutes hit the same wall: registrations entered by hand, interview links sent one by one, faculty reviewing every session without scoring or classification. At real scale, it breaks."
 msgstr "수백 명의 학생을 대상으로 모의 면접 프로그램을 운영하는 일은 언뜻 보기에는 간단해 보입니다. 하지만 실제로는 대학과 트레이닝 기관이 모두 같은 벽에 부딪힙니다. 등록은 수기로 입력하고, 면접 링크는 하나씩 보내며, 교수진은 점수나 분류 없이 모든 세션을 검토합니다. 진짜 규모에 이르면 이런 방식은 무너집니다."
-
-#. js-lingui-id: /wDNXh
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Runs fully offline"
-msgstr "완전한 오프라인 실행"
 
 #. js-lingui-id: T1ut28
 #: src/partner-application/data/partner-country-options.ts
@@ -7875,6 +7870,11 @@ msgstr "같은 출력물"
 msgid "Same results"
 msgstr "같은 결과"
 
+#. js-lingui-id: iyFq3w
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "SAML or OIDC"
+msgstr "SAML 또는 OIDC"
+
 #. js-lingui-id: YEOVrT
 #: src/sections/compare/compare-data.ts
 msgid "SAML SSO"
@@ -7885,25 +7885,10 @@ msgstr "SAML SSO"
 msgid "SAML SSO & security rules"
 msgstr "SAML SSO 및 보안 규칙"
 
-#. js-lingui-id: pPyTOz
+#. js-lingui-id: o6/kiB
 #: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "SAML/OIDC"
-msgstr "SAML/OIDC"
-
-#. js-lingui-id: oL+5Cq
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "SAML/OIDC + SCIM"
-msgstr "SAML/OIDC + SCIM"
-
-#. js-lingui-id: w9QWxz
-#: src/sections/pricing-plans/plans-data.ts
-msgid "SAML/OIDC SSO"
-msgstr "SAML/OIDC SSO"
-
-#. js-lingui-id: 7RCVaA
-#: src/sections/pricing-plans/plans-data.ts
-msgid "SAML/OIDC SSO and audit logs"
-msgstr "SAML/OIDC SSO 및 감사 로그"
+msgid "SAML/OIDC · SCIM"
+msgstr "SAML/OIDC · SCIM"
 
 #. js-lingui-id: R38ZPo
 #: src/partner-application/data/partner-country-options.ts
@@ -7976,10 +7961,15 @@ msgid "Schedule security review"
 msgstr "보안 검토 일정을 잡으세요."
 
 #. js-lingui-id: NFixwq
-#: src/sections/pricing-plans/plans-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "SCIM provisioning"
 msgstr "SCIM 프로비저닝"
+
+#. js-lingui-id: HHoTDi
+#: src/pricing-state/plans-data.ts
+msgid "Score leads and draft follow-up emails"
+msgstr "리드 점수 매기기 및 후속 이메일 초안 작성"
 
 #. js-lingui-id: cOh+MI
 #: src/sections/product-feature/DashboardVisual/data/dashboard-visual-data.ts
@@ -8021,16 +8011,6 @@ msgstr "보안"
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Security reviews & custom contracts"
 msgstr "보안 검토 및 맞춤 계약"
-
-#. js-lingui-id: hONkro
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Security reviews and custom contracts"
-msgstr "보안 검토 및 맞춤 계약"
-
-#. js-lingui-id: yGMbZ5
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Security tailored to your IT"
-msgstr "IT 환경에 맞춘 보안"
 
 #. js-lingui-id: fi/gek
 #: src/platform/releases/ReleaseNotes.tsx
@@ -8123,6 +8103,11 @@ msgstr "국가를 선택하세요"
 #: src/sections/pricing-plan-table/plan-table-visible-rows.test.ts
 msgid "self"
 msgstr "self"
+
+#. js-lingui-id: WM4vmc
+#: src/sections/pricing-plans/PlanCard.tsx
+msgid "Self-host for free"
+msgstr "무료로 자체 호스팅"
 
 #. js-lingui-id: 6JhL+3
 #: src/case-studies/case-study-catalog.ts
@@ -8252,6 +8237,16 @@ msgstr "Serbia 🇷🇸"
 msgid "Services"
 msgstr "서비스"
 
+#. js-lingui-id: TDrfJE
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Set usage limits for individual team members, API keys and apps."
+msgstr "개별 팀원, API 키 및 앱의 사용량 한도를 설정합니다."
+
+#. js-lingui-id: h6jO/p
+#: src/pricing-state/plans-data.ts
+msgid "Set usage limits for team members and apps"
+msgstr "팀원 및 앱의 사용량 한도 설정"
+
 #. js-lingui-id: y/35JB
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Settings > Profile now lists every device with an active session, marks the one you are on, and lets you sign out any of the others."
@@ -8266,12 +8261,6 @@ msgstr "Seychelles 🇸🇨"
 #: src/sections/compare/compare-data.ts
 msgid "Shape records to your business"
 msgstr "비즈니스에 맞게 레코드 구조화"
-
-#. js-lingui-id: zqfRXL
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Shaped around how you sell"
-msgstr "판매 방식에 맞춰 설계"
 
 #. js-lingui-id: hg+l8l
 #: src/sections/partner-programs/creator-stepper-steps.data.ts
@@ -8302,6 +8291,12 @@ msgstr "CRM 프로젝트 개요를 공유해 주시면, 저희 팀이 공인 Twe
 #: src/sections/partners-directory/PartnersDirectory.tsx
 msgid "Share your project in a few minutes. We pair you with a certified partner who fits."
 msgstr "몇 분 안에 프로젝트를 공유해 주세요. 여기에 적합한 공인 파트너를 매칭해 드립니다."
+
+#. js-lingui-id: a63m8/
+#: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Shared by the workspace"
+msgstr "워크스페이스에서 공유"
 
 #. js-lingui-id: NTNL31
 #: src/sections/compare/compare-data.ts
@@ -8367,6 +8362,12 @@ msgstr ""
 msgid "Singapore 🇸🇬"
 msgstr "Singapore 🇸🇬"
 
+#. js-lingui-id: 5v3IHX
+#: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
+msgid "Single sign-on (SSO)"
+msgstr "싱글 사인온(SSO)"
+
 #. js-lingui-id: NezR4F
 #: src/sections/compare/compare-data.ts
 msgid "Single sign-on for your team"
@@ -8376,12 +8377,6 @@ msgstr "팀을 위한 싱글 사인온"
 #: src/sections/compare/compare-data.ts
 msgid "Single sign-on, access policies"
 msgstr "싱글 사인온 및 액세스 정책"
-
-#. js-lingui-id: +L2uYJ
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "Single-tenant isolation"
-msgstr "단일 테넌트 격리"
 
 #. js-lingui-id: V9dFwD
 #: src/sections/footer/footer.data.ts
@@ -8530,6 +8525,17 @@ msgstr "Spain 🇪🇸"
 msgid "Spanish"
 msgstr "스페인어"
 
+#. js-lingui-id: xbrT9J
+#: src/pricing-state/plans-data.ts
+msgid "Speed up queries with custom indexes"
+msgstr "커스텀 인덱스로 쿼리 속도 향상"
+
+#. js-lingui-id: qdjCHu
+#: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
+msgid "Spending controls"
+msgstr "지출 제어"
+
 #. js-lingui-id: UQ7amu
 #: src/sections/compare/CompareCostTable.tsx
 msgid "Spotted an inaccuracy? Tell us and we will fix it."
@@ -8542,7 +8548,6 @@ msgstr "Sri Lanka 🇱🇰"
 
 #. js-lingui-id: vnS6Rf
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "SSO"
 msgstr "SSO"
 
@@ -8551,10 +8556,20 @@ msgstr "SSO"
 msgid "SSO & row-level permissions"
 msgstr "SSO 및 행 단위 권한"
 
+#. js-lingui-id: B/OagW
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "SSO & SCIM"
+msgstr "SSO 및 SCIM"
+
 #. js-lingui-id: YdnFzT
 #: src/sections/compare/compare-data.ts
 msgid "SSO & security rules: move to Ultimate"
 msgstr "SSO 및 보안 규칙: Ultimate로 업그레이드"
+
+#. js-lingui-id: TJBHlP
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Standard"
+msgstr "표준"
 
 #. js-lingui-id: bHl+Jk
 #: src/sections/partner-programs/IntegratorLevelCards.tsx
@@ -8567,10 +8582,7 @@ msgid "Start automating at huge scale!"
 msgstr "거대한 규모에서 자동화를 시작하세요!"
 
 #. js-lingui-id: XO628f
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
+#: src/sections/pricing-plans/PlanCard.tsx
 #: src/sections/compare/CompareReceipt.tsx
 #: src/sections/compare/ComparePage.tsx
 msgid "Start for free"
@@ -8760,6 +8772,16 @@ msgstr "일별, 주별, 월별 보기 간에 전환하여 캘린더를 살펴보
 msgid "Switzerland 🇨🇭"
 msgstr "Switzerland 🇨🇭"
 
+#. js-lingui-id: y97e8g
+#: src/pricing-state/plans-data.ts
+msgid "Sync users with your directory"
+msgstr "디렉터리와 사용자 동기화"
+
+#. js-lingui-id: yV8HpF
+#: src/pricing-state/plans-data.ts
+msgid "Sync your LinkedIn conversations with Twenty"
+msgstr "LinkedIn 대화를 Twenty와 동기화"
+
 #. js-lingui-id: sjuSub
 #: src/partner-application/data/partner-country-options.ts
 msgid "Syria 🇸🇾"
@@ -8795,12 +8817,6 @@ msgstr "Tajikistan 🇹🇯"
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Take control of your running workflows with the new Stop Workflow button. When a workflow is in progress, you can now immediately halt its execution, giving you the flexibility to cancel operations that are no longer needed or troubleshoot issues in real-time."
 msgstr "새로운 워크플로우 중지 버튼으로 실행 중인 워크플로우를 직접 제어할 수 있습니다. 워크플로우가 진행 중일 때, 이제 즉시 실행을 중단할 수 있어 더 이상 필요 없는 작업을 취소하거나 실시간으로 문제를 해결할 수 있습니다."
-
-#. js-lingui-id: MT3V1w
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Talk to sales"
-msgstr "영업 팀에 문의"
 
 #. js-lingui-id: JAKtcG
 #: src/sections/product-signoff/ProductSignoff.tsx
@@ -9380,6 +9396,11 @@ msgstr "합계"
 msgid "total per month with fixed cost"
 msgstr "고정비 포함 월 총액"
 
+#. js-lingui-id: fDSTCZ
+#: src/pricing-state/plans-data.ts
+msgid "Track activity across your workspace"
+msgstr "워크스페이스 전반의 활동 추적"
+
 #. js-lingui-id: hmu++i
 #: src/sections/product-feature/data/feature-tiles.ts
 msgid "Track amount and close date"
@@ -9389,6 +9410,11 @@ msgstr "금액 및 종료 예정일 추적"
 #: src/sections/menu/data/menu.ts
 msgid "Track every release with changelogs, highlights and demos of the newest features."
 msgstr "모든 릴리스를 추적하고, 최신 기능의 변경 로그·하이라이트·데모를 확인하세요."
+
+#. js-lingui-id: J2Q/QL
+#: src/pricing-state/plans-data.ts
+msgid "Track pipeline value by stage and owner"
+msgstr "단계 및 담당자별 파이프라인 가치 추적"
 
 #. js-lingui-id: 6vHPh9
 #: src/sections/product-hero/ProductHero.tsx
@@ -9602,7 +9628,7 @@ msgid "Twenty Releases — What's New in the Open Source CRM"
 msgstr "Twenty 릴리스 — 오픈 소스 CRM의 새로운 소식"
 
 #. js-lingui-id: V1lV7B
-#: src/sections/pricing-plans/plans-data.ts
+#: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Twenty team support"
 msgstr "Twenty 팀 지원"
 
@@ -9748,6 +9774,11 @@ msgstr "통합 타임라인(이메일, 이벤트, 작업, 노트, 파일)"
 msgid "Unlimited"
 msgstr "무제한"
 
+#. js-lingui-id: CpG8/T
+#: src/pricing-state/plans-data.ts
+msgid "Unlimited dashboards"
+msgstr "무제한 대시보드"
+
 #. js-lingui-id: Gq9ISP
 #: src/sections/compare/compare-data.ts
 msgid "Unlimited from Pro"
@@ -9758,10 +9789,22 @@ msgstr "Pro부터 무제한"
 msgid "Unlimited on top tiers only"
 msgstr "최상위 티어에서만 무제한"
 
+#. js-lingui-id: 1B5tzk
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
+msgid "Unlimited users"
+msgstr "무제한 사용자"
+
 #. js-lingui-id: voJ+Nz
 #: src/sections/compare/compare-data.ts
 msgid "Unlimited workflows"
 msgstr "무제한 워크플로"
+
+#. js-lingui-id: yCzSJ3
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
+msgid "Unlimited workspaces"
+msgstr "무제한 워크스페이스"
 
 #. js-lingui-id: q7vKOJ
 #: src/platform/releases/ReleaseNotes.tsx
@@ -9773,10 +9816,25 @@ msgstr "비공개 보기"
 msgid "Up to 36 months"
 msgstr "최대 36개월"
 
+#. js-lingui-id: K1NF/G
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Up to 5"
+msgstr "최대 5개"
+
 #. js-lingui-id: aGpTSC
-#: src/sections/pricing-plans/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Up to 5 workspaces"
 msgstr "최대 5개 워크스페이스"
+
+#. js-lingui-id: l0vXdG
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Up to 50 seats"
+msgstr "최대 50석"
+
+#. js-lingui-id: kIHkwT
+#: src/pricing-state/plans-data.ts
+msgid "Up to 50 users"
+msgstr "최대 50명 사용자"
 
 #. js-lingui-id: SL88ZR
 #: src/sections/product-stepper/WorkflowVisual/data/workflow-data.ts
@@ -9793,11 +9851,6 @@ msgstr "업데이트한 사람"
 #: src/partner-application/data/partner-scope-options.ts
 msgid "Upfront consulting, scoping, strategy."
 msgstr "사전 컨설팅, 범위 정의, 전략 수립."
-
-#. js-lingui-id: 5DSuOT
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Upgrade on your schedule"
-msgstr "원하는 일정에 업그레이드"
 
 #. js-lingui-id: WLb3m4
 #: src/platform/releases/ReleaseNotes.tsx
@@ -9867,6 +9920,12 @@ msgstr "사용자 측 롤아웃 및 지속적인 지원."
 msgid "Uzbekistan 🇺🇿"
 msgstr "우즈베키스탄 🇺🇿"
 
+#. js-lingui-id: 8Dcl1Z
+#: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
+msgid "Validation rules"
+msgstr "유효성 검사 규칙"
+
 #. js-lingui-id: CRXL2j
 #: src/partner-application/data/partner-country-options.ts
 msgid "Vanuatu 🇻🇺"
@@ -9927,11 +9986,6 @@ msgstr "W3villa Technologies 엔지니어링 담당 부사장(VP of Engineering)
 #: src/case-studies/case-study-catalog.ts
 msgid "VP of Engineering, W3villa Technologies"
 msgstr "엔지니어링 담당 부사장(VP of Engineering), W3villa Technologies"
-
-#. js-lingui-id: cLpH4u
-#: src/sections/pricing-plans/plans-data.ts
-msgid "VPN, your own AI providers and more"
-msgstr "VPN, 자체 AI 제공업체 등"
 
 #. js-lingui-id: s0tU5h
 #: src/case-studies/case-study-stories.ts
@@ -10292,6 +10346,11 @@ msgstr "한도와 차단 장치가 있는 곳"
 msgid "Which plans count?"
 msgstr "어떤 플랜이 해당되나요?"
 
+#. js-lingui-id: wUFv1b
+#: src/sections/faq/faq.data.ts
+msgid "Which plans include single sign-on (SSO)?"
+msgstr "어떤 플랜에 싱글 사인온(SSO)이 포함되나요?"
+
 #. js-lingui-id: bGN8u+
 #: src/case-studies/case-study-stories.ts
 msgid "While NetZero still runs a second CRM in parallel for WhatsApp-heavy operations with farmers in Brazil, they expect to migrate all of it to Twenty as features and the ecosystem grow. Already, their structured, multinational pipeline is powered by Twenty."
@@ -10341,6 +10400,11 @@ msgstr "승률"
 #: src/app-preview/stage/TrafficLights.tsx
 msgid "Window controls"
 msgstr "윈도우 컨트롤"
+
+#. js-lingui-id: lRb2S4
+#: src/sections/faq/faq.data.ts
+msgid "With annual billing, Cloud costs $9 for Pro, $19 for Organization and $39 for Enterprise per user per month. Dedicated Cloud is a paid add-on for Cloud Enterprise. For self-hosting, Pro is free and Organization costs $19 per user per month with annual billing and supports up to 50 seats. Contact us for self-hosted Enterprise pricing and support options."
+msgstr "연간 결제 시 Cloud는 사용자당 월 Pro 9달러, Organization 19달러, Enterprise 39달러입니다. 전용 클라우드는 Cloud Enterprise용 유료 추가 기능입니다. 자체 호스팅의 경우 Pro는 무료이며 Organization은 연간 결제 시 사용자당 월 19달러이고 최대 50석을 지원합니다. 자체 호스팅 Enterprise의 가격 및 지원 옵션은 문의해 주세요."
 
 #. js-lingui-id: V+BOYT
 #: src/platform/releases/ReleaseNotes.tsx
@@ -10458,6 +10522,11 @@ msgstr "워크스페이스"
 msgid "Workspace credits"
 msgstr "워크스페이스 크레딧"
 
+#. js-lingui-id: pmt7u4
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Workspaces"
+msgstr "워크스페이스"
+
 #. js-lingui-id: p3ZD6C
 #: src/sections/menu/data/menu.ts
 #: src/sections/footer/footer.data.ts
@@ -10476,7 +10545,6 @@ msgid "Yemen 🇾🇪"
 msgstr "예멘 🇾🇪"
 
 #. js-lingui-id: l75CjT
-#: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -10670,6 +10738,11 @@ msgstr "이제 레코드를 월별 캘린더 보기로 시각화할 수 있습�
 msgid "You don't buy your deployment pipeline off the shelf. You don't rent your data warehouse from a vendor who decides the schema. You build it, you own it, you iterate on it every week. CRM is going the same way. The teams that treat it as infrastructure they own will compound an advantage every quarter."
 msgstr "배포 파이프라인을 기성품으로 사지 않듯이, 스키마를 벤더가 결정하는 데이터 웨어하우스를 임대하지도 않습니다. 직접 구축하고, 소유하며, 매주 반복 개선합니다. CRM도 같은 방향으로 가고 있습니다. CRM을 자신이 소유한 인프라로 다루는 팀은 매 분기마다 그 이점을 복리로 쌓게 될 것입니다."
 
+#. js-lingui-id: ovf0OY
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "You have a direct contact at Twenty during onboarding, even when a partner handles your integration."
+msgstr "파트너가 통합을 처리하는 경우에도 온보딩 기간 동안 Twenty의 담당자에게 직접 연락할 수 있습니다."
+
 #. js-lingui-id: lcwHh9
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "You implement Twenty for clients you bring yourself."
@@ -10699,11 +10772,6 @@ msgstr "결제가 완료되었습니다. 아래 단계에 따라 라이선스 �
 #: src/sections/partner-programs/IntegratorLedger.tsx
 msgid "Your commission"
 msgstr "귀하의 수수료"
-
-#. js-lingui-id: rcT2v7
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Your data, fully isolated"
-msgstr "완전히 격리된 데이터"
 
 #. js-lingui-id: pEQiCY
 #: src/partner-application/partner-application-copy.ts

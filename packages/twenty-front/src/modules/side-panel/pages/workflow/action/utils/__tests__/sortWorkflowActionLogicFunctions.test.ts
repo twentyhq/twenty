@@ -24,11 +24,9 @@ const buildLogicFunction = ({
   updatedAt: '2024-01-01T00:00:00.000Z',
   __typename: 'LogicFunction',
   description: null,
-  cronTriggerSettings: undefined,
-  databaseEventTriggerSettings: undefined,
-  httpRouteTriggerSettings: undefined,
   serverRouteTriggerSettings: undefined,
   toolTriggerSettings: undefined,
+  triggerTypes: [],
   universalIdentifier: null,
 });
 

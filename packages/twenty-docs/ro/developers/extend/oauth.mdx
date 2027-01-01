@@ -54,12 +54,43 @@ Content-Type: application/json
 
 ## Domenii de aplicare {#scopes}
 
-| Domeniu de aplicare | Acces                                                                         |
-| ------------------- | ----------------------------------------------------------------------------- |
-| `api`               | Accesează datele din spațiul de lucru în funcție de rolul atribuit aplicației |
-| `profile`           | Citește informațiile de profil ale utilizatorului autentificat                |
+| Domeniu de aplicare | Acces                                                                      |
+| ------------------- | -------------------------------------------------------------------------- |
+| `api`               | Utilizați API-urile REST, GraphQL și MCP cu permisiunile rolului membrului |
+| `profile`           | Aflați cine este membrul, fără date din spațiul de lucru                   |
 
-Solicitați domeniile de aplicare ca un șir separat prin spații: `scope=api profile`
+Setați domeniile de aplicare când înregistrați clientul, ca șir separat prin spații: `"scope": "profile"`. Fără acesta, clientul le primește pe ambele. Ecranul de consimțământ afișează domeniile de aplicare înregistrate, iar membrul le acordă pe toate: `scope` al cererii de autorizare este ignorat. Răspunsurile pentru token, reîmprospătare și introspecție raportează domeniile de aplicare care au fost acordate.
+
+`profile` singur deschide doar endpointul userinfo:
+
+```bash
+GET /oauth/userinfo
+Authorization: Bearer ACCESS_TOKEN
+```
+
+```json
+{
+  "sub": "20202020-e6b5-4680-8a32-b8209737156b",
+  "given_name": "Jane",
+  "family_name": "Austen",
+  "email": "jane.austen@apple.dev",
+  "locale": "en"
+}
+```
+
+`sub` este ID-ul de utilizator al membrului. Nu se modifică niciodată, spre deosebire de adresa de e-mail.
+
+Endpointul utilizează nume de revendicări OpenID Connect, dar Twenty nu este un furnizor OpenID Connect: nu există un domeniu de aplicare `openid` și niciun token ID.
+
+Orice altă cerere efectuată fără `api` este respinsă cu un `403` și acest antet:
+
+```
+WWW-Authenticate: Bearer error="insufficient_scope", resource_metadata="https://{your-domain}/.well-known/oauth-protected-resource", scope="api"
+```
+
+Un `403` fără `insufficient_scope` provine din rolul membrului: reconectarea nu îl modifică.
+
+Cel mai recent consimțământ se aplică fiecărui token al aceluiași membru și client, inclusiv tokenurilor emise anterior.
 
 ## Fluxul codului de autorizare {#authorization-code-flow}
 
@@ -72,7 +103,6 @@ GET /authorize?
   client_id=YOUR_CLIENT_ID&
   response_type=code&
   redirect_uri=https://myapp.com/callback&
-  scope=api&
   state=random_state_value&
   code_challenge=CHALLENGE&
   code_challenge_method=S256
@@ -83,7 +113,6 @@ GET /authorize?
 | `client_id`             | Da          | ID-ul clientului înregistrat                                          |
 | `response_type`         | Da          | Trebuie să fie `code`                                                 |
 | `redirect_uri`          | Da          | Trebuie să corespundă unei adrese URI de redirecționare înregistrate  |
-| `scope`                 | Nu          | Domenii de aplicare separate prin spațiu (implicit `api`)             |
 | `state`                 | Recomandat  | Șir aleatoriu pentru a preveni atacurile CSRF                         |
 | `code_challenge`        | Recomandat  | Provocare PKCE (hash SHA-256 al verificatorului, codificat base64url) |
 | `code_challenge_method` | Recomandat  | Trebuie să fie `S256` când se folosește PKCE                          |
@@ -126,7 +155,7 @@ Clienţii confidenţiali trebuie să trimită `client_secret`. Dacă aţi folosi
   "token_type": "Bearer",
   "expires_in": 1800,
   "refresh_token": "dGhpcyBpcyBh...",
-  "scope": "api"
+  "scope": "api profile"
 }
 ```
 
@@ -165,7 +194,7 @@ client_secret=YOUR_CLIENT_SECRET&
 scope=api
 ```
 
-Tokenul returnat are acces la nivel de spațiu de lucru, neasociat unui utilizator specific.
+Tokenul returnat are acces la nivel de spațiu de lucru, neasociat unui utilizator specific, astfel încât domeniile de aplicare nu îl limitează.
 
 ## Descoperirea serverului {#server-discovery}
 
@@ -187,6 +216,7 @@ Acesta returnează toate endpoint-urile, tipurile de grant acceptate, domeniile 
 | `/oauth/token`                            | Schimb și reîmprospătare a tokenurilor |
 | `/oauth/revoke`                           | Anulare token                          |
 | `/oauth/introspect`                       | Introducere simbolică                  |
+| `/oauth/userinfo`                         | Cine este membrul                      |
 
 | Mediu                | URL de bază              |
 | -------------------- | ------------------------ |
@@ -201,6 +231,6 @@ Acesta returnează toate endpoint-urile, tipurile de grant acceptate, domeniile 
 | **Contextul utilizatorului**     | Niciunul (nivel de spațiu de lucru) | Permisiunile utilizatorului specific          |
 | **Cel mai potrivit pentru**      | Scripturi, instrumente interne      | Aplicații externe, integrări multi-utilizator |
 | **Rotirea tokenurilor**          | Manual                              | Automată prin tokenuri de reîmprospătare      |
-| **Acces pe domenii de aplicare** | Acces API complet                   | Granular, prin domenii de aplicare            |
+| **Acces pe domenii de aplicare** | Acces API complet                   | Limitat de domeniul de aplicare, apoi de rol  |
 
 <PageBanner illustration="card-page-sso" />

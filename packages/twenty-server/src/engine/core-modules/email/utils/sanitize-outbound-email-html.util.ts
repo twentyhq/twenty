@@ -149,7 +149,7 @@ export const sanitizeOutboundEmailSubject = async (
     RETURN_DOM_FRAGMENT: true,
   });
 
-  return (sanitizedSubject.textContent ?? '').replace(
+  return (sanitizedSubject?.textContent ?? '').replace(
     SUBJECT_CONTROL_CHARACTERS_PATTERN,
     ' ',
   );

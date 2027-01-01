@@ -7,19 +7,12 @@ import { isToolUIPart } from 'ai';
 
 import { refetchAiChatThreadMessages } from '@/ai-chat/utils/refetchAiChatThreadMessages';
 import { useAnswerAiChatToolCall } from '@/ai-chat/tool-calls/hooks/useAnswerAiChatToolCall';
-import { aiChatThreadReplyErrorFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyErrorFamilyState';
 import { aiChatThreadReplyStatusFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyStatusFamilyState';
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
-import { AiChatErrorCode } from '@/ai-chat/utils/aiChatErrorCode';
-import { createAiChatCodedError } from '@/ai-chat/utils/createAiChatCodedError';
-import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import {
   jotaiStore,
   resetJotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
-import { hasReachedCurrentBillingPeriodCapSelector } from '@/workspace/states/hasReachedCurrentBillingPeriodCapSelector';
-import { markWorkspaceCreditsExhausted } from '@/workspace/utils/updateWorkspaceResourceCreditCap';
-import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 
 jest.mock('@/ai-chat/utils/refetchAiChatThreadMessages', () => ({
   refetchAiChatThreadMessages: jest.fn(),
@@ -33,14 +26,10 @@ const enqueueToast = jest.fn();
 jest.mock('twenty-ui/components/feedback', () => ({
   useToast: () => ({ enqueueToast }),
 }));
-jest.mock('@/ai-chat/utils/getAiChatModelIdForRequest', () => ({
-  getAiChatModelIdForRequest: () => 'model-id',
-}));
 
 const key = { threadId: 'thread-id' };
 const messagesAtom = aiChatThreadDisplayedMessagesFamilyState.atomFamily(key);
 const replyStatusAtom = aiChatThreadReplyStatusFamilyState.atomFamily(key);
-const errorAtom = aiChatThreadReplyErrorFamilyState.atomFamily(key);
 
 const PENDING_OUTPUT = { result: { questions: [], status: 'pending' } };
 const ANSWERED_OUTPUT = { result: { questions: [], status: 'answered' } };
@@ -98,7 +87,7 @@ describe('useAnswerAiChatToolCall', () => {
   });
 
   it('answers the tool call and shows the answer in it right away', async () => {
-    mutate.mockResolvedValue({ data: { answerToolCall: { streamId: 's' } } });
+    mutate.mockResolvedValue({ data: { answerToolCall: true } });
 
     expect(await answer()).toBe(true);
     expect(mutate).toHaveBeenCalledWith(
@@ -108,44 +97,11 @@ describe('useAnswerAiChatToolCall', () => {
             threadId: 'thread-id',
             toolCallId: 'call-1',
             response: { answers: [] },
-            modelId: 'model-id',
           },
         },
       }),
     );
     expect(readToolOutput()).toEqual(ANSWERED_OUTPUT);
-    expect(jotaiStore.get(replyStatusAtom)).toBe('awaiting-first-chunk');
-  });
-
-  it('clears an earlier credits error and marks credits available once the answer is accepted', async () => {
-    jotaiStore.set(
-      currentWorkspaceState.atom,
-      markWorkspaceCreditsExhausted(mockCurrentWorkspace),
-    );
-    jotaiStore.set(
-      errorAtom,
-      createAiChatCodedError(
-        'Chat stopped: no more available credits.',
-        AiChatErrorCode.CREDITS_EXHAUSTED,
-      ),
-    );
-    mutate.mockResolvedValue({ data: { answerToolCall: { streamId: 's' } } });
-
-    await answer();
-
-    expect(jotaiStore.get(errorAtom)).toBeNull();
-    expect(jotaiStore.get(hasReachedCurrentBillingPeriodCapSelector.atom)).toBe(
-      false,
-    );
-  });
-
-  it('expects no stream when the answer resumes a workflow run', async () => {
-    mutate.mockResolvedValue({
-      data: { answerToolCall: { streamId: null } },
-    });
-
-    await answer();
-
     expect(jotaiStore.get(replyStatusAtom)).toBe('idle');
   });
 

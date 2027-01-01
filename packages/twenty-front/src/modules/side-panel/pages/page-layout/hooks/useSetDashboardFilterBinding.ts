@@ -1,13 +1,14 @@
+import { type DashboardFilterBindingField } from '@/page-layout/dashboard-filters/types/DashboardFilterBindingField';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
 import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
+import { type NewDashboardFilter } from '@/side-panel/pages/page-layout/types/NewDashboardFilter';
 import { getPageLayoutFiltersWithWidgetBinding } from '@/side-panel/pages/page-layout/utils/getPageLayoutFiltersWithWidgetBinding';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
-import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
 export const useSetDashboardFilterBinding = () => {
   const { pageLayoutId } = usePageLayoutSidePanelTarget();
@@ -27,15 +28,12 @@ export const useSetDashboardFilterBinding = () => {
 
   const setDashboardFilterBinding = ({
     filterId,
-    fieldMetadataId,
+    bindingField,
     newFilter,
   }: {
     filterId: string;
-    fieldMetadataId: string | null;
-    newFilter?: Pick<
-      PageLayoutFilter,
-      'label' | 'type' | 'targetObjectMetadataId'
-    >;
+    bindingField: DashboardFilterBindingField | null;
+    newFilter?: NewDashboardFilter;
   }) => {
     const widgetId = store.get(pageLayoutEditingWidgetIdState);
 
@@ -54,7 +52,7 @@ export const useSetDashboardFilterBinding = () => {
         savedFilterIds,
         filterId,
         widgetId,
-        fieldMetadataId,
+        bindingField,
         newFilter,
       }),
     }));

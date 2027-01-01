@@ -13,10 +13,19 @@ const toComparableProposal = ({
   logoUrl: _logoUrl,
   settingsUrl: _settingsUrl,
   ...application
-}: ApplicationProposal) =>
-  application.action === 'updateVariable'
-    ? removeUndefinedFields(application.variable)
-    : removeUndefinedFields(application);
+}: ApplicationProposal) => {
+  switch (application.action) {
+    case 'updateVariable':
+      return removeUndefinedFields(application.variable);
+    case 'approvePermissions':
+      return removeUndefinedFields({
+        version: application.version,
+        role: application.role,
+      });
+    default:
+      return removeUndefinedFields(application);
+  }
+};
 
 type ApplicationProposalRecheck =
   | { status: 'unchanged' | 'changed' }

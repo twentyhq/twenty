@@ -1,4 +1,8 @@
+import { type CONDITIONAL_EVALUATION_FUNCTIONS } from 'twenty-shared/conditional-evaluation';
 import { type CommandMenuContextApi } from 'twenty-shared/types';
+
+type ExpressionPlaceholders = CommandMenuContextApi &
+  typeof CONDITIONAL_EVALUATION_FUNCTIONS;
 
 const isPromiseUnwrapProbe = (property: string | symbol): boolean =>
   property === 'then';
@@ -6,7 +10,10 @@ const isPromiseUnwrapProbe = (property: string | symbol): boolean =>
 const isSymbolProbe = (property: string | symbol): boolean =>
   typeof property === 'symbol';
 
-const createExpressionOnlyPlaceholder = (name: string): unknown => {
+function createExpressionOnlyPlaceholder<
+  TName extends keyof ExpressionPlaceholders,
+>(name: TName): ExpressionPlaceholders[TName];
+function createExpressionOnlyPlaceholder(name: string): unknown {
   const fail = (): never => {
     throw new Error(
       `"${name}" from twenty-sdk can only be used inside a command's conditionalAvailabilityExpression, not at runtime.`,
@@ -27,83 +34,79 @@ const createExpressionOnlyPlaceholder = (name: string): unknown => {
   };
 
   return new Proxy(function expressionOnlyPlaceholder() {}, handler);
-};
+}
 
-export const pageType = createExpressionOnlyPlaceholder(
-  'pageType',
-) as CommandMenuContextApi['pageType'];
+export const pageType = createExpressionOnlyPlaceholder('pageType');
 
-export const isInSidePanel = createExpressionOnlyPlaceholder(
-  'isInSidePanel',
-) as CommandMenuContextApi['isInSidePanel'];
+export const isInSidePanel = createExpressionOnlyPlaceholder('isInSidePanel');
+
+export const isInSplitView = createExpressionOnlyPlaceholder('isInSplitView');
+
+export const panePosition = createExpressionOnlyPlaceholder('panePosition');
 
 export const isDashboardPageLayoutInEditMode = createExpressionOnlyPlaceholder(
   'isDashboardPageLayoutInEditMode',
-) as CommandMenuContextApi['isDashboardPageLayoutInEditMode'];
+);
 
 export const isLayoutCustomizationModeEnabled = createExpressionOnlyPlaceholder(
   'isLayoutCustomizationModeEnabled',
-) as CommandMenuContextApi['isLayoutCustomizationModeEnabled'];
+);
 
-export const favoriteRecordIds = createExpressionOnlyPlaceholder(
-  'favoriteRecordIds',
-) as CommandMenuContextApi['favoriteRecordIds'];
+export const favoriteRecordIds =
+  createExpressionOnlyPlaceholder('favoriteRecordIds');
 
-export const isSelectAll = createExpressionOnlyPlaceholder(
-  'isSelectAll',
-) as CommandMenuContextApi['isSelectAll'];
+export const isSelectAll = createExpressionOnlyPlaceholder('isSelectAll');
 
 export const hasAnySoftDeleteFilterOnView = createExpressionOnlyPlaceholder(
   'hasAnySoftDeleteFilterOnView',
-) as CommandMenuContextApi['hasAnySoftDeleteFilterOnView'];
+);
 
 export const numberOfSelectedRecords = createExpressionOnlyPlaceholder(
   'numberOfSelectedRecords',
-) as CommandMenuContextApi['numberOfSelectedRecords'];
+);
 
-export const objectPermissions = createExpressionOnlyPlaceholder(
-  'objectPermissions',
-) as CommandMenuContextApi['objectPermissions'];
+export const objectPermissions =
+  createExpressionOnlyPlaceholder('objectPermissions');
 
-export const selectedRecords = createExpressionOnlyPlaceholder(
-  'selectedRecords',
-) as CommandMenuContextApi['selectedRecords'];
+export const selectedRecords =
+  createExpressionOnlyPlaceholder('selectedRecords');
 
-export const featureFlags = createExpressionOnlyPlaceholder(
-  'featureFlags',
-) as CommandMenuContextApi['featureFlags'];
+export const currentRecord = createExpressionOnlyPlaceholder('currentRecord');
+
+export const currentRole = createExpressionOnlyPlaceholder('currentRole');
+
+export const currentWorkspaceMember = createExpressionOnlyPlaceholder(
+  'currentWorkspaceMember',
+);
+
+export const device = createExpressionOnlyPlaceholder('device');
+
+export const featureFlags = createExpressionOnlyPlaceholder('featureFlags');
 
 export const targetObjectReadPermissions = createExpressionOnlyPlaceholder(
   'targetObjectReadPermissions',
-) as CommandMenuContextApi['targetObjectReadPermissions'];
+);
 
 export const targetObjectWritePermissions = createExpressionOnlyPlaceholder(
   'targetObjectWritePermissions',
-) as CommandMenuContextApi['targetObjectWritePermissions'];
+);
 
-export const canImpersonate = createExpressionOnlyPlaceholder(
-  'canImpersonate',
-) as CommandMenuContextApi['canImpersonate'];
+export const canImpersonate = createExpressionOnlyPlaceholder('canImpersonate');
 
 export const canAccessFullAdminPanel = createExpressionOnlyPlaceholder(
   'canAccessFullAdminPanel',
-) as CommandMenuContextApi['canAccessFullAdminPanel'];
+);
 
-export const objectMetadataItem = createExpressionOnlyPlaceholder(
-  'objectMetadataItem',
-) as CommandMenuContextApi['objectMetadataItem'];
+export const objectMetadataItem =
+  createExpressionOnlyPlaceholder('objectMetadataItem');
 
 export const objectMetadataLabel = createExpressionOnlyPlaceholder(
   'objectMetadataLabel',
-) as CommandMenuContextApi['objectMetadataLabel'];
+);
 
-export const nativePageKey = createExpressionOnlyPlaceholder(
-  'nativePageKey',
-) as CommandMenuContextApi['nativePageKey'];
+export const nativePageKey = createExpressionOnlyPlaceholder('nativePageKey');
 
-export const currentView = createExpressionOnlyPlaceholder(
-  'currentView',
-) as CommandMenuContextApi['currentView'];
+export const currentView = createExpressionOnlyPlaceholder('currentView');
 
 export const isDefined = createExpressionOnlyPlaceholder('isDefined') as (
   value: unknown,

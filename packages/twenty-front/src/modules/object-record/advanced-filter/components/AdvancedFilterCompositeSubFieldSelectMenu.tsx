@@ -1,3 +1,4 @@
+import { isCompositeSubFieldAvailableForField } from '@/object-metadata/utils/isCompositeSubFieldAvailableForField';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { useApplyAdvancedFilterCompositeSubField } from '@/object-record/advanced-filter/hooks/useApplyAdvancedFilterCompositeSubField';
 import { getCompositeSubFieldLabel } from '@/object-record/object-filter-dropdown/utils/getCompositeSubFieldLabel';
@@ -47,7 +48,11 @@ export const AdvancedFilterCompositeSubFieldSelectMenu = ({
   const subFieldNames = SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS[
     filterType
   ].subFields
-    .filter((subField) => subField.isFilterable)
+    .filter(
+      (subField) =>
+        subField.isFilterable &&
+        isCompositeSubFieldAvailableForField({ subField, fieldMetadataItem }),
+    )
     .map((subField) => subField.subFieldName);
   const subFieldsAreFilterable = areCompositeTypeSubFieldsFilterable(
     fieldMetadataItem.type,

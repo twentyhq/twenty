@@ -6,6 +6,8 @@ const buildContext = (
 ): CommandMenuContextApi => ({
   pageType: ContextStorePageType.Index,
   isInSidePanel: false,
+  isInSplitView: false,
+  panePosition: null,
   isDashboardPageLayoutInEditMode: false,
   isLayoutCustomizationModeEnabled: false,
   favoriteRecordIds: [],
@@ -25,6 +27,14 @@ const buildContext = (
     rowLevelPermissionPredicateGroups: [],
   },
   selectedRecords: [],
+  currentRecord: null,
+  currentRole: {
+    universalIdentifier: null,
+    readableObjectUniversalIdentifiers: [],
+    updatableObjectUniversalIdentifiers: [],
+  },
+  currentWorkspaceMember: { id: null },
+  device: 'DESKTOP',
   featureFlags: {},
   permissionFlags: {},
   targetObjectReadPermissions: {},

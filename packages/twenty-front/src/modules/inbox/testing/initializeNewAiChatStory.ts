@@ -1,7 +1,5 @@
 import { AI_CHAT_NEW_THREAD_DEFAULT_RECIPIENTS } from '@/ai-chat/composer/constants/AiChatNewThreadDefaultRecipients';
-import { INBOX_RECENT_THREAD_LIST_SOURCE } from '@/inbox/constants/InboxRecentThreadListSource';
-import { inboxThreadListFamilyState } from '@/inbox/states/inboxThreadListFamilyState';
-import { getInboxThreadListSourceKey } from '@/inbox/utils/getInboxThreadListSourceKey';
+import { inboxRecentThreadIdsState } from '@/inbox/states/inboxRecentThreadIdsState';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { aiChatComposerNewThreadRecipientsFamilyState } from '@/ai-chat/composer/states/aiChatComposerNewThreadRecipientsFamilyState';
 import { aiChatThreadReplyIsSendingFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyIsSendingFamilyState';
@@ -46,17 +44,7 @@ export const initializeNewAiChatStory = ({
       userEmail: 'jane@example.com',
     },
   ]);
-  jotaiStore.set(
-    inboxThreadListFamilyState.atomFamily(
-      getInboxThreadListSourceKey(INBOX_RECENT_THREAD_LIST_SOURCE),
-    ),
-    {
-      threadIds: [],
-      hasNextPage: false,
-      endCursor: null,
-      lastLoadedActivityAt: null,
-    },
-  );
+  jotaiStore.set(inboxRecentThreadIdsState.atom, []);
   jotaiStore.set(currentWorkspaceState.atom, {
     ...mockCurrentWorkspace,
     featureFlags: [

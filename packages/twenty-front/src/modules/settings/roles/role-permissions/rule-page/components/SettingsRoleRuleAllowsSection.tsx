@@ -13,18 +13,20 @@ import { useRowLevelPermissionRulesInDraftRole } from '@/settings/roles/role-per
 import { getObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperations';
 import { getObjectOperationsWithReadDependency } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperationsWithReadDependency';
 import { getRecordsGrantOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRecordsGrantOperations';
+import { getRuleWithOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRuleWithOperations';
+import { useSettingsRoleEditability } from '@/settings/roles/hooks/useSettingsRoleEditability';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useLingui } from '@lingui/react/macro';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
 import { Card } from 'twenty-ui/primitives/surfaces';
-import { type RowLevelPermissionRule } from '~/generated-metadata/graphql';
+import { type RowLevelRecordsPermissionsManifest } from 'twenty-shared/application';
 
 type SettingsRoleRuleAllowsSectionProps = {
   roleId: string;
   objectMetadataItem: EnrichedObjectMetadataItem;
-  rule: RowLevelPermissionRule;
+  rule: RowLevelRecordsPermissionsManifest;
 };
 
 export const SettingsRoleRuleAllowsSection = ({
@@ -39,7 +41,12 @@ export const SettingsRoleRuleAllowsSection = ({
     roleId,
   );
 
-  const { setRuleOperations } = useRowLevelPermissionRulesInDraftRole(roleId);
+  const { updateRule } = useRowLevelPermissionRulesInDraftRole({
+    roleId,
+    objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
+  });
+
+  const { areRecordPermissionsEditable } = useSettingsRoleEditability(roleId);
 
   const { disabledOperations, getDisabledOperationReason } =
     useObjectDisabledOperations(objectMetadataItem);
@@ -54,21 +61,13 @@ export const SettingsRoleRuleAllowsSection = ({
 
   const allRecordsOperations = getObjectOperations({
     role: settingsDraftRole,
-    objectMetadataId: objectMetadataItem.id,
+    objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
     disabledOperations,
   });
   const ruleOperations = getRecordsGrantOperations({
     recordsGrant: rule,
     disabledOperations,
   });
-
-  const rootPredicateGroupId = (
-    settingsDraftRole.rowLevelPermissionPredicateGroups ?? []
-  ).find(
-    (predicateGroup) =>
-      predicateGroup.rowLevelPermissionRuleId === rule.id &&
-      !isDefined(predicateGroup.parentRowLevelPermissionPredicateGroupId),
-  )?.id;
 
   const getDescription = (operation: SettingsRoleObjectPermissionKey) => {
     const disabledReason = getDisabledOperationReason(operation);
@@ -80,19 +79,19 @@ export const SettingsRoleRuleAllowsSection = ({
     const isAllowedOnAllRecords = allRecordsOperations.includes(operation);
 
     switch (operation) {
-      case 'canReadObjectRecords':
+      case 'canReadAllRecords':
         return isAllowedOnAllRecords
           ? t`${roleLabel} already sees every ${objectLabelSingular}`
           : t`See matching ${objectLabelPlural}`;
-      case 'canUpdateObjectRecords':
+      case 'canUpdateAllRecords':
         return isAllowedOnAllRecords
           ? t`${roleLabel} already edits every ${objectLabelSingular}`
           : t`Edit matching ${objectLabelPlural}`;
-      case 'canSoftDeleteObjectRecords':
+      case 'canSoftDeleteAllRecords':
         return isAllowedOnAllRecords
           ? t`${roleLabel} already deletes every ${objectLabelSingular}`
           : t`Delete matching ${objectLabelPlural}`;
-      case 'canDestroyObjectRecords':
+      case 'canDestroyAllRecords':
         return isAllowedOnAllRecords
           ? t`${roleLabel} already destroys every ${objectLabelSingular}`
           : t`Destroy matching ${objectLabelPlural}`;
@@ -100,17 +99,18 @@ export const SettingsRoleRuleAllowsSection = ({
   };
 
   const toggleOperation = (operation: SettingsRoleObjectPermissionKey) => {
-    setRuleOperations({
-      rowLevelPermissionRuleId: rule.id,
-      operations: getObjectOperationsWithReadDependency({
-        disabledOperations,
-        previousOperations: ruleOperations,
-        nextOperations: ruleOperations.includes(operation)
-          ? ruleOperations.filter(
-              (ruleOperation) => ruleOperation !== operation,
-            )
-          : [...ruleOperations, operation],
-      }),
+    const operations = getObjectOperationsWithReadDependency({
+      disabledOperations,
+      previousOperations: ruleOperations,
+      nextOperations: ruleOperations.includes(operation)
+        ? ruleOperations.filter((ruleOperation) => ruleOperation !== operation)
+        : [...ruleOperations, operation],
+    });
+
+    updateRule({
+      ruleUniversalIdentifier: rule.universalIdentifier,
+      getUpdatedRule: (currentRule) =>
+        getRuleWithOperations({ rule: currentRule, operations }),
     });
   };
 
@@ -125,15 +125,15 @@ export const SettingsRoleRuleAllowsSection = ({
           const isAllowedOnAllRecords =
             allRecordsOperations.includes(operation);
           const isReadOrUpdateOperation =
-            operation === 'canReadObjectRecords' ||
-            operation === 'canUpdateObjectRecords';
+            operation === 'canReadAllRecords' ||
+            operation === 'canUpdateAllRecords';
           const fieldsSelectMode: SettingsRoleFieldsSelectMode =
-            operation === 'canReadObjectRecords' ? 'read' : 'update';
+            operation === 'canReadAllRecords' ? 'read' : 'update';
           const { fieldMetadataItems, lockedReasonByFieldId } =
             getRecordLevelPermissionFieldsSelectState({
               objectMetadataItem,
-              roleFieldPermissions: [],
-              recordLevelPermissionFieldPermissions: [],
+              objectFieldRestrictions: undefined,
+              ruleFieldRestrictions: undefined,
               mode: fieldsSelectMode,
             });
           const hasUnlockedField = fieldMetadataItems.some(
@@ -158,20 +158,20 @@ export const SettingsRoleRuleAllowsSection = ({
               }
               disabled={
                 // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
-                !settingsDraftRole.areRecordPermissionsEditable ||
+                !areRecordPermissionsEditable ||
                 isAllowedOnAllRecords ||
                 !isOperationEnabled(operation)
               }
               onChange={() => toggleOperation(operation)}
               adornment={
-                hasFieldsSelect && isDefined(rootPredicateGroupId) ? (
+                hasFieldsSelect && isNonEmptyArray(rule.predicateGroups) ? (
                   <SettingsRoleRecordLevelPermissionFieldsSelect
                     roleId={roleId}
                     objectMetadataItem={objectMetadataItem}
-                    rowLevelPermissionPredicateGroupId={rootPredicateGroupId}
+                    rule={rule}
                     mode={fieldsSelectMode}
                     disabled={
-                      !settingsDraftRole.areRecordPermissionsEditable ||
+                      !areRecordPermissionsEditable ||
                       !ruleOperations.includes(operation)
                     }
                   />

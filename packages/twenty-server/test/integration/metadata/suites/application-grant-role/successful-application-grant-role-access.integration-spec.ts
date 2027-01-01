@@ -93,10 +93,10 @@ const grantRoleIdTestCases: EachTestingContext<GrantRoleIdTestContext>[] = [
     },
   },
   {
-    title: 'no role for an OAuth-only application',
+    title: 'its grant role for an OAuth-only application',
     context: {
       getApplicationId: ({ oAuthOnlyApplicationId }) => oAuthOnlyApplicationId,
-      expectedRole: 'none',
+      expectedRole: 'grant',
     },
   },
 ];

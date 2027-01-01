@@ -25,7 +25,7 @@ export type ComputedTableSourcePermissions = {
 
 type ComputedLookup = {
   alias: string;
-  joinColumnName: string;
+  recordIdExpression: string;
   targetTableShape: WorkspaceTableShape;
 };
 
@@ -110,27 +110,18 @@ export const buildComputedTableSource = ({
     return undefined;
   }
 
-  const lookups = (tableShape.computedLookupShapes ?? []).flatMap(
-    ({ alias, relationFieldName }): ComputedLookup[] => {
-      const relationShape =
-        tableShape.relationShapeByFieldName[relationFieldName];
-
-      return isDefined(relationShape?.joinColumnName)
-        ? [
-            {
-              alias,
-              joinColumnName: relationShape.joinColumnName,
-              targetTableShape: getTableShape(
-                relationShape.targetObjectMetadataId,
-              ),
-            },
-          ]
-        : [];
-    },
+  const lookups = (tableShape.computedLookupShapes ?? []).map(
+    ({
+      alias,
+      targetObjectMetadataId,
+      recordIdExpression,
+    }): ComputedLookup => ({
+      alias,
+      recordIdExpression,
+      targetTableShape: getTableShape(targetObjectMetadataId),
+    }),
   );
-  const declaredLookupAliases = new Set(
-    (tableShape.computedLookupShapes ?? []).map(({ alias }) => alias),
-  );
+  const declaredLookupAliases = new Set(lookups.map(({ alias }) => alias));
   const computedColumns = computedColumnShapes.map((computedColumnShape) =>
     renderComputedColumn({
       computedColumnShape,
@@ -155,10 +146,10 @@ export const buildComputedTableSource = ({
   );
   const joins = lookups
     .filter(({ alias }) => joinedLookupAliases.has(alias))
-    .map(({ alias, joinColumnName, targetTableShape }) => {
+    .map(({ alias, recordIdExpression, targetTableShape }) => {
       const accessCondition = permissions?.lookupAccessConditionByAlias[alias];
       const conditions = [
-        `${quoteColumn(alias, 'id')} = ${quoteColumn(COMPUTED_COLUMN_RECORD_ALIAS, joinColumnName)}`,
+        `${quoteColumn(alias, 'id')} = ${recordIdExpression}`,
         targetTableShape.hasDeletedAtColumn
           ? `${quoteColumn(alias, 'deletedAt')} IS NULL`
           : undefined,

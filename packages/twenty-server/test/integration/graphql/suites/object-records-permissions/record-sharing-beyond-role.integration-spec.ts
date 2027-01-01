@@ -30,13 +30,14 @@ import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolv
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 
-import { type RecordSharePrincipalInput } from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
+import { type RecordSharePrincipalInput } from 'src/engine/permissions/record-share/dtos/record-sharing.dto';
 import { type PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { type RecordEventPermissionsReadService } from 'src/engine/permissions/record-event-permissions-read.service';
+import { type RecordAccessService } from 'src/engine/permissions/internal/record-access/services/record-access.service';
 import { type RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { type RecordShareStorageService } from 'src/engine/permissions/internal/record-share/services/record-share-storage.service';
+import { type RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
@@ -60,7 +61,7 @@ describe('Records shared beyond the role that can access their object', () => {
   let objectMetadataId: string;
   let nameFieldMetadataId: string;
   let memberRoleId: string;
-  let shares: RecordShareStorageService;
+  let recordShareRepository: RecordShareRepository;
   const target = (recordId = SHARED_RECORD_ID) => ({
     objectMetadataId,
     recordId,
@@ -150,8 +151,8 @@ describe('Records shared beyond the role that can access their object', () => {
     );
 
   beforeAll(async () => {
-    shares = getAppProviderByClassName<RecordShareStorageService>(
-      'RecordShareStorageService',
+    recordShareRepository = getAppProviderByClassName<RecordShareRepository>(
+      'RecordShareRepository',
     );
     memberRoleId = (await findOneRoleByLabel({ label: 'Member' })).id;
 
@@ -190,10 +191,12 @@ describe('Records shared beyond the role that can access their object', () => {
   });
 
   beforeEach(async () => {
-    await shares.deleteByRecordIds({
+    await recordShareRepository.deleteRecordShares({
       workspaceId,
-      objectMetadataId,
-      recordIds: [SHARED_RECORD_ID, OTHER_RECORD_ID],
+      criteria: {
+        objectMetadataId,
+        recordIds: [SHARED_RECORD_ID, OTHER_RECORD_ID],
+      },
     });
     await setMemberObjectAccess(false);
   });
@@ -201,10 +204,12 @@ describe('Records shared beyond the role that can access their object', () => {
   afterAll(async () => {
     await setRecordSharingAndPrivateRecordsEnabled(false);
     await setMemberObjectAccess(true);
-    await shares.deleteByRecordIds({
+    await recordShareRepository.deleteRecordShares({
       workspaceId,
-      objectMetadataId,
-      recordIds: [SHARED_RECORD_ID, OTHER_RECORD_ID],
+      criteria: {
+        objectMetadataId,
+        recordIds: [SHARED_RECORD_ID, OTHER_RECORD_ID],
+      },
     });
     await makeGraphqlApiRequest(
       destroyManyOperationFactory({
@@ -247,6 +252,9 @@ describe('Records shared beyond the role that can access their object', () => {
       getAppProviderByClassName<RecordPermissionsReadService>(
         'RecordPermissionsReadService',
       );
+    const recordAccessService = getAppProviderByClassName<RecordAccessService>(
+      'RecordAccessService',
+    );
     const { flatObjectMetadataMaps } =
       await getAppProviderByClassName<WorkspaceCacheService>(
         'WorkspaceCacheService',
@@ -295,7 +303,7 @@ describe('Records shared beyond the role that can access their object', () => {
       }),
     ).toBe(false);
     expect(
-      await recordPermissionsReadService.canAccessRecords({
+      await recordAccessService.canAccessRecords({
         operationType: 'read',
         principals,
         objectMetadataId: flatObjectMetadata.id,
@@ -303,7 +311,7 @@ describe('Records shared beyond the role that can access their object', () => {
       }),
     ).toBe(false);
     expect(
-      await recordPermissionsReadService.canAccessRecords({
+      await recordAccessService.canAccessRecords({
         operationType: 'read',
         principals,
         objectMetadataId: flatObjectMetadata.id,
@@ -311,7 +319,7 @@ describe('Records shared beyond the role that can access their object', () => {
       }),
     ).toBe(true);
     expect(
-      await recordPermissionsReadService.canAccessRecords({
+      await recordAccessService.canAccessRecords({
         operationType: 'read',
         principals,
         objectMetadataId: flatObjectMetadata.id,

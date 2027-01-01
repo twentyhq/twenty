@@ -25,6 +25,7 @@ const StyledCommandMenuItemContainer = styled(motion.div)`
 `;
 
 const StyledWrapper = styled.div`
+  contain: inline-size;
   flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
@@ -70,8 +71,7 @@ export const PinnedCommandMenuItemButtons = ({
     () =>
       commandMenuItems.filter(
         (item) =>
-          item.isPinned === true &&
-          item.engineComponentKey !== hiddenEngineComponentKey,
+          item.isPinned && item.engineComponentKey !== hiddenEngineComponentKey,
       ),
     [commandMenuItems, hiddenEngineComponentKey],
   );
@@ -131,6 +131,7 @@ export const PinnedCommandMenuItemButtons = ({
             isPrimaryAction={
               item.engineComponentKey ===
                 EngineComponentKey.CREATE_NEW_RECORD ||
+              item.engineComponentKey === EngineComponentKey.NEW_AI_CHAT ||
               item.engineComponentKey === EngineComponentKey.COMPOSE_CAMPAIGN ||
               item.engineComponentKey ===
                 EngineComponentKey.SEND_MESSAGE_CAMPAIGN

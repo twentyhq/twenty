@@ -1,4 +1,4 @@
-import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { useDashboardChartFirstDayOfTheWeek } from '@/page-layout/dashboard-filters/hooks/useDashboardChartFirstDayOfTheWeek';
 import { useDashboardWidgetRecordFilters } from '@/page-layout/dashboard-filters/hooks/useDashboardWidgetRecordFilters';
 import { useDashboardChartTimezone } from '@/page-layout/dashboard-filters/hooks/useDashboardChartTimezone';
 import { getDashboardChartConfiguration } from '@/page-layout/dashboard-filters/utils/getDashboardChartConfiguration';
@@ -9,29 +9,31 @@ export const useDashboardChartConfiguration = <
   TChartConfiguration extends {
     filter?: ChartFilter | null;
     timezone?: string | null;
+    firstDayOfTheWeek?: number | null;
   },
 >({
   widgetId,
-  fieldMetadataItems,
+  objectMetadataId,
   configuration,
 }: {
   widgetId: string;
-  fieldMetadataItems: Pick<
-    FieldMetadataItem,
-    'id' | 'isActive' | 'type' | 'options'
-  >[];
+  objectMetadataId: string;
   configuration: TChartConfiguration;
 }): TChartConfiguration => {
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
   const timezone = useDashboardChartTimezone(configuration.timezone);
+  const firstDayOfTheWeek = useDashboardChartFirstDayOfTheWeek(
+    configuration.firstDayOfTheWeek,
+  );
   const dashboardRecordFilters = useDashboardWidgetRecordFilters({
     widgetId,
-    fieldMetadataItems,
+    objectMetadataId,
   });
 
   return getDashboardChartConfiguration({
     configuration,
     timezone,
+    firstDayOfTheWeek,
     dashboardRecordFilters: isPageLayoutInEditMode
       ? dashboardRecordFilters
       : [],

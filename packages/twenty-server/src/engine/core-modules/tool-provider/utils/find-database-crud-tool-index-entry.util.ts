@@ -2,7 +2,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type DatabaseCrudOperation } from 'twenty-shared/ai';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
-import { findSimilarToolNames } from 'src/engine/core-modules/tool-provider/utils/find-similar-tool-names.util';
+import { findSimilarNames } from 'src/engine/core-modules/tool-provider/utils/find-similar-names.util';
 
 type DatabaseCrudToolIndexEntryLookup =
   | { status: 'found'; entry: ToolIndexEntry }
@@ -63,9 +63,10 @@ export const findDatabaseCrudToolIndexEntry = ({
       similarObjectNames:
         looselyMatchedObjectNamesSingular.size > 1
           ? [...looselyMatchedObjectNamesSingular]
-          : findSimilarToolNames(objectName, [
-              ...objectNameSingularByAlias.keys(),
-            ]),
+          : findSimilarNames({
+              name: objectName,
+              candidateNames: [...objectNameSingularByAlias.keys()],
+            }),
     };
   }
 

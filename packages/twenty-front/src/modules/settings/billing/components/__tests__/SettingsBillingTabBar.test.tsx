@@ -22,6 +22,7 @@ const renderTabBar = (permissionFlags: PermissionFlagType[]) => {
     isBillingEnabled: true,
     billingUrl: '',
     trialPeriods: [],
+    sellablePlanKeys: [],
     __typename: 'Billing',
   });
   jotaiStore.set(currentUserWorkspaceState.atom, {

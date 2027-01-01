@@ -27,7 +27,8 @@ const FLAT_ROLE: FlatRole = {
   isSystemSideEffect: false,
   canUpdateAllSettings: false,
   canAccessAllTools: false,
-  canAccessAllAgentChatChannels: false,
+  canAccessAllInboxChannels: false,
+  canAccessAllApplications: false,
   canReadAllObjectRecords: false,
   canCreateAllObjectRecords: false,
   canUpdateAllObjectRecords: false,
@@ -43,6 +44,7 @@ const FLAT_ROLE: FlatRole = {
   fieldPermissionIds: [],
   rowLevelPermissionRuleIds: [],
   agentChatChannelRoleIds: [],
+  roleApplicationIds: [],
   rowLevelPermissionPredicateIds: [],
   rowLevelPermissionPredicateGroupIds: [],
   roleTargetUniversalIdentifiers: [],
@@ -51,6 +53,7 @@ const FLAT_ROLE: FlatRole = {
   fieldPermissionUniversalIdentifiers: [],
   rowLevelPermissionRuleUniversalIdentifiers: [],
   agentChatChannelRoleUniversalIdentifiers: [],
+  roleApplicationUniversalIdentifiers: [],
   rowLevelPermissionPredicateUniversalIdentifiers: [],
   rowLevelPermissionPredicateGroupUniversalIdentifiers: [],
 };
@@ -67,7 +70,9 @@ const EXISTING_FLAT_ROLE_TARGET: FlatRoleTarget = {
   agentUniversalIdentifier: null,
   apiKeyId: null,
   webhookId: null,
+  workflowId: null,
   webhookUniversalIdentifier: null,
+  workflowUniversalIdentifier: null,
   targetApplicationId: null,
   targetApplicationUniversalIdentifier: null,
 };
@@ -94,6 +99,7 @@ const computeFlatRoleTarget = (flatRole: FlatRole) =>
     }),
     flatAgentMaps: createEmptyFlatEntityMaps(),
     flatWebhookMaps: createEmptyFlatEntityMaps(),
+    flatWorkflowMaps: createEmptyFlatEntityMaps(),
   });
 
 describe('fromCreateRoleTargetInputToFlatRoleTargetToCreate', () => {

@@ -59,6 +59,7 @@ const isAffecting = ({
                   predicates: [
                     {
                       id: 'predicate-id',
+                      universalIdentifier: 'predicate-id',
                       roleId: 'role-id',
                       objectMetadataId: 'object-id',
                       fieldMetadataId: 'field-id',

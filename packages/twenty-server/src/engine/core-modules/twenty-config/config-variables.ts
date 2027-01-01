@@ -67,6 +67,7 @@ import {
   ConfigVariableExceptionCode,
 } from 'src/engine/core-modules/twenty-config/twenty-config.exception';
 import { type OnboardingEnrichmentCreditRewardTier } from 'src/engine/core-modules/onboarding/types/onboarding-enrichment-credit-reward-tier.type';
+import { IsUsageLimitDefaultsByPlan } from 'src/engine/core-modules/usage-limit/decorators/is-usage-limit-defaults-by-plan.decorator';
 import { type PlanUsageLimitDefaults } from 'src/engine/core-modules/usage-limit/types/plan-usage-limit-defaults.type';
 import { type AiProvidersConfig } from 'src/engine/metadata-modules/ai/ai-models/types/ai-providers-config.type';
 import {
@@ -868,6 +869,21 @@ export class ConfigVariables {
 
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG,
+    description:
+      'Memory in MB of each logic function Lambda. AWS gives CPU in proportion to memory. Existing functions are updated on their next run',
+    type: ConfigVariableType.NUMBER,
+  })
+  @ValidateIf(
+    (env) => env.LOGIC_FUNCTION_TYPE === LogicFunctionDriverType.LAMBDA,
+  )
+  @CastToPositiveNumber()
+  @IsInt()
+  @Min(128)
+  @Max(10_240)
+  LOGIC_FUNCTION_LAMBDA_MEMORY_MB = 512;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG,
     description: 'Role to assume when hosting lambdas in dedicated AWS account',
     type: ConfigVariableType.STRING,
   })
@@ -1055,12 +1071,12 @@ export class ConfigVariables {
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.CODE_INTERPRETER_CONFIG,
     description:
-      'Idle lifetime in milliseconds for a reused code interpreter sandbox; refreshed on each execution and reclaimed after this period of inactivity (default: 300000)',
+      'How long in milliseconds an E2B sandbox stays up after a run before it is paused; the next run in the same conversation resumes it with its files and variables (default: 30000)',
     type: ConfigVariableType.NUMBER,
   })
   @IsOptional()
   @CastToPositiveNumber()
-  CODE_INTERPRETER_IDLE_TIMEOUT_MS = 300_000;
+  CODE_INTERPRETER_IDLE_TIMEOUT_MS = 30_000;
 
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.CODE_INTERPRETER_CONFIG,
@@ -1141,7 +1157,7 @@ export class ConfigVariables {
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.BILLING_CONFIG,
     description:
-      'Required when billing is enabled. How each billing plan is sold, as {"PRO":{"isDefault":true,"upgradePlanKeys":["ENTERPRISE"]},"ENTERPRISE":{"downgradePlanKeys":["PRO"]}}. Upgrades apply now with proration, downgrades at period end. A plan left out has no switch. The plans some plan can switch to are the two plans on sale, and the one marked isDefault is the default plan at signup',
+      'Required when billing is enabled. How each billing plan is sold, as {"PRO":{"isDefault":true,"upgradePlanKeys":["ENTERPRISE"]},"ENTERPRISE":{"downgradePlanKeys":["PRO"]}}. Upgrades apply now with proration, downgrades at period end. A plan left out has no switch. The plans some plan can switch to are the plans on sale, two or three of them, and the one marked isDefault is the default plan at signup',
     isHiddenInAdminPanel: true,
     type: ConfigVariableType.JSON,
   })
@@ -1201,7 +1217,7 @@ export class ConfigVariables {
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.BILLING_CONFIG,
     description:
-      'User credits each user can spend on AI chat and web search per period of the AI user credit limit default, before workspace credits (in microCredits). No user credits when unset. USAGE_LIMIT_DEFAULTS_BY_PLAN can set it per billing plan',
+      'User credits each user can spend on AI chat, web search and code execution per period of the AI user credit limit default, before workspace credits (in microCredits). No user credits when unset. USAGE_LIMIT_DEFAULTS_BY_PLAN can set it per billing plan',
     type: ConfigVariableType.NUMBER,
   })
   @CastToPositiveNumber()
@@ -1211,10 +1227,11 @@ export class ConfigVariables {
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.BILLING_CONFIG,
     description:
-      'Quota and stock usage limit default values per billing plan, keyed by plan key then by the default\'s config variable, as {"PRO":{"WORKSPACE_RECORD_LIMIT":1000000},"ENTERPRISE":{"WORKSPACE_RECORD_LIMIT":null},"TRIAL":{"AI_USER_CREDITS_LIMIT":null}}. TRIAL applies to every trialing subscription and wins over its plan. null means no limit, and a variable left out keeps its own value',
+      'Usage limit default values per billing plan, for quota and stock defaults and for speed defaults counted per workspace, keyed by plan key then by the default\'s config variable, as {"PRO_V2":{"WORKSPACE_RECORD_LIMIT":1000000,"API_RATE_LIMITING_LONG_LIMIT":50},"ENTERPRISE":{"WORKSPACE_RECORD_LIMIT":null},"TRIAL":{"AI_USER_CREDITS_LIMIT":null}}. TRIAL applies to every trialing subscription and wins over its plan. null means no limit, and a variable left out keeps its own value',
     isHiddenInAdminPanel: true,
     type: ConfigVariableType.JSON,
   })
+  @IsUsageLimitDefaultsByPlan()
   @IsOptional()
   USAGE_LIMIT_DEFAULTS_BY_PLAN: Record<string, PlanUsageLimitDefaults> = {};
 
@@ -2007,7 +2024,7 @@ export class ConfigVariables {
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.RATE_LIMITING,
     description:
-      'Maximum number of requests allowed in the long rate limiting window',
+      'Maximum number of requests allowed in the long rate limiting window. USAGE_LIMIT_DEFAULTS_BY_PLAN can set it per billing plan',
     type: ConfigVariableType.NUMBER,
   })
   @CastToPositiveNumber()
@@ -2879,7 +2896,7 @@ export const validate = (config: Record<string, unknown>): ConfigVariables => {
   const validationWarnings = validateSync(validatedConfig, {
     groups: ['warning'],
   });
-  const logValidatonErrors = (
+  const logValidationErrors = (
     errorCollection: ValidationError[],
     type: 'error' | 'warn',
   ) =>
@@ -2891,11 +2908,11 @@ export const validate = (config: Record<string, unknown>): ConfigVariables => {
     });
 
   if (validationWarnings.length > 0) {
-    logValidatonErrors(validationWarnings, 'warn');
+    logValidationErrors(validationWarnings, 'warn');
   }
 
   if (validationErrors.length > 0) {
-    logValidatonErrors(validationErrors, 'error');
+    logValidationErrors(validationErrors, 'error');
     throw new ConfigVariableException(
       'Config variables validation failed',
       ConfigVariableExceptionCode.VALIDATION_FAILED,

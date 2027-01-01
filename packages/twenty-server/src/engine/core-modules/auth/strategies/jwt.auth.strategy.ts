@@ -26,10 +26,12 @@ import { JWT_SUPPORTED_VERIFY_ALGORITHMS } from 'src/engine/core-modules/jwt/con
 import { JwtWrapperService } from 'src/engine/core-modules/jwt/services/jwt-wrapper.service';
 import { type FlatUserWorkspace } from 'src/engine/core-modules/user-workspace/types/flat-user-workspace.type';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
+import { assertUserWorkspaceIsNotSuspendedOrThrow } from 'src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { fromWorkspaceEntityToFlat } from 'src/engine/core-modules/workspace/utils/from-workspace-entity-to-flat.util';
 import { isWorkspaceDeletionRequestPending } from 'src/engine/core-modules/workspace/utils/is-workspace-deletion-request-pending.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { OAuthClientAccessService } from 'src/engine/permissions/application-access/oauth-client-access.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
@@ -47,6 +49,7 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
     private readonly impersonationAuthorizationService: ImpersonationAuthorizationService,
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
+    private readonly oAuthClientAccessService: OAuthClientAccessService,
   ) {
     const secretOrKeyProvider: SecretOrKeyProvider = (
       _request,
@@ -242,6 +245,12 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
       return null;
     }
 
+    // The front signs out on UNAUTHENTICATED only
+    assertUserWorkspaceIsNotSuspendedOrThrow({
+      userWorkspace,
+      exceptionCode: AuthExceptionCode.UNAUTHENTICATED,
+    });
+
     return { user, userWorkspace };
   }
 
@@ -306,7 +315,14 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
       const { message, exceptionCode, userFriendlyMessage } =
         IMPERSONATION_DENIAL_BY_REASON[authorizationResult.reason];
 
-      throw new AuthException(message, exceptionCode, { userFriendlyMessage });
+      // The front only leaves a session that is no longer valid on UNAUTHENTICATED
+      throw new AuthException(
+        message,
+        authorizationResult.reason === 'MEMBER_SUSPENDED'
+          ? AuthExceptionCode.UNAUTHENTICATED
+          : exceptionCode,
+        { userFriendlyMessage },
+      );
     }
 
     return {
@@ -357,21 +373,28 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
       );
     }
 
-    if (
-      !(await this.applicationAuthorizationService.isAccessTokenAuthorized(
-        payload,
-      ))
-    ) {
+    const grant =
+      await this.applicationAuthorizationService.findAccessTokenGrant(payload);
+
+    if (!isDefined(grant)) {
       throw new AuthException(
         'Application authorization was revoked',
         AuthExceptionCode.UNAUTHENTICATED,
       );
     }
 
-    const context: RawAuthContext = { application, workspace };
+    const context: RawAuthContext = {
+      application,
+      workspace,
+      oAuthScopes: grant.scopes,
+    };
 
     if (isDefined(payload.agentId)) {
       context.agentId = payload.agentId;
+    }
+
+    if (isDefined(payload.limits)) {
+      context.limits = payload.limits;
     }
 
     if (payload.userId && payload.userWorkspaceId) {
@@ -431,6 +454,19 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
           },
         ),
       );
+
+      if (
+        !(await this.oAuthClientAccessService.canMemberUseApplication({
+          workspaceId: workspace.id,
+          userWorkspaceId: userContext.userWorkspace.id,
+          application,
+        }))
+      ) {
+        throw new AuthException(
+          `The member's role does not authorize the application ${application.name}`,
+          AuthExceptionCode.UNAUTHENTICATED,
+        );
+      }
 
       context.workspaceMemberId = workspaceMemberId;
       context.workspaceMember = workspaceMember;

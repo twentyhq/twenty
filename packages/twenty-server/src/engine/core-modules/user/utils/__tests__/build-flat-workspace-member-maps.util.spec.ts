@@ -59,8 +59,12 @@ describe('buildFlatWorkspaceMemberMaps', () => {
       buildFlatWorkspaceMemberMaps({
         workspaceMembers: [memberWithUserWorkspace, memberWithoutUserWorkspace],
         userWorkspaces: [
-          { id: 'user-workspace-1', userId: 'user-1' },
-          { id: 'user-workspace-3', userId: 'user-3' },
+          {
+            id: 'user-workspace-1',
+            userId: 'user-1',
+            suspendedAt: null,
+          },
+          { id: 'user-workspace-3', userId: 'user-3', suspendedAt: new Date() },
         ],
       }),
     ).toEqual({
@@ -74,6 +78,7 @@ describe('buildFlatWorkspaceMemberMaps', () => {
         'user-1': 'user-workspace-1',
         'user-3': 'user-workspace-3',
       },
+      suspendedUserWorkspaceIds: ['user-workspace-3'],
     });
   });
 
@@ -95,7 +100,13 @@ describe('buildFlatWorkspaceMemberMaps', () => {
           deletedMemberPosition === 'before'
             ? [deletedMember, liveMember]
             : [liveMember, deletedMember],
-        userWorkspaces: [{ id: 'user-workspace-1', userId: 'user-1' }],
+        userWorkspaces: [
+          {
+            id: 'user-workspace-1',
+            userId: 'user-1',
+            suspendedAt: null,
+          },
+        ],
       });
 
       expect(flatWorkspaceMemberMaps.byId).toEqual({
@@ -120,7 +131,13 @@ describe('buildFlatWorkspaceMemberMaps', () => {
           deletedAt: '2026-09-01T00:00:00.000Z',
         }),
       ],
-      userWorkspaces: [{ id: 'user-workspace-1', userId: 'user-1' }],
+      userWorkspaces: [
+        {
+          id: 'user-workspace-1',
+          userId: 'user-1',
+          suspendedAt: null,
+        },
+      ],
     });
 
     expect(flatWorkspaceMemberMaps.idByUserId).toEqual({

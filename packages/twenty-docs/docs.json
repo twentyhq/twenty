@@ -88,6 +88,7 @@
                     "pages": [
                       "user-guide/data-model/capabilities/objects",
                       "user-guide/data-model/capabilities/fields",
+                      "user-guide/data-model/capabilities/formula-fields",
                       "user-guide/data-model/capabilities/relation-fields",
                       "user-guide/data-model/capabilities/validation-rules"
                     ]
@@ -261,6 +262,7 @@
                     "pages": [
                       "user-guide/ai/how-tos/ai-faq",
                       "user-guide/ai/how-tos/inbox-notifications",
+                      "user-guide/ai/how-tos/connect-mcp-servers",
                       "user-guide/ai/how-tos/use-twenty-in-slack"
                     ]
                   }
@@ -473,6 +475,7 @@
                     "root": "developers/extend/apps/logic/overview",
                     "pages": [
                       "developers/extend/apps/logic/logic-functions",
+                      "developers/extend/apps/logic/triggers",
                       "developers/extend/apps/logic/key-value-store",
                       "developers/extend/apps/logic/background-jobs",
                       "developers/extend/apps/logic/skills-and-agents",
@@ -686,6 +689,7 @@
                           "ui/components/input/form-field-row",
                           "ui/components/input/image-input",
                           "ui/components/input/search-input",
+                          "ui/components/input/filter-chip",
                           "ui/components/input/select-input",
                           "ui/components/input/text-area",
                           "ui/components/input/text-input",
@@ -3490,6 +3494,7 @@
                     "pages": [
                       "it/user-guide/data-model/capabilities/objects",
                       "it/user-guide/data-model/capabilities/fields",
+                      "it/user-guide/data-model/capabilities/formula-fields",
                       "it/user-guide/data-model/capabilities/relation-fields",
                       "it/user-guide/data-model/capabilities/validation-rules"
                     ]
@@ -3663,6 +3668,7 @@
                     "pages": [
                       "it/user-guide/ai/how-tos/ai-faq",
                       "it/user-guide/ai/how-tos/inbox-notifications",
+                      "it/user-guide/ai/how-tos/connect-mcp-servers",
                       "it/user-guide/ai/how-tos/use-twenty-in-slack"
                     ]
                   }
@@ -3875,6 +3881,7 @@
                     "root": "it/developers/extend/apps/logic/overview",
                     "pages": [
                       "it/developers/extend/apps/logic/logic-functions",
+                      "it/developers/extend/apps/logic/triggers",
                       "it/developers/extend/apps/logic/key-value-store",
                       "it/developers/extend/apps/logic/background-jobs",
                       "it/developers/extend/apps/logic/skills-and-agents",
@@ -4088,6 +4095,7 @@
                           "it/ui/components/input/form-field-row",
                           "it/ui/components/input/image-input",
                           "it/ui/components/input/search-input",
+                          "it/ui/components/input/filter-chip",
                           "it/ui/components/input/select-input",
                           "it/ui/components/input/text-area",
                           "it/ui/components/input/text-input",
@@ -5560,6 +5568,7 @@
                     "pages": [
                       "ro/user-guide/data-model/capabilities/objects",
                       "ro/user-guide/data-model/capabilities/fields",
+                      "ro/user-guide/data-model/capabilities/formula-fields",
                       "ro/user-guide/data-model/capabilities/relation-fields",
                       "ro/user-guide/data-model/capabilities/validation-rules"
                     ]
@@ -6158,6 +6167,7 @@
                           "ro/ui/components/input/form-field-row",
                           "ro/ui/components/input/image-input",
                           "ro/ui/components/input/search-input",
+                          "ro/ui/components/input/filter-chip",
                           "ro/ui/components/input/select-input",
                           "ro/ui/components/input/text-area",
                           "ro/ui/components/input/text-input",
@@ -9274,6 +9284,18 @@
     {
       "source": "/zh/user-guide/settings/capabilities/updates-settings",
       "destination": "/zh/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/user-guide/ai/capabilities/mcp-server",
+      "destination": "/user-guide/ai/capabilities/mcp"
+    },
+    {
+      "source": "/user-guide/other/glossary",
+      "destination": "/user-guide/getting-started/capabilities/glossary"
+    },
+    {
+      "source": "/start/local-setup",
+      "destination": "/developers/contribute/capabilities/local-setup"
     }
   ]
 }

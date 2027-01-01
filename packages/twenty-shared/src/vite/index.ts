@@ -7,4 +7,5 @@
  *                              |___/
  */
 
+export { createEmojibaseDataPlugin } from './createEmojibaseDataPlugin';
 export { createWywProfilingPlugin } from './createWywProfilingPlugin';

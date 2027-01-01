@@ -1,32 +1,34 @@
 import { Injectable } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
+import { FieldActorSource } from 'twenty-shared/types';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
-import { ApiKeyService } from 'src/engine/core-modules/api-key/services/api-key.service';
-import { fromApiKeyEntityToFlat } from 'src/engine/core-modules/api-key/utils/from-api-key-entity-to-flat.util';
+import { buildCreatedByFromFullNameMetadata } from 'src/engine/core-modules/actor/utils/build-created-by-from-full-name-metadata.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
-import { type ApplicationWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { buildApiKeyAuthContext } from 'src/engine/core-modules/auth/utils/build-api-key-auth-context.util';
-import { buildApplicationAuthContext } from 'src/engine/core-modules/auth/utils/build-application-auth-context.util';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { RunIdentityService } from 'src/engine/core-modules/run-identity/services/run-identity.service';
+import { type RunIdentity } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
-import { AgentActorContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-actor-context.service';
-import { type AgentRunCallerContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller-context.type';
-import { type AgentRunCallerRef } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller-ref.schema';
 import { type AgentRunExecutionContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-execution-context.type';
 import { buildAgentRunAuthContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-auth-context.util';
 import { buildAgentRunTurnCreatedBy } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-turn-created-by.util';
+import {
+  AiException,
+  AiExceptionCode,
+} from 'src/engine/metadata-modules/ai/ai.exception';
+import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
 
 @Injectable()
 export class AgentRunCallerContextService {
   constructor(
-    private readonly agentActorContextService: AgentActorContextService,
-    private readonly apiKeyService: ApiKeyService,
+    private readonly runIdentityService: RunIdentityService,
+    private readonly rolePermissionsService: RolePermissionsService,
   ) {}
 
   async buildExecutionContext({
     workspace,
-    callerRef,
+    identity,
     requestUserWorkspaceId,
     agentId,
     application,
@@ -34,21 +36,39 @@ export class AgentRunCallerContextService {
   }: {
     workspace: FlatWorkspace;
     agentId?: string;
-    callerRef: AgentRunCallerRef;
+    identity: RunIdentity;
     requestUserWorkspaceId: string | null;
     application: FlatApplication;
     // differs from application when an application runs an agent of another one
     callerApplication: FlatApplication | undefined;
   }): Promise<AgentRunExecutionContext> {
-    const { authContext: callerAuthContext, actorMetadata } =
-      await this.buildCallerContextOrThrow({
-        workspace,
-        callerRef,
-        applicationAuthContext: buildApplicationAuthContext({
-          workspace,
-          application,
-        }),
-      });
+    const callerAuthContext = await this.findCallerAuthContext({
+      workspace,
+      identity,
+      application,
+    });
+
+    if (!isDefined(callerAuthContext)) {
+      if (identity.authority.type === 'workspaceMember') {
+        throw new AiException(
+          `Workspace member ${identity.authority.workspaceMemberId} not found or without a role`,
+          AiExceptionCode.RUN_AS_WORKSPACE_MEMBER_NOT_FOUND,
+        );
+      }
+
+      throw new AiException(
+        'The API key this run acts as can no longer be used',
+        AiExceptionCode.AGENT_EXECUTION_FAILED,
+      );
+    }
+
+    const actorMetadata = isUserAuthContext(callerAuthContext)
+      ? buildCreatedByFromFullNameMetadata({
+          fullNameMetadata: callerAuthContext.workspaceMember.name,
+          workspaceMemberId: callerAuthContext.workspaceMemberId,
+          source: FieldActorSource.AGENT,
+        })
+      : undefined;
     const authContext = buildAgentRunAuthContext({
       authContext: callerAuthContext,
       agentId,
@@ -75,40 +95,34 @@ export class AgentRunCallerContextService {
     };
   }
 
-  // the API key is looked up again, so a run continued after its revocation stops
-  private async buildCallerContextOrThrow({
+  async findCallerAuthContext({
     workspace,
-    callerRef,
-    applicationAuthContext,
+    identity,
+    application,
   }: {
     workspace: FlatWorkspace;
-    callerRef: AgentRunCallerRef;
-    applicationAuthContext: ApplicationWorkspaceAuthContext;
-  }): Promise<AgentRunCallerContext> {
-    if (isDefined(callerRef.callerWorkspaceMemberId)) {
-      const { authContext, actorMetadata } =
-        await this.agentActorContextService.buildRunAsWorkspaceMemberContext({
-          workspaceMemberId: callerRef.callerWorkspaceMemberId,
-          workspaceId: workspace.id,
-        });
+    identity: RunIdentity;
+    application: FlatApplication;
+  }): Promise<WorkspaceAuthContext | null> {
+    const authContext = await this.runIdentityService.findAuthContext({
+      workspace,
+      identity,
+      application,
+    });
 
-      return { authContext, actorMetadata };
+    if (authContext?.type !== 'user') {
+      return authContext;
     }
 
-    if (isDefined(callerRef.callerApiKeyId)) {
-      const apiKey = await this.apiKeyService.validateApiKey(
-        callerRef.callerApiKeyId,
-        workspace.id,
-      );
+    const memberRoleIds = await this.rolePermissionsService.findRoleIds({
+      authContext: {
+        type: 'user',
+        workspace,
+        userWorkspaceId: authContext.userWorkspaceId,
+        workspaceMemberId: authContext.workspaceMemberId,
+      },
+    });
 
-      return {
-        authContext: buildApiKeyAuthContext({
-          workspace,
-          apiKey: fromApiKeyEntityToFlat(apiKey),
-        }),
-      };
-    }
-
-    return { authContext: applicationAuthContext };
+    return isNonEmptyArray(memberRoleIds) ? authContext : null;
   }
 }

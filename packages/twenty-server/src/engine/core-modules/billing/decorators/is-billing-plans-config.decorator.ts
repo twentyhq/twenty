@@ -20,6 +20,9 @@ import { getSellablePlanKeys } from 'src/engine/core-modules/billing/utils/get-s
 
 const BILLING_PLAN_KEYS = Object.values(BillingPlanKey);
 
+const MIN_SELLABLE_PLAN_COUNT = 2;
+const MAX_SELLABLE_PLAN_COUNT = 3;
+
 const isBillingPlanKey = (value: unknown): value is BillingPlanKey =>
   BILLING_PLAN_KEYS.some((planKey) => planKey === value);
 
@@ -63,14 +66,15 @@ export class IsBillingPlansConfigValidator implements ValidatorConstraintInterfa
     const defaultPlanKey = findDefaultPlanKey(plansConfig);
 
     return (
-      sellablePlanKeys.length === 2 &&
+      sellablePlanKeys.length >= MIN_SELLABLE_PLAN_COUNT &&
+      sellablePlanKeys.length <= MAX_SELLABLE_PLAN_COUNT &&
       isDefined(defaultPlanKey) &&
       sellablePlanKeys.includes(defaultPlanKey)
     );
   }
 
   defaultMessage(args: ValidationArguments) {
-    return `${args.property} must map billing plan keys to { isDefault?, upgradePlanKeys?, downgradePlanKeys? }, with exactly two plans reachable by a switch and exactly one of them marked isDefault`;
+    return `${args.property} must map billing plan keys to { isDefault?, upgradePlanKeys?, downgradePlanKeys? }, with two or three plans reachable by a switch and exactly one of them marked isDefault`;
   }
 }
 

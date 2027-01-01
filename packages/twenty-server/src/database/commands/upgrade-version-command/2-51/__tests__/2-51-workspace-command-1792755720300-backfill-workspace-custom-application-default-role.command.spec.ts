@@ -125,7 +125,7 @@ describe('BackfillWorkspaceCustomApplicationDefaultRoleCommand', () => {
       isEditable: false,
       canUpdateAllSettings: true,
       canAccessAllTools: true,
-      canAccessAllAgentChatChannels: true,
+      canAccessAllInboxChannels: true,
       canReadAllObjectRecords: true,
       canUpdateAllObjectRecords: true,
       canSoftDeleteAllObjectRecords: true,

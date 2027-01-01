@@ -34,6 +34,7 @@ import { WorkspaceMigrationApplicationVariableActionsBuilderService } from 'src/
 import { WorkspaceMigrationCommandMenuItemActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/command-menu-item/workspace-migration-command-menu-item-actions-builder.service';
 import { WorkspaceMigrationConnectionProviderActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/connection-provider/workspace-migration-connection-provider-actions-builder.service';
 import { WorkspaceMigrationMessagingProviderActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/messaging-provider/workspace-migration-messaging-provider-actions-builder.service';
+import { WorkspaceMigrationTriggerActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/trigger/workspace-migration-trigger-actions-builder.service';
 import { WorkspaceMigrationEventMetadataActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/event-metadata/workspace-migration-event-metadata-actions-builder.service';
 import { WorkspaceMigrationTimelineActivityTypeActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/timeline-activity-type/workspace-migration-timeline-activity-type-actions-builder.service';
 import { WorkspaceMigrationFieldMetadataOptionActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/field-metadata-option/workspace-migration-field-metadata-option-actions-builder.service';
@@ -53,6 +54,7 @@ import { WorkspaceMigrationPageLayoutTabActionsBuilderService } from 'src/engine
 import { WorkspaceMigrationPageLayoutWidgetActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-widget/workspace-migration-page-layout-widget-actions-builder.service';
 import { WorkspaceMigrationPageLayoutActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout/workspace-migration-page-layout-actions-builder.service';
 import { WorkspaceMigrationPermissionFlagActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/permission-flag/workspace-migration-permission-flag-actions-builder.service';
+import { WorkspaceMigrationRoleApplicationActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/role-application/workspace-migration-role-application-actions-builder.service';
 import { WorkspaceMigrationRolePermissionFlagActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/role-permission-flag/workspace-migration-role-permission-flag-actions-builder.service';
 import { WorkspaceMigrationRoleTargetActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/role-target/workspace-migration-role-target-actions-builder.service';
 import { WorkspaceMigrationRoleActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/role/workspace-migration-role-actions-builder.service';
@@ -119,6 +121,15 @@ const createEntityActionsBuilderTask = <T extends AllMetadataName>(
       additionalCacheDataMaps,
       buildOptions,
       dependencyOptimisticFlatEntityMaps: optimisticAllFlatEntityMaps,
+      failedUniversalIdentifiers: new Set(
+        Object.values(orchestratorFailureReport)
+          .flat()
+          .map(
+            ({ flatEntityMinimalInformation }) =>
+              flatEntityMinimalInformation.universalIdentifier,
+          )
+          .filter(isDefined),
+      ),
       from: fromToFlatEntityMaps.from,
       to: fromToFlatEntityMaps.to,
       workspaceId,
@@ -151,6 +162,7 @@ export class WorkspaceMigrationBuildOrchestratorService {
     workspaceMigrationFieldPermissionActionsBuilderService: WorkspaceMigrationFieldPermissionActionsBuilderService,
     workspaceMigrationObjectPermissionActionsBuilderService: WorkspaceMigrationObjectPermissionActionsBuilderService,
     workspaceMigrationRolePermissionFlagActionsBuilderService: WorkspaceMigrationRolePermissionFlagActionsBuilderService,
+    workspaceMigrationRoleApplicationActionsBuilderService: WorkspaceMigrationRoleApplicationActionsBuilderService,
     workspaceMigrationPermissionFlagActionsBuilderService: WorkspaceMigrationPermissionFlagActionsBuilderService,
     workspaceMigrationLogicFunctionActionsBuilderService: WorkspaceMigrationLogicFunctionActionsBuilderService,
     workspaceMigrationRoleTargetActionsBuilderService: WorkspaceMigrationRoleTargetActionsBuilderService,
@@ -175,6 +187,7 @@ export class WorkspaceMigrationBuildOrchestratorService {
     workspaceMigrationConnectionProviderActionsBuilderService: WorkspaceMigrationConnectionProviderActionsBuilderService,
     workspaceMigrationMessagingProviderActionsBuilderService: WorkspaceMigrationMessagingProviderActionsBuilderService,
     workspaceMigrationEventMetadataActionsBuilderService: WorkspaceMigrationEventMetadataActionsBuilderService,
+    workspaceMigrationTriggerActionsBuilderService: WorkspaceMigrationTriggerActionsBuilderService,
     workspaceMigrationTimelineActivityTypeActionsBuilderService: WorkspaceMigrationTimelineActivityTypeActionsBuilderService,
     workspaceMigrationFieldMetadataOptionActionsBuilderService: WorkspaceMigrationFieldMetadataOptionActionsBuilderService,
     workspaceMigrationRelatedRecordPathActionsBuilderService: WorkspaceMigrationRelatedRecordPathActionsBuilderService,
@@ -237,6 +250,11 @@ export class WorkspaceMigrationBuildOrchestratorService {
         ALL_METADATA_NAME.searchFieldMetadata,
         workspaceMigrationSearchFieldMetadataActionsBuilderService,
       ),
+      // logic functions validate the permission flags they require
+      createEntityActionsBuilderTask(
+        ALL_METADATA_NAME.permissionFlag,
+        workspaceMigrationPermissionFlagActionsBuilderService,
+      ),
       createEntityActionsBuilderTask(
         ALL_METADATA_NAME.logicFunction,
         workspaceMigrationLogicFunctionActionsBuilderService,
@@ -266,12 +284,12 @@ export class WorkspaceMigrationBuildOrchestratorService {
         workspaceMigrationFieldPermissionActionsBuilderService,
       ),
       createEntityActionsBuilderTask(
-        ALL_METADATA_NAME.permissionFlag,
-        workspaceMigrationPermissionFlagActionsBuilderService,
-      ),
-      createEntityActionsBuilderTask(
         ALL_METADATA_NAME.rolePermissionFlag,
         workspaceMigrationRolePermissionFlagActionsBuilderService,
+      ),
+      createEntityActionsBuilderTask(
+        ALL_METADATA_NAME.roleApplication,
+        workspaceMigrationRoleApplicationActionsBuilderService,
       ),
       createEntityActionsBuilderTask(
         ALL_METADATA_NAME.agent,
@@ -361,6 +379,11 @@ export class WorkspaceMigrationBuildOrchestratorService {
         ALL_METADATA_NAME.workflowVersion,
         workspaceMigrationWorkflowVersionActionsBuilderService,
       ),
+      // triggers validate the logic function, agent or workflow they start
+      createEntityActionsBuilderTask(
+        ALL_METADATA_NAME.trigger,
+        workspaceMigrationTriggerActionsBuilderService,
+      ),
       createEntityActionsBuilderTask(
         ALL_METADATA_NAME.settingsMenuItem,
         workspaceMigrationSettingsMenuItemActionsBuilderService,
@@ -395,15 +418,15 @@ export class WorkspaceMigrationBuildOrchestratorService {
 
     return allFromToFlatEntityMapsKeys.reduce<AllUniversalFlatEntityMaps>(
       (allFlatEntityMaps, currFlatMaps) => {
-        const fromToOccurence = fromToAllFlatEntityMaps[currFlatMaps];
+        const fromToOccurrence = fromToAllFlatEntityMaps[currFlatMaps];
 
-        if (!isDefined(fromToOccurence)) {
+        if (!isDefined(fromToOccurrence)) {
           return allFlatEntityMaps;
         }
 
         return {
           ...allFlatEntityMaps,
-          [currFlatMaps]: fromToOccurence.from,
+          [currFlatMaps]: fromToOccurrence.from,
         };
       },
       {

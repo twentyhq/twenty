@@ -7,6 +7,7 @@ import {
 } from 'test/integration/metadata/suites/application/utils/setup-application-with-variable.util';
 import { updateOneApplicationVariable } from 'test/integration/metadata/suites/application/utils/update-one-application-variable.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { getWorkspaceCacheDataKey } from 'test/integration/workspace-cache/utils/get-workspace-cache-data-key.util';
 
 import { type CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
@@ -226,7 +227,12 @@ describe('Workspace cache concurrent publication', () => {
     expect(
       await global.app
         .get<CacheStorageService>(CacheStorageNamespace.EngineWorkspace)
-        .get(`flatApplicationVariableMaps:${SEED_APPLE_WORKSPACE_ID}:data`),
+        .get(
+          getWorkspaceCacheDataKey({
+            workspaceId: SEED_APPLE_WORKSPACE_ID,
+            cacheKeyName: 'flatApplicationVariableMaps',
+          }),
+        ),
     ).toBeUndefined();
   });
 
@@ -287,7 +293,12 @@ describe('Workspace cache concurrent publication', () => {
     expect(
       await global.app
         .get<CacheStorageService>(CacheStorageNamespace.EngineWorkspace)
-        .get(`flatWorkspaceMemberMaps:${SEED_APPLE_WORKSPACE_ID}:data`),
+        .get(
+          getWorkspaceCacheDataKey({
+            workspaceId: SEED_APPLE_WORKSPACE_ID,
+            cacheKeyName: 'flatWorkspaceMemberMaps',
+          }),
+        ),
     ).toBeUndefined();
   });
 });

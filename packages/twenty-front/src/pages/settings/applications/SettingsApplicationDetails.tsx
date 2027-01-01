@@ -21,6 +21,7 @@ import {
   useParams,
 } from 'react-router-dom';
 import {
+  SETTINGS_ACCESS_TAB_ID,
   SETTINGS_GENERAL_TAB_ID,
   SETTINGS_VARIABLES_TAB_ID,
 } from 'twenty-shared/application';
@@ -33,6 +34,7 @@ import {
 import {
   IconApps,
   IconDeviceFloppy,
+  IconLock,
   IconInfoCircle,
   IconVariable,
 } from 'twenty-ui/icon';
@@ -69,6 +71,9 @@ import { getMissingRequiredApplicationVariables } from '@/settings/applications/
 import { parseTabRouteHash } from '@/ui/layout/tab-list/utils/parseTabRouteHash';
 import { getSettingsMenuItemDisplayTitle } from '~/pages/settings/applications/utils/getSettingsMenuItemDisplayTitle';
 import { useLingui } from '@lingui/react/macro';
+import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons/SaveAndCancelButtons';
+import { SettingsApplicationAccessTab } from '@/settings/applications/components/SettingsApplicationAccessTab';
+import { useApplicationAccess } from '@/settings/applications/hooks/useApplicationAccess';
 
 const APPLICATION_DETAIL_ID = 'application-detail-id';
 
@@ -181,7 +186,10 @@ export const SettingsApplicationDetails = () => {
   });
 
   const workspaceSettingsMenuItems = getSettingsMenuItemsForScope({
-    settingsMenuItems: application?.settingsMenuItems ?? [],
+    // Apps installed before this slug was reserved can still declare it: the built-in tab wins
+    settingsMenuItems: (application?.settingsMenuItems ?? []).filter(
+      ({ slug }) => slug !== SETTINGS_ACCESS_TAB_ID,
+    ),
     scope: SettingsMenuItemScope.WORKSPACE,
   });
 
@@ -204,8 +212,17 @@ export const SettingsApplicationDetails = () => {
       saveApplicationVariables,
     });
 
+  const applicationAccess = useApplicationAccess({
+    grantRoleId: application?.grantRoleId,
+    requestedRoleId: application?.requestedRoleId,
+    sourceType,
+  });
+
   const tabs: SingleTabProps[] = [
     { id: SETTINGS_GENERAL_TAB_ID, title: t`Overview`, Icon: IconInfoCircle },
+    ...(applicationAccess.hasAccessTab
+      ? [{ id: SETTINGS_ACCESS_TAB_ID, title: t`Access`, Icon: IconLock }]
+      : []),
     ...(hasVariablesTab
       ? [
           {
@@ -325,6 +342,12 @@ export const SettingsApplicationDetails = () => {
             uninstallProgress={uninstallProgress}
           />
         );
+      case SETTINGS_ACCESS_TAB_ID:
+        return isDefined(application.grantRoleId) ? (
+          <SettingsApplicationAccessTab grantRoleId={application.grantRoleId} />
+        ) : (
+          <></>
+        );
       case SETTINGS_VARIABLES_TAB_ID:
         return (
           <SettingsApplicationDetailVariablesTab
@@ -350,6 +373,35 @@ export const SettingsApplicationDetails = () => {
         );
       }
     }
+  };
+
+  const renderActionButton = () => {
+    if (activeTabId === SETTINGS_VARIABLES_TAB_ID) {
+      return (
+        <Button
+          startIcon={<IconDeviceFloppy />}
+          variant="solid"
+          color="accent"
+          size="sm"
+          onClick={saveApplicationVariablesAndRecheckHealth}
+          disabled={
+            !hasUnsavedApplicationVariables || isSavingApplicationVariables
+          }
+        >{t`Save settings`}</Button>
+      );
+    }
+
+    if (activeTabId === SETTINGS_ACCESS_TAB_ID && applicationAccess.isDirty) {
+      return (
+        <SaveAndCancelButtons
+          onSave={applicationAccess.saveAccess}
+          onCancel={applicationAccess.cancelAccess}
+          isLoading={applicationAccess.isSaving}
+        />
+      );
+    }
+
+    return undefined;
   };
 
   const legacyTabIdRedirect = getSettingsMenuItemLegacyTabIdRedirect({
@@ -389,20 +441,7 @@ export const SettingsApplicationDetails = () => {
         tabs={tabs}
         tabListComponentInstanceId={APPLICATION_DETAIL_ID}
         tabListAriaLabel={t`Application details`}
-        actionButton={
-          activeTabId === SETTINGS_VARIABLES_TAB_ID ? (
-            <Button
-              startIcon={<IconDeviceFloppy />}
-              variant="solid"
-              color="accent"
-              size="sm"
-              onClick={saveApplicationVariablesAndRecheckHealth}
-              disabled={
-                !hasUnsavedApplicationVariables || isSavingApplicationVariables
-              }
-            >{t`Save settings`}</Button>
-          ) : undefined
-        }
+        actionButton={renderActionButton()}
       >
         {isNonEmptyArray(missingRequiredApplicationVariables) &&
           isDefined(goToConfigurationTab) && (

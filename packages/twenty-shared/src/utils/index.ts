@@ -24,6 +24,8 @@ export { upsertIntoArrayOfObjectsComparingId } from './array/upsertIntoArrayOfOb
 export { upsertPropertiesOfItemIntoArrayOfObjectsComparingId } from './array/upsertPropertiesOfItemIntoArrayOfObjectsComparingId';
 export { assertUnreachable } from './assertUnreachable';
 export { base64UrlEncode } from './base64UrlEncode';
+export type { CreditOneTimeTopUpSubscription } from './billing/isCreditOneTimeTopUpAllowed';
+export { isCreditOneTimeTopUpAllowed } from './billing/isCreditOneTimeTopUpAllowed';
 export { evictLeastRecentlyUsed } from './cache/evictLeastRecentlyUsed';
 export { memoizeLeastRecentlyUsed } from './cache/memoizeLeastRecentlyUsed';
 export { readLruEntry } from './cache/readLruEntry';
@@ -117,10 +119,13 @@ export { parseExpressionDate } from './expression-date/parseExpressionDate';
 export { toExpressionDateTimeInUtc } from './expression-date/toExpressionDateTimeInUtc';
 export { truncateExpressionDate } from './expression-date/truncateExpressionDate';
 export { truncateTowardZero } from './expression-date/truncateTowardZero';
+export { areExpressionValuesLooselyEqual } from './expression/areExpressionValuesLooselyEqual';
 export { buildExpressionEvaluationContext } from './expression/buildExpressionEvaluationContext';
 export { buildExpressionFieldPrinter } from './expression/buildExpressionFieldPrinter';
 export { compileExpression } from './expression/compileExpression';
-export { createExpressionEvaluator } from './expression/createExpressionEvaluator';
+export { compileExpressionNode } from './expression/compileExpressionNode';
+export { createExpressionNodeEvaluator } from './expression/createExpressionNodeEvaluator';
+export { evaluateExpression } from './expression/evaluateExpression';
 export { expressionParser } from './expression/expressionParser';
 export {
   expressionNullPlaceholders,
@@ -132,6 +137,7 @@ export { getExpressionPreviousValueFieldPath } from './expression/getExpressionP
 export { getExpressionSyntaxError } from './expression/getExpressionSyntaxError';
 export { isExpressionDateInRelativeRange } from './expression/isExpressionDateInRelativeRange';
 export { isExpressionFunctionName } from './expression/isExpressionFunctionName';
+export { isExpressionJsonIncludingText } from './expression/isExpressionJsonIncludingText';
 export { isExpressionPreviousValuePath } from './expression/isExpressionPreviousValuePath';
 export { isExpressionReservedName } from './expression/isExpressionReservedName';
 export { isExpressionValueDefined } from './expression/isExpressionValueDefined';
@@ -191,6 +197,7 @@ export {
   getNextPeriodStart,
 } from './filter/dates/utils/getNextPeriodStart';
 export { getPeriodStart } from './filter/dates/utils/getPeriodStart';
+export { getRelativeDateFilterStringified } from './filter/dates/utils/getRelativeDateFilterStringified';
 export { isSubDayRelativeDateFilterUnit } from './filter/dates/utils/isSubDayRelativeDateFilterUnit';
 export { parseDateRangeFilterValueOrThrow } from './filter/dates/utils/parseDateRangeFilterValueOrThrow';
 export { relativeDateFilterAmountSchema } from './filter/dates/utils/relativeDateFilterAmountSchema';
@@ -497,9 +504,11 @@ export { safeDecodeURIComponent } from './url/safeDecodeURIComponent';
 export { validateRedirectUri } from './url/validateRedirectUri';
 export { uuidToBase36 } from './uuidToBase36';
 export { compileValidationRuleExpression } from './validation-rule/compileValidationRuleExpression';
-export { createValidationRuleEvaluator } from './validation-rule/createValidationRuleEvaluator';
+export { compileValidationRuleExpressionNode } from './validation-rule/compileValidationRuleExpressionNode';
+export { createValidationRuleExpressionNodeEvaluator } from './validation-rule/createValidationRuleExpressionNodeEvaluator';
 export { evaluateValidationRuleExpression } from './validation-rule/evaluateValidationRuleExpression';
 export { getValidationRuleRecordsFromDatabaseEvent } from './validation-rule/getValidationRuleRecordsFromDatabaseEvent';
+export { toValidationRuleEvaluationResult } from './validation-rule/toValidationRuleEvaluationResult';
 export { assertIsDefinedOrThrow } from './validation/assertIsDefinedOrThrow';
 export { emailSchema } from './validation/emailSchema';
 export { escapeForIlike } from './validation/escapeForIlike';

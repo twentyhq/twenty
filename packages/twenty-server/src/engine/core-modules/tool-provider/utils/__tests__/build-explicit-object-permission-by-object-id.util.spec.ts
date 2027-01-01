@@ -21,24 +21,27 @@ describe('buildExplicitObjectPermissionByObjectId', () => {
   it('lets an object denied on its own override its all-objects grant', () => {
     const permissionByObjectId = buildExplicitObjectPermissionByObjectId({
       explicitObjectGrants: {
-        canReadAllObjectRecords: true,
-        canUpdateAllObjectRecords: true,
-        objectPermissions: [
-          {
-            objectUniversalIdentifier: 'person',
-            canReadObjectRecords: false,
-            canUpdateObjectRecords: false,
-          },
-        ],
+        recordsPermissions: {
+          canReadAllRecords: true,
+          canUpdateAllRecords: true,
+          objects: [
+            {
+              objectUniversalIdentifier: 'person',
+              canReadAllRecords: false,
+              canUpdateAllRecords: false,
+            },
+          ],
+        },
       },
       flatObjectMetadataMaps,
     });
 
     expect(permissionByObjectId.get('company-id')).toEqual({
-      canReadObjectRecords: true,
-      canUpdateObjectRecords: true,
-      canSoftDeleteObjectRecords: false,
-      canDestroyObjectRecords: false,
+      canReadAllRecords: true,
+      canCreateAllRecords: true,
+      canUpdateAllRecords: true,
+      canSoftDeleteAllRecords: false,
+      canDestroyAllRecords: false,
     });
     expect(permissionByObjectId.has('person-id')).toBe(false);
   });
@@ -46,18 +49,17 @@ describe('buildExplicitObjectPermissionByObjectId', () => {
   it('grants an object named on its own', () => {
     const permissionByObjectId = buildExplicitObjectPermissionByObjectId({
       explicitObjectGrants: {
-        objectPermissions: [
-          {
-            objectUniversalIdentifier: 'company',
-            canReadObjectRecords: true,
-          },
-        ],
+        recordsPermissions: {
+          objects: [
+            { objectUniversalIdentifier: 'company', canReadAllRecords: true },
+          ],
+        },
       },
       flatObjectMetadataMaps,
     });
 
     expect([...permissionByObjectId.keys()]).toEqual(['company-id']);
-    expect(permissionByObjectId.get('company-id')?.canReadObjectRecords).toBe(
+    expect(permissionByObjectId.get('company-id')?.canReadAllRecords).toBe(
       true,
     );
   });

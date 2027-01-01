@@ -4,18 +4,19 @@ import { type AgentRunSuspension } from 'src/engine/metadata-modules/ai/ai-agent
 import { readAgentRunSuspensionOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/read-agent-run-suspension-or-throw.util';
 import { AiException } from 'src/engine/metadata-modules/ai/ai.exception';
 
+const RUN_SETTINGS = {
+  title: 'Follow up',
+  baseSystemPrompt: 'Follow up with the conversation',
+  instructions: null,
+  capabilities: { canAskHumans: true },
+};
+
 const SUSPENSION: AgentRunSuspension = {
   caller: {
     type: 'AGENT_TRIGGER',
     ref: { agentId: 'agent-id', triggerId: 'trigger-id' },
   },
-  runSpec: {
-    agentId: 'agent-id',
-    title: 'Follow up',
-    baseSystemPrompt: 'Follow up with the conversation',
-    instructions: null,
-    capabilities: { canAskHumans: true },
-  },
+  runSpec: { ...RUN_SETTINGS, agentId: 'agent-id' },
   summary: null,
   continuationCount: 0,
 };
@@ -42,6 +43,19 @@ describe('readAgentRunSuspensionOrThrow', () => {
     expect(readAgentRunSuspensionOrThrow(SUSPENSION)).toEqual(SUSPENSION);
   });
 
+  it("reads the assistant's suspension, with or without a chosen model", () => {
+    const suspensions: AgentRunSuspension[] = [null, 'test-model'].map(
+      (modelId) => ({
+        ...SUSPENSION,
+        runSpec: { ...RUN_SETTINGS, agentId: null, assistant: { modelId } },
+      }),
+    );
+
+    for (const suspension of suspensions) {
+      expect(readAgentRunSuspensionOrThrow(suspension)).toEqual(suspension);
+    }
+  });
+
   it('preserves inline configuration and a recorded continuation result', () => {
     const suspension: AgentRunSuspension = {
       ...SUSPENSION,
@@ -54,7 +68,7 @@ describe('readAgentRunSuspensionOrThrow', () => {
         },
       },
       runSpec: {
-        ...SUSPENSION.runSpec,
+        ...RUN_SETTINGS,
         agentId: null,
         inlineConfig: {
           applicationId: 'application-id',

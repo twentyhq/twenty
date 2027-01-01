@@ -34,7 +34,7 @@ import {
 import { isDefined } from 'twenty-shared/utils';
 
 import { type ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
-import { type AgentRunPersonaService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-persona.service';
+import { resolveAgentRunAuthContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/resolve-agent-run-auth-context.util';
 import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -168,10 +168,7 @@ const attachThroughRegistry = async ({
   >;
   record: { objectNameSingular: string; recordId: string };
 }) => {
-  const authContext = await getAppProviderByClassName<AgentRunPersonaService>(
-    'AgentRunPersonaService',
-  ).resolveRunAuthContext({
-    workspaceId,
+  const authContext = resolveAgentRunAuthContext({
     persona,
     authContext: executionContext.authContext,
   });

@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`View Filter read should succeed should find a view filter among all view filters 1`] = `
 {
@@ -59,6 +59,7 @@ exports[`View Filter read should succeed should return a view filter on GET /met
   "fieldMetadataId": Any<String>,
   "fieldMetadataUniversalIdentifier": Any<String>,
   "id": Any<String>,
+  "isActive": true,
   "operand": "CONTAINS",
   "positionInViewFilterGroup": 0,
   "relationTargetFieldMetadataId": null,
@@ -83,6 +84,7 @@ exports[`View Filter read should succeed should return a view filter on GET /met
   "fieldMetadataId": Any<String>,
   "fieldMetadataUniversalIdentifier": Any<String>,
   "id": Any<String>,
+  "isActive": true,
   "operand": "CONTAINS",
   "positionInViewFilterGroup": 0,
   "relationTargetFieldMetadataId": null,
@@ -107,6 +109,7 @@ exports[`View Filter read should succeed should return a view filter on GET /met
   "fieldMetadataId": Any<String>,
   "fieldMetadataUniversalIdentifier": Any<String>,
   "id": Any<String>,
+  "isActive": true,
   "operand": "CONTAINS",
   "positionInViewFilterGroup": 0,
   "relationTargetFieldMetadataId": null,

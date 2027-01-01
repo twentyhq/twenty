@@ -100,12 +100,12 @@ export const GettingStartedPageContent = () => {
   const gettingStartedJustCompletedStep = useAtomStateValue(
     gettingStartedJustCompletedStepState,
   );
-  const hasWorkflowsPermission = useHasPermissionFlag(
-    PermissionFlagType.WORKFLOWS,
+  const canCreateWorkflows = useHasPermissionFlag(
+    PermissionFlagType.WORKFLOW_CREATE,
   );
 
   useQuery(GettingStartedWorkflowPreviewsDocument, {
-    skip: !hasWorkflowsPermission,
+    skip: !canCreateWorkflows,
   });
 
   const stepDefinitions = progress?.steps ?? [];

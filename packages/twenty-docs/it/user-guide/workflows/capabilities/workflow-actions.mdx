@@ -219,7 +219,7 @@ Non è adatto per le newsletter (che richiedono una formattazione più ricca) o 
 * Seleziona l'account email del mittente in **Da**
 
 <Note>
-L'elenco **Da** mostra le caselle di posta collegate al tuo account Twenty. Per inviare dalla casella di posta di un collega, imposta **Da** su una variabile del membro dell'area di lavoro (ad esempio, il proprietario del record): il workflow utilizza il primo account collegato di quel membro che può inviare email e non riesce se non ne ha alcuno.
+L'elenco **Da** mostra le caselle di posta collegate al tuo account Twenty, oltre alle caselle di posta condivise del tuo spazio di lavoro, contrassegnate come **Posta in arrivo condivisa**. L'invio da un indirizzo condiviso come `support@` richiede l'autenticazione del relativo dominio, come nella [fase 2 dei canali email](/it/user-guide/calendar-emails/capabilities/email-channels#stage-2-reply-from-the-shared-address). Per inviare dalla casella di posta di un collega, imposta **Da** su una variabile del membro dell'area di lavoro (ad esempio, il proprietario del record): il workflow utilizza il primo account collegato di quel membro che può inviare email e non riesce se non ne ha alcuno.
 </Note>
 
 Per tutti i passaggi seguenti, puoi fare riferimento a variabili dei passaggi precedenti per la personalizzazione.
@@ -236,7 +236,7 @@ Al momento non è possibile aggiungere firme HTML.
 
 Crea una bozza email invece di inviarla. Stessa configurazione di Invia email, ma il messaggio viene salvato nella cartella Bozze della casella di posta collegata per la revisione e l'invio manuali, anziché essere inviato automaticamente.
 
-**Configurazione**: stessi campi di [Invia email](#send-email) — account del mittente, destinatario, oggetto e corpo.
+**Configurazione**: stessi campi di [Invia email](#send-email) — account del mittente, destinatario, oggetto e corpo. L'elenco **Da** mostra solo le tue caselle di posta che possono salvare bozze: le caselle di posta condivise non sono elencate e un account IMAP/SMTP viene visualizzato solo quando la relativa connessione IMAP è configurata.
 
 <Note>
 La creazione di bozze richiede un accesso aggiuntivo alla tua casella di posta Google o Microsoft. Se il passaggio mostra **Autorizzazione per bozza email mancante**, fai clic su **Riautorizza** per concederla.

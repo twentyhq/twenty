@@ -1,10 +1,7 @@
 import { parse } from 'path';
 
 import { isNonEmptyString } from '@sniptt/guards';
-import {
-  isAppEventTriggerManifestSettings,
-  type LogicFunctionManifest,
-} from 'twenty-shared/application';
+import { type LogicFunctionManifest } from 'twenty-shared/application';
 import { LOGIC_FUNCTION_MAX_RETRY_LIMIT } from 'twenty-shared/logic-function';
 import { isDefined } from 'twenty-shared/utils';
 import { addInputSchemaPropertyPositions } from 'twenty-shared/workflow';
@@ -12,69 +9,24 @@ import { addInputSchemaPropertyPositions } from 'twenty-shared/workflow';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { CONNECTION_FLOW_LOGIC_FUNCTION_TIMEOUT_SECONDS } from 'src/engine/core-modules/application/connection-provider/constants/connection-flow-logic-function-timeout-seconds.constant';
 import { isPackagedApplicationSource } from 'src/engine/core-modules/application/application-registration/utils/is-packaged-application-source.util';
-import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
-import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
-import { toStoredDatabaseEventTriggerSettingsOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/to-stored-database-event-trigger-settings-or-throw.util';
 import { type UniversalFlatLogicFunction } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-logic-function.type';
 
 const resolveExecutionMode = ({
   logicFunctionManifest,
   applicationSourceType,
-  existingFlatLogicFunctionMaps,
 }: {
   logicFunctionManifest: LogicFunctionManifest;
   applicationSourceType: ApplicationRegistrationSourceType;
-  existingFlatLogicFunctionMaps: AllFlatEntityMaps['flatLogicFunctionMaps'];
 }): LogicFunctionExecutionMode => {
-  const existingFlatLogicFunction = findFlatEntityByUniversalIdentifier({
-    flatEntityMaps: existingFlatLogicFunctionMaps,
-    universalIdentifier: logicFunctionManifest.universalIdentifier,
-  });
+  const canRunPrebuilt =
+    applicationSourceType === ApplicationRegistrationSourceType.LOCAL ||
+    isPackagedApplicationSource(applicationSourceType);
 
-  if (isDefined(existingFlatLogicFunction)) {
-    return existingFlatLogicFunction.executionMode;
-  }
-
-  if (
-    isPackagedApplicationSource(applicationSourceType) &&
+  return canRunPrebuilt &&
     isNonEmptyString(logicFunctionManifest.builtHandlerChecksum)
-  ) {
-    return LogicFunctionExecutionMode.PREBUILT;
-  }
-
-  return LogicFunctionExecutionMode.LIVE;
-};
-
-const toStoredEventTriggerSettings = (
-  eventTriggerSettings:
-    | LogicFunctionManifest['eventTriggerSettings']
-    | LogicFunctionManifest['databaseEventTriggerSettings'],
-): Pick<
-  UniversalFlatLogicFunction,
-  'databaseEventTriggerSettings' | 'appEventTriggerSettings'
-> => {
-  if (!isDefined(eventTriggerSettings)) {
-    return {
-      databaseEventTriggerSettings: null,
-      appEventTriggerSettings: null,
-    };
-  }
-
-  if (isAppEventTriggerManifestSettings(eventTriggerSettings)) {
-    return {
-      databaseEventTriggerSettings: null,
-      appEventTriggerSettings: {
-        eventUniversalIdentifier: eventTriggerSettings.eventUniversalIdentifier,
-      },
-    };
-  }
-
-  return {
-    databaseEventTriggerSettings:
-      toStoredDatabaseEventTriggerSettingsOrThrow(eventTriggerSettings),
-    appEventTriggerSettings: null,
-  };
+    ? LogicFunctionExecutionMode.PREBUILT
+    : LogicFunctionExecutionMode.LIVE;
 };
 
 const toStoredWorkflowActionTriggerSettings = (
@@ -98,14 +50,12 @@ export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
   logicFunctionManifest,
   applicationUniversalIdentifier,
   applicationSourceType,
-  existingFlatLogicFunctionMaps,
   connectionFlowLogicFunctionUniversalIdentifiers,
   now,
 }: {
   logicFunctionManifest: LogicFunctionManifest;
   applicationUniversalIdentifier: string;
   applicationSourceType: ApplicationRegistrationSourceType;
-  existingFlatLogicFunctionMaps: AllFlatEntityMaps['flatLogicFunctionMaps'];
   connectionFlowLogicFunctionUniversalIdentifiers: Set<string>;
   now: string;
 }): UniversalFlatLogicFunction => {
@@ -113,10 +63,6 @@ export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
     logicFunctionManifest.name ?? parse(logicFunctionManifest.handlerName).name;
 
   const timeoutSeconds = logicFunctionManifest.timeoutSeconds ?? 300;
-  // TODO: remove with the legacy databaseEventTriggerSettings / DATABASE_EVENT manifest form
-  const eventTriggerSettings =
-    logicFunctionManifest.eventTriggerSettings ??
-    logicFunctionManifest.databaseEventTriggerSettings;
 
   return {
     universalIdentifier: logicFunctionManifest.universalIdentifier,
@@ -129,6 +75,11 @@ export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
       ? Math.min(timeoutSeconds, CONNECTION_FLOW_LOGIC_FUNCTION_TIMEOUT_SECONDS)
       : timeoutSeconds,
     jobFailureHandlerName: logicFunctionManifest.jobFailureHandlerName ?? null,
+    requiredPermissionFlagUniversalIdentifiers: [
+      ...new Set(
+        logicFunctionManifest.requiredPermissionFlagUniversalIdentifiers ?? [],
+      ),
+    ],
     retryLimit: isDefined(logicFunctionManifest.retryLimit)
       ? Math.min(
           Math.max(Math.trunc(logicFunctionManifest.retryLimit), 0),
@@ -139,10 +90,6 @@ export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
     builtHandlerPath: logicFunctionManifest.builtHandlerPath,
     handlerName: logicFunctionManifest.handlerName,
     checksum: logicFunctionManifest.builtHandlerChecksum ?? null,
-    cronTriggerSettings: logicFunctionManifest.cronTriggerSettings ?? null,
-    ...toStoredEventTriggerSettings(eventTriggerSettings),
-    httpRouteTriggerSettings:
-      logicFunctionManifest.httpRouteTriggerSettings ?? null,
     serverRouteTriggerSettings:
       logicFunctionManifest.serverRouteTriggerSettings ?? null,
     toolTriggerSettings: logicFunctionManifest.toolTriggerSettings ?? null,
@@ -153,7 +100,6 @@ export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
     executionMode: resolveExecutionMode({
       logicFunctionManifest,
       applicationSourceType,
-      existingFlatLogicFunctionMaps,
     }),
     createdAt: now,
     updatedAt: now,

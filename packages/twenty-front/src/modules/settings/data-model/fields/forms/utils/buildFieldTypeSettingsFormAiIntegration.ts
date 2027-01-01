@@ -67,16 +67,6 @@ export const buildFieldTypeSettingsFormAiIntegration = ({
     ? defaultValue
     : undefined;
 
-  const getUpdateHandler =
-    <TUpdate extends object>(
-      toFormValues: (update: TUpdate) => FieldTypeSettingsFormAiValues,
-    ) =>
-    (update: TUpdate) => {
-      if (Object.keys(update).length > 0) {
-        onUpdate(toFormValues(update));
-      }
-    };
-
   switch (fieldType) {
     case FieldMetadataType.NUMBER: {
       const numberSettings = {
@@ -88,10 +78,14 @@ export const buildFieldTypeSettingsFormAiIntegration = ({
         ...integration,
         definition: SETTINGS_NUMBER_FIELD_FORM_DEFINITION,
         form: { values: numberSettings },
-        onUpdate: getUpdateHandler((update) => {
+        isValueAccepted: (key, update) =>
+          key !== 'decimals' ||
+          update.decimals === DEFAULT_DECIMAL_VALUE ||
+          (update.type ?? numberSettings.type) !== 'shortNumber',
+        onUpdate: (update) => {
           const updatedSettings = { ...numberSettings, ...update };
 
-          return {
+          onUpdate({
             settings: {
               ...settings,
               ...updatedSettings,
@@ -99,8 +93,8 @@ export const buildFieldTypeSettingsFormAiIntegration = ({
                 decimals: DEFAULT_DECIMAL_VALUE,
               }),
             },
-          };
-        }),
+          });
+        },
       });
     }
     case FieldMetadataType.CURRENCY: {
@@ -118,10 +112,14 @@ export const buildFieldTypeSettingsFormAiIntegration = ({
             ...currencySettings,
           },
         },
-        onUpdate: getUpdateHandler(({ currencyCode, ...settingsUpdate }) => {
+        isValueAccepted: (key, update) =>
+          key !== 'decimals' ||
+          update.decimals === DEFAULT_DECIMAL_VALUE ||
+          (update.format ?? currencySettings.format) !== 'short',
+        onUpdate: ({ currencyCode, ...settingsUpdate }) => {
           const updatedSettings = { ...currencySettings, ...settingsUpdate };
 
-          return {
+          onUpdate({
             ...(isString(currencyCode) && {
               defaultValue: {
                 ...compositeDefaultValue,
@@ -138,8 +136,8 @@ export const buildFieldTypeSettingsFormAiIntegration = ({
                 }),
               },
             }),
-          };
-        }),
+          });
+        },
       });
     }
     case FieldMetadataType.DATE:
@@ -148,18 +146,14 @@ export const buildFieldTypeSettingsFormAiIntegration = ({
         ...integration,
         definition: SETTINGS_DATE_FIELD_FORM_DEFINITION,
         form: { values: settings ?? {} },
-        onUpdate: getUpdateHandler((update) => {
-          const isCustomDateFormatMissing =
-            update.displayFormat === FieldDateDisplayFormat.CUSTOM &&
-            !isNonEmptyString(
-              update.customUnicodeDateFormat ??
-                settings?.customUnicodeDateFormat,
-            );
-
-          return isCustomDateFormatMissing
-            ? {}
-            : { settings: { ...settings, ...update } };
-        }),
+        isValueAccepted: (key, update) =>
+          key !== 'displayFormat' ||
+          update.displayFormat !== FieldDateDisplayFormat.CUSTOM ||
+          isNonEmptyString(
+            update.customUnicodeDateFormat ?? settings?.customUnicodeDateFormat,
+          ),
+        onUpdate: (update) =>
+          onUpdate({ settings: { ...settings, ...update } }),
       });
     case FieldMetadataType.BOOLEAN:
       return buildSettingsFormAiIntegration<SettingsBooleanFieldForm>({
@@ -170,33 +164,35 @@ export const buildFieldTypeSettingsFormAiIntegration = ({
             defaultValue: isBoolean(defaultValue) ? defaultValue : undefined,
           },
         },
-        onUpdate: getUpdateHandler((update) => update),
+        onUpdate,
       });
     case FieldMetadataType.ADDRESS:
       return buildSettingsFormAiIntegration<SettingsAddressFieldForm>({
         ...integration,
         definition: SETTINGS_ADDRESS_FIELD_FORM_DEFINITION,
         form: { values: compositeDefaultValue ?? {} },
-        onUpdate: getUpdateHandler(({ addressCountry }) => ({
-          defaultValue: { ...compositeDefaultValue, addressCountry },
-        })),
+        onUpdate: ({ addressCountry }) =>
+          onUpdate({
+            defaultValue: { ...compositeDefaultValue, addressCountry },
+          }),
       });
     case FieldMetadataType.PHONES:
       return buildSettingsFormAiIntegration<SettingsPhonesFieldForm>({
         ...integration,
         definition: SETTINGS_PHONES_FIELD_FORM_DEFINITION,
         form: { values: compositeDefaultValue ?? {} },
-        onUpdate: getUpdateHandler(({ primaryPhoneCountryCode }) => ({
-          defaultValue: {
-            ...compositeDefaultValue,
-            primaryPhoneCountryCode,
-            primaryPhoneCallingCode: applySimpleQuotesToString(
-              countryCodeToCallingCode(
-                stripSimpleQuotesFromString(primaryPhoneCountryCode ?? ''),
+        onUpdate: ({ primaryPhoneCountryCode }) =>
+          onUpdate({
+            defaultValue: {
+              ...compositeDefaultValue,
+              primaryPhoneCountryCode,
+              primaryPhoneCallingCode: applySimpleQuotesToString(
+                countryCodeToCallingCode(
+                  stripSimpleQuotesFromString(primaryPhoneCountryCode ?? ''),
+                ),
               ),
-            ),
-          },
-        })),
+            },
+          }),
       });
     default:
       return undefined;

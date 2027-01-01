@@ -1,7 +1,11 @@
 import { Injectable } from '@nestjs/common';
 
+import { ItemPermissionFlag } from 'twenty-shared/constants';
+
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
+import { buildRunLimits } from 'src/engine/core-modules/run-identity/utils/build-run-limits.util';
+import { toCallerAuthority } from 'src/engine/core-modules/run-identity/utils/to-caller-authority.util';
 import { CoreWorkflowRunnerService } from 'src/modules/workflow/workflow-runner/services/core-workflow-runner.service';
 import { buildWorkflowRunTriggerContext } from 'src/modules/workflow/workflow-trigger/utils/build-workflow-run-trigger-context.util';
 
@@ -25,10 +29,11 @@ export class CoreWorkflowVersionRunService {
   }): Promise<{ workflowRunId: string }> {
     const { workspace, application, workspaceMember } = authContext;
 
-    await this.coreWorkflowAccessService.assertCoreWorkflowVersionsAreAccessibleOrThrow(
+    await this.coreWorkflowAccessService.assertCoreWorkflowVersionsArePermittedOrThrow(
       {
         workspaceId: workspace.id,
         coreWorkflowVersionIds: [coreWorkflowVersionId],
+        permissionFlag: ItemPermissionFlag.WORKFLOW_RUN,
       },
     );
 
@@ -53,6 +58,10 @@ export class CoreWorkflowVersionRunService {
       workflowRunId,
       payload: triggerPayload,
       source: createdBy,
+      startedAs: {
+        authority: toCallerAuthority(authContext),
+        limits: buildRunLimits(authContext),
+      },
     });
   }
 }

@@ -39,7 +39,7 @@ export const useTriggerInitialRecordTableDataLoad = () => {
 
   const { recordLimit } = useRecordIndexContextOrThrow();
 
-  const { findManyRecordsLazy } =
+  const { findManyRecordsLazy, queryIdentifier } =
     useRecordIndexTableLazyQuery(objectNameSingular);
 
   const isInitializingVirtualTableDataLoadingCallbackState =
@@ -221,6 +221,7 @@ export const useTriggerInitialRecordTableDataLoad = () => {
   );
 
   return {
+    queryIdentifier,
     triggerInitialRecordTableDataLoad,
   };
 };

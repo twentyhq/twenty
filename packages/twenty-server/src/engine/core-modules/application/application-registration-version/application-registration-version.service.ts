@@ -4,6 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { isDefined } from 'twenty-shared/utils';
 import { type EntityManager, IsNull, Repository } from 'typeorm';
 
+import { resolveExpectedTarballIntegrityOrThrow } from 'src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util';
 import { ApplicationRegistrationVersionEntity } from 'src/engine/core-modules/application/application-registration-version/application-registration-version.entity';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { type FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
@@ -15,6 +16,7 @@ export type CreateApplicationRegistrationVersionParams = {
   sourcePackage?: string | null;
   tarballFileId?: string | null;
   tarballUrl?: string | null;
+  integrity?: string | null;
 };
 
 @Injectable()
@@ -45,6 +47,7 @@ export class ApplicationRegistrationVersionService {
         sourcePackage: params.sourcePackage ?? null,
         tarballFileId: params.tarballFileId ?? null,
         tarballUrl: params.tarballUrl ?? null,
+        integrity: params.integrity ?? null,
         publishedAt: new Date(),
       })
       .orIgnore()
@@ -69,11 +72,13 @@ export class ApplicationRegistrationVersionService {
     version,
     sourcePackage,
     tarballUrl,
+    integrity,
   }: {
     applicationRegistrationId: string;
     version: string;
     sourcePackage: string | null;
     tarballUrl: string;
+    integrity: string | null;
   }): Promise<void> {
     const publishedVersion = await this.createApplicationRegistrationVersion({
       applicationRegistrationId,
@@ -81,7 +86,18 @@ export class ApplicationRegistrationVersionService {
       sourceType: ApplicationRegistrationSourceType.NPM,
       sourcePackage,
       tarballUrl,
+      integrity,
     });
+
+    // A registration can be taken over by another package, whose versions replace the previous one's
+    if (publishedVersion.sourcePackage !== sourcePackage) {
+      await this.applicationRegistrationVersionRepository.update(
+        { id: publishedVersion.id },
+        { sourcePackage, tarballUrl, integrity },
+      );
+
+      return;
+    }
 
     if (!isDefined(publishedVersion.tarballUrl)) {
       await this.applicationRegistrationVersionRepository.update(
@@ -89,6 +105,44 @@ export class ApplicationRegistrationVersionService {
         { tarballUrl },
       );
     }
+
+    if (!isDefined(integrity)) {
+      return;
+    }
+
+    // An install or a sync may have recorded this version since it was resolved: the first one wins
+    const recordedIntegrity = isDefined(publishedVersion.integrity)
+      ? publishedVersion.integrity
+      : await this.recordIntegrityWhileUnset({
+          applicationRegistrationVersionId: publishedVersion.id,
+          integrity,
+        });
+
+    resolveExpectedTarballIntegrityOrThrow({
+      recordedIntegrity,
+      registryIntegrity: integrity,
+      packageReference: `${sourcePackage ?? applicationRegistrationId}@${version}`,
+    });
+  }
+
+  private async recordIntegrityWhileUnset({
+    applicationRegistrationVersionId,
+    integrity,
+  }: {
+    applicationRegistrationVersionId: string;
+    integrity: string;
+  }): Promise<string | null | undefined> {
+    await this.applicationRegistrationVersionRepository.update(
+      { id: applicationRegistrationVersionId, integrity: IsNull() },
+      { integrity },
+    );
+
+    const recordedVersion =
+      await this.applicationRegistrationVersionRepository.findOne({
+        where: { id: applicationRegistrationVersionId },
+      });
+
+    return recordedVersion?.integrity;
   }
 
   async findOneByApplicationRegistrationIdAndVersion({

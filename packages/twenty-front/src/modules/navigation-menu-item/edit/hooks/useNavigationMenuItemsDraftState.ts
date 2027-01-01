@@ -1,15 +1,15 @@
 import { isDefined } from 'twenty-shared/utils';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { filterWorkspaceNavigationMenuItems } from '@/navigation-menu-item/common/utils/filterWorkspaceNavigationMenuItems';
 import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
 import { navigationMenuItemsSelector } from '@/navigation-menu-item/common/states/navigationMenuItemsSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 export const useNavigationMenuItemsDraftState = () => {
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
   const navigationMenuItems = useAtomStateValue(navigationMenuItemsSelector);
   const navigationMenuItemsDraft = useAtomStateValue(
@@ -20,12 +20,12 @@ export const useNavigationMenuItemsDraftState = () => {
     filterWorkspaceNavigationMenuItems(navigationMenuItems);
 
   const workspaceNavigationMenuItems =
-    isLayoutCustomizationModeEnabled && isDefined(navigationMenuItemsDraft)
+    isNavigationCustomizationEnabled && isDefined(navigationMenuItemsDraft)
       ? navigationMenuItemsDraft
       : workspaceNavigationMenuItemsFromState;
 
   const isDirty =
-    isLayoutCustomizationModeEnabled &&
+    isNavigationCustomizationEnabled &&
     isDefined(navigationMenuItemsDraft) &&
     !isDeeplyEqual(
       navigationMenuItemsDraft,

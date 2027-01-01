@@ -16,6 +16,7 @@ const FLAT_ROLE_TARGET_ROWS_REQUIREMENT = {
   role: ['id', 'universalIdentifier'],
   agent: ['id', 'universalIdentifier'],
   webhook: ['id', 'universalIdentifier'],
+  workflow: ['id', 'universalIdentifier'],
 } as const;
 
 @Injectable()
@@ -34,6 +35,7 @@ export class WorkspaceFlatRoleTargetMapCacheService extends MetadataFlatEntityMa
       role: roles,
       agent: agents,
       webhook: webhooks,
+      workflow: workflows,
     } = rows;
 
     const applicationIdToUniversalIdentifierMap =
@@ -44,6 +46,8 @@ export class WorkspaceFlatRoleTargetMapCacheService extends MetadataFlatEntityMa
       createIdToUniversalIdentifierMap(agents);
     const webhookIdToUniversalIdentifierMap =
       createIdToUniversalIdentifierMap(webhooks);
+    const workflowIdToUniversalIdentifierMap =
+      createIdToUniversalIdentifierMap(workflows);
 
     const flatRoleTargetMaps = createEmptyFlatEntityMaps();
 
@@ -54,6 +58,7 @@ export class WorkspaceFlatRoleTargetMapCacheService extends MetadataFlatEntityMa
         roleIdToUniversalIdentifierMap,
         agentIdToUniversalIdentifierMap,
         webhookIdToUniversalIdentifierMap,
+        workflowIdToUniversalIdentifierMap,
       });
 
       addFlatEntityToFlatEntityMapsThroughMutationOrThrow({

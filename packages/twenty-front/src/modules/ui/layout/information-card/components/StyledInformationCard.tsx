@@ -11,8 +11,7 @@ export const StyledInformationCard = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[1]};
-  max-width: calc(100vw - 16px);
+  max-width: 100%;
   padding: ${themeCssVariables.spacing[2]};
   width: 300px;
-  z-index: ${themeCssVariables.lastLayerZIndex};
 `;

@@ -1,9 +1,11 @@
 import { msg } from '@lingui/core/macro';
 import { isString } from '@sniptt/guards';
+import { DATABASE_EVENT_TRIGGER_CONDITION_COMPILE_OPTIONS } from 'twenty-shared/constants';
 import {
   type RecordEventTriggerManifestSettings,
   type DatabaseEventTriggerSettings,
   isRecordEventTriggerManifestSettings,
+  type UniversalTriggerSettings,
 } from 'twenty-shared/application';
 import { type ExpressionNode } from 'twenty-shared/expression';
 import { isDefined } from 'twenty-shared/utils';
@@ -18,9 +20,11 @@ import {
   ApplicationException,
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
+import { deriveUniversalTriggerDatabaseEventSettings } from 'src/engine/metadata-modules/flat-trigger/utils/derive-universal-trigger-database-event-settings.util';
+import { isTriggerDatabaseEventSettingsResolved } from 'src/engine/metadata-modules/flat-trigger/utils/is-trigger-database-event-settings-resolved.util';
 import { compileValidationRuleTree } from 'src/engine/metadata-modules/validation-rule/utils/compile-validation-rule-tree.util';
 
-const ANY_OBJECT = '*';
+const WILDCARD = '*';
 
 const throwInvalidTrigger = ({
   subject,
@@ -62,6 +66,7 @@ const compileConditionTreeOrThrow = ({
       lookup,
       objectUniversalIdentifier,
     }),
+    ...DATABASE_EVENT_TRIGGER_CONDITION_COMPILE_OPTIONS,
   });
 
   return compilation.isValid
@@ -89,7 +94,63 @@ const readConditionOrThrow = ({
     : throwInvalidTrigger({ subject, reason: 'the condition must be text' });
 };
 
-// Object and field universal identifiers become the event name and field names events carry
+const resolveLegacySettingsOrThrow = ({
+  settings: { eventName, updatedFields, batchMode },
+  condition,
+  lookup,
+  subject,
+}: {
+  settings: DatabaseEventTriggerSettings;
+  condition: string | undefined;
+  lookup: DatabaseEventTriggerManifestLookup;
+  subject: string;
+}): UniversalTriggerSettings<'DATABASE_EVENT'> | undefined => {
+  const [objectNameSingular] = eventName.split('.');
+  const objectUniversalIdentifier =
+    objectNameSingular === WILDCARD
+      ? undefined
+      : findDatabaseEventTriggerManifestObjectUniversalIdentifier({
+          lookup,
+          objectNameSingular,
+        });
+
+  if (
+    objectNameSingular !== WILDCARD &&
+    !isDefined(objectUniversalIdentifier)
+  ) {
+    return undefined;
+  }
+
+  const universalSettings = deriveUniversalTriggerDatabaseEventSettings({
+    settings: {
+      eventName,
+      updatedFields,
+      batchMode,
+      ...(isDefined(condition) && {
+        conditionTree: compileConditionTreeOrThrow({
+          condition,
+          objectUniversalIdentifier,
+          lookup,
+          subject,
+        }),
+      }),
+    },
+    lookup,
+  });
+
+  if (!isDefined(universalSettings)) {
+    return throwInvalidTrigger({
+      subject,
+      reason: `event "${eventName}" cannot be listened to`,
+    });
+  }
+
+  return isTriggerDatabaseEventSettingsResolved(universalSettings)
+    ? universalSettings
+    : undefined;
+};
+
+// Undefined for a legacy event name naming an object or a field this workspace does not have
 export const resolveDatabaseEventTriggerManifestSettingsOrThrow = ({
   settings,
   lookup,
@@ -98,96 +159,77 @@ export const resolveDatabaseEventTriggerManifestSettingsOrThrow = ({
   settings: RecordEventTriggerManifestSettings | DatabaseEventTriggerSettings;
   lookup: DatabaseEventTriggerManifestLookup;
   subject: string;
-}): DatabaseEventTriggerSettings => {
+}): UniversalTriggerSettings<'DATABASE_EVENT'> | undefined => {
   const condition = readConditionOrThrow({
     condition: settings.condition,
     subject,
   });
 
   if (!isRecordEventTriggerManifestSettings(settings)) {
-    // Picked, so a tree or the bindings of an older export are never taken from a definition
-    const { eventName, updatedFields, batchMode } = settings;
-    const legacySettings = {
-      eventName,
-      ...(isDefined(updatedFields) && { updatedFields }),
-      ...(isDefined(batchMode) && { batchMode }),
-    };
-
-    if (!isDefined(condition)) {
-      return legacySettings;
-    }
-
-    const [objectNameSingular] = eventName.split('.');
-
-    return {
-      ...legacySettings,
-      conditionTree: compileConditionTreeOrThrow({
-        condition,
-        objectUniversalIdentifier:
-          objectNameSingular === ANY_OBJECT
-            ? undefined
-            : findDatabaseEventTriggerManifestObjectUniversalIdentifier({
-                lookup,
-                objectNameSingular,
-              }),
-        lookup,
-        subject,
-      }),
-    };
+    return resolveLegacySettingsOrThrow({
+      settings,
+      condition,
+      lookup,
+      subject,
+    });
   }
 
   const {
     objectUniversalIdentifier,
     action,
-    watchedFieldUniversalIdentifiers,
+    watchedFieldUniversalIdentifiers = [],
     batchMode,
   } = settings;
 
-  const objectNameSingular = isDefined(objectUniversalIdentifier)
-    ? findDatabaseEventTriggerManifestObjectNameSingular({
+  if (
+    isDefined(objectUniversalIdentifier) &&
+    !isDefined(
+      findDatabaseEventTriggerManifestObjectNameSingular({
         lookup,
         objectUniversalIdentifier,
-      })
-    : ANY_OBJECT;
-
-  if (!isDefined(objectNameSingular)) {
-    throwInvalidTrigger({
+      }),
+    )
+  ) {
+    return throwInvalidTrigger({
       subject,
       reason: `unknown object ${objectUniversalIdentifier}`,
     });
   }
 
-  const updatedFields = watchedFieldUniversalIdentifiers?.map(
-    (fieldUniversalIdentifier) => {
-      const field = findDatabaseEventTriggerManifestField({
-        lookup,
-        fieldUniversalIdentifier,
+  for (const fieldUniversalIdentifier of watchedFieldUniversalIdentifiers) {
+    const field = findDatabaseEventTriggerManifestField({
+      lookup,
+      fieldUniversalIdentifier,
+    });
+
+    if (
+      !isDefined(field) ||
+      field.objectUniversalIdentifier !== objectUniversalIdentifier
+    ) {
+      return throwInvalidTrigger({
+        subject,
+        reason: `field ${fieldUniversalIdentifier} is not on the trigger's object`,
       });
+    }
 
-      if (
-        !isDefined(field) ||
-        field.objectUniversalIdentifier !== objectUniversalIdentifier
-      ) {
-        return throwInvalidTrigger({
-          subject,
-          reason: `field ${fieldUniversalIdentifier} is not on the trigger's object`,
-        });
-      }
-
-      const watchedFieldName = computeDatabaseEventWatchedFieldName(field);
-
-      return isDefined(watchedFieldName)
-        ? watchedFieldName
-        : throwInvalidTrigger({
-            subject,
-            reason: `${field.name} cannot be watched: only a relation to a single record, or one target of a morph relation, changes on update`,
-          });
-    },
-  );
+    if (!isDefined(computeDatabaseEventWatchedFieldName(field))) {
+      return throwInvalidTrigger({
+        subject,
+        reason: `${field.name} cannot be watched: only a relation to a single record, or one target of a morph relation, changes on update`,
+      });
+    }
+  }
 
   return {
-    eventName: `${objectNameSingular}.${action}`,
-    ...(isDefined(updatedFields) && { updatedFields }),
+    ...(isDefined(objectUniversalIdentifier) && {
+      objectMetadataUniversalIdentifier: objectUniversalIdentifier,
+    }),
+    ...(action !== WILDCARD && { action }),
+    ...(watchedFieldUniversalIdentifiers.length > 0 && {
+      watchedFieldMetadataUniversalIdentifiers:
+        watchedFieldUniversalIdentifiers,
+    }),
+    ...(isDefined(batchMode) && { batchMode }),
     ...(isDefined(condition) && {
       conditionTree: compileConditionTreeOrThrow({
         condition,
@@ -196,6 +238,5 @@ export const resolveDatabaseEventTriggerManifestSettingsOrThrow = ({
         subject,
       }),
     }),
-    ...(isDefined(batchMode) && { batchMode }),
   };
 };

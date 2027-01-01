@@ -13,7 +13,8 @@ type ApplicationProposalRole = Partial<
     | 'canUpdateAllSettings'
     | 'canAccessAllTools'
     | 'canAccessAllInboxChannels'
-    | 'canAccessAllAgentChatChannels'
+    | 'canAccessAllApplications'
+    | 'applicationPermissions'
     | 'permissionFlagUniversalIdentifiers'
   >
 > & {
@@ -26,7 +27,12 @@ const applicationProposalRoleShapeSchema = z.looseObject({
 
 // Snapshot taken when the change is proposed, so a later edit can be detected
 export const applicationProposalSchema = z.object({
-  action: z.enum(['install', 'uninstall', 'updateVariable']),
+  action: z.enum([
+    'install',
+    'uninstall',
+    'updateVariable',
+    'approvePermissions',
+  ]),
   universalIdentifier: z.string(),
   name: z.string(),
   description: z.string().optional(),
@@ -60,6 +66,8 @@ export const applicationProposalSchema = z.object({
       amountCents: z.number(),
       currency: z.enum(APPLICATION_BILLING_PRICE_CURRENCIES),
       per: z.enum(APPLICATION_BILLING_PRICE_UNITS).nullable(),
+      // Optional: proposals stored before free units existed do not carry it
+      freeQuantity: z.number().nullable().optional(),
     }),
   ),
   pricingDescription: z.string().optional(),

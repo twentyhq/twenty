@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
+import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
@@ -20,7 +21,10 @@ import {
   fromUpdatePageLayoutInputToFlatPageLayoutToUpdateOrThrow,
   type UpdatePageLayoutInputWithId,
 } from 'src/engine/metadata-modules/flat-page-layout/utils/from-update-page-layout-input-to-flat-page-layout-to-update-or-throw.util';
-import { reconstructFlatPageLayoutWithTabsAndWidgets } from 'src/engine/metadata-modules/flat-page-layout/utils/reconstruct-flat-page-layout-with-tabs-and-widgets.util';
+import {
+  reconstructFlatPageLayoutWithTabsAndWidgets,
+  reconstructFlatPageLayoutsWithTabsAndWidgets,
+} from 'src/engine/metadata-modules/flat-page-layout/utils/reconstruct-flat-page-layout-with-tabs-and-widgets.util';
 import { CreatePageLayoutInput } from 'src/engine/metadata-modules/page-layout/dtos/inputs/create-page-layout.input';
 import { UpdatePageLayoutInput } from 'src/engine/metadata-modules/page-layout/dtos/inputs/update-page-layout.input';
 import { type PageLayoutDTO } from 'src/engine/metadata-modules/page-layout/dtos/page-layout.dto';
@@ -41,6 +45,7 @@ import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 import { DashboardSyncService } from 'src/modules/dashboard-sync/services/dashboard-sync.service';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 
 @Injectable()
 export class PageLayoutService {
@@ -50,6 +55,7 @@ export class PageLayoutService {
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
     private readonly dashboardSyncService: DashboardSyncService,
+    private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
 
   async findByWorkspaceId(workspaceId: string): Promise<PageLayoutDTO[]> {
@@ -57,24 +63,23 @@ export class PageLayoutService {
       flatPageLayoutMaps,
       flatPageLayoutTabMaps,
       flatPageLayoutWidgetMaps,
-    } = await this.getPageLayoutFlatEntityMaps(workspaceId);
+      isVisibleToCaller,
+    } = await this.getVisiblePageLayoutsContext(workspaceId);
 
     const activeLayouts = Object.values(
       flatPageLayoutMaps.byUniversalIdentifier,
     )
       .filter(isDefined)
-      .filter((layout) => !isDefined(layout.deletedAt))
+      .filter(
+        (layout) => !isDefined(layout.deletedAt) && isVisibleToCaller(layout),
+      )
       .sort(compareFlatPageLayoutsByCreation);
 
-    return activeLayouts.map((layout) =>
-      fromFlatPageLayoutWithTabsAndWidgetsToPageLayoutDto(
-        reconstructFlatPageLayoutWithTabsAndWidgets({
-          layout,
-          flatPageLayoutTabMaps,
-          flatPageLayoutWidgetMaps,
-        }),
-      ),
-    );
+    return reconstructFlatPageLayoutsWithTabsAndWidgets({
+      layouts: activeLayouts,
+      flatPageLayoutTabMaps,
+      flatPageLayoutWidgetMaps,
+    }).map(fromFlatPageLayoutWithTabsAndWidgetsToPageLayoutDto);
   }
 
   async findBy({
@@ -92,24 +97,21 @@ export class PageLayoutService {
       flatPageLayoutMaps,
       flatPageLayoutTabMaps,
       flatPageLayoutWidgetMaps,
-    } = await this.getPageLayoutFlatEntityMaps(workspaceId);
+      isVisibleToCaller,
+    } = await this.getVisiblePageLayoutsContext(workspaceId);
 
     const activeLayouts = this.findActiveFlatPageLayouts({
       objectMetadataId,
       pageLayoutType,
       flatObjectMetadataMaps,
       flatPageLayoutMaps,
-    });
+    }).filter(isVisibleToCaller);
 
-    return activeLayouts.map((layout) =>
-      fromFlatPageLayoutWithTabsAndWidgetsToPageLayoutDto(
-        reconstructFlatPageLayoutWithTabsAndWidgets({
-          layout,
-          flatPageLayoutTabMaps,
-          flatPageLayoutWidgetMaps,
-        }),
-      ),
-    );
+    return reconstructFlatPageLayoutsWithTabsAndWidgets({
+      layouts: activeLayouts,
+      flatPageLayoutTabMaps,
+      flatPageLayoutWidgetMaps,
+    }).map(fromFlatPageLayoutWithTabsAndWidgetsToPageLayoutDto);
   }
 
   async findManyPaginated({
@@ -128,28 +130,25 @@ export class PageLayoutService {
       flatPageLayoutMaps,
       flatPageLayoutTabMaps,
       flatPageLayoutWidgetMaps,
-    } = await this.getPageLayoutFlatEntityMaps(workspaceId);
+      isVisibleToCaller,
+    } = await this.getVisiblePageLayoutsContext(workspaceId);
     const activeLayouts = this.findActiveFlatPageLayouts({
       objectMetadataId,
       pageLayoutType,
       flatObjectMetadataMaps,
       flatPageLayoutMaps,
-    });
+    }).filter(isVisibleToCaller);
     const page = paginateMetadataOrderedItems({
       items: activeLayouts,
       pagination,
     });
     return {
       ...page,
-      items: page.items.map((layout) =>
-        fromFlatPageLayoutWithTabsAndWidgetsToPageLayoutDto(
-          reconstructFlatPageLayoutWithTabsAndWidgets({
-            layout,
-            flatPageLayoutTabMaps,
-            flatPageLayoutWidgetMaps,
-          }),
-        ),
-      ),
+      items: reconstructFlatPageLayoutsWithTabsAndWidgets({
+        layouts: page.items,
+        flatPageLayoutTabMaps,
+        flatPageLayoutWidgetMaps,
+      }).map(fromFlatPageLayoutWithTabsAndWidgetsToPageLayoutDto),
       totalCount: activeLayouts.length,
     };
   }
@@ -165,7 +164,8 @@ export class PageLayoutService {
       flatPageLayoutMaps,
       flatPageLayoutTabMaps,
       flatPageLayoutWidgetMaps,
-    } = await this.getPageLayoutFlatEntityMaps(workspaceId);
+      isVisibleToCaller,
+    } = await this.getVisiblePageLayoutsContext(workspaceId);
 
     const flatLayout = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: id,
@@ -173,7 +173,9 @@ export class PageLayoutService {
     });
 
     const isLayoutNotFound =
-      !isDefined(flatLayout) || isDefined(flatLayout.deletedAt);
+      !isDefined(flatLayout) ||
+      isDefined(flatLayout.deletedAt) ||
+      !isVisibleToCaller(flatLayout);
 
     if (isLayoutNotFound) {
       throw new PageLayoutException(
@@ -192,6 +194,18 @@ export class PageLayoutService {
         flatPageLayoutWidgetMaps,
       }),
     );
+  }
+
+  private async getVisiblePageLayoutsContext(workspaceId: string) {
+    const [flatEntityMaps, isVisibleToCaller] = await Promise.all([
+      this.getPageLayoutFlatEntityMaps(workspaceId),
+      this.metadataVisibilityService.buildIsVisibleToCaller({
+        workspaceId,
+        metadataName: 'pageLayout',
+      }),
+    ]);
+
+    return { ...flatEntityMaps, isVisibleToCaller };
   }
 
   private async getPageLayoutFlatEntityMaps(workspaceId: string): Promise<{
@@ -316,6 +330,7 @@ export class PageLayoutService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext: workspaceAuthContextStorage.getStore(),
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },
@@ -393,6 +408,7 @@ export class PageLayoutService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext: workspaceAuthContextStorage.getStore(),
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },

@@ -2,6 +2,7 @@ import {
   type SettingsBillingPlanComparisonCell,
   type SettingsBillingPlanComparisonRow,
 } from '@/settings/billing/types/SettingsBillingPlanComparison';
+import { isBillingPlanComparisonRowDisplayed } from '@/settings/billing/utils/isBillingPlanComparisonRowDisplayed';
 import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
 import { Fragment } from 'react';
@@ -12,6 +13,7 @@ import { type BillingPlanKey } from '~/generated-metadata/graphql';
 
 const StyledFeatureCell = styled.div<{
   hasTopBorder?: boolean;
+  isCompact: boolean;
   isLabel?: boolean;
 }>`
   align-items: center;
@@ -29,7 +31,9 @@ const StyledFeatureCell = styled.div<{
   line-height: 1.4;
   min-height: 40px;
   min-width: 0;
-  padding: ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[4]};
+  padding: ${themeCssVariables.spacing[2]}
+    ${({ isCompact }) =>
+      isCompact ? themeCssVariables.spacing[2] : themeCssVariables.spacing[4]};
 
   @media (max-width: ${MOBILE_VIEWPORT}px) {
     border-top: 0;
@@ -50,7 +54,10 @@ const StyledFeatureLabelCell = styled(StyledFeatureCell)`
   }
 `;
 
-const StyledCategoryCell = styled.div<{ hasTopBorder?: boolean }>`
+const StyledCategoryCell = styled.div<{
+  hasTopBorder?: boolean;
+  isCompact: boolean;
+}>`
   align-items: center;
   background: ${themeCssVariables.background.secondary};
   border-top: ${({ hasTopBorder }) =>
@@ -63,7 +70,9 @@ const StyledCategoryCell = styled.div<{ hasTopBorder?: boolean }>`
   grid-column: 1 / -1;
   line-height: 1.4;
   min-height: 40px;
-  padding: 0 ${themeCssVariables.spacing[4]};
+  padding: 0
+    ${({ isCompact }) =>
+      isCompact ? themeCssVariables.spacing[2] : themeCssVariables.spacing[4]};
 
   @media (max-width: ${MOBILE_VIEWPORT}px) {
     padding: 0 ${themeCssVariables.spacing[2]};
@@ -150,10 +159,12 @@ const SettingsBillingPlanComparisonCellContent = ({
 
 export const SettingsBillingPlanComparisonTableRow = ({
   hasTopBorder = false,
+  isCompact = false,
   planKeys,
   row,
 }: {
   hasTopBorder?: boolean;
+  isCompact?: boolean;
   planKeys: BillingPlanKey[];
   row: SettingsBillingPlanComparisonRow;
 }) => {
@@ -161,19 +172,33 @@ export const SettingsBillingPlanComparisonTableRow = ({
 
   if (row.type === 'category') {
     return (
-      <StyledCategoryCell hasTopBorder={hasTopBorder}>
+      <StyledCategoryCell hasTopBorder={hasTopBorder} isCompact={isCompact}>
         <StyledCellText>{i18n._(row.title)}</StyledCellText>
       </StyledCategoryCell>
     );
   }
 
+  if (
+    !isBillingPlanComparisonRowDisplayed({ displayedPlanKeys: planKeys, row })
+  ) {
+    return null;
+  }
+
   return (
     <>
-      <StyledFeatureLabelCell hasTopBorder={hasTopBorder} isLabel>
+      <StyledFeatureLabelCell
+        hasTopBorder={hasTopBorder}
+        isCompact={isCompact}
+        isLabel
+      >
         <StyledCellText>{i18n._(row.featureLabel)}</StyledCellText>
       </StyledFeatureLabelCell>
       {planKeys.map((planKey) => (
-        <StyledFeatureCell hasTopBorder={hasTopBorder} key={planKey}>
+        <StyledFeatureCell
+          hasTopBorder={hasTopBorder}
+          isCompact={isCompact}
+          key={planKey}
+        >
           <SettingsBillingPlanComparisonCellContent cell={row.plans[planKey]} />
         </StyledFeatureCell>
       ))}

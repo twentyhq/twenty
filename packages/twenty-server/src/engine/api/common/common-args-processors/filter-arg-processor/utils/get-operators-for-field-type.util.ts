@@ -51,6 +51,7 @@ export const getOperatorsForFieldType = (
 
     case FieldMetadataType.RAW_JSON:
     case FieldMetadataType.FILES:
+    case FieldMetadataType.ICON:
       return RAW_JSON_FILTER_OPERATORS;
 
     case FieldMetadataType.RICH_TEXT:
@@ -59,6 +60,7 @@ export const getOperatorsForFieldType = (
     case FieldMetadataType.TS_VECTOR:
     case FieldMetadataType.ACTOR:
     case FieldMetadataType.ADDRESS:
+    case FieldMetadataType.AVATAR:
     case FieldMetadataType.CURRENCY:
     case FieldMetadataType.EMAILS:
     case FieldMetadataType.FULL_NAME:

@@ -23,7 +23,7 @@ import {
   revokeRoleWideAccessToChannelObjects,
 } from 'test/integration/utils/role-wide-access-to-channel-objects.util';
 
-import { type RecordShareStorageService } from 'src/engine/permissions/internal/record-share/services/record-share-storage.service';
+import { type RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { CallRecordingStatus } from 'src/modules/call-recording/common/enums/call-recording-status.enum';
 
@@ -308,7 +308,7 @@ describe('callRecordingIdForCalendarEvent (integration)', () => {
   });
 
   describe('with a share on one recording', () => {
-    let recordShares: RecordShareStorageService;
+    let recordShareRepository: RecordShareRepository;
 
     const setRecordSharingEnabled = (value: boolean) =>
       updateFeatureFlag({
@@ -321,12 +321,13 @@ describe('callRecordingIdForCalendarEvent (integration)', () => {
       jestExpectToBeDefined(callRecordingObjectMetadataId);
       jestExpectToBeDefined(restrictedRoleId);
 
-      recordShares = getAppProviderByClassName<RecordShareStorageService>(
-        'RecordShareStorageService',
+      recordShareRepository = getAppProviderByClassName<RecordShareRepository>(
+        'RecordShareRepository',
       );
       await setRecordSharingEnabled(true);
-      await recordShares.insertMany({
+      await recordShareRepository.insertRecordShares({
         workspaceId: SEED_APPLE_WORKSPACE_ID,
+        shouldIgnoreConflicts: true,
         recordShares: [
           {
             recordId: processingCallRecordingId,
@@ -344,10 +345,12 @@ describe('callRecordingIdForCalendarEvent (integration)', () => {
     afterAll(async () => {
       jestExpectToBeDefined(callRecordingObjectMetadataId);
 
-      await recordShares.deleteByRecordIds({
+      await recordShareRepository.deleteRecordShares({
         workspaceId: SEED_APPLE_WORKSPACE_ID,
-        objectMetadataId: callRecordingObjectMetadataId,
-        recordIds: [processingCallRecordingId],
+        criteria: {
+          objectMetadataId: callRecordingObjectMetadataId,
+          recordIds: [processingCallRecordingId],
+        },
       });
       await setRecordSharingEnabled(false);
     });

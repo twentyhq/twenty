@@ -1,7 +1,14 @@
 /* @license Enterprise */
 
+import { isString } from '@sniptt/guards';
+import {
+  type FlattenedRowLevelPermissionPredicateGroupManifest,
+  type FlattenedRowLevelPermissionPredicateManifest,
+} from 'twenty-shared/application';
 import {
   RecordFilterGroupLogicalOperator,
+  RowLevelPermissionPredicateGroupLogicalOperator,
+  RowLevelPermissionPredicateOperand,
   ViewFilterOperand,
 } from 'twenty-shared/types';
 import { getFilterTypeFromFieldType, isDefined } from 'twenty-shared/utils';
@@ -10,12 +17,12 @@ import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataIte
 import { type RecordFilterGroup } from '@/object-record/record-filter-group/types/RecordFilterGroup';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { type CompositeFieldSubFieldName } from '@/settings/data-model/types/CompositeFieldSubFieldName';
-import {
-  type RowLevelPermissionPredicate,
-  type RowLevelPermissionPredicateGroup,
-  RowLevelPermissionPredicateGroupLogicalOperator,
-  RowLevelPermissionPredicateOperand,
-} from '~/generated-metadata/graphql';
+import { type RulePredicate } from '@/settings/roles/role-permissions/rule-conditions/types/RulePredicate';
+
+type RuleReference = Pick<
+  FlattenedRowLevelPermissionPredicateManifest,
+  'objectUniversalIdentifier' | 'rowLevelPermissionRuleUniversalIdentifier'
+>;
 
 const PREDICATE_OPERAND_TO_VIEW_FILTER_OPERAND: Record<
   RowLevelPermissionPredicateOperand,
@@ -79,8 +86,18 @@ const VIEW_FILTER_OPERAND_TO_PREDICATE_OPERAND: Record<
     RowLevelPermissionPredicateOperand.VECTOR_SEARCH,
 };
 
+export const getPredicateValueString = (
+  value: RulePredicate['value'],
+): string => {
+  if (!isDefined(value)) {
+    return '';
+  }
+
+  return isString(value) ? value : JSON.stringify(value);
+};
+
 export const convertPredicateToRecordFilter = (
-  predicate: RowLevelPermissionPredicate,
+  predicate: RulePredicate,
   fieldMetadataItem: FieldMetadataItem | undefined,
 ): RecordFilter | null => {
   if (!isDefined(fieldMetadataItem)) {
@@ -89,12 +106,7 @@ export const convertPredicateToRecordFilter = (
 
   const filterType = getFilterTypeFromFieldType(fieldMetadataItem.type);
 
-  const valueString =
-    typeof predicate.value === 'string'
-      ? predicate.value
-      : isDefined(predicate.value)
-        ? JSON.stringify(predicate.value)
-        : '';
+  const valueString = getPredicateValueString(predicate.value);
 
   return {
     id: predicate.id,
@@ -129,113 +141,88 @@ export const convertPredicateToRecordFilter = (
   };
 };
 
-export const convertRecordFilterToPredicate = (
-  filter: RecordFilter,
-  roleId: string,
-  objectMetadataId: string,
-): RowLevelPermissionPredicate => {
-  if (isDefined(filter.rlsDynamicValue)) {
-    return {
-      __typename: 'RowLevelPermissionPredicate',
-      id: filter.id,
-      fieldMetadataId: filter.fieldMetadataId,
-      relationFieldMetadataId: null,
-      objectMetadataId,
-      operand: VIEW_FILTER_OPERAND_TO_PREDICATE_OPERAND[filter.operand],
-      value: null,
-      subFieldName: filter.subFieldName ?? null,
-      rowLevelPermissionPredicateGroupId: filter.recordFilterGroupId ?? null,
-      positionInRowLevelPermissionPredicateGroup:
-        filter.positionInRecordFilterGroup ?? null,
-      roleId,
-      workspaceMemberFieldMetadataId:
-        filter.rlsDynamicValue.workspaceMemberFieldMetadataId,
-      workspaceMemberSubFieldName:
-        filter.rlsDynamicValue.workspaceMemberSubFieldName ?? null,
-      workspaceMemberRelationFieldMetadataId:
-        filter.rlsDynamicValue.workspaceMemberRelationFieldMetadataId ?? null,
-      workspaceMemberRelationFilterFieldMetadataId:
-        filter.rlsDynamicValue.workspaceMemberRelationFilterFieldMetadataId ??
-        null,
-      workspaceMemberRelationFilterValues:
-        filter.rlsDynamicValue.workspaceMemberRelationFilterValues ?? null,
-    };
-  }
+// getPredicateFromManifest keeps the identifier of an unknown field, so it is sent back unchanged
+const toOptionalFieldUniversalIdentifier = ({
+  fieldMetadataId,
+  fieldUniversalIdentifierById,
+}: {
+  fieldMetadataId: string | null | undefined;
+  fieldUniversalIdentifierById: Map<string, string>;
+}): string | null =>
+  isDefined(fieldMetadataId)
+    ? (fieldUniversalIdentifierById.get(fieldMetadataId) ?? fieldMetadataId)
+    : null;
+
+export const convertRecordFilterToPredicateManifest = ({
+  filter,
+  fieldUniversalIdentifierById,
+  ...rule
+}: {
+  filter: RecordFilter;
+  fieldUniversalIdentifierById: Map<string, string>;
+} & RuleReference): FlattenedRowLevelPermissionPredicateManifest => {
+  const dynamicValue = filter.rlsDynamicValue;
 
   return {
-    __typename: 'RowLevelPermissionPredicate',
-    id: filter.id,
-    fieldMetadataId: filter.fieldMetadataId,
-    relationFieldMetadataId: null,
-    objectMetadataId,
+    ...rule,
+    universalIdentifier: filter.id,
+    predicateGroupUniversalIdentifier: filter.recordFilterGroupId ?? null,
+    fieldUniversalIdentifier:
+      fieldUniversalIdentifierById.get(filter.fieldMetadataId) ??
+      filter.fieldMetadataId,
+    relationFieldUniversalIdentifier: null,
     operand: VIEW_FILTER_OPERAND_TO_PREDICATE_OPERAND[filter.operand],
-    value: filter.value || null,
+    value: isDefined(dynamicValue) ? null : filter.value || null,
     subFieldName: filter.subFieldName ?? null,
-    rowLevelPermissionPredicateGroupId: filter.recordFilterGroupId ?? null,
-    positionInRowLevelPermissionPredicateGroup:
-      filter.positionInRecordFilterGroup ?? null,
-    roleId,
-    workspaceMemberFieldMetadataId: null,
-    workspaceMemberSubFieldName: null,
-    workspaceMemberRelationFieldMetadataId: null,
-    workspaceMemberRelationFilterFieldMetadataId: null,
-    workspaceMemberRelationFilterValues: null,
+    workspaceMemberFieldUniversalIdentifier: toOptionalFieldUniversalIdentifier(
+      {
+        fieldMetadataId: dynamicValue?.workspaceMemberFieldMetadataId,
+        fieldUniversalIdentifierById,
+      },
+    ),
+    workspaceMemberSubFieldName:
+      dynamicValue?.workspaceMemberSubFieldName ?? null,
+    workspaceMemberRelationFieldUniversalIdentifier:
+      toOptionalFieldUniversalIdentifier({
+        fieldMetadataId: dynamicValue?.workspaceMemberRelationFieldMetadataId,
+        fieldUniversalIdentifierById,
+      }),
+    workspaceMemberRelationFilterFieldUniversalIdentifier:
+      toOptionalFieldUniversalIdentifier({
+        fieldMetadataId:
+          dynamicValue?.workspaceMemberRelationFilterFieldMetadataId,
+        fieldUniversalIdentifierById,
+      }),
+    workspaceMemberRelationFilterValues:
+      dynamicValue?.workspaceMemberRelationFilterValues ?? null,
+    position: filter.positionInRecordFilterGroup ?? null,
   };
 };
 
-export const convertPredicateGroupToRecordFilterGroup = (
-  predicateGroup: RowLevelPermissionPredicateGroup,
-): RecordFilterGroup => {
-  return {
-    id: predicateGroup.id,
-    parentRecordFilterGroupId:
-      predicateGroup.parentRowLevelPermissionPredicateGroupId ?? null,
-    logicalOperator:
-      predicateGroup.logicalOperator ===
-      RowLevelPermissionPredicateGroupLogicalOperator.AND
-        ? RecordFilterGroupLogicalOperator.AND
-        : RecordFilterGroupLogicalOperator.OR,
-    positionInRecordFilterGroup:
-      predicateGroup.positionInRowLevelPermissionPredicateGroup ?? null,
-  };
-};
+export const convertPredicateGroupManifestToRecordFilterGroup = (
+  predicateGroup: FlattenedRowLevelPermissionPredicateGroupManifest,
+): RecordFilterGroup => ({
+  id: predicateGroup.universalIdentifier,
+  parentRecordFilterGroupId:
+    predicateGroup.parentPredicateGroupUniversalIdentifier ?? null,
+  logicalOperator:
+    RecordFilterGroupLogicalOperator[predicateGroup.logicalOperator],
+  positionInRecordFilterGroup: predicateGroup.position ?? null,
+});
 
-export const convertRecordFilterGroupToPredicateGroup = ({
+export const convertRecordFilterGroupToPredicateGroupManifest = ({
   filterGroup,
-  roleId,
-  objectMetadataId,
-  existingPredicateGroup,
+  ...rule
 }: {
   filterGroup: RecordFilterGroup;
-  roleId: string;
-  objectMetadataId: string;
-  existingPredicateGroup?: Pick<
-    RowLevelPermissionPredicateGroup,
-    | 'canReadRecords'
-    | 'canUpdateRecords'
-    | 'canSoftDeleteRecords'
-    | 'canDestroyRecords'
-    | 'rowLevelPermissionRuleId'
-  >;
-}): RowLevelPermissionPredicateGroup => {
-  return {
-    __typename: 'RowLevelPermissionPredicateGroup',
-    id: filterGroup.id,
-    parentRowLevelPermissionPredicateGroupId:
-      filterGroup.parentRecordFilterGroupId ?? null,
-    logicalOperator:
-      filterGroup.logicalOperator === RecordFilterGroupLogicalOperator.AND
-        ? RowLevelPermissionPredicateGroupLogicalOperator.AND
-        : RowLevelPermissionPredicateGroupLogicalOperator.OR,
-    positionInRowLevelPermissionPredicateGroup:
-      filterGroup.positionInRecordFilterGroup ?? null,
-    canReadRecords: existingPredicateGroup?.canReadRecords ?? false,
-    canUpdateRecords: existingPredicateGroup?.canUpdateRecords ?? false,
-    canSoftDeleteRecords: existingPredicateGroup?.canSoftDeleteRecords ?? false,
-    canDestroyRecords: existingPredicateGroup?.canDestroyRecords ?? false,
-    rowLevelPermissionRuleId:
-      existingPredicateGroup?.rowLevelPermissionRuleId ?? null,
-    roleId,
-    objectMetadataId,
-  };
-};
+} & RuleReference): FlattenedRowLevelPermissionPredicateGroupManifest => ({
+  ...rule,
+  universalIdentifier: filterGroup.id,
+  parentPredicateGroupUniversalIdentifier:
+    filterGroup.parentRecordFilterGroupId ?? null,
+  logicalOperator:
+    RowLevelPermissionPredicateGroupLogicalOperator[
+      filterGroup.logicalOperator
+    ],
+  position: filterGroup.positionInRecordFilterGroup ?? null,
+});

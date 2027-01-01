@@ -42,7 +42,11 @@ describe('buildFormulaComputedColumnShapes', () => {
     const { computedColumnShapes, computedLookupShapes } = buildGadgetShapes();
 
     expect(computedLookupShapes).toEqual([
-      { alias: 'lookup0', relationFieldName: 'supplier' },
+      {
+        alias: 'lookup0',
+        targetObjectMetadataId: FORMULA_SUPPLIER_FLAT_OBJECT_METADATA_MOCK.id,
+        recordIdExpression: '"record"."supplierId"',
+      },
     ]);
     expect(
       computedColumnShapes.find(

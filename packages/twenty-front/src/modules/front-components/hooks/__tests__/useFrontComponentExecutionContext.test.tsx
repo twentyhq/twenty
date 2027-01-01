@@ -3,14 +3,12 @@ import { I18nProvider } from '@lingui/react';
 import { act, renderHook } from '@testing-library/react';
 import { getDefaultStore } from 'jotai';
 import { type AppLocale } from 'twenty-shared/translations';
-import { AppPath, OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
+import { AppPath, SidePanelPages } from 'twenty-shared/types';
 
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
-import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { useFrontComponentExecutionContext } from '@/front-components/hooks/useFrontComponentExecutionContext';
 import { type useNavigateApp } from '~/hooks/useNavigateApp';
-import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
 import { setTestObjectMetadataItemsInMetadataStore } from '~/testing/utils/setTestObjectMetadataItemsInMetadataStore';
@@ -18,20 +16,24 @@ import { setTestObjectMetadataItemsInMetadataStore } from '~/testing/utils/setTe
 jest.mock('@/object-metadata/hooks/useObjectMetadataItems', () => ({
   useObjectMetadataItems: () => ({
     objectMetadataItems: [
-      { nameSingular: 'workflow', openRecordIn: 'RECORD_PAGE' },
-      { nameSingular: 'lead', openRecordIn: 'USER_CHOICE' },
+      { nameSingular: 'workflow', openRecordIn: 'RECORD_PAGE', fields: [] },
+      {
+        nameSingular: 'lead',
+        openRecordIn: 'USER_CHOICE',
+        fields: [
+          {
+            id: 'files-field-id',
+            universalIdentifier: 'files-field-universal-identifier',
+            type: 'FILES',
+          },
+          {
+            id: 'text-field-id',
+            universalIdentifier: 'text-field-universal-identifier',
+            type: 'TEXT',
+          },
+        ],
+      },
     ],
-  }),
-}));
-
-jest.mock('@/object-metadata/utils/getFieldMetadataItemById', () => ({
-  getFieldMetadataItemById: (parameters: { fieldMetadataId: string }) => ({
-    fieldMetadataItem:
-      parameters.fieldMetadataId === 'files-field-id'
-        ? { id: 'files-field-id', type: 'FILES' }
-        : parameters.fieldMetadataId === 'text-field-id'
-          ? { id: 'text-field-id', type: 'TEXT' }
-          : undefined,
   }),
 }));
 
@@ -47,7 +49,6 @@ const mockNavigateApp = jest.fn<
 const mockRequestApplicationAccessTokenRefresh = jest.fn();
 const mockOpenConfirmationModal = jest.fn();
 const mockNavigateSidePanel = jest.fn();
-const mockOpenRecordInSidePanel = jest.fn();
 const mockOpenRoutedPageInSidePanel = jest.fn(() => 'routed-page-id');
 const mockOpenRichTextInSidePanel = jest.fn();
 const mockOpenComposeEmailInSidePanel = jest.fn();
@@ -66,7 +67,6 @@ const mockStorageDelete = jest.fn();
 const mockStorageClear = jest.fn();
 
 let mockCurrentUser: { id: string } | null = { id: 'user-123' };
-let mockIsMobile = false;
 
 let mockLocationSearch = '';
 let mockLocationPathname = '/';
@@ -126,12 +126,6 @@ jest.mock('@/side-panel/hooks/useNavigateSidePanel', () => ({
   }),
 }));
 
-jest.mock('@/side-panel/hooks/useOpenRecordInSidePanel', () => ({
-  useOpenRecordInSidePanel: () => ({
-    openRecordInSidePanel: mockOpenRecordInSidePanel,
-  }),
-}));
-
 jest.mock('@/side-panel/routing/hooks/useOpenRoutedPageInSidePanel', () => ({
   useOpenRoutedPageInSidePanel: () => ({
     openRoutedPageInSidePanel: mockOpenRoutedPageInSidePanel,
@@ -180,10 +174,6 @@ jest.mock('twenty-ui/icon/provider', () => ({
   useIcons: () => ({
     getIcon: mockGetIcon,
   }),
-}));
-
-jest.mock('twenty-ui/utilities', () => ({
-  useIsMobile: () => mockIsMobile,
 }));
 
 jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
@@ -265,12 +255,6 @@ const APPLICATION_ID = 'application-test-id';
 const STORAGE_NAMESPACE = `frontComponentStorage:${APPLICATION_ID}:user-123:`;
 const COMMAND_MENU_ITEM_ID = 'cmd-item-1';
 
-const setOpenRecordInPreference = (openRecordIn: OpenRecordIn) =>
-  getDefaultStore().set(currentWorkspaceMemberState.atom, {
-    ...mockedWorkspaceMemberData,
-    openRecordIn,
-  });
-
 describe('useFrontComponentExecutionContext', () => {
   beforeAll(() => {
     setTestObjectMetadataItemsInMetadataStore(
@@ -282,11 +266,9 @@ describe('useFrontComponentExecutionContext', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockCurrentUser = { id: 'user-123' };
-    mockIsMobile = false;
     mockLocationSearch = '';
     mockLocationPathname = '/';
     mockLocationHash = '';
-    getDefaultStore().set(currentWorkspaceMemberState.atom, null);
   });
 
   describe('executionContext', () => {
@@ -801,7 +783,7 @@ describe('useFrontComponentExecutionContext', () => {
   });
 
   describe('openSidePanelPage with a record context', () => {
-    it('should open the record in the side panel when the object is supported', async () => {
+    it('should navigate to the record page', async () => {
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
       });
@@ -817,16 +799,18 @@ describe('useFrontComponentExecutionContext', () => {
         );
       });
 
-      expect(mockOpenRecordInSidePanel).toHaveBeenCalledWith({
-        recordId: 'lead-1',
-        objectNameSingular: 'lead',
-        resetNavigationStack: true,
-      });
-      expect(mockNavigateApp).not.toHaveBeenCalled();
+      expect(mockNavigateApp).toHaveBeenCalledTimes(1);
+      expect(mockNavigateApp).toHaveBeenCalledWith(
+        AppPath.RecordShowPage,
+        { objectNameSingular: 'lead', objectRecordId: 'lead-1' },
+        undefined,
+        undefined,
+      );
+      expect(mockSetRecordPageActiveTabId).not.toHaveBeenCalled();
       expect(mockNavigateSidePanel).not.toHaveBeenCalled();
     });
 
-    it('should forward the tab to the side panel record page', async () => {
+    it('should set the record page active tab before navigating', async () => {
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
       });
@@ -842,184 +826,20 @@ describe('useFrontComponentExecutionContext', () => {
         );
       });
 
-      expect(mockOpenRecordInSidePanel).toHaveBeenCalledWith({
-        recordId: 'lead-1',
-        objectNameSingular: 'lead',
-        tab: 'tab-emails',
-        resetNavigationStack: undefined,
-      });
-    });
-
-    it('should set the record page active tab when falling back to full-page navigation', async () => {
-      mockIsMobile = true;
-
-      const { result } = renderUseFrontComponentExecutionContext({
-        frontComponentId: FRONT_COMPONENT_ID,
-      });
-
-      await act(async () => {
-        await result.current.frontComponentHostCommunicationApi.openSidePanelPage(
-          {
-            page: SidePanelPages.ViewRecord,
-            recordId: 'lead-1',
-            objectNameSingular: 'lead',
-            tab: 'tab-emails',
-          },
-        );
-      });
-
+      expect(mockSetRecordPageActiveTabId).toHaveBeenCalledTimes(1);
       expect(mockSetRecordPageActiveTabId).toHaveBeenCalledWith({
         recordId: 'lead-1',
         objectNameSingular: 'lead',
         tabId: 'tab-emails',
         store: expect.anything(),
       });
+      expect(mockNavigateApp).toHaveBeenCalledTimes(1);
       expect(mockNavigateApp).toHaveBeenCalledWith(
         AppPath.RecordShowPage,
         { objectNameSingular: 'lead', objectRecordId: 'lead-1' },
         undefined,
         undefined,
       );
-      expect(mockOpenRecordInSidePanel).not.toHaveBeenCalled();
-    });
-
-    it('should fall back to full-page navigation on mobile', async () => {
-      mockIsMobile = true;
-
-      const { result } = renderUseFrontComponentExecutionContext({
-        frontComponentId: FRONT_COMPONENT_ID,
-      });
-
-      await act(async () => {
-        await result.current.frontComponentHostCommunicationApi.openSidePanelPage(
-          {
-            page: SidePanelPages.ViewRecord,
-            recordId: 'lead-1',
-            objectNameSingular: 'lead',
-          },
-        );
-      });
-
-      expect(mockNavigateApp).toHaveBeenCalledWith(
-        AppPath.RecordShowPage,
-        { objectNameSingular: 'lead', objectRecordId: 'lead-1' },
-        undefined,
-        undefined,
-      );
-      expect(mockOpenRecordInSidePanel).not.toHaveBeenCalled();
-    });
-
-    it('should fall back to full-page navigation when the object is pinned to the record page', async () => {
-      const { result } = renderUseFrontComponentExecutionContext({
-        frontComponentId: FRONT_COMPONENT_ID,
-      });
-
-      await act(async () => {
-        await result.current.frontComponentHostCommunicationApi.openSidePanelPage(
-          {
-            page: SidePanelPages.ViewRecord,
-            recordId: 'workflow-1',
-            objectNameSingular: 'workflow',
-          },
-        );
-      });
-
-      expect(mockNavigateApp).toHaveBeenCalledWith(
-        AppPath.RecordShowPage,
-        { objectNameSingular: 'workflow', objectRecordId: 'workflow-1' },
-        undefined,
-        undefined,
-      );
-      expect(mockOpenRecordInSidePanel).not.toHaveBeenCalled();
-    });
-    describe('with the user open record preference', () => {
-      const openLeadRecord = async () => {
-        const { result } = renderUseFrontComponentExecutionContext({
-          frontComponentId: FRONT_COMPONENT_ID,
-        });
-
-        await act(async () => {
-          await result.current.frontComponentHostCommunicationApi.openSidePanelPage(
-            {
-              page: SidePanelPages.ViewRecord,
-              recordId: 'lead-1',
-              objectNameSingular: 'lead',
-            },
-          );
-        });
-      };
-
-      it('should navigate to the record page when the user prefers the record page', async () => {
-        setOpenRecordInPreference(OpenRecordIn.RECORD_PAGE);
-
-        await openLeadRecord();
-
-        expect(mockNavigateApp).toHaveBeenCalledTimes(1);
-        expect(mockNavigateApp).toHaveBeenCalledWith(
-          AppPath.RecordShowPage,
-          { objectNameSingular: 'lead', objectRecordId: 'lead-1' },
-          undefined,
-          undefined,
-        );
-        expect(mockOpenRecordInSidePanel).not.toHaveBeenCalled();
-      });
-
-      it('should open the side panel when the user prefers the side panel', async () => {
-        setOpenRecordInPreference(OpenRecordIn.SIDE_PANEL);
-
-        await openLeadRecord();
-
-        expect(mockOpenRecordInSidePanel).toHaveBeenCalledTimes(1);
-        expect(mockOpenRecordInSidePanel).toHaveBeenCalledWith({
-          recordId: 'lead-1',
-          objectNameSingular: 'lead',
-          resetNavigationStack: undefined,
-        });
-        expect(mockNavigateApp).not.toHaveBeenCalled();
-      });
-
-      it('should navigate to the record page on mobile even when the user prefers the side panel', async () => {
-        setOpenRecordInPreference(OpenRecordIn.SIDE_PANEL);
-        mockIsMobile = true;
-
-        await openLeadRecord();
-
-        expect(mockNavigateApp).toHaveBeenCalledTimes(1);
-        expect(mockNavigateApp).toHaveBeenCalledWith(
-          AppPath.RecordShowPage,
-          { objectNameSingular: 'lead', objectRecordId: 'lead-1' },
-          undefined,
-          undefined,
-        );
-        expect(mockOpenRecordInSidePanel).not.toHaveBeenCalled();
-      });
-
-      it('should keep the object-level record page setting when the user prefers the side panel', async () => {
-        setOpenRecordInPreference(OpenRecordIn.SIDE_PANEL);
-
-        const { result } = renderUseFrontComponentExecutionContext({
-          frontComponentId: FRONT_COMPONENT_ID,
-        });
-
-        await act(async () => {
-          await result.current.frontComponentHostCommunicationApi.openSidePanelPage(
-            {
-              page: SidePanelPages.ViewRecord,
-              recordId: 'workflow-1',
-              objectNameSingular: 'workflow',
-            },
-          );
-        });
-
-        expect(mockNavigateApp).toHaveBeenCalledTimes(1);
-        expect(mockNavigateApp).toHaveBeenCalledWith(
-          AppPath.RecordShowPage,
-          { objectNameSingular: 'workflow', objectRecordId: 'workflow-1' },
-          undefined,
-          undefined,
-        );
-        expect(mockOpenRecordInSidePanel).not.toHaveBeenCalled();
-      });
     });
   });
 
@@ -1458,6 +1278,52 @@ describe('useFrontComponentExecutionContext', () => {
 
       const [uploadedFile] = mockDirectUploadFile.mock.calls[0];
       expect(uploadedFile.name).toBe('note.webm');
+    });
+
+    it('should upload into the field an app names by universal identifier', async () => {
+      mockDirectUploadFile.mockResolvedValue({
+        id: 'file-1',
+        path: 'files-field/file-1.webm',
+        url: 'https://example.com/files/file-1.webm',
+        size: 14,
+      });
+
+      const { result } = renderUseFrontComponentExecutionContext({
+        frontComponentId: FRONT_COMPONENT_ID,
+      });
+
+      const uploadResult =
+        await result.current.frontComponentHostCommunicationApi.uploadFile(
+          buildRecordedBlob(),
+          {
+            fieldMetadataUniversalIdentifier:
+              'files-field-universal-identifier',
+          },
+        );
+
+      expect(mockDirectUploadFile).toHaveBeenCalledWith(
+        expect.any(File),
+        expect.objectContaining({ fieldMetadataId: 'files-field-id' }),
+      );
+      expect(uploadResult).toMatchObject({ status: 'uploaded' });
+    });
+
+    it('should reject a universal identifier no field has without uploading', async () => {
+      const { result } = renderUseFrontComponentExecutionContext({
+        frontComponentId: FRONT_COMPONENT_ID,
+      });
+
+      const uploadResult =
+        await result.current.frontComponentHostCommunicationApi.uploadFile(
+          buildRecordedBlob(),
+          { fieldMetadataUniversalIdentifier: 'unknown-universal-identifier' },
+        );
+
+      expect(uploadResult).toEqual({
+        status: 'failed',
+        reason: 'invalid-params',
+      });
+      expect(mockDirectUploadFile).not.toHaveBeenCalled();
     });
 
     it('should reject non-FILES fields without uploading', async () => {

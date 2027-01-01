@@ -22,6 +22,7 @@ const MANIFEST_KEY_BY_METADATA_NAME = {
   navigationMenuItem: 'navigationMenuItems',
   timelineActivityType: 'timelineActivityTypes',
   settingsMenuItem: 'settingsMenuItems',
+  permissionFlag: 'permissionFlags',
 } as const satisfies Partial<Record<TranslatableMetadataName, keyof Manifest>>;
 
 export const collectTranslatableStrings = (

@@ -216,7 +216,8 @@ describe('Workflow trigger queue refusal (e2e)', () => {
     expect(
       runs.map(({ state }) => state.stepInfos.trigger.result.recordId).sort(),
     ).toEqual(recordIds);
-    expect(countTriggerBulkAdds()).toBe(1);
-    expect(countTriggerAdds()).toBe(recordIds.length);
+    // The refused bulk, then one bulk per job: only bulkAdd keeps the exact job ids
+    expect(countTriggerBulkAdds()).toBe(1 + recordIds.length);
+    expect(countTriggerAdds()).toBe(0);
   });
 });

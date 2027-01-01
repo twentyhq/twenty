@@ -14,11 +14,11 @@ import { useMultiItemFieldDismiss } from '@/object-record/record-field/ui/meta-t
 import { useMultiItemInput } from '@/object-record/record-field/ui/meta-types/input/hooks/useMultiItemInput';
 import { useMultiItemSearch } from '@/object-record/record-field/ui/meta-types/input/hooks/useMultiItemSearch';
 import { type EmailRecord } from '@/object-record/record-field/ui/meta-types/input/types/EmailRecord';
+import { createFieldValueFromEmails } from '@/object-record/record-field/ui/meta-types/input/utils/createFieldValueFromEmails';
 import { createEmailsFromFieldValue } from '@/object-record/record-field/ui/meta-types/input/utils/createEmailsFromFieldValue';
 import { computeUpdatedMultiItemFieldItems } from '@/object-record/record-field/ui/meta-types/input/utils/computeUpdatedMultiItemFieldItems';
 import { type MultiItemFieldInputSpacing } from '@/object-record/record-field/ui/meta-types/input/types/MultiItemFieldInputSpacing';
 import { recordFieldInputIsFieldInErrorComponentState } from '@/object-record/record-field/ui/states/recordFieldInputIsFieldInErrorComponentState';
-import { type FieldEmailsValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { emailsFieldValueSchema } from '@/object-record/record-field/ui/validation-schemas/emailsFieldValueSchema';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useLingui } from '@lingui/react/macro';
@@ -61,21 +61,9 @@ export const EmailsFieldInput = () => {
     categories.find((category) => category.value === categoryValue);
 
   const parseArrayToEmailsValue = (emails: EmailRecord[]) => {
-    const [nextPrimaryEmail, ...nextAdditionalEmails] = emails;
-    const categoryByEmail = Object.fromEntries(
-      emails.flatMap(({ email, category }) =>
-        isDefined(category) ? [[email, category]] : [],
-      ),
+    const parseResponse = emailsFieldValueSchema.safeParse(
+      createFieldValueFromEmails(emails),
     );
-
-    const nextValue: FieldEmailsValue = {
-      primaryEmail: nextPrimaryEmail?.email ?? '',
-      additionalEmails: nextAdditionalEmails.map(({ email }) => email),
-      categories:
-        Object.keys(categoryByEmail).length > 0 ? categoryByEmail : null,
-    };
-
-    const parseResponse = emailsFieldValueSchema.safeParse(nextValue);
 
     if (parseResponse.success) {
       return parseResponse.data;

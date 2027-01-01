@@ -5,6 +5,7 @@ import { ApiPath } from 'twenty-shared/types';
 
 import { OAUTH_PROTECTED_RESOURCE_PATHS } from 'src/engine/core-modules/application/application-oauth/constants/oauth-protected-resource-paths.constant';
 import { ALL_OAUTH_SCOPES } from 'src/engine/core-modules/application/application-oauth/constants/oauth-scopes';
+import { OAUTH_USERINFO_PATH } from 'src/engine/core-modules/application/application-oauth/constants/oauth-userinfo-path.constant';
 import { ApplicationRegistrationService } from 'src/engine/core-modules/application/application-registration/application-registration.service';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 import { PublicEndpointGuard } from 'src/engine/guards/public-endpoint.guard';
@@ -34,6 +35,7 @@ export class OAuthDiscoveryController {
       registration_endpoint: `${issuer}/${ApiPath.OAuth}/register`,
       revocation_endpoint: `${issuer}/${ApiPath.OAuth}/revoke`,
       introspection_endpoint: `${issuer}/${ApiPath.OAuth}/introspect`,
+      userinfo_endpoint: `${issuer}${OAUTH_USERINFO_PATH}`,
       scopes_supported: ALL_OAUTH_SCOPES,
       response_types_supported: ['code'],
       response_modes_supported: ['query'],

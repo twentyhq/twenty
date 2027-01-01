@@ -2,7 +2,7 @@ import { styled } from '@linaria/react';
 import { type ReactNode, useState } from 'react';
 
 import { Button } from 'twenty-ui/primitives/input';
-import { IconChevronDown } from 'twenty-ui/icon';
+import { ExpansionChevron } from 'twenty-ui/icon';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -21,11 +21,6 @@ const StyledContainer = styled.div`
 
 const StyledChevron = styled.span`
   display: flex;
-  transform: rotate(0deg);
-
-  [data-panel-open] & {
-    transform: rotate(180deg);
-  }
 `;
 
 export const SettingsAdminChatCollapsibleSection = ({
@@ -44,7 +39,7 @@ export const SettingsAdminChatCollapsibleSection = ({
       <Collapsible.Trigger render={<Button variant="link" />}>
         {label}
         <StyledChevron>
-          <IconChevronDown size={14} />
+          <ExpansionChevron isExpanded={isExpanded} size={14} />
         </StyledChevron>
       </Collapsible.Trigger>
       <Collapsible.Panel>{children}</Collapsible.Panel>

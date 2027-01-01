@@ -1,7 +1,8 @@
+import { type RoleManifest } from 'twenty-shared/application';
+
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { getAdvancedObjectIdsDifferingFromDefault } from '@/settings/roles/role-permissions/object-overrides/utils/getAdvancedObjectIdsDifferingFromDefault';
+import { getAdvancedObjectsDifferingFromDefault } from '@/settings/roles/role-permissions/object-overrides/utils/getAdvancedObjectsDifferingFromDefault';
 import { getRoleWithDefaultAdvancedObjectPermissions } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithDefaultAdvancedObjectPermissions';
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 
 export const getNewRoleWithUpdate = ({
   role,
@@ -9,12 +10,12 @@ export const getNewRoleWithUpdate = ({
   advancedObjectMetadataItems,
   canUseRowLevelPermissions,
 }: {
-  role: RoleWithPartialMembers;
-  update: Partial<RoleWithPartialMembers>;
+  role: RoleManifest;
+  update: Partial<RoleManifest>;
   advancedObjectMetadataItems: EnrichedObjectMetadataItem[];
   canUseRowLevelPermissions: boolean;
-}): RoleWithPartialMembers => {
-  const customizedObjectIds = getAdvancedObjectIdsDifferingFromDefault({
+}): RoleManifest => {
+  const customizedObjectMetadataItems = getAdvancedObjectsDifferingFromDefault({
     role,
     advancedObjectMetadataItems,
     canUseRowLevelPermissions,
@@ -23,7 +24,8 @@ export const getNewRoleWithUpdate = ({
   return getRoleWithDefaultAdvancedObjectPermissions({
     role: { ...role, ...update },
     advancedObjectMetadataItems: advancedObjectMetadataItems.filter(
-      ({ id }) => !customizedObjectIds.includes(id),
+      (objectMetadataItem) =>
+        !customizedObjectMetadataItems.includes(objectMetadataItem),
     ),
     canUseRowLevelPermissions,
   });

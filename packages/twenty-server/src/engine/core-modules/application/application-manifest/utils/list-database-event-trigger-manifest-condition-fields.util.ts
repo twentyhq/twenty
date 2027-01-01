@@ -25,13 +25,16 @@ const toScalarConditionField = ({
 export const listDatabaseEventTriggerManifestConditionFields = ({
   lookup,
   objectUniversalIdentifier,
+  shouldIncludeInactiveFields,
 }: {
   lookup: DatabaseEventTriggerManifestLookup;
   objectUniversalIdentifier: string;
+  shouldIncludeInactiveFields?: boolean;
 }): ExpressionFieldDescriptor[] =>
   listDatabaseEventTriggerManifestObjectFields({
     lookup,
     objectUniversalIdentifier,
+    shouldIncludeInactiveFields,
   }).map((field) => {
     if (field.type !== FieldMetadataType.RELATION) {
       return toScalarConditionField(field);
@@ -52,6 +55,7 @@ export const listDatabaseEventTriggerManifestConditionFields = ({
       relationType: field.relationType,
       relationTargetFields: listDatabaseEventTriggerManifestObjectFields({
         lookup,
+        shouldIncludeInactiveFields,
         objectUniversalIdentifier:
           field.relationTargetObjectUniversalIdentifier,
       }).map(toScalarConditionField),

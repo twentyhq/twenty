@@ -1,0 +1,1 @@
+export const VALIDATION_RULE_EDITOR_DEFAULT_OBJECT_ICON = 'IconBox';

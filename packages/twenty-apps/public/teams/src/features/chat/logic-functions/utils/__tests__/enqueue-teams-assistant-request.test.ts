@@ -2,10 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CHAT_ENABLED_APPLICATION_VARIABLE_KEY } from 'src/features/chat/constants/chat-enabled-application-variable-key';
 import { TEAMS_ASSISTANT_CHAT_OFF_TEXT } from 'src/features/chat/logic-functions/constants/teams-assistant-chat-off-text';
-import { TEAMS_ASSISTANT_HELP_TEXT } from 'src/features/chat/logic-functions/constants/teams-assistant-help-text';
 import { TEAMS_ASSISTANT_NOTICE_TTL_MS } from 'src/features/chat/logic-functions/constants/teams-assistant-notice-ttl-ms';
-import { TEAMS_ASSISTANT_SUGGESTED_PROMPTS } from 'src/features/chat/logic-functions/constants/teams-assistant-suggested-prompts';
-import { TEAMS_ASSISTANT_WELCOME_TTL_MS } from 'src/features/chat/logic-functions/constants/teams-assistant-welcome-ttl-ms';
 import { type TeamsActivitiesDispatchPayload } from 'src/features/chat/logic-functions/types/teams-activities-dispatch-payload.type';
 import { enqueueTeamsAssistantRequest } from 'src/features/chat/logic-functions/utils/enqueue-teams-assistant-request';
 
@@ -14,7 +11,9 @@ const {
   enqueueTeamsAssistantRequestRecordMock,
   replyWithHelpMock,
   sendNoticeMock,
+  sendWelcomeMock,
 } = vi.hoisted(() => ({
+  sendWelcomeMock: vi.fn(),
   captureReferenceMock: vi.fn(),
   sendNoticeMock: vi.fn(),
   enqueueTeamsAssistantRequestRecordMock: vi.fn(),
@@ -36,6 +35,11 @@ vi.mock(
 vi.mock(
   'src/features/chat/logic-functions/utils/send-teams-assistant-notice',
   () => ({ sendTeamsAssistantNotice: sendNoticeMock }),
+);
+
+vi.mock(
+  'src/features/chat/logic-functions/utils/send-teams-assistant-welcome',
+  () => ({ sendTeamsAssistantWelcome: sendWelcomeMock }),
 );
 
 vi.mock('twenty-client-sdk/core', () => ({ CoreApiClient: vi.fn() }));
@@ -71,6 +75,7 @@ describe('enqueueTeamsAssistantRequest', () => {
     });
     replyWithHelpMock.mockResolvedValue({ ok: true });
     sendNoticeMock.mockResolvedValue(true);
+    sendWelcomeMock.mockResolvedValue(true);
     captureReferenceMock.mockResolvedValue(undefined);
   });
 
@@ -120,7 +125,7 @@ describe('enqueueTeamsAssistantRequest', () => {
     expect(await enqueueTeamsAssistantRequest(buildInstallPayload())).toEqual({
       ok: true,
     });
-    expect(sendNoticeMock).toHaveBeenCalledOnce();
+    expect(sendWelcomeMock).toHaveBeenCalledOnce();
   });
 
   it('should welcome the conversation when the bot is installed', async () => {
@@ -129,20 +134,18 @@ describe('enqueueTeamsAssistantRequest', () => {
     expect(await enqueueTeamsAssistantRequest(installPayload)).toEqual({
       ok: true,
     });
-    expect(sendNoticeMock).toHaveBeenCalledExactlyOnceWith({
-      payload: installPayload,
-      kind: 'welcome',
-      text: TEAMS_ASSISTANT_HELP_TEXT,
-      ttlMs: TEAMS_ASSISTANT_WELCOME_TTL_MS,
-      suggestedActions: {
-        actions: TEAMS_ASSISTANT_SUGGESTED_PROMPTS.map((prompt) => ({
-          type: 'imBack',
-          title: prompt,
-          value: prompt,
-        })),
-      },
-    });
+    expect(sendWelcomeMock).toHaveBeenCalledExactlyOnceWith(installPayload);
     expect(enqueueTeamsAssistantRequestRecordMock).not.toHaveBeenCalled();
+  });
+
+  it('should welcome an install while chat is still off', async () => {
+    process.env[CHAT_ENABLED_APPLICATION_VARIABLE_KEY] = 'false';
+
+    expect(await enqueueTeamsAssistantRequest(buildInstallPayload())).toEqual({
+      ok: true,
+    });
+    expect(sendWelcomeMock).toHaveBeenCalledOnce();
+    expect(sendNoticeMock).not.toHaveBeenCalled();
   });
 
   it('should answer a bare mention with a hint instead of recording it', async () => {

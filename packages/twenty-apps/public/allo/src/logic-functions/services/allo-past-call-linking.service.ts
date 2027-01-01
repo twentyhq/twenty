@@ -4,13 +4,12 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_EXTERNAL_PARTY_ROLE_BY_CALL_DIRECTION } from 'src/constants/allo-external-party-role-by-call-direction.constant';
 import { ALLO_INTERRUPTED_CLAIM_RESUME_WINDOW_MILLISECONDS } from 'src/constants/allo-link-past-calls.constant';
+import { CALL_DIRECTIONS } from 'src/constants/call-directions.constant';
 import { AlloCallChildRecordsService } from 'src/logic-functions/services/allo-call-child-records.service';
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import { getApplicationIdOrThrow } from 'src/logic-functions/utils/get-application-id-or-throw.util';
-import {
-  getPersonPhoneDigits,
-  type PersonPhones,
-} from 'src/logic-functions/utils/get-person-phone-digits.util';
+import { getPersonPhoneDigits } from 'src/logic-functions/utils/get-person-phone-digits.util';
+import { type PersonPhones } from 'src/logic-functions/utils/get-person-phones.util';
 import { normalizePhoneHandle } from 'src/logic-functions/utils/normalize-phone-handle.util';
 
 const PARTICIPANTS_PER_PAGE = 200;
@@ -20,8 +19,8 @@ export type LinkablePerson = PersonPhones & { id: string };
 type CallerParticipant = {
   id: string;
   callId: string;
-  handle: string;
-  personId: string | null;
+  handle?: string | null;
+  personId?: string | null;
 };
 
 type ClaimedParticipant = Pick<CallerParticipant, 'id' | 'callId'>;
@@ -32,12 +31,10 @@ export type AlloPastCallLinkingResult = {
 };
 
 const CALLER_SIDE_FILTER = {
-  or: Object.entries(ALLO_EXTERNAL_PARTY_ROLE_BY_CALL_DIRECTION).map(
-    ([direction, role]) => ({
-      role: { eq: role },
-      call: { direction: { eq: direction } },
-    }),
-  ),
+  or: CALL_DIRECTIONS.map((direction) => ({
+    role: { eq: ALLO_EXTERNAL_PARTY_ROLE_BY_CALL_DIRECTION[direction] },
+    call: { direction: { eq: direction } },
+  })),
 };
 
 const NOTHING_LINKED: AlloPastCallLinkingResult = {
@@ -142,7 +139,10 @@ export class AlloPastCallLinkingService {
 
     for (const participant of participants) {
       const personId =
-        participant.personId ?? personIdByHandle.get(participant.handle);
+        participant.personId ??
+        (isNonEmptyString(participant.handle)
+          ? personIdByHandle.get(participant.handle)
+          : undefined);
 
       if (isDefined(personId)) {
         participantsByPersonId.set(personId, [
@@ -172,12 +172,11 @@ export class AlloPastCallLinkingService {
     const pageResult = {
       linkedParticipantCount,
       createdTargetCount:
-        await this.callChildRecordsService.createMissingRecordsOrThrow({
-          collection: 'callTargets',
-          records: await this.callChildRecordsService.buildCallTargetsOrThrow({
+        await this.callChildRecordsService.createMissingCallTargetsOrThrow(
+          await this.callChildRecordsService.buildCallTargetsOrThrow({
             callIdsByPersonId,
           }),
-        }),
+        ),
     };
 
     if (!isNonEmptyString(endCursor)) {
@@ -215,7 +214,12 @@ export class AlloPastCallLinkingService {
               {
                 or: [
                   ...(isNonEmptyArray(handles)
-                    ? [{ handle: { in: handles }, personId: { is: 'NULL' } }]
+                    ? [
+                        {
+                          handle: { in: handles },
+                          personId: { is: 'NULL' as const },
+                        },
+                      ]
                     : []),
                   {
                     personId: { in: personIds },

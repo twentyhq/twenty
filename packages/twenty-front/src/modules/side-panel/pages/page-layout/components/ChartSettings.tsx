@@ -20,10 +20,12 @@ import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadat
 import { hasWidgetTooManyGroupsComponentState } from '@/page-layout/widgets/graph/states/hasWidgetTooManyGroupsComponentState';
 import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
 import { styled } from '@linaria/react';
-import { isFieldMetadataDateKind } from 'twenty-shared/utils';
+import { isDefined, isFieldMetadataDateKind } from 'twenty-shared/utils';
 
 import { GraphType } from '@/side-panel/pages/page-layout/types/GraphType';
 import { assertChartWidgetOrThrow } from '@/side-panel/pages/page-layout/utils/assertChartWidgetOrThrow';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { fieldMetadataItemByIdMapSelector } from '@/object-metadata/states/fieldMetadataItemByIdMapSelector';
 import { getDashboardFilterRules } from '@/side-panel/pages/page-layout/utils/getDashboardFilterRules';
 import { getCurrentGraphTypeFromConfig } from '@/side-panel/pages/page-layout/utils/getCurrentGraphTypeFromConfig';
 import { isWidgetConfigurationOfType } from '@/side-panel/pages/page-layout/utils/isWidgetConfigurationOfType';
@@ -44,6 +46,9 @@ export const ChartSettings = ({ widget }: { widget: PageLayoutWidget }) => {
   const { updateCurrentWidgetConfig } =
     useUpdateCurrentWidgetConfig(pageLayoutId);
   const { objectMetadataItems } = useObjectMetadataItems();
+  const fieldMetadataItemByIdMap = useAtomStateValue(
+    fieldMetadataItemByIdMapSelector,
+  );
 
   assertChartWidgetOrThrow(widget);
 
@@ -101,13 +106,15 @@ export const ChartSettings = ({ widget }: { widget: PageLayoutWidget }) => {
     (item) => item.id === widget.objectMetadataId,
   );
 
-  const connectedDashboardFilterCount = isDashboardFiltersEnabled
-    ? getDashboardFilterRules({
-        filters: draftFilters,
-        widgetId: widget.id,
-        fieldMetadataItems: objectMetadataItem?.fields ?? [],
-      }).length
-    : 0;
+  const connectedDashboardFilterCount =
+    isDashboardFiltersEnabled && isDefined(objectMetadataItem)
+      ? getDashboardFilterRules({
+          filters: draftFilters,
+          widgetId: widget.id,
+          objectMetadataId: objectMetadataItem.id,
+          fieldMetadataItemByIdMap,
+        }).length
+      : 0;
 
   const visibleItemIds = chartSettings.flatMap((group) =>
     group.items

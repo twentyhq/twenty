@@ -5,7 +5,9 @@ import { ALLO_REGISTER_CONNECTION_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'sr
 import { AlloWebhookRegistrationService } from 'src/logic-functions/services/allo-webhook-registration.service';
 import { type AlloConnectionHookPayload } from 'src/logic-functions/types/allo-connection-hook-payload.type';
 import { startAlloBackfillOnceOrThrow } from 'src/logic-functions/utils/start-allo-backfill-once-or-throw.util';
+import { startAlloPeopleSyncOrThrow } from 'src/logic-functions/utils/start-allo-people-sync-or-throw.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
+import { resolveAlloSettings } from 'src/utils/resolve-allo-settings.util';
 
 export const alloRegisterConnectionHandler = async ({
   connectedAccountId,
@@ -21,6 +23,12 @@ export const alloRegisterConnectionHandler = async ({
       `[allo] Starting the import of past calls failed: ${toErrorMessage(error)}`,
     );
   });
+
+  if (!resolveAlloSettings(process.env).isContactSyncEnabled) {
+    return;
+  }
+
+  await startAlloPeopleSyncOrThrow(connectedAccountId);
 };
 
 export default defineLogicFunction({
@@ -28,7 +36,7 @@ export default defineLogicFunction({
     ALLO_REGISTER_CONNECTION_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   name: 'allo-register-connection',
   description:
-    'Registers the Allo webhook that sends call.completed to Twenty for a new or reconnected Allo connection, stores its signing secret, and starts importing the calls made before it.',
+    'Registers the Allo webhook that sends call.completed to Twenty for a new or reconnected Allo connection, stores its signing secret, starts importing the calls made before it, and, when Contact sync to Allo is on, starts saving the people already in Twenty as Allo contacts.',
   timeoutSeconds: 60,
   handler: alloRegisterConnectionHandler,
 });

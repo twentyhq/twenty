@@ -10,6 +10,7 @@ import { MessageQueueException } from 'src/engine/core-modules/message-queue/mes
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { CoreWorkflowTriggerService } from 'src/engine/core-modules/workflow/services/core-workflow-trigger.service';
 import { WorkflowRunStatus } from 'src/modules/workflow/common/standard-objects/workflow-run.workspace-entity';
+import { type RunIdentity } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
 import { buildWorkflowRunCreatedBy } from 'src/modules/workflow/workflow-executor/utils/build-workflow-run-created-by.util';
 import {
   WorkflowRunException,
@@ -39,16 +40,31 @@ export class CoreWorkflowRunnerService {
     coreWorkflowVersionId,
     payload,
     source,
+    startedAs,
     workflowRunId,
   }: {
     workspaceId: string;
     coreWorkflowVersionId: string;
     payload: object;
     source: ActorMetadata;
+    startedAs?: RunIdentity;
     workflowRunId?: string;
   }) {
     const { workflow, workflowVersion, trigger, steps } =
       await this.resolveRunDefinition({ workspaceId, coreWorkflowVersionId });
+    const identity = startedAs ?? workflow.runAs;
+
+    if (!isDefined(identity)) {
+      return {
+        workflowRunId: await this.createFailedRun({
+          workspaceId,
+          coreWorkflowVersionId,
+          payload,
+          source,
+          error: 'This workflow does not say who it runs as',
+        }),
+      };
+    }
 
     const subscriptionInactiveReason =
       await this.billingUsageService.getSubscriptionInactiveReason(workspaceId);
@@ -71,6 +87,7 @@ export class CoreWorkflowRunnerService {
         trigger,
         steps,
         createdBy,
+        identity,
         workflowRunId,
         status: WorkflowRunStatus.ENQUEUED,
         triggerPayload: payload,
@@ -121,16 +138,19 @@ export class CoreWorkflowRunnerService {
     const { workflow, workflowVersion, trigger, steps } =
       await this.resolveRunDefinition({ workspaceId, coreWorkflowVersionId });
 
+    const createdBy = buildWorkflowRunCreatedBy({
+      source,
+      workflowApplicationId: workflow.applicationId,
+    });
+
     return this.workflowRunWorkspaceService.createCoreWorkflowRun({
       coreWorkflowId: workflow.id,
       coreWorkflowVersionId: workflowVersion.id,
       workflowName: workflow.name,
       trigger,
       steps,
-      createdBy: buildWorkflowRunCreatedBy({
-        source,
-        workflowApplicationId: workflow.applicationId,
-      }),
+      createdBy,
+      identity: workflow.runAs,
       status: WorkflowRunStatus.FAILED,
       triggerPayload: payload,
       error,

@@ -63,6 +63,7 @@ type SettingsTableListSectionProps<Item extends { id: string }> = {
   isLoading?: boolean;
   showRowChevron?: boolean;
   onRowClick?: (item: Item) => void;
+  getRowLink?: (item: Item) => string;
   footerButtonLabel?: string;
   onFooterButtonClick?: () => void;
   isFooterButtonDisabled?: boolean;
@@ -81,6 +82,7 @@ export const SettingsTableListSection = <
   isLoading = false,
   showRowChevron = false,
   onRowClick,
+  getRowLink,
   footerButtonLabel,
   onFooterButtonClick,
   isFooterButtonDisabled,
@@ -114,10 +116,14 @@ export const SettingsTableListSection = <
           </TableRow>
           <StyledTableRows>
             {items.map((item) => (
-              <StyledRowWrapper key={item.id} clickable={isDefined(onRowClick)}>
+              <StyledRowWrapper
+                key={item.id}
+                clickable={isDefined(onRowClick) || isDefined(getRowLink)}
+              >
                 <TableRow
                   gridAutoColumns={resolvedGridAutoColumns}
                   onClick={onRowClick ? () => onRowClick(item) : undefined}
+                  to={getRowLink?.(item)}
                 >
                   {columns.map((column) => (
                     <TableCell

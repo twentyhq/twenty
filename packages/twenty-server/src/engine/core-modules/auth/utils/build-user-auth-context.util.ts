@@ -13,6 +13,7 @@ type UserAuthContextInput = {
   userSessionVariant: UserSessionVariant;
   application?: RawAuthContext['application'];
   agentId?: RawAuthContext['agentId'];
+  limits?: RawAuthContext['limits'];
 };
 
 export const buildUserAuthContext = (
@@ -28,5 +29,6 @@ export const buildUserAuthContext = (
     userSessionVariant: input.userSessionVariant,
     ...(isDefined(input.application) ? { application: input.application } : {}),
     ...(isDefined(input.agentId) ? { agentId: input.agentId } : {}),
+    ...(isDefined(input.limits) ? { limits: input.limits } : {}),
   };
 };

@@ -1423,9 +1423,9 @@ __metadata:
   linkType: hard
 
 "tar@npm:^8.0.2":
-  version: 8.1.4
-  resolution: "tar@npm:8.1.4"
-  checksum: 10c0/742611a44fe46338d9f13e82b260db0171fc262ffbac794b62ae3d0d61ece925687e7c93a7bafbb2680f28d3537d5ca2ca8981879e61161568496942bde948f7
+  version: 8.2.2
+  resolution: "tar@npm:8.2.2"
+  checksum: 10c0/9a1e16ef4807cdb84dba9629dd55a23fa96fb1031cc2f6a51df464b58fe70a330c5d7cf9dd52fdd64948a2c996ca1dd7f4373247906637462b1e70f6572a29ba
   languageName: node
   linkType: hard
 
@@ -1769,8 +1769,8 @@ __metadata:
   linkType: hard
 
 "ws@npm:^5.2.0 || ^6.0.0 || ^7.0.0":
-  version: 7.5.14
-  resolution: "ws@npm:7.5.14"
+  version: 7.5.16
+  resolution: "ws@npm:7.5.16"
   peerDependencies:
     bufferutil: ^4.0.1
     utf-8-validate: ^5.0.2
@@ -1779,16 +1779,16 @@ __metadata:
       optional: true
     utf-8-validate:
       optional: true
-  checksum: 10c0/cdd7bf9a34d35d836c39992bfd22993d33c56c43c8bdbf523958b5517c5654aa500381a41fd71f164996b079fccba67ee60135e87c9c1a1d2fbf30127760e31e
+  checksum: 10c0/936bdd04ea814bbcb45566fc97c344dce3bbad66c95737090b859a1880aafe2461e2372c03bd707dc6fe7cba74874c65b600778bc230e29f2217b04241cd7e5e
   languageName: node
   linkType: hard
 
 "ws@npm:^6.1.4":
-  version: 6.2.7
-  resolution: "ws@npm:6.2.7"
+  version: 6.2.9
+  resolution: "ws@npm:6.2.9"
   dependencies:
     async-limiter: "npm:~1.0.0"
-  checksum: 10c0/2700856fc485ff5f199ae1345922be495ff672e7af2f584897e23868a0fbdc12b1f055f2630e37d54527f4c9fef26a0792eaa1498ed55e36f0f67d5fee54eaba
+  checksum: 10c0/0a3c089f11b3b0fddfd6a5415620e15ffcac8a3a4eb133c28c277dfb1908e8e85496447773b09e6bc148abc7bb6e2f9a3d472af598f6522534ff0635a5ba2c2c
   languageName: node
   linkType: hard
 

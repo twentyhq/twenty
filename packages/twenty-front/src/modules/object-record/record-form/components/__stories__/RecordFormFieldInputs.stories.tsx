@@ -348,6 +348,7 @@ export const Emails: Story = {
     await expect(args.onFieldValueChange).toHaveBeenLastCalledWith('emails', {
       primaryEmail: 'lea@northwind.io',
       additionalEmails: [],
+      categories: null,
     });
 
     await userEvent.keyboard('{Enter}');
@@ -362,6 +363,7 @@ export const Emails: Story = {
     await expect(args.onFieldValueChange).toHaveBeenLastCalledWith('emails', {
       primaryEmail: 'lea@northwind.io',
       additionalEmails: ['lea.martin@gmail.com'],
+      categories: null,
     });
     await expect(canvas.getByText('lea.martin@gmail.com')).toBeVisible();
     await expect(canvas.getByRole('textbox')).toHaveFocus();
@@ -389,6 +391,7 @@ export const EmailsCancelWithEscape: Story = {
     await expect(args.onFieldValueChange).toHaveBeenLastCalledWith('emails', {
       primaryEmail: 'lea@northwind.io',
       additionalEmails: [],
+      categories: null,
     });
     await expect(input).toHaveValue('');
   },
@@ -411,6 +414,7 @@ export const InvalidEmail: Story = {
     await expect(args.onFieldValueChange).toHaveBeenLastCalledWith('emails', {
       primaryEmail: '',
       additionalEmails: [],
+      categories: null,
     });
     await expect(canvas.getByRole('alert')).toHaveTextContent(
       'Enter a valid email',
@@ -422,6 +426,7 @@ export const InvalidEmail: Story = {
     await expect(args.onFieldValueChange).toHaveBeenLastCalledWith('emails', {
       primaryEmail: 'lea@northwind.io',
       additionalEmails: [],
+      categories: null,
     });
   },
 };
@@ -464,6 +469,7 @@ export const SingleEmail: Story = {
     await expect(args.onFieldValueChange).toHaveBeenLastCalledWith('emails', {
       primaryEmail: 'lea@northwind.io',
       additionalEmails: [],
+      categories: null,
     });
     await expect(input).toHaveValue('lea@northwind.io');
     await expect(
@@ -582,6 +588,7 @@ export const Phones: Story = {
       primaryPhoneCountryCode: 'FR',
       primaryPhoneCallingCode: '+33',
       additionalPhones: [],
+      primaryPhoneCategory: null,
     });
 
     await userEvent.keyboard('{Enter}');
@@ -606,6 +613,7 @@ export const InvalidPhone: Story = {
       primaryPhoneCountryCode: '',
       primaryPhoneCallingCode: '',
       additionalPhones: [],
+      primaryPhoneCategory: null,
     });
     await expect(canvas.getByRole('alert')).toHaveTextContent(
       'Enter a valid phone number',

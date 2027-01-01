@@ -4,6 +4,8 @@ import { DropdownCleanupEffect } from '@/ui/layout/dropdown/components/DropdownC
 import { AdvancedFilterRootRecordFilterGroup } from '@/object-record/advanced-filter/components/AdvancedFilterRootRecordFilterGroup';
 import { useSetAdvancedFilterDropdownStates } from '@/object-record/advanced-filter/hooks/useSetAdvancedFilterDropdownAllRowsStates';
 import { rootLevelRecordFilterGroupComponentSelector } from '@/object-record/advanced-filter/states/rootLevelRecordFilterGroupComponentSelector';
+import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
+import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { AdvancedFilterChip } from '@/views/advanced-filter-chip/components/AdvancedFilterChip';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
@@ -20,6 +22,11 @@ export const AdvancedFilterDropdownButton = () => {
   const { recordIndexId } = useRecordIndexContextOrThrow();
   const dropdownId = getViewBarAdvancedFilterDropdownId(recordIndexId);
 
+  const isDropdownOpen = useAtomComponentStateValue(
+    isDropdownOpenComponentState,
+    dropdownId,
+  );
+
   const handleOpenAdvancedFilterDropdown = () => {
     setAdvancedFilterDropdownStates();
   };
@@ -33,7 +40,10 @@ export const AdvancedFilterDropdownButton = () => {
       <DropdownCleanupEffect dropdownId={dropdownId} />
       <Dropdown
         dropdownId={dropdownId}
-        clickableComponent={<AdvancedFilterChip />}
+        clickableComponent={
+          <AdvancedFilterChip isEditorOpen={isDropdownOpen} />
+        }
+        clickableComponentRole="presentation"
         dropdownComponents={<AdvancedFilterRootRecordFilterGroup />}
         dropdownOffset={{ y: 8, x: 0 }}
         dropdownPlacement="bottom-start"

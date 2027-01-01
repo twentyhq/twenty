@@ -32,7 +32,7 @@ import { RuleConditionVariablePickerContext } from '@/settings/roles/role-permis
 import { getRLSDynamicValueLabel } from '@/settings/roles/role-permissions/rule-conditions/utils/getRLSDynamicValueLabel';
 import { BaseChip } from '@/ui/input/components/BaseChip';
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
-import { stringifyRelativeDateFilter } from '@/views/view-filter-value/utils/stringifyRelativeDateFilter';
+import { stringifyRelativeDateFilter } from '@/object-record/record-filter/utils/stringifyRelativeDateFilter';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';

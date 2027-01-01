@@ -1,5 +1,5 @@
 import { NavigationMenuItemEditable } from '@/navigation-menu-item/edit/components/NavigationMenuItemEditable';
-import { NavigationMenuItemType } from 'twenty-shared/types';
+import { FeatureFlagKey, NavigationMenuItemType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { lastClickedNavigationMenuItemIdState } from '@/navigation-menu-item/common/states/lastClickedNavigationMenuItemIdState';
@@ -21,6 +21,7 @@ import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomStat
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { lastVisitedViewPerObjectMetadataItemState } from '@/navigation/states/lastVisitedViewPerObjectMetadataItemState';
 import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/display/effect-components/NavigationMenuTabFirstItemOpenEffect';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 
 export const NavigationMenuItemFolderSubItem = ({
   navigationMenuItem,
@@ -37,6 +38,9 @@ export const NavigationMenuItemFolderSubItem = ({
     useIsNavigationMenuItemEditHighlighted(navigationMenuItem);
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
   const views = useAtomStateValue(viewsSelector);
+  const isAllViewsEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_ALL_VIEWS_ENABLED,
+  );
   const lastVisitedViewPerObjectMetadataItem = useAtomStateValue(
     lastVisitedViewPerObjectMetadataItemState,
   );
@@ -58,6 +62,7 @@ export const NavigationMenuItemFolderSubItem = ({
     item: navigationMenuItem,
     objectMetadataItems,
     views,
+    isAllViewsEnabled,
     lastVisitedViewPerObjectMetadataItem,
   });
   const objectNameSingular = getNavigationMenuItemObjectNameSingular(

@@ -10,13 +10,12 @@ import { v4 } from 'uuid';
 
 import { getAiChatModelIdForRequest } from '@/ai-chat/utils/getAiChatModelIdForRequest';
 import { useStopSettingsFormAiRun } from '@/settings-form-ai/hooks/useStopSettingsFormAiRun';
-import { settingsFormAiActiveRunComponentState } from '@/settings-form-ai/states/settingsFormAiActiveRunComponentState';
+import { settingsFormAiActiveRunIdComponentState } from '@/settings-form-ai/states/settingsFormAiActiveRunIdComponentState';
 import { settingsFormAiIntegrationComponentState } from '@/settings-form-ai/states/settingsFormAiIntegrationComponentState';
 import { type SettingsFormAiReply } from '@/settings-form-ai/types/SettingsFormAiReply';
-import { type SettingsFormAiRun } from '@/settings-form-ai/types/SettingsFormAiRun';
+import { applySettingsFormAiUpdate } from '@/settings-form-ai/utils/applySettingsFormAiUpdate';
 import { describeSettingsFormAiFieldUpdates } from '@/settings-form-ai/utils/describeSettingsFormAiFieldUpdates';
 import { findClosestIconName } from '@/settings-form-ai/utils/findClosestIconName';
-import { resolveSettingsFormAiUpdate } from '@/settings-form-ai/utils/resolveSettingsFormAiUpdate';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import {
@@ -28,41 +27,27 @@ import { getErrorMessageFromApolloError } from '~/utils/get-error-message-from-a
 
 const MAX_HISTORY_MESSAGES = 48;
 
-export const useSettingsFormAi = () => {
+export const useSettingsFormAi = ({
+  onAnswered,
+}: {
+  onAnswered: () => void;
+}) => {
   const { t } = useLingui();
   const apolloClient = useApolloClient();
   const store = useStore();
   const stopSettingsFormAiRun = useStopSettingsFormAiRun();
   const { getIcons } = useIcons();
-  const activeRunAtom = useAtomComponentStateCallbackState(
-    settingsFormAiActiveRunComponentState,
+  const activeRunIdAtom = useAtomComponentStateCallbackState(
+    settingsFormAiActiveRunIdComponentState,
   );
   const integrationAtom = useAtomComponentStateCallbackState(
     settingsFormAiIntegrationComponentState,
   );
   const isRunning = isDefined(
-    useAtomComponentStateValue(settingsFormAiActiveRunComponentState),
+    useAtomComponentStateValue(settingsFormAiActiveRunIdComponentState),
   );
   const [reply, setReply] = useState<SettingsFormAiReply | null>(null);
   const [history, setHistory] = useState<RunAgentMessageInput[]>([]);
-
-  const isActiveRun = (run: SettingsFormAiRun) =>
-    store.get(activeRunAtom) === run;
-
-  const finishRun = ({
-    run,
-    runReply,
-  }: {
-    run: SettingsFormAiRun;
-    runReply: Omit<SettingsFormAiReply, 'runId' | 'isStopped'>;
-  }) => {
-    if (!isActiveRun(run)) {
-      return;
-    }
-
-    store.set(activeRunAtom, null);
-    setReply({ ...runReply, runId: run.runId, isStopped: false });
-  };
 
   const sendMessage = async (text: string) => {
     const integration = store.get(integrationAtom);
@@ -70,7 +55,7 @@ export const useSettingsFormAi = () => {
 
     if (
       !isDefined(integration) ||
-      isDefined(store.get(activeRunAtom)) ||
+      isDefined(store.get(activeRunIdAtom)) ||
       !isNonEmptyString(content)
     ) {
       return;
@@ -79,71 +64,60 @@ export const useSettingsFormAi = () => {
     const { formType, editableFields, values, validationErrors, context } =
       integration;
     const userMessage = { role: RunAgentMessageRole.user, content };
-    const run: SettingsFormAiRun = {
-      runId: v4(),
-      abortController: new AbortController(),
-      valuesKnownToAssistant: values,
+    const runId = v4();
+
+    const isRunActive = () => store.get(activeRunIdAtom) === runId;
+
+    const finishRun = (
+      runReply: Pick<SettingsFormAiReply, 'text' | 'fieldUpdates' | 'error'>,
+    ) => {
+      store.set(activeRunIdAtom, null);
+      setReply({ ...runReply, runId, isStopped: false });
     };
 
-    store.set(activeRunAtom, run);
+    store.set(activeRunIdAtom, runId);
 
     try {
       const { data } = await apolloClient.mutate({
         mutation: RunSettingsFormAiDocument,
         variables: {
           input: {
-            runId: run.runId,
+            runId,
             formType,
             messages: [...history.slice(-MAX_HISTORY_MESSAGES), userMessage],
             form: { editableFields, values, validationErrors, context },
             modelId: getAiChatModelIdForRequest(store),
           },
         },
-        context: { fetchOptions: { signal: run.abortController.signal } },
+        context: { skipRetry: true },
       });
-      if (!isActiveRun(run)) {
+
+      if (!isRunActive()) {
         return;
       }
 
       const result = data?.runSettingsFormAi;
-
-      if (!isDefined(result)) {
-        finishRun({
-          run,
-          runReply: {
-            text: '',
-            fieldUpdates: [],
-            error: t`The assistant could not answer.`,
-          },
-        });
-
-        return;
-      }
-
-      const currentIntegration = store.get(integrationAtom) ?? integration;
       const iconNames = Object.keys(getIcons());
-      const { appliedValues, outcomes } = resolveSettingsFormAiUpdate({
-        update: result.formUpdate,
-        editableFields: currentIntegration.editableFields,
-        currentValues: currentIntegration.values,
-        valuesKnownToAssistant: run.valuesKnownToAssistant,
+      const fieldUpdates = applySettingsFormAiUpdate({
+        update: result?.formUpdate ?? {},
+        integration: store.get(integrationAtom) ?? integration,
+        formKnownToAssistant: { editableFields, values },
         resolveIconName: (requestedIconName) =>
           findClosestIconName({ requestedIconName, iconNames }),
       });
 
-      if (Object.keys(appliedValues).length > 0) {
-        currentIntegration.onUpdate(appliedValues);
-      }
-
-      const replyText = result.text?.trim() ?? '';
+      const replyText = result?.text?.trim() ?? '';
       const assistantContent = [
         replyText,
-        describeSettingsFormAiFieldUpdates(outcomes),
+        describeSettingsFormAiFieldUpdates(fieldUpdates),
       ]
         .filter(isNonEmptyString)
         .join('\n\n');
+      const isAnswered =
+        result?.success === true && isNonEmptyString(assistantContent);
 
-      if (isNonEmptyString(assistantContent)) {
+      if (isAnswered) {
+        onAnswered();
         setHistory((currentHistory) => [
           ...currentHistory,
           userMessage,
@@ -152,38 +126,36 @@ export const useSettingsFormAi = () => {
       }
 
       finishRun({
-        run,
-        runReply: {
-          text: replyText,
-          fieldUpdates: outcomes,
-          error: result.success
-            ? null
-            : (result.error ?? t`The assistant could not answer.`),
-        },
+        text: replyText,
+        fieldUpdates,
+        error: isAnswered
+          ? null
+          : (result?.error ?? t`The assistant could not answer.`),
       });
     } catch (error) {
+      if (!isRunActive()) {
+        return;
+      }
+
       finishRun({
-        run,
-        runReply: {
-          text: '',
-          fieldUpdates: [],
-          error: isErrorLike(error)
-            ? getErrorMessageFromApolloError(error)
-            : t`The assistant could not answer.`,
-        },
+        text: '',
+        fieldUpdates: [],
+        error: isErrorLike(error)
+          ? getErrorMessageFromApolloError(error)
+          : t`The assistant could not answer.`,
       });
     }
   };
 
   const stop = () => {
-    const run = stopSettingsFormAiRun();
+    const runId = stopSettingsFormAiRun();
 
-    if (!isDefined(run)) {
+    if (!isDefined(runId)) {
       return;
     }
 
     setReply({
-      runId: run.runId,
+      runId,
       text: '',
       fieldUpdates: [],
       error: null,

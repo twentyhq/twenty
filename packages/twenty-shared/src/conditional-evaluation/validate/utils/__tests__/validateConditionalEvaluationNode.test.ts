@@ -41,6 +41,22 @@ describe('validateConditionalEvaluationNode', () => {
     ).toEqual({ isValid: true, node });
   });
 
+  it.each(['selectedRecords.length', 'objectMetadataItem.not.name'])(
+    'should refuse the path %s, which reads an operator of the language',
+    (path) => {
+      expect(
+        validateConditionalEvaluationNode({
+          node: { ...DEVICE_IS_MOBILE, left: { type: 'VARIABLE', path } },
+          metadataName: 'commandMenuItem',
+        }),
+      ).toMatchObject({
+        isValid: false,
+        errorCode: 'UNKNOWN_NAME',
+        errorParams: { name: path },
+      });
+    },
+  );
+
   it('should accept a widget rule on a record field', () => {
     const node = {
       ...DEVICE_IS_MOBILE,

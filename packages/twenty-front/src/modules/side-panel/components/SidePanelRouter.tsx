@@ -1,5 +1,6 @@
 import { CommandMenuItemContainerType } from '@/command-menu-item/types/CommandMenuItemContainerType';
 import { CommandMenuContextProvider } from '@/command-menu-item/contexts/CommandMenuContextProvider';
+import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { SidePanelContainer } from '@/side-panel/components/SidePanelContainer';
 import { SidePanelSubPageRouter } from '@/side-panel/components/SidePanelSubPageRouter';
 import { SidePanelTopBar } from '@/side-panel/components/SidePanelTopBar';
@@ -25,6 +26,7 @@ const StyledSidePanelContent = styled.div`
 `;
 
 export const SidePanelRouter = () => {
+  const focusedPanePosition = useAtomStateValue(focusedPanePositionState);
   const sidePanelNavigationStack = useAtomStateValue(
     sidePanelNavigationStackState,
   );
@@ -103,6 +105,7 @@ export const SidePanelRouter = () => {
                 <CommandMenuContextProvider
                   displayType="listItem"
                   containerType={CommandMenuItemContainerType.CommandMenuList}
+                  sourcePanePosition={focusedPanePosition}
                 >
                   <SidePanelSubPageRouter>
                     {sidePanelPageComponent}

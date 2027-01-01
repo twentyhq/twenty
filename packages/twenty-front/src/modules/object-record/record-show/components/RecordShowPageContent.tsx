@@ -14,7 +14,6 @@ export const RecordShowPageContent = ({
   parameters,
   headerActions,
   headerTitle,
-  headerTitlePrefix,
   headerTitleAccessory,
   headerTitleMode,
   isRecordIdentifierBarHidden,
@@ -22,7 +21,6 @@ export const RecordShowPageContent = ({
   parameters: RecordShowPageParameters;
   headerActions?: ReactNode;
   headerTitle?: ReactNode;
-  headerTitlePrefix?: ReactNode;
   headerTitleAccessory?: ReactNode;
   headerTitleMode?: RecordShowPageHeaderTitleMode;
   isRecordIdentifierBarHidden?: boolean;
@@ -46,7 +44,6 @@ export const RecordShowPageContent = ({
       error={error}
       headerActions={headerActions}
       headerTitle={headerTitle}
-      headerTitlePrefix={headerTitlePrefix}
       headerTitleAccessory={headerTitleAccessory}
       headerTitleMode={headerTitleMode}
       isRecordIdentifierBarHidden={isRecordIdentifierBarHidden}

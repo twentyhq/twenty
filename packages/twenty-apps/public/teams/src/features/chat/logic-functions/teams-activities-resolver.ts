@@ -19,6 +19,7 @@ import { buildTeamsTenantKvKey } from 'src/features/chat/logic-functions/utils/b
 import { getTeamsBotCredentials } from 'src/features/chat/logic-functions/utils/get-teams-bot-credentials';
 import { isTeamsInstallActivity } from 'src/features/chat/logic-functions/utils/is-teams-install-activity';
 import { sendTeamsAssistantNotice } from 'src/features/chat/logic-functions/utils/send-teams-assistant-notice';
+import { sendTeamsAssistantWelcome } from 'src/features/chat/logic-functions/utils/send-teams-assistant-welcome';
 import { verifyTeamsActivityTokenOrThrow } from 'src/features/chat/logic-functions/utils/verify-teams-activity-token';
 
 export const teamsActivitiesResolverHandler = async (
@@ -68,12 +69,18 @@ export const teamsActivitiesResolverHandler = async (
   });
 
   if (!isNonEmptyString(workspaceId)) {
-    await sendTeamsAssistantNotice({
-      payload: { activity, serviceUrl, tenantId },
-      kind: 'not-connected',
-      text: TEAMS_ASSISTANT_NOT_CONNECTED_TEXT,
-      ttlMs: TEAMS_ASSISTANT_NOTICE_TTL_MS,
-    });
+    const unclaimedPayload = { activity, serviceUrl, tenantId };
+
+    if (isTeamsInstallActivity(activity)) {
+      await sendTeamsAssistantWelcome(unclaimedPayload);
+    } else {
+      await sendTeamsAssistantNotice({
+        payload: unclaimedPayload,
+        kind: 'not-connected',
+        text: TEAMS_ASSISTANT_NOT_CONNECTED_TEXT,
+        ttlMs: TEAMS_ASSISTANT_NOTICE_TTL_MS,
+      });
+    }
 
     return new Response({
       ok: true,
@@ -97,7 +104,7 @@ export default defineLogicFunction({
   universalIdentifier: TEAMS_ACTIVITIES_ROUTE_UNIVERSAL_IDENTIFIER,
   name: 'teams-activities-resolver',
   description:
-    'Receives Microsoft Teams bot activities, verifies the Bot Framework token, and routes message and install activities to the workspace that claimed their tenant. When no workspace claims the tenant, tells the conversation once an hour that Twenty is not connected.',
+    'Receives Microsoft Teams bot activities, verifies the Bot Framework token, and routes message and install activities to the workspace that claimed their tenant. When no workspace claims the tenant, posts the welcome card on install and otherwise tells the conversation once an hour that Twenty is not connected.',
   timeoutSeconds: 15,
   handler: teamsActivitiesResolverHandler,
   serverRouteTriggerSettings: {

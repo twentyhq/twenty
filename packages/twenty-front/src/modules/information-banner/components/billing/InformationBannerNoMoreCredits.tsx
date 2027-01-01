@@ -1,13 +1,10 @@
 import { InformationBanner } from '@/information-banner/components/InformationBanner';
 import { informationBannerIsOpenComponentState } from '@/information-banner/states/informationBannerIsOpenComponentState';
-import { useCreditUpgradeAction } from '@/settings/billing/hooks/useCreditUpgradeAction';
+import { useCreditUpgradeDialog } from '@/settings/billing/hooks/useCreditUpgradeDialog';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
-import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
-import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useLingui } from '@lingui/react/macro';
 import { SettingsPath } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 
@@ -24,7 +21,6 @@ export const InformationBannerNoMoreCredits = () => {
   );
 
   const navigateSettings = useNavigateSettings();
-  const { openDialog } = useDialog();
 
   const setInformationBannerIsOpen = useSetAtomComponentState(
     informationBannerIsOpenComponentState,
@@ -32,21 +28,21 @@ export const InformationBannerNoMoreCredits = () => {
   );
 
   const {
-    nextPrice,
-    nextResourceCreditsAmount,
-    nextResourceCreditPrice,
-    nextTierInterval,
-    upgradeCreditPlan,
+    canUpgradeCreditPlan,
+    openCreditUpgradeDialog,
     isUpgrading,
-  } = useCreditUpgradeAction();
+    creditUpgradeDialog,
+  } = useCreditUpgradeDialog({
+    dialogId: INFORMATION_BANNER_UPGRADE_CREDIT_PLAN_MODAL_ID,
+  });
 
   const canUpgradeInline =
-    hasPermissionToUpdateCreditPlan && isDefined(nextPrice);
+    hasPermissionToUpdateCreditPlan && canUpgradeCreditPlan;
 
   const buttonOnClick = !hasPermissionToUpdateCreditPlan
     ? undefined
     : canUpgradeInline
-      ? () => openDialog(INFORMATION_BANNER_UPGRADE_CREDIT_PLAN_MODAL_ID)
+      ? openCreditUpgradeDialog
       : () => navigateSettings(SettingsPath.Billing);
 
   return (
@@ -67,17 +63,7 @@ export const InformationBannerNoMoreCredits = () => {
         isButtonDisabled={isUpgrading}
         onClose={() => setInformationBannerIsOpen(false)}
       />
-      {canUpgradeInline && (
-        <ConfirmationDialog
-          dialogId={INFORMATION_BANNER_UPGRADE_CREDIT_PLAN_MODAL_ID}
-          title={t`Get more credits`}
-          subtitle={t`Upgrade to ${nextResourceCreditsAmount ?? ''} credits for $${nextResourceCreditPrice ?? ''}/${nextTierInterval ?? ''}.`}
-          onConfirmClick={upgradeCreditPlan}
-          confirmButtonText={t`Upgrade`}
-          confirmButtonColor="accent"
-          loading={isUpgrading}
-        />
-      )}
+      {canUpgradeInline && creditUpgradeDialog}
     </>
   );
 };

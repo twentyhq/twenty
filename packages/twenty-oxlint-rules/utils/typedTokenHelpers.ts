@@ -15,7 +15,7 @@ const NO_PERMISSION_GUARD_NAME = 'NoPermissionGuard';
 const ACCESS_POLICY_CONSTANT_NAME_PATTERN = /^[A-Z][A-Z0-9_]*_ACCESS_POLICY$/;
 
 // They put the principal on the request, which AccessPolicyGuard then reads.
-export const AUTHENTICATING_GUARD_NAMES = ['JwtAuthGuard', 'McpAuthGuard'];
+export const AUTHENTICATING_GUARD_NAMES = ['JwtAuthGuard', 'OAuthBearerGuard'];
 
 const getUseGuardsDecorators = (node: any): any[] =>
   (node.decorators ?? []).filter(
@@ -72,6 +72,23 @@ const isArrayWithoutSpread = (node: any): boolean =>
   node.type === 'ArrayExpression' &&
   node.elements.every((element: any) => element?.type !== 'SpreadElement');
 
+const isInlineAccessPolicyValue = ({
+  propertyName,
+  value,
+}: {
+  propertyName: string;
+  value: any;
+}): boolean => {
+  switch (propertyName) {
+    case 'authPrincipals':
+      return isInlineAuthPrincipals(value);
+    case 'acceptsPermissionOnOneItem':
+      return isBooleanLiteral(value);
+    default:
+      return isArrayWithoutSpread(value);
+  }
+};
+
 const isInlineAccessPolicy = (node: any): boolean =>
   node.type === 'ObjectExpression' &&
   node.properties.every(
@@ -79,9 +96,10 @@ const isInlineAccessPolicy = (node: any): boolean =>
       property.type === 'Property' &&
       !property.computed &&
       !property.shorthand &&
-      (getPropertyName(property) === 'authPrincipals'
-        ? isInlineAuthPrincipals(property.value)
-        : isArrayWithoutSpread(property.value)),
+      isInlineAccessPolicyValue({
+        propertyName: getPropertyName(property),
+        value: property.value,
+      }),
   ) &&
   getPropertyValue(node, 'authPrincipals')?.properties.length > 0 &&
   getPropertyValue(node, 'requiredPermissionFlags') !== undefined;

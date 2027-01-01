@@ -14,6 +14,7 @@ import {
   type FieldMapsForObject,
 } from 'src/engine/metadata-modules/flat-field-metadata/utils/build-field-maps-from-flat-object-metadata.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { formatIconFieldValue } from 'src/engine/twenty-orm/utils/format-icon-field-value.util';
 
 export function formatData<T>(
   data: T,
@@ -96,10 +97,15 @@ export function formatCompositeField(
     const fullFieldName = `${fieldMetadata.name}${capitalize(subFieldKey)}`;
 
     if (value && value[subFieldKey] !== undefined) {
-      formattedCompositeField[fullFieldName] = formatFieldMetadataValue(
-        value[subFieldKey],
-        property,
-      );
+      const isEmptyAvatarFilesList =
+        fieldMetadata.type === FieldMetadataType.AVATAR &&
+        property.type === FieldMetadataType.FILES &&
+        Array.isArray(value[subFieldKey]) &&
+        value[subFieldKey].length === 0;
+
+      formattedCompositeField[fullFieldName] = isEmptyAvatarFilesList
+        ? null
+        : formatFieldMetadataValue(value[subFieldKey], property);
     }
   }
 
@@ -116,6 +122,10 @@ function formatFieldMetadataValue(
     typeof value === 'string'
   ) {
     return JSON.parse(value as string);
+  }
+
+  if (fieldMetadata.type === FieldMetadataType.ICON) {
+    return formatIconFieldValue(value);
   }
 
   return value;

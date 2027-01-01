@@ -12,8 +12,4 @@ export type AiChatApprovalReviewCard = AiChatApprovalReviewSummary & {
   denyLabel?: string;
   status: AiChatApprovalReviewStatus;
   isDestructive?: boolean;
-  isApprovalDisabled?: boolean;
-  hint?: ReactNode;
-  outcomeMessage?: string;
-  progress?: { completed: number; total: number };
 };

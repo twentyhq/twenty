@@ -5,20 +5,16 @@ import { Args, Mutation, Query } from '@nestjs/graphql';
 import { RecordShareAccessLevel } from 'twenty-shared/types';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
-import { getWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
-import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
-import { AuthenticationError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import {
   RecordSharePrincipalInput,
   RecordSharingDTO,
-} from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
-import { RecordShareException } from 'src/engine/permissions/record-share/record-share.exception';
+} from 'src/engine/permissions/record-share/dtos/record-sharing.dto';
 import { RecordSharingReadService } from 'src/engine/permissions/internal/record-share/services/record-sharing-read.service';
 import { RecordSharingWriteService } from 'src/engine/permissions/record-share/services/record-sharing-write.service';
-import { recordShareGraphqlApiExceptionHandler } from 'src/engine/permissions/record-share/utils/record-share-graphql-api-exception-handler.util';
 import { RecordTargetInput } from 'src/engine/permissions/internal/record-permissions/dtos/record-target.input';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { RECORD_SHARING_ACCESS_POLICY } from 'src/engine/permissions/internal/record-share/constants/record-sharing-access-policy.constant';
+import { runSharingRequest } from 'src/engine/permissions/internal/record-share/utils/run-sharing-request.util';
 
 @MetadataResolver()
 @UseGuards(
@@ -33,22 +29,10 @@ export class RecordSharingResolver {
 
   @Query(() => RecordSharingDTO)
   recordSharing(@Args('target') target: RecordTargetInput) {
-    return this.recordSharingReadService.findRecordSharingPanel({
-      ...target,
-      authContext: this.getUserContext(),
-    });
-  }
-
-  @Mutation(() => RecordSharingDTO)
-  setRecordPrivate(
-    @Args('target') target: RecordTargetInput,
-    @Args('isPrivate', { type: () => Boolean }) isPrivate: boolean,
-  ) {
-    return this.handleRecordShareException(() =>
-      this.recordSharingWriteService.setRecordPrivacy({
+    return runSharingRequest((authContext) =>
+      this.recordSharingReadService.findRecordSharingPanel({
         ...target,
-        isPrivate,
-        authContext: this.getUserContext(),
+        authContext,
       }),
     );
   }
@@ -60,12 +44,12 @@ export class RecordSharingResolver {
     @Args('accessLevel', { type: () => RecordShareAccessLevel })
     accessLevel: RecordShareAccessLevel,
   ) {
-    return this.handleRecordShareException(() =>
+    return runSharingRequest((authContext) =>
       this.recordSharingWriteService.setShare({
         ...target,
         principal,
         accessLevel,
-        authContext: this.getUserContext(),
+        authContext,
       }),
     );
   }
@@ -75,33 +59,12 @@ export class RecordSharingResolver {
     @Args('target') target: RecordTargetInput,
     @Args('principal') principal: RecordSharePrincipalInput,
   ) {
-    return this.handleRecordShareException(() =>
+    return runSharingRequest((authContext) =>
       this.recordSharingWriteService.removeShare({
         ...target,
         principal,
-        authContext: this.getUserContext(),
+        authContext,
       }),
     );
-  }
-
-  private async handleRecordShareException(
-    change: () => Promise<RecordSharingDTO>,
-  ): Promise<RecordSharingDTO> {
-    try {
-      return await change();
-    } catch (error) {
-      if (error instanceof RecordShareException) {
-        recordShareGraphqlApiExceptionHandler(error);
-      }
-      throw error;
-    }
-  }
-
-  private getUserContext() {
-    const authContext = getWorkspaceAuthContext();
-    if (!isUserAuthContext(authContext)) {
-      throw new AuthenticationError('User authentication required');
-    }
-    return authContext;
   }
 }

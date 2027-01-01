@@ -1,8 +1,9 @@
 import { isNonEmptyArray, isUndefined } from '@sniptt/guards';
 import { type CoreApiClient } from 'twenty-client-sdk/core';
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
-import { inboxReferenceRecord } from 'twenty-sdk/logic-function';
 
+import { attachRecordsToInboxThreads } from 'src/logic-functions/data/attach-records-to-inbox-threads.util';
+import { INBOX_MESSAGE_MAX_MEETING_AGE_HOURS } from 'src/logic-functions/constants/inbox-message-max-meeting-age-hours';
 import { fetchCalendarChannelOwnerByCalendarChannelId } from 'src/logic-functions/data/fetch-calendar-channel-owner-by-calendar-channel-id.util';
 import { fetchCalendarEventsByIds } from 'src/logic-functions/data/fetch-calendar-events-by-ids.util';
 import { fetchMemberApplicationVariables } from 'src/logic-functions/data/fetch-member-application-variables.util';
@@ -13,6 +14,7 @@ import { buildCallRecordingRecapMessages } from 'src/logic-functions/domain/buil
 import { getCalendarOwnerWorkspaceMemberIds } from 'src/logic-functions/domain/get-calendar-owner-workspace-member-ids.util';
 import { getWorkspaceMemberIdsWithInboxRecaps } from 'src/logic-functions/domain/get-workspace-member-ids-with-inbox-recaps.util';
 import { isCallRecordingCreatedByCallRecorder } from 'src/logic-functions/domain/is-call-recording-created-by-call-recorder.util';
+import { getMeetingEndTime } from 'src/logic-functions/domain/get-meeting-end-time.util';
 import { isCallRecordingSummaryAvailable } from 'src/logic-functions/domain/is-call-recording-summary-available.util';
 import { getCallRecordingFollowUpPlan } from 'src/logic-functions/flows/get-call-recording-follow-up-plan.util';
 import { type CalendarEventRecord } from 'src/logic-functions/types/calendar-event-record.type';
@@ -20,7 +22,7 @@ import { type CallRecordingFollowUpPlan } from 'src/logic-functions/types/call-r
 import { type FollowUpProposal } from 'src/logic-functions/types/follow-up-proposal.type';
 import { createCoreApiClientRunningAsApplication } from 'src/logic-functions/utils/create-core-api-client-running-as-application.util';
 import { fetchWithRateLimitRetry } from 'src/logic-functions/utils/fetch-with-rate-limit-retry.util';
-import { isCallRecorderFollowUpActionsEnabled } from 'src/logic-functions/utils/is-call-recorder-follow-up-actions-enabled.util';
+import { isCallRecorderInboxEnabled } from 'src/logic-functions/utils/is-call-recorder-inbox-enabled.util';
 import { isNonEmptyString } from 'src/logic-functions/utils/is-non-empty-string.util';
 
 type PostCallRecordingToInboxResult =
@@ -30,6 +32,7 @@ type PostCallRecordingToInboxResult =
         | 'not-found'
         | 'not-app-recording'
         | 'no-summary'
+        | 'meeting-too-old'
         | 'no-workspace-members';
     }
   | {
@@ -37,6 +40,7 @@ type PostCallRecordingToInboxResult =
       workspaceMemberCount: number;
       recapWorkspaceMemberCount: number;
       skippedWorkspaceMemberCount: number;
+      failedRecordLinkCount: number;
     };
 
 const getFollowUpProposals = ({
@@ -50,42 +54,6 @@ const getFollowUpProposals = ({
     ? (followUpPlan.proposalsByWorkspaceMemberId[workspaceMemberId] ?? [])
     : [];
 
-const buildRecordingReadyMessageKey = (workspaceMemberId: string): string =>
-  `call-recording-ready-${workspaceMemberId}`;
-
-const sendRecordingReadyMessages = ({
-  callRecordingId,
-  workspaceMemberIds,
-}: {
-  callRecordingId: string;
-  workspaceMemberIds: string[];
-}) =>
-  inboxReferenceRecord({
-    objectNameSingular: 'callRecording',
-    recordId: callRecordingId,
-  })
-    .then((callRecordingReference) =>
-      sendInboxMessageToEachMember({
-        workspaceMemberIds,
-        buildMessages: (workspaceMemberId) => [
-          {
-            threadKey: buildRecordingReadyMessageKey(workspaceMemberId),
-            idempotencyKey: buildRecordingReadyMessageKey(workspaceMemberId),
-            title: 'Your call recording is ready',
-            text: `Your call was recorded: ${callRecordingReference}. Open it to read the summary and the transcript.`,
-          },
-        ],
-      }),
-    )
-    // A missing link fails these sends only, so the recaps still go out.
-    .catch((error: unknown) => ({
-      skippedWorkspaceMemberIds: [],
-      failedSends: workspaceMemberIds.map((workspaceMemberId) => ({
-        workspaceMemberId,
-        error,
-      })),
-    }));
-
 const getFollowUpPlanForRecaps = async ({
   callRecording,
   summaryMarkdown,
@@ -97,10 +65,7 @@ const getFollowUpPlanForRecaps = async ({
   calendarEvent: CalendarEventRecord;
   recapWorkspaceMemberIds: string[];
 }): Promise<CallRecordingFollowUpPlan | undefined> => {
-  if (
-    !isCallRecorderFollowUpActionsEnabled() ||
-    !isNonEmptyArray(recapWorkspaceMemberIds)
-  ) {
+  if (!isNonEmptyArray(recapWorkspaceMemberIds)) {
     return undefined;
   }
 
@@ -127,8 +92,13 @@ export const postCallRecordingToInbox = async ({
   callRecordingId: string;
 }): Promise<PostCallRecordingToInboxResult> => {
   const metadataClient = new MetadataApiClient({
+    runAs: 'application',
     fetch: fetchWithRateLimitRetry,
   });
+  if (!isCallRecorderInboxEnabled()) {
+    return { outcome: 'inbox-disabled' };
+  }
+
   const isEnabled = await isInboxEnabled({ metadataClient });
 
   if (!isEnabled) {
@@ -168,6 +138,19 @@ export const postCallRecordingToInbox = async ({
     return { outcome: 'no-workspace-members' };
   }
 
+  const meetingEndTime = getMeetingEndTime({
+    startsAt: calendarEvent.startsAt,
+    endsAt: calendarEvent.endsAt,
+  });
+
+  if (
+    !isUndefined(meetingEndTime) &&
+    Date.now() - meetingEndTime >=
+      INBOX_MESSAGE_MAX_MEETING_AGE_HOURS * 60 * 60 * 1000
+  ) {
+    return { outcome: 'meeting-too-old' };
+  }
+
   const [calendarChannelOwnerByCalendarChannelId, memberApplicationVariables] =
     await Promise.all([
       fetchCalendarChannelOwnerByCalendarChannelId(),
@@ -185,19 +168,10 @@ export const postCallRecordingToInbox = async ({
 
   const workspaceMemberIdsWithInboxRecaps =
     getWorkspaceMemberIdsWithInboxRecaps(memberApplicationVariables);
-  const hasInboxRecaps = (workspaceMemberId: string): boolean =>
-    workspaceMemberIdsWithInboxRecaps.has(workspaceMemberId);
-  const recapWorkspaceMemberIds = workspaceMemberIds.filter(hasInboxRecaps);
-  const recordingReadyWorkspaceMemberIds = workspaceMemberIds.filter(
-    (workspaceMemberId) => !hasInboxRecaps(workspaceMemberId),
+  const recapWorkspaceMemberIds = workspaceMemberIds.filter(
+    (workspaceMemberId) =>
+      workspaceMemberIdsWithInboxRecaps.has(workspaceMemberId),
   );
-  // Sent first, so members without recaps do not wait for the plan.
-  const recordingReadyResult = isNonEmptyArray(recordingReadyWorkspaceMemberIds)
-    ? await sendRecordingReadyMessages({
-        callRecordingId: callRecording.id,
-        workspaceMemberIds: recordingReadyWorkspaceMemberIds,
-      })
-    : { skippedWorkspaceMemberIds: [], failedSends: [] };
   const followUpPlan = await getFollowUpPlanForRecaps({
     callRecording,
     summaryMarkdown,
@@ -218,10 +192,12 @@ export const postCallRecordingToInbox = async ({
         }),
       }),
   });
-  const failedSends = [
-    ...recapResult.failedSends,
-    ...recordingReadyResult.failedSends,
-  ];
+  const { failedAttachmentCount } = await attachRecordsToInboxThreads({
+    client,
+    calendarEventId: calendarEvent.id,
+    threadIds: [...recapResult.threadIdByWorkspaceMemberId.values()],
+  });
+  const { failedSends } = recapResult;
 
   if (isNonEmptyArray(failedSends)) {
     const [{ workspaceMemberId, error }] = failedSends;
@@ -237,8 +213,7 @@ export const postCallRecordingToInbox = async ({
     outcome: 'sent',
     workspaceMemberCount: workspaceMemberIds.length,
     recapWorkspaceMemberCount: recapWorkspaceMemberIds.length,
-    skippedWorkspaceMemberCount:
-      recapResult.skippedWorkspaceMemberIds.length +
-      recordingReadyResult.skippedWorkspaceMemberIds.length,
+    skippedWorkspaceMemberCount: recapResult.skippedWorkspaceMemberIds.length,
+    failedRecordLinkCount: failedAttachmentCount,
   };
 };

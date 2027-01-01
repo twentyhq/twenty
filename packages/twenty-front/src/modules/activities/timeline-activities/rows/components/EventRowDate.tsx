@@ -8,7 +8,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { MOBILE_VIEWPORT, themeCssVariables } from 'twenty-ui/theme';
 import { dateLocaleState } from '@/localization/states/dateLocaleState';
-import { beautifyPastDateRelativeToNow } from '~/utils/date-utils';
+import { beautifyPastDateRelativeToNowShort } from '~/utils/date-utils';
 import { formatDateTimeString } from '@/object-record/record-field/ui/utils/formatDateTimeString';
 
 const StyledEventRowDate = styled.div`
@@ -35,10 +35,7 @@ export const EventRowDate = ({ happensAt }: EventRowDateProps) => {
     return null;
   }
 
-  const relativeHappensAt = beautifyPastDateRelativeToNow(
-    happensAt,
-    localeCatalog,
-  );
+  const relativeHappensAt = beautifyPastDateRelativeToNowShort(happensAt);
   const exactHappensAt = formatDateTimeString({
     value: happensAt,
     timeZone,

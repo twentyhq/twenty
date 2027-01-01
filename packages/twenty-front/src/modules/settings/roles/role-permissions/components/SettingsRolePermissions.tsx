@@ -1,7 +1,9 @@
+import { SettingsRolePermissionsApplicationsSection } from '@/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection';
 import { SettingsRolePermissionsObjectsSection } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection';
-import { SettingsRolePermissionsSettingsSection } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsSection';
-import { SettingsRolePermissionsToolSection } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsToolSection';
+import { type ApplicationGrantConstraints } from '@/settings/roles/role-permissions/object-overrides/types/ApplicationGrantConstraints';
+import { SettingsRolePermissionsTwentySection } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection';
 import { SettingsRoleDraftSyncEffect } from '@/settings/roles/role/components/SettingsRoleDraftSyncEffect';
+import { SettingsRolePermissionsVisibilitySection } from '@/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection';
 import { SettingsRolePermissionsInboxChannelsSection } from '@/settings/roles/role-permissions/inbox-channels/components/SettingsRolePermissionsInboxChannelsSection';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
@@ -24,6 +26,7 @@ type SettingsRolePermissionsProps = {
   areRecordPermissionsEditable: boolean;
   arePermissionFlagsEditable: boolean;
   fromAgentId?: string;
+  applicationGrantConstraints?: ApplicationGrantConstraints;
 };
 
 export const SettingsRolePermissions = ({
@@ -31,6 +34,7 @@ export const SettingsRolePermissions = ({
   areRecordPermissionsEditable,
   arePermissionFlagsEditable,
   fromAgentId,
+  applicationGrantConstraints,
 }: SettingsRolePermissionsProps) => {
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
@@ -51,15 +55,19 @@ export const SettingsRolePermissions = ({
       <SettingsRolePermissionsObjectsSection
         roleId={roleId}
         isEditable={areRecordPermissionsEditable}
+        applicationGrantConstraints={applicationGrantConstraints}
       />
-      <SettingsRolePermissionsSettingsSection
+      <SettingsRolePermissionsTwentySection
         roleId={roleId}
         isEditable={arePermissionFlagsEditable}
+        applicationGrantConstraints={applicationGrantConstraints}
       />
-      <SettingsRolePermissionsToolSection
+      <SettingsRolePermissionsApplicationsSection
         roleId={roleId}
         isEditable={arePermissionFlagsEditable}
+        applicationGrantConstraints={applicationGrantConstraints}
       />
+      <SettingsRolePermissionsVisibilitySection roleId={roleId} />
       {shouldShowInboxChannelsSection && (
         <SettingsRolePermissionsInboxChannelsSection
           roleId={roleId}

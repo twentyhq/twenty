@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
@@ -6,7 +7,7 @@ import { ToolCategory } from 'twenty-shared/ai';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-access-policy.constant';
+import { WORKFLOW_TOOL_AUTH_PRINCIPALS } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-auth-principals.constant';
 import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
 import { CoreWorkflowVersionListService } from 'src/engine/core-modules/workflow/services/core-workflow-version-list.service';
 import { CoreWorkflowVersionRunService } from 'src/engine/core-modules/workflow/services/core-workflow-version-run.service';
@@ -46,7 +47,11 @@ const runWorkflowSchema = z
 @DefineTool({
   name: 'run_workflow',
   category: ToolCategory.WORKFLOW,
-  accessPolicy: WORKFLOW_TOOL_ACCESS_POLICY,
+  accessPolicy: {
+    authPrincipals: WORKFLOW_TOOL_AUTH_PRINCIPALS,
+    requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_RUN],
+    acceptsPermissionOnOneItem: true,
+  },
   icon: 'IconSettingsAutomation',
   isDestructive: true,
   isOpenWorld: true,

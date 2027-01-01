@@ -15,6 +15,7 @@ export const buildActorMetadataFromAuthContext = (
     return buildCreatedByFromFullNameMetadata({
       fullNameMetadata: authContext.workspaceMember.name,
       workspaceMemberId: authContext.workspaceMemberId,
+      source: authContext.actorSource,
     });
   }
 

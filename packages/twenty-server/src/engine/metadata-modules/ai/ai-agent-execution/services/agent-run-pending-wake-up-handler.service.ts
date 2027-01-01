@@ -8,6 +8,7 @@ import { type PendingWakeUpOutcome } from 'src/engine/core-modules/pending-wake-
 import { type PendingWakeUpOwnerHandler } from 'src/engine/core-modules/pending-wake-up/types/pending-wake-up-owner-handler.type';
 import { type PendingWakeUpOwnerState } from 'src/engine/core-modules/pending-wake-up/types/pending-wake-up-owner-state.type';
 import { AgentRunCallerHandlerRegistryService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-caller-handler-registry.service';
+import { resolveAgentRunAuthContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/resolve-agent-run-auth-context.util';
 import { AgentRunPersonaService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-persona.service';
 import { AgentRunSuspensionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-suspension.service';
 import { type AgentRunSuspension } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-suspension.type';
@@ -59,12 +60,7 @@ export class AgentRunPendingWakeUpHandlerService
         spec: runSpec,
       }),
     ]);
-    const runAuthContext =
-      await this.agentRunPersonaService.resolveRunAuthContext({
-        workspaceId,
-        persona,
-        authContext,
-      });
+    const runAuthContext = resolveAgentRunAuthContext({ persona, authContext });
 
     return isDefined(runAuthContext) ? { authContext: runAuthContext } : null;
   }

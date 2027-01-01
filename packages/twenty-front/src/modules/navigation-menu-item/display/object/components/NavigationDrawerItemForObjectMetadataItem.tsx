@@ -1,7 +1,7 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { type ReactNode } from 'react';
 
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { lastClickedNavigationMenuItemIdState } from '@/navigation-menu-item/common/states/lastClickedNavigationMenuItemIdState';
 import { recordIdentifierToObjectRecordIdentifier } from '@/navigation-menu-item/common/utils/recordIdentifierToObjectRecordIdentifier';
 import { useIdentifyActiveNavigationMenuItems } from '@/navigation-menu-item/display/hooks/useIdentifyActiveNavigationMenuItems';
@@ -21,8 +21,9 @@ import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomStat
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { useNavigate } from 'react-router-dom';
 import {
-  StandardObjectNameSingular,
+  FeatureFlagKey,
   NavigationMenuItemType,
+  StandardObjectNameSingular,
 } from 'twenty-shared/types';
 import {
   canAccessThroughAllRecordsOrRlsPermission,
@@ -36,6 +37,7 @@ import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 import { useLingui } from '@lingui/react/macro';
 import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/display/effect-components/NavigationMenuTabFirstItemOpenEffect';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 
 export type NavigationDrawerItemForObjectMetadataItemProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
@@ -57,8 +59,8 @@ export const NavigationDrawerItemForObjectMetadataItem = ({
   rightOptions,
 }: NavigationDrawerItemForObjectMetadataItemProps) => {
   const { t } = useLingui();
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
   const { objectPermissionsByObjectMetadataId } = useObjectPermissions();
   const theme = useTheme();
@@ -67,6 +69,9 @@ export const NavigationDrawerItemForObjectMetadataItem = ({
   );
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
   const views = useAtomStateValue(viewsSelector);
+  const isAllViewsEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_ALL_VIEWS_ENABLED,
+  );
 
   const canReadSomeRecords = canAccessThroughAllRecordsOrRlsPermission({
     objectRecordsPermissions: getObjectPermissionsForObject(
@@ -96,6 +101,7 @@ export const NavigationDrawerItemForObjectMetadataItem = ({
     objectMetadataItem,
     objectMetadataItems,
     views,
+    isAllViewsEnabled,
     lastVisitedViewPerObjectMetadataItem,
   });
 
@@ -103,7 +109,7 @@ export const NavigationDrawerItemForObjectMetadataItem = ({
     ? activeNavigationMenuItemIds.includes(navigationMenuItem!.id)
     : objectMetadataIdForOpenedSection === objectMetadataItem.id;
 
-  const handleClick = isLayoutCustomizationModeEnabled
+  const handleClick = isNavigationCustomizationEnabled
     ? onEditModeClick
     : hasNavigationMenuItem && !isDragging
       ? () => {
@@ -112,7 +118,7 @@ export const NavigationDrawerItemForObjectMetadataItem = ({
         }
       : undefined;
 
-  const shouldNavigate = !isLayoutCustomizationModeEnabled;
+  const shouldNavigate = !isNavigationCustomizationEnabled;
 
   const view = isDefined(navigationMenuItem?.viewId)
     ? views.find((view) => view.id === navigationMenuItem!.viewId)
@@ -129,7 +135,7 @@ export const NavigationDrawerItemForObjectMetadataItem = ({
       : objectMetadataItem.labelPlural;
 
   const needsInaccessibleRecordPlaceholder =
-    isLayoutCustomizationModeEnabled &&
+    isNavigationCustomizationEnabled &&
     isRecord &&
     !canReadSomeRecords &&
     !isNonEmptyString(primaryLabel.trim());
@@ -175,7 +181,7 @@ export const NavigationDrawerItemForObjectMetadataItem = ({
       : undefined;
 
   const showInaccessibleLock =
-    isLayoutCustomizationModeEnabled && !canReadSomeRecords;
+    isNavigationCustomizationEnabled && !canReadSomeRecords;
 
   return (
     <>
@@ -186,7 +192,7 @@ export const NavigationDrawerItemForObjectMetadataItem = ({
         label={label}
         secondaryLabel={secondaryLabel}
         to={
-          isLayoutCustomizationModeEnabled || isDragging
+          isNavigationCustomizationEnabled || isDragging
             ? undefined
             : shouldNavigate
               ? navigationPath
@@ -197,7 +203,7 @@ export const NavigationDrawerItemForObjectMetadataItem = ({
         active={isActive}
         isSelectedInEditMode={isSelectedInEditMode}
         isDragging={isDragging}
-        triggerEvent={isLayoutCustomizationModeEnabled ? 'CLICK' : undefined}
+        triggerEvent={isNavigationCustomizationEnabled ? 'CLICK' : undefined}
         trailingIcon={
           showInaccessibleLock ? (
             <IconLock

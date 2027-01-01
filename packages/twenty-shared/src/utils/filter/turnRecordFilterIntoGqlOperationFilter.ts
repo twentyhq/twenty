@@ -1724,6 +1724,44 @@ const buildDirectFieldGqlOperationFilter = ({
               );
           }
         }
+        case 'primaryPhoneCategory': {
+          const categories: string[] =
+            arrayOfStringsOrVariablesSchema.parse(filterValue);
+
+          if (categories.length === 0) {
+            return {};
+          }
+
+          switch (recordFilter.operand) {
+            case RecordFilterOperand.CONTAINS:
+              return {
+                [fieldMetadataItem.name]: {
+                  primaryPhoneCategory: { in: categories },
+                } satisfies PhonesFilter,
+              };
+            case RecordFilterOperand.DOES_NOT_CONTAIN:
+              return {
+                or: [
+                  {
+                    not: {
+                      [fieldMetadataItem.name]: {
+                        primaryPhoneCategory: { in: categories },
+                      } satisfies PhonesFilter,
+                    },
+                  },
+                  {
+                    [fieldMetadataItem.name]: {
+                      primaryPhoneCategory: { is: 'NULL' },
+                    } satisfies PhonesFilter,
+                  },
+                ],
+              };
+            default:
+              throw new Error(
+                `Unknown operand ${recordFilter.operand} for ${filterType} filter`,
+              );
+          }
+        }
         case 'primaryPhoneCallingCode': {
           switch (recordFilter.operand) {
             case RecordFilterOperand.CONTAINS:

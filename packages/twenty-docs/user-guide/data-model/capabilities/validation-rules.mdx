@@ -12,7 +12,7 @@ A validation rule is a condition that must be true before a record can be create
 Use rules to require information at the right time, such as an amount before an opportunity becomes a customer, or to prevent inconsistent values, such as an end date before a start date.
 
 <Note>
-  Validation rules are available on the Organization plan. You need permission
+  Validation rules are available on the Organization plan or above. You need permission
   to edit the data model to manage them.
 </Note>
 
@@ -77,7 +77,7 @@ To make a field required, use `not isEmpty(fieldName)`. This also works for comp
 | `dateAdd(date, amount, unit)` | Move a date by a whole number of units, in UTC. A month added to the 31st lands on the last day of the month. |
 | `dateTrunc(date, unit)` | Get the start of the unit that contains the date, in UTC. Weeks start on Monday. |
 | `datePart(date, part)` | Get one part of the date as a number, in UTC: `"YEAR"`, `"QUARTER"`, `"MONTH"`, `"WEEK"`, `"DAY"`, `"DAY_OF_WEEK"` (1 is Monday), `"HOUR"` or `"MINUTE"`. |
-| `isInRelativeDateRange(date, direction, amount, unit)` | Check whether a date falls in a period counted from today, in UTC. `direction` is `"PAST"`, `"NEXT"` or `"THIS"`, `unit` is `"DAY"`, `"WEEK"`, `"MONTH"`, `"QUARTER"` or `"YEAR"`. `"PAST"` and `"NEXT"` leave out the current period. |
+| `isInRelativeDateRange(date, direction, amount, unit, firstDayOfWeek)` | Check whether a date falls in a period counted from today, in UTC. `direction` is `"PAST"`, `"NEXT"` or `"THIS"`, `unit` is `"DAY"`, `"WEEK"`, `"MONTH"`, `"QUARTER"` or `"YEAR"`. `"PAST"` and `"NEXT"` leave out the current period. Weeks start on Monday unless the optional `firstDayOfWeek` is `"SUNDAY"` or `"SATURDAY"`. |
 
 ### Compute Values
 

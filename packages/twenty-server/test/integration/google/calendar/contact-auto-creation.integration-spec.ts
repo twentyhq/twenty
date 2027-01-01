@@ -9,10 +9,7 @@ import { googleCalendarEvent } from 'test/integration/google/mocks/google-calend
 import { setupGoogleMock } from 'test/integration/google/mocks/setup-google-mock.util';
 import { connectMessagingAccount } from 'test/integration/utils/connect-messaging-account.util';
 import { findCreatedPeopleEmails } from 'test/integration/utils/find-imported-records.util';
-import {
-  queryCalendarChannel,
-  updateCalendarChannel,
-} from 'test/integration/utils/query-messaging.util';
+import { updateCalendarChannel } from 'test/integration/utils/query-messaging.util';
 import { resetCalendarChannelSyncState } from 'test/integration/utils/reset-channel-sync-state.util';
 import { runCalendarChannelEventsImport } from 'test/integration/utils/run-calendar-channel-events-import.util';
 import { runCalendarChannelListFetch } from 'test/integration/utils/run-calendar-channel-list-fetch.util';
@@ -24,11 +21,18 @@ describe('Calendar contact auto-creation (integration)', () => {
 
   let channel: Awaited<ReturnType<typeof connectMessagingAccount>>;
 
-  const syncEventWithAttendee = async (attendee: string) => {
+  const syncEventWithAttendee = async ({
+    attendee,
+    organizerEmail = 'organizer@other-company.com',
+  }: {
+    attendee: string;
+    organizerEmail?: string;
+  }) => {
     gmail.serveCalendarEvents(
       [
         googleCalendarEvent({
           summary: `Calendar event ${randomUUID()}`,
+          organizer: { email: organizerEmail },
           attendees: [{ email: attendee }],
         }),
       ],
@@ -61,7 +65,7 @@ describe('Calendar contact auto-creation (integration)', () => {
 
     const attendee = `attendee-enabled-${randomUUID()}@acme.com`;
 
-    expect(await syncEventWithAttendee(attendee)).toEqual([attendee]);
+    expect(await syncEventWithAttendee({ attendee })).toEqual([attendee]);
   }, 120000);
 
   it('creates no person for an attendee when auto-creation is disabled', async () => {
@@ -71,24 +75,56 @@ describe('Calendar contact auto-creation (integration)', () => {
 
     const attendee = `attendee-disabled-${randomUUID()}@acme.com`;
 
-    expect(await syncEventWithAttendee(attendee)).toEqual([]);
+    expect(await syncEventWithAttendee({ attendee })).toEqual([]);
   }, 120000);
 
-  // Calendar contact creation is gated on isContactAutoCreationEnabled alone;
-  // the policy is stored and served but no import path reads it.
-  it.each(Object.values(CalendarChannelContactAutoCreationPolicy))(
-    'persists the %s contact auto-creation policy',
-    async (contactAutoCreationPolicy) => {
+  it.each([
+    {
+      policy:
+        CalendarChannelContactAutoCreationPolicy.AS_PARTICIPANT_AND_ORGANIZER,
+      shouldCreateWhenOrganizer: true,
+      shouldCreateWhenParticipant: true,
+    },
+    {
+      policy: CalendarChannelContactAutoCreationPolicy.AS_ORGANIZER,
+      shouldCreateWhenOrganizer: true,
+      shouldCreateWhenParticipant: false,
+    },
+    {
+      policy: CalendarChannelContactAutoCreationPolicy.AS_PARTICIPANT,
+      shouldCreateWhenOrganizer: false,
+      shouldCreateWhenParticipant: true,
+    },
+    {
+      policy: CalendarChannelContactAutoCreationPolicy.NONE,
+      shouldCreateWhenOrganizer: false,
+      shouldCreateWhenParticipant: false,
+    },
+  ])(
+    'follows the $policy contact auto-creation policy',
+    async ({
+      policy,
+      shouldCreateWhenOrganizer,
+      shouldCreateWhenParticipant,
+    }) => {
       await updateCalendarChannel(channel.calendarChannelId, {
-        contactAutoCreationPolicy,
+        isContactAutoCreationEnabled: true,
+        contactAutoCreationPolicy: policy,
       });
 
-      const channelState = await queryCalendarChannel(channel);
+      const attendeeOfOwnEvent = `attendee-own-${randomUUID()}@acme.com`;
+      const attendeeOfOtherEvent = `attendee-other-${randomUUID()}@acme.com`;
 
-      expect(channelState.contactAutoCreationPolicy).toBe(
-        contactAutoCreationPolicy,
-      );
+      expect(
+        await syncEventWithAttendee({
+          attendee: attendeeOfOwnEvent,
+          organizerEmail: HANDLE,
+        }),
+      ).toEqual(shouldCreateWhenOrganizer ? [attendeeOfOwnEvent] : []);
+      expect(
+        await syncEventWithAttendee({ attendee: attendeeOfOtherEvent }),
+      ).toEqual(shouldCreateWhenParticipant ? [attendeeOfOtherEvent] : []);
     },
-    60000,
+    240000,
   );
 });

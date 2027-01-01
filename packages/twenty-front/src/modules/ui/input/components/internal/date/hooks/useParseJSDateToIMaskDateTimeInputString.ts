@@ -1,7 +1,7 @@
 import { useDateTimeFormat } from '@/localization/hooks/useDateTimeFormat';
 import { isDefined } from 'twenty-shared/utils';
 import { format, isValid } from 'date-fns';
-import { getDateTimeFormatStringFoDatePickerInputMask } from '~/utils/date-utils';
+import { getDateTimeFormatStringForDatePickerInputMask } from '~/utils/date-utils';
 
 export const useParseJSDateToIMaskDateTimeInputString = () => {
   const { dateFormat, timeFormat } = useDateTimeFormat();
@@ -11,7 +11,7 @@ export const useParseJSDateToIMaskDateTimeInputString = () => {
       return '';
     }
 
-    const parsingFormat = getDateTimeFormatStringFoDatePickerInputMask({
+    const parsingFormat = getDateTimeFormatStringForDatePickerInputMask({
       dateFormat,
       timeFormat,
     });

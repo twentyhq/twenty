@@ -103,8 +103,8 @@ describe('agent history workspace metadata', () => {
     });
   });
 
-  it('presents conversations as chats identified by an editable title', () => {
-    const chatObject =
+  it('identifies inbox threads by their editable title', () => {
+    const inboxThread =
       allFlatEntityMaps.flatObjectMetadataMaps.byUniversalIdentifier[
         STANDARD_OBJECTS.inboxThread.universalIdentifier
       ];
@@ -113,9 +113,10 @@ describe('agent history workspace metadata', () => {
         STANDARD_OBJECTS.inboxThread.fields.title.universalIdentifier
       ];
 
-    expect(chatObject).toMatchObject({
-      labelSingular: 'Chat',
-      labelPlural: 'Chats',
+    expect(inboxThread).toMatchObject({
+      labelSingular: 'Inbox thread',
+      labelPlural: 'Inbox threads',
+      description: 'A conversation in the inbox',
       labelIdentifierFieldMetadataUniversalIdentifier:
         STANDARD_OBJECTS.inboxThread.fields.title.universalIdentifier,
     });

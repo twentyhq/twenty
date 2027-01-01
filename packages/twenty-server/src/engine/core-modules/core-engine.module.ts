@@ -17,6 +17,7 @@ import { ApplicationOAuthModule } from 'src/engine/core-modules/application/appl
 import { ApplicationRegistrationModule } from 'src/engine/core-modules/application/application-registration/application-registration.module';
 import { ApplicationUpgradeModule } from 'src/engine/core-modules/application/application-upgrade/application-upgrade.module';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
+import { ApplicationPendingPermissionsNotificationModule } from 'src/engine/core-modules/application/application-pending-permissions-notification/application-pending-permissions-notification.module';
 import { ConnectedAccountBillingNotificationModule } from 'src/engine/core-modules/application/connected-account-billing-notification/connected-account-billing-notification.module';
 import { PreInstalledAppsModule } from 'src/engine/core-modules/application/pre-installed-apps/pre-installed-apps.module';
 import { ApprovedAccessDomainModule } from 'src/engine/core-modules/approved-access-domain/approved-access-domain.module';
@@ -82,6 +83,7 @@ import { RoleModule } from 'src/engine/metadata-modules/role/role.module';
 import { InboxThreadAccessModule } from 'src/engine/permissions/inbox-thread-access/inbox-thread-access.module';
 import { ChannelVisibilityModule } from 'src/engine/permissions/channel-visibility/channel-visibility.module';
 import { RowLevelPermissionModule } from 'src/engine/metadata-modules/row-level-permission-predicate/row-level-permission.module';
+import { PrivateRecordModule } from 'src/engine/permissions/private-record/private-record.module';
 import { RecordShareModule } from 'src/engine/permissions/record-share/record-share.module';
 import { MetadataShareModule } from 'src/engine/permissions/metadata-share/metadata-share.module';
 import { SubscriptionsModule } from 'src/engine/subscriptions/subscriptions.module';
@@ -108,6 +110,7 @@ import { StoredFormulaFieldModule } from 'src/engine/core-modules/stored-formula
     AccessPolicyModule,
     EmailDocumentModule,
     FileApiModule,
+    PrivateRecordModule,
     RecordShareModule,
     MetadataShareModule,
     RowLevelPermissionModule,
@@ -122,6 +125,7 @@ import { StoredFormulaFieldModule } from 'src/engine/core-modules/stored-formula
     ApplicationModule,
     ApplicationInstallModule,
     ConnectedAccountBillingNotificationModule,
+    ApplicationPendingPermissionsNotificationModule,
     ApplicationUpgradeModule,
     ApplicationDevelopmentModule,
     FrontComponentSharedDependenciesModule,

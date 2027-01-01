@@ -49,9 +49,22 @@ Setați `canAccessAllInboxChannels` la `true` pentru a solicita acces la fiecare
 Cu `false` sau fără nicio valoare, rolul are acces doar la canalele care îl listează.
 Fiecare rol restrictiv trebuie, de asemenea, să permită canalul.
 
+Fiecare rol specifică și ce aplicații instalate pot utiliza deținătorii săi. Aplicațiile pe care un rol nu le permite au
+funcțiile (ca instrumente AI, pași de workflow și rute), agenții, competențele și serverele MCP refuzate. Componentele de interfață și comenzile lor încă se afișează acolo unde aspectele paginilor le plasează și eșuează cu eroarea funcției
+atunci când apelează una; ascundeți-le dintr-un rol cu o regulă de vizibilitate a unui aspect. Setați
+`canAccessAllApplications` la `true` atunci când rolul dvs. trebuie să apeleze funcțiile altor aplicații: oferă acces la fiecare
+aplicație cu toate permisiunile sale. Pentru a permite în schimb anumite aplicații, enumerați-le în `applicationPermissions`,
+fiecare cu `applicationUniversalIdentifier`, `canAccessApplication` și `canAccessAllPermissionFlags`
+(neconfigurat înseamnă `false`); o intrare prevalează asupra `canAccessAllApplications` pentru aplicația sa. Tokenul propriei aplicații
+ajunge întotdeauna la propriile funcții, iar administratorii spațiului de lucru aleg accesul fiecărei aplicații în setările rolului.
+Necesită `"engines": { "twenty": ">=2.76.0" }`.
+
+`canUpdateAllSettings` și `canAccessAllTools` acoperă numai indicatorii de permisiune proprii ai Twenty. Un indicator de permisiune
+pe care îl declară o aplicație oferă acces la acea aplicație sau prin identificatorul său universal în
+`permissionFlagUniversalIdentifiers`.
+
 `canAccessAllAgentChatChannels` este depreciat. Folosiți `canAccessAllInboxChannels` în roluri
-noi. Manifestele existente funcționează în continuare. Dacă ambele nume sunt prezente, valorile lor trebuie să
-coincidă. SDK-ul scrie cheia mai veche, astfel încât serverele anterioare să poată citi acordarea.
+noi. Manifestele existente funcționează în continuare. Dacă sunt prezente ambele nume, `canAccessAllInboxChannels` are prioritate.
 
 `recordsPermissions` conține tot ce poate face un rol cu înregistrările:
 
@@ -376,8 +389,8 @@ O aplicație citește ce este încă în așteptare folosind propriul token, pri
 
 * `recordsPermissions.canReadAllRecords`, `canCreateAllRecords`, …: acordări pentru fiecare obiect.
 * `recordsPermissions.objects`: acordări pentru un obiect, asociate cu `objectUniversalIdentifier`, cu aceleași câmpuri `can…AllRecords`.
-* `canUpdateAllSettings`, `canAccessAllTools` și `canAccessAllInboxChannels`. Pentru evenimentele de aprobare
-  puse în coadă de servere anterioare, citiți `canAccessAllInboxChannels ?? canAccessAllAgentChatChannels` din `approvedPermissions`.
+* `canUpdateAllSettings`, `canAccessAllTools`, `canAccessAllApplications` și `canAccessAllInboxChannels`.
+* `applicationPermissions`: acces la o aplicație, identificată prin `applicationUniversalIdentifier`, cu `canAccessApplication` și `canAccessAllPermissionFlags`.
 * `permissionFlagUniversalIdentifiers`: indicatori de permisiune.
 
 Verifică-l înainte ca o funcționalitate să utilizeze ceea ce solicită o versiune nouă și menține funcționalitatea dezactivată până când este aprobată:

@@ -32,7 +32,7 @@ export const formatFieldMetadataItemAsFieldDefinition = ({
       ? field.morphRelations?.[0]?.type
       : undefined;
 
-  const fieldDefintionMetadata = {
+  const fieldDefinitionMetadata = {
     description: field.description,
     fieldName: field.name,
     placeHolder: field.label,
@@ -59,11 +59,11 @@ export const formatFieldMetadataItemAsFieldDefinition = ({
     showLabel,
     labelWidth,
     type: field.type,
-    metadata: fieldDefintionMetadata,
+    metadata: fieldDefinitionMetadata,
     iconName: field.icon ?? 'Icon123',
     defaultValue: field.defaultValue,
     editButtonIcon: getFieldButtonIcon({
-      metadata: fieldDefintionMetadata,
+      metadata: fieldDefinitionMetadata,
       type: field.type,
     }),
   };

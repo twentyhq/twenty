@@ -3,7 +3,6 @@ import { IconCheck, IconCopy, IconPencil, IconX } from '@/icons';
 import { type ReactNode } from 'react';
 
 import { THEME_LIGHT } from 'twenty-ui/theme';
-import { previewFontSize } from '@/app-preview/preview-font-size';
 
 import { TableCheckbox } from './TableCheckbox';
 import { Chip, type ChipVariant } from '../../primitives/Chip';
@@ -53,7 +52,7 @@ const CellHoverAnchor = styled.div`
 const InlineText = styled.span`
   color: ${THEME_LIGHT.font.color.primary};
   font-family: var(--font-product), sans-serif;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.regular};
   line-height: 1.4;
   min-width: 0;

@@ -1,15 +1,22 @@
 import {
+  isApplicationAuthorizedByRoleAccess,
+  isPermissionFlagGrantedByRoleAccess,
+  isTwentyPermissionFlagGrantedByRoleAccess,
+} from 'twenty-shared/application';
+import {
   PermissionFlagType,
   SystemPermissionFlag,
 } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
+import { workflowAiAgentInlineConfigSchema } from 'twenty-shared/workflow';
+import { type z } from 'zod';
 
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/constants/no-role-records-permissions.constant';
 import { resolveRuntimeLimitingRole } from 'src/engine/permissions/role/utils/resolve-runtime-limiting-role.util';
 import { isObjectOperationDeniedToPrincipals } from 'src/engine/permissions/internal/combine/utils/is-object-operation-denied-to-principals.util';
-import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
+import { type RuntimeLimitingRole } from 'src/engine/permissions/principal/types/runtime-limiting-role.type';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
@@ -26,6 +33,12 @@ const CAMPAIGN_ID = 'campaign-id';
 const WORKFLOW_RUN_UNIVERSAL_IDENTIFIER =
   STANDARD_OBJECTS.workflowRun.universalIdentifier;
 const EMAIL_FIELD_ID = 'email-field-id';
+const APP_UNIVERSAL_IDENTIFIER = 'exa-application';
+const APP_TOOL_FLAG = {
+  universalIdentifier: 'exa-web-search-flag',
+  permissionType: 'tool' as const,
+  applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+};
 
 const flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata> =
   createEmptyFlatEntityMaps();
@@ -57,11 +70,14 @@ flatFieldMetadataMaps.byUniversalIdentifier.email = getFlatFieldMetadataMock({
 });
 flatFieldMetadataMaps.universalIdentifierById[EMAIL_FIELD_ID] = 'email';
 
-const resolve = (
-  scope: Parameters<typeof resolveRuntimeLimitingRole>[0]['scope'],
-) => {
-  const { recordsPermissions, permissionFlags } = resolveRuntimeLimitingRole({
-    scope,
+const SCOPE_SCHEMA = workflowAiAgentInlineConfigSchema.shape.scope.unwrap();
+
+// scopes reach the runtime parsed, so a legacy one is already in the current shape
+type ScopeInput = z.input<typeof SCOPE_SCHEMA>;
+
+const resolve = (scope: ScopeInput) => {
+  const { recordsPermissions, roleAccess } = resolveRuntimeLimitingRole({
+    scope: SCOPE_SCHEMA.parse(scope),
     flatObjectMetadataMaps,
     flatFieldMetadataMaps,
   });
@@ -69,7 +85,11 @@ const resolve = (
   return {
     recordsPermissions,
     grantedPermissionFlags: Object.values(PermissionFlagType).filter(
-      (permissionFlag) => permissionFlags[permissionFlag],
+      (permissionFlag) =>
+        isTwentyPermissionFlagGrantedByRoleAccess({
+          roleAccess,
+          permissionFlag,
+        }),
     ),
   };
 };
@@ -132,6 +152,31 @@ describe('resolveRuntimeLimitingRole', () => {
 
     expect(recordsPermissions.objects[PERSON_ID]?.unreadableFields).toContain(
       EMAIL_FIELD_ID,
+    );
+  });
+
+  it('reads field restrictions and lets create follow update in the current shape', () => {
+    const { recordsPermissions } = resolve({
+      recordsPermissions: {
+        canReadAllRecords: true,
+        objects: [
+          {
+            objectUniversalIdentifier: 'person',
+            canUpdateAllRecords: true,
+            uneditableFields: ['email'],
+          },
+        ],
+      },
+    });
+
+    expect(recordsPermissions.objects[PERSON_ID]).toMatchObject({
+      canCreateAllRecords: true,
+      canUpdateAllRecords: true,
+      uneditableFields: [EMAIL_FIELD_ID],
+      unreadableFields: [],
+    });
+    expect(recordsPermissions.objects[COMPANY_ID]?.canCreateAllRecords).toBe(
+      false,
     );
   });
 
@@ -239,15 +284,33 @@ describe('resolveRuntimeLimitingRole', () => {
   it('refuses a scope that lists an object twice', () => {
     expect(() =>
       resolve({
-        objectPermissions: [
-          { objectUniversalIdentifier: 'person', canReadObjectRecords: true },
+        recordsPermissions: {
+          objects: [
+            { objectUniversalIdentifier: 'person', canReadAllRecords: true },
+            { objectUniversalIdentifier: 'person', canUpdateAllRecords: false },
+          ],
+        },
+      }),
+    ).toThrow('An AI run scope lists an object or application more than once');
+  });
+
+  it('refuses a scope that lists an application twice', () => {
+    expect(() =>
+      resolve({
+        applicationPermissions: [
           {
-            objectUniversalIdentifier: 'person',
-            canUpdateObjectRecords: false,
+            applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+            canAccessApplication: true,
+            canAccessAllPermissionFlags: true,
+          },
+          {
+            applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+            canAccessApplication: false,
+            canAccessAllPermissionFlags: false,
           },
         ],
       }),
-    ).toThrow('An AI run scope lists an object or field more than once');
+    ).toThrow('An AI run scope lists an object or application more than once');
   });
 
   it('refuses a field named under an object it does not belong to', () => {
@@ -297,21 +360,20 @@ describe('resolveRuntimeLimitingRole', () => {
     });
 
     it('refuses an insert by a member who can write it, under a scope that grants nothing', () => {
-      const isInsertDenied = (
-        runtimeLimitingRole?: PermissionsPrincipalsWithRolesContext['runtimeLimitingRole'],
-      ) =>
+      const isInsertDenied = (runtimeLimitingRole?: RuntimeLimitingRole) =>
         isObjectOperationDeniedToPrincipals(
           withComputedRecordPermissions({
             principals: {
               workspaceId: 'workspace-id',
               mainPrincipal: {
                 type: 'workspaceMember',
+                userWorkspaceId: 'user-workspace-id',
                 roleIds: ['member-role-id'],
                 workspaceMemberId: 'workspace-member-id',
               },
               applicationPrincipal: { type: 'customApplication' },
               ...(isDefined(runtimeLimitingRole)
-                ? { runtimeLimitingRole }
+                ? { runtimeLimitingRoles: [runtimeLimitingRole] }
                 : {}),
             },
             metadataMaps: withRlsWorkspaceMemberPredicates({
@@ -369,5 +431,100 @@ describe('resolveRuntimeLimitingRole', () => {
     expect(
       resolve({ canAccessAllTools: true }).grantedPermissionFlags,
     ).not.toContain(PermissionFlagType.WORKFLOWS);
+  });
+
+  describe('with application permissions', () => {
+    const resolveGrants = (scope: ScopeInput) =>
+      resolveRuntimeLimitingRole({
+        scope: SCOPE_SCHEMA.parse(scope),
+        flatObjectMetadataMaps,
+        flatFieldMetadataMaps,
+      });
+
+    const isAppToolFlagGranted = (scope: ScopeInput) => {
+      return isPermissionFlagGrantedByRoleAccess({
+        roleAccess: resolveGrants(scope).roleAccess,
+        permissionFlag: APP_TOOL_FLAG,
+      });
+    };
+
+    const isAppAuthorized = (scope: ScopeInput) =>
+      isApplicationAuthorizedByRoleAccess({
+        roleAccess: resolveGrants(scope).roleAccess,
+        applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+      });
+
+    it('lets an entry override canAccessAllApplications', () => {
+      expect(
+        isAppAuthorized({
+          canAccessAllApplications: true,
+          applicationPermissions: [
+            {
+              applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+              canAccessApplication: false,
+              canAccessAllPermissionFlags: false,
+            },
+          ],
+        }),
+      ).toBe(false);
+      expect(
+        isAppAuthorized({
+          applicationPermissions: [
+            {
+              applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+              canAccessApplication: true,
+              canAccessAllPermissionFlags: false,
+            },
+          ],
+        }),
+      ).toBe(true);
+    });
+
+    it('lets an application it does not list follow canAccessAllApplications', () => {
+      expect(isAppAuthorized({ canAccessAllApplications: true })).toBe(true);
+      expect(isAppToolFlagGranted({ canAccessAllApplications: true })).toBe(
+        true,
+      );
+      expect(isAppAuthorized({})).toBe(false);
+    });
+
+    it('grants the flags of an application only with all its permissions', () => {
+      expect(
+        isAppToolFlagGranted({
+          applicationPermissions: [
+            {
+              applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+              canAccessApplication: true,
+              canAccessAllPermissionFlags: false,
+            },
+          ],
+        }),
+      ).toBe(false);
+      expect(
+        isAppToolFlagGranted({
+          applicationPermissions: [
+            {
+              applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+              canAccessApplication: true,
+              canAccessAllPermissionFlags: true,
+            },
+          ],
+        }),
+      ).toBe(true);
+    });
+
+    it('never grants an application flag through canAccessAllTools', () => {
+      expect(isAppToolFlagGranted({ canAccessAllTools: true })).toBe(false);
+    });
+
+    it('still grants an application flag it names', () => {
+      expect(
+        isAppToolFlagGranted({
+          permissionFlagUniversalIdentifiers: [
+            APP_TOOL_FLAG.universalIdentifier,
+          ],
+        }),
+      ).toBe(true);
+    });
   });
 });

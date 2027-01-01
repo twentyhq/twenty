@@ -19,6 +19,7 @@ import { NodeEnvironment } from 'src/engine/core-modules/twenty-config/interface
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { OAuthClientAccessService } from 'src/engine/permissions/application-access/oauth-client-access.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
@@ -139,7 +140,11 @@ describe('JwtAuthStrategy', () => {
   });
 
   const applicationAuthorizationService = {
-    isAccessTokenAuthorized: jest.fn().mockResolvedValue(true),
+    findAccessTokenGrant: jest.fn().mockResolvedValue({ scopes: undefined }),
+  };
+
+  const oAuthClientAccessService = {
+    canMemberUseApplication: jest.fn().mockResolvedValue(true),
   };
 
   const createStrategy = async () => {
@@ -157,6 +162,10 @@ describe('JwtAuthStrategy', () => {
         {
           provide: ApplicationAuthorizationService,
           useValue: applicationAuthorizationService,
+        },
+        {
+          provide: OAuthClientAccessService,
+          useValue: oAuthClientAccessService,
         },
         {
           provide: SettingPermissionsService,
@@ -513,6 +522,34 @@ describe('JwtAuthStrategy', () => {
       });
     });
 
+    it('should expose the scopes the member granted', async () => {
+      const applicationId = randomUUID();
+      const workspaceId = randomUUID();
+
+      workspaceStore[workspaceId] = Object.assign(new WorkspaceEntity(), {
+        id: workspaceId,
+        deletedAt: null,
+      });
+      applicationStore[workspaceId] = {
+        [applicationId]: { id: applicationId },
+      };
+      applicationAuthorizationService.findAccessTokenGrant.mockResolvedValueOnce(
+        { scopes: ['profile'] },
+      );
+
+      strategy = await createStrategy();
+
+      await expect(
+        strategy.validate({
+          sub: applicationId,
+          type: JwtTokenTypeEnum.APPLICATION_ACCESS,
+          applicationId,
+          workspaceId,
+          applicationAuthorizationId: randomUUID(),
+        } as JwtPayload),
+      ).resolves.toMatchObject({ oAuthScopes: ['profile'] });
+    });
+
     it('should reject a token whose application authorization was revoked', async () => {
       const applicationId = randomUUID();
       const workspaceId = randomUUID();
@@ -524,8 +561,8 @@ describe('JwtAuthStrategy', () => {
       applicationStore[workspaceId] = {
         [applicationId]: { id: applicationId },
       };
-      applicationAuthorizationService.isAccessTokenAuthorized.mockResolvedValueOnce(
-        false,
+      applicationAuthorizationService.findAccessTokenGrant.mockResolvedValueOnce(
+        null,
       );
 
       strategy = await createStrategy();

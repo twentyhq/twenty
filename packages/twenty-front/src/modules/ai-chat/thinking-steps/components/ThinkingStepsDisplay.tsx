@@ -158,6 +158,7 @@ export const ThinkingStepsDisplay = ({
             />
           }
           hasChevron={hasChevron}
+          isExpanded={isExpanded}
         />
       )}
 

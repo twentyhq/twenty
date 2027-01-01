@@ -1,11 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { WorkspaceFlatAgentMapCacheService } from 'src/engine/metadata-modules/flat-agent/services/workspace-flat-agent-map-cache.service';
-import { WorkspaceFlatRoleTargetByAgentIdService } from 'src/engine/metadata-modules/flat-agent/services/workspace-flat-role-target-by-agent-id.service';
 @Module({
-  providers: [
-    WorkspaceFlatAgentMapCacheService,
-    WorkspaceFlatRoleTargetByAgentIdService,
-  ],
+  providers: [WorkspaceFlatAgentMapCacheService],
 })
 export class FlatAgentModule {}

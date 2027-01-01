@@ -102,6 +102,26 @@ export class AgentRunSuspensionService {
     });
   }
 
+  async findRunWaitingOnRun({
+    workspaceId,
+    threadId,
+    runId,
+  }: {
+    workspaceId: string;
+    threadId: string;
+    runId: string;
+  }): Promise<PendingWakeUpEntity | null> {
+    return this.wakeUpRepository.findOne(workspaceId, {
+      where: {
+        ownerType: 'AGENT_RUN',
+        ownerId: threadId,
+        condition: Raw((alias) => `${alias} @> :condition::jsonb`, {
+          condition: JSON.stringify({ type: 'RUN', runId }),
+        }),
+      },
+    });
+  }
+
   // a run waiting in the conversation would read another run's prompt on continuing, and a call
   // a caller such as a workflow step posted there waits on its own answer
   async findConversationWait({

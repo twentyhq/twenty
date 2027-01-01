@@ -4,7 +4,6 @@ import { CREATE_ONE_LOGIC_FUNCTION } from '@/logic-functions/graphql/mutations/c
 import { DELETE_ONE_LOGIC_FUNCTION } from '@/logic-functions/graphql/mutations/deleteOneLogicFunction';
 import { UPDATE_ONE_LOGIC_FUNCTION } from '@/logic-functions/graphql/mutations/updateOneLogicFunction';
 import { FIND_MANY_LOGIC_FUNCTIONS } from '@/logic-functions/graphql/queries/findManyLogicFunctions';
-import { GET_LOGIC_FUNCTION_SOURCE_CODE } from '@/logic-functions/graphql/queries/getLogicFunctionSourceCode';
 import { useMetadataErrorHandler } from '@/metadata-error-handler/hooks/useMetadataErrorHandler';
 import { type MetadataRequestResult } from '@/object-metadata/types/MetadataRequestResult';
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
@@ -124,13 +123,7 @@ export const usePersistLogicFunction = () => {
       >
     > => {
       try {
-        const result = await deleteLogicFunctionMutation({
-          variables,
-          awaitRefetchQueries: true,
-          refetchQueries: [
-            getOperationName(GET_LOGIC_FUNCTION_SOURCE_CODE) ?? '',
-          ],
-        });
+        const result = await deleteLogicFunctionMutation({ variables });
 
         return {
           status: 'successful',

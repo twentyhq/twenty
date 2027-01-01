@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { type IdentifiedAccount } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
@@ -10,6 +11,7 @@ import { ConnectionProviderLifecycleHookService } from 'src/engine/core-modules/
 import { type ConnectionProviderEntity } from 'src/engine/core-modules/application/connection-provider/connection-provider.entity';
 import { ConnectionProviderException } from 'src/engine/core-modules/application/connection-provider/connection-provider.exception';
 import { ConnectionProviderService } from 'src/engine/core-modules/application/connection-provider/connection-provider.service';
+import { removeLogicFunctionErrorCauses } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/remove-logic-function-error-causes.util';
 import { plaintextStringSchema } from 'src/engine/core-modules/secret-encryption/branded-strings/plaintext-string.type';
 
 type ConnectWithApiKeyArgs = {
@@ -131,7 +133,6 @@ export class ConnectionProviderApiKeyFlowService {
     return provider;
   }
 
-  // A throw can mean a wrong key or an unreachable service; only the app knows which, so the member gets both
   private async identifyAccountOrThrow({
     provider,
     workspaceId,
@@ -151,9 +152,18 @@ export class ConnectionProviderApiKeyFlowService {
         error.code ===
           ConnectionProviderExceptionCode.IDENTIFY_ACCOUNT_LOGIC_FUNCTION_FAILED
       ) {
+        const appErrorMessage = isDefined(error.appErrorMessage)
+          ? removeLogicFunctionErrorCauses(error.appErrorMessage)
+          : undefined;
+
         throw new ConnectionProviderException(
           error.message,
           ConnectionProviderExceptionCode.API_KEY_NOT_VERIFIED,
+          {
+            userFriendlyMessage: isNonEmptyString(appErrorMessage)
+              ? msg`We could not verify this key: ${appErrorMessage}`
+              : undefined,
+          },
         );
       }
 

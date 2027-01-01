@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`formatUpgradeErrorForStorage should format a CustomError with code 1`] = `
 "[CustomError] Workspace not found
@@ -59,6 +59,7 @@ Report: {
   "commandMenuItem": [],
   "navigationMenuItem": [],
   "rolePermissionFlag": [],
+  "roleApplication": [],
   "permissionFlag": [],
   "objectPermission": [],
   "fieldPermission": [],
@@ -69,6 +70,7 @@ Report: {
   "messagingProvider": [],
   "mcpServer": [],
   "eventMetadata": [],
+  "trigger": [],
   "searchFieldMetadata": [],
   "timelineActivityType": [],
   "settingsMenuItem": [],

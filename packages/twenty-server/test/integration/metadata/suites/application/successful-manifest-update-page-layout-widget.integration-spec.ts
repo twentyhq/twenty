@@ -173,7 +173,7 @@ describe('Manifest update - page layout widgets (standalone)', () => {
         pageLayoutWidgets: [
           {
             ...buildTimelineWidget({ title: 'Recent activity', index: 1500 }),
-            conditionalAvailability,
+            conditionalAvailability: 'currentRecord.company.name == "Acme"',
           },
         ],
       }),
@@ -194,40 +194,59 @@ describe('Manifest update - page layout widgets (standalone)', () => {
     });
   }, 60000);
 
-  it('should reject a widget rule referencing an unknown field', async () => {
-    const missingFieldUniversalIdentifier = uuidv4();
+  it('should store the tree of a rule written as text and change nothing on a second sync', async () => {
+    const manifest = buildManifest({
+      pageLayoutWidgets: [
+        {
+          ...buildTimelineWidget({ title: 'Activity', index: 1000 }),
+          conditionalAvailability: 'currentRecord.company.name == "Acme"',
+        },
+      ],
+    });
+
+    await syncApplication({ manifest, expectToFail: false });
+
+    const [widget] = await findStandardPersonHomeTabWidgets();
+
+    expect(widget.conditionalAvailability).toEqual({
+      type: 'COMPARISON',
+      operator: 'EQUAL',
+      left: {
+        type: 'FIELD',
+        record: 'currentRecord',
+        relationFieldUniversalIdentifier:
+          STANDARD_OBJECTS.person.fields.company.universalIdentifier,
+        fieldUniversalIdentifier:
+          STANDARD_OBJECTS.company.fields.name.universalIdentifier,
+      },
+      right: { type: 'LITERAL', value: 'Acme' },
+    });
+
+    const secondSync = await syncApplication({ manifest, expectToFail: false });
+
+    expect(secondSync.data.syncApplication.actions).toEqual([]);
+  }, 60000);
+
+  it('should reject a widget rule written as text that names an unknown field', async () => {
     const { errors } = await syncApplication({
       manifest: buildManifest({
         pageLayoutWidgets: [
           {
             ...buildTimelineWidget({ title: 'Activity', index: 1000 }),
-            conditionalAvailability: {
-              type: 'FIELD',
-              record: 'currentRecord',
-              fieldUniversalIdentifier: missingFieldUniversalIdentifier,
-            },
+            conditionalAvailability: 'currentRecord.missingField == "Acme"',
           },
         ],
       }),
       expectToFail: true,
     });
 
-    expect(errors?.[0]?.extensions).toMatchObject({
-      code: 'METADATA_VALIDATION_FAILED',
-      errors: {
-        pageLayoutWidget: [
-          {
-            errors: [
-              {
-                message: expect.stringContaining(
-                  missingFieldUniversalIdentifier,
-                ),
-              },
-            ],
-          },
-        ],
-      },
-    });
+    expect(errors).toEqual([
+      expect.objectContaining({
+        message: expect.stringContaining(
+          'pageLayoutWidget "Activity" has an invalid visibility rule: Unknown field "missingField"',
+        ),
+      }),
+    ]);
     expect(await findStandardPersonHomeTabWidgets()).toHaveLength(0);
   }, 60000);
 

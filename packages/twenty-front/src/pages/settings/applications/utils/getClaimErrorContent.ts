@@ -33,6 +33,11 @@ export const getClaimErrorContent = (code: string): ClaimErrorContent => {
         message: msg`GitHub authorization failed or was denied. Please connect your GitHub account again.`,
         docPath: CI_PUBLISHING_PATH,
       };
+    case 'CLAIM_BROWSER_NOT_SIGNED_IN':
+      return {
+        message: msg`This claim must finish in a browser signed in as the user who started it. Please start it again.`,
+        docPath: PUBLISHING_PATH,
+      };
     case 'CLAIM_NOT_CONFIGURED':
       return {
         message: msg`Claiming is not configured on this server. Ask an administrator to set up the GitHub OAuth app.`,

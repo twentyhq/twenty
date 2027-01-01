@@ -1,17 +1,25 @@
 /* @license Enterprise */
 
 import {
-  ArgsType,
   Field,
   InputType,
   ObjectType,
+  PickType,
   registerEnumType,
 } from '@nestjs/graphql';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
+import { MetadataShareAccessLevel } from 'src/engine/permissions/metadata-share/enums/metadata-share-access-level.enum';
 import { ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
+import {
+  RecordSharingGrantDTO,
+  RecordSharingRoleDTO,
+} from 'src/engine/permissions/record-share/dtos/record-sharing.dto';
 
 registerEnumType(ShareableMetadataName, { name: 'ShareableMetadataName' });
+registerEnumType(MetadataShareAccessLevel, {
+  name: 'MetadataShareAccessLevel',
+});
 
 @InputType()
 export class ShareableMetadataInput {
@@ -22,35 +30,27 @@ export class ShareableMetadataInput {
   metadataId: string;
 }
 
-@ArgsType()
-export class MetadataShareInput {
-  @Field(() => ShareableMetadataInput)
-  metadata: ShareableMetadataInput;
-
-  @Field(() => UUIDScalarType, { nullable: true })
-  sharedWithUserWorkspaceId?: string | null;
-
-  @Field(() => UUIDScalarType, { nullable: true })
-  sharedWithRoleId?: string | null;
+@ObjectType()
+export class MetadataShareDTO extends PickType(RecordSharingGrantDTO, [
+  'id',
+  'principalType',
+  'principalId',
+]) {
+  @Field(() => MetadataShareAccessLevel)
+  accessLevel: MetadataShareAccessLevel;
 }
 
 @ObjectType()
-export class MetadataShareDTO {
-  @Field(() => UUIDScalarType)
-  id: string;
-
-  @Field(() => UUIDScalarType, { nullable: true })
-  sharedWithUserWorkspaceId: string | null;
-
-  @Field(() => UUIDScalarType, { nullable: true })
-  sharedWithRoleId: string | null;
-
-  @Field(() => Date)
-  createdAt: Date;
-}
+export class MetadataSharingRoleDTO extends PickType(RecordSharingRoleDTO, [
+  'id',
+  'label',
+]) {}
 
 @ObjectType()
 export class MetadataSharingDTO {
+  @Field(() => [MetadataSharingRoleDTO])
+  roles: MetadataSharingRoleDTO[];
+
   @Field(() => [MetadataShareDTO])
   shares: MetadataShareDTO[];
 }

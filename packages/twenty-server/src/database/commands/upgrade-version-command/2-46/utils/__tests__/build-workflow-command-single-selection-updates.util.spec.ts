@@ -1,6 +1,7 @@
 import { isDefined } from 'twenty-shared/utils';
 
 import { buildWorkflowCommandSingleSelectionUpdates } from 'src/database/commands/upgrade-version-command/2-46/utils/build-workflow-command-single-selection-updates.util';
+import { WORKFLOW_COMMAND_EXPRESSION_CHANGES } from 'src/database/commands/upgrade-version-command/2-77/constants/workflow-command-expression-changes.constant';
 import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item.type';
 import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
 
@@ -21,7 +22,8 @@ const { allFlatEntityMaps } = computeTwentyStandardApplicationAllFlatEntityMaps(
   },
 );
 
-const getStandardItem = (universalIdentifier: string): FlatCommandMenuItem => {
+// 2.77 changes some of these again, so compare with what it starts from
+const getItemBefore277 = (universalIdentifier: string): FlatCommandMenuItem => {
   const commandMenuItem =
     allFlatEntityMaps.flatCommandMenuItemMaps.byUniversalIdentifier[
       universalIdentifier
@@ -33,13 +35,21 @@ const getStandardItem = (universalIdentifier: string): FlatCommandMenuItem => {
     );
   }
 
-  return commandMenuItem;
+  const laterChange = WORKFLOW_COMMAND_EXPRESSION_CHANGES.find(
+    (change) => change.universalIdentifier === universalIdentifier,
+  );
+
+  return {
+    ...commandMenuItem,
+    conditionalAvailabilityExpression:
+      laterChange?.from ?? commandMenuItem.conditionalAvailabilityExpression,
+  };
 };
 
 const withPreviousExpressions = () => {
   return Object.fromEntries(
     WORKFLOW_COMMAND_UNIVERSAL_IDENTIFIERS.map((universalIdentifier) => {
-      const standardItem = getStandardItem(universalIdentifier);
+      const standardItem = getItemBefore277(universalIdentifier);
 
       return [
         universalIdentifier,
@@ -57,7 +67,7 @@ const withPreviousExpressions = () => {
 };
 
 describe('buildWorkflowCommandSingleSelectionUpdates', () => {
-  it('moves the workflow commands to the current standard expressions', () => {
+  it('moves the workflow commands to the expressions 2.77 starts from', () => {
     const updates = buildWorkflowCommandSingleSelectionUpdates({
       flatCommandMenuItemsByUniversalIdentifier: withPreviousExpressions(),
       now: NOW,
@@ -67,7 +77,7 @@ describe('buildWorkflowCommandSingleSelectionUpdates', () => {
     expect(updates).toHaveLength(WORKFLOW_COMMAND_UNIVERSAL_IDENTIFIERS.length);
     for (const update of updates) {
       expect(update.conditionalAvailabilityExpression).toBe(
-        getStandardItem(update.universalIdentifier)
+        getItemBefore277(update.universalIdentifier)
           .conditionalAvailabilityExpression,
       );
       expect(update.updatedAt).toBe(NOW);
@@ -107,7 +117,7 @@ describe('buildWorkflowCommandSingleSelectionUpdates', () => {
     const standardItems = Object.fromEntries(
       WORKFLOW_COMMAND_UNIVERSAL_IDENTIFIERS.map((universalIdentifier) => [
         universalIdentifier,
-        getStandardItem(universalIdentifier),
+        getItemBefore277(universalIdentifier),
       ]),
     );
     const previousItems = withPreviousExpressions();

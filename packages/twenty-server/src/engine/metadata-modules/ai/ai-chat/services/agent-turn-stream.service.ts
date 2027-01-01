@@ -79,6 +79,7 @@ export type AgentTurnStreamSource = Pick<AgentTurn, 'modelConfig'> & {
   getStreamError?: () => unknown;
   // writes that must land before the stream closes, such as a generated title
   pendingWrites?: Promise<unknown>;
+  canEndWithToolsOnly?: boolean;
 };
 
 export type AgentTurnStreamResult = {
@@ -119,7 +120,6 @@ export type AgentTurnStreamInput<
     streamed: AgentTurnStreamResult & { started: TStarted },
   ) => Promise<TCompletion>;
   isBackgroundRun?: boolean;
-  canEndWithToolsOnly?: boolean;
 };
 
 export type AgentTurnStreamOutput<
@@ -228,7 +228,7 @@ export class AgentTurnStreamService {
     jobAbortSignal?: AbortSignal;
     work: (abortSignal: AbortSignal) => Promise<TResult>;
   }): Promise<TResult> {
-    const { threadId, streamId } = claim;
+    const { threadId, workspaceId, streamId } = claim;
     const abortController = new AbortController();
     const cancelChannel = getCancelChannel(threadId, streamId);
     let stopHeartbeat: (() => void) | undefined;
@@ -239,6 +239,7 @@ export class AgentTurnStreamService {
     try {
       await this.eventPublisherService.startStreamState({
         threadId,
+        workspaceId,
         streamId,
       });
       stopHeartbeat = this.streamHeartbeatService.startRunning(streamId);
@@ -343,7 +344,6 @@ export class AgentTurnStreamService {
     startTurn,
     completeTurn,
     isBackgroundRun = false,
-    canEndWithToolsOnly = false,
   }: AgentTurnStreamInput<TStarted, TCompletion>): Promise<
     AgentTurnStreamOutput<TStarted, TCompletion>
   > {
@@ -385,7 +385,7 @@ export class AgentTurnStreamService {
       stopReason: completion.stopReason,
       isWaiting: completion.isWaiting,
       isBackgroundRun,
-      canEndWithToolsOnly,
+      canEndWithToolsOnly: streamed.started.source.canEndWithToolsOnly,
     });
 
     // a worker shutting down interrupted the turn, which fails rather than ends as stopped
@@ -620,16 +620,17 @@ export class AgentTurnStreamService {
       { source: AgentTurnStreamSource },
       AgentTurnCompletion
     >,
-    'workspaceId' | 'claim' | 'turnId' | 'agentId' | 'canEndWithToolsOnly'
-  > & {
-    result: AgentTurnStreamResult;
-    modelId: string;
-    stopReason: StepDebitResult['stopReason'];
-    isWaiting?: boolean;
-    // a background run's reply stays out of the inbox unless it asks something, and its result
-    // stands in for a written reply
-    isBackgroundRun?: boolean;
-  }): Promise<AgentTurnFinish | null> {
+    'workspaceId' | 'claim' | 'turnId' | 'agentId'
+  > &
+    Pick<AgentTurnStreamSource, 'canEndWithToolsOnly'> & {
+      result: AgentTurnStreamResult;
+      modelId: string;
+      stopReason: StepDebitResult['stopReason'];
+      isWaiting?: boolean;
+      // a background run's reply stays out of the inbox unless it asks something, and its result
+      // stands in for a written reply
+      isBackgroundRun?: boolean;
+    }): Promise<AgentTurnFinish | null> {
     const threadId = claim?.threadId ?? null;
     const { replyParts, assistantMessageId } = result;
     const hasText = hasReplyText(replyParts);

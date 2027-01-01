@@ -2,6 +2,8 @@ import { ViewSortDirection } from 'twenty-shared/types';
 
 import { type DefineEntity } from '@/sdk/define/common/types/define-entity.type';
 import { createValidationResult } from '@/sdk/define/common/utils/create-validation-result';
+import { convertRuleExpressionsToText } from '@/sdk/define/conditional-availability/convert-rule-expressions-to-text';
+import { validateConditionalAvailability } from '@/sdk/define/conditional-availability/validate-conditional-availability';
 import { type ViewConfig } from '@/sdk/define/views/view-config';
 
 export const defineView: DefineEntity<ViewConfig> = (config) => {
@@ -27,6 +29,13 @@ export const defineView: DefineEntity<ViewConfig> = (config) => {
       if (!field.fieldMetadataUniversalIdentifier) {
         errors.push('ViewField must have a fieldMetadataUniversalIdentifier');
       }
+      errors.push(
+        ...validateConditionalAvailability({
+          metadataName: 'viewField',
+          title: field.label ?? field.universalIdentifier,
+          conditionalAvailability: field.conditionalAvailability,
+        }),
+      );
     }
   }
 
@@ -84,5 +93,8 @@ export const defineView: DefineEntity<ViewConfig> = (config) => {
     }
   }
 
-  return createValidationResult({ config, errors });
+  return createValidationResult({
+    config: convertRuleExpressionsToText(config),
+    errors,
+  });
 };

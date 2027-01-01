@@ -48,6 +48,10 @@ export const getFilterTypeFromFieldType = (
       return 'TS_VECTOR';
     case FieldMetadataType.UUID:
       return 'UUID';
+    case FieldMetadataType.AVATAR:
+      return 'AVATAR';
+    case FieldMetadataType.ICON:
+      return 'ICON';
     default:
       return 'TEXT';
   }

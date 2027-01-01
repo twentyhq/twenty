@@ -1,14 +1,6 @@
-import { ViewFilterOperand } from 'twenty-shared/types';
+import { type ViewFilterOperand } from 'twenty-shared/types';
 import { isVariableReference, resolveInput } from 'twenty-shared/utils';
-
-const EMPTINESS_OPERAND_BY_OPERAND: Partial<
-  Record<ViewFilterOperand, ViewFilterOperand>
-> = {
-  [ViewFilterOperand.IS]: ViewFilterOperand.IS_EMPTY,
-  [ViewFilterOperand.IS_NOT]: ViewFilterOperand.IS_NOT_EMPTY,
-  [ViewFilterOperand.CONTAINS]: ViewFilterOperand.IS_EMPTY,
-  [ViewFilterOperand.DOES_NOT_CONTAIN]: ViewFilterOperand.IS_NOT_EMPTY,
-};
+import { STEP_FILTER_EMPTINESS_OPERAND_BY_OPERAND } from 'twenty-shared/workflow';
 
 export const resolveFilterValueAndOperand = ({
   value,
@@ -27,6 +19,6 @@ export const resolveFilterValueAndOperand = ({
 
   return {
     value: resolvedValue,
-    operand: EMPTINESS_OPERAND_BY_OPERAND[operand] ?? operand,
+    operand: STEP_FILTER_EMPTINESS_OPERAND_BY_OPERAND[operand] ?? operand,
   };
 };

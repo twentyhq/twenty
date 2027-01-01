@@ -1,5 +1,5 @@
 import { CommandMenuForMobile } from '@/command-menu/components/CommandMenuForMobile';
-import { useCommandMenuHotKeys } from '@/command-menu/hooks/useCommandMenuHotKeys';
+import { CommandMenuHotkeysEffect } from '@/command-menu/components/CommandMenuHotkeysEffect';
 import { LogConsole } from '@/log-console/components/LogConsole';
 import { Panes } from '@/pane-page/components/Panes';
 import { SidePanelForDesktop } from '@/side-panel/components/SidePanelForDesktop';
@@ -13,6 +13,7 @@ const StyledRow = styled.div`
   flex-direction: row;
   min-height: 0;
   min-width: 0;
+  overflow-x: clip;
 
   @media print {
     display: block;
@@ -43,8 +44,6 @@ const StyledMainColumn = styled.div`
 export const MainAppLayoutWithSidePanel = () => {
   const isMobile = useIsMobile();
 
-  useCommandMenuHotKeys();
-
   return (
     <StyledRow>
       <SidePanelPathUrlSyncEffect />
@@ -53,6 +52,7 @@ export const MainAppLayoutWithSidePanel = () => {
         <LogConsole />
       </StyledMainColumn>
       {isMobile ? <CommandMenuForMobile /> : <SidePanelForDesktop />}
+      <CommandMenuHotkeysEffect />
     </StyledRow>
   );
 };

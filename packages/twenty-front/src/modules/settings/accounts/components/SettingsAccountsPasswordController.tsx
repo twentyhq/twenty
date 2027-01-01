@@ -4,7 +4,8 @@ import { type Control, Controller } from 'react-hook-form';
 
 import { type AccountType } from 'twenty-shared/constants';
 
-import { type ConnectionFormData } from '@/settings/accounts/hooks/useImapSmtpCaldavConnectionForm';
+import { type ConnectionFormData } from '@/settings/accounts/types/ConnectionFormData';
+import { type ConnectionFormValues } from '@/settings/accounts/types/ConnectionFormValues';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -24,7 +25,7 @@ const MASKED_PASSWORD_PLACEHOLDER = '••••••••';
 type SettingsAccountsPasswordControllerProps = {
   protocol: AccountType;
   label: string;
-  control: Control<ConnectionFormData>;
+  control: Control<ConnectionFormValues, unknown, ConnectionFormData>;
   disabled: boolean;
   onUnlock: () => void;
 };

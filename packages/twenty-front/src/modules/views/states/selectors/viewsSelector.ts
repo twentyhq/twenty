@@ -27,18 +27,30 @@ export const viewsSelector = createAtomSelector<ViewWithRelations[]>({
 
     const allFlatViewFields = get(metadataStoreState, 'viewFields')
       .current as FlatViewField[];
-    const flatViewFilters = get(metadataStoreState, 'viewFilters')
+    const allFlatViewFilters = get(metadataStoreState, 'viewFilters')
       .current as FlatViewFilter[];
-    const flatViewSorts = get(metadataStoreState, 'viewSorts')
+    const allFlatViewSorts = get(metadataStoreState, 'viewSorts')
       .current as FlatViewSort[];
-    const flatViewGroups = get(metadataStoreState, 'viewGroups')
+    const allFlatViewGroups = get(metadataStoreState, 'viewGroups')
       .current as FlatViewGroup[];
-    const flatViewFilterGroups = get(metadataStoreState, 'viewFilterGroups')
+    const allFlatViewFilterGroups = get(metadataStoreState, 'viewFilterGroups')
       .current as FlatViewFilterGroup[];
     const allFlatViewFieldGroups = get(metadataStoreState, 'viewFieldGroups')
       .current as FlatViewFieldGroup[];
 
     const flatViewFields = allFlatViewFields.filter((field) => field.isActive);
+    const flatViewFilters = allFlatViewFilters.filter(
+      (filter) => filter.isActive !== false,
+    );
+    const flatViewSorts = allFlatViewSorts.filter(
+      (sort) => sort.isActive !== false,
+    );
+    const flatViewGroups = allFlatViewGroups.filter(
+      (group) => group.isActive !== false,
+    );
+    const flatViewFilterGroups = allFlatViewFilterGroups.filter(
+      (filterGroup) => filterGroup.isActive !== false,
+    );
     const flatViewFieldGroups = allFlatViewFieldGroups.filter(
       (group) => group.isActive,
     );

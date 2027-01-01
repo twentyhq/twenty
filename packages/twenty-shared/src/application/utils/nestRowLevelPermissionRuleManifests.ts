@@ -5,6 +5,7 @@ import {
   type RowLevelPermissionRulePredicateGroupManifest,
   type RowLevelPermissionRulePredicateManifest,
 } from '@/application/roleManifestType';
+import { type FlattenedRowLevelPermissionPredicateManifest } from '@/application/utils/flattenRowLevelPermissionRuleManifests';
 import { isDefined } from '@/utils/validation/isDefined';
 
 type NullableRowLevelPermissionRuleLink = {
@@ -14,7 +15,10 @@ type NullableRowLevelPermissionRuleLink = {
 type FlatPredicateGroup = LegacyRowLevelPermissionPredicateGroupManifest &
   NullableRowLevelPermissionRuleLink;
 
-type FlatPredicate = LegacyRowLevelPermissionPredicateManifest &
+type FlatPredicate = Omit<
+  FlattenedRowLevelPermissionPredicateManifest,
+  keyof NullableRowLevelPermissionRuleLink
+> &
   NullableRowLevelPermissionRuleLink;
 
 const withoutRuleLink = <TManifest extends NullableRowLevelPermissionRuleLink>({

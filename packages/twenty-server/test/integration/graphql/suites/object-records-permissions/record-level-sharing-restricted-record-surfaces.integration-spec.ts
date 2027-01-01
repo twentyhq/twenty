@@ -23,7 +23,7 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
 
 import { type RecordEventPermissionsReadService } from 'src/engine/permissions/record-event-permissions-read.service';
-import { type RecordShareStorageService } from 'src/engine/permissions/internal/record-share/services/record-share-storage.service';
+import { type RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { ObjectMetadataEntity } from 'src/engine/metadata-modules/object-metadata/object-metadata.entity';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -56,7 +56,7 @@ const collectIds = (edges: { node: { id: string } }[]) =>
 
 describe('A restricted record on an object open by default', () => {
   let companyObjectMetadataId: string;
-  let shares: RecordShareStorageService;
+  let recordShareRepository: RecordShareRepository;
 
   const changeSharing = (
     query: typeof SET_SHARE,
@@ -110,8 +110,8 @@ describe('A restricted record on an object open by default', () => {
   };
 
   beforeAll(async () => {
-    shares = getAppProviderByClassName<RecordShareStorageService>(
-      'RecordShareStorageService',
+    recordShareRepository = getAppProviderByClassName<RecordShareRepository>(
+      'RecordShareRepository',
     );
     companyObjectMetadataId = (
       await getCoreRepository<ObjectMetadataEntity>(
@@ -161,10 +161,12 @@ describe('A restricted record on an object open by default', () => {
       value: false,
       expectToFail: false,
     });
-    await shares.deleteByRecordIds({
+    await recordShareRepository.deleteRecordShares({
       workspaceId,
-      objectMetadataId: companyObjectMetadataId,
-      recordIds: COMPANY_IDS,
+      criteria: {
+        objectMetadataId: companyObjectMetadataId,
+        recordIds: COMPANY_IDS,
+      },
     });
 
     for (const [singular, plural, ids] of [

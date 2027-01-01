@@ -1,13 +1,15 @@
-import { type PermissionFlagType } from 'twenty-shared/constants';
+import { type TwentyPermissionFlag } from 'twenty-shared/application';
 
 import { STANDARD_PERMISSION_FLAG_DEFINITIONS } from 'src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant';
 
-const findPermissionFlagLabel = (permissionFlag: PermissionFlagType): string =>
+const findPermissionFlagLabel = (
+  permissionFlag: TwentyPermissionFlag,
+): string =>
   STANDARD_PERMISSION_FLAG_DEFINITIONS.find(({ key }) => key === permissionFlag)
     ?.label ?? permissionFlag;
 
 export const describeMissingPermissionFlags = (
-  missingPermissionFlags: PermissionFlagType[],
+  missingPermissionFlags: TwentyPermissionFlag[],
 ): string => {
   const quotedLabels = missingPermissionFlags.map(
     (permissionFlag) => `"${findPermissionFlagLabel(permissionFlag)}"`,

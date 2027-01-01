@@ -5,7 +5,11 @@ export type ApplicationRegistrationState = {
   registration:
     | Pick<
         ApplicationRegistrationEntity,
-        'name' | 'oAuthRedirectUris' | 'oAuthScopes' | 'oAuthClientSecretHash'
+        | 'name'
+        | 'oAuthRedirectUris'
+        | 'oAuthScopes'
+        | 'oAuthClientSecretHash'
+        | 'billingPrices'
       >
     | undefined;
   variables: Pick<
@@ -18,7 +22,7 @@ export const readApplicationRegistrationState = async (
   applicationRegistrationId: string,
 ): Promise<ApplicationRegistrationState> => {
   const [registration] = await globalThis.testDataSource.query(
-    `SELECT name, "oAuthRedirectUris", "oAuthScopes", "oAuthClientSecretHash"
+    `SELECT name, "oAuthRedirectUris", "oAuthScopes", "oAuthClientSecretHash", "billingPrices"
      FROM core."applicationRegistration" WHERE id = $1`,
     [applicationRegistrationId],
   );

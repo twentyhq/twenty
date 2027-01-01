@@ -72,14 +72,14 @@ A Twenty app's **logic layer** is the code that *runs* — server-side TypeScrip
 
 ## Trigger types at a glance
 
-A logic function picks one or more triggers — every entry below is a separate field on `defineLogicFunction()`:
+A logic function can have several of these. The first four go in its [`triggers`](/developers/extend/apps/logic/triggers), the last two are fields of `defineLogicFunction()`:
 
 | Trigger | When it runs | Setting |
 |---------|--------------|---------|
-| **HTTP route** | A request hits your `/s/<path>` endpoint | `httpRouteTriggerSettings` |
-| **Cron** | A CRON expression matches | `cronTriggerSettings` |
-| **Database event** | A workspace record is created, updated, or deleted | `eventTriggerSettings` with `on: 'recordEvent'` |
-| **App event** | Your app emits one of its [events](/developers/extend/apps/logic/events) | `eventTriggerSettings` with `on: 'appEvent'` |
+| **HTTP route** | A request hits your `/s/<path>` endpoint | `type: 'ROUTE'` |
+| **Cron** | A CRON expression matches | `type: 'CRON'` |
+| **Record event** | A workspace record is created, updated, or deleted | `type: 'EVENT'` with `on: 'recordEvent'` |
+| **App event** | Your app emits one of its [events](/developers/extend/apps/logic/events) | `type: 'EVENT'` with `on: 'appEvent'` |
 | **AI tool** | A Twenty AI feature decides to call your function | `toolTriggerSettings` |
 | **Workflow action** | A workflow step invokes your function | `workflowActionTriggerSettings` |
 

@@ -1,4 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
+import { getAuthContextLimits } from 'src/engine/core-modules/auth/utils/get-auth-context-limits.util';
 import { isApplicationAuthContext } from 'src/engine/core-modules/auth/guards/is-application-auth-context.guard';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
@@ -22,6 +24,7 @@ import {
 } from 'src/engine/core-modules/code-interpreter/drivers/interfaces/code-interpreter-driver.interface';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { buildUsageRefusalException } from 'src/engine/core-modules/billing/utils/build-usage-refusal-exception.util';
 import { ApplicationTokenService } from 'src/engine/core-modules/auth/token/services/application-token.service';
 import {
   CODE_INTERPRETER_MAX_OUTPUT_LENGTH,
@@ -40,11 +43,18 @@ import {
   type CodeInterpreterFileInput,
   type CodeInterpreterInput,
 } from 'src/engine/core-modules/tool/tools/code-interpreter-tool/types/code-interpreter-input.type';
+import { buildCodeInterpreterSpenders } from 'src/engine/core-modules/tool/tools/code-interpreter-tool/utils/build-code-interpreter-spenders.util';
+import { buildCodeExecutionUsage } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-code-execution-usage.util';
 import { type ToolExecutionContext } from 'src/engine/core-modules/tool/types/tool-execution-context.type';
 import { type ToolInput } from 'src/engine/core-modules/tool/types/tool-input.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { type Tool } from 'src/engine/core-modules/tool/types/tool.type';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
+import { UsageLimitQuotaService } from 'src/engine/core-modules/usage-limit/services/usage-limit-quota.service';
+import { UsageQuotaAdmissionService } from 'src/engine/core-modules/usage-limit/services/usage-quota-admission.service';
+import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
+import { UsageResourceType } from 'src/engine/core-modules/usage/enums/usage-resource-type.enum';
+import { type UsageSpenders } from 'src/engine/core-modules/usage/types/usage-spenders.type';
 import { streamToBuffer } from 'src/utils/stream-to-buffer';
 
 type SandboxPrincipal = {
@@ -52,6 +62,7 @@ type SandboxPrincipal = {
   applicationId: string;
   userId?: string;
   userWorkspaceId?: string;
+  limits: AccessLimit[];
 };
 
 @Injectable()
@@ -72,6 +83,8 @@ export class CodeInterpreterTool implements Tool {
     private readonly secureHttpClientService: SecureHttpClientService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly applicationTokenService: ApplicationTokenService,
+    private readonly usageQuotaAdmissionService: UsageQuotaAdmissionService,
+    private readonly usageLimitQuotaService: UsageLimitQuotaService,
   ) {}
 
   private buildExecutionState(
@@ -101,6 +114,31 @@ export class CodeInterpreterTool implements Tool {
   ): Promise<ToolOutput> {
     const { workspaceId, threadId, onCodeExecutionUpdate } = context;
     const { code, files } = parameters as CodeInterpreterInput;
+    const authContext = workspaceAuthContextStorage.getStore();
+    const spenders = buildCodeInterpreterSpenders({
+      agentId: context.agentId,
+      userWorkspaceId: context.userWorkspaceId,
+      authContext,
+    });
+
+    const usageRefusal = await this.usageQuotaAdmissionService.findUsageRefusal(
+      {
+        workspaceId,
+        resourceType: UsageResourceType.AI,
+        operationType: UsageOperationType.CODE_EXECUTION,
+        spenders,
+      },
+    );
+
+    if (isDefined(usageRefusal)) {
+      return {
+        success: false,
+        message: 'Code interpreter is unavailable',
+        error: buildUsageRefusalException({ usageRefusal, workspaceId })
+          .message,
+      };
+    }
+
     const executionId = v4();
     const startTime = Date.now();
 
@@ -108,6 +146,7 @@ export class CodeInterpreterTool implements Tool {
     let accumulatedStderr = '';
     const streamedFiles: CodeExecutionFile[] = [];
     let pendingRunningUpdate: NodeJS.Timeout | undefined;
+    let runDurationMs: number | undefined;
 
     // Each update carries the full output and is stored as a Redis stream chunk.
     const scheduleRunningUpdate = () => {
@@ -147,9 +186,7 @@ export class CodeInterpreterTool implements Tool {
       );
 
       const serverUrl = this.twentyConfigService.get('SERVER_URL');
-      const sandboxPrincipal = await this.resolveSandboxPrincipal(
-        workspaceAuthContextStorage.getStore(),
-      );
+      const sandboxPrincipal = await this.resolveSandboxPrincipal(authContext);
       const sandboxToken = isDefined(sandboxPrincipal)
         ? await this.generateSandboxToken({
             ...sandboxPrincipal,
@@ -196,6 +233,9 @@ export class CodeInterpreterTool implements Tool {
               );
               scheduleRunningUpdate();
             }
+          },
+          onRunEnd: (durationMs) => {
+            runDurationMs = durationMs;
           },
           onResult: async (outputFile: OutputFile) => {
             const uploadedFile = await this.uploadSingleFile(
@@ -288,6 +328,42 @@ export class CodeInterpreterTool implements Tool {
       };
     } finally {
       clearTimeout(pendingRunningUpdate);
+
+      if (isDefined(runDurationMs)) {
+        await this.chargeRun({
+          workspaceId,
+          spenders,
+          durationMs: runDurationMs,
+        });
+      }
+    }
+  }
+
+  private async chargeRun({
+    workspaceId,
+    spenders,
+    durationMs,
+  }: {
+    workspaceId: string;
+    spenders: UsageSpenders;
+    durationMs: number;
+  }): Promise<void> {
+    try {
+      await this.usageLimitQuotaService.charge({
+        workspaceId,
+        events: buildCodeExecutionUsage({
+          durationMs,
+          isBillingExempt: false,
+          resourceType: UsageResourceType.AI,
+          resourceId: spenders.agentId ?? null,
+          spenders,
+        }),
+      });
+    } catch (error) {
+      this.logger.error(
+        `Failed to charge a code interpreter run for workspace ${workspaceId}`,
+        error,
+      );
     }
   }
 
@@ -388,9 +464,14 @@ export class CodeInterpreterTool implements Tool {
     }
 
     const workspaceId = authContext.workspace.id;
+    const limits = getAuthContextLimits(authContext);
 
     if (isApplicationAuthContext(authContext)) {
-      return { workspaceId, applicationId: authContext.application.id };
+      return {
+        workspaceId,
+        applicationId: authContext.application.id,
+        limits,
+      };
     }
 
     if (!isUserAuthContext(authContext)) {
@@ -406,6 +487,7 @@ export class CodeInterpreterTool implements Tool {
       applicationId,
       userId: authContext.user.id,
       userWorkspaceId: authContext.userWorkspaceId,
+      limits,
     };
   }
 

@@ -100,7 +100,7 @@ export const fromUpdateObjectInputToFlatObjectMetadataAndRelatedFlatEntities =
         )
       ) {
         throw new ObjectMetadataException(
-          'Field cannot be used as image identifier due to its type: should be of type Files or Links',
+          'Field cannot be used as image identifier due to its type: should be of type Files, Links or Avatar',
           ObjectMetadataExceptionCode.INVALID_OBJECT_INPUT,
         );
       }

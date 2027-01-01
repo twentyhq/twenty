@@ -32,6 +32,18 @@ export const seedBillingEntitlements = async ({
         value: true,
         stripeCustomerId: 'cus_default0',
       },
+      {
+        workspaceId,
+        key: BillingEntitlementKey.CUSTOM_INDEXES,
+        value: true,
+        stripeCustomerId: 'cus_default0',
+      },
+      {
+        workspaceId,
+        key: BillingEntitlementKey.RECORD_SHARING,
+        value: true,
+        stripeCustomerId: 'cus_default0',
+      },
     ])
     .execute();
 };

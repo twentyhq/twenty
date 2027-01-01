@@ -9,7 +9,6 @@ import { StopPropagationContainer } from '@/object-record/record-board/record-bo
 import { recordBoardCardIsExpandedComponentState } from '@/object-record/record-board/record-board-card/states/recordBoardCardIsExpandedComponentState';
 import { RecordCardHeaderContainer } from '@/object-record/record-card/components/RecordCardHeaderContainer';
 import { useOpenRecordFromIndexView } from '@/object-record/record-index/hooks/useOpenRecordFromIndexView';
-import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { useAtomComponentFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateValue';
 import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
@@ -17,7 +16,6 @@ import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAto
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { styled } from '@linaria/react';
 import { useContext } from 'react';
-import { OpenRecordIn } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { IconEye, IconEyeOff } from 'twenty-ui/icon';
@@ -68,17 +66,12 @@ export const RecordBoardCardHeader = () => {
 
   const { openRecordFromIndexView } = useOpenRecordFromIndexView();
 
-  const openRecordIn = useResolveOpenRecordIn(objectMetadataItem.nameSingular);
-
   const isTouchDevice = useIsTouchDevice();
   const isMobile = useIsMobile();
 
   const recordStore = useAtomFamilyStateValue(recordStoreFamilyState, recordId);
 
-  const triggerEvent =
-    openRecordIn === OpenRecordIn.SIDE_PANEL || isTouchDevice
-      ? 'CLICK'
-      : 'MOUSE_DOWN';
+  const triggerEvent = isTouchDevice ? 'CLICK' : 'MOUSE_DOWN';
 
   return (
     <RecordCardHeaderContainer isCompact={isCompactModeActive}>
@@ -124,6 +117,7 @@ export const RecordBoardCardHeader = () => {
             <Checkbox
               hoverable
               checked={isRecordSelected}
+              aria-label={t`Select card`}
               onClick={(event) => {
                 toggleRecordSelection({
                   recordId,

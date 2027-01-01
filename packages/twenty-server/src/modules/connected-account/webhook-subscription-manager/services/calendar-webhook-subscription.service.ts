@@ -13,6 +13,10 @@ import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import {
+  ConnectedAccountRefreshAccessTokenException,
+  ConnectedAccountRefreshAccessTokenExceptionCode,
+} from 'src/engine/metadata-modules/connected-account/exceptions/connected-account-refresh-tokens.exception';
+import {
   WebhookSubscriptionDriverException,
   WebhookSubscriptionDriverExceptionCode,
 } from 'src/modules/connected-account/webhook-subscription-manager/drivers/exceptions/webhook-subscription-driver.exception';
@@ -338,6 +342,19 @@ export class CalendarWebhookSubscriptionService {
         error.code === WebhookSubscriptionDriverExceptionCode.NOT_FOUND
       ) {
         return;
+      }
+
+      if (error instanceof ConnectedAccountRefreshAccessTokenException) {
+        switch (error.code) {
+          case ConnectedAccountRefreshAccessTokenExceptionCode.INVALID_REFRESH_TOKEN:
+          case ConnectedAccountRefreshAccessTokenExceptionCode.REFRESH_TOKEN_NOT_FOUND:
+            await this.webhookSubscriptionStatusService.markAsExpired(
+              WebhookSubscriptionChannelType.CALENDAR,
+              calendarChannelId,
+            );
+
+            return;
+        }
       }
 
       this.metricsService.incrementCounterBy({

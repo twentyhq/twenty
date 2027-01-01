@@ -14,7 +14,7 @@ LinkedIn accounts are connected through [Unipile](https://www.unipile.com) (API 
 1. In your Unipile application, create an **Account key** (API keys → Account key). A service key also works but grants more than the app needs.
 2. Add a webhook endpoint:
    - **URL**: `https://<twenty-server>/webhooks/server/<application-registration-id>/67c42401-744a-4cc6-afd8-ba9f5accded3`, where `<application-registration-id>` is the last segment of the app's page URL under **Settings → Developers → Apps → My apps** (`/settings/developers/apps/<application-registration-id>`). URLs without the registration id are deprecated and will stop resolving.
-   - **Events**: `message.new`, `message.receipt.read`, `relation.new`, `account.status.disconnected`, `account.status.errored`
+   - **Events**: `message.new`, `message.update`, `message.delete`, `message.receipt.read`, `relation.new`, `account.status.disconnected`, `account.status.errored`
    - **Accounts**: leave empty so every connected account is covered, including future ones.
 
 The WhatsApp app can share the same Unipile application: give each app its own webhook endpoint, each one ignores the events of the other provider.
@@ -25,6 +25,7 @@ The WhatsApp app can share the same Unipile application: give each app its own w
 2. Open LinkedIn under **Settings → Developers → Apps → My apps** and, in the **Config** tab, set these **Server Variables**:
    - `UNIPILE_API_KEY`: the Unipile account key
    - `UNIPILE_WEBHOOK_SECRET`: the webhook endpoint's signing secret
+   - `UNIPILE_HOSTED_AUTH_DOMAIN` (optional): a hostname verified under Unipile's Custom domains, such as `auth.example.com`, to serve the connection page instead of `auth.unipile.com`
 3. Members connect from **Settings → Apps preferences → LinkedIn**.
 
 ## How it works

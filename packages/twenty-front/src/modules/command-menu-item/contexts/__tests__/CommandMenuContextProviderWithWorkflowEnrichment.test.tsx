@@ -5,7 +5,6 @@ import {
   StandardObjectNameSingular,
 } from 'twenty-shared/types';
 
-import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { EMPTY_COMMAND_MENU_CONTEXT_API } from '@/command-menu-item/constants/EmptyCommandMenuContextApi';
 import { CommandMenuContext } from '@/command-menu-item/contexts/CommandMenuContext';
 import { CommandMenuContextProviderWithWorkflowEnrichment } from '@/command-menu-item/contexts/CommandMenuContextProviderWithWorkflowEnrichment';
@@ -13,6 +12,7 @@ import { useCoreWorkflowsWithCurrentVersions } from '@/command-menu-item/hooks/u
 import { commandMenuItemsSelector } from '@/command-menu-item/states/commandMenuItemsSelector';
 import { CommandMenuItemContainerType } from '@/command-menu-item/types/CommandMenuItemContainerType';
 import { type CommandMenuItemDefinition } from '@/command-menu-item/types/CommandMenuItemDefinition';
+import { objectMetadataItemsWithFieldsSelector } from '@/object-metadata/states/objectMetadataItemsWithFieldsSelector';
 import {
   type WorkflowAction,
   type WorkflowEmptyAction,
@@ -40,9 +40,6 @@ jest.mock(
   }),
 );
 jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue');
-jest.mock('@/auth/states/currentWorkspaceState', () => ({
-  currentWorkspaceState: {},
-}));
 jest.mock('@/command-menu-item/states/commandMenuItemsSelector', () => ({
   commandMenuItemsSelector: {},
 }));
@@ -59,12 +56,15 @@ const REQUIRES_UPDATE =
 const REQUIRES_SOFT_DELETE =
   'noneEquals(selectedRecords, "recordPermissions.canSoftDelete", false)';
 
+const REQUIRES_RUN =
+  'noneEquals(selectedRecords, "recordPermissions.canRun", false)';
+
 const REQUIRES_MANUAL_LAYOUT =
   'every(selectedRecords, "currentVersion.hasManualLayout")';
 
 const COMMANDS = (
   [
-    [EngineComponentKey.TEST_WORKFLOW, 'Test workflow', null],
+    [EngineComponentKey.TEST_WORKFLOW, 'Test workflow', REQUIRES_RUN],
     [EngineComponentKey.DUPLICATE_WORKFLOW, 'Duplicate', REQUIRES_UPDATE],
     [EngineComponentKey.DEACTIVATE_WORKFLOW, 'Deactivate', REQUIRES_UPDATE],
     [EngineComponentKey.TIDY_UP_WORKFLOW, 'Tidy up', REQUIRES_UPDATE],
@@ -84,14 +84,6 @@ const COMMANDS = (
   availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
   conditionalAvailabilityExpression: expression,
 })) as CommandMenuItemDefinition[];
-
-const CURRENT_WORKSPACE = {
-  workspaceCustomApplication: { id: 'workspace-application' },
-  installedApplications: [
-    { id: 'workspace-application', universalIdentifier: 'workspace' },
-    { id: 'installed-application', universalIdentifier: 'installed' },
-  ],
-};
 
 const CommandButtons = () => {
   const { commandMenuItems } = useContext(CommandMenuContext);
@@ -124,10 +116,14 @@ const buildEmptyStep = ({
 });
 
 const renderWorkflowCommands = ({
-  applicationId,
+  canUpdate = true,
+  canDelete = true,
+  canRun = true,
   steps = [],
 }: {
-  applicationId: string;
+  canUpdate?: boolean;
+  canDelete?: boolean;
+  canRun?: boolean;
   steps?: WorkflowAction[];
 }) => {
   jest.mocked(useAtomStateValue).mockImplementation((state) => {
@@ -135,14 +131,20 @@ const renderWorkflowCommands = ({
       return COMMANDS;
     }
 
-    return state === currentWorkspaceState ? CURRENT_WORKSPACE : null;
+    if (state === objectMetadataItemsWithFieldsSelector) {
+      return [];
+    }
+
+    return null;
   });
   jest.mocked(useCoreWorkflowsWithCurrentVersions).mockReturnValue([
     {
       __typename: 'Workflow',
       id: 'workflow',
       name: 'Workflow',
-      applicationId,
+      canUpdate,
+      canDelete,
+      canRun,
       statuses: ['ACTIVE'],
       lastPublishedVersionId: 'version',
       versions: [],
@@ -183,8 +185,8 @@ const renderWorkflowCommands = ({
 };
 
 describe('workflow command availability', () => {
-  it('hides commands that change or delete a workflow installed by an application', () => {
-    renderWorkflowCommands({ applicationId: 'installed-application' });
+  it('hides commands that change or delete a workflow the member can only run', () => {
+    renderWorkflowCommands({ canUpdate: false, canDelete: false });
 
     expect(screen.getByRole('button', { name: 'Test workflow' })).toBeVisible();
     expect(
@@ -201,8 +203,17 @@ describe('workflow command availability', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('keeps every command on a workspace workflow', () => {
-    renderWorkflowCommands({ applicationId: 'workspace-application' });
+  it('hides the test command on a workflow the member cannot run', () => {
+    renderWorkflowCommands({ canRun: false });
+
+    expect(
+      screen.queryByRole('button', { name: 'Test workflow' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Duplicate' })).toBeVisible();
+  });
+
+  it('keeps every command on a workflow the member fully controls', () => {
+    renderWorkflowCommands({});
 
     expect(screen.getByRole('button', { name: 'Test workflow' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Duplicate' })).toBeVisible();
@@ -213,7 +224,6 @@ describe('workflow command availability', () => {
 
   it('offers manual layout commands once a node has a stored position', () => {
     renderWorkflowCommands({
-      applicationId: 'workspace-application',
       steps: [
         buildEmptyStep({ id: 'first', position: { x: 10, y: 20 } }),
         buildEmptyStep({ id: 'second' }),
@@ -227,7 +237,6 @@ describe('workflow command availability', () => {
 
   it('hides manual layout commands on an automatically laid out workflow', () => {
     renderWorkflowCommands({
-      applicationId: 'workspace-application',
       steps: [
         buildEmptyStep({ id: 'first' }),
         buildEmptyStep({ id: 'second' }),

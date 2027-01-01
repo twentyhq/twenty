@@ -75,6 +75,7 @@ export const firefliesSyncCallHandler = async (
         (result) => result.status === 'updated' && result.field === 'summary',
       );
     const currentCallRecordingFieldState = {
+      isDeleted: initialCallRecordingFieldState?.isDeleted ?? false,
       isTranscriptFilled,
       isSummaryFilled,
       status:

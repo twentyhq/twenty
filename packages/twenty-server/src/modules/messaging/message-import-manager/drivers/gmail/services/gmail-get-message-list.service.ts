@@ -14,6 +14,7 @@ import {
   MessageImportDriverExceptionCode,
 } from 'src/modules/messaging/message-import-manager/drivers/exceptions/message-import-driver.exception';
 import { MESSAGING_GMAIL_FULL_SYNC_LIST_CONCURRENCY } from 'src/modules/messaging/message-import-manager/drivers/gmail/constants/messaging-gmail-full-sync-list-concurrency.constant';
+import { MESSAGING_GMAIL_GROUP_EMAIL_CATEGORY_LABEL } from 'src/modules/messaging/message-import-manager/drivers/gmail/constants/messaging-gmail-group-email-category-label.constant';
 import { MESSAGING_GMAIL_USERS_MESSAGES_LIST_MAX_RESULT } from 'src/modules/messaging/message-import-manager/drivers/gmail/constants/messaging-gmail-users-messages-list-max-result.constant';
 import { GmailGetHistoryService } from 'src/modules/messaging/message-import-manager/drivers/gmail/services/gmail-get-history.service';
 import { GmailMessageListFetchErrorHandler } from 'src/modules/messaging/message-import-manager/drivers/gmail/services/gmail-message-list-fetch-error-handler.service';
@@ -36,7 +37,10 @@ export class GmailGetMessageListService {
       'provider' | 'id' | 'handle'
     >,
     messageFolders: Pick<MessageFolderEntity, 'externalId' | 'isSynced'>[],
-    messageChannel: Pick<MessageChannelEntity, 'messageFolderImportPolicy'>,
+    messageChannel: Pick<
+      MessageChannelEntity,
+      'messageFolderImportPolicy' | 'excludeGroupEmails'
+    >,
   ): Promise<GetMessageListsResponse> {
     const oAuth2Client = await this.googleOAuth2ClientProvider.getClient(
       connectedAccount.id,
@@ -64,6 +68,7 @@ export class GmailGetMessageListService {
     const listQueries = computeGmailFullSyncListQueries({
       messageFolders,
       messageFolderImportPolicy: messageChannel.messageFolderImportPolicy,
+      excludeGroupEmails: messageChannel.excludeGroupEmails,
     });
 
     const messageExternalIds = new Set<string>();
@@ -110,7 +115,7 @@ export class GmailGetMessageListService {
   }: {
     gmailClient: gmailV1.Gmail;
     connectedAccount: Pick<ConnectedAccountEntity, 'id'>;
-    listQuery: { labelIds?: string[]; searchFilter: string };
+    listQuery: { labelIds?: string[]; searchFilter?: string };
   }): Promise<string[]> {
     const messageExternalIds: string[] = [];
     let pageToken: string | undefined;
@@ -162,11 +167,31 @@ export class GmailGetMessageListService {
     return messageExternalIds;
   }
 
+  public async getGroupEmailMessageExternalIds(
+    connectedAccount: Pick<ConnectedAccountEntity, 'id'>,
+  ): Promise<string[]> {
+    const oAuth2Client = await this.googleOAuth2ClientProvider.getClient(
+      connectedAccount.id,
+    );
+    const gmailClient = google.gmail({
+      version: 'v1',
+      auth: oAuth2Client,
+    });
+
+    return this.listMessageExternalIds({
+      gmailClient,
+      connectedAccount,
+      listQuery: { labelIds: [MESSAGING_GMAIL_GROUP_EMAIL_CATEGORY_LABEL] },
+    });
+  }
+
   public async getMessageLists({
     messageChannel,
     connectedAccount,
     messageFolders,
-  }: GetMessageListsArgs): Promise<GetMessageListsResponse> {
+  }: GetMessageListsArgs & {
+    messageChannel: Pick<MessageChannelEntity, 'excludeGroupEmails'>;
+  }): Promise<GetMessageListsResponse> {
     if (
       messageChannel.messageFolderImportPolicy ===
       MessageFolderImportPolicy.SELECTED_FOLDERS

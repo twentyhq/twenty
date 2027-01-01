@@ -44,6 +44,9 @@ import { deleteSkill } from 'test/integration/metadata/suites/skill/utils/delete
 import { findSkill } from 'test/integration/metadata/suites/skill/utils/find-skill.util';
 import { findSkills } from 'test/integration/metadata/suites/skill/utils/find-skills.util';
 import { updateSkill } from 'test/integration/metadata/suites/skill/utils/update-skill.util';
+import { deleteTrigger } from 'test/integration/metadata/suites/trigger/utils/delete-trigger.util';
+import { findTriggers } from 'test/integration/metadata/suites/trigger/utils/find-triggers.util';
+import { updateTrigger } from 'test/integration/metadata/suites/trigger/utils/update-trigger.util';
 import {
   createMcpServer,
   deleteMcpServer,
@@ -54,14 +57,12 @@ import {
   type FakeMcpServer,
   startFakeMcpServer,
 } from 'test/integration/metadata/suites/utils/mcp-server-fake-server.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { updateConfigVariable } from 'test/integration/twenty-config/utils/update-config-variable.util';
 import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import {
   type EachTestingContext,
   eachTestingContextFilter,
@@ -274,15 +275,7 @@ const singleTargetEndpointTestCases: EachTestingContext<EndpointTestContext>[] =
           updateOneAgent({
             input: {
               id: otherApplication.agentId,
-              triggers: [
-                {
-                  id: '0d2b1a8c-77a4-4e2e-8f0c-3a8e9f6b4c22',
-                  type: 'CRON',
-                  isActive: true,
-                  instructions: null,
-                  settings: { pattern: '* * * * *' },
-                },
-              ],
+              prompt: 'Taken over by another application',
             },
             token,
             expectToFail: true,
@@ -295,6 +288,42 @@ const singleTargetEndpointTestCases: EachTestingContext<EndpointTestContext>[] =
         requestOtherApplication: ({ otherApplication, token }) =>
           deleteOneAgent({
             input: { id: otherApplication.agentId },
+            token,
+            expectToFail: true,
+          }),
+      },
+    },
+    {
+      title: 'triggers',
+      context: {
+        requestOtherApplication: ({ otherApplication, token }) =>
+          findTriggers({
+            input: { agentId: otherApplication.agentId },
+            token,
+            expectToFail: true,
+          }),
+      },
+    },
+    {
+      title: 'updateTrigger',
+      context: {
+        requestOtherApplication: ({ otherApplication, token }) =>
+          updateTrigger({
+            input: {
+              id: otherApplication.agentTriggerId,
+              update: { isActive: true },
+            },
+            token,
+            expectToFail: true,
+          }),
+      },
+    },
+    {
+      title: 'deleteTrigger',
+      context: {
+        requestOtherApplication: ({ otherApplication, token }) =>
+          deleteTrigger({
+            input: { id: otherApplication.agentTriggerId },
             token,
             expectToFail: true,
           }),
@@ -674,12 +703,6 @@ describe('Application token access to another application should fail', () => {
         applicationId: callingApplication.id,
       }),
     ]);
-
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_MCP_SERVERS_ENABLED,
-      value: true,
-      expectToFail: false,
-    });
 
     await updateConfigVariable({
       input: {

@@ -1,4 +1,4 @@
-import { type PermissionFlagType } from 'twenty-shared/constants';
+import { type TwentyPermissionFlag } from 'twenty-shared/application';
 
 import { PERMISSION_GRANT_GUIDANCE } from 'src/engine/core-modules/tool-provider/constants/permission-grant-guidance.constant';
 import { describeMissingPermissionFlags } from 'src/engine/core-modules/tool-provider/utils/describe-missing-permission-flags.util';
@@ -9,7 +9,7 @@ export const buildToolNotAvailableOutput = ({
   missingPermissionFlags = [],
 }: {
   toolName: string;
-  missingPermissionFlags?: PermissionFlagType[];
+  missingPermissionFlags?: TwentyPermissionFlag[];
 }): ToolOutput => {
   if (missingPermissionFlags.length === 0) {
     return {

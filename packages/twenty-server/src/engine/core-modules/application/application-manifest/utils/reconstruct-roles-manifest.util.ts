@@ -1,20 +1,26 @@
 import { isDefined } from 'twenty-shared/utils';
 import {
+  type ApplicationPermissionGrant,
   type FieldRestrictionsManifest,
   type ObjectRecordsPermissionsManifest,
   type PermissionFlagManifest,
   type LegacyCompliantRoleManifest,
 } from 'twenty-shared/application';
 
+import { fromFlatFieldPermissionToFieldRestriction } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-field-permission-to-field-restriction.util';
 import { fromFlatObjectPermissionToObjectRecordsPermissionsManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-object-permission-to-object-records-permissions-manifest.util';
 import { fromFlatPermissionFlagToPermissionFlagManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-permission-flag-to-permission-flag-manifest.util';
+import { fromFlatRoleApplicationToApplicationPermissionGrant } from 'src/engine/metadata-modules/flat-role-application/utils/from-flat-role-application-to-application-permission-grant.util';
 import { fromFlatRoleToLegacyCompliantRoleManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-role-to-legacy-compliant-role-manifest.util';
 import { type ApplicationExportCoverageEntry } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
 import {
   type ChildMetadataName,
   type ParentStatus,
 } from 'src/engine/core-modules/application/application-manifest/types/export-classification.type';
-import { buildObjectRecordsPermissionsManifests } from 'src/engine/core-modules/application/application-manifest/utils/build-object-records-permissions-manifests.util';
+import {
+  buildObjectRecordsPermissionsManifests,
+  type FieldRestriction,
+} from 'src/engine/core-modules/application/application-manifest/utils/build-object-records-permissions-manifests.util';
 import { buildExportedCoverageEntry } from 'src/engine/core-modules/application/application-manifest/utils/build-exported-coverage-entry.util';
 import { compareByCodePoint } from 'src/engine/core-modules/application/application-manifest/utils/compare-by-code-point.util';
 import { createChildDecider } from 'src/engine/core-modules/application/application-manifest/utils/create-child-decider.util';
@@ -22,31 +28,26 @@ import { getUnresolvableReferenceReason } from 'src/engine/core-modules/applicat
 import { reconstructLegacyRowLevelPermissionPredicatesManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-legacy-row-level-permission-predicates-manifest.util';
 import { sortFlatEntitiesByUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/sort-flat-entities-by-universal-identifier.util';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
+import { isRolePermissionFlagOnOneItem } from 'src/engine/metadata-modules/role-permission-flag/utils/is-role-permission-flag-on-one-item.util';
 import { type UniversalFlatFieldPermission } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-permission.type';
 import { type UniversalFlatObjectPermission } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-object-permission.type';
+import { type UniversalFlatRoleApplication } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role-application.type';
 import { type UniversalFlatRolePermissionFlag } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role-permission-flag.type';
 
 type FlatRoleChild =
   | UniversalFlatObjectPermission
   | UniversalFlatFieldPermission
-  | UniversalFlatRolePermissionFlag;
+  | UniversalFlatRolePermissionFlag
+  | UniversalFlatRoleApplication;
 
 type RoleChildren = {
   objectPermissions: Omit<
     ObjectRecordsPermissionsManifest,
     'rowLevelRecordsPermissions' | keyof FieldRestrictionsManifest
   >[];
-  fieldRestrictions: {
-    objectUniversalIdentifier: string;
-    fieldUniversalIdentifier: string;
-    rowLevelPermissionRuleUniversalIdentifier: string | null;
-    canReadFieldValue: boolean | null;
-    canUpdateFieldValue: boolean | null;
-    universalIdentifier: string;
-    applicationUniversalIdentifier: string;
-    roleUniversalIdentifier: string;
-  }[];
+  fieldRestrictions: FieldRestriction[];
   permissionFlagUniversalIdentifiers: string[];
+  applicationPermissions: Required<ApplicationPermissionGrant>[];
 };
 
 export const reconstructRolesManifest = ({
@@ -100,6 +101,7 @@ export const reconstructRolesManifest = ({
         objectPermissions: [],
         fieldRestrictions: [],
         permissionFlagUniversalIdentifiers: [],
+        applicationPermissions: [],
       },
     ]),
   );
@@ -202,46 +204,58 @@ export const reconstructRolesManifest = ({
     ) {
       childrenOf(
         flatFieldPermission.roleUniversalIdentifier,
-      )?.fieldRestrictions.push({
-        objectUniversalIdentifier:
-          flatFieldPermission.objectMetadataUniversalIdentifier,
-        fieldUniversalIdentifier:
-          flatFieldPermission.fieldMetadataUniversalIdentifier,
-        rowLevelPermissionRuleUniversalIdentifier:
-          flatFieldPermission.rowLevelPermissionRuleUniversalIdentifier,
-        canReadFieldValue: flatFieldPermission.canReadFieldValue ?? null,
-        canUpdateFieldValue: flatFieldPermission.canUpdateFieldValue ?? null,
-        universalIdentifier: flatFieldPermission.universalIdentifier,
-        applicationUniversalIdentifier:
-          flatFieldPermission.applicationUniversalIdentifier,
-        roleUniversalIdentifier: flatFieldPermission.roleUniversalIdentifier,
-      });
+      )?.fieldRestrictions.push(
+        fromFlatFieldPermissionToFieldRestriction({ flatFieldPermission }),
+      );
     }
   }
 
   for (const flatRolePermissionFlag of sortFlatEntitiesByUniversalIdentifier(
     applicationAllFlatEntityMaps.flatRolePermissionFlagMaps,
   )) {
+    const unresolvablePermissionFlagReason = getUnresolvableReferenceReason({
+      metadataName: 'rolePermissionFlag',
+      referenceMetadataName: 'permissionFlag',
+      referenceUniversalIdentifier:
+        flatRolePermissionFlag.permissionFlagUniversalIdentifier,
+      applicationAllFlatEntityMaps,
+      allFlatEntityMaps,
+      resolvableReferenceUniversalIdentifiers:
+        exportedPermissionFlagUniversalIdentifiers,
+    });
+
     if (
       decideRoleChild({
         metadataName: 'rolePermissionFlag',
         flatEntity: flatRolePermissionFlag,
-        unsupportedReason: getUnresolvableReferenceReason({
-          metadataName: 'rolePermissionFlag',
-          referenceMetadataName: 'permissionFlag',
-          referenceUniversalIdentifier:
-            flatRolePermissionFlag.permissionFlagUniversalIdentifier,
-          applicationAllFlatEntityMaps,
-          allFlatEntityMaps,
-          resolvableReferenceUniversalIdentifiers:
-            exportedPermissionFlagUniversalIdentifiers,
-        }),
+        unsupportedReason: isRolePermissionFlagOnOneItem(flatRolePermissionFlag)
+          ? 'Permissions limited to one item are not exported'
+          : unresolvablePermissionFlagReason,
       }) === 'nested'
     ) {
       childrenOf(
         flatRolePermissionFlag.roleUniversalIdentifier,
       )?.permissionFlagUniversalIdentifiers.push(
         flatRolePermissionFlag.permissionFlagUniversalIdentifier,
+      );
+    }
+  }
+
+  for (const flatRoleApplication of sortFlatEntitiesByUniversalIdentifier(
+    applicationAllFlatEntityMaps.flatRoleApplicationMaps,
+  )) {
+    if (
+      decideRoleChild({
+        metadataName: 'roleApplication',
+        flatEntity: flatRoleApplication,
+      }) === 'nested'
+    ) {
+      childrenOf(
+        flatRoleApplication.roleUniversalIdentifier,
+      )?.applicationPermissions.push(
+        fromFlatRoleApplicationToApplicationPermissionGrant({
+          flatRoleApplication,
+        }),
       );
     }
   }
@@ -285,6 +299,13 @@ export const reconstructRolesManifest = ({
         rowLevelPermissionPredicates: rowLevelPermissions?.predicates,
         permissionFlagUniversalIdentifiers:
           children?.permissionFlagUniversalIdentifiers.sort(compareByCodePoint),
+        applicationPermissions: children?.applicationPermissions.sort(
+          (left, right) =>
+            compareByCodePoint(
+              left.applicationUniversalIdentifier,
+              right.applicationUniversalIdentifier,
+            ),
+        ),
       },
     });
   });

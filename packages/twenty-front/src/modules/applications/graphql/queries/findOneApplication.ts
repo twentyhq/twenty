@@ -9,6 +9,7 @@ export const FIND_ONE_APPLICATION = gql`
     findOneApplication(id: $id) {
       ...ApplicationFields
       isUninstallBlockedByOtherWorkspaceInstallations
+      grantRoleId
       requestedIframeMediaPermissions {
         origin
         microphone

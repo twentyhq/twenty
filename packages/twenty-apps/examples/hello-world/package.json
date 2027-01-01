@@ -20,8 +20,8 @@
     "@types/react": "^18.2.0",
     "oxlint": "^0.16.0",
     "react": "^18.2.0",
-    "twenty-client-sdk": "2.13.0",
-    "twenty-sdk": "2.13.0",
+    "twenty-client-sdk": "2.74.0",
+    "twenty-sdk": "2.74.0",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"
   }

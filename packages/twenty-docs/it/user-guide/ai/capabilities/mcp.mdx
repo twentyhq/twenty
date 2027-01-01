@@ -1,5 +1,5 @@
 ---
-title: Server MCP
+title: Server MCP dello spazio di lavoro
 description: Collega gli assistenti AI al tuo spazio di lavoro di Twenty utilizzando il Model Context Protocol.
 ---
 
@@ -17,6 +17,8 @@ Usa l'**URL dello spazio di lavoro** (l'URL che usi per accedere a Twenty) come 
 | **Auto-ospitato** | `https://{your-domain}/mcp`                                                    |
 
 L'endpoint utilizza il protocollo MCP `2026-07-28` e le revisioni precedenti fino a `2024-11-05` tramite Streamable HTTP. I client su `2026-07-28` chiamano `server/discover` e inviano ogni richiesta separatamente; i client meno recenti iniziano con `initialize` come prima.
+
+Per utilizzare invece gli strumenti di altri prodotti di Twenty, consulta [Connettere server MCP esterni](/it/user-guide/ai/how-tos/connect-mcp-servers).
 
 ## Metodi di autenticazione {#authentication-methods}
 
@@ -146,8 +148,10 @@ L'estensione accetta solo nomi di skill composti da lettere minuscole, cifre e t
 
 Le connessioni MCP ereditano le autorizzazioni dell'utente autenticato (OAuth) o il ruolo assegnato alla chiave API. Per limitare ciò che il server MCP può fare:
 
-* **OAuth**: si applica il ruolo dell'utente nello spazio di lavoro.
+* **OAuth**: si applica il ruolo dell'utente nello spazio di lavoro. Un ruolo può anche bloccare un client: disattiva **Tutte le app**, oppure il client stesso, nelle app del ruolo. I membri che hanno solo quel ruolo non possono più connetterlo e le connessioni esistenti smettono di funzionare.
 * **Chiave API**: assegna un ruolo alla chiave API in **Impostazioni → Membri → Ruoli**. Vedi [Autorizzazioni](/it/user-guide/permissions-access/capabilities/permissions).
+
+Per scegliere quali client possono connettersi, vai a **Impostazioni → Generale → Sicurezza** e imposta **I membri possono connettersi** su **Solo app installate da un amministratore**. I client già installati restano consentiti. Un membro che prova a connetterne un altro può chiedere a un amministratore, che accetta o rifiuta la richiesta in **Impostazioni → App → Installate**. Un amministratore può anche installare un client connettendolo.
 
 ## Configurazione self-hosted {#self-hosted-configuration}
 
@@ -165,6 +169,10 @@ L'endpoint MCP, gli endpoint OAuth e i metadati di discovery derivano tutti da q
 
 * OAuth: esegui nuovamente l'autorizzazione eliminando i token memorizzati nel tuo client MCP e riconnettiti.
 * Chiave API: verifica che la chiave sia valida e non sia scaduta. Rigenerala se necessario.
+
+**Errore 403 con `insufficient_scope`**
+
+* La connessione copre solo il profilo del membro. Riconnettiti con un client registrato con l'[ambito](/it/developers/extend/oauth#scopes) `api`.
 
 **Il flusso OAuth non apre il browser**
 

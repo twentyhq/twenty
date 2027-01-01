@@ -49,6 +49,7 @@
               "pages": [
                 "user-guide/data-model/capabilities/objects",
                 "user-guide/data-model/capabilities/fields",
+                "user-guide/data-model/capabilities/formula-fields",
                 "user-guide/data-model/capabilities/relation-fields",
                 "user-guide/data-model/capabilities/validation-rules"
               ]
@@ -241,6 +242,7 @@
               "pages": [
                 "user-guide/ai/how-tos/ai-faq",
                 "user-guide/ai/how-tos/inbox-notifications",
+                "user-guide/ai/how-tos/connect-mcp-servers",
                 "user-guide/ai/how-tos/use-twenty-in-slack"
               ]
             }
@@ -470,6 +472,7 @@
               "root": "developers/extend/apps/logic/overview",
               "pages": [
                 "developers/extend/apps/logic/logic-functions",
+                "developers/extend/apps/logic/triggers",
                 "developers/extend/apps/logic/key-value-store",
                 "developers/extend/apps/logic/background-jobs",
                 "developers/extend/apps/logic/skills-and-agents",
@@ -701,6 +704,7 @@
                     "ui/components/input/form-field-row",
                     "ui/components/input/image-input",
                     "ui/components/input/search-input",
+                    "ui/components/input/filter-chip",
                     "ui/components/input/select-input",
                     "ui/components/input/text-area",
                     "ui/components/input/text-input",

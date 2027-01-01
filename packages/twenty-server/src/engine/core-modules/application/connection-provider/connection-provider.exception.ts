@@ -17,6 +17,8 @@ const getConnectionProviderExceptionUserFriendlyMessage = (
       return msg`Failed to exchange the authorization code for an access token.`;
     case ConnectionProviderExceptionCode.REFRESH_FAILED:
       return msg`Failed to refresh the access token.`;
+    case ConnectionProviderExceptionCode.OAUTH_DISCOVERY_FAILED:
+      return msg`We could not connect to this provider. Try again, or contact support if it keeps failing.`;
     case ConnectionProviderExceptionCode.INVALID_STATE:
       return msg`The OAuth state parameter is invalid or expired.`;
     case ConnectionProviderExceptionCode.INVALID_REQUEST:
@@ -67,15 +69,24 @@ const getConnectionProviderExceptionUserFriendlyMessage = (
 };
 
 export class ConnectionProviderException extends CustomException<ConnectionProviderExceptionCode> {
+  readonly appErrorMessage?: string;
+
   constructor(
     message: string,
     code: ConnectionProviderExceptionCode,
-    { userFriendlyMessage }: { userFriendlyMessage?: MessageDescriptor } = {},
+    {
+      userFriendlyMessage,
+      appErrorMessage,
+    }: {
+      userFriendlyMessage?: MessageDescriptor;
+      appErrorMessage?: string;
+    } = {},
   ) {
     super(message, code, {
       userFriendlyMessage:
         userFriendlyMessage ??
         getConnectionProviderExceptionUserFriendlyMessage(code),
     });
+    this.appErrorMessage = appErrorMessage;
   }
 }

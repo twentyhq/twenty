@@ -1,6 +1,5 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { useMemo } from 'react';
 import { type ApplicationProposal } from 'twenty-shared/ai';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { InlineBanner } from 'twenty-ui/components/feedback';
@@ -16,13 +15,11 @@ import { Avatar, Tag } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { AiChatApprovalInlinePreviousValue } from '@/ai-chat/tool-calls/components/AiChatApprovalInlinePreviousValue';
-import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
-import { getCurrencyPrefix } from '@/localization/utils/getCurrencyPrefix';
+import { useFormatApplicationBillingPriceAmount } from '@/marketplace/hooks/useFormatApplicationBillingPriceAmount';
 import { buildApplicationBillingSummary } from '@/marketplace/utils/buildApplicationBillingSummary';
 import { buildApplicationCapabilitySummary } from '@/marketplace/utils/buildApplicationCapabilitySummary';
 import { buildApplicationIframeMediaPermissionSummary } from '@/marketplace/utils/buildApplicationIframeMediaPermissionSummary';
-import { buildPermissionSummaryFromRoleManifest } from '@/marketplace/utils/buildPermissionSummaryFromRoleManifest';
-import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
+import { usePermissionSummary } from '@/marketplace/hooks/usePermissionSummary';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 const StyledContainer = styled.div`
@@ -120,8 +117,8 @@ export const AiChatToolCallApprovalApplicationDetails = ({
 }: AiChatToolCallApprovalApplicationDetailsProps) => {
   const { t } = useLingui();
   const theme = useTheme();
-  const { formatNumber } = useNumberFormat();
-  const { objectMetadataItems } = useObjectMetadataItems();
+  const { formatApplicationBillingPriceAmount } =
+    useFormatApplicationBillingPriceAmount();
 
   const {
     action,
@@ -143,57 +140,34 @@ export const AiChatToolCallApprovalApplicationDetails = ({
     variable,
   } = application;
 
-  const permissionItems = useMemo(() => {
-    if (action !== 'install') {
-      return [];
-    }
-
-    const objectLabelsByUniversalIdentifier = Object.fromEntries([
-      ...objectMetadataItems.map(({ universalIdentifier, labelPlural }) => [
-        universalIdentifier,
-        labelPlural,
-      ]),
-      ...objects.map(({ universalIdentifier, labelPlural }) => [
-        universalIdentifier,
-        labelPlural,
-      ]),
-    ]);
-
-    return [
-      ...buildApplicationBillingSummary({
-        billsCredits,
-        billingPrices,
-        formatAmount: ({ amountCents, currency }) =>
-          `${getCurrencyPrefix(currency)}${formatNumber(amountCents / 100, {
-            decimals: 2,
-            minimumDecimals: 2,
-          })}`,
-      }),
-      ...(isDefined(role)
-        ? buildPermissionSummaryFromRoleManifest({
-            defaultRole: role,
-            objectLabelsByUniversalIdentifier,
-            appObjectUniversalIdentifiers: new Set(
-              objects.map(({ universalIdentifier }) => universalIdentifier),
-            ),
-          })
-        : []),
-      ...buildApplicationCapabilitySummary(requestedCapabilities),
-      ...buildApplicationIframeMediaPermissionSummary(
-        requestedIframeMediaPermissions,
-      ),
-    ];
-  }, [
-    action,
+  const rolePermissionItems = usePermissionSummary({
     role,
-    objects,
-    objectMetadataItems,
-    requestedCapabilities,
-    requestedIframeMediaPermissions,
-    billsCredits,
-    billingPrices,
-    formatNumber,
-  ]);
+    appObjects: objects,
+  });
+
+  const getPermissionItems = () => {
+    switch (action) {
+      case 'approvePermissions':
+        return rolePermissionItems;
+      case 'install':
+        return [
+          ...buildApplicationBillingSummary({
+            billsCredits,
+            billingPrices,
+            formatAmount: formatApplicationBillingPriceAmount,
+          }),
+          ...rolePermissionItems,
+          ...buildApplicationCapabilitySummary(requestedCapabilities),
+          ...buildApplicationIframeMediaPermissionSummary(
+            requestedIframeMediaPermissions,
+          ),
+        ];
+      default:
+        return [];
+    }
+  };
+
+  const permissionItems = getPermissionItems();
 
   const getVariableHint = ({
     isSecret,
@@ -247,15 +221,21 @@ export const AiChatToolCallApprovalApplicationDetails = ({
         </StyledHeaderText>
       </StyledHeader>
 
-      {action === 'install' && isNonEmptyArray(permissionItems) && (
+      {isNonEmptyArray(permissionItems) && (
         <StyledSection>
-          <StyledSectionTitle>{t`${name} will be able to`}</StyledSectionTitle>
+          <StyledSectionTitle>
+            {action === 'approvePermissions'
+              ? t`${name} also asks to`
+              : t`${name} will be able to`}
+          </StyledSectionTitle>
           {permissionItems.map((item) => (
             <StyledRow key={item.label}>
               <StyledRowIcon>
                 <item.Icon size={theme.icon.size.md} aria-hidden />
               </StyledRowIcon>
-              {item.label}
+              {isDefined(item.details)
+                ? `${item.label} · ${item.details.items.join(', ')}`
+                : item.label}
             </StyledRow>
           ))}
         </StyledSection>

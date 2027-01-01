@@ -7,7 +7,9 @@ import { type FeatureFlagMap } from 'src/engine/core-modules/feature-flag/interf
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
+import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { WORKSPACE_CACHE_TTL_MS } from 'src/engine/workspace-cache/constants/workspace-cache-ttl-ms.constant';
+import { getWorkspaceCacheVersion } from 'src/engine/workspace-cache/utils/get-workspace-cache-version.util';
 
 export const HASH_KEYED_WORKSPACE_CACHE_KEYS = {
   GraphQLTypeDefs: 'graphql:type-defs',
@@ -34,10 +36,15 @@ const TTL_ONE_WEEK = 1000 * 60 * 60 * 24 * 7;
 
 @Injectable()
 export class WorkspaceCacheStorageService {
+  private readonly cacheVersion: string;
+
   constructor(
     @InjectCacheStorage(CacheStorageNamespace.EngineWorkspace)
     private readonly cacheStorageService: CacheStorageService,
-  ) {}
+    twentyConfigService: TwentyConfigService,
+  ) {
+    this.cacheVersion = getWorkspaceCacheVersion(twentyConfigService);
+  }
 
   setMetadataVersion(
     workspaceId: string,
@@ -65,7 +72,7 @@ export class WorkspaceCacheStorageService {
     const applicationSuffix = applicationId ? `:${applicationId}` : '';
 
     return this.cacheStorageService.set<string>(
-      `${HASH_KEYED_WORKSPACE_CACHE_KEYS.GraphQLTypeDefs}:${workspaceId}:${metadataCacheHash}${applicationSuffix}`,
+      `${HASH_KEYED_WORKSPACE_CACHE_KEYS.GraphQLTypeDefs}:${workspaceId}:${this.cacheVersion}:${metadataCacheHash}${applicationSuffix}`,
       typeDefs,
       WORKSPACE_CACHE_TTL_MS,
     );
@@ -79,7 +86,7 @@ export class WorkspaceCacheStorageService {
     const applicationSuffix = applicationId ? `:${applicationId}` : '';
 
     return this.cacheStorageService.get<string>(
-      `${HASH_KEYED_WORKSPACE_CACHE_KEYS.GraphQLTypeDefs}:${workspaceId}:${metadataCacheHash}${applicationSuffix}`,
+      `${HASH_KEYED_WORKSPACE_CACHE_KEYS.GraphQLTypeDefs}:${workspaceId}:${this.cacheVersion}:${metadataCacheHash}${applicationSuffix}`,
     );
   }
 

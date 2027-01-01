@@ -28,8 +28,10 @@ export const findCallRecordingIdsForCalendarEvents = async (
     [...new Set(calendarEventIds)],
     CALENDAR_EVENT_ID_BATCH_SIZE,
   )) {
-    const callRecordingNodes = await fetchAllNodes<CallRecordingIdNode>(
-      async (afterCursor) => {
+    const callRecordingNodes = await fetchAllNodes(
+      async (
+        afterCursor,
+      ): Promise<ConnectionPage<CallRecordingIdNode> | undefined> => {
         const queryResult = await client.query({
           callRecordings: {
             __args: {
@@ -51,9 +53,7 @@ export const findCallRecordingIdsForCalendarEvents = async (
           },
         });
 
-        return queryResult.callRecordings as
-          | ConnectionPage<CallRecordingIdNode>
-          | undefined;
+        return queryResult.callRecordings;
       },
     );
 

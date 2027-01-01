@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import {
@@ -19,21 +19,16 @@ import {
   EventMetadataExceptionCode,
 } from 'src/engine/metadata-modules/event-metadata/event-metadata.exception';
 import { findApplicationFlatEventMetadataOrThrow } from 'src/engine/metadata-modules/event-metadata/utils/find-application-flat-event-metadata-or-throw.util';
-import { AgentAppEventTriggerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-app-event-trigger.service';
-import { AppEventTriggerService } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/app-event/app-event-trigger.service';
-import { WorkflowAppEventTriggerWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/workspace-services/workflow-app-event-trigger.workspace-service';
+import { type OccurrenceConnectedAccount } from 'src/engine/core-modules/trigger/types/occurrence-connected-account.type';
+import { TriggerDispatchWorkspaceService } from 'src/engine/core-modules/trigger/services/trigger-dispatch.workspace-service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 
 @Injectable()
 export class ApplicationEventEmitterService {
-  private readonly logger = new Logger(ApplicationEventEmitterService.name);
-
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly appEventTriggerService: AppEventTriggerService,
-    private readonly agentAppEventTriggerService: AgentAppEventTriggerService,
-    private readonly workflowAppEventTriggerWorkspaceService: WorkflowAppEventTriggerWorkspaceService,
+    private readonly triggerDispatchWorkspaceService: TriggerDispatchWorkspaceService,
     @InjectRepository(ConnectedAccountEntity)
     private readonly connectedAccountRepository: Repository<ConnectedAccountEntity>,
   ) {}
@@ -78,14 +73,13 @@ export class ApplicationEventEmitterService {
       );
     }
 
-    const connectedAccountId =
-      await this.findOccurrenceConnectedAccountIdOrThrow({
-        workspaceId,
-        applicationId,
-        eventName: flatEventMetadata.name,
-        schema: flatEventMetadata.schema,
-        properties,
-      });
+    const connectedAccount = await this.findOccurrenceConnectedAccountOrThrow({
+      workspaceId,
+      applicationId,
+      eventName: flatEventMetadata.name,
+      schema: flatEventMetadata.schema,
+      properties,
+    });
 
     const occurrence: EventOccurrence = {
       id: id ?? v4(),
@@ -104,39 +98,18 @@ export class ApplicationEventEmitterService {
       );
     }
 
-    const listenerTarget = {
+    await this.triggerDispatchWorkspaceService.dispatchAppEventOccurrence({
       workspaceId,
-      applicationId,
+      emittingApplicationId: applicationId,
       eventUniversalIdentifier: flatEventMetadata.universalIdentifier,
       occurrence,
-    };
-
-    // A receiver that refuses the occurrence must not keep it from the others
-    const [refusal, ...otherRefusals] = (
-      await Promise.allSettled([
-        this.appEventTriggerService.triggerLogicFunctions(listenerTarget),
-        this.agentAppEventTriggerService.triggerAgents(listenerTarget),
-        this.workflowAppEventTriggerWorkspaceService.triggerWorkflows({
-          ...listenerTarget,
-          connectedAccountId,
-        }),
-      ])
-    ).filter((result) => result.status === 'rejected');
-
-    for (const otherRefusal of otherRefusals) {
-      this.logger.warn(
-        `App event ${occurrence.id} in workspace ${workspaceId} also refused by a receiver: ${otherRefusal.reason}`,
-      );
-    }
-
-    if (isDefined(refusal)) {
-      throw refusal.reason;
-    }
+      connectedAccount,
+    });
 
     return { id: occurrence.id, occurredAt: occurrence.occurredAt };
   }
 
-  private async findOccurrenceConnectedAccountIdOrThrow({
+  private async findOccurrenceConnectedAccountOrThrow({
     workspaceId,
     applicationId,
     eventName,
@@ -148,7 +121,7 @@ export class ApplicationEventEmitterService {
     eventName: string;
     schema: Pick<InputJsonSchema, 'properties'>;
     properties: Record<string, unknown>;
-  }): Promise<string | undefined> {
+  }): Promise<OccurrenceConnectedAccount | undefined> {
     const connectionPropertyName = getEventSchemaConnectionPropertyName(schema);
 
     if (!isDefined(connectionPropertyName)) {
@@ -157,19 +130,25 @@ export class ApplicationEventEmitterService {
 
     const connectedAccountId = properties[connectionPropertyName];
 
-    const isConnectionOfApplication =
-      isString(connectedAccountId) &&
-      (await this.connectedAccountRepository.exists({
-        where: { id: connectedAccountId, workspaceId, applicationId },
-      }));
+    const connectedAccount = isString(connectedAccountId)
+      ? await this.connectedAccountRepository.findOne({
+          where: { id: connectedAccountId, workspaceId, applicationId },
+          select: {
+            id: true,
+            scope: true,
+            userWorkspaceId: true,
+            archivedAt: true,
+          },
+        })
+      : null;
 
-    if (!isConnectionOfApplication) {
+    if (!isDefined(connectedAccount)) {
       throw new EventMetadataException(
         `Event "${eventName}" property "${connectionPropertyName}" must be a connection of this application`,
         EventMetadataExceptionCode.INVALID_EVENT_PROPERTIES,
       );
     }
 
-    return connectedAccountId;
+    return connectedAccount;
   }
 }

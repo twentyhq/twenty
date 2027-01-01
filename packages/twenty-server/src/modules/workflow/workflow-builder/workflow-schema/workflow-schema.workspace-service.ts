@@ -7,7 +7,7 @@ import {
   getOutputSchemaFromValue,
   getDeclaredOutputSchema,
 } from 'twenty-shared/logic-function';
-import { isDefined, isValidVariable } from 'twenty-shared/utils';
+import { isDefined, isEmptyObject, isValidVariable } from 'twenty-shared/utils';
 import {
   BaseOutputSchemaV2,
   buildAppEventTriggerOutputSchema,
@@ -18,6 +18,7 @@ import {
   GlobalAvailability,
   isBaseOutputSchemaV2,
   isFlattenedArrayOutputSchema,
+  isOutputSchemaPersisted,
   navigateOutputSchemaProperty,
   SingleRecordAvailability,
   TRIGGER_STEP_ID,
@@ -25,7 +26,9 @@ import {
   WORKFLOW_TRIGGER_PAYLOAD_KEY,
   WORKFLOW_TRIGGER_RECORD_LABEL,
   WORKFLOW_TRIGGER_RECORDS_LABEL,
+  workflowActionSchema,
   WorkflowActionType,
+  workflowTriggerSchema,
 } from 'twenty-shared/workflow';
 
 import { type DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
@@ -35,6 +38,10 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadat
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { generateFakeValue } from 'src/engine/utils/generate-fake-value';
+import {
+  WorkflowCommonException,
+  WorkflowCommonExceptionCode,
+} from 'src/modules/workflow/common/exceptions/workflow-common.exception';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { DEFAULT_ITERATOR_CURRENT_ITEM } from 'src/modules/workflow/workflow-builder/workflow-schema/constants/default-iterator-current-item.const';
 import {
@@ -60,6 +67,12 @@ type WorkflowVersionContent = {
   steps: WorkflowAction[] | null;
 };
 
+type ComputeStepOutputSchemaArgs = {
+  step: WorkflowTrigger | WorkflowAction;
+  workspaceId: string;
+  workflowVersionContent?: WorkflowVersionContent;
+};
+
 @Injectable()
 export class WorkflowSchemaWorkspaceService {
   private readonly logger = new Logger(WorkflowSchemaWorkspaceService.name);
@@ -73,11 +86,7 @@ export class WorkflowSchemaWorkspaceService {
     step,
     workspaceId,
     workflowVersionContent,
-  }: {
-    step: WorkflowTrigger | WorkflowAction;
-    workspaceId: string;
-    workflowVersionContent?: WorkflowVersionContent;
-  }): Promise<OutputSchema> {
+  }: ComputeStepOutputSchemaArgs): Promise<OutputSchema> {
     const stepType = step.type;
 
     switch (stepType) {
@@ -191,6 +200,23 @@ export class WorkflowSchemaWorkspaceService {
     }
   }
 
+  async computeStepOutputSchemaIfObjectExists(
+    args: ComputeStepOutputSchemaArgs,
+  ): Promise<OutputSchema | undefined> {
+    try {
+      return await this.computeStepOutputSchema(args);
+    } catch (error) {
+      if (
+        error instanceof WorkflowCommonException &&
+        error.code === WorkflowCommonExceptionCode.OBJECT_METADATA_NOT_FOUND
+      ) {
+        return undefined;
+      }
+
+      throw error;
+    }
+  }
+
   async enrichOutputSchema({
     step,
     workspaceId,
@@ -262,6 +288,96 @@ export class WorkflowSchemaWorkspaceService {
         }),
       ),
     );
+  }
+
+  async fillNonPersistedOutputSchemas({
+    trigger,
+    steps,
+    workspaceId,
+  }: {
+    trigger: WorkflowTrigger | null | undefined;
+    steps: WorkflowAction[];
+    workspaceId: string;
+  }): Promise<{
+    trigger: WorkflowTrigger | null | undefined;
+    steps: WorkflowAction[];
+  }> {
+    const [filledTrigger, filledSteps] = await Promise.all([
+      isDefined(trigger)
+        ? this.fillTriggerOutputSchema({ trigger, workspaceId })
+        : trigger,
+      Promise.all(
+        steps.map((step) => this.fillStepOutputSchema({ step, workspaceId })),
+      ),
+    ]);
+
+    return { trigger: filledTrigger, steps: filledSteps };
+  }
+
+  private async fillTriggerOutputSchema({
+    trigger,
+    workspaceId,
+  }: {
+    trigger: WorkflowTrigger;
+    workspaceId: string;
+  }): Promise<WorkflowTrigger> {
+    const outputSchema = workflowTriggerSchema.safeParse(trigger).success
+      ? await this.computeNonPersistedOutputSchema({
+          step: trigger,
+          workspaceId,
+        })
+      : undefined;
+
+    if (!isDefined(outputSchema)) {
+      return trigger;
+    }
+
+    const result = { ...trigger };
+
+    result.settings = { ...result.settings, outputSchema };
+
+    return result;
+  }
+
+  private async fillStepOutputSchema({
+    step,
+    workspaceId,
+  }: {
+    step: WorkflowAction;
+    workspaceId: string;
+  }): Promise<WorkflowAction> {
+    const outputSchema = workflowActionSchema.safeParse(step).success
+      ? await this.computeNonPersistedOutputSchema({ step, workspaceId })
+      : undefined;
+
+    if (!isDefined(outputSchema)) {
+      return step;
+    }
+
+    const result = { ...step };
+
+    result.settings = { ...result.settings, outputSchema };
+
+    return result;
+  }
+
+  private async computeNonPersistedOutputSchema({
+    step,
+    workspaceId,
+  }: {
+    step: WorkflowTrigger | WorkflowAction;
+    workspaceId: string;
+  }): Promise<OutputSchema | undefined> {
+    if (isOutputSchemaPersisted(step.type)) {
+      return undefined;
+    }
+
+    const outputSchema = await this.computeStepOutputSchemaIfObjectExists({
+      step,
+      workspaceId,
+    });
+
+    return isEmptyObject(outputSchema) ? undefined : outputSchema;
   }
 
   private computeOutputSchemaFromExpectedSample(

@@ -20,8 +20,6 @@ import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFla
 import { useOpenRecordsSearchPageInSidePanel } from '@/side-panel/hooks/useOpenRecordsSearchPageInSidePanel';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNavigationDrawerExpanded';
-import { navigationDrawerActiveTabState } from '@/ui/navigation/states/navigationDrawerActiveTabState';
-import { NAVIGATION_DRAWER_TABS } from '@/ui/navigation/states/navigationDrawerTabs';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
@@ -95,9 +93,6 @@ export const useMobileNavigationBarItems = (): {
   const setCurrentNavigationMenuTabId = useSetAtomState(
     currentNavigationMenuTabIdState,
   );
-  const setNavigationDrawerActiveTab = useSetAtomState(
-    navigationDrawerActiveTabState,
-  );
   const store = useStore();
 
   const setContextStoreCurrentObjectMetadataItemId = useSetAtomComponentState(
@@ -128,11 +123,7 @@ export const useMobileNavigationBarItems = (): {
 
     const isReopeningCurrentTab =
       pathname === AppPath.Home &&
-      store.get(navigationDrawerActiveTabState.atom) ===
-        NAVIGATION_DRAWER_TABS.NAVIGATION_MENU &&
       (activeNavigationMenuTab?.id ?? null) === tabId;
-
-    setNavigationDrawerActiveTab(NAVIGATION_DRAWER_TABS.NAVIGATION_MENU);
     setCurrentNavigationMenuTabId(tabId);
 
     if (isReopeningCurrentTab) {

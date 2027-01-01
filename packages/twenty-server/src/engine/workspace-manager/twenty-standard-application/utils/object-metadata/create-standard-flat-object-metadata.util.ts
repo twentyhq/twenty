@@ -31,19 +31,19 @@ export const STANDARD_FLAT_OBJECT_METADATA_BUILDERS_BY_OBJECT_NAME = {
         namePlural: 'inboxThreads',
         labelSingular: i18nLabel(
           msg({
-            message: 'Chat',
+            message: 'Inbox thread',
             context: 'objectMetadata.labelSingular',
           }),
         ),
         labelPlural: i18nLabel(
           msg({
-            message: 'Chats',
+            message: 'Inbox threads',
             context: 'objectMetadata.labelPlural',
           }),
         ),
         description: i18nLabel(
           msg({
-            message: 'Agent chat thread',
+            message: 'A conversation in the inbox',
             context: 'objectMetadata.description',
           }),
         ),
@@ -54,6 +54,7 @@ export const STANDARD_FLAT_OBJECT_METADATA_BUILDERS_BY_OBJECT_NAME = {
         isUIEditable: true,
         isUICreatable: false,
         labelIdentifierFieldMetadataName: 'title',
+        imageIdentifierFieldMetadataName: 'avatar',
       },
     }),
   inboxThreadTarget: (
@@ -72,19 +73,19 @@ export const STANDARD_FLAT_OBJECT_METADATA_BUILDERS_BY_OBJECT_NAME = {
         namePlural: 'inboxThreadTargets',
         labelSingular: i18nLabel(
           msg({
-            message: 'Agent chat thread target',
+            message: 'Inbox thread target',
             context: 'objectMetadata.labelSingular',
           }),
         ),
         labelPlural: i18nLabel(
           msg({
-            message: 'Agent chat thread targets',
+            message: 'Inbox thread targets',
             context: 'objectMetadata.labelPlural',
           }),
         ),
         description: i18nLabel(
           msg({
-            message: 'Record an agent chat thread is attached to',
+            message: 'A record linked to an inbox thread',
             context: 'objectMetadata.description',
           }),
         ),
@@ -150,19 +151,19 @@ export const STANDARD_FLAT_OBJECT_METADATA_BUILDERS_BY_OBJECT_NAME = {
         namePlural: 'inboxMessages',
         labelSingular: i18nLabel(
           msg({
-            message: 'Agent message',
+            message: 'Inbox message',
             context: 'objectMetadata.labelSingular',
           }),
         ),
         labelPlural: i18nLabel(
           msg({
-            message: 'Agent messages',
+            message: 'Inbox messages',
             context: 'objectMetadata.labelPlural',
           }),
         ),
         description: i18nLabel(
           msg({
-            message: 'Agent message',
+            message: 'A message in an inbox thread',
             context: 'objectMetadata.description',
           }),
         ),
@@ -193,19 +194,19 @@ export const STANDARD_FLAT_OBJECT_METADATA_BUILDERS_BY_OBJECT_NAME = {
         namePlural: 'inboxMessageParts',
         labelSingular: i18nLabel(
           msg({
-            message: 'Agent message part',
+            message: 'Inbox message part',
             context: 'objectMetadata.labelSingular',
           }),
         ),
         labelPlural: i18nLabel(
           msg({
-            message: 'Agent message parts',
+            message: 'Inbox message parts',
             context: 'objectMetadata.labelPlural',
           }),
         ),
         description: i18nLabel(
           msg({
-            message: 'Agent message part',
+            message: 'Part of an inbox message',
             context: 'objectMetadata.description',
           }),
         ),
@@ -236,19 +237,19 @@ export const STANDARD_FLAT_OBJECT_METADATA_BUILDERS_BY_OBJECT_NAME = {
         namePlural: 'inboxMessageReactions',
         labelSingular: i18nLabel(
           msg({
-            message: 'Chat message reaction',
+            message: 'Inbox message reaction',
             context: 'objectMetadata.labelSingular',
           }),
         ),
         labelPlural: i18nLabel(
           msg({
-            message: 'Chat message reactions',
+            message: 'Inbox message reactions',
             context: 'objectMetadata.labelPlural',
           }),
         ),
         description: i18nLabel(
           msg({
-            message: 'Emoji reaction of a workspace member to a chat message',
+            message: 'An emoji reaction to an inbox message',
             context: 'objectMetadata.description',
           }),
         ),
@@ -281,19 +282,19 @@ export const STANDARD_FLAT_OBJECT_METADATA_BUILDERS_BY_OBJECT_NAME = {
         namePlural: 'inboxThreadParticipants',
         labelSingular: i18nLabel(
           msg({
-            message: 'Chat thread participant',
+            message: 'Inbox thread participant',
             context: 'objectMetadata.labelSingular',
           }),
         ),
         labelPlural: i18nLabel(
           msg({
-            message: 'Chat thread participants',
+            message: 'Inbox thread participants',
             context: 'objectMetadata.labelPlural',
           }),
         ),
         description: i18nLabel(
           msg({
-            message: 'Read and inbox state of a member in a chat thread',
+            message: 'Read status and inbox state for a member of a thread',
             context: 'objectMetadata.description',
           }),
         ),

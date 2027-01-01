@@ -50,6 +50,7 @@ const buildPredicate = (
   overrides: Partial<RowLevelPermissionPredicate> = {},
 ): RowLevelPermissionPredicate => ({
   id: `${fieldMetadataId}-predicate`,
+  universalIdentifier: `${fieldMetadataId}-predicate`,
   objectMetadataId: OBJECT_ID,
   fieldMetadataId,
   relationFieldMetadataId: null,

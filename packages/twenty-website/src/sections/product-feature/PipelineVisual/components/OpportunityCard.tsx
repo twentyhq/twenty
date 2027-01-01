@@ -8,7 +8,6 @@ import {
 } from '@/icons';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-import { previewFontSize } from '@/app-preview/preview-font-size';
 import { PreviewAvatar } from '@/app-preview/primitives/PreviewAvatar';
 
 import { type DealData } from '../types/deal-data';
@@ -36,7 +35,7 @@ const CardIdentifier = styled.div`
 const CardTitle = styled.span`
   color: ${THEME_LIGHT.font.color.primary};
   flex: 1 1 auto;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.medium};
   line-height: 1.4;
   min-width: 0;
@@ -76,7 +75,7 @@ const CardFields = styled.div`
 
 const FieldText = styled.span`
   color: ${THEME_LIGHT.font.color.primary};
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.regular};
   line-height: 1.4;
   min-width: 0;

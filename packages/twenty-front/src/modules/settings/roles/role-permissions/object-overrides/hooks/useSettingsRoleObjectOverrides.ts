@@ -21,22 +21,23 @@ export const useSettingsRoleObjectOverrides = (roleId: string) => {
   const addObjectOverride = (
     objectMetadataItem: Pick<
       EnrichedObjectMetadataItem,
-      'id' | 'disabledObjectPermissionActions'
+      'id' | 'universalIdentifier' | 'disabledObjectPermissionActions'
     >,
   ) => {
-    const objectMetadataId = objectMetadataItem.id;
+    const objectUniversalIdentifier = objectMetadataItem.universalIdentifier;
+
     setSettingsDraftRole((currentSettingsDraftRole) =>
       getRoleWithObjectOperations({
         role: currentSettingsDraftRole,
-        objectMetadataId,
+        objectUniversalIdentifier,
         operations: getObjectOperations({
           role: currentSettingsDraftRole,
-          objectMetadataId,
+          objectUniversalIdentifier,
           disabledOperations: getObjectDisabledOperations(objectMetadataItem),
         }),
       }),
     );
-    setSettingsRoleExpandedObjectOverrideIds([objectMetadataId]);
+    setSettingsRoleExpandedObjectOverrideIds([objectMetadataItem.id]);
   };
 
   const toggleObjectOverrideExpanded = (objectMetadataId: string) => {
@@ -47,29 +48,34 @@ export const useSettingsRoleObjectOverrides = (roleId: string) => {
     );
   };
 
-  const removeObjectOverride = (objectMetadataId: string) => {
+  const removeObjectOverride = (
+    objectMetadataItem: Pick<
+      EnrichedObjectMetadataItem,
+      'id' | 'universalIdentifier'
+    >,
+  ) => {
     setSettingsDraftRole((currentSettingsDraftRole) =>
       getRoleWithoutObjectOverride({
         role: currentSettingsDraftRole,
-        objectMetadataId,
+        objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
       }),
     );
     setSettingsRoleExpandedObjectOverrideIds((currentIds) =>
-      currentIds.filter((id) => id !== objectMetadataId),
+      currentIds.filter((id) => id !== objectMetadataItem.id),
     );
   };
 
   const setObjectOperations = ({
-    objectMetadataId,
+    objectUniversalIdentifier,
     operations,
   }: {
-    objectMetadataId: string;
+    objectUniversalIdentifier: string;
     operations: SettingsRoleObjectPermissionKey[];
   }) => {
     setSettingsDraftRole((currentSettingsDraftRole) =>
       getRoleWithObjectOperations({
         role: currentSettingsDraftRole,
-        objectMetadataId,
+        objectUniversalIdentifier,
         operations,
       }),
     );

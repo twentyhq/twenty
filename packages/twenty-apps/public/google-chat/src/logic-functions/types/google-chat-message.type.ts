@@ -1,3 +1,4 @@
+import { type GoogleChatAttachment } from 'src/logic-functions/types/google-chat-attachment.type';
 import { type GoogleChatSpace } from 'src/logic-functions/types/google-chat-space.type';
 
 export type GoogleChatMessage = {
@@ -7,5 +8,10 @@ export type GoogleChatMessage = {
   argumentText?: string;
   thread?: { name?: string };
   space?: GoogleChatSpace;
-  attachment?: object[];
+  attachment?: GoogleChatAttachment[];
+  matchedUrl?: { url?: string };
+  annotations?: {
+    type?: string;
+    userMention?: { user?: { type?: string } };
+  }[];
 };

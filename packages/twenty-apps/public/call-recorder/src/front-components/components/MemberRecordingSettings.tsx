@@ -17,15 +17,23 @@ import { useAutosaveApplicationVariable } from 'src/front-components/hooks/use-a
 import { useIsInboxEnabled } from 'src/front-components/hooks/use-is-inbox-enabled';
 import { getApplicationVariableValue } from 'src/front-components/utils/get-application-variable-value.util';
 import { requestCalendarBotSchedulingSync } from 'src/front-components/utils/request-calendar-bot-scheduling-sync.util';
+import { CALL_RECORDER_INBOX_ENABLED_ENV_VAR_NAME } from 'src/logic-functions/constants/call-recorder-inbox-enabled-env-var-name';
 import { CALL_RECORDER_MEMBER_RECORDING_PREFERENCE_ENV_VAR_NAME } from 'src/logic-functions/constants/call-recorder-member-recording-preference-env-var-name';
 import { DEFAULT_MEMBER_RECORDING_PREFERENCE } from 'src/logic-functions/constants/default-member-recording-preference';
 import { type MemberRecordingPreference } from 'src/logic-functions/types/member-recording-preference.type';
 import { isMemberRecordingPreference } from 'src/logic-functions/utils/is-member-recording-preference.util';
+import { parseBooleanApplicationVariableValue } from 'src/logic-functions/utils/parse-boolean-application-variable-value.util';
 
 export const MemberRecordingSettings = () => {
   const { t } = useTranslate();
   const titleId = useId();
   const isInboxEnabled = useIsInboxEnabled();
+  const isWorkspaceInboxEnabled = parseBooleanApplicationVariableValue({
+    rawValue: getApplicationVariableValue(
+      CALL_RECORDER_INBOX_ENABLED_ENV_VAR_NAME,
+    ),
+    defaultValue: true,
+  });
   const [savedMemberRecordingPreference, setSavedMemberRecordingPreference] =
     useState<MemberRecordingPreference>(() => {
       const savedValue = getApplicationVariableValue(
@@ -90,7 +98,9 @@ export const MemberRecordingSettings = () => {
             </SettingsOptionCardContentSelect>
           </Card.Root>
         </Section.Root>
-        {isInboxEnabled && <MemberInboxRecapsSetting />}
+        {isInboxEnabled && isWorkspaceInboxEnabled && (
+          <MemberInboxRecapsSetting />
+        )}
       </StyledSettingsSectionStack>
     </FrontComponentThemeProvider>
   );

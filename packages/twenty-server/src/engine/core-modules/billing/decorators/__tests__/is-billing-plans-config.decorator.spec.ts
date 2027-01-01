@@ -27,6 +27,18 @@ describe('IsBillingPlansConfig', () => {
       PRO_V2: { isDefault: true, upgradePlanKeys: ['ORGANIZATION_V2'] },
       ORGANIZATION_V2: { isDefault: false, downgradePlanKeys: ['PRO_V2'] },
     },
+    {
+      PRO: { upgradePlanKeys: ['PRO_V2', 'ORGANIZATION_V2', 'ENTERPRISE'] },
+      PRO_V2: {
+        isDefault: true,
+        upgradePlanKeys: ['ORGANIZATION_V2', 'ENTERPRISE'],
+      },
+      ORGANIZATION_V2: {
+        upgradePlanKeys: ['ENTERPRISE'],
+        downgradePlanKeys: ['PRO_V2'],
+      },
+      ENTERPRISE: { downgradePlanKeys: ['ORGANIZATION_V2', 'PRO_V2'] },
+    },
   ])('accepts %j', (plansConfig) => {
     expect(validate(plansConfig)).toHaveLength(0);
   });
@@ -36,6 +48,10 @@ describe('IsBillingPlansConfig', () => {
     'PRO',
     {},
     { PRO: { isDefault: true, upgradePlanKeys: ['ENTERPRISE'] } },
+    {
+      PRO: { isDefault: true },
+      ENTERPRISE: { downgradePlanKeys: ['PRO'] },
+    },
     {
       PRO: { upgradePlanKeys: ['ENTERPRISE'] },
       ENTERPRISE: { downgradePlanKeys: ['PRO'] },

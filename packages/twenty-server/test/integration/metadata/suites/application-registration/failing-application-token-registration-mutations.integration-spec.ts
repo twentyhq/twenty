@@ -1,5 +1,8 @@
 import { updateApplicationRegistrationVariable } from 'test/integration/metadata/suites/application-registration-variable/utils/application-registration-variable-api.util';
 import { insertApplicationRegistrationVariable } from 'test/integration/metadata/suites/application-registration-variable/utils/insert-application-registration-variable.util';
+import { createApplicationRegistrationBillingPrice } from 'test/integration/metadata/suites/application-registration/utils/create-application-registration-billing-price.util';
+import { deleteApplicationRegistrationBillingPrice } from 'test/integration/metadata/suites/application-registration/utils/delete-application-registration-billing-price.util';
+import { updateApplicationRegistrationBillingPrice } from 'test/integration/metadata/suites/application-registration/utils/update-application-registration-billing-price.util';
 import { deleteApplicationRegistration } from 'test/integration/metadata/suites/application-registration/utils/delete-application-registration.util';
 import {
   insertApplicationRegistrationWithVariable,
@@ -7,6 +10,7 @@ import {
 } from 'test/integration/metadata/suites/application-registration/utils/insert-application-registration-with-variable.util';
 import { readApplicationRegistrationState } from 'test/integration/metadata/suites/application-registration/utils/read-application-registration-state.util';
 import { rotateApplicationRegistrationClientSecret } from 'test/integration/metadata/suites/application-registration/utils/rotate-application-registration-client-secret.util';
+import { updateApplicationRegistrationBilling } from 'test/integration/metadata/suites/application-registration/utils/update-application-registration-billing.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import {
   type ApplicationWithResources,
@@ -114,6 +118,70 @@ const mutationTestCases: EachTestingContext<MutationTestContext>[] = [
           update: {
             name: 'Renamed by an application',
             oAuthRedirectUris: ['https://application.example.com/callback'],
+          },
+          token,
+          expectToFail: true,
+        }),
+    },
+  },
+  {
+    title: 'updateApplicationRegistrationBilling',
+    context: {
+      requestTargetRegistration: ({ targetRegistration, token }) =>
+        updateApplicationRegistrationBilling({
+          input: {
+            id: targetRegistration.applicationRegistrationId,
+            billingOperationAmounts: [
+              { operation: 'enrichPerson', creditsPerUnitMicro: 100 },
+            ],
+          },
+          token,
+          expectToFail: true,
+        }),
+    },
+  },
+  {
+    title: 'createApplicationRegistrationBillingPrice',
+    context: {
+      requestTargetRegistration: ({ targetRegistration, token }) =>
+        createApplicationRegistrationBillingPrice({
+          input: {
+            applicationRegistrationId:
+              targetRegistration.applicationRegistrationId,
+            label: 'Set by an application',
+            amountCents: 100,
+          },
+          token,
+          expectToFail: true,
+        }),
+    },
+  },
+  {
+    title: 'updateApplicationRegistrationBillingPrice',
+    context: {
+      requestTargetRegistration: ({ targetRegistration, token }) =>
+        updateApplicationRegistrationBillingPrice({
+          input: {
+            applicationRegistrationId:
+              targetRegistration.applicationRegistrationId,
+            universalIdentifier: '20202020-6b0e-4b1e-9d3a-000000003094',
+            label: 'Set by an application',
+            amountCents: 100,
+          },
+          token,
+          expectToFail: true,
+        }),
+    },
+  },
+  {
+    title: 'deleteApplicationRegistrationBillingPrice',
+    context: {
+      requestTargetRegistration: ({ targetRegistration, token }) =>
+        deleteApplicationRegistrationBillingPrice({
+          input: {
+            applicationRegistrationId:
+              targetRegistration.applicationRegistrationId,
+            universalIdentifier: '20202020-6b0e-4b1e-9d3a-000000003094',
           },
           token,
           expectToFail: true,

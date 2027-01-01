@@ -1,6 +1,5 @@
-import { ViewFilterOperand } from 'twenty-shared/types';
-
 import { type FlatViewFilter } from 'src/engine/metadata-modules/flat-view-filter/types/flat-view-filter.type';
+import { INBOX_THREAD_FILTERED_VIEW_DEFINITIONS } from 'src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant';
 import {
   createStandardViewFilterFlatMetadata,
   type CreateStandardViewFilterArgs,
@@ -17,9 +16,7 @@ export const computeStandardInboxThreadViewFilters = (
         context: {
           viewName: 'needsInput',
           viewFilterName: 'pendingQuestionMessageIdIsNotEmpty',
-          fieldName: 'pendingQuestionMessageId',
-          operand: ViewFilterOperand.IS_NOT_EMPTY,
-          value: '',
+          ...INBOX_THREAD_FILTERED_VIEW_DEFINITIONS.needsInput.filter,
         },
       }),
     assignedToMeAssigneeIsMe: createStandardViewFilterFlatMetadata({
@@ -28,12 +25,16 @@ export const computeStandardInboxThreadViewFilters = (
       context: {
         viewName: 'assignedToMe',
         viewFilterName: 'assigneeIsMe',
-        fieldName: 'assignee',
-        operand: ViewFilterOperand.IS,
-        value: JSON.stringify({
-          isCurrentWorkspaceMemberSelected: true,
-          selectedRecordIds: [],
-        }),
+        ...INBOX_THREAD_FILTERED_VIEW_DEFINITIONS.assignedToMe.filter,
+      },
+    }),
+    unassignedAssigneeIsEmpty: createStandardViewFilterFlatMetadata({
+      ...args,
+      objectName: 'inboxThread',
+      context: {
+        viewName: 'unassigned',
+        viewFilterName: 'assigneeIsEmpty',
+        ...INBOX_THREAD_FILTERED_VIEW_DEFINITIONS.unassigned.filter,
       },
     }),
   };

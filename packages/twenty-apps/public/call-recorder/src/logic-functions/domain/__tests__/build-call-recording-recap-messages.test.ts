@@ -33,7 +33,34 @@ const buildRecap = ({
 };
 
 describe('buildCallRecordingRecapMessages', () => {
-  it('ends the notes on the proposed actions, not the question', () => {
+  it.each([
+    { title: 'Pricing call', expectedTitle: 'Call recap: Pricing call' },
+    { title: '', expectedTitle: 'Call recap' },
+    { title: undefined, expectedTitle: 'Call recap' },
+  ])(
+    'titles the conversation $expectedTitle for the meeting title "$title"',
+    ({ title, expectedTitle }) => {
+      const messages = buildCallRecordingRecapMessages({
+        callRecordingId: 'call-recording-1',
+        workspaceMemberId: 'member-1',
+        calendarEvent: {
+          id: 'calendar-event-1',
+          title,
+          startsAt: '2026-11-27T10:00:00.000Z',
+          endsAt: '2026-11-27T10:45:00.000Z',
+        },
+        summaryMarkdown: '## Gist\nGood call.',
+        followUpProposals: [],
+      });
+
+      expect(messages.map((message) => message.title)).toEqual([
+        expectedTitle,
+        expectedTitle,
+      ]);
+    },
+  );
+
+  it('ends the notes on the proposed actions', () => {
     expect(
       buildRecap({
         summaryMarkdown:
@@ -57,14 +84,14 @@ describe('buildCallRecordingRecapMessages', () => {
     ).toHaveLength(10);
   });
 
-  it('keeps the question when no action is proposed', () => {
+  it('asks nothing when no action is proposed', () => {
     expect(
       buildRecap({
         summaryMarkdown:
           '## Gist\nGood call.\n\n## Action Items\n- Send the pricing',
         followUpProposals: [],
       })?.toolCalls,
-    ).toEqual([expect.objectContaining({ toolName: 'ask_question' })]);
+    ).toBeUndefined();
   });
 
   it('sends the actions alone when the summary has no gist and no action items', () => {

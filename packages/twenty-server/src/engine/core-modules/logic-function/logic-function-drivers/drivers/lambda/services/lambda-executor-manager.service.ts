@@ -19,7 +19,6 @@ import {
   BUILD_LOCK_RETRY_MS,
   BUILD_LOCK_TTL_MS,
   EXECUTOR_CONFIGURATION_TIMEOUT_IN_SECONDS,
-  EXECUTOR_LAMBDA_MEMORY_MB,
   EXECUTOR_LAMBDA_TIMEOUT_SECONDS,
   LAMBDA_EPHEMERAL_STORAGE_MB,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
@@ -50,7 +49,7 @@ export class LambdaExecutorManagerService {
   constructor(
     private readonly options: Pick<
       LambdaDriverOptions,
-      'lambdaRole' | 'resourceTags'
+      'lambdaRole' | 'resourceTags' | 'executorMemoryMb'
     >,
     private readonly awsClient: LambdaAwsClientService,
     private readonly executorConfiguration: LambdaExecutorConfigurationService,
@@ -301,7 +300,7 @@ export class LambdaExecutorManagerService {
       Role: this.options.lambdaRole,
       Runtime: LOGIC_FUNCTION_RUNTIME,
       Timeout: EXECUTOR_LAMBDA_TIMEOUT_SECONDS,
-      MemorySize: EXECUTOR_LAMBDA_MEMORY_MB,
+      MemorySize: this.options.executorMemoryMb,
       EphemeralStorage: { Size: LAMBDA_EPHEMERAL_STORAGE_MB },
       VpcConfig: this.executorConfiguration.buildVpcConfig({
         isEgressProxied: context.isEgressProxied,

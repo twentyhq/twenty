@@ -18,6 +18,8 @@ import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState'
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { aiChatComposerNewThreadRecipientsFamilyState } from '@/ai-chat/composer/states/aiChatComposerNewThreadRecipientsFamilyState';
 import { aiChatNewThreadRecipientFieldShouldFocusFamilyState } from '@/ai-chat/composer/states/aiChatNewThreadRecipientFieldShouldFocusFamilyState';
+import { aiChatChannelsState } from '@/ai-chat/threads/states/aiChatChannelsState';
+import { type AiChatChannel } from '@/ai-chat/threads/types/AiChatChannel';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { aiChatThreadReplyIsSendingFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyIsSendingFamilyState';
@@ -98,6 +100,18 @@ const newChatParameters = {
       ),
     ],
   },
+};
+
+const GENERAL_CHANNEL: AiChatChannel = {
+  __typename: 'AgentChatChannel',
+  id: '20202020-7c1e-4a0f-9d2b-3f4e5a6b7c8f',
+  name: 'General',
+  icon: 'IconMessages',
+  color: 'green',
+  isAccessible: true,
+  applicationId: 'workspace-custom-application-id',
+  position: 0,
+  roleIds: [],
 };
 
 const expectNewChatWelcome = async (canvasElement: HTMLElement) => {
@@ -321,6 +335,69 @@ export const InboxNewDirectMessage: Story = {
         }),
       ),
     ).toBe(false);
+  },
+};
+
+export const InboxNewChannelChat: Story = {
+  ...FullPageNewChat,
+  beforeEach: () => {
+    initializeNewAiChatStory({ isInboxEnabled: true });
+    jotaiStore.set(aiChatChannelsState.atom, [GENERAL_CHANNEL]);
+    jotaiStore.set(
+      aiChatComposerNewThreadRecipientsFamilyState.atomFamily(
+        jotaiStore.get(newAiChatThreadIdState.atom),
+      ),
+      {
+        channelId: GENERAL_CHANNEL.id,
+        isAssistantParticipant: true,
+        recipientWorkspaceMemberIds: [],
+      },
+    );
+  },
+  parameters: {
+    ...newChatParameters,
+    container: { width: 660, height: 784 },
+  },
+  play: async ({ canvasElement }) => {
+    await expectNewChatWelcome(canvasElement);
+
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const recipients = canvas.getByRole('group', { name: 'Recipients' });
+
+    await expect(canvas.getAllByText('General')).toHaveLength(2);
+    await expect(
+      canvas.getByText('Everyone with access can read and reply'),
+    ).toBeVisible();
+
+    await userEvent.click(
+      await focusRecipientRemoval({ recipients, label: 'Marcel' }),
+    );
+    await expect(
+      await canvas.findByRole('heading', { name: 'General' }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByText('Everyone with access can read and reply'),
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole('button', { name: 'Create a workflow' }),
+    ).not.toBeInTheDocument();
+
+    await userEvent.type(
+      within(recipients).getByRole('combobox', {
+        name: 'Add people or a channel',
+      }),
+      'Jane',
+    );
+    await userEvent.click(
+      await body.findByRole('option', { name: /Jane Doe/ }),
+    );
+    await expect(
+      await canvas.findByRole('heading', { name: 'Jane Doe' }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByText('Everyone with access can read and reply'),
+    ).toBeVisible();
   },
 };
 

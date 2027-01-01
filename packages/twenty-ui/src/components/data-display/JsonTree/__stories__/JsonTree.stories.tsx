@@ -416,8 +416,8 @@ export const ExpandTwoFirstDepths: Story = {
     const streetElement = canvas.queryByText('street');
     expect(streetElement).not.toBeInTheDocument();
 
-    const countrCodeElement = canvas.queryByText('code');
-    expect(countrCodeElement).not.toBeInTheDocument();
+    const countryCodeElement = canvas.queryByText('code');
+    expect(countryCodeElement).not.toBeInTheDocument();
   },
 };
 

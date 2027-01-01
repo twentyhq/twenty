@@ -12,12 +12,10 @@ import { InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/servi
 import { InboxService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox.service';
 import { InboxThreadLastMessageTextService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-last-message-text.service';
 import { type InboxAssistantParticipation } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-assistant-participation.type';
-import { type InboxAssistantReplyContext } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-assistant-reply-context.type';
 import { type InboxDeliveryResult } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-delivery-result.type';
 import { type InboxMemberMessageActor } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-member-message-actor.type';
 import { type InboxPreparedMemberMessage } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-prepared-member-message.type';
 import { type InboxMessageAddressing } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-message-addressing.type';
-import { buildInboxAssistantReplyProviderMetadata } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-assistant-reply-provider-metadata.util';
 import { resolveMessageSenderApplicationId } from 'src/engine/metadata-modules/ai/ai-chat/utils/resolve-message-sender-application-id.util';
 import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
 import { InboxMessageStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-status.enum';
@@ -46,7 +44,6 @@ export class InboxMemberMessageWriterService {
     placement,
     participation,
     addressing,
-    assistantReplyContext,
   }: {
     actor: InboxMemberMessageActor;
     thread: InboxThreadWorkspaceEntity;
@@ -57,27 +54,12 @@ export class InboxMemberMessageWriterService {
       'isAssistantParticipant' | 'isInitialMessage'
     >;
     addressing?: InboxMessageAddressing;
-    assistantReplyContext?: InboxAssistantReplyContext;
   }) {
     const threadAccess = {
       workspaceId: actor.workspaceId,
       workspaceMemberId: actor.workspaceMemberId,
       threadId: thread.id,
     };
-    const messagePartsWithReplyContext = message.parts.map(
-      (messagePart, partIndex) => {
-        if (partIndex !== 0 || messagePart.type !== 'text') {
-          return messagePart;
-        }
-
-        return {
-          ...messagePart,
-          providerMetadata: buildInboxAssistantReplyProviderMetadata(
-            assistantReplyContext,
-          ),
-        };
-      },
-    );
     const lastMessageText =
       await this.inboxThreadLastMessageTextService.toPlainText({
         workspaceId: actor.workspaceId,
@@ -111,7 +93,7 @@ export class InboxMemberMessageWriterService {
               id: message.id,
               uiMessage: {
                 role: InboxMessageRole.USER,
-                parts: messagePartsWithReplyContext,
+                parts: message.parts,
               },
               turnStatus:
                 placement === InboxMemberMessagePlacement.RUNNING
@@ -139,7 +121,7 @@ export class InboxMemberMessageWriterService {
           await transactionScope.insert({
             name: 'inboxMessagePart',
             values: mapUIMessagePartsToDBParts(
-              messagePartsWithReplyContext,
+              message.parts,
               queuedMemberMessage.id,
             ),
           });

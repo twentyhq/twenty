@@ -27,7 +27,7 @@ export const GraphWidgetAggregateChartRenderer = () => {
 
   const dashboardRecordFilters = useDashboardWidgetRecordFilters({
     widgetId: widget.id,
-    fieldMetadataItems: objectMetadataItem.fields,
+    objectMetadataId: objectMetadataItem.id,
   });
 
   const { value, loading, error } = useGraphWidgetAggregateQuery({

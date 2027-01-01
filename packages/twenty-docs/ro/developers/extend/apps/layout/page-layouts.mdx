@@ -75,24 +75,7 @@ export default definePageLayout({
 Setați `conditionalAvailability` pentru o filă sau un widget pentru a-l afișa atunci când o regulă corespunde. Aceeași proprietate funcționează în definițiile autonome și în matricele `tabs` și `widgets`. Acest exemplu adaugă o filă **Propunere** cu un memento care apare doar cât timp oportunitatea se află în etapa Propunere.
 
 ```ts src/page-layout-tabs/proposal.page-layout-tab.ts
-import {
-  type ConditionalEvaluationNode,
-  definePageLayoutTab,
-  STANDARD_OBJECT,
-  STANDARD_PAGE_LAYOUT,
-} from 'twenty-sdk/define';
-
-const proposalStage: ConditionalEvaluationNode = {
-  type: 'COMPARISON',
-  operator: 'EQUAL',
-  left: {
-    type: 'FIELD',
-    record: 'currentRecord',
-    fieldUniversalIdentifier:
-      STANDARD_OBJECT.opportunity.fields.stage.universalIdentifier,
-  },
-  right: { type: 'LITERAL', value: 'PROPOSAL' },
-};
+import { definePageLayoutTab, STANDARD_PAGE_LAYOUT } from 'twenty-sdk/define';
 
 export default definePageLayoutTab({
   universalIdentifier: '14c75240-f0f1-4804-8e10-e4eb94ca718e',
@@ -101,7 +84,7 @@ export default definePageLayoutTab({
   title: 'Proposal',
   position: 100,
   layoutMode: 'VERTICAL_LIST',
-  conditionalAvailability: proposalStage,
+  conditionalAvailability: 'currentRecord.stage == "PROPOSAL"',
   widgets: [
     {
       universalIdentifier: '6ed38651-556d-457b-b8bb-4122eab6b546',
@@ -116,22 +99,29 @@ export default definePageLayoutTab({
 });
 ```
 
-Nodurile `FIELD` folosesc identificatorul universal al câmpului, astfel încât regula rămâne valabilă după redenumirea unui câmp. Când aplicația ta adaugă sau modifică o regulă, sincronizarea verifică referințele acesteia la câmpuri în raport cu spațiul de lucru, inclusiv câmpurile pe care aplicația le creează în cadrul aceleiași sincronizări.
+O regulă utilizează aceiași operatori ca o [regulă de validare](/ro/developers/extend/apps/data/validation-rules#writing-expressions), fără aritmetică, `||` sau `in`, și poate citi:
+
+* `currentRecord.stage`, un câmp al înregistrării, și `currentRecord.company.name`, un câmp printr-o relație mulți-la-unu.
+* `device`, care este `"DESKTOP"` sau `"MOBILE"`, `currentRole`, `currentWorkspaceMember.id`, `selectedRecords`, `featureFlags.NAME` și `permissionFlags.ROLES`.
+* `isDefined`, `isNonEmptyString`, `includes` și celelalte [funcții pe care le utilizează comenzile](/ro/developers/extend/apps/layout/command-menu-items#operators), cum ar fi `someEquals`.
+
+`twenty app build` eșuează din cauza unei reguli pe care nu o poate citi, cum ar fi una cu o ghilimea lipsă sau o variabilă necunoscută. Serverul verifică numele câmpurilor când aplici, inclusiv câmpurile pe care aplicația le creează în aceeași sincronizare.
+
+De asemenea, poți scrie o regulă cu `ruleExpression`, pe care îl folosesc [regulile de validare](/ro/developers/extend/apps/data/validation-rules#writing-expressions) ale constructorului. Acesta produce același text:
+
+```ts
+const { and, eq, field } = ruleExpression;
+
+conditionalAvailability: and(
+  eq(field('currentRecord.stage'), 'PROPOSAL'),
+  eq(field('device'), 'DESKTOP'),
+),
+```
 
 O regulă poate depinde și de ceea ce poate face rolul curent al membrului cu un obiect. `currentRole.readableObjectUniversalIdentifiers` și `currentRole.updatableObjectUniversalIdentifiers` enumeră obiectele ale căror înregistrări pot fi citite și actualizate de rol. Această regulă se potrivește membrilor care pot actualiza companii:
 
 ```ts
-const canUpdateCompanies: ConditionalEvaluationNode = {
-  type: 'FUNCTION_CALL',
-  functionName: 'includes',
-  arguments: [
-    {
-      type: 'VARIABLE',
-      path: 'currentRole.updatableObjectUniversalIdentifiers',
-    },
-    { type: 'LITERAL', value: STANDARD_OBJECT.company.universalIdentifier },
-  ],
-};
+conditionalAvailability: `includes(currentRole.updatableObjectUniversalIdentifiers, "${STANDARD_OBJECT.company.universalIdentifier}")`,
 ```
 
 Regulile de vizibilitate ascund doar filele și widgeturile. Folosește [roluri](/ro/developers/extend/apps/config/roles) pentru a controla accesul la înregistrările în sine.
@@ -140,7 +130,7 @@ Dacă un widget declară atât `conditionalAvailability`, cât și JSON Logic mo
 
 ### Widget-uri Câmp {#field-widgets}
 
-Un widget `FIELD` redă un câmp al înregistrării curente. Pentru câmpurile de relație, acesta poate încorpora și o vizualizare a înregistrărilor asociate cu înregistrarea curentă.
+Un widget `FIELD` redă un câmp al înregistrării curente. Selectorul de câmpuri al editorului de aspect omite identificatorul etichetei, `createdAt` și `deletedAt`, dar o aplicație poate declara un widget pentru acestea. Pentru câmpurile de relație, acesta poate încorpora și o vizualizare a înregistrărilor asociate cu înregistrarea curentă.
 
 Pentru a încorpora o vizualizare care nu este limitată la înregistrarea curentă, utilizați un [widget de tabel de înregistrări](#record-table-widgets).
 
@@ -159,7 +149,7 @@ Pentru a încorpora o vizualizare care nu este limitată la înregistrarea curen
 ```
 
 * `fieldMetadataId` primește identificatorul universal al unui câmp de pe obiectul layout-ului.
-* Pentru un singur câmp, setați `fieldDisplayMode` la `FIELD` pentru orice tip de câmp. `TEXT` și `RICH_TEXT` acceptă, de asemenea, `EDITOR`. `FILES`, `RELATION` și `MORPH_RELATION` acceptă, de asemenea, `CARD`. O relație `RELATION` de tip unu-la-mai-mulți acceptă, de asemenea, `TABLE`, care încorporează o vizualizare a înregistrărilor asociate.
+* `fieldDisplayMode` este obligatoriu. Pentru un singur câmp, setați-l la `FIELD` pentru orice tip de câmp. `TEXT` și `RICH_TEXT` acceptă și `EDITOR`, care redă câmpul integral și editabil în linie. `FILES`, `RELATION` și `MORPH_RELATION` acceptă, de asemenea, `CARD`. O relație `RELATION` de tip unu-la-mai-mulți acceptă, de asemenea, `TABLE`, care încorporează o vizualizare a înregistrărilor asociate.
 * Salvările widgeturilor și ale aspectelor validează modul de afișare atunci când selectați un câmp sau un mod nou. Widgeturile existente cu un singur câmp pot păstra un mod salvat anterior, inclusiv vechiul `VIEW`.
 * `isUIEditable` se aplică câmpurilor de relație în modul de afișare `TABLE`. Valoarea implicită este `true`; setați-o la `false` pentru a împiedica editarea înregistrărilor din tabelul sau kanbanul încorporat.
 * `nestedRelationFieldMetadataId` este opțional și primește identificatorul universal al unui câmp de relație unu-la-mulți de pe obiectul țintă al relației, pentru a afișa în listă înregistrări aflate la două salturi de relație distanță (de ex., o pagină Company care afișează oportunitățile persoanelor companiei sau o pagină Person care afișează oportunitățile companiei persoanei). Primul salt poate fi un câmp de relație unu-la-mulți sau mulți-la-unu, al doilea trebuie să fie unu-la-mulți (relațiile de tip junction nu sunt acceptate) și necesită `fieldDisplayMode: 'TABLE'` — combinarea lui cu orice alt mod de afișare reprezintă o eroare de validare, deoarece un widget îmbricat este întotdeauna redat ca o vizualizare încorporată.

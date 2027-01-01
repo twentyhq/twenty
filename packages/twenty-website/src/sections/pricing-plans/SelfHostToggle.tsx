@@ -3,60 +3,27 @@
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
-
-import {
-  color,
-  FONT_WEIGHT,
-  fontFamily,
-  fontSize,
-  radius,
-  spacing,
-} from '@/tokens';
-
-import { CheckMark } from '@/icons';
+import { useId } from 'react';
 
 import { type PlansHostingMode } from '@/pricing-state';
+import { color, FONT_WEIGHT, fontFamily, fontSize, spacing } from '@/tokens';
+import { ToggleSwitch } from '@/ui/ToggleSwitch';
 
-const ToggleRow = styled.label`
+const ToggleRow = styled.div`
+  --switch-track: ${color('black-20')};
   align-items: center;
-  column-gap: ${spacing(2)};
-  cursor: pointer;
-  display: inline-grid;
-  grid-template-columns: auto auto;
-  justify-self: end;
-  position: relative;
+  display: flex;
   white-space: nowrap;
 `;
 
-const Checkbox = styled.span`
-  align-items: center;
-  background-color: ${color('black-5')};
-  border: 1px solid ${color('blue')};
-  border-radius: ${radius(1)};
-  display: grid;
-  height: 16px;
-  justify-items: center;
-  width: 16px;
-
-  &[data-checked] {
-    background-color: ${color('blue')};
-    color: ${color('white')};
-  }
-`;
-
-const HiddenInput = styled.input`
-  height: 0;
-  opacity: 0;
-  position: absolute;
-  width: 0;
-`;
-
-const LabelText = styled.span`
+const LabelText = styled.label`
   color: ${color('black-80')};
+  cursor: pointer;
   font-family: ${fontFamily('sans')};
   font-size: ${fontSize(3.5)};
   font-weight: ${FONT_WEIGHT.regular};
   line-height: 1;
+  padding-right: ${spacing(2)};
 `;
 
 export function SelfHostToggle({
@@ -67,19 +34,18 @@ export function SelfHostToggle({
   onHostingChange: (hosting: PlansHostingMode) => void;
 }) {
   const { i18n } = useLingui();
-  const isSelfHost = hosting === 'selfHost';
+  const switchId = useId();
 
   return (
     <ToggleRow>
-      <HiddenInput
-        checked={isSelfHost}
-        onChange={() => onHostingChange(isSelfHost ? 'cloud' : 'selfHost')}
-        type="checkbox"
+      <LabelText htmlFor={switchId}>{i18n._(msg`Self-hosting`)}</LabelText>
+      <ToggleSwitch
+        checked={hosting === 'selfHost'}
+        id={switchId}
+        onChange={(event) =>
+          onHostingChange(event.target.checked ? 'selfHost' : 'cloud')
+        }
       />
-      <LabelText>{i18n._(msg`Self-hosting`)}</LabelText>
-      <Checkbox data-checked={isSelfHost ? '' : undefined}>
-        {isSelfHost ? <CheckMark /> : null}
-      </Checkbox>
     </ToggleRow>
   );
 }

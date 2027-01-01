@@ -6,6 +6,7 @@ import { type ActorMetadata, FieldActorSource } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
+import { markTurnCreatorAsBuiltInAssistant } from 'src/engine/metadata-modules/ai/ai-history/utils/mark-turn-creator-as-built-in-assistant.util';
 import { type StreamErrorPayload } from 'src/engine/metadata-modules/ai/ai-history/utils/map-error-to-stream-error.util';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
@@ -91,13 +92,9 @@ export class AgentTurnRecorderService {
         endedAt: null,
         error: null,
         ...(isDefined(modelId) ? { modelId } : {}),
-        createdBy: {
-          ...creator,
-          context: {
-            ...creator.context,
-            ...(isBuiltInAssistant ? { isBuiltInAssistant: true } : {}),
-          },
-        },
+        createdBy: isBuiltInAssistant
+          ? markTurnCreatorAsBuiltInAssistant(creator)
+          : creator,
       },
     );
 

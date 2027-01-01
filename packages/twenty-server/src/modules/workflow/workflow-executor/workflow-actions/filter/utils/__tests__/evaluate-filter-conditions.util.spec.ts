@@ -4,6 +4,7 @@ import {
   StepLogicalOperator,
   ViewFilterOperand,
 } from 'twenty-shared/types';
+import { getStepFilterOperands } from 'twenty-shared/workflow';
 
 import { WorkflowStepExecutorExceptionCode } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import { evaluateFilterConditions } from 'src/modules/workflow/workflow-executor/workflow-actions/filter/utils/evaluate-filter-conditions.util';
@@ -2442,5 +2443,81 @@ describe('evaluateFilterConditions', () => {
         expect(Date.now() - startTime).toBeLessThan(1000);
       });
     });
+  });
+
+  describe('supported operands', () => {
+    const SAMPLE_OPERANDS_BY_TYPE: Array<
+      [string, string | undefined, unknown, unknown]
+    > = [
+      ['NUMBER', undefined, 5, '3'],
+      ['NUMERIC', undefined, 5, '3'],
+      ['number', undefined, 5, '3'],
+      ['DATE', undefined, '2027-01-01T00:00:00Z', '2026-01-01T00:00:00Z'],
+      ['DATE_TIME', undefined, '2027-01-01T00:00:00Z', '2026-01-01T00:00:00Z'],
+      ['TEXT', undefined, 'abc', 'a'],
+      ['MULTI_SELECT', undefined, ['A'], '["A"]'],
+      ['FULL_NAME', undefined, { firstName: 'a', lastName: 'b' }, 'a'],
+      ['EMAILS', undefined, { primaryEmail: 'a@b.c' }, 'a'],
+      ['PHONES', undefined, { primaryPhoneNumber: '1' }, '1'],
+      ['ADDRESS', undefined, { addressCity: 'x' }, 'x'],
+      ['LINKS', undefined, { primaryLinkUrl: 'x' }, 'x'],
+      ['ARRAY', undefined, ['a'], 'a'],
+      ['array', undefined, ['a'], 'a'],
+      ['RAW_JSON', undefined, { a: 1 }, 'a'],
+      ['SELECT', undefined, 'A', '["A"]'],
+      ['BOOLEAN', undefined, true, 'true'],
+      ['boolean', undefined, true, 'true'],
+      ['UUID', undefined, 'id', 'id'],
+      ['RATING', undefined, 'RATING_3', 'RATING_2'],
+      ['RELATION', undefined, { id: 'id' }, 'id'],
+      ['CURRENCY', undefined, 5, '3'],
+      ['CURRENCY', 'amountMicros', 5, '3'],
+      ['CURRENCY', 'currencyCode', 'USD', '["USD"]'],
+      ['ACTOR', undefined, { name: 'x' }, 'x'],
+      ['ACTOR', 'name', 'x', 'x'],
+      ['ACTOR', 'source', 'MANUAL', '["MANUAL"]'],
+      ['ACTOR', 'workspaceMemberId', 'id', 'id'],
+      ['unknown', undefined, 'a', 'a'],
+    ];
+
+    const isRejectedAsUnsupported = (filter: ResolvedFilter) => {
+      try {
+        evaluateFilterConditions({ filters: [filter] });
+
+        return false;
+      } catch (error) {
+        return error instanceof Error && /not supported/i.test(error.message);
+      }
+    };
+
+    // the editor offers and save accepts only these operands, so each must be one the evaluator runs
+    it.each(SAMPLE_OPERANDS_BY_TYPE)(
+      'should evaluate every operand offered for a %s condition (sub-field %s)',
+      (type, compositeFieldSubFieldName, leftOperand, rightOperand) => {
+        const offeredOperands = getStepFilterOperands({
+          filterType: type,
+          subFieldName: compositeFieldSubFieldName,
+        });
+
+        for (const operand of offeredOperands) {
+          const filter = {
+            ...createFilter(
+              operand,
+              leftOperand,
+              operand === ViewFilterOperand.IS_RELATIVE
+                ? 'PAST_1_DAY'
+                : rightOperand,
+              type,
+            ),
+            compositeFieldSubFieldName,
+          };
+
+          expect({
+            operand,
+            rejected: isRejectedAsUnsupported(filter),
+          }).toEqual({ operand, rejected: false });
+        }
+      },
+    );
   });
 });

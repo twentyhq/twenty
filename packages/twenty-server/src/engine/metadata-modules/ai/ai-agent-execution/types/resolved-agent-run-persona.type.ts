@@ -36,6 +36,18 @@ type ResolvedInlinePersona = ResolvedAgentRunPersonaBase & {
   };
 };
 
-export type ResolvedAgentRunPersona =
+// It acts as the member it answers and is billed to them, so it has no application nor grants of its own
+type ResolvedAssistantPersona = {
+  type: 'assistant';
+  agentId: null;
+  modelId: string | null;
+  responseFormat: null;
+};
+
+export type ResolvedConfiguredAgentRunPersona =
   | ResolvedAgentPersona
   | ResolvedInlinePersona;
+
+export type ResolvedAgentRunPersona =
+  | ResolvedConfiguredAgentRunPersona
+  | ResolvedAssistantPersona;

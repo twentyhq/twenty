@@ -70,6 +70,7 @@ const salesMember: PermissionsPrincipalsWithRolesContext = {
   workspaceId: 'workspace-id',
   mainPrincipal: {
     type: 'workspaceMember',
+    userWorkspaceId: 'user-workspace-id',
     roleIds: ['sales'],
     workspaceMemberId: 'member-id',
   },

@@ -38,6 +38,10 @@ const getMissingFirefliesCallRecordingFields = (
     return FIREFLIES_CALL_RECORDING_FIELDS;
   }
 
+  if (callRecordingFieldState.isDeleted) {
+    return [];
+  }
+
   return FIREFLIES_CALL_RECORDING_FIELDS.filter(
     (firefliesCallRecordingField) =>
       (firefliesCallRecordingField === 'transcript' &&
@@ -92,8 +96,11 @@ const buildCurrentCallRecordingFieldState = ({
         firefliesFieldSyncResult.field === 'summary',
     );
 
+  const isDeleted = callRecordingFieldState?.isDeleted ?? false;
+
   if (firefliesFieldSyncResults.length === 0) {
     return {
+      isDeleted,
       isTranscriptFilled,
       isSummaryFilled,
       status: callRecordingFieldState?.status,
@@ -101,6 +108,7 @@ const buildCurrentCallRecordingFieldState = ({
   }
 
   return {
+    isDeleted,
     isTranscriptFilled,
     isSummaryFilled,
     status:

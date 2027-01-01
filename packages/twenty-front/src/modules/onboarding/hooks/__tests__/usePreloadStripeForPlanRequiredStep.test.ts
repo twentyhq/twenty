@@ -57,6 +57,7 @@ const renderHooks = ({
       __typename: 'Billing',
       isBillingEnabled,
       trialPeriods: [],
+      sellablePlanKeys: [],
       stripePublishableKey,
     });
   });

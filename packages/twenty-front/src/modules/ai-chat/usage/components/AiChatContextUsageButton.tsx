@@ -28,6 +28,7 @@ import { aiChatThreadUsageFamilySelector } from '@/ai-chat/usage/states/selector
 import { aiChatUserSelectedModelTierState } from '@/ai-chat/states/aiChatUserSelectedModelTierState';
 import { getUsageLimitRingColor } from '@/settings/billing/utils/getUsageLimitRingColor';
 import { StyledInformationCard } from '@/ui/layout/information-card/components/StyledInformationCard';
+import { StyledInformationCardPortalLayer } from '@/ui/layout/information-card/components/StyledInformationCardPortalLayer';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { formatNumber } from '@/localization/utils/formatNumber';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
@@ -193,68 +194,71 @@ export const AiChatContextUsageButton = () => {
       </LightIconButton>
       {isMounted && (
         <FloatingPortal>
-          <StyledCard
+          <StyledInformationCardPortalLayer
+            data-floating-ui-viewport
             ref={refs.setFloating}
-            style={{ ...floatingStyles, ...transitionStyles }}
+            style={floatingStyles}
             aria-label={t`Context and usage`}
             // oxlint-disable-next-line react/jsx-props-no-spreading
             {...getFloatingProps()}
           >
-            <AiChatContextChatDetails
-              onOverflowOpenChange={handleOverflowOpenChange}
-              onRecordOpen={closeCard}
-            />
-            <MetricRow
-              startIcon={<IconWindow size={theme.icon.size.sm} />}
-              progress={percentage}
-              value={
-                contextWindow > 0
-                  ? `(${formattedConversationSize}/${formattedContextWindow}) ${formattedPercentage}%`
-                  : t`Not available`
-              }
-              progressValueText={
-                contextWindow > 0
-                  ? t`${formattedPercentage}% used, ${formattedConversationSize} of ${formattedContextWindow} tokens`
-                  : undefined
-              }
-              progressColor={contextWindowRingColor}
-            >
-              {t`Context window`}
-            </MetricRow>
-            {!isPaidByWorkspaceCredits && (
-              <AiChatUsageMetricRow
-                Icon={IconUser}
-                label={t`Personal usage`}
-                tooltip={t`Your own AI usage, separate from the workspace credits`}
-                usage={userCreditsUsage}
+            <StyledCard style={transitionStyles}>
+              <AiChatContextChatDetails
+                onOverflowOpenChange={handleOverflowOpenChange}
+                onRecordOpen={closeCard}
               />
-            )}
-            {!isWorkspaceSetupChat &&
-              (isPaidByWorkspaceCredits || isAiLimitCharged) && (
+              <MetricRow
+                startIcon={<IconWindow size={theme.icon.size.sm} />}
+                progress={percentage}
+                value={
+                  contextWindow > 0
+                    ? `(${formattedConversationSize}/${formattedContextWindow}) ${formattedPercentage}%`
+                    : t`Not available`
+                }
+                progressValueText={
+                  contextWindow > 0
+                    ? t`${formattedPercentage}% used, ${formattedConversationSize} of ${formattedContextWindow} tokens`
+                    : undefined
+                }
+                progressColor={contextWindowRingColor}
+              >
+                {t`Context window`}
+              </MetricRow>
+              {!isPaidByWorkspaceCredits && (
                 <AiChatUsageMetricRow
-                  Icon={IconGauge}
-                  label={t`Usage`}
-                  usage={creditUsage}
-                  isLoading={loading}
-                  hasError={isDefined(error)}
+                  Icon={IconUser}
+                  label={t`Personal usage`}
+                  tooltip={t`Your own AI usage, separate from the workspace credits`}
+                  usage={userCreditsUsage}
                 />
               )}
-            {showDetails && <AiChatContextUsageDetails />}
-            {isDefined(aiChatThreadUsage) && (
-              <>
-                <Separator />
-                <StyledFooter>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setShowDetails(!showDetails)}
-                  >
-                    {showDetails ? t`Less` : t`More`}
-                  </Button>
-                </StyledFooter>
-              </>
-            )}
-          </StyledCard>
+              {!isWorkspaceSetupChat &&
+                (isPaidByWorkspaceCredits || isAiLimitCharged) && (
+                  <AiChatUsageMetricRow
+                    Icon={IconGauge}
+                    label={t`Usage`}
+                    usage={creditUsage}
+                    isLoading={loading}
+                    hasError={isDefined(error)}
+                  />
+                )}
+              {showDetails && <AiChatContextUsageDetails />}
+              {isDefined(aiChatThreadUsage) && (
+                <>
+                  <Separator />
+                  <StyledFooter>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setShowDetails(!showDetails)}
+                    >
+                      {showDetails ? t`Less` : t`More`}
+                    </Button>
+                  </StyledFooter>
+                </>
+              )}
+            </StyledCard>
+          </StyledInformationCardPortalLayer>
         </FloatingPortal>
       )}
     </>

@@ -4,6 +4,7 @@ import { useAuth } from '@/auth/hooks/useAuth';
 import { currentUserState } from '@/auth/states/currentUserState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { billingState } from '@/client-config/states/billingState';
+import { useCanCustomizeLayout } from '@/layout-customization/hooks/useCanCustomizeLayout';
 import { SETTINGS_BILLING_PAGE } from '@/settings/billing/constants/SettingsBillingPage';
 import { SETTINGS_DATA_MODEL_PAGE } from '@/settings/data-model/constants/SettingsDataModelPage';
 import { SETTINGS_DEVELOPERS_PAGE } from '@/settings/developers/constants/SettingsDevelopersPage';
@@ -69,6 +70,7 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
     isNonEmptyString(supportChat.supportFrontChatId);
 
   const permissionFlagMap = useAtomStateValue(permissionFlagMapSelector);
+  const canCustomizeLayout = useCanCustomizeLayout();
 
   return [
     {
@@ -111,7 +113,7 @@ const useSettingsNavigationItems = (): SettingsNavigationSection[] => {
           label: t(SETTINGS_LAYOUT_PAGE.label),
           path: SETTINGS_LAYOUT_PAGE.path,
           Icon: SETTINGS_LAYOUT_PAGE.Icon,
-          isHidden: !permissionFlagMap[PermissionFlagType.LAYOUTS],
+          isHidden: !canCustomizeLayout,
         },
         {
           label: t(SETTINGS_MEMBERS_PAGE.label),

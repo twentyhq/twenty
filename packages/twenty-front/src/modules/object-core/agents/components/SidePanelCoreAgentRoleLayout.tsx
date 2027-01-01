@@ -15,20 +15,13 @@ const StyledContainer = styled.div`
   height: 100%;
 `;
 
-const StyledListContainer = styled.div`
-  flex: 1;
-  min-height: 0;
-`;
-
 type SidePanelCoreAgentRoleLayoutProps = {
   roleId?: string | null;
-  searchInput: ReactNode;
   children: ReactNode;
 };
 
 export const SidePanelCoreAgentRoleLayout = ({
   roleId,
-  searchInput,
   children,
 }: SidePanelCoreAgentRoleLayoutProps) => {
   const { t } = useLingui();
@@ -36,8 +29,7 @@ export const SidePanelCoreAgentRoleLayout = ({
 
   return (
     <StyledContainer>
-      {searchInput}
-      <StyledListContainer>{children}</StyledListContainer>
+      {children}
       {isNonEmptyString(roleId) && (
         <SidePanelFooter
           actions={[

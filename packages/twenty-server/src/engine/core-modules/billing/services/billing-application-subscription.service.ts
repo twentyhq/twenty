@@ -4,9 +4,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { isNonEmptyString } from '@sniptt/guards';
 import { Repository } from 'typeorm';
 
+import { LIVE_SUBSCRIPTION_STATUSES } from 'src/engine/core-modules/billing/constants/live-subscription-statuses.constant';
 import { BillingPriceEntity } from 'src/engine/core-modules/billing/entities/billing-price.entity';
 import { BillingSubscriptionItemEntity } from 'src/engine/core-modules/billing/entities/billing-subscription-item.entity';
-import { SubscriptionStatus } from 'src/engine/core-modules/billing/enums/billing-subscription-status.enum';
 import { type BillingApplicationSubscriptionItemRow } from 'src/engine/core-modules/billing/types/billing-application-subscription-item-row.type';
 
 @Injectable()
@@ -47,11 +47,7 @@ export class BillingApplicationSubscriptionService {
         { applicationUniversalIdentifier },
       )
       .andWhere('subscription.status IN (:...statuses)', {
-        statuses: [
-          SubscriptionStatus.Active,
-          SubscriptionStatus.PastDue,
-          SubscriptionStatus.Trialing,
-        ],
+        statuses: LIVE_SUBSCRIPTION_STATUSES,
       });
 
     if (isNonEmptyString(workspaceId)) {

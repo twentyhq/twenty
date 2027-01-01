@@ -2,6 +2,12 @@ import { msg } from '@lingui/core/macro';
 
 import { type PlanTableDataType } from './plan-table-types';
 
+const CUSTOM_PERMISSIONS = {
+  kind: 'text',
+  text: msg`Custom permissions`,
+  detail: msg`Custom roles, field and row-level rules`,
+} as const;
+
 export const PLAN_TABLE_DATA: PlanTableDataType = {
   featureColumnLabel: msg`Name`,
   initialVisibleRowCount: 15,
@@ -9,67 +15,139 @@ export const PLAN_TABLE_DATA: PlanTableDataType = {
     { title: msg`Plan essentials`, type: 'category' },
     {
       featureLabel: msg`Price`,
-      selfHostTiers: {
-        enterprise: {
-          kind: 'metric',
-          prefix: msg`From`,
-          unit: msg`/year`,
-          value: msg`$50k`,
-        },
-        organization: {
-          kind: 'metric',
-          unit: msg`/user/month`,
-          value: msg`$19`,
-        },
-        pro: { kind: 'metric', unit: msg`/user/month`, value: msg`$0` },
-      },
       tiers: {
-        enterprise: {
-          kind: 'metric',
-          prefix: msg`From`,
-          unit: msg`/year`,
-          value: msg`$50k`,
-        },
-        organization: {
-          kind: 'metric',
-          unit: msg`/user/month`,
-          value: msg`$39`,
-        },
-        pro: { kind: 'metric', unit: msg`/user/month`, value: msg`$9` },
+        enterprise: { kind: 'price', tier: 'enterprise' },
+        organization: { kind: 'price', tier: 'organization' },
+        pro: { kind: 'price', tier: 'pro' },
       },
       type: 'row',
     },
     {
       appliesTo: 'cloud',
-      featureLabel: msg`Personal AI usage`,
+      featureLabel: msg`Call Recorder`,
       tiers: {
-        enterprise: { kind: 'text', text: msg`Custom` },
-        organization: {
-          detail: msg`per member`,
-          kind: 'metric',
-          unit: msg`AI tasks/week`,
-          value: msg`≈ 500`,
+        enterprise: {
+          kind: 'text',
+          text: msg`20 free hours per user per month`,
+          detail: msg`Shared by the workspace`,
         },
+        organization: {
+          kind: 'text',
+          text: msg`10 free hours/user/month`,
+          detail: msg`Shared by the workspace`,
+        },
+        pro: { kind: 'text', text: msg`No free hours` },
+      },
+      type: 'row',
+    },
+    {
+      appliesTo: 'cloud',
+      featureLabel: msg`LinkedIn messaging`,
+      tiers: {
+        organization: { kind: 'yes', label: msg`Yes` },
+        pro: { kind: 'dash' },
+      },
+      type: 'row',
+    },
+    {
+      featureLabel: msg`Permissions`,
+      selfHostTiers: {
+        organization: CUSTOM_PERMISSIONS,
         pro: {
-          detail: msg`per member`,
-          kind: 'metric',
-          unit: msg`AI tasks/week`,
-          value: msg`≈ 100`,
+          kind: 'text',
+          text: msg`Custom roles`,
+          detail: msg`Field-level rules`,
         },
       },
-      tooltip: msg`Each member's own AI allowance, renewed every Monday. An AI task is one chat request, estimated with the default model; smarter models use more. When it runs out, chat continues on workspace credits unless an admin turns that off.`,
+      tiers: {
+        organization: CUSTOM_PERMISSIONS,
+        pro: { kind: 'text', text: msg`Standard`, detail: msg`Admin & Member` },
+      },
+      type: 'row',
+    },
+    {
+      appliesTo: 'selfHost',
+      featureLabel: msg`Single sign-on (SSO)`,
+      tiers: {
+        organization: { kind: 'text', text: msg`SAML or OIDC` },
+        pro: { kind: 'dash' },
+      },
+      type: 'row',
+    },
+    {
+      appliesTo: 'selfHost',
+      featureLabel: msg`SCIM provisioning`,
+      tiers: {
+        enterprise: { kind: 'yes', label: msg`Yes` },
+        organization: { kind: 'dash' },
+        pro: { kind: 'dash' },
+      },
+      type: 'row',
+    },
+    {
+      appliesTo: 'cloud',
+      featureLabel: msg`SSO & SCIM`,
+      tiers: {
+        enterprise: { kind: 'text', text: msg`SAML/OIDC · SCIM` },
+        organization: { kind: 'dash' },
+        pro: { kind: 'dash' },
+      },
+      type: 'row',
+    },
+    {
+      appliesTo: 'cloud',
+      featureLabel: msg`Index management`,
+      tiers: {
+        enterprise: { kind: 'yes', label: msg`Yes` },
+        organization: { kind: 'dash' },
+        pro: { kind: 'dash' },
+      },
+      type: 'row',
+    },
+    {
+      featureLabel: msg`Support`,
+      selfHostTiers: {
+        enterprise: {
+          kind: 'text',
+          text: msg`Dedicated onboarding contact`,
+          detail: msg`Custom SLA for bugs and incidents`,
+        },
+        organization: { kind: 'text', text: msg`Twenty team support` },
+        pro: { kind: 'text', text: msg`Community` },
+      },
+      tiers: {
+        enterprise: { kind: 'text', text: msg`Priority` },
+        organization: { kind: 'text', text: msg`Email and chat` },
+        pro: { kind: 'text', text: msg`Email and chat` },
+      },
+      type: 'row',
+    },
+    {
+      appliesTo: 'cloud',
+      featureLabel: msg`Dedicated Cloud`,
+      tooltip: msg`Dedicated compute and single-tenant isolation cost extra and are not included in the Enterprise price.`,
+      tiers: {
+        enterprise: { kind: 'paidAddOn' },
+        organization: { kind: 'dash' },
+        pro: { kind: 'dash' },
+      },
       type: 'row',
     },
     {
       appliesTo: 'cloud',
       featureLabel: msg`Workspace credits`,
       tiers: {
-        enterprise: { kind: 'text', text: msg`Custom` },
-        organization: {
+        enterprise: {
           detail: msg`≈ 40,000 workflow steps`,
           kind: 'metric',
           unit: msg`credits/user/month`,
           value: msg`4`,
+        },
+        organization: {
+          detail: msg`≈ 20,000 workflow steps`,
+          kind: 'metric',
+          unit: msg`credits/user/month`,
+          value: msg`2`,
         },
         pro: {
           detail: msg`≈ 10,000 workflow steps`,
@@ -82,55 +160,39 @@ export const PLAN_TABLE_DATA: PlanTableDataType = {
       type: 'row',
     },
     {
-      featureLabel: msg`Permissions`,
-      selfHostTiers: {
+      appliesTo: 'cloud',
+      featureLabel: msg`Personal AI usage`,
+      tiers: {
+        enterprise: {
+          detail: msg`per member`,
+          kind: 'metric',
+          unit: msg`AI tasks/week`,
+          value: msg`≈ 500`,
+        },
         organization: {
-          kind: 'text',
-          suffix: msg`down to fields and rows`,
-          text: msg`Custom roles`,
+          detail: msg`per member`,
+          kind: 'metric',
+          unit: msg`AI tasks/week`,
+          value: msg`≈ 200`,
         },
         pro: {
-          kind: 'text',
-          suffix: msg`down to fields`,
-          text: msg`Custom roles`,
+          detail: msg`per member`,
+          kind: 'metric',
+          unit: msg`AI tasks/week`,
+          value: msg`≈ 100`,
         },
       },
-      tiers: {
-        organization: {
-          kind: 'text',
-          suffix: msg`down to fields and rows`,
-          text: msg`Custom roles`,
-        },
-        pro: { kind: 'text', text: msg`Admin & Member` },
-      },
-      type: 'row',
-    },
-    {
-      featureLabel: msg`SSO`,
-      tiers: {
-        enterprise: { kind: 'text', text: msg`SAML/OIDC + SCIM` },
-        organization: { kind: 'text', text: msg`SAML/OIDC` },
-        pro: { kind: 'text', text: msg`No` },
-      },
-      type: 'row',
-    },
-    {
-      featureLabel: msg`Support`,
-      selfHostTiers: {
-        enterprise: { kind: 'text', text: msg`Dedicated, with SLA` },
-        organization: { kind: 'text', text: msg`Priority` },
-        pro: { kind: 'text', text: msg`Community` },
-      },
-      tiers: {
-        enterprise: { kind: 'text', text: msg`Dedicated, with SLA` },
-        organization: { kind: 'text', text: msg`Priority` },
-        pro: { kind: 'text', text: msg`Email and chat` },
-      },
+      tooltip: msg`Each member's own AI allowance, renewed every Monday. An AI task is one chat request, estimated with the default model; smarter models use more. When it runs out, chat continues on workspace credits unless an admin turns that off.`,
       type: 'row',
     },
     { title: msg`Workspace`, type: 'category' },
     {
       featureLabel: msg`Seats limit`,
+      selfHostTiers: {
+        enterprise: { kind: 'unlimited' },
+        organization: { kind: 'text', text: msg`Up to 50 seats` },
+        pro: { kind: 'unlimited' },
+      },
       tiers: {
         organization: { kind: 'unlimited' },
         pro: { kind: 'unlimited' },
@@ -142,6 +204,14 @@ export const PLAN_TABLE_DATA: PlanTableDataType = {
       tiers: {
         organization: { kind: 'unlimited' },
         pro: { kind: 'unlimited' },
+      },
+      type: 'row',
+    },
+    {
+      featureLabel: msg`Validation rules`,
+      tiers: {
+        organization: { kind: 'yes', label: msg`Yes` },
+        pro: { kind: 'dash' },
       },
       type: 'row',
     },
@@ -263,9 +333,18 @@ export const PLAN_TABLE_DATA: PlanTableDataType = {
     },
     {
       appliesTo: 'cloud',
+      featureLabel: msg`Spending controls`,
+      tooltip: msg`Set usage limits for individual team members, API keys and apps.`,
+      tiers: {
+        organization: { kind: 'yes', label: msg`Yes` },
+        pro: { kind: 'dash' },
+      },
+      type: 'row',
+    },
+    {
+      appliesTo: 'cloud',
       featureLabel: msg`Extra credits`,
       tiers: {
-        enterprise: { kind: 'text', text: msg`Custom` },
         organization: {
           detail: msg`$1 per credit, from $20/month`,
           kind: 'text',
@@ -334,6 +413,15 @@ export const PLAN_TABLE_DATA: PlanTableDataType = {
       type: 'row',
     },
     {
+      featureLabel: msg`Access through linked records`,
+      tooltip: msg`Choose which relationships grant access to a record. For example, let users see an opportunity if they own the linked company.`,
+      tiers: {
+        organization: { kind: 'yes', label: msg`Included` },
+        pro: { kind: 'dash' },
+      },
+      type: 'row',
+    },
+    {
       featureLabel: msg`Encryption key rotation`,
       tiers: {
         organization: { kind: 'yes', label: msg`Yes` },
@@ -352,6 +440,11 @@ export const PLAN_TABLE_DATA: PlanTableDataType = {
     {
       featureLabel: msg`Audit logs`,
       tiers: {
+        enterprise: { kind: 'yes', label: msg`Yes` },
+        organization: { kind: 'dash' },
+        pro: { kind: 'dash' },
+      },
+      selfHostTiers: {
         organization: { kind: 'yes', label: msg`Yes` },
         pro: { kind: 'dash' },
       },
@@ -359,8 +452,13 @@ export const PLAN_TABLE_DATA: PlanTableDataType = {
     },
     {
       featureLabel: msg`Log retention`,
-      tiers: {
+      selfHostTiers: {
         organization: { kind: 'text', text: msg`Custom, up to 3 years` },
+        pro: { kind: 'text', text: msg`2 hours` },
+      },
+      tiers: {
+        enterprise: { kind: 'text', text: msg`Custom, up to 3 years` },
+        organization: { kind: 'text', text: msg`2 hours` },
         pro: { kind: 'text', text: msg`2 hours` },
       },
       type: 'row',
@@ -408,11 +506,8 @@ export const PLAN_TABLE_DATA: PlanTableDataType = {
       type: 'row',
     },
     {
+      appliesTo: 'cloud',
       featureLabel: msg`Email and Chat`,
-      selfHostTiers: {
-        organization: { kind: 'yes', label: msg`Yes` },
-        pro: { kind: 'dash' },
-      },
       tiers: {
         organization: { kind: 'yes', label: msg`Yes` },
         pro: { kind: 'yes', label: msg`Yes` },
@@ -420,15 +515,8 @@ export const PLAN_TABLE_DATA: PlanTableDataType = {
       type: 'row',
     },
     {
+      appliesTo: 'cloud',
       featureLabel: msg`Priority support`,
-      tiers: {
-        organization: { kind: 'yes', label: msg`Yes` },
-        pro: { kind: 'dash' },
-      },
-      type: 'row',
-    },
-    {
-      featureLabel: msg`Dedicated support & SLA`,
       tiers: {
         enterprise: { kind: 'yes', label: msg`Yes` },
         organization: { kind: 'dash' },
@@ -437,9 +525,23 @@ export const PLAN_TABLE_DATA: PlanTableDataType = {
       type: 'row',
     },
     {
-      featureLabel: msg`Implementation partners`,
+      appliesTo: 'selfHost',
+      featureLabel: msg`Dedicated onboarding contact at Twenty`,
+      tooltip: msg`You have a direct contact at Twenty during onboarding, even when a partner handles your integration.`,
       tiers: {
-        organization: { kind: 'yes', label: msg`Yes` },
+        enterprise: { kind: 'yes', label: msg`Yes` },
+        organization: { kind: 'dash' },
+        pro: { kind: 'dash' },
+      },
+      type: 'row',
+    },
+    {
+      appliesTo: 'selfHost',
+      featureLabel: msg`Custom SLA for bugs and incidents`,
+      tooltip: msg`Agree with Twenty on how bugs and incidents are handled after launch.`,
+      tiers: {
+        enterprise: { kind: 'yes', label: msg`Yes` },
+        organization: { kind: 'dash' },
         pro: { kind: 'dash' },
       },
       type: 'row',
@@ -459,15 +561,6 @@ export const PLAN_TABLE_DATA: PlanTableDataType = {
       tiers: {
         organization: { kind: 'yes', label: msg`Yes` },
         pro: { kind: 'yes', label: msg`Yes` },
-      },
-      type: 'row',
-    },
-    {
-      appliesTo: 'cloud',
-      featureLabel: msg`Custom domain (crm.yourco.com)`,
-      tiers: {
-        organization: { kind: 'yes', label: msg`Yes` },
-        pro: { kind: 'dash' },
       },
       type: 'row',
     },
@@ -516,13 +609,21 @@ export const PLAN_TABLE_DATA: PlanTableDataType = {
       appliesTo: 'cloud',
       featureLabel: msg`API calls`,
       tiers: {
-        enterprise: { kind: 'text', text: msg`Custom` },
         organization: { kind: 'text', text: msg`100 per minute` },
         pro: { kind: 'text', text: msg`50 per minute` },
       },
       type: 'row',
     },
     { appliesTo: 'selfHost', title: msg`Self-hosting`, type: 'category' },
+    {
+      appliesTo: 'selfHost',
+      featureLabel: msg`Workspaces`,
+      tiers: {
+        organization: { kind: 'unlimited' },
+        pro: { kind: 'text', text: msg`Up to 5` },
+      },
+      type: 'row',
+    },
     {
       appliesTo: 'selfHost',
       featureLabel: msg`Source code access`,
@@ -544,16 +645,6 @@ export const PLAN_TABLE_DATA: PlanTableDataType = {
     { title: msg`Enterprise`, type: 'category' },
     {
       appliesTo: 'cloud',
-      featureLabel: msg`Single-tenant isolation`,
-      tiers: {
-        enterprise: { kind: 'yes', label: msg`Yes` },
-        organization: { kind: 'dash' },
-        pro: { kind: 'dash' },
-      },
-      type: 'row',
-    },
-    {
-      appliesTo: 'cloud',
       featureLabel: msg`IP allow-listing`,
       tiers: {
         enterprise: { kind: 'yes', label: msg`Yes` },
@@ -563,38 +654,10 @@ export const PLAN_TABLE_DATA: PlanTableDataType = {
       type: 'row',
     },
     {
-      featureLabel: msg`SCIM provisioning`,
-      tiers: {
-        enterprise: { kind: 'yes', label: msg`Yes` },
-        organization: { kind: 'dash' },
-        pro: { kind: 'dash' },
-      },
-      type: 'row',
-    },
-    {
-      appliesTo: 'selfHost',
-      featureLabel: msg`Air-gapped deployment`,
-      tiers: {
-        enterprise: { kind: 'yes', label: msg`Yes` },
-        organization: { kind: 'dash' },
-        pro: { kind: 'dash' },
-      },
-      type: 'row',
-    },
-    {
-      appliesTo: 'selfHost',
-      featureLabel: msg`LTS releases`,
-      tiers: {
-        enterprise: { kind: 'yes', label: msg`Yes` },
-        organization: { kind: 'dash' },
-        pro: { kind: 'dash' },
-      },
-      type: 'row',
-    },
-    {
+      appliesTo: 'cloud',
       featureLabel: msg`Security reviews & custom contracts`,
       tiers: {
-        enterprise: { kind: 'yes', label: msg`Yes` },
+        enterprise: { kind: 'paidAddOn' },
         organization: { kind: 'dash' },
         pro: { kind: 'dash' },
       },

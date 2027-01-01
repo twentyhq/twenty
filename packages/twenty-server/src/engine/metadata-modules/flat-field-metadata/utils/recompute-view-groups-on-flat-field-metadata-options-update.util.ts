@@ -9,12 +9,18 @@ import { findManyFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metada
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { compareTwoFlatFieldMetadataEnumOptions } from 'src/engine/metadata-modules/flat-field-metadata/utils/compare-two-flat-field-metadata-enum-options.util';
 import { type FlatViewGroup } from 'src/engine/metadata-modules/flat-view-group/types/flat-view-group.type';
+import { buildIsSameViewGroup } from 'src/engine/metadata-modules/flat-view-group/utils/build-is-same-view-group.util';
+import { findFlatViewsByMainGroupByFieldMetadataId } from 'src/engine/metadata-modules/flat-view/utils/find-flat-views-by-main-group-by-field-metadata-id.util';
+import { isFlatEntityActive } from 'src/engine/metadata-modules/overrides/utils/is-flat-entity-active.util';
+import { replaceFlatEntities } from 'src/engine/metadata-modules/overrides/utils/replace-flat-entities.util';
+import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 import { reduceFlatViewGroupsByViewUniversalIdentifier } from 'src/engine/metadata-modules/flat-view-group/utils/reduce-flat-view-groups-by-view-universal-identifier.util';
 
 const NO_VIEW_GROUP_POSITION = -1;
 
 type RecomputeViewGroupsOnFlatFieldMetadataOptionsUpdateArgs = {
   fromFlatFieldMetadata: FlatFieldMetadata<EnumFieldMetadataType>;
+  workspaceCustomApplicationUniversalIdentifier: string;
 } & FromTo<FlatFieldMetadata<EnumFieldMetadataType>['options'], 'options'> &
   Pick<AllFlatEntityMaps, 'flatViewMaps' | 'flatViewGroupMaps'>;
 
@@ -23,12 +29,14 @@ export type FlatViewGroupsToDeleteUpdateAndCreate = {
   flatViewGroupsToUpdate: FlatViewGroup[];
   flatViewGroupsToCreate: FlatViewGroup[];
 };
+
 export const recomputeViewGroupsOnFlatFieldMetadataOptionsUpdate = ({
   flatViewMaps,
   flatViewGroupMaps,
   fromFlatFieldMetadata,
   fromOptions,
   toOptions,
+  workspaceCustomApplicationUniversalIdentifier,
 }: RecomputeViewGroupsOnFlatFieldMetadataOptionsUpdateArgs): FlatViewGroupsToDeleteUpdateAndCreate => {
   const {
     deleted: deletedFieldMetadataOptions,
@@ -41,9 +49,9 @@ export const recomputeViewGroupsOnFlatFieldMetadataOptionsUpdate = ({
     toOptions: toOptions.filter(isFieldMetadataOptionActive),
   });
 
-  const flatViewsAffected = findManyFlatEntityByIdInFlatEntityMapsOrThrow({
-    flatEntityIds: fromFlatFieldMetadata.mainGroupByFieldMetadataViewIds,
-    flatEntityMaps: flatViewMaps,
+  const flatViewsAffected = findFlatViewsByMainGroupByFieldMetadataId({
+    flatViewMaps,
+    fieldMetadataId: fromFlatFieldMetadata.id,
   });
 
   const flatViewGroups = findManyFlatEntityByIdInFlatEntityMapsOrThrow({
@@ -51,7 +59,12 @@ export const recomputeViewGroupsOnFlatFieldMetadataOptionsUpdate = ({
       (flatView) => flatView.viewGroupIds,
     ),
     flatEntityMaps: flatViewGroupMaps,
-  });
+  }).filter((flatViewGroup) =>
+    isFlatEntityActive({
+      metadataName: 'viewGroup',
+      flatEntity: flatViewGroup,
+    }),
+  );
 
   if (flatViewsAffected.length === 0) {
     return {
@@ -92,6 +105,12 @@ export const recomputeViewGroupsOnFlatFieldMetadataOptionsUpdate = ({
           (flatViewGroupToUpdate) =>
             flatViewGroupToUpdate.id === flatViewGroup.id,
         ) ?? flatViewGroup,
+    )
+    .map((flatViewGroup) =>
+      resolveEffectiveFlatEntity({
+        metadataName: 'viewGroup',
+        flatEntity: flatViewGroup,
+      }),
     );
 
   const viewGroupsByViewUniversalIdentifier =
@@ -168,6 +187,8 @@ export const recomputeViewGroupsOnFlatFieldMetadataOptionsUpdate = ({
             createdAt: createdAt,
             updatedAt: createdAt,
             deletedAt: null,
+            isActive: true,
+            overrides: null,
             universalIdentifier: viewGroupId,
             isVisible,
             fieldValue: option.value,
@@ -180,9 +201,21 @@ export const recomputeViewGroupsOnFlatFieldMetadataOptionsUpdate = ({
       ),
   );
 
+  const viewGroupReplacement = replaceFlatEntities({
+    metadataName: 'viewGroup',
+    flatEntitiesToRemove: flatViewGroupsToDelete,
+    flatEntitiesToCreate: flatViewGroupsToCreate,
+    flatEntityMaps: flatViewGroupMaps,
+    isSameElement: buildIsSameViewGroup({ flatViews: flatViewsAffected }),
+    workspaceCustomApplicationUniversalIdentifier,
+  });
+
   return {
-    flatViewGroupsToCreate,
-    flatViewGroupsToDelete,
-    flatViewGroupsToUpdate,
+    flatViewGroupsToCreate: viewGroupReplacement.flatEntityToCreate,
+    flatViewGroupsToDelete: viewGroupReplacement.flatEntityToDelete,
+    flatViewGroupsToUpdate: [
+      ...flatViewGroupsToUpdate,
+      ...viewGroupReplacement.flatEntityToUpdate,
+    ],
   };
 };

@@ -1,12 +1,12 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { useEffect, useState } from 'react';
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
+import { RestApiClient } from 'twenty-client-sdk/rest';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { SLACK_ROSTER_MATCH_RUN_OUTCOME_KV_KEY } from 'src/logic-functions/constants/slack-roster-match-run-outcome-kv-key';
-import { asRecord } from 'src/logic-functions/utils/as-record.util';
+import { SLACK_CONNECTION_DETAILS_ROUTE_PATH } from 'src/constants/slack-connection-details-route-path.constant';
+import { type SlackConnectionDetails } from 'src/logic-functions/types/slack-connection-details.type';
 import { findPreferredSlackConnection } from 'src/logic-functions/utils/find-preferred-slack-connection';
-import { getSlackConnectedAccountTeamKvKey } from 'src/logic-functions/utils/get-slack-connected-account-team-kv-key';
 
 type SlackConnectionStatus = {
   isSlackConnected: boolean;
@@ -28,27 +28,16 @@ const DISCONNECTED_SLACK_CONNECTION_STATUS: SlackConnectionStatus = {
   hasConnectionStatusFailed: false,
 };
 
-const readAppKeyValue = async (key: string): Promise<unknown> => {
-  const { appKeyValue } = await new MetadataApiClient().query({
-    appKeyValue: { __args: { key }, value: true },
-  });
-
-  return appKeyValue?.value;
-};
-
 const fetchSlackConnectionStatus = async (): Promise<SlackConnectionStatus> => {
   try {
-    const [{ appConnections }, rosterMatchRunOutcome] = await Promise.all([
-      new MetadataApiClient().query({
-        appConnections: {
-          __args: { filter: { providerName: 'slack' } },
-          id: true,
-          scope: true,
-          authFailedAt: true,
-        },
-      }),
-      readAppKeyValue(SLACK_ROSTER_MATCH_RUN_OUTCOME_KV_KEY),
-    ]);
+    const { appConnections } = await new MetadataApiClient().query({
+      appConnections: {
+        __args: { filter: { providerName: 'slack' } },
+        id: true,
+        scope: true,
+        authFailedAt: true,
+      },
+    });
 
     const connection = findPreferredSlackConnection(appConnections);
 
@@ -56,18 +45,17 @@ const fetchSlackConnectionStatus = async (): Promise<SlackConnectionStatus> => {
       return DISCONNECTED_SLACK_CONNECTION_STATUS;
     }
 
-    const installedSlackTeamId = await readAppKeyValue(
-      getSlackConnectedAccountTeamKvKey(connection.id),
-    );
+    const { installedSlackTeamId, hasRosterMatchFailed } =
+      await new RestApiClient().post<SlackConnectionDetails>(
+        `/s${SLACK_CONNECTION_DETAILS_ROUTE_PATH}`,
+        { connectedAccountId: connection.id },
+      );
 
     return {
       isSlackConnected: true,
       isConnectionBroken: isNonEmptyString(connection.authFailedAt),
-      installedSlackTeamId: isNonEmptyString(installedSlackTeamId)
-        ? installedSlackTeamId
-        : undefined,
-      hasRosterMatchFailed:
-        asRecord(rosterMatchRunOutcome)?.isSuccessful === false,
+      installedSlackTeamId,
+      hasRosterMatchFailed,
       hasConnectionStatusFailed: false,
     };
   } catch {

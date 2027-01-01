@@ -4,6 +4,7 @@ import { COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES } from '@/settings/data-model/
 import {
   type FieldActorValue,
   type FieldAddressValue,
+  type FieldAvatarValue,
   type FieldCurrencyValue,
   type FieldEmailsValue,
   type FieldFullNameValue,
@@ -11,6 +12,7 @@ import {
   type FieldPhonesValue,
   type FieldRichTextValue,
 } from '@/object-record/record-field/ui/types/FieldMetadata';
+import { SETTINGS_ICON_FIELD_TYPE_EXAMPLE_VALUES } from '@/settings/data-model/constants/SettingsIconFieldTypeExampleValues';
 import { type SettingsFieldTypeConfig } from '@/settings/data-model/constants/SettingsNonCompositeFieldTypeConfigs';
 import { type CompositeFieldType } from '@/settings/data-model/types/CompositeFieldType';
 import {
@@ -19,6 +21,7 @@ import {
 } from 'twenty-shared/constants';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 import {
+  IconUserCircle,
   IllustrationIconCurrency,
   IllustrationIconLink,
   IllustrationIconMail,
@@ -39,6 +42,7 @@ export type CompositeSubFieldConfig<T> = {
   isImportable: boolean;
   isFilterable: boolean;
   isIncludedInUniqueConstraint: boolean;
+  isCategorySubField?: boolean;
 };
 
 export type SettingsCompositeFieldTypeConfig<T> = SettingsFieldTypeConfig<T> & {
@@ -128,9 +132,10 @@ export const SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS = {
         subFieldLabel:
           COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.EMAILS]
             .categories,
-        isImportable: false,
-        isFilterable: false,
+        isImportable: true,
+        isFilterable: true,
         isIncludedInUniqueConstraint: false,
+        isCategorySubField: true,
       },
     ],
     exampleValues: doNotTranslate([
@@ -265,9 +270,10 @@ export const SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS = {
         subFieldLabel:
           COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.PHONES]
             .primaryPhoneCategory,
-        isImportable: false,
-        isFilterable: false,
+        isImportable: true,
+        isFilterable: true,
         isIncludedInUniqueConstraint: false,
+        isCategorySubField: true,
       },
     ],
     exampleValues: doNotTranslate([
@@ -595,4 +601,65 @@ export const SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS = {
       },
     ]),
   } as const satisfies SettingsCompositeFieldTypeConfig<FieldRichTextValue>,
+  [FieldMetadataType.AVATAR]: {
+    label: msg({ message: `Avatar`, context: 'Field type' }),
+    Icon: IconUserCircle,
+    category: 'Basic',
+    subFields: [
+      {
+        subFieldName:
+          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.AVATAR]
+            .iconName,
+        subFieldLabel:
+          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.AVATAR]
+            .iconName,
+        isImportable: false,
+        isFilterable: false,
+        isIncludedInUniqueConstraint: false,
+      },
+      {
+        subFieldName:
+          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.AVATAR]
+            .iconColor,
+        subFieldLabel:
+          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.AVATAR]
+            .iconColor,
+        isImportable: false,
+        isFilterable: false,
+        isIncludedInUniqueConstraint: false,
+      },
+      {
+        subFieldName:
+          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.AVATAR].emoji,
+        subFieldLabel:
+          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.AVATAR]
+            .emoji,
+        isImportable: false,
+        isFilterable: false,
+        isIncludedInUniqueConstraint: false,
+      },
+      {
+        subFieldName:
+          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.AVATAR]
+            .backgroundColor,
+        subFieldLabel:
+          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.AVATAR]
+            .backgroundColor,
+        isImportable: false,
+        isFilterable: false,
+        isIncludedInUniqueConstraint: false,
+      },
+      {
+        subFieldName:
+          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.AVATAR].files,
+        subFieldLabel:
+          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.AVATAR]
+            .files,
+        isImportable: false,
+        isFilterable: false,
+        isIncludedInUniqueConstraint: false,
+      },
+    ],
+    exampleValues: SETTINGS_ICON_FIELD_TYPE_EXAMPLE_VALUES,
+  } as const satisfies SettingsCompositeFieldTypeConfig<FieldAvatarValue>,
 } as const satisfies SettingsCompositeFieldTypeConfigArray;

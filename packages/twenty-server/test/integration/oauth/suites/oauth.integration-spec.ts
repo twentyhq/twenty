@@ -259,6 +259,7 @@ describe('OAuth (integration)', () => {
       expect(res.body.token_endpoint).toContain('/oauth/token');
       expect(res.body.revocation_endpoint).toContain('/oauth/revoke');
       expect(res.body.introspection_endpoint).toContain('/oauth/introspect');
+      expect(res.body.userinfo_endpoint).toContain('/oauth/userinfo');
       expect(res.body.grant_types_supported).toEqual(
         expect.arrayContaining([
           'authorization_code',
@@ -1287,7 +1288,7 @@ describe('OAuth (integration)', () => {
 
   describe('Per-user authorizations', () => {
     const exchangeForTokens = async ({
-      scope = 'read write',
+      scope = 'api',
       userId = TEST_USER_ID,
     }: { scope?: string; userId?: string } = {}): Promise<{
       accessToken: string;
@@ -1579,7 +1580,9 @@ describe('OAuth (integration)', () => {
         });
 
       // The test application has no role, so an accepted token is forbidden rather than served
-      await requestWithAccessToken().expect(403);
+      const forbidden = await requestWithAccessToken().expect(403);
+
+      expect(forbidden.headers['www-authenticate']).toBeUndefined();
       expect((await introspectAccessToken()).body.active).toBe(true);
 
       const { id } = await findListedAuthorization();

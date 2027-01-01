@@ -10,12 +10,9 @@ import { AiChatAssistantMode } from 'src/engine/core-modules/workspace/enums/ai-
 import { WorkspaceNotFoundDefaultError } from 'src/engine/core-modules/workspace/workspace.exception';
 import { InboxThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-participant.service';
 import { type InboxAssistantDecision } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-assistant-decision.type';
-import { type InboxAssistantReplyContext } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-assistant-reply-context.type';
-import { type InboxReplyExecutionDecision } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-reply-execution-decision.enum';
 import { InboxAudience } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-audience.enum';
 import { resolveInboxAssistantParticipation } from 'src/engine/metadata-modules/ai/ai-chat/utils/resolve-inbox-assistant-participation.util';
 import { resolveInboxReplyDecision } from 'src/engine/metadata-modules/ai/ai-chat/utils/resolve-inbox-reply-decision.util';
-import { resolveInboxReplyExecutionDecision } from 'src/engine/metadata-modules/ai/ai-chat/utils/resolve-inbox-reply-execution-decision.util';
 import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import {
@@ -23,15 +20,17 @@ import {
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
 
-type AssistantPolicyThread = Pick<
+type AssistantAudienceThread = Pick<
   InboxThreadWorkspaceEntity,
   | 'id'
   | 'conversationType'
   | 'channelId'
   | 'workspaceMemberId'
   | 'writerWorkspaceMemberIds'
-  | 'isAssistantParticipant'
 >;
+
+type AssistantPolicyThread = AssistantAudienceThread &
+  Pick<InboxThreadWorkspaceEntity, 'isAssistantParticipant'>;
 
 @Injectable()
 export class InboxAssistantPolicyService {
@@ -107,31 +106,37 @@ export class InboxAssistantPolicyService {
     return { isAssistantParticipant, replyDecision };
   }
 
-  async resolveReplyExecutionDecision({
+  // the reply was decided when its message was sent; only a workspace that has since turned the assistant off stops it
+  async isDecidedReplyStillAllowed({
     workspaceId,
     thread,
-    context,
   }: {
     workspaceId: string;
-    thread: AssistantPolicyThread;
-    context?: InboxAssistantReplyContext;
-  }): Promise<InboxReplyExecutionDecision> {
+    thread: AssistantAudienceThread;
+  }): Promise<boolean> {
+    const isDirectMessage =
+      thread.conversationType === InboxThreadConversationType.DIRECT_MESSAGE;
+
+    if (!isDirectMessage && !(await this.isInboxEnabled(workspaceId))) {
+      return true;
+    }
+
     const workspaceAssistantMode = await this.resolveWorkspaceAssistantMode({
       workspaceId,
       thread,
     });
+
+    if (workspaceAssistantMode !== AiChatAssistantMode.NEVER) {
+      return true;
+    }
+
     const chatAudience = await this.resolveChatAudience({
       workspaceId,
       thread,
       candidateWorkspaceMemberIds: [],
     });
 
-    return resolveInboxReplyExecutionDecision({
-      mode: workspaceAssistantMode,
-      audience: chatAudience,
-      isAssistantParticipant: thread.isAssistantParticipant,
-      context,
-    });
+    return chatAudience === InboxAudience.ASSISTANT_CHAT;
   }
 
   async countChatMembers({
@@ -190,12 +195,7 @@ export class InboxAssistantPolicyService {
     workspaceId: string;
     configuredMode: AiChatAssistantMode;
   }): Promise<AiChatAssistantMode> {
-    const { featureFlagsMap } = await this.workspaceCacheService.getOrRecompute(
-      workspaceId,
-      ['featureFlagsMap'],
-    );
-
-    if (!featureFlagsMap[FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED]) {
+    if (!(await this.isInboxEnabled(workspaceId))) {
       return AiChatAssistantMode.NEVER;
     }
 
@@ -212,6 +212,15 @@ export class InboxAssistantPolicyService {
     return configuredMode;
   }
 
+  private async isInboxEnabled(workspaceId: string): Promise<boolean> {
+    const { featureFlagsMap } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['featureFlagsMap'],
+    );
+
+    return featureFlagsMap[FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED];
+  }
+
   private async resolveChatAudience({
     workspaceId,
     thread,
@@ -219,7 +228,7 @@ export class InboxAssistantPolicyService {
     isUncommittedThread = false,
   }: {
     workspaceId: string;
-    thread: AssistantPolicyThread;
+    thread: AssistantAudienceThread;
     candidateWorkspaceMemberIds: string[];
     isUncommittedThread?: boolean;
   }): Promise<InboxAudience> {

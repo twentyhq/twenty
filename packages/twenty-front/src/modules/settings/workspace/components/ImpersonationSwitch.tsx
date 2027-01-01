@@ -43,7 +43,7 @@ export const ImpersonationSwitch = ({ divider }: ImpersonationSwitchProps) => {
           ? { ...workspace, allowImpersonation: value }
           : workspace,
       );
-    } catch (err: any) {
+    } catch (err: unknown) {
       enqueueToast(getToastOptionsFromError({ error: err }));
     }
   };

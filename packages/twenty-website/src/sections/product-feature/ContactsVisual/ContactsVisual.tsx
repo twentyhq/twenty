@@ -7,7 +7,6 @@ import { IconCheck, IconPlus } from '@/icons';
 import { useState } from 'react';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-import { previewFontSize } from '@/app-preview/preview-font-size';
 import { useHorizontalDragScroll } from '@/platform/motion';
 import { EASING, DURATION } from '@/tokens';
 
@@ -37,13 +36,13 @@ const ViewHeader = styled.div`
 
 const ViewTitle = styled.span`
   color: ${THEME_LIGHT.font.color.primary};
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.medium};
 `;
 
 const ViewCount = styled.span`
   color: ${THEME_LIGHT.font.color.tertiary};
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
 `;
 
 const TableShell = styled.div`
@@ -154,7 +153,7 @@ const HeaderContent = styled.div`
 
 const HeaderLabel = styled.span`
   color: ${THEME_LIGHT.font.color.tertiary};
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.medium};
   overflow: hidden;
   text-overflow: ellipsis;

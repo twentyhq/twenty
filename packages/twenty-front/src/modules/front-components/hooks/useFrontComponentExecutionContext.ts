@@ -2,8 +2,8 @@ import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStore
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
+import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getFieldMetadataItemById } from '@/object-metadata/utils/getFieldMetadataItemById';
-import { resolveOpenRecordIn } from '@/object-record/record-index/utils/resolveOpenRecordIn';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
 import { type ToolCallApprovalResponse } from 'twenty-shared/ai';
@@ -23,8 +23,6 @@ import { type AppLocale } from 'twenty-shared/translations';
 import {
   AppPath,
   FieldMetadataType,
-  ObjectOpenRecordIn,
-  OpenRecordIn,
   SidePanelPages,
   type EnqueueSnackbarParams,
   type RecordGqlOperationFilter,
@@ -45,13 +43,11 @@ import { setRecordPageActiveTabId } from '@/page-layout/utils/setRecordPageActiv
 import { useNavigateSidePanel } from '@/side-panel/hooks/useNavigateSidePanel';
 import { useOpenComposeEmailInSidePanel } from '@/side-panel/hooks/useOpenComposeEmailInSidePanel';
 import { useOpenFrontComponentInSidePanel } from '@/side-panel/hooks/useOpenFrontComponentInSidePanel';
-import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { useOpenRichTextInSidePanel } from '@/side-panel/hooks/useOpenRichTextInSidePanel';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { isPageLayoutSidePanelPage } from '@/side-panel/pages/page-layout/utils/isPageLayoutSidePanelPage';
 import { useOpenRoutedPageInSidePanel } from '@/side-panel/routing/hooks/useOpenRoutedPageInSidePanel';
 import { sidePanelSearchState } from '@/side-panel/states/sidePanelSearchState';
-import { openRecordInPreferenceState } from '@/workspace-member/states/openRecordInPreferenceState';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
@@ -65,7 +61,6 @@ import {
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { useToast } from 'twenty-ui/components/feedback';
 import { useIcons } from 'twenty-ui/icon/provider';
-import { useIsMobile } from 'twenty-ui/utilities';
 import { FileFolder } from '~/generated-metadata/graphql';
 import { useCopyToClipboard } from '~/hooks/useCopyToClipboard';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
@@ -130,6 +125,32 @@ const sanitizeUploadFileName = (fileName: string, mimeType: string): string => {
   );
 };
 
+const findUploadFieldMetadataItem = ({
+  objectMetadataItems,
+  fieldMetadataUniversalIdentifier,
+  fieldMetadataId,
+}: {
+  objectMetadataItems: EnrichedObjectMetadataItem[];
+  fieldMetadataUniversalIdentifier?: string;
+  fieldMetadataId?: string;
+}) => {
+  if (isNonEmptyString(fieldMetadataUniversalIdentifier)) {
+    return objectMetadataItems
+      .flatMap((objectMetadataItem) => objectMetadataItem.fields)
+      .find(
+        (field) =>
+          field.universalIdentifier === fieldMetadataUniversalIdentifier,
+      );
+  }
+
+  if (isNonEmptyString(fieldMetadataId)) {
+    return getFieldMetadataItemById({ fieldMetadataId, objectMetadataItems })
+      .fieldMetadataItem;
+  }
+
+  return undefined;
+};
+
 export const useFrontComponentExecutionContext = ({
   frontComponentId,
   applicationId,
@@ -168,13 +189,10 @@ export const useFrontComponentExecutionContext = ({
   const { openAskAiPageWithPreprompt } = useOpenAskAiPageWithPreprompt();
   const { startFrontComponentAiChat } = useStartFrontComponentAiChat();
   const { navigateSidePanel } = useNavigateSidePanel();
-  const { openRecordInSidePanel: openRecordInSidePanelInternal } =
-    useOpenRecordInSidePanel();
   const { openRoutedPageInSidePanel } = useOpenRoutedPageInSidePanel();
   const { openRichTextInSidePanel } = useOpenRichTextInSidePanel();
   const { openComposeEmailInSidePanel } = useOpenComposeEmailInSidePanel();
   const { openFrontComponentInSidePanel } = useOpenFrontComponentInSidePanel();
-  const isMobile = useIsMobile();
   const { objectMetadataItems } = useObjectMetadataItems();
   const selectedObjectMetadataItem = useAtomFamilySelectorValue(
     objectMetadataItemFamilySelector,
@@ -317,43 +335,20 @@ export const useFrontComponentExecutionContext = ({
       }
 
       if (params.page === SidePanelPages.ViewRecord) {
-        const { recordId, objectNameSingular, tab, resetNavigationStack } =
-          params;
+        const { recordId, objectNameSingular, tab } = params;
 
-        const objectMetadataItem = objectMetadataItems.find(
-          (item) => item.nameSingular === objectNameSingular,
-        );
-
-        const resolvedOpenRecordIn = resolveOpenRecordIn({
-          objectOpenRecordIn:
-            objectMetadataItem?.openRecordIn ?? ObjectOpenRecordIn.USER_CHOICE,
-          openRecordInPreference: store.get(openRecordInPreferenceState.atom),
-          isMobile,
-        });
-
-        if (resolvedOpenRecordIn !== OpenRecordIn.SIDE_PANEL) {
-          if (isDefined(tab)) {
-            setRecordPageActiveTabId({
-              recordId,
-              objectNameSingular,
-              tabId: tab,
-              store,
-            });
-          }
-
-          await navigate(AppPath.RecordShowPage, {
+        if (isDefined(tab)) {
+          setRecordPageActiveTabId({
+            recordId,
             objectNameSingular,
-            objectRecordId: recordId,
+            tabId: tab,
+            store,
           });
-
-          return;
         }
 
-        openRecordInSidePanelInternal({
-          recordId,
+        await navigate(AppPath.RecordShowPage, {
           objectNameSingular,
-          tab,
-          resetNavigationStack,
+          objectRecordId: recordId,
         });
 
         return;
@@ -583,21 +578,19 @@ export const useFrontComponentExecutionContext = ({
 
   const hostUploadFile: FrontComponentHostCommunicationApi['uploadFile'] =
     async (file, params) => {
-      // Sandboxed input; fieldMetadataId is mandatory since a file uploaded outside a FILES field could never be attached and would leak.
-      if (
-        !isNonEmptyBlob(file) ||
-        !isDefined(params) ||
-        !isNonEmptyString(params.fieldMetadataId)
-      ) {
+      // Sandboxed input; a field is mandatory since a file uploaded outside a FILES field could never be attached and would leak.
+      if (!isNonEmptyBlob(file) || !isDefined(params)) {
         return { status: 'failed', reason: 'invalid-params' };
       }
 
-      // A non-FILES target would fail at attach time, stranding the uploaded file.
-      const { fieldMetadataItem } = getFieldMetadataItemById({
-        fieldMetadataId: params.fieldMetadataId,
+      const fieldMetadataItem = findUploadFieldMetadataItem({
         objectMetadataItems,
+        fieldMetadataUniversalIdentifier:
+          params.fieldMetadataUniversalIdentifier,
+        fieldMetadataId: params.fieldMetadataId,
       });
 
+      // A non-FILES target would fail at attach time, stranding the uploaded file.
       if (fieldMetadataItem?.type !== FieldMetadataType.FILES) {
         return { status: 'failed', reason: 'invalid-params' };
       }
@@ -612,7 +605,7 @@ export const useFrontComponentExecutionContext = ({
           new File([file], fileName, { type: file.type }),
           {
             fileFolder: FileFolder.FilesField,
-            fieldMetadataId: params.fieldMetadataId,
+            fieldMetadataId: fieldMetadataItem.id,
           },
         );
 

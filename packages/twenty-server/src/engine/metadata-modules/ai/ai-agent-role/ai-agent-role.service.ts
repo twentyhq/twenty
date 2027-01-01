@@ -33,12 +33,12 @@ export class AiAgentRoleService {
     workspaceId: string;
     agentId: string;
   }): Promise<string | undefined> {
-    const { flatRoleTargetByAgentIdMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatRoleTargetByAgentIdMaps',
-      ]);
+    const { roleIdsByTarget } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['roleIdsByTarget'],
+    );
 
-    return flatRoleTargetByAgentIdMaps[agentId]?.roleId;
+    return roleIdsByTarget.agentId[agentId]?.[0];
   }
 
   public async assignRoleToAgent({

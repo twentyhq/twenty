@@ -25,6 +25,7 @@ export const fromAgentManifestToUniversalFlatRoleTarget = ({
     userWorkspaceId: null,
     apiKeyId: null,
     webhookUniversalIdentifier: null,
+    workflowUniversalIdentifier: null,
     targetApplicationUniversalIdentifier: null,
     createdAt: now,
     updatedAt: now,

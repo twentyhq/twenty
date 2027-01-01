@@ -24,6 +24,7 @@ export const getUnreproducedPropertiesReason = <
     fromUniversalFlatEntity: flatEntity,
     toUniversalFlatEntity: {
       ...preserveApplicationLocalMetadataState({
+        metadataName,
         existingEntity: flatEntity,
         manifestEntity: reproducedUniversalFlatEntity,
       }),

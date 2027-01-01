@@ -1,4 +1,3 @@
-import { useIsThirdPartyApplication } from '@/applications/hooks/useIsThirdPartyApplication';
 import { CoreWorkflowEditor } from '@/object-core/workflows/components/CoreWorkflowEditor';
 import { CoreWorkflowsPermissionGate } from '@/object-core/workflows/components/CoreWorkflowsPermissionGate';
 import { CoreObjectIdentifierBar } from '@/object-core/components/CoreObjectIdentifierBar';
@@ -58,9 +57,7 @@ const CoreWorkflowShowContent = ({
     useCoreWorkflowShowPageResource({
       coreWorkflowId,
     });
-  const isApplicationManaged = useIsThirdPartyApplication(
-    coreWorkflow?.applicationId,
-  );
+  const isReadOnly = coreWorkflow?.canUpdate !== true;
   const versions = useCoreWorkflowVersions(coreWorkflowId);
   const { refetchCoreWorkflowVersions } = versions;
 
@@ -83,8 +80,7 @@ const CoreWorkflowShowContent = ({
   const selectedVersion = isDefined(requestedVersionId)
     ? versions.coreWorkflowVersions.find(({ id }) => id === requestedVersionId)
     : currentVersion;
-  const isReadOnlyVersion =
-    isApplicationManaged || isDefined(requestedVersionId);
+  const isReadOnlyVersion = isReadOnly || isDefined(requestedVersionId);
   const canReadWorkflowRuns = useCanReadWorkflowRuns();
   const runInsights = useCoreWorkflowRunInsights({
     coreWorkflowId,
@@ -185,7 +181,7 @@ const CoreWorkflowShowContent = ({
             name={record.name}
             namePlaceholder={t`Untitled`}
             onRename={renameWorkflow}
-            isReadOnly={isApplicationManaged}
+            isReadOnly={isReadOnly}
             tabList={
               <CoreWorkflowShowPageTabList
                 activeTabId={activeTabId}

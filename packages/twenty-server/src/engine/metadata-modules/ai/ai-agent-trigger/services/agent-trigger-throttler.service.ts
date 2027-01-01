@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.service';
-import { AGENT_TRIGGER_RUN_LIMITS } from 'src/engine/metadata-modules/ai/ai-agent-trigger/constants/agent-trigger-run-limits.const';
+import { AGENT_TRIGGER_RUN_LIMITS } from 'src/engine/metadata-modules/ai/ai-agent-trigger/constants/agent-trigger-run-limits.constant';
 
 @Injectable()
 export class AgentTriggerThrottlerService {

@@ -14,7 +14,12 @@ export const buildLogicFunctionJobFailureHandlerJob = ({
 }: {
   failedLogicFunctionPayload: Pick<
     LogicFunctionJobPayload,
-    'logicFunctionId' | 'payload' | 'workspaceId' | 'userId' | 'userWorkspaceId'
+    | 'logicFunctionId'
+    | 'payload'
+    | 'workspaceId'
+    | 'userId'
+    | 'userWorkspaceId'
+    | 'limits'
   >;
   jobFailureHandlerName: string;
   applicationUniversalIdentifier: string;
@@ -40,6 +45,7 @@ export const buildLogicFunctionJobFailureHandlerJob = ({
       payload: jobFailure,
       userId: failedLogicFunctionPayload.userId,
       userWorkspaceId: failedLogicFunctionPayload.userWorkspaceId,
+      limits: failedLogicFunctionPayload.limits,
       jobFailureHandlerName,
     },
     jobId: `${queueJobId}.on-failure`,

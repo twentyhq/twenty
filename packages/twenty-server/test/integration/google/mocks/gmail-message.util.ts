@@ -5,11 +5,13 @@ import { type gmail_v1 } from 'googleapis';
 type GmailMessageOverrides = Partial<gmail_v1.Schema$Message> & {
   from?: string;
   to?: string;
+  extraHeaders?: gmail_v1.Schema$MessagePartHeader[];
 };
 
 export const gmailMessage = ({
   from,
   to,
+  extraHeaders = [],
   ...overrides
 }: GmailMessageOverrides = {}): gmail_v1.Schema$Message => {
   const id = overrides.id ?? `gmail-msg-${randomUUID()}`;
@@ -28,6 +30,7 @@ export const gmailMessage = ({
         { name: 'Subject', value: `Subject ${id}` },
         { name: 'Message-ID', value: `<${id}@example.com>` },
         { name: 'Date', value: 'Wed, 15 Nov 2023 00:00:00 +0000' },
+        ...extraHeaders,
       ],
       body: {
         data: Buffer.from(`body ${id}`).toString('base64'),

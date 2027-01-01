@@ -25,13 +25,13 @@ const getCategoryLabel = (category: ToolCategory): string => {
     case ToolCategory.NAVIGATION_MENU_ITEM:
       return 'Navigation Menu Item Tools (sidebar entries, folders, and user favorites)';
     case ToolCategory.INBOX_CHANNEL:
-      return 'Inbox Channel Tools (channels of the AI chat inbox and the roles they are open to)';
+      return 'Inbox Tools (channels of the AI chat inbox and the roles they are open to; title and avatar of an inbox thread)';
     case ToolCategory.WEBHOOK:
       return 'Webhook Tools (outgoing webhooks)';
     case ToolCategory.ROLE:
       return 'Roles & Permissions Tools (roles, object, field and row-level permissions)';
     case ToolCategory.AGENT:
-      return 'Agent Tools (create/manage AI agents and their triggers)';
+      return 'Agent Tools (create/manage AI agents)';
     case ToolCategory.SKILL:
       return 'Skill Tools (read and edit the instructions agents load with load_skills)';
     case ToolCategory.MCP:

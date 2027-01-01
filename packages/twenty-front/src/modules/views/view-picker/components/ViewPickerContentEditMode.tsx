@@ -11,6 +11,9 @@ import { useHotkeysOnFocusedElement } from '@/ui/utilities/hotkey/hooks/useHotke
 import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
+import { useCanDeleteView } from '@/views/hooks/useCanDeleteView';
+import { useViewPickerVisibleViews } from '@/views/view-picker/hooks/useViewPickerVisibleViews';
+import { viewPickerReferenceViewIdComponentState } from '@/views/view-picker/states/viewPickerReferenceViewIdComponentState';
 import { ViewPickerEditButton } from '@/views/view-picker/components/ViewPickerEditButton';
 import { ViewPickerIconAndNameContainer } from '@/views/view-picker/components/ViewPickerIconAndNameContainer';
 import { ViewPickerSaveButtonContainer } from '@/views/view-picker/components/ViewPickerSaveButtonContainer';
@@ -43,6 +46,14 @@ export const ViewPickerContentEditMode = () => {
   );
   const setViewPickerIsDirty = useSetAtomComponentState(
     viewPickerIsDirtyComponentState,
+  );
+
+  const viewPickerReferenceViewId = useAtomComponentStateValue(
+    viewPickerReferenceViewIdComponentState,
+  );
+  const { visibleViews } = useViewPickerVisibleViews();
+  const canDeleteView = useCanDeleteView(
+    visibleViews.find(({ id }) => id === viewPickerReferenceViewId),
   );
 
   const { updateViewFromCurrentState } = useUpdateViewFromCurrentState();
@@ -99,12 +110,16 @@ export const ViewPickerContentEditMode = () => {
           />
         </ViewPickerIconAndNameContainer>
       </DropdownMenuItemsContainer>
-      <DropdownMenuSeparator />
-      <DropdownMenuItemsContainer scrollable={false}>
-        <ViewPickerSaveButtonContainer>
-          <ViewPickerEditButton />
-        </ViewPickerSaveButtonContainer>
-      </DropdownMenuItemsContainer>
+      {canDeleteView && (
+        <>
+          <DropdownMenuSeparator />
+          <DropdownMenuItemsContainer scrollable={false}>
+            <ViewPickerSaveButtonContainer>
+              <ViewPickerEditButton />
+            </ViewPickerSaveButtonContainer>
+          </DropdownMenuItemsContainer>
+        </>
+      )}
     </LegacyDropdownContent>
   );
 };

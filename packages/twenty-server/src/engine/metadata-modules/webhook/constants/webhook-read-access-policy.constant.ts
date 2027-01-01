@@ -1,4 +1,4 @@
-import { PermissionFlagType } from 'twenty-shared/constants';
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
 
@@ -14,5 +14,5 @@ export const WEBHOOK_READ_ACCESS_POLICY: AccessPolicy = {
     oauthClient: true,
     application: true,
   },
-  requiredPermissionFlags: [PermissionFlagType.API_KEYS_AND_WEBHOOKS],
+  requiredPermissionFlags: [ItemPermissionFlag.WEBHOOK_READ],
 };

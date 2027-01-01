@@ -4,4 +4,6 @@ import { type MakeWasRemovedInUpgradePropertiesOptional } from 'src/engine/core-
 
 export type FlatApplication = MakeWasRemovedInUpgradePropertiesOptional<
   Omit<ApplicationEntity, ApplicationEntityRelationProperties>
->;
+> & {
+  requestedRoleUniversalIdentifier: string | null;
+};

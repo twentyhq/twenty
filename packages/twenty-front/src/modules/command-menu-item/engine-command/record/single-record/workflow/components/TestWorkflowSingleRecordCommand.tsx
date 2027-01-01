@@ -5,7 +5,7 @@ import { useHeadlessCommandContextApi } from '@/command-menu-item/engine-command
 import { useRunWorkflowVersion } from '@/workflow/hooks/useRunWorkflowVersion';
 import { useWorkflowVersionContent } from '@/workflow/workflow-version/hooks/useWorkflowVersionContent';
 import { useWorkflowWithCurrentVersion } from '@/workflow/hooks/useWorkflowWithCurrentVersion';
-import { useAppEventsForWorkflowTrigger } from '@/workflow/workflow-trigger/hooks/useAppEventsForWorkflowTrigger';
+import { useAppEvents } from '@/triggers/hooks/useAppEvents';
 import { getTestPayloadFromTrigger } from '@/workflow/workflow-trigger/utils/getTestPayloadFromTrigger';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
@@ -24,8 +24,7 @@ export const TestWorkflowSingleRecordCommand = () => {
   const { content } = useWorkflowVersionContent(
     workflowWithCurrentVersion?.currentVersion.id,
   );
-  const { appEvents, isLoading: isLoadingAppEvents } =
-    useAppEventsForWorkflowTrigger();
+  const { appEvents, isLoading: isLoadingAppEvents } = useAppEvents();
 
   if (!isDefined(recordId)) {
     throw new Error(doNotTranslate('Record ID is required to test workflow'));

@@ -15,7 +15,7 @@ export const CUSTOM_WORKSPACE_APPLICATION_MOCK = {
   autoUpgrade: false,
   runHealthCheckOnUserPreferences: false,
   createdAt: '2024-01-01T00:00:00.000Z',
-  description: 'workpace custom application',
+  description: 'workspace custom application',
   name: 'custom',
   objects: [],
   logicFunctions: [],

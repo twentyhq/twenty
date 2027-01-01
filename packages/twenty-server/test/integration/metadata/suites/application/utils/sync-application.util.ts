@@ -7,6 +7,7 @@ import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/m
 import { type CommonResponseBody } from 'test/integration/metadata/types/common-response-body.type';
 import { warnIfErrorButNotExpectedToFail } from 'test/integration/metadata/utils/warn-if-error-but-not-expected-to-fail.util';
 import { warnIfNoErrorButExpectedToFail } from 'test/integration/metadata/utils/warn-if-no-error-but-expected-to-fail.util';
+import { waitForDeferredWorkspaceOperationsOrThrow } from 'test/integration/utils/wait-for-deferred-workspace-operations-or-throw.util';
 
 type WorkspaceMigration = {
   applicationUniversalIdentifier: string;
@@ -33,6 +34,8 @@ export const syncApplication = async ({
     dryRun,
     inferDeletionFromMissingEntities,
   });
+
+  await waitForDeferredWorkspaceOperationsOrThrow();
 
   const response = await makeMetadataApiRequest(graphqlOperation, token);
 

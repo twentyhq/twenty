@@ -46,6 +46,11 @@ export {
 } from './composite-types/actor.composite-type';
 export type { AddressMetadata } from './composite-types/address.composite-type';
 export { addressCompositeType } from './composite-types/address.composite-type';
+export type {
+  AvatarFile,
+  AvatarMetadata,
+} from './composite-types/avatar.composite-type';
+export { avatarCompositeType } from './composite-types/avatar.composite-type';
 export { compositeTypeDefinitions } from './composite-types/composite-type-definitions';
 export type {
   CompositeProperty,
@@ -100,8 +105,10 @@ export type { ExpressionDateUnit } from './ExpressionDateUnit';
 export type { ExpressionErrorCode } from './ExpressionErrorCode';
 export type { ExpressionErrorParams } from './ExpressionErrorParams';
 export type { ExpressionEvaluationResult } from './ExpressionEvaluationResult';
+export type { ExpressionExtraFunctions } from './ExpressionExtraFunctions';
 export type { ExpressionFieldDescriptor } from './ExpressionFieldDescriptor';
 export type { ExpressionFunctionName } from './ExpressionFunctionName';
+export type { ExpressionInternalFunctionName } from './ExpressionInternalFunctionName';
 export type { ExpressionSyntaxError } from './ExpressionSyntaxError';
 export type { ExpressionSyntaxErrorCode } from './ExpressionSyntaxErrorCode';
 export type { ExpressionToken } from './ExpressionToken';
@@ -117,6 +124,7 @@ export type {
   FieldMetadataDefaultValueRichText,
   FieldMetadataDefaultValueCurrency,
   FieldMetadataDefaultValueFullName,
+  FieldMetadataDefaultValueAvatar,
   FieldMetadataDefaultValueAddress,
   FieldMetadataDefaultValueLinks,
   FieldMetadataDefaultActor,
@@ -290,6 +298,7 @@ export { PageLayoutWidth } from './page-layout/PageLayoutWidth';
 export type { RatioAggregateConfig } from './page-layout/RatioAggregateConfig';
 export { WidgetType } from './page-layout/WidgetType';
 export type { PageLayoutFilterType } from './PageLayoutFilterType';
+export type { PanePosition } from './PanePosition';
 export type { PartialFieldMetadataItem } from './PartialFieldMetadataItem';
 export type { PartialFieldMetadataItemOption } from './PartialFieldMetadataOption';
 export type { QueryCursorDirection } from './QueryCursorDirection';
@@ -315,6 +324,7 @@ export type {
   CurrencyFilter,
   UrlFilter,
   FullNameFilter,
+  AvatarFilter,
   AddressFilter,
   LinksFilter,
   ActorFilter,

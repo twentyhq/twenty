@@ -52,7 +52,8 @@ export const SelectionAndKeyboard: Story = {
     const system = group.getByRole('radio', { name: 'System settings' });
 
     // Salesfarce: on removal, expect 3 options
-    expect(group.getAllByRole('radio')).toHaveLength(4);
+    // Christmas: on removal, expect 4 options
+    expect(group.getAllByRole('radio')).toHaveLength(5);
     expect(light).toBeChecked();
     await userEvent.click(group.getByText('Dark'));
     await waitFor(() => expect(dark).toBeChecked());

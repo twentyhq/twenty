@@ -145,14 +145,16 @@ describe('Application grants of twenty-standard and of exempt applications', () 
       jest.useFakeTimers();
     });
 
-    it('gives no grant', async () => {
+    it('gives a grant, although it requests nothing', async () => {
       const grant = await findGrantRoleByApplicationUniversalIdentifier({
         universalIdentifier:
           TWENTY_CLI_APPLICATION_REGISTRATION.universalIdentifier,
         workspaceId: SEED_APPLE_WORKSPACE_ID,
       });
 
-      expect(grant).toBeUndefined();
+      expect(grant?.role.label).toBe(
+        `${TWENTY_CLI_APPLICATION_REGISTRATION.name} role`,
+      );
     });
   });
 });

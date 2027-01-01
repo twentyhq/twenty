@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { msg } from '@lingui/core/macro';
-import { PermissionFlagType } from 'twenty-shared/constants';
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 import {
@@ -33,7 +33,7 @@ export class NavigationMenuItemAccessService {
       const hasPermission =
         await this.settingPermissionsService.hasPermissionFlag({
           authContext: workspaceAuthContextStorage.getStore(),
-          permissionFlag: PermissionFlagType.LAYOUTS,
+          permissionFlag: ItemPermissionFlag.NAVIGATION_UPDATE,
         });
 
       if (!hasPermission) {
@@ -70,7 +70,7 @@ export class NavigationMenuItemAccessService {
       const hasPermission =
         await this.settingPermissionsService.hasPermissionFlag({
           authContext: workspaceAuthContextStorage.getStore(),
-          permissionFlag: PermissionFlagType.LAYOUTS,
+          permissionFlag: ItemPermissionFlag.NAVIGATION_UPDATE,
         });
 
       if (!hasPermission) {
@@ -114,7 +114,7 @@ export class NavigationMenuItemAccessService {
       const hasPermission =
         await this.settingPermissionsService.hasPermissionFlag({
           authContext: workspaceAuthContextStorage.getStore(),
-          permissionFlag: PermissionFlagType.LAYOUTS,
+          permissionFlag: ItemPermissionFlag.NAVIGATION_UPDATE,
         });
 
       if (!hasPermission) {

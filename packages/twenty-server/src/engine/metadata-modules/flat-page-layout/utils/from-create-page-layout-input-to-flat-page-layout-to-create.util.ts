@@ -47,6 +47,8 @@ export const fromCreatePageLayoutInputToFlatPageLayoutToCreate = ({
     isSystemSideEffect: false,
     isFirstTabPinned: true,
     width: PageLayoutWidth.WIDE,
+    isPrivate: createPageLayoutInput.isPrivate ?? false,
+    createdByUserWorkspaceId: null,
     workspaceId,
     createdAt,
     updatedAt: createdAt,

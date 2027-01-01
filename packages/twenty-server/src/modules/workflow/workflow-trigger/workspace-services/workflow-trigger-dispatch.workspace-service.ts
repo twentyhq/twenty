@@ -46,23 +46,16 @@ export class WorkflowTriggerDispatchWorkspaceService {
     jobData: WorkflowTriggerJobData;
     jobOptions: QueueJobOptions;
   }): Promise<boolean> {
-    try {
-      await this.messageQueueService.add<WorkflowTriggerJobData>(
-        WorkflowTriggerJob.name,
-        jobData,
-        jobOptions,
-      );
-
-      return true;
-    } catch (error) {
-      if (!(error instanceof MessageQueueException)) {
-        throw error;
-      }
-
-      await this.recordRefusedDispatch({ jobData, exception: error });
-
-      return false;
-    }
+    return this.enqueueOrFailRun({
+      jobData,
+      enqueue: async () => {
+        await this.messageQueueService.add<WorkflowTriggerJobData>(
+          WorkflowTriggerJob.name,
+          jobData,
+          jobOptions,
+        );
+      },
+    });
   }
 
   async enqueueTriggersOrFailRuns({
@@ -77,23 +70,60 @@ export class WorkflowTriggerDispatchWorkspaceService {
     }
 
     try {
-      await this.messageQueueService.bulkAdd<WorkflowTriggerJobData>(
-        WorkflowTriggerJob.name,
-        jobs.map(({ jobData, jobScope }) => ({ data: jobData, ...jobScope })),
-        jobSettings,
-      );
+      await this.bulkAddTriggers({ jobs, jobSettings });
     } catch (error) {
       if (!(error instanceof MessageQueueException)) {
         throw error;
       }
 
-      // A refused bulk admits no job, so retry one by one to start every trigger that still fits
-      for (const { jobData, jobScope } of jobs) {
-        await this.enqueueTriggerOrFailRun({
-          jobData,
-          jobOptions: { ...jobSettings, ...jobScope },
+      // A refused bulk admits no job, so retry one by one to start every trigger that still fits.
+      // Still in bulk, as add() suffixes the job id that keeps a retried dispatch from starting a run twice
+      for (const job of jobs) {
+        await this.enqueueOrFailRun({
+          jobData: job.jobData,
+          enqueue: () => this.bulkAddTriggers({ jobs: [job], jobSettings }),
         });
       }
+    }
+  }
+
+  private async bulkAddTriggers({
+    jobs,
+    jobSettings,
+  }: {
+    jobs: WorkflowTriggerJobToEnqueue[];
+    jobSettings: QueueJobSettings;
+  }): Promise<void> {
+    await this.messageQueueService.bulkAdd<WorkflowTriggerJobData>(
+      WorkflowTriggerJob.name,
+      jobs.map(({ jobData, jobScope, jobId }) => ({
+        data: jobData,
+        jobId,
+        ...jobScope,
+      })),
+      jobSettings,
+    );
+  }
+
+  private async enqueueOrFailRun({
+    jobData,
+    enqueue,
+  }: {
+    jobData: WorkflowTriggerJobData;
+    enqueue: () => Promise<void>;
+  }): Promise<boolean> {
+    try {
+      await enqueue();
+
+      return true;
+    } catch (error) {
+      if (!(error instanceof MessageQueueException)) {
+        throw error;
+      }
+
+      await this.recordRefusedDispatch({ jobData, exception: error });
+
+      return false;
     }
   }
 

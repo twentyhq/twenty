@@ -129,7 +129,7 @@ L'applicazione gestisce il valore e può aggiornarlo da altri controlli. Riflett
 
 `edge="left"`, `"right"`, `"top"` o `"bottom"` determina sia l'asse sia la direzione fisica di incremento. Il movimento verso sinistra estende un bordo sinistro, il movimento verso l'alto estende un bordo superiore e il contrario vale per i bordi destro e inferiore. Questo comportamento rimane invariato nei contenuti da destra a sinistra. Usa `edge` oppure `axis` e `direction`.
 
-Con `edge`, il posizionamento predefinito è `"edge"`. Inserisci la maniglia all'interno di un pannello con `position: 'relative'` per posizionarla lungo quel bordo. `placement="inline"` la mantiene nel flusso normale. Usa `placement="gap"` tra pannelli fratelli e impostane la larghezza o l'altezza tramite `style` quando il layout necessita di uno spazio. Le maniglie degli spazi non hanno una presa visibile per impostazione predefinita.
+Con `edge`, il posizionamento predefinito è `"edge"`. Inserisci la maniglia all'interno di un pannello con `position: 'relative'` per posizionarla lungo quel bordo. `placement="inline"` la mantiene nel flusso normale. Usa `placement="gap"` tra pannelli fratelli e impostane la larghezza o l'altezza tramite `style` quando il layout necessita di uno spazio. Le maniglie degli spazi non hanno una presa visibile per impostazione predefinita. Imposta `hasGripOnHover` per mostrarne uno al passaggio del mouse, quando riceve il focus da tastiera e durante il ridimensionamento.
 
 ```tsx
 import { useId, useState } from 'react';
@@ -197,6 +197,8 @@ Imposta `direction="normal"` o `direction="reverse"` quando l'aumento della dime
 `onResizeStart` riceve il primo valore candidato entro i limiti dopo che il puntatore supera `dragThreshold`. La soglia predefinita è `5` con `edge` e `0` negli altri casi, misurata in pixel fisici. `onResizeEnd` riceve `{ cancelled, value }` per un trascinamento avviato. Escape, l'annullamento del puntatore, la perdita della cattura del puntatore e lo smontaggio annullano il gesto senza confermarlo; la disabilitazione della maniglia lo annulla al successivo evento del puntatore. L'annullamento chiama `onValueChange` con il valore iniziale, limitato ai vincoli correnti. `onResizeEnd` riceve tale valore ripristinato.
 
 Fornisci `onActivate` per gestire un clic senza trascinamento, Invio o Spazio. Il superamento della soglia impedisce al clic successivo del puntatore di attivarsi, anche quando il puntatore torna alla posizione iniziale.
+
+Fornisci `onReset` per ripristinare la dimensione predefinita con un doppio clic, Canc o Backspace. Un doppio clic che termina un trascinamento non reimposta. Anche un handle non controllato torna a `defaultValue`.
 
 I gestori nativi vengono eseguiti prima dell'interazione dell'handle. La chiamata a `preventDefault()` in `onPointerDown` o `onKeyDown` salta quell'interazione. Impedire `onPointerMove` salta solo quell'aggiornamento e lascia attivo il gesto. Impedire `onPointerUp` annulla il trascinamento, ripristina il valore delimitato iniziale e salta `onValueCommitted`. L'annullamento del puntatore e la perdita dell'acquisizione terminano comunque il gesto.
 

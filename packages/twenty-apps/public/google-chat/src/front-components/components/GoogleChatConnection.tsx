@@ -7,6 +7,8 @@ import { Button } from 'twenty-ui/primitives/input';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { TimeoutEffect } from 'src/front-components/components/TimeoutEffect';
+import { GOOGLE_CHAT_CONNECTION_STATUS_POLL_INTERVAL_MS } from 'src/front-components/constants/google-chat-connection-status-poll-interval-ms';
 import { useGoogleChatConnection } from 'src/front-components/hooks/use-google-chat-connection';
 import { GOOGLE_CHAT_CONNECT_COMMAND } from 'src/logic-functions/constants/google-chat-connect-command';
 
@@ -61,9 +63,11 @@ const GoogleChatConnectionContent = () => {
     isLoading,
     hasLoadError,
     connectCode,
+    connectCodePollCount,
     isCreatingConnectCode,
     disconnectingDomainId,
     createConnectCode,
+    refreshAfterConnectCodePoll,
     disconnectDomain,
   } = useGoogleChatConnection();
 
@@ -74,6 +78,23 @@ const GoogleChatConnectionContent = () => {
         variant: 'error',
       });
     }
+  };
+
+  const handleConnectCodePoll = async () => {
+    const domainConnectedWithCode = await refreshAfterConnectCodePoll();
+
+    if (!isDefined(domainConnectedWithCode)) {
+      return;
+    }
+
+    const { connectedByEmail } = domainConnectedWithCode;
+
+    enqueueSnackbar({
+      message: isNonEmptyString(connectedByEmail)
+        ? t('Organization connected by {email}', { email: connectedByEmail })
+        : t('Organization connected'),
+      variant: 'success',
+    });
   };
 
   const handleDisconnect = async (domainId: string) => {
@@ -175,14 +196,21 @@ const GoogleChatConnectionContent = () => {
         </StyledList>
       )}
       {isNonEmptyString(connectCode) && (
-        <Callout
-          status="info"
-          title={t('Send this message to the Twenty app in Google Chat')}
-          description={t(
-            'In a direct message with the app, within 15 minutes: {message}',
-            { message: `${GOOGLE_CHAT_CONNECT_COMMAND} ${connectCode}` },
-          )}
-        />
+        <>
+          <TimeoutEffect
+            key={`${connectCode}-${connectCodePollCount}`}
+            delayMilliseconds={GOOGLE_CHAT_CONNECTION_STATUS_POLL_INTERVAL_MS}
+            onTimeout={handleConnectCodePoll}
+          />
+          <Callout
+            status="info"
+            title={t('Send this message to the Twenty app in Google Chat')}
+            description={t(
+              'In a direct message with the app, within 15 minutes: {message}',
+              { message: `${GOOGLE_CHAT_CONNECT_COMMAND} ${connectCode}` },
+            )}
+          />
+        </>
       )}
       {canManage && (
         <span>

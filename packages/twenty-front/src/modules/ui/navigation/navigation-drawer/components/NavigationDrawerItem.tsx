@@ -194,7 +194,7 @@ const StyledRightOptionsContainer = styled.div`
   justify-content: center;
 `;
 
-const StyledRightOptionsVisbility = styled.div`
+const StyledRightOptionsVisibility = styled.div`
   clip-path: inset(1px);
   display: block;
   height: 1px;
@@ -513,7 +513,7 @@ export const NavigationDrawerItem = ({
                     }
                   }}
                 >
-                  <StyledRightOptionsVisbility
+                  <StyledRightOptionsVisibility
                     data-visible={
                       isMobile ||
                       isRightOptionsDropdownOpen ||
@@ -523,7 +523,7 @@ export const NavigationDrawerItem = ({
                     }
                   >
                     {rightOptions}
-                  </StyledRightOptionsVisbility>
+                  </StyledRightOptionsVisibility>
                 </StyledRightOptionsContainer>
               </NavigationDrawerAnimatedCollapseWrapper>
             )}

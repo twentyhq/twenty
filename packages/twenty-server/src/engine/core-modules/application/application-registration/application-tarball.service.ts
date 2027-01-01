@@ -29,7 +29,7 @@ import {
 } from 'src/engine/core-modules/application/application-registration/application-registration.exception';
 import { ApplicationRegistrationService } from 'src/engine/core-modules/application/application-registration/application-registration.service';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
-import { fromManifestApplicationToDisplayFields } from 'src/engine/core-modules/application/application-registration/utils/from-manifest-application-to-display-fields.util';
+import { fromManifestApplicationToRegistrationFields } from 'src/engine/core-modules/application/application-registration/utils/from-manifest-application-to-registration-fields.util';
 import { getTarballUploadCompletionLockName } from 'src/engine/core-modules/application/application-registration/utils/get-tarball-upload-completion-lock-name.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
@@ -599,7 +599,7 @@ export class ApplicationTarballService {
       name: manifest.application?.displayName ?? 'Unknown App',
       sourceType: ApplicationRegistrationSourceType.TARBALL,
       manifest,
-      ...fromManifestApplicationToDisplayFields(manifest.application),
+      ...fromManifestApplicationToRegistrationFields(manifest.application),
       latestAvailableVersion: null,
       isListed: false,
       oAuthClientId: v4(),

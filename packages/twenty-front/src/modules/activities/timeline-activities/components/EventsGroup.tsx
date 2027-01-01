@@ -38,7 +38,7 @@ const StyledActivityGroupBar = styled.div`
   width: ${TIMELINE_ICON_SLOT_SIZE}px;
 `;
 
-const StyledMonthSeperator = styled.div`
+const StyledMonthSeparator = styled.div`
   align-items: center;
   align-self: stretch;
   color: ${themeCssVariables.font.color.light};
@@ -47,7 +47,7 @@ const StyledMonthSeperator = styled.div`
   font-weight: ${themeCssVariables.font.weight.semiBold};
   gap: ${themeCssVariables.spacing[4]};
 `;
-const StyledMonthSeperatorLine = styled.div`
+const StyledMonthSeparatorLine = styled.div`
   background: ${themeCssVariables.border.color.light};
   border-radius: ${themeCssVariables.border.radius.pill};
   corner-shape: round;
@@ -63,10 +63,10 @@ export const EventsGroup = ({
 }: EventsGroupProps) => {
   return (
     <StyledActivityGroup>
-      <StyledMonthSeperator>
+      <StyledMonthSeparator>
         {month} {year}
-        <StyledMonthSeperatorLine />
-      </StyledMonthSeperator>
+        <StyledMonthSeparatorLine />
+      </StyledMonthSeparator>
       <StyledActivityGroupContainer>
         <StyledActivityGroupBar />
         {group.items.map((event, index) => (

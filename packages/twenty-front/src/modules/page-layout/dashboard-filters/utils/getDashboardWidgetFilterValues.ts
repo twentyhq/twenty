@@ -22,6 +22,8 @@ export const getDashboardWidgetFilterValues = ({
       {
         pageLayoutFilterId: id,
         fieldMetadataId: binding.fieldMetadataId,
+        relationTargetFieldMetadataId: binding.relationTargetFieldMetadataId,
+        subFieldName: binding.subFieldName,
         operand: defaultValue.operand,
         value: defaultValue.value,
       },

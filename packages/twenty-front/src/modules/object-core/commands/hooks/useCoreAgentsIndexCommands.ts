@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { useContext } from 'react';
-import { PermissionFlagType } from 'twenty-shared/constants';
+
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { CommandMenuContext } from '@/command-menu-item/contexts/CommandMenuContext';
@@ -12,13 +12,14 @@ import { isMatchingSidePanelSearch } from '@/object-core/commands/utils/isMatchi
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { sidePanelSearchState } from '@/side-panel/states/sidePanelSearchState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 export const useCoreAgentsIndexCommands = () => {
   const { t } = useLingui();
   const { isInPreviewMode } = useContext(CommandMenuContext);
   const sidePanelSearch = useAtomStateValue(sidePanelSearchState);
-  const canManageCoreAgents = useHasPermissionFlag(
-    PermissionFlagType.AI_SETTINGS,
+  const canCreateCoreAgents = useHasPermissionFlag(
+    PermissionFlagType.AGENT_CREATE_PRIVATE,
   );
   const isCoreAgentsIndexPage = useIsCoreAgentsIndexPage();
   const selectedCoreAgentIds = useSelectedCoreAgentIds();
@@ -28,7 +29,7 @@ export const useCoreAgentsIndexCommands = () => {
     isCoreAgentsIndexPage &&
     !isNonEmptyArray(selectedCoreAgentIds) &&
     !isInPreviewMode &&
-    canManageCoreAgents &&
+    canCreateCoreAgents &&
     isMatchingSidePanelSearch({ label: createCommandLabel, sidePanelSearch });
 
   const filtersCommandLabel = t`Filter agents`;

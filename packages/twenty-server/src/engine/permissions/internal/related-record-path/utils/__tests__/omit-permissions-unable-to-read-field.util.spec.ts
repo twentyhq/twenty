@@ -65,6 +65,7 @@ describe('omitPermissionsUnableToReadField', () => {
               buildRule({ ruleId: 'paris', unreadableFields: [] }),
             ],
           }),
+          roleIds: ['sales'],
           objectMetadataId: 'company',
           fieldMetadataId: 'companyOpportunities',
         }),
@@ -93,6 +94,7 @@ describe('omitPermissionsUnableToReadField', () => {
               buildRule({ ruleId: 'london', unreadableFields: [] }),
             ],
           }),
+          roleIds: ['sales'],
           objectMetadataId: 'company',
           fieldMetadataId: 'companyOpportunities',
         }),
@@ -109,6 +111,7 @@ describe('omitPermissionsUnableToReadField', () => {
       findSalesCompanyPermissions(
         omitPermissionsUnableToReadField({
           metadataMaps,
+          roleIds: ['sales'],
           objectMetadataId: 'company',
           fieldMetadataId: 'companyOpportunities',
         }),
@@ -117,5 +120,20 @@ describe('omitPermissionsUnableToReadField', () => {
       ...findSalesCompanyPermissions(metadataMaps),
       rowLevelRecordsPermissions: [],
     });
+  });
+
+  it('should leave the roles it is not asked to narrow untouched', () => {
+    const metadataMaps = buildCompanyPermissions({
+      unreadableFields: ['companyOpportunities'],
+    });
+
+    expect(
+      omitPermissionsUnableToReadField({
+        metadataMaps,
+        roleIds: [],
+        objectMetadataId: 'company',
+        fieldMetadataId: 'companyOpportunities',
+      }).rolesPermissions.sales,
+    ).toBe(metadataMaps.rolesPermissions.sales);
   });
 });

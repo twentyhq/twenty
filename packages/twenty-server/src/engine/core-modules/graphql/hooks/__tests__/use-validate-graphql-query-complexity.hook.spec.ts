@@ -273,6 +273,104 @@ describe('useValidateGraphqlQueryComplexity', () => {
     });
   });
 
+  describe('fragment spreads', () => {
+    it('should count a fragment spread once per usage', () => {
+      const query = `
+        fragment UserFields on User {
+          id
+          name
+        }
+
+        query {
+          user {
+            ...UserFields
+          }
+          author {
+            ...UserFields
+          }
+        }
+      `;
+
+      const error = validateQuery(query, { maximumAllowedFields: 5 });
+
+      expect(error?.message).toContain(
+        'Query too complex - Too many fields requested: 6 - Maximum allowed fields: 5',
+      );
+    });
+
+    it('should compute depth from the deepest usage of a fragment', () => {
+      const query = `
+        fragment UserFields on User {
+          id
+          profile {
+            name
+          }
+        }
+
+        query {
+          user {
+            ...UserFields
+          }
+          author {
+            friend {
+              ...UserFields
+            }
+          }
+        }
+      `;
+
+      const error = validateQuery(query, { maximumAllowedNestedFields: 3 });
+
+      expect(error?.message).toContain(
+        'Query too complex - Too many nested fields requested: 4 - Maximum allowed nested fields: 3',
+      );
+    });
+
+    it('should reject an exponentially expanding fragment chain quickly', () => {
+      jest.useRealTimers();
+
+      const fragmentDefinitions = Array.from({ length: 24 }, (_, index) =>
+        index === 0
+          ? 'fragment Fragment0 on User { id name }'
+          : `fragment Fragment${index} on User { ...Fragment${index - 1} ...Fragment${index - 1} }`,
+      ).join('\n');
+
+      const query = `${fragmentDefinitions}\nquery { user { ...Fragment23 } }`;
+
+      const startTime = Date.now();
+      const error = validateQuery(query, { maximumAllowedFields: 1000 });
+
+      expect(Date.now() - startTime).toBeLessThan(1000);
+      expect(error?.message).toContain('Too many fields requested');
+    });
+
+    it('should reject a fragment cycle', () => {
+      const query = `
+        fragment UserFields on User {
+          id
+          ...ProfileFields
+        }
+
+        fragment ProfileFields on User {
+          name
+          ...UserFields
+        }
+
+        query {
+          user {
+            ...UserFields
+          }
+        }
+      `;
+
+      const error = validateQuery(query, { maximumAllowedFields: 1000 });
+
+      expect(error?.message).toContain(
+        'Query too complex - Fragment cycle detected',
+      );
+    });
+  });
+
   describe('checkDuplicateRootResolvers', () => {
     it('should fail when duplicate root resolvers are detected', () => {
       const query = `

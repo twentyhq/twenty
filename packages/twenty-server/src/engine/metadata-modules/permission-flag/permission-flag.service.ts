@@ -23,7 +23,12 @@ export class PermissionFlagService {
 
     return Object.values(flatPermissionFlagMaps.byUniversalIdentifier)
       .filter(isDefined)
-      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
-      .map(fromFlatPermissionFlagToPermissionFlagDto);
+      .map(fromFlatPermissionFlagToPermissionFlagDto)
+      .sort(
+        (permissionFlagA, permissionFlagB) =>
+          permissionFlagA.position - permissionFlagB.position ||
+          permissionFlagA.createdAt.getTime() -
+            permissionFlagB.createdAt.getTime(),
+      );
   }
 }

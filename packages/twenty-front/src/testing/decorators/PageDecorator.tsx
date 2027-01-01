@@ -24,7 +24,6 @@ import { RouteContextStoreEffects } from '@/context-store/components/RouteContex
 import { PanePageHistoryEffect } from '@/pane-page/components/PanePageHistoryEffect';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
-import { PreComputedChipGeneratorsProvider } from '@/object-metadata/components/PreComputedChipGeneratorsProvider';
 import { RecordComponentInstanceContextsWrapper } from '@/object-record/components/RecordComponentInstanceContextsWrapper';
 import { WorkspaceProviderEffect } from '@/workspace/components/WorkspaceProviderEffect';
 import { i18n } from '@lingui/core';
@@ -105,17 +104,15 @@ const Providers = () => {
                   <ContextStoreComponentInstanceContext.Provider
                     value={{ instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID }}
                   >
-                    <PreComputedChipGeneratorsProvider>
-                      <FullHeightStorybookLayout>
-                        <HelmetProvider>
-                          <IconsProvider>
-                            <RecordComponentInstanceContextsWrapper componentInstanceId="storybook-test-record">
-                              <MinimalMetadataGate />
-                            </RecordComponentInstanceContextsWrapper>
-                          </IconsProvider>
-                        </HelmetProvider>
-                      </FullHeightStorybookLayout>
-                    </PreComputedChipGeneratorsProvider>
+                    <FullHeightStorybookLayout>
+                      <HelmetProvider>
+                        <IconsProvider>
+                          <RecordComponentInstanceContextsWrapper componentInstanceId="storybook-test-record">
+                            <MinimalMetadataGate />
+                          </RecordComponentInstanceContextsWrapper>
+                        </IconsProvider>
+                      </HelmetProvider>
+                    </FullHeightStorybookLayout>
                     <RouteContextStoreEffects />
                   </ContextStoreComponentInstanceContext.Provider>
                 </ApolloCoreClientMockedProvider>

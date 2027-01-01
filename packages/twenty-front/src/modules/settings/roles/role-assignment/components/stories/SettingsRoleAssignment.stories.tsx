@@ -2,6 +2,7 @@ import { DateFormat } from '@/localization/constants/DateFormat';
 import { TimeFormat } from '@/localization/constants/TimeFormat';
 import { SettingsRoleAssignment } from '@/settings/roles/role-assignment/components/SettingsRoleAssignment';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
+import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 import { UserContext } from '@/users/contexts/UserContext';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
@@ -18,10 +19,16 @@ const SettingsRoleAssignmentWrapper = (
     args.roleId,
   );
 
+  const setSettingsPersistedRole = useSetAtomFamilyState(
+    settingsPersistedRoleFamilyState,
+    args.roleId,
+  );
+
   const role = mockedRoles.find((role) => role.id === args.roleId);
 
   if (isDefined(role)) {
-    setSettingsDraftRole(role);
+    setSettingsDraftRole(role.manifest);
+    setSettingsPersistedRole(role);
   }
 
   return <SettingsRoleAssignment roleId={args.roleId} />;

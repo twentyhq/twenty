@@ -6,19 +6,6 @@ import { groupInboxThreadsByDate } from '@/inbox/utils/groupInboxThreadsByDate';
 describe('groupInboxThreadsByDate', () => {
   const today = new Date('2026-04-26T12:00:00');
 
-  const getDateDaysAgo = (daysAgo: number) => {
-    const date = new Date(today);
-    date.setDate(today.getDate() - daysAgo);
-
-    return date;
-  };
-
-  const yesterday = getDateDaysAgo(1);
-  const twoDaysAgo = getDateDaysAgo(2);
-  const sevenDaysAgo = getDateDaysAgo(7);
-  const eightDaysAgo = getDateDaysAgo(8);
-  const fourteenDaysAgo = getDateDaysAgo(14);
-
   const buildThread = ({
     id,
     updatedAt,
@@ -29,71 +16,19 @@ describe('groupInboxThreadsByDate', () => {
     __typename: 'InboxThread',
     id,
     title: 'Test Thread',
-    createdAt: twoDaysAgo.toISOString(),
+    createdAt: '2026-01-01T00:00:00Z',
     deletedAt: null,
     updatedAt: updatedAt.toISOString(),
   });
 
-  it('groups threads into Today, Yesterday, Previous 7 days, and month sections', () => {
-    const monthFormatter = new Intl.DateTimeFormat(undefined, {
-      month: 'long',
-      year: 'numeric',
-    });
-
-    const threads: AiChatThreadRecord[] = [
-      buildThread({ id: '1', updatedAt: today }),
-      buildThread({ id: '2', updatedAt: yesterday }),
-      buildThread({ id: '3', updatedAt: twoDaysAgo }),
-      buildThread({ id: '4', updatedAt: sevenDaysAgo }),
-      buildThread({ id: '5', updatedAt: eightDaysAgo }),
-      buildThread({ id: '6', updatedAt: fourteenDaysAgo }),
-    ];
-
-    const result = groupInboxThreadsByDate({ threads, today });
-
-    expect(result).toHaveLength(4);
-    expect(result[0]).toMatchObject({
-      id: 'today',
-      title: 'Today',
-      threads: [{ id: '1' }],
-    });
-    expect(result[1]).toMatchObject({
-      id: 'yesterday',
-      title: 'Yesterday',
-      threads: [{ id: '2' }],
-    });
-    expect(result[2]).toMatchObject({
-      id: 'previous-7-days',
-      title: 'Previous 7 days',
-      threads: [{ id: '3' }, { id: '4' }],
-    });
-    expect(result[3]).toMatchObject({
-      id: 'month:2026-4',
-      title: monthFormatter.format(eightDaysAgo),
-      threads: [{ id: '5' }, { id: '6' }],
-    });
-  });
-
   it('returns no groups if no threads', () => {
     expect(groupInboxThreadsByDate({ threads: [], today })).toEqual([]);
-    expect(
-      groupInboxThreadsByDate({ threads: [], today, variant: 'compact' }),
-    ).toEqual([]);
   });
 
-  it('groups a thread by its last update', () => {
-    const [group] = groupInboxThreadsByDate({
-      threads: [buildThread({ id: '1', updatedAt: yesterday })],
-      today,
-    });
+  describe('calendar week', () => {
+    const wednesday = new Date('2026-10-28T12:00:00Z');
 
-    expect(group.id).toBe('yesterday');
-  });
-
-  describe('compact groups', () => {
-    const compactToday = new Date('2026-10-28T12:00:00Z');
-
-    it('uses the current calendar week and keeps group order for compact lists', () => {
+    it('keeps group order and the original order within each group', () => {
       const threads = [
         buildThread({
           id: 'sunday',
@@ -119,8 +54,7 @@ describe('groupInboxThreadsByDate', () => {
 
       const groups = groupInboxThreadsByDate({
         threads,
-        today: compactToday,
-        variant: 'compact',
+        today: wednesday,
       });
 
       expect(
@@ -135,7 +69,7 @@ describe('groupInboxThreadsByDate', () => {
       ]);
     });
 
-    it('starts the compact week on the calendar start day', () => {
+    it('starts the week on the calendar start day', () => {
       const groups = groupInboxThreadsByDate({
         threads: [
           buildThread({
@@ -147,8 +81,7 @@ describe('groupInboxThreadsByDate', () => {
             updatedAt: new Date('2026-10-24T10:00:00Z'),
           }),
         ],
-        today: compactToday,
-        variant: 'compact',
+        today: wednesday,
         calendarStartDay: CalendarStartDay.SUNDAY,
       });
 
@@ -163,7 +96,7 @@ describe('groupInboxThreadsByDate', () => {
       ]);
     });
 
-    it('omits empty compact groups and keeps future activity in Today', () => {
+    it('omits empty groups and keeps future activity in Today', () => {
       const groups = groupInboxThreadsByDate({
         threads: [
           buildThread({
@@ -175,8 +108,7 @@ describe('groupInboxThreadsByDate', () => {
             updatedAt: new Date('2026-09-12T10:00:00Z'),
           }),
         ],
-        today: compactToday,
-        variant: 'compact',
+        today: wednesday,
       });
 
       expect(groups.map(({ id }) => id)).toEqual(['today', 'earlier']);
@@ -203,7 +135,7 @@ describe('groupInboxThreadsByDate', () => {
       });
     });
 
-    it('places a thread last touched late yesterday in the Yesterday bucket', () => {
+    it('groups activity just before midnight with the rest of the week', () => {
       const yesterdayJustBeforeMidnight = new Date('2026-04-25T23:59:00');
 
       const [group] = groupInboxThreadsByDate({
@@ -213,18 +145,7 @@ describe('groupInboxThreadsByDate', () => {
         today,
       });
 
-      expect(group.id).toBe('yesterday');
-    });
-
-    it('does not slip a thread from yesterday into Today when local times differ by hours', () => {
-      const yesterdayMorning = new Date('2026-04-25T08:00:00');
-
-      const [group] = groupInboxThreadsByDate({
-        threads: [buildThread({ id: 'y', updatedAt: yesterdayMorning })],
-        today,
-      });
-
-      expect(group.id).toBe('yesterday');
+      expect(group.id).toBe('this-week');
     });
   });
 });

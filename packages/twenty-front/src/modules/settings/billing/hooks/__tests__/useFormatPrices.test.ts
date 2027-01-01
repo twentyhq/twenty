@@ -37,6 +37,14 @@ const UNIT_AMOUNTS: SettingsBillingPlanPrices = {
     [SubscriptionInterval.Month]: 3000,
     [SubscriptionInterval.Year]: 28800,
   },
+  [BillingPlanKey.ORGANIZATION_V3]: {
+    [SubscriptionInterval.Month]: 2000,
+    [SubscriptionInterval.Year]: 18000,
+  },
+  [BillingPlanKey.ENTERPRISE_V2]: {
+    [SubscriptionInterval.Month]: 4000,
+    [SubscriptionInterval.Year]: 36000,
+  },
 };
 
 describe('useFormatPrices', () => {
@@ -58,9 +66,17 @@ describe('useFormatPrices', () => {
         [SubscriptionInterval.Month]: 25,
         [SubscriptionInterval.Year]: 19,
       },
+      [BillingPlanKey.ENTERPRISE_V2]: {
+        [SubscriptionInterval.Month]: 40,
+        [SubscriptionInterval.Year]: 30,
+      },
       [BillingPlanKey.ORGANIZATION_V2]: {
         [SubscriptionInterval.Month]: 30,
         [SubscriptionInterval.Year]: 24,
+      },
+      [BillingPlanKey.ORGANIZATION_V3]: {
+        [SubscriptionInterval.Month]: 20,
+        [SubscriptionInterval.Year]: 15,
       },
       [BillingPlanKey.PRO]: {
         [SubscriptionInterval.Month]: 12,
@@ -85,9 +101,17 @@ describe('useFormatPrices', () => {
         [SubscriptionInterval.Month]: 25,
         [SubscriptionInterval.Year]: 19,
       },
+      [BillingPlanKey.ENTERPRISE_V2]: {
+        [SubscriptionInterval.Month]: 52,
+        [SubscriptionInterval.Year]: 39,
+      },
       [BillingPlanKey.ORGANIZATION_V2]: {
         [SubscriptionInterval.Month]: 52,
         [SubscriptionInterval.Year]: 39,
+      },
+      [BillingPlanKey.ORGANIZATION_V3]: {
+        [SubscriptionInterval.Month]: 25,
+        [SubscriptionInterval.Year]: 19,
       },
       [BillingPlanKey.PRO]: {
         [SubscriptionInterval.Month]: 12,

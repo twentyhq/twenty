@@ -6,5 +6,5 @@ export type ApplicationRegistrationGithubClaimStateJwtPayload =
     type: JwtTokenTypeEnum.APPLICATION_REGISTRATION_GITHUB_CLAIM_STATE;
     applicationRegistrationId: string;
     workspaceId: string;
-    userId: string | null;
+    userId: string;
   };

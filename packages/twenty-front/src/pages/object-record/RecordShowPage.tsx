@@ -1,4 +1,3 @@
-import { useContext } from 'react';
 import { useParams } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -10,15 +9,12 @@ import {
   RecordShowPageContent,
 } from '@/object-record/record-show/components/RecordShowPageContent';
 import { PanePageUnavailable } from '@/pane-page/components/PanePageUnavailable';
-import { PaneContext } from '@/pane-page/contexts/PaneContext';
-import { isSplitViewOpenSelector } from '@/pane-page/states/selectors/isSplitViewOpenSelector';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useSplitViewPane } from '@/pane-page/hooks/useSplitViewPane';
 
 export const RecordShowPage = () => {
   const parameters = useParams<RecordShowPageParameters>();
   const workspaceSurface = useWorkspaceSurface();
-  const pane = useContext(PaneContext);
-  const isSplitViewOpen = useAtomStateValue(isSplitViewOpenSelector);
+  const { isInSplitView } = useSplitViewPane();
   const { objectMetadataItems } = useObjectMetadataItems();
 
   const isInSidePanel = workspaceSurface.type === 'side-panel';
@@ -29,10 +25,7 @@ export const RecordShowPage = () => {
         objectMetadataItem.nameSingular === parameters.objectNameSingular,
     );
 
-  if (
-    !isRouteObjectMetadataAvailable &&
-    (isInSidePanel || (isDefined(pane) && isSplitViewOpen))
-  ) {
+  if (!isRouteObjectMetadataAvailable && (isInSidePanel || isInSplitView)) {
     return <PanePageUnavailable />;
   }
 

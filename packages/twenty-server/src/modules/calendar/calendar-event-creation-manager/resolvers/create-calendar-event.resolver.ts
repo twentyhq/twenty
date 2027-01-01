@@ -17,7 +17,6 @@ import { type I18nContext } from 'src/engine/core-modules/i18n/types/i18n-contex
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
-import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
 import { CreateCalendarEventOutputDTO } from 'src/modules/calendar/calendar-event-creation-manager/dtos/create-calendar-event-output.dto';
 import { CreateCalendarEventInput } from 'src/modules/calendar/calendar-event-creation-manager/dtos/create-calendar-event.input';
 import { CalendarEventComposerService } from 'src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service';
@@ -48,7 +47,6 @@ export class CreateCalendarEventResolver {
   private readonly logger = new Logger(CreateCalendarEventResolver.name);
 
   constructor(
-    private readonly connectedAccountMetadataService: ConnectedAccountMetadataService,
     private readonly calendarEventComposerService: CalendarEventComposerService,
     private readonly createCalendarEventService: CreateCalendarEventService,
     private readonly i18nService: I18nService,
@@ -62,15 +60,9 @@ export class CreateCalendarEventResolver {
     @Context() context: I18nContext,
   ): Promise<CreateCalendarEventOutputDTO> {
     try {
-      await this.connectedAccountMetadataService.verifyUsableByCaller({
-        id: input.connectedAccountId,
-        userWorkspaceId,
-        workspaceId: workspace.id,
-      });
-
       const result =
-        await this.calendarEventComposerService.composeCalendarEvent(
-          {
+        await this.calendarEventComposerService.composeCalendarEvent({
+          parameters: {
             connectedAccountId: input.connectedAccountId,
             title: input.title,
             description: input.description,
@@ -84,8 +76,9 @@ export class CreateCalendarEventResolver {
             addConferencing: input.addConferencing,
             recurrence: input.recurrence,
           },
-          workspace.id,
-        );
+          workspaceId: workspace.id,
+          userWorkspaceId,
+        });
 
       if (!result.success) {
         return {

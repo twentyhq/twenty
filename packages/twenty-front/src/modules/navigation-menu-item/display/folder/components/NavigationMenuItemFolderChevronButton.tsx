@@ -1,22 +1,7 @@
-import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import type React from 'react';
 import { LightIconButton } from 'twenty-ui/components/input';
-import { IconChevronRight } from 'twenty-ui/icon';
-import { themeCssVariables } from 'twenty-ui/theme';
-
-const StyledChevronIcon = styled(IconChevronRight)`
-  transition: transform
-    calc(${themeCssVariables.animation.duration.normal} * 1s) ease;
-
-  &[data-open] {
-    transform: rotate(90deg);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-`;
+import { ExpansionChevron } from 'twenty-ui/icon';
 
 type NavigationMenuItemFolderChevronButtonProps = {
   isOpen: boolean;
@@ -37,7 +22,7 @@ export const NavigationMenuItemFolderChevronButton = ({
       onClick={onClick}
       aria-expanded={isOpen}
     >
-      <StyledChevronIcon data-open={isOpen || undefined} />
+      <ExpansionChevron isExpanded={isOpen} variant="disclosure" />
     </LightIconButton>
   );
 };

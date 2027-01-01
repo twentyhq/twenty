@@ -1,7 +1,9 @@
 import { type ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { findApplicationGrantRole } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-grant-role.util';
 import { loginAsTwentyCli } from 'test/integration/metadata/suites/application/utils/login-as-twenty-cli.util';
 import { findOneApplication } from 'test/integration/metadata/suites/application/utils/find-one-application.util';
 import { uninstallApplication } from 'test/integration/metadata/suites/application/utils/uninstall-application.util';
+import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { TWENTY_CLI_APPLICATION_REGISTRATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-cli-application-registration.constant';
@@ -11,7 +13,11 @@ import { type ApiKeyRoleService } from 'src/engine/core-modules/api-key/services
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { type ApiKeyService } from 'src/engine/core-modules/api-key/services/api-key.service';
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
-import { SESSION_COOKIE_OPT_IN_HEADER_NAME } from 'twenty-shared/constants';
+import {
+  PermissionFlagType,
+  SESSION_COOKIE_OPT_IN_HEADER_NAME,
+  SystemPermissionFlag,
+} from 'twenty-shared/constants';
 import { type RecordExportDownloadTokenJwtPayload } from 'src/engine/core-modules/record-export/types/record-export-download-token-jwt-payload.type';
 import { type PendingFileCleanupCronJob } from 'src/engine/core-modules/file/file-upload/crons/jobs/pending-file-cleanup.cron.job';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
@@ -33,6 +39,7 @@ import request from 'supertest';
 import { createManyOperation } from 'test/integration/graphql/utils/create-many-operation.util';
 import { destroyManyOperationFactory } from 'test/integration/graphql/utils/destroy-many-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
+import { setUserWorkspaceSuspendedAt } from 'test/integration/graphql/utils/set-user-workspace-suspended-at.util';
 import { upsertContainsRlsPredicate } from 'test/integration/graphql/utils/upsert-contains-rls-predicate.util';
 import { findManyObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/find-many-object-metadata.util';
 import { revokeObjectRecordsPermissions } from 'test/integration/metadata/suites/object-permission/utils/revoke-object-records-permissions.util';
@@ -44,7 +51,11 @@ import { updateOneRole } from 'test/integration/metadata/suites/role/utils/updat
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
-import { FileFolder, OrderByDirection } from 'twenty-shared/types';
+import {
+  FileFolder,
+  OrderByDirection,
+  type RecordGqlOperationFilter,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
@@ -52,7 +63,6 @@ import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queu
 import { type MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
 import { type FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
-import { type CreateRecordExportInput } from 'src/engine/core-modules/record-export/dtos/create-record-export.input';
 import { type ExportQueryResultsInput } from 'src/engine/core-modules/record-export/dtos/export-query-results.input';
 import { buildSystemAuthContext } from 'src/engine/core-modules/auth/utils/build-system-auth-context.util';
 import { type CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
@@ -69,6 +79,16 @@ const companies = Array.from({ length: 1005 }, (_, index) => ({
   name: `Export ${String(index).padStart(4, '0')} ${v4()}`,
 }));
 
+const companyIdsFilter = { id: { in: companies.map(({ id }) => id) } };
+const exportCompanies = (
+  filter: RecordGqlOperationFilter = companyIdsFilter,
+): ExportQueryResultsInput => ({
+  query:
+    'query ExportCompanies($filter: CompanyFilterInput, $orderBy: [CompanyOrderByInput]) { companies(filter: $filter, orderBy: $orderBy) { edges { node { name id } } } }',
+  variables: { filter, orderBy: [{ name: OrderByDirection.AscNullsLast }] },
+});
+const input = exportCompanies();
+
 const waitUntil = async (condition: () => Promise<boolean>) => {
   const deadline = Date.now() + 10_000;
   while (!(await condition())) {
@@ -84,16 +104,22 @@ describe('record export lifecycle (integration)', () => {
   let cliApplicationId: string;
   const applicationCache = () =>
     getAppProviderByClassName<WorkspaceCacheService>('WorkspaceCacheService');
-  const setApplicationRole = async (applicationRoleId: string | null) => {
+  let cliGrantRoleId: string;
+  const setApplicationRole = async (applicationRoleId: string) => {
     await globalThis.testDataSource.query(
-      'UPDATE core.application SET "requestedRoleId" = $1, "deletedAt" = NULL WHERE id = $2',
+      'UPDATE core."roleTarget" SET "roleId" = $1 WHERE "targetApplicationId" = $2',
       [applicationRoleId, cliApplicationId],
+    );
+    await globalThis.testDataSource.query(
+      'UPDATE core.application SET "deletedAt" = NULL WHERE id = $1',
+      [cliApplicationId],
     );
     await applicationCache().invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, [
       'flatApplicationMaps',
+      'flatRoleTargetMaps',
     ]);
   };
-  let input: CreateRecordExportInput;
+  let companyObjectMetadataId: string;
   let exports: RecordExportWorkspaceService;
   let cache: CacheStorageService;
   let storage: FileStorageService;
@@ -136,7 +162,7 @@ describe('record export lifecycle (integration)', () => {
       : { Authorization: `Bearer ${token}` };
 
   const subscribe = (
-    parameters: CreateRecordExportInput | ExportQueryResultsInput = input,
+    parameters: ExportQueryResultsInput = input,
     token = APPLE_JANE_ADMIN_ACCESS_TOKEN,
   ) => {
     const connection = createClient({
@@ -145,13 +171,9 @@ describe('record export lifecycle (integration)', () => {
       retryAttempts: 0,
     });
     connections.push(connection);
-    const [inputType, subscriptionName] =
-      'query' in parameters
-        ? ['ExportQueryResultsInput', 'exportQueryResults']
-        : ['CreateRecordExportInput', 'exportRecords'];
-    const events = connection.iterate<{ exportRecords: RecordExportDTO }>({
-      query: `subscription ExportRecords($input: ${inputType}!) {
-        exportRecords: ${subscriptionName}(input: $input) {
+    const events = connection.iterate<{ exportQueryResults: RecordExportDTO }>({
+      query: `subscription ExportQueryResults($input: ExportQueryResultsInput!) {
+        exportQueryResults(input: $input) {
           id filename progress downloadPath errorMessage
         }
       }`,
@@ -162,23 +184,23 @@ describe('record export lifecycle (integration)', () => {
 
   const nextExport = async (events: ReturnType<typeof subscribe>['events']) => {
     const event = await events.next();
-    if (event.done || !isDefined(event.value.data?.exportRecords)) {
+    if (event.done || !isDefined(event.value.data?.exportQueryResults)) {
       throw new Error(JSON.stringify(event.value?.errors ?? 'Export ended'));
     }
-    const recordExport = event.value.data.exportRecords;
+    const recordExport = event.value.data.exportQueryResults;
     exportIds.add(recordExport.id);
     return recordExport;
   };
 
   const subscribeError = async (
-    parameters: CreateRecordExportInput | ExportQueryResultsInput = input,
+    parameters: ExportQueryResultsInput = input,
   ) => {
     const event = await subscribe(parameters).events.next();
     return event.value?.errors?.[0];
   };
 
   const exportToCompletion = async (
-    parameters: CreateRecordExportInput | ExportQueryResultsInput = input,
+    parameters: ExportQueryResultsInput = input,
     token = APPLE_JANE_ADMIN_ACCESS_TOKEN,
   ) => {
     const { connection, events } = subscribe(parameters, token);
@@ -266,20 +288,13 @@ describe('record export lifecycle (integration)', () => {
     reader = getAppProviderByClassName('RecordExportQueryService');
     const { objects } = await findManyObjectMetadata({
       input: { filter: {}, paging: { first: 1000 } },
-      gqlFields: 'id nameSingular fieldsList { id name }',
+      gqlFields: 'id nameSingular',
       expectToFail: false,
     });
     const company = objects.find(
       (object) => object.nameSingular === 'company',
     )!;
-    input = {
-      objectMetadataId: company.id,
-      fieldMetadataIds: ['name', 'id'].map(
-        (name) => company.fieldsList!.find((field) => field.name === name)!.id,
-      ),
-      filter: { id: { in: companies.map(({ id }) => id) } },
-      orderBy: [{ name: OrderByDirection.AscNullsLast }],
-    };
+    companyObjectMetadataId = company.id;
     for (let offset = 0; offset < companies.length; offset += 100) {
       const result = await createManyOperation({
         objectMetadataSingularName: 'company',
@@ -294,6 +309,7 @@ describe('record export lifecycle (integration)', () => {
         label: `Export test ${v4()}`,
         canUpdateAllSettings: false,
         canAccessAllTools: true,
+        canAccessAllApplications: true,
         canReadAllObjectRecords: true,
         canBeAssignedToUsers: true,
         canBeAssignedToApiKeys: true,
@@ -311,6 +327,10 @@ describe('record export lifecycle (integration)', () => {
       gqlFields: 'id',
     });
     cliApplicationId = applicationResult.data.findOneApplication.id;
+    cliGrantRoleId = (await findApplicationGrantRole({
+      applicationId: cliApplicationId,
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+    }))!.role.id;
     await updateWorkspaceMemberRole({
       input: { roleId, workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY },
     });
@@ -340,14 +360,14 @@ describe('record export lifecycle (integration)', () => {
       await apiKeys().revoke(id, SEED_APPLE_WORKSPACE_ID);
     }
     apiKeyIds.clear();
-    if (isDefined(cliApplicationId)) {
-      await setApplicationRole(null);
+    if (isDefined(cliGrantRoleId)) {
+      await setApplicationRole(cliGrantRoleId);
     }
     if (isDefined(roleId)) {
       await upsertRowLevelPermissionRules({
         input: {
           roleId,
-          objectMetadataId: input.objectMetadataId,
+          objectMetadataId: companyObjectMetadataId,
           rules: [],
         },
       });
@@ -356,7 +376,7 @@ describe('record export lifecycle (integration)', () => {
           roleId,
           objectPermissions: [
             {
-              objectMetadataId: input.objectMetadataId,
+              objectMetadataId: companyObjectMetadataId,
               canReadObjectRecords: true,
             },
           ],
@@ -403,12 +423,11 @@ describe('record export lifecycle (integration)', () => {
   }, 60_000);
 
   it('exports every selected page in column and record order, then deletes the download', async () => {
-    const recordExport = await exportToCompletion({
-      ...input,
-      filter: {
-        and: [input.filter!, { not: { id: { eq: companies[0].id } } }],
-      },
-    });
+    const recordExport = await exportToCompletion(
+      exportCompanies({
+        and: [companyIdsFilter, { not: { id: { eq: companies[0].id } } }],
+      }),
+    );
     expect(recordExport.progress).toBe(100);
     const stored = await getExport(recordExport.id);
     expect(await fileExists(stored)).toBe(true);
@@ -469,10 +488,7 @@ describe('record export lifecycle (integration)', () => {
 
   it('exports and downloads with the real CLI OAuth login', async () => {
     const ready = await exportToCompletion(
-      {
-        ...input,
-        filter: { id: { eq: companies[0].id } },
-      },
+      exportCompanies({ id: { eq: companies[0].id } }),
       cliToken,
     );
     const payload = await authorization(ready);
@@ -503,7 +519,7 @@ describe('record export lifecycle (integration)', () => {
     );
   });
 
-  it('rejects an OAuth export when its application only reads the object through a row level rule', async () => {
+  it('exports only the records the row level rule of the OAuth application matches', async () => {
     await setApplicationRole(roleId);
     await upsertContainsRlsPredicate({
       roleId,
@@ -512,8 +528,11 @@ describe('record export lifecycle (integration)', () => {
       value: companies[0].name,
       ruleGrants: { canReadRecords: true },
     });
-    await expect(exportToCompletion(input, cliToken)).rejects.toThrow(
-      'does not have permission',
+    const response = await download(
+      await exportToCompletion(input, cliToken),
+    ).expect(200);
+    expect(response.text.replace(/^\uFEFF/, '')).toBe(
+      `Id,Name\n${companies[0].id},${companies[0].name}\n`,
     );
   });
 
@@ -521,7 +540,7 @@ describe('record export lifecycle (integration)', () => {
     await setApplicationRole(roleId);
     await revokeObjectRecordsPermissions({
       roleId,
-      objectMetadataId: input.objectMetadataId,
+      objectMetadataId: companyObjectMetadataId,
     });
     await expect(exportToCompletion(input, cliToken)).rejects.toThrow(
       'does not have permission',
@@ -546,6 +565,28 @@ describe('record export lifecycle (integration)', () => {
       await expect(nextExport(events)).rejects.toThrow(/permission/i);
     },
   );
+
+  it('rejects an application token that carries limits', async () => {
+    const limitedToken = await generateApplicationAccessToken({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      applicationId: cliApplicationId,
+      userId: USER_DATA_SEED_IDS.JANE,
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+      limits: [
+        {
+          type: 'scope',
+          scope: {
+            recordsPermissions: { canReadAllRecords: true },
+            permissionFlagUniversalIdentifiers: [
+              SystemPermissionFlag[PermissionFlagType.EXPORT_CSV],
+            ],
+          },
+        },
+      ],
+    });
+    const { events } = subscribe(input, limitedToken);
+    await expect(nextExport(events)).rejects.toThrow('Sign in to export');
+  });
 
   it('still rejects an application token without a user', async () => {
     const { applicationAccessToken } = await generateApplicationTokenPair({
@@ -700,10 +741,9 @@ describe('record export lifecycle (integration)', () => {
   });
 
   it('exports headers when the selection is empty', async () => {
-    const recordExport = await exportToCompletion({
-      ...input,
-      filter: { id: { eq: v4() } },
-    });
+    const recordExport = await exportToCompletion(
+      exportCompanies({ id: { eq: v4() } }),
+    );
     expect(recordExport.progress).toBe(100);
     const response = await download(recordExport).expect(200);
     expect(response.text.replace(/^\uFEFF/, '')).toBe('Id,Name\n');
@@ -714,10 +754,11 @@ describe('record export lifecycle (integration)', () => {
       getQueueToken(MessageQueue.recordExportQueue),
     );
     const add = jest.spyOn(queue, 'add');
-    const { connection, events } = subscribe({
-      ...input,
-      filter: { id: { in: companies.slice(0, 2).map(({ id }) => id) } },
-    });
+    const { connection, events } = subscribe(
+      exportCompanies({
+        id: { in: companies.slice(0, 2).map(({ id }) => id) },
+      }),
+    );
     try {
       const recordExport = await nextExport(events);
       downloadTokens.set(recordExport.id, APPLE_JANE_ADMIN_ACCESS_TOKEN);
@@ -1344,6 +1385,27 @@ describe('record export lifecycle (integration)', () => {
     await download(recordExport).expect(403);
   });
 
+  it('no longer resolves a requester who was suspended after starting the export', async () => {
+    const payload = await authorization(
+      await exportToCompletion(input, APPLE_JONY_MEMBER_ACCESS_TOKEN),
+    );
+    await expect(exports.resolveRequester(payload)).resolves.toBeDefined();
+    await setUserWorkspaceSuspendedAt({
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+      suspendedAt: new Date(),
+    });
+    try {
+      await expect(exports.resolveRequester(payload)).rejects.toThrow(
+        /no longer a workspace member/i,
+      );
+    } finally {
+      await setUserWorkspaceSuspendedAt({
+        userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+        suspendedAt: null,
+      });
+    }
+  });
+
   it('rechecks object read permission before serving a completed file', async () => {
     const recordExport = await exportToCompletion(
       input,
@@ -1355,7 +1417,7 @@ describe('record export lifecycle (integration)', () => {
           roleId,
           objectPermissions: [
             {
-              objectMetadataId: input.objectMetadataId,
+              objectMetadataId: companyObjectMetadataId,
               canReadObjectRecords: false,
             },
           ],
@@ -1370,7 +1432,7 @@ describe('record export lifecycle (integration)', () => {
           roleId,
           objectPermissions: [
             {
-              objectMetadataId: input.objectMetadataId,
+              objectMetadataId: companyObjectMetadataId,
               canReadObjectRecords: true,
             },
           ],
@@ -1618,10 +1680,9 @@ describe('record export lifecycle (integration)', () => {
     'invalidates the file when row permissions change %s, cleanup fails: %s',
     async (when, cleanupFails) => {
       const recordExport = await exportToCompletion(
-        {
-          ...input,
-          filter: { id: { in: companies.slice(0, 2).map(({ id }) => id) } },
-        },
+        exportCompanies({
+          id: { in: companies.slice(0, 2).map(({ id }) => id) },
+        }),
         APPLE_JONY_MEMBER_ACCESS_TOKEN,
       );
       const stored = await getExport(recordExport.id);

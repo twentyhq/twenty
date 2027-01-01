@@ -5,6 +5,7 @@ import { v4 } from 'uuid';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { splitEntitiesByRemovalStrategy } from 'src/engine/metadata-modules/flat-entity/utils/split-entities-by-removal-strategy.util';
 import { type FlatViewFilterGroup } from 'src/engine/metadata-modules/flat-view-filter-group/types/flat-view-filter-group.type';
 import { fromCreateViewFilterGroupInputToFlatViewFilterGroupToCreate } from 'src/engine/metadata-modules/flat-view-filter-group/utils/from-create-view-filter-group-input-to-flat-view-filter-group-to-create.util';
 import { fromUpdateViewFilterGroupInputToFlatViewFilterGroupToUpdateOrThrow } from 'src/engine/metadata-modules/flat-view-filter-group/utils/from-update-view-filter-group-input-to-flat-view-filter-group-to-update-or-throw.util';
@@ -22,6 +23,7 @@ import { findViewChildren } from 'src/engine/metadata-modules/flat-view/utils/fi
 import { isCurrentRecordScopeFilter } from 'src/engine/metadata-modules/flat-view/utils/is-current-record-scope-filter.util';
 import { takeFirstMatch } from 'src/engine/metadata-modules/flat-view/utils/take-first-match.util';
 import { withExtraUniversalIdentifiers } from 'src/engine/metadata-modules/flat-view/utils/with-extra-universal-identifiers.util';
+import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 import {
   ViewException,
   ViewExceptionCode,
@@ -51,8 +53,10 @@ export const buildViewFilterAndFilterGroupFlatOperationsOrThrow = ({
   CompleteViewChildrenFlatOperations,
   'viewFilter' | 'viewFilterGroup'
 > => {
+  const now = new Date().toISOString();
   const existingFlatViewFilterGroupById = new Map(
     findViewChildren<FlatViewFilterGroup>({
+      metadataName: 'viewFilterGroup',
       flatEntityMaps: flatViewFilterGroupMaps,
       viewId,
     }).map((flatViewFilterGroup) => [
@@ -133,6 +137,10 @@ export const buildViewFilterAndFilterGroupFlatOperationsOrThrow = ({
             positionInViewFilterGroup,
           },
           flatViewFilterGroupMaps: flatViewFilterGroupMapsWithNewGroups,
+          callerApplicationUniversalIdentifier:
+            flatApplication.universalIdentifier,
+          workspaceCustomApplicationUniversalIdentifier:
+            flatApplication.universalIdentifier,
         }),
       );
 
@@ -157,9 +165,18 @@ export const buildViewFilterAndFilterGroupFlatOperationsOrThrow = ({
 
   const keptFilterGroupIds = new Set(filterGroupIdByReference.values());
 
-  viewFilterGroup.flatEntityToDelete = [
-    ...existingFlatViewFilterGroupById.values(),
-  ].filter(({ id }) => !keptFilterGroupIds.has(id));
+  const removedFilterGroups = splitEntitiesByRemovalStrategy({
+    metadataName: 'viewFilterGroup',
+    entitiesToRemove: [...existingFlatViewFilterGroupById.values()].filter(
+      ({ id }) => !keptFilterGroupIds.has(id),
+    ),
+    workspaceCustomApplicationUniversalIdentifier:
+      flatApplication.universalIdentifier,
+    now,
+  });
+
+  viewFilterGroup.flatEntityToDelete = removedFilterGroups.toHardDelete;
+  viewFilterGroup.flatEntityToUpdate.push(...removedFilterGroups.toDeactivate);
 
   const flatView = findFlatEntityByIdInFlatEntityMaps({
     flatEntityId: viewId,
@@ -168,14 +185,18 @@ export const buildViewFilterAndFilterGroupFlatOperationsOrThrow = ({
   const isWidgetView =
     isDefined(flatView) && isRecordTableWidgetViewType(flatView.type);
   const existingFlatViewFilters = findViewChildren<FlatViewFilter>({
+    metadataName: 'viewFilter',
     flatEntityMaps: flatViewFilterMaps,
     viewId,
   });
+  const effectiveFlatViewFilters = existingFlatViewFilters.map((flatEntity) =>
+    resolveEffectiveFlatEntity({ metadataName: 'viewFilter', flatEntity }),
+  );
   // A widget's current-record filter only ever matches itself, so no ordinary filter can overwrite it
   const unmatchedScopeFlatViewFilters = isWidgetView
-    ? existingFlatViewFilters.filter(isCurrentRecordScopeFilter)
+    ? effectiveFlatViewFilters.filter(isCurrentRecordScopeFilter)
     : [];
-  const unmatchedFlatViewFilters = existingFlatViewFilters.filter(
+  const unmatchedFlatViewFilters = effectiveFlatViewFilters.filter(
     (flatViewFilter) => !unmatchedScopeFlatViewFilters.includes(flatViewFilter),
   );
 
@@ -243,6 +264,10 @@ export const buildViewFilterAndFilterGroupFlatOperationsOrThrow = ({
         flatViewFilterMaps,
         flatFieldMetadataMaps,
         flatViewFilterGroupMaps: flatViewFilterGroupMapsWithNewGroups,
+        callerApplicationUniversalIdentifier:
+          flatApplication.universalIdentifier,
+        workspaceCustomApplicationUniversalIdentifier:
+          flatApplication.universalIdentifier,
       }),
     );
   }
@@ -267,11 +292,29 @@ export const buildViewFilterAndFilterGroupFlatOperationsOrThrow = ({
           flatViewFilterMaps,
           flatFieldMetadataMaps,
           flatViewFilterGroupMaps,
+          callerApplicationUniversalIdentifier:
+            flatApplication.universalIdentifier,
+          workspaceCustomApplicationUniversalIdentifier:
+            flatApplication.universalIdentifier,
         }),
       ),
     );
 
-  viewFilter.flatEntityToDelete = unmatchedFlatViewFilters;
+  const unmatchedFlatViewFilterIds = new Set(
+    unmatchedFlatViewFilters.map(({ id }) => id),
+  );
+  const removedFilters = splitEntitiesByRemovalStrategy({
+    metadataName: 'viewFilter',
+    entitiesToRemove: existingFlatViewFilters.filter(({ id }) =>
+      unmatchedFlatViewFilterIds.has(id),
+    ),
+    workspaceCustomApplicationUniversalIdentifier:
+      flatApplication.universalIdentifier,
+    now,
+  });
+
+  viewFilter.flatEntityToDelete = removedFilters.toHardDelete;
+  viewFilter.flatEntityToUpdate.push(...removedFilters.toDeactivate);
 
   return { viewFilter, viewFilterGroup };
 };

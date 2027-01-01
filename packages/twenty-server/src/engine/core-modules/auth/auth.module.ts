@@ -5,11 +5,13 @@ import { CoreEntityCacheModule } from 'src/engine/core-entity-cache/core-entity-
 import { ChannelVisibilityModule } from 'src/engine/permissions/channel-visibility/channel-visibility.module';
 import { ApiKeyModule } from 'src/engine/core-modules/api-key/api-key.module';
 import { AppTokenEntity } from 'src/engine/core-modules/app-token/app-token.entity';
+import { OAuthClientInstallModule } from 'src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.module';
 import { OAuthClientRegistrationModule } from 'src/engine/core-modules/application/application-oauth/oauth-client-registration/oauth-client-registration.module';
 import { ApplicationRegistrationModule } from 'src/engine/core-modules/application/application-registration/application-registration.module';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { ConnectionProviderCustomController } from 'src/engine/core-modules/application/connection-provider/connection-provider-custom.controller';
 import { ConnectionProviderFlowRedirectService } from 'src/engine/core-modules/application/connection-provider/connection-provider-flow-redirect.service';
+import { ConnectionSignInHookModule } from 'src/engine/core-modules/application/connection-provider/connection-sign-in-hook.module';
 import { ConnectionProviderOAuthController } from 'src/engine/core-modules/application/connection-provider/connection-provider-oauth.controller';
 import { ConnectionProviderModule } from 'src/engine/core-modules/application/connection-provider/connection-provider.module';
 import { ApplicationConnectionsModule } from 'src/engine/core-modules/application/connection-provider/connections/application-connections.module';
@@ -29,6 +31,7 @@ import { GoogleApiScopesService } from 'src/engine/core-modules/auth/services/go
 import { GoogleApisServiceAvailabilityService } from 'src/engine/core-modules/auth/services/google-apis-service-availability.service';
 import { GoogleAPIsService } from 'src/engine/core-modules/auth/services/google-apis.service';
 import { MicrosoftAPIsService } from 'src/engine/core-modules/auth/services/microsoft-apis.service';
+import { PasswordSignInThrottlerService } from 'src/engine/core-modules/auth/services/password-sign-in-throttler.service';
 import { ResetPasswordService } from 'src/engine/core-modules/auth/services/reset-password.service';
 import { SignInUpService } from 'src/engine/core-modules/auth/services/sign-in-up.service';
 import { UpdateConnectedAccountOnReconnectService } from 'src/engine/core-modules/auth/services/update-connected-account-on-reconnect.service';
@@ -66,6 +69,7 @@ import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-chan
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { ConnectedAccountTokenEncryptionModule } from 'src/engine/metadata-modules/connected-account/services/connected-account-token-encryption.module';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
+import { OAuthClientAccessModule } from 'src/engine/permissions/application-access/oauth-client-access.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { CalendarCommonModule } from 'src/modules/calendar/common/calendar-common.module';
@@ -119,8 +123,11 @@ import { AuthService } from './services/auth.service';
     DomainServerConfigModule,
     ApplicationRegistrationModule,
     OAuthClientRegistrationModule,
+    OAuthClientInstallModule,
+    OAuthClientAccessModule,
     ApplicationModule,
     ConnectionProviderModule,
+    ConnectionSignInHookModule,
     ApplicationConnectionsModule,
     WorkspaceCacheModule,
     SecureHttpClientModule,
@@ -154,6 +161,7 @@ import { AuthService } from './services/auth.service';
     GoogleApisServiceAvailabilityService,
     MicrosoftAPIsService,
     ResetPasswordService,
+    PasswordSignInThrottlerService,
     // TODO: move these calendar, message and connected account services to business modules once they can hold controllers
     CreateMessageChannelService,
     CreateCalendarChannelService,

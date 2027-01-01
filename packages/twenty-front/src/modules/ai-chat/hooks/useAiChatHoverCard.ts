@@ -48,6 +48,7 @@ export const useAiChatHoverCard = ({
       }
     },
     placement,
+    strategy: 'fixed',
     middleware: [
       offset(8),
       flip(),

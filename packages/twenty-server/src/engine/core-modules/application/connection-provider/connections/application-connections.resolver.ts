@@ -21,9 +21,9 @@ import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/re
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { APPLICATION_CONNECTION_ACCESS_POLICY } from 'src/engine/core-modules/application/connection-provider/connections/constants/application-connection-access-policy.constant';
+import { APPLICATION_CONNECTION_WRITE_ACCESS_POLICY } from 'src/engine/core-modules/application/connection-provider/connections/constants/application-connection-write-access-policy.constant';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 
-@UseGuards(AccessPolicyGuard(APPLICATION_CONNECTION_ACCESS_POLICY))
 @UseInterceptors(ConnectionProviderGraphqlApiExceptionInterceptor)
 @UsePipes(ResolverValidationPipe)
 @MetadataResolver()
@@ -35,6 +35,7 @@ export class ApplicationConnectionsResolver {
   ) {}
 
   @Query(() => [AppConnectionObjectDto])
+  @UseGuards(AccessPolicyGuard(APPLICATION_CONNECTION_ACCESS_POLICY))
   async appConnections(
     @AuthApplication() application: FlatApplication,
     @AuthWorkspace() workspace: FlatWorkspace,
@@ -51,6 +52,7 @@ export class ApplicationConnectionsResolver {
   }
 
   @Query(() => AppConnectionObjectDto)
+  @UseGuards(AccessPolicyGuard(APPLICATION_CONNECTION_ACCESS_POLICY))
   async appConnection(
     @AuthApplication() application: FlatApplication,
     @AuthWorkspace() workspace: FlatWorkspace,
@@ -67,17 +69,15 @@ export class ApplicationConnectionsResolver {
   }
 
   @Mutation(() => Boolean)
+  @UseGuards(AccessPolicyGuard(APPLICATION_CONNECTION_WRITE_ACCESS_POLICY))
   async reportAppConnectionAuthFailure(
     @AuthApplication() application: FlatApplication,
     @AuthWorkspace() workspace: FlatWorkspace,
-    @AuthUserWorkspaceId({ allowUndefined: true })
-    userWorkspaceId: string | undefined,
     @Args('input') input: ReportAppConnectionAuthFailureInput,
   ): Promise<boolean> {
     await this.authFailureService.reportAuthFailureOrThrow({
       applicationId: application.id,
       workspaceId: workspace.id,
-      requestUserWorkspaceId: userWorkspaceId ?? null,
       id: input.id,
       reason: input.reason ?? null,
     });

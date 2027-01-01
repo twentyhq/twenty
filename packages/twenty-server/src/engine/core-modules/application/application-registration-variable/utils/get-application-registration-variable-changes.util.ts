@@ -1,7 +1,7 @@
-import { type ApplicationRegistrationVariableUpdatedTrackEvent } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/application-registration-variable/application-registration-variable-updated';
-
 type ApplicationRegistrationVariableChange =
-  ApplicationRegistrationVariableUpdatedTrackEvent['properties']['changes'][number];
+  | 'valueSet'
+  | 'valueCleared'
+  | 'description';
 
 type ApplicationRegistrationVariableState = {
   value: string;

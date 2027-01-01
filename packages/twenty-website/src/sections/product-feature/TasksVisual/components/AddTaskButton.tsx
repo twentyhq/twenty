@@ -6,8 +6,6 @@ import { styled } from '@linaria/react';
 import { IconPlus } from '@/icons';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-import { previewFontSize } from '@/app-preview/preview-font-size';
-
 const Button = styled.div`
   align-items: center;
   background-color: transparent;
@@ -17,7 +15,7 @@ const Button = styled.div`
   color: ${THEME_LIGHT.font.color.secondary};
   display: inline-flex;
   flex-shrink: 0;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.medium};
   gap: ${THEME_LIGHT.spacing(1)};
   height: 24px;

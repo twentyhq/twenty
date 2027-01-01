@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
+import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
 import { type CoreWorkflowVersionDTO } from 'src/engine/core-modules/workflow/dtos/core-workflow-version.dto';
 import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
 import { type CoreWorkflowReadCaller } from 'src/engine/core-modules/workflow/types/core-workflow-read-caller.type';
@@ -83,7 +83,7 @@ export class CoreWorkflowVersionListService {
 
     if (
       !isDefined(flatWorkflow) ||
-      !canCallerReachApplication({
+      !isApplicationInCallingApplicationScope({
         callingApplication: callerApplication,
         applicationId: flatWorkflow.applicationId,
         operation: 'read',
@@ -146,7 +146,7 @@ export class CoreWorkflowVersionListService {
 
     if (
       !isDefined(flatWorkflow) ||
-      !canCallerReachApplication({
+      !isApplicationInCallingApplicationScope({
         callingApplication: callerApplication,
         applicationId: flatWorkflow.applicationId,
         operation: 'read',

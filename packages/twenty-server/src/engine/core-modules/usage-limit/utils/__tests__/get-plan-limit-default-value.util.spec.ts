@@ -9,6 +9,7 @@ const usageLimitDefaultsByPlan: Record<string, PlanUsageLimitDefaults> = {
     WORKSPACE_RECORD_LIMIT: 1_000,
     EMAIL_SEND_WORKSPACE_DAILY_LIMIT: null,
     AI_USER_CREDITS_LIMIT: 5_000,
+    API_RATE_LIMITING_LONG_LIMIT: 50,
   },
   TRIAL: {
     AI_USER_CREDITS_LIMIT: null,
@@ -24,6 +25,7 @@ describe('getPlanLimitDefaultValue', () => {
     ['PRO', false, 'EMAIL_SEND_WORKSPACE_DAILY_LIMIT', null],
     ['PRO', false, 'WORKSPACE_STORAGE_LIMIT_BYTES', INSTANCE_VALUE],
     ['PRO', false, 'AI_USER_CREDITS_LIMIT', 5_000],
+    ['PRO', false, 'API_RATE_LIMITING_LONG_LIMIT', 50],
     ['UNKNOWN', false, 'WORKSPACE_RECORD_LIMIT', INSTANCE_VALUE],
     [null, false, 'WORKSPACE_RECORD_LIMIT', INSTANCE_VALUE],
     ['PRO', true, 'AI_USER_CREDITS_LIMIT', null],
@@ -37,12 +39,22 @@ describe('getPlanLimitDefaultValue', () => {
       expect(
         getPlanLimitDefaultValue({
           usageLimitDefaultsByPlan,
-          planKey,
-          isTrialing,
+          subscriptionPlan: { planKey, isTrialing },
           limitValueConfigVariable,
           instanceValue: INSTANCE_VALUE,
         }),
       ).toBe(expected);
     },
   );
+
+  it('keeps the instance value without a subscription', () => {
+    expect(
+      getPlanLimitDefaultValue({
+        usageLimitDefaultsByPlan,
+        subscriptionPlan: null,
+        limitValueConfigVariable: 'WORKSPACE_RECORD_LIMIT',
+        instanceValue: INSTANCE_VALUE,
+      }),
+    ).toBe(INSTANCE_VALUE);
+  });
 });

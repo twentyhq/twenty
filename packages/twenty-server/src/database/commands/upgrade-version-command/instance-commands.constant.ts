@@ -401,6 +401,34 @@ import { AddBillingSubscriptionItemStripeProductIdIndexFastInstanceCommand } fro
 import { AddNumberPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797343894148-add-number-page-layout-filter-type';
 import { AddTextPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797354464685-add-text-page-layout-filter-type';
 import { AddBooleanPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797356699456-add-boolean-page-layout-filter-type';
+import { AddApplicationBillingColumnsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1797859652981-add-application-billing-columns';
+import { BackfillApplicationRegistrationBillingPricesSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-slow-1797860480661-backfill-application-registration-billing-prices';
+import { AddIntegrityToApplicationRegistrationVersionFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1797932970008-add-integrity-to-application-registration-version';
+import { AddOverridesToViewChildrenFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1798013416335-add-overrides-to-view-children';
+import { AddWorkflowIdToRoleTargetFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798051963135-add-workflow-id-to-role-target';
+import { AddRunAsToWorkflowFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798051963136-add-run-as-to-workflow';
+import { AddLogicFunctionRequiredPermissionFlagsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798099849356-add-logic-function-required-permission-flags';
+import { AddRoleApplicationFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798099729356-add-role-application';
+import { BackfillRoleCanAccessAllApplicationsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798099789356-backfill-role-can-access-all-applications';
+import { RenameRoleCanAccessAllInboxChannelsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798119740117-rename-role-can-access-all-inbox-channels';
+import { AddPermissionFlagPresentationFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798190160643-add-permission-flag-presentation';
+import { AddTriggerTableFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798380788565-add-trigger-table';
+import { BackfillLogicFunctionAndAgentTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798383016947-backfill-logic-function-and-agent-triggers';
+import { BackfillWorkflowTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798393261550-backfill-workflow-triggers';
+import { AddRouteTriggerTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798402285339-add-route-trigger-type';
+import { BackfillRouteTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798402536418-backfill-route-triggers';
+import { AddScopeToRolePermissionFlagFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798468327959-add-scope-to-role-permission-flag';
+import { AddConversationTargetToTriggerFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798468984300-add-conversation-target-to-trigger';
+import { ReconcileLogicFunctionAndAgentTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-slow-1798388197578-reconcile-logic-function-and-agent-triggers';
+import { AddOauthClientInstallRequestFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-fast-1798531394987-add-oauth-client-install-request';
+import { AddIsOauthClientInstallRestrictedToWorkspaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-slow-1798531442537-add-is-oauth-client-install-restricted-to-workspace';
+import { ReconcileWorkflowTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-slow-1798546411695-reconcile-workflow-triggers';
+import { AddSuspendedAtToUserWorkspaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-slow-1798567499152-add-suspended-at-to-user-workspace';
+import { AddAgentIdToRolePermissionFlagFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-instance-command-fast-1798657080475-add-agent-id-to-role-permission-flag';
+import { AddViewIdToRolePermissionFlagFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-instance-command-fast-1798657456522-add-view-id-to-role-permission-flag';
+import { AddHumanReviewToAgentFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-instance-command-fast-1798662951991-add-human-review-to-agent';
+import { AddPageLayoutIdToRolePermissionFlagFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-instance-command-fast-1798726500000-add-page-layout-id-to-role-permission-flag';
+import { AddPrivacyToPageLayoutFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-instance-command-fast-1798723800000-add-privacy-to-page-layout';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -804,4 +832,32 @@ export const INSTANCE_COMMANDS = [
   AddNumberPageLayoutFilterTypeFastInstanceCommand,
   AddTextPageLayoutFilterTypeFastInstanceCommand,
   AddBooleanPageLayoutFilterTypeFastInstanceCommand,
+  AddApplicationBillingColumnsFastInstanceCommand,
+  BackfillApplicationRegistrationBillingPricesSlowInstanceCommand,
+  AddIntegrityToApplicationRegistrationVersionFastInstanceCommand,
+  AddOverridesToViewChildrenFastInstanceCommand,
+  AddWorkflowIdToRoleTargetFastInstanceCommand,
+  AddRunAsToWorkflowFastInstanceCommand,
+  AddRoleApplicationFastInstanceCommand,
+  BackfillRoleCanAccessAllApplicationsSlowInstanceCommand,
+  AddLogicFunctionRequiredPermissionFlagsFastInstanceCommand,
+  RenameRoleCanAccessAllInboxChannelsFastInstanceCommand,
+  AddPermissionFlagPresentationFastInstanceCommand,
+  AddTriggerTableFastInstanceCommand,
+  BackfillLogicFunctionAndAgentTriggersSlowInstanceCommand,
+  BackfillWorkflowTriggersSlowInstanceCommand,
+  AddRouteTriggerTypeFastInstanceCommand,
+  BackfillRouteTriggersSlowInstanceCommand,
+  AddScopeToRolePermissionFlagFastInstanceCommand,
+  AddConversationTargetToTriggerFastInstanceCommand,
+  ReconcileLogicFunctionAndAgentTriggersSlowInstanceCommand,
+  AddOauthClientInstallRequestFastInstanceCommand,
+  AddIsOauthClientInstallRestrictedToWorkspaceSlowInstanceCommand,
+  ReconcileWorkflowTriggersSlowInstanceCommand,
+  AddSuspendedAtToUserWorkspaceSlowInstanceCommand,
+  AddAgentIdToRolePermissionFlagFastInstanceCommand,
+  AddViewIdToRolePermissionFlagFastInstanceCommand,
+  AddHumanReviewToAgentFastInstanceCommand,
+  AddPrivacyToPageLayoutFastInstanceCommand,
+  AddPageLayoutIdToRolePermissionFlagFastInstanceCommand,
 ];

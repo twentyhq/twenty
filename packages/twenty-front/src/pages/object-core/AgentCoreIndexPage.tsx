@@ -1,12 +1,12 @@
+import { SidePanelPages } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { IconPlus } from 'twenty-ui/icon';
 
 import { CommandMenuItemContainerType } from '@/command-menu-item/types/CommandMenuItemContainerType';
 import { getCommandMenuIdFromRecordIndexId } from '@/command-menu-item/utils/getCommandMenuIdFromRecordIndexId';
 import { CommandMenuButton } from '@/command-menu/components/CommandMenuButton';
+import { CoreAgentsPermissionGate } from '@/object-core/agents/components/CoreAgentsPermissionGate';
 import { CoreAgentIcon } from '@/object-core/agents/components/CoreAgentIcon';
-import { CoreAgentsSelectionResetEffect } from '@/object-core/agents/components/CoreAgentsSelectionResetEffect';
-import { CoreAgentsFilterButton } from '@/object-core/agents/components/CoreAgentsFilterButton';
 import { CORE_AGENT_TABLE_COLUMNS } from '@/object-core/agents/constants/CoreAgentTableColumns';
 import { CORE_AGENT_FILTER_FIELDS } from '@/object-core/agents/constants/CoreAgentFilterFields';
 import { CORE_AGENTS_DEFAULT_FILTER_SETTINGS } from '@/object-core/agents/constants/CoreAgentsDefaultFilterSettings';
@@ -15,18 +15,20 @@ import {
   CORE_AGENTS_TABLE_ID,
   useCoreAgents,
 } from '@/object-core/agents/hooks/useCoreAgents';
-import { useCoreAgentsSelection } from '@/object-core/agents/hooks/useCoreAgentsSelection';
 import { useCreateCoreAgent } from '@/object-core/agents/hooks/useCreateCoreAgent';
 import { useListenToCoreAgentEvents } from '@/object-core/agents/hooks/useListenToCoreAgentEvents';
 import { coreAgentsFilterSettingsState } from '@/object-core/agents/states/coreAgentsFilterSettingsState';
+import { coreAgentsSelectionState } from '@/object-core/agents/states/coreAgentsSelectionState';
 import { type CoreAgentTableRow } from '@/object-core/agents/types/CoreAgentTableRow';
 import { getCoreAgentLink } from '@/object-core/agents/utils/getCoreAgentLink';
-import { CoreAgentPinnedCommandMenuItems } from '@/object-core/commands/components/CoreAgentPinnedCommandMenuItems';
+import { CoreObjectPinnedCommandMenuItems } from '@/object-core/commands/components/CoreObjectPinnedCommandMenuItems';
 import { CORE_AGENTS_CREATE_COMMAND_ID } from '@/object-core/commands/constants/CoreAgentsCreateCommandId';
 import { CoreObjectIndexPageLayout } from '@/object-core/components/CoreObjectIndexPageLayout';
 import { CoreObjectTable } from '@/object-core/components/CoreObjectTable';
 import { CoreObjectTableAddNewRow } from '@/object-core/components/CoreObjectTableAddNewRow';
+import { CoreObjectFilterButton } from '@/object-core/filters/components/CoreObjectFilterButton';
 import { hasAppliedCoreObjectFilters } from '@/object-core/filters/utils/hasAppliedCoreObjectFilters';
+import { useCoreObjectsSelection } from '@/object-core/hooks/useCoreObjectsSelection';
 import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMetadataItemCustom';
 import { SidePanelToggleButton } from '@/side-panel/components/SidePanelToggleButton';
 import { useWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/useWorkspaceSurfaceScopedComponentInstanceId';
@@ -36,7 +38,7 @@ import { useLingui } from '@lingui/react/macro';
 const getCoreAgentItemLink = (agent: Pick<CoreAgentTableRow, 'id'>) =>
   getCoreAgentLink(agent.id);
 
-export const AgentCoreIndexPage = () => {
+const AgentCoreIndexContent = () => {
   const { t } = useLingui();
 
   const tableId =
@@ -55,7 +57,11 @@ export const AgentCoreIndexPage = () => {
     useCreateCoreAgent();
 
   const { selectedRowIds, selectedRowCount, toggleRow, selectRows } =
-    useCoreAgentsSelection({ coreAgents });
+    useCoreObjectsSelection({
+      items: coreAgents,
+      selectionState: coreAgentsSelectionState,
+      filterSettingsState: coreAgentsFilterSettingsState,
+    });
 
   const getIsMetadataItemCustom = useGetIsMetadataItemCustom();
 
@@ -89,11 +95,14 @@ export const AgentCoreIndexPage = () => {
               isPrimaryAction
             />
           )}
-          <CoreAgentPinnedCommandMenuItems
+          <CoreObjectPinnedCommandMenuItems
             commandMenuInstanceId={getCommandMenuIdFromRecordIndexId(tableId)}
             containerType={CommandMenuItemContainerType.IndexPageHeader}
           />
-          <CoreAgentsFilterButton isFilterActive={hasAppliedFilters} />
+          <CoreObjectFilterButton
+            isFilterActive={hasAppliedFilters}
+            filtersPage={SidePanelPages.AgentCoreFilters}
+          />
           <SidePanelToggleButton />
         </>
       }
@@ -110,7 +119,6 @@ export const AgentCoreIndexPage = () => {
         onButtonClick: canCreateCoreAgent ? createCoreAgent : undefined,
       }}
     >
-      <CoreAgentsSelectionResetEffect />
       <CoreObjectTable
         tableId={tableId}
         columns={CORE_AGENT_TABLE_COLUMNS}
@@ -118,16 +126,12 @@ export const AgentCoreIndexPage = () => {
         getItemKey={(agent) => agent.id}
         getItemLink={getCoreAgentItemLink}
         initialSort={CORE_AGENTS_INITIAL_SORT}
-        selection={
-          canCreateCoreAgent
-            ? {
-                selectedRowIds,
-                onToggleRow: toggleRow,
-                onToggleAllRows: selectRows,
-                isItemSelectable: getIsMetadataItemCustom,
-              }
-            : undefined
-        }
+        selection={{
+          selectedRowIds,
+          onToggleRow: toggleRow,
+          onToggleAllRows: selectRows,
+          isItemSelectable: getIsMetadataItemCustom,
+        }}
       />
       {canCreateCoreAgent && (
         <CoreObjectTableAddNewRow
@@ -140,3 +144,9 @@ export const AgentCoreIndexPage = () => {
     </CoreObjectIndexPageLayout>
   );
 };
+
+export const AgentCoreIndexPage = () => (
+  <CoreAgentsPermissionGate>
+    <AgentCoreIndexContent />
+  </CoreAgentsPermissionGate>
+);

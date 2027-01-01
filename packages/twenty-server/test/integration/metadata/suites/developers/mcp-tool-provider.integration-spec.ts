@@ -9,11 +9,10 @@ import {
   type FakeMcpServer,
   startFakeMcpServer,
 } from 'test/integration/metadata/suites/utils/mcp-server-fake-server.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { updateConfigVariable } from 'test/integration/twenty-config/utils/update-config-variable.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
-import { FeatureFlagKey } from 'twenty-shared/types';
+import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolve-workspace-member-auth-context.util';
 import { v4 as uuidv4 } from 'uuid';
 
 import { type ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
@@ -22,12 +21,17 @@ import { McpServerEntity } from 'src/engine/metadata-modules/mcp-server/entities
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 import { USER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-users.util';
+import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
-const TOOL_CONTEXT = {
+const getToolContext = async () => ({
   workspaceId: SEED_APPLE_WORKSPACE_ID,
   userId: USER_DATA_SEED_IDS.JANE,
   userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
-};
+  authContext: await resolveWorkspaceMemberAuthContext({
+    workspaceId: SEED_APPLE_WORKSPACE_ID,
+    workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+  }),
+});
 
 const getToolRegistryService = () =>
   getAppProviderByClassName<ToolRegistryService>('ToolRegistryService');
@@ -38,11 +42,6 @@ describe('MCP tools in the tool registry (e2e)', () => {
   let mcpServerName: string;
 
   beforeAll(async () => {
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_MCP_SERVERS_ENABLED,
-      value: true,
-      expectToFail: false,
-    });
     await updateConfigVariable({
       input: {
         key: 'OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS',
@@ -99,7 +98,7 @@ describe('MCP tools in the tool registry (e2e)', () => {
     const output = await getToolRegistryService().resolveAndExecute(
       `mcp__${mcpServerName}__search_docs`,
       { query: 'invoices' },
-      TOOL_CONTEXT,
+      await getToolContext(),
     );
 
     expect(output).toEqual({
@@ -115,7 +114,7 @@ describe('MCP tools in the tool registry (e2e)', () => {
     const unapprovedOutput = await getToolRegistryService().resolveAndExecute(
       toolName,
       { pageId: 'page-1' },
-      TOOL_CONTEXT,
+      await getToolContext(),
     );
 
     expect(unapprovedOutput).toEqual({
@@ -127,7 +126,7 @@ describe('MCP tools in the tool registry (e2e)', () => {
     const approvedOutput = await getToolRegistryService().resolveAndExecute(
       toolName,
       { pageId: 'page-1' },
-      { ...TOOL_CONTEXT, approvedToolName: toolName },
+      { ...(await getToolContext()), approvedToolName: toolName },
     );
 
     expect(approvedOutput).toEqual({
@@ -165,7 +164,7 @@ describe('MCP tools in the tool registry (e2e)', () => {
     const output = await getToolRegistryService().resolveAndExecute(
       toolName,
       { query: 'invoices' },
-      TOOL_CONTEXT,
+      await getToolContext(),
     );
 
     expect(output).toEqual({

@@ -594,9 +594,11 @@ name; fields default to `TEXT`. `--object` requires the parent's universal
 identifier, not its workspace database ID.
 
 Relations additionally require `--target-object` and `--target-field`;
-`--relation-type` defaults to `ONE_TO_MANY` and `--on-delete` to `CASCADE`. The
-command does not create the reverse field or check that these identifiers exist
-in a workspace.
+`--relation-type` defaults to `ONE_TO_MANY` and `--on-delete` to `None`, which
+leaves the setting out. The server then picks it for a `MANY_TO_ONE` relation:
+`CASCADE` on the app's own objects, `SET_NULL` on any other object, where it
+refuses `CASCADE`. The command does not create the reverse field or check that
+these identifiers exist in a workspace.
 
 Review the generated definition and its type-specific settings, then run
 `twenty app build` and `twenty app plan`. Generation does not install or apply
@@ -978,7 +980,7 @@ dependencies automatically.
   `twenty-sdk/define` and `twenty-sdk/front-component` exports.
 - The SDK must also expose the authoring APIs used by the generated files.
   Missing APIs fail with `SDK_SOURCE_UNSUPPORTED`; install a compatible version
-  (2.50.0 or later).
+  (2.67.0 or later).
 - Pull does not need a project TypeScript compiler. Run `twenty app typecheck`
   afterwards to validate generated definitions against the installed SDK.
 

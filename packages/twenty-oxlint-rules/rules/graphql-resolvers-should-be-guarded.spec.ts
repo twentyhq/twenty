@@ -46,7 +46,7 @@ ruleTester.run(RULE_NAME, rule, {
       code: `
         class TestResolver {
           @Query()
-          @UseGuards(AccessPolicyGuard({ authPrincipals: { userSession: { standard: true, impersonated: false, playground: true, workspaceAgnostic: false }, apiKey: false, oauthClient: { withUser: true, withoutUser: false }, application: { withUser: true, withoutUser: false } }, requiredPermissionFlags: [], requiredFeatureFlags: [FeatureFlagKey.IS_MCP_SERVERS_ENABLED] }))
+          @UseGuards(AccessPolicyGuard({ authPrincipals: { userSession: { standard: true, impersonated: false, playground: true, workspaceAgnostic: false }, apiKey: false, oauthClient: { withUser: true, withoutUser: false }, application: { withUser: true, withoutUser: false } }, requiredPermissionFlags: [], requiredFeatureFlags: [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED] }))
           testQuery() {}
         }
       `,
@@ -58,6 +58,16 @@ ruleTester.run(RULE_NAME, rule, {
           @Query()
           @UseGuards(${ACCEPT_EVERY_PRINCIPAL}, CustomPermissionGuard)
           testQuery() {}
+        }
+      `,
+      filename: 'test.tsx',
+    },
+    {
+      code: `
+        class TestResolver {
+          @Mutation()
+          @UseGuards(AccessPolicyGuard({ authPrincipals: { userSession: true, apiKey: false, oauthClient: false, application: false }, requiredPermissionFlags: [], acceptsPermissionOnOneItem: true }))
+          testMutation() {}
         }
       `,
       filename: 'test.tsx',
@@ -197,6 +207,7 @@ ruleTester.run(RULE_NAME, rule, {
       'AccessPolicyGuard({ authPrincipals: { userSession: USER_SESSION_VARIANTS, apiKey: false, oauthClient: false, application: false }, requiredPermissionFlags: [] })',
       'AccessPolicyGuard({ authPrincipals: { userSession: false, apiKey: true, oauthClient: false, application: false }, requiredPermissionFlags: [...VIEW_FLAGS] })',
       'AccessPolicyGuard({ authPrincipals: { userSession: false, apiKey: true, oauthClient: false, application: false }, requiredPermissionFlags: VIEW_FLAGS })',
+      'AccessPolicyGuard({ authPrincipals: { userSession: true, apiKey: false, oauthClient: false, application: false }, requiredPermissionFlags: [], acceptsPermissionOnOneItem: IS_ACCEPTED })',
       'AccessPolicyGuard(VIEW_POLICY)',
       'AccessPolicyGuard()',
     ].map((accessPolicyGuard) => ({

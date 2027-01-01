@@ -4,6 +4,7 @@ import { findOneApplication } from 'test/integration/metadata/suites/application
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import {
+  type ApplicationPermissionGrant,
   type ApplicationVariableScope,
   type LegacyObjectPermissionManifest,
 } from 'twenty-shared/application';
@@ -31,6 +32,7 @@ export const setupApplicationWithVariable = async ({
       ]
     : [SystemPermissionFlag.APPLICATIONS],
   objectPermissions = [],
+  applicationPermissions,
 }: {
   name: string;
   variableKey: string;
@@ -41,6 +43,7 @@ export const setupApplicationWithVariable = async ({
   // An application-owned role can only be granted object permissions through
   // its own manifest; upserting them afterwards is refused.
   objectPermissions?: LegacyObjectPermissionManifest[];
+  applicationPermissions?: ApplicationPermissionGrant[];
 }): Promise<ApplicationWithVariable> => {
   const applicationUniversalIdentifier = uuidv4();
   const roleUniversalIdentifier = uuidv4();
@@ -81,6 +84,7 @@ export const setupApplicationWithVariable = async ({
             canUpdateAllSettings: false,
             permissionFlagUniversalIdentifiers,
             objectPermissions,
+            applicationPermissions,
           },
         ],
       },

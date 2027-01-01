@@ -11,6 +11,7 @@ export default defineApplication({
   displayName: APP_DISPLAY_NAME,
   description: APP_DESCRIPTION,
   logo: 'public/logo.svg',
+  galleryImages: ['public/gallery/github-cover.png'],
   author: 'Twenty',
   category: 'Product management',
   websiteUrl: 'https://github.com',

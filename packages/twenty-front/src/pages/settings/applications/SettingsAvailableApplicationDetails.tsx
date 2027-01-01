@@ -11,7 +11,8 @@ import { SettingsApplicationInstallPermissionValidationModal } from '@/marketpla
 import { useCopyMarketplaceAppLink } from '@/marketplace/hooks/useCopyMarketplaceAppLink';
 import { useInstallMarketplaceAppWithPermissionValidation } from '@/marketplace/hooks/useInstallMarketplaceAppWithPermissionValidation';
 import { useNavigateToInstalledApplication } from '@/marketplace/hooks/useNavigateToInstalledApplication';
-import { getMarketplaceAppDefaultRoleManifest } from '@/marketplace/utils/getMarketplaceAppDefaultRoleManifest';
+import { useFormatApplicationBillingPriceAmount } from '@/marketplace/hooks/useFormatApplicationBillingPriceAmount';
+import { buildApplicationPricingLines } from '@/marketplace/utils/buildApplicationPricingLines';
 import { useMarketplaceApplicationContentLink } from '@/settings/applications/hooks/useMarketplaceApplicationContentLink';
 import { SettingsApplicationActionButton } from '@/settings/applications/components/SettingsApplicationActionButton';
 import { SettingsMarketplaceAppConnectButton } from '@/settings/applications/components/SettingsMarketplaceAppConnectButton';
@@ -73,6 +74,8 @@ export const SettingsAvailableApplicationDetails = () => {
     onCompleted: handleInstallCompleted,
   });
   const { copyMarketplaceAppLink } = useCopyMarketplaceAppLink();
+  const { formatApplicationBillingPriceAmount } =
+    useFormatApplicationBillingPriceAmount();
 
   const canInstallMarketplaceApps = useHasPermissionFlag(
     PermissionFlagType.APPLICATIONS,
@@ -159,7 +162,7 @@ export const SettingsAvailableApplicationDetails = () => {
     !detail.isListed &&
     !isDefined(builtInApplicationContent);
 
-  const defaultRole = getMarketplaceAppDefaultRoleManifest(detail);
+  const defaultRole = detail?.defaultRole ?? undefined;
 
   const renderContent = () => {
     if (isUnavailable) {
@@ -190,6 +193,13 @@ export const SettingsAvailableApplicationDetails = () => {
       return <SettingsSectionSkeletonLoader />;
     }
 
+    const pricingLines = buildApplicationPricingLines({
+      billsCredits: detail.billsCredits,
+      billingPrices: detail.billingPrices,
+      planPriceInclusions: detail.planPriceInclusions ?? [],
+      formatAmount: formatApplicationBillingPriceAmount,
+    });
+
     return (
       <SettingsApplicationDetailAbout
         applicationId={application?.id}
@@ -206,6 +216,7 @@ export const SettingsAvailableApplicationDetails = () => {
           undefined
         }
         pricingDescription={detail.pricingDescription ?? undefined}
+        pricingLines={pricingLines}
         isPaid={detail.billsCredits || isNonEmptyArray(detail.billingPrices)}
         screenshots={
           builtInApplicationContent?.illustrations ?? detail.galleryImages
@@ -213,7 +224,7 @@ export const SettingsAvailableApplicationDetails = () => {
         author={detail.author ?? undefined}
         version={currentVersion ?? latestAvailableVersion ?? undefined}
         installCount={detail.installCount}
-        category={detail.category ?? undefined}
+        categories={detail.categories}
         developerLinks={{
           websiteUrl: detail.websiteUrl ?? undefined,
           termsUrl: detail.termsUrl ?? undefined,
@@ -301,6 +312,7 @@ export const SettingsAvailableApplicationDetails = () => {
         }
         billsCredits={detail?.billsCredits}
         billingPrices={detail?.billingPrices}
+        planPriceInclusions={detail?.planPriceInclusions}
         isListed={detail?.isListed}
         onAuthorize={install}
         isInstalling={isInstalling}

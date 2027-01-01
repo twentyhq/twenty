@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
@@ -10,11 +10,6 @@ import {
 } from 'src/engine/core-modules/workflow/exceptions/core-workflow-metadata.exception';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
-import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
-import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
-import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
-import { type CachedCronTrigger } from 'src/modules/workflow/workflow-trigger/automated-trigger/crons/types/cached-cron-trigger.type';
-import { publishCronTriggerCacheEntry } from 'src/modules/workflow/workflow-trigger/automated-trigger/crons/utils/publish-cron-trigger-cache-entry.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatEntityByUuidPropertyInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-uuid-property-in-flat-entity-maps.util';
@@ -22,29 +17,13 @@ import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/typ
 
 @Injectable()
 export class CoreWorkflowTriggerService {
-  private readonly logger = new Logger(CoreWorkflowTriggerService.name);
-
   constructor(
     @InjectWorkspaceScopedRepository(WorkflowVersionEntity)
     private readonly coreWorkflowVersionRepository: WorkspaceScopedRepository<WorkflowVersionEntity>,
     @InjectWorkspaceScopedRepository(WorkflowEntity)
     private readonly coreWorkflowRepository: WorkspaceScopedRepository<WorkflowEntity>,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    @InjectCacheStorage(CacheStorageNamespace.ModuleWorkflow)
-    private readonly cacheStorageService: CacheStorageService,
   ) {}
-
-  async publishCronTriggerCacheEntries(
-    cachedTriggers: CachedCronTrigger[],
-  ): Promise<void> {
-    for (const cachedTrigger of cachedTriggers) {
-      await publishCronTriggerCacheEntry({
-        cacheStorageService: this.cacheStorageService,
-        cachedTrigger,
-        logger: this.logger,
-      });
-    }
-  }
 
   async findCoreVersionById(
     workspaceId: string,
@@ -103,11 +82,5 @@ export class CoreWorkflowTriggerService {
     }
 
     return flatWorkflowById ?? flatWorkflowByWorkspaceWorkflowId ?? null;
-  }
-
-  async invalidateAutomatedTriggerMaps(workspaceId: string): Promise<void> {
-    await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
-      'workflowAutomatedTriggerMaps',
-    ]);
   }
 }

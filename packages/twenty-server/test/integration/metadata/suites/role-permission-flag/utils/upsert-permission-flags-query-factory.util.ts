@@ -8,6 +8,7 @@ export type UpsertPermissionFlagsFactoryInput = UpsertPermissionFlagsInput;
 const DEFAULT_ROLE_PERMISSION_FLAG_GQL_FIELDS = `
   id
   roleId
+  permissionFlagUniversalIdentifier
   flag
 `;
 

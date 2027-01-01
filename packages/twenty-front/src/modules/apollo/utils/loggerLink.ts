@@ -1,4 +1,5 @@
 import { ApolloLink, gql, type Operation } from '@apollo/client';
+import { type GraphQLFormattedError } from 'graphql';
 import { map } from 'rxjs';
 import { logDebug } from '~/utils/logDebug';
 import { logError } from '~/utils/logError';
@@ -74,7 +75,7 @@ export const loggerLink = (getSchemaName: (operation: Operation) => string) =>
           getGroup(!hasError)(...titleArgs);
 
           if (isDefined(errors)) {
-            errors.forEach((err: any) => {
+            errors.forEach((err: GraphQLFormattedError) => {
               logDebug(
                 `%c${err.message}`,
                 // oxlint-disable-next-line twenty/no-hardcoded-colors

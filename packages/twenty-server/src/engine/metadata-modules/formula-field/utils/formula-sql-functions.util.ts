@@ -4,6 +4,7 @@ import {
 } from 'twenty-shared/constants';
 import { type ExpressionFunctionName } from 'twenty-shared/types';
 import {
+  isDefined,
   isExpressionFunctionName,
   relativeDateFilterDirectionSchema,
   type RelativeDateFilterUnit,
@@ -193,6 +194,12 @@ const buildNumberListFunction = (
     type: 'number',
   }),
 });
+
+const refuseFormulaSqlUsageOrThrow = (usage: string): never => {
+  throw new FormulaSqlCompilationException({
+    message: `${usage} cannot be used in a formula`,
+  });
+};
 
 const FORMULA_SQL_FUNCTIONS: Record<
   ExpressionFunctionName,
@@ -388,32 +395,41 @@ const FORMULA_SQL_FUNCTIONS: Record<
   },
   isInRelativeDateRange: {
     compile: ({
-      formulaSqlValues: [date, direction, amount, unit],
+      formulaSqlValues: [date, direction, amount, unit, firstDayOfTheWeek],
       usage,
-    }) => ({
-      sql: compileRelativeDateRange({
-        date: toDateLikeValueOrThrow({
-          value: date,
-          usage,
+    }) => {
+      // Periods are cut by Postgres, whose weeks always start on Monday
+      if (isDefined(firstDayOfTheWeek)) {
+        return refuseFormulaSqlUsageOrThrow(
+          `${usage} with a first day of the week`,
+        );
+      }
+
+      return {
+        sql: compileRelativeDateRange({
+          date: toDateLikeValueOrThrow({
+            value: date,
+            usage,
+          }),
+          direction: getFormulaSqlUnitOrThrow({
+            value: direction,
+            units: relativeDateFilterDirectionSchema.options,
+            usage,
+          }),
+          amountSql: assertFormulaSqlTypeOrThrow({
+            value: amount,
+            type: 'number',
+            usage,
+          }).sql,
+          unit: getFormulaSqlUnitOrThrow({
+            value: unit,
+            units: relativeDateFilterUnitSchema.options,
+            usage,
+          }),
         }),
-        direction: getFormulaSqlUnitOrThrow({
-          value: direction,
-          units: relativeDateFilterDirectionSchema.options,
-          usage,
-        }),
-        amountSql: assertFormulaSqlTypeOrThrow({
-          value: amount,
-          type: 'number',
-          usage,
-        }).sql,
-        unit: getFormulaSqlUnitOrThrow({
-          value: unit,
-          units: relativeDateFilterUnitSchema.options,
-          usage,
-        }),
-      }),
-      type: 'boolean',
-    }),
+        type: 'boolean',
+      };
+    },
   },
 };
 

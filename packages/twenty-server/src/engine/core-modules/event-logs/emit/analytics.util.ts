@@ -1,3 +1,6 @@
+import { getEventPropertyValuesErrors } from 'twenty-shared/application';
+import { isNonEmptyArray } from 'twenty-shared/utils';
+
 import { formatDateTimeForClickHouse } from 'src/database/clickhouse/utils/format-date-time-for-clickhouse.util';
 import { type EventCommonPropertiesType } from 'src/engine/core-modules/event-logs/emit/common.type';
 import {
@@ -8,10 +11,8 @@ import {
   type PageviewProperties,
   pageviewSchema,
 } from 'src/engine/core-modules/event-logs/emit/events/pageview/pageview';
-import {
-  eventsRegistry,
-  type GenericTrackEvent,
-} from 'src/engine/core-modules/event-logs/emit/events/workspace-event/track';
+import { TRACK_EVENT_DEFINITIONS } from 'src/engine/core-modules/event-logs/emit/constants/track-event-definitions.constant';
+import { type GenericTrackEvent } from 'src/engine/core-modules/event-logs/emit/types/generic-track-event.type';
 
 const common = (
   occurredAt: Date = new Date(),
@@ -36,17 +37,22 @@ export function makeTrackEvent<T extends TrackEventName>(
   event: T,
   properties: TrackEventProperties<T>,
   occurredAt?: Date,
-): GenericTrackEvent<T> {
-  const schema = eventsRegistry.get(event);
+): GenericTrackEvent {
+  const { logName, schema } = TRACK_EVENT_DEFINITIONS[event];
+  const errors = getEventPropertyValuesErrors({
+    eventName: event,
+    schema,
+    values: properties,
+  });
 
-  if (!schema) {
-    throw new Error(`Schema for event ${event} is not implemented`);
+  if (isNonEmptyArray(errors)) {
+    throw new Error(errors.join('. '));
   }
 
-  return schema.parse({
+  return {
     type: 'track',
-    event,
+    event: logName,
     properties,
     ...common(occurredAt),
-  });
+  };
 }

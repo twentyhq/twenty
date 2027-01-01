@@ -197,6 +197,37 @@ export const ReplaceWithNewDashboardFilter: Story = {
   },
 };
 
+export const CreateDashboardFilterWithDefaultValue: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Connect dashboard filter' }),
+    );
+    await userEvent.click(await page.findByText('New dashboard filter'));
+
+    await userEvent.click(
+      await page.findByRole('button', { name: 'Condition' }),
+    );
+    await userEvent.click(
+      await page.findByRole('option', { name: 'Is in past' }),
+    );
+
+    expect(await page.findByText('is in past')).toBeVisible();
+    expect(jotaiStore.get(draftState).filters).toHaveLength(1);
+
+    await userEvent.click(await page.findByRole('button', { name: 'Create' }));
+
+    await canvas.findByRole('button', { name: 'Disconnect Close date' });
+    expect(
+      jotaiStore
+        .get(draftState)
+        .filters?.find(({ label }) => label === 'Close date')?.defaultValue,
+    ).toEqual({ operand: ViewFilterOperand.IS_IN_PAST, value: '' });
+  },
+};
+
 export const SwitchToAnotherDashboardFilter: Story = {
   beforeEach: () => {
     const createdAtField = getMockFieldMetadataItemOrThrow({
@@ -251,7 +282,9 @@ export const SwitchToAnotherDashboardFilter: Story = {
 
     const fiscalYearOption = await page.findByText('Fiscal year');
 
-    expect(page.getAllByText('Creation period')).toHaveLength(1);
+    expect(
+      await page.findByRole('button', { name: /^Creation period/ }),
+    ).toBeDisabled();
     expect(page.getAllByText('Reporting period')).toHaveLength(2);
 
     await userEvent.click(fiscalYearOption);

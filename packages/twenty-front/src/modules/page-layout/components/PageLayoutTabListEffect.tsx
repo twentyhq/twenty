@@ -1,5 +1,6 @@
 import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
 import { getPageLayoutTabListInitialActiveTabId } from '@/page-layout/utils/getPageLayoutTabListInitialActiveTabId';
+import { useIsInNarrowSplitViewPane } from '@/pane-page/hooks/useIsInNarrowSplitViewPane';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { type TabListProps } from '@/ui/layout/tab-list/types/TabListProps';
@@ -36,6 +37,7 @@ export const PageLayoutTabListEffect = ({
   const isMobile = useIsMobile();
   const workspaceSurface = useWorkspaceSurface();
   const isInSidePanel = workspaceSurface.type === 'side-panel';
+  const isInNarrowPane = useIsInNarrowSplitViewPane();
   const { hash, search, state } = useLocation();
   const navigate = useNavigate();
 
@@ -45,6 +47,7 @@ export const PageLayoutTabListEffect = ({
     defaultTabToFocusOnMobileAndSidePanelId,
     isMobile,
     isInSidePanel,
+    isInNarrowPane,
   });
 
   const shouldSyncWithUrl = !isInEditMode && workspaceSurface.ownsRouteLocation;

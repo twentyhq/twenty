@@ -52,6 +52,10 @@ type SettingsRolePermissionsObjectOverridePanelProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
   isEditable: boolean;
   onResetToDefault?: () => void;
+  requiredOperations?: SettingsRoleObjectPermissionKey[];
+  requestingApplicationName?: string;
+  isRequestedByApplication?: boolean;
+  isRecordAccessOnly?: boolean;
 };
 
 export const SettingsRolePermissionsObjectOverridePanel = ({
@@ -59,6 +63,10 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
   objectMetadataItem,
   isEditable,
   onResetToDefault,
+  requiredOperations = [],
+  requestingApplicationName,
+  isRequestedByApplication = false,
+  isRecordAccessOnly = false,
 }: SettingsRolePermissionsObjectOverridePanelProps) => {
   const { t } = useLingui();
 
@@ -72,14 +80,16 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
   const { disabledOperations, getDisabledOperationReason } =
     useObjectDisabledOperations(objectMetadataItem);
 
+  const canRemoveOverride = isEditable && !isRequestedByApplication;
+
   const rules = getObjectRowLevelPermissionRules({
     role: settingsDraftRole,
-    objectMetadataId: objectMetadataItem.id,
+    objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
   });
 
   const operations = getObjectOperations({
     role: settingsDraftRole,
-    objectMetadataId: objectMetadataItem.id,
+    objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
     disabledOperations,
   });
 
@@ -91,7 +101,7 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
     ) &&
     !hasObjectFieldRestriction({
       role: settingsDraftRole,
-      objectMetadataId: objectMetadataItem.id,
+      objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
     });
 
   const getRuleOnlyHint = (operation: SettingsRoleObjectPermissionKey) => {
@@ -109,13 +119,13 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
     });
 
     switch (operation) {
-      case 'canReadObjectRecords':
+      case 'canReadAllRecords':
         return t`See some ${objectLabelPlural} · ${throughRules}`;
-      case 'canUpdateObjectRecords':
+      case 'canUpdateAllRecords':
         return t`Edit some ${objectLabelPlural} · ${throughRules}`;
-      case 'canSoftDeleteObjectRecords':
+      case 'canSoftDeleteAllRecords':
         return t`Delete some ${objectLabelPlural} · ${throughRules}`;
-      case 'canDestroyObjectRecords':
+      case 'canDestroyAllRecords':
         return t`Destroy some ${objectLabelPlural} · ${throughRules}`;
     }
   };
@@ -138,21 +148,21 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
                     align="right"
                     padding={`0 ${themeCssVariables.spacing[1]} 0 0`}
                   >
-                    {isEditable && isDefined(onResetToDefault) && (
-                      <LightIconButton
-                        aria-label={t`Reset to default`}
-                        tooltip={t`Reset to default`}
-                        onClick={onResetToDefault}
-                      >
-                        <IconRefresh />
-                      </LightIconButton>
-                    )}
-                    {isEditable && (
+                    {isEditable &&
+                      !isRecordAccessOnly &&
+                      isDefined(onResetToDefault) && (
+                        <LightIconButton
+                          aria-label={t`Reset to default`}
+                          tooltip={t`Reset to default`}
+                          onClick={onResetToDefault}
+                        >
+                          <IconRefresh />
+                        </LightIconButton>
+                      )}
+                    {canRemoveOverride && (
                       <LightIconButton
                         aria-label={t`Remove override`}
-                        onClick={() =>
-                          removeObjectOverride(objectMetadataItem.id)
-                        }
+                        onClick={() => removeObjectOverride(objectMetadataItem)}
                       >
                         <IconTrash />
                       </LightIconButton>
@@ -170,15 +180,22 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
                       roleId={roleId}
                       objectMetadataItem={objectMetadataItem}
                       operation={operation}
-                      hint={disabledReason ?? getRuleOnlyHint(operation)}
+                      hint={
+                        disabledReason ??
+                        (requiredOperations.includes(operation)
+                          ? t`Requested by ${requestingApplicationName}`
+                          : getRuleOnlyHint(operation))
+                      }
                       isEditable={isEditable}
                       isOperationEnabled={!isDefined(disabledReason)}
+                      requiredOperations={requiredOperations}
+                      areFieldsHidden={isRecordAccessOnly}
                     />
                   );
                 })}
               </TableBody>
             </div>
-            {(rules.length > 0 || isEditable) && (
+            {!isRecordAccessOnly && (rules.length > 0 || isEditable) && (
               <div>
                 {rules.length > 0 && (
                   <>
@@ -194,7 +211,7 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
                     <TableBody>
                       {rules.map(({ rule, predicates }) => (
                         <SettingsRolePermissionsObjectOverrideRuleRow
-                          key={rule.id}
+                          key={rule.universalIdentifier}
                           roleId={roleId}
                           objectMetadataItem={objectMetadataItem}
                           rule={rule}

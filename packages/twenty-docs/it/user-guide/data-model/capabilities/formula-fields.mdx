@@ -1,0 +1,122 @@
+---
+title: Campi formula
+description: Calcola il valore di un campo a partire da altri campi e record correlati.
+---
+
+import { PageBanner } from '/snippets/page-banner.mdx';
+
+## Cosa sono i campi formula? {#what-are-formula-fields}
+
+Un campo formula calcola il proprio valore a partire da un'espressione anziché essere compilato manualmente. Usane uno per moltiplicare un prezzo per una quantità, contare le persone di un'azienda o mostrare il numero di giorni rimanenti prima di una data di chiusura.
+
+I campi formula sono di sola lettura: persone, importazioni, workflow e l'API non possono scrivervi. Il valore segue i campi che legge.
+
+## Crea un campo formula {#create-a-formula-field}
+
+Ti serve l'autorizzazione per modificare il modello dati.
+
+1. Vai a **Impostazioni → Modello dati** e seleziona un oggetto.
+2. Fai clic su **+ Nuovo campo**, inserisci un nome e scegli uno dei tipi supportati di seguito in **Nome e tipo**. Puoi anche aprire un campo personalizzato esistente di uno di questi tipi. I campi integrati e i campi che non puoi modificare non hanno una sezione **Formula**.
+3. Nella sezione **Formula**, scrivi l'espressione. Inizia a digitare un nome di campo o una funzione e scegli tra i suggerimenti.
+4. In **Calcolo**, scegli quando viene calcolato il valore. Vedi [Scegli quando viene calcolato il valore](#choose-when-the-value-is-computed).
+5. Salva il campo.
+
+Per tornare a inserire i valori manualmente, cancella l'espressione e salva.
+
+### Tipi di campo supportati {#supported-field-types}
+
+| Tipo             | La formula deve restituire                                                                                                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Testo            | Testo                                                                                                                                                                                                         |
+| Numero           | Un numero                                                                                                                                                                                                     |
+| Vero/Falso       | Una condizione, ad esempio `amount.amountMicros > 0`                                                                                                                                                          |
+| Data, data e ora | Una data                                                                                                                                                                                                      |
+| Seleziona        | Uno dei valori dell'opzione, tra virgolette, ad esempio `"ENTERPRISE"`                                                                                                                                        |
+| Valutazione      | Un numero da 1 a 5                                                                                                                                                                                            |
+| Valuta           | L'importo in micros, dove 1 unità è `1000000`. Compila inoltre **Valuta della formula** con un codice tra virgolette, ad esempio `"USD"`, o con la valuta di un altro campo, ad esempio `amount.currencyCode` |
+
+## Scrivi un'espressione {#write-an-expression}
+
+Usa i nomi dei campi, ad esempio `closeDate`, anziché le etichette, ad esempio **Data di chiusura**. Selezionando un campo dai suggerimenti viene inserito il nome corretto.
+
+Le formule usano gli stessi operatori e funzioni delle regole di convalida, inclusi `if`, `concat`, `coalesce`, `roundTo` e `dateDiff`. Vedi [Scrivi una condizione](/it/user-guide/data-model/capabilities/validation-rules#write-a-condition) per l'elenco completo.
+
+* **Parte di un campo:** usa un punto, ad esempio `name.firstName` o `amount.amountMicros`.
+* **Campo di un record correlato:** passa attraverso una relazione a un record, ad esempio `company.name` su una persona.
+* **Diversi record correlati:** usa una delle funzioni riportate di seguito.
+
+In un calcolo, un numero vuoto equivale a 0. La divisione per zero restituisce un valore vuoto.
+
+### Riepiloga record correlati {#summarize-related-records}
+
+Queste funzioni leggono una relazione con molti record, come le persone di un'azienda. Ognuna accetta una condizione facoltativa come ultimo argomento, per mantenere solo alcuni record.
+
+| Funzione                                                                | Risultato                                                         |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `count(relation, condition?)`                                           | Numero di record correlati                                        |
+| `countUnique(relation.field, condition?)`                               | Numero di valori diversi, ignorando quelli vuoti                  |
+| `sum(relation.field, condition?)`                                       | Totale                                                            |
+| `avg(relation.field, condition?)`                                       | Media                                                             |
+| `min(relation.field, condition?)`, `max(relation.field, condition?)`    | Numero più piccolo o più grande, data più recente o meno recente  |
+| `join(relation.field, condition?)`                                      | Fino a 50 valori separati da virgole, prima il record più vecchio |
+| `first(relation.field, condition?)`, `last(relation.field, condition?)` | Valore del record più vecchio o più recente che ne ha uno         |
+
+## Scegli quando viene calcolato il valore {#choose-when-the-value-is-computed}
+
+| Opzione                         | Quando si aggiorna                                                  | Usalo per                                                                     |
+| ------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| **Alla lettura** (predefinito)  | Ogni volta che il record viene letto                                | Valori che dipendono dalla data odierna o che devono essere sempre aggiornati |
+| **Al salvataggio**              | Quando il record viene salvato                                      | Valori necessari immediatamente a workflow, webhook o altre formule           |
+| **In esecuzione in background** | Poco dopo la modifica del record o di un record correlato che legge | Riepiloghi di record correlati                                                |
+
+Ogni opzione ha dei limiti:
+
+* I valori **Alla lettura** non vengono inviati ai trigger dei workflow o ai webhook e non possono essere letti da altre formule. L'ordinamento e il filtraggio in base a essi possono essere lenti per oggetti di grandi dimensioni.
+* Le formule **Al salvataggio** possono leggere solo il proprio record, non quelli correlati. Non possono leggere una formula calcolata in background.
+* **In background** è l'unica opzione per le formule che riepilogano record correlati.
+* Solo le formule **Alla lettura** possono usare `now` o `updatedAt`.
+
+Quando aggiungi una formula **Al salvataggio** o **In background**, i record esistenti vengono compilati progressivamente, quindi all'inizio i valori possono essere vuoti.
+
+## Esempi {#examples}
+
+Adatta i nomi dei campi e i valori delle opzioni al tuo modello dati. `price`, `quantity` e `probability` sono esempi di campi personalizzati.
+
+| Obiettivo                                     | Tipo di campo | Formula                                                                                                                                                               | Calcolo                     |
+| --------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| Totale riga                                   | Numero        | `price * quantity`                                                                                                                                                    | Al salvataggio              |
+| Nome completo come testo                      | Testo         | `concat(name.firstName, " ", name.lastName)`                                                                                                                          | Al salvataggio              |
+| Segmento in base alle dimensioni dell'azienda | Seleziona     | `if(employees >= 1000, "ENTERPRISE", if(employees >= 100, "MID_MARKET", "SMALL"))`                                                                                    | Al salvataggio              |
+| Importo ponderato                             | Valuta        | `amount.amountMicros * probability / 100`, con `amount.currencyCode` come **Valuta della formula**                                                                    | Al salvataggio              |
+| Giorni alla chiusura                          | Numero        | `dateDiff(now, closeDate, "DAY")`                                                                                                                                     | Alla lettura                |
+| Trattativa scaduta                            | Vero/Falso    | `closeDate \< now and stage != "CUSTOMER"`                                                                                                           | Alla lettura                |
+| Azienda di una persona                        | Testo         | `company.name`                                                                                                                                                        | Alla lettura                |
+| Numero di persone in un'azienda               | Numero        | `count(people)`                                                                                                                                                       | In esecuzione in background |
+| Ricavi ottenuti da un'azienda, in USD         | Valuta        | `sum(opportunities.amount.amountMicros, opportunities.stage == "CUSTOMER" and opportunities.amount.currencyCode == "USD")`, con `"USD"` come **Valuta della formula** | In esecuzione in background |
+
+`sum` aggiunge gli importi così come sono, senza convertire tra valute. Filtra in base alla valuta, come nell'ultimo esempio, affinché il totale corrisponda alla sua **Valuta della formula**.
+
+## Permessi {#permissions}
+
+Una formula **Alla lettura** segue gli accessi della persona che la legge:
+
+* Se il suo ruolo non può leggere un campo o un oggetto usato dalla formula, il risultato è vuoto.
+* Se solo un record correlato specifico è nascosto, i suoi campi sono considerati vuoti e il resto della formula viene comunque eseguito. Ad esempio, `coalesce(company.name, "No company")` mostra `No company`, quindi un risultato non significa che possa vedere il record correlato.
+
+<Warning>
+I valori **Al salvataggio** e **In background** vengono memorizzati nel record, quindi chiunque possa leggere il campo formula li vede, anche se non può leggere i campi usati nell'espressione. Se una formula legge dati sensibili, limita anche l'accesso al campo formula. Vedi [Autorizzazioni](/it/user-guide/permissions-access/capabilities/permissions).
+</Warning>
+
+## Limitazioni {#limitations}
+
+* Un campo formula non può essere univoco, ricercabile o usato come etichetta del record.
+* Una formula non può leggere il proprio valore, direttamente o tramite altre formule.
+* Le modifiche a un valore della formula non vengono visualizzate nella cronologia del record. Le modifiche ai campi che legge sì.
+
+## Quando una formula non basta
+
+Per chiamare un'API esterna, scrivere in un altro record o eseguire codice personalizzato, [calcola il valore con un workflow](/it/user-guide/workflows/how-tos/crm-automations/formula-fields). Per mostrare o riepilogare record correlati in una tabella senza creare un campo, usa le **Colonne di riepilogo**.
+
+Per definire campi formula in un'app, consulta la [guida per sviluppatori](/it/developers/extend/apps/data/objects#formula-fields).
+
+<PageBanner illustration="card-page-fields" />

@@ -74,6 +74,7 @@ describe('SkillResolver translatable fields', () => {
     const resolver = new SkillResolver(
       {} as never,
       applicationTranslationCatalogService as never,
+      {} as never,
     );
 
     return { resolver, applicationTranslationCatalogService };

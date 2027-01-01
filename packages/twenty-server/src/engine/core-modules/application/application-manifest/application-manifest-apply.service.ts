@@ -57,6 +57,13 @@ export class ApplicationManifestApplyService {
     // generated regardless of schema changes.
     const isFirstApply = !isDefined(application.version);
 
+    const previousRequestedPermissions = isFirstApply
+      ? undefined
+      : await this.applicationGrantRoleService.findRequestedPermissions({
+          workspaceId,
+          applicationId: application.id,
+        });
+
     const {
       workspaceMigration,
       hasSchemaMetadataChanged,
@@ -81,6 +88,7 @@ export class ApplicationManifestApplyService {
         workspaceId,
         applicationId: application.id,
         isFirstInstall: isFirstApply,
+        previousRequestedPermissions,
         // A partial sync can leave the default role out: it then keeps the legacy treatment
         isRequestedRoleDeclaredWithLegacyProperties:
           !isDefined(requestedRole) ||

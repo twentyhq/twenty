@@ -6,4 +6,6 @@ export const FILES_SUB_FIELD_NAME_BY_FIELD_TYPE: Partial<
 > = {
   [FieldMetadataType.FILES]: null,
   [FieldMetadataType.RICH_TEXT]: 'files',
+  [FieldMetadataType.AVATAR]: 'files',
+  [FieldMetadataType.ICON]: 'files',
 };

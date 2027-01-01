@@ -1,3 +1,5 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { resolveApplicationGrantRoleId } from 'src/engine/core-modules/application/application-grant-role/utils/resolve-application-grant-role-id.util';
 
@@ -18,10 +20,11 @@ const resolve = ({
   resolveApplicationGrantRoleId({
     flatApplication: { id: applicationId, requestedRoleId, sourceType },
     workspaceCustomApplicationId: WORKSPACE_CUSTOM_APPLICATION_ID,
-    flatRoleTargetByApplicationIdMaps:
-      grantRoleId === undefined
-        ? {}
-        : { [applicationId]: { roleId: grantRoleId } },
+    roleIdsByTarget: {
+      targetApplicationId: isDefined(grantRoleId)
+        ? { [applicationId]: [grantRoleId] }
+        : {},
+    },
   });
 
 describe('resolveApplicationGrantRoleId', () => {
@@ -55,13 +58,14 @@ describe('resolveApplicationGrantRoleId', () => {
     ).toBe('custom-application-role-id');
   });
 
-  it('resolves an OAuth-only application to no role', () => {
+  it('resolves an OAuth-only application to its grant, although it requests nothing', () => {
     expect(
       resolve({
+        requestedRoleId: null,
         sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
         grantRoleId: 'grant-role-id',
       }),
-    ).toBeUndefined();
+    ).toBe('grant-role-id');
   });
 
   it('resolves an application without a requested role to no role, even with a leftover grant', () => {

@@ -5,4 +5,5 @@ export type ConnectedAccountBilledEvent = {
   userWorkspaceId: string;
   connectionProviderDisplayName: string;
   billedAt: string;
+  billedPriceUniversalIdentifiers: string[];
 };

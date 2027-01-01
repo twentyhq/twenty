@@ -8,6 +8,7 @@ import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-enti
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { type FlatViewField } from 'src/engine/metadata-modules/flat-view-field/types/flat-view-field.type';
+import { type FlatViewFilter } from 'src/engine/metadata-modules/flat-view-filter/types/flat-view-filter.type';
 import { type FlatViewSort } from 'src/engine/metadata-modules/flat-view-sort/types/flat-view-sort.type';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { handleFieldMetadataDeactivationSideEffects } from 'src/engine/metadata-modules/flat-field-metadata/utils/handle-field-metadata-deactivation-side-effects.util';
@@ -24,6 +25,7 @@ const getFlatView = (id: string): FlatView =>
 
 describe('handleFieldMetadataDeactivationSideEffects', () => {
   const getEmptyRelatedMaps = () => ({
+    flatFieldMetadataMaps: createEmptyFlatEntityMaps(),
     flatViewFieldMaps: createEmptyFlatEntityMaps(),
     flatViewFilterMaps: createEmptyFlatEntityMaps(),
     flatViewGroupMaps: createEmptyFlatEntityMaps(),
@@ -312,8 +314,10 @@ describe('handleFieldMetadataDeactivationSideEffects', () => {
     });
   });
 
-  it('deletes view sorts that order by the deactivated field', () => {
-    const relationTargetViewSort: FlatViewSort = {
+  describe('view sorts ordering by a field through a relation', () => {
+    const buildViewSort = (
+      viewSort: Partial<FlatViewSort> = {},
+    ): FlatViewSort => ({
       id: 'view-sort-id',
       universalIdentifier: 'view-sort-universal-identifier',
       workspaceId: 'workspace-id',
@@ -331,28 +335,168 @@ describe('handleFieldMetadataDeactivationSideEffects', () => {
       createdAt: '2026-01-01T00:00:00.000Z',
       updatedAt: '2026-01-01T00:00:00.000Z',
       deletedAt: null,
-    };
-    const fromFlatFieldMetadata = getFlatFieldMetadataMock({
-      id: 'target-field-id',
-      objectMetadataId: 'object-id',
-      universalIdentifier: 'target-field-universal-identifier',
-      type: FieldMetadataType.NUMBER,
+      isActive: true,
+      overrides: null,
+      universalOverrides: null,
+      ...viewSort,
     });
+
+    const deactivate = ({
+      viewSort,
+      fieldMetadataId,
+      isTargetFieldActive = true,
+    }: {
+      viewSort: FlatViewSort;
+      fieldMetadataId: string;
+      isTargetFieldActive?: boolean;
+    }) => {
+      const fromFlatFieldMetadata = getFlatFieldMetadataMock({
+        id: fieldMetadataId,
+        objectMetadataId: 'object-id',
+        universalIdentifier: `${fieldMetadataId.replace('-id', '')}-universal-identifier`,
+        type: FieldMetadataType.NUMBER,
+      });
+
+      return handleFieldMetadataDeactivationSideEffects({
+        fromFlatFieldMetadata,
+        toFlatFieldMetadata: { ...fromFlatFieldMetadata, isActive: false },
+        ...getEmptyRelatedMaps(),
+        flatFieldMetadataMaps: addFlatEntityToFlatEntityMapsOrThrow({
+          flatEntity: getFlatFieldMetadataMock({
+            id: 'target-field-id',
+            objectMetadataId: 'object-id',
+            universalIdentifier: 'target-field-universal-identifier',
+            type: FieldMetadataType.NUMBER,
+            isActive: isTargetFieldActive,
+          }),
+          flatEntityMaps: createEmptyFlatEntityMaps(),
+        }),
+        flatViewMaps: createEmptyFlatEntityMaps(),
+        flatViewSortMaps: addFlatEntityToFlatEntityMapsOrThrow({
+          flatEntity: viewSort,
+          flatEntityMaps: createEmptyFlatEntityMaps(),
+        }),
+      });
+    };
+
+    const viewSortRepointedByTheWorkspace = buildViewSort({
+      overrides: {
+        'workspace-application': {
+          direction: ViewSortDirection.DESC,
+          relationTargetFieldMetadataId: 'workspace-field-id',
+          subFieldName: null,
+        },
+      },
+      universalOverrides: {
+        'workspace-application': {
+          direction: ViewSortDirection.DESC,
+          relationTargetFieldMetadataUniversalIdentifier:
+            'workspace-field-universal-identifier',
+          subFieldName: null,
+        },
+      },
+    });
+
+    it('deletes the sort when the application orders by the deactivated field', () => {
+      const viewSort = buildViewSort();
+      const result = deactivate({
+        viewSort,
+        fieldMetadataId: 'target-field-id',
+      });
+
+      expect(result.flatViewSortsToDelete).toEqual([viewSort]);
+      expect(result.flatViewSortsToUpdate).toEqual([]);
+    });
+
+    it('restores the sort of the application when only the workspace orders by the deactivated field', () => {
+      const result = deactivate({
+        viewSort: viewSortRepointedByTheWorkspace,
+        fieldMetadataId: 'workspace-field-id',
+      });
+
+      expect(result.flatViewSortsToDelete).toEqual([]);
+      expect(result.flatViewSortsToUpdate).toEqual([
+        {
+          ...viewSortRepointedByTheWorkspace,
+          overrides: {
+            'workspace-application': { direction: ViewSortDirection.DESC },
+          },
+          universalOverrides: {
+            'workspace-application': { direction: ViewSortDirection.DESC },
+          },
+        },
+      ]);
+    });
+
+    it('deletes the sort when the field the application orders by is already inactive', () => {
+      const result = deactivate({
+        viewSort: viewSortRepointedByTheWorkspace,
+        fieldMetadataId: 'workspace-field-id',
+        isTargetFieldActive: false,
+      });
+
+      expect(result.flatViewSortsToDelete).toEqual([
+        viewSortRepointedByTheWorkspace,
+      ]);
+      expect(result.flatViewSortsToUpdate).toEqual([]);
+    });
+
+    it('keeps the sort when the workspace no longer orders by the deactivated field', () => {
+      const result = deactivate({
+        viewSort: viewSortRepointedByTheWorkspace,
+        fieldMetadataId: 'target-field-id',
+      });
+
+      expect(result.flatViewSortsToDelete).toEqual([]);
+      expect(result.flatViewSortsToUpdate).toEqual([]);
+    });
+  });
+
+  it('deletes a view filter on the deactivated field of a related record', () => {
+    const fromFlatFieldMetadata = getFlatFieldMetadataMock({
+      id: 'tier-field-id',
+      objectMetadataId: 'company-object-id',
+      universalIdentifier: 'tier-field-universal-identifier',
+      type: FieldMetadataType.SELECT,
+    });
+    const viewFilter: FlatViewFilter = {
+      id: 'view-filter-id',
+      universalIdentifier: 'view-filter-universal-identifier',
+      workspaceId: 'workspace-id',
+      applicationId: 'application-id',
+      applicationUniversalIdentifier: 'application-universal-identifier',
+      fieldMetadataId: 'company-field-id',
+      fieldMetadataUniversalIdentifier: 'company-field-universal-identifier',
+      viewId: 'view-id',
+      viewUniversalIdentifier: 'view-universal-identifier',
+      operand: ViewFilterOperand.IS,
+      value: ['GOLD'],
+      subFieldName: null,
+      viewFilterGroupId: null,
+      viewFilterGroupUniversalIdentifier: null,
+      positionInViewFilterGroup: null,
+      relationTargetFieldMetadataId: 'tier-field-id',
+      relationTargetFieldMetadataUniversalIdentifier:
+        'tier-field-universal-identifier',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      deletedAt: null,
+      isActive: true,
+      overrides: null,
+      universalOverrides: null,
+    };
 
     const result = handleFieldMetadataDeactivationSideEffects({
       fromFlatFieldMetadata,
-      toFlatFieldMetadata: {
-        ...fromFlatFieldMetadata,
-        isActive: false,
-      },
+      toFlatFieldMetadata: { ...fromFlatFieldMetadata, isActive: false },
       ...getEmptyRelatedMaps(),
       flatViewMaps: createEmptyFlatEntityMaps(),
-      flatViewSortMaps: addFlatEntityToFlatEntityMapsOrThrow({
-        flatEntity: relationTargetViewSort,
+      flatViewFilterMaps: addFlatEntityToFlatEntityMapsOrThrow({
+        flatEntity: viewFilter,
         flatEntityMaps: createEmptyFlatEntityMaps(),
       }),
     });
 
-    expect(result.flatViewSortsToDelete).toEqual([relationTargetViewSort]);
+    expect(result.flatViewFiltersToDelete).toEqual([viewFilter]);
   });
 });

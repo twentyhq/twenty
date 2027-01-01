@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import {
   UseFilters,
   UseGuards,
@@ -7,22 +8,25 @@ import {
 import { Args, Mutation, Query } from '@nestjs/graphql';
 
 import { msg } from '@lingui/core/macro';
-import { PermissionFlagType } from 'twenty-shared/constants';
 
 import { CoreResolver } from 'src/engine/api/graphql/graphql-config/decorators/core-resolver.decorator';
 import { PreventNestToAutoLogGraphqlErrorsFilter } from 'src/engine/core-modules/graphql/filters/prevent-nest-to-auto-log-graphql-errors.filter';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { CoreWorkflowConnectionDTO } from 'src/engine/core-modules/workflow/dtos/core-workflow-connection.dto';
 import { CoreWorkflowDTO } from 'src/engine/core-modules/workflow/dtos/core-workflow.dto';
+import { RunIdentityDescriptionDTO } from 'src/engine/core-modules/run-identity/dtos/run-identity-description.dto';
+import { CoreWorkflowRunIdentityArgs } from 'src/engine/core-modules/workflow/dtos/core-workflow-run-identity.input';
 import { CoreWorkflowRunInsightsDTO } from 'src/engine/core-modules/workflow/dtos/core-workflow-run-insights.dto';
 import { CoreWorkflowRunInsightsArgs } from 'src/engine/core-modules/workflow/dtos/core-workflow-run-insights.input';
 import { CoreWorkflowWithCurrentVersionDTO } from 'src/engine/core-modules/workflow/dtos/core-workflow-with-current-version.dto';
 import { CoreWorkflowsWithCurrentVersionsInput } from 'src/engine/core-modules/workflow/dtos/core-workflows-with-current-versions.input';
+import { RunCoreWorkflowAsMeInput } from 'src/engine/core-modules/workflow/dtos/run-core-workflow-as-me.input';
 import { CreateCoreWorkflowInput } from 'src/engine/core-modules/workflow/dtos/create-core-workflow.input';
 import { DeletedCoreWorkflowDTO } from 'src/engine/core-modules/workflow/dtos/deleted-core-workflow.dto';
 import { DeleteCoreWorkflowsInput } from 'src/engine/core-modules/workflow/dtos/delete-core-workflows.input';
 import { DiscardCoreWorkflowDraftInput } from 'src/engine/core-modules/workflow/dtos/discard-core-workflow-draft.input';
 import { WorkflowQueryValidationGraphqlApiExceptionFilter } from 'src/engine/core-modules/workflow/filters/workflow-query-validation-graphql-api-exception.filter';
+import { WorkflowVersionValidationGraphqlApiExceptionFilter } from 'src/engine/core-modules/workflow/filters/workflow-version-validation-graphql-api-exception.filter';
 import { CoreWorkflowVersionDTO } from 'src/engine/core-modules/workflow/dtos/core-workflow-version.dto';
 import { CoreWorkflowVersionsArgs } from 'src/engine/core-modules/workflow/dtos/core-workflow-versions.input';
 import { CoreWorkflowVersionByIdArgs } from 'src/engine/core-modules/workflow/dtos/core-workflow-version-by-id.input';
@@ -34,6 +38,7 @@ import { UpdateCoreWorkflowInput } from 'src/engine/core-modules/workflow/dtos/u
 import { CoreWorkflowsArgs } from 'src/engine/core-modules/workflow/dtos/core-workflows.input';
 import { CoreWorkflowListService } from 'src/engine/core-modules/workflow/services/core-workflow-list.service';
 import { CoreWorkflowMutationWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service';
+import { CoreWorkflowRunIdentityService } from 'src/engine/core-modules/workflow/services/core-workflow-run-identity.service';
 import { CoreWorkflowRunInsightsService } from 'src/engine/core-modules/workflow/services/core-workflow-run-insights.service';
 import { CoreWorkflowVersionListService } from 'src/engine/core-modules/workflow/services/core-workflow-version-list.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
@@ -56,20 +61,34 @@ import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/uti
 import { WorkspaceMigrationGraphqlApiExceptionInterceptor } from 'src/engine/workspace-manager/workspace-migration/interceptors/workspace-migration-graphql-api-exception.interceptor';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
+import { type AuthPrincipalGuardConfig } from 'src/engine/guards/types/auth-principal-guard-config.type';
 
-const CORE_WORKFLOW_WRITE_ACCESS_POLICY: AccessPolicy = {
-  authPrincipals: {
-    userSession: {
-      standard: true,
-      impersonated: true,
-      playground: true,
-      workspaceAgnostic: false,
-    },
-    apiKey: false,
-    oauthClient: true,
-    application: false,
+const CORE_WORKFLOW_WRITE_AUTH_PRINCIPALS: AuthPrincipalGuardConfig = {
+  userSession: {
+    standard: true,
+    impersonated: true,
+    playground: true,
+    workspaceAgnostic: false,
   },
-  requiredPermissionFlags: [PermissionFlagType.WORKFLOWS],
+  apiKey: false,
+  oauthClient: true,
+  application: false,
+};
+
+const CORE_WORKFLOW_UPDATE_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: CORE_WORKFLOW_WRITE_AUTH_PRINCIPALS,
+  requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_UPDATE],
+  acceptsPermissionOnOneItem: true,
+};
+
+const CORE_WORKFLOW_CREATE_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: CORE_WORKFLOW_WRITE_AUTH_PRINCIPALS,
+  requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_CREATE_PRIVATE],
+};
+
+const CORE_WORKFLOW_DELETE_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: CORE_WORKFLOW_WRITE_AUTH_PRINCIPALS,
+  requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_DELETE],
 };
 
 const CORE_WORKFLOW_READ_ACCESS_POLICY: AccessPolicy = {
@@ -84,13 +103,15 @@ const CORE_WORKFLOW_READ_ACCESS_POLICY: AccessPolicy = {
     oauthClient: true,
     application: true,
   },
-  requiredPermissionFlags: [PermissionFlagType.WORKFLOWS],
+  requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_READ],
+  acceptsPermissionOnOneItem: true,
 };
 
 @CoreResolver()
 @UsePipes(ResolverValidationPipe)
 @UseFilters(
   WorkflowQueryValidationGraphqlApiExceptionFilter,
+  WorkflowVersionValidationGraphqlApiExceptionFilter,
   PermissionsGraphqlApiExceptionFilter,
   PreventNestToAutoLogGraphqlErrorsFilter,
   AuthGraphqlApiExceptionFilter,
@@ -102,6 +123,7 @@ export class CoreWorkflowResolver {
     private readonly coreWorkflowMutationWorkspaceService: CoreWorkflowMutationWorkspaceService,
     private readonly coreWorkflowVersionListService: CoreWorkflowVersionListService,
     private readonly coreWorkflowRunInsightsService: CoreWorkflowRunInsightsService,
+    private readonly coreWorkflowRunIdentityService: CoreWorkflowRunIdentityService,
   ) {}
 
   private assertWorkflowActorOrThrow(principal: {
@@ -120,7 +142,7 @@ export class CoreWorkflowResolver {
   }
 
   @Mutation(() => CoreWorkflowDTO, { nullable: true })
-  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_WRITE_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_UPDATE_ACCESS_POLICY))
   async updateCoreWorkflow(
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
     @AuthContext() authContext: WorkspaceAuthContext,
@@ -143,7 +165,7 @@ export class CoreWorkflowResolver {
   }
 
   @Mutation(() => CoreWorkflowDTO)
-  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_WRITE_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_CREATE_ACCESS_POLICY))
   async duplicateCoreWorkflow(
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
     @AuthWorkspaceMember() workspaceMember:
@@ -169,7 +191,7 @@ export class CoreWorkflowResolver {
   }
 
   @Mutation(() => CoreWorkflowDTO)
-  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_WRITE_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_CREATE_ACCESS_POLICY))
   async createCoreWorkflow(
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
     @AuthWorkspaceMember() workspaceMember:
@@ -190,8 +212,26 @@ export class CoreWorkflowResolver {
     });
   }
 
+  @Mutation(() => Boolean, {
+    description: 'Makes the automatic runs of this workflow act as the caller',
+  })
+  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_UPDATE_ACCESS_POLICY))
+  async runCoreWorkflowAsMe(
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
+    @Args('input') { coreWorkflowId }: RunCoreWorkflowAsMeInput,
+  ): Promise<boolean> {
+    await this.coreWorkflowMutationWorkspaceService.runWorkflowAsCaller({
+      workspaceId,
+      authContext,
+      coreWorkflowId,
+    });
+
+    return true;
+  }
+
   @Mutation(() => [DeletedCoreWorkflowDTO])
-  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_WRITE_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_DELETE_ACCESS_POLICY))
   async deleteCoreWorkflows(
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
     @Args('input') input: DeleteCoreWorkflowsInput,
@@ -203,7 +243,7 @@ export class CoreWorkflowResolver {
   }
 
   @Mutation(() => CoreWorkflowDTO, { nullable: true })
-  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_WRITE_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_UPDATE_ACCESS_POLICY))
   async discardCoreWorkflowDraft(
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
     @Args('input') input: DiscardCoreWorkflowDraftInput,
@@ -256,6 +296,23 @@ export class CoreWorkflowResolver {
       callerApplication,
       workspaceCustomApplicationId,
       coreWorkflowId,
+    });
+  }
+
+  @Query(() => RunIdentityDescriptionDTO, { nullable: true })
+  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_READ_ACCESS_POLICY))
+  async coreWorkflowRunIdentity(
+    @AuthWorkspace()
+    { id: workspaceId, workspaceCustomApplicationId }: WorkspaceEntity,
+    @AuthApplication({ allowUndefined: true })
+    callerApplication: FlatApplication | undefined,
+    @Args() { workflowRunId }: CoreWorkflowRunIdentityArgs,
+  ): Promise<RunIdentityDescriptionDTO | null> {
+    return this.coreWorkflowRunIdentityService.findOneByWorkflowRunId({
+      workspaceId,
+      callerApplication,
+      workspaceCustomApplicationId,
+      workflowRunId,
     });
   }
 

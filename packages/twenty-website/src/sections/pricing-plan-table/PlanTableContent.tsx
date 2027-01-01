@@ -9,6 +9,8 @@ import { useMemo, useState } from 'react';
 import { INFORMATIVE_MARKS } from '@/icons';
 import { getMessageDescriptorSource } from '@/platform/i18n/get-message-descriptor-source';
 import { usePricingState } from '@/pricing-state';
+import { PaidAddOnBadge } from '@/contact-cal/PaidAddOnBadge';
+import { PLANS_DATA } from '@/pricing-state/plans-data';
 import {
   color,
   EASING,
@@ -186,8 +188,35 @@ function resolveCell(
   );
 }
 
+function Metric({ value, unit }: { value: string; unit: string }) {
+  return (
+    <MetricLine>
+      <MetricValue>{value}</MetricValue>
+      <MetricUnit>{unit}</MetricUnit>
+    </MetricLine>
+  );
+}
+
 function CellValue({ cell }: { cell: PlanTableCellType }) {
   const { i18n } = useLingui();
+
+  const { hosting, billing } = usePricingState();
+
+  if (cell.kind === 'paidAddOn') {
+    return <PaidAddOnBadge />;
+  }
+
+  if (cell.kind === 'price') {
+    const { price } = PLANS_DATA[cell.tier].cells[hosting][billing];
+
+    if (price === 'contact') {
+      return <TierText>{i18n._(msg`Contact us`)}</TierText>;
+    }
+
+    return (
+      <Metric value={price.prefix + price.value} unit={i18n._(price.suffix)} />
+    );
+  }
 
   if (cell.kind === 'text') {
     return (
@@ -210,13 +239,7 @@ function CellValue({ cell }: { cell: PlanTableCellType }) {
   if (cell.kind === 'metric') {
     return (
       <>
-        <MetricLine>
-          {cell.prefix !== undefined ? (
-            <MetricUnit>{i18n._(cell.prefix)}</MetricUnit>
-          ) : null}
-          <MetricValue>{i18n._(cell.value)}</MetricValue>
-          <MetricUnit>{i18n._(cell.unit)}</MetricUnit>
-        </MetricLine>
+        <Metric value={i18n._(cell.value)} unit={i18n._(cell.unit)} />
         {cell.detail !== undefined ? (
           <CellDetail>{i18n._(cell.detail)}</CellDetail>
         ) : null}

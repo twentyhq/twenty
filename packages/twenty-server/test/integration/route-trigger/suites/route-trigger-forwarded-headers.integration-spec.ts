@@ -53,7 +53,6 @@ describe('RouteTrigger forwarded request headers (integration)', () => {
       sourcePath: 'route-trigger-forwarded-headers-test-app',
     });
 
-    jest.useRealTimers();
     await uploadApplicationFile({
       applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
       fileFolder: 'BuiltLogicFunction',
@@ -63,7 +62,6 @@ describe('RouteTrigger forwarded request headers (integration)', () => {
       contentType: 'application/javascript',
       expectToFail: false,
     });
-    jest.useFakeTimers();
 
     await syncApplication({
       manifest: buildBaseManifest({
@@ -77,11 +75,12 @@ describe('RouteTrigger forwarded request headers (integration)', () => {
     // Sync now rejects credential headers, so this stands in for a route
     // stored before that validation existed.
     await globalThis.testDataSource.query(
-      `UPDATE core."logicFunction" SET "httpRouteTriggerSettings" = $1
-       WHERE "universalIdentifier" = $2 AND "workspaceId" = $3`,
+      `UPDATE core."trigger" "trigger" SET settings = "trigger".settings || $1::jsonb
+       FROM core."logicFunction" "logicFunction"
+       WHERE "logicFunction".id = "trigger"."logicFunctionId"
+         AND "logicFunction"."universalIdentifier" = $2 AND "trigger"."workspaceId" = $3`,
       [
         JSON.stringify({
-          ...echoHeadersRouteTriggerSettings,
           forwardedRequestHeaders: [
             'authorization',
             'cookie',
@@ -105,8 +104,6 @@ describe('RouteTrigger forwarded request headers (integration)', () => {
        VALUES ($1, true, $2, $3)`,
       [APPLICATION_PUBLIC_DOMAIN, applicationId, SEED_APPLE_WORKSPACE_ID],
     );
-
-    jest.useRealTimers();
   }, 60000);
 
   afterAll(async () => {

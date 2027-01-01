@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { ToolCategory } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -15,6 +16,7 @@ import {
   type SaveViewInput,
   saveViewInputSchema,
 } from 'src/engine/metadata-modules/view/tools/schemas/save-view-input.schema';
+import { PageLayoutAccessService } from 'src/engine/metadata-modules/page-layout-access/services/page-layout-access.service';
 import { CompleteViewUpsertService } from 'src/engine/metadata-modules/view/tools/services/complete-view-upsert.service';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 import { getViewTypeKind } from 'src/engine/metadata-modules/view/tools/utils/get-view-type-kind.util';
@@ -46,6 +48,7 @@ export class SaveViewTool extends BaseTool<typeof saveViewInputSchema> {
 
   constructor(
     private readonly completeViewUpsertService: CompleteViewUpsertService,
+    private readonly pageLayoutAccessService: PageLayoutAccessService,
     private readonly viewAccessService: ViewAccessService,
     private readonly viewService: ViewService,
     private readonly viewToolIdentifierService: ViewToolIdentifierService,
@@ -62,8 +65,15 @@ export class SaveViewTool extends BaseTool<typeof saveViewInputSchema> {
       ? await this.viewAccessService.findModifiableViewOrThrow({
           viewId: input.id,
           authContext,
-          isLayoutsPermissionEnoughForWidgetView: (view) =>
-            this.isEditableWithLayouts({ input, view, workspaceId }),
+          permissionFlag: ItemPermissionFlag.VIEW_UPDATE,
+          isPagePermissionEnoughForWidgetView: async (view) =>
+            isDefined(authContext) &&
+            (await this.pageLayoutAccessService.canUpdateWidgetView({
+              viewId: view.id,
+              workspaceId,
+              authContext,
+            })) &&
+            (await this.isEditableWithLayouts({ input, view, workspaceId })),
         })
       : undefined;
 

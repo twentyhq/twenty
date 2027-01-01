@@ -40,3 +40,21 @@ export const APPLICATION_TOOLS_WRITE_ACCESS_POLICY: AccessPolicy = {
   },
   requiredPermissionFlags: [PermissionFlagType.APPLICATIONS],
 };
+
+export const APPROVE_APPLICATION_PERMISSIONS_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: {
+    userSession: {
+      standard: true,
+      impersonated: true,
+      playground: false,
+      workspaceAgnostic: false,
+    },
+    apiKey: false,
+    oauthClient: false,
+    application: false,
+  },
+  requiredPermissionFlags: [
+    PermissionFlagType.APPLICATIONS,
+    PermissionFlagType.ROLES,
+  ],
+};

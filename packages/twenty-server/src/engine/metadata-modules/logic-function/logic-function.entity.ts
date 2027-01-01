@@ -20,6 +20,7 @@ import {
 
 import { ADD_APP_EVENT_TRIGGER_SETTINGS_TO_LOGIC_FUNCTION_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-66/add-app-event-trigger-settings-to-logic-function-upgrade-command-name.constant';
 import { ADD_JOB_CONFIG_TO_WORKFLOW_AND_LOGIC_FUNCTION_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-58/add-job-config-to-workflow-and-logic-function-upgrade-command-name.constant';
+import { ADD_LOGIC_FUNCTION_REQUIRED_PERMISSION_FLAGS_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-76/add-logic-function-required-permission-flags-upgrade-command-name.constant';
 import { ADD_LOGIC_FUNCTION_JOB_FAILURE_HANDLER_NAME_AND_RETRY_LIMIT_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-63/add-logic-function-job-failure-handler-name-and-retry-limit-upgrade-command-name.constant';
 import { DROP_JOB_CONFIG_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-61/drop-job-config-upgrade-command-name.constant';
 import { type MessageQueueJobConfig } from 'src/engine/core-modules/message-queue/types/message-queue-job-config.type';
@@ -90,6 +91,13 @@ export class LogicFunctionEntity
   @Column({ nullable: true, type: 'int' })
   retryLimit: number | null;
 
+  @WasIntroducedInUpgrade({
+    upgradeCommandName:
+      ADD_LOGIC_FUNCTION_REQUIRED_PERMISSION_FLAGS_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ nullable: false, type: 'jsonb', default: [] })
+  requiredPermissionFlagUniversalIdentifiers: JsonbProperty<string[]>;
+
   @Column({ nullable: true, type: 'text' })
   checksum: string | null;
 
@@ -104,14 +112,33 @@ export class LogicFunctionEntity
   })
   executionMode: LogicFunctionExecutionMode;
 
-  @Column({ nullable: true, type: 'jsonb' })
-  cronTriggerSettings: JsonbProperty<CronTriggerSettings> | null;
+  // Triggers have their own table; nothing reads these four columns through the entity, dropped in 2.79
+  @Column({
+    type: 'jsonb',
+    nullable: true,
+    select: false,
+    insert: false,
+    update: false,
+  })
+  cronTriggerSettings: WasRemovedInUpgrade<JsonbProperty<CronTriggerSettings> | null>;
 
-  @Column({ nullable: true, type: 'jsonb' })
-  databaseEventTriggerSettings: JsonbProperty<DatabaseEventTriggerSettings> | null;
+  @Column({
+    type: 'jsonb',
+    nullable: true,
+    select: false,
+    insert: false,
+    update: false,
+  })
+  databaseEventTriggerSettings: WasRemovedInUpgrade<JsonbProperty<DatabaseEventTriggerSettings> | null>;
 
-  @Column({ nullable: true, type: 'jsonb' })
-  httpRouteTriggerSettings: JsonbProperty<HttpRouteTriggerSettings> | null;
+  @Column({
+    type: 'jsonb',
+    nullable: true,
+    select: false,
+    insert: false,
+    update: false,
+  })
+  httpRouteTriggerSettings: WasRemovedInUpgrade<JsonbProperty<HttpRouteTriggerSettings> | null>;
 
   @Column({ nullable: true, type: 'jsonb' })
   serverRouteTriggerSettings: JsonbProperty<ServerRouteTriggerSettings> | null;
@@ -126,8 +153,14 @@ export class LogicFunctionEntity
     upgradeCommandName:
       ADD_APP_EVENT_TRIGGER_SETTINGS_TO_LOGIC_FUNCTION_UPGRADE_COMMAND_NAME,
   })
-  @Column({ nullable: true, type: 'jsonb' })
-  appEventTriggerSettings: JsonbProperty<AppEventTriggerSettings> | null;
+  @Column({
+    type: 'jsonb',
+    nullable: true,
+    select: false,
+    insert: false,
+    update: false,
+  })
+  appEventTriggerSettings: WasRemovedInUpgrade<JsonbProperty<AppEventTriggerSettings> | null>;
 
   @WasIntroducedInUpgrade({
     upgradeCommandName:

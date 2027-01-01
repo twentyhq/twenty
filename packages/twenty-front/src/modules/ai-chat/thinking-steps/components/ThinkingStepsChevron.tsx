@@ -1,5 +1,5 @@
 import { styled } from '@linaria/react';
-import { IconChevronRight } from 'twenty-ui/icon';
+import { ExpansionChevron } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 const StyledChevronContainer = styled.span`
@@ -8,11 +8,8 @@ const StyledChevronContainer = styled.span`
   flex-shrink: 0;
   height: ${themeCssVariables.spacing[4]};
   justify-content: center;
-  transform: rotate(0deg);
-  transition:
-    opacity calc(${themeCssVariables.animation.duration.fast} * 1s) ease-in-out,
-    transform calc(${themeCssVariables.animation.duration.fast} * 1s)
-      ease-in-out;
+  transition: opacity calc(${themeCssVariables.animation.duration.fast} * 1s)
+    ease-in-out;
   width: ${themeCssVariables.spacing[4]};
 
   @media (prefers-reduced-motion: reduce) {
@@ -29,17 +26,15 @@ const StyledChevronContainer = styled.span`
   [data-panel-open] &[data-is-shown-on-hover] {
     opacity: 1;
   }
-
-  [data-panel-open] & {
-    transform: rotate(90deg);
-  }
 `;
 
 type ThinkingStepsChevronProps = {
+  isExpanded: boolean;
   isShownOnHover?: boolean;
 };
 
 export const ThinkingStepsChevron = ({
+  isExpanded,
   isShownOnHover = false,
 }: ThinkingStepsChevronProps) => {
   const theme = useTheme();
@@ -48,7 +43,11 @@ export const ThinkingStepsChevron = ({
     <StyledChevronContainer
       data-is-shown-on-hover={isShownOnHover || undefined}
     >
-      <IconChevronRight size={theme.icon.size.sm} />
+      <ExpansionChevron
+        isExpanded={isExpanded}
+        variant="disclosure"
+        size={theme.icon.size.sm}
+      />
     </StyledChevronContainer>
   );
 };

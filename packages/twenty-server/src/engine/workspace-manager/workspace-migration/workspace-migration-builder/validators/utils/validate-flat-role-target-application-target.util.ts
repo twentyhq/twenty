@@ -25,6 +25,7 @@ export const validateFlatRoleTargetApplicationTarget = ({
     applicationUniversalIdentifier,
     workspaceCustomApplicationUniversalIdentifier,
     flatApplicationMaps,
+    isSystemBuild,
   },
 }: ValidateFlatRoleTargetApplicationTargetArgs): FlatEntityValidationError[] => {
   const { targetApplicationUniversalIdentifier } = flatRoleTarget;
@@ -75,7 +76,7 @@ export const validateFlatRoleTargetApplicationTarget = ({
   } else if (
     targetApplicationUniversalIdentifier ===
       workspaceCustomApplicationUniversalIdentifier ||
-    isOAuthOnlyApplication(targetFlatApplication)
+    (!isSystemBuild && isOAuthOnlyApplication(targetFlatApplication))
   ) {
     const applicationName = targetFlatApplication.name;
 

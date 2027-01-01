@@ -1,6 +1,6 @@
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { getAdvancedObjectIdsDifferingFromDefault } from '@/settings/roles/role-permissions/object-overrides/utils/getAdvancedObjectIdsDifferingFromDefault';
+import { getAdvancedObjectsDifferingFromDefault } from '@/settings/roles/role-permissions/object-overrides/utils/getAdvancedObjectsDifferingFromDefault';
 import { getRoleWithDefaultAdvancedObjectPermissions } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithDefaultAdvancedObjectPermissions';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
@@ -27,8 +27,8 @@ export const useAdvancedObjectDefaultPermissions = ({
       currentWorkspace,
     );
 
-  const advancedObjectIdsChangedFromDefault =
-    getAdvancedObjectIdsDifferingFromDefault({
+  const advancedObjectsChangedFromDefault =
+    getAdvancedObjectsDifferingFromDefault({
       role: settingsDraftRole,
       advancedObjectMetadataItems,
       canUseRowLevelPermissions,
@@ -45,5 +45,5 @@ export const useAdvancedObjectDefaultPermissions = ({
       }),
     );
 
-  return { advancedObjectIdsChangedFromDefault, resetAdvancedObjectToDefault };
+  return { advancedObjectsChangedFromDefault, resetAdvancedObjectToDefault };
 };

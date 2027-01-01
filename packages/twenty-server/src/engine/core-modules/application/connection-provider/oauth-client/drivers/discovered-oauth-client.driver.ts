@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { msg } from '@lingui/core/macro';
 import {
   checkResourceAllowed,
   discoverAuthorizationServerMetadata,
@@ -46,9 +47,44 @@ const OAUTH_DISCOVERY_REQUEST_TIMEOUT_MS = 15_000;
 type DiscoveryTarget = {
   provider: Pick<
     OAuthDiscoveryConnectionProvider,
-    'id' | 'oauthDiscoveryConfig'
+    'id' | 'displayName' | 'oauthDiscoveryConfig'
   >;
   workspaceId: string;
+};
+
+const buildOAuthDiscoveryFailedException = ({
+  provider,
+  reason,
+}: {
+  provider: DiscoveryTarget['provider'];
+  reason: string;
+}): ConnectionProviderException => {
+  const providerName = provider.displayName;
+
+  return new ConnectionProviderException(
+    `OAuth discovery of connection provider ${provider.id} failed: ${reason}`,
+    ConnectionProviderExceptionCode.OAUTH_DISCOVERY_FAILED,
+    {
+      userFriendlyMessage: msg`We could not connect to ${providerName}. Try again, or contact support if it keeps failing.`,
+    },
+  );
+};
+
+const requestProviderOrThrow = async <TResult>({
+  provider,
+  request,
+}: {
+  provider: DiscoveryTarget['provider'];
+  request: () => Promise<TResult>;
+}): Promise<TResult> => {
+  try {
+    return await request();
+  } catch (error) {
+    throw buildOAuthDiscoveryFailedException({
+      provider,
+      reason: error instanceof Error ? error.message : String(error),
+    });
+  }
 };
 
 @Injectable()
@@ -65,12 +101,16 @@ export class DiscoveredOAuthClientDriver implements OAuthClientDriver {
   ): Promise<ResolvedOAuthClient> {
     const target = this.toDiscoveryTarget(args);
     const fetchFunction = this.buildFetch(target.workspaceId);
-    const { resourceMetadataUrl, scope } = await this.probeResource({
-      target,
-      fetchFunction,
+    const { resourceMetadataUrl, scope } = await requestProviderOrThrow({
+      provider: target.provider,
+      request: () =>
+        probeProtectedResource({
+          resourceUrl: target.provider.oauthDiscoveryConfig.resourceUrl,
+          fetchFunction,
+        }),
     });
     const discoveryState = await this.discover({
-      resourceUrl: target.provider.oauthDiscoveryConfig.resourceUrl,
+      provider: target.provider,
       resourceMetadataUrl,
       fetchFunction,
     });
@@ -189,6 +229,7 @@ export class DiscoveredOAuthClientDriver implements OAuthClientDriver {
     fetchFunction: FetchLike;
   }): Promise<OAuthDiscoveryStoredClient> {
     const clientInformation = await this.identifyClient({
+      provider: target.provider,
       discoveryState,
       fetchFunction,
     });
@@ -226,25 +267,29 @@ export class DiscoveredOAuthClientDriver implements OAuthClientDriver {
   }
 
   private async discover({
-    resourceUrl,
+    provider,
     resourceMetadataUrl,
     fetchFunction,
   }: {
-    resourceUrl: string;
+    provider: DiscoveryTarget['provider'];
     resourceMetadataUrl: URL | undefined;
     fetchFunction: FetchLike;
   }): Promise<OAuthDiscoveryState> {
     const resourceMetadata = await this.discoverResourceMetadata({
-      resourceUrl,
+      provider,
       resourceMetadataUrl,
       fetchFunction,
     });
     const authorizationServerUrl =
-      resourceMetadata?.authorization_servers?.[0] ?? resourceUrl;
-    const authorizationServerMetadata =
-      await discoverAuthorizationServerMetadata(authorizationServerUrl, {
-        fetchFn: fetchFunction,
-      });
+      resourceMetadata?.authorization_servers?.[0] ??
+      provider.oauthDiscoveryConfig.resourceUrl;
+    const authorizationServerMetadata = await requestProviderOrThrow({
+      provider,
+      request: () =>
+        discoverAuthorizationServerMetadata(authorizationServerUrl, {
+          fetchFn: fetchFunction,
+        }),
+    });
 
     // jsonb drops undefined keys, so the stored state must compare equal to a fresh one
     return {
@@ -260,14 +305,15 @@ export class DiscoveredOAuthClientDriver implements OAuthClientDriver {
   }
 
   private async discoverResourceMetadata({
-    resourceUrl,
+    provider,
     resourceMetadataUrl,
     fetchFunction,
   }: {
-    resourceUrl: string;
+    provider: DiscoveryTarget['provider'];
     resourceMetadataUrl: URL | undefined;
     fetchFunction: FetchLike;
   }): Promise<OAuthProtectedResourceMetadata | undefined> {
+    const { resourceUrl } = provider.oauthDiscoveryConfig;
     let resourceMetadata: OAuthProtectedResourceMetadata;
 
     try {
@@ -286,19 +332,21 @@ export class DiscoveredOAuthClientDriver implements OAuthClientDriver {
         configuredResource: resourceMetadata.resource,
       })
     ) {
-      throw new ConnectionProviderException(
-        `Protected resource metadata of ${resourceUrl} names another resource: ${resourceMetadata.resource}`,
-        ConnectionProviderExceptionCode.INVALID_REQUEST,
-      );
+      throw buildOAuthDiscoveryFailedException({
+        provider,
+        reason: `protected resource metadata of ${resourceUrl} names another resource: ${resourceMetadata.resource}`,
+      });
     }
 
     return resourceMetadata;
   }
 
   private async identifyClient({
+    provider,
     discoveryState,
     fetchFunction,
   }: {
+    provider: DiscoveryTarget['provider'];
     discoveryState: OAuthDiscoveryState;
     fetchFunction: FetchLike;
   }): Promise<OAuthClientInformationFull> {
@@ -307,7 +355,7 @@ export class DiscoveredOAuthClientDriver implements OAuthClientDriver {
     const clientMetadataUrl = this.getClientMetadataUrl();
     const clientMetadata = buildOAuthDiscoveryClientMetadata({
       serverUrl: this.twentyConfigService.get('SERVER_URL'),
-      frontendUrl: this.domainServerConfigService.getFrontUrl().toString(),
+      frontendUrl: this.domainServerConfigService.getBaseUrl().toString(),
     });
 
     if (
@@ -317,33 +365,15 @@ export class DiscoveredOAuthClientDriver implements OAuthClientDriver {
       return { client_id: clientMetadataUrl, ...clientMetadata };
     }
 
-    return registerClient(authorizationServerUrl, {
-      metadata: authorizationServerMetadata,
-      clientMetadata,
-      fetchFn: fetchFunction,
+    return requestProviderOrThrow({
+      provider,
+      request: () =>
+        registerClient(authorizationServerUrl, {
+          metadata: authorizationServerMetadata,
+          clientMetadata,
+          fetchFn: fetchFunction,
+        }),
     });
-  }
-
-  private async probeResource({
-    target,
-    fetchFunction,
-  }: {
-    target: DiscoveryTarget;
-    fetchFunction: FetchLike;
-  }) {
-    try {
-      return await probeProtectedResource({
-        resourceUrl: target.provider.oauthDiscoveryConfig.resourceUrl,
-        fetchFunction,
-      });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-
-      throw new ConnectionProviderException(
-        `Could not reach the resource of connection provider ${target.provider.id}: ${message}`,
-        ConnectionProviderExceptionCode.INVALID_REQUEST,
-      );
-    }
   }
 
   private toClientToSave({

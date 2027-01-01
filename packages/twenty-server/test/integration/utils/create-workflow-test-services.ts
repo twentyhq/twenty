@@ -13,7 +13,7 @@ import { withWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/w
 import { BackfillWorkflowExecutionCoreIdsCommand } from 'src/database/commands/upgrade-version-command/2-42/2-42-workspace-command-1789719131001-backfill-workflow-execution-core-ids.command';
 import { WorkflowTriggerJob } from 'src/modules/workflow/workflow-trigger/jobs/workflow-trigger.job';
 import { RunWorkflowJob } from 'src/modules/workflow/workflow-runner/jobs/run-workflow.job';
-import { WorkflowCronTriggerCronJob } from 'src/modules/workflow/workflow-trigger/automated-trigger/crons/jobs/workflow-cron-trigger-cron.job';
+import { TriggerCronJob } from 'src/engine/core-modules/trigger/crons/trigger-cron.job';
 import { UpgradeAwareRepositoryState } from 'src/engine/twenty-orm/upgrade-aware/upgrade-aware-repository-state';
 
 export const createWorkflowTestServices = (app: INestApplication) => ({
@@ -29,6 +29,6 @@ export const createWorkflowTestServices = (app: INestApplication) => ({
   versionAliasBackfill: app.get(BackfillWorkspaceWorkflowVersionIdCommand),
   triggerJob: () => app.resolve(WorkflowTriggerJob),
   runJob: () => app.resolve(RunWorkflowJob),
-  cron: app.get(WorkflowCronTriggerCronJob),
+  cron: app.get(TriggerCronJob),
   withWorkspaceAuthContext,
 });

@@ -1,0 +1,17 @@
+.christmas-badge {
+  align-items: center;
+  background: #0f9a45;
+  box-sizing: border-box;
+  color: #ffffff;
+  display: inline-flex;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  height: 18px;
+  inset-inline-end: 4px;
+  padding: 0 5px;
+  pointer-events: none;
+  position: absolute;
+  top: 4px;
+  white-space: nowrap;
+}

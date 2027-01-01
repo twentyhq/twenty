@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { z } from 'zod';
 import { ToolCategory } from 'twenty-shared/ai';
 
@@ -5,8 +6,9 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { CoreWorkflowMutationWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service';
-import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-access-policy.constant';
+import { WORKFLOW_TOOL_AUTH_PRINCIPALS } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-auth-principals.constant';
 import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
+import { buildWorkflowToolFailureOutput } from 'src/modules/workflow/workflow-tools/utils/build-workflow-tool-failure-output.util';
 
 const duplicateWorkflowSchema = z.strictObject({
   coreWorkflowId: z
@@ -22,7 +24,10 @@ const duplicateWorkflowSchema = z.strictObject({
 @DefineTool({
   name: 'duplicate_workflow',
   category: ToolCategory.WORKFLOW,
-  accessPolicy: WORKFLOW_TOOL_ACCESS_POLICY,
+  accessPolicy: {
+    authPrincipals: WORKFLOW_TOOL_AUTH_PRINCIPALS,
+    requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_CREATE_PRIVATE],
+  },
   icon: 'IconSettingsAutomation',
   description:
     'Duplicate a workflow: creates a new workflow named "<name> (Duplicate)" whose draft version copies the trigger and steps of the given version. The copy is not activated and keeps the privacy of the original.',
@@ -62,11 +67,10 @@ export class DuplicateWorkflowTool extends WorkflowBaseTool<
         },
       };
     } catch (error) {
-      return {
-        success: false,
-        error: error.message,
-        message: `Failed to duplicate workflow: ${error.message}`,
-      };
+      return buildWorkflowToolFailureOutput({
+        error,
+        messagePrefix: 'Failed to duplicate workflow',
+      });
     }
   }
 }

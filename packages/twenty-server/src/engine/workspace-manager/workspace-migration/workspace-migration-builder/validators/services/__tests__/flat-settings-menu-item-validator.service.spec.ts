@@ -154,18 +154,20 @@ describe('FlatSettingsMenuItemValidatorService slug validation', () => {
       },
     );
 
-    it.each(['general', 'variables', '7d48ab00-8e9c-408b-b7ea-8e752c59ee7a'])(
-      'rejects the reserved slug "%s"',
-      (slug) => {
-        expect(
-          slugErrorCodes(
-            validate({ settingsMenuItem: buildSettingsMenuItem({ slug }) }),
-          ),
-        ).toEqual([
-          SettingsMenuItemExceptionCode.INVALID_SETTINGS_MENU_ITEM_SLUG,
-        ]);
-      },
-    );
+    it.each([
+      'general',
+      'variables',
+      'access',
+      '7d48ab00-8e9c-408b-b7ea-8e752c59ee7a',
+    ])('rejects the reserved slug "%s"', (slug) => {
+      expect(
+        slugErrorCodes(
+          validate({ settingsMenuItem: buildSettingsMenuItem({ slug }) }),
+        ),
+      ).toEqual([
+        SettingsMenuItemExceptionCode.INVALID_SETTINGS_MENU_ITEM_SLUG,
+      ]);
+    });
 
     it('rejects a slug already used by an item of the same application in another scope', () => {
       expect(

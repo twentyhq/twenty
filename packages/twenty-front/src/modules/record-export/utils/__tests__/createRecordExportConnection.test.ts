@@ -63,7 +63,7 @@ describe('createRecordExportConnection', () => {
     });
     await expect(finished).resolves.toBeUndefined();
     expect(click).toHaveBeenCalledTimes(1);
-    expect(click.mock.instances[0]).toHaveAttribute('download', 'person.csv');
+    expect(click.mock.instances[0]).not.toHaveAttribute('download');
     expect(click.mock.instances[0]).toHaveAttribute(
       'href',
       'https://workspace.example.test/file/record-export/export?token=token',
@@ -114,7 +114,7 @@ describe('createRecordExportConnection', () => {
         'href',
         `${expectedBaseUrl}/file/record-export/export?token=signed%2Btoken`,
       );
-      expect(click.mock.instances[0]).toHaveAttribute('download', 'person.csv');
+      expect(click.mock.instances[0]).not.toHaveAttribute('download');
     },
   );
 
@@ -139,7 +139,7 @@ describe('createRecordExportConnection', () => {
       'href',
       `https://workspace.example.test/twenty${downloadPath}?token=signed%2Btoken%2Fvalue%3D&expires=123`,
     );
-    expect(click.mock.instances[0]).toHaveAttribute('download', 'person.csv');
+    expect(click.mock.instances[0]).not.toHaveAttribute('download');
   });
 
   it('surfaces the server failure and closes the connection', async () => {

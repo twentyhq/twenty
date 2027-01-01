@@ -93,6 +93,7 @@ import { SKILL_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/skill/cons
 import { AccessPolicyService } from 'src/engine/guards/access-policy/access-policy.service';
 import { handleException } from 'src/engine/utils/global-exception-handler.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 
 const READ_ONLY_TOOL_ANNOTATIONS = getMcpToolAnnotations({ isReadOnly: true });
 
@@ -109,18 +110,29 @@ export class McpProtocolService {
     private readonly mcpAppService: McpAppService,
     private readonly mcpSkillService: McpSkillService,
     private readonly accessPolicyService: AccessPolicyService,
+    private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
-  private async buildActorMetadata(
-    workspaceId: string,
-    userId?: string,
-    apiKey?: FlatApiKey,
-  ): Promise<ActorMetadata> {
+  private async buildActorMetadata({
+    workspaceId,
+    userId,
+    apiKey,
+    application,
+  }: {
+    workspaceId: string;
+    userId?: string;
+    apiKey?: FlatApiKey;
+    application?: Pick<FlatApplication, 'id'>;
+  }): Promise<ActorMetadata> {
+    const context = isDefined(application)
+      ? { applicationId: application.id }
+      : {};
+
     let actorMetadata: ActorMetadata = {
       source: FieldActorSource.AGENT,
       workspaceMemberId: null,
       name: 'Agent',
-      context: {},
+      context,
     };
 
     if (isDefined(apiKey)) {
@@ -128,7 +140,7 @@ export class McpProtocolService {
         source: FieldActorSource.AGENT,
         workspaceMemberId: null,
         name: apiKey.name,
-        context: {},
+        context: { ...context, apiKeyId: apiKey.id },
       };
     } else if (isDefined(userId)) {
       const { flatWorkspaceMemberMaps } =
@@ -147,7 +159,7 @@ export class McpProtocolService {
           name:
             `${workspaceMember.name?.firstName ?? ''} ${workspaceMember.name?.lastName ?? ''}`.trim() ||
             'Agent',
-          context: {},
+          context,
         };
       }
     }
@@ -166,11 +178,12 @@ export class McpProtocolService {
       agentId?: string;
     },
   ): Promise<{ toolSet: McpToolSet; toolContext: ToolContext }> {
-    const actorMetadata = await this.buildActorMetadata(
-      workspace.id,
-      options?.userId,
-      options?.apiKey,
-    );
+    const actorMetadata = await this.buildActorMetadata({
+      workspaceId: workspace.id,
+      userId: options?.userId,
+      apiKey: options?.apiKey,
+      application: options?.application,
+    });
 
     const toolContext: ToolContext = {
       workspaceId: workspace.id,
@@ -237,6 +250,7 @@ export class McpProtocolService {
       [LIST_SKILLS_TOOL_NAME]: {
         ...createListSkillsTool({
           skillService: this.skillService,
+          applicationAccessService: this.applicationAccessService,
           context: toolContext,
           canReadInactiveSkills: async () => {
             const { status } =

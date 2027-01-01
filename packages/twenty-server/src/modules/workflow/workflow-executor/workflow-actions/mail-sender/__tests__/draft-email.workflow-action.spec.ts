@@ -41,7 +41,9 @@ const MEMBER_ACCOUNT_ID = '20202020-5555-4555-8555-555555555555';
 
 describe('DraftEmailWorkflowAction', () => {
   let action: DraftEmailWorkflowAction;
-  let mockDraftEmailTool: jest.Mocked<Pick<DraftEmailTool, 'execute'>>;
+  let mockDraftEmailTool: jest.Mocked<
+    Pick<DraftEmailTool, 'execute' | 'executeWorkflowStep'>
+  >;
   let mockSetStepLog: jest.Mock;
   let connectedAccountRepository: { find: jest.Mock };
   let userWorkspaceRepository: { findOne: jest.Mock };
@@ -51,7 +53,8 @@ describe('DraftEmailWorkflowAction', () => {
     jest.clearAllMocks();
 
     mockDraftEmailTool = {
-      execute: jest.fn().mockResolvedValue({
+      execute: jest.fn(),
+      executeWorkflowStep: jest.fn().mockResolvedValue({
         result: { success: true },
         error: undefined,
       }),
@@ -123,7 +126,7 @@ describe('DraftEmailWorkflowAction', () => {
       runInfo: { workspaceId: 'workspace-1', workflowRunId: 'run-1' },
     });
 
-    expect(mockDraftEmailTool.execute).toHaveBeenCalledWith(
+    expect(mockDraftEmailTool.executeWorkflowStep).toHaveBeenCalledWith(
       expect.objectContaining({
         body: {
           type: 'doc',
@@ -150,7 +153,7 @@ describe('DraftEmailWorkflowAction', () => {
       runInfo: { workspaceId: 'workspace-1', workflowRunId: 'run-1' },
     });
 
-    expect(mockDraftEmailTool.execute).toHaveBeenCalledWith(
+    expect(mockDraftEmailTool.executeWorkflowStep).toHaveBeenCalledWith(
       expect.objectContaining({ body: EMPTY_EMAIL_DOCUMENT }),
       expect.objectContaining({ workspaceId: 'workspace-1' }),
     );
@@ -186,7 +189,7 @@ describe('DraftEmailWorkflowAction', () => {
   });
 
   it('logs the resolved body when the draft fails', async () => {
-    mockDraftEmailTool.execute.mockResolvedValue({
+    mockDraftEmailTool.executeWorkflowStep.mockResolvedValue({
       success: false,
       message: 'Failed',
       error: 'No connected account',
@@ -248,7 +251,7 @@ describe('DraftEmailWorkflowAction', () => {
 
       await executeWithSender(WORKSPACE_MEMBER_ID);
 
-      expect(mockDraftEmailTool.execute).toHaveBeenCalledWith(
+      expect(mockDraftEmailTool.executeWorkflowStep).toHaveBeenCalledWith(
         expect.objectContaining({ connectedAccountId: MEMBER_ACCOUNT_ID }),
         expect.any(Object),
       );
@@ -260,7 +263,7 @@ describe('DraftEmailWorkflowAction', () => {
       await executeWithSender(WORKSPACE_MEMBER_ID);
 
       expect(connectedAccountRepository.find).not.toHaveBeenCalled();
-      expect(mockDraftEmailTool.execute).toHaveBeenCalledWith(
+      expect(mockDraftEmailTool.executeWorkflowStep).toHaveBeenCalledWith(
         expect.objectContaining({ connectedAccountId: WORKSPACE_MEMBER_ID }),
         expect.any(Object),
       );
@@ -276,8 +279,29 @@ describe('DraftEmailWorkflowAction', () => {
       await expect(executeWithSender(WORKSPACE_MEMBER_ID)).rejects.toThrow(
         `Workspace member '${WORKSPACE_MEMBER_ID}' has no connected account that can draft email`,
       );
-      expect(mockDraftEmailTool.execute).not.toHaveBeenCalled();
+      expect(mockDraftEmailTool.executeWorkflowStep).not.toHaveBeenCalled();
     });
+  });
+
+  it('drafts in the account picked in the step without holding the run to its own mailboxes', async () => {
+    await action.execute({
+      currentStepId: 'step-1',
+      steps: [
+        buildDraftEmailStep({
+          connectedAccountId: 'account-1',
+          recipients: { to: 'test@example.com' },
+          subject: 'Draft Test',
+        }),
+      ],
+      context: {},
+      runInfo: { workspaceId: 'workspace-1', workflowRunId: 'run-1' },
+    });
+
+    expect(mockDraftEmailTool.executeWorkflowStep).toHaveBeenCalledWith(
+      expect.objectContaining({ connectedAccountId: 'account-1' }),
+      expect.any(Object),
+    );
+    expect(mockDraftEmailTool.execute).not.toHaveBeenCalled();
   });
 
   it('throws when the current step is not a draft-email action', async () => {
@@ -299,6 +323,6 @@ describe('DraftEmailWorkflowAction', () => {
       }),
     ).rejects.toThrow('Step is not a draft-email action');
 
-    expect(mockDraftEmailTool.execute).not.toHaveBeenCalled();
+    expect(mockDraftEmailTool.executeWorkflowStep).not.toHaveBeenCalled();
   });
 });

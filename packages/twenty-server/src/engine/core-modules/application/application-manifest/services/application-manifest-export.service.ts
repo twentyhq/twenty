@@ -25,6 +25,7 @@ import { reconstructInboxChannelsManifest } from 'src/engine/core-modules/applic
 import { reconstructRolesManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-roles-manifest.util';
 import { reconstructRelatedRecordPathsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-related-record-paths-manifest.util';
 import { reconstructSkillsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-skills-manifest.util';
+import { reconstructTriggersManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-triggers-manifest.util';
 import { reconstructValidationRulesManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-validation-rules-manifest.util';
 import { reconstructViewsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-views-manifest.util';
 import { reconstructWorkflowsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-workflows-manifest.util';
@@ -229,7 +230,7 @@ export class ApplicationManifestExportService {
           }),
       });
     const {
-      logicFunctions,
+      logicFunctions: exportedLogicFunctions,
       files: logicFunctionFiles,
       coverage: logicFunctionsCoverage,
     } = await this.applicationLogicFunctionExportService.exportLogicFunctions({
@@ -251,15 +252,16 @@ export class ApplicationManifestExportService {
       await this.connectedAccountMetadataService.findAllForWorkflowStepResolution(
         { workspaceId },
       );
-    const { agents, coverage: agentsCoverage } = reconstructAgentsManifest({
-      applicationAllFlatEntityMaps,
-      allFlatEntityMaps,
-      resolvableRoleUniversalIdentifiers:
-        getResolvableReferenceUniversalIdentifiers({
-          coverage: rolesCoverage,
-          metadataName: 'role',
-        }),
-    });
+    const { agents: exportedAgents, coverage: agentsCoverage } =
+      reconstructAgentsManifest({
+        applicationAllFlatEntityMaps,
+        allFlatEntityMaps,
+        resolvableRoleUniversalIdentifiers:
+          getResolvableReferenceUniversalIdentifiers({
+            coverage: rolesCoverage,
+            metadataName: 'role',
+          }),
+      });
     const { events, coverage: eventsCoverage } = reconstructEventsManifest({
       applicationAllFlatEntityMaps,
     });
@@ -270,7 +272,7 @@ export class ApplicationManifestExportService {
         exportedObjectUniversalIdentifiers,
         resolvableFieldUniversalIdentifiers,
         exportedAgentUniversalIdentifiers: new Set(
-          agents.map(({ universalIdentifier }) => universalIdentifier),
+          exportedAgents.map(({ universalIdentifier }) => universalIdentifier),
         ),
         exportedEventUniversalIdentifiers: new Set(
           events.map(({ universalIdentifier }) => universalIdentifier),
@@ -279,6 +281,20 @@ export class ApplicationManifestExportService {
           flatApplication.id === workspaceCustomFlatApplication.id,
         connectedAccounts,
       });
+    const {
+      logicFunctions,
+      agents,
+      coverage: triggersCoverage,
+    } = reconstructTriggersManifest({
+      applicationAllFlatEntityMaps,
+      allFlatEntityMaps,
+      exportedLogicFunctions,
+      exportedAgents,
+      exportedObjectUniversalIdentifiers,
+      exportedEventUniversalIdentifiers: new Set(
+        events.map(({ universalIdentifier }) => universalIdentifier),
+      ),
+    });
     const { skills, coverage: skillsCoverage } = reconstructSkillsManifest({
       applicationAllFlatEntityMaps,
     });
@@ -378,6 +394,7 @@ export class ApplicationManifestExportService {
             ...navigationMenuItemsCoverage,
             ...workflowsCoverage,
             ...agentsCoverage,
+            ...triggersCoverage,
             ...eventsCoverage,
             ...skillsCoverage,
             ...validationRulesCoverage,

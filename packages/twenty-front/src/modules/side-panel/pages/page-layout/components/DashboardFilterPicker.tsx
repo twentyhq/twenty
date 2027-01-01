@@ -1,8 +1,10 @@
-import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
-import { DASHBOARD_FILTER_TYPE_ICONS } from '@/page-layout/dashboard-filters/constants/DashboardFilterTypeIcons';
+import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
+import { getRecordFilterTypeAndLabelFromFieldMetadata } from '@/object-record/record-filter/utils/getRecordFilterTypeAndLabelFromFieldMetadata';
 import { dashboardDraftFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftFiltersComponentSelector';
-import { getDashboardFilterKindForField } from '@/page-layout/dashboard-filters/utils/getDashboardFilterKindForField';
-import { isFieldCompatibleWithDashboardFilter } from '@/page-layout/dashboard-filters/utils/isFieldCompatibleWithDashboardFilter';
+import { useDashboardFilterKindForBindingField } from '@/page-layout/dashboard-filters/hooks/useDashboardFilterKindForBindingField';
+import { type DashboardFilterBindingField } from '@/page-layout/dashboard-filters/types/DashboardFilterBindingField';
+import { getDashboardFilterIcon } from '@/page-layout/dashboard-filters/utils/getDashboardFilterIcon';
+import { isDashboardFilterOfKind } from '@/page-layout/dashboard-filters/utils/isDashboardFilterOfKind';
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
 import { DashboardFilterCreateForm } from '@/side-panel/pages/page-layout/components/DashboardFilterCreateForm';
 import { DashboardFilterPickerTrigger } from '@/side-panel/pages/page-layout/components/DashboardFilterPickerTrigger';
@@ -14,18 +16,20 @@ import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomComponentFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentFamilyState';
 import { useLingui } from '@lingui/react/macro';
-import { useContext, useState } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import { useState } from 'react';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import { IconFilter } from 'twenty-ui/icon';
+import { IconPlus } from 'twenty-ui/icon';
+import { useIcons } from 'twenty-ui/icon/provider';
 
 const DASHBOARD_FILTER_PICKER_SIDE_OFFSET = 4;
 
 type DashboardFilterPickerProps = {
   dropdownId: string;
-  fieldMetadataId: string;
+  bindingField: DashboardFilterBindingField;
   selectedFilterId?: string;
   isAttachedToInput?: boolean;
   recordFilterId?: string;
@@ -33,14 +37,16 @@ type DashboardFilterPickerProps = {
 
 export const DashboardFilterPicker = ({
   dropdownId,
-  fieldMetadataId,
+  bindingField,
   selectedFilterId,
   isAttachedToInput = true,
   recordFilterId,
 }: DashboardFilterPickerProps) => {
   const { t } = useLingui();
   const { pageLayoutId } = usePageLayoutSidePanelTarget();
-  const { objectMetadataItem } = useContext(AdvancedFilterContext);
+  const flattenedFieldMetadataItems = useAtomStateValue(
+    flattenedFieldMetadataItemsSelector,
+  );
   const filters = useAtomComponentSelectorValue(
     dashboardDraftFiltersComponentSelector,
     pageLayoutId,
@@ -56,36 +62,38 @@ export const DashboardFilterPicker = ({
   );
   const { connectDashboardFilter } = useConnectDashboardFilter();
   const [search, setSearch] = useState('');
+  const { getIcon } = useIcons();
 
-  const fieldMetadataItem = objectMetadataItem.fields.find(
-    ({ id }) => id === fieldMetadataId,
-  );
+  const filterKind = useDashboardFilterKindForBindingField(bindingField);
+  const fieldTypeAndLabel = getRecordFilterTypeAndLabelFromFieldMetadata({
+    fieldMetadataId: bindingField.fieldMetadataId,
+    relationTargetFieldMetadataId: bindingField.relationTargetFieldMetadataId,
+    fieldMetadataItems: flattenedFieldMetadataItems,
+  });
 
-  const filterKind = isDefined(fieldMetadataItem)
-    ? getDashboardFilterKindForField(fieldMetadataItem)
-    : undefined;
-
-  if (!isDefined(fieldMetadataItem) || !isDefined(filterKind)) {
+  if (!isDefined(fieldTypeAndLabel) || !isDefined(filterKind)) {
     return null;
   }
 
-  const fieldLabel = fieldMetadataItem.label;
-  const FilterTypeIcon = DASHBOARD_FILTER_TYPE_ICONS[filterKind.type];
-  const visibleFilters = filters.filter(
-    (filter) =>
-      isFieldCompatibleWithDashboardFilter({
-        field: fieldMetadataItem,
-        filter,
-      }) &&
-      (filter.id === selectedFilterId ||
-        !filter.bindings.some(
+  const fieldLabel = fieldTypeAndLabel.label;
+  const visibleFilters = filters
+    .filter(
+      (filter) =>
+        isDashboardFilterOfKind({ filter, kind: filterKind }) &&
+        filter.label
+          .toLocaleLowerCase()
+          .includes(search.trim().toLocaleLowerCase()),
+    )
+    .map((filter) => ({
+      ...filter,
+      FilterIcon: getDashboardFilterIcon({ filter, getIcon }),
+      isUsedOnThisWidget:
+        filter.id !== selectedFilterId &&
+        filter.bindings.some(
           ({ pageLayoutWidgetId }) =>
             pageLayoutWidgetId === pageLayoutEditingWidgetId,
-        )) &&
-      filter.label
-        .toLocaleLowerCase()
-        .includes(search.trim().toLocaleLowerCase()),
-  );
+        ),
+    }));
 
   const handleOpenChange = (isOpen: boolean) => {
     if (!isOpen) {
@@ -121,30 +129,45 @@ export const DashboardFilterPicker = ({
             onValueChange={setSearch}
           />
           <Dropdown.Separator />
-          <Dropdown.Section scrollable>
-            {visibleFilters.map(({ id, label }) => (
-              <Dropdown.OptionItem
-                key={id}
-                selected={id === selectedFilterId}
-                onSelect={() =>
-                  connectDashboardFilter({
-                    dropdownId,
-                    filterId: id,
-                    label,
-                    filterKind,
-                    fieldMetadataId,
-                    selectedFilterId,
-                    recordFilterId,
-                  })
-                }
-                startIcon={<FilterTypeIcon />}
-              >
-                {label}
-              </Dropdown.OptionItem>
-            ))}
+          {isNonEmptyArray(visibleFilters) && (
+            <>
+              <Dropdown.Section scrollable>
+                {visibleFilters.map(
+                  ({ id, label, isUsedOnThisWidget, FilterIcon }) => (
+                    <Dropdown.OptionItem
+                      key={id}
+                      selected={id === selectedFilterId}
+                      disabled={isUsedOnThisWidget}
+                      description={
+                        isUsedOnThisWidget ? t`Used on this widget` : undefined
+                      }
+                      descriptionPlacement="end"
+                      onSelect={() =>
+                        connectDashboardFilter({
+                          dropdownId,
+                          filterId: id,
+                          label,
+                          filterKind,
+                          bindingField,
+                          selectedFilterId,
+                          recordFilterId,
+                        })
+                      }
+                      startIcon={<FilterIcon />}
+                    >
+                      {label}
+                    </Dropdown.OptionItem>
+                  ),
+                )}
+              </Dropdown.Section>
+              <Dropdown.Separator />
+            </>
+          )}
+          <Dropdown.Section>
             <Dropdown.ActionItem
               page="create"
-              startIcon={<IconFilter />}
+              hasSubmenu={false}
+              startIcon={<IconPlus />}
               onClick={() => setDashboardFilterNewName(fieldLabel)}
             >
               {t`New dashboard filter`}
@@ -160,7 +183,7 @@ export const DashboardFilterPicker = ({
           </Dropdown.Header>
           <DashboardFilterCreateForm
             dropdownId={dropdownId}
-            fieldMetadataId={fieldMetadataId}
+            bindingField={bindingField}
             filterKind={filterKind}
             selectedFilterId={selectedFilterId}
             recordFilterId={recordFilterId}

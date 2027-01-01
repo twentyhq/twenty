@@ -1,5 +1,6 @@
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import { CronTriggerDeduplicationService } from 'src/engine/core-modules/cron/services/cron-trigger-deduplication.service';
+import { reconcileWorkflowTriggers } from 'src/database/commands/upgrade-version-command/2-77/utils/reconcile-workflow-triggers.util';
 import { randomUUID } from 'node:crypto';
 import { USER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-users.util';
 
@@ -23,8 +24,6 @@ import { RUN_WORKFLOW_JOB_NAME } from 'src/modules/workflow/workflow-runner/cons
 import { type RunWorkflowJobData } from 'src/modules/workflow/workflow-runner/types/run-workflow-job-data.type';
 import { buildRunWorkflowJobOptions } from 'src/modules/workflow/workflow-runner/utils/build-run-workflow-job-options.util';
 
-import { type CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
-import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { TEST_AI_MODEL_ID } from 'test/integration/constants/test-ai-model-ids.constants';
@@ -59,7 +58,6 @@ import { type ProvisionedWorkspaceCommandRunner } from 'src/database/commands/co
 
 import { type CoreWorkflowVersionWriteService } from 'src/engine/core-modules/workflow/services/core-workflow-version-write.service';
 import { type WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
-import { WORKFLOW_CRON_TRIGGER_CACHE_KEY } from 'src/modules/workflow/workflow-trigger/automated-trigger/crons/constants/workflow-cron-trigger-cache-key.constant';
 
 import { type WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { type AgentExecutionResult } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-execution-result.type';
@@ -129,8 +127,8 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       );
 
       await global.testDataSource.query(
-        `INSERT INTO core.workflow (id, "workspaceId", "applicationId", "universalIdentifier", name)
-         VALUES ($1, $2, $3, $4, 'B-Async mirrorless')`,
+        `INSERT INTO core.workflow (id, "workspaceId", "applicationId", "universalIdentifier", name, "runAs")
+         VALUES ($1, $2, $3, $4, 'B-Async mirrorless', '{"authority":{"type":"application"},"limits":[]}')`,
         [
           coreWorkflowId,
           workspaceId,
@@ -184,13 +182,11 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
     };
 
     fixtures.push(fixture);
+    // The version is written without the engine, as before trigger rows existed, so its row comes from the upgrade
+    await reconcileWorkflowTriggers(global.testDataSource);
     await global.workflowTestServices.workspaceCache.invalidateAndRecompute(
       workspaceId,
-      [
-        'flatWorkflowMaps',
-        'flatWorkflowVersionMaps',
-        'workflowAutomatedTriggerMaps',
-      ],
+      ['flatWorkflowMaps', 'flatWorkflowVersionMaps', 'flatTriggerMaps'],
     );
 
     return fixture;
@@ -203,7 +199,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
     );
     await global.workflowTestServices.workspaceCache.invalidateAndRecompute(
       workspaceId,
-      ['flatWorkflowVersionMaps', 'workflowAutomatedTriggerMaps'],
+      ['flatWorkflowVersionMaps'],
     );
   };
 
@@ -267,7 +263,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
     }
     await global.workflowTestServices.workspaceCache.invalidateAndRecompute(
       workspaceId,
-      ['workflowAutomatedTriggerMaps'],
+      ['flatWorkflowMaps', 'flatWorkflowVersionMaps', 'flatTriggerMaps'],
     );
   });
 
@@ -437,30 +433,12 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
     await waitForRun(response.body.workflowRunId, 'COMPLETED');
   });
 
-  it('normalizes overlapping old and core cron caches without duplicate runs', async () => {
+  it('dispatches a due cron workflow once when the tick runs twice', async () => {
     const fixture = await createFixture({
       triggerType: 'CRON',
       triggerSettings: { type: 'CUSTOM', pattern: '* * * * *' },
     });
-    const cache = global.app.get<CacheStorageService>(
-      CacheStorageNamespace.ModuleWorkflow,
-    );
     const cron = global.workflowTestServices.cron;
-    const oldEntry = {
-      workspaceId,
-      workflowId: fixture.workflowId,
-      pattern: '* * * * *',
-    };
-    const newEntry = {
-      workspaceId,
-      workflowId: fixture.coreWorkflowId,
-      coreWorkflowVersionId: fixture.coreWorkflowVersionId,
-      pattern: '* * * * *',
-    };
-
-    jest
-      .spyOn(cache, 'hashGetValues')
-      .mockResolvedValue([JSON.stringify(oldEntry), JSON.stringify(newEntry)]);
     const dispatchTime = new Date();
     const shouldDispatch =
       CronTriggerDeduplicationService.prototype.shouldDispatch;
@@ -1417,7 +1395,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       const response = await answer({ threadId });
 
       expect(response.body.errors).toBeUndefined();
-      expect(response.body.data.answerToolCall.streamId).toBeNull();
+      expect(response.body.data.answerToolCall).toBe(true);
 
       const run = await waitForRun(runId, 'COMPLETED');
 
@@ -2037,11 +2015,6 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       id: fixture.coreWorkflowVersionId,
     });
     expect(firstActivation.body.errors).toBeUndefined();
-    const cache = global.app.get<CacheStorageService>(
-      CacheStorageNamespace.ModuleWorkflow,
-    );
-    const cronCacheKey = WORKFLOW_CRON_TRIGGER_CACHE_KEY;
-    const originalCache = await cache.hashGetValues(cronCacheKey);
     const draftResponse = await workflowGraphqlRequest(
       'mutation Draft($input: CreateDraftFromCoreWorkflowVersionInput!) { createDraftFromCoreWorkflowVersion(input: $input) { id } }',
       {
@@ -2079,7 +2052,6 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
     expect(workflow.lastPublishedCoreWorkflowVersionId).toBe(
       fixture.coreWorkflowVersionId,
     );
-    expect(await cache.hashGetValues(cronCacheKey)).toEqual(originalCache);
     await waitForRun(await runFixture(fixture), 'COMPLETED');
     const retry = await workflowGraphqlRequest(activateQuery, {
       id: draft.id,
@@ -2151,42 +2123,18 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
     expect(core.triggers[0].name).toBe('Edited during activation');
   });
 
-  it('rebuilds cron dispatch after a cache publication failure', async () => {
+  it('dispatches a cron workflow on the tick after its activation', async () => {
     const fixture = await createFixture({
       triggerType: 'CRON',
       triggerSettings: { type: 'CUSTOM', pattern: '* * * * *' },
     });
     await markFixtureVersionAsDraft(fixture);
-    const cache = global.app.get<CacheStorageService>(
-      CacheStorageNamespace.ModuleWorkflow,
-    );
-    await cache.hashSet({
-      key: WORKFLOW_CRON_TRIGGER_CACHE_KEY,
-      field: 'b-async-rebuild-test',
-      value: '{}',
-    });
-    const publication = jest
-      .spyOn(cache, 'hashSetIfExists')
-      .mockRejectedValueOnce(new Error('Cron cache publication failure'));
     const response = await workflowGraphqlRequest(
       'mutation Activate($id: UUID!) { activateCoreWorkflowVersion(coreWorkflowVersionId: $id) }',
       { id: fixture.coreWorkflowVersionId },
     );
     expect(response.body.errors).toBeUndefined();
-    expect(publication).toHaveBeenCalledTimes(1);
-    publication.mockRestore();
-    expect(await cache.hashGetValues(WORKFLOW_CRON_TRIGGER_CACHE_KEY)).toEqual(
-      [],
-    );
     await global.workflowTestServices.cron.handle();
-    const entries = await cache.hashGetValues(WORKFLOW_CRON_TRIGGER_CACHE_KEY);
-    expect(entries.map((entry) => JSON.parse(entry))).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          coreWorkflowVersionId: fixture.coreWorkflowVersionId,
-        }),
-      ]),
-    );
     for (let attempt = 0; attempt < 100; attempt++) {
       const runs = await global.testDataSource.query(
         `SELECT id FROM "${schema}"."workflowRun" WHERE "coreWorkflowId" = $1`,
@@ -2198,9 +2146,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       }
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
-    throw new Error(
-      'Rebuilt cron cache did not dispatch the activated workflow',
-    );
+    throw new Error('Cron did not dispatch the activated workflow');
   });
 
   it('rejects an overlapping builder edit without losing the successful edit and accepts a fresh retry', async () => {

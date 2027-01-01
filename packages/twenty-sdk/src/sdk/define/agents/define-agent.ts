@@ -18,6 +18,7 @@ import { validate as uuidValidate } from 'uuid';
 import { type DefineEntity } from '@/sdk/define/common/types/define-entity.type';
 import { createValidationResult } from '@/sdk/define/common/utils/create-validation-result';
 import { getAppEventTriggerSettingsErrors } from '@/sdk/define/common/utils/get-app-event-trigger-settings-errors';
+import { getCronTriggerSettingsErrors } from '@/sdk/define/common/utils/get-cron-trigger-settings-errors';
 import { getDatabaseEventTriggerSettingsErrors } from '@/sdk/define/common/utils/get-database-event-trigger-settings-errors';
 import { getRecordEventTriggerSettingsErrors } from '@/sdk/define/common/utils/get-record-event-trigger-settings-errors';
 
@@ -43,8 +44,17 @@ const getAgentTriggerSettingsErrors = ({
   trigger: AgentTriggerManifest;
   subject: string;
 }): string[] => {
-  if (trigger.type !== 'EVENT' && trigger.type !== 'DATABASE_EVENT') {
-    return [];
+  if (!AGENT_TRIGGER_MANIFEST_TYPES.includes(trigger.type)) {
+    return [
+      `${subject} type must be one of: ${AGENT_TRIGGER_MANIFEST_TYPES.join(', ')}`,
+    ];
+  }
+
+  if (trigger.type === 'CRON') {
+    return getCronTriggerSettingsErrors({
+      settings: trigger.settings,
+      subject,
+    });
   }
 
   if (!isPlainObject(trigger.settings)) {
@@ -203,18 +213,24 @@ export const defineAgent: DefineEntity<AgentManifest> = (config) => {
       );
     }
 
-    if (!AGENT_TRIGGER_MANIFEST_TYPES.includes(trigger.type)) {
-      errors.push(
-        `Agent '${config.name}' trigger type must be one of: ${AGENT_TRIGGER_MANIFEST_TYPES.join(', ')}`,
-      );
-    }
-
     errors.push(
       ...getAgentTriggerSettingsErrors({
         trigger,
         subject: `Agent '${config.name}' trigger`,
       }),
     );
+
+    if (trigger.type === 'DATABASE_EVENT') {
+      warnings.push(
+        `Agent '${config.name}' uses a deprecated DATABASE_EVENT trigger. Use an EVENT trigger with on: 'recordEvent' instead. It keeps working and will be removed in a future version.`,
+      );
+    }
+
+    if (isDefined(trigger.isActive) && !isBoolean(trigger.isActive)) {
+      errors.push(
+        `Agent '${config.name}' trigger isActive must be true or false`,
+      );
+    }
 
     if (
       (trigger.instructions?.length ?? 0) >

@@ -52,7 +52,7 @@ export const selectOptionsSchema = z
       return new Set(optionValues).size === options.length;
     },
     {
-      error: () => t`Options must have unique values`,
+      error: () => t`Options must have unique API values`,
     },
   )
   .refine(

@@ -1,24 +1,11 @@
 import { t } from '@lingui/core/macro';
 import { differenceInCalendarDays, startOfWeek } from 'date-fns';
 import { CalendarStartDay } from 'twenty-shared/constants';
-import { isDefined } from 'twenty-shared/utils';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type AiChatThreadDateGroup } from '@/inbox/types/AiChatThreadDateGroup';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
-import { type AiChatThreadRowVariant } from '@/ai-chat/threads/types/AiChatThreadRowVariant';
 import { getAiChatThreadLastActivityAt } from '@/ai-chat/threads/utils/getAiChatThreadLastActivityAt';
-
-const RECENT_THREAD_DAY_COUNT = 7;
-const COMPACT_DATE_GROUP_IDS = ['today', 'this-week', 'earlier'];
-
-const getMonthGroupId = (date: Date) =>
-  `month:${date.getFullYear()}-${date.getMonth() + 1}`;
-
-const formatMonthGroupTitle = (date: Date) =>
-  new Intl.DateTimeFormat(undefined, {
-    month: 'long',
-    year: 'numeric',
-  }).format(date);
 
 const getDaysSinceWeekStart = ({
   today,
@@ -37,118 +24,44 @@ const getDaysSinceWeekStart = ({
     }),
   );
 
-const getCompactPastThreadDateGroup = ({
-  daysSinceActivity,
-  daysSinceWeekStart,
-}: {
-  daysSinceActivity: number;
-  daysSinceWeekStart: number;
-}): Omit<AiChatThreadDateGroup, 'threads'> => {
-  if (daysSinceActivity <= daysSinceWeekStart) {
-    return {
-      id: 'this-week',
-      title: t`This week`,
-    };
-  }
-
-  return {
-    id: 'earlier',
-    title: t`Earlier`,
-  };
-};
-
-const getThreadDateGroup = ({
-  threadActivityAt,
-  today,
-  variant,
-  daysSinceWeekStart,
-}: {
-  threadActivityAt: Date;
-  today: Date;
-  variant: AiChatThreadRowVariant;
-  daysSinceWeekStart: number;
-}): Omit<AiChatThreadDateGroup, 'threads'> => {
-  const daysSinceActivity = differenceInCalendarDays(today, threadActivityAt);
-  const isToday = daysSinceActivity === 0;
-  const isUpcomingCompactThread =
-    variant === 'compact' && daysSinceActivity < 0;
-
-  if (isToday || isUpcomingCompactThread) {
-    return {
-      id: 'today',
-      title: t`Today`,
-    };
-  }
-
-  if (variant === 'compact') {
-    return getCompactPastThreadDateGroup({
-      daysSinceActivity,
-      daysSinceWeekStart,
-    });
-  }
-
-  if (daysSinceActivity === 1) {
-    return {
-      id: 'yesterday',
-      title: t`Yesterday`,
-    };
-  }
-
-  if (daysSinceActivity >= 2 && daysSinceActivity <= RECENT_THREAD_DAY_COUNT) {
-    return {
-      id: 'previous-7-days',
-      title: t`Previous 7 days`,
-    };
-  }
-
-  return {
-    id: getMonthGroupId(threadActivityAt),
-    title: formatMonthGroupTitle(threadActivityAt),
-  };
-};
-
 export const groupInboxThreadsByDate = ({
   threads,
   today = new Date(),
-  variant = 'default',
   calendarStartDay = CalendarStartDay.MONDAY,
 }: {
   threads: AiChatThreadRecord[];
   today?: Date;
-  variant?: AiChatThreadRowVariant;
   calendarStartDay?: CalendarStartDay;
 }): AiChatThreadDateGroup[] => {
-  const groupedThreadsByDate = new Map<string, AiChatThreadDateGroup>();
   const daysSinceWeekStart = getDaysSinceWeekStart({ today, calendarStartDay });
+  const todayThreads: AiChatThreadRecord[] = [];
+  const thisWeekThreads: AiChatThreadRecord[] = [];
+  const earlierThreads: AiChatThreadRecord[] = [];
 
   for (const thread of threads) {
-    const threadDateGroup = getThreadDateGroup({
-      threadActivityAt: new Date(getAiChatThreadLastActivityAt(thread)),
+    const daysSinceActivity = differenceInCalendarDays(
       today,
-      variant,
-      daysSinceWeekStart,
-    });
-    const existingThreadDateGroup = groupedThreadsByDate.get(
-      threadDateGroup.id,
+      new Date(getAiChatThreadLastActivityAt(thread)),
     );
 
-    if (isDefined(existingThreadDateGroup)) {
-      existingThreadDateGroup.threads.push(thread);
+    if (daysSinceActivity <= 0) {
+      todayThreads.push(thread);
 
       continue;
     }
 
-    groupedThreadsByDate.set(threadDateGroup.id, {
-      ...threadDateGroup,
-      threads: [thread],
-    });
+    if (daysSinceActivity <= daysSinceWeekStart) {
+      thisWeekThreads.push(thread);
+
+      continue;
+    }
+
+    earlierThreads.push(thread);
   }
 
-  if (variant === 'compact') {
-    return COMPACT_DATE_GROUP_IDS.map((groupId) =>
-      groupedThreadsByDate.get(groupId),
-    ).filter(isDefined);
-  }
-
-  return [...groupedThreadsByDate.values()];
+  return [
+    { id: 'today', title: t`Today`, threads: todayThreads },
+    { id: 'this-week', title: t`This week`, threads: thisWeekThreads },
+    { id: 'earlier', title: t`Earlier`, threads: earlierThreads },
+  ].filter((group) => isNonEmptyArray(group.threads));
 };

@@ -1,8 +1,8 @@
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 import { createAtomFamilyState } from '@/ui/utilities/state/jotai/utils/createAtomFamilyState';
+import { type RoleManifest } from 'twenty-shared/application';
 
 export const coreAgentInitialDraftRoleFamilyState = createAtomFamilyState<
-  RoleWithPartialMembers | undefined,
+  RoleManifest | undefined,
   string
 >({
   key: 'coreAgentInitialDraftRoleFamilyState',

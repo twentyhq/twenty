@@ -51,6 +51,7 @@ export class RoleTargetService {
       flatRoleMaps,
       flatAgentMaps,
       flatWebhookMaps,
+      flatWorkflowMaps,
     } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
@@ -61,6 +62,7 @@ export class RoleTargetService {
             'flatRoleMaps',
             'flatAgentMaps',
             'flatWebhookMaps',
+            'flatWorkflowMaps',
           ],
         },
       );
@@ -87,6 +89,7 @@ export class RoleTargetService {
           flatRoleMaps,
           flatAgentMaps,
           flatWebhookMaps,
+          flatWorkflowMaps,
           workspaceId,
           flatApplication: flatApplication ?? workspaceCustomFlatApplication,
         });

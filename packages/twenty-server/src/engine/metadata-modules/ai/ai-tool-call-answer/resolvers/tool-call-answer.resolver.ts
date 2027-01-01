@@ -6,8 +6,6 @@ import {
 } from '@nestjs/common';
 import { Args, Mutation } from '@nestjs/graphql';
 
-import { isDefined } from 'twenty-shared/utils';
-
 import { CoreResolver } from 'src/engine/api/graphql/graphql-config/decorators/core-resolver.decorator';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { BillingGraphqlApiExceptionFilter } from 'src/engine/core-modules/billing/filters/billing-graphql-api-exception.filter';
@@ -19,9 +17,7 @@ import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-worksp
 import { AuthWorkspaceMemberId } from 'src/engine/decorators/auth/auth-workspace-member-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { CustomPermissionGuard } from 'src/engine/guards/custom-permission.guard';
-import { tagAiChatStreamScope } from 'src/engine/metadata-modules/ai/ai-chat/utils/tag-ai-chat-stream-scope.util';
 import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai/interceptors/ai-graphql-api-exception.interceptor';
-import { AnswerToolCallResultDTO } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/dtos/answer-tool-call-result.dto';
 import { AnswerToolCallInput } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/dtos/answer-tool-call.input';
 import { ToolCallAnswerService } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/services/tool-call-answer.service';
 import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
@@ -57,34 +53,24 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 export class ToolCallAnswerResolver {
   constructor(private readonly toolCallAnswerService: ToolCallAnswerService) {}
 
-  @Mutation(() => AnswerToolCallResultDTO)
+  @Mutation(() => Boolean)
   @UseGuards(CustomPermissionGuard)
   async answerToolCall(
     @Args('input')
-    { threadId, toolCallId, response, modelId }: AnswerToolCallInput,
+    { threadId, toolCallId, response }: AnswerToolCallInput,
     @AuthUserWorkspaceId() userWorkspaceId: string,
     @AuthWorkspaceMemberId() workspaceMemberId: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
-  ): Promise<AnswerToolCallResultDTO> {
-    const { streamId, turnId } = await this.toolCallAnswerService.answer({
+  ): Promise<boolean> {
+    await this.toolCallAnswerService.answer({
       threadId,
       toolCallId,
       response,
-      modelId,
       userWorkspaceId,
       workspaceMemberId,
       workspace,
     });
 
-    if (isDefined(streamId)) {
-      tagAiChatStreamScope({
-        streamId,
-        turnId,
-        threadId,
-        workspaceId: workspace.id,
-      });
-    }
-
-    return { streamId };
+    return true;
   }
 }

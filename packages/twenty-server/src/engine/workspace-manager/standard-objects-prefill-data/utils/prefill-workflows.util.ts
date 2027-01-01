@@ -3,6 +3,7 @@ import { type EntityManager } from 'typeorm';
 import { v5 } from 'uuid';
 
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
+import { APPLICATION_RUN_IDENTITY } from 'src/engine/core-modules/run-identity/constants/application-run-identity.constant';
 import { WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -158,6 +159,7 @@ export const prefillWorkflows = async (
         universalIdentifier: quickLeadWorkflowUniversalIdentifier,
         applicationId,
         name: 'Quick Lead',
+        runAs: APPLICATION_RUN_IDENTITY,
         lastPublishedCoreWorkflowVersionId: coreQuickLeadWorkflowVersionId,
       },
       {
@@ -166,6 +168,7 @@ export const prefillWorkflows = async (
         universalIdentifier: createCompanyWorkflowUniversalIdentifier,
         applicationId,
         name: 'Create company when adding a new person',
+        runAs: APPLICATION_RUN_IDENTITY,
         lastPublishedCoreWorkflowVersionId: coreCreateCompanyWorkflowVersionId,
       },
     ])

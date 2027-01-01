@@ -92,7 +92,9 @@ L'applicazione sceglie le destinazioni e decide quando mostrare un'azione per to
 
 ## Etichette lunghe {#long-labels}
 
-L'elemento finale si riduce e viene troncato con un'ellissi quando il contenitore ha spazio limitato. Gli elementi antenati mantengono la propria larghezza. Le etichette stringa semplici diventano automaticamente il tooltip nativo del browser. Usa `title` per sovrascrivere quel testo o fornire un tooltip per contenuti ricchi. Imposta `title=""` per sopprimere il tooltip automatico.
+Per impostazione predefinita, solo l'etichetta finale viene troncata con i puntini di sospensione. Usa `truncate="all"` quando anche le etichette degli elementi predecessori possono essere lunghe. L'elemento finale occupa metà della larghezza disponibile, se necessario. Le etichette brevi lasciano più spazio alle altre.
+
+Le etichette stringa semplici diventano automaticamente il tooltip nativo del browser. Usa `title` per sovrascrivere quel testo o fornire un tooltip per contenuti ricchi. Imposta `title=""` per sopprimere il tooltip automatico.
 
 <StoryEmbed storyId="primitives-navigation-breadcrumb--truncation" title="Breadcrumb con un'etichetta lunga della pagina corrente" height={100} />
 

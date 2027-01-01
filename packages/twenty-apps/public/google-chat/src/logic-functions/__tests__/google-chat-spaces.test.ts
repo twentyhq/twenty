@@ -2,12 +2,18 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createKvFake } from 'src/__tests__/utils/create-kv-fake';
 import { createServiceAccountKey } from 'src/__tests__/utils/create-service-account-key';
-import { buildAddedToSpaceEvent } from 'src/__tests__/utils/google-chat-event-fixtures';
+import {
+  buildAddedToSpaceEvent,
+  buildMentionEvent,
+  buildRemovedFromSpaceEvent,
+} from 'src/__tests__/utils/google-chat-event-fixtures';
 import { stubGoogleChatApi } from 'src/__tests__/utils/stub-google-chat-api';
 import { GOOGLE_CHAT_CONNECTED_DOMAINS_KV_KEY } from 'src/logic-functions/constants/google-chat-connected-domains-kv-key';
+import { GOOGLE_CHAT_KNOWN_SPACES_KV_KEY } from 'src/logic-functions/constants/google-chat-known-spaces-kv-key';
 import { googleChatEventHandler } from 'src/logic-functions/google-chat-event-handler';
 import { googleChatListSpacesHandler } from 'src/logic-functions/google-chat-list-spaces';
 import { disconnectGoogleChatDomain } from 'src/logic-functions/utils/disconnect-google-chat-domain';
+import { readGoogleChatKnownSpaces } from 'src/logic-functions/utils/read-google-chat-known-spaces';
 
 type KvFake = ReturnType<typeof createKvFake>;
 
@@ -71,6 +77,50 @@ describe('Google Chat spaces a workspace can reach', () => {
 
     await expect(googleChatListSpacesHandler()).resolves.toMatchObject({
       spaces: [],
+    });
+  });
+
+  it('stops listing a space the app was removed from', async () => {
+    await expect(
+      googleChatEventHandler({ event: buildRemovedFromSpaceEvent() }),
+    ).resolves.toEqual({ outcome: 'SPACE_FORGOTTEN' });
+
+    await expect(googleChatListSpacesHandler()).resolves.toMatchObject({
+      spaces: [],
+      count: 0,
+    });
+  });
+
+  it('keeps the other spaces when the app is removed from one', async () => {
+    const otherSpace = {
+      spaceName: 'spaces/AAQAkeptSpace',
+      displayName: 'Kept space',
+      domainId: DOMAIN_ID,
+    };
+
+    await kvFake.kv.set(GOOGLE_CHAT_KNOWN_SPACES_KV_KEY, [
+      ...(await readGoogleChatKnownSpaces()),
+      otherSpace,
+    ]);
+    await googleChatEventHandler({ event: buildRemovedFromSpaceEvent() });
+
+    await expect(googleChatListSpacesHandler()).resolves.toMatchObject({
+      spaces: [
+        {
+          spaceName: otherSpace.spaceName,
+          displayName: otherSpace.displayName,
+        },
+      ],
+      count: 1,
+    });
+  });
+
+  it('lists a space again once the app is mentioned there after a removal', async () => {
+    await googleChatEventHandler({ event: buildRemovedFromSpaceEvent() });
+    await googleChatEventHandler({ event: buildMentionEvent('help') });
+
+    await expect(googleChatListSpacesHandler()).resolves.toMatchObject({
+      spaces: [{ spaceName: SPACE_NAME, displayName: SPACE_DISPLAY_NAME }],
     });
   });
 

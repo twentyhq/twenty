@@ -45,13 +45,19 @@ export const fromWorkflowStepManifestToActionOrThrow = ({
       const { agentUniversalIdentifier, ...rest } = step.input;
 
       // the scope names objects and fields by universal identifier, so it is checked rather than rewritten
-      for (const { objectUniversalIdentifier } of rest.scope
-        ?.objectPermissions ?? []) {
+      for (const {
+        objectUniversalIdentifier,
+        unreadableFields = [],
+        uneditableFields = [],
+      } of rest.scope?.recordsPermissions?.objects ?? []) {
         objectName(objectUniversalIdentifier);
-      }
-      for (const { objectUniversalIdentifier, fieldUniversalIdentifier } of rest
-        .scope?.fieldPermissions ?? []) {
-        field(fieldUniversalIdentifier, objectUniversalIdentifier);
+
+        for (const fieldUniversalIdentifier of [
+          ...unreadableFields,
+          ...uneditableFields,
+        ]) {
+          field(fieldUniversalIdentifier, objectUniversalIdentifier);
+        }
       }
 
       input = isDefined(agentUniversalIdentifier)

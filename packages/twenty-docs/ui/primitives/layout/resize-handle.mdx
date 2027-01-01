@@ -133,7 +133,7 @@ The application owns the value and can update it from other controls. Reflect li
 
 `edge="left"`, `"right"`, `"top"` or `"bottom"` determines both the axis and the physical increasing direction. Leftward movement grows a left edge, upward movement grows a top edge, and the opposite applies to right and bottom edges. This behavior stays the same in right-to-left content. Use either `edge` or `axis` and `direction`.
 
-With `edge`, placement defaults to `"edge"`. Put the handle inside a panel with `position: 'relative'` to position it along that boundary. `placement="inline"` keeps it in normal flow. Use `placement="gap"` between sibling panels and set its width or height through `style` when the layout needs a gap. Gap handles have no visible grip by default.
+With `edge`, placement defaults to `"edge"`. Put the handle inside a panel with `position: 'relative'` to position it along that boundary. `placement="inline"` keeps it in normal flow. Use `placement="gap"` between sibling panels and set its width or height through `style` when the layout needs a gap. Gap handles have no visible grip by default. Set `hasGripOnHover` to reveal one on hover, keyboard focus and while resizing.
 
 ```tsx
 import { useId, useState } from 'react';
@@ -209,6 +209,8 @@ Set `direction="normal"` or `direction="reverse"` when increasing size must foll
 `onResizeStart` receives the first bounded candidate after the pointer passes `dragThreshold`. The threshold defaults to `5` with `edge` and `0` otherwise, measured in physical pixels. `onResizeEnd` receives `{ cancelled, value }` for a started drag. Escape, pointer cancellation, lost pointer capture and unmounting cancel the gesture without committing; disabling the handle cancels it on its next pointer event. Cancellation calls `onValueChange` with the starting value, clamped to the current bounds. `onResizeEnd` receives that restored value.
 
 Supply `onActivate` to handle a click without dragging, Enter or Space. Crossing the threshold prevents the following pointer click from activating, even when the pointer returns to its starting position.
+
+Supply `onReset` to restore the default size on a double-click, Delete or Backspace. A double-click that ends a drag does not reset. An uncontrolled handle also returns to `defaultValue`.
 
 Native handlers run before the handle's interaction. Calling `preventDefault()` in `onPointerDown` or `onKeyDown` skips that interaction. Preventing `onPointerMove` skips only that update and leaves the gesture active. Preventing `onPointerUp` cancels the drag, restores the starting bounded value and skips `onValueCommitted`. Pointer cancellation and lost capture still end the gesture.
 

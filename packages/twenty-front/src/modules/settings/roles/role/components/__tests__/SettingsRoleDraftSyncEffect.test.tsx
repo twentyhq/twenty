@@ -1,7 +1,6 @@
 import { act, render } from '@testing-library/react';
 import { createStore, Provider as JotaiProvider } from 'jotai';
 
-import { DEFAULT_SETTINGS_DRAFT_ROLE } from '@/settings/roles/constants/DefaultSettingsDraftRole';
 import { SettingsRoleDraftSyncEffect } from '@/settings/roles/role/components/SettingsRoleDraftSyncEffect';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
@@ -11,16 +10,38 @@ import { RoutedFlowStateScopeContext } from '@/ui/utilities/state/contexts/Route
 const ROLE_ID = 'role-id';
 
 const PERSISTED_ROLE: RoleWithPartialMembers = {
-  ...DEFAULT_SETTINGS_DRAFT_ROLE,
   id: ROLE_ID,
   label: 'Sales',
-  canReadAllObjectRecords: true,
-  canUpdateAllObjectRecords: true,
+  applicationId: 'application-id',
+  isEditable: true,
+  areRecordPermissionsEditable: true,
+  canBeAssignedToUsers: true,
+  canBeAssignedToAgents: true,
+  canBeAssignedToApiKeys: true,
+  workspaceMembers: [],
+  agents: [],
+  apiKeys: [],
+  manifest: {
+    universalIdentifier: 'role-universal-identifier',
+    label: 'Sales',
+    recordsPermissions: {
+      canReadAllRecords: true,
+      canUpdateAllRecords: true,
+      objects: [],
+    },
+  },
 };
 
 const REFRESHED_ROLE: RoleWithPartialMembers = {
   ...PERSISTED_ROLE,
-  canUpdateAllObjectRecords: false,
+  manifest: {
+    ...PERSISTED_ROLE.manifest,
+    recordsPermissions: {
+      canReadAllRecords: true,
+      canUpdateAllRecords: false,
+      objects: [],
+    },
+  },
 };
 
 const renderEffect = (
@@ -49,7 +70,7 @@ describe('SettingsRoleDraftSyncEffect', () => {
 
       expect(
         store.get(settingsDraftRoleFamilyState.getAtom(ROLE_ID, scopeId)),
-      ).toEqual(PERSISTED_ROLE);
+      ).toEqual(PERSISTED_ROLE.manifest);
     },
   );
 
@@ -69,7 +90,7 @@ describe('SettingsRoleDraftSyncEffect', () => {
     renderEffect(store, null);
 
     expect(store.get(settingsDraftRoleFamilyState.atomFamily(ROLE_ID))).toEqual(
-      REFRESHED_ROLE,
+      REFRESHED_ROLE.manifest,
     );
   });
 
@@ -82,7 +103,10 @@ describe('SettingsRoleDraftSyncEffect', () => {
 
     renderEffect(store, null);
 
-    const editedDraftRole = { ...PERSISTED_ROLE, label: 'Edited' };
+    const editedDraftRole = {
+      ...PERSISTED_ROLE.manifest,
+      label: 'Edited',
+    };
 
     act(() => {
       store.set(

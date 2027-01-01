@@ -3,8 +3,8 @@ import { http, HttpResponse } from 'msw';
 
 import { type MswHandler } from 'test/integration/utils/http-mock.util';
 
-// Applies only the onboarding import's `in:` term; full sync exclusions and labelIds are ignored.
 const INCLUDED_LABEL_REGEX = /(?:^|\s)in:(\w+)/g;
+const EXCLUDED_CATEGORY_REGEX = /(?:^|\s)-category:(\w+)/g;
 
 const matchesSearchFilter = (
   message: gmail_v1.Schema$Message,
@@ -12,15 +12,22 @@ const matchesSearchFilter = (
 ): boolean =>
   [...searchFilter.matchAll(INCLUDED_LABEL_REGEX)].every(([, labelName]) =>
     message.labelIds?.includes(labelName.toUpperCase()),
+  ) &&
+  ![...searchFilter.matchAll(EXCLUDED_CATEGORY_REGEX)].some(([, category]) =>
+    message.labelIds?.includes(`CATEGORY_${category.toUpperCase()}`),
   );
 
 export const gmailMessageListHandler = (
   messages: gmail_v1.Schema$Message[],
 ): MswHandler =>
   http.get('*/gmail/v1/users/me/messages', ({ request }) => {
-    const searchFilter = new URL(request.url).searchParams.get('q') ?? '';
-    const matchingMessages = messages.filter((message) =>
-      matchesSearchFilter(message, searchFilter),
+    const { searchParams } = new URL(request.url);
+    const searchFilter = searchParams.get('q') ?? '';
+    const labelIds = searchParams.getAll('labelIds');
+    const matchingMessages = messages.filter(
+      (message) =>
+        labelIds.every((labelId) => message.labelIds?.includes(labelId)) &&
+        matchesSearchFilter(message, searchFilter),
     );
 
     return HttpResponse.json<gmail_v1.Schema$ListMessagesResponse>({

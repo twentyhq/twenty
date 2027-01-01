@@ -14,7 +14,7 @@ export type Request = boolean | number | Fields
 export interface Variables {
     [name: string]: {
         value: any
-        typing: [LinkedType, string]
+        typing: string
     }
 }
 
@@ -156,7 +156,7 @@ export const generateGraphqlOperation = (
     const varsString =
         varNames.length > 0
             ? `(${varNames.map((v) => {
-                  const variableType = ctx.variables[v].typing[1]
+                  const variableType = ctx.variables[v].typing
                   return `$${v}:${variableType}`
               })})`
             : ''

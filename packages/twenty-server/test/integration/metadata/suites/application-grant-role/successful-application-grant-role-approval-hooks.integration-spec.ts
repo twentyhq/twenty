@@ -101,7 +101,7 @@ describe('Application lifecycle hooks around a grant approval', () => {
         getAppProviderByClassName<LogicFunctionExecutorService>(
           'LogicFunctionExecutorService',
         ),
-        'execute',
+        'executeQueuedJob',
       )
       .mockResolvedValue({
         data: {},
@@ -181,7 +181,8 @@ describe('Application lifecycle hooks around a grant approval', () => {
           canUpdateAllSettings: false,
           canAccessAllTools: false,
           canAccessAllInboxChannels: true,
-          canAccessAllAgentChatChannels: true,
+          canAccessAllApplications: false,
+          applicationPermissions: [],
           permissionFlagUniversalIdentifiers: [],
         },
       },

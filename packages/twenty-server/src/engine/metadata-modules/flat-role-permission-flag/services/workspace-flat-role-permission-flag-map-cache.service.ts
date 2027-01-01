@@ -14,6 +14,11 @@ const FLAT_ROLE_PERMISSION_FLAG_ROWS_REQUIREMENT = {
   application: ['id', 'universalIdentifier'],
   role: ['id', 'universalIdentifier'],
   permissionFlag: ['id', 'universalIdentifier'],
+  workflow: ['id', 'universalIdentifier'],
+  agentChatChannel: ['id', 'universalIdentifier'],
+  agent: ['id', 'universalIdentifier'],
+  view: ['id', 'universalIdentifier'],
+  pageLayout: ['id', 'universalIdentifier'],
 } as const;
 
 @Injectable()
@@ -32,6 +37,11 @@ export class WorkspaceFlatRolePermissionFlagMapCacheService extends MetadataFlat
       application: applications,
       role: roles,
       permissionFlag: permissionFlags,
+      workflow: workflows,
+      agentChatChannel: inboxChannels,
+      agent: agents,
+      view: views,
+      pageLayout: pageLayouts,
     } = rows;
 
     const applicationIdToUniversalIdentifierMap =
@@ -40,6 +50,16 @@ export class WorkspaceFlatRolePermissionFlagMapCacheService extends MetadataFlat
       createIdToUniversalIdentifierMap(roles);
     const permissionFlagIdToUniversalIdentifierMap =
       createIdToUniversalIdentifierMap(permissionFlags);
+    const workflowIdToUniversalIdentifierMap =
+      createIdToUniversalIdentifierMap(workflows);
+    const agentChatChannelIdToUniversalIdentifierMap =
+      createIdToUniversalIdentifierMap(inboxChannels);
+    const agentIdToUniversalIdentifierMap =
+      createIdToUniversalIdentifierMap(agents);
+    const viewIdToUniversalIdentifierMap =
+      createIdToUniversalIdentifierMap(views);
+    const pageLayoutIdToUniversalIdentifierMap =
+      createIdToUniversalIdentifierMap(pageLayouts);
 
     const flatRolePermissionFlagMaps = createEmptyFlatEntityMaps();
 
@@ -50,6 +70,11 @@ export class WorkspaceFlatRolePermissionFlagMapCacheService extends MetadataFlat
           applicationIdToUniversalIdentifierMap,
           permissionFlagIdToUniversalIdentifierMap,
           roleIdToUniversalIdentifierMap,
+          workflowIdToUniversalIdentifierMap,
+          agentChatChannelIdToUniversalIdentifierMap,
+          agentIdToUniversalIdentifierMap,
+          viewIdToUniversalIdentifierMap,
+          pageLayoutIdToUniversalIdentifierMap,
         });
 
       addFlatEntityToFlatEntityMapsThroughMutationOrThrow({

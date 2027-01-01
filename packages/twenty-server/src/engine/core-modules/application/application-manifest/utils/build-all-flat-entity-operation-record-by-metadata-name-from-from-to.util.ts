@@ -102,6 +102,7 @@ const buildFlatEntityOperationRecordForMetadata = <T extends AllMetadataName>({
       }
 
       const toFlatEntityWithLocalState = preserveApplicationLocalMetadataState({
+        metadataName,
         existingEntity: fromFlatEntity,
         manifestEntity: toFlatEntity,
       });

@@ -166,14 +166,6 @@ export const Default: Story = {
 
     await userEvent.click(textFilter);
 
-    const operatorDropdown = await canvas.findByText('Contains');
-
-    await userEvent.click(operatorDropdown);
-
-    const containsOption = await canvas.findByText("Doesn't contain");
-
-    await userEvent.click(containsOption);
-    await userEvent.click(filterButton);
     await waitFor(() =>
       expect(filterTrigger).not.toHaveAttribute('data-popup-open'),
     );

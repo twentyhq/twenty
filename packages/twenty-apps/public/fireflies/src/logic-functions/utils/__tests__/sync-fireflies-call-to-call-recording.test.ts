@@ -42,8 +42,35 @@ describe('syncFirefliesCallToCallRecording', () => {
       transcriptId: 'already-populated-call',
       field: 'summary',
       callRecordingFieldState: {
+        isDeleted: false,
         isTranscriptFilled: false,
         isSummaryFilled: true,
+        status: CALL_RECORDING_STATUS.PROCESSING,
+      },
+    });
+
+    expect(result).toEqual(
+      expect.objectContaining({ status: 'skipped', field: 'summary' }),
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(mutationMock).not.toHaveBeenCalled();
+  });
+
+  it('does not import a recording that was deleted in Twenty', async () => {
+    const fetchMock = vi.fn();
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    const { CoreApiClient } = await import('twenty-client-sdk/core');
+    const result = await syncFirefliesCallToCallRecording({
+      apiKey: 'fireflies-api-key',
+      coreApiClient: new CoreApiClient(),
+      transcriptId: 'deleted-call',
+      field: 'summary',
+      callRecordingFieldState: {
+        isDeleted: true,
+        isTranscriptFilled: false,
+        isSummaryFilled: false,
         status: CALL_RECORDING_STATUS.PROCESSING,
       },
     });
@@ -72,6 +99,7 @@ describe('syncFirefliesCallToCallRecording', () => {
       transcriptId: 'call-without-summary',
       field: 'summary',
       callRecordingFieldState: {
+        isDeleted: false,
         isTranscriptFilled: true,
         isSummaryFilled: false,
         status: CALL_RECORDING_STATUS.PROCESSING,
@@ -130,6 +158,7 @@ describe('syncFirefliesCallToCallRecording', () => {
       transcriptId,
       field: 'summary',
       callRecordingFieldState: {
+        isDeleted: false,
         isTranscriptFilled: false,
         isSummaryFilled: false,
         status: CALL_RECORDING_STATUS.PROCESSING,

@@ -3,6 +3,7 @@ import { CHECKBOX_PROP_DESCRIPTIONS } from './checkboxPropDescriptions';
 import { SWITCH_PROP_DESCRIPTIONS } from './switchPropDescriptions';
 import { TEXTAREA_PROP_DESCRIPTIONS } from './textareaPropDescriptions';
 import { INPUT_GROUP_PROP_DESCRIPTIONS } from './inputGroupPropDescriptions';
+import { FILTER_CHIP_PART_PROP_DESCRIPTIONS } from './filterChipPartPropDescriptions';
 import { FORM_FIELD_ROW_PROP_DESCRIPTIONS } from './formFieldRowPropDescriptions';
 import { INPUT_PROP_DESCRIPTIONS } from './inputPropDescriptions';
 import { CHIPS_COMBOBOX_PART_PROP_DESCRIPTIONS } from './chipsComboboxPartPropDescriptions';
@@ -53,6 +54,7 @@ import { ICON_PROP_DESCRIPTIONS } from './iconPropDescriptions';
 import { ICONS_PROVIDER_PROP_DESCRIPTIONS } from './iconsProviderPropDescriptions';
 import { ILLUSTRATION_ICON_WRAPPER_PROP_DESCRIPTIONS } from './illustrationIconWrapperPropDescriptions';
 import { THINKING_ORBIT_LOADER_ICON_PROP_DESCRIPTIONS } from './thinkingOrbitLoaderIconPropDescriptions';
+import { EXPANSION_CHEVRON_PROP_DESCRIPTIONS } from './expansionChevronPropDescriptions';
 import { COMPONENT_STORYBOOK_LAYOUT_PROP_DESCRIPTIONS } from './componentStorybookLayoutPropDescriptions';
 import { GROUPED_CATALOG_PROP_DESCRIPTIONS } from './groupedCatalogPropDescriptions';
 import { COLLAPSIBLE_PART_PROP_DESCRIPTIONS } from './collapsiblePropDescriptions';
@@ -362,6 +364,14 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/primitives/typography',
     slug: 'typography/overflowing-text-tooltip-mode-provider',
     propDescriptions: OVERFLOWING_TEXT_TOOLTIP_MODE_PROVIDER_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'FilterChip',
+    source: 'components/input/FilterChip/FilterChip.tsx',
+    entryPoint: 'twenty-ui/components/input',
+    slug: 'components/input/filter-chip',
+    parts: ['Root', 'Property', 'Operator', 'Value', 'Input', 'Action'],
+    partPropDescriptions: FILTER_CHIP_PART_PROP_DESCRIPTIONS,
   },
   {
     name: 'LightIconButton',
@@ -1321,6 +1331,13 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/icon',
     slug: 'icon/thinking-orbit-loader-icon',
     propDescriptions: THINKING_ORBIT_LOADER_ICON_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'ExpansionChevron',
+    source: 'icon/components/ExpansionChevron.tsx',
+    entryPoint: 'twenty-ui/icon',
+    slug: 'icon/expansion-chevron',
+    propDescriptions: EXPANSION_CHEVRON_PROP_DESCRIPTIONS,
   },
   {
     name: 'ComponentStorybookLayout',

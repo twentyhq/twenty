@@ -1,6 +1,8 @@
 import { InboxThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-access.service';
 import { Injectable } from '@nestjs/common';
 
+import chunk from 'lodash.chunk';
+import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { In } from 'typeorm';
 
@@ -10,10 +12,10 @@ import { InboxSharingService } from 'src/engine/metadata-modules/ai/ai-chat/serv
 import { InboxThreadParticipantEventService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-participant-event.service';
 import { type InboxThreadAccessArgs } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-thread-access-args.type';
 import { type InboxThreadParticipantRow } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-thread-participant-row.type';
-import { type InboxThreadParticipantWrite } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-thread-participant-write.type';
 import { buildNextInboxLastMentionedAt } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-next-inbox-last-mentioned-at.util';
 import { buildNextInboxThreadParticipantUpdatedAt } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-next-inbox-thread-participant-updated-at.util';
 import { throwInboxThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-inbox-thread-not-found.util';
+import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
@@ -35,7 +37,9 @@ export class InboxParticipantWriterService {
     workspaceMemberIds: string[];
     reason: InboxDeliveryReason;
   }): Promise<void> {
-    const participantWorkspaceMemberIds = [...new Set(workspaceMemberIds)];
+    const participantWorkspaceMemberIds = [
+      ...new Set(workspaceMemberIds),
+    ].sort();
 
     if (!isNonEmptyArray(participantWorkspaceMemberIds)) {
       return;
@@ -52,26 +56,36 @@ export class InboxParticipantWriterService {
 
     await this.sharingService.getParticipantObjectMetadataId(workspaceId);
 
-    const participantWrites =
-      await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
-        (scope) =>
-          this.upsertParticipantInboxState({
-            scope,
-            workspaceId,
-            threadId,
-            memberIds: participantWorkspaceMemberIds,
-            reason,
-          }),
-        buildSystemAuthContext(workspaceId),
-        { lite: true },
-      );
+    await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
+      (scope) =>
+        this.upsertParticipantInboxState({
+          scope,
+          threads: [{ id: threadId }],
+          memberIds: participantWorkspaceMemberIds,
+          shouldMarkAsMentioned: reason === InboxDeliveryReason.MENTION,
+        }),
+      buildSystemAuthContext(workspaceId),
+      { lite: true },
+    );
+  }
 
-    for (const participantWrite of participantWrites) {
-      await this.participantEventService.emitParticipantWritten({
-        workspaceId,
-        ...participantWrite,
-      });
-    }
+  async markAsAssigned({
+    transactionScope,
+    workspaceMemberId,
+    threads,
+    isSelfAssigned,
+  }: {
+    transactionScope: WorkspaceTransactionScope;
+    workspaceMemberId: string;
+    threads: Pick<InboxThreadWorkspaceEntity, 'id' | 'lastActivityAt'>[];
+    isSelfAssigned: boolean;
+  }): Promise<void> {
+    await this.upsertParticipantInboxState({
+      scope: transactionScope,
+      threads,
+      memberIds: [workspaceMemberId],
+      isSelfAssigned,
+    });
   }
 
   private async assertCanDeliverToWorkspaceMembers({
@@ -100,104 +114,104 @@ export class InboxParticipantWriterService {
 
   private async upsertParticipantInboxState({
     scope,
-    workspaceId,
-    threadId,
-    memberIds: participantWorkspaceMemberIds,
-    reason,
-  }: Pick<InboxThreadAccessArgs, 'workspaceId' | 'threadId'> & {
+    threads,
+    memberIds,
+    isSelfAssigned = false,
+    shouldMarkAsMentioned = false,
+  }: {
     scope: WorkspaceTransactionScope;
+    threads: { id: string; lastActivityAt?: string | null }[];
     memberIds: string[];
-    reason: InboxDeliveryReason;
-  }): Promise<InboxThreadParticipantWrite[]> {
+    isSelfAssigned?: boolean;
+    shouldMarkAsMentioned?: boolean;
+  }): Promise<void> {
+    const { workspaceId } = scope;
     const participantRepository =
       scope.getRepositoryWithoutPermissionChecks<InboxThreadParticipantRow>(
         'inboxThreadParticipant',
         { shouldSkipEventEmission: true },
       );
-    const findParticipants = () =>
-      participantRepository.find({
-        select: INBOX_THREAD_PARTICIPANT_COLUMN_NAMES,
-        where: {
-          threadId,
-          workspaceMemberId: In(participantWorkspaceMemberIds),
-        },
-        withDeleted: true,
-      });
-
-    let participantsBefore = await findParticipants();
-    const existingParticipantWorkspaceMemberIds = new Set(
-      participantsBefore.map(({ workspaceMemberId }) => workspaceMemberId),
-    );
-    const missingParticipantWorkspaceMemberIds =
-      participantWorkspaceMemberIds.filter(
-        (workspaceMemberId) =>
-          !existingParticipantWorkspaceMemberIds.has(workspaceMemberId),
-      );
-    const insertedParticipantIds = new Set<string>();
-    const shouldMarkAsMentioned = reason === InboxDeliveryReason.MENTION;
-
-    if (isNonEmptyArray(missingParticipantWorkspaceMemberIds)) {
-      const lastMentionedAt = shouldMarkAsMentioned
-        ? new Date().toISOString()
-        : null;
-      const { identifiers } = await participantRepository.insert(
-        missingParticipantWorkspaceMemberIds.map((workspaceMemberId) => ({
-          threadId,
+    const lastMentionedAt = shouldMarkAsMentioned
+      ? new Date().toISOString()
+      : null;
+    const { identifiers } = await participantRepository.insert(
+      threads.flatMap(({ id, lastActivityAt }) =>
+        memberIds.map((workspaceMemberId) => ({
+          threadId: id,
           workspaceMemberId,
+          lastReadAt: isSelfAssigned ? lastActivityAt : null,
           lastMentionedAt,
+          isSubscribed: true,
         })),
-        { onConflictDoNothing: true },
-      );
+      ),
+      { onConflictDoNothing: true },
+    );
+    const insertedIds = new Set(identifiers.map(({ id }) => id));
+    const participantQuery = participantRepository
+      .createQueryBuilder()
+      .select(INBOX_THREAD_PARTICIPANT_COLUMN_NAMES)
+      .where({
+        threadId: In(threads.map(({ id }) => id)),
+        workspaceMemberId: In(memberIds),
+      })
+      .withDeleted()
+      .orderBy('threadId', 'ASC')
+      .addOrderBy('workspaceMemberId', 'ASC');
 
-      for (const { id } of identifiers) {
-        insertedParticipantIds.add(id);
-      }
-
-      await this.threadAccessService.recomputeThreadsAccess({
-        workspaceId,
-        threadIds: [threadId],
-        participantIds: identifiers.map(({ id }) => id),
-        transactionScope: scope,
-      });
-
-      participantsBefore = await findParticipants();
-    }
-
-    const participantBeforeByWorkspaceMemberId = new Map(
-      participantsBefore
-        .filter(({ id }) => !insertedParticipantIds.has(id))
-        .map((participant) => [participant.workspaceMemberId, participant]),
+    let participants = await participantQuery
+      .clone()
+      .forUpdate()
+      .getMany<InboxThreadParticipantRow>();
+    const existingParticipants = participants.filter(
+      ({ id }) => !insertedIds.has(id),
     );
 
-    for (const participantBefore of participantBeforeByWorkspaceMemberId.values()) {
-      await participantRepository.update(
-        { id: participantBefore.id },
-        {
-          lastReadAt: null,
-          archivedAt: null,
-          snoozedUntil: null,
-          isSubscribed: true,
-          ...(shouldMarkAsMentioned
-            ? {
-                lastMentionedAt:
-                  buildNextInboxLastMentionedAt(participantBefore),
-              }
-            : {}),
-          updatedAt: buildNextInboxThreadParticipantUpdatedAt(
-            participantBefore.updatedAt,
-          ),
-        },
+    for (const batch of chunk(existingParticipants, QUERY_MAX_RECORDS)) {
+      await participantRepository.updateMany(
+        batch.map((participant) => ({
+          criteria: participant.id,
+          partialEntity: {
+            ...(isSelfAssigned ? {} : { lastReadAt: null }),
+            archivedAt: null,
+            snoozedUntil: null,
+            isSubscribed: true,
+            ...(shouldMarkAsMentioned
+              ? { lastMentionedAt: buildNextInboxLastMentionedAt(participant) }
+              : {}),
+            updatedAt: buildNextInboxThreadParticipantUpdatedAt(
+              participant.updatedAt,
+            ),
+          },
+        })),
       );
     }
 
-    const participantsAfter = await findParticipants();
+    if (isNonEmptyArray(existingParticipants)) {
+      participants =
+        await participantQuery.getMany<InboxThreadParticipantRow>();
+    }
 
-    return participantsAfter.map((participantAfter) => ({
-      before:
-        participantBeforeByWorkspaceMemberId.get(
-          participantAfter.workspaceMemberId,
-        ) ?? null,
-      after: participantAfter,
-    }));
+    await this.threadAccessService.recomputeThreadsAccess({
+      workspaceId,
+      threadIds: participants
+        .filter(({ id }) => insertedIds.has(id))
+        .map(({ threadId }) => threadId),
+      participantIds: [...insertedIds],
+      transactionScope: scope,
+    });
+
+    const beforeById = new Map(
+      existingParticipants.map((participant) => [participant.id, participant]),
+    );
+
+    scope.afterCommit(async () => {
+      for (const after of participants) {
+        await this.participantEventService.emitParticipantWritten({
+          workspaceId,
+          before: beforeById.get(after.id) ?? null,
+          after,
+        });
+      }
+    });
   }
 }

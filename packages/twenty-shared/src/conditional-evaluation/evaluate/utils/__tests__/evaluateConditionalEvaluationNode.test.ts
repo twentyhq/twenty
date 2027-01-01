@@ -15,7 +15,6 @@ const EXPRESSIONS = [
   'not featureFlags.IS_ON',
   'featureFlags.IS_MISSING == true',
   'featureFlags.IS_MISSING != true',
-  'featureFlags.IS_MISSING.deeper != true',
   'featureFlags.IS_ON and device == "DESKTOP"',
   'featureFlags.IS_OFF or device == "MOBILE"',
   'not (featureFlags.IS_ON or device == "MOBILE") and arrayLength(selectedRecords) == 0',
@@ -28,7 +27,6 @@ const EXPRESSIONS = [
   'arrayLength(selectedRecords) > -1',
   'arrayLength(selectedRecords) < "2"',
   'device == "DESKTOP" and everyEquals(selectedRecords, "stage", "WON")',
-  'isDefined(device.trim)',
   'selectedRecords >= selectedRecords',
 ];
 
@@ -52,8 +50,6 @@ const CONTEXTS: Record<string, unknown>[] = [
   { ...DESKTOP_CONTEXT, selectedRecords: [WON_RECORD, LOST_RECORD] },
   { ...DESKTOP_CONTEXT, selectedRecords: [] },
   { ...DESKTOP_CONTEXT, featureFlags: {} },
-  { device: 'DESKTOP' },
-  {},
 ];
 
 const parseWidgetRuleOrThrow = (expression: string) => {
@@ -407,7 +403,7 @@ describe('evaluateConditionalEvaluationNode', () => {
   });
 
   it.each(EXPRESSIONS)(
-    'should give the same result as the text evaluator for %p in every context',
+    'should give the same result as the text evaluator for %p when the data is there',
     (expression) => {
       const node = parseWidgetRuleOrThrow(expression);
 
@@ -419,6 +415,37 @@ describe('evaluateConditionalEvaluationNode', () => {
       );
 
       expect(treeResults).toEqual(textResults);
+    },
+  );
+
+  it.each([
+    { expression: 'device != "MOBILE"', context: {}, expected: true },
+    { expression: 'device == "MOBILE"', context: {}, expected: false },
+    { expression: 'not featureFlags.IS_ON', context: {}, expected: true },
+    {
+      expression: 'featureFlags.IS_MISSING.deeper != true',
+      context: DESKTOP_CONTEXT,
+      expected: true,
+    },
+    {
+      expression: 'arrayLength(selectedRecords) == 0',
+      context: {},
+      expected: true,
+    },
+    {
+      expression: 'isDefined(device.trim)',
+      context: DESKTOP_CONTEXT,
+      expected: false,
+    },
+  ])(
+    'should read what is missing as empty in $expression',
+    ({ expression, context, expected }) => {
+      expect(
+        evaluateConditionalEvaluationNode({
+          node: parseWidgetRuleOrThrow(expression),
+          context,
+        }),
+      ).toBe(expected);
     },
   );
 });

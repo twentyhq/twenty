@@ -1,11 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  definePageLayoutWidget,
-  type StandalonePageLayoutWidgetManifest,
-} from '@/sdk/define';
+import { definePageLayoutWidget } from '@/sdk/define';
 
-const WIDGET_CONFIG: StandalonePageLayoutWidgetManifest = {
+const WIDGET_CONFIG: Parameters<typeof definePageLayoutWidget>[0] = {
   universalIdentifier: '11111111-1111-4111-8111-111111111111',
   pageLayoutTabUniversalIdentifier: '22222222-2222-4222-8222-222222222222',
   title: 'Docs',

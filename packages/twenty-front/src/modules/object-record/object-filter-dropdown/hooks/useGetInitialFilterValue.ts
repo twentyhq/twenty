@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { Temporal } from 'temporal-polyfill';
 
 import { useGetDateFilterDisplayValue } from '@/object-record/object-filter-dropdown/hooks/useGetDateFilterDisplayValue';
@@ -8,7 +9,7 @@ import { getRelativeDateDisplayValue } from '@/object-record/object-filter-dropd
 import { useGetRelativeDateFilterWithUserTimezone } from '@/object-record/record-filter/hooks/useGetRelativeDateFilterWithUserTimezone';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
-import { stringifyRelativeDateFilter } from '@/views/view-filter-value/utils/stringifyRelativeDateFilter';
+import { stringifyRelativeDateFilter } from '@/object-record/record-filter/utils/stringifyRelativeDateFilter';
 import { DEFAULT_RELATIVE_DATE_FILTER_VALUE } from 'twenty-shared/constants';
 import {
   RecordFilterOperand,
@@ -23,6 +24,7 @@ const activeDatePickerOperands = [
 ];
 
 export const useGetInitialFilterValue = () => {
+  const { t } = useLingui();
   const { userTimezone } = useUserTimezone();
   const { getDateFilterDisplayValue } = useGetDateFilterDisplayValue();
   const { getDateTimeFilterDisplayValue } = useGetDateTimeFilterDisplayValue();
@@ -99,7 +101,7 @@ export const useGetInitialFilterValue = () => {
       }
       case 'BOOLEAN': {
         if (newOperand === RecordFilterOperand.IS) {
-          return { value: 'false', displayValue: 'false' };
+          return { value: 'false', displayValue: t`False` };
         }
 
         break;

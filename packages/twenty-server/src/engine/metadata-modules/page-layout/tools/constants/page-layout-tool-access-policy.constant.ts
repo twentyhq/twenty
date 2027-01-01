@@ -1,7 +1,6 @@
-import { PermissionFlagType } from 'twenty-shared/constants';
-
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
 
+// PageLayoutAccessService checks the page, whose type decides the permission
 export const PAGE_LAYOUT_TOOL_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
     userSession: {
@@ -14,5 +13,5 @@ export const PAGE_LAYOUT_TOOL_ACCESS_POLICY: AccessPolicy = {
     oauthClient: true,
     application: { withUser: true, withoutUser: true, withAgent: true },
   },
-  requiredPermissionFlags: [PermissionFlagType.LAYOUTS],
+  requiredPermissionFlags: [],
 };

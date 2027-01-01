@@ -121,20 +121,7 @@ describe('resolveCommandMenuItemSection', () => {
     ).toBe('CREATE_RECORD');
   });
 
-  it('splits the AI commands from the record search', () => {
-    for (const engineComponentKey of [
-      EngineComponentKey.ASK_AI,
-      EngineComponentKey.VIEW_PREVIOUS_AI_CHATS,
-      EngineComponentKey.NEW_AI_CHAT,
-    ]) {
-      expect(
-        resolveCommandMenuItemSection({
-          engineComponentKey,
-          availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
-        }),
-      ).toBe('ASK_AI');
-    }
-
+  it('places record search in the search section', () => {
     expect(
       resolveCommandMenuItemSection({
         engineComponentKey: EngineComponentKey.SEARCH_RECORDS,

@@ -1,11 +1,14 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { useStore } from 'jotai';
+import { useContext } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
+import { getAppPath } from 'twenty-shared/utils';
 
 import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { lastShowPageRecordIdState } from '@/object-record/record-field/ui/states/lastShowPageRecordId';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 
@@ -17,6 +20,7 @@ export const useNavigateToParentRecordIndex = ({
   objectRecordId: string;
 }) => {
   const store = useStore();
+  const pane = useContext(PaneContext);
   const navigateApp = useNavigateApp();
   const contextStoreInstanceId = useContextStoreInstanceId();
   const [searchParams] = useSearchParams();
@@ -25,6 +29,17 @@ export const useNavigateToParentRecordIndex = ({
   );
 
   return () => {
+    const isIndexOpenInFirstPane =
+      pane?.panePosition === 'second' &&
+      pane.getLocation('first')?.pathname ===
+        getAppPath(AppPath.RecordIndexPage, { objectNamePlural });
+
+    if (isIndexOpenInFirstPane) {
+      pane.closeSecondPane();
+
+      return;
+    }
+
     const urlViewId = searchParams.get('viewId');
     const parentView = store.get(
       contextStoreRecordShowParentViewComponentState.atomFamily({

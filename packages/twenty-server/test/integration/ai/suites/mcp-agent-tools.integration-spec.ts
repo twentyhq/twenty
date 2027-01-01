@@ -8,21 +8,28 @@ import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util
 import { ToolCategory } from 'twenty-shared/ai';
 import { FeatureFlagKey } from 'twenty-shared/types';
 
-const AGENT_WRITE_TOOL_NAMES = ['create_agent', 'update_agent', 'delete_agent'];
+const AGENT_WRITE_PERMISSION_LABEL_BY_TOOL_NAME = {
+  create_agent: 'Create private agents',
+  update_agent: 'Edit agents',
+  delete_agent: 'Delete agents',
+};
 
-const AGENT_TOOL_NAMES = ['list_agents', ...AGENT_WRITE_TOOL_NAMES];
+const AGENT_TOOL_NAMES = [
+  'list_agents',
+  ...Object.keys(AGENT_WRITE_PERMISSION_LABEL_BY_TOOL_NAME),
+  'run_agent',
+];
 
 type AgentSummary = {
   id: string;
   label: string;
   prompt: string;
-  triggers: {
-    id: string;
-    type: string;
-    isActive: boolean;
-    instructions: string | null;
-    settings: Record<string, unknown>;
-  }[];
+};
+
+type TriggerSummary = {
+  id: string;
+  type: string;
+  isActive: boolean;
 };
 
 type ToolPayload<TResult> = {
@@ -135,18 +142,10 @@ describe('MCP agent tools (integration)', () => {
     );
   });
 
-  it('creates an agent with triggers, updates it and deletes it', async () => {
+  it('creates an agent, gives it triggers, updates them and deletes it', async () => {
     const created = await executeTool<AgentSummary>('create_agent', {
       label: `Deal watcher ${randomUUID().slice(0, 8)}`,
       prompt: 'Keep an eye on new deals and write a short note about them.',
-      triggers: [
-        {
-          type: 'DATABASE_EVENT',
-          instructions: 'Write a note about the new opportunity.',
-          settings: { eventName: 'opportunity.created' },
-        },
-        { type: 'CRON', settings: { pattern: '0 9 * * 1' } },
-      ],
     });
 
     expect(created.success).toBe(true);
@@ -155,29 +154,77 @@ describe('MCP agent tools (integration)', () => {
     const agent = created.result;
 
     createdAgentIds.push(agent.id);
-
-    expect(agent.triggers).toHaveLength(2);
-    expect(agent.triggers[0]).toMatchObject({
-      type: 'DATABASE_EVENT',
-      isActive: true,
-      instructions: 'Write a note about the new opportunity.',
-      settings: { eventName: 'opportunity.created' },
-    });
     expect(await listAgentIds()).toContain(agent.id);
 
-    const [databaseEventTrigger] = agent.triggers;
-
-    const updated = await executeTool<AgentSummary>('update_agent', {
-      id: agent.id,
-      prompt: 'Summarize new deals.',
-      triggers: [{ ...databaseEventTrigger, isActive: false }],
+    const onNewDeal = await executeTool<TriggerSummary>('create_trigger', {
+      agentId: agent.id,
+      definition: {
+        type: 'DATABASE_EVENT',
+        objectName: 'opportunity',
+        action: 'updated',
+        watchedFieldNames: ['stage'],
+        condition: "stage == 'CUSTOMER'",
+      },
+      agentRun: { instructions: 'Write a note about the opportunity.' },
     });
 
-    expect(updated.success).toBe(true);
-    expect(updated.result?.prompt).toBe('Summarize new deals.');
-    expect(updated.result?.triggers).toEqual([
-      { ...databaseEventTrigger, isActive: false },
-    ]);
+    expect(onNewDeal.error).toBeUndefined();
+    jestExpectToBeDefined(onNewDeal.result);
+    expect(onNewDeal.result).toMatchObject({
+      isActive: true,
+      definition: {
+        type: 'DATABASE_EVENT',
+        objectName: 'opportunity',
+        action: 'updated',
+        watchedFieldNames: ['stage'],
+        condition: 'stage == "CUSTOMER"',
+      },
+      agentRun: { instructions: 'Write a note about the opportunity.' },
+    });
+
+    const paused = await executeTool<TriggerSummary>('update_trigger', {
+      id: onNewDeal.result.id,
+      isActive: false,
+      agentRun: { conversation: { scope: 'TRIGGER' } },
+    });
+
+    expect(paused.result).toEqual({
+      ...onNewDeal.result,
+      isActive: false,
+      updatedAt: expect.any(String),
+      agentRun: {
+        instructions: 'Write a note about the opportunity.',
+        conversation: { scope: 'TRIGGER' },
+      },
+    });
+
+    const retyped = await executeTool('update_trigger', {
+      id: onNewDeal.result.id,
+      definition: { type: 'CRON', pattern: '0 9 * * 1' },
+    });
+
+    expect(retyped.success).toBe(false);
+    expect(retyped.error).toContain('type of a trigger cannot change');
+
+    const invalid = await executeTool('create_trigger', {
+      agentId: agent.id,
+      definition: { type: 'CRON', pattern: 'every monday' },
+    });
+
+    expect(invalid.success).toBe(false);
+    expect(invalid.error).toMatch(/cron/i);
+
+    const deletedTrigger = await executeTool('delete_trigger', {
+      id: onNewDeal.result.id,
+    });
+
+    expect(deletedTrigger.success).toBe(true);
+
+    const listed = await executeTool<unknown>('list_triggers', {
+      agentId: agent.id,
+    });
+
+    expect(listed.message).toContain('Found 0');
 
     const deleted = await executeTool('delete_agent', { id: agent.id });
 
@@ -186,30 +233,78 @@ describe('MCP agent tools (integration)', () => {
     expect(await listAgentIds()).not.toContain(agent.id);
   });
 
-  it('reports invalid triggers instead of creating the agent', async () => {
-    const created = await executeTool<AgentSummary>('create_agent', {
-      label: `Broken schedule ${randomUUID().slice(0, 8)}`,
-      prompt: 'Never runs.',
-      triggers: [{ type: 'CRON', settings: { pattern: 'every monday' } }],
+  it('manages agents and their triggers while the inbox is off', async () => {
+    await setAiChatInboxEnabled(false);
+
+    try {
+      const catalog = await getMcpToolCatalog({ token: API_KEY_ACCESS_TOKEN });
+
+      expect(catalog[ToolCategory.AGENT]?.map(({ name }) => name)).toEqual(
+        AGENT_TOOL_NAMES,
+      );
+
+      const created = await executeTool<AgentSummary>('create_agent', {
+        label: `Inboxless agent ${randomUUID().slice(0, 8)}`,
+        prompt: 'Wait for a schedule.',
+      });
+
+      jestExpectToBeDefined(created.result);
+
+      const agentId = created.result.id;
+
+      createdAgentIds.push(agentId);
+      expect(await listAgentIds()).toContain(agentId);
+
+      const trigger = await executeTool<TriggerSummary>('create_trigger', {
+        agentId,
+        definition: { type: 'CRON', pattern: '0 9 * * 1' },
+      });
+
+      jestExpectToBeDefined(trigger.result);
+
+      const { id } = trigger.result;
+      const paused = await executeTool<TriggerSummary>('update_trigger', {
+        id,
+        isActive: false,
+      });
+
+      expect(paused.result).toMatchObject({ id, isActive: false });
+
+      const listed = await executeTool<TriggerSummary[]>('list_triggers', {
+        agentId,
+      });
+
+      expect(listed.result).toMatchObject([{ id, isActive: false }]);
+      expect((await executeTool('delete_trigger', { id })).success).toBe(true);
+      expect((await executeTool('delete_agent', { id: agentId })).success).toBe(
+        true,
+      );
+      createdAgentIds.splice(createdAgentIds.indexOf(agentId), 1);
+    } finally {
+      await setAiChatInboxEnabled(true);
+    }
+  });
+
+  it('refuses to run an agent that does not exist', async () => {
+    const run = await executeTool('run_agent', {
+      agentId: randomUUID(),
+      input: 'Summarise the open deals.',
     });
 
-    if (created.success && created.result) {
-      createdAgentIds.push(created.result.id);
-    }
-
-    expect(created.success).toBe(false);
-    expect(created.error).toContain('cron');
+    expect(run.success).toBe(false);
+    expect(run.error).toContain('not found');
   });
 
   // The member's canAccessAllTools grants AI but not AI_SETTINGS, a settings flag
   describe('for a member without AI_SETTINGS', () => {
-    it('should list only list_agents in the agent category', async () => {
+    it('should list only the agent tools that change no agent', async () => {
       const catalog = await getMcpToolCatalog({
         token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
       });
 
       expect(catalog[ToolCategory.AGENT]?.map(({ name }) => name)).toEqual([
         'list_agents',
+        'run_agent',
       ]);
     });
 
@@ -226,13 +321,16 @@ describe('MCP agent tools (integration)', () => {
       });
     });
 
-    it.each(AGENT_WRITE_TOOL_NAMES)('should refuse %s', async (toolName) => {
-      await expectToolRefused({
-        toolName,
-        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
-        refusal: 'needs the "AI" permission',
-      });
-    });
+    it.each(Object.entries(AGENT_WRITE_PERMISSION_LABEL_BY_TOOL_NAME))(
+      'should refuse %s',
+      async (toolName, permissionLabel) => {
+        await expectToolRefused({
+          toolName,
+          token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+          refusal: `needs the "${permissionLabel}" permission`,
+        });
+      },
+    );
   });
 
   // The seeded guest role cannot access tools, so it lacks AI
@@ -249,43 +347,10 @@ describe('MCP agent tools (integration)', () => {
       await expectToolRefused({
         toolName,
         token: APPLE_PHIL_GUEST_ACCESS_TOKEN,
-        refusal: 'needs the "Ask AI"',
-      });
-    });
-  });
-
-  describe('with the AI chat inbox disabled', () => {
-    beforeAll(async () => {
-      await setAiChatInboxEnabled(false);
-    });
-
-    afterAll(async () => {
-      await setAiChatInboxEnabled(true);
-    });
-
-    it('should hide the agent category from the catalog', async () => {
-      const catalog = await getMcpToolCatalog({ token: API_KEY_ACCESS_TOKEN });
-
-      expect(Object.keys(catalog)).not.toContain(ToolCategory.AGENT);
-    });
-
-    it('should report the agent tools as not found, with no permission to ask for', async () => {
-      const result = await callMcpTool({
-        toolName: 'learn_tools',
-        toolArguments: { toolNames: AGENT_TOOL_NAMES },
-        token: API_KEY_ACCESS_TOKEN,
-      });
-      const payload = JSON.parse(result.content[0].text);
-
-      expect(payload.notFound).toEqual(AGENT_TOOL_NAMES);
-      expect(payload.permissionDenied).toBeUndefined();
-    });
-
-    it.each(AGENT_TOOL_NAMES)('should refuse %s', async (toolName) => {
-      await expectToolRefused({
-        toolName,
-        token: API_KEY_ACCESS_TOKEN,
-        refusal: 'not found',
+        refusal:
+          toolName === 'run_agent'
+            ? 'needs the "Run agents"'
+            : 'needs the "See agents"',
       });
     });
   });

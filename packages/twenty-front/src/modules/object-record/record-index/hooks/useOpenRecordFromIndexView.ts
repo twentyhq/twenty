@@ -5,13 +5,12 @@ import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfo
 import { buildRecordShowParentViewInitialization } from '@/context-store/utils/buildRecordShowParentViewInitialization';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useOpenRecordShowPage } from '@/object-record/record-index/hooks/useOpenRecordShowPage';
-import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { buildRecordShowParentView } from '@/object-record/record-index/utils/buildRecordShowParentView';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
+import { SidePanelPages } from 'twenty-shared/types';
 
 export const useOpenRecordFromIndexView = () => {
   const { recordIndexId, objectNameSingular, objectMetadataItem } =
@@ -24,14 +23,18 @@ export const useOpenRecordFromIndexView = () => {
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
   const workspaceSurface = useWorkspaceSurface();
 
-  const openRecordIn = useResolveOpenRecordIn(objectNameSingular);
-
   const { closeSidePanelMenu } = useSidePanelMenu();
 
   const store = useStore();
 
   const openRecordFromIndexView = useCallback(
-    ({ recordId }: { recordId: string }) => {
+    ({
+      recordId,
+      shouldOpenBesideCurrentPage = false,
+    }: {
+      recordId: string;
+      shouldOpenBesideCurrentPage?: boolean;
+    }) => {
       const parentView = buildRecordShowParentView({
         store,
         recordIndexId,
@@ -56,17 +59,6 @@ export const useOpenRecordFromIndexView = () => {
         return;
       }
 
-      if (openRecordIn === OpenRecordIn.SIDE_PANEL) {
-        openRecordInSidePanel({
-          recordId,
-          objectNameSingular,
-          resetNavigationStack: true,
-          onDestinationPageInitialization: setParentViewOn,
-        });
-
-        return;
-      }
-
       const isSidePanelAiChat =
         store.get(sidePanelPageInfoSelector.atom).page === SidePanelPages.AskAI;
 
@@ -77,7 +69,7 @@ export const useOpenRecordFromIndexView = () => {
       openRecordShowPage({
         objectNameSingular,
         recordId,
-        openRecordIn,
+        shouldOpenBesideCurrentPage,
         onDestinationPageInitialization: setParentViewOn,
       });
     },
@@ -88,7 +80,6 @@ export const useOpenRecordFromIndexView = () => {
       objectNameSingular,
       openRecordShowPage,
       openRecordInSidePanel,
-      openRecordIn,
       closeSidePanelMenu,
       store,
       workspaceSurface.type,

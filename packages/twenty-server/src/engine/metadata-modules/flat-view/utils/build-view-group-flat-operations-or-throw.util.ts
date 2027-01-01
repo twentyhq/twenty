@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
+import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import { fromUpdateViewGroupInputToFlatViewGroupToUpdateOrThrow } from 'src/engine/metadata-modules/flat-view-group/utils/from-update-view-group-input-to-flat-view-group-to-update-or-throw.util';
 import {
@@ -8,6 +9,7 @@ import {
   type CompleteViewGroupSpec,
 } from 'src/engine/metadata-modules/flat-view/types/complete-view-children.type';
 import { findViewChildren } from 'src/engine/metadata-modules/flat-view/utils/find-view-children.util';
+import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 import {
   ViewException,
   ViewExceptionCode,
@@ -16,11 +18,13 @@ import {
 // Listed groups are shown in the given order; the others are hidden after them
 export const buildViewGroupFlatOperationsOrThrow = ({
   viewId,
+  flatApplication,
   viewGroups,
   viewGroupOperations,
   flatViewGroupMaps,
 }: {
   viewId: string;
+  flatApplication: Pick<FlatApplication, 'universalIdentifier'>;
   viewGroups: CompleteViewGroupSpec[];
   viewGroupOperations: FlatEntityToCreateDeleteUpdate<'viewGroup'>;
 } & Pick<
@@ -32,12 +36,45 @@ export const buildViewGroupFlatOperationsOrThrow = ({
       ({ universalIdentifier }) => universalIdentifier,
     ),
   );
+  // Changing the grouping field deactivates or reactivates the application's groups
+  const pendingUpdateByUniversalIdentifier = new Map(
+    viewGroupOperations.flatEntityToUpdate.map((flatViewGroup) => [
+      flatViewGroup.universalIdentifier,
+      flatViewGroup,
+    ]),
+  );
+  const updatedFlatViewGroupMaps = {
+    ...flatViewGroupMaps,
+    byUniversalIdentifier: Object.fromEntries(
+      Object.values(flatViewGroupMaps.byUniversalIdentifier)
+        .filter(isDefined)
+        .map((flatViewGroup) => [
+          flatViewGroup.universalIdentifier,
+          {
+            ...flatViewGroup,
+            ...pendingUpdateByUniversalIdentifier.get(
+              flatViewGroup.universalIdentifier,
+            ),
+          },
+        ]),
+    ),
+  };
   const existingFlatViewGroups = findViewChildren({
-    flatEntityMaps: flatViewGroupMaps,
+    metadataName: 'viewGroup',
+    flatEntityMaps: updatedFlatViewGroupMaps,
     viewId,
-  }).filter(
-    ({ universalIdentifier }) =>
-      !deletedUniversalIdentifiers.has(universalIdentifier),
+  })
+    .filter(
+      ({ universalIdentifier }) =>
+        !deletedUniversalIdentifiers.has(universalIdentifier),
+    )
+    .map((flatEntity) =>
+      resolveEffectiveFlatEntity({ metadataName: 'viewGroup', flatEntity }),
+    );
+  const existingUniversalIdentifiers = new Set(
+    existingFlatViewGroups.map(
+      ({ universalIdentifier }) => universalIdentifier,
+    ),
   );
   const createdFlatViewGroups = viewGroupOperations.flatEntityToCreate;
 
@@ -101,7 +138,10 @@ export const buildViewGroupFlatOperationsOrThrow = ({
       }),
     })),
     flatEntityToUpdate: [
-      ...viewGroupOperations.flatEntityToUpdate,
+      ...viewGroupOperations.flatEntityToUpdate.filter(
+        ({ universalIdentifier }) =>
+          !existingUniversalIdentifiers.has(universalIdentifier),
+      ),
       ...existingFlatViewGroups.map((flatViewGroup) =>
         fromUpdateViewGroupInputToFlatViewGroupToUpdateOrThrow({
           updateViewGroupInput: {
@@ -111,7 +151,11 @@ export const buildViewGroupFlatOperationsOrThrow = ({
               currentPosition: flatViewGroup.position,
             }),
           },
-          flatViewGroupMaps,
+          flatViewGroupMaps: updatedFlatViewGroupMaps,
+          callerApplicationUniversalIdentifier:
+            flatApplication.universalIdentifier,
+          workspaceCustomApplicationUniversalIdentifier:
+            flatApplication.universalIdentifier,
         }),
       ),
     ],

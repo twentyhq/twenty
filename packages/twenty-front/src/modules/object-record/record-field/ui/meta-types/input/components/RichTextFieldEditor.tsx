@@ -50,7 +50,10 @@ type RichTextFieldEditorProps = {
   recordId: string;
   objectNameSingular: string;
   fieldName: string;
-  onPersistBody?: (richTextValue: FieldRichTextValue) => void;
+  onPersistBody?: (args: {
+    richTextValue: FieldRichTextValue;
+    optimisticRichTextValue: FieldRichTextValue;
+  }) => void;
   onFocus?: () => void;
   onBlur?: () => void;
   editorRef?: React.MutableRefObject<Editor | null>;
@@ -100,7 +103,6 @@ export const RichTextFieldEditor = ({
   const [uploadedFiles, setUploadedFiles] = useState<
     Pick<FieldFilesValue, 'fileId' | 'label'>[]
   >([]);
-  // The local body value written on each edit has no files: the list the server last sent is kept here.
   const [listedFiles, setListedFiles] = useState<FieldFilesValue[]>([]);
   const listedFilesInStore = fieldValue?.files;
 
@@ -166,8 +168,13 @@ export const RichTextFieldEditor = ({
           ...(isDefined(files) && { files }),
         };
 
+        const optimisticRichTextValue: FieldRichTextValue = {
+          ...richTextValue,
+          files: fieldValue?.files ?? null,
+        };
+
         if (onPersistBody) {
-          onPersistBody(richTextValue);
+          onPersistBody({ richTextValue, optimisticRichTextValue });
           return;
         }
 
@@ -175,6 +182,7 @@ export const RichTextFieldEditor = ({
           idToUpdate: recordId,
           objectNameSingular,
           updateOneRecordInput: { [fieldName]: richTextValue },
+          optimisticRecord: { [fieldName]: optimisticRichTextValue },
         });
       },
     });
@@ -187,6 +195,7 @@ export const RichTextFieldEditor = ({
       blocknote: null,
       markdown: null,
       tiptap: newSerializedDocument,
+      files: oldFieldValue?.files ?? null,
     };
     store.set(
       recordStoreFamilyState.atomFamily(recordId),

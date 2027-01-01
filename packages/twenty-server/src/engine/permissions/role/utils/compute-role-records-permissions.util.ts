@@ -1,4 +1,8 @@
-import { PermissionFlagType } from 'twenty-shared/constants';
+import { type TwentyPermissionFlag } from 'twenty-shared/application';
+import {
+  ItemPermissionFlag,
+  PermissionFlagType,
+} from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import {
   type ObjectRecordsPermissions,
@@ -27,7 +31,7 @@ type RoleDefinitionForRecordsPermissions = Pick<
   | 'canDestroyAllObjectRecords'
   | 'canCreateAllObjectRecords'
 > & {
-  isPermissionFlagGranted: (permissionFlag: PermissionFlagType) => boolean;
+  isPermissionFlagGranted: (permissionFlag: TwentyPermissionFlag) => boolean;
   // an AI run scope leaves system objects readable unless it says otherwise
   areSystemObjectsReadableByDefault?: boolean;
   isPrincipalBaseAccessRole: boolean;
@@ -104,9 +108,15 @@ const resolveObjectRecordsAccess = ({
   if (
     WORKFLOW_STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.includes(universalIdentifier)
   ) {
-    return grantAllObjectRecordsAccess(
-      isPermissionFlagGranted(PermissionFlagType.WORKFLOWS),
-    );
+    return {
+      canCreate: isPermissionFlagGranted(ItemPermissionFlag.WORKFLOW_RUN),
+      canRead: isPermissionFlagGranted(ItemPermissionFlag.WORKFLOW_READ),
+      canUpdate: isPermissionFlagGranted(ItemPermissionFlag.WORKFLOW_UPDATE),
+      canSoftDelete: isPermissionFlagGranted(
+        ItemPermissionFlag.WORKFLOW_DELETE,
+      ),
+      canDestroy: isPermissionFlagGranted(ItemPermissionFlag.WORKFLOW_DELETE),
+    };
   }
 
   if (
@@ -161,7 +171,8 @@ const buildUnreadableAndUneditableFields = ({
 
   for (const fieldPermission of fieldPermissions) {
     const isUnreadable =
-      fieldPermission.canReadFieldValue === false &&
+      isDefined(fieldPermission.canReadFieldValue) &&
+      !fieldPermission.canReadFieldValue &&
       !(
         isLabelIdentifierAlwaysReadable &&
         fieldPermission.fieldMetadataId ===
@@ -175,7 +186,11 @@ const buildUnreadableAndUneditableFields = ({
         unreadableFields.add(restrictedFieldId);
       }
 
-      if (isUnreadable || fieldPermission.canUpdateFieldValue === false) {
+      if (
+        isUnreadable ||
+        (isDefined(fieldPermission.canUpdateFieldValue) &&
+          !fieldPermission.canUpdateFieldValue)
+      ) {
         uneditableFields.add(restrictedFieldId);
       }
     }

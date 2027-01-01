@@ -1,6 +1,7 @@
 import { allowRequestsToTwentyIconsState } from '@/client-config/states/allowRequestsToTwentyIcons';
 import { useLabelIdentifierFieldMetadataItem } from '@/object-metadata/hooks/useLabelIdentifierFieldMetadataItem';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
+import { getAvatarImageIdentifierFieldMetadataItem } from '@/object-metadata/utils/getAvatarImageIdentifierFieldMetadataItem';
 import { useIsRecordFieldReadOnly } from '@/object-record/read-only/hooks/useIsRecordFieldReadOnly';
 import { type GenericFieldContextType } from '@/object-record/record-field/ui/contexts/FieldContext';
 import { useRecordImageIdentifierUpload } from '@/object-record/record-show/hooks/useRecordImageIdentifierUpload';
@@ -47,6 +48,9 @@ export const useRecordIdentifierTitle = ({
   const { labelIdentifierFieldMetadataItem } =
     useLabelIdentifierFieldMetadataItem({ objectNameSingular });
 
+  const avatarImageIdentifierFieldMetadataItem =
+    getAvatarImageIdentifierFieldMetadataItem(objectMetadataItem);
+
   const isTitleReadOnly = useIsRecordFieldReadOnly({
     recordId: objectRecordId,
     fieldMetadataId: labelIdentifierFieldMetadataItem?.id ?? '',
@@ -83,6 +87,7 @@ export const useRecordIdentifierTitle = ({
   return {
     recordIdentifier,
     onUploadPicture,
+    avatarImageIdentifierFieldMetadataItem,
     titleFieldContextValue,
   };
 };

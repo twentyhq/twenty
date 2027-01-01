@@ -14,6 +14,7 @@ import {
 } from 'graphql';
 import { isDefined } from 'twenty-shared/utils';
 
+import { CoreWorkflowConnectionResolver } from 'src/engine/core-modules/workflow/resolvers/core-workflow-connection.resolver';
 import { CoreWorkflowResolver } from 'src/engine/core-modules/workflow/resolvers/core-workflow.resolver';
 
 export const CORE_WORKFLOW_APP_QUERY_NAMES = [
@@ -58,7 +59,7 @@ const buildSlice = async (): Promise<string> => {
   try {
     const coreSchema = await applicationContext
       .get(GraphQLSchemaFactory)
-      .create([CoreWorkflowResolver]);
+      .create([CoreWorkflowResolver, CoreWorkflowConnectionResolver]);
 
     const queryTypeConfig = coreSchema.getQueryType()?.toConfig();
 

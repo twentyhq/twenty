@@ -8,6 +8,7 @@ type ApplicationAuthContextInput = {
   workspace: NonNullable<RawAuthContext['workspace']>;
   application: NonNullable<RawAuthContext['application']>;
   agentId?: RawAuthContext['agentId'];
+  limits?: RawAuthContext['limits'];
   actingWorkflow?: ActingWorkflow;
 };
 
@@ -19,6 +20,7 @@ export const buildApplicationAuthContext = (
     workspace: input.workspace,
     application: input.application,
     ...(isDefined(input.agentId) ? { agentId: input.agentId } : {}),
+    ...(isDefined(input.limits) ? { limits: input.limits } : {}),
     ...(isDefined(input.actingWorkflow)
       ? { actingWorkflow: input.actingWorkflow }
       : {}),

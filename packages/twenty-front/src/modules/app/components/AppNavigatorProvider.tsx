@@ -7,6 +7,7 @@ import {
   AppNavigatorContext,
 } from '@/app/contexts/AppNavigatorContext';
 import { type OnDestinationPageInitialization } from '@/app/types/OnDestinationPageInitialization';
+import { navigateWithPaneTransition } from '@/pane-page/utils/navigateWithPaneTransition';
 import { setPendingPanePageNavigation } from '@/pane-page/utils/setPendingPanePageNavigation';
 
 type AppNavigatorProviderProps = {
@@ -43,10 +44,14 @@ export const AppNavigatorProvider = ({
 
       onDestinationPageInitialization?.(destinationPageId);
 
-      void router.navigate(to, {
-        replace: shouldReplace,
-        state,
-        preventScrollReset,
+      void navigateWithPaneTransition({
+        store,
+        navigate: () =>
+          router.navigate(to, {
+            replace: shouldReplace,
+            state,
+            preventScrollReset,
+          }),
       });
     };
 

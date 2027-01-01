@@ -41,6 +41,7 @@ import { isAppFacingServerRouteError } from 'src/engine/core-modules/server-rout
 import { isUuidShaped } from 'src/engine/core-modules/server-route-trigger/utils/is-uuid-shaped.util';
 import { parseResolverDispatchResultOrThrow } from 'src/engine/core-modules/server-route-trigger/utils/parse-resolver-dispatch-result-or-throw.util';
 import { SERVER_ROUTE_FORWARDABLE_CREDENTIAL_HEADER_NAME } from 'src/engine/metadata-modules/logic-function/constants/server-route-forwardable-credential-header-name.constant';
+import { TriggerEntity } from 'src/engine/metadata-modules/trigger/entities/trigger.entity';
 import { LogicFunctionEntity } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
   LogicFunctionException,
@@ -49,6 +50,7 @@ import {
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 
 const QUEUED_TARGET_RETRY_LIMIT = 3;
 
@@ -69,6 +71,10 @@ export class ServerRouteTriggerService {
   constructor(
     @InjectWorkspaceScopedRepository(LogicFunctionEntity)
     private readonly logicFunctionRepository: WorkspaceScopedRepository<LogicFunctionEntity>,
+    @InjectWorkspaceScopedRepository(TriggerEntity)
+    private readonly triggerRepository: WorkspaceScopedRepository<
+      TriggerEntity<'ROUTE'>
+    >,
     @InjectWorkspaceScopedRepository(ApplicationEntity)
     private readonly applicationRepository: WorkspaceScopedRepository<ApplicationEntity>,
     private readonly logicFunctionExecutorService: LogicFunctionExecutorService,
@@ -121,7 +127,14 @@ export class ServerRouteTriggerService {
         );
       }
 
-      if (resolver.httpRouteTriggerSettings?.isAuthRequired === true) {
+      const resolverRouteTriggers = await this.triggerRepository.find(
+        resolver.workspaceId,
+        { where: { type: 'ROUTE', logicFunctionId: resolver.id } },
+      );
+
+      if (
+        resolverRouteTriggers.some(({ settings }) => settings.isAuthRequired)
+      ) {
         throw new ServerRouteTriggerException(
           `Server resolver function ${resolverLogicFunctionIdentifier} requires authentication and cannot be dispatched through the public server route`,
           ServerRouteTriggerExceptionCode.RESOLVER_REQUIRES_AUTHENTICATION,
@@ -513,6 +526,7 @@ export class ServerRouteTriggerService {
         logicFunctionId: logicFunction.id,
         workspaceId,
         payload,
+        authContext: buildSystemAuthContext(workspaceId),
       });
     } catch (error) {
       if (isUsageRefusedError(error)) {

@@ -41,9 +41,6 @@ describe('useLogicFunctionUpdateFormState', () => {
       description: '',
       sourceHandlerCode: '',
       timeoutSeconds: 300,
-      cronTriggerSettings: null,
-      databaseEventTriggerSettings: null,
-      httpRouteTriggerSettings: null,
       toolTriggerSettings: null,
       workflowActionTriggerSettings: null,
     });

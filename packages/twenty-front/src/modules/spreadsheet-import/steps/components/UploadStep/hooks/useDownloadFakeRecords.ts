@@ -1,3 +1,4 @@
+import { isCompositeSubFieldAvailableForField } from '@/object-metadata/utils/isCompositeSubFieldAvailableForField';
 import { useContextStoreObjectMetadataItemOrThrow } from '@/context-store/hooks/useContextStoreObjectMetadataItemOrThrow';
 import { spreadsheetImportFilterAvailableFieldMetadataItems } from '@/object-record/spreadsheet-import/utils/spreadsheetImportFilterAvailableFieldMetadataItems';
 import { getCompositeSubFieldLabelWithFieldLabel } from '@/object-record/spreadsheet-import/utils/spreadsheetImportGetCompositeSubFieldLabelWithFieldLabel';
@@ -58,7 +59,12 @@ export const useDownloadFakeRecords = () => {
             SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS[field.type];
 
           const subFields = compositeFieldSettings.subFields.filter(
-            (subField) => subField.isImportable,
+            (subField) =>
+              subField.isImportable &&
+              isCompositeSubFieldAvailableForField({
+                subField,
+                fieldMetadataItem: field,
+              }),
           );
 
           const exampleValues =

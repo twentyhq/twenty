@@ -63,7 +63,7 @@ const TabSelectionPreview = () => {
     pageLayoutType: pageLayoutDraft.type,
     isMobile,
     isInSidePanel: false,
-    isInSplitView: false,
+    isInNarrowPane: false,
     isFirstTabPinned: getIsFirstTabPinned(pageLayoutDraft),
   });
 

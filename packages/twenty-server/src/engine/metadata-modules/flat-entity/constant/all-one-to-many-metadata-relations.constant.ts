@@ -285,9 +285,16 @@ export const ALL_ONE_TO_MANY_METADATA_RELATIONS = {
       universalFlatEntityForeignKeyAggregator:
         'agentChatChannelRoleUniversalIdentifiers',
     },
+    roleApplications: {
+      metadataName: 'roleApplication',
+      flatEntityForeignKeyAggregator: 'roleApplicationIds',
+      universalFlatEntityForeignKeyAggregator:
+        'roleApplicationUniversalIdentifiers',
+    },
   },
   roleTarget: {},
   rolePermissionFlag: {},
+  roleApplication: {},
   permissionFlag: {
     rolePermissionFlags: {
       metadataName: 'rolePermissionFlag',
@@ -364,6 +371,7 @@ export const ALL_ONE_TO_MANY_METADATA_RELATIONS = {
   connectionProvider: {},
   messagingProvider: {},
   eventMetadata: {},
+  trigger: {},
   searchFieldMetadata: {},
   timelineActivityType: {},
   settingsMenuItem: {},

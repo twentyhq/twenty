@@ -1,3 +1,4 @@
+import { isCategoryCompositeSubField } from '@/object-metadata/utils/isCategoryCompositeSubField';
 /* @license Enterprise */
 
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
@@ -170,6 +171,10 @@ export const SettingsRoleRuleConditionMeValueSelect = ({
       .filter(
         (subField) =>
           subField.isFilterable &&
+          !isCategoryCompositeSubField({
+            fieldType: fieldType,
+            subFieldName: subField.subFieldName,
+          }) &&
           compositeType?.properties.find(
             (property) => property.name === subField.subFieldName,
           )?.type !== FieldMetadataType.RAW_JSON,

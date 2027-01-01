@@ -22,7 +22,6 @@ import { buildAccessGroupIdChangesRecordSQLCondition } from 'src/engine/permissi
 import { type ResolvedRelatedRecordPath } from 'src/engine/permissions/internal/related-record-path/types/resolved-related-record-path.type';
 import { RecordAccessGroupRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-access-group.repository';
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
-import { AccessGroupReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/access-group-read.repository';
 import { AccessGroupRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/access-group.repository';
 import { isObjectRestrictedByRecordAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-object-restricted-by-record-access-groups.util';
 import { isRecordUpdateAffectingAccessGroupsOfWrittenRecords } from 'src/engine/permissions/internal/access-group/utils/is-record-update-affecting-access-groups-of-written-records.util';
@@ -42,7 +41,6 @@ export class RecordAccessGroupComputationService {
   constructor(
     private readonly cacheLockService: CacheLockService,
     private readonly accessGroupRepository: AccessGroupRepository,
-    private readonly accessGroupReadRepository: AccessGroupReadRepository,
     private readonly recordAccessGroupRepository: RecordAccessGroupRepository,
     private readonly recordAccessGroupMetadataMapsService: RecordAccessGroupMetadataMapsService,
     private readonly metricsService: MetricsService,
@@ -94,7 +92,7 @@ export class RecordAccessGroupComputationService {
     )
       ? await this.cacheLockService.withLock(
           () =>
-            this.accessGroupReadRepository.findCompactIdsByGroupHashes({
+            this.accessGroupRepository.findCompactIdsByGroupHashes({
               workspaceId,
               groupHashes: accessGroupIdChanges.addedGroupHashes,
             }),

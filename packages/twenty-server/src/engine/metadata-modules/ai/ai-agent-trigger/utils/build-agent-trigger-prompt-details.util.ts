@@ -66,7 +66,7 @@ export const buildAgentTriggerPromptDetails = ({
   flatObjectMetadataMaps,
   flatFieldMetadataMaps,
 }: {
-  agentId: string;
+  agentId: string | null;
   instructions: string | null;
   payload: AgentTriggerPayload;
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;

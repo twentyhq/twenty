@@ -5,7 +5,7 @@ import {
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
 import { type FlatApplicationCacheMaps } from 'src/engine/core-modules/application/types/flat-application-cache-maps.type';
-import { getReachableApplications } from 'src/engine/core-modules/application/utils/get-reachable-applications.util';
+import { getCallingApplicationScope } from 'src/engine/core-modules/application/utils/get-calling-application-scope.util';
 
 export const getSchemaScopeApplicationId = ({
   applicationId,
@@ -29,7 +29,7 @@ export const getSchemaScopeApplicationId = ({
     );
   }
 
-  const reachableApplications = getReachableApplications({
+  const reachableApplications = getCallingApplicationScope({
     callingApplication,
     operation: 'read',
     workspaceCustomApplicationId,

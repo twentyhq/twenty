@@ -31,6 +31,12 @@ describe('filterEventsByUpdatedFields', () => {
         watchedFields: [],
       }),
     ).toEqual([stageUpdate, nameUpdate]);
+    expect(
+      filterEventsByUpdatedFields({
+        events: [stageUpdate, nameUpdate],
+        eventName: 'opportunity.updated',
+      }),
+    ).toEqual([stageUpdate, nameUpdate]);
   });
 
   it('should keep only updates touching a watched field', () => {
@@ -41,5 +47,18 @@ describe('filterEventsByUpdatedFields', () => {
         watchedFields: ['stage'],
       }),
     ).toEqual([stageUpdate]);
+  });
+
+  it('should keep an update touching any of several watched fields', () => {
+    const stageAndAmountUpdate = buildEvent(['amount', 'stage']);
+    const positionUpdate = buildEvent(['position']);
+
+    expect(
+      filterEventsByUpdatedFields({
+        events: [stageAndAmountUpdate, nameUpdate, positionUpdate],
+        eventName: 'opportunity.updated',
+        watchedFields: ['stage', 'name'],
+      }),
+    ).toEqual([stageAndAmountUpdate, nameUpdate]);
   });
 });

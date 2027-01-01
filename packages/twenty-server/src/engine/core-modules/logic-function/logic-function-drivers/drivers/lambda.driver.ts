@@ -6,6 +6,7 @@ import {
 } from '@aws-sdk/client-lambda';
 import { Logger } from '@nestjs/common';
 
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { NON_PERSISTED_EXECUTOR_NAME_PREFIXES } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/non-persisted-executor-name-prefixes';
@@ -13,6 +14,7 @@ import {
   EGRESS_PROXY_URL_ENV_VARIABLE_NAME,
   WARM_UP_INVOKE_TIMEOUT_MS,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type LambdaNetworkService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-network.service';
 import { LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
 import { LambdaExecutorCodeService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-executor-code.service';
@@ -52,7 +54,7 @@ import { getWorkflowCodeStepLogicFunctionId } from 'src/engine/core-modules/logi
 import { type LogicFunctionResourceService } from 'src/engine/core-modules/logic-function/logic-function-resource/logic-function-resource.service';
 import { type HttpEgressRequest } from 'src/engine/core-modules/tool/tools/http-tool/types/http-egress-request.type';
 import { type HttpEgressResponse } from 'src/engine/core-modules/tool/tools/http-tool/types/http-egress-response.type';
-import { HANDLER_NAME_REGEX } from 'src/engine/metadata-modules/logic-function/constants/handler.contant';
+import { HANDLER_NAME_REGEX } from 'src/engine/metadata-modules/logic-function/constants/handler.constant';
 import { LogicFunctionExecutionStatus } from 'src/engine/metadata-modules/logic-function/dtos/logic-function-execution-result.dto';
 import { LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
@@ -80,10 +82,12 @@ export class LambdaDriver implements LogicFunctionDriver {
   private readonly executorManager: LambdaExecutorManagerService;
   private readonly logicFunctionResourceService: LogicFunctionResourceService;
   private readonly lambdaNetworkService: LambdaNetworkService;
+  private readonly workspaceCacheService: WorkspaceCacheService;
 
   constructor(options: LambdaDriverOptions) {
     this.logicFunctionResourceService = options.logicFunctionResourceService;
     this.lambdaNetworkService = options.lambdaNetworkService;
+    this.workspaceCacheService = options.workspaceCacheService;
     this.awsClient = new LambdaAwsClientService(options);
     this.toolFunctions = new LambdaToolFunctionsService(
       options,
@@ -107,6 +111,7 @@ export class LambdaDriver implements LogicFunctionDriver {
       new LambdaExecutorConfigurationService(
         this.awsClient,
         this.layerManager,
+        options.executorMemoryMb,
         options.lambdaNetworkService.getVpcConfig(),
       ),
       new LambdaExecutorCodeService(
@@ -447,10 +452,32 @@ export class LambdaDriver implements LogicFunctionDriver {
       : {};
   }
 
+  private async isHttpEgressProxied(workspaceId: string): Promise<boolean> {
+    if (!isDefined(this.lambdaNetworkService.getEgressProxyConfig())) {
+      return false;
+    }
+
+    const { featureFlagsMap } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['featureFlagsMap'],
+    );
+
+    return (
+      featureFlagsMap[
+        FeatureFlagKey.IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED
+      ] === true
+    );
+  }
+
   async executeHttpRequest(
     request: HttpEgressRequest,
   ): Promise<HttpEgressResponse> {
-    const response = await this.toolFunctions.executeHttpRequest(request);
+    const response = await this.toolFunctions.executeHttpRequest({
+      request,
+      isEgressProxied: await this.isHttpEgressProxied(
+        request.context.workspaceId,
+      ),
+    });
 
     if (
       response.outcomeDetails.errorCode === HTTP_EGRESS_UNAVAILABLE_ERROR_CODE

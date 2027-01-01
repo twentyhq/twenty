@@ -6,6 +6,7 @@ import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pa
 import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutAndRecord';
 import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
+import { DashboardFilterDefaultValueInput } from '@/side-panel/pages/page-layout/components/DashboardFilterDefaultValueInput';
 import { DashboardFilterSettingsFooter } from '@/side-panel/pages/page-layout/components/DashboardFilterSettingsFooter';
 import { useNavigatePageLayoutSidePanel } from '@/side-panel/pages/page-layout/hooks/useNavigatePageLayoutSidePanel';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
@@ -22,11 +23,21 @@ import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSe
 import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledContainer = styled.div`
   display: flex;
   flex-direction: column;
   height: 100%;
+`;
+
+const StyledDefaultValueSection = styled.div`
+  padding: ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[2]} 0;
+`;
+
+const StyledDefaultValueChip = styled.div`
+  display: flex;
+  padding: ${themeCssVariables.spacing[1]};
 `;
 
 const StyledListContainer = styled.div`
@@ -98,6 +109,13 @@ export const SidePanelDashboardFilterSettings = () => {
 
   return (
     <StyledContainer>
+      <StyledDefaultValueSection>
+        <SidePanelGroup heading={t`Default value`}>
+          <StyledDefaultValueChip>
+            <DashboardFilterDefaultValueInput filter={filter} />
+          </StyledDefaultValueChip>
+        </SidePanelGroup>
+      </StyledDefaultValueSection>
       <StyledListContainer>
         <SidePanelList
           selectableItemIds={boundWidgets.map(({ id }) => id)}

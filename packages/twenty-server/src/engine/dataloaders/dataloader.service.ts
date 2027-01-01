@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 
 import DataLoader from 'dataloader';
+import { type ApplicationBilling } from 'twenty-shared/application';
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { type APP_LOCALES } from 'twenty-shared/translations';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -29,7 +31,6 @@ import { type FlatAgent } from 'src/engine/metadata-modules/flat-agent/types/fla
 import { type FlatApplicationVariable } from 'src/engine/metadata-modules/flat-application-variable/types/flat-application-variable.type';
 import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
-import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
 import { findManyFlatViewChildrenVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-many-flat-view-children-visible-to-caller.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
@@ -57,6 +58,13 @@ import { type ObjectMetadataEntity } from 'src/engine/metadata-modules/object-me
 import { type SearchFieldMetadataDTO } from 'src/engine/metadata-modules/search-field-metadata/dtos/search-field-metadata.dto';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
 import { resolveEffectiveTranslatedFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-translated-flat-entity.util';
+import { ItemAccessService } from 'src/engine/permissions/metadata-permissions/services/item-access.service';
+import { type VisibilityCandidate } from 'src/engine/permissions/metadata-permissions/types/visibility-candidate.type';
+import { isPrivatableEntityOwnedByCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-owned-by-caller.util';
+import { type AgentCallerPermissionsDTO } from 'src/engine/metadata-modules/ai/ai-agent/dtos/agent-caller-permissions.dto';
+import { type AgentPermissionFlag } from 'src/engine/metadata-modules/ai/ai-agent/types/agent-permission-flag.type';
+import { type ViewPermissionFlag } from 'src/engine/metadata-modules/view/types/view-permission-flag.type';
+import { type ViewCallerPermissionsDTO } from 'src/engine/metadata-modules/view/dtos/view-caller-permissions.dto';
 import { type AgentDTO } from 'src/engine/metadata-modules/ai/ai-agent/dtos/agent.dto';
 import { fromFlatAgentWithRoleIdToAgentDto } from 'src/engine/metadata-modules/flat-agent/utils/from-agent-entity-to-agent-dto.util';
 import { fromFlatRowLevelPermissionPredicateGroupToDto } from 'src/engine/metadata-modules/flat-row-level-permission-predicate/utils/from-flat-row-level-permission-predicate-group-to-dto.util';
@@ -67,6 +75,7 @@ import {
 } from 'src/engine/metadata-modules/role/dtos/role.dto';
 import { RowLevelPermissionPredicateService } from 'src/engine/metadata-modules/row-level-permission-predicate/services/row-level-permission-predicate.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 
 export type RelationMetadataLoaderPayload = {
   workspaceId: string;
@@ -132,6 +141,16 @@ export type ViewFiltersByViewIdLoaderPayload = {
   viewId: string;
 };
 
+export type AgentCallerPermissionsLoaderPayload = {
+  workspaceId: string;
+  agent: VisibilityCandidate;
+};
+
+export type ViewCallerPermissionsLoaderPayload = {
+  workspaceId: string;
+  view: VisibilityCandidate;
+};
+
 export type ViewSortsByViewIdLoaderPayload = {
   workspaceId: string;
   viewId: string;
@@ -180,6 +199,10 @@ export type ApplicationRegistrationInstallCountLoaderPayload = {
   applicationRegistrationId: string;
 };
 
+export type ApplicationRegistrationBillingLoaderPayload = {
+  applicationRegistrationId: string;
+};
+
 export type ApplicationAuthorIdentifiersLoaderPayload = {
   workspaceId: string;
 };
@@ -201,6 +224,8 @@ export class DataloaderService {
     private readonly indexMetadataConnectionLoaderFactory: IndexMetadataConnectionLoaderFactory,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly rowLevelPermissionPredicateService: RowLevelPermissionPredicateService,
+    private readonly metadataVisibilityService: MetadataVisibilityService,
+    private readonly itemAccessService: ItemAccessService,
   ) {}
 
   createLoaders(): IDataloaders {
@@ -221,6 +246,10 @@ export class DataloaderService {
       this.createViewFieldsByViewFieldGroupIdLoader();
     const viewFieldsByViewIdLoader = this.createViewFieldsByViewIdLoader();
     const viewFiltersByViewIdLoader = this.createViewFiltersByViewIdLoader();
+    const agentCallerPermissionsLoader =
+      this.createAgentCallerPermissionsLoader();
+    const viewCallerPermissionsLoader =
+      this.createViewCallerPermissionsLoader();
     const viewSortsByViewIdLoader = this.createViewSortsByViewIdLoader();
     const viewGroupsByViewIdLoader = this.createViewGroupsByViewIdLoader();
     const viewFilterGroupsByViewIdLoader =
@@ -228,30 +257,25 @@ export class DataloaderService {
     const agentsByApplicationIdLoader =
       this.createFlatEntitiesByApplicationIdLoader({
         loadFlatEntityMaps: async (workspaceId) => {
-          const {
-            flatAgentMaps,
-            flatRoleTargetByAgentIdMaps,
-            flatObjectMetadataMaps,
-            flatFieldMetadataMaps,
-          } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-            'flatAgentMaps',
-            'flatRoleTargetByAgentIdMaps',
-            'flatObjectMetadataMaps',
-            'flatFieldMetadataMaps',
-          ]);
+          const { flatAgentMaps, roleIdsByTarget } =
+            await this.workspaceCacheService.getOrRecompute(workspaceId, [
+              'flatAgentMaps',
+              'roleIdsByTarget',
+            ]);
+
+          const isVisibleToCaller =
+            await this.metadataVisibilityService.buildIsVisibleToCaller({
+              workspaceId,
+              metadataName: 'agent',
+            });
 
           return {
             flatEntityMaps: flatAgentMaps,
             toDtos: (flatAgents: FlatAgent[]) =>
-              flatAgents.map((flatAgent) =>
+              flatAgents.filter(isVisibleToCaller).map((flatAgent) =>
                 fromFlatAgentWithRoleIdToAgentDto({
-                  flatAgentWithRoleId: {
-                    ...flatAgent,
-                    roleId:
-                      flatRoleTargetByAgentIdMaps[flatAgent.id]?.roleId ?? null,
-                  },
-                  flatObjectMetadataMaps,
-                  flatFieldMetadataMaps,
+                  ...flatAgent,
+                  roleId: roleIdsByTarget.agentId[flatAgent.id]?.[0] ?? null,
                 }),
               ),
           };
@@ -300,15 +324,10 @@ export class DataloaderService {
     const logicFunctionsByApplicationIdLoader =
       this.createFlatEntitiesByApplicationIdLoader({
         loadFlatEntityMaps: async (workspaceId) => {
-          const {
-            flatLogicFunctionMaps,
-            flatObjectMetadataMaps,
-            flatFieldMetadataMaps,
-          } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-            'flatLogicFunctionMaps',
-            'flatObjectMetadataMaps',
-            'flatFieldMetadataMaps',
-          ]);
+          const { flatLogicFunctionMaps } =
+            await this.workspaceCacheService.getOrRecompute(workspaceId, [
+              'flatLogicFunctionMaps',
+            ]);
 
           return {
             flatEntityMaps: flatLogicFunctionMaps,
@@ -319,11 +338,7 @@ export class DataloaderService {
                     !isDefined(flatLogicFunction.deletedAt),
                 )
                 .map((flatLogicFunction) =>
-                  fromFlatLogicFunctionToLogicFunctionDto({
-                    flatLogicFunction,
-                    flatObjectMetadataMaps,
-                    flatFieldMetadataMaps,
-                  }),
+                  fromFlatLogicFunctionToLogicFunctionDto(flatLogicFunction),
                 ),
           };
         },
@@ -358,6 +373,10 @@ export class DataloaderService {
       this.createApplicationRegistrationConfigurationIssuesLoader();
     const applicationRegistrationInstallCountLoader =
       this.createApplicationRegistrationInstallCountLoader();
+    const applicationRegistrationBillingLoader =
+      this.createApplicationRegistrationBillingLoader();
+    const applicationRegistrationInstalledBillingOperationNamesLoader =
+      this.createApplicationRegistrationInstalledBillingOperationNamesLoader();
     const applicationAuthorIdentifiersLoader =
       this.createApplicationAuthorIdentifiersLoader();
     const applicationTranslationCatalogLoader =
@@ -383,6 +402,8 @@ export class DataloaderService {
       viewFieldsByViewFieldGroupIdLoader,
       viewFieldsByViewIdLoader,
       viewFiltersByViewIdLoader,
+      agentCallerPermissionsLoader,
+      viewCallerPermissionsLoader,
       viewSortsByViewIdLoader,
       viewGroupsByViewIdLoader,
       viewFilterGroupsByViewIdLoader,
@@ -395,6 +416,8 @@ export class DataloaderService {
       applicationVariablesByApplicationIdLoader,
       applicationRegistrationConfigurationIssuesLoader,
       applicationRegistrationInstallCountLoader,
+      applicationRegistrationBillingLoader,
+      applicationRegistrationInstalledBillingOperationNamesLoader,
       applicationAuthorIdentifiersLoader,
       applicationTranslationCatalogLoader,
       workspaceMembersByRoleIdLoader,
@@ -734,19 +757,20 @@ export class DataloaderService {
     >(async (dataLoaderParams: ViewFieldGroupsByViewIdLoaderPayload[]) => {
       const workspaceId = dataLoaderParams[0].workspaceId;
 
-      const { flatViewMaps, flatViewFieldGroupMaps } =
+      const { flatViewFieldGroupMaps } =
         await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
           {
             workspaceId,
-            flatMapsKeys: ['flatViewMaps', 'flatViewFieldGroupMaps'],
+            flatMapsKeys: ['flatViewFieldGroupMaps'],
           },
+        );
+      const visibleFlatViewById =
+        await this.metadataVisibilityService.findVisibleFlatViewById(
+          workspaceId,
         );
 
       return dataLoaderParams.map(({ viewId }) => {
-        const flatView = findFlatViewVisibleToCaller({
-          viewId: viewId,
-          flatViewMaps,
-        });
+        const flatView = visibleFlatViewById.get(viewId);
 
         if (!isDefined(flatView)) {
           return [];
@@ -775,16 +799,16 @@ export class DataloaderService {
     >(async (dataLoaderParams: ViewFieldsByViewFieldGroupIdLoaderPayload[]) => {
       const workspaceId = dataLoaderParams[0].workspaceId;
 
-      const { flatViewMaps, flatViewFieldGroupMaps, flatViewFieldMaps } =
+      const { flatViewFieldGroupMaps, flatViewFieldMaps } =
         await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
           {
             workspaceId,
-            flatMapsKeys: [
-              'flatViewMaps',
-              'flatViewFieldGroupMaps',
-              'flatViewFieldMaps',
-            ],
+            flatMapsKeys: ['flatViewFieldGroupMaps', 'flatViewFieldMaps'],
           },
+        );
+      const visibleFlatViewById =
+        await this.metadataVisibilityService.findVisibleFlatViewById(
+          workspaceId,
         );
 
       const viewFieldsByResolvedGroupId = new Map<
@@ -835,10 +859,7 @@ export class DataloaderService {
           return [];
         }
 
-        const flatView = findFlatViewVisibleToCaller({
-          viewId: flatViewFieldGroup.viewId,
-          flatViewMaps,
-        });
+        const flatView = visibleFlatViewById.get(flatViewFieldGroup.viewId);
 
         if (!isDefined(flatView)) {
           return [];
@@ -856,19 +877,20 @@ export class DataloaderService {
     >(async (dataLoaderParams: ViewFieldsByViewIdLoaderPayload[]) => {
       const workspaceId = dataLoaderParams[0].workspaceId;
 
-      const { flatViewMaps, flatViewFieldMaps } =
+      const { flatViewFieldMaps } =
         await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
           {
             workspaceId,
-            flatMapsKeys: ['flatViewMaps', 'flatViewFieldMaps'],
+            flatMapsKeys: ['flatViewFieldMaps'],
           },
+        );
+      const visibleFlatViewById =
+        await this.metadataVisibilityService.findVisibleFlatViewById(
+          workspaceId,
         );
 
       return dataLoaderParams.map(({ viewId }) => {
-        const flatView = findFlatViewVisibleToCaller({
-          viewId: viewId,
-          flatViewMaps,
-        });
+        const flatView = visibleFlatViewById.get(viewId);
 
         if (!isDefined(flatView)) {
           return [];
@@ -897,22 +919,76 @@ export class DataloaderService {
     >(async (dataLoaderParams: ViewFiltersByViewIdLoaderPayload[]) => {
       const workspaceId = dataLoaderParams[0].workspaceId;
 
-      const { flatViewMaps, flatViewFilterMaps } =
+      const { flatViewFilterMaps } =
         await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
           {
             workspaceId,
-            flatMapsKeys: ['flatViewMaps', 'flatViewFilterMaps'],
+            flatMapsKeys: ['flatViewFilterMaps'],
           },
+        );
+      const visibleFlatViewById =
+        await this.metadataVisibilityService.findVisibleFlatViewById(
+          workspaceId,
         );
 
       return dataLoaderParams.map(({ viewId }) =>
         findManyFlatViewChildrenVisibleToCaller({
-          flatViewMaps,
+          visibleFlatViewById,
           flatViewChildMaps: flatViewFilterMaps,
           flatViewChildIdsKey: 'viewFilterIds',
           viewId,
         }).map(fromFlatViewFilterToViewFilterDto),
       );
+    });
+  }
+
+  private createAgentCallerPermissionsLoader() {
+    return new DataLoader<
+      AgentCallerPermissionsLoaderPayload,
+      AgentCallerPermissionsDTO
+    >(async (dataLoaderParams) => {
+      const buildIsPermitted = (permissionFlag: AgentPermissionFlag) =>
+        this.itemAccessService.buildIsPermittedToCaller({
+          workspaceId: dataLoaderParams[0].workspaceId,
+          metadataName: 'agent',
+          permissionFlag,
+        });
+      const [isUpdatable, isDeletable, isRunnable] = await Promise.all([
+        buildIsPermitted(ItemPermissionFlag.AGENT_UPDATE),
+        buildIsPermitted(ItemPermissionFlag.AGENT_DELETE),
+        buildIsPermitted(ItemPermissionFlag.AGENT_RUN),
+      ]);
+
+      return dataLoaderParams.map(({ agent }) => ({
+        canUpdate: isUpdatable(agent),
+        canDelete: isDeletable(agent),
+        canRun: isRunnable(agent),
+        canShare: isPrivatableEntityOwnedByCaller({ privatableEntity: agent }),
+      }));
+    });
+  }
+
+  private createViewCallerPermissionsLoader() {
+    return new DataLoader<
+      ViewCallerPermissionsLoaderPayload,
+      ViewCallerPermissionsDTO
+    >(async (dataLoaderParams) => {
+      const buildIsPermitted = (permissionFlag: ViewPermissionFlag) =>
+        this.itemAccessService.buildIsPermittedToCaller({
+          workspaceId: dataLoaderParams[0].workspaceId,
+          metadataName: 'view',
+          permissionFlag,
+        });
+      const [isUpdatable, isDeletable] = await Promise.all([
+        buildIsPermitted(ItemPermissionFlag.VIEW_UPDATE),
+        buildIsPermitted(ItemPermissionFlag.VIEW_DELETE),
+      ]);
+
+      return dataLoaderParams.map(({ view }) => ({
+        canUpdate: isUpdatable(view),
+        canDelete: isDeletable(view),
+        canShare: isPrivatableEntityOwnedByCaller({ privatableEntity: view }),
+      }));
     });
   }
 
@@ -923,17 +999,21 @@ export class DataloaderService {
     >(async (dataLoaderParams: ViewSortsByViewIdLoaderPayload[]) => {
       const workspaceId = dataLoaderParams[0].workspaceId;
 
-      const { flatViewMaps, flatViewSortMaps } =
+      const { flatViewSortMaps } =
         await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
           {
             workspaceId,
-            flatMapsKeys: ['flatViewMaps', 'flatViewSortMaps'],
+            flatMapsKeys: ['flatViewSortMaps'],
           },
+        );
+      const visibleFlatViewById =
+        await this.metadataVisibilityService.findVisibleFlatViewById(
+          workspaceId,
         );
 
       return dataLoaderParams.map(({ viewId }) =>
         findManyFlatViewChildrenVisibleToCaller({
-          flatViewMaps,
+          visibleFlatViewById,
           flatViewChildMaps: flatViewSortMaps,
           flatViewChildIdsKey: 'viewSortIds',
           viewId,
@@ -949,17 +1029,21 @@ export class DataloaderService {
     >(async (dataLoaderParams: ViewGroupsByViewIdLoaderPayload[]) => {
       const workspaceId = dataLoaderParams[0].workspaceId;
 
-      const { flatViewMaps, flatViewGroupMaps } =
+      const { flatViewGroupMaps } =
         await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
           {
             workspaceId,
-            flatMapsKeys: ['flatViewMaps', 'flatViewGroupMaps'],
+            flatMapsKeys: ['flatViewGroupMaps'],
           },
+        );
+      const visibleFlatViewById =
+        await this.metadataVisibilityService.findVisibleFlatViewById(
+          workspaceId,
         );
 
       return dataLoaderParams.map(({ viewId }) =>
         findManyFlatViewChildrenVisibleToCaller({
-          flatViewMaps,
+          visibleFlatViewById,
           flatViewChildMaps: flatViewGroupMaps,
           flatViewChildIdsKey: 'viewGroupIds',
           viewId,
@@ -975,17 +1059,21 @@ export class DataloaderService {
     >(async (dataLoaderParams: ViewFilterGroupsByViewIdLoaderPayload[]) => {
       const workspaceId = dataLoaderParams[0].workspaceId;
 
-      const { flatViewMaps, flatViewFilterGroupMaps } =
+      const { flatViewFilterGroupMaps } =
         await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
           {
             workspaceId,
-            flatMapsKeys: ['flatViewMaps', 'flatViewFilterGroupMaps'],
+            flatMapsKeys: ['flatViewFilterGroupMaps'],
           },
+        );
+      const visibleFlatViewById =
+        await this.metadataVisibilityService.findVisibleFlatViewById(
+          workspaceId,
         );
 
       return dataLoaderParams.map(({ viewId }) =>
         findManyFlatViewChildrenVisibleToCaller({
-          flatViewMaps,
+          visibleFlatViewById,
           flatViewChildMaps: flatViewFilterGroupMaps,
           flatViewChildIdsKey: 'viewFilterGroupIds',
           viewId,
@@ -1057,6 +1145,41 @@ export class DataloaderService {
         (param) =>
           installCountByRegistrationId.get(param.applicationRegistrationId) ??
           0,
+      );
+    });
+  }
+
+  private createApplicationRegistrationBillingLoader() {
+    return new DataLoader<
+      ApplicationRegistrationBillingLoaderPayload,
+      ApplicationBilling | null
+    >(async (params: ApplicationRegistrationBillingLoaderPayload[]) => {
+      const billingByRegistrationId =
+        await this.applicationRegistrationService.findBillingByApplicationRegistrationIds(
+          params.map((param) => param.applicationRegistrationId),
+        );
+
+      return params.map(
+        (param) =>
+          billingByRegistrationId.get(param.applicationRegistrationId) ?? null,
+      );
+    });
+  }
+
+  private createApplicationRegistrationInstalledBillingOperationNamesLoader() {
+    return new DataLoader<
+      ApplicationRegistrationBillingLoaderPayload,
+      string[]
+    >(async (params: ApplicationRegistrationBillingLoaderPayload[]) => {
+      const operationNamesByRegistrationId =
+        await this.applicationRegistrationService.findInstalledBillingOperationNamesByApplicationRegistrationIds(
+          params.map((param) => param.applicationRegistrationId),
+        );
+
+      return params.map(
+        (param) =>
+          operationNamesByRegistrationId.get(param.applicationRegistrationId) ??
+          [],
       );
     });
   }
@@ -1157,8 +1280,6 @@ export class DataloaderService {
           flatRoleTargetMaps,
           flatAgentMaps,
           flatApplicationMaps,
-          flatObjectMetadataMaps,
-          flatFieldMetadataMaps,
         } =
           await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
             {
@@ -1168,11 +1289,15 @@ export class DataloaderService {
                 'flatRoleTargetMaps',
                 'flatAgentMaps',
                 'flatApplicationMaps',
-                'flatObjectMetadataMaps',
-                'flatFieldMetadataMaps',
               ],
             },
           );
+
+        const isVisibleToCaller =
+          await this.metadataVisibilityService.buildIsVisibleToCaller({
+            workspaceId,
+            metadataName: 'agent',
+          });
 
         return dataLoaderParams.map(({ roleId }) => {
           const flatRole = findFlatEntityByIdInFlatEntityMaps({
@@ -1199,12 +1324,9 @@ export class DataloaderService {
               isDefined(flatApplicationMaps.byId[flatAgent.applicationId]),
             )
             .map((flatAgent) =>
-              fromFlatAgentWithRoleIdToAgentDto({
-                flatAgentWithRoleId: { ...flatAgent, roleId },
-                flatObjectMetadataMaps,
-                flatFieldMetadataMaps,
-              }),
-            );
+              fromFlatAgentWithRoleIdToAgentDto({ ...flatAgent, roleId }),
+            )
+            .filter(isVisibleToCaller);
         });
       },
     );
@@ -1356,6 +1478,7 @@ export class DataloaderService {
           }).map(
             ({
               id,
+              universalIdentifier,
               objectMetadataId,
               canCreateRecords,
               canReadRecords,
@@ -1364,6 +1487,7 @@ export class DataloaderService {
               canDestroyRecords,
             }) => ({
               id,
+              universalIdentifier,
               objectMetadataId,
               canCreateRecords,
               canReadRecords,

@@ -4,7 +4,6 @@ import { doNotTranslate } from 'twenty-shared/i18n';
 
 import { validateCustomDateFormat } from '@/localization/utils/validateCustomDateFormat';
 import { FieldDateDisplayFormat } from '@/object-record/record-field/ui/types/FieldMetadata';
-import { toTextOrNull } from '@/settings-form-ai/utils/toTextOrNull';
 import { getDisplayFormatLabel } from '@/settings/data-model/fields/forms/date/utils/getDisplayFormatLabel';
 import { type SettingsDateFieldForm } from '@/settings/data-model/fields/forms/types/SettingsFieldTypeForms';
 import { type SettingsFormDefinition } from '@/settings/types/SettingsFormDefinition';
@@ -37,7 +36,6 @@ export const SETTINGS_DATE_FIELD_FORM_DEFINITION = {
       description: doNotTranslate(
         'A date-fns format such as d-MMM-y, used when the display format is CUSTOM.',
       ),
-      toAiValue: toTextOrNull,
       fromAiValue: (dateFormat) =>
         isNonEmptyString(dateFormat) && validateCustomDateFormat(dateFormat)
           ? dateFormat

@@ -17,6 +17,7 @@ const createPredicate = ({
   rowLevelPermissionPredicateGroupId?: string | null;
 }): RowLevelPermissionPredicate => ({
   id,
+  universalIdentifier: id,
   fieldMetadataId: 'field-metadata-id',
   objectMetadataId: 'object-metadata-id',
   operand: RowLevelPermissionPredicateOperand.IS,
@@ -38,6 +39,7 @@ const createGroup = ({
   parentRowLevelPermissionPredicateGroupId?: string | null;
 }): RowLevelPermissionPredicateGroup => ({
   id,
+  universalIdentifier: id,
   logicalOperator,
   objectMetadataId: 'object-metadata-id',
   parentRowLevelPermissionPredicateGroupId,

@@ -14,6 +14,7 @@ vi.mock('twenty-client-sdk/core', () => ({
 }));
 
 vi.mock('twenty-sdk/billing', () => ({
+  getBillingSubscription: async () => null,
   getCreditAvailability: getCreditAvailabilityMock,
 }));
 

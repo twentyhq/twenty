@@ -17,7 +17,10 @@ import {
 } from 'src/engine/core-modules/auth/auth.exception';
 import { buildUserAuthContext } from 'src/engine/core-modules/auth/utils/build-user-auth-context.util';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
+import { assertUserWorkspaceIsNotSuspendedOrThrow } from 'src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util';
 import { fromUserEntityToFlat } from 'src/engine/core-modules/user/utils/from-user-entity-to-flat.util';
+import { findUserWorkspaceIdOfActiveMember } from 'src/engine/core-modules/user/utils/find-user-workspace-id-of-active-member.util';
+import { OAuthClientAccessService } from 'src/engine/permissions/application-access/oauth-client-access.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()
@@ -29,6 +32,7 @@ export class UserWorkspaceAuthContextService {
     private readonly coreEntityCacheService: CoreEntityCacheService,
     private readonly applicationGrantRoleLookupService: ApplicationGrantRoleLookupService,
     private readonly applicationAuthorizationService: ApplicationAuthorizationService,
+    private readonly oAuthClientAccessService: OAuthClientAccessService,
   ) {}
 
   async resolveWorkspaceMember({
@@ -53,18 +57,13 @@ export class UserWorkspaceAuthContextService {
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatWorkspaceMemberMaps',
       ]);
-    const member = flatWorkspaceMemberMaps.byId[workspaceMemberId];
-    if (!isDefined(member) || isDefined(member.deletedAt)) {
-      throw new AuthException(
-        'Workspace member not found',
-        AuthExceptionCode.UNAUTHENTICATED,
-      );
-    }
-    const userWorkspaceId =
-      flatWorkspaceMemberMaps.userWorkspaceIdByUserId[member.userId];
+    const userWorkspaceId = findUserWorkspaceIdOfActiveMember({
+      workspaceMemberId,
+      flatWorkspaceMemberMaps,
+    });
     if (!isDefined(userWorkspaceId)) {
       throw new AuthException(
-        'User workspace not found',
+        'Workspace member not found',
         AuthExceptionCode.UNAUTHENTICATED,
       );
     }
@@ -113,6 +112,10 @@ export class UserWorkspaceAuthContextService {
         AuthExceptionCode.UNAUTHENTICATED,
       );
     }
+    assertUserWorkspaceIsNotSuspendedOrThrow({
+      userWorkspace,
+      exceptionCode: AuthExceptionCode.UNAUTHENTICATED,
+    });
     const { flatWorkspaceMemberMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatWorkspaceMemberMaps',
@@ -168,6 +171,7 @@ export class UserWorkspaceAuthContextService {
         !(await this.hasApplicationAccess({
           workspaceId,
           userId: userWorkspace.userId,
+          userWorkspaceId,
           application,
         }))
       ) {
@@ -192,18 +196,29 @@ export class UserWorkspaceAuthContextService {
   private async hasApplicationAccess({
     workspaceId,
     userId,
+    userWorkspaceId,
     application,
   }: {
     workspaceId: string;
     userId: string;
-    application: Pick<FlatApplication, 'id' | 'requestedRoleId' | 'sourceType'>;
+    userWorkspaceId: string;
+    application: Pick<
+      FlatApplication,
+      'id' | 'universalIdentifier' | 'requestedRoleId' | 'sourceType'
+    >;
   }): Promise<boolean> {
-    // OAuth-only applications have no role and act with the member's role
     if (isOAuthOnlyApplication(application)) {
-      return this.applicationAuthorizationService.hasActiveAuthorization({
-        userId,
-        applicationId: application.id,
-      });
+      return (
+        (await this.oAuthClientAccessService.canMemberUseApplication({
+          workspaceId,
+          userWorkspaceId,
+          application,
+        })) &&
+        (await this.applicationAuthorizationService.hasActiveApiAuthorization({
+          userId,
+          applicationId: application.id,
+        }))
+      );
     }
 
     return isDefined(

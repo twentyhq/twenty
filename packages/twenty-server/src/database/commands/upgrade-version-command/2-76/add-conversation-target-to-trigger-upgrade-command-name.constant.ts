@@ -1,0 +1,2 @@
+export const ADD_CONVERSATION_TARGET_TO_TRIGGER_UPGRADE_COMMAND_NAME =
+  '2.76.0_AddConversationTargetToTriggerFastInstanceCommand_1798468984300';

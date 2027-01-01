@@ -5,6 +5,7 @@ import { type RequestParams, type Sink } from 'graphql-sse';
 import { http, HttpResponse } from 'msw';
 import { type ReactNode, useEffect } from 'react';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
+import { AppPath } from 'twenty-shared/types';
 
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
@@ -34,6 +35,7 @@ import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { REACT_APP_SERVER_BASE_URL } from '~/config';
 import {
   BillingEntitlementKey,
+  BillingPlanKey,
   EventLogFilterOperand,
   type EventLogsLiveSubscription,
   type EventLogsQuery,
@@ -283,6 +285,27 @@ export const RecordDeletion: Story = {
   },
 };
 
+export const OpenRecordInFullPage: StoryObj<PageDecoratorArgs> = {
+  args: { additionalRoutes: [AppPath.RecordShowPage] },
+  beforeEach: () => {
+    jotaiStore.set(logConsoleDisplayModeState.atom, 'open');
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByText('Lumen Health - Pilot', {}, { timeout: 5000 }),
+    );
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Open record' }),
+    );
+
+    expect(
+      await canvas.findByText(`Navigated to ${AppPath.RecordShowPage}`),
+    ).toBeVisible();
+  },
+};
+
 export const SecurityOpen: Story = {
   beforeEach: () => {
     jotaiStore.set(logConsoleDisplayModeState.atom, 'open');
@@ -295,6 +318,27 @@ export const SecurityOpen: Story = {
     );
 
     expect(await canvas.findAllByText('Support team')).toHaveLength(3);
+    expect(await canvas.findByText('Data export requested')).toBeVisible();
+  },
+};
+
+export const FunctionRunsOpen: Story = {
+  beforeEach: () => {
+    jotaiStore.set(logConsoleDisplayModeState.atom, 'open');
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByRole(
+        'tab',
+        { name: 'Function runs' },
+        { timeout: 5000 },
+      ),
+    );
+
+    await canvas.findByText('sync-stripe-invoices');
+    await canvas.findByText('TypeError');
   },
 };
 
@@ -518,7 +562,7 @@ export const WebhookFailureDetail: Story = {
 
     await canvas.findByRole('button', { name: 'Close details' });
     await canvas.findByText('person.created → ingest.northwind-data.io');
-    await canvas.findByRole('link', { name: 'Open webhook settings' });
+    await canvas.findByRole('link', { name: 'Open webhook' });
   },
 };
 
@@ -789,6 +833,38 @@ export const LockedTab: Story = {
 
     await userEvent.click(await canvas.findByRole('tab', { name: 'Security' }));
     await canvas.findByText('Upgrade to Organization to see these logs.');
+  },
+};
+
+export const LockedTabWithEnterpriseOnSale: Story = {
+  beforeEach: LockedTab.beforeEach,
+  parameters: {
+    msw: {
+      handlers: [
+        http.get(`${REACT_APP_SERVER_BASE_URL}/client-config`, () =>
+          HttpResponse.json({
+            ...mockedClientConfig,
+            isClickHouseConfigured: true,
+            billing: {
+              ...mockedClientConfig.billing,
+              sellablePlanKeys: [
+                BillingPlanKey.PRO_V2,
+                BillingPlanKey.ORGANIZATION_V3,
+                BillingPlanKey.ENTERPRISE_V2,
+              ],
+            },
+          }),
+        ),
+        ...(meta.parameters?.msw.handlers ?? []),
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Security' }));
+    await canvas.findByText('Enterprise feature');
+    await canvas.findByText('Upgrade to Enterprise to see these logs.');
   },
 };
 

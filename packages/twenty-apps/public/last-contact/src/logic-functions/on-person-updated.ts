@@ -1,6 +1,7 @@
 import {
   defineLogicFunction,
   type ObjectRecordUpdateEvent,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
 } from 'twenty-sdk/define';
 import { type DatabaseEventBatchPayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
@@ -38,15 +39,21 @@ const handler = async (
   await recomputeCompaniesLastContact(new CoreApiClient(), [...companyIds]);
 };
 
+const PERSON = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person;
+
 export default defineLogicFunction({
   universalIdentifier: PERSON_UPDATED_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   name: 'on-person-updated',
   description:
     "Recomputes the former and current company's last contact when a person's company changes.",
   timeoutSeconds: BATCH_HANDLER_TIMEOUT_SECONDS,
-  databaseEventTriggerSettings: {
-    eventName: 'person.updated',
-    updatedFields: ['companyId'],
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: PERSON.universalIdentifier,
+    action: 'updated',
+    watchedFieldUniversalIdentifiers: [
+      PERSON.fields.company.universalIdentifier,
+    ],
     batchMode: true,
   },
   handler,

@@ -11,6 +11,7 @@ export { AI_CHAT_ASSISTANT_AVATAR_COLORS } from './constants/ai-chat-assistant-a
 export { AI_CHAT_ASSISTANT_AVATAR_FACES } from './constants/ai-chat-assistant-avatar-faces.const';
 export { AI_CHAT_ASSISTANT_AVATAR_SHAPES } from './constants/ai-chat-assistant-avatar-shapes.const';
 export { AI_CHAT_ASSISTANT_DISPLAY_NAME_MAX_LENGTH } from './constants/ai-chat-assistant-display-name-max-length.const';
+export { AI_CHAT_EXCLUDED_TOOL_NAMES } from './constants/ai-chat-excluded-tool-names.const';
 export type { AiEvaluationQuestionType } from './constants/ai-evaluation-question-type.const';
 export { AI_EVALUATION_QUESTION_TYPES } from './constants/ai-evaluation-question-type.const';
 export { AI_MODEL_EFFORT_LABELS } from './constants/ai-model-effort-labels.const';
@@ -32,6 +33,7 @@ export { CHAT_REFERENCE_IDENTITY_SHAPE_BY_KIND } from './constants/chat-referenc
 export { CHAT_REFERENCE_MALFORMED_REGEX } from './constants/chat-reference-malformed-regex.const';
 export { CHAT_REFERENCE_METADATA_NAME_REGEX } from './constants/chat-reference-metadata-name-regex.const';
 export { CHAT_REFERENCE_REGEX } from './constants/chat-reference-regex.const';
+export { CHAT_REFERENCE_TOOL_NAME_REGEX } from './constants/chat-reference-tool-name-regex.const';
 export { CHAT_REFERENCE_UUID_REGEX } from './constants/chat-reference-uuid-regex.const';
 export { CODE_INTERPRETER_MAX_INPUT_FILE_SIZE_BYTES } from './constants/code-interpreter-max-input-file-size-bytes.const';
 export { COMPLETE_WORKSPACE_SETUP_TOOL_NAME } from './constants/complete-workspace-setup-tool-name.const';
@@ -76,18 +78,22 @@ export { PROPOSE_TOOL_CALL_TOOL_STATUSES } from './constants/propose-tool-call-t
 export { PUBLISH_FRONT_COMPONENT_TOOL_NAME } from './constants/publish-front-component-tool-name.const';
 export { REACT_TO_MESSAGE_TOOL_NAME } from './constants/react-to-message-tool-name.const';
 export { REQUEST_FORM_TOOL_NAME } from './constants/request-form-tool-name.const';
+export { RUN_AGENT_TOOL_NAME } from './constants/run-agent-tool-name.const';
 export { SEARCH_RECORDS_TOOL_NAME } from './constants/search-records-tool-name.const';
 export { SKILL_NAME_MAX_LENGTH } from './constants/skill-name-max-length.const';
 export { SKILL_NAME_REGEX } from './constants/skill-name-regex.const';
 export { ToolCategory } from './constants/tool-category.const';
+export { agentHumanReviewSchema } from './schemas/agent-human-review-schema';
 export { agentRunSummarySchema } from './schemas/agent-run-summary-schema';
 export { agentTriggerPromptDetailsSchema } from './schemas/agent-trigger-prompt-details-schema';
 export { agentTriggerRecordValuesSchema } from './schemas/agent-trigger-record-values-schema';
 export { applicationProposalSchema } from './schemas/application-proposal-schema';
 export { getAiChatAssistantProfileSchema } from './schemas/get-ai-chat-assistant-profile-schema';
 export { getInboxPreferenceScopeSchema } from './schemas/get-inbox-preference-scope-schema';
+export { modelConfigurationSchema } from './schemas/model-configuration-schema';
 export { proposedToolCallSchema } from './schemas/proposed-tool-call-schema';
 export { settingsFormAiFormSchema } from './schemas/settings-form-ai-form-schema';
+export type { AgentHumanReview } from './types/AgentHumanReview';
 export type {
   AgentResponseFormatType,
   AgentTextResponseFormat,
@@ -108,11 +114,7 @@ export type { AiChatAssistantAvatarFace } from './types/AiChatAssistantAvatarFac
 export type { AiChatAssistantAvatarShape } from './types/AiChatAssistantAvatarShape';
 export type { AiChatAssistantProfile } from './types/AiChatAssistantProfile';
 export type { AiDataPolicy } from './types/AiDataPolicy';
-export type {
-  AiRunScope,
-  AiRunScopeObjectPermission,
-  AiRunScopeFieldPermission,
-} from './types/AiRunScope';
+export type { AiRunScope } from './types/AiRunScope';
 export type { ApplicationProposal } from './types/ApplicationProposal';
 export type { AskQuestionAnswer } from './types/AskQuestionAnswer';
 export type { AskQuestionItem } from './types/AskQuestionItem';
@@ -158,6 +160,11 @@ export { InboxThreadConversationType } from './types/InboxThreadConversationType
 export type { InboxThreadFacts } from './types/InboxThreadFacts';
 export type { InboxThreadNeed } from './types/InboxThreadNeed';
 export type { InboxThreadStatus } from './types/InboxThreadStatus';
+export type {
+  LegacyAiRunScope,
+  LegacyAiRunScopeObjectPermission,
+  LegacyAiRunScopeFieldPermission,
+} from './types/LegacyAiRunScope';
 export type { ModelConfiguration } from './types/ModelConfiguration';
 export type { PersonalInboxViewPresetFilter } from './types/PersonalInboxViewPresetFilter';
 export type { ProposedToolCall } from './types/ProposedToolCall';
@@ -192,6 +199,8 @@ export { escapeMarkdownForChatReference } from './utils/escape-markdown-for-chat
 export { extractRecordReferenceIds } from './utils/extract-record-reference-ids.util';
 export { formatRecordReference } from './utils/format-record-reference.util';
 export { formatSkillReference } from './utils/format-skill-reference.util';
+export { formatToolReference } from './utils/format-tool-reference.util';
+export { fromLegacyAiRunScope } from './utils/from-legacy-ai-run-scope.util';
 export { getAiModelTierFromModelId } from './utils/get-ai-model-tier-from-model-id.util';
 export { getChatReferencePlainText } from './utils/get-chat-reference-plain-text.util';
 export { getChatReferenceSegments } from './utils/get-chat-reference-segments.util';
@@ -209,6 +218,7 @@ export { getInboxThreadStatus } from './utils/get-inbox-thread-status.util';
 export { getInboxWebPushNotificationTag } from './utils/get-inbox-web-push-notification-tag.util';
 export { getLoudestInboxAttentionLevel } from './utils/get-loudest-inbox-attention-level.util';
 export { hasAiRunScopeRepeatedEntries } from './utils/has-ai-run-scope-repeated-entries.util';
+export { humanizeToolName } from './utils/humanize-tool-name.util';
 export { inferAiSdkPackage } from './utils/infer-ai-sdk-package.util';
 export { isAgentTurnEndEvent } from './utils/is-agent-turn-end-event.util';
 export { isAiContentRecordingAllowed } from './utils/is-ai-content-recording-allowed.util';

@@ -35,6 +35,10 @@
   Physical panel edge. Determines the movement axis and increasing direction, independently of text direction.
 </ParamField>
 
+<ParamField body="hasGripOnHover" type="boolean" default="false">
+  Reveals the grip only on hover, keyboard focus, and while resizing. Gap handles have no grip without it.
+</ParamField>
+
 <ParamField body="max" type="number" default="500">
   Maximum allowed size.
 </ParamField>
@@ -45,6 +49,10 @@
 
 <ParamField body="onActivate" type="(() =&gt; void)">
   Called for a click without dragging, Enter, or Space.
+</ParamField>
+
+<ParamField body="onReset" type="(() =&gt; void)">
+  Called for a double-click that did not end a drag, Delete, or Backspace. Restore the default size here; an uncontrolled handle returns to `defaultValue`.
 </ParamField>
 
 <ParamField body="onResizeEnd" type="((details: { cancelled: boolean; value: number; }) =&gt; void)">

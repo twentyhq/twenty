@@ -1,4 +1,7 @@
-import { defineLogicFunction } from '@/sdk/define';
+import {
+  defineLogicFunction,
+  type LogicFunctionTriggerManifest,
+} from '@/sdk/define';
 import { type LogicFunctionConfig } from '@/sdk/define/logic-functions/logic-function-config';
 
 const mockHandler = async () => ({ success: true });
@@ -120,7 +123,7 @@ describe('defineLogicFunction', () => {
 
     expect(result.success).toBe(false);
     expect(result.errors).toContain(
-      "Database event trigger: declare an object and an action with eventTriggerSettings with on: 'recordEvent'",
+      "Database event trigger: declare an object and an action with an EVENT trigger with on: 'recordEvent'",
     );
   });
 
@@ -252,6 +255,29 @@ describe('defineLogicFunction', () => {
 
     expect(result.config.description).toBe('Send a postcard to a contact');
     expect(result.config.timeoutSeconds).toBe(30);
+  });
+
+  it('should accept requiredPermissionFlagUniversalIdentifiers', () => {
+    const result = defineLogicFunction({
+      ...validRouteConfig,
+      requiredPermissionFlagUniversalIdentifiers: [
+        'f3a1c2d4-5b6e-4f70-8a91-b2c3d4e5f607',
+      ],
+    } as LogicFunctionConfig);
+
+    expect(result.success).toBe(true);
+  });
+
+  it('should error when requiredPermissionFlagUniversalIdentifiers holds an empty identifier', () => {
+    const result = defineLogicFunction({
+      ...validRouteConfig,
+      requiredPermissionFlagUniversalIdentifiers: [''],
+    } as LogicFunctionConfig);
+
+    expect(result.success).toBe(false);
+    expect(result.errors).toContain(
+      'Logic function requiredPermissionFlagUniversalIdentifiers must be a list of permission flag universal identifiers',
+    );
   });
 
   it('should return error when universalIdentifier is missing', () => {
@@ -524,5 +550,153 @@ describe('defineLogicFunction', () => {
     expect(result.errors).toContain(
       'Logic function retryLimit must be an integer between 0 and 10',
     );
+  });
+
+  describe('triggers', () => {
+    const OBJECT = 'd7d36e10-2a8d-4c1b-9e50-8bfd6c3a1940';
+    const TRIGGER = {
+      universalIdentifier: 'a29ae15d-dd16-4b99-bb6c-079842da55ab',
+      type: 'CRON' as const,
+      settings: { pattern: '0 9 * * 1' },
+    };
+    const define = (triggers: LogicFunctionTriggerManifest[]) =>
+      defineLogicFunction({
+        universalIdentifier: 'e56d363b-0bdc-4d8a-a393-6f0d1c75bdcf',
+        name: 'Sync',
+        handler: mockHandler,
+        triggers,
+      });
+
+    it('should accept several triggers, of the same type or not', () => {
+      const triggers: LogicFunctionTriggerManifest[] = [
+        TRIGGER,
+        {
+          universalIdentifier: 'b7d36e10-2a8d-4c1b-9e50-8bfd6c3a1940',
+          type: 'CRON',
+          settings: { pattern: '0 18 * * 5' },
+          isActive: false,
+        },
+        {
+          universalIdentifier: 'c7d36e10-2a8d-4c1b-9e50-8bfd6c3a1940',
+          type: 'EVENT',
+          settings: { on: 'recordEvent', action: 'created' },
+        },
+        {
+          universalIdentifier: 'c8d36e10-2a8d-4c1b-9e50-8bfd6c3a1940',
+          type: 'EVENT',
+          settings: {
+            on: 'appEvent',
+            eventUniversalIdentifier: OBJECT,
+            condition: 'isDefined(event.userId)',
+          },
+        },
+        {
+          universalIdentifier: 'c9d36e10-2a8d-4c1b-9e50-8bfd6c3a1940',
+          type: 'ROUTE',
+          settings: {
+            path: '/orders',
+            httpMethods: ['GET', 'POST'],
+            isAuthRequired: false,
+          },
+        },
+      ];
+
+      expect(define(triggers)).toMatchObject({
+        success: true,
+        errors: [],
+        config: { triggers },
+      });
+    });
+
+    it('should reject a pattern that never fires and a spread out of range', () => {
+      expect(
+        define([
+          { ...TRIGGER, settings: { pattern: 'every day', spreadMs: 1 } },
+        ]).errors,
+      ).toEqual([
+        "Logic function trigger pattern 'every day' is not a valid cron pattern",
+        expect.stringContaining(
+          'Logic function trigger spreadMs must be an integer between',
+        ),
+      ]);
+    });
+
+    it('should reject a route without a leading slash, a method or its authentication', () => {
+      expect(
+        define([
+          {
+            universalIdentifier: TRIGGER.universalIdentifier,
+            type: 'ROUTE',
+            settings: JSON.parse('{"path":"orders","httpMethods":[]}'),
+          },
+        ]).errors,
+      ).toEqual([
+        "Logic function trigger path must start with '/'",
+        'Logic function trigger httpMethods must list at least one of: GET, POST, PUT, PATCH, DELETE',
+        'Logic function trigger isAuthRequired must be true or false',
+      ]);
+    });
+
+    it('should reject an unknown type and an invalid identifier', () => {
+      expect(
+        define([
+          JSON.parse(
+            '{"universalIdentifier":"nope","type":"ONCE","settings":{}}',
+          ),
+        ]).errors,
+      ).toEqual([
+        'Logic function trigger universalIdentifier must be a valid UUID',
+        'Logic function trigger type must be one of: CRON, EVENT, ROUTE',
+      ]);
+    });
+
+    it('should reject more than 20 triggers and reused identifiers', () => {
+      expect(define(Array.from({ length: 21 }, () => TRIGGER)).errors).toEqual([
+        'Logic function cannot have more than 20 triggers',
+        'Logic function trigger universalIdentifiers must be unique',
+      ]);
+    });
+  });
+
+  describe('deprecated trigger settings', () => {
+    const CONFIG = {
+      universalIdentifier: 'e56d363b-0bdc-4d8a-a393-6f0d1c75bdcf',
+      name: 'nightly-sweep',
+      handler: () => ({}),
+    };
+
+    it('should accept them and name each one in a single warning', () => {
+      const result = defineLogicFunction({
+        ...CONFIG,
+        cronTriggerSettings: { pattern: '0 3 * * *' },
+        httpRouteTriggerSettings: {
+          path: '/sweep',
+          httpMethod: 'POST',
+          isAuthRequired: true,
+        },
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.warnings).toEqual([
+        expect.stringContaining(
+          'Logic function "nightly-sweep" uses deprecated properties: cronTriggerSettings, httpRouteTriggerSettings.',
+        ),
+      ]);
+    });
+
+    it('should not warn about the triggers list', () => {
+      const result = defineLogicFunction({
+        ...CONFIG,
+        triggers: [
+          {
+            universalIdentifier: '5b0c8f3e-2a7d-4e1b-9c64-1f8a3d5e7b92',
+            type: 'CRON',
+            settings: { pattern: '0 3 * * *' },
+          },
+        ],
+      });
+
+      expect(result.warnings).toEqual([]);
+    });
   });
 });

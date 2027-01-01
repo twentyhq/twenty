@@ -6,6 +6,7 @@ import {
 import { buildRouteMetadata } from '@/platform/seo';
 import { PricingStateProvider } from '@/pricing-state';
 import { Faq } from '@/sections/faq';
+import { FAQ_QUESTIONS } from '@/sections/faq/faq.data';
 import { Menu } from '@/sections/menu';
 import { PricingEngagementBand } from '@/sections/pricing-engagement-band';
 import { PlanTable } from '@/sections/pricing-plan-table';
@@ -34,7 +35,7 @@ export default async function PricingPage({
           <PlanTable />
         </PricingStateProvider>
         <PricingSalesfarce />
-        <Faq />
+        <Faq questions={FAQ_QUESTIONS.pricing} />
       </main>
     </>
   );

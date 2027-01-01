@@ -6,12 +6,15 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { buildExecutionContextMock } from 'test/utils/build-execution-context-mock.util';
 
 import {
+  ItemPermissionFlag,
   PermissionFlagType,
   SystemPermissionFlag,
 } from 'twenty-shared/constants';
+import { type RoleAccess } from 'twenty-shared/application';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 
+import { createEmptyRoleIdsByTarget } from 'src/engine/metadata-modules/role-target/utils/create-empty-role-ids-by-target.util';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { JwtTokenTypeEnum } from 'src/engine/core-modules/auth/types/jwt-token-type.enum';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
@@ -33,6 +36,8 @@ import {
   PermissionsException,
   PermissionsExceptionCode,
 } from 'src/engine/permissions/permissions.exception';
+import { ItemAccessService } from 'src/engine/permissions/metadata-permissions/services/item-access.service';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
@@ -376,24 +381,39 @@ const buildHttpContext = (request: unknown): ExecutionContext =>
   buildExecutionContextMock({ request });
 
 const buildAccessPolicyService = (
-  settingPermissionsService = {} as SettingPermissionsService,
+  itemAccessService = {} as ItemAccessService,
   featureFlagService = {} as FeatureFlagService,
 ): AccessPolicyService =>
-  new AccessPolicyService(settingPermissionsService, featureFlagService);
+  new AccessPolicyService(itemAccessService, featureFlagService);
+
+const buildSharedItemsProvider = (universalIdentifiers: string[]) => ({
+  provide: MetadataVisibilityService,
+  useValue: {
+    findUniversalIdentifiersSharedWithCaller: async () =>
+      new Set(universalIdentifiers),
+  },
+});
 
 const buildAccessPolicyServiceWithMocks = async ({
   settingPermissionsService,
   featureFlagService = {},
+  sharedUniversalIdentifiers = [],
 }: {
   settingPermissionsService: object;
   featureFlagService?: object;
+  sharedUniversalIdentifiers?: string[];
 }): Promise<AccessPolicyService> => {
   const module = await Test.createTestingModule({
     providers: [
       AccessPolicyService,
+      ItemAccessService,
+      buildSharedItemsProvider(sharedUniversalIdentifiers),
       {
         provide: SettingPermissionsService,
-        useValue: settingPermissionsService,
+        useValue: {
+          isPermissionFlagWithinLimits: async () => true,
+          ...settingPermissionsService,
+        },
       },
       { provide: FeatureFlagService, useValue: featureFlagService },
     ],
@@ -999,6 +1019,36 @@ describe('AccessPolicyGuard', () => {
 
       await expect(canActivateSession()).rejects.toThrow(PermissionsException);
     });
+
+    describe('when the caller only holds the flag on one shared item', () => {
+      const canActivateWithOneSharedItem = async (
+        policy: Pick<AccessPolicy, 'acceptsPermissionOnOneItem'>,
+      ) =>
+        canActivateOverHttp(
+          {
+            authPrincipals: ACCEPT_EVERY_PRINCIPAL,
+            requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_UPDATE],
+            ...policy,
+          },
+          sessionRequest,
+          await buildAccessPolicyServiceWithMocks({
+            settingPermissionsService: { hasPermissionFlag: async () => false },
+            sharedUniversalIdentifiers: ['shared-workflow'],
+          }),
+        );
+
+      it('should refuse by default', async () => {
+        await expect(canActivateWithOneSharedItem({})).rejects.toThrow(
+          PermissionsException,
+        );
+      });
+
+      it('should let the caller reach an endpoint that checks the item', async () => {
+        await expect(
+          canActivateWithOneSharedItem({ acceptsPermissionOnOneItem: true }),
+        ).resolves.toBe(true);
+      });
+    });
   });
 
   describe('feature flags', () => {
@@ -1032,12 +1082,12 @@ describe('AccessPolicyGuard', () => {
     const FLAGGED_POLICY: AccessPolicy = {
       authPrincipals: ACCEPT_EVERY_PRINCIPAL,
       requiredPermissionFlags: [PermissionFlagType.WORKFLOWS],
-      requiredFeatureFlags: [FeatureFlagKey.IS_MCP_SERVERS_ENABLED],
+      requiredFeatureFlags: [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED],
     };
 
     it('should let the caller through when the workspace has the feature flag', async () => {
       mockFeatureFlagService.getWorkspaceFeatureFlagsMap.mockResolvedValue({
-        [FeatureFlagKey.IS_MCP_SERVERS_ENABLED]: true,
+        [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED]: true,
       });
 
       await expect(canActivateWithPolicy(FLAGGED_POLICY)).resolves.toBe(true);
@@ -1048,12 +1098,12 @@ describe('AccessPolicyGuard', () => {
 
     it('should refuse before looking up permissions when the workspace lacks the feature flag', async () => {
       mockFeatureFlagService.getWorkspaceFeatureFlagsMap.mockResolvedValue({
-        [FeatureFlagKey.IS_MCP_SERVERS_ENABLED]: false,
+        [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED]: false,
       });
 
       await expect(canActivateWithPolicy(FLAGGED_POLICY)).rejects.toThrow(
         new ForbiddenException(
-          `Feature flag "${FeatureFlagKey.IS_MCP_SERVERS_ENABLED}" is not enabled for this workspace`,
+          `Feature flag "${FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED}" is not enabled for this workspace`,
         ),
       );
       expect(
@@ -1078,6 +1128,20 @@ describe('AccessPolicyGuard', () => {
     let mockWorkspaceCacheService: { getOrRecompute: jest.Mock };
     let accessPolicyService: AccessPolicyService;
 
+    const buildRoleAccess = ({
+      canUpdateAllSettings,
+      permissionFlagUniversalIdentifiers,
+    }: Pick<
+      RoleAccess,
+      'canUpdateAllSettings' | 'permissionFlagUniversalIdentifiers'
+    >): RoleAccess => ({
+      canUpdateAllSettings,
+      canAccessAllTools: false,
+      canAccessAllApplications: false,
+      permissionFlagUniversalIdentifiers,
+      applicationAccessByUniversalIdentifier: {},
+    });
+
     const mockCache = ({
       requestedRoleId,
       canUpdateAllSettings = false,
@@ -1090,12 +1154,10 @@ describe('AccessPolicyGuard', () => {
       canAgentRoleUpdateAllSettings?: boolean;
     }) =>
       mockWorkspaceCacheService.getOrRecompute.mockResolvedValue({
-        userWorkspaceRoleMap: {},
-        flatRoleTargetByAgentIdMaps: {
-          'agent-id': { roleId: 'agent-role-id' },
-        },
-        flatRoleTargetByApplicationIdMaps: {
-          'application-id': { roleId: 'role-id' },
+        roleIdsByTarget: {
+          ...createEmptyRoleIdsByTarget(),
+          agentId: { 'agent-id': ['agent-role-id'] },
+          targetApplicationId: { 'application-id': ['role-id'] },
         },
         flatApplicationMaps: {
           byId: {
@@ -1142,6 +1204,18 @@ describe('AccessPolicyGuard', () => {
               'role-permission-flag-universal-identifier',
           },
         },
+        rolesAccess: {
+          'role-id': buildRoleAccess({
+            canUpdateAllSettings,
+            permissionFlagUniversalIdentifiers: isLayoutsFlagAssigned
+              ? [SystemPermissionFlag[PermissionFlagType.LAYOUTS]]
+              : [],
+          }),
+          'agent-role-id': buildRoleAccess({
+            canUpdateAllSettings: canAgentRoleUpdateAllSettings,
+            permissionFlagUniversalIdentifiers: [],
+          }),
+        },
       });
 
     beforeEach(async () => {
@@ -1149,6 +1223,8 @@ describe('AccessPolicyGuard', () => {
 
       const module = await Test.createTestingModule({
         providers: [
+          ItemAccessService,
+          buildSharedItemsProvider([]),
           SettingPermissionsService,
           PrincipalPermissionsReadService,
           ApplicationGrantRoleLookupService,
@@ -1168,7 +1244,7 @@ describe('AccessPolicyGuard', () => {
       }).compile();
 
       accessPolicyService = buildAccessPolicyService(
-        module.get(SettingPermissionsService),
+        module.get(ItemAccessService),
       );
     });
 

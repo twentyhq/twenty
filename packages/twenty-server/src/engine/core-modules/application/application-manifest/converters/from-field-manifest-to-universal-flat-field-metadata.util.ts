@@ -2,6 +2,8 @@ import { type FieldManifest } from 'twenty-shared/application';
 import { isDefined, isFieldMetadataSelectKind } from 'twenty-shared/utils';
 import {
   FieldMetadataType,
+  RelationOnDeleteAction,
+  RelationType,
   type RelationAndMorphRelationFieldMetadataType,
 } from 'twenty-shared/types';
 
@@ -9,11 +11,9 @@ import {
   ApplicationException,
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
-import { type CompositeFieldMetadataType } from 'src/engine/metadata-modules/field-metadata/types/composite-field-metadata-type.type';
 import { generateDefaultValue } from 'src/engine/metadata-modules/field-metadata/utils/generate-default-value';
 import { isAuditLoggableField } from 'src/engine/metadata-modules/field-metadata/utils/is-audit-loggable-field.util';
-import { isCompositeFieldMetadataType } from 'src/engine/metadata-modules/field-metadata/utils/is-composite-field-metadata-type.util';
-import { nullifyEmptyCompositeDefaultValue } from 'src/engine/metadata-modules/flat-field-metadata/utils/nullify-empty-composite-default-value.util';
+import { normalizeFieldDefaultValue } from 'src/engine/metadata-modules/flat-field-metadata/utils/normalize-field-default-value.util';
 import { sanitizeSelectOptions } from 'src/engine/metadata-modules/flat-field-metadata/utils/sanitize-select-options.util';
 import { isMorphOrRelationFieldMetadataType } from 'src/engine/utils/is-morph-or-relation-field-metadata-type.util';
 import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
@@ -86,12 +86,43 @@ const resolveManifestFieldOptions = (
     : fieldManifest.options;
 };
 
+const resolveManifestFieldUniversalSettings = ({
+  fieldManifest,
+  applicationUniversalIdentifier,
+  existingObjectApplicationUniversalIdentifier,
+}: {
+  fieldManifest: FieldManifest;
+  applicationUniversalIdentifier: string;
+  existingObjectApplicationUniversalIdentifier?: string;
+}): UniversalFlatFieldMetadata['universalSettings'] => {
+  const isObjectOwnedByAnotherApplication =
+    isDefined(existingObjectApplicationUniversalIdentifier) &&
+    existingObjectApplicationUniversalIdentifier !==
+      applicationUniversalIdentifier;
+
+  if (
+    isObjectOwnedByAnotherApplication &&
+    isRelationFieldManifest(fieldManifest) &&
+    fieldManifest.universalSettings?.relationType ===
+      RelationType.MANY_TO_ONE &&
+    !isDefined(fieldManifest.universalSettings.onDelete)
+  ) {
+    return {
+      ...fieldManifest.universalSettings,
+      onDelete: RelationOnDeleteAction.SET_NULL,
+    };
+  }
+
+  return fieldManifest.universalSettings ?? null;
+};
+
 export const fromFieldManifestToUniversalFlatFieldMetadata = ({
   fieldManifest,
   applicationUniversalIdentifier,
   now,
   objectLabelIdentifierFieldMetadataUniversalIdentifier,
   objectIsSearchable,
+  existingObjectApplicationUniversalIdentifier,
 }: {
   fieldManifest: FieldManifest & {
     objectUniversalIdentifier: string;
@@ -100,6 +131,7 @@ export const fromFieldManifestToUniversalFlatFieldMetadata = ({
   now: string;
   objectLabelIdentifierFieldMetadataUniversalIdentifier?: string | null;
   objectIsSearchable?: boolean;
+  existingObjectApplicationUniversalIdentifier?: string;
 }): UniversalFlatFieldMetadata => {
   const {
     relationTargetFieldMetadataUniversalIdentifier,
@@ -108,12 +140,10 @@ export const fromFieldManifestToUniversalFlatFieldMetadata = ({
 
   const rawDefaultValue =
     fieldManifest.defaultValue ?? generateDefaultValue(fieldManifest.type);
-  const defaultValue = isCompositeFieldMetadataType(fieldManifest.type)
-    ? nullifyEmptyCompositeDefaultValue({
-        defaultValue: rawDefaultValue,
-        fieldType: fieldManifest.type as CompositeFieldMetadataType,
-      })
-    : rawDefaultValue;
+  const defaultValue = normalizeFieldDefaultValue({
+    defaultValue: rawDefaultValue,
+    fieldType: fieldManifest.type,
+  });
 
   return {
     universalIdentifier: fieldManifest.universalIdentifier,
@@ -126,7 +156,11 @@ export const fromFieldManifestToUniversalFlatFieldMetadata = ({
     overrides: null,
     options: resolveManifestFieldOptions(fieldManifest),
     defaultValue,
-    universalSettings: fieldManifest.universalSettings ?? null,
+    universalSettings: resolveManifestFieldUniversalSettings({
+      fieldManifest,
+      applicationUniversalIdentifier,
+      existingObjectApplicationUniversalIdentifier,
+    }),
     formula:
       'formula' in fieldManifest ? (fieldManifest.formula ?? null) : null,
     isActive: true,

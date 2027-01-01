@@ -1,10 +1,6 @@
 import path from 'path';
 
 import { msg } from '@lingui/core/macro';
-import {
-  type FieldMetadataType,
-  type FieldMetadataSettingsMapping,
-} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import {
   In,
@@ -19,6 +15,8 @@ import { type WorkspaceInternalContext } from 'src/engine/twenty-orm/interfaces/
 import { STANDARD_ERROR_MESSAGE } from 'src/engine/constants/standard-error-message.constant';
 import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-flat-fields-for-flat-object-metadata.util';
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
+import { FILES_ALLOWED_MIME_TYPES_BY_FIELD_TYPE } from 'src/engine/core-modules/file/files-field/constants/files-allowed-mime-types-by-field-type.constant';
+import { FILES_MAX_NUMBER_OF_VALUES_BY_FIELD_TYPE } from 'src/engine/core-modules/file/files-field/constants/files-max-number-of-values-by-field-type.constant';
 import { isFieldHoldingFiles } from 'src/engine/core-modules/file/files-field/utils/is-field-holding-files.util';
 import { readFilesValue } from 'src/engine/core-modules/file/files-field/utils/read-files-value.util';
 import { writeFilesValue } from 'src/engine/core-modules/file/files-field/utils/write-files-value.util';
@@ -29,6 +27,7 @@ import {
   TwentyOrmException,
   TwentyOrmExceptionCode,
 } from 'src/engine/twenty-orm/exceptions/twenty-orm.exception';
+import { validateFileMimeTypeOrThrow } from 'src/engine/twenty-orm/field-operations/files-field-sync/utils/validate-file-mime-type-or-throw.util';
 import { getObjectMetadataFromEntityTarget } from 'src/engine/twenty-orm/utils/get-object-metadata-from-entity-target.util';
 
 type FileItem = {
@@ -277,12 +276,13 @@ export class FilesFieldSync {
     filesField: OrmFlatFieldMetadata,
     newFilesValue: FileItem[],
   ): void {
-    const filesFieldMaxNumberOfValues = (
-      filesField.settings as
-        | Partial<FieldMetadataSettingsMapping[FieldMetadataType.FILES]>
-        | null
-        | undefined
-    )?.maxNumberOfValues;
+    const filesFieldSettings = filesField.settings;
+    const filesFieldMaxNumberOfValues =
+      FILES_MAX_NUMBER_OF_VALUES_BY_FIELD_TYPE[filesField.type] ??
+      (isDefined(filesFieldSettings) &&
+      'maxNumberOfValues' in filesFieldSettings
+        ? filesFieldSettings.maxNumberOfValues
+        : undefined);
 
     if (
       isDefined(filesFieldMaxNumberOfValues) &&
@@ -458,12 +458,21 @@ export class FilesFieldSync {
       filesFields.map((field) => [field.name, field.universalIdentifier]),
     );
 
+    const fieldNameToAllowedMimeTypes = new Map(
+      filesFields.map((field) => [
+        field.name,
+        FILES_ALLOWED_MIME_TYPES_BY_FIELD_TYPE[field.type],
+      ]),
+    );
+
     const fileIdToFieldUniversalIdentifier = new Map<string, string>();
+    const fileIdToAllowedMimeTypes = new Map<string, readonly string[]>();
 
     for (const entityDiffs of Object.values(filesFieldDiffByEntityIndex)) {
       for (const [fieldName, diff] of Object.entries(entityDiffs)) {
         const fieldUniversalIdentifier =
           fieldNameToUniversalIdentifier.get(fieldName);
+        const allowedMimeTypes = fieldNameToAllowedMimeTypes.get(fieldName);
 
         diff.toAdd.forEach((file) => {
           if (allFileIds.toAdd.has(file.fileId)) {
@@ -485,6 +494,10 @@ export class FilesFieldSync {
               file.fileId,
               fieldUniversalIdentifier,
             );
+          }
+
+          if (isDefined(allowedMimeTypes)) {
+            fileIdToAllowedMimeTypes.set(file.fileId, allowedMimeTypes);
           }
         });
         diff.toUpdate.forEach((file) => {
@@ -512,7 +525,7 @@ export class FilesFieldSync {
         id: In([...allFileIdsToFetch, ...allFileIds.toRemove]),
         workspaceId,
       },
-      select: ['id', 'path', 'settings', 'status'],
+      select: ['id', 'path', 'settings', 'status', 'mimeType'],
     });
 
     const existingFileMap = new Map(
@@ -563,6 +576,12 @@ export class FilesFieldSync {
               },
             );
           }
+
+          validateFileMimeTypeOrThrow({
+            fileId: file.fileId,
+            mimeType: fileEntity.mimeType,
+            allowedMimeTypes: fileIdToAllowedMimeTypes.get(file.fileId),
+          });
 
           file.extension = path.extname(fileEntity.path);
         }

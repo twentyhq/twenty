@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`getMetadataRelatedMetadataNames should return related metadata names for agent 1`] = `
 [
@@ -179,6 +179,13 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
   "rowLevelPermissionPredicateGroup",
   "rowLevelPermissionRule",
   "agentChatChannelRole",
+  "roleApplication",
+]
+`;
+
+exports[`getMetadataRelatedMetadataNames should return related metadata names for roleApplication 1`] = `
+[
+  "role",
 ]
 `;
 
@@ -186,6 +193,11 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
 [
   "role",
   "permissionFlag",
+  "workflow",
+  "agentChatChannel",
+  "agent",
+  "view",
+  "pageLayout",
 ]
 `;
 
@@ -194,6 +206,7 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
   "role",
   "agent",
   "webhook",
+  "workflow",
 ]
 `;
 
@@ -240,6 +253,14 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
 exports[`getMetadataRelatedMetadataNames should return related metadata names for skill 1`] = `[]`;
 
 exports[`getMetadataRelatedMetadataNames should return related metadata names for timelineActivityType 1`] = `[]`;
+
+exports[`getMetadataRelatedMetadataNames should return related metadata names for trigger 1`] = `
+[
+  "logicFunction",
+  "agent",
+  "workflow",
+]
+`;
 
 exports[`getMetadataRelatedMetadataNames should return related metadata names for validationRule 1`] = `
 [

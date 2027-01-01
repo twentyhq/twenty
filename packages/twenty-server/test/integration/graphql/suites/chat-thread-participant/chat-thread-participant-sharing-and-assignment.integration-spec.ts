@@ -1,4 +1,7 @@
+import { addMinutes } from 'date-fns';
+import { randomUUID } from 'node:crypto';
 import { EventEmitter, once } from 'node:events';
+import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { waitForBlockedDatabaseQueryOrThrow } from 'test/integration/ai/utils/wait-for-blocked-database-query-or-throw.util';
 import {
@@ -21,11 +24,14 @@ import {
   SCHEMA,
   buildFutureSnoozedUntil,
   assign,
+  assignThreads,
   readAssigneeId,
   addParticipants,
   runInboxAction,
   findThreadParticipants,
   findMyParticipant,
+  findParticipantEvents,
+  spyOnParticipantEvents,
   readThreadActivity,
   runWithJonyReadingEveryChat,
 } from 'test/integration/graphql/suites/chat-thread-participant/utils/chat-thread-participant-test.util';
@@ -419,6 +425,112 @@ describe('Chat thread participant sharing, subscription and assignment through t
     expect(
       (await readThreadActivity(threadId)).writerWorkspaceMemberIds,
     ).toEqual([WORKSPACE_MEMBER_DATA_SEED_IDS.JONY]);
+  });
+
+  it('preserves chats already assigned to the selected member without counting them as skipped', async () => {
+    const alreadyAssignedId = await createTestThread();
+    const otherThreadId = await createTestThread();
+    const assigneeWorkspaceMemberId = WORKSPACE_MEMBER_DATA_SEED_IDS.JONY;
+    const token = APPLE_JONY_MEMBER_ACCESS_TOKEN;
+
+    await assign(alreadyAssignedId, assigneeWorkspaceMemberId);
+    await runInboxAction('READ', alreadyAssignedId, { token });
+    await runInboxAction('ARCHIVE', alreadyAssignedId, { token });
+
+    const before = await findMyParticipant(alreadyAssignedId, token);
+
+    expect(before).toMatchObject({
+      lastReadAt: expect.anything(),
+      archivedAt: expect.anything(),
+    });
+
+    const response = await assignThreads({
+      threadIds: [alreadyAssignedId, otherThreadId, otherThreadId],
+      assigneeWorkspaceMemberId,
+    });
+
+    expect(response.body).toEqual({ data: { assignAgentChatThreads: 0 } });
+    expect(await readAssigneeId(otherThreadId)).toBe(assigneeWorkspaceMemberId);
+    expect(await findMyParticipant(alreadyAssignedId, token)).toEqual(before);
+  });
+
+  it('refuses to assign more chats at once than a single update allows', async () => {
+    const response = await assignThreads({
+      threadIds: Array.from({ length: QUERY_MAX_RECORDS + 1 }, () =>
+        randomUUID(),
+      ),
+      assigneeWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+    });
+
+    expect(response.body.errors?.[0]?.extensions).toMatchObject({
+      subCode: AiExceptionCode.TOO_MANY_CHAT_THREADS_TO_ASSIGN,
+    });
+  });
+
+  it('keeps both writers when two members are assigned the same chat concurrently', async () => {
+    const threadId = await createTestThread();
+    const assigneeIds = [
+      WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+      WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
+    ];
+
+    const responses = await Promise.all(
+      assigneeIds.map((assigneeId) => assign(threadId, assigneeId)),
+    );
+
+    for (const response of responses) {
+      expect(response.body.errors).toBeUndefined();
+    }
+
+    expect(
+      (await readThreadActivity(threadId)).writerWorkspaceMemberIds?.sort(),
+    ).toEqual([...assigneeIds].sort());
+  });
+
+  it('uses the latest participant state when an archive commits during assignment', async () => {
+    const threadId = await createTestThread();
+    const workspaceMemberId = WORKSPACE_MEMBER_DATA_SEED_IDS.JANE;
+    const eventSpy = spyOnParticipantEvents();
+    const archiveUpdatedAt = addMinutes(new Date(), 1);
+
+    const { pendingAssignment } = await global.testDataSource.transaction(
+      async (manager) => {
+        const [{ processId }] = await manager.query<{ processId: number }[]>(
+          `SELECT pg_backend_pid() AS "processId"
+           FROM ${SCHEMA}."inboxThreadParticipant"
+           WHERE "threadId" = $1 AND "workspaceMemberId" = $2 FOR UPDATE`,
+          [threadId, workspaceMemberId],
+        );
+        const pendingAssignment = Promise.resolve(
+          assign(threadId, workspaceMemberId),
+        );
+
+        await waitForBlockedDatabaseQueryOrThrow(processId);
+
+        await manager.query(
+          `UPDATE ${SCHEMA}."inboxThreadParticipant"
+           SET "archivedAt" = now(), "updatedAt" = $3
+           WHERE "threadId" = $1 AND "workspaceMemberId" = $2`,
+          [threadId, workspaceMemberId, archiveUpdatedAt],
+        );
+
+        return { pendingAssignment };
+      },
+    );
+
+    const response = await pendingAssignment;
+
+    expect(response.body.errors).toBeUndefined();
+
+    const participant = await findMyParticipant(threadId);
+
+    expect(participant!.archivedAt).toBeNull();
+    expect(findParticipantEvents(eventSpy, threadId)).toEqual([
+      { action: 'updated', updatedFields: ['archivedAt', 'updatedAt'] },
+    ]);
+    expect(new Date(participant!.updatedAt).getTime()).toBeGreaterThan(
+      archiveUpdatedAt.getTime(),
+    );
   });
 
   it('keeps a chat read for a member who assigns it to themselves', async () => {

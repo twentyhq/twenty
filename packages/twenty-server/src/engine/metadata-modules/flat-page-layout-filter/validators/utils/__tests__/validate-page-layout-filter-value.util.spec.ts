@@ -61,7 +61,7 @@ describe('validatePageLayoutFilterValue', () => {
     ]);
   });
 
-  it('rejects a relative date', () => {
+  it('accepts a relative date', () => {
     expect(
       validatePageLayoutFilterValue({
         type: 'DATE',
@@ -70,11 +70,7 @@ describe('validatePageLayoutFilterValue', () => {
           value: 'PAST_7_DAY',
         },
       }),
-    ).toEqual([
-      expect.objectContaining({
-        code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
-      }),
-    ]);
+    ).toEqual([]);
   });
 
   it('rejects reversed date bounds', () => {
@@ -298,21 +294,30 @@ describe('validatePageLayoutFilterValue', () => {
     });
 
     it.each([
-      ViewFilterOperand.DOES_NOT_CONTAIN,
-      ViewFilterOperand.IS,
-      ViewFilterOperand.IS_EMPTY,
-    ])('rejects %s', (operand) => {
+      { operand: ViewFilterOperand.DOES_NOT_CONTAIN, value: 'acme' },
+      { operand: ViewFilterOperand.IS_EMPTY, value: '' },
+      { operand: ViewFilterOperand.IS_NOT_EMPTY, value: '' },
+    ])('accepts $operand', (filterValue) => {
       expect(
-        validatePageLayoutFilterValue({
-          type: 'TEXT',
-          filterValue: { operand, value: '' },
-        }),
-      ).toEqual([
-        expect.objectContaining({
-          code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
-        }),
-      ]);
+        validatePageLayoutFilterValue({ type: 'TEXT', filterValue }),
+      ).toEqual([]);
     });
+
+    it.each([ViewFilterOperand.IS, ViewFilterOperand.IS_NOT])(
+      'rejects %s',
+      (operand) => {
+        expect(
+          validatePageLayoutFilterValue({
+            type: 'TEXT',
+            filterValue: { operand, value: 'acme' },
+          }),
+        ).toEqual([
+          expect.objectContaining({
+            code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+          }),
+        ]);
+      },
+    );
   });
 
   describe('boolean values', () => {

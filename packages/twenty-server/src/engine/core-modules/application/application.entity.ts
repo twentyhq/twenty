@@ -27,6 +27,8 @@ import { ApplicationState } from 'src/engine/core-modules/application/enums/appl
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { ApplicationVariableEntity } from 'src/engine/core-modules/application/application-variable/application-variable.entity';
 import { PublicDomainEntity } from 'src/engine/core-modules/public-domain/public-domain.entity';
+import { ADD_APPLICATION_BILLING_COLUMNS_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-75/add-application-billing-columns-upgrade-command-name.constant';
+import { type ApplicationBillingOperationAmount } from 'src/engine/core-modules/application/types/application-billing-operation-amount.type';
 import { ADD_ACCEPTED_BILLING_PRICES_TO_APPLICATION_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-61/add-accepted-billing-prices-to-application-upgrade-command-name.constant';
 import { ADD_HEALTH_CHECK_TO_APPLICATION_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-42/add-health-check-to-application-upgrade-command-name.constant';
 import { ENABLE_USER_HEALTH_CHECK_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-55/enable-user-health-check-upgrade-command-name.constant';
@@ -142,6 +144,15 @@ export class ApplicationEntity extends WorkspaceRelatedEntity {
       ADD_ACCEPTED_BILLING_PRICES_TO_APPLICATION_UPGRADE_COMMAND_NAME,
   })
   acceptedBillingPrices: ApplicationBillingPrice[] | null;
+
+  @Column({ type: 'jsonb', nullable: true })
+  @WasIntroducedInUpgrade({
+    upgradeCommandName: ADD_APPLICATION_BILLING_COLUMNS_UPGRADE_COMMAND_NAME,
+  })
+  acceptedBillingOperationAmounts: Record<
+    string,
+    ApplicationBillingOperationAmount
+  > | null;
 
   @Column({ type: 'varchar', array: true, nullable: false, default: '{}' })
   @WasIntroducedInUpgrade({

@@ -3,6 +3,7 @@ import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsF
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 
+import { isErrorLike } from '@apollo/client/errors';
 import { useMutation } from '@apollo/client/react';
 import { useToast } from 'twenty-ui/components/feedback';
 import { IconLifebuoy } from 'twenty-ui/icon';
@@ -39,7 +40,7 @@ export const TwoFactorAuthenticationSwitch = () => {
           },
         },
       });
-    } catch (err: any) {
+    } catch (err) {
       setCurrentWorkspace({
         ...currentWorkspace,
         isTwoFactorAuthenticationEnforced: !newEnforceValue,
@@ -47,7 +48,7 @@ export const TwoFactorAuthenticationSwitch = () => {
       enqueueToast(
         getToastOptionsFromError({
           error: err,
-          children: err?.message,
+          children: isErrorLike(err) ? err.message : undefined,
         }),
       );
     }

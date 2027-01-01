@@ -81,6 +81,7 @@ describe('lifecycle trigger isolation', () => {
             logicFunctions: [
               {
                 ...logicFunction,
+                eventTriggerSettings: null,
                 databaseEventTriggerSettings: null,
                 cronTriggerSettings: null,
               },

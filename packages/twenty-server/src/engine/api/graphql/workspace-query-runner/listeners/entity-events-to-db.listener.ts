@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import {
   type ObjectRecordCreateEvent,
@@ -22,10 +22,16 @@ import { MessageQueueService } from 'src/engine/core-modules/message-queue/servi
 import { CallWebhookJobsJob } from 'src/engine/metadata-modules/webhook/jobs/call-webhook-jobs.job';
 import { WorkspaceEventBatchForWebhook } from 'src/engine/metadata-modules/webhook/types/workspace-event-batch-for-webhook.type';
 import { findWebhooksMatchingEventName } from 'src/engine/metadata-modules/webhook/utils/find-webhooks-matching-event-name.util';
-import { CallDatabaseEventTriggerJobsJob } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/database-event/call-database-event-trigger-jobs.job';
-import { CallAgentDatabaseEventTriggersJob } from 'src/engine/metadata-modules/ai/ai-agent-trigger/jobs/call-agent-database-event-triggers.job';
-import { findAgentDatabaseEventTriggersMatchingEvent } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/find-agent-database-event-triggers-matching-event.util';
-import { findLogicFunctionsTriggeredByEventName } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/database-event/utils/find-logic-functions-triggered-by-event-name';
+import {
+  DispatchRecordEventTriggersJob,
+  type DispatchRecordEventTriggersJobData,
+} from 'src/engine/core-modules/trigger/jobs/dispatch-record-event-triggers.job';
+import {
+  findTriggerTargetTypesListeningToRecordEvent,
+  TRIGGER_TARGET_TYPES,
+} from 'src/engine/core-modules/trigger/utils/find-trigger-target-types-listening-to-record-event.util';
+import { type TriggerTargetType } from 'src/engine/core-modules/trigger/types/trigger-target.type';
+import { getRecordEventToMatch } from 'src/engine/core-modules/trigger/utils/get-record-event-to-match.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
 import { ObjectRecordEventPublisher } from 'src/engine/subscriptions/object-record-event/object-record-event-publisher';
@@ -34,6 +40,8 @@ import { TimelineActivityRoutingPlanService } from 'src/modules/timeline/service
 
 @Injectable()
 export class EntityEventsToDbListener {
+  private readonly logger = new Logger(EntityEventsToDbListener.name);
+
   constructor(
     @InjectMessageQueue(MessageQueue.entityEventsToDbQueue)
     private readonly entityEventsToDbQueueService: MessageQueueService,
@@ -78,8 +86,7 @@ export class EntityEventsToDbListener {
     return this.handleEvent(batchEvent, DatabaseEventAction.DESTROYED);
   }
 
-  // Upserts are emitted next to the matching created or updated event, so only
-  // agent triggers, which can watch `upserted` on its own, consume them here
+  // An upsert comes next to its created or updated event, so only triggers, which can watch it alone, consume it
   @OnDatabaseBatchEvent('*', DatabaseEventAction.UPSERTED)
   async handleUpsert(batchEvent: WorkspaceEventBatch<ObjectRecordUpsertEvent>) {
     if (
@@ -89,7 +96,7 @@ export class EntityEventsToDbListener {
       return;
     }
 
-    await this.enqueueAgentDatabaseEventTriggerJobIfAnyAgentMatches(batchEvent);
+    await this.enqueueTriggerDispatchJobsOfListeningTargets(batchEvent);
   }
 
   private async handleEvent<T extends ObjectRecordEvent>(
@@ -124,8 +131,7 @@ export class EntityEventsToDbListener {
     const promises: Promise<unknown>[] = [
       this.objectRecordEventPublisher.publish(batchEvent),
       this.enqueueWebhookJobsIfAnyWebhookMatches(batchEventForWebhook),
-      this.enqueueDatabaseEventTriggerJobsIfAnyLogicFunctionMatches(batchEvent),
-      this.enqueueAgentDatabaseEventTriggerJobIfAnyAgentMatches(batchEvent),
+      this.enqueueTriggerDispatchJobsOfListeningTargets(batchEvent),
     ];
 
     if (shouldCreateTimelineActivity) {
@@ -190,61 +196,49 @@ export class EntityEventsToDbListener {
     );
   }
 
-  private async enqueueDatabaseEventTriggerJobsIfAnyLogicFunctionMatches<
+  // Targets are not read here: the job drops a trigger whose function, agent or workflow cannot run
+  private async enqueueTriggerDispatchJobsOfListeningTargets<
     T extends ObjectRecordEvent,
   >(batchEvent: WorkspaceEventBatch<T>) {
-    const hasMatchingLogicFunction = await this.workspaceCacheService
-      .getOrRecompute(batchEvent.workspaceId, ['flatLogicFunctionMaps'])
-      .then(
-        ({ flatLogicFunctionMaps }) =>
-          findLogicFunctionsTriggeredByEventName({
-            flatLogicFunctionMaps,
-            eventName: batchEvent.name,
-          }).length > 0,
-      )
-      .catch(() => true);
-
-    if (!hasMatchingLogicFunction) {
-      return;
-    }
-
-    await this.triggerQueueService.add<WorkspaceEventBatch<T>>(
-      CallDatabaseEventTriggerJobsJob.name,
+    const targetTypes = await this.findTriggerTargetTypesListeningTo(
       batchEvent,
-      {
-        retryLimit: 3,
-        workspaceId: batchEvent.workspaceId,
-        isWorkspaceJob: true,
-      },
+    ).catch((error: unknown) => {
+      // A failed read must not drop a firing: the job reads the triggers again and matches them itself
+      this.logger.error(
+        `Failed to read the triggers listening to ${batchEvent.name} in workspace ${batchEvent.workspaceId}, dispatching to every target: ${error}`,
+        error instanceof Error ? error.stack : undefined,
+      );
+
+      return TRIGGER_TARGET_TYPES;
+    });
+
+    // One job per target: the retry of a target that failed must not start the runs of the others again
+    await Promise.all(
+      targetTypes.map((targetType) =>
+        this.triggerQueueService.add<DispatchRecordEventTriggersJobData>(
+          DispatchRecordEventTriggersJob.name,
+          { workspaceEventBatch: batchEvent, targetTypes: [targetType] },
+          {
+            retryLimit: 3,
+            workspaceId: batchEvent.workspaceId,
+            isWorkspaceJob: true,
+          },
+        ),
+      ),
     );
   }
 
-  private async enqueueAgentDatabaseEventTriggerJobIfAnyAgentMatches<
-    T extends ObjectRecordEvent,
-  >(batchEvent: WorkspaceEventBatch<T>) {
-    const hasMatchingAgentTrigger = await this.workspaceCacheService
-      .getOrRecompute(batchEvent.workspaceId, ['flatAgentMaps'])
-      .then(
-        ({ flatAgentMaps }) =>
-          findAgentDatabaseEventTriggersMatchingEvent({
-            flatAgentMaps,
-            eventName: batchEvent.name,
-          }).length > 0,
-      )
-      .catch(() => true);
-
-    if (!hasMatchingAgentTrigger) {
-      return;
-    }
-
-    await this.triggerQueueService.add<WorkspaceEventBatch<T>>(
-      CallAgentDatabaseEventTriggersJob.name,
-      batchEvent,
-      {
-        retryLimit: 3,
-        workspaceId: batchEvent.workspaceId,
-        isWorkspaceJob: true,
-      },
+  private async findTriggerTargetTypesListeningTo<T extends ObjectRecordEvent>(
+    batchEvent: WorkspaceEventBatch<T>,
+  ): Promise<TriggerTargetType[]> {
+    const { flatTriggerMaps } = await this.workspaceCacheService.getOrRecompute(
+      batchEvent.workspaceId,
+      ['flatTriggerMaps'],
     );
+
+    return findTriggerTargetTypesListeningToRecordEvent({
+      flatTriggerMaps,
+      recordEvent: getRecordEventToMatch(batchEvent),
+    });
   }
 }

@@ -1,47 +1,45 @@
 import { useStore } from 'jotai';
-import { useCallback } from 'react';
-import { AppPath } from 'twenty-shared/types';
-import { getAppPath } from 'twenty-shared/utils';
+import { useCallback, useContext } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
-import { getAiChatPageRoute } from '@/ai-chat/utils/getAiChatPageRoute';
+import { useNavigateToAiChatRoute } from '@/ai-chat/hooks/useNavigateToAiChatRoute';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
-import { useNavigateApp } from '~/hooks/useNavigateApp';
+import { getAiChatPagePath } from '@/ai-chat/utils/getAiChatPagePath';
+import { getAiChatPanePathname } from '@/ai-chat/utils/getAiChatPanePathname';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { getCurrentHistoryEntryState } from '~/utils/getCurrentHistoryEntryState';
 import { isInboxPath } from '~/utils/isInboxPath';
 import { isAiModePath } from '~/utils/isAiModePath';
-import { isMatchingPathname } from '~/utils/isMatchingPathname';
 
 export const useProjectAiChatThreadToUrl = () => {
-  const navigateApp = useNavigateApp();
+  const navigateToAiChatRoute = useNavigateToAiChatRoute();
+  const pane = useContext(PaneContext);
   const store = useStore();
 
   const projectAiChatThreadToUrl = useCallback(
     (threadId: string) => {
-      const pathname = window.location.pathname;
-      const isOnInboxPage = isInboxPath(pathname);
-      const isInboxClosed = isMatchingPathname(
-        pathname,
-        getAppPath(AppPath.AiChatInbox, { threadId: null }),
-      );
+      const pathname = getAiChatPanePathname(pane);
 
       if (!isAiModePath(pathname)) {
         return;
       }
 
       const isNewChat = threadId === store.get(newAiChatThreadIdState.atom);
-      const aiChatPageRoute = getAiChatPageRoute({
-        isInbox: isOnInboxPage,
+      const destination = {
+        isInbox: isInboxPath(pathname),
         threadId: isNewChat ? null : threadId,
-      });
+      };
+      const options = { replace: true, state: getCurrentHistoryEntryState() };
 
-      navigateApp(
-        aiChatPageRoute.appPath,
-        { threadId: aiChatPageRoute.threadId },
-        undefined,
-        { replace: !isInboxClosed, state: getCurrentHistoryEntryState() },
-      );
+      if (isDefined(pane)) {
+        pane.openInSamePane({ to: getAiChatPagePath(destination), options });
+
+        return;
+      }
+
+      navigateToAiChatRoute({ ...destination, options });
     },
-    [navigateApp, store],
+    [navigateToAiChatRoute, pane, store],
   );
 
   return { projectAiChatThreadToUrl };

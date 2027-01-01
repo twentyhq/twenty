@@ -1,3 +1,4 @@
+import { type ObjectRecord } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import {
@@ -43,8 +44,7 @@ export type MutationUpdateValues =
   | MutationRecordValues[];
 
 export type MutationResult = {
-  // oxlint-disable-next-line typescript/no-explicit-any
-  generatedMaps: any[];
+  generatedMaps: ObjectRecord[];
 };
 
 export class WorkspaceMutationQueryBuilder {

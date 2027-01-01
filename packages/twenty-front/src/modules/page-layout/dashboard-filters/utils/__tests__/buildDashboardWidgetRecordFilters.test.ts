@@ -1,9 +1,12 @@
 import { buildDashboardWidgetRecordFilters } from '@/page-layout/dashboard-filters/utils/buildDashboardWidgetRecordFilters';
-import { FieldMetadataType } from 'twenty-shared/types';
+import { FieldMetadataType, FirstDayOfTheWeek } from 'twenty-shared/types';
 import { ViewFilterOperand } from '~/generated-metadata/graphql';
+
+const OPPORTUNITY_ID = 'opportunity-object-id';
 
 const closeDateField = {
   id: 'close-date',
+  objectMetadataId: OPPORTUNITY_ID,
   type: FieldMetadataType.DATE,
   isActive: true,
 };
@@ -13,11 +16,13 @@ const buildRecordFilters = ({
   operand,
   value,
   fieldMetadataItems = [closeDateField],
+  objectMetadataId = OPPORTUNITY_ID,
 }: {
   fieldMetadataId: string;
   operand: ViewFilterOperand;
   value: string;
   fieldMetadataItems?: (typeof closeDateField)[];
+  objectMetadataId?: string;
 }) =>
   buildDashboardWidgetRecordFilters({
     filterValues: [
@@ -28,8 +33,12 @@ const buildRecordFilters = ({
         value,
       },
     ],
-    fieldMetadataItems,
+    objectMetadataId,
+    fieldMetadataItemByIdMap: new Map(
+      fieldMetadataItems.map((field) => [field.id, field]),
+    ),
     timeZone: 'Asia/Kolkata',
+    firstDayOfTheWeek: FirstDayOfTheWeek.MONDAY,
   });
 
 describe('buildDashboardWidgetRecordFilters', () => {
@@ -56,6 +65,17 @@ describe('buildDashboardWidgetRecordFilters', () => {
         operand: ViewFilterOperand.IS_TODAY,
         value: '',
         fieldMetadataItems: [{ ...closeDateField, isActive: false }],
+      }),
+    ).toEqual([]);
+  });
+
+  it('should leave the chart unfiltered when its bound field is on another object', () => {
+    expect(
+      buildRecordFilters({
+        fieldMetadataId: 'close-date',
+        operand: ViewFilterOperand.IS_TODAY,
+        value: '',
+        objectMetadataId: 'company-object-id',
       }),
     ).toEqual([]);
   });

@@ -173,16 +173,22 @@ export default defineField({
 });
 ```
 
+### Comportamentul la ștergere pentru obiectele altor aplicații
+
+Un câmp `MANY_TO_ONE` declarat pe un obiect pe care aplicația dvs. nu îl deține, cum ar fi Person sau un obiect din altă aplicație, nu poate aplica ștergeri în cascadă. Dacă omiteți `onDelete`, Twenty îl setează la `SET_NULL`. Dacă setați `onDelete: OnDeleteAction.CASCADE`, sincronizarea eșuează cu `A relation on an object owned by another application cannot cascade on delete, set onDelete to SET_NULL or RESTRICT`. `SET_NULL`, `RESTRICT` și `NO_ACTION` sunt permise.
+
+Comanda `twenty app add field` omite implicit `onDelete` (`--on-delete None`), astfel încât Twenty alege valoarea pentru dvs.
+
 ## Proprietăți ale câmpului de relație {#relation-field-properties}
 
-| Proprietate                                                | Obligatoriu                   | Descriere                                                                                                             |
-| ---------------------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `type`                                                     | Da                            | Trebuie să fie `FieldType.RELATION`                                                                                   |
-| `relationTargetObjectMetadataUniversalIdentifier`          | Da                            | `universalIdentifier` al obiectului țintă                                                                             |
-| `relationTargetFieldMetadataUniversalIdentifier`           | Da                            | `universalIdentifier` al câmpului corespunzător de pe obiectul țintă                                                  |
-| `universalSettings.relationType`                           | Da                            | `RelationType.MANY_TO_ONE` sau `RelationType.ONE_TO_MANY`                                                             |
-| `universalSettings.onDelete`                               | Doar MANY_TO_ONE              | Ce se întâmplă atunci când înregistrarea referențiată este ștearsă: `CASCADE`, `SET_NULL`, `RESTRICT` sau `NO_ACTION` |
-| `universalSettings.junctionTargetFieldUniversalIdentifier` | Doar ONE_TO_MANY de joncțiune | Câmp de relație pe obiectul de joncțiune care indică spre ținta distribuției                                          |
+| Proprietate                                                | Obligatoriu                   | Descriere                                                                                                                                                                                                                                                                                                           |
+| ---------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`                                                     | Da                            | Trebuie să fie `FieldType.RELATION`                                                                                                                                                                                                                                                                                 |
+| `relationTargetObjectMetadataUniversalIdentifier`          | Da                            | `universalIdentifier` al obiectului țintă                                                                                                                                                                                                                                                                           |
+| `relationTargetFieldMetadataUniversalIdentifier`           | Da                            | `universalIdentifier` al câmpului corespunzător de pe obiectul țintă                                                                                                                                                                                                                                                |
+| `universalSettings.relationType`                           | Da                            | `RelationType.MANY_TO_ONE` sau `RelationType.ONE_TO_MANY`                                                                                                                                                                                                                                                           |
+| `universalSettings.onDelete`                               | Nu (numai MANY_TO_ONE)        | Ce se întâmplă atunci când înregistrarea referențiată este ștearsă: `CASCADE`, `SET_NULL`, `RESTRICT` sau `NO_ACTION`. Când este omis, Twenty utilizează `CASCADE` pentru obiectele proprii ale aplicației dvs. și `SET_NULL` pentru obiectele deținute de o altă aplicație, în cazul cărora `CASCADE` este refuzat |
+| `universalSettings.junctionTargetFieldUniversalIdentifier` | Doar ONE_TO_MANY de joncțiune | Câmp de relație pe obiectul de joncțiune care indică spre ținta distribuției                                                                                                                                                                                                                                        |
 
 ## Câmpuri de relație inline {#inline-relation-fields}
 

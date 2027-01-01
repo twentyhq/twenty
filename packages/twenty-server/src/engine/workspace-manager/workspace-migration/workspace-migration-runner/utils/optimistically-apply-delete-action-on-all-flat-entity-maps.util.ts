@@ -44,6 +44,7 @@ export const optimisticallyApplyDeleteActionOnAllFlatEntityMaps = ({
     case 'frontComponent':
     case 'navigationMenuItem':
     case 'rolePermissionFlag':
+    case 'roleApplication':
     case 'permissionFlag':
     case 'objectPermission':
     case 'fieldPermission':
@@ -55,6 +56,7 @@ export const optimisticallyApplyDeleteActionOnAllFlatEntityMaps = ({
     case 'connectionProvider':
     case 'messagingProvider':
     case 'eventMetadata':
+    case 'trigger':
     case 'timelineActivityType':
     case 'agentChatChannel':
     case 'agentChatChannelRole':

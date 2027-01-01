@@ -52,10 +52,10 @@ export class GetPageLayoutWidgetTool extends BaseTool<
       };
     }
 
-    const { widget, pageLayout, flatViewMaps } = activeWidget;
+    const { widget, pageLayout, visibleFlatViewById } = activeWidget;
     const { layout, view } = getPageLayoutWidgetLayoutAndView({
       configuration: widget.configuration,
-      flatViewMaps,
+      visibleFlatViewById,
     });
 
     return {

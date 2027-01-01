@@ -18,6 +18,7 @@ import { type UserCreditsFallback } from 'src/engine/core-modules/billing/enums/
 import { SubscriptionStatus } from 'src/engine/core-modules/billing/enums/billing-subscription-status.enum';
 import { BillingProductService } from 'src/engine/core-modules/billing/services/billing-product.service';
 import { BillingSubscriptionService } from 'src/engine/core-modules/billing/services/billing-subscription.service';
+import { isSendInvoiceSubscription } from 'src/engine/core-modules/billing/utils/is-send-invoice-subscription.util';
 import { StripeCustomerService } from 'src/engine/core-modules/billing/stripe/services/stripe-customer.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
@@ -158,6 +159,33 @@ export class BillingService {
       currentBillingSubscription !== NO_BILLING_SUBSCRIPTION &&
       currentBillingSubscription.status === SubscriptionStatus.Active
     );
+  }
+
+  async isTrialingWithoutPaymentMethod(workspaceId: string): Promise<boolean> {
+    if (!this.isBillingEnabled()) {
+      return false;
+    }
+
+    const { currentBillingSubscription } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'currentBillingSubscription',
+      ]);
+
+    if (
+      currentBillingSubscription === NO_BILLING_SUBSCRIPTION ||
+      currentBillingSubscription.status !== SubscriptionStatus.Trialing ||
+      isSendInvoiceSubscription(currentBillingSubscription)
+    ) {
+      return false;
+    }
+
+    // Read from the database: adding a card does not invalidate the cached subscription
+    const billingCustomer = await this.billingCustomerRepository.findOne(
+      workspaceId,
+      { where: {} },
+    );
+
+    return billingCustomer?.hasPaymentMethod === false;
   }
 
   async isSubscriptionIncompleteOnboardingStatus(workspaceId: string) {

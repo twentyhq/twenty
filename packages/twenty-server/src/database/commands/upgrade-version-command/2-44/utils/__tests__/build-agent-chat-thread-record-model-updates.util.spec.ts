@@ -32,10 +32,14 @@ const getStandard = <TEntity extends SyncableFlatEntity>(
   return entity;
 };
 
-const chatObject = getStandard<FlatObjectMetadata>(
-  allFlatEntityMaps.flatObjectMetadataMaps,
-  STANDARD_OBJECTS.inboxThread.universalIdentifier,
-);
+const chatObject = {
+  ...getStandard<FlatObjectMetadata>(
+    allFlatEntityMaps.flatObjectMetadataMaps,
+    STANDARD_OBJECTS.inboxThread.universalIdentifier,
+  ),
+  labelSingular: 'Chat',
+  labelPlural: 'Chats',
+};
 const idField = getStandard<FlatFieldMetadata>(
   allFlatEntityMaps.flatFieldMetadataMaps,
   CHAT_FIELDS.id.universalIdentifier,
@@ -99,7 +103,7 @@ describe('buildAgentChatThreadRecordModelUpdates', () => {
     ]);
   });
 
-  it('matches the standard definition once applied', () => {
+  it('skips a thread already using the 2.44 labels and title field', () => {
     expect(
       buildAgentChatThreadRecordModelUpdates({
         ...buildMaps({

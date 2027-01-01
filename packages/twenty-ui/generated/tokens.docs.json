@@ -5882,50 +5882,50 @@
   {
     "path": "font.size.lg",
     "cssVariable": "--t-font-size-lg",
-    "light": "1.23rem",
-    "dark": "1.23rem",
+    "light": "16px",
+    "dark": "16px",
     "isNumber": false
   },
   {
     "path": "font.size.md",
     "cssVariable": "--t-font-size-md",
-    "light": "1rem",
-    "dark": "1rem",
+    "light": "13px",
+    "dark": "13px",
     "isNumber": false
   },
   {
     "path": "font.size.sm",
     "cssVariable": "--t-font-size-sm",
-    "light": "0.92rem",
-    "dark": "0.92rem",
+    "light": "12px",
+    "dark": "12px",
     "isNumber": false
   },
   {
     "path": "font.size.xl",
     "cssVariable": "--t-font-size-xl",
-    "light": "1.54rem",
-    "dark": "1.54rem",
+    "light": "20px",
+    "dark": "20px",
     "isNumber": false
   },
   {
     "path": "font.size.xs",
     "cssVariable": "--t-font-size-xs",
-    "light": "0.85rem",
-    "dark": "0.85rem",
+    "light": "11px",
+    "dark": "11px",
     "isNumber": false
   },
   {
     "path": "font.size.xxl",
     "cssVariable": "--t-font-size-xxl",
-    "light": "1.85rem",
-    "dark": "1.85rem",
+    "light": "24px",
+    "dark": "24px",
     "isNumber": false
   },
   {
     "path": "font.size.xxs",
     "cssVariable": "--t-font-size-xxs",
-    "light": "0.625rem",
-    "dark": "0.625rem",
+    "light": "8px",
+    "dark": "8px",
     "isNumber": false
   },
   {
@@ -6032,6 +6032,90 @@
     "light": "color(display-p3 0.2 0.2 0.2)",
     "dark": "color(display-p3 0.922 0.922 0.922)",
     "isNumber": false
+  },
+  {
+    "path": "heading.display.lineHeight",
+    "cssVariable": "--t-heading-display-line-height",
+    "light": "26px",
+    "dark": "26px",
+    "isNumber": false
+  },
+  {
+    "path": "heading.display.size",
+    "cssVariable": "--t-heading-display-size",
+    "light": "24px",
+    "dark": "24px",
+    "isNumber": false
+  },
+  {
+    "path": "heading.display.weight",
+    "cssVariable": "--t-heading-display-weight",
+    "light": "600",
+    "dark": "600",
+    "isNumber": true
+  },
+  {
+    "path": "heading.page.lineHeight",
+    "cssVariable": "--t-heading-page-line-height",
+    "light": "20px",
+    "dark": "20px",
+    "isNumber": false
+  },
+  {
+    "path": "heading.page.size",
+    "cssVariable": "--t-heading-page-size",
+    "light": "16px",
+    "dark": "16px",
+    "isNumber": false
+  },
+  {
+    "path": "heading.page.weight",
+    "cssVariable": "--t-heading-page-weight",
+    "light": "600",
+    "dark": "600",
+    "isNumber": true
+  },
+  {
+    "path": "heading.section.lineHeight",
+    "cssVariable": "--t-heading-section-line-height",
+    "light": "16px",
+    "dark": "16px",
+    "isNumber": false
+  },
+  {
+    "path": "heading.section.size",
+    "cssVariable": "--t-heading-section-size",
+    "light": "13px",
+    "dark": "13px",
+    "isNumber": false
+  },
+  {
+    "path": "heading.section.weight",
+    "cssVariable": "--t-heading-section-weight",
+    "light": "600",
+    "dark": "600",
+    "isNumber": true
+  },
+  {
+    "path": "heading.title.lineHeight",
+    "cssVariable": "--t-heading-title-line-height",
+    "light": "24px",
+    "dark": "24px",
+    "isNumber": false
+  },
+  {
+    "path": "heading.title.size",
+    "cssVariable": "--t-heading-title-size",
+    "light": "20px",
+    "dark": "20px",
+    "isNumber": false
+  },
+  {
+    "path": "heading.title.weight",
+    "cssVariable": "--t-heading-title-weight",
+    "light": "600",
+    "dark": "600",
+    "isNumber": true
   },
   {
     "path": "icon.size.lg",
@@ -6951,6 +7035,62 @@
     "isNumber": false
   },
   {
+    "path": "text.body.lineHeight",
+    "cssVariable": "--t-text-body-line-height",
+    "light": "16px",
+    "dark": "16px",
+    "isNumber": false
+  },
+  {
+    "path": "text.body.lineHeightParagraph",
+    "cssVariable": "--t-text-body-line-height-paragraph",
+    "light": "20px",
+    "dark": "20px",
+    "isNumber": false
+  },
+  {
+    "path": "text.body.lineHeightReading",
+    "cssVariable": "--t-text-body-line-height-reading",
+    "light": "24px",
+    "dark": "24px",
+    "isNumber": false
+  },
+  {
+    "path": "text.body.size",
+    "cssVariable": "--t-text-body-size",
+    "light": "13px",
+    "dark": "13px",
+    "isNumber": false
+  },
+  {
+    "path": "text.caption.lineHeight",
+    "cssVariable": "--t-text-caption-line-height",
+    "light": "14px",
+    "dark": "14px",
+    "isNumber": false
+  },
+  {
+    "path": "text.caption.size",
+    "cssVariable": "--t-text-caption-size",
+    "light": "11px",
+    "dark": "11px",
+    "isNumber": false
+  },
+  {
+    "path": "text.description.lineHeight",
+    "cssVariable": "--t-text-description-line-height",
+    "light": "16px",
+    "dark": "16px",
+    "isNumber": false
+  },
+  {
+    "path": "text.description.size",
+    "cssVariable": "--t-text-description-size",
+    "light": "12px",
+    "dark": "12px",
+    "isNumber": false
+  },
+  {
     "path": "text.iconSizeMedium",
     "cssVariable": "--t-text-icon-size-medium",
     "light": "16",
@@ -6998,6 +7138,20 @@
     "light": "1.1",
     "dark": "1.1",
     "isNumber": true
+  },
+  {
+    "path": "text.micro.lineHeight",
+    "cssVariable": "--t-text-micro-line-height",
+    "light": "10px",
+    "dark": "10px",
+    "isNumber": false
+  },
+  {
+    "path": "text.micro.size",
+    "cssVariable": "--t-text-micro-size",
+    "light": "8px",
+    "dark": "8px",
+    "isNumber": false
   },
   {
     "path": "tooltip.background",

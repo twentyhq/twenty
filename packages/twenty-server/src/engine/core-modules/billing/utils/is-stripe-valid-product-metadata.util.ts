@@ -7,6 +7,7 @@ import type Stripe from 'stripe';
 import { BillingPlanKey } from 'src/engine/core-modules/billing/enums/billing-plan-key.enum';
 import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
 import { type BillingProductMetadata } from 'src/engine/core-modules/billing/types/billing-product-metadata.type';
+import { parsePlanApplicationBillingMetadataEntries } from 'src/engine/core-modules/billing/utils/parse-plan-application-billing-metadata-entries.util';
 
 export function isStripeValidProductMetadata(
   metadata: Stripe.Metadata | BillingProductMetadata,
@@ -23,7 +24,16 @@ export function isStripeValidProductMetadata(
     BillingProductKey,
   );
 
-  return (hasBillingPlanKey || isPlanKeyOptional) && hasProductKey;
+  const hasValidPlanApplicationBilling =
+    parsePlanApplicationBillingMetadataEntries(metadata).every(
+      ({ planApplicationBilling }) => isDefined(planApplicationBilling),
+    );
+
+  return (
+    (hasBillingPlanKey || isPlanKeyOptional) &&
+    hasProductKey &&
+    hasValidPlanApplicationBilling
+  );
 }
 
 const isValidEnumValue = <T>(

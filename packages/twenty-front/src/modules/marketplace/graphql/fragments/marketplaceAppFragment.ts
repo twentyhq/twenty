@@ -6,7 +6,7 @@ export const MARKETPLACE_APP_FRAGMENT = gql`
     name
     description
     author
-    category
+    categories
     logoUrl
     connectUrl
     sourcePackage

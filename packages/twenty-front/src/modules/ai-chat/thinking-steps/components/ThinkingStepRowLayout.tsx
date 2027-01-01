@@ -2,7 +2,7 @@ import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
 import { type ReactNode, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { IconChevronRight } from 'twenty-ui/icon';
+import { ExpansionChevron } from 'twenty-ui/icon';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -64,13 +64,6 @@ const StyledChevronContainer = styled.div`
   color: ${themeCssVariables.font.color.light};
   display: flex;
   justify-content: center;
-  transform: rotate(0deg);
-  transition: transform calc(${themeCssVariables.animation.duration.fast} * 1s)
-    ease-in-out;
-
-  [data-panel-open] & {
-    transform: rotate(90deg);
-  }
 `;
 
 const StyledRowContainer = styled.div`
@@ -207,7 +200,11 @@ export const ThinkingStepRowLayout = ({
         </StyledRowText>
         {isExpandable && (
           <StyledChevronContainer>
-            <IconChevronRight size={14} />
+            <ExpansionChevron
+              isExpanded={isExpanded}
+              variant="disclosure"
+              size={14}
+            />
           </StyledChevronContainer>
         )}
         {!isExpandable && isDefined(action) && (

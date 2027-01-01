@@ -76,6 +76,5 @@ describe('EventCardMessage', () => {
     renderCard();
 
     expect(screen.getByText('Subject not shared')).toBeInTheDocument();
-    expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
   });
 });

@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { APPLICATION_TOOLS_READ_ACCESS_POLICY } from 'src/engine/core-modules/application/application-tools/constants/application-tools-access-policies.constant';
 import { ApplicationToolsService } from 'src/engine/core-modules/application/application-tools/services/application-tools.service';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
+import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
@@ -25,7 +25,7 @@ const listApplicationsInputSchema = z.strictObject({
   icon: 'IconApps',
   isReadOnly: true,
   description:
-    'List the applications installed in the workspace, with their version, settings (secret values are never returned, only whether they are set, and personal settings come without a status) and whether required settings are still missing.',
+    'List the applications installed in the workspace, with their version, settings (secret values are never returned, only whether they are set, and personal settings come without a status), whether required settings are still missing, and the pendingPermissions an upgrade asks for that still wait for approval.',
 })
 export class ListApplicationsTool extends BaseTool<
   typeof listApplicationsInputSchema
@@ -49,7 +49,7 @@ export class ListApplicationsTool extends BaseTool<
         universalIdentifier,
       })
     ).filter((application) =>
-      canCallerReachApplication({
+      isApplicationInCallingApplicationScope({
         callingApplication,
         applicationId: application.id,
         operation: 'read',

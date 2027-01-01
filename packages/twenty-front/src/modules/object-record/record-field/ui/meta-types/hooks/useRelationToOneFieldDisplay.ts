@@ -1,7 +1,7 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { useContext } from 'react';
 
-import { PreComputedChipGeneratorsContext } from '@/object-metadata/contexts/PreComputedChipGeneratorsContext';
+import { recordChipGeneratorsSelector } from '@/object-metadata/states/recordChipGeneratorsSelector';
 
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { FIELD_EDIT_BUTTON_WIDTH } from '@/ui/field/display/constants/FieldEditButtonWidth';
@@ -9,6 +9,7 @@ import { FieldMetadataType } from '~/generated-metadata/graphql';
 
 import { generateDefaultRecordChipData } from '@/object-metadata/utils/generateDefaultRecordChipData';
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { assertFieldMetadata } from '@/object-record/record-field/ui/types/guards/assertFieldMetadata';
 import { isFieldRelation } from '@/object-record/record-field/ui/types/guards/isFieldRelation';
 import { useRecordFieldValue } from '@/object-record/record-store/hooks/useRecordFieldValue';
@@ -21,15 +22,9 @@ import { doNotTranslate } from 'twenty-shared/i18n';
 export const useRelationToOneFieldDisplay = () => {
   const { recordId, fieldDefinition, maxWidth } = useContext(FieldContext);
 
-  const { chipGeneratorPerObjectPerField } = useContext(
-    PreComputedChipGeneratorsContext,
+  const { chipGeneratorPerObjectPerField } = useAtomStateValue(
+    recordChipGeneratorsSelector,
   );
-
-  if (!isDefined(chipGeneratorPerObjectPerField)) {
-    throw new Error(
-      doNotTranslate('Chip generator per object per field is not defined'),
-    );
-  }
 
   assertFieldMetadata(
     FieldMetadataType.RELATION,

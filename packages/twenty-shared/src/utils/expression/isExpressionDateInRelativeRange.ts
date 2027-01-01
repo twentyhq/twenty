@@ -24,12 +24,19 @@ const parseToInstant = (value: string): Temporal.Instant | null => {
 };
 
 // Same periods as the workflow relative date filter: in UTC, start included, end excluded
-export const isExpressionDateInRelativeRange = (
-  value: unknown,
-  direction: unknown,
-  amount: unknown,
-  unit: unknown,
-): boolean => {
+export const isExpressionDateInRelativeRange = ({
+  value,
+  direction,
+  amount,
+  unit,
+  firstDayOfTheWeek,
+}: {
+  value: unknown;
+  direction: unknown;
+  amount: unknown;
+  unit: unknown;
+  firstDayOfTheWeek?: unknown;
+}): boolean => {
   if (!isString(value) || (direction !== 'THIS' && !isDefined(amount))) {
     return false;
   }
@@ -39,6 +46,7 @@ export const isExpressionDateInRelativeRange = (
     direction,
     amount: direction === 'THIS' ? undefined : amount,
     unit,
+    firstDayOfTheWeek: firstDayOfTheWeek ?? undefined,
   });
 
   if (!isDefined(instant) || !relativeDateFilter.success) {

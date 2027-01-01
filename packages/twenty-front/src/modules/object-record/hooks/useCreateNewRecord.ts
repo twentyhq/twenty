@@ -7,7 +7,6 @@ import { useRecordCreationForm } from '@/object-record/record-form/hooks/useReco
 import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
 import { getFieldMetadataItemGqlFieldName } from '@/object-metadata/utils/getFieldMetadataItemGqlFieldName';
 import { useOpenRecordShowPage } from '@/object-record/record-index/hooks/useOpenRecordShowPage';
-import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { buildRecordShowParentViewFromContextStore } from '@/object-record/record-index/utils/buildRecordShowParentViewFromContextStore';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
 import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
@@ -18,7 +17,6 @@ import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { OpenRecordIn } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
@@ -37,8 +35,6 @@ export const useCreateNewRecord = ({
 
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
   const workspaceSurface = useWorkspaceSurface();
-
-  const openRecordIn = useResolveOpenRecordIn(objectMetadataItem.nameSingular);
 
   const { closeSidePanelMenu } = useSidePanelMenu();
 
@@ -138,16 +134,6 @@ export const useCreateNewRecord = ({
         return createdRecord;
       }
 
-      if (openRecordIn === OpenRecordIn.SIDE_PANEL) {
-        openRecordInSidePanel({
-          recordId,
-          objectNameSingular: objectMetadataItem.nameSingular,
-          isNewRecord: shouldOpenLabelIdentifierInEditMode,
-        });
-
-        return createdRecord;
-      }
-
       if (
         shouldOpenLabelIdentifierInEditMode &&
         isDefined(labelIdentifierFieldMetadataItem)
@@ -163,7 +149,6 @@ export const useCreateNewRecord = ({
       openRecordShowPage({
         objectNameSingular: objectMetadataItem.nameSingular,
         recordId,
-        openRecordIn,
         onDestinationPageInitialization:
           buildRecordShowParentViewInitialization({
             store,
@@ -186,7 +171,6 @@ export const useCreateNewRecord = ({
       contextStoreInstanceId,
       objectMetadataItem,
       openRecordInSidePanel,
-      openRecordIn,
       closeSidePanelMenu,
       workspaceSurface.type,
       requestRecordCreation,

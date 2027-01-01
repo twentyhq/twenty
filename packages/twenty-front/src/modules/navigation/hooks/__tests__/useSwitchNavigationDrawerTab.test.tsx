@@ -9,7 +9,6 @@ import { useDefaultHomePagePath } from '@/navigation/hooks/useDefaultHomePagePat
 import { useSwitchNavigationDrawerTab } from '@/navigation/hooks/useSwitchNavigationDrawerTab';
 import { currentMobileNavigationDrawerState } from '@/navigation/states/currentMobileNavigationDrawerState';
 import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNavigationDrawerExpanded';
-import { navigationDrawerActiveTabState } from '@/ui/navigation/states/navigationDrawerActiveTabState';
 import { navigationDrawerExpandedMemorizedState } from '@/ui/navigation/states/navigationDrawerExpandedMemorizedState';
 import { NAVIGATION_DRAWER_TABS } from '@/ui/navigation/states/navigationDrawerTabs';
 import { navigationMemorizedUrlState } from '@/ui/navigation/states/navigationMemorizedUrlState';
@@ -19,6 +18,8 @@ import { act, renderHook } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { type ReactNode } from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
+import { enableLayoutCustomizationMode } from '~/testing/utils/enableLayoutCustomizationMode';
 
 jest.mock('@/ai-chat/hooks/useReturnFromExpandedAiChat');
 jest.mock('@/ai-chat/composer/hooks/useSwitchToNewAiChat');
@@ -54,6 +55,7 @@ const renderSwitchNavigationDrawerMode = ({
   mobileNavigationDrawer = 'main',
   currentNavigationMenuTabId = null,
   isLayoutCustomizationModeEnabled = false,
+  customizationPermissionFlags,
 }: {
   pathname: string;
   memorizedUrl?: string;
@@ -61,14 +63,18 @@ const renderSwitchNavigationDrawerMode = ({
   mobileNavigationDrawer?: 'main' | 'settings';
   currentNavigationMenuTabId?: string | null;
   isLayoutCustomizationModeEnabled?: boolean;
+  customizationPermissionFlags?: PermissionFlagType[];
 }) => {
   const store = createStore();
 
   store.set(currentNavigationMenuTabIdState.atom, currentNavigationMenuTabId);
-  store.set(
-    isLayoutCustomizationModeEnabledState.atom,
-    isLayoutCustomizationModeEnabled,
-  );
+
+  if (isLayoutCustomizationModeEnabled) {
+    enableLayoutCustomizationMode({
+      store,
+      permissionFlags: customizationPermissionFlags,
+    });
+  }
 
   store.set(navigationMemorizedUrlState.atom, memorizedUrl);
   store.set(navigationDrawerExpandedMemorizedState.atom, expandedMemorized);
@@ -163,6 +169,24 @@ describe('useSwitchNavigationDrawerTab', () => {
     );
   });
 
+  it('opens tabs as usual while customizing when the user cannot update the navigation', () => {
+    const { result, store } = renderSwitchNavigationDrawerMode({
+      pathname: '/objects/people',
+      isLayoutCustomizationModeEnabled: true,
+      customizationPermissionFlags: [PermissionFlagType.RECORD_LAYOUT_UPDATE],
+    });
+
+    act(() => result.current.switchToNavigationMenuTab('chats-tab-id'));
+
+    expect(store.get(navigationMenuTabIdToOpenFirstItemState.atom)).toBe(
+      'chats-tab-id',
+    );
+
+    act(() => result.current.switchToNavigationMenuTab(null));
+
+    expect(result.current.location.pathname).toBe(DEFAULT_HOME_PAGE_PATH);
+  });
+
   it('does not hand the chat it leaves off to the side panel when switching back to Home', () => {
     const { result } = renderSwitchNavigationDrawerMode({
       pathname: '/inbox/20202020-0687-4c41-b707-ed1bfca972a7',
@@ -234,9 +258,6 @@ describe('useSwitchNavigationDrawerTab', () => {
 
     expect(result.current.location.pathname).toBe('/objects/people');
     expect(store.get(isNavigationDrawerExpandedState.atom)).toBe(false);
-    expect(store.get(navigationDrawerActiveTabState.atom)).toBe(
-      NAVIGATION_DRAWER_TABS.NAVIGATION_MENU,
-    );
   });
 
   it('leaves settings for the default home page when it was opened from the chat', () => {
@@ -253,52 +274,6 @@ describe('useSwitchNavigationDrawerTab', () => {
 
     expect(result.current.location.pathname).toBe(DEFAULT_HOME_PAGE_PATH);
   });
-
-  it('opens the chat page from the settings mode', () => {
-    const { result, store } = renderSwitchNavigationDrawerMode({
-      pathname: '/settings/profile',
-    });
-
-    act(() =>
-      result.current.switchNavigationDrawerTab(
-        NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,
-      ),
-    );
-
-    expect(mockSwitchToNewChat).toHaveBeenCalled();
-    expect(store.get(navigationDrawerActiveTabState.atom)).toBe(
-      NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,
-    );
-  });
-
-  it('opens the chat page when the chat history is listed on another page', () => {
-    const { result } = renderSwitchNavigationDrawerMode({
-      pathname: '/objects/people',
-    });
-
-    act(() =>
-      result.current.switchNavigationDrawerTab(
-        NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,
-      ),
-    );
-
-    expect(mockSwitchToNewChat).toHaveBeenCalled();
-  });
-
-  it.each([AI_CHAT_PATH, '/inbox'])(
-    'does not start a new chat when %s is already open',
-    (pathname) => {
-      const { result } = renderSwitchNavigationDrawerMode({ pathname });
-
-      act(() =>
-        result.current.switchNavigationDrawerTab(
-          NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,
-        ),
-      );
-
-      expect(mockSwitchToNewChat).not.toHaveBeenCalled();
-    },
-  );
 
   it.each([false, true])(
     'preserves desktop sidebar expansion (%s) when opening settings and returning home',
@@ -380,9 +355,6 @@ describe('useSwitchNavigationDrawerTab', () => {
 
     expect(result.current.location.pathname).toBe('/settings/profile');
     expect(store.get(navigationMemorizedUrlState.atom)).toBe('/objects/people');
-    expect(store.get(navigationDrawerActiveTabState.atom)).toBe(
-      NAVIGATION_DRAWER_TABS.NAVIGATION_MENU,
-    );
   });
 
   it('opens settings from a page the mobile drawer only thinks is settings', () => {

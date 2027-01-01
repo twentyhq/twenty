@@ -15,7 +15,7 @@ export const useAddressSettingsFormInitialValues = ({
   );
 
   const allAddressSubFields = DEFAULT_SELECTION_ADDRESS_WITH_MESSAGES.map(
-    (selectionAddres) => selectionAddres.value,
+    (selectionAddress) => selectionAddress.value,
   );
   const initialDisplaySubFields =
     fieldMetadataItem?.settings?.subFields &&

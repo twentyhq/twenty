@@ -1,18 +1,15 @@
 import { Injectable } from '@nestjs/common';
 
 import { isNonEmptyString } from '@sniptt/guards';
-import {
-  normalizeLegacyCompliantRoleManifest,
-  toLegacyInboxChannelPermission,
-} from 'twenty-shared/application';
 import { PermissionFlagType } from 'twenty-shared/constants';
-import { FeatureFlagKey, SettingsPath } from 'twenty-shared/types';
+import { SettingsPath } from 'twenty-shared/types';
 import {
   getSettingsPath,
   isDefined,
   isNonEmptyArray,
 } from 'twenty-shared/utils';
 
+import { ApplicationGrantRoleService } from 'src/engine/core-modules/application/application-grant-role/services/application-grant-role.service';
 import { ApplicationBillingPriceService } from 'src/engine/core-modules/application/application-billing-price/application-billing-price.service';
 import { type MarketplaceAppDetailDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app-detail.dto';
 import { MarketplaceAppDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app.dto';
@@ -32,7 +29,6 @@ import { getApplicationAuthorDisplayName } from 'src/engine/core-modules/applica
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
-import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { type FlatApplicationVariableMaps } from 'src/engine/metadata-modules/flat-application-variable/types/flat-application-variable-maps.type';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
@@ -52,8 +48,8 @@ export class ApplicationToolsService {
     private readonly applicationService: ApplicationService,
     private readonly applicationVariableService: ApplicationVariableEntityService,
     private readonly applicationBillingPriceService: ApplicationBillingPriceService,
+    private readonly applicationGrantRoleService: ApplicationGrantRoleService,
     private readonly settingPermissionsService: SettingPermissionsService,
-    private readonly featureFlagService: FeatureFlagService,
     private readonly workspaceDomainsService: WorkspaceDomainsService,
     private readonly domainServerConfigService: DomainServerConfigService,
     private readonly twentyConfigService: TwentyConfigService,
@@ -62,16 +58,13 @@ export class ApplicationToolsService {
 
   // An unlisted package is whatever its author uploaded: it must never reach the AI
   async findReviewedMarketplaceApps({
-    workspaceId,
     kind = 'all',
   }: {
-    workspaceId: string;
     kind?: MarketplaceKind;
   }): Promise<MarketplaceAppDTO[]> {
     const apps = await this.marketplaceQueryService.findManyMarketplaceApps({
       isListed: true,
-      shouldIncludeMcpServerApplications:
-        await this.isMcpServersEnabled(workspaceId),
+      shouldIncludeMcpServerApplications: true,
     });
 
     return apps.filter((app) => {
@@ -87,18 +80,14 @@ export class ApplicationToolsService {
   }
 
   async findReviewedMarketplaceApp({
-    workspaceId,
     universalIdentifier,
   }: {
-    workspaceId: string;
     universalIdentifier: string;
   }): Promise<ReviewedMarketplaceApp | undefined> {
-    const shouldIncludeMcpServerApplications =
-      await this.isMcpServersEnabled(workspaceId);
     const [app] = await this.marketplaceQueryService.findManyMarketplaceApps({
       universalIdentifiers: [universalIdentifier],
       isListed: true,
-      shouldIncludeMcpServerApplications,
+      shouldIncludeMcpServerApplications: true,
     });
 
     if (!isDefined(app)) {
@@ -107,7 +96,7 @@ export class ApplicationToolsService {
 
     const detail = await this.marketplaceQueryService.findMarketplaceAppDetail({
       universalIdentifier,
-      shouldIncludeMcpServerApplications,
+      shouldIncludeMcpServerApplications: true,
       shouldIncludeBillingPrices:
         this.applicationBillingPriceService.shouldShowApplicationPrices(),
     });
@@ -125,10 +114,6 @@ export class ApplicationToolsService {
     authContext?: WorkspaceAuthContext;
   }): ApplicationToolSummary {
     const { manifest, universalIdentifier } = detail;
-    const defaultRole = manifest?.roles?.find(
-      (role) =>
-        role.universalIdentifier === detail.defaultRoleUniversalIdentifier,
-    );
 
     return {
       universalIdentifier,
@@ -139,14 +124,7 @@ export class ApplicationToolsService {
       version: detail.latestAvailableVersion,
       isReviewedByTwenty: detail.isListed,
       hasMcpServers,
-      role: isDefined(defaultRole)
-        ? toLegacyInboxChannelPermission(
-            normalizeLegacyCompliantRoleManifest({
-              role: defaultRole,
-              applicationUniversalIdentifier: universalIdentifier,
-            }),
-          )
-        : undefined,
+      role: detail.defaultRole,
       objects: (detail.objects ?? []).map((object) => ({
         universalIdentifier: object.universalIdentifier,
         labelPlural: object.labelPlural,
@@ -155,7 +133,12 @@ export class ApplicationToolsService {
       requestedIframeMediaPermissions: detail.requestedIframeMediaPermissions,
       billsCredits: detail.billsCredits,
       billingPrices: detail.billingPrices.map(
-        ({ amountCents, currency, per }) => ({ amountCents, currency, per }),
+        ({ amountCents, currency, per, freeQuantity }) => ({
+          amountCents,
+          currency,
+          per,
+          freeQuantity,
+        }),
       ),
       pricingDescription: detail.pricingDescription,
       variablesToConfigure: Object.entries(
@@ -281,6 +264,12 @@ export class ApplicationToolsService {
           };
         });
 
+    const pendingPermissions =
+      await this.applicationGrantRoleService.findPendingPermissions({
+        workspaceId,
+        applicationId: application.id,
+      });
+
     const registration = application.applicationRegistration;
     const variablesToConfigure = variables
       .filter((variable) => !variable.isPerUser && !variable.isSet)
@@ -322,10 +311,11 @@ export class ApplicationToolsService {
       ),
       billingPrices: (application.acceptedBillingPrices ?? [])
         .map(toApplicationBillingPriceDto)
-        .map(({ amountCents, currency, per }) => ({
+        .map(({ amountCents, currency, per, freeQuantity }) => ({
           amountCents,
           currency,
           per,
+          freeQuantity,
         })),
       variablesToConfigure,
       canBeUninstalled: application.canBeUninstalled,
@@ -333,6 +323,7 @@ export class ApplicationToolsService {
         (variable) => !variable.isRequired,
       ),
       variables,
+      pendingPermissions: pendingPermissions ?? undefined,
       settingsUrl: this.buildSettingsUrl({
         authContext,
         pathname: getSettingsPath(SettingsPath.ApplicationDetail, {
@@ -356,12 +347,5 @@ export class ApplicationToolsService {
     return this.workspaceDomainsService
       .buildWorkspaceURL({ workspace: authContext.workspace, pathname })
       .toString();
-  }
-
-  private isMcpServersEnabled(workspaceId: string): Promise<boolean> {
-    return this.featureFlagService.isFeatureEnabled(
-      FeatureFlagKey.IS_MCP_SERVERS_ENABLED,
-      workspaceId,
-    );
   }
 }

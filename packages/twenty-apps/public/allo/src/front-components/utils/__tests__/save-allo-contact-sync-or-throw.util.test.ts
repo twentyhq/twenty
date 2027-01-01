@@ -1,0 +1,73 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { ALLO_START_PEOPLE_SYNC_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+
+const mocks = vi.hoisted(() => ({ mutation: vi.fn() }));
+
+vi.mock('twenty-client-sdk/metadata', () => ({
+  MetadataApiClient: class MetadataApiClient {
+    mutation = mocks.mutation;
+  },
+}));
+
+const { saveAlloContactSyncOrThrow } =
+  await import('src/front-components/utils/save-allo-contact-sync-or-throw.util');
+
+const buildSettingSave = (value: string) => ({
+  updateOneApplicationVariable: {
+    __args: { key: 'ALLO_CONTACT_SYNC_ENABLED', value },
+  },
+});
+
+const PEOPLE_SYNC_START = {
+  enqueueJobs: {
+    __args: {
+      input: {
+        logicFunctionUniversalIdentifier:
+          ALLO_START_PEOPLE_SYNC_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+        jobs: [{ payload: {} }],
+        retryLimit: 3,
+        delayMs: 15_000,
+      },
+    },
+    enqueued: true,
+  },
+};
+
+const sentMutations = () =>
+  mocks.mutation.mock.calls.map(([mutation]) => mutation);
+
+describe('saveAlloContactSyncOrThrow', () => {
+  beforeEach(() => {
+    mocks.mutation.mockReset();
+    mocks.mutation.mockResolvedValue({});
+  });
+
+  it('starts sending everyone once the setting is on', async () => {
+    await saveAlloContactSyncOrThrow(true);
+
+    expect(sentMutations()).toEqual([
+      buildSettingSave('true'),
+      PEOPLE_SYNC_START,
+    ]);
+  });
+
+  it('sends nobody when the setting is turned off', async () => {
+    await saveAlloContactSyncOrThrow(false);
+
+    expect(sentMutations()).toEqual([buildSettingSave('false')]);
+  });
+
+  it('turns the setting off again when sending everyone cannot start', async () => {
+    const startError = new Error('queue unavailable');
+
+    mocks.mutation.mockResolvedValueOnce({}).mockRejectedValueOnce(startError);
+
+    await expect(saveAlloContactSyncOrThrow(true)).rejects.toBe(startError);
+    expect(sentMutations()).toEqual([
+      buildSettingSave('true'),
+      PEOPLE_SYNC_START,
+      buildSettingSave('false'),
+    ]);
+  });
+});

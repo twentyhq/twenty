@@ -55,6 +55,22 @@ export const computeEmptyGqlOperationFilterForEmails = ({
           ],
         };
       }
+      case 'categories': {
+        return {
+          or: [
+            {
+              [correspondingFieldMetadataItem.name]: {
+                categories: { is: 'NULL' },
+              } satisfies EmailsFilter,
+            },
+            {
+              [correspondingFieldMetadataItem.name]: {
+                categories: { like: '{}' },
+              } satisfies EmailsFilter,
+            },
+          ],
+        };
+      }
       default: {
         throw new CustomError(
           `Unknown subfield name ${subFieldName}`,

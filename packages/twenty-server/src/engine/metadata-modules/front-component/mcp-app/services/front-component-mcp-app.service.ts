@@ -12,6 +12,7 @@ import {
 import { FeatureFlagKey, FileFolder } from 'twenty-shared/types';
 import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { ApplicationTokenService } from 'src/engine/core-modules/auth/token/services/application-token.service';
@@ -121,11 +122,13 @@ export class FrontComponentMcpAppService {
     frontComponent,
     userId,
     userWorkspaceId,
+    limits,
   }: {
     workspaceId: string;
     frontComponent: FrontComponentMcpAppFrontComponent;
     userId: string;
     userWorkspaceId: string;
+    limits: AccessLimit[];
   }): Promise<FrontComponentMcpAppSession> {
     const [applicationAccessToken, applicationVariables, frontComponentUrl] =
       await Promise.all([
@@ -134,6 +137,7 @@ export class FrontComponentMcpAppService {
           applicationId: frontComponent.applicationId,
           userWorkspaceId,
           userId,
+          limits,
         }),
         this.frontComponentApplicationVariablesService.getPublicApplicationVariables(
           {

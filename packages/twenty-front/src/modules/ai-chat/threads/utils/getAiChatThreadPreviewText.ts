@@ -1,9 +1,9 @@
 import { getInboxReferencePreviewText } from 'twenty-shared/ai';
 import { t } from '@lingui/core/macro';
-import { isDefined, isNonEmptyString } from 'twenty-shared/utils';
+import { isNonEmptyString } from 'twenty-shared/utils';
 
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
-import { getAiChatSenderLabel } from '@/ai-chat/utils/getAiChatSenderLabel';
+import { getInboxThreadLastMessageSenderLabel } from '@/ai-chat/threads/utils/getInboxThreadLastMessageSenderLabel';
 import { type PartialWorkspaceMember } from '@/settings/roles/types/RoleWithPartialMembers';
 
 export const getAiChatThreadPreviewText = ({
@@ -29,15 +29,11 @@ export const getAiChatThreadPreviewText = ({
     return null;
   }
 
-  const senderId = thread.lastMessageSenderWorkspaceMemberId;
-
-  if (!isDefined(senderId)) {
-    return text;
-  }
-
-  const senderLabel = getAiChatSenderLabel({
-    sender: workspaceMembers.find(({ id }) => id === senderId),
-    isCurrentWorkspaceMember: senderId === currentWorkspaceMemberId,
+  const senderLabel = getInboxThreadLastMessageSenderLabel({
+    senderWorkspaceMemberId: thread.lastMessageSenderWorkspaceMemberId,
+    workspaceMembers,
+    currentWorkspaceMemberId,
+    assistantDisplayName,
   });
 
   return t`${senderLabel}: ${text}`;

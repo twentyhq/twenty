@@ -5,19 +5,16 @@ import { TabList } from '@/ui/layout/tab-list/components/TabList';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { type SingleTabProps } from '@/ui/layout/tab-list/types/SingleTabProps';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
-import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { type WorkflowAiAgentAction } from '@/workflow/types/Workflow';
 import { WorkflowStepBody } from '@/workflow/workflow-steps/components/WorkflowStepBody';
-import { WorkflowStepCmdEnterButton } from '@/workflow/workflow-steps/components/WorkflowStepCmdEnterButton';
 import { WorkflowStepFooter } from '@/workflow/workflow-steps/components/WorkflowStepFooter';
 import { WorkflowAiAgentAgentStepPromptTab } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentAgentStepPromptTab';
 import { WorkflowAiAgentGenerateStepPromptTab } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentGenerateStepPromptTab';
-import { WorkflowAiAgentPermissionsTab } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsTab';
+import { AiPermissionsPanel } from '@/ai/permissions/components/AiPermissionsPanel';
 import { WORKFLOW_AI_AGENT_TAB_LIST_COMPONENT_ID } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/constants/WorkflowAiAgentTabListComponentId';
 import { WORKFLOW_AI_AGENT_TABS } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/constants/WorkflowAiAgentTabs';
-import { useResetWorkflowAiAgentPermissionsStateOnSidePanelClose } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/hooks/useResetWorkflowAiAgentPermissionsStateOnSidePanelClose';
-import { workflowAiAgentPermissionsIsAddingPermissionState } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/states/workflowAiAgentPermissionsIsAddingPermissionState';
 import { type WorkflowAiAgentStepInput } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/types/WorkflowAiAgentStepInput';
+import { normalizeWorkflowAiAgentStepInputScope } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/normalizeWorkflowAiAgentStepInputScope';
 import { useQuery } from '@apollo/client/react';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
@@ -75,10 +72,8 @@ export const WorkflowEditActionAiAgent = ({
   );
   const agent = agentData?.findOneAgent;
 
-  useResetWorkflowAiAgentPermissionsStateOnSidePanelClose();
-
-  const [input, setInput] = useState<WorkflowAiAgentStepInput>(
-    action.settings.input,
+  const [input, setInput] = useState<WorkflowAiAgentStepInput>(() =>
+    normalizeWorkflowAiAgentStepInputScope(action.settings.input),
   );
 
   // saves the input of the latest render, so editing one field does not drop a pending edit of another
@@ -135,26 +130,6 @@ export const WorkflowEditActionAiAgent = ({
   const isPermissionsTabActive =
     isGenerateStep && activeTabId === WORKFLOW_AI_AGENT_TABS.PERMISSIONS;
 
-  const [
-    workflowAiAgentPermissionsIsAddingPermission,
-    setWorkflowAiAgentPermissionsIsAddingPermission,
-  ] = useAtomState(workflowAiAgentPermissionsIsAddingPermissionState);
-
-  const footerActions =
-    isPermissionsTabActive &&
-    !workflowAiAgentPermissionsIsAddingPermission &&
-    !readonly
-      ? [
-          <WorkflowStepCmdEnterButton
-            key="add-permission"
-            title={t`Add permission`}
-            onClick={() =>
-              setWorkflowAiAgentPermissionsIsAddingPermission(true)
-            }
-          />,
-        ]
-      : [];
-
   if (!isGenerateStep && !agentLoading && !isDefined(agent)) {
     return (
       <>
@@ -189,11 +164,15 @@ export const WorkflowEditActionAiAgent = ({
         }
       >
         {isPermissionsTabActive ? (
-          <WorkflowStepBody paddingBlock="0" paddingInline="0">
-            <WorkflowAiAgentPermissionsTab
-              scope={input.scope}
-              readonly={readonly}
-              onScopeChange={(scope) => handleInputChange({ scope })}
+          <WorkflowStepBody
+            paddingBlock="0"
+            paddingInline="0"
+            overflow="hidden"
+          >
+            <AiPermissionsPanel
+              grants={input.scope ?? {}}
+              onChange={(scope) => handleInputChange({ scope })}
+              isReadOnly={readonly}
             />
           </WorkflowStepBody>
         ) : (
@@ -217,12 +196,7 @@ export const WorkflowEditActionAiAgent = ({
           </WorkflowStepBody>
         )}
       </WorkflowStepTabPanel>
-      {!readonly && (
-        <WorkflowStepFooter
-          additionalActions={footerActions}
-          stepId={action.id}
-        />
-      )}
+      {!readonly && <WorkflowStepFooter stepId={action.id} />}
     </TabListRoot>
   );
 };

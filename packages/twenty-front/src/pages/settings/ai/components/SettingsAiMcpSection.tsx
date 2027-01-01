@@ -14,8 +14,8 @@ export const SettingsAiMcpSection = () => {
   return (
     <Section.Root>
       <Section.Header
-        title={t`MCP Server`}
-        description={t`Connect AI assistants like Claude or Cursor to your workspace via the Model Context Protocol`}
+        title={t`Workspace MCP server`}
+        description={t`Let AI assistants like Claude or Cursor work with your workspace`}
       />
       <SettingsCard
         Icon={<IconSparkles size={theme.icon.size.xl} />}

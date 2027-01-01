@@ -10,7 +10,7 @@ export default defineApplicationRole({
   universalIdentifier: DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
   label: 'WhatsApp function role',
   description:
-    'Matches WhatsApp participants to People by phone number, creates People for new contacts, sets their WhatsApp profile picture when missing and reads imported messages to tell which one a WhatsApp read receipt is about.',
+    'Matches WhatsApp participants to People by phone number, creates People for new contacts, sets their WhatsApp profile picture when missing, reads imported messages to tell which one a WhatsApp read receipt is about and soft-deletes the ones deleted in WhatsApp.',
   canReadAllObjectRecords: false,
   canUpdateAllObjectRecords: false,
   canSoftDeleteAllObjectRecords: false,
@@ -28,17 +28,23 @@ export default defineApplicationRole({
       canSoftDeleteObjectRecords: false,
       canDestroyObjectRecords: false,
     },
-    ...[
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.message.universalIdentifier,
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.messageChannelMessageAssociation
-        .universalIdentifier,
-    ].map((objectUniversalIdentifier) => ({
-      objectUniversalIdentifier,
+    {
+      objectUniversalIdentifier:
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.message.universalIdentifier,
+      canReadObjectRecords: true,
+      canUpdateObjectRecords: false,
+      canSoftDeleteObjectRecords: true,
+      canDestroyObjectRecords: false,
+    },
+    {
+      objectUniversalIdentifier:
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.messageChannelMessageAssociation
+          .universalIdentifier,
       canReadObjectRecords: true,
       canUpdateObjectRecords: false,
       canSoftDeleteObjectRecords: false,
       canDestroyObjectRecords: false,
-    })),
+    },
   ],
   fieldPermissions: [],
   permissionFlagUniversalIdentifiers: [SystemPermissionFlag.UPLOAD_FILE],

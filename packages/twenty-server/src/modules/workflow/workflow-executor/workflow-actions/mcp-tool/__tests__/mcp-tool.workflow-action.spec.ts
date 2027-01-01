@@ -5,10 +5,12 @@ import { WorkflowActionType } from 'twenty-shared/workflow';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { McpServerToolCallService } from 'src/engine/metadata-modules/mcp-server/services/mcp-server-tool-call.service';
 import { type McpServerToolInputSchema } from 'src/engine/metadata-modules/mcp-server/types/mcp-server-tool.type';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import {
-  WorkflowStepExecutorException,
-  WorkflowStepExecutorExceptionCode,
-} from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
+  PermissionsException,
+  PermissionsExceptionCode,
+} from 'src/engine/permissions/permissions.exception';
+import { WorkflowStepExecutorExceptionCode } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import { WorkflowExecutionContextService } from 'src/modules/workflow/workflow-executor/services/workflow-execution-context.service';
 import { type WorkflowActionInput } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
 import { McpToolCallService } from 'src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-call.service';
@@ -81,7 +83,9 @@ const setup = async (mcpServer: typeof MCP_SERVER = MCP_SERVER) => {
     },
     isToolUnknownToServer: false,
   });
-  const assertRunApplicationCanTriggerStepTargetOrThrow = jest.fn();
+  const assertApplicationsAreReachableOrThrow = jest
+    .fn()
+    .mockResolvedValue(undefined);
 
   const module = await Test.createTestingModule({
     providers: [
@@ -100,8 +104,11 @@ const setup = async (mcpServer: typeof MCP_SERVER = MCP_SERVER) => {
             },
             application: { id: 'application-id', name: 'Docs app' },
           }),
-          assertRunApplicationCanTriggerStepTargetOrThrow,
         },
+      },
+      {
+        provide: ApplicationAccessService,
+        useValue: { assertApplicationsAreReachableOrThrow },
       },
       {
         provide: WorkspaceManyOrAllFlatEntityMapsCacheService,
@@ -124,7 +131,7 @@ const setup = async (mcpServer: typeof MCP_SERVER = MCP_SERVER) => {
   return {
     action: module.get(McpToolWorkflowAction),
     callTool,
-    assertRunApplicationCanTriggerStepTargetOrThrow,
+    assertApplicationsAreReachableOrThrow,
   };
 };
 
@@ -225,30 +232,25 @@ describe('McpToolWorkflowAction', () => {
     expect(callTool).not.toHaveBeenCalled();
   });
 
-  it('does not call a server the run application cannot reach', async () => {
-    const {
-      action,
-      callTool,
-      assertRunApplicationCanTriggerStepTargetOrThrow,
-    } = await setup();
-    const forbidden = new WorkflowStepExecutorException(
-      'MCP server "Docs" belongs to another application',
-      WorkflowStepExecutorExceptionCode.FORBIDDEN,
+  it("does not call a server the run's application or role cannot use", async () => {
+    const { action, callTool, assertApplicationsAreReachableOrThrow } =
+      await setup();
+    const notAuthorized = new PermissionsException(
+      "The caller's role does not authorize the application Docs app",
+      PermissionsExceptionCode.APPLICATION_NOT_AUTHORIZED,
     );
 
-    assertRunApplicationCanTriggerStepTargetOrThrow.mockImplementation(() => {
-      throw forbidden;
+    assertApplicationsAreReachableOrThrow.mockRejectedValue(notAuthorized);
+
+    await expect(action.execute(buildInput())).rejects.toBe(notAuthorized);
+    expect(assertApplicationsAreReachableOrThrow).toHaveBeenCalledWith({
+      authContext: expect.objectContaining({
+        userWorkspaceId: 'user-workspace-id',
+      }),
+      callingApplication: expect.objectContaining({ id: 'application-id' }),
+      operation: 'trigger',
+      applicationIds: ['application-id'],
     });
-
-    await expect(action.execute(buildInput())).rejects.toBe(forbidden);
-    expect(
-      assertRunApplicationCanTriggerStepTargetOrThrow,
-    ).toHaveBeenCalledTimes(1);
-    expect(
-      assertRunApplicationCanTriggerStepTargetOrThrow,
-    ).toHaveBeenCalledWith(
-      expect.objectContaining({ targetApplicationId: 'application-id' }),
-    );
     expect(callTool).not.toHaveBeenCalled();
   });
 });

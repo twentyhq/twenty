@@ -46,6 +46,7 @@ describe('ClientConfigController', () => {
               isCreditCardRequired: false,
             },
           ],
+          sellablePlanKeys: [],
         },
         aiEvaluationModels: [],
         aiModelTiers: [],

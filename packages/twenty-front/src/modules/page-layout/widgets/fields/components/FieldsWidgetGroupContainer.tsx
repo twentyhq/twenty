@@ -1,7 +1,7 @@
 import { styled } from '@linaria/react';
 import { useState } from 'react';
 import { Section } from 'twenty-ui/components/layout';
-import { IconChevronRight } from 'twenty-ui/icon';
+import { ExpansionChevron } from 'twenty-ui/icon';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
@@ -47,15 +47,6 @@ const StyledTitleLabel = styled.div<{ isSection: boolean }>`
   font-weight: ${themeCssVariables.font.weight.medium};
 `;
 
-const StyledChevronWrapper = styled.div<{ isExpanded: boolean }>`
-  color: ${themeCssVariables.font.color.tertiary};
-  display: flex;
-  transform: ${({ isExpanded }) =>
-    isExpanded ? 'rotate(90deg)' : 'rotate(0deg)'};
-  transition: transform
-    calc(${themeCssVariables.animation.duration.normal} * 1s) ease;
-`;
-
 type FieldsWidgetGroupContainerProps = {
   children: React.ReactNode;
   title: string;
@@ -77,9 +68,13 @@ export const FieldsWidgetGroupContainer = ({
       <Collapsible.Root open={isExpanded} onOpenChange={setIsExpanded}>
         <Collapsible.Trigger render={<StyledHeader />}>
           <StyledTitleLabel isSection={isSection}>{title}</StyledTitleLabel>
-          <StyledChevronWrapper isExpanded={isExpanded}>
-            <IconChevronRight size="12px" stroke={theme.icon.stroke.lg} />
-          </StyledChevronWrapper>
+          <ExpansionChevron
+            isExpanded={isExpanded}
+            variant="disclosure"
+            size="12px"
+            stroke={theme.icon.stroke.lg}
+            color={themeCssVariables.font.color.tertiary}
+          />
         </Collapsible.Trigger>
         <Collapsible.Panel>{children}</Collapsible.Panel>
       </Collapsible.Root>

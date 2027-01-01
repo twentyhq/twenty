@@ -766,14 +766,14 @@ describe('reconstructPageLayoutsManifest', () => {
         title: 'Tagline',
         position: 60,
         layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
-        conditionalAvailability,
+        conditionalAvailability: 'device == "MOBILE"',
       },
     ]);
     expect(pageLayoutWidgets).toEqual([
       {
         ...widgetManifest,
         pageLayoutTabUniversalIdentifier: COMPANY_HOME_TAB_UID,
-        conditionalAvailability,
+        conditionalAvailability: 'device == "MOBILE"',
       },
     ]);
     expect(statusOf(coverage, COMPANY_TAB_UID)?.status).toBe(

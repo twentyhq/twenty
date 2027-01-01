@@ -11,10 +11,12 @@ import { SETTINGS_BILLING_PAGE } from '@/settings/billing/constants/SettingsBill
 import { SETTINGS_BILLING_SECTION_IDS } from '@/settings/billing/constants/SettingsBillingSectionIds';
 import { SETTINGS_BILLING_TAB_ID } from '@/settings/billing/constants/SettingsBillingTabId';
 import { useBillingApplicationConnectedAccountOwners } from '@/settings/billing/hooks/useBillingApplicationConnectedAccountOwners';
+import { useBillingApplicationInclusions } from '@/settings/billing/hooks/useBillingApplicationInclusions';
 import { useCurrentBillingFlags } from '@/settings/billing/hooks/useCurrentBillingFlags';
 import { useGetResourceCreditUsage } from '@/settings/billing/hooks/useGetResourceCreditUsage';
 import { usePaymentMethodFlow } from '@/settings/billing/hooks/usePaymentMethodFlow';
 import { billingHasPaymentMethodSelector } from '@/settings/billing/states/billingHasPaymentMethodSelector';
+import { buildBillingApplicationRows } from '@/settings/billing/utils/buildBillingApplicationRows';
 import { computeApplicationsSubscriptionCost } from '@/settings/billing/utils/computeApplicationsSubscriptionCost';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
@@ -59,10 +61,9 @@ export const SettingsBillingContent = () => {
   const { isGetResourceCreditUsageQueryLoaded: isUsageQueryLoaded } =
     useGetResourceCreditUsage();
 
-  const { applicationSubscriptionItems, applicationsCount } =
-    computeApplicationsSubscriptionCost(
-      currentBillingSubscription?.billingSubscriptionItems,
-    );
+  const { applicationSubscriptionItems } = computeApplicationsSubscriptionCost(
+    currentBillingSubscription?.billingSubscriptionItems,
+  );
   const { isYearlyPlan } = useCurrentBillingFlags();
 
   const connectedAccountOwnersBySubscriptionItemId =
@@ -72,6 +73,10 @@ export const SettingsBillingContent = () => {
           applicationPricePer === ApplicationBillingPriceUnit.CONNECTED_ACCOUNT,
       ),
     });
+
+  const applicationInclusions = useBillingApplicationInclusions({
+    skip: !isDefined(currentBillingSubscription),
+  });
 
   const displayTrialNoPaymentMethodCard =
     subscriptionStatus === SubscriptionStatus.Trialing &&
@@ -119,16 +124,11 @@ export const SettingsBillingContent = () => {
         )}
       {hasNotCanceledCurrentSubscription && (
         <SettingsBillingApplicationsSection
-          applicationSubscriptionItems={applicationSubscriptionItems.map(
-            (applicationSubscriptionItem) => ({
-              ...applicationSubscriptionItem,
-              connectedAccountOwners:
-                connectedAccountOwnersBySubscriptionItemId.get(
-                  applicationSubscriptionItem.id,
-                ),
-            }),
-          )}
-          applicationsCount={applicationsCount}
+          applicationRows={buildBillingApplicationRows({
+            applicationSubscriptionItems,
+            applicationInclusions,
+            connectedAccountOwnersBySubscriptionItemId,
+          })}
           isYearlyPlan={isYearlyPlan}
         />
       )}

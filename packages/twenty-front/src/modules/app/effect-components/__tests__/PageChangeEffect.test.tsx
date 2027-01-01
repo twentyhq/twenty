@@ -10,7 +10,7 @@ import { IconSettings } from 'twenty-ui/icon';
 import { PageChangeEffect } from '@/app/effect-components/PageChangeEffect';
 import { WorkspaceRouteObjectsContext } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { useCommandMenuHotKeys } from '@/command-menu/hooks/useCommandMenuHotKeys';
+import { CommandMenuHotkeysEffect } from '@/command-menu/components/CommandMenuHotkeysEffect';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
@@ -81,12 +81,6 @@ const MainPageNavigatorEffect = () => {
   const navigate = useNavigate();
 
   navigateMainPage = navigate;
-
-  return null;
-};
-
-const CommandMenuHotKeysEffect = () => {
-  useCommandMenuHotKeys();
 
   return null;
 };
@@ -192,7 +186,7 @@ const renderPageChangeEffect = (lists?: ReactNode) => {
   render(
     <>
       <PageChangeEffect />
-      <CommandMenuHotKeysEffect />
+      <CommandMenuHotkeysEffect />
       {lists}
     </>,
     { wrapper },
@@ -278,7 +272,7 @@ describe('PageChangeEffect', () => {
     },
   );
 
-  it('should let the inbox use global hotkeys when coming from settings', async () => {
+  it('should let the Inbox composer use global hotkeys when coming from settings', async () => {
     renderPageChangeEffect();
 
     act(() => navigateMainPage?.('/settings/profile'));
@@ -289,7 +283,7 @@ describe('PageChangeEffect', () => {
       ).toBe(false);
     });
 
-    act(() => navigateMainPage?.('/inbox'));
+    act(() => navigateMainPage?.('/inbox/new'));
 
     await waitFor(() => {
       expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
@@ -302,44 +296,7 @@ describe('PageChangeEffect', () => {
     ).toBe(true);
   });
 
-  it('should keep what is focused over the inbox when moving between chats', async () => {
-    renderPageChangeEffect();
-
-    act(() => navigateMainPage?.('/inbox'));
-    await waitFor(() => {
-      expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
-        PageFocusId.AiChatInbox,
-      );
-    });
-
-    act(() => {
-      jotaiStore.set(focusStackState.atom, [
-        ...jotaiStore.get(focusStackState.atom),
-        {
-          focusId: 'chat-menu',
-          componentInstance: {
-            componentType: FocusComponentType.DROPDOWN,
-            componentInstanceId: 'chat-menu',
-          },
-          globalHotkeysConfig: {
-            enableGlobalHotkeysWithModifiers: true,
-            enableGlobalHotkeysConflictingWithKeyboard: false,
-          },
-        },
-      ]);
-    });
-    act(() =>
-      navigateMainPage?.('/inbox/6f1c2b0e-7a4d-4e8b-9c3f-2d5a1b8e7c60'),
-    );
-
-    await waitFor(() => {
-      expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
-        'chat-menu',
-      );
-    });
-  });
-
-  it('should give the inbox global hotkeys back once a panel kept open from settings closes', async () => {
+  it('should give the Inbox composer global hotkeys back once a panel kept open from settings closes', async () => {
     renderPageChangeEffect();
 
     act(() => navigateMainPage?.('/settings/profile'));
@@ -368,7 +325,7 @@ describe('PageChangeEffect', () => {
         sidePanelFocusStackItem,
       ]);
     });
-    act(() => navigateMainPage?.('/inbox'));
+    act(() => navigateMainPage?.('/inbox/new'));
 
     await waitFor(() => {
       expect(
@@ -481,48 +438,52 @@ describe('PageChangeEffect', () => {
     });
   });
 
-  it('should give the record its hotkeys once its pane is focused', async () => {
-    const openDropdownFocusStackItem = {
-      focusId: 'open-dropdown',
-      componentInstance: {
-        componentType: FocusComponentType.DROPDOWN,
-        componentInstanceId: 'open-dropdown',
-      },
-      globalHotkeysConfig: {
-        enableGlobalHotkeysWithModifiers: true,
-        enableGlobalHotkeysConflictingWithKeyboard: false,
-      },
-    };
+  it.each([
+    ['record', '/object/person/person-id', PageFocusId.RecordShowPage],
+    ['new chat', '/inbox/new', PageFocusId.AiChatInbox],
+  ])(
+    'should give the %s its hotkeys once its pane is focused',
+    async (_page, secondPanePath, focusId) => {
+      const openDropdownFocusStackItem = {
+        focusId: 'open-dropdown',
+        componentInstance: {
+          componentType: FocusComponentType.DROPDOWN,
+          componentInstanceId: 'open-dropdown',
+        },
+        globalHotkeysConfig: {
+          enableGlobalHotkeysWithModifiers: true,
+          enableGlobalHotkeysConflictingWithKeyboard: false,
+        },
+      };
 
-    renderPageChangeEffect();
+      renderPageChangeEffect();
 
-    act(() =>
-      navigateMainPage?.('/objects/people/split/object/person/person-id'),
-    );
-    await waitFor(() => {
-      expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
-        PageFocusId.RecordIndex,
-      );
-    });
+      act(() => navigateMainPage?.(`/objects/people/split${secondPanePath}`));
+      await waitFor(() => {
+        expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
+          PageFocusId.RecordIndex,
+        );
+      });
 
-    act(() => {
-      jotaiStore.set(focusStackState.atom, [
-        ...jotaiStore.get(focusStackState.atom),
-        openDropdownFocusStackItem,
-      ]);
-      jotaiStore.set(focusedPanePositionState.atom, 'second');
-    });
+      act(() => {
+        jotaiStore.set(focusStackState.atom, [
+          ...jotaiStore.get(focusStackState.atom),
+          openDropdownFocusStackItem,
+        ]);
+        jotaiStore.set(focusedPanePositionState.atom, 'second');
+      });
 
-    await waitFor(() => {
-      expect(
-        jotaiStore.get(focusStackState.atom).map(({ focusId }) => focusId),
-      ).toEqual([PageFocusId.RecordShowPage, 'open-dropdown']);
-    });
+      await waitFor(() => {
+        expect(
+          jotaiStore.get(focusStackState.atom).map((item) => item.focusId),
+        ).toEqual([focusId, 'open-dropdown']);
+      });
 
-    act(() => {
-      jotaiStore.set(focusedPanePositionState.atom, 'first');
-    });
-  });
+      act(() => {
+        jotaiStore.set(focusedPanePositionState.atom, 'first');
+      });
+    },
+  );
 
   it('should keep the list hotkeys on the focused pane page', async () => {
     const panePageIds = {

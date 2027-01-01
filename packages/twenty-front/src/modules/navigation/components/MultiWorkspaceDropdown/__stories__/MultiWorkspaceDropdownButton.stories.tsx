@@ -238,9 +238,6 @@ export const DisabledWhileEditingLayout: Story = {
 };
 
 export const MobileBoundary: Story = {
-  parameters: {
-    viewport: { defaultViewport: 'mobile1' },
-  },
   render: () => (
     <div style={{ position: 'fixed', left: 20, right: 20, top: 20 }}>
       <MultiWorkspaceDropdownButton />
@@ -264,6 +261,7 @@ export const MobileBoundary: Story = {
       );
     });
   },
+  globals: { viewport: { value: 'mobile1' } },
 };
 
 const HIDDEN_WORKSPACE_LABEL_STORY: Story = {

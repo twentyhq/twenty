@@ -10,25 +10,15 @@ export const mockedRoles: Role[] =
   {
     "__typename": "Role",
     "id": "5722c41f-6ed1-42e7-a61c-525a377d4a83",
+    "universalIdentifier": "5722c41f-6ed1-42e7-a61c-525a377d4a83",
     "label": "Admin",
     "description": "Admin role",
     "icon": "IconUserCog",
-    "canUpdateAllSettings": true,
-    "canAccessAllTools": true,
     "isEditable": false,
     "areRecordPermissionsEditable": true,
-    "canReadAllObjectRecords": true,
-    "canUpdateAllObjectRecords": true,
-    "canSoftDeleteAllObjectRecords": true,
-    "canDestroyAllObjectRecords": true,
     "canBeAssignedToUsers": true,
     "canBeAssignedToAgents": false,
     "canBeAssignedToApiKeys": true,
-    "permissionFlags": [],
-    "objectPermissions": [],
-    "fieldPermissions": [],
-    "rowLevelPermissionPredicates": [],
-    "rowLevelPermissionPredicateGroups": [],
     "agents": [],
     "apiKeys": [
       {
@@ -51,30 +41,41 @@ export const mockedRoles: Role[] =
         "avatarUrl": "",
         "userEmail": "jane.austen@apple.dev"
       }
-    ]
+    ],
+    "manifest": {
+      "universalIdentifier": "5722c41f-6ed1-42e7-a61c-525a377d4a83",
+      "label": "Admin",
+      "description": "Admin role",
+      "icon": "IconUserCog",
+      "canUpdateAllSettings": true,
+      "canAccessAllTools": true,
+      "canAccessAllInboxChannels": false,
+      "canAccessAllApplications": true,
+      "canBeAssignedToUsers": true,
+      "canBeAssignedToAgents": false,
+      "canBeAssignedToApiKeys": true,
+      "recordsPermissions": {
+        "canReadAllRecords": true,
+        "canCreateAllRecords": true,
+        "canUpdateAllRecords": true,
+        "canSoftDeleteAllRecords": true,
+        "canDestroyAllRecords": true,
+        "objects": []
+      }
+    }
   },
   {
     "__typename": "Role",
     "id": "7e1d1fc4-e9b2-4376-b052-0ddc77428863",
+    "universalIdentifier": "7e1d1fc4-e9b2-4376-b052-0ddc77428863",
     "label": "Guest",
     "description": "Guest role",
     "icon": "IconUser",
-    "canUpdateAllSettings": false,
-    "canAccessAllTools": false,
     "isEditable": true,
     "areRecordPermissionsEditable": true,
-    "canReadAllObjectRecords": true,
-    "canUpdateAllObjectRecords": false,
-    "canSoftDeleteAllObjectRecords": false,
-    "canDestroyAllObjectRecords": false,
     "canBeAssignedToUsers": true,
     "canBeAssignedToAgents": false,
     "canBeAssignedToApiKeys": false,
-    "permissionFlags": [],
-    "objectPermissions": [],
-    "fieldPermissions": [],
-    "rowLevelPermissionPredicates": [],
-    "rowLevelPermissionPredicateGroups": [],
     "agents": [],
     "apiKeys": [],
     "workspaceMembers": [
@@ -89,74 +90,41 @@ export const mockedRoles: Role[] =
         "avatarUrl": "",
         "userEmail": "phil.schiler@apple.dev"
       }
-    ]
+    ],
+    "manifest": {
+      "universalIdentifier": "7e1d1fc4-e9b2-4376-b052-0ddc77428863",
+      "label": "Guest",
+      "description": "Guest role",
+      "icon": "IconUser",
+      "canUpdateAllSettings": false,
+      "canAccessAllTools": false,
+      "canAccessAllInboxChannels": false,
+      "canAccessAllApplications": false,
+      "canBeAssignedToUsers": true,
+      "canBeAssignedToAgents": false,
+      "canBeAssignedToApiKeys": false,
+      "recordsPermissions": {
+        "canReadAllRecords": true,
+        "canCreateAllRecords": false,
+        "canUpdateAllRecords": false,
+        "canSoftDeleteAllRecords": false,
+        "canDestroyAllRecords": false,
+        "objects": []
+      }
+    }
   },
   {
     "__typename": "Role",
     "id": "1e5b6baf-cd29-4d78-a3f1-55fb1fd27a81",
+    "universalIdentifier": "1e5b6baf-cd29-4d78-a3f1-55fb1fd27a81",
     "label": "Object-restricted",
     "description": "All permissions except read on Rockets and update on Pets",
     "icon": "custom",
-    "canUpdateAllSettings": true,
-    "canAccessAllTools": true,
     "isEditable": true,
     "areRecordPermissionsEditable": true,
-    "canReadAllObjectRecords": true,
-    "canUpdateAllObjectRecords": true,
-    "canSoftDeleteAllObjectRecords": true,
-    "canDestroyAllObjectRecords": true,
     "canBeAssignedToUsers": true,
     "canBeAssignedToAgents": true,
     "canBeAssignedToApiKeys": true,
-    "permissionFlags": [],
-    "objectPermissions": [
-      {
-        "__typename": "ObjectPermission",
-        "objectMetadataId": "6934bd29-d89d-479e-8b32-f4f3a9af19b6",
-        "canReadObjectRecords": false,
-        "canUpdateObjectRecords": false,
-        "canSoftDeleteObjectRecords": false,
-        "canDestroyObjectRecords": false,
-        "unreadableFields": null,
-        "uneditableFields": null,
-        "rowLevelPermissionPredicates": null,
-        "rowLevelPermissionPredicateGroups": null
-      },
-      {
-        "__typename": "ObjectPermission",
-        "objectMetadataId": "4646d650-bc55-42f2-9544-4c804c6616a0",
-        "canReadObjectRecords": true,
-        "canUpdateObjectRecords": false,
-        "canSoftDeleteObjectRecords": false,
-        "canDestroyObjectRecords": false,
-        "unreadableFields": null,
-        "uneditableFields": null,
-        "rowLevelPermissionPredicates": null,
-        "rowLevelPermissionPredicateGroups": null
-      }
-    ],
-    "fieldPermissions": [
-      {
-        "__typename": "FieldPermission",
-        "objectMetadataId": "2e0d7477-8143-4d8f-bc36-2b4f92cbd101",
-        "fieldMetadataId": "cda0c3bf-980e-4697-8583-93c6a772cf24",
-        "canReadFieldValue": null,
-        "canUpdateFieldValue": false,
-        "id": "898e3794-f751-4b08-802f-6cc5ca04752a",
-        "roleId": "1e5b6baf-cd29-4d78-a3f1-55fb1fd27a81"
-      },
-      {
-        "__typename": "FieldPermission",
-        "objectMetadataId": "29a80d39-c931-4ed2-8ae7-8eac638f7f95",
-        "fieldMetadataId": "6b924609-14c9-42ea-84c4-4168d7e0d7ea",
-        "canReadFieldValue": false,
-        "canUpdateFieldValue": false,
-        "id": "44a43971-c9f3-4078-917d-d37221a3ab8b",
-        "roleId": "1e5b6baf-cd29-4d78-a3f1-55fb1fd27a81"
-      }
-    ],
-    "rowLevelPermissionPredicates": [],
-    "rowLevelPermissionPredicateGroups": [],
     "workspaceMembers": [
       {
         "__typename": "WorkspaceMember",
@@ -171,30 +139,71 @@ export const mockedRoles: Role[] =
       }
     ],
     "agents": [],
-    "apiKeys": []
+    "apiKeys": [],
+    "manifest": {
+      "universalIdentifier": "1e5b6baf-cd29-4d78-a3f1-55fb1fd27a81",
+      "label": "Object-restricted",
+      "description": "All permissions except read on Rockets and update on Pets",
+      "icon": "custom",
+      "canUpdateAllSettings": true,
+      "canAccessAllTools": true,
+      "canAccessAllInboxChannels": false,
+      "canAccessAllApplications": true,
+      "canBeAssignedToUsers": true,
+      "canBeAssignedToAgents": true,
+      "canBeAssignedToApiKeys": true,
+      "recordsPermissions": {
+        "canReadAllRecords": true,
+        "canCreateAllRecords": true,
+        "canUpdateAllRecords": true,
+        "canSoftDeleteAllRecords": true,
+        "canDestroyAllRecords": true,
+        "objects": [
+          {
+            "objectUniversalIdentifier": "413e5604-21a3-4288-835b-00544bcce34c",
+            "canReadAllRecords": false,
+            "canUpdateAllRecords": false,
+            "canSoftDeleteAllRecords": false,
+            "canDestroyAllRecords": false
+          },
+          {
+            "objectUniversalIdentifier": "2db0e96c-3d3e-464b-8c2d-cecdb6f52e2d",
+            "canReadAllRecords": true,
+            "canUpdateAllRecords": false,
+            "canSoftDeleteAllRecords": false,
+            "canDestroyAllRecords": false
+          },
+          {
+            "objectUniversalIdentifier": "20202020-e674-48e5-a542-72570eee7213",
+            "uneditableFields": [
+              "20202020-5243-4ffb-afc5-2c675da41346"
+            ]
+          },
+          {
+            "objectUniversalIdentifier": "20202020-b374-4779-a561-80086cb2e17f",
+            "unreadableFields": [
+              "20202020-ebeb-4beb-b9ad-6848036fb451"
+            ],
+            "uneditableFields": [
+              "20202020-ebeb-4beb-b9ad-6848036fb451"
+            ]
+          }
+        ]
+      }
+    }
   },
   {
     "__typename": "Role",
     "id": "29de14e0-6efe-4b8a-81b4-e2be87a02860",
+    "universalIdentifier": "29de14e0-6efe-4b8a-81b4-e2be87a02860",
     "label": "Member",
     "description": "Member role",
     "icon": "IconUser",
-    "canUpdateAllSettings": false,
-    "canAccessAllTools": true,
     "isEditable": true,
     "areRecordPermissionsEditable": true,
-    "canReadAllObjectRecords": true,
-    "canUpdateAllObjectRecords": true,
-    "canSoftDeleteAllObjectRecords": true,
-    "canDestroyAllObjectRecords": true,
     "canBeAssignedToUsers": true,
     "canBeAssignedToAgents": false,
     "canBeAssignedToApiKeys": false,
-    "permissionFlags": [],
-    "objectPermissions": [],
-    "fieldPermissions": [],
-    "rowLevelPermissionPredicates": [],
-    "rowLevelPermissionPredicateGroups": [],
     "workspaceMembers": [
       {
         "__typename": "WorkspaceMember",
@@ -11209,6 +11218,27 @@ export const mockedRoles: Role[] =
       }
     ],
     "agents": [],
-    "apiKeys": []
+    "apiKeys": [],
+    "manifest": {
+      "universalIdentifier": "29de14e0-6efe-4b8a-81b4-e2be87a02860",
+      "label": "Member",
+      "description": "Member role",
+      "icon": "IconUser",
+      "canUpdateAllSettings": false,
+      "canAccessAllTools": true,
+      "canAccessAllInboxChannels": false,
+      "canAccessAllApplications": true,
+      "canBeAssignedToUsers": true,
+      "canBeAssignedToAgents": false,
+      "canBeAssignedToApiKeys": false,
+      "recordsPermissions": {
+        "canReadAllRecords": true,
+        "canCreateAllRecords": true,
+        "canUpdateAllRecords": true,
+        "canSoftDeleteAllRecords": true,
+        "canDestroyAllRecords": true,
+        "objects": []
+      }
+    }
   }
 ];

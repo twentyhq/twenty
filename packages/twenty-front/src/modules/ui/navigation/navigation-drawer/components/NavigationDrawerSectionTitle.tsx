@@ -1,10 +1,9 @@
 import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation-drawer/hooks/useIsNavigationDrawerContentExpanded';
 import { useIsMobile } from 'twenty-ui/utilities';
 import { styled } from '@linaria/react';
-import { motion } from 'framer-motion';
 import React from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { IconChevronRight } from 'twenty-ui/icon';
+import { ExpansionChevron } from 'twenty-ui/icon';
 import { Text } from 'twenty-ui/primitives/typography';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
@@ -48,8 +47,6 @@ const StyledChevron = styled.div`
     opacity: 1;
   }
 `;
-
-const MotionIconChevronRight = motion.create(IconChevronRight);
 
 type StyledRightIconProps = {
   isMobile: boolean;
@@ -103,10 +100,9 @@ export const NavigationDrawerSectionTitle = ({
         {labelAccessory}
         {isOpen !== undefined && (
           <StyledChevron>
-            <MotionIconChevronRight
-              initial={false}
-              animate={{ rotate: isOpen ? 90 : 0 }}
-              transition={{ duration: theme.animation.duration.normal }}
+            <ExpansionChevron
+              isExpanded={isOpen}
+              variant="disclosure"
               size="12px"
               stroke={theme.icon.stroke.lg}
               color={themeCssVariables.font.color.tertiary}

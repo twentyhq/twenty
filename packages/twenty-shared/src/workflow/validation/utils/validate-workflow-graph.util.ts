@@ -121,7 +121,9 @@ const validateBranchingStep = (
         issues.push({
           severity: 'error',
           code: 'IF_ELSE_BRANCH_HAS_NO_NEXT_STEP',
-          message: `A branch of If/Else step "${step.name ?? step.id}" is not connected to any step.`,
+          message: isDefined(branch?.filterGroupId)
+            ? `A branch of If/Else step "${step.name ?? step.id}" is not connected to any step.`
+            : `The else branch of If/Else step "${step.name ?? step.id}" is not connected to any step, so nothing runs when no condition matches.`,
           stepId: step.id,
         });
       }

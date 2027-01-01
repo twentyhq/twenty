@@ -47,10 +47,9 @@ export const buildUsageLimitDefaultScopes = ({
 }): UsageLimitDefaultScope[] =>
   Object.values(UsageResourceType).flatMap((resourceType) =>
     findUsageLimitDefaults({ resourceType }).flatMap((usageLimitDefault) => {
-      const limitValue =
-        usageLimitDefault.limitKind === 'speed'
-          ? getConfigValue(usageLimitDefault.limitValueConfigVariable)
-          : getDefaultLimitValue(usageLimitDefault.limitValueConfigVariable);
+      const limitValue = getDefaultLimitValue(
+        usageLimitDefault.limitValueConfigVariable,
+      );
       const operationType = getUsageLimitDefaultOverrideOperationType(
         getUsageLimitDefaultOperationTypes(usageLimitDefault),
       );

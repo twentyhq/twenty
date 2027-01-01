@@ -67,7 +67,7 @@ describe('MainNavigationDrawerEmptyState', () => {
   it('invites editors to fill an empty tab', async () => {
     renderEmptyState({
       reason: 'empty-tab',
-      permissionFlags: [PermissionFlagType.LAYOUTS],
+      permissionFlags: [PermissionFlagType.NAVIGATION_UPDATE],
     });
 
     expect(screen.getByText('Empty tab')).toBeInTheDocument();
@@ -82,7 +82,7 @@ describe('MainNavigationDrawerEmptyState', () => {
   it('tells editors when rules hide every item of the tab', () => {
     renderEmptyState({
       reason: 'hidden-tab',
-      permissionFlags: [PermissionFlagType.LAYOUTS],
+      permissionFlags: [PermissionFlagType.NAVIGATION_UPDATE],
     });
 
     expect(screen.getByText('Tab not shared')).toBeInTheDocument();

@@ -760,19 +760,14 @@ export class UsageLimitQuotaService {
     });
 
     return Promise.all(
-      (definition?.defaults ?? []).map(
-        async ({
-          limitValueConfigVariable,
-          ...quotaLimitDefaultDefinition
-        }) => ({
-          ...quotaLimitDefaultDefinition,
-          limitValue:
-            await this.usageLimitDefaultValueService.findDefaultLimitValue({
-              workspaceId,
-              limitValueConfigVariable,
-            }),
-        }),
-      ),
+      (definition?.defaults ?? []).map(async (quotaLimitDefaultDefinition) => ({
+        ...quotaLimitDefaultDefinition,
+        limitValue:
+          await this.usageLimitDefaultValueService.findDefaultLimitValue({
+            workspaceId,
+            usageLimitDefault: quotaLimitDefaultDefinition,
+          }),
+      })),
     );
   }
 

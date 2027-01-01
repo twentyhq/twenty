@@ -44,6 +44,16 @@ const mockedConnectedAccounts = [
   },
 ];
 
+const SHARED_INBOX_ACCOUNT = {
+  ...mockedConnectedAccounts[0],
+  id: '20202020-9ac0-4390-9a1a-ab4d2c4e1bb8',
+  handle: 'support@apple.dev',
+  provider: 'email_group',
+  handleAliases: null,
+  name: null,
+  scope: 'WORKSPACE',
+};
+
 const DEFAULT_SEND_EMAIL_ACTION: WorkflowSendEmailAction = {
   id: getWorkflowNodeIdMock(),
   name: 'Send Email',
@@ -357,6 +367,66 @@ export const WithoutConnectedAccountsPermission: Story = {
   },
 };
 
+const isolateConnectedAccountsCache = () => {
+  const evictConnectedAccounts = () => {
+    mockedApolloClient.cache.evict({ fieldName: 'myConnectedAccounts' });
+  };
+
+  evictConnectedAccounts();
+
+  return evictConnectedAccounts;
+};
+
+const SHARED_INBOX_PARAMETERS = {
+  msw: {
+    handlers: buildMswHandlers([
+      ...mockedConnectedAccounts,
+      SHARED_INBOX_ACCOUNT,
+    ]),
+  },
+};
+
+export const SharedInboxSender: Story = {
+  args: {
+    action: CONFIGURED_SEND_EMAIL_ACTION,
+    actionOptions: {
+      onActionUpdate: fn(),
+    },
+  },
+  beforeEach: isolateConnectedAccountsCache,
+  parameters: SHARED_INBOX_PARAMETERS,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(await canvas.findByText('tim@apple.dev'));
+
+    expect(await screen.findByText('Shared inbox')).toBeVisible();
+
+    await userEvent.click(screen.getByText('support@apple.dev'));
+
+    expect(await canvas.findByText(/support@apple\.dev/)).toBeVisible();
+  },
+};
+
+export const DraftEmailWithoutSharedInbox: Story = {
+  args: {
+    action: OWN_ACCOUNT_DRAFT_EMAIL_ACTION,
+    actionOptions: {
+      onActionUpdate: fn(),
+    },
+  },
+  beforeEach: isolateConnectedAccountsCache,
+  parameters: SHARED_INBOX_PARAMETERS,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(await canvas.findByText('tim@apple.dev'));
+
+    expect(await screen.findByText('sales@apple.dev')).toBeVisible();
+    expect(screen.queryByText('support@apple.dev')).not.toBeInTheDocument();
+  },
+};
+
 export const DisconnectedSender: Story = {
   args: {
     action: CONFIGURED_SEND_EMAIL_ACTION,
@@ -364,13 +434,7 @@ export const DisconnectedSender: Story = {
       onActionUpdate: fn(),
     },
   },
-  beforeEach: () => {
-    mockedApolloClient.cache.evict({ fieldName: 'myConnectedAccounts' });
-
-    return () => {
-      mockedApolloClient.cache.evict({ fieldName: 'myConnectedAccounts' });
-    };
-  },
+  beforeEach: isolateConnectedAccountsCache,
   parameters: {
     msw: {
       handlers: buildMswHandlers(

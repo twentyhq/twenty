@@ -11,7 +11,7 @@ import { buildBillingEntitlementsFromLookupKeys } from 'src/engine/core-modules/
 import { UsageLimitQuotaService } from 'src/engine/core-modules/usage-limit/services/usage-limit-quota.service';
 import { UsageLimitStockService } from 'src/engine/core-modules/usage-limit/services/usage-limit-stock.service';
 import { ChannelVisibilityRoleWideAccessRevokeService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-role-wide-access-revoke.service';
-import { RowLevelPermissionPredicateGroupService } from 'src/engine/metadata-modules/row-level-permission-predicate/services/row-level-permission-predicate-group.service';
+import { RowLevelPermissionRuleService } from 'src/engine/metadata-modules/row-level-permission-predicate/services/row-level-permission-rule.service';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -30,7 +30,7 @@ export class BillingEntitlementSyncService {
   constructor(
     @InjectWorkspaceScopedRepository(BillingEntitlementEntity)
     private readonly billingEntitlementRepository: WorkspaceScopedRepository<BillingEntitlementEntity>,
-    private readonly rowLevelPermissionPredicateGroupService: RowLevelPermissionPredicateGroupService,
+    private readonly rowLevelPermissionRuleService: RowLevelPermissionRuleService,
     private readonly channelVisibilityRoleWideAccessRevokeService: ChannelVisibilityRoleWideAccessRevokeService,
     private readonly usageLimitQuotaService: UsageLimitQuotaService,
     private readonly usageLimitStockService: UsageLimitStockService,
@@ -51,6 +51,35 @@ export class BillingEntitlementSyncService {
           stripeCustomerId,
           activeLookupKeys,
         }),
+      buildBillingEntitlementStateLockKey(workspaceId),
+      BILLING_ENTITLEMENT_STATE_LOCK_OPTIONS,
+    );
+  }
+
+  async grantEntitlement({
+    workspaceId,
+    stripeCustomerId,
+    key,
+  }: {
+    workspaceId: string;
+    stripeCustomerId: string;
+    key: BillingEntitlementKey;
+  }): Promise<void> {
+    await this.cacheLockService.withLock(
+      async () => {
+        await this.billingEntitlementRepository.upsert(
+          workspaceId,
+          { workspaceId, stripeCustomerId, key, value: true },
+          {
+            conflictPaths: ['workspaceId', 'key'],
+            skipUpdateIfNoValuesChanged: true,
+          },
+        );
+
+        await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
+          'billingEntitlements',
+        ]);
+      },
       buildBillingEntitlementStateLockKey(workspaceId),
       BILLING_ENTITLEMENT_STATE_LOCK_OPTIONS,
     );
@@ -106,11 +135,11 @@ export class BillingEntitlementSyncService {
 
     // After the commit so a failure fails closed (rows stay filtered); checked every pass so a failed cleanup retries
     if (!isGranted(BillingEntitlementKey.RLS)) {
-      await this.rowLevelPermissionPredicateGroupService.deleteRowLevelPermissionPredicateGroupsOutsidePrincipalBaseAccessRoles(
+      await this.rowLevelPermissionRuleService.replaceRulesWithObjectPermissions(
         {
           workspaceId,
-          keptPredicateGroupIds:
-            await this.channelVisibilityRoleWideAccessRevokeService.findChannelRecordPredicateGroupIds(
+          keptRuleIds:
+            await this.channelVisibilityRoleWideAccessRevokeService.findChannelRecordRuleIds(
               workspaceId,
             ),
         },

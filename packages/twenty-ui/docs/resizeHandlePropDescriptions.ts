@@ -25,6 +25,10 @@ export const RESIZE_HANDLE_PROP_DESCRIPTIONS = {
   onResizeEnd:
     'Called after a started drag ends, with its final value and whether it was cancelled. Cancellation restores the starting value within the current bounds.',
   onActivate: 'Called for a click without dragging, Enter, or Space.',
+  onReset:
+    'Called for a double-click that did not end a drag, Delete, or Backspace. Restore the default size here; an uncontrolled handle returns to `defaultValue`.',
+  hasGripOnHover:
+    'Reveals the grip only on hover, keyboard focus, and while resizing. Gap handles have no grip without it.',
   min: 'Minimum allowed size.',
   max: 'Maximum allowed size.',
   step: 'Keyboard arrow increment. Pointer movement uses the pixel delta.',

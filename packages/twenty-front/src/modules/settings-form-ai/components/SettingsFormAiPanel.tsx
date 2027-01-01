@@ -84,19 +84,18 @@ type SettingsFormAiPanelProps = {
 export const SettingsFormAiPanel = ({
   integration,
 }: SettingsFormAiPanelProps) => {
-  const { reply, isRunning, sendMessage, stop } = useSettingsFormAi();
   const [hasFocusWithin, setHasFocusWithin] = useState(false);
   const [draft, setDraft] = useState('');
+  const { reply, isRunning, sendMessage, stop } = useSettingsFormAi({
+    onAnswered: () => setDraft(''),
+  });
   const [isMinimized, setIsMinimized] = useState(false);
-  const [runningPrompt, setRunningPrompt] = useState('');
   const [seenReplyRunId, setSeenReplyRunId] = useState<string | null>(null);
   const theme = useTheme();
 
   const isExpanded =
     !isMinimized &&
     (hasFocusWithin || isNonEmptyString(draft.trim()) || isRunning);
-
-  const isFolded = isExpanded && isRunning;
 
   if (isExpanded && isDefined(reply) && reply.runId !== seenReplyRunId) {
     setSeenReplyRunId(reply.runId);
@@ -125,16 +124,6 @@ export const SettingsFormAiPanel = ({
     if (!event.currentTarget.contains(event.relatedTarget)) {
       setHasFocusWithin(false);
     }
-  };
-
-  const send = (text: string) => {
-    setRunningPrompt(text.trim());
-    sendMessage(text);
-  };
-
-  const stopRun = () => {
-    setDraft(runningPrompt);
-    stop();
   };
 
   const minimize = () => {
@@ -168,11 +157,11 @@ export const SettingsFormAiPanel = ({
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
               >
-                <StyledConversation hasDivider={!isFolded}>
+                <StyledConversation hasDivider={!isRunning}>
                   <SettingsFormAiHeader
                     isRunning={isRunning}
                     onMinimize={minimize}
-                    onStop={stopRun}
+                    onStop={stop}
                   />
                   <AnimatePresence initial={false}>
                     {shouldShowReply && (
@@ -205,10 +194,8 @@ export const SettingsFormAiPanel = ({
             isFollowUp={shouldShowReply}
             examplePrompt={integration.examplePrompt}
             onTextChange={setDraft}
-            isFolded={isFolded}
             unseenReplyPreview={unseenReplyPreview}
-            onSend={send}
-            onStop={stopRun}
+            onSend={() => sendMessage(draft)}
           />
         </StyledCard>
       </StyledAnchor>

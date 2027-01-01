@@ -21,6 +21,7 @@ import { parseSendAppMessageResult } from 'src/engine/metadata-modules/messaging
 import { parseStartAppConversationResult } from 'src/engine/metadata-modules/messaging-provider/utils/parse-start-app-conversation-result.util';
 import { supportsConversationStart } from 'src/engine/metadata-modules/messaging-provider/utils/supports-conversation-start.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 
 type ConversationStarterLookup = {
   messagingProviderUniversalIdentifier: string | null;
@@ -155,8 +156,9 @@ export class MessagingProviderMessageSenderService {
       logicFunctionId: sendMessageLogicFunctionId,
       workspaceId,
       payload,
+      authContext: buildSystemAuthContext(workspaceId),
       shouldEnforceUsageLimits: true,
-      toException: (reason) =>
+      toException: ({ reason }) =>
         new MessagingProviderException(
           `sendMessage logic function of messaging provider ${messagingProvider.id} ${reason}`,
           MessagingProviderExceptionCode.SEND_MESSAGE_FAILED,
@@ -193,8 +195,9 @@ export class MessagingProviderMessageSenderService {
       logicFunctionId: startConversationLogicFunctionId,
       workspaceId,
       payload: { messagingProviderName: messagingProvider.name, ...payload },
+      authContext: buildSystemAuthContext(workspaceId),
       shouldEnforceUsageLimits: true,
-      toException: (reason) =>
+      toException: ({ reason }) =>
         new MessagingProviderException(
           `startConversation logic function of messaging provider ${messagingProvider.id} ${reason}`,
           MessagingProviderExceptionCode.SEND_MESSAGE_FAILED,

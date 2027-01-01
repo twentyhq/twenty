@@ -1,7 +1,5 @@
 import { FieldMetadataType } from 'twenty-shared/types';
 
-import { RelationType } from 'src/engine/metadata-modules/field-metadata/interfaces/relation-type.interface';
-
 import { buildStoredComputedColumnsUpdateStatement } from 'src/engine/twenty-orm/sql/utils/build-stored-computed-columns-update-statement.util';
 import { type WorkspaceTableShape } from 'src/engine/twenty-orm/table-shape/types/workspace-table-shape.type';
 
@@ -43,18 +41,6 @@ const REGION_TABLE_SHAPE = buildTableShape({
 const SUPPLIER_TABLE_SHAPE = buildTableShape({
   nameSingular: 'supplier',
   columnNames: ['id', 'regionId', 'weightedCount', 'deletedAt'],
-  overrides: {
-    relationShapeByFieldName: {
-      region: {
-        fieldName: 'region',
-        fieldMetadataId: 'supplier-region',
-        relationType: RelationType.MANY_TO_ONE,
-        targetObjectMetadataId: REGION_TABLE_SHAPE.objectMetadataId,
-        targetFieldMetadataId: null,
-        joinColumnName: 'regionId',
-      },
-    },
-  },
 });
 
 const GADGET_COUNT =
@@ -93,7 +79,11 @@ describe('buildStoredComputedColumnsUpdateStatement', () => {
             },
           ],
           computedLookupShapes: [
-            { alias: 'lookup0', relationFieldName: 'region' },
+            {
+              alias: 'lookup0',
+              targetObjectMetadataId: REGION_TABLE_SHAPE.objectMetadataId,
+              recordIdExpression: '"record"."regionId"',
+            },
           ],
         },
         getTableShape: () => REGION_TABLE_SHAPE,

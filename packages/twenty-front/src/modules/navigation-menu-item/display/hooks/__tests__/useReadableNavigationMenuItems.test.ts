@@ -5,16 +5,17 @@ import {
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
 
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { useReadableNavigationMenuItems } from '@/navigation-menu-item/display/hooks/useReadableNavigationMenuItems';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
 
 let mockPermissionFlagMap: Partial<Record<PermissionFlagType, boolean>> = {};
+let mockIsNavigationCustomizationEnabled = false;
 
 jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
   useAtomStateValue: (state: unknown) => {
-    if (state === isLayoutCustomizationModeEnabledState) {
-      return false;
+    if (state === isNavigationCustomizationEnabledSelector) {
+      return mockIsNavigationCustomizationEnabled;
     }
 
     return state === permissionFlagMapSelector ? mockPermissionFlagMap : [];
@@ -35,6 +36,11 @@ const FOLDER: NavigationMenuItem = {
 };
 
 describe('useReadableNavigationMenuItems', () => {
+  beforeEach(() => {
+    mockPermissionFlagMap = {};
+    mockIsNavigationCustomizationEnabled = false;
+  });
+
   it('keeps empty Favorites folders visible for renaming and adding items', () => {
     const folder = { ...FOLDER, userWorkspaceId: 'user-workspace' };
     const { result } = renderHook(() =>
@@ -82,8 +88,8 @@ describe('useReadableNavigationMenuItems', () => {
     'shows workflow and agent pins only with their permissions ($hasPermissions)',
     ({ hasPermissions, expectedChildren }) => {
       mockPermissionFlagMap = {
-        [PermissionFlagType.WORKFLOWS]: hasPermissions,
-        [PermissionFlagType.AI]: hasPermissions,
+        [PermissionFlagType.WORKFLOW_READ]: hasPermissions,
+        [PermissionFlagType.AGENT_READ]: hasPermissions,
       };
       const children = [
         {

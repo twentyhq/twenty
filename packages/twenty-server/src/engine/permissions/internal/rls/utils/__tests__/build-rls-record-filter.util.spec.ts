@@ -233,6 +233,7 @@ const buildPredicate = (
   predicate: Partial<RowLevelPermissionPredicate>,
 ): RowLevelPermissionPredicate => ({
   id,
+  universalIdentifier: id,
   roleId,
   objectMetadataId: OBJECT_ID,
   fieldMetadataId: FIELD_ID,
@@ -347,6 +348,7 @@ const buildPredicateGroup = (
   parentRowLevelPermissionPredicateGroupId: string | null = null,
 ): RowLevelPermissionPredicateGroup => ({
   id,
+  universalIdentifier: id,
   objectMetadataId: OBJECT_ID,
   positionInRowLevelPermissionPredicateGroup: null,
   canReadRecords: true,

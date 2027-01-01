@@ -36,6 +36,8 @@ export const getDateFnsLocaleImport = (locale: AppLocale) => {
       return import('date-fns/locale/hu');
     case 'hy-AM':
       return import('date-fns/locale/hy');
+    case 'id-ID':
+      return import('date-fns/locale/id');
     case 'it-IT':
       return import('date-fns/locale/it');
     case 'ja-JP':

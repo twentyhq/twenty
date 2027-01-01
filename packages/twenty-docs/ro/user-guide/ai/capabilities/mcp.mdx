@@ -146,7 +146,7 @@ Extensia acceptă numai nume de abilități alcătuite din litere mici, cifre ș
 
 Conexiunile MCP moștenesc permisiunile utilizatorului autentificat (OAuth) sau rolul atribuit cheii API. Pentru a restricționa ce poate face serverul MCP:
 
-* **OAuth**: Se aplică rolul utilizatorului din spațiul de lucru.
+* **OAuth**: Se aplică rolul utilizatorului din spațiul de lucru. Un rol poate bloca și un client: dezactivați **Toate aplicațiile** sau clientul însuși, în aplicațiile rolului. Membrii care au doar acel rol nu îl mai pot conecta, iar conexiunile existente nu mai funcționează.
 * **Cheie API**: Atribuie un rol cheii API în **Settings → Members → Roles**. Vezi [Permisiuni](/ro/user-guide/permissions-access/capabilities/permissions).
 
 ## Configurație pentru auto-găzduire {#self-hosted-configuration}
@@ -165,6 +165,10 @@ Punctul final MCP, punctele finale OAuth și metadatele de descoperire derivă t
 
 * OAuth: reautorizează ștergând tokenurile stocate din clientul tău MCP și reconectează-te.
 * Cheie API: verifică dacă cheia este validă și nu a expirat. Regenereaz-o dacă este necesar.
+
+**Eroare 403 cu `insufficient_scope`**
+
+* Conexiunea acoperă doar profilul membrului. Reconectați-vă folosind un client înregistrat cu [domeniul de aplicare](/ro/developers/extend/oauth#scopes) `api`.
 
 **Fluxul OAuth nu deschide un browser**
 

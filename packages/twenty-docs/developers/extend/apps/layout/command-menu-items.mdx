@@ -38,7 +38,7 @@ export default defineCommandMenuItem({
 | `isPinned` | No | When `true`, shows the command as a quick-action button in the top-right corner of the page |
 | `availabilityType` | No | Controls where the command appears: `'GLOBAL'` (always available), `'GLOBAL_OBJECT_CONTEXT'` (only on pages with an object context — index and record pages), `'RECORD_SELECTION'` (only when records are selected), or `'FALLBACK'` (shown when no other commands match) |
 | `availabilityObjectUniversalIdentifier` | No | Restrict the command to pages of a specific object type (e.g. only on Company records) |
-| `availabilityNativePageKey` | No | Restrict the command to a native page instead of a workspace object: `'workflows'` (the Workflows list and a workflow's page) or `'agents'` (the Agents list and an agent's page). Cannot be combined with `availabilityObjectUniversalIdentifier` |
+| `availabilityNativePageKey` | No | Restrict the command to a native page instead of a workspace object: `'workflows'` (the Workflows list and a workflow's page), `'agents'` (the Agents list and an agent's page), `'functions'` (the Functions list and a function's page) or `'webhooks'` (the Webhooks list and a webhook's page). Cannot be combined with `availabilityObjectUniversalIdentifier` |
 | `conditionalAvailabilityExpression` | No | A boolean expression that dynamically controls visibility (see below) |
 | `conditionalPinnedExpression` | No | A boolean expression that narrows `isPinned`: the command shows as a quick-action button only while it holds, and stays in the command menu otherwise. Same variables as `conditionalAvailabilityExpression`, but written as a string (such as `'numberOfSelectedRecords >= 2'`): the typed helpers from `twenty-sdk/define` are only compiled inside `conditionalAvailabilityExpression` |
 
@@ -86,18 +86,27 @@ These represent the current state of the page:
 |----------|------|-------------|
 | `pageType` | `string` | Current page type (e.g. `'RecordIndexPage'`, `'RecordShowPage'`) |
 | `isInSidePanel` | `boolean` | Whether the component is rendered in a side panel |
+| `isInSplitView` | `boolean` | Whether the page is in either pane of a split view |
+| `panePosition` | `string \| null` | The command's pane in split view (`'first'` or `'second'`), otherwise `null`. The command menu uses the focused pane. |
 | `numberOfSelectedRecords` | `number` | Number of currently selected records |
 | `isSelectAll` | `boolean` | Whether "select all" is active |
 | `selectedRecords` | `array` | The selected record objects |
+| `currentRecord` | `object \| null` | The record when exactly one is selected or shown, otherwise `null` |
+| `currentRole` | `object` | The member's role, as `{ universalIdentifier, readableObjectUniversalIdentifiers, updatableObjectUniversalIdentifiers }` |
+| `currentWorkspaceMember` | `object` | The current workspace member, as `{ id }` |
+| `device` | `string` | `'MOBILE'` on a mobile screen, otherwise `'DESKTOP'` |
 | `favoriteRecordIds` | `array` | IDs of favorited records |
 | `objectPermissions` | `object` | Permissions for the current object type |
 | `targetObjectReadPermissions` | `object` | Read permissions for the target object |
 | `targetObjectWritePermissions` | `object` | Write permissions for the target object |
 | `featureFlags` | `object` | Active feature flags |
 | `objectMetadataItem` | `object` | Metadata of the current object type |
-| `nativePageKey` | `string \| null` | Native page currently shown (`'workflows'` on the Workflows pages, `'agents'` on the Agents pages), otherwise `null` |
+| `nativePageKey` | `string \| null` | Native page currently shown (`'workflows'` on the Workflows pages, `'agents'` on the Agents pages, `'functions'` on the Functions pages, `'webhooks'` on the Webhooks pages), otherwise `null` |
 | `currentView` | `object \| null` | The view shown on an index page, as `{ id, universalIdentifier }`, otherwise `null` |
 | `hasAnySoftDeleteFilterOnView` | `boolean` | Whether the current view has a soft-delete filter |
+
+To show a command on full pages and in the first pane, import `isInSplitView` and `panePosition` from `twenty-sdk/define` and use `conditionalAvailabilityExpression: !isInSplitView || panePosition === 'first'`.
+To apply the same condition only to the pinned button, use `conditionalPinnedExpression: 'not isInSplitView or panePosition == "first"'`.
 
 ### Operators
 

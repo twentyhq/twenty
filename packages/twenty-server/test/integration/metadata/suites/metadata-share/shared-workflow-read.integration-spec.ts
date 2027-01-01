@@ -15,14 +15,12 @@ import { findCoreWorkflowVersionsByWorkspaceWorkflowId } from 'test/integration/
 import { findCoreWorkflows } from 'test/integration/graphql/suites/workflow/utils/find-core-workflows.util';
 import { updateCoreWorkflowIsPrivate } from 'test/integration/graphql/suites/workflow/utils/update-core-workflow-is-private.util';
 import { shareWorkflow } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow.util';
-import { shareWorkflowWithMember } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow-with-member.util';
 import { unshareWorkflow } from 'test/integration/metadata/suites/metadata-share/utils/unshare-workflow.util';
-import { unshareWorkflowWithMember } from 'test/integration/metadata/suites/metadata-share/utils/unshare-workflow-with-member.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { FeatureFlagKey } from 'twenty-shared/types';
 
-import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
+import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 const setMetadataSharingEnabled = (value: boolean) =>
   updateFeatureFlag({
@@ -55,9 +53,9 @@ describe('Reading a private workflow shared with a member', () => {
       isPrivate: true,
     });
 
-    await shareWorkflowWithMember({
+    await shareWorkflow({
       coreWorkflowId: workflow.coreWorkflowId,
-      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     });
   });
 
@@ -132,9 +130,9 @@ describe('Reading a private workflow shared with a member', () => {
   });
 
   it('hides it from the grantee once unshared', async () => {
-    await unshareWorkflowWithMember({
+    await unshareWorkflow({
       coreWorkflowId: workflow.coreWorkflowId,
-      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     });
 
     const { data } = await findWorkflowAsGrantee();
@@ -173,7 +171,7 @@ describe('Reading a private workflow shared with a role', () => {
 
     await shareWorkflow({
       coreWorkflowId: workflow.coreWorkflowId,
-      sharedWithRoleId: granteeRoleId,
+      roleId: granteeRoleId,
     });
   });
 
@@ -199,7 +197,7 @@ describe('Reading a private workflow shared with a role', () => {
   it('hides it from members holding the role once unshared', async () => {
     await unshareWorkflow({
       coreWorkflowId: workflow.coreWorkflowId,
-      sharedWithRoleId: granteeRoleId,
+      roleId: granteeRoleId,
     });
 
     const { data } = await findWorkflowAsGrantee();

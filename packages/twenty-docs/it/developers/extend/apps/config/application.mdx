@@ -256,7 +256,7 @@ Se prevedi di [pubblicare la tua app](/it/developers/extend/apps/operations/publ
 | Campo                 | Descrizione                                                                                                                                                                                                                                         |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `author`              | Nome dell'autore o dell'azienda                                                                                                                                                                                                                     |
-| `category`            | Categoria dell'app per il filtraggio nel marketplace                                                                                                                                                                                                |
+| `categorie`           | Una o due sezioni del marketplace in cui elencare l'app: `Talk to Twenty`, `Messaging channels`, `Calls & meetings`, `Data & enrichment`, `Productivity`, `Customer insights` o `Other`. Metti prima quella principale                              |
 | `logo`                | Percorso del logo dell'app in bundle in `public/` (ad esempio, `public/logo.png`)                                                                                                                                                                   |
 | `galleryImages`       | Array dei percorsi delle immagini della galleria raggruppati in `public/` (ad esempio, `public/screenshot-1.png`)                                                                                                                                   |
 | `aboutDescription`    | Descrizione markdown più lunga per la scheda "Informazioni". Non è un'opzione `defineApplication()`: la build la riempie sempre dal file `README.md`. Le immagini non vengono visualizzate e l'HTML non elaborato viene mostrato come testo normale |
@@ -265,6 +265,10 @@ Se prevedi di [pubblicare la tua app](/it/developers/extend/apps/operations/publ
 | `termsUrl`            | Link ai Termini di servizio                                                                                                                                                                                                                         |
 | `emailSupport`        | Indirizzo email di supporto                                                                                                                                                                                                                         |
 | `issueReportUrl`      | Link al sistema di tracciamento dei problemi                                                                                                                                                                                                        |
+
+<Note>
+`category` è deprecato. Le app che lo dichiarano ancora sono elencate nella sezione più vicina o in `Other`.
+</Note>
 
 <Note>
 `logoUrl` e `screenshots` sono alias deprecati di `logo` e `galleryImages`. Gli URL assoluti esterni (`http://` o `https://`) non sono supportati per questi campi: vengono eliminati con un avviso al momento della generazione. Raccogli invece le immagini nella cartella `public/` della tua app.

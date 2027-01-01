@@ -36,7 +36,6 @@ describe('CreateCalendarEventResolver errors', () => {
     };
 
     return new CreateCalendarEventResolver(
-      { verifyUsableByCaller: jest.fn() } as never,
       { composeCalendarEvent } as never,
       { createComposedCalendarEvent } as never,
       i18nService as never,

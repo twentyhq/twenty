@@ -1,12 +1,17 @@
+import {
+  ItemPermissionFlag,
+  TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+} from 'twenty-shared/constants';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { createEmptyRoleIdsByTarget } from 'src/engine/metadata-modules/role-target/utils/create-empty-role-ids-by-target.util';
 import { type RawAuthContext } from 'src/engine/core-modules/auth/types/raw-auth-context.type';
 import { buildApiKeyAuthContext } from 'src/engine/core-modules/auth/utils/build-api-key-auth-context.util';
 import { buildSystemAuthContext } from 'src/engine/core-modules/auth/utils/build-system-auth-context.util';
 import { buildUserAuthContext } from 'src/engine/core-modules/auth/utils/build-user-auth-context.util';
 import { isUniversalFlatEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-universal-flat-entity-visible-to-caller.util';
-import { type MetadataShareCacheDataMaps } from 'src/engine/permissions/metadata-share/utils/is-metadata-universal-identifier-shared-with-caller.util';
+import { type MetadataShareCacheDataMaps } from 'src/engine/permissions/metadata-share/types/metadata-share-cache-data-maps.type';
 
 const CREATOR_USER_WORKSPACE_ID = 'creator-user-workspace';
 const OTHER_USER_WORKSPACE_ID = 'other-user-workspace';
@@ -14,8 +19,8 @@ const OTHER_USER_WORKSPACE_ID = 'other-user-workspace';
 const PRIVATE_VIEW_UNIVERSAL_IDENTIFIER = 'private-view';
 const SHARED_VIEW_UNIVERSAL_IDENTIFIER = 'shared-view';
 const PRIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER = 'private-workflow';
+const PRIVATE_PAGE_UNIVERSAL_IDENTIFIER = 'private-page';
 const MEMBER_ROLE_ID = 'member-role';
-const METADATA_SHARE_ID = 'metadata-share-1';
 
 const workspace = { id: 'workspace-1' } as NonNullable<
   RawAuthContext['workspace']
@@ -58,6 +63,30 @@ const ALL_UNIVERSAL_FLAT_ENTITY_MAPS = {
       }),
     },
   },
+  flatPageLayoutMaps: {
+    byUniversalIdentifier: {
+      [PRIVATE_PAGE_UNIVERSAL_IDENTIFIER]: buildPrivatableEntity({
+        universalIdentifier: PRIVATE_PAGE_UNIVERSAL_IDENTIFIER,
+        isPrivate: true,
+      }),
+    },
+  },
+  flatPageLayoutTabMaps: {
+    byUniversalIdentifier: {
+      'private-page-tab': {
+        universalIdentifier: 'private-page-tab',
+        pageLayoutUniversalIdentifier: PRIVATE_PAGE_UNIVERSAL_IDENTIFIER,
+      },
+    },
+  },
+  flatPageLayoutFilterMaps: {
+    byUniversalIdentifier: {
+      'private-page-filter': {
+        universalIdentifier: 'private-page-filter',
+        pageLayoutUniversalIdentifier: PRIVATE_PAGE_UNIVERSAL_IDENTIFIER,
+      },
+    },
+  },
   flatWorkflowMaps: {
     byUniversalIdentifier: {
       [PRIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER]: buildPrivatableEntity({
@@ -70,35 +99,27 @@ const ALL_UNIVERSAL_FLAT_ENTITY_MAPS = {
 
 const buildMetadataShareCacheDataMaps = ({
   isMetadataSharingEnabled = true,
-  sharedWithUserWorkspaceId = null,
-  sharedWithRoleId = null,
+  sharedWithRoleId,
 }: {
   isMetadataSharingEnabled?: boolean;
-  sharedWithUserWorkspaceId?: string | null;
-  sharedWithRoleId?: string | null;
+  sharedWithRoleId?: string;
 } = {}): MetadataShareCacheDataMaps => ({
   featureFlagsMap: {
     [FeatureFlagKey.IS_METADATA_SHARING_ENABLED]: isMetadataSharingEnabled,
   } as MetadataShareCacheDataMaps['featureFlagsMap'],
-  flatMetadataShareMaps: {
-    byId: {
-      [METADATA_SHARE_ID]: {
-        id: METADATA_SHARE_ID,
-        metadataName: 'workflow',
-        metadataId: 'private-workflow-id',
-        metadataUniversalIdentifier: PRIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER,
-        sharedWithUserWorkspaceId,
-        sharedWithRoleId,
-      },
-    },
-    idsBySharedWithUserWorkspaceId: isDefined(sharedWithUserWorkspaceId)
-      ? { [sharedWithUserWorkspaceId]: [METADATA_SHARE_ID] }
-      : {},
-    idsBySharedWithRoleId: isDefined(sharedWithRoleId)
-      ? { [sharedWithRoleId]: [METADATA_SHARE_ID] }
-      : {},
+  sharedItemUniversalIdentifiersByRoleId: isDefined(sharedWithRoleId)
+    ? {
+        [sharedWithRoleId]: {
+          [TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[
+            ItemPermissionFlag.WORKFLOW_READ
+          ]]: [PRIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER],
+        },
+      }
+    : {},
+  roleIdsByTarget: {
+    ...createEmptyRoleIdsByTarget(),
+    userWorkspaceId: { [OTHER_USER_WORKSPACE_ID]: [MEMBER_ROLE_ID] },
   },
-  userWorkspaceRoleMap: { [OTHER_USER_WORKSPACE_ID]: [MEMBER_ROLE_ID] },
 });
 
 const buildViewSortOnView = (viewUniversalIdentifier: string) => ({
@@ -107,6 +128,49 @@ const buildViewSortOnView = (viewUniversalIdentifier: string) => ({
 });
 
 describe('isUniversalFlatEntityVisibleToCaller', () => {
+  it.each([
+    {
+      metadataName: 'pageLayoutTab' as const,
+      parent: {
+        pageLayoutUniversalIdentifier: PRIVATE_PAGE_UNIVERSAL_IDENTIFIER,
+      },
+    },
+    {
+      metadataName: 'pageLayoutWidget' as const,
+      parent: { pageLayoutTabUniversalIdentifier: 'private-page-tab' },
+    },
+    {
+      metadataName: 'pageLayoutWidget' as const,
+      parent: {
+        pageLayoutTabUniversalIdentifier: 'public-page-tab',
+        universalOverrides: {
+          'custom-app': {
+            pageLayoutTabUniversalIdentifier: 'private-page-tab',
+          },
+        },
+      },
+    },
+    {
+      metadataName: 'pageLayoutFilterBinding' as const,
+      parent: { pageLayoutFilterUniversalIdentifier: 'private-page-filter' },
+    },
+  ])(
+    'shows a $metadataName of a private page to its owner only',
+    ({ metadataName, parent }) => {
+      const isVisibleTo = (userWorkspaceId: string) =>
+        isUniversalFlatEntityVisibleToCaller({
+          metadataName,
+          universalFlatEntity: { universalIdentifier: 'page-part', ...parent },
+          allUniversalFlatEntityMaps: ALL_UNIVERSAL_FLAT_ENTITY_MAPS,
+          authContext: buildMemberAuthContext(userWorkspaceId),
+          metadataShareCacheDataMaps: buildMetadataShareCacheDataMaps(),
+        });
+
+      expect(isVisibleTo(CREATOR_USER_WORKSPACE_ID)).toBe(true);
+      expect(isVisibleTo(OTHER_USER_WORKSPACE_ID)).toBe(false);
+    },
+  );
+
   it('hides a child of a private view from another member', () => {
     expect(
       isUniversalFlatEntityVisibleToCaller({
@@ -198,14 +262,7 @@ describe('isUniversalFlatEntityVisibleToCaller', () => {
       isVisible: false,
     },
     {
-      title: 'is visible to a member it is shared with',
-      metadataShareCacheDataMaps: buildMetadataShareCacheDataMaps({
-        sharedWithUserWorkspaceId: OTHER_USER_WORKSPACE_ID,
-      }),
-      isVisible: true,
-    },
-    {
-      title: 'is visible to a member whose role it is shared with',
+      title: 'is visible to a member holding a role it is shared with',
       metadataShareCacheDataMaps: buildMetadataShareCacheDataMaps({
         sharedWithRoleId: MEMBER_ROLE_ID,
       }),
@@ -215,7 +272,7 @@ describe('isUniversalFlatEntityVisibleToCaller', () => {
       title: 'is not visible to a member it is shared with when sharing is off',
       metadataShareCacheDataMaps: buildMetadataShareCacheDataMaps({
         isMetadataSharingEnabled: false,
-        sharedWithUserWorkspaceId: OTHER_USER_WORKSPACE_ID,
+        sharedWithRoleId: MEMBER_ROLE_ID,
       }),
       isVisible: false,
     },

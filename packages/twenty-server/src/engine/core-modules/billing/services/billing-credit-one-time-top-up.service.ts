@@ -9,7 +9,7 @@ import {
   CREDIT_ONE_TIME_TOP_UP_UNIT_PRICE_CENTS,
   INTERNAL_CREDITS_PER_DISPLAY_CREDIT,
 } from 'twenty-shared/constants';
-import { isDefined } from 'twenty-shared/utils';
+import { isCreditOneTimeTopUpAllowed, isDefined } from 'twenty-shared/utils';
 
 import type Stripe from 'stripe';
 
@@ -24,12 +24,13 @@ import { type BillingCreditGrantEntity } from 'src/engine/core-modules/billing/e
 import { BillingCustomerEntity } from 'src/engine/core-modules/billing/entities/billing-customer.entity';
 import { BillingCreditGrantType } from 'src/engine/core-modules/billing/enums/billing-credit-grant-type.enum';
 import { BillingCreditOneTimeTopUpStatus } from 'src/engine/core-modules/billing/enums/billing-credit-one-time-top-up-status.enum';
+import { SubscriptionStatus } from 'src/engine/core-modules/billing/enums/billing-subscription-status.enum';
 import { BillingCreditService } from 'src/engine/core-modules/billing/services/billing-credit.service';
 import { BillingSubscriptionService } from 'src/engine/core-modules/billing/services/billing-subscription.service';
 import { StripeCustomerService } from 'src/engine/core-modules/billing/stripe/services/stripe-customer.service';
 import { StripeInvoiceService } from 'src/engine/core-modules/billing/stripe/services/stripe-invoice.service';
 import { StripeSubscriptionService } from 'src/engine/core-modules/billing/stripe/services/stripe-subscription.service';
-import { isCreditOneTimeTopUpAllowedForSubscription } from 'src/engine/core-modules/billing/utils/is-credit-one-time-top-up-allowed-for-subscription.util';
+import { isSendInvoiceSubscription } from 'src/engine/core-modules/billing/utils/is-send-invoice-subscription.util';
 import { parseCreditTopUpInvoiceMetadata } from 'src/engine/core-modules/billing/utils/parse-credit-top-up-invoice-metadata.util';
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
@@ -78,7 +79,15 @@ export class BillingCreditOneTimeTopUpService {
         { workspaceId },
       );
 
-    if (!isCreditOneTimeTopUpAllowedForSubscription(subscription)) {
+    if (
+      !isCreditOneTimeTopUpAllowed({
+        isActive: subscription.status === SubscriptionStatus.Active,
+        isPaidByInvoice: isSendInvoiceSubscription(subscription),
+        cancelAt: subscription.cancelAt,
+        cancelAtPeriodEnd: subscription.cancelAtPeriodEnd,
+        currency: subscription.currency,
+      })
+    ) {
       throw new BillingException(
         `Cannot buy credits for workspace ${workspaceId}: subscription ${subscription.id} is ${subscription.status}, canceling, paid by invoice or not in USD`,
         BillingExceptionCode.BILLING_CREDIT_ONE_TIME_TOP_UP_NOT_ALLOWED,
@@ -112,8 +121,8 @@ export class BillingCreditOneTimeTopUpService {
         stripePaymentMethodId,
         amountInCents: creditAmount * CREDIT_ONE_TIME_TOP_UP_UNIT_PRICE_CENTS,
         currency,
-        description: 'Credit top-up',
-        lineDescription: `${creditAmount} credits`,
+        description: 'One-time credit purchase',
+        lineDescription: `One-time credit purchase (${creditAmount} credits)`,
         metadata: {
           kind: CREDIT_TOP_UP,
           workspaceId,

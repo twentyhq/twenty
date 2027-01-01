@@ -2,6 +2,7 @@ import { getPermissionsPrincipalsLimitingRoleIds } from 'src/engine/permissions/
 
 const mainPrincipal = {
   type: 'workspaceMember' as const,
+  userWorkspaceId: 'user-workspace-id',
   roleIds: ['user-role'],
   workspaceMemberId: 'member-1',
 };

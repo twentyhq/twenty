@@ -63,6 +63,24 @@ export class MarketplaceAppRoleFieldPermissionDTO {
   canUpdateFieldValue?: boolean;
 }
 
+@ObjectType('MarketplaceAppRoleApplicationPermission')
+export class MarketplaceAppRoleApplicationPermissionDTO {
+  @IsString()
+  @IsNotEmpty()
+  @Field()
+  applicationUniversalIdentifier: string;
+
+  @IsOptional()
+  @IsBoolean()
+  @Field(() => Boolean, { nullable: true })
+  canAccessApplication?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  @Field(() => Boolean, { nullable: true })
+  canAccessAllPermissionFlags?: boolean;
+}
+
 @ObjectType('MarketplaceAppRole')
 export class MarketplaceAppRoleDTO {
   @IsString()
@@ -99,6 +117,17 @@ export class MarketplaceAppRoleDTO {
   @IsBoolean()
   @Field(() => Boolean, { nullable: true })
   canAccessAllInboxChannels?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  @Field(() => Boolean, { nullable: true })
+  canAccessAllApplications?: boolean;
+
+  @IsOptional()
+  @Field(() => [MarketplaceAppRoleApplicationPermissionDTO], {
+    nullable: true,
+  })
+  applicationPermissions?: MarketplaceAppRoleApplicationPermissionDTO[];
 
   @IsOptional()
   @IsBoolean()

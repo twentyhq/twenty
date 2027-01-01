@@ -1,0 +1,122 @@
+---
+title: Câmpuri de formulă
+description: Calculați valoarea unui câmp din alte câmpuri și înregistrări asociate.
+---
+
+import { PageBanner } from '/snippets/page-banner.mdx';
+
+## Ce sunt câmpurile de formulă? {#what-are-formula-fields}
+
+Un câmp de formulă își calculează valoarea dintr-o expresie, în loc să fie completat manual. Folosiți unul pentru a înmulți un preț cu o cantitate, pentru a număra persoanele dintr-o companie sau pentru a afișa numărul de zile rămase până la o dată de închidere.
+
+Câmpurile de formulă sunt doar pentru citire: persoanele, importurile, fluxurile de lucru și API-ul nu pot scrie în ele. Valoarea urmează câmpurile pe care le citește.
+
+## Creați un câmp de formulă {#create-a-formula-field}
+
+Aveți nevoie de permisiunea de a edita modelul de date.
+
+1. Accesați **Setări → Model de date** și selectați un obiect.
+2. Faceți clic pe **+ Câmp nou**, introduceți un nume și alegeți unul dintre tipurile acceptate de mai jos, la **Nume și tip**. De asemenea, puteți deschide un câmp personalizat existent de unul dintre aceste tipuri. Câmpurile încorporate și câmpurile pe care nu le puteți edita nu au o secțiune **Formulă**.
+3. În secțiunea **Formulă**, scrieți expresia. Începeți să introduceți numele unui câmp sau al unei funcții și alegeți din sugestii.
+4. La **Calculare**, alegeți când este calculată valoarea. Consultați [Alegeți când este calculată valoarea](#choose-when-the-value-is-computed).
+5. Salvați câmpul.
+
+Pentru a reveni la introducerea manuală a valorilor, ștergeți expresia și salvați.
+
+### Tipuri de câmpuri acceptate {#supported-field-types}
+
+| Tip               | Formula trebuie să returneze                                                                                                                                                             |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Text              | Text                                                                                                                                                                                     |
+| Număr             | Un număr                                                                                                                                                                                 |
+| Adevărat/Fals     | O condiție, cum ar fi `amount.amountMicros > 0`                                                                                                                                          |
+| Dată, dată și oră | O dată                                                                                                                                                                                   |
+| Select            | Una dintre valorile opțiunii, între ghilimele, cum ar fi `"ENTERPRISE"`                                                                                                                  |
+| Evaluare          | Un număr de la 1 la 5                                                                                                                                                                    |
+| Monedă            | Suma în micros, unde 1 unitate este `1000000`. Completați și **Moneda formulei** cu un cod între ghilimele, cum ar fi `"USD"`, sau cu moneda altui câmp, cum ar fi `amount.currencyCode` |
+
+## Scrieți o expresie {#write-an-expression}
+
+Folosiți nume de câmpuri, cum ar fi `closeDate`, în loc de etichete, cum ar fi **Data de închidere**. Alegerea unui câmp din sugestii inserează numele corect.
+
+Formulele folosesc aceiași operatori și aceleași funcții ca regulile de validare, inclusiv `if`, `concat`, `coalesce`, `roundTo` și `dateDiff`. Consultați [Scrieți o condiție](/ro/user-guide/data-model/capabilities/validation-rules#write-a-condition) pentru lista completă.
+
+* **Parte a unui câmp:** folosiți un punct, cum ar fi `name.firstName` sau `amount.amountMicros`.
+* **Câmp al unei înregistrări asociate:** parcurgeți o relație către o înregistrare, cum ar fi `company.name` pentru o persoană.
+* **Mai multe înregistrări asociate:** folosiți una dintre funcțiile de mai jos.
+
+Într-un calcul, un număr gol este considerat 0. Împărțirea la zero oferă o valoare goală.
+
+### Rezumați înregistrările asociate {#summarize-related-records}
+
+Aceste funcții citesc o relație către mai multe înregistrări, cum ar fi persoanele unei companii. Fiecare acceptă o condiție opțională ca ultim argument, pentru a păstra doar unele dintre înregistrări.
+
+| Funcție                                                                 | Rezultat                                                                     |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `count(relation, condition?)`                                           | Numărul de înregistrări asociate                                             |
+| `countUnique(relation.field, condition?)`                               | Numărul de valori diferite, ignorându-le pe cele goale                       |
+| `sum(relation.field, condition?)`                                       | Sumă totală                                                                  |
+| `avg(relation.field, condition?)`                                       | Medie                                                                        |
+| `min(relation.field, condition?)`, `max(relation.field, condition?)`    | Cel mai mic sau cel mai mare număr, cea mai veche sau cea mai recentă dată   |
+| `join(relation.field, condition?)`                                      | Până la 50 de valori separate prin virgule, cea mai veche înregistrare prima |
+| `first(relation.field, condition?)`, `last(relation.field, condition?)` | Valoarea din cea mai veche sau cea mai recentă înregistrare care are una     |
+
+## Alegeți când este calculată valoarea {#choose-when-the-value-is-computed}
+
+| Opțiune                  | Când se actualizează                                                                          | Folosiți-o pentru                                                                  |
+| ------------------------ | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **La citire** (implicit) | De fiecare dată când este citită înregistrarea                                                | Valori care depind de data de astăzi sau care trebuie să fie mereu actuale         |
+| **La salvare**           | Când este salvată înregistrarea                                                               | Valori de care fluxurile de lucru, webhookurile sau alte formule au nevoie imediat |
+| **În fundal**            | La puțin timp după ce se modifică înregistrarea sau o înregistrare asociată pe care o citește | Rezumate ale înregistrărilor asociate                                              |
+
+Fiecare opțiune are limite:
+
+* Valorile **La citire** nu sunt trimise la declanșatorii fluxurilor de lucru sau la webhookuri, iar alte formule nu le pot citi. Sortarea și filtrarea după acestea pot fi lente pentru obiecte mari.
+* Formulele **La salvare** pot citi doar propria înregistrare, nu și pe cele asociate. Acestea nu pot citi o formulă calculată în fundal.
+* **În fundal** este singura opțiune pentru formule care rezumă înregistrări asociate.
+* Doar formulele **La citire** pot folosi `now` sau `updatedAt`.
+
+Când adăugați o formulă **La salvare** sau **În fundal**, înregistrările existente sunt completate progresiv, astfel încât valorile pot fi goale la început.
+
+## Exemple {#examples}
+
+Adaptați numele câmpurilor și valorile opțiunilor la modelul dvs. de date. `price`, `quantity` și `probability` sunt exemple de câmpuri personalizate.
+
+| Obiectiv                                | Tipul câmpului | Formulă                                                                                                                                                       | Calculare  |
+| --------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Total pe linie                          | Număr          | `price * quantity`                                                                                                                                            | La salvare |
+| Nume complet ca text                    | Text           | `concat(name.firstName, " ", name.lastName)`                                                                                                                  | La salvare |
+| Segment după dimensiunea companiei      | Select         | `if(employees >= 1000, "ENTERPRISE", if(employees >= 100, "MID_MARKET", "SMALL"))`                                                                            | La salvare |
+| Sumă ponderată                          | Monedă         | `amount.amountMicros * probability / 100`, cu `amount.currencyCode` ca **Moneda formulei**                                                                    | La salvare |
+| Zile până la închidere                  | Număr          | `dateDiff(now, closeDate, "DAY")`                                                                                                                             | La citire  |
+| Oportunitate întârziată                 | Adevărat/Fals  | `closeDate \< now and stage != "CUSTOMER"`                                                                                                   | La citire  |
+| Compania unei persoane                  | Text           | `company.name`                                                                                                                                                | La citire  |
+| Numărul de persoane dintr-o companie    | Număr          | `count(people)`                                                                                                                                               | În fundal  |
+| Venit câștigat de la o companie, în USD | Monedă         | `sum(opportunities.amount.amountMicros, opportunities.stage == "CUSTOMER" and opportunities.amount.currencyCode == "USD")`, cu `"USD"` ca **Moneda formulei** | În fundal  |
+
+`sum` adună sumele așa cum sunt, fără conversie între monede. Filtrați după monedă, ca în ultimul exemplu, astfel încât totalul să corespundă cu **Moneda formulei**.
+
+## Permisiuni {#permissions}
+
+O formulă **La citire** respectă accesul persoanei care o citește:
+
+* Dacă rolul său nu poate citi un câmp sau un obiect pe care îl folosește formula, rezultatul este gol.
+* Dacă doar o anumită înregistrare asociată îi este ascunsă, câmpurile acesteia sunt considerate goale, iar restul formulei rulează în continuare. De exemplu, `coalesce(company.name, "No company")` afișează `No company`, deci un rezultat nu înseamnă că poate vedea înregistrarea asociată.
+
+<Warning>
+Valorile **La salvare** și **În fundal** sunt stocate în înregistrare, astfel încât toți cei care pot citi câmpul de formulă le văd, chiar dacă nu pot citi câmpurile folosite în expresie. Dacă o formulă citește date sensibile, restricționați și accesul la câmpul de formulă. Vezi [Permisiuni](/ro/user-guide/permissions-access/capabilities/permissions).
+</Warning>
+
+## Limitări {#limitations}
+
+* Un câmp de formulă nu poate fi unic, nu poate fi căutat și nu poate fi utilizat ca eticheta înregistrării.
+* O formulă nu își poate citi propria valoare, direct sau prin alte formule.
+* Modificările valorii unei formule nu apar în cronologia înregistrării. Modificările câmpurilor pe care le citește apar.
+
+## Când o formulă nu este suficientă
+
+Pentru a apela un API extern, a scrie în altă înregistrare sau a rula cod personalizat, [calculați valoarea cu un flux de lucru](/ro/user-guide/workflows/how-tos/crm-automations/formula-fields). Pentru a afișa sau rezuma înregistrări asociate într-un tabel fără a crea un câmp, folosiți **Coloane de rezumat**.
+
+Pentru a defini câmpuri de formulă într-o aplicație, consultați [ghidul pentru dezvoltatori](/ro/developers/extend/apps/data/objects#formula-fields).
+
+<PageBanner illustration="card-page-fields" />

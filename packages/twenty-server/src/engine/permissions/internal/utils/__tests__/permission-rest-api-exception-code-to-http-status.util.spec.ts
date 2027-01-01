@@ -18,14 +18,6 @@ describe('permissionRestApiExceptionCodeToHttpStatus', () => {
     ).toBe(403);
   });
 
-  it('should return 403 for NO_AUTHENTICATION_CONTEXT', () => {
-    expect(
-      permissionRestApiExceptionCodeToHttpStatus(
-        PermissionsExceptionCode.NO_AUTHENTICATION_CONTEXT,
-      ),
-    ).toBe(403);
-  });
-
   it('should return 400 for INVALID_ARG', () => {
     expect(
       permissionRestApiExceptionCodeToHttpStatus(
@@ -64,14 +56,6 @@ describe('permissionRestApiExceptionCodeToHttpStatus', () => {
         PermissionsExceptionCode.WORKSPACE_MEMBER_NOT_FOUND,
       ),
     ).toBe(404);
-  });
-
-  it('should return 500 for METHOD_NOT_ALLOWED', () => {
-    expect(
-      permissionRestApiExceptionCodeToHttpStatus(
-        PermissionsExceptionCode.METHOD_NOT_ALLOWED,
-      ),
-    ).toBe(500);
   });
 
   it('should return 500 for internal error codes', () => {

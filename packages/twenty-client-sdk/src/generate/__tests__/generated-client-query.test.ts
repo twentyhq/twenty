@@ -167,6 +167,25 @@ const inputs = [
     expect(body.query).toMatch(/createPerson/);
   });
 
+  it('declares an input object variable with its type name', async () => {
+    const fetchMock = vi.fn<typeof globalThis.fetch>(async () =>
+      jsonResponse({ data: { createCallRecording: '1' } }),
+    );
+    const client = createClient({
+      url: 'https://example.test/graphql',
+      fetch: fetchMock,
+    });
+    const data = { transcript: 'Hello' };
+
+    await client.mutation({ createCallRecording: { __args: { data } } });
+
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toMatchObject({
+      query:
+        'mutation ($v1:CallRecordingCreateInput!){createCallRecording(data:$v1)}',
+      variables: { v1: data },
+    });
+  });
+
   it('preserves JSON array payloads', async () => {
     const transcript = [
       { participant: { name: 'Ada' }, words: [{ text: 'Hello' }] },

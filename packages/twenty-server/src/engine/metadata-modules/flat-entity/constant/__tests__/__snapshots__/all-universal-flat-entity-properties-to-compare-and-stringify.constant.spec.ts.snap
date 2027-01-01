@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should match snapshot 1`] = `
 {
@@ -15,7 +15,7 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "modelId",
       "responseFormat",
       "modelConfiguration",
-      "triggers",
+      "humanReview",
       "isActive",
       "overrides",
       "isSystem",
@@ -24,7 +24,7 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
     "propertiesToStringify": [
       "responseFormat",
       "modelConfiguration",
-      "triggers",
+      "humanReview",
       "overrides",
     ],
   },
@@ -213,29 +213,23 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "timeoutSeconds",
       "jobFailureHandlerName",
       "retryLimit",
+      "requiredPermissionFlagUniversalIdentifiers",
       "checksum",
       "sourceHandlerPath",
       "handlerName",
       "isBuildUpToDate",
       "executionMode",
       "deletedAt",
-      "cronTriggerSettings",
-      "databaseEventTriggerSettings",
-      "httpRouteTriggerSettings",
       "serverRouteTriggerSettings",
       "toolTriggerSettings",
       "workflowActionTriggerSettings",
-      "appEventTriggerSettings",
       "builtHandlerPath",
     ],
     "propertiesToStringify": [
-      "cronTriggerSettings",
-      "databaseEventTriggerSettings",
-      "httpRouteTriggerSettings",
+      "requiredPermissionFlagUniversalIdentifiers",
       "serverRouteTriggerSettings",
       "toolTriggerSettings",
       "workflowActionTriggerSettings",
-      "appEventTriggerSettings",
     ],
   },
   "mcpServer": {
@@ -329,6 +323,7 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier",
       "isFirstTabPinned",
       "width",
+      "isPrivate",
       "deletedAt",
     ],
     "propertiesToStringify": [],
@@ -414,6 +409,10 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "description",
       "icon",
       "permissionType",
+      "isRelevantForUsers",
+      "isRelevantForAgents",
+      "isRelevantForApiKeys",
+      "position",
     ],
     "propertiesToStringify": [],
   },
@@ -438,7 +437,8 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "icon",
       "canUpdateAllSettings",
       "canAccessAllTools",
-      "canAccessAllAgentChatChannels",
+      "canAccessAllInboxChannels",
+      "canAccessAllApplications",
       "canReadAllObjectRecords",
       "canCreateAllObjectRecords",
       "canUpdateAllObjectRecords",
@@ -450,10 +450,24 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
     ],
     "propertiesToStringify": [],
   },
+  "roleApplication": {
+    "propertiesToCompare": [
+      "roleUniversalIdentifier",
+      "canAccessApplication",
+      "canAccessAllPermissionFlags",
+    ],
+    "propertiesToStringify": [],
+  },
   "rolePermissionFlag": {
     "propertiesToCompare": [
       "permissionFlagUniversalIdentifier",
       "roleUniversalIdentifier",
+      "scope",
+      "workflowUniversalIdentifier",
+      "inboxChannelUniversalIdentifier",
+      "agentUniversalIdentifier",
+      "viewUniversalIdentifier",
+      "pageLayoutUniversalIdentifier",
     ],
     "propertiesToStringify": [],
   },
@@ -464,6 +478,7 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "userWorkspaceId",
       "apiKeyId",
       "webhookUniversalIdentifier",
+      "workflowUniversalIdentifier",
       "agentUniversalIdentifier",
     ],
     "propertiesToStringify": [],
@@ -566,6 +581,24 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "overrides",
     ],
   },
+  "trigger": {
+    "propertiesToCompare": [
+      "type",
+      "universalSettings",
+      "isActive",
+      "logicFunctionUniversalIdentifier",
+      "agentUniversalIdentifier",
+      "workflowUniversalIdentifier",
+      "inboxThreadId",
+      "targetSettings",
+      "expiresAt",
+      "isPrivate",
+    ],
+    "propertiesToStringify": [
+      "universalSettings",
+      "targetSettings",
+    ],
+  },
   "validationRule": {
     "propertiesToCompare": [
       "errorFieldMetadataUniversalIdentifier",
@@ -654,9 +687,12 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "positionInViewFilterGroup",
       "subFieldName",
       "relationTargetFieldMetadataUniversalIdentifier",
+      "isActive",
+      "universalOverrides",
     ],
     "propertiesToStringify": [
       "value",
+      "universalOverrides",
     ],
   },
   "viewFilterGroup": {
@@ -665,8 +701,12 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "parentViewFilterGroupUniversalIdentifier",
       "logicalOperator",
       "positionInViewFilterGroup",
+      "isActive",
+      "universalOverrides",
     ],
-    "propertiesToStringify": [],
+    "propertiesToStringify": [
+      "universalOverrides",
+    ],
   },
   "viewGroup": {
     "propertiesToCompare": [
@@ -674,8 +714,12 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "fieldValue",
       "position",
       "viewUniversalIdentifier",
+      "isActive",
+      "overrides",
     ],
-    "propertiesToStringify": [],
+    "propertiesToStringify": [
+      "overrides",
+    ],
   },
   "viewSort": {
     "propertiesToCompare": [
@@ -684,8 +728,12 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "fieldMetadataUniversalIdentifier",
       "relationTargetFieldMetadataUniversalIdentifier",
       "viewUniversalIdentifier",
+      "isActive",
+      "universalOverrides",
     ],
-    "propertiesToStringify": [],
+    "propertiesToStringify": [
+      "universalOverrides",
+    ],
   },
   "webhook": {
     "propertiesToCompare": [
@@ -704,9 +752,12 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "name",
       "isSystem",
       "isPrivate",
+      "runAs",
       "lastPublishedCoreWorkflowVersionId",
     ],
-    "propertiesToStringify": [],
+    "propertiesToStringify": [
+      "runAs",
+    ],
   },
   "workflowVersion": {
     "propertiesToCompare": [

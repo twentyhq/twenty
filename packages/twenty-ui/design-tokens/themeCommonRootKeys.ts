@@ -1,6 +1,7 @@
 export const THEME_COMMON_ROOT_KEYS: readonly string[] = [
   'icon',
   'modal',
+  'heading',
   'text',
   'tooltip',
   'animation',

@@ -66,7 +66,7 @@ const createNavigationMenuItemInputSchema = z.discriminatedUnion('type', [
       .enum(BUILT_IN_SECTION_KEYS)
       .optional()
       .describe(
-        'Adds a built-in section instead of a custom one: favorites (personal favorites), aiChatInbox (Inbox), aiChatFavorites (Favorite chats), aiChatChannels (Channels), aiChatDirectMessages (Direct messages), aiChatRecents (Recent chats) or aiAgents (Agents).',
+        'Adds a built-in section instead of a custom one: favorites (personal favorites), aiChatInbox (Inbox), aiChatChannels (Channels), aiChatDirectMessages (Direct messages), aiChatRecents (Recent chats) or aiAgents (Agents).',
       ),
     name: requiredNameField
       .optional()
@@ -130,7 +130,9 @@ const createNavigationMenuItemInputSchema = z.discriminatedUnion('type', [
     scope: navigationMenuItemScopeSchema,
     nativePageKey: z
       .enum(NATIVE_PAGE_KEYS)
-      .describe('Built-in page to pin: workflows or agents'),
+      .describe(
+        'Built-in page to pin: workflows, agents, functions or webhooks',
+      ),
     name: derivedNameField,
     ...commonOptionalFields,
   }),
@@ -225,7 +227,7 @@ Type chooses the variant:
 - VIEW: pins a saved view (label auto-derived from the view's name; only pass 'name' for a custom label).
 - RECORD: pins a single record (label auto-derived from the record's identifier; only pass 'name' for a custom label).
 - PAGE_LAYOUT: pins a standalone page layout (name required — no auto-derivation). The referenced page layout must be of type STANDALONE_PAGE; dashboards and record/index page layouts are not reachable this way.
-- NATIVE_PAGE: pins a built-in page, Workflows or Agents (label auto-derived; only pass 'name' for a custom label).
+- NATIVE_PAGE: pins a built-in page, Workflows, Agents, Functions or Webhooks (label auto-derived; only pass 'name' for a custom label).
 
 Note: creating a new custom object via create_objects already auto-creates an OBJECT navigation menu item — do not double-create.`,
 })

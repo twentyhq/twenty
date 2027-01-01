@@ -88,10 +88,7 @@ export const LeftToRight: Story = {
     await userEvent.click(collapsed);
     const expanded = canvas.getByRole('button', { name: 'Expand node' });
     await waitFor(() =>
-      expect(
-        getComputedStyle(expanded.querySelector('svg')!.parentElement!)
-          .transform,
-      ).toBe(
+      expect(getComputedStyle(expanded.querySelector('svg')!).transform).toBe(
         isRightToLeft
           ? 'matrix(0, 1, -1, 0, 0, 0)'
           : 'matrix(0, -1, 1, 0, 0, 0)',

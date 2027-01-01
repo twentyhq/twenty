@@ -89,4 +89,17 @@ describe('buildStandardFlatTimelineActivityTypeMaps', () => {
         .happensAtFieldUniversalIdentifier,
     ).toBeNull();
   });
+
+  it('should place linked calls on their targets at the call start', () => {
+    expect(
+      getTimelineActivityTypeOrThrow(buildMaps(new Set()), 'callLinked'),
+    ).toMatchObject({
+      action: 'linked',
+      objectUniversalIdentifier: STANDARD_OBJECTS.call.universalIdentifier,
+      targetRelationFieldUniversalIdentifier:
+        STANDARD_OBJECTS.call.fields.callTargets.universalIdentifier,
+      happensAtFieldUniversalIdentifier:
+        STANDARD_OBJECTS.call.fields.startedAt.universalIdentifier,
+    });
+  });
 });

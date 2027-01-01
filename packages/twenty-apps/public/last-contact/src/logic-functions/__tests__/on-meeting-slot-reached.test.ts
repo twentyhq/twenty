@@ -29,9 +29,7 @@ describe('on-meeting-slot-reached', () => {
   it('should be valid and have no trigger of its own', () => {
     expect(onMeetingSlotReached.success).toBe(true);
     expect(onMeetingSlotReached.config.cronTriggerSettings).toBeUndefined();
-    expect(
-      onMeetingSlotReached.config.databaseEventTriggerSettings,
-    ).toBeUndefined();
+    expect(onMeetingSlotReached.config.eventTriggerSettings).toBeUndefined();
   });
 
   it('should re-read the person meetings of its slot in one call and stop when none remain', async () => {

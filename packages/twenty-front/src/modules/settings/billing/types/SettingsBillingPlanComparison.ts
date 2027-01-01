@@ -8,8 +8,6 @@ export type SettingsBillingPlanInterval =
   | SubscriptionInterval.Month
   | SubscriptionInterval.Year;
 
-export type SettingsBillingComparedPlanKeys = [BillingPlanKey, BillingPlanKey];
-
 export type SettingsBillingPlanPrices = Record<
   BillingPlanKey,
   Record<SettingsBillingPlanInterval, number>
@@ -26,6 +24,7 @@ export type SettingsBillingPlanComparisonCategoryRow = {
 };
 
 export type SettingsBillingPlanComparisonFeatureRow = {
+  displayedWithPlanKeys?: BillingPlanKey[];
   featureLabel: MessageDescriptor;
   plans: Record<BillingPlanKey, SettingsBillingPlanComparisonCell>;
   type: 'feature';

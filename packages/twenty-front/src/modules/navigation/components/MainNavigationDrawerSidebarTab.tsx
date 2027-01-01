@@ -5,7 +5,7 @@ import {
   type InboxAttentionLevel,
 } from 'twenty-shared/ai';
 
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { useGetNavigationMenuTabDisplay } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay';
 import { selectedNavigationMenuItemIdInEditModeState } from '@/navigation-menu-item/common/states/selectedNavigationMenuItemIdInEditModeState';
 import { type NamedNavigationMenuItem } from '@/navigation-menu-item/common/types/NamedNavigationMenuItem';
@@ -49,8 +49,8 @@ export const MainNavigationDrawerSidebarTab = ({
     useGetNavigationMenuTabAttentionLabel();
   const getNavigationMenuTabLabel = useGetNavigationMenuTabLabel();
   const tabLabel = getNavigationMenuTabLabel(tab);
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
   const [
     selectedNavigationMenuItemIdInEditMode,
@@ -61,7 +61,7 @@ export const MainNavigationDrawerSidebarTab = ({
   const sortableHandleRef = useContext(DragDropItemSortableHandleRefContext);
   const dropdownId = `navigation-menu-tab-menu-${tab.id}`;
   const isTabMenuAvailable =
-    isLayoutCustomizationModeEnabled || canCustomizeSidebar;
+    isNavigationCustomizationEnabled || canCustomizeSidebar;
 
   const selectTab = () => {
     setSelectedNavigationMenuItemIdInEditMode((selectedId) =>
@@ -79,7 +79,7 @@ export const MainNavigationDrawerSidebarTab = ({
   };
 
   const handleTabMenuOpenChange = (isOpen: boolean) => {
-    if (isOpen && isLayoutCustomizationModeEnabled) {
+    if (isOpen && isNavigationCustomizationEnabled) {
       setSelectedNavigationMenuItemIdInEditMode(tab.id);
     }
   };
@@ -92,13 +92,12 @@ export const MainNavigationDrawerSidebarTab = ({
       label={tabLabel}
       isActive={isActive}
       isExpanded={isExpanded}
-      isDisabled={false}
       tooltip={tabLabel}
       shouldShowTooltip={shouldShowTooltip}
       isLabelHidden={isLabelHidden}
       onClick={handleClick}
       isSelectedInEditMode={
-        isLayoutCustomizationModeEnabled &&
+        isNavigationCustomizationEnabled &&
         isActive &&
         selectedNavigationMenuItemIdInEditMode === tab.id
       }
@@ -131,7 +130,7 @@ export const MainNavigationDrawerSidebarTab = ({
       onSelect={selectTab}
       onOpenChange={handleTabMenuOpenChange}
     >
-      {isLayoutCustomizationModeEnabled ? (
+      {isNavigationCustomizationEnabled ? (
         <NavigationMenuTabMenuContent tab={tab} />
       ) : (
         <NavigationMenuCustomizeSidebarMenuContent tabId={tab.id} />

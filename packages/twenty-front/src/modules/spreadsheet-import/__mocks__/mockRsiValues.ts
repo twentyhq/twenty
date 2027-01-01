@@ -101,7 +101,7 @@ const fields = [
   },
 ] as SpreadsheetImportFields;
 
-export const importedColums: SpreadsheetColumns = [
+export const importedColumns: SpreadsheetColumns = [
   {
     header: 'Name',
     index: 0,

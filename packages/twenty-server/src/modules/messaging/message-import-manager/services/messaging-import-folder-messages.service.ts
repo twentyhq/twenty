@@ -35,6 +35,7 @@ export class MessagingImportFolderMessagesService {
             {
               messageFolderImportPolicy:
                 MessageFolderImportPolicy.SELECTED_FOLDERS,
+              excludeGroupEmails: messageChannel.excludeGroupEmails,
             },
           );
 

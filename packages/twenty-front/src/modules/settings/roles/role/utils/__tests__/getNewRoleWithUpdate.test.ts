@@ -1,51 +1,65 @@
-import { DEFAULT_SETTINGS_DRAFT_ROLE } from '@/settings/roles/constants/DefaultSettingsDraftRole';
+import {
+  type RoleManifest,
+  type RowLevelRecordsPermissionsManifest,
+} from 'twenty-shared/application';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+
 import { getRoleWithDefaultAdvancedObjectPermissions } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithDefaultAdvancedObjectPermissions';
+import { getRoleWithUpdatedObject } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithUpdatedObject';
 import { getNewRoleWithUpdate } from '@/settings/roles/role/utils/getNewRoleWithUpdate';
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
-const attachment = getMockObjectMetadataItemOrThrow('attachment');
+const ATTACHMENT = STANDARD_OBJECTS.attachment.universalIdentifier;
 
 const advancedObjectMetadataItems = [
-  {
-    ...attachment,
-    fields: [{ ...attachment.fields[0], name: 'targetMessage' }],
-  },
+  getMockObjectMetadataItemOrThrow('attachment'),
   getMockObjectMetadataItemOrThrow('message'),
 ];
 
-const NO_DELETE = {
-  canSoftDeleteAllObjectRecords: false,
-  canDestroyAllObjectRecords: false,
-};
-
 const newRole = getRoleWithDefaultAdvancedObjectPermissions({
   role: {
-    ...DEFAULT_SETTINGS_DRAFT_ROLE,
-    id: 'role-id',
-    canReadAllObjectRecords: true,
-    canUpdateAllObjectRecords: true,
-    canSoftDeleteAllObjectRecords: true,
-    canDestroyAllObjectRecords: true,
+    universalIdentifier: 'role',
+    label: 'Sales',
+    recordsPermissions: {
+      canReadAllRecords: true,
+      canUpdateAllRecords: true,
+      canSoftDeleteAllRecords: true,
+      canDestroyAllRecords: true,
+      objects: [],
+    },
   },
   advancedObjectMetadataItems,
   canUseRowLevelPermissions: true,
 });
 
-const updateRole = (role: RoleWithPartialMembers) =>
+const getAttachmentRules = (role: Pick<RoleManifest, 'recordsPermissions'>) =>
+  role.recordsPermissions.objects.find(
+    ({ objectUniversalIdentifier }) => objectUniversalIdentifier === ATTACHMENT,
+  )?.rowLevelRecordsPermissions;
+
+const removeDelete = (role: RoleManifest) =>
   getNewRoleWithUpdate({
     role,
-    update: NO_DELETE,
+    update: {
+      recordsPermissions: {
+        ...role.recordsPermissions,
+        canSoftDeleteAllRecords: false,
+        canDestroyAllRecords: false,
+      },
+    },
     advancedObjectMetadataItems,
     canUseRowLevelPermissions: true,
   });
 
 describe('getNewRoleWithUpdate', () => {
   it('should give the default rules the new record permissions', () => {
-    const updatedRole = updateRole(newRole);
+    const updatedRole = removeDelete(newRole);
 
-    expect(updatedRole).toMatchObject(NO_DELETE);
-    expect(updatedRole.rowLevelPermissionRules).toEqual([
+    expect(updatedRole.recordsPermissions).toMatchObject({
+      canSoftDeleteAllRecords: false,
+      canDestroyAllRecords: false,
+    });
+    expect(getAttachmentRules(updatedRole)).toEqual([
       expect.objectContaining({
         canReadRecords: true,
         canUpdateRecords: true,
@@ -56,13 +70,22 @@ describe('getNewRoleWithUpdate', () => {
   });
 
   it('should keep the rules the person changed', () => {
-    const rowLevelPermissionRules = newRole.rowLevelPermissionRules?.map(
-      (rule) => ({ ...rule, canUpdateRecords: false }),
-    );
+    const removeUpdate = (rule: RowLevelRecordsPermissionsManifest) => ({
+      ...rule,
+      canUpdateRecords: false,
+    });
+    const roleWithChangedRule = getRoleWithUpdatedObject({
+      role: newRole,
+      objectUniversalIdentifier: ATTACHMENT,
+      getUpdatedObject: (object) => ({
+        ...object,
+        rowLevelRecordsPermissions:
+          object.rowLevelRecordsPermissions?.map(removeUpdate),
+      }),
+    });
 
-    expect(
-      updateRole({ ...newRole, rowLevelPermissionRules })
-        .rowLevelPermissionRules,
-    ).toEqual(rowLevelPermissionRules);
+    expect(getAttachmentRules(removeDelete(roleWithChangedRule))).toEqual(
+      getAttachmentRules(newRole)?.map(removeUpdate),
+    );
   });
 });

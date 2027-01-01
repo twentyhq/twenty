@@ -238,7 +238,7 @@ describe('Application grant approval scenarios', () => {
     });
     expect((await findGrantSnapshot(applicationId)).switches).toMatchObject({
       canAccessAllTools: false,
-      canAccessAllAgentChatChannels: false,
+      canAccessAllInboxChannels: false,
     });
 
     await approveApplicationPendingPermissions({
@@ -251,7 +251,7 @@ describe('Application grant approval scenarios', () => {
     );
     expect((await findGrantSnapshot(applicationId)).switches).toMatchObject({
       canAccessAllTools: true,
-      canAccessAllAgentChatChannels: true,
+      canAccessAllInboxChannels: true,
     });
   });
 

@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { isClickHouseConfiguredState } from '@/client-config/states/isClickHouseConfiguredState';
 import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
+import { useBillingEntitlementPlanLabel } from '@/settings/billing/hooks/useBillingEntitlementPlanLabel';
 import { SettingsEmptyPlaceholder } from '@/settings/components/SettingsEmptyPlaceholder';
 import { SettingsEnterpriseFeatureGateCard } from '@/settings/components/SettingsEnterpriseFeatureGateCard';
 import { EventLogFilters } from '@/settings/event-logs/components/EventLogFilters';
@@ -83,6 +84,9 @@ const RECORDS_PER_PAGE = 100;
 export const SettingsLogs = () => {
   const { t } = useLingui();
   const { formatNumber } = useNumberFormat();
+  const auditLogsPlanLabel = useBillingEntitlementPlanLabel(
+    BillingEntitlementKey.AUDIT_LOGS,
+  );
 
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const isClickHouseConfigured = useAtomStateValue(isClickHouseConfiguredState);
@@ -155,7 +159,8 @@ export const SettingsLogs = () => {
 
   const renderUpgradeCard = () => (
     <SettingsEnterpriseFeatureGateCard
-      description={t`Upgrade to Organization to see these logs.`}
+      entitlementKey={BillingEntitlementKey.AUDIT_LOGS}
+      description={t`Upgrade to ${auditLogsPlanLabel} to see these logs.`}
     />
   );
 

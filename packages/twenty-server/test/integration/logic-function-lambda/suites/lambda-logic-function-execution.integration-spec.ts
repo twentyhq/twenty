@@ -19,11 +19,13 @@ import { updateLogicFunctionSource } from 'test/integration/metadata/suites/logi
 import { createOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/create-one-object-metadata.util';
 import { deleteConfigVariable } from 'test/integration/twenty-config/utils/delete-config-variable.util';
 import { updateConfigVariable } from 'test/integration/twenty-config/utils/update-config-variable.util';
+import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
 import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
@@ -48,6 +50,7 @@ import {
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type LogicFunctionFromSourceService } from 'src/engine/metadata-modules/logic-function/services/logic-function-from-source.service';
 import { type CodeStepRunnerService } from 'src/modules/workflow/workflow-executor/workflow-actions/code/services/code-step-runner.service';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import {
   SEED_APPLE_WORKSPACE_ID,
   SEED_YCOMBINATOR_WORKSPACE_ID,
@@ -167,6 +170,7 @@ describe('Logic functions on the Lambda driver (integration)', () => {
       ),
       code,
       payload,
+      authContext: buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
     });
 
   beforeAll(async () => {
@@ -404,7 +408,30 @@ describe('Logic functions on the Lambda driver (integration)', () => {
       await clearCachedLambdaFunctions();
     }, LAMBDA_TEST_TIMEOUT_MS);
 
+    const setEgressProxyForAllLogicFunctions = (value: boolean) =>
+      updateFeatureFlag({
+        featureFlag:
+          FeatureFlagKey.IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED,
+        value,
+        expectToFail: false,
+      });
+
+    const runAndGetSubnetIds = async (logicFunctionId: string) => {
+      expect((await runLogicFunction(logicFunctionId)).data).toEqual({
+        version: 1,
+      });
+
+      return (
+        (
+          await flociLambdaDriver.lambdaClient.getFunction({
+            FunctionName: logicFunctionId,
+          })
+        ).Configuration?.VpcConfig?.SubnetIds ?? []
+      );
+    };
+
     afterEach(async () => {
+      await setEgressProxyForAllLogicFunctions(false);
       await setDeclaredHosts(originalAllowedOutboundHosts);
       await deleteConfigVariables({
         ...vpcConfigVariables,
@@ -418,36 +445,50 @@ describe('Logic functions on the Lambda driver (integration)', () => {
         const logicFunctionId = await createLogicFunction({
           sourceHandlerCode: buildVersionedSource(1),
         });
-        const runAndGetSubnetIds = async () => {
-          expect((await runLogicFunction(logicFunctionId)).data).toEqual({
-            version: 1,
-          });
-
-          return (
-            (
-              await flociLambdaDriver.lambdaClient.getFunction({
-                FunctionName: logicFunctionId,
-              })
-            ).Configuration?.VpcConfig?.SubnetIds ?? []
-          );
-        };
 
         await setDeclaredHosts(['api.example.com']);
 
-        expect(await runAndGetSubnetIds()).toEqual([]);
+        expect(await runAndGetSubnetIds(logicFunctionId)).toEqual([]);
 
         await setConfigVariables(egressProxyConfigVariables);
 
-        expect(await runAndGetSubnetIds()).toEqual(SUBNET_IDS);
+        expect(await runAndGetSubnetIds(logicFunctionId)).toEqual(SUBNET_IDS);
 
         await setDeclaredHosts(null);
 
-        expect(await runAndGetSubnetIds()).toEqual([]);
+        expect(await runAndGetSubnetIds(logicFunctionId)).toEqual([]);
 
         await setDeclaredHosts(['api.example.com']);
         await deleteConfigVariables(egressProxyConfigVariables);
 
-        expect(await runAndGetSubnetIds()).toEqual([]);
+        expect(await runAndGetSubnetIds(logicFunctionId)).toEqual([]);
+      },
+      LAMBDA_TEST_TIMEOUT_MS,
+    );
+
+    it(
+      'moves a Lambda of an app that declares no hosts into the subnets only while its workspace has the egress proxy for all logic functions',
+      async () => {
+        const logicFunctionId = await createLogicFunction({
+          sourceHandlerCode: buildVersionedSource(1),
+        });
+
+        await setDeclaredHosts(null);
+
+        // Building after the proxy is set would leave a builder in the VPC for the next test.
+        expect(await runAndGetSubnetIds(logicFunctionId)).toEqual([]);
+
+        await setConfigVariables(egressProxyConfigVariables);
+
+        expect(await runAndGetSubnetIds(logicFunctionId)).toEqual([]);
+
+        await setEgressProxyForAllLogicFunctions(true);
+
+        expect(await runAndGetSubnetIds(logicFunctionId)).toEqual(SUBNET_IDS);
+
+        await setEgressProxyForAllLogicFunctions(false);
+
+        expect(await runAndGetSubnetIds(logicFunctionId)).toEqual([]);
       },
       LAMBDA_TEST_TIMEOUT_MS,
     );
@@ -582,6 +623,7 @@ describe('Logic functions on the Lambda driver (integration)', () => {
           logicFunctionId,
           workspaceId: SEED_APPLE_WORKSPACE_ID,
           payload: { a: 'prebuilt', b: 1 },
+          authContext: buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
         });
 
       expect(await runPrebuilt()).toMatchObject({
@@ -679,6 +721,32 @@ describe('Logic functions on the Lambda driver (integration)', () => {
         'flatLogicFunctionMaps',
       ]);
     };
+
+    it(
+      'clears the installed bundle checksum when it redeploys a function that went back to LIVE',
+      async () => {
+        const logicFunctionId = await createLogicFunction({
+          sourceHandlerCode: buildVersionedSource(1),
+        });
+
+        await runLogicFunction(logicFunctionId);
+        await flociLambdaDriver.lambdaClient.tagResource({
+          Resource: (await getLambda(logicFunctionId)).Configuration
+            ?.FunctionArn,
+          Tags: { [LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]: 'previous-bundle' },
+        });
+        await tagExecutorVersion(logicFunctionId, LAMBDA_EXECUTOR_VERSION - 1);
+
+        await runLogicFunction(logicFunctionId);
+
+        expect(
+          (await getLambda(logicFunctionId)).Tags?.[
+            LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG
+          ],
+        ).toBe('');
+      },
+      LAMBDA_TEST_TIMEOUT_MS,
+    );
 
     it(
       'redeploys the executor of a LIVE function on an older version',

@@ -40,7 +40,47 @@ export const THEME_LIGHT = {
       },
     },
   },
+  heading: {
+    display: {
+      size: '24px',
+      weight: 600,
+      lineHeight: '26px',
+    },
+    title: {
+      size: '20px',
+      weight: 600,
+      lineHeight: '24px',
+    },
+    page: {
+      size: '16px',
+      weight: 600,
+      lineHeight: '20px',
+    },
+    section: {
+      size: '13px',
+      weight: 600,
+      lineHeight: '16px',
+    },
+  },
   text: {
+    body: {
+      size: '13px',
+      lineHeight: '16px',
+      lineHeightParagraph: '20px',
+      lineHeightReading: '24px',
+    },
+    description: {
+      size: '12px',
+      lineHeight: '16px',
+    },
+    caption: {
+      size: '11px',
+      lineHeight: '14px',
+    },
+    micro: {
+      size: '8px',
+      lineHeight: '10px',
+    },
     lineHeight: {
       lg: 1.5,
       md: 1.1,
@@ -184,13 +224,13 @@ export const THEME_LIGHT = {
       danger: 'color(display-p3 0.83 0.329 0.324)',
     },
     size: {
-      xxs: '0.625rem',
-      xs: '0.85rem',
-      sm: '0.92rem',
-      md: '1rem',
-      lg: '1.23rem',
-      xl: '1.54rem',
-      xxl: '1.85rem',
+      xxs: '8px',
+      xs: '11px',
+      sm: '12px',
+      md: '13px',
+      lg: '16px',
+      xl: '20px',
+      xxl: '24px',
     },
     weight: {
       regular: 400,

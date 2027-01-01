@@ -10,13 +10,18 @@ const RECIPIENTS: RecordSharingInvitationRecipient[] = [
   { kind: 'workspaceMember', id: 'sarah', label: 'Sarah Lin' },
   { kind: 'workspaceMember', id: 'marco', label: 'Marco Rossi' },
   { kind: 'role', id: 'sales', label: 'Sales' },
-  { kind: 'everyone', id: 'workspace', label: 'Everyone with access to Chats' },
+  {
+    kind: 'everyone',
+    id: 'workspace',
+    label: 'Everyone with access to Inbox threads',
+  },
 ];
 
 const InvitationStory = ({
   selectedRecipients,
   hasInvalidAccessLevel,
   canInvite,
+  canInviteEveryone,
   isSubmitting,
   search: initialSearch,
   onSearchChange,
@@ -29,6 +34,7 @@ const InvitationStory = ({
       selectedRecipients={selectedRecipients}
       hasInvalidAccessLevel={hasInvalidAccessLevel}
       canInvite={canInvite}
+      canInviteEveryone={canInviteEveryone}
       isSubmitting={isSubmitting}
       search={search}
       onSearchChange={(nextSearch) => {
@@ -51,6 +57,7 @@ const meta = {
     selectedRecipients: [],
     hasInvalidAccessLevel: false,
     canInvite: true,
+    canInviteEveryone: true,
     onSearchChange: fn(),
     onInvite: fn(),
   },

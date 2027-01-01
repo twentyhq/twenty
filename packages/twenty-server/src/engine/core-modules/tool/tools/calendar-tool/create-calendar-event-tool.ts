@@ -9,6 +9,7 @@ import { type ToolExecutionContext } from 'src/engine/core-modules/tool/types/to
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { type Tool } from 'src/engine/core-modules/tool/types/tool.type';
 import { CalendarEventCreationException } from 'src/modules/calendar/calendar-event-creation-manager/exceptions/calendar-event-creation.exception';
+import { type CalendarEventComposerResult } from 'src/modules/calendar/calendar-event-creation-manager/types/calendar-event-composer-result.type';
 import { CalendarEventComposerService } from 'src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service';
 import { CreateCalendarEventService } from 'src/modules/calendar/calendar-event-creation-manager/services/create-calendar-event.service';
 
@@ -33,71 +34,106 @@ export class CreateCalendarEventTool implements Tool {
   ): Promise<ToolOutput> {
     try {
       const result =
-        await this.calendarEventComposerService.composeCalendarEvent(
+        await this.calendarEventComposerService.composeCalendarEvent({
           parameters,
-          context.workspaceId,
+          workspaceId: context.workspaceId,
+          userWorkspaceId: context.userWorkspaceId,
+        });
+
+      return await this.createComposedCalendarEvent({
+        result,
+        workspaceId: context.workspaceId,
+      });
+    } catch (error) {
+      return this.buildFailureOutput(error);
+    }
+  }
+
+  async executeWorkflowStep(
+    parameters: CreateCalendarEventToolInput,
+    context: ToolExecutionContext,
+  ): Promise<ToolOutput> {
+    try {
+      const result =
+        await this.calendarEventComposerService.composeCalendarEventForWorkflowStep(
+          { parameters, workspaceId: context.workspaceId },
         );
 
-      if (!result.success) {
-        return {
-          success: false,
-          message: 'Failed to create calendar event',
-          error: this.i18nService
-            .getI18nInstance(SOURCE_LOCALE)
-            ._(result.error),
-        };
-      }
-
-      const { data } = result;
-
-      const createdEvent =
-        await this.createCalendarEventService.createComposedCalendarEvent(data);
-
-      await this.createCalendarEventService.persistCalendarEvent(
-        createdEvent,
-        data,
-        context.workspaceId,
-      );
-
-      this.logger.log(
-        `Calendar event "${createdEvent.title}" created on connected account ${data.connectedAccount.id}`,
-      );
-
-      return {
-        success: true,
-        message: `Calendar event "${createdEvent.title}" created`,
-        result: {
-          iCalUid: createdEvent.iCalUid,
-          externalEventId: createdEvent.id,
-          title: createdEvent.title,
-          startsAt: createdEvent.startsAt,
-          endsAt: createdEvent.endsAt,
-          conferenceLink: createdEvent.conferenceLinkUrl || undefined,
-          attendeeCount: createdEvent.participants.filter(
-            (participant) => !participant.isOrganizer,
-          ).length,
-          connectedAccountId: data.connectedAccount.id,
-        },
-      };
+      return await this.createComposedCalendarEvent({
+        result,
+        workspaceId: context.workspaceId,
+      });
     } catch (error) {
-      if (error instanceof CalendarEventCreationException) {
-        return {
-          success: false,
-          message: 'Failed to create calendar event',
-          error: error.message,
-        };
-      }
+      return this.buildFailureOutput(error);
+    }
+  }
 
-      this.logger.error(`Failed to create calendar event: ${error}`);
-
+  private async createComposedCalendarEvent({
+    result,
+    workspaceId,
+  }: {
+    result: CalendarEventComposerResult;
+    workspaceId: string;
+  }): Promise<ToolOutput> {
+    if (!result.success) {
       return {
         success: false,
         message: 'Failed to create calendar event',
-        error:
-          error instanceof Error
-            ? error.message
-            : 'Failed to create calendar event',
+        error: this.i18nService.getI18nInstance(SOURCE_LOCALE)._(result.error),
       };
     }
+
+    const { data } = result;
+
+    const createdEvent =
+      await this.createCalendarEventService.createComposedCalendarEvent(data);
+
+    await this.createCalendarEventService.persistCalendarEvent(
+      createdEvent,
+      data,
+      workspaceId,
+    );
+
+    this.logger.log(
+      `Calendar event "${createdEvent.title}" created on connected account ${data.connectedAccount.id}`,
+    );
+
+    return {
+      success: true,
+      message: `Calendar event "${createdEvent.title}" created`,
+      result: {
+        iCalUid: createdEvent.iCalUid,
+        externalEventId: createdEvent.id,
+        title: createdEvent.title,
+        startsAt: createdEvent.startsAt,
+        endsAt: createdEvent.endsAt,
+        conferenceLink: createdEvent.conferenceLinkUrl || undefined,
+        attendeeCount: createdEvent.participants.filter(
+          (participant) => !participant.isOrganizer,
+        ).length,
+        connectedAccountId: data.connectedAccount.id,
+      },
+    };
+  }
+
+  private buildFailureOutput(error: unknown): ToolOutput {
+    if (error instanceof CalendarEventCreationException) {
+      return {
+        success: false,
+        message: 'Failed to create calendar event',
+        error: error.message,
+      };
+    }
+
+    this.logger.error(`Failed to create calendar event: ${error}`);
+
+    return {
+      success: false,
+      message: 'Failed to create calendar event',
+      error:
+        error instanceof Error
+          ? error.message
+          : 'Failed to create calendar event',
+    };
   }
 }

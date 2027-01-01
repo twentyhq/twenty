@@ -88,6 +88,8 @@ export const DOCUMENTATION_PATHS = {
     '/developers/extend/apps/logic/overview',
   DEVELOPERS_EXTEND_APPS_LOGIC_SKILLS_AND_AGENTS:
     '/developers/extend/apps/logic/skills-and-agents',
+  DEVELOPERS_EXTEND_APPS_LOGIC_TRIGGERS:
+    '/developers/extend/apps/logic/triggers',
   DEVELOPERS_EXTEND_APPS_LOGIC_WORKFLOWS:
     '/developers/extend/apps/logic/workflows',
   DEVELOPERS_EXTEND_APPS_OPERATIONS_CLI:
@@ -185,6 +187,7 @@ export const DOCUMENTATION_PATHS = {
   UI_COMPONENTS_FEEDBACK_TOAST: '/ui/components/feedback/toast',
   UI_COMPONENTS_INPUT_COUNTRY_SELECT: '/ui/components/input/country-select',
   UI_COMPONENTS_INPUT_CURRENCY_PICKER: '/ui/components/input/currency-picker',
+  UI_COMPONENTS_INPUT_FILTER_CHIP: '/ui/components/input/filter-chip',
   UI_COMPONENTS_INPUT_FORM_FIELD_ROW: '/ui/components/input/form-field-row',
   UI_COMPONENTS_INPUT_ICON_BUTTON: '/ui/components/input/icon-button',
   UI_COMPONENTS_INPUT_IMAGE_INPUT: '/ui/components/input/image-input',
@@ -275,6 +278,8 @@ export const DOCUMENTATION_PATHS = {
   USER_GUIDE_AI_CAPABILITIES_PERMISSIONS_ACCESS_CONTROL:
     '/user-guide/ai/capabilities/permissions-access-control',
   USER_GUIDE_AI_HOW_TOS_AI_FAQ: '/user-guide/ai/how-tos/ai-faq',
+  USER_GUIDE_AI_HOW_TOS_CONNECT_MCP_SERVERS:
+    '/user-guide/ai/how-tos/connect-mcp-servers',
   USER_GUIDE_AI_HOW_TOS_INBOX_NOTIFICATIONS:
     '/user-guide/ai/how-tos/inbox-notifications',
   USER_GUIDE_AI_HOW_TOS_USE_TWENTY_IN_SLACK:
@@ -360,6 +365,8 @@ export const DOCUMENTATION_PATHS = {
   USER_GUIDE_DATA_MIGRATION_OVERVIEW: '/user-guide/data-migration/overview',
   USER_GUIDE_DATA_MODEL_CAPABILITIES_FIELDS:
     '/user-guide/data-model/capabilities/fields',
+  USER_GUIDE_DATA_MODEL_CAPABILITIES_FORMULA_FIELDS:
+    '/user-guide/data-model/capabilities/formula-fields',
   USER_GUIDE_DATA_MODEL_CAPABILITIES_OBJECTS:
     '/user-guide/data-model/capabilities/objects',
   USER_GUIDE_DATA_MODEL_CAPABILITIES_RELATION_FIELDS:

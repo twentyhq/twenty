@@ -3,7 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { AuthException } from 'src/engine/core-modules/auth/auth.exception';
 import { UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { InboxEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-event-publisher.service';
-import { InboxReplyExecutionPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-reply-execution-policy.service';
+import { InboxAssistantPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-assistant-policy.service';
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
 import { resolveInboxMessageWorkspaceMemberIdOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/resolve-inbox-message-workspace-member-id-or-throw.util';
 import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
@@ -31,7 +31,7 @@ export class InboxReplyContinuationPolicyService {
     @InjectAgentHistoryRepository('inboxMessage')
     private readonly messageRepository: AgentHistoryRepository<InboxMessageWorkspaceEntity>,
     private readonly userWorkspaceAuthContextService: UserWorkspaceAuthContextService,
-    private readonly replyExecutionPolicyService: InboxReplyExecutionPolicyService,
+    private readonly assistantPolicyService: InboxAssistantPolicyService,
     private readonly conversationWriterService: AgentConversationWriterService,
     private readonly eventPublisherService: InboxEventPublisherService,
   ) {}
@@ -46,7 +46,13 @@ export class InboxReplyContinuationPolicyService {
     const [thread, queuedMessages] = await Promise.all([
       this.threadRepository.findOneOrFail(workspaceId, {
         where: { id: threadId },
-        select: ['id', 'workspaceMemberId'],
+        select: [
+          'id',
+          'conversationType',
+          'channelId',
+          'workspaceMemberId',
+          'writerWorkspaceMemberIds',
+        ],
       }),
       this.messageRepository.find(workspaceId, {
         where: {
@@ -55,19 +61,24 @@ export class InboxReplyContinuationPolicyService {
           status: InboxMessageStatus.QUEUED,
         },
         order: { createdAt: 'ASC', id: 'ASC' },
-        relations: ['parts'],
       }),
     ]);
+    const isReplyStillAllowed =
+      await this.assistantPolicyService.isDecidedReplyStillAllowed({
+        workspaceId,
+        thread,
+      });
     const allowedMessageIds: string[] = [];
     let hasCancelledMessage = false;
 
     for (const message of queuedMessages) {
-      const isExecutionAllowed = await this.shouldExecuteMessage({
-        workspaceId,
-        threadId,
-        message,
-        ownerWorkspaceMemberId: thread.workspaceMemberId,
-      });
+      const isExecutionAllowed =
+        isReplyStillAllowed &&
+        (await this.isSenderAvailable({
+          workspaceId,
+          message,
+          ownerWorkspaceMemberId: thread.workspaceMemberId,
+        }));
 
       if (isExecutionAllowed) {
         allowedMessageIds.push(message.id);
@@ -101,17 +112,15 @@ export class InboxReplyContinuationPolicyService {
     return allowedMessageIds;
   }
 
-  private async shouldExecuteMessage({
+  private async isSenderAvailable({
     workspaceId,
-    threadId,
     message,
     ownerWorkspaceMemberId,
   }: {
     workspaceId: string;
-    threadId: string;
     message: Pick<
       InboxMessageWorkspaceEntity,
-      'id' | 'senderWorkspaceMemberId' | 'senderApplicationId'
+      'senderWorkspaceMemberId' | 'senderApplicationId'
     >;
     ownerWorkspaceMemberId: string | null;
   }): Promise<boolean> {
@@ -120,19 +129,14 @@ export class InboxReplyContinuationPolicyService {
         message,
         ownerWorkspaceMemberId,
       });
-      const { userWorkspaceId } =
-        await this.userWorkspaceAuthContextService.resolveWorkspaceMember({
-          workspaceId,
-          workspaceMemberId,
-          applicationId: message.senderApplicationId,
-        });
 
-      return await this.replyExecutionPolicyService.shouldExecute({
+      await this.userWorkspaceAuthContextService.resolveWorkspaceMember({
         workspaceId,
-        threadId,
-        messageId: message.id,
-        userWorkspaceId,
+        workspaceMemberId,
+        applicationId: message.senderApplicationId,
       });
+
+      return true;
     } catch (error) {
       const isUnavailableMessage =
         error instanceof AiException &&

@@ -7,6 +7,7 @@
  *                              |___/
  */
 
+export { ExpansionChevron } from './components/ExpansionChevron';
 export { IconAddressBook } from './components/IconAddressBook';
 export { IconBrandAnthropic } from './components/IconBrandAnthropic';
 export { IconBrandGemini } from './components/IconBrandGemini';
@@ -105,6 +106,8 @@ export {
   IconBoxMultiple2,
   IconBoxMultiple3,
   IconBoxMultiple4,
+  IconBoxMultiple5,
+  IconBoxMultiple6,
   IconBrackets,
   IconBracketsAngle,
   IconBracketsContain,

@@ -1,6 +1,7 @@
 import gql from 'graphql-tag';
 import { findManyApplications } from 'test/integration/graphql/utils/find-many-applications.util';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
+import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -38,6 +39,7 @@ const KEY_PREFIX = `test-kv-${uuidv4()}`;
 
 describe('application key-value store (e2e)', () => {
   let appToken: string;
+  let userBoundAppToken: string;
 
   beforeAll(async () => {
     const { data } = await findManyApplications({ expectToFail: false });
@@ -50,11 +52,18 @@ describe('application key-value store (e2e)', () => {
 
     expect(standardApplication).toBeDefined();
 
-    const tokenPair = await generateAppleAdminApplicationTokenPair({
+    const tokenPair = await generateApplicationTokenPair({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
       applicationId: standardApplication!.id,
     });
 
     appToken = tokenPair.applicationAccessToken.token;
+
+    const userBoundTokenPair = await generateAppleAdminApplicationTokenPair({
+      applicationId: standardApplication!.id,
+    });
+
+    userBoundAppToken = userBoundTokenPair.applicationAccessToken.token;
   });
 
   afterAll(async () => {
@@ -134,6 +143,52 @@ describe('application key-value store (e2e)', () => {
     );
 
     expect(deleteAgainResponse.body.data.deleteAppKeyValue).toBe(false);
+  });
+
+  it('refuses reads, writes and deletes with a token bound to a user', async () => {
+    const key = `${KEY_PREFIX}:user-bound`;
+
+    await makeMetadataApiRequest(
+      {
+        query: SET_APP_KEY_VALUE,
+        variables: { input: { key, value: 'kept' } },
+      },
+      appToken,
+    );
+
+    const refusedRequests = [
+      { query: GET_APP_KEY_VALUE, variables: { key } },
+      { query: GET_APP_KEY_VALUE, variables: { key, scope: 'SERVER' } },
+      {
+        query: SET_APP_KEY_VALUE,
+        variables: { input: { key, value: 'overwritten' } },
+      },
+      { query: DELETE_APP_KEY_VALUE, variables: { key } },
+      {
+        query: SET_APP_KEY_VALUE,
+        variables: { input: { key, scope: 'SERVER' } },
+      },
+      { query: DELETE_APP_KEY_VALUE, variables: { key, scope: 'SERVER' } },
+    ];
+
+    for (const refusedRequest of refusedRequests) {
+      const response = await makeMetadataApiRequest(
+        refusedRequest,
+        userBoundAppToken,
+      );
+
+      expect(response.body.errors[0].extensions.code).toBe('FORBIDDEN');
+      expect(response.body.errors[0].message).toBe(
+        AUTH_PRINCIPAL_REFUSED_MESSAGE,
+      );
+    }
+
+    const entries = await globalThis.testDataSource.query(
+      `SELECT value FROM core."keyValuePair" WHERE "key" = $1`,
+      [key],
+    );
+
+    expect(entries).toEqual([{ value: 'kept' }]);
   });
 
   it('returns null for a missing key', async () => {

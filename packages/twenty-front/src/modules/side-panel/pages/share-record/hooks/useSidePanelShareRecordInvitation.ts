@@ -4,30 +4,30 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { type useRecordSharing } from '@/object-record/record-sharing/hooks/useRecordSharing';
 import { type RecordSharingInvitationRecipient } from '@/object-record/record-sharing/types/RecordSharingInvitationRecipient';
+import { type SharingAccessLevels } from '@/object-record/record-sharing/types/SharingAccessLevels';
+import { type SharingState } from '@/object-record/record-sharing/types/SharingState';
 import { getRecordSharingGeneralAccess } from '@/object-record/record-sharing/utils/getRecordSharingGeneralAccess';
 import { getRecordSharingInvitationRecipients } from '@/object-record/record-sharing/utils/getRecordSharingInvitationRecipients';
 import { isSameRecordSharingInvitationRecipient } from '@/object-record/record-sharing/utils/isSameRecordSharingInvitationRecipient';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { RecordShareAccessLevel } from '~/generated-metadata/graphql';
 
-const DEFAULT_INVITATION_ACCESS_LEVEL = RecordShareAccessLevel.READ;
-
-type UseSidePanelShareRecordInvitationProps = Pick<
-  ReturnType<typeof useRecordSharing>,
+type UseSidePanelShareRecordInvitationProps<TAccessLevel extends string> = Pick<
+  SharingState<TAccessLevel>,
   'sharing' | 'saving' | 'setShare' | 'setPrivate'
 > & {
+  accessLevels: SharingAccessLevels<TAccessLevel>;
   objectLabelPlural: string;
 };
 
-export const useSidePanelShareRecordInvitation = ({
+export const useSidePanelShareRecordInvitation = <TAccessLevel extends string>({
+  accessLevels,
   sharing,
   saving,
   setShare,
   setPrivate,
   objectLabelPlural,
-}: UseSidePanelShareRecordInvitationProps) => {
+}: UseSidePanelShareRecordInvitationProps<TAccessLevel>) => {
   const { t } = useLingui();
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const currentWorkspaceMembers = useAtomStateValue(
@@ -36,9 +36,7 @@ export const useSidePanelShareRecordInvitation = ({
   const [stagedRecipients, setStagedRecipients] = useState<
     RecordSharingInvitationRecipient[]
   >([]);
-  const [accessLevel, setAccessLevel] = useState(
-    DEFAULT_INVITATION_ACCESS_LEVEL,
-  );
+  const [accessLevel, setAccessLevel] = useState(accessLevels.defaultValue);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const canInvite = sharing?.canManageSharing ?? false;
   const isBusy = isSubmitting || saving;
@@ -51,7 +49,10 @@ export const useSidePanelShareRecordInvitation = ({
     workspaceName,
   };
   const everyoneRecipients: RecordSharingInvitationRecipient[] =
-    isDefined(sharing) && isDefined(currentWorkspace) && !hasGeneralAccess
+    isDefined(setPrivate) &&
+    isDefined(sharing) &&
+    isDefined(currentWorkspace) &&
+    !hasGeneralAccess
       ? [
           {
             kind: 'everyone',
@@ -81,8 +82,7 @@ export const useSidePanelShareRecordInvitation = ({
     (recipient) => recipient.kind === 'everyone',
   );
   const hasInvalidAccessLevel =
-    accessLevel === RecordShareAccessLevel.NONE ||
-    (hasEveryoneRecipient && accessLevel !== RecordShareAccessLevel.READ_WRITE);
+    hasEveryoneRecipient && accessLevel !== accessLevels.everyoneValue;
 
   const onRecipientsChange = (
     nextRecipients: RecordSharingInvitationRecipient[],
@@ -94,7 +94,7 @@ export const useSidePanelShareRecordInvitation = ({
     setStagedRecipients(nextRecipients);
   };
 
-  const onAccessLevelChange = (nextAccessLevel: RecordShareAccessLevel) => {
+  const onAccessLevelChange = (nextAccessLevel: TAccessLevel) => {
     if (isBusy || !canInvite) {
       return;
     }
@@ -104,7 +104,7 @@ export const useSidePanelShareRecordInvitation = ({
 
   const inviteRecipient = (recipient: RecordSharingInvitationRecipient) => {
     if (recipient.kind === 'everyone') {
-      return setPrivate(false);
+      return setPrivate?.(false);
     }
 
     const principal =
@@ -112,7 +112,7 @@ export const useSidePanelShareRecordInvitation = ({
         ? { roleId: recipient.id }
         : { workspaceMemberId: recipient.id };
 
-    return setShare({ principal, accessLevel });
+    return setShare?.({ principal, accessLevel });
   };
 
   const onInvite = async (): Promise<boolean> => {

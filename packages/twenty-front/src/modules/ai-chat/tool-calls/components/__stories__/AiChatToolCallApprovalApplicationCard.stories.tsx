@@ -4,11 +4,13 @@ import {
   type ApplicationProposal,
   type ProposedToolCall,
 } from 'twenty-shared/ai';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { AiChatToolCallApprovalCard } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalCard';
 import { AiChatInstanceDecorator } from '~/testing/decorators/AiChatInstanceDecorator';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
+import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
 import { RootDecorator } from '~/testing/decorators/RootDecorator';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 
@@ -71,6 +73,7 @@ const meta: Meta<typeof AiChatToolCallApprovalCard> = {
   component: AiChatToolCallApprovalCard,
   decorators: [
     AiChatInstanceDecorator,
+    ObjectMetadataItemsDecorator,
     RootDecorator,
     ToastDecorator,
     MemoryRouterDecorator,
@@ -246,5 +249,49 @@ export const UpdateSetting: Story = {
     await expect(await canvas.findByText('#revenue')).toBeVisible();
     await expect(canvas.getByText('#sales')).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Save' })).toBeEnabled();
+  },
+};
+
+export const ApprovePermissions: Story = {
+  args: {
+    toolCallId: 'approve-permissions-call',
+    proposal: buildProposal({
+      toolName: 'approve_application_permissions',
+      toolLabel: 'Approve Application Permissions',
+      summary: 'Approve the permissions Slack 1.4.0 asks for',
+      arguments: {
+        universalIdentifier: SLACK_UNIVERSAL_IDENTIFIER,
+        version: '1.4.0',
+      },
+      application: {
+        ...SLACK_APPLICATION,
+        action: 'approvePermissions',
+        role: {
+          recordsPermissions: {
+            objects: [
+              {
+                objectUniversalIdentifier:
+                  STANDARD_OBJECTS.company.universalIdentifier,
+                canReadAllRecords: true,
+              },
+            ],
+          },
+          canAccessAllTools: true,
+        },
+      },
+    }),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(
+      await canvas.findByText('Approve Slack permissions'),
+    ).toBeVisible();
+    await expect(canvas.getByText('Slack also asks to')).toBeVisible();
+    await expect(canvas.getByText('Read 1 object · Companies')).toBeVisible();
+    await expect(canvas.getByText('Use all tools')).toBeVisible();
+    await expect(canvas.queryByText('Slack Channels')).toBeNull();
+    await expect(canvas.getByRole('button', { name: 'Approve' })).toBeEnabled();
+    await expect(canvas.getByRole('button', { name: 'Not now' })).toBeEnabled();
   },
 };

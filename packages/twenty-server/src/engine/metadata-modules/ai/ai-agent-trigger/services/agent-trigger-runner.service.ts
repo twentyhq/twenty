@@ -1,11 +1,16 @@
+import { AgentTriggerConversationService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-conversation.service';
+import { buildAgentTriggerRunInstructions } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/build-agent-trigger-run-instructions.util';
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 
-import { type AgentTrigger } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
 import { z } from 'zod';
 
 import { buildCreatedByFromAgent } from 'src/engine/core-modules/actor/utils/build-created-by-from-agent.util';
+import { isApplicationAuthContext } from 'src/engine/core-modules/auth/guards/is-application-auth-context.guard';
+import { APPLICATION_RUN_IDENTITY } from 'src/engine/core-modules/run-identity/constants/application-run-identity.constant';
+import { RunIdentityService } from 'src/engine/core-modules/run-identity/services/run-identity.service';
+import { runIdentitySchema } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
+import { buildAgentRunAuthContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-auth-context.util';
 import { AgentActorContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-actor-context.service';
 import { AgentRunCallerHandlerRegistryService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-caller-handler-registry.service';
 import { AgentRunnerService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-runner.service';
@@ -13,11 +18,12 @@ import { type AgentRunCallerInput } from 'src/engine/metadata-modules/ai/ai-agen
 import { type AgentRunCallerHandler } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller-handler.type';
 import { type OwnerWaitingState } from 'src/engine/core-modules/pending-wake-up/types/owner-waiting-state.type';
 import { type AgentRunExecutionContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-execution-context.type';
-import { buildAgentRunThreadId } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-thread-id.util';
-import { AGENT_TRIGGER_BASE_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-trigger/constants/agent-trigger-base-system-prompt.const';
+import { AGENT_TRIGGER_BASE_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-trigger/constants/agent-trigger-base-system-prompt.constant';
 import { type RunAgentTriggerJobData } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/run-agent-trigger-job-data.type';
+import { type RunnableAgentTrigger } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/runnable-agent-trigger.type';
 import { buildAgentTriggerMessages } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/build-agent-trigger-messages.util';
 import { buildAgentTriggerPromptDetails } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/build-agent-trigger-prompt-details.util';
+import { findRunnableAgentTrigger } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/find-runnable-agent-trigger.util';
 import { AgentEntity } from 'src/engine/metadata-modules/ai/ai-agent/entities/agent.entity';
 import { resolveEffectiveAgent } from 'src/engine/metadata-modules/flat-agent/utils/resolve-effective-agent.util';
 import {
@@ -31,6 +37,8 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 const agentTriggerCallerRefSchema = z.object({
   agentId: z.string(),
   triggerId: z.string(),
+  // absent on runs suspended before identities were recorded
+  identity: runIdentitySchema.default(APPLICATION_RUN_IDENTITY),
   dispatchedRoleId: z.string().optional(),
 });
 
@@ -38,7 +46,7 @@ type AgentTriggerCallerRef = z.infer<typeof agentTriggerCallerRefSchema>;
 
 type TriggeredRun = {
   agent: AgentEntity;
-  trigger: AgentTrigger;
+  trigger: RunnableAgentTrigger;
   executionContext: AgentRunExecutionContext;
 };
 
@@ -52,8 +60,10 @@ export class AgentTriggerRunnerService
 
   constructor(
     private readonly agentRunnerService: AgentRunnerService,
+    private readonly agentTriggerConversationService: AgentTriggerConversationService,
     private readonly callerHandlerRegistry: AgentRunCallerHandlerRegistryService,
     private readonly agentActorContextService: AgentActorContextService,
+    private readonly runIdentityService: RunIdentityService,
     @InjectWorkspaceScopedRepository(AgentEntity)
     private readonly agentRepository: WorkspaceScopedRepository<AgentEntity>,
     private readonly workspaceCacheService: WorkspaceCacheService,
@@ -66,8 +76,12 @@ export class AgentTriggerRunnerService
   async run({
     workspaceId,
     payload,
-    ...ref
+    ...triggerRef
   }: RunAgentTriggerJobData): Promise<void> {
+    const ref: AgentTriggerCallerRef = {
+      ...triggerRef,
+      identity: APPLICATION_RUN_IDENTITY,
+    };
     const activeTrigger = await this.findActiveTrigger({ workspaceId, ref });
 
     if (!isDefined(activeTrigger)) {
@@ -81,25 +95,25 @@ export class AgentTriggerRunnerService
         'flatFieldMetadataMaps',
       ]);
 
+    const { conversation, humanReview } =
+      await this.agentTriggerConversationService.openConversation({
+        workspaceId,
+        agent,
+        trigger,
+      });
+
     await this.agentRunnerService.start({
       workspaceId,
-      conversation: {
-        threadId: buildAgentRunThreadId({
-          applicationId: agent.applicationId,
-          agentId: agent.id,
-          threadKey: `trigger:${trigger.id}:${v4()}`,
-        }),
-        isCreated: true,
-      },
+      conversation,
       caller: { type: 'AGENT_TRIGGER', ref },
       spec: {
         agentId: agent.id,
         title: agent.label,
         baseSystemPrompt: AGENT_TRIGGER_BASE_SYSTEM_PROMPT,
-        instructions: null,
-        // nobody is there to answer, so the run can wait but not ask
+        instructions: buildAgentTriggerRunInstructions(humanReview),
         capabilities: {
-          canAskHumans: false,
+          canAskHumans: isDefined(humanReview),
+          canDelegate: true,
         },
         toolLoadingStrategy: 'lazy',
       },
@@ -165,13 +179,21 @@ export class AgentTriggerRunnerService
     }
 
     const agent = resolveEffectiveAgent(agentRow);
-    const trigger = agent.triggers.find(
-      (agentTrigger) => agentTrigger.id === triggerId,
-    );
 
-    return agent.isActive && isDefined(trigger) && trigger.isActive
-      ? { agent, trigger }
-      : null;
+    const { flatTriggerMaps, flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatTriggerMaps',
+        'flatApplicationMaps',
+      ]);
+    const trigger = findRunnableAgentTrigger({
+      agent,
+      triggerId,
+      applicationUniversalIdentifier:
+        flatApplicationMaps.byId[agent.applicationId]?.universalIdentifier,
+      flatTriggerMaps,
+    });
+
+    return isDefined(trigger) ? { agent, trigger } : null;
   }
 
   // The trigger may have been turned off or removed, or the agent's role changed, since the run was queued
@@ -182,7 +204,7 @@ export class AgentTriggerRunnerService
     workspaceId: string;
     ref: AgentTriggerCallerRef;
   }): Promise<TriggeredRun | null> {
-    const { agentId, triggerId, dispatchedRoleId } = ref;
+    const { agentId, triggerId, dispatchedRoleId, identity } = ref;
     const activeTrigger = await this.findActiveTrigger({ workspaceId, ref });
 
     if (!isDefined(activeTrigger)) {
@@ -205,7 +227,7 @@ export class AgentTriggerRunnerService
       return null;
     }
 
-    const { application, authContext, agentRoleId } = agentContext;
+    const { application, agentRoleId } = agentContext;
 
     if (isDefined(dispatchedRoleId) && agentRoleId !== dispatchedRoleId) {
       this.logger.warn(
@@ -215,6 +237,25 @@ export class AgentTriggerRunnerService
       return null;
     }
 
+    const callerAuthContext = await this.runIdentityService.findAuthContext({
+      workspace: agentContext.authContext.workspace,
+      identity,
+      application,
+    });
+
+    if (!isDefined(callerAuthContext)) {
+      this.logger.warn(
+        `Skipping trigger ${triggerId} of agent ${agentId}: the identity it runs as can no longer be used`,
+      );
+
+      return null;
+    }
+
+    const authContext = buildAgentRunAuthContext({
+      authContext: callerAuthContext,
+      agentId: agent.id,
+      application,
+    });
     const actingAgent = { id: agent.id, label: agent.label };
     const createdBy = buildCreatedByFromAgent({
       agent: actingAgent,
@@ -225,7 +266,9 @@ export class AgentTriggerRunnerService
       agent,
       trigger,
       executionContext: {
-        authContext: { ...authContext, agentId: agent.id, actingAgent },
+        authContext: isApplicationAuthContext(authContext)
+          ? { ...authContext, actingAgent }
+          : authContext,
         actorMetadata: createdBy,
         turnCreatedBy: createdBy,
         userWorkspaceId: null,

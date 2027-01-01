@@ -16,6 +16,7 @@ import { isWorkspaceSetupChatActiveState } from '@/ai-chat/states/isWorkspaceSet
 import { type ViewWithRelations } from '@/views/types/ViewWithRelations';
 import {
   FindManySkillsForSuggestionDocument,
+  GetToolIndexDocument,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
@@ -40,6 +41,8 @@ jest.mock('@/side-panel/hooks/useOpenRecordInSidePanel', () => ({
 const companyObjectMetadataItem = getMockObjectMetadataItemOrThrow('company');
 
 const RECORD_ID = '11111111-1111-4111-8111-111111111111';
+const INBOX_THREAD_PATH =
+  '/object/inboxThread/99999999-9999-4999-8999-999999999999';
 const VIEW_ID = '44444444-4444-4444-4444-444444444444';
 const ROLE_ID = '55555555-5555-4555-8555-555555555555';
 const APPLICATION_ID = '66666666-6666-4666-8666-666666666666';
@@ -81,6 +84,28 @@ const skillsApolloMock = {
           icon: 'IconSettingsAutomation',
           isActive: true,
           isSystem: false,
+        },
+      ],
+    },
+  },
+  maxUsageCount: Number.POSITIVE_INFINITY,
+};
+
+const toolIndexApolloMock = {
+  request: { query: GetToolIndexDocument },
+  result: {
+    data: {
+      getToolIndex: [
+        {
+          __typename: 'ToolIndexEntry',
+          name: 'send_email',
+          label: 'Send Email',
+          description: 'Sends an email',
+          category: 'ACTION',
+          objectName: null,
+          operation: null,
+          icon: 'IconMail',
+          frontComponentId: null,
         },
       ],
     },
@@ -197,7 +222,7 @@ const renderWithReferences = (
   } = {},
 ) => {
   const Wrapper = getJestMetadataAndApolloMocksWrapper({
-    apolloMocks: [skillsApolloMock],
+    apolloMocks: [skillsApolloMock, toolIndexApolloMock],
     onInitializeJotaiStore: (store) => {
       setTestViewsInMetadataStore(store, views);
       store.set(currentUserWorkspaceState.atom, {
@@ -233,6 +258,16 @@ describe('ChatReferenceChip', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     openRoutedPageInSidePanelMock.mockReturnValue('side-panel-page-id');
+  });
+
+  it('should show a tool as a chip that does not link anywhere', () => {
+    renderWithReferences(
+      <TextWithChatReferences text="Use [[tool:send_email:Send Email]] now" />,
+    );
+
+    expect(screen.getByText('Send Email')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.queryByText(/tool:send_email/)).not.toBeInTheDocument();
   });
 
   it.each(referenceCases)(
@@ -345,7 +380,7 @@ describe('ChatReferenceChip', () => {
   it('should open a record beside a chat shown in the inbox', () => {
     renderWithReferences(
       <ChatReferenceChip reference={findCase('record').reference} />,
-      { initialPath: '/inbox/99999999-9999-4999-8999-999999999999' },
+      { initialPath: INBOX_THREAD_PATH },
     );
 
     clickChip('Acme');
@@ -355,7 +390,7 @@ describe('ChatReferenceChip', () => {
       objectNameSingular: 'company',
     });
     expect(screen.getByTestId('location-probe')).toHaveTextContent(
-      '/inbox/99999999-9999-4999-8999-999999999999',
+      INBOX_THREAD_PATH,
     );
   });
 
@@ -366,7 +401,7 @@ describe('ChatReferenceChip', () => {
       <ChatReferenceChip
         reference={{ ...reference, linkPath: `${href}#timeline` }}
       />,
-      { initialPath: '/inbox/99999999-9999-4999-8999-999999999999' },
+      { initialPath: INBOX_THREAD_PATH },
     );
 
     clickChip('Acme');

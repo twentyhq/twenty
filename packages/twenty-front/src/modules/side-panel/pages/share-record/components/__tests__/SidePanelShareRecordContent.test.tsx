@@ -2,6 +2,7 @@ import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
+import userEvent from '@testing-library/user-event';
 import { type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import {
@@ -14,6 +15,7 @@ import {
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { mockCurrentWorkspace } from '~/testing/mock-data/users';
+import { RECORD_SHARE_ACCESS_LEVELS } from '@/object-record/record-sharing/constants/RecordShareAccessLevels';
 import { SidePanelShareRecordContent } from '@/side-panel/pages/share-record/components/SidePanelShareRecordContent';
 import {
   jotaiStore,
@@ -79,26 +81,37 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
 const renderSharing = ({
   sharingOverrides = {},
   isLoading = false,
+  canAddShares = true,
+  isUpgradeRequired = false,
   error,
+  getShareNote,
 }: {
   sharingOverrides?: Partial<RecordSharingFieldsFragment>;
   isLoading?: boolean;
+  canAddShares?: boolean;
+  isUpgradeRequired?: boolean;
   error?: Error;
+  getShareNote?: (share: { id: string }) => string | undefined;
 } = {}) =>
   render(
     <SidePanelShareRecordContent
       recordUrl="https://example.com/record"
       objectLabelPlural="Companies"
+      description="Added people get this record."
+      readOnlyDescription="Only its creator can change this."
+      accessLevels={RECORD_SHARE_ACCESS_LEVELS}
       sharingState={{
         sharing: { ...sharing, ...sharingOverrides },
         setPrivate,
-        setShare,
+        setShare: canAddShares ? setShare : undefined,
+        isUpgradeRequired,
         removeShare,
         refetch,
         loading: isLoading,
         saving: false,
         error,
       }}
+      getShareNote={getShareNote}
     />,
     {
       wrapper: Wrapper,
@@ -155,9 +168,7 @@ describe('Share record side panel', () => {
     });
     await waitFor(() =>
       expect(
-        screen.getByText(
-          'Only the creator of this record and people with full access to it can change who has access.',
-        ),
+        screen.getByText('Only its creator can change this.'),
       ).toBeVisible(),
     );
     expect(screen.queryByText('General access')).toBeNull();
@@ -194,71 +205,72 @@ describe('Share record side panel', () => {
   it('tells managers what adding people grants', async () => {
     renderSharing();
     await waitFor(() =>
-      expect(
-        screen.getByText(
-          "People you add get this record even if their role can't access Companies. Field permissions still apply.",
-        ),
-      ).toBeVisible(),
+      expect(screen.getByText('Added people get this record.')).toBeVisible(),
     );
   });
 
-  it('tells viewers of a record open by default who can change its access', async () => {
+  it('only offers to remove shares when the plan does not include sharing', async () => {
+    const user = userEvent.setup();
+
     renderSharing({
-      sharingOverrides: {
-        isPrivate: false,
-        canManageSharing: false,
-        roles: [],
-      },
+      canAddShares: false,
+      isUpgradeRequired: true,
+      sharingOverrides: { shares: [buildShare({})] },
     });
-    await waitFor(() =>
-      expect(
-        screen.getByText(
-          'Only the creator of this record, people with full access to it and admins can change who has access.',
-        ),
-      ).toBeVisible(),
-    );
-  });
 
-  it('explains that records of an object without record sharing follow roles', async () => {
-    renderSharing({
-      sharingOverrides: {
-        isShareable: false,
-        canManageSharing: false,
-        isPrivate: false,
-        roles: [],
-      },
+    expect(
+      await screen.findByText(
+        'Upgrade to Organization to add people or roles.',
+      ),
+    ).toBeVisible();
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Restricted' })).toBeEnabled();
+
+    await user.click(
+      screen.getByRole('button', { name: 'Alice Smith Viewer' }),
+    );
+
+    expect(
+      await screen.findByRole('menuitemradio', { name: 'Editor' }),
+    ).toBeDisabled();
+
+    await user.click(screen.getByRole('menuitem', { name: 'Remove access' }));
+
+    expect(removeShare).toHaveBeenCalledWith({
+      principal: { workspaceMemberId: 'alice-member' },
     });
-    await waitFor(() =>
-      expect(
-        screen.getByText(
-          'Access to Companies is set by roles, not record by record.',
-        ),
-      ).toBeVisible(),
-    );
-    expect(screen.queryByText(/Only the creator of this record/)).toBeNull();
+    expect(setShare).not.toHaveBeenCalled();
   });
 
-  it('explains what a grant does for a role without access', async () => {
+  it('does not suggest an upgrade when shares can only be removed for another reason', async () => {
+    renderSharing({
+      canAddShares: false,
+      sharingOverrides: { shares: [buildShare({})] },
+    });
+
+    expect(
+      await screen.findByRole('button', { name: 'Alice Smith Viewer' }),
+    ).toBeEnabled();
+    expect(screen.queryByText(/^Upgrade to/)).toBeNull();
+    expect(screen.queryByRole('searchbox')).toBeNull();
+  });
+
+  it('shows the note of the share it belongs to', async () => {
     renderSharing({
       sharingOverrides: {
-        roles: [
-          {
-            id: 'member-role',
-            label: 'Member',
-            canRead: false,
-            canUpdate: false,
-            __typename: 'RecordSharingRoleDTO',
-          },
+        shares: [
+          buildShare({}),
+          buildShare({
+            id: 'role-grant',
+            principalType: RecordSharePrincipalType.ROLE,
+            principalId: 'sales-role',
+          }),
         ],
-        shares: [buildShare({ principalRoleId: 'member-role' })],
       },
+      getShareNote: ({ id }) =>
+        id === 'role-grant' ? 'Gets this record only' : undefined,
     });
-    await waitFor(() =>
-      expect(
-        screen.getByText(
-          "Gets this record only: their role can't access Companies",
-        ),
-      ).toBeVisible(),
-    );
+
+    expect(await screen.findAllByText('Gets this record only')).toHaveLength(1);
   });
 });

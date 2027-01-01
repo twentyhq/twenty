@@ -33,6 +33,7 @@ import {
   resolveApplicationMonitoringPeriod,
 } from 'src/engine/core-modules/application/application-monitoring/utils/resolve-application-monitoring-period.util';
 import { ApplicationRegistrationService } from 'src/engine/core-modules/application/application-registration/application-registration.service';
+import { ApplicationRegistrationBillingService } from 'src/engine/core-modules/application/application-registration-billing/application-registration-billing.service';
 import { BillingApplicationSubscriptionService } from 'src/engine/core-modules/billing/services/billing-application-subscription.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { EventLogRetentionService } from 'src/engine/core-modules/event-logs/retention/services/event-log-retention.service';
@@ -75,6 +76,7 @@ export class ApplicationMonitoringService {
     private readonly usageAnalyticsService: UsageAnalyticsService,
     private readonly fileUrlService: FileUrlService,
     private readonly billingApplicationSubscriptionService: BillingApplicationSubscriptionService,
+    private readonly applicationRegistrationBillingService: ApplicationRegistrationBillingService,
     private readonly twentyConfigService: TwentyConfigService,
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
@@ -276,7 +278,13 @@ export class ApplicationMonitoringService {
 
       return mapApplicationMonitoringSubscriptionRows({
         rows,
-        prices: resolvedRegistration.billing?.prices ?? [],
+        prices:
+          (await this.applicationRegistrationBillingService.resolveBillingPricesByRegistrationId(
+            {
+              applicationRegistrationId,
+              manifestBillingPrices: resolvedRegistration.billing?.prices,
+            },
+          )) ?? [],
       });
     } catch (error) {
       this.logger.warn(

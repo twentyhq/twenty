@@ -3,10 +3,8 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-record-id.util';
-import {
-  getPersonPhoneDigits,
-  type PersonPhones,
-} from 'src/logic-functions/utils/get-person-phone-digits.util';
+import { getPersonPhoneDigits } from 'src/logic-functions/utils/get-person-phone-digits.util';
+import { type PersonPhones } from 'src/logic-functions/utils/get-person-phones.util';
 import { getPhoneDigits } from 'src/logic-functions/utils/get-phone-digits.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 

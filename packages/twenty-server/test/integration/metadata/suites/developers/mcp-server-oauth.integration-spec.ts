@@ -13,10 +13,8 @@ import {
 } from 'test/integration/metadata/suites/utils/mcp-server-fake-server.util';
 import { buildSignedInBrowserHeaders } from 'test/integration/metadata/suites/connection-provider/utils/build-signed-in-browser-headers.util';
 import { readFlowCookie } from 'test/integration/metadata/suites/connection-provider/utils/read-flow-cookie.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { updateConfigVariable } from 'test/integration/twenty-config/utils/update-config-variable.util';
 import { generateTransientTokenResponse } from 'test/integration/utils/generate-transient-token.util';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -144,11 +142,6 @@ describe('MCP server sign-in through an oauth-discovery connection provider (e2e
   };
 
   beforeAll(async () => {
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_MCP_SERVERS_ENABLED,
-      value: true,
-      expectToFail: false,
-    });
     await updateConfigVariable({
       input: {
         key: 'OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS',
@@ -180,7 +173,10 @@ describe('MCP server sign-in through an oauth-discovery connection provider (e2e
       getConnectionProviderId(),
     );
 
-    expect(mcpServer.signInScope).toBe('USER');
+    expect(mcpServer).toMatchObject({
+      signInScope: 'USER',
+      toolsSyncError: null,
+    });
     expect(connectionProvider).toMatchObject({
       type: 'oauth-discovery',
       scope: 'USER',
@@ -243,7 +239,7 @@ describe('MCP server sign-in through an oauth-discovery connection provider (e2e
     });
   });
 
-  it('stores the tokens as an app connected account and syncs the tools with them', async () => {
+  it('stores the tokens as an app connected account and loads the tools with them', async () => {
     const redirectUrl = await signIn();
 
     expect(redirectUrl.searchParams.get('errorMessage')).toBeNull();
@@ -262,14 +258,17 @@ describe('MCP server sign-in through an oauth-discovery connection provider (e2e
     expect(connectedAccounts[0].accessToken).toMatch(/^enc:v2:/);
     expect(connectedAccounts[0].refreshToken).toMatch(/^enc:v2:/);
 
-    const syncResponse = await syncMcpServerTools({ id: mcpServer.id });
+    const [syncedMcpServer] = await globalThis.testDataSource.query(
+      'SELECT tools, "toolsSyncedAt", "toolsSyncError" FROM core."mcpServer" WHERE id = $1',
+      [mcpServer.id],
+    );
 
-    expect(syncResponse.body.data.syncMcpServerTools.toolsSyncError).toBeNull();
-    expect(
-      syncResponse.body.data.syncMcpServerTools.tools.map(
-        ({ name }: { name: string }) => name,
-      ),
-    ).toEqual(['search_docs']);
+    expect(syncedMcpServer).toMatchObject({
+      tools: [expect.objectContaining({ name: 'search_docs' })],
+      // Not expect.any(Date): the query's Date can come from another vm context.
+      toolsSyncedAt: expect.anything(),
+      toolsSyncError: null,
+    });
   });
 
   it('reuses the registered client when reconnecting', async () => {

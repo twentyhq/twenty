@@ -11,7 +11,9 @@ import { useGetRecordFieldColumnKind } from '@/object-record/record-column-scope
 import { generateDepthRecordGqlFieldsFromFields } from '@/object-record/graphql/record-gql-fields/utils/generateDepthRecordGqlFieldsFromFields';
 import { visibleRecordFieldsComponentSelector } from '@/object-record/record-field/states/visibleRecordFieldsComponentSelector';
 import { CoreRecordReferenceFieldsContext } from '@/object-record/record-field/ui/contexts/CoreRecordReferenceFieldsContext';
+import { RecordFieldDisplayOverridesContext } from '@/object-record/record-field/ui/contexts/RecordFieldDisplayOverridesContext';
 import { getCoreRecordReferenceFieldsRecordGqlFields } from '@/object-record/record-field/ui/utils/getCoreRecordReferenceFieldsRecordGqlFields';
+import { getMatchingRecordFieldDisplayOverrides } from '@/object-record/record-field/ui/utils/getMatchingRecordFieldDisplayOverrides';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 
@@ -45,6 +47,10 @@ export const useRelevantRecordsGqlFields = ({
 
   const coreRecordReferenceFields = useContext(
     CoreRecordReferenceFieldsContext,
+  );
+
+  const recordFieldDisplayOverrides = useContext(
+    RecordFieldDisplayOverridesContext,
   );
 
   const scopedRelationAliases = useContext(ScopedRelationAliasesContext);
@@ -107,6 +113,19 @@ export const useRelevantRecordsGqlFields = ({
       fieldNames: fieldMetadataItemsToUse.map((field) => field.name),
     });
 
+  const recordFieldDisplayOverridesRecordGqlFields =
+    getMatchingRecordFieldDisplayOverrides({
+      recordFieldDisplayOverrides,
+      objectNameSingular: objectMetadataItem.nameSingular,
+      fieldNames: fieldMetadataItemsToUse.map((field) => field.name),
+    }).reduce<RecordGqlFields>(
+      (recordGqlFields, { additionalRecordGqlFields }) => ({
+        ...recordGqlFields,
+        ...additionalRecordGqlFields,
+      }),
+      {},
+    );
+
   const labelIdentifierFieldMetadataItem =
     getLabelIdentifierFieldMetadataItem(objectMetadataItem);
   const imageIdentifierFieldMetadataItem =
@@ -125,6 +144,7 @@ export const useRelevantRecordsGqlFields = ({
     ...(hasPosition ? { position: true } : {}),
     ...allDepthOneGqlFields,
     ...coreRecordReferenceFieldsRecordGqlFields,
+    ...recordFieldDisplayOverridesRecordGqlFields,
     ...Object.fromEntries(
       scopedRelationAliases
         .filter(({ isRestricted }) => !isRestricted)

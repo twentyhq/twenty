@@ -7,7 +7,6 @@ import { IconChevronDown, IconPlus } from '@/icons';
 import { useState } from 'react';
 
 import { THEME_LIGHT } from 'twenty-ui/theme';
-import { previewFontSize } from '@/app-preview/preview-font-size';
 import { APP_PREVIEW_CHROME } from '@/app-preview/app-preview-chrome';
 
 import { renderTableCellValue } from './TableCellValue';
@@ -178,7 +177,7 @@ const HeaderCellContent = styled.div`
 const HeaderLabel = styled.span`
   color: ${THEME_LIGHT.font.color.tertiary};
   font-family: var(--font-product), sans-serif;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.medium};
   line-height: 1.4;
   min-width: 0;
@@ -190,7 +189,7 @@ const HeaderLabel = styled.span`
 const MutedText = styled.span`
   color: ${THEME_LIGHT.font.color.tertiary};
   font-family: var(--font-product), sans-serif;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.regular};
   line-height: 1.4;
   white-space: nowrap;

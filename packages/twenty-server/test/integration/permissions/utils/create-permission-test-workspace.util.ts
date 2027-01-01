@@ -143,10 +143,14 @@ export const createPermissionTestWorkspace =
         }),
     );
 
-    const createRecordSharedWithMember = async (
-      workspaceMemberId: string,
-    ): Promise<string> => {
-      const recordId = await createRecord({});
+    const createRecordSharedWithMember = async ({
+      workspaceMemberId,
+      values = {},
+    }: {
+      workspaceMemberId: string;
+      values?: object;
+    }): Promise<string> => {
+      const recordId = await createRecord(values);
 
       await updateFeatureFlag({
         featureFlag: FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED,
@@ -227,9 +231,13 @@ export const createPermissionTestWorkspace =
         outsideStatusFilter: await createRecord({ status: 'archived' }),
         outsideCategoryFilter: await createRecord({ category: 'other' }),
         outsideRegionFilter: await createRecord({ region: 'americas' }),
-        sharedWithMemberWithoutAccess: await createRecordSharedWithMember(
-          workspaceMemberIds.none,
-        ),
+        sharedWithMemberWithoutAccess: await createRecordSharedWithMember({
+          workspaceMemberId: workspaceMemberIds.none,
+        }),
+        sharedOutsideCategoryFilter: await createRecordSharedWithMember({
+          workspaceMemberId: workspaceMemberIds.none,
+          values: { category: 'other' },
+        }),
         lowVisibilityTier: await createRecord({ visibilityTier: 'LOW' }),
         mediumVisibilityTier: await createRecord({ visibilityTier: 'MEDIUM' }),
         fullVisibilityTier: await createRecord({ visibilityTier: 'FULL' }),

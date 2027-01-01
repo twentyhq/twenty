@@ -34,6 +34,7 @@ describe('getUsageLimitDefaultOperationTypes', () => {
     ).toEqual([
       UsageOperationType.AI_CHAT_TOKEN,
       UsageOperationType.WEB_SEARCH,
+      UsageOperationType.CODE_EXECUTION,
     ]);
   });
 

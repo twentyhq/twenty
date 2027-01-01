@@ -1,4 +1,5 @@
 import { dashboardFilterEditingIdComponentState } from '@/page-layout/dashboard-filters/states/dashboardFilterEditingIdComponentState';
+import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { CHART_SETTINGS_STORY_DATA } from '@/side-panel/pages/page-layout/components/__stories__/chartSettingsStoryData';
 import { initializeChartSettingsStory } from '@/side-panel/pages/page-layout/components/__stories__/initializeChartSettingsStory';
@@ -25,6 +26,12 @@ export const initializeDashboardDateFilterStory = ({
   });
 
   initializeChartSettingsStory({ chartType });
+  jotaiStore.set(
+    isDashboardInEditModeComponentState.atomFamily({
+      instanceId: pageLayoutId,
+    }),
+    true,
+  );
 
   jotaiStore.set(draftState, {
     ...jotaiStore.get(draftState),

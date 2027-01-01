@@ -8,10 +8,10 @@ import {
 import { allowRequestsToTwentyIconsState } from '@/client-config/states/allowRequestsToTwentyIcons';
 import { CommandMenuContext } from '@/command-menu-item/contexts/CommandMenuContext';
 import { CommandMenuItemSelectionRecordStack } from '@/command-menu-item/display/components/CommandMenuItemSelectionRecordStack';
-import { type CommandMenuItemSectionContext } from '@/command-menu-item/types/CommandMenuItemSectionContext';
+import { type SidePanelGroupContext } from '@/side-panel/types/SidePanelGroupContext';
 import { getSelectedRecordsCountLabel } from '@/command-menu-item/utils/getSelectedRecordsCountLabel';
 import { useContextStoreObjectMetadataItem } from '@/context-store/hooks/useContextStoreObjectMetadataItem';
-import { PreComputedChipGeneratorsContext } from '@/object-metadata/contexts/PreComputedChipGeneratorsContext';
+import { recordChipGeneratorsSelector } from '@/object-metadata/states/recordChipGeneratorsSelector';
 import { contextStoreRecordIdsInSelectionOrderComponentState } from '@/context-store/states/contextStoreRecordIdsInSelectionOrderComponentState';
 import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { orderRecordIdsBySelection } from '@/context-store/utils/orderRecordIdsBySelection';
@@ -24,12 +24,12 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 const MAX_STACKED_RECORDS = 3;
 
 export const useCommandMenuItemSelectionSectionContext = ():
-  | CommandMenuItemSectionContext
+  | SidePanelGroupContext
   | undefined => {
   const { commandMenuContextApi } = useContext(CommandMenuContext);
   const { objectMetadataItem } = useContextStoreObjectMetadataItem();
-  const { identifierChipGeneratorPerObject } = useContext(
-    PreComputedChipGeneratorsContext,
+  const { identifierChipGeneratorPerObject } = useAtomStateValue(
+    recordChipGeneratorsSelector,
   );
 
   const allowRequestsToTwentyIcons = useAtomStateValue(

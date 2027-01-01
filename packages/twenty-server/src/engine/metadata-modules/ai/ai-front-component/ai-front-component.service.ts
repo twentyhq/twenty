@@ -3,8 +3,9 @@ import { FileStorageExceptionCode } from 'src/engine/core-modules/file-storage/i
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { streamToBuffer } from 'src/utils/stream-to-buffer';
 import { validateFrontComponentSampleRecordsOrThrow } from 'src/engine/metadata-modules/ai/ai-front-component/utils/validate-front-component-sample-records-or-throw.util';
-import { PermissionFlagType } from 'twenty-shared/constants';
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { v7 } from 'uuid';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { type FrontComponentDraft } from 'src/engine/metadata-modules/ai/ai-front-component/types/front-component-draft.type';
 import { type FrontComponentDraftInput } from 'src/engine/metadata-modules/ai/ai-front-component/types/front-component-draft-input.type';
@@ -45,6 +46,7 @@ export class AiFrontComponentService {
     private readonly compiler: FrontComponentCompilerService,
     private readonly postgresAdvisoryLockService: PostgresAdvisoryLockService,
     private readonly settingPermissionsService: SettingPermissionsService,
+    private readonly applicationAccessService: ApplicationAccessService,
     private readonly fileStorageService: FileStorageService,
     private readonly frontComponentService: FrontComponentService,
     @InjectWorkspaceScopedRepository(FrontComponentEntity)
@@ -62,13 +64,13 @@ export class AiFrontComponentService {
       !(await this.settingPermissionsService.userWorkspaceHasPermissionFlag({
         workspaceId,
         userWorkspaceId,
-        permissionFlag: PermissionFlagType.APPLICATIONS,
+        permissionFlag: ItemPermissionFlag.FRONT_COMPONENT_CREATE,
       }))
     ) {
       throw new ApplicationException(
-        doNotTranslate('Managing applications is required.'),
+        doNotTranslate('Creating components is required.'),
         ApplicationExceptionCode.FORBIDDEN,
-        { userFriendlyMessage: msg`Managing applications is required.` },
+        { userFriendlyMessage: msg`Your role cannot create components.` },
       );
     }
   }
@@ -207,6 +209,18 @@ export class AiFrontComponentService {
       workspaceId: context.workspaceId,
       userWorkspaceId,
     });
+    const { workspaceCustomFlatApplication: application } =
+      await this.applications.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId: context.workspaceId },
+      );
+
+    await this.applicationAccessService.assertApplicationsAreReachableOrThrow({
+      applicationIds: [application.id],
+      authContext: context.authContext,
+      callingApplication: undefined,
+      operation: 'read',
+    });
+
     const queryObject = await this.getQueryObjectOrThrow({
       query: input.query,
       authContext: context.authContext,
@@ -227,10 +241,6 @@ export class AiFrontComponentService {
       ? await getPreviousDraftOrThrow(input.previousDraftId)
       : undefined;
     const id = v7();
-    const { workspaceCustomFlatApplication: application } =
-      await this.applications.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
-        { workspaceId: context.workspaceId },
-      );
     const built = await this.compiler.build({
       workspaceId: context.workspaceId,
       input: {
@@ -418,6 +428,16 @@ export class AiFrontComponentService {
           await this.applications.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
             { workspaceId },
           );
+
+        await this.applicationAccessService.assertApplicationsAreReachableOrThrow(
+          {
+            applicationIds: [application.id],
+            authContext,
+            callingApplication: undefined,
+            operation: 'read',
+          },
+        );
+
         const sourceComponentPath = `src/ai-front-components/${draftId}.front-component.tsx`;
         const builtComponentPath = `src/ai-front-components/${draftId}.mjs`;
         const existing = await this.frontComponentRepository.findOne(

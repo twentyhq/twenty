@@ -10,7 +10,7 @@ import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconChevronUp, IconPlus, IconSettings } from 'twenty-ui/icon';
 
 import { type NamedNavigationMenuItem } from '@/navigation-menu-item/common/types/NamedNavigationMenuItem';
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
 import { isNavigationMenuTabDraggingState } from '@/navigation-menu-item/common/states/isNavigationMenuTabDraggingState';
 import { MainNavigationDrawerMoreTabsMenuItem } from '@/navigation/components/MainNavigationDrawerMoreTabsMenuItem';
@@ -63,8 +63,8 @@ export const MainNavigationDrawerMoreTabsButton = ({
   const isNavigationMenuTabDragging = useAtomStateValue(
     isNavigationMenuTabDraggingState,
   );
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
 
   const navigationMenuItemIdToRename = useAtomStateValue(
@@ -112,7 +112,7 @@ export const MainNavigationDrawerMoreTabsButton = ({
         }
       }}
     >
-      {isLayoutCustomizationModeEnabled && isRenamedTabHidden && (
+      {isNavigationCustomizationEnabled && isRenamedTabHidden && (
         <MainNavigationDrawerMoreTabsOpenEffect
           onOpen={markOpenedToRenameTab}
         />
@@ -126,7 +126,6 @@ export const MainNavigationDrawerMoreTabsButton = ({
               label={label}
               isActive={isActive}
               isExpanded={isExpanded}
-              isDisabled={false}
               tooltip={label}
               shouldShowTooltip={shouldShowTooltip}
               isLabelHidden={isLabelHidden}
@@ -192,7 +191,7 @@ export const MainNavigationDrawerMoreTabsButton = ({
                     isSelected={tab.id === activeTabId}
                     isDragging={isNavigationMenuTabDragging}
                     onSelect={() => switchToNavigationMenuTab(tab.id)}
-                    isEditable={isLayoutCustomizationModeEnabled}
+                    isEditable={isNavigationCustomizationEnabled}
                   />
                 </MainNavigationDrawerSortableTab>
               ))

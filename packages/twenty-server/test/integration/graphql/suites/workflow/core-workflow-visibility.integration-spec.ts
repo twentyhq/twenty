@@ -697,7 +697,7 @@ describe('core workflow visibility (e2e)', () => {
             userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
             coreWorkflowVersionId: draftWorkflow.coreWorkflowVersionId,
           }),
-        ).rejects.toThrow('is private to another member');
+        ).rejects.toThrow("'workflow.read' is not permitted");
       });
 
       it('still validates its version for its creator', async () => {
@@ -706,7 +706,7 @@ describe('core workflow visibility (e2e)', () => {
             userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
             coreWorkflowVersionId: draftWorkflow.coreWorkflowVersionId,
           }),
-        ).resolves.toBe(true);
+        ).resolves.toEqual([]);
       });
 
       it('refuses to activate its draft for another member', async () => {

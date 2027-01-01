@@ -17,6 +17,7 @@ import {
 
 import { appendCoreWorkflowAppOperationsToSdl } from 'src/engine/api/graphql/workspace-graphql-schema-sdl/utils/append-core-workflow-app-operations-to-sdl.util';
 import { CORE_WORKFLOW_APP_QUERY_NAMES } from 'src/engine/api/graphql/workspace-graphql-schema-sdl/utils/build-core-workflow-app-operations-sdl.util';
+import { CoreWorkflowConnectionResolver } from 'src/engine/core-modules/workflow/resolvers/core-workflow-connection.resolver';
 import { CoreWorkflowVersionMutationResolver } from 'src/engine/core-modules/workflow/resolvers/core-workflow-version-mutation.resolver';
 import { CoreWorkflowResolver } from 'src/engine/core-modules/workflow/resolvers/core-workflow.resolver';
 
@@ -64,7 +65,11 @@ describe('appendCoreWorkflowAppOperationsToSdl', () => {
 
     coreSchema = await applicationContext
       .get(GraphQLSchemaFactory)
-      .create([CoreWorkflowResolver, CoreWorkflowVersionMutationResolver]);
+      .create([
+        CoreWorkflowResolver,
+        CoreWorkflowConnectionResolver,
+        CoreWorkflowVersionMutationResolver,
+      ]);
 
     await applicationContext.close();
 

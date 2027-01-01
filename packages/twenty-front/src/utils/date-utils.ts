@@ -241,7 +241,7 @@ const getTimePattern = (timeFormat: TimeFormat) => {
   );
 };
 
-export const getDateTimeFormatStringFoDatePickerInputMask = ({
+export const getDateTimeFormatStringForDatePickerInputMask = ({
   dateFormat,
   timeFormat,
 }: {

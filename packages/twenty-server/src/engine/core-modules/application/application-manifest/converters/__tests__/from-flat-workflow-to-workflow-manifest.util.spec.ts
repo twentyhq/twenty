@@ -1229,13 +1229,12 @@ describe('fromFlatWorkflowToWorkflowManifest on versions built in the workflow b
       modelId: 'auto-select-workspace-default-model',
       modelConfiguration: { webSearch: { enabled: true } },
       scope: {
-        canReadAllObjectRecords: true,
-        objectPermissions: [
-          {
-            objectUniversalIdentifier: OBJECT_ID,
-            canUpdateObjectRecords: true,
-          },
-        ],
+        recordsPermissions: {
+          canReadAllRecords: true,
+          objects: [
+            { objectUniversalIdentifier: OBJECT_ID, canUpdateAllRecords: true },
+          ],
+        },
         permissionFlagUniversalIdentifiers: ['send-email-tool'],
       },
       prompt: '{{trigger.properties.after.summary}}',

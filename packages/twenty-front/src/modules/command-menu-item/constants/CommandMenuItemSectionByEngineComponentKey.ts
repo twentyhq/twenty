@@ -14,6 +14,7 @@ export const COMMAND_MENU_ITEM_SECTION_BY_ENGINE_COMPONENT_KEY = {
   [EngineComponentKey.MERGE_WITH_RECORD]: 'SELECTION',
   [EngineComponentKey.REPLY_TO_EMAIL_THREAD]: 'SELECTION',
   [EngineComponentKey.SHARE_RECORD]: 'SELECTION',
+  [EngineComponentKey.CHANGE_RECORD_AVATAR]: 'SELECTION',
   [EngineComponentKey.MARK_AI_CHAT_AS_READ]: 'SELECTION',
   [EngineComponentKey.MARK_AI_CHAT_AS_UNREAD]: 'SELECTION',
   [EngineComponentKey.MARK_AI_CHAT_AS_DONE]: 'SELECTION',
@@ -42,6 +43,8 @@ export const COMMAND_MENU_ITEM_SECTION_BY_ENGINE_COMPONENT_KEY = {
   [EngineComponentKey.TIDY_UP_WORKFLOW]: 'SELECTION',
   [EngineComponentKey.SEE_ACTIVE_VERSION_WORKFLOW]: 'SELECTION',
   [EngineComponentKey.SEE_RUNS_WORKFLOW]: 'SELECTION',
+  [EngineComponentKey.SEE_SETTINGS_WORKFLOW]: 'SELECTION',
+  [EngineComponentKey.SHARE_WORKFLOW]: 'SELECTION',
   [EngineComponentKey.SEE_VERSIONS_WORKFLOW]: 'SELECTION',
   [EngineComponentKey.SEE_WORKFLOW_WORKFLOW_RUN]: 'SELECTION',
   [EngineComponentKey.STOP_WORKFLOW_RUN]: 'SELECTION',
@@ -72,9 +75,10 @@ export const COMMAND_MENU_ITEM_SECTION_BY_ENGINE_COMPONENT_KEY = {
   [EngineComponentKey.IMPORT_RECORDS]: 'THIS_OBJECT',
   [EngineComponentKey.EDIT_RECORD_PAGE_LAYOUT]: 'THIS_OBJECT',
 
+  [EngineComponentKey.NEW_AI_CHAT]: 'INBOX',
+  [EngineComponentKey.VIEW_PREVIOUS_AI_CHATS]: 'INBOX',
+
   [EngineComponentKey.ASK_AI]: 'ASK_AI',
-  [EngineComponentKey.VIEW_PREVIOUS_AI_CHATS]: 'ASK_AI',
-  [EngineComponentKey.NEW_AI_CHAT]: 'ASK_AI',
 
   [EngineComponentKey.SEARCH_RECORDS]: 'SEARCH',
 

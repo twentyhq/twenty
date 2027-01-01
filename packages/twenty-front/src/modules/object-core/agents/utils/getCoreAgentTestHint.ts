@@ -1,10 +1,10 @@
 import { t } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
-import { getCoreAgentTriggerTypeLabelAndIcon } from '@/object-core/agents/utils/getCoreAgentTriggerTypeLabelAndIcon';
-import { parseCoreAgentTriggers } from '@/object-core/agents/utils/parseCoreAgentTriggers';
-import { type AgentTrigger } from 'twenty-shared/application';
-import { splitWorkflowTriggerEventName } from '@/workflow/utils/splitWorkflowTriggerEventName';
+import { getTriggerTypeLabelAndIcon } from '@/triggers/utils/getTriggerTypeLabelAndIcon';
+import { type Trigger } from '@/triggers/types/Trigger';
+
+type HintTrigger = Pick<Trigger, 'isActive' | 'settings'>;
 
 export type CoreAgentTestHint = {
   placeholder: string;
@@ -16,40 +16,49 @@ export const getCoreAgentTestHint = ({
   getTriggerDetails,
   getObjectLabelSingular,
 }: {
-  triggers: unknown[];
-  getTriggerDetails: (trigger: AgentTrigger) => string;
-  getObjectLabelSingular: (objectNameSingular: string) => string | undefined;
+  triggers: HintTrigger[];
+  getTriggerDetails: (trigger: HintTrigger) => string;
+  getObjectLabelSingular: (objectMetadataId: string) => string | undefined;
 }): CoreAgentTestHint | undefined => {
-  const trigger = parseCoreAgentTriggers(triggers).find(
-    ({ isActive }) => isActive,
-  );
+  const trigger = triggers.find(({ isActive }) => isActive);
 
   if (!isDefined(trigger)) {
     return undefined;
   }
 
+  const { settings } = trigger;
   const details = getTriggerDetails(trigger);
 
-  if (trigger.type === 'CRON') {
+  if (settings.__typename === 'TriggerCronSettings') {
     return {
       placeholder: t`Do your scheduled task now`,
       description: t`This agent normally runs ${details}, without a message. Ask it to do its scheduled task now.`,
     };
   }
 
-  if (trigger.type === 'APP_EVENT') {
+  if (settings.__typename === 'TriggerAppEventSettings') {
     return {
       placeholder: t`Describe the event and its properties`,
       description: t`This agent normally starts when its app emits an event, with that event. Describe one to see how it handles it.`,
     };
   }
 
-  const { label } = getCoreAgentTriggerTypeLabelAndIcon(trigger);
-  const { objectType } = splitWorkflowTriggerEventName(
-    trigger.settings.eventName,
-  );
-  const objectLabel =
-    getObjectLabelSingular(objectType)?.toLocaleLowerCase() ?? objectType;
+  if (
+    settings.__typename !== 'TriggerDatabaseEventSettings' ||
+    !isDefined(settings.objectMetadataId)
+  ) {
+    return undefined;
+  }
+
+  const objectLabel = getObjectLabelSingular(
+    settings.objectMetadataId,
+  )?.toLocaleLowerCase();
+
+  if (!isDefined(objectLabel)) {
+    return undefined;
+  }
+
+  const { label } = getTriggerTypeLabelAndIcon(trigger);
 
   return {
     placeholder: t`Describe a ${objectLabel} and what changed on it`,

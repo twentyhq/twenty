@@ -1,0 +1,83 @@
+.chip {
+  --t-corner-shape: round;
+  --tw-button-radius: var(--t-border-radius-md-round);
+
+  background: var(--t-background-transparent-lighter);
+  border-radius: var(--t-border-radius-md-round);
+  flex-shrink: 0;
+
+  &.chip > :not(.input) {
+    border-color: var(--t-border-color-medium);
+  }
+
+  &.chip > :focus-visible {
+    outline-offset: -2px;
+  }
+
+  & > * {
+    max-inline-size: 200px;
+  }
+
+  & > .primary[data-color='neutral'] {
+    --tw-button-color: var(--t-font-color-primary);
+  }
+
+  & > [data-emphasis='standard'][data-disabled] {
+    cursor: default;
+    opacity: 1;
+  }
+
+  &.chip[data-color='danger'] {
+    background: var(--t-background-danger);
+
+    & > * {
+      --tw-button-active: var(--t-color-red5);
+      --tw-button-hover: var(--t-color-red4);
+      --tw-input-group-border-color: var(--t-border-color-danger);
+    }
+
+    & > :not(.input) {
+      border-color: var(--t-border-color-danger);
+    }
+  }
+
+  & > .input {
+    background: transparent;
+    border-radius: var(--t-border-radius-md-round);
+    display: inline-grid;
+    flex-shrink: 0;
+    font-family: var(--t-font-family);
+    font-size: var(--t-font-size-md);
+    inline-size: auto;
+
+    &:has([aria-invalid='true'], [data-invalid]) {
+      z-index: 1;
+    }
+  }
+}
+
+.input {
+  &::after {
+    content: attr(data-value) ' ';
+    grid-area: 1 / 1;
+    overflow: hidden;
+    visibility: hidden;
+    white-space: pre;
+  }
+
+  & > input {
+    grid-area: 1 / 1;
+    inline-size: 0;
+    min-inline-size: 100%;
+
+    &[type='number'] {
+      appearance: textfield;
+    }
+
+    &[type='number']::-webkit-outer-spin-button,
+    &[type='number']::-webkit-inner-spin-button {
+      appearance: none;
+      margin: 0;
+    }
+  }
+}

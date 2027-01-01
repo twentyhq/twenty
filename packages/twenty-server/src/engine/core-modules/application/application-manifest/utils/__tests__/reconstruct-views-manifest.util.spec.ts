@@ -271,6 +271,7 @@ const buildFlatViewFilter = ({
   viewId: `${viewUniversalIdentifier}-id`,
   viewFilterGroupId: null,
   relationTargetFieldMetadataId: null,
+  overrides: null,
   ...flatViewFilterProperties,
 });
 
@@ -294,6 +295,7 @@ const buildFlatViewFilterGroup = ({
   parentViewFilterGroupId: null,
   viewFilterIds: [],
   childViewFilterGroupIds: [],
+  overrides: null,
 });
 
 const buildFlatViewGroup = ({
@@ -334,6 +336,7 @@ const buildFlatViewSort = ({
   fieldMetadataId: `${viewSortManifest.fieldMetadataUniversalIdentifier}-id`,
   relationTargetFieldMetadataId: null,
   viewId: `${viewUniversalIdentifier}-id`,
+  overrides: null,
 });
 
 const ALL_PETS_VIEW_MANIFEST: ViewManifest = {

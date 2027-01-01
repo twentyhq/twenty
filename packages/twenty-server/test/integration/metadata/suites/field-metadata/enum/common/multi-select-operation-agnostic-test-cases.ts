@@ -24,7 +24,7 @@ const fuzzedDefaultValueFailingTestCases: UpdateCreateFieldMetadataSelectTestCas
     }),
   );
 
-export const MUTLI_SELECT_OPERATION_AGNOSTIC_TEST_CASES: FieldMetadataEnumSuccessfulAndFailingTestCases =
+export const MULTI_SELECT_OPERATION_AGNOSTIC_TEST_CASES: FieldMetadataEnumSuccessfulAndFailingTestCases =
   {
     successful: [
       ...SELECT_AND_MULTI_SELECT_OPERATION_AGNOSTIC_SUCCESSFUL_AND_FAILING_TEST_CASES.successful,

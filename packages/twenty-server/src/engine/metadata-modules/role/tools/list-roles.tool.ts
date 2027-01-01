@@ -7,32 +7,30 @@ import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { DataloaderService } from 'src/engine/dataloaders/dataloader.service';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { type FieldPermissionDTO } from 'src/engine/metadata-modules/object-permission/dtos/field-permission.dto';
 import { ROLE_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/role/constants/role-read-access-policy.constant';
-import { RoleService } from 'src/engine/metadata-modules/role/role.service';
+import { RoleToolDocumentService } from 'src/engine/metadata-modules/role/tools/services/role-tool-document.service';
+import { describeRoles } from 'src/engine/metadata-modules/role/tools/utils/describe-roles.util';
+import { toRoleAssignmentCounts } from 'src/engine/metadata-modules/role/tools/utils/to-role-assignment-counts.util';
 import { toRoleAssignments } from 'src/engine/metadata-modules/role/tools/utils/to-role-assignments.util';
-import { toRoleSummary } from 'src/engine/metadata-modules/role/tools/utils/to-role-summary.util';
-import { toRowLevelPermissionRuleTrees } from 'src/engine/metadata-modules/role/tools/utils/to-row-level-permission-rule-trees.util';
+import { toRoleOverview } from 'src/engine/metadata-modules/role/tools/utils/to-role-overview.util';
 import { AccessGroupPropagationProgressReadService } from 'src/engine/permissions/access-group-propagation-progress-read.service';
-import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import {
+  PermissionsException,
+  PermissionsExceptionCode,
+} from 'src/engine/permissions/permissions.exception';
 
 const listRolesInputSchema = z.strictObject({
   roleId: z
     .uuid()
     .optional()
-    .describe('Only return this role. Omit to list every role.'),
-  includeRowLevelPermissionRules: z
-    .boolean()
-    .optional()
     .describe(
-      "When true, include each role's row-level permission rules, in the shape set_row_level_permission_rules takes, and the progress of the background recompute of record access (enterprise feature; empty when disabled).",
+      'Return this role only, with its full access. Leave out for an overview of every role.',
     ),
   includeAssignments: z
     .boolean()
     .optional()
     .describe(
-      'When true, include the workspace members, agents and API keys holding each role.',
+      'With roleId, also return the workspace members, agents and API keys that have the role. Without it, how many of each every role has.',
     ),
 });
 
@@ -41,125 +39,88 @@ const listRolesInputSchema = z.strictObject({
   isReadOnly: true,
   category: ToolCategory.ROLE,
   accessPolicy: ROLE_READ_ACCESS_POLICY,
-  description: `List the roles of this workspace with their permissions.
+  description: `List the roles of this workspace, or read one role in full.
 
-Returns for each role: global record permissions (canReadAllObjectRecords, ...), settings access (canUpdateAllSettings), per-object permission overrides, fields hidden or locked for the whole object, permission flags, and assignability (users, agents, API keys).
-With includeRowLevelPermissionRules: the row-level rules of each role, with their predicates and groups in the shape set_row_level_permission_rules takes, and the fields each rule hides or locks (fieldPermissions, written with upsert_field_permissions), plus accessGroupPropagation (record access is recomputed in the background after a permission change; isInProgress stays true until it is done).
-With includeAssignments: who holds each role.
-Roles with isEditable=false (like Admin) are system-managed and cannot be changed.`,
+Without roleId: every role with its role-wide access, plus the names of the objects, permission flags and apps it has its own settings for.
+With roleId: everything the role can do, in the shape save_role takes: access per object, hidden and locked fields, row-level rules, permission flags and apps. An object, field or app that is not listed follows the role-wide access.
+To change a role you only need its id: save_role keeps what you do not send. Read the role in full first to answer what it can do, or to change its row-level rules.
+Roles with isEditable=false, like Admin, are managed by the system.`,
 })
 export class ListRolesTool extends BaseTool<typeof listRolesInputSchema> {
   readonly inputSchema = listRolesInputSchema;
 
   constructor(
-    private readonly roleService: RoleService,
+    private readonly roleToolDocumentService: RoleToolDocumentService,
     private readonly dataloaderService: DataloaderService,
-    private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly accessGroupPropagationProgressReadService: AccessGroupPropagationProgressReadService,
   ) {
     super();
   }
 
   async execute({
-    input,
+    input: { roleId, includeAssignments },
     context: { workspaceId },
   }: ToolExecuteArgs<typeof listRolesInputSchema>): Promise<ToolOutput> {
-    const [workspaceRoles, { flatObjectMetadataMaps, flatFieldMetadataMaps }] =
+    const [{ flatRoles, toDetails }, accessGroupPropagation] =
       await Promise.all([
-        this.roleService.getWorkspaceRoles(workspaceId),
-        this.workspaceCacheService.getOrRecompute(workspaceId, [
-          'flatObjectMetadataMaps',
-          'flatFieldMetadataMaps',
-        ]),
+        this.roleToolDocumentService.load(workspaceId),
+        this.accessGroupPropagationProgressReadService.findProgress(
+          workspaceId,
+        ),
       ]);
-    const roles = isDefined(input.roleId)
-      ? workspaceRoles.filter((role) => role.id === input.roleId)
-      : workspaceRoles;
+    const listedFlatRoles = isDefined(roleId)
+      ? flatRoles.filter(({ id }) => id === roleId)
+      : flatRoles;
 
-    const findObjectName = (objectMetadataId: string) =>
-      findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: objectMetadataId,
-        flatEntityMaps: flatObjectMetadataMaps,
-      })?.nameSingular;
-    const findFieldName = (fieldMetadataId: string) =>
-      findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: fieldMetadataId,
-        flatEntityMaps: flatFieldMetadataMaps,
-      })?.name;
-    const toFieldPermissionSummary = (fieldPermission: FieldPermissionDTO) => ({
-      objectMetadataId: fieldPermission.objectMetadataId,
-      objectName: findObjectName(fieldPermission.objectMetadataId),
-      fieldMetadataId: fieldPermission.fieldMetadataId,
-      fieldName: findFieldName(fieldPermission.fieldMetadataId),
-      canReadFieldValue: fieldPermission.canReadFieldValue,
-      canUpdateFieldValue: fieldPermission.canUpdateFieldValue,
-    });
+    if (listedFlatRoles.length === 0) {
+      throw new PermissionsException(
+        `No role has the id ${roleId}. Roles: ${describeRoles(flatRoles)}.`,
+        PermissionsExceptionCode.ROLE_NOT_FOUND,
+      );
+    }
 
     const loaders = this.dataloaderService.createLoaders();
+    const findAssignments = async (id: string) => {
+      const loaderKey = { workspaceId, roleId: id };
+      const [workspaceMembers, agents, apiKeys] = await Promise.all([
+        loaders.workspaceMembersByRoleIdLoader.load(loaderKey),
+        loaders.agentsByRoleIdLoader.load(loaderKey),
+        loaders.apiKeysByRoleIdLoader.load(loaderKey),
+      ]);
 
-    const roleSummaries = await Promise.all(
-      roles.map(async (role) => {
-        const loaderKey = { workspaceId, roleId: role.id };
-        const [rowLevelPermissions, workspaceMembers, agents, apiKeys] =
-          await Promise.all([
-            input.includeRowLevelPermissionRules
-              ? loaders.rowLevelPermissionsByRoleIdLoader.load(loaderKey)
-              : undefined,
-            input.includeAssignments
-              ? loaders.workspaceMembersByRoleIdLoader.load(loaderKey)
-              : undefined,
-            input.includeAssignments
-              ? loaders.agentsByRoleIdLoader.load(loaderKey)
-              : undefined,
-            input.includeAssignments
-              ? loaders.apiKeysByRoleIdLoader.load(loaderKey)
-              : undefined,
-          ]);
+      return toRoleAssignments({
+        workspaceMembers,
+        agents,
+        apiKeys,
+      });
+    };
+
+    const roles = await Promise.all(
+      listedFlatRoles.map(async (flatRole) => {
+        const details = toDetails(flatRole);
+        const assignments = includeAssignments
+          ? await findAssignments(flatRole.id)
+          : undefined;
+
+        if (isDefined(roleId)) {
+          return { ...details, assignments };
+        }
 
         return {
-          ...toRoleSummary(role),
-          fieldPermissions: role.fieldPermissions?.map(
-            toFieldPermissionSummary,
-          ),
-          ...(isDefined(rowLevelPermissions)
-            ? {
-                rowLevelPermissionRules: toRowLevelPermissionRuleTrees({
-                  rules: rowLevelPermissions.rowLevelPermissionRules,
-                  predicateGroups:
-                    rowLevelPermissions.rowLevelPermissionPredicateGroups,
-                  predicates: rowLevelPermissions.rowLevelPermissionPredicates,
-                  ruleFieldPermissions:
-                    role.rowLevelPermissionFieldPermissions ?? [],
-                  findObjectName,
-                  findFieldName,
-                }),
-              }
-            : {}),
-          ...(input.includeAssignments
-            ? {
-                assignments: toRoleAssignments({
-                  workspaceMembers: workspaceMembers ?? [],
-                  agents: agents ?? [],
-                  apiKeys: apiKeys ?? [],
-                }),
-              }
-            : {}),
+          ...toRoleOverview(details),
+          assignmentCounts: isDefined(assignments)
+            ? toRoleAssignmentCounts(assignments)
+            : undefined,
         };
       }),
     );
-
-    const accessGroupPropagation = input.includeRowLevelPermissionRules
-      ? await this.accessGroupPropagationProgressReadService.findProgress(
-          workspaceId,
-        )
-      : undefined;
 
     return {
       success: true,
       message: `Found ${roles.length} role${roles.length === 1 ? '' : 's'}`,
       result: {
-        roles: roleSummaries,
-        ...(isDefined(accessGroupPropagation)
+        roles,
+        ...(accessGroupPropagation.isInProgress
           ? { accessGroupPropagation }
           : {}),
       },

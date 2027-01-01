@@ -347,25 +347,17 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const DesktopView: Story = {
-  parameters: {
-    viewport: {
-      defaultViewport: 'desktop1',
-    },
-  },
   play: async ({ canvasElement }) => {
     await validatePageLayoutContent(canvasElement);
   },
+  globals: { viewport: { value: 'desktop1' } },
 };
 
 export const MobileView: Story = {
-  parameters: {
-    viewport: {
-      defaultViewport: 'mobile1',
-    },
-  },
   play: async ({ canvasElement }) => {
     await validatePageLayoutContent(canvasElement);
   },
+  globals: { viewport: { value: 'mobile1' } },
 };
 
 const scrollingDashboardStory: Story = {

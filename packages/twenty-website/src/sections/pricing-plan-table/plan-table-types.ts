@@ -6,10 +6,11 @@ export type PlanTableTierId = 'enterprise' | 'organization' | 'pro';
 
 export type PlanTableCellType =
   | { kind: 'dash' }
+  | { kind: 'paidAddOn' }
+  | { kind: 'price'; tier: PlanTableTierId }
   | {
       detail?: MessageDescriptor;
       kind: 'metric';
-      prefix?: MessageDescriptor;
       unit: MessageDescriptor;
       value: MessageDescriptor;
     }

@@ -27,7 +27,6 @@ import { SIDE_PANEL_FOCUS_ID } from '@/side-panel/constants/SidePanelFocusId';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelSearchState } from '@/side-panel/states/sidePanelSearchState';
 import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNavigationDrawerExpanded';
-import { navigationDrawerActiveTabState } from '@/ui/navigation/states/navigationDrawerActiveTabState';
 import { NAVIGATION_DRAWER_TABS } from '@/ui/navigation/states/navigationDrawerTabs';
 import { BaseThemeProvider } from '@/ui/theme/components/BaseThemeProvider';
 import { persistedColorSchemeState } from '@/ui/theme/states/persistedColorSchemeState';
@@ -131,6 +130,13 @@ const NEW_AI_CHAT_ITEM = createCommandMenuItem({
   label: 'New chat',
   icon: 'IconMessageCirclePlus',
   engineComponentKey: EngineComponentKey.NEW_AI_CHAT,
+});
+
+const OPEN_CHAT_ITEM = createCommandMenuItem({
+  id: 'story-open-chat',
+  label: 'Open chat',
+  icon: 'IconMessage',
+  engineComponentKey: EngineComponentKey.VIEW_PREVIOUS_AI_CHATS,
 });
 
 const SELECTION_ITEM = createCommandMenuItem({
@@ -244,10 +250,6 @@ const createDecorator = ({
     jotaiStore.set(
       isNavigationDrawerExpandedState.atom,
       isNavigationDrawerExpanded,
-    );
-    jotaiStore.set(
-      navigationDrawerActiveTabState.atom,
-      NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,
     );
     jotaiStore.set(
       commandMenuPinnedInlineLayoutFamilyState.atomFamily(
@@ -453,16 +455,23 @@ export const SearchKeepsMatchingSearchCommand: Story = {
 export const SearchKeepsMatchingAiCommands: Story = {
   decorators: [
     createDecorator({
-      commandMenuItems: [OTHER_ITEM, NEW_AI_CHAT_ITEM],
-      sidePanelSearch: 'new chat',
+      commandMenuItems: [OTHER_ITEM, NEW_AI_CHAT_ITEM, OPEN_CHAT_ITEM],
+      commandMenuContextApi: {
+        ...EMPTY_COMMAND_MENU_CONTEXT_API,
+        featureFlags: { IS_AI_CHAT_INBOX_ENABLED: true },
+      },
+      sidePanelSearch: 'chat',
       permissionFlags: [PermissionFlagType.AI],
     }),
   ],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    expect(await canvas.findByText('“new chat”')).toBeVisible();
+    expect(await canvas.findByText('Inbox')).toBeVisible();
     expect(canvas.getByText('New chat')).toBeVisible();
+    expect(canvas.getByText('Open chat')).toBeVisible();
+    expect(canvas.getAllByText('Ask AI')).toHaveLength(2);
+    expect(canvas.getByText('“chat”')).toBeVisible();
   },
 };
 
@@ -566,9 +575,6 @@ export const CollapseSidebar: Story = {
     await userEvent.click(await canvas.findByText('Collapse sidebar'));
 
     expect(jotaiStore.get(isNavigationDrawerExpandedState.atom)).toBe(false);
-    expect(jotaiStore.get(navigationDrawerActiveTabState.atom)).toBe(
-      NAVIGATION_DRAWER_TABS.NAVIGATION_MENU,
-    );
     expect(jotaiStore.get(isSidePanelOpenedState.atom)).toBe(false);
   },
 };

@@ -38,6 +38,7 @@ const baseInput: EmailToolInput = {
 describe('SendEmailTool', () => {
   let tool: SendEmailTool;
   let mockComposeEmail: jest.Mock;
+  let mockComposeEmailForWorkflowStep: jest.Mock;
   let mockSendComposedEmail: jest.Mock;
   let mockPersistSentMessage: jest.Mock;
   let mockGetI18nInstance: jest.Mock;
@@ -46,6 +47,7 @@ describe('SendEmailTool', () => {
     jest.clearAllMocks();
 
     mockComposeEmail = jest.fn();
+    mockComposeEmailForWorkflowStep = jest.fn();
     mockSendComposedEmail = jest.fn().mockResolvedValue(sendResult);
     mockPersistSentMessage = jest.fn().mockResolvedValue({
       messageId: 'message-record-id',
@@ -61,7 +63,10 @@ describe('SendEmailTool', () => {
         SendEmailTool,
         {
           provide: EmailComposerService,
-          useValue: { composeEmail: mockComposeEmail },
+          useValue: {
+            composeEmail: mockComposeEmail,
+            composeEmailForWorkflowStep: mockComposeEmailForWorkflowStep,
+          },
         },
         {
           provide: SendEmailService,
@@ -197,6 +202,33 @@ describe('SendEmailTool', () => {
       message: 'No recipients specified',
       error: 'No recipients specified',
     });
+  });
+
+  it('holds an agent or MCP call to the mailboxes its caller can use', async () => {
+    mockComposeEmail.mockResolvedValue({
+      success: true,
+      data: buildComposedEmail(false),
+    });
+
+    await tool.execute(baseInput, { workspaceId: 'workspace-1' });
+
+    expect(mockComposeEmail).toHaveBeenCalledTimes(1);
+    expect(mockComposeEmailForWorkflowStep).not.toHaveBeenCalled();
+  });
+
+  it('sends from the account picked in a workflow step', async () => {
+    mockComposeEmailForWorkflowStep.mockResolvedValue({
+      success: true,
+      data: buildComposedEmail(false),
+    });
+
+    const result = await tool.executeWorkflowStep(baseInput, {
+      workspaceId: 'workspace-1',
+    });
+
+    expect(result.success).toBe(true);
+    expect(mockComposeEmailForWorkflowStep).toHaveBeenCalledTimes(1);
+    expect(mockComposeEmail).not.toHaveBeenCalled();
   });
 
   it('still succeeds without record ids when persistence fails', async () => {

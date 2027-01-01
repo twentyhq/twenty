@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { ToolCategory } from 'twenty-shared/ai';
 import { z } from 'zod';
 
@@ -37,6 +38,7 @@ export class DeleteViewTool extends BaseTool<typeof deleteViewInputSchema> {
     await this.viewAccessService.findModifiableViewOrThrow({
       viewId: input.id,
       authContext,
+      permissionFlag: ItemPermissionFlag.VIEW_DELETE,
     });
 
     const view = await this.viewService.deleteOne({

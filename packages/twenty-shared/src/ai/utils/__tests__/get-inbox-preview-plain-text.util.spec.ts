@@ -2,6 +2,21 @@ import { getInboxPreviewPlainText } from '@/ai/utils/get-inbox-preview-plain-tex
 import { formatRecordReference } from '@/ai/utils/format-record-reference.util';
 
 describe('getInboxPreviewPlainText', () => {
+  const member =
+    '[[record:workspaceMember:20202020-0000-4000-8000-000000000001:Etienne Jouan]]';
+  const company =
+    '[[record:company:20202020-a305-41e7-8c72-ba44072a4c58:Acme]]';
+
+  it.each([
+    { markdown: `${member}Test`, expected: 'Etienne Jouan Test' },
+    { markdown: `${company}**Équipe**`, expected: 'Acme Équipe' },
+    { markdown: `${member}${company}!`, expected: 'Etienne Jouan Acme!' },
+  ])('spaces mentions in "$expected"', ({ markdown, expected }) => {
+    expect(
+      getInboxPreviewPlainText({ markdown, assistantDisplayName: 'Scout' }),
+    ).toBe(expected);
+  });
+
   it('uses the configured assistant label and keeps literal punctuation', () => {
     const displayName = 'Scout [team] *helper* `Marcel` 100%';
     const reference = formatRecordReference({

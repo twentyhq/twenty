@@ -5,7 +5,6 @@ import { useBillingPlanActions } from '@/settings/billing/hooks/useBillingPlanAc
 import { useBillingSubscriptionChangeWording } from '@/settings/billing/hooks/useBillingSubscriptionChangeWording';
 import { type BillingSubscriptionChange } from '@/settings/billing/types/BillingSubscriptionChange';
 import {
-  type SettingsBillingComparedPlanKeys,
   type SettingsBillingPlanInterval,
   type SettingsBillingPlanPrices,
 } from '@/settings/billing/types/SettingsBillingPlanComparison';
@@ -19,7 +18,7 @@ import { type BillingPlanKey } from '~/generated-metadata/graphql';
 
 type SettingsBillingPlansWithSubscriptionProps = {
   billingInterval: SettingsBillingPlanInterval;
-  comparedPlanKeys: SettingsBillingComparedPlanKeys;
+  comparedPlanKeys: BillingPlanKey[];
   currentPlanKey: BillingPlanKey;
   onBillingIntervalChange: (
     billingInterval: SettingsBillingPlanInterval,

@@ -9,6 +9,7 @@ import { AVATAR_URL_MOCK, ComponentDecorator } from 'twenty-ui/testing';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
+import { RECORD_SHARE_ACCESS_LEVELS } from '@/object-record/record-sharing/constants/RecordShareAccessLevels';
 import { SidePanelShareRecordContent } from '@/side-panel/pages/share-record/components/SidePanelShareRecordContent';
 import {
   RecordShareAccessLevel,
@@ -148,7 +149,12 @@ const meta: Meta<typeof SidePanelShareRecordContent> = {
   ],
   args: {
     recordUrl: 'https://example.com/chat/shared-chat',
-    objectLabelPlural: 'Chats',
+    objectLabelPlural: 'Inbox threads',
+    description:
+      "People you add get this record even if their role can't access Inbox threads. Field permissions still apply.",
+    readOnlyDescription:
+      'Only the creator of this record and people with full access to it can change who has access.',
+    accessLevels: RECORD_SHARE_ACCESS_LEVELS,
     sharingState: {
       sharing: SHARING,
       loading: false,
@@ -244,6 +250,34 @@ export const Default: Story = {
   },
 };
 
+export const PlanWithoutSharing: Story = {
+  args: {
+    sharingState: {
+      sharing: SHARING,
+      loading: false,
+      error: undefined,
+      saving: false,
+      isUpgradeRequired: true,
+      setPrivate,
+      removeShare,
+      refetch,
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+
+    await expect(await page.findByText('Organization feature')).toBeVisible();
+    await expect(page.queryByRole('searchbox')).not.toBeInTheDocument();
+    await userEvent.click(
+      page.getByRole('button', { name: 'Phil Schiler Editor' }),
+    );
+    await userEvent.click(
+      await page.findByRole('menuitem', { name: 'Remove access' }),
+    );
+    await waitFor(() => expect(removeShare).toHaveBeenCalledTimes(1));
+  },
+};
+
 export const AddPeople: Story = {
   play: async ({ canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
@@ -327,9 +361,9 @@ export const ChangeAccessWithoutMovingRecipients: Story = {
   render: (args) => {
     const [sharing, setSharing] = useState(args.sharingState.sharing);
     const handleSetShare = async (
-      input: Parameters<typeof args.sharingState.setShare>[0],
+      input: Parameters<NonNullable<typeof args.sharingState.setShare>>[0],
     ) => {
-      const result = await args.sharingState.setShare(input);
+      const result = await args.sharingState.setShare?.(input);
 
       if (isDefined(result)) {
         setSharing(result);
@@ -342,6 +376,9 @@ export const ChangeAccessWithoutMovingRecipients: Story = {
       <SidePanelShareRecordContent
         recordUrl={args.recordUrl}
         objectLabelPlural={args.objectLabelPlural}
+        description={args.description}
+        readOnlyDescription={args.readOnlyDescription}
+        accessLevels={args.accessLevels}
         sharingState={{
           ...args.sharingState,
           sharing,
@@ -441,7 +478,9 @@ export const InviteEveryone: Story = {
       'Everyone',
     );
     await userEvent.click(
-      page.getByRole('checkbox', { name: /Everyone with access to Chats/ }),
+      page.getByRole('checkbox', {
+        name: /Everyone with access to Inbox threads/,
+      }),
     );
     await userEvent.click(
       page.getByRole('button', { name: 'Invite as Viewer' }),
@@ -519,12 +558,12 @@ export const DefaultGeneralAccess: Story = {
   play: async ({ canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
     const generalAccess = await page.findByRole('button', {
-      name: 'Everyone with access to Chats As their role allows',
+      name: 'Everyone with access to Inbox threads As their role allows',
     });
     await userEvent.click(generalAccess);
     await expect(
       await page.findByRole('menuitemradio', {
-        name: 'Everyone with access to Chats',
+        name: 'Everyone with access to Inbox threads',
       }),
     ).toBeVisible();
     await expect(

@@ -1,0 +1,26 @@
+import { defineConnectionProvider } from 'twenty-sdk/define';
+
+import { AIRCALL_CONNECTION_PROVIDER_NAME } from 'src/constants/aircall-connection-provider-name.constant';
+import {
+  AIRCALL_API_KEY_CONNECTION_PROVIDER_UNIVERSAL_IDENTIFIER,
+  AIRCALL_CHECK_CONNECTION_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+  AIRCALL_DISCONNECT_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+  AIRCALL_IDENTIFY_ACCOUNT_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+  AIRCALL_REGISTER_CONNECTION_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
+
+export default defineConnectionProvider({
+  universalIdentifier: AIRCALL_API_KEY_CONNECTION_PROVIDER_UNIVERSAL_IDENTIFIER,
+  name: AIRCALL_CONNECTION_PROVIDER_NAME,
+  displayName: 'Aircall',
+  type: 'api-key',
+  scope: 'WORKSPACE',
+  identifyAccountLogicFunctionUniversalIdentifier:
+    AIRCALL_IDENTIFY_ACCOUNT_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+  onConnectLogicFunctionUniversalIdentifier:
+    AIRCALL_REGISTER_CONNECTION_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+  onDisconnectLogicFunctionUniversalIdentifier:
+    AIRCALL_DISCONNECT_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+  checkConnectionLogicFunctionUniversalIdentifier:
+    AIRCALL_CHECK_CONNECTION_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+});

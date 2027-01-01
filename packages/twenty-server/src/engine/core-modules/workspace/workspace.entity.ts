@@ -35,6 +35,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import { ADD_IS_OAUTH_CLIENT_INSTALL_RESTRICTED_TO_WORKSPACE_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-77/add-is-oauth-client-install-restricted-to-workspace-upgrade-command-name.constant';
 import { ADD_WORKSPACE_DISCOVERABILITY_TO_WORKSPACE_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-19/add-workspace-discoverability-to-workspace-upgrade-command-name.constant';
 import { ADD_CAMPAIGN_TRACKING_FLAGS_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-44/add-campaign-tracking-flags-upgrade-command-name.constant';
 import { ADD_WORKSPACE_CHAT_ASSISTANT_MODES_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-54/add-workspace-chat-assistant-modes-upgrade-command-name.constant';
@@ -180,6 +181,13 @@ export class WorkspaceEntity {
   })
   @Column({ default: false })
   isCampaignOpenTrackingEnabled: boolean;
+
+  @WasIntroducedInUpgrade({
+    upgradeCommandName:
+      ADD_IS_OAUTH_CLIENT_INSTALL_RESTRICTED_TO_WORKSPACE_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ default: false })
+  isOAuthClientInstallRestricted: boolean;
 
   @Field(() => WorkspaceDiscoverability)
   @WasIntroducedInUpgrade({

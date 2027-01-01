@@ -6,17 +6,23 @@ import { MESSAGING_GMAIL_DEFAULT_EXCLUDED_LABELS } from 'src/modules/messaging/m
 import { MESSAGING_GMAIL_EXCLUDED_SYSTEM_LABELS } from 'src/modules/messaging/message-import-manager/drivers/gmail/constants/messaging-gmail-excluded-system-labels.constant';
 import { MESSAGING_GMAIL_FOLDERS_WITH_CATEGORY_EXCLUSIONS } from 'src/modules/messaging/message-import-manager/drivers/gmail/constants/messaging-gmail-folders-with-category-exclusions.constant';
 import { computeGmailDefaultNotSyncedLabelsSearchFilter } from 'src/modules/messaging/message-import-manager/drivers/gmail/utils/compute-gmail-default-not-synced-labels-search-filter';
+import { computeGmailExcludedLabels } from 'src/modules/messaging/message-import-manager/drivers/gmail/utils/compute-gmail-excluded-labels.util';
 
 export const computeGmailFullSyncListQueries = ({
   messageFolders,
   messageFolderImportPolicy,
+  excludeGroupEmails,
 }: {
   messageFolders: Pick<MessageFolderEntity, 'externalId' | 'isSynced'>[];
   messageFolderImportPolicy: MessageFolderImportPolicy;
+  excludeGroupEmails: boolean;
 }): { labelIds?: string[]; searchFilter: string }[] => {
-  const allExclusions = MESSAGING_GMAIL_DEFAULT_EXCLUDED_LABELS.map(
-    computeGmailDefaultNotSyncedLabelsSearchFilter,
-  ).join(' ');
+  const allExclusions = computeGmailExcludedLabels({
+    excludedLabels: MESSAGING_GMAIL_DEFAULT_EXCLUDED_LABELS,
+    excludeGroupEmails,
+  })
+    .map(computeGmailDefaultNotSyncedLabelsSearchFilter)
+    .join(' ');
 
   const systemExclusions = MESSAGING_GMAIL_EXCLUDED_SYSTEM_LABELS.map(
     computeGmailDefaultNotSyncedLabelsSearchFilter,

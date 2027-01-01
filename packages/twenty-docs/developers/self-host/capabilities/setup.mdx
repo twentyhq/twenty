@@ -134,6 +134,18 @@ When enabled, only users with `canAccessFullAdminPanel` can create additional wo
 
 Without a valid enterprise key (`ENTERPRISE_KEY`), an instance can hold at most 5 workspaces.
 
+### Limiting Server Admins to One Workspace
+
+To stop server admins from joining workspaces created by other people, set:
+
+```bash
+IS_SERVER_ADMIN_LIMITED_TO_ONE_WORKSPACE=true  # default: false
+```
+
+When enabled, an account with admin panel or impersonation access that already belongs to a workspace cannot join another one, for example through an invitation. Twenty refuses the join with "Accounts with admin panel or impersonation access cannot join another workspace on this server." The account can still create workspaces and sign in to the workspaces it already belongs to. Existing memberships are kept.
+
+This variable is environment-only: set it in your `.env` file and restart. It cannot be changed through the admin panel.
+
 ## Gmail & Google Calendar Integration
 
 ### Create Google Cloud Project
@@ -490,6 +502,8 @@ LOGIC_FUNCTION_LAMBDA_LAYER_BUCKET=your-layer-bucket
 ```
 
 The Lambda driver uploads each app's dependency layer to `LOGIC_FUNCTION_LAMBDA_LAYER_BUCKET`, a bucket you own in the same region as your functions. When it is not set, the driver uses your storage bucket (`STORAGE_S3_NAME`). If neither is set, logic functions fail with a configuration error.
+
+`LOGIC_FUNCTION_LAMBDA_MEMORY_MB` (default `512`) sets the memory of each function, from 128 to 10240. AWS gives CPU in proportion to memory, so a higher value makes functions run and start faster but costs more per second. After a change, each existing function is updated on its next run, which takes longer.
 
 By default the Lambdas run outside any VPC. Functions whose runs go through an egress proxy (`LOGIC_FUNCTION_EGRESS_PROXY_URL`) can run inside a VPC instead, for example to reach a proxy on a private address. To do so, set both (setting only one is a configuration error):
 

@@ -13,6 +13,10 @@ const CHAT_REFERENCE_PLACEHOLDER_MARKER_REGEX = new RegExp(
   `[${CHAT_REFERENCE_PLACEHOLDER_START}${CHAT_REFERENCE_PLACEHOLDER_END}]`,
   'g',
 );
+const CHAT_REFERENCE_BEFORE_WORD_OR_REFERENCE_REGEX = new RegExp(
+  `${CHAT_REFERENCE_PLACEHOLDER_END}(?=[\\p{L}\\p{N}${CHAT_REFERENCE_PLACEHOLDER_START}])`,
+  'gu',
+);
 
 const cutInboxPreviewMarkdown = (markdown: string): string =>
   markdown.length > INBOX_PREVIEW_TEXT_MAX_LENGTH
@@ -79,6 +83,10 @@ export const getInboxPreviewPlainText = ({
     )
     .join('');
 
+  const plainTextWithPlaceholders = getPlainTextFromMarkdown(
+    markdownWithPlaceholders,
+  ).replace(CHAT_REFERENCE_BEFORE_WORD_OR_REFERENCE_REGEX, '$& ');
+
   return segments
     .reduce<string>(
       (plainText, segment, segmentIndex) =>
@@ -88,7 +96,7 @@ export const getInboxPreviewPlainText = ({
           segmentIndex,
           assistantDisplayName,
         }),
-      getPlainTextFromMarkdown(markdownWithPlaceholders),
+      plainTextWithPlaceholders,
     )
     .replace(/\s+/g, ' ')
     .trim();

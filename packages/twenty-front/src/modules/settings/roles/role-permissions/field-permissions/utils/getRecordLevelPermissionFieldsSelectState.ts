@@ -1,5 +1,6 @@
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
+import { type FieldRestrictionsManifest } from 'twenty-shared/application';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -9,30 +10,31 @@ import { type SettingsRoleFieldsSelectMode } from '@/settings/roles/role-permiss
 import { type SettingsRoleFieldsSelectState } from '@/settings/roles/role-permissions/field-permissions/types/SettingsRoleFieldsSelectState';
 import { getReadOnlyFieldLockedReason } from '@/settings/roles/role-permissions/field-permissions/utils/getReadOnlyFieldLockedReason';
 import { getUserFacingFieldMetadataItemsSortedByLabel } from '@/settings/roles/role-permissions/field-permissions/utils/getUserFacingFieldMetadataItemsSortedByLabel';
-import { isFieldAllowedByFieldPermission } from '@/settings/roles/role-permissions/field-permissions/utils/isFieldAllowedByFieldPermission';
-import { type FieldPermission } from '~/generated-metadata/graphql';
+import { isFieldAllowed } from '@/settings/roles/role-permissions/field-permissions/utils/isFieldAllowed';
 
 const getRoleWideLockedReason = ({
-  roleFieldPermission,
+  objectFieldRestrictions: fieldRestrictions,
+  fieldUniversalIdentifier,
   mode,
 }: {
-  roleFieldPermission: FieldPermission | undefined;
+  objectFieldRestrictions: FieldRestrictionsManifest | undefined;
+  fieldUniversalIdentifier: string;
   mode: SettingsRoleFieldsSelectMode;
 }): MessageDescriptor | undefined => {
-  if (roleFieldPermission?.canReadFieldValue === false) {
+  const field = { fieldRestrictions, fieldUniversalIdentifier };
+
+  if (!isFieldAllowed({ ...field, mode: 'read' })) {
     return msg`Can't be seen on any record`;
   }
 
-  if (mode === 'update' && roleFieldPermission?.canUpdateFieldValue === false) {
-    return msg`Can't be edited on any record`;
-  }
-
-  return undefined;
+  return isFieldAllowed({ ...field, mode })
+    ? undefined
+    : msg`Can't be edited on any record`;
 };
 
 const getLockedReason = ({
   field,
-  fieldPermission,
+  fieldRestrictions,
   mode,
 }: {
   field: Pick<
@@ -44,14 +46,12 @@ const getLockedReason = ({
     | 'isSystem'
     | 'universalIdentifier'
   >;
-  fieldPermission: FieldPermission | undefined;
+  fieldRestrictions: FieldRestrictionsManifest | undefined;
   mode: SettingsRoleFieldsSelectMode;
 }): MessageDescriptor | undefined => {
-  const hasReadRestriction = fieldPermission?.canReadFieldValue === false;
-
   const readOnlyFieldLockedReason = getReadOnlyFieldLockedReason({
     field,
-    fieldPermission,
+    fieldRestrictions,
     mode,
   });
 
@@ -67,7 +67,14 @@ const getLockedReason = ({
     return mode === 'read' ? msg`Always visible` : msg`Always editable`;
   }
 
-  if (mode === 'update' && hasReadRestriction) {
+  if (
+    mode === 'update' &&
+    !isFieldAllowed({
+      fieldRestrictions,
+      fieldUniversalIdentifier: field.universalIdentifier,
+      mode: 'read',
+    })
+  ) {
     return msg`Can't be seen`;
   }
 
@@ -76,13 +83,13 @@ const getLockedReason = ({
 
 export const getRecordLevelPermissionFieldsSelectState = ({
   objectMetadataItem,
-  roleFieldPermissions,
-  recordLevelPermissionFieldPermissions,
+  objectFieldRestrictions,
+  ruleFieldRestrictions,
   mode,
 }: {
   objectMetadataItem: Pick<EnrichedObjectMetadataItem, 'fields'>;
-  roleFieldPermissions: FieldPermission[];
-  recordLevelPermissionFieldPermissions: FieldPermission[];
+  objectFieldRestrictions: FieldRestrictionsManifest | undefined;
+  ruleFieldRestrictions: FieldRestrictionsManifest | undefined;
   mode: SettingsRoleFieldsSelectMode;
 }): SettingsRoleFieldsSelectState => {
   const fieldMetadataItems =
@@ -92,9 +99,8 @@ export const getRecordLevelPermissionFieldsSelectState = ({
 
   for (const field of fieldMetadataItems) {
     const roleWideLockedReason = getRoleWideLockedReason({
-      roleFieldPermission: roleFieldPermissions.find(
-        ({ fieldMetadataId }) => fieldMetadataId === field.id,
-      ),
+      objectFieldRestrictions,
+      fieldUniversalIdentifier: field.universalIdentifier,
       mode,
     });
 
@@ -103,15 +109,21 @@ export const getRecordLevelPermissionFieldsSelectState = ({
       continue;
     }
 
-    const fieldPermission = recordLevelPermissionFieldPermissions.find(
-      ({ fieldMetadataId }) => fieldMetadataId === field.id,
-    );
-
-    if (isFieldAllowedByFieldPermission({ fieldPermission, mode })) {
+    if (
+      isFieldAllowed({
+        fieldRestrictions: ruleFieldRestrictions,
+        fieldUniversalIdentifier: field.universalIdentifier,
+        mode,
+      })
+    ) {
       allowedFieldIds.push(field.id);
     }
 
-    const lockedReason = getLockedReason({ field, fieldPermission, mode });
+    const lockedReason = getLockedReason({
+      field,
+      fieldRestrictions: ruleFieldRestrictions,
+      mode,
+    });
 
     if (isDefined(lockedReason)) {
       lockedReasonByFieldId[field.id] = lockedReason;

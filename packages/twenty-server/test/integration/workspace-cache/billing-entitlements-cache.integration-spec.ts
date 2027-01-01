@@ -22,6 +22,7 @@ const isBillingEnabled = process.env.IS_BILLING_ENABLED === 'true';
     const workspaceId = '20202020-1c25-4d02-bf25-6aeccf7ea419';
     const entitlementsGrantedWithoutBilling = {
       [BillingEntitlementKey.CUSTOM_ROLES]: true,
+      [BillingEntitlementKey.CUSTOM_INDEXES]: true,
     };
 
     it('grants only the entitlements granted without billing, without loading unregistered billing entities', async () => {

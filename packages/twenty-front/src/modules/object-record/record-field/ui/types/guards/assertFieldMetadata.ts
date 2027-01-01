@@ -5,6 +5,7 @@ import {
   type FieldActorMetadata,
   type FieldAddressMetadata,
   type FieldArrayMetadata,
+  type FieldAvatarMetadata,
   type FieldBooleanMetadata,
   type FieldCurrencyMetadata,
   type FieldDateMetadata,
@@ -83,7 +84,9 @@ type AssertFieldMetadataFunction = <
                                                   ? FieldArrayMetadata
                                                   : E extends 'PHONES'
                                                     ? FieldPhonesMetadata
-                                                    : never),
+                                                    : E extends 'AVATAR'
+                                                      ? FieldAvatarMetadata
+                                                      : never),
 >(
   fieldType: E,
   fieldTypeGuard: (

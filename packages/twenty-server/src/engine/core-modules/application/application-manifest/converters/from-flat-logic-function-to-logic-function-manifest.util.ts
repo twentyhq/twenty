@@ -1,19 +1,18 @@
 import { type LogicFunctionManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
+import { reconstructLogicFunctionSingleTriggerSettings } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-logic-function-single-trigger-settings.util';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
-import { printDatabaseEventTriggerSettings } from 'src/engine/workspace-event-emitter/utils/print-database-event-trigger-settings.util';
 
 export const fromFlatLogicFunctionToLogicFunctionManifest = ({
   logicFunction,
-  flatObjectMetadataMaps,
-  flatFieldMetadataMaps,
+  ...flatEntityMaps
 }: {
   logicFunction: FlatLogicFunction;
 } & Pick<
   AllFlatEntityMaps,
-  'flatObjectMetadataMaps' | 'flatFieldMetadataMaps'
+  'flatTriggerMaps' | 'flatObjectMetadataMaps' | 'flatFieldMetadataMaps'
 >): LogicFunctionManifest | undefined => {
   if (!isDefined(logicFunction.checksum)) {
     return undefined;
@@ -28,6 +27,8 @@ export const fromFlatLogicFunctionToLogicFunctionManifest = ({
     ...(isDefined(logicFunction.retryLimit)
       ? { retryLimit: logicFunction.retryLimit }
       : {}),
+    requiredPermissionFlagUniversalIdentifiers:
+      logicFunction.requiredPermissionFlagUniversalIdentifiers,
     ...(isDefined(logicFunction.jobFailureHandlerName)
       ? { jobFailureHandlerName: logicFunction.jobFailureHandlerName }
       : {}),
@@ -35,30 +36,10 @@ export const fromFlatLogicFunctionToLogicFunctionManifest = ({
     builtHandlerPath: logicFunction.builtHandlerPath,
     builtHandlerChecksum: logicFunction.checksum,
     handlerName: logicFunction.handlerName,
-    ...(isDefined(logicFunction.cronTriggerSettings)
-      ? { cronTriggerSettings: logicFunction.cronTriggerSettings }
-      : {}),
-    ...(isDefined(logicFunction.databaseEventTriggerSettings)
-      ? {
-          databaseEventTriggerSettings: printDatabaseEventTriggerSettings({
-            settings: logicFunction.databaseEventTriggerSettings,
-            flatObjectMetadataMaps,
-            flatFieldMetadataMaps,
-          }),
-        }
-      : {}),
-    ...(isDefined(logicFunction.appEventTriggerSettings)
-      ? {
-          eventTriggerSettings: {
-            on: 'appEvent',
-            eventUniversalIdentifier:
-              logicFunction.appEventTriggerSettings.eventUniversalIdentifier,
-          },
-        }
-      : {}),
-    ...(isDefined(logicFunction.httpRouteTriggerSettings)
-      ? { httpRouteTriggerSettings: logicFunction.httpRouteTriggerSettings }
-      : {}),
+    ...reconstructLogicFunctionSingleTriggerSettings({
+      logicFunctionUniversalIdentifier: logicFunction.universalIdentifier,
+      ...flatEntityMaps,
+    }),
     ...(isDefined(logicFunction.serverRouteTriggerSettings)
       ? { serverRouteTriggerSettings: logicFunction.serverRouteTriggerSettings }
       : {}),

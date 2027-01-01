@@ -1,22 +1,8 @@
 import { type ValidationRuleEvaluationResult } from '@/types/ValidationRuleEvaluationResult';
-import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
-import { createValidationRuleEvaluator } from '@/utils/validation-rule/createValidationRuleEvaluator';
+import { evaluateExpression } from '@/utils/expression/evaluateExpression';
+import { toValidationRuleEvaluationResult } from '@/utils/validation-rule/toValidationRuleEvaluationResult';
 
-export const evaluateValidationRuleExpression = ({
-  expression,
-  record,
-  previousRecord,
-  fields,
-  now,
-}: {
-  expression: string;
-  record: Record<string, unknown>;
-  previousRecord?: Record<string, unknown>;
-  fields: ExpressionFieldDescriptor[];
-  now: string;
-}): ValidationRuleEvaluationResult =>
-  createValidationRuleEvaluator({ expression, fields })({
-    record,
-    previousRecord,
-    now,
-  });
+export const evaluateValidationRuleExpression = (
+  params: Parameters<typeof evaluateExpression>[0],
+): ValidationRuleEvaluationResult =>
+  toValidationRuleEvaluationResult(evaluateExpression(params));

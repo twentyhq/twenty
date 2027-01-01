@@ -37,6 +37,8 @@ type SettingsRolePermissionsObjectOverrideOperationRowProps = {
   hint?: string | null;
   isEditable: boolean;
   isOperationEnabled: boolean;
+  requiredOperations?: SettingsRoleObjectPermissionKey[];
+  areFieldsHidden?: boolean;
 };
 
 export const SettingsRolePermissionsObjectOverrideOperationRow = ({
@@ -46,6 +48,8 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
   hint,
   isEditable,
   isOperationEnabled,
+  requiredOperations = [],
+  areFieldsHidden = false,
 }: SettingsRolePermissionsObjectOverrideOperationRowProps) => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -59,43 +63,50 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
 
   const operations = getObjectOperations({
     role: settingsDraftRole,
-    objectMetadataId: objectMetadataItem.id,
+    objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
     disabledOperations,
   });
   const isChecked = operations.includes(operation);
 
   const handleToggle = () => {
+    const nextOperations = getObjectOperationsWithReadDependency({
+      previousOperations: operations,
+      nextOperations: isChecked
+        ? operations.filter(
+            (selectedOperation) => selectedOperation !== operation,
+          )
+        : [...operations, operation],
+      disabledOperations,
+    });
+
     setObjectOperations({
-      objectMetadataId: objectMetadataItem.id,
-      operations: getObjectOperationsWithReadDependency({
-        previousOperations: operations,
-        nextOperations: isChecked
-          ? operations.filter(
-              (selectedOperation) => selectedOperation !== operation,
-            )
-          : [...operations, operation],
-        disabledOperations,
-      }),
+      objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
+      operations: [
+        ...nextOperations,
+        ...requiredOperations.filter(
+          (requiredOperation) => !nextOperations.includes(requiredOperation),
+        ),
+      ],
     });
   };
   const { Icon, label } =
     SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG[operation];
 
   const isReadOrUpdateOperation =
-    operation === 'canReadObjectRecords' ||
-    operation === 'canUpdateObjectRecords';
+    operation === 'canReadAllRecords' || operation === 'canUpdateAllRecords';
   const fieldsSelectMode: SettingsRoleFieldsSelectMode =
-    operation === 'canReadObjectRecords' ? 'read' : 'update';
+    operation === 'canReadAllRecords' ? 'read' : 'update';
   const { fieldMetadataItems, lockedReasonByFieldId } =
     getObjectFieldsSelectState({
       objectMetadataItem,
-      fieldPermissions: [],
+      fieldRestrictions: undefined,
       mode: fieldsSelectMode,
     });
   const hasUnlockedField = fieldMetadataItems.some(
     ({ id }) => !isDefined(lockedReasonByFieldId[id]),
   );
-  const hasFieldsSelect = isReadOrUpdateOperation && hasUnlockedField;
+  const hasFieldsSelect =
+    !areFieldsHidden && isReadOrUpdateOperation && hasUnlockedField;
 
   return (
     <TableRow gridTemplateColumns={OBJECT_OVERRIDE_PANEL_GRID_TEMPLATE_COLUMNS}>
@@ -126,7 +137,11 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
           <Checkbox
             aria-label={t(label)}
             checked={isChecked}
-            disabled={!isEditable || !isOperationEnabled}
+            disabled={
+              !isEditable ||
+              !isOperationEnabled ||
+              requiredOperations.includes(operation)
+            }
             onCheckedChange={handleToggle}
           />
         </SettingsRolePermissionsObjectOverrideActionContainer>

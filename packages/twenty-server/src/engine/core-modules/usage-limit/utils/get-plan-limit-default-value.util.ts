@@ -7,17 +7,21 @@ import { type PlanUsageLimitDefaults } from 'src/engine/core-modules/usage-limit
 
 export const getPlanLimitDefaultValue = ({
   usageLimitDefaultsByPlan,
-  planKey,
-  isTrialing,
+  subscriptionPlan,
   limitValueConfigVariable,
   instanceValue,
 }: {
   usageLimitDefaultsByPlan: Record<string, PlanUsageLimitDefaults>;
-  planKey: string | null;
-  isTrialing: boolean;
+  subscriptionPlan: { planKey: string | null; isTrialing: boolean } | null;
   limitValueConfigVariable: OptionalNumericConfigVariableKey;
   instanceValue: number | null;
 }): number | null => {
+  if (!isDefined(subscriptionPlan)) {
+    return instanceValue;
+  }
+
+  const { planKey, isTrialing } = subscriptionPlan;
+
   const trialValue = isTrialing
     ? usageLimitDefaultsByPlan[TRIAL_USAGE_LIMIT_DEFAULTS_KEY]?.[
         limitValueConfigVariable

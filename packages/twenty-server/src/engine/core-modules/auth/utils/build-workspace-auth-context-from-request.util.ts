@@ -1,4 +1,3 @@
-import { type Request } from 'express';
 import { isDefined } from 'twenty-shared/utils';
 
 import {
@@ -6,6 +5,7 @@ import {
   AuthExceptionCode,
 } from 'src/engine/core-modules/auth/auth.exception';
 import { JwtTokenTypeEnum } from 'src/engine/core-modules/auth/types/jwt-token-type.enum';
+import { type RawAuthContext } from 'src/engine/core-modules/auth/types/raw-auth-context.type';
 import { type UserSessionVariant } from 'src/engine/core-modules/auth/types/user-session-variant.type';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { buildApiKeyAuthContext } from 'src/engine/core-modules/auth/utils/build-api-key-auth-context.util';
@@ -14,7 +14,25 @@ import { buildPendingActivationUserAuthContext } from 'src/engine/core-modules/a
 import { buildUserAuthContext } from 'src/engine/core-modules/auth/utils/build-user-auth-context.util';
 import { getUserSessionVariantFromImpersonationContext } from 'src/engine/guards/utils/get-user-session-variant-from-impersonation-context.util';
 
-const getUserSessionVariant = (req: Request): UserSessionVariant => {
+// an express Request carries these same fields
+type AuthenticatedRequest = Pick<
+  RawAuthContext,
+  | 'user'
+  | 'apiKey'
+  | 'application'
+  | 'agentId'
+  | 'workspace'
+  | 'workspaceMemberId'
+  | 'workspaceMember'
+  | 'userWorkspaceId'
+  | 'impersonationContext'
+  | 'tokenType'
+  | 'limits'
+>;
+
+const getUserSessionVariant = (
+  req: AuthenticatedRequest,
+): UserSessionVariant => {
   if (req.tokenType === JwtTokenTypeEnum.PLAYGROUND) {
     return 'playground';
   }
@@ -25,7 +43,7 @@ const getUserSessionVariant = (req: Request): UserSessionVariant => {
 };
 
 export const buildWorkspaceAuthContextFromRequest = (
-  req: Request,
+  req: AuthenticatedRequest,
 ): WorkspaceAuthContext => {
   if (isDefined(req.apiKey)) {
     return buildApiKeyAuthContext({
@@ -49,6 +67,7 @@ export const buildWorkspaceAuthContextFromRequest = (
       userSessionVariant: getUserSessionVariant(req),
       application: req.application,
       agentId: req.agentId,
+      limits: req.limits,
     });
   }
 
@@ -57,6 +76,7 @@ export const buildWorkspaceAuthContextFromRequest = (
       workspace: req.workspace!,
       application: req.application,
       agentId: req.agentId,
+      limits: req.limits,
     });
   }
 

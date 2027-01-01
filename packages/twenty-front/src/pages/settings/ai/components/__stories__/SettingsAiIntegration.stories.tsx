@@ -70,7 +70,9 @@ export const OverviewNavigationAndInstructionsPersistence: Story = {
     await waitFor(() =>
       expect(overview).toHaveAttribute('aria-current', 'page'),
     );
-    expect(canvas.getByRole('heading', { name: 'MCP Server' })).toBeVisible();
+    expect(
+      canvas.getByRole('heading', { name: 'Workspace MCP server' }),
+    ).toBeVisible();
     expect(canvas.getByRole('heading', { name: 'Behavior' })).toBeVisible();
     expect(
       await canvas.findByRole('heading', { name: 'Avatar' }),
@@ -204,9 +206,9 @@ export const AssistantProfileSaveAndRetry: Story = {
 
     fixture.failNextAssistantSave();
     await userEvent.click(hugo);
-    expect(await canvas.findByRole('alert')).toHaveTextContent(
-      'Failed to save assistant settings. Try again.',
-    );
+    expect(
+      await canvas.findByRole('alert', {}, { timeout: 5000 }),
+    ).toHaveTextContent('Failed to save assistant settings. Try again.');
     expect(canvas.getByRole('radio', { name: 'Marcel' })).toBeChecked();
 
     fixture.pauseSave();

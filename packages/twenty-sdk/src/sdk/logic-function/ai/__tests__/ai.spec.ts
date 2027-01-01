@@ -77,9 +77,11 @@ describe('ai.generate', () => {
 
   it('sends messages and the scope as given', async () => {
     const scope = {
-      objectPermissions: [
-        { objectUniversalIdentifier: 'company', canReadObjectRecords: true },
-      ],
+      recordsPermissions: {
+        objects: [
+          { objectUniversalIdentifier: 'company', canReadAllRecords: true },
+        ],
+      },
     };
 
     await ai.generate({

@@ -1,4 +1,3 @@
-import { PreComputedChipGeneratorsContext } from '@/object-metadata/contexts/PreComputedChipGeneratorsContext';
 import { isFieldFullName } from '@/object-record/record-field/ui/types/guards/isFieldFullName';
 import { isFieldNumber } from '@/object-record/record-field/ui/types/guards/isFieldNumber';
 import { isFieldText } from '@/object-record/record-field/ui/types/guards/isFieldText';
@@ -10,7 +9,6 @@ import { isFieldActor } from '@/object-record/record-field/ui/types/guards/isFie
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
-import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
 
@@ -32,16 +30,6 @@ export const useChipFieldDisplay = () => {
     labelIdentifierFieldMetadataItem?.id === fieldMetadataItemId;
 
   const labelIdentifierLink = indexIdentifierUrl(recordId);
-
-  const { chipGeneratorPerObjectPerField } = useContext(
-    PreComputedChipGeneratorsContext,
-  );
-
-  if (!isDefined(chipGeneratorPerObjectPerField)) {
-    throw new Error(
-      doNotTranslate('Chip generator per object per field is not defined'),
-    );
-  }
 
   const objectNameSingular =
     isFieldText(fieldDefinition) ||

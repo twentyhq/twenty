@@ -19,10 +19,10 @@ type SettingsRoleFieldsSelectProps = SettingsRoleFieldsSelectState & {
   mode: SettingsRoleFieldsSelectMode;
   disabled: boolean;
   onFieldAllowedChange: ({
-    fieldMetadataId,
+    fieldMetadataItem,
     isAllowed,
   }: {
-    fieldMetadataId: string;
+    fieldMetadataItem: FieldMetadataItem;
     isAllowed: boolean;
   }) => void;
 };
@@ -52,7 +52,7 @@ export const SettingsRoleFieldsSelect = ({
       const isAllowed = nextAllowedFieldIds.includes(field.id);
 
       if (isAllowed !== allowedFieldIds.includes(field.id)) {
-        onFieldAllowedChange({ fieldMetadataId: field.id, isAllowed });
+        onFieldAllowedChange({ fieldMetadataItem: field, isAllowed });
       }
     }
   };

@@ -79,7 +79,11 @@ const TabSwitcherStory = ({
     );
     initialStore.set(currentUserWorkspaceState.atom, {
       ...mockedUserData.currentUserWorkspace,
-      permissionFlags: [PermissionFlagType.AI],
+      permissionFlags: [
+        PermissionFlagType.AI,
+        PermissionFlagType.AGENT_READ,
+        PermissionFlagType.NAVIGATION_UPDATE,
+      ],
     });
 
     return initialStore;

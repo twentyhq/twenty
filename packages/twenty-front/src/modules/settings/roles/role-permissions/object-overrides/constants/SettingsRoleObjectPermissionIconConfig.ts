@@ -1,51 +1,42 @@
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
+import { type RecordsPermissionAction } from 'twenty-shared/application';
 import {
   type IconComponent,
   IconEye,
-  IconEyeOff,
   IconPencil,
-  IconPencilOff,
   IconTrash,
-  IconTrashOff,
   IconTrashX,
-  IconTrashXOff,
 } from 'twenty-ui/icon';
 
 type SettingsRoleObjectPermissionIconConfig = {
   Icon: IconComponent;
-  IconForbidden: IconComponent;
   label: MessageDescriptor;
 };
 
-export type SettingsRoleObjectPermissionKey =
-  | 'canReadObjectRecords'
-  | 'canUpdateObjectRecords'
-  | 'canSoftDeleteObjectRecords'
-  | 'canDestroyObjectRecords';
+export type SettingsRoleObjectPermissionKey = Exclude<
+  RecordsPermissionAction,
+  'canCreateAllRecords'
+>;
 
 export const SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG: Record<
   SettingsRoleObjectPermissionKey,
   SettingsRoleObjectPermissionIconConfig
 > = {
-  canReadObjectRecords: {
+  canReadAllRecords: {
     Icon: IconEye,
-    IconForbidden: IconEyeOff,
     label: msg`See`,
   },
-  canUpdateObjectRecords: {
+  canUpdateAllRecords: {
     Icon: IconPencil,
-    IconForbidden: IconPencilOff,
     label: msg`Edit`,
   },
-  canSoftDeleteObjectRecords: {
+  canSoftDeleteAllRecords: {
     Icon: IconTrash,
-    IconForbidden: IconTrashOff,
     label: msg`Delete`,
   },
-  canDestroyObjectRecords: {
+  canDestroyAllRecords: {
     Icon: IconTrashX,
-    IconForbidden: IconTrashXOff,
     label: msg`Destroy`,
   },
 };

@@ -59,7 +59,7 @@ export const CompositeField: Story = {
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     const canvas = within(canvasElement);
-    const trigger = await canvas.findByRole('button', { name: /Address/ });
+    const trigger = await canvas.findByRole('button', { name: /^Address/ });
     await userEvent.click(trigger);
     await expect(
       await body.findByRole('button', { name: 'Ascending' }),
@@ -77,7 +77,9 @@ export const CompositeField: Story = {
       expect(body.queryByRole('dialog')).not.toBeInTheDocument(),
     );
     await expect(trigger).toHaveTextContent('City');
-    await userEvent.click(canvas.getByTestId(/^remove-icon-/));
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Remove Address sort' }),
+    );
     await expect(body.queryByRole('dialog')).not.toBeInTheDocument();
     await expect(canvas.queryByText('Address')).not.toBeInTheDocument();
   },
@@ -87,11 +89,18 @@ export const SimpleField: Story = {
   args: { fieldName: 'name' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByText('Name'));
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Name, Ascending' }),
+    );
+    await expect(
+      await canvas.findByRole('button', { name: 'Name, Descending' }),
+    ).toBeVisible();
     await expect(
       within(canvasElement.ownerDocument.body).queryByRole('dialog'),
     ).not.toBeInTheDocument();
-    await userEvent.click(canvas.getByTestId(/^remove-icon-/));
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Remove Name sort' }),
+    );
     await expect(canvas.queryByText('Name')).not.toBeInTheDocument();
   },
 };

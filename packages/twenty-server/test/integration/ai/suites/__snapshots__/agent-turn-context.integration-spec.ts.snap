@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`what an agent turn offers the model (integration) offers a chat turn the assistant tools 1`] = `
 [
@@ -11,7 +11,9 @@ exports[`what an agent turn offers the model (integration) offers a chat turn th
   "find_records",
   "group_records",
   "learn_tools",
+  "list_app_events",
   "list_fields",
+  "list_subscriptions",
   "load_skills",
   "merge_records",
   "propose_tool_call",
@@ -19,8 +21,11 @@ exports[`what an agent turn offers the model (integration) offers a chat turn th
   "read_file",
   "request_form",
   "restore_records",
+  "run_agent",
   "search_help_center",
   "search_records",
+  "subscribe",
+  "unsubscribe",
   "update_record",
   "update_records",
   "upsert_records",

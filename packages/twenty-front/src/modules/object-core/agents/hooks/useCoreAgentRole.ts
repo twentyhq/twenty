@@ -1,13 +1,13 @@
 import { isNonEmptyString } from '@sniptt/guards';
+import { type RoleManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { coreAgentDraftRoleFamilyState } from '@/object-core/agents/states/coreAgentDraftRoleFamilyState';
 import { coreAgentInitialDraftRoleFamilyState } from '@/object-core/agents/states/coreAgentInitialDraftRoleFamilyState';
 import { coreAgentNewRoleIdFamilyState } from '@/object-core/agents/states/coreAgentNewRoleIdFamilyState';
 import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
-import { getRoleDirtyFields } from '@/settings/roles/role/utils/getRoleDirtyFields';
+import { isDraftRoleDirty } from '@/settings/roles/role/utils/isDraftRoleDirty';
 import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 
@@ -39,10 +39,14 @@ export const useCoreAgentRole = (
     agent.id,
   );
 
+  const roleUniversalIdentifier = isNewRole
+    ? roleId
+    : settingsPersistedRole?.manifest.universalIdentifier;
+
   const isDraftRoleReady =
-    isNonEmptyString(roleId) &&
-    coreAgentDraftRole.id === roleId &&
-    coreAgentInitialDraftRole?.id === roleId;
+    isNonEmptyString(roleUniversalIdentifier) &&
+    coreAgentDraftRole.universalIdentifier === roleUniversalIdentifier &&
+    coreAgentInitialDraftRole?.universalIdentifier === roleUniversalIdentifier;
 
   const isRoleExclusiveToAgent =
     isDefined(settingsPersistedRole) &&
@@ -58,20 +62,21 @@ export const useCoreAgentRole = (
       settingsPersistedRole.isEditable &&
       isRoleExclusiveToAgent);
 
-  const updateRole = (
-    getNextRole: (role: RoleWithPartialMembers) => RoleWithPartialMembers,
-  ) => setCoreAgentDraftRole(getNextRole);
+  const updateRole = (getNextRole: (role: RoleManifest) => RoleManifest) =>
+    setCoreAgentDraftRole(getNextRole);
 
   return {
     roleId,
     isNewRole,
     role: isDraftRoleReady ? coreAgentDraftRole : undefined,
+    savedRole: isDraftRoleReady ? coreAgentInitialDraftRole : undefined,
     updateRole,
     canEditRole,
     isRoleDirty:
       isDraftRoleReady &&
-      Object.keys(
-        getRoleDirtyFields(coreAgentDraftRole, coreAgentInitialDraftRole),
-      ).length > 0,
+      isDraftRoleDirty({
+        draftRole: coreAgentDraftRole,
+        savedRole: coreAgentInitialDraftRole,
+      }),
   };
 };

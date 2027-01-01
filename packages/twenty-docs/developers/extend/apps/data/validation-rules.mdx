@@ -61,7 +61,7 @@ twenty app add validation-rule --name invoice-has-amount --object <object-uuid>
 - `eq`, `notEq`, `gt`, `gte`, `lt` and `lte` compare values.
 - `add`, `subtract`, `multiply` and `divide` compute values.
 - `isIn(field('stage'), ['NEW', 'WON'])` checks a value against a list.
-- Functions such as `isNonEmptyString` and `isDefined`, and the date functions `dateDiff(from, to, unit)` (whole units from one date to another, such as `dateDiff(createdAt, now, 'HOUR')`), `dateAdd(date, amount, unit)`, `dateTrunc(date, unit)`, `datePart(date, part)` and `isInRelativeDateRange(date, direction, amount, unit)`, with direction `'PAST'`, `'NEXT'` or `'THIS'` and unit `'DAY'`, `'WEEK'`, `'MONTH'`, `'QUARTER'` or `'YEAR'`, such as `isInRelativeDateRange(closeDate, 'PAST', 30, 'DAY')`.
+- Functions such as `isNonEmptyString` and `isDefined`, and the date functions `dateDiff(from, to, unit)` (whole units from one date to another, such as `dateDiff(createdAt, now, 'HOUR')`), `dateAdd(date, amount, unit)`, `dateTrunc(date, unit)`, `datePart(date, part)` and `isInRelativeDateRange(date, direction, amount, unit)`, with direction `'PAST'`, `'NEXT'` or `'THIS'` and unit `'DAY'`, `'WEEK'`, `'MONTH'`, `'QUARTER'` or `'YEAR'`, such as `isInRelativeDateRange(closeDate, 'PAST', 30, 'DAY')`. A fifth argument, `'MONDAY'`, `'SUNDAY'` or `'SATURDAY'`, sets the day weeks start on.
 - `if(condition, valueIfTrue, valueIfFalse)`, which returns the second value when the condition is true and the third one otherwise.
 - `coalesce(value, ...fallbacks)`, `concat(value, ...values)`, `lower(text)`, `upper(text)`, `min(number, ...numbers)`, `max(number, ...numbers)` and `roundTo(number, decimals)`, which compute values. `roundTo` rounds halves away from zero, so `roundTo(2.55, 1)` is `2.6`.
 

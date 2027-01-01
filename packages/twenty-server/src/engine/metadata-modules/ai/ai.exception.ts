@@ -1,6 +1,7 @@
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { INBOX_ASSISTANT_NAME } from 'twenty-shared/ai';
+import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import { assertUnreachable } from 'twenty-shared/utils';
 
 import { CustomException } from 'src/utils/custom-exception';
@@ -20,6 +21,7 @@ export enum AiExceptionCode {
   INVALID_CHAT_MESSAGE_REACTION_EMOJI = 'INVALID_CHAT_MESSAGE_REACTION_EMOJI',
   CHAT_THREAD_ASSIGNEE_CANNOT_REPLY = 'CHAT_THREAD_ASSIGNEE_CANNOT_REPLY',
   INVALID_CHAT_THREAD_ASSIGNEE = 'INVALID_CHAT_THREAD_ASSIGNEE',
+  TOO_MANY_CHAT_THREADS_TO_ASSIGN = 'TOO_MANY_CHAT_THREADS_TO_ASSIGN',
   CHAT_THREAD_NOT_IN_CHANNEL = 'CHAT_THREAD_NOT_IN_CHANNEL',
   CHAT_THREAD_CANNOT_LEAVE_CHANNEL = 'CHAT_THREAD_CANNOT_LEAVE_CHANNEL',
   CHAT_CHANNEL_NOT_FOUND = 'CHAT_CHANNEL_NOT_FOUND',
@@ -52,6 +54,7 @@ export enum AiExceptionCode {
   THREAD_AWAITING_ANSWER = 'THREAD_AWAITING_ANSWER',
   CHAT_RECIPIENTS_CANNOT_REPLY = 'CHAT_RECIPIENTS_CANNOT_REPLY',
   MODEL_NOT_ALLOWED_BY_DATA_POLICY = 'MODEL_NOT_ALLOWED_BY_DATA_POLICY',
+  PREMIUM_MODEL_REQUIRES_PAYMENT_METHOD = 'PREMIUM_MODEL_REQUIRES_PAYMENT_METHOD',
 }
 
 const getAiExceptionUserFriendlyMessage = (code: AiExceptionCode) => {
@@ -84,6 +87,8 @@ const getAiExceptionUserFriendlyMessage = (code: AiExceptionCode) => {
       return msg`This member can't reply in this chat, so it can't be assigned to them.`;
     case AiExceptionCode.INVALID_CHAT_THREAD_ASSIGNEE:
       return msg`Choose who to assign this chat to.`;
+    case AiExceptionCode.TOO_MANY_CHAT_THREADS_TO_ASSIGN:
+      return msg`You can only assign up to ${QUERY_MAX_RECORDS} chats at once.`;
     case AiExceptionCode.CHAT_THREAD_NOT_IN_CHANNEL:
       return msg`This chat is not in a channel.`;
     case AiExceptionCode.CHAT_THREAD_CANNOT_LEAVE_CHANNEL:
@@ -148,6 +153,8 @@ const getAiExceptionUserFriendlyMessage = (code: AiExceptionCode) => {
       return msg`None of the people you picked can reply in this chat. Add ${INBOX_ASSISTANT_NAME} or someone who can reply.`;
     case AiExceptionCode.MODEL_NOT_ALLOWED_BY_DATA_POLICY:
       return msg`No AI model meets this workspace's privacy settings.`;
+    case AiExceptionCode.PREMIUM_MODEL_REQUIRES_PAYMENT_METHOD:
+      return msg`This model is not included in a free trial without a credit card. Add a card or pick another model.`;
     default:
       assertUnreachable(code);
   }

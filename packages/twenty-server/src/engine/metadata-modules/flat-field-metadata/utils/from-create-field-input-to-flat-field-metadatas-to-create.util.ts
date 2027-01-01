@@ -160,6 +160,22 @@ export const fromCreateFieldInputToFlatFieldMetadatasToCreate = async ({
         },
       };
     }
+    case FieldMetadataType.AVATAR:
+    case FieldMetadataType.ICON: {
+      return {
+        status: 'success',
+        result: {
+          flatFieldMetadatas: [
+            {
+              ...commonFlatFieldMetadata,
+              type: createFieldInput.type,
+              universalSettings: null,
+            },
+          ],
+          indexMetadatas: [],
+        },
+      };
+    }
     case FieldMetadataType.TS_VECTOR: {
       return {
         status: 'fail',

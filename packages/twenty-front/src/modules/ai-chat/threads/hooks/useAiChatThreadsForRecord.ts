@@ -17,6 +17,7 @@ import { getAiChatThreadsForRecordPage } from '@/ai-chat/threads/utils/getAiChat
 import { useListenToObjectRecordOperationBrowserEvent } from '@/browser-event/hooks/useListenToObjectRecordOperationBrowserEvent';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
+import { buildIdentifierGqlFields } from '@/object-record/graphql/record-gql-fields/utils/buildIdentifierGqlFields';
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
 import { useFindManyRecordsQuery } from '@/object-record/hooks/useFindManyRecordsQuery';
 import { useObjectPermissionsForObject } from '@/object-record/hooks/useObjectPermissionsForObject';
@@ -98,6 +99,18 @@ export const useAiChatThreadsForRecord = ({
       nameSingular === StandardObjectNameSingular.InboxThread,
   );
 
+  const recordGqlFields = useMemo(
+    () => ({
+      ...CHAT_THREADS_FOR_RECORD_GQL_FIELDS,
+      thread: {
+        ...CHAT_THREADS_FOR_RECORD_GQL_FIELDS.thread,
+        ...(isDefined(chatObjectMetadataItem) &&
+          buildIdentifierGqlFields(chatObjectMetadataItem)),
+      },
+    }),
+    [chatObjectMetadataItem],
+  );
+
   const {
     records: links,
     loading,
@@ -115,7 +128,7 @@ export const useAiChatThreadsForRecord = ({
         thread: { lastActivityAt: 'DescNullsLast' },
       },
     ] satisfies RecordGqlOperationOrderBy,
-    recordGqlFields: CHAT_THREADS_FOR_RECORD_GQL_FIELDS,
+    recordGqlFields,
     limit: CHAT_THREADS_FOR_RECORD_PAGE_SIZE,
   });
 

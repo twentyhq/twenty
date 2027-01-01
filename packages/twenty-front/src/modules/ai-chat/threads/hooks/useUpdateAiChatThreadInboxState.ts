@@ -7,7 +7,6 @@ import { applyInboxAction } from 'twenty-shared/ai';
 import { CustomError, isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
-import { aiChatReopenedThreadActivityState } from '@/ai-chat/threads/states/aiChatReopenedThreadActivityState';
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import {
   type AiChatThreadVisit,
@@ -79,21 +78,6 @@ export const useUpdateAiChatThreadInboxState = () => {
         action === AgentChatInboxAction.ARCHIVE
       ) {
         closeAiChatThreadWebPushNotifications(threadIds).catch(logError);
-      }
-
-      if (action === AgentChatInboxAction.MOVE_TO_INBOX) {
-        store.set(
-          aiChatReopenedThreadActivityState.atom,
-          (reopenedThreadActivity) => ({
-            ...reopenedThreadActivity,
-            ...Object.fromEntries(
-              threadIds.map((threadId) => [
-                threadId,
-                getThreadLastActivityAt(threadId),
-              ]),
-            ),
-          }),
-        );
       }
 
       store.set(

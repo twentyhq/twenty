@@ -18,9 +18,7 @@ export const useCoreAgentEditionCommands = () => {
   const sidePanelSearch = useAtomStateValue(sidePanelSearchState);
 
   const currentCoreAgent = useCurrentCoreAgent();
-  const isCurrentCoreAgentReadOnly = useIsCoreAgentReadOnly({
-    applicationId: currentCoreAgent?.applicationId,
-  });
+  const isCurrentCoreAgentReadOnly = useIsCoreAgentReadOnly(currentCoreAgent);
   const { isDirty } = useCoreAgentDirtyState(currentCoreAgent);
 
   const canSaveOrCancelCurrentCoreAgent =

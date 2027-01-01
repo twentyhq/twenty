@@ -10,7 +10,7 @@ import { MAX_RECORDS_TO_DISPLAY } from '@/object-record/object-filter-dropdown/c
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
 import { FormFieldInputInnerContainer } from '@/object-record/record-field/ui/form-types/components/FormFieldInputInnerContainer';
 import { FormFieldInputRowContainer } from '@/object-record/record-field/ui/form-types/components/FormFieldInputRowContainer';
-import { FormRelationFilterValueInputDropdownContent } from '@/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent';
+import { RelationFilterValueDropdownContent } from '@/object-record/record-filter/components/RelationFilterValueDropdownContent';
 import { FormRelationFilterValueInputTrigger } from '@/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputTrigger';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 import { type RelationFilterValue } from '@/object-record/record-filter/types/RelationFilterValue';
@@ -258,7 +258,7 @@ export const FormRelationFilterValueInput = ({
               sideOffset={parseInt(theme.spacing[1], 10)}
               width={GenericDropdownContentWidth.ExtraLarge}
             >
-              <FormRelationFilterValueInputDropdownContent
+              <RelationFilterValueDropdownContent
                 objectNameSingular={objectNameSingular}
                 targetObjectLabelPlural={targetObjectLabelPlural}
                 searchFilter={searchFilter}

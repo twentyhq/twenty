@@ -1,4 +1,5 @@
-import { PermissionFlagType } from 'twenty-shared/constants';
+import { type TwentyPermissionFlag } from 'twenty-shared/application';
+import { TWENTY_PERMISSION_FLAGS } from 'twenty-shared/constants';
 import { type ObjectRecordsPermissions } from 'twenty-shared/types';
 
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/constants/no-role-records-permissions.constant';
@@ -14,15 +15,12 @@ const ALL_RECORDS = {
   canDestroyAllRecords: true,
 };
 
-const buildPermissionFlags = () => {
-  const permissionFlags = {} as Record<PermissionFlagType, boolean>;
-
-  for (const permissionFlag of Object.values(PermissionFlagType)) {
-    permissionFlags[permissionFlag] = false;
-  }
-
-  return permissionFlags;
-};
+const NO_PERMISSION_FLAGS = Object.fromEntries(
+  Object.values(TWENTY_PERMISSION_FLAGS).map((permissionFlag) => [
+    permissionFlag,
+    false,
+  ]),
+) as Record<TwentyPermissionFlag, boolean>;
 
 const toDto = (objectRecordsPermissions: ObjectRecordsPermissions) =>
   fromUserWorkspacePermissionsToUserWorkspacePermissionsDto({
@@ -30,7 +28,7 @@ const toDto = (objectRecordsPermissions: ObjectRecordsPermissions) =>
       ...NO_ROLE_RECORDS_PERMISSIONS,
       objects: { [OBJECT_METADATA_ID]: objectRecordsPermissions },
     },
-    permissionFlags: buildPermissionFlags(),
+    permissionFlags: NO_PERMISSION_FLAGS,
     objectMetadataIdsWithReadableRecords: new Set(),
   }).objectRecordsPermissions?.[0];
 

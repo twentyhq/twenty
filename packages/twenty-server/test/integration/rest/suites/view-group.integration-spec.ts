@@ -195,14 +195,14 @@ describe('View Group REST API', () => {
 
   describe('GET /metadata/viewGroups/:id', () => {
     it('should return a specific view group by id', async () => {
-      const viewGroupsFromViewReponse = await makeRestApiRequest({
+      const viewGroupsFromViewResponse = await makeRestApiRequest({
         method: 'get',
         path: `/metadata/viewGroups?viewId=${testViewId}`,
         bearer: APPLE_JANE_ADMIN_ACCESS_TOKEN,
       });
 
       const viewGroup = assertMetadataRestListResponse<ViewGroupDTO>(
-        viewGroupsFromViewReponse,
+        viewGroupsFromViewResponse,
       ).find((group) => group.fieldValue === 'OPTION_1');
 
       jestExpectToBeDefined(viewGroup);

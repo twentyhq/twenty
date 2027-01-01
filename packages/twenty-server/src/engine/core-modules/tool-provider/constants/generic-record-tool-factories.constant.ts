@@ -18,7 +18,7 @@ const FIELD_NAMES_HINT =
   'Call list_fields({ objectName }) for the field names and types of an object.';
 
 const FIELD_VALUES_HINT =
-  'Composite fields take an object of sub-fields: FULL_NAME { firstName, lastName }, EMAILS { primaryEmail, additionalEmails }, PHONES { primaryPhoneNumber, primaryPhoneCallingCode }, LINKS { primaryLinkUrl }, CURRENCY { amountMicros, currencyCode } (amount × 1,000,000), ADDRESS { addressStreet1, addressCity, addressCountry }, RICH_TEXT { markdown }. A many-to-one relation takes <name>Id, or the relation name with { connect: { where: <unique field> } }, { disconnect: true } or, when creating, { create: { ...fields } } to create the related record in the same call.';
+  'Composite fields take an object of sub-fields: FULL_NAME { firstName, lastName }, EMAILS { primaryEmail, additionalEmails }, PHONES { primaryPhoneNumber, primaryPhoneCallingCode }, LINKS { primaryLinkUrl }, CURRENCY { amountMicros, currencyCode } (amount × 1,000,000), ADDRESS { addressStreet1, addressCity, addressCountry }, RICH_TEXT { markdown }, AVATAR { iconName, iconColor, emoji, backgroundColor, files } (only one of iconName "IconRocket", emoji or files [{ fileId, label }]; colors are names such as "blue"). A many-to-one relation takes <name>Id, or the relation name with { connect: { where: <unique field> } }, { disconnect: true } or, when creating, { create: { ...fields } } to create the related record in the same call.';
 
 const objectName = z
   .string()
@@ -121,7 +121,7 @@ const updateRecordsInputSchema = z.strictObject({
     `Selects the records to update. A broad filter updates many records at once: verify its scope with find_records first. ${RECORD_FILTER_DESCRIPTION}`,
   ),
   data: record.describe(
-    `Field values applied identically to every matching record. ${FIELD_VALUES_HINT}`,
+    `Field values applied identically to every matching record. ${FIELD_VALUES_HINT} An AVATAR icon, emoji or image cannot be set on several records at once: use upsert_records.`,
   ),
 });
 

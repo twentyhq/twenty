@@ -1,0 +1,2 @@
+export const ADD_OAUTH_CLIENT_INSTALL_REQUEST_UPGRADE_COMMAND_NAME =
+  '2.77.0_AddOauthClientInstallRequestFastInstanceCommand_1798531394987';

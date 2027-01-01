@@ -36,6 +36,8 @@ const StyledTopBar = styled.div`
 
 const StyledLeftSection = styled.div`
   display: flex;
+  flex: 1;
+  min-width: 0;
 `;
 
 const StyledRightSection = styled.div`

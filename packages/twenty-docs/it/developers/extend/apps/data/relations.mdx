@@ -173,16 +173,22 @@ export default defineField({
 });
 ```
 
+### Comportamento alla cancellazione sugli oggetti di altre applicazioni
+
+Un campo `MANY_TO_ONE` dichiarato su un oggetto non posseduto dalla tua app, come Person o un oggetto di un'altra app, non può propagare le eliminazioni. Se ometti `onDelete`, Twenty lo imposta su `SET_NULL`. Se imposti `onDelete: OnDeleteAction.CASCADE`, la sincronizzazione non riesce con `A relation on an object owned by another application cannot cascade on delete, set onDelete to SET_NULL or RESTRICT`. `SET_NULL`, `RESTRICT` e `NO_ACTION` sono consentiti.
+
+Il comando `twenty app add field` omette `onDelete` per impostazione predefinita (`--on-delete None`), quindi Twenty sceglie il valore per te.
+
 ## Proprietà dei campi di relazione {#relation-field-properties}
 
-| Proprietà                                                  | Obbligatorio                  | Descrizione                                                                                                |
-| ---------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `type`                                                     | Sì                            | Deve essere `FieldType.RELATION`                                                                           |
-| `relationTargetObjectMetadataUniversalIdentifier`          | Sì                            | L'`universalIdentifier` dell'oggetto di destinazione                                                       |
-| `relationTargetFieldMetadataUniversalIdentifier`           | Sì                            | L'`universalIdentifier` del campo corrispondente sull'oggetto di destinazione                              |
-| `universalSettings.relationType`                           | Sì                            | `RelationType.MANY_TO_ONE` o `RelationType.ONE_TO_MANY`                                                    |
-| `universalSettings.onDelete`                               | Solo MANY_TO_ONE              | Cosa accade quando il record referenziato viene eliminato: `CASCADE`, `SET_NULL`, `RESTRICT` o `NO_ACTION` |
-| `universalSettings.junctionTargetFieldUniversalIdentifier` | Solo ONE_TO_MANY di giunzione | Campo di relazione nell'oggetto di giunzione che punta alla destinazione della distribuzione               |
+| Proprietà                                                  | Obbligatorio                  | Descrizione                                                                                                                                                                                                                                                                              |
+| ---------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`                                                     | Sì                            | Deve essere `FieldType.RELATION`                                                                                                                                                                                                                                                         |
+| `relationTargetObjectMetadataUniversalIdentifier`          | Sì                            | L'`universalIdentifier` dell'oggetto di destinazione                                                                                                                                                                                                                                     |
+| `relationTargetFieldMetadataUniversalIdentifier`           | Sì                            | L'`universalIdentifier` del campo corrispondente sull'oggetto di destinazione                                                                                                                                                                                                            |
+| `universalSettings.relationType`                           | Sì                            | `RelationType.MANY_TO_ONE` o `RelationType.ONE_TO_MANY`                                                                                                                                                                                                                                  |
+| `universalSettings.onDelete`                               | No (solo MANY_TO_ONE)         | Cosa accade quando il record referenziato viene eliminato: `CASCADE`, `SET_NULL`, `RESTRICT` o `NO_ACTION`. Se omesso, Twenty usa `CASCADE` sugli oggetti della tua applicazione e `SET_NULL` sugli oggetti di proprietà di un'altra applicazione, per i quali `CASCADE` viene rifiutato |
+| `universalSettings.junctionTargetFieldUniversalIdentifier` | Solo ONE_TO_MANY di giunzione | Campo di relazione nell'oggetto di giunzione che punta alla destinazione della distribuzione                                                                                                                                                                                             |
 
 ## Campi di relazione inline {#inline-relation-fields}
 

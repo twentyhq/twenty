@@ -10,6 +10,7 @@ import { GenerateInstanceCommandCommand } from 'src/database/commands/generate-i
 import { InstallPreInstalledAppsCommand } from 'src/database/commands/install-pre-installed-apps.command';
 import { InstanceCommandGenerationService } from 'src/database/commands/instance-command-generation.service';
 import { ListOrphanedWorkspaceEntitiesCommand } from 'src/database/commands/list-and-delete-orphaned-workspace-entities.command';
+import { OAuthApplicationCleanupModule } from 'src/database/commands/oauth-application-cleanup/oauth-application-cleanup.module';
 import { ConfirmationQuestion } from 'src/database/commands/questions/confirmation.question';
 import { RebuildApplicationDefaultDepsCommand } from 'src/database/commands/rebuild-application-default-deps.command';
 import { RunInstanceCommandsCommand } from 'src/database/commands/run-instance-commands.command';
@@ -43,7 +44,7 @@ import { UsageLimitInstanceOverrideModule } from 'src/engine/core-modules/usage-
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { EmailingDomainModule } from 'src/engine/core-modules/emailing-domain/emailing-domain.module';
 import { WorkspaceModule } from 'src/engine/core-modules/workspace/workspace.module';
-import { AiAgentTriggerModule } from 'src/engine/metadata-modules/ai/ai-agent-trigger/ai-agent-trigger.module';
+import { TriggerModule } from 'src/engine/core-modules/trigger/trigger.module';
 import { FieldMetadataModule } from 'src/engine/metadata-modules/field-metadata/field-metadata.module';
 import { ObjectMetadataModule } from 'src/engine/metadata-modules/object-metadata/object-metadata.module';
 import { RoleEntity } from 'src/engine/metadata-modules/role/role.entity';
@@ -63,12 +64,11 @@ import { CalendarEventImportManagerModule } from 'src/modules/calendar/calendar-
 import { EmailingModule } from 'src/modules/emailing/emailing.module';
 import { MessagingImportManagerModule } from 'src/modules/messaging/message-import-manager/messaging-import-manager.module';
 import { WorkflowRunQueueModule } from 'src/modules/workflow/workflow-runner/workflow-run-queue/workflow-run-queue.module';
-import { AutomatedTriggerModule } from 'src/modules/workflow/workflow-trigger/automated-trigger/automated-trigger.module';
 
 @Module({
   imports: [
     AgentHistoryMigrationModule,
-    AiAgentTriggerModule,
+    TriggerModule,
     UpgradeVersionCommandModule,
     TypeOrmModule.forFeature([WorkspaceEntity, RoleEntity]),
     WorkspaceExportModule,
@@ -76,7 +76,6 @@ import { AutomatedTriggerModule } from 'src/modules/workflow/workflow-trigger/au
     CalendarEventImportManagerModule,
     WebhookSubscriptionModule,
     EmailingModule,
-    AutomatedTriggerModule,
     PendingWakeUpModule,
     JobMemoryReconcileModule,
     FileModule,
@@ -115,6 +114,7 @@ import { AutomatedTriggerModule } from 'src/modules/workflow/workflow-trigger/au
     SecretEncryptionRotationModule,
     UserSessionModule,
     EmailingDomainModule,
+    OAuthApplicationCleanupModule,
   ],
   providers: [
     DataSeedWorkspaceCommand,

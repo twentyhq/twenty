@@ -21,7 +21,9 @@ Per un team:
 * Ruoli **Admin** e **Member**
 * Utilizzo personale dell'IA: circa 100 attività IA per membro alla settimana
 * 1 credito dello spazio di lavoro per utente al mese
+* Messaggistica LinkedIn: 7 $ per account al mese
 * Supporto via email e chat
+* Chiamate API: 50 al minuto
 
 <Note>
 Le funzionalità Premium (ruoli personalizzati, autorizzazioni a livello di riga, SSO e altro ancora) non sono incluse nel piano Pro.
@@ -29,12 +31,26 @@ Le funzionalità Premium (ruoli personalizzati, autorizzazioni a livello di riga
 
 ### Organizzazione (Cloud) {#organization-cloud}
 
-Per più team che necessitano di più IA e controllo:
+Per i team che devono controllare l'accesso e mantenere accurati i dati:
 
 * Tutto ciò che è incluso in Pro
-* 5 volte più utilizzo personale dell'IA: circa 500 attività IA per membro alla settimana
+* Utilizzo personale dell'IA: circa 200 attività IA per membro alla settimana
+* 2 crediti dello spazio di lavoro per utente al mese
+* Call Recorder: 10 ore gratuite per utente al mese, condivise dallo spazio di lavoro
+* Messaggistica LinkedIn: 1 account gratuito per membro
+* **[Funzionalità Premium](#premium-features)**: ruoli personalizzati, autorizzazioni a livello di riga, regole di convalida, limiti di utilizzo e dominio personalizzato
+* Supporto via email e chat
+* Chiamate API: 100 al minuto
+
+### Enterprise (Cloud)
+
+Per le aziende che necessitano di maggiore controllo e supporto prioritario:
+
+* Tutto ciò che è incluso in Organization
+* Utilizzo personale dell'IA: circa 500 attività IA per membro alla settimana
 * 4 crediti dello spazio di lavoro per utente al mese
-* **Funzionalità Premium**: ruoli personalizzati, autorizzazioni a livello di riga, SSO e altro ancora
+* Call Recorder: 20 ore gratuite per utente al mese, condivise dallo spazio di lavoro
+* SSO (SAML/OIDC), log di controllo con conservazione personalizzata dei log fino a 3 anni e gestione degli indici
 * Supporto prioritario
 
 Consulta [Crediti](/it/user-guide/billing/capabilities/credits) per scoprire come funzionano l'utilizzo personale dell'IA e i crediti dello spazio di lavoro.
@@ -43,9 +59,8 @@ Consulta [Crediti](/it/user-guide/billing/capabilities/credits) per scoprire com
 
 Gli abbonamenti iniziati prima dei piani attuali mantengono il loro prezzo e le loro condizioni finché rimangono su tali piani. La pagina Piani contrassegna questi piani come **Early**. Una volta abbandonato uno di essi, non puoi più sceglierlo.
 
-* **Pro (Early)**: ruoli personalizzati con autorizzazioni a livello di campo, supporto via email e chat
-* **Organization (Early)**: tutto ciò che è incluso in Pro (Early), più le funzionalità Premium e il supporto prioritario
-* Entrambi includono 5 crediti dello spazio di lavoro al mese (50 all'anno con fatturazione annuale) e nessun utilizzo personale dell'IA
+* **Organization (Early)** con utilizzo personale dell'IA (il precedente piano Organization): circa 500 attività IA per membro alla settimana, 4 crediti dello spazio di lavoro per utente al mese, 20 ore gratuite di Call Recorder per utente al mese, le funzionalità Premium, SSO, log di controllo, gestione degli indici e supporto prioritario. La messaggistica LinkedIn costa 7 $ per account al mese.
+* **Pro (Early)** e **Organization (Early)** senza utilizzo personale dell'IA: 5 crediti dello spazio di lavoro al mese (50 all'anno con fatturazione annuale). Entrambi includono la gestione degli indici. Pro (Early) mantiene i ruoli personalizzati con autorizzazioni a livello di campo. Organization (Early) aggiunge le funzionalità Premium, SSO, i log di controllo e il supporto prioritario.
 
 ## Piani self‑hosted {#self-hosted-plans}
 
@@ -69,30 +84,33 @@ Per i team che necessitano di funzionalità premium con il self‑hosting:
 
 ## Funzionalità premium {#premium-features}
 
-Le funzionalità premium sono disponibili solo nei piani Organizzazione (Cloud o self‑hosted):
+Le funzionalità Premium sono disponibili nei piani Organization ed Enterprise su Cloud e nel piano Organization (Self-Hosted):
 
 * **Ruoli personalizzati**: ruoli oltre ad Admin e Member, con autorizzazioni per oggetti e campi (su Cloud, Pro (Early) li include anch'esso; le istanze self-hosted li includono in ogni piano)
 * **Autorizzazioni a livello di riga**: controllo degli accessi granulare a livello di record
-* **Integrazione SSO**: Single Sign‑On con il tuo provider di identità
-* **Log di controllo**: verifica cosa ha fatto ciascun membro dello spazio di lavoro
+* **Regole di convalida**: bloccano i salvataggi che violano una regola definita dall'utente
 * **Limiti di utilizzo per membri, chiavi API e app**: limita quanto ciascuno di essi può spendere
 * **Dominio personalizzato**: rendi disponibile il tuo spazio di lavoro dal tuo dominio (disponibile anche sulle istanze self-hosted)
 * **Spazi di lavoro illimitati**: Crea tutti gli spazi di lavoro che desideri (solo self-hosted)
 * **Codice sorgente privato**: nessun obbligo di pubblicare le modifiche in un repository pubblico (solo self-hosted)
 
+Su Cloud, queste funzionalità sono incluse nel piano Enterprise e in Organization (Early), ma non negli attuali piani Pro e Organization:
+
+* **Integrazione SSO**: Single Sign-On con il tuo provider di identità (anche su Organization (Self-Hosted))
+* **Log di controllo**: verifica cosa ha fatto ogni membro dello spazio di lavoro (anche su Organization (Self-Hosted))
+* **Gestione degli indici**: crea indici personalizzati per velocizzare le query (anche su Pro (Early); le istanze self-hosted la includono in ogni piano)
+
 ## Cambio piano {#switching-plans}
 
-### Esegui l'upgrade a Organizzazione {#upgrade-to-organization}
+### Passa a un altro piano {#switch-to-another-plan}
 
 1. Vai a **Impostazioni → Fatturazione → Piani**
-2. Fai clic su **Passa a Organization**
-3. Conferma l'upgrade
+2. Fai clic su **Passa a un piano superiore** per un piano più alto o su **Passa a** per uno più basso
+3. Controlla il riepilogo e conferma
 
-### Esegui il downgrade a Pro {#downgrade-to-pro}
+Il passaggio a un piano superiore si applica immediatamente, con un addebito proporzionale per il resto del periodo di fatturazione corrente. Il passaggio a un piano inferiore si applica alla fine del periodo di fatturazione corrente. Durante una prova, il passaggio si applica immediatamente e la prova continua.
 
-1. Vai a **Impostazioni → Fatturazione → Piani**
-2. Fai clic su **Passa al Pro**
-3. Conferma il downgrade
+Prima della conferma, il riepilogo elenca le funzionalità non incluse nel nuovo piano. Quando il nuovo piano conserva i log per un periodo più breve, i log meno recenti vengono eliminati.
 
 ### Passa alla fatturazione annuale {#switch-to-yearly-billing}
 

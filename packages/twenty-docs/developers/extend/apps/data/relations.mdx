@@ -173,6 +173,12 @@ export default defineField({
 });
 ```
 
+### On delete behavior on other applications' objects
+
+A `MANY_TO_ONE` field declared on an object your app doesn't own, such as Person or an object from another app, can't cascade deletes. If you leave `onDelete` out, Twenty sets it to `SET_NULL`. If you set `onDelete: OnDeleteAction.CASCADE`, the sync fails with `A relation on an object owned by another application cannot cascade on delete, set onDelete to SET_NULL or RESTRICT`. `SET_NULL`, `RESTRICT` and `NO_ACTION` are allowed.
+
+The `twenty app add field` command leaves `onDelete` out by default (`--on-delete None`), so Twenty picks the value for you.
+
 ## Relation field properties
 
 | Property | Required | Description |
@@ -181,7 +187,7 @@ export default defineField({
 | `relationTargetObjectMetadataUniversalIdentifier` | Yes | The `universalIdentifier` of the target object |
 | `relationTargetFieldMetadataUniversalIdentifier` | Yes | The `universalIdentifier` of the matching field on the target object |
 | `universalSettings.relationType` | Yes | `RelationType.MANY_TO_ONE` or `RelationType.ONE_TO_MANY` |
-| `universalSettings.onDelete` | MANY_TO_ONE only | What happens when the referenced record is deleted: `CASCADE`, `SET_NULL`, `RESTRICT`, or `NO_ACTION` |
+| `universalSettings.onDelete` | No (MANY_TO_ONE only) | What happens when the referenced record is deleted: `CASCADE`, `SET_NULL`, `RESTRICT`, or `NO_ACTION`. When omitted, Twenty uses `CASCADE` on your app's own objects and `SET_NULL` on objects owned by another application, where `CASCADE` is refused |
 | `universalSettings.junctionTargetFieldUniversalIdentifier` | Junction ONE_TO_MANY only | Relation field on the junction object that points to the fan-out target |
 
 ## Inline relation fields

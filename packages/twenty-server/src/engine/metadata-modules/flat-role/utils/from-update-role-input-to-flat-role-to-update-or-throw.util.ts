@@ -3,7 +3,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { getInboxChannelAccessFromRoleInputOrThrow } from 'src/engine/metadata-modules/flat-role/utils/get-inbox-channel-access-from-role-input-or-throw.util';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import {
   PermissionsException,
@@ -42,11 +41,10 @@ export const fromUpdateRoleInputToFlatRoleToUpdateOrThrow = ({
   return {
     ...existingFlatRole,
     ...update,
-    canAccessAllAgentChatChannels:
-      getInboxChannelAccessFromRoleInputOrThrow({
-        canAccessAllInboxChannels,
-        canAccessAllAgentChatChannels,
-      }) ?? existingFlatRole.canAccessAllAgentChatChannels,
+    canAccessAllInboxChannels:
+      canAccessAllInboxChannels ??
+      canAccessAllAgentChatChannels ??
+      existingFlatRole.canAccessAllInboxChannels,
     canCreateAllObjectRecords:
       update.canUpdateAllObjectRecords ??
       existingFlatRole.canCreateAllObjectRecords,

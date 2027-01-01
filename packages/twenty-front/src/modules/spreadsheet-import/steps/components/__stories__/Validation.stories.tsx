@@ -2,7 +2,7 @@ import { type Meta } from '@storybook/react-vite';
 
 import {
   editableTableInitialData,
-  importedColums,
+  importedColumns,
   mockRsiValues,
 } from '@/spreadsheet-import/__mocks__/mockRsiValues';
 import { ReactSpreadsheetImportContextProvider } from '@/spreadsheet-import/components/ReactSpreadsheetImportContextProvider';
@@ -52,7 +52,7 @@ export const Default = () => (
         <ValidationStep
           initialData={editableTableInitialData}
           file={file}
-          importedColumns={importedColums}
+          importedColumns={importedColumns}
           onBack={() => Promise.resolve()}
           setCurrentStepState={() => null}
         />

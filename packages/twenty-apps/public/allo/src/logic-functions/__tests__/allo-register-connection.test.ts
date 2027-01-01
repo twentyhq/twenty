@@ -6,8 +6,10 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { ALLO_APPLICATION_VARIABLE_KEYS } from 'src/constants/allo-application-variables.constant';
 import {
   ALLO_BACKFILL_CALLS_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+  ALLO_SYNC_PEOPLE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   ALLO_WEBHOOK_RESOLVER_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
 import { alloRegisterConnectionHandler } from 'src/logic-functions/allo-register-connection';
@@ -36,6 +38,7 @@ const CLAIM_KEY = `allo-connection:${CONNECTION_ID}`;
 const WEBHOOKS_PATH = '/v2/api/webhooks';
 const REGISTRATION_KEY = `allo-webhook:${CONNECTION_ID}`;
 const BACKFILL_KEY = `allo-backfill:${CONNECTION_ID}`;
+const PEOPLE_SYNC_KEY = `allo-people-sync:${CONNECTION_ID}`;
 const CREATED_REGISTRATION = {
   webhookId: 'ep_created_1',
   signingSecret: 'whsec_created_1',
@@ -70,6 +73,13 @@ const runRegisterHandlerOrThrow = () =>
 
 const runRegisterHandlerError = () =>
   runRegisterHandlerOrThrow().catch((error: unknown) => error);
+
+const enqueuedJobsOf = (logicFunctionUniversalIdentifier: string) =>
+  fakeLogicFunctionSdk.enqueuedJobs.filter(
+    (enqueued) =>
+      enqueued.logicFunctionUniversalIdentifier ===
+      logicFunctionUniversalIdentifier,
+  );
 
 const listWebhookIds = () =>
   allo.fake
@@ -143,7 +153,9 @@ describe('alloRegisterConnectionHandler', () => {
     await runRegisterHandlerOrThrow();
     await runRegisterHandlerOrThrow();
 
-    expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([
+    expect(
+      enqueuedJobsOf(ALLO_BACKFILL_CALLS_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER),
+    ).toEqual([
       {
         logicFunctionUniversalIdentifier:
           ALLO_BACKFILL_CALLS_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
@@ -174,7 +186,54 @@ describe('alloRegisterConnectionHandler', () => {
       RetryableLogicFunctionError,
     );
     expect(fakeLogicFunctionSdk.values.has(BACKFILL_KEY)).toBe(false);
-    expect(fakeLogicFunctionSdk.enqueuedJobs).toHaveLength(1);
+    expect(
+      enqueuedJobsOf(ALLO_BACKFILL_CALLS_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER),
+    ).toHaveLength(1);
+  });
+
+  it('should send nobody to Allo while the contact sync is off', async () => {
+    await runRegisterHandlerOrThrow();
+
+    expect(
+      enqueuedJobsOf(ALLO_SYNC_PEOPLE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER),
+    ).toEqual([]);
+  });
+
+  it('should queue the first page of people on each connect while the contact sync is on', async () => {
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'true');
+
+    await runRegisterHandlerOrThrow();
+    await runRegisterHandlerOrThrow();
+
+    expect(
+      enqueuedJobsOf(ALLO_SYNC_PEOPLE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER).map(
+        ({ jobs }) => jobs?.[0].payload,
+      ),
+    ).toEqual([
+      {
+        connectedAccountId: CONNECTION_ID,
+        runId: expect.any(String),
+        page: 1,
+      },
+      {
+        connectedAccountId: CONNECTION_ID,
+        runId: fakeLogicFunctionSdk.values.get(PEOPLE_SYNC_KEY),
+        page: 1,
+      },
+    ]);
+  });
+
+  it('should ask Twenty to retry when the push of people cannot start', async () => {
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'true');
+    fakeLogicFunctionSdk.breakKv({
+      operation: 'set',
+      key: PEOPLE_SYNC_KEY,
+      error: new Error(KV_ERROR_MESSAGE),
+    });
+
+    await expect(runRegisterHandlerError()).resolves.toBeInstanceOf(
+      RetryableLogicFunctionError,
+    );
   });
 
   it('should claim the connection for this workspace once its secret is stored', async () => {

@@ -1211,9 +1211,94 @@ describe('turnRecordFilterIntoRecordGqlOperationFilter', () => {
 
       expect(result).toBeDefined();
     });
+
+    it('should match the primary phone category', () => {
+      expect(
+        turnRecordFilterIntoRecordGqlOperationFilter({
+          filterValueDependencies,
+          recordFilter: makeFilter(
+            'f-phones',
+            RecordFilterOperand.CONTAINS,
+            '["MOBILE","WORK"]',
+            'PHONES',
+            'primaryPhoneCategory',
+          ),
+          fieldMetadataItemById,
+        }),
+      ).toEqual({
+        phone: { primaryPhoneCategory: { in: ['MOBILE', 'WORK'] } },
+      });
+    });
+
+    it('should keep phones without a primary category when excluding categories', () => {
+      expect(
+        turnRecordFilterIntoRecordGqlOperationFilter({
+          filterValueDependencies,
+          recordFilter: makeFilter(
+            'f-phones',
+            RecordFilterOperand.DOES_NOT_CONTAIN,
+            '["MOBILE"]',
+            'PHONES',
+            'primaryPhoneCategory',
+          ),
+          fieldMetadataItemById,
+        }),
+      ).toEqual({
+        or: [
+          { not: { phone: { primaryPhoneCategory: { in: ['MOBILE'] } } } },
+          { phone: { primaryPhoneCategory: { is: 'NULL' } } },
+        ],
+      });
+    });
   });
 
   describe('EMAILS filter', () => {
+    it('should match an email category on any address', () => {
+      expect(
+        turnRecordFilterIntoRecordGqlOperationFilter({
+          filterValueDependencies,
+          recordFilter: makeFilter(
+            'f-emails',
+            RecordFilterOperand.CONTAINS,
+            '["WORK","HOME_OFFICE"]',
+            'EMAILS',
+            'categories',
+          ),
+          fieldMetadataItemById,
+        }),
+      ).toEqual({
+        or: [
+          { email: { categories: { like: '%"WORK"%' } } },
+          { email: { categories: { like: '%"HOME\\_OFFICE"%' } } },
+        ],
+      });
+    });
+
+    it('should keep records without email categories when excluding a category', () => {
+      expect(
+        turnRecordFilterIntoRecordGqlOperationFilter({
+          filterValueDependencies,
+          recordFilter: makeFilter(
+            'f-emails',
+            RecordFilterOperand.DOES_NOT_CONTAIN,
+            '["WORK"]',
+            'EMAILS',
+            'categories',
+          ),
+          fieldMetadataItemById,
+        }),
+      ).toEqual({
+        and: [
+          {
+            or: [
+              { not: { email: { categories: { like: '%"WORK"%' } } } },
+              { email: { categories: { is: 'NULL' } } },
+            ],
+          },
+        ],
+      });
+    });
+
     it('should handle CONTAINS on primaryEmail', () => {
       const result = turnRecordFilterIntoRecordGqlOperationFilter({
         filterValueDependencies,

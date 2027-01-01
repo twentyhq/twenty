@@ -1,46 +1,18 @@
-import { styled } from '@linaria/react';
-import { useTheme, themeCssVariables } from 'twenty-ui/theme';
-
 import { useApplyObjectFilterDropdownFilterValue } from '@/object-record/object-filter-dropdown/hooks/useApplyObjectFilterDropdownFilterValue';
 import { useObjectFilterDropdownFilterValue } from '@/object-record/object-filter-dropdown/hooks/useObjectFilterDropdownFilterValue';
+import { fieldMetadataItemUsedInDropdownComponentSelector } from '@/object-record/object-filter-dropdown/states/fieldMetadataItemUsedInDropdownComponentSelector';
 import { BooleanDisplay } from '@/ui/field/display/components/BooleanDisplay';
-import { LegacyDropdownContent } from '@/ui/layout/dropdown/components/LegacyDropdownContent';
-import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/DropdownMenuItemsContainer';
-import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
-import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
-import { SelectableList } from '@/ui/layout/selectable-list/components/SelectableList';
-import { ObjectFilterDropdownComponentInstanceContext } from '@/object-record/object-filter-dropdown/states/contexts/ObjectFilterDropdownComponentInstanceContext';
-import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
-import { IconCheck } from 'twenty-ui/icon';
+import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useLingui } from '@lingui/react/macro';
-
-const StyledBooleanSelectContainer = styled.div<{ selected?: boolean }>`
-  align-items: center;
-  border-radius: ${themeCssVariables.border.radius.sm};
-  color: ${themeCssVariables.font.color.primary};
-  cursor: pointer;
-  display: flex;
-  padding: ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[2]}
-    ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[1]};
-  &:hover {
-    background: ${themeCssVariables.background.transparent.light};
-  }
-`;
-
-const StyledIconCheckContainer = styled.div`
-  display: flex;
-  flex: 1;
-  justify-content: flex-end;
-`;
+import { isDefined } from 'twenty-shared/utils';
+import { Dropdown } from 'twenty-ui/components/navigation';
 
 export const ObjectFilterDropdownBooleanSelect = () => {
   const { t } = useLingui();
-  const objectFilterDropdownComponentInstanceId =
-    useAvailableComponentInstanceIdOrThrow(
-      ObjectFilterDropdownComponentInstanceContext,
-    );
-  const theme = useTheme();
-  const options = [true, false];
+
+  const fieldMetadataItemUsedInDropdown = useAtomComponentSelectorValue(
+    fieldMetadataItemUsedInDropdownComponentSelector,
+  );
 
   const { objectFilterDropdownFilterValue } =
     useObjectFilterDropdownFilterValue();
@@ -48,43 +20,30 @@ export const ObjectFilterDropdownBooleanSelect = () => {
   const { applyObjectFilterDropdownFilterValue } =
     useApplyObjectFilterDropdownFilterValue();
 
-  const { closeDropdown } = useCloseDropdown();
+  const handleValueChange = (newValue: string | null) => {
+    if (!isDefined(newValue)) {
+      return;
+    }
 
-  const handleOptionSelect = (newValue: boolean) => {
     applyObjectFilterDropdownFilterValue(
-      newValue.toString(),
-      newValue ? t`True` : t`False`,
+      newValue,
+      newValue === 'true' ? t`True` : t`False`,
     );
-
-    closeDropdown();
   };
 
   return (
-    <LegacyDropdownContent
-      widthInPixels={GenericDropdownContentWidth.ExtraLarge}
-    >
-      <SelectableList
-        selectableListInstanceId={`${objectFilterDropdownComponentInstanceId}-boolean-select`}
-        selectableItemIdArray={options.map((option) => option.toString())}
-        focusId="boolean-select"
+    <Dropdown.Section>
+      <Dropdown.SelectionGroup
+        aria-label={fieldMetadataItemUsedInDropdown?.label}
+        value={objectFilterDropdownFilterValue ?? ''}
+        onValueChange={handleValueChange}
       >
-        <DropdownMenuItemsContainer hasMaxHeight>
-          {options.map((option) => (
-            <StyledBooleanSelectContainer
-              key={String(option)}
-              onClick={() => handleOptionSelect(option)}
-              selected={objectFilterDropdownFilterValue === option.toString()}
-            >
-              <BooleanDisplay value={option} />
-              {objectFilterDropdownFilterValue === option.toString() && (
-                <StyledIconCheckContainer>
-                  <IconCheck color={theme.grayScale.gray11} size={16} />
-                </StyledIconCheckContainer>
-              )}
-            </StyledBooleanSelectContainer>
-          ))}
-        </DropdownMenuItemsContainer>
-      </SelectableList>
-    </LegacyDropdownContent>
+        {[true, false].map((option) => (
+          <Dropdown.OptionItem key={String(option)} value={String(option)}>
+            <BooleanDisplay value={option} />
+          </Dropdown.OptionItem>
+        ))}
+      </Dropdown.SelectionGroup>
+    </Dropdown.Section>
   );
 };

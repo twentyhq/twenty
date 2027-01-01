@@ -21,6 +21,7 @@ export type PermissionTestRecordName =
   | 'outsideCategoryFilter'
   | 'outsideRegionFilter'
   | 'sharedWithMemberWithoutAccess'
+  | 'sharedOutsideCategoryFilter'
   | 'lowVisibilityTier'
   | 'mediumVisibilityTier'
   | 'fullVisibilityTier';
@@ -47,7 +48,7 @@ export type PermissionTestWorkspace = {
 };
 
 export type PermissionTestExpectedAnswers = {
-  findRecordsActions: {
+  findRecordsPermissions: {
     canRead: boolean;
     canUpdate: boolean;
     canSoftDelete: boolean;

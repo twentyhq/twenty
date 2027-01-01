@@ -1,8 +1,4 @@
-import {
-  getDeclaredLegacyRoleRecordsPermissionsKeys,
-  inboxChannelPermissionSchema,
-  toLegacyInboxChannelPermission,
-} from 'twenty-shared/application';
+import { getDeclaredLegacyRoleRecordsPermissionsKeys } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { createValidationResult } from '@/sdk/define/common/utils/create-validation-result';
@@ -28,11 +24,6 @@ const keepEachPermissionFlagOnce = <
 
 export const defineRole: DefineEntity<RoleConfig> = (config) => {
   const errors = [];
-  const channelAccess = inboxChannelPermissionSchema.safeParse(config);
-
-  if (!channelAccess.success) {
-    errors.push(...channelAccess.error.issues.map((issue) => issue.message));
-  }
 
   if (!config.universalIdentifier) {
     errors.push('Role must have a universalIdentifier');
@@ -47,6 +38,28 @@ export const defineRole: DefineEntity<RoleConfig> = (config) => {
       if (!permission.objectUniversalIdentifier) {
         errors.push('Object permission must have an objectUniversalIdentifier');
       }
+    }
+  }
+
+  const applicationUniversalIdentifiers = new Set<string>();
+
+  for (const permission of config.applicationPermissions ?? []) {
+    if (!permission.applicationUniversalIdentifier) {
+      errors.push(
+        'Application permission must have an applicationUniversalIdentifier',
+      );
+    } else if (
+      applicationUniversalIdentifiers.has(
+        permission.applicationUniversalIdentifier,
+      )
+    ) {
+      errors.push(
+        `Duplicate application permission for "${permission.applicationUniversalIdentifier}"`,
+      );
+    } else {
+      applicationUniversalIdentifiers.add(
+        permission.applicationUniversalIdentifier,
+      );
     }
   }
 
@@ -157,9 +170,7 @@ export const defineRole: DefineEntity<RoleConfig> = (config) => {
   }
 
   return createValidationResult({
-    config: keepEachPermissionFlagOnce(
-      channelAccess.success ? toLegacyInboxChannelPermission(config) : config,
-    ),
+    config: keepEachPermissionFlagOnce(config),
     errors: [...errors, ...validateRecordsPermissions(config)],
     warnings: [
       ...(isDefined(config.canAccessAllAgentChatChannels)

@@ -202,10 +202,7 @@ export const AccountsGroupedByEmail: Story = {
 
 export const AccountsTabKeepsUsedByOnMobile: Story = {
   ...accountsTabStory,
-  parameters: {
-    ...accountsTabStory.parameters,
-    viewport: { defaultViewport: 'mobile1' },
-  },
+  globals: { viewport: { value: 'mobile1' } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 

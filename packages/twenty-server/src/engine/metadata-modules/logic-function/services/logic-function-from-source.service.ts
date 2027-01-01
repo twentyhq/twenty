@@ -1,7 +1,5 @@
-import { msg } from '@lingui/core/macro';
 import { Injectable } from '@nestjs/common';
 import crypto from 'crypto';
-import { type DatabaseEventTriggerSettings } from 'twenty-shared/application';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { type InputSchema } from 'twenty-shared/workflow';
 import { v7 } from 'uuid';
@@ -31,9 +29,9 @@ import { fromCreateLogicFunctionFromSourceInputToUniversalFlatLogicFunctionToCre
 import { fromFlatLogicFunctionToLogicFunctionDto } from 'src/engine/metadata-modules/logic-function/utils/from-flat-logic-function-to-logic-function-dto.util';
 import { fromLogicFunctionExecuteResultToDTO } from 'src/engine/metadata-modules/logic-function/utils/from-logic-function-execute-result-to-dto.util';
 import { fromUpdateLogicFunctionFromSourceInputToFlatLogicFunctionToUpdate } from 'src/engine/metadata-modules/logic-function/utils/from-update-logic-function-from-source-input-to-flat-logic-function-to-update.util';
-import { computeDatabaseEventTriggerSettingsOrThrow } from 'src/engine/workspace-event-emitter/utils/compute-database-event-trigger-settings-or-throw.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 
 @Injectable()
 export class LogicFunctionFromSourceService {
@@ -48,20 +46,12 @@ export class LogicFunctionFromSourceService {
   ) {}
 
   async createOneFromSource({
-    input: inputWithConditionText,
+    input,
     workspaceId,
   }: {
     input: CreateLogicFunctionFromSourceInput;
     workspaceId: string;
   }): Promise<LogicFunctionDTO> {
-    const input = {
-      ...inputWithConditionText,
-      databaseEventTriggerSettings:
-        await this.computeDatabaseEventTriggerSettingsOrThrow({
-          settings: inputWithConditionText.databaseEventTriggerSettings,
-          workspaceId,
-        }),
-    };
     const { workspaceCustomFlatApplication: ownerFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         { workspaceId },
@@ -190,11 +180,6 @@ export class LogicFunctionFromSourceService {
         handlerName: existingLogicFunction.handlerName,
         sourceHandlerPath: toSourceHandlerPath,
         builtHandlerPath: toBuiltHandlerPath,
-        cronTriggerSettings: existingLogicFunction.cronTriggerSettings,
-        databaseEventTriggerSettings:
-          existingLogicFunction.databaseEventTriggerSettings,
-        httpRouteTriggerSettings:
-          existingLogicFunction.httpRouteTriggerSettings,
         toolTriggerSettings: existingLogicFunction.toolTriggerSettings,
         workflowActionTriggerSettings:
           existingLogicFunction.workflowActionTriggerSettings,
@@ -233,19 +218,6 @@ export class LogicFunctionFromSourceService {
     const sourceHandlerCode =
       updateLogicFunctionFromSourceInput.update.sourceHandlerCode;
 
-    if (
-      isDefined(sourceHandlerCode) &&
-      flatLogicFunction.executionMode === LogicFunctionExecutionMode.PREBUILT
-    ) {
-      throw new LogicFunctionException(
-        'Cannot edit the source of a prebuilt logic function: create a draft of its workflow version and edit the draft step logic function instead',
-        LogicFunctionExceptionCode.INVALID_LOGIC_FUNCTION_INPUT,
-        {
-          userFriendlyMessage: msg`This code belongs to a published workflow version. Edit it from a draft.`,
-        },
-      );
-    }
-
     if (sourceHandlerCode) {
       await this.logicFunctionResourceService.uploadSourceFile({
         sourceHandlerPath: flatLogicFunction.sourceHandlerPath,
@@ -258,20 +230,7 @@ export class LogicFunctionFromSourceService {
 
     const flatLogicFunctionToUpdate =
       fromUpdateLogicFunctionFromSourceInputToFlatLogicFunctionToUpdate({
-        updateLogicFunctionFromSourceInput: {
-          ...updateLogicFunctionFromSourceInput,
-          update: {
-            ...updateLogicFunctionFromSourceInput.update,
-            databaseEventTriggerSettings:
-              await this.computeDatabaseEventTriggerSettingsOrThrow({
-                settings:
-                  updateLogicFunctionFromSourceInput.update
-                    .databaseEventTriggerSettings,
-                storedSettings: flatLogicFunction.databaseEventTriggerSettings,
-                workspaceId,
-              }),
-          },
-        },
+        updateLogicFunctionFromSourceInput,
         existingFlatLogicFunction: flatLogicFunction,
       });
 
@@ -328,19 +287,7 @@ export class LogicFunctionFromSourceService {
       );
     }
 
-    const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: ['flatObjectMetadataMaps', 'flatFieldMetadataMaps'],
-        },
-      );
-
-    return fromFlatLogicFunctionToLogicFunctionDto({
-      flatLogicFunction: existingFlatLogicFunction,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-    });
+    return fromFlatLogicFunctionToLogicFunctionDto(existingFlatLogicFunction);
   }
 
   async buildOneFromSource({
@@ -401,14 +348,12 @@ export class LogicFunctionFromSourceService {
     id,
     payload,
     workspaceId,
-    userId,
-    userWorkspaceId,
+    authContext,
   }: {
     id: string;
     payload: object;
     workspaceId: string;
-    userId?: string;
-    userWorkspaceId?: string;
+    authContext: WorkspaceAuthContext;
   }): Promise<LogicFunctionExecutionResultDTO> {
     const { flatLogicFunction } =
       await this.helperService.findLogicFunctionRunnableOnDemandOrThrow({
@@ -430,8 +375,7 @@ export class LogicFunctionFromSourceService {
       logicFunctionId: id,
       workspaceId,
       payload: resolvedPayload,
-      userId,
-      userWorkspaceId,
+      authContext,
     });
 
     return fromLogicFunctionExecuteResultToDTO(result);
@@ -464,70 +408,20 @@ export class LogicFunctionFromSourceService {
     id: string;
     workspaceId: string;
   }): Promise<LogicFunctionDTO> {
-    const {
-      flatLogicFunctionMaps,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-    } =
+    const { flatLogicFunctionMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: [
-            'flatLogicFunctionMaps',
-            'flatObjectMetadataMaps',
-            'flatFieldMetadataMaps',
-          ],
+          flatMapsKeys: ['flatLogicFunctionMaps'],
         },
       );
 
-    return fromFlatLogicFunctionToLogicFunctionDto({
-      flatLogicFunction: findFlatEntityByIdInFlatEntityMapsOrThrow({
+    return fromFlatLogicFunctionToLogicFunctionDto(
+      findFlatEntityByIdInFlatEntityMapsOrThrow({
         flatEntityId: id,
         flatEntityMaps: flatLogicFunctionMaps,
       }),
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-    });
-  }
-
-  private async computeDatabaseEventTriggerSettingsOrThrow<
-    TSettings extends DatabaseEventTriggerSettings | null | undefined,
-  >({
-    settings,
-    storedSettings,
-    workspaceId,
-  }: {
-    settings: TSettings;
-    storedSettings?: DatabaseEventTriggerSettings | null;
-    workspaceId: string;
-  }): Promise<TSettings | DatabaseEventTriggerSettings> {
-    if (!isDefined(settings)) {
-      return settings;
-    }
-
-    const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: ['flatObjectMetadataMaps', 'flatFieldMetadataMaps'],
-        },
-      );
-
-    return computeDatabaseEventTriggerSettingsOrThrow({
-      settings,
-      storedSettings: isDefined(storedSettings) ? [storedSettings] : [],
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-      throwInvalidCondition: ({ condition, reason }) => {
-        throw new LogicFunctionException(
-          `Condition "${condition}" of the database event trigger is invalid: ${reason}`,
-          LogicFunctionExceptionCode.INVALID_LOGIC_FUNCTION_INPUT,
-          {
-            userFriendlyMessage: msg`The condition of the database event trigger is invalid`,
-          },
-        );
-      },
-    });
+    );
   }
 
   private async resolvePayloadFilesInputs({

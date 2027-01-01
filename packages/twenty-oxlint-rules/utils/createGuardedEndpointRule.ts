@@ -74,7 +74,7 @@ export const createGuardedEndpointRule = ({
       messages: {
         [messageId]: message,
         [ACCESS_POLICY_GUARD_NOT_FIRST_MESSAGE_ID]:
-          'AccessPolicyGuard must come first in its @UseGuards list, or right after JwtAuthGuard or McpAuthGuard, so the guards after it only run once the principal is known.',
+          'AccessPolicyGuard must come first in its @UseGuards list, or right after JwtAuthGuard or OAuthBearerGuard, so the guards after it only run once the principal is known.',
         [ACCESS_POLICY_GUARD_WITHOUT_POLICY_MESSAGE_ID]:
           'AccessPolicyGuard takes a *_ACCESS_POLICY constant or an inline policy object (no spread, no shorthand).',
         [ACCESS_POLICY_GUARD_ON_CLASS_AND_METHOD_MESSAGE_ID]:

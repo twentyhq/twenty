@@ -83,6 +83,4 @@ export const setupApplicationForSync = async ({
     expectToFail: false,
     token,
   });
-
-  jest.useFakeTimers();
 };

@@ -1,5 +1,5 @@
 import { type WorkflowWebhookTrigger } from '@/workflow/types/Workflow';
-import { type WebhookHttpMethods } from '@/workflow/workflow-trigger/constants/WebhookTriggerHttpMethodOptions';
+import { type WebhookHttpMethods } from '@/workflow/workflow-trigger/constants/WebhookTriggerHttpMethods';
 import { assertUnreachable } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 

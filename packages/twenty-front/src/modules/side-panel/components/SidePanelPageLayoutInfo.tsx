@@ -155,6 +155,17 @@ export const SidePanelPageLayoutInfo = ({
   ) : undefined;
 
   const handleIconChange = ({ iconKey }: { iconKey: string }) => {
+    if (
+      sidePanelPage === SidePanelPages.DashboardFilterSettings &&
+      isDefined(dashboardFilterEditingId)
+    ) {
+      updateDraftDashboardFilter({
+        filterId: dashboardFilterEditingId,
+        edit: { icon: iconKey },
+      });
+      return;
+    }
+
     if (!isDefined(tab)) {
       return;
     }
@@ -162,22 +173,21 @@ export const SidePanelPageLayoutInfo = ({
     updatePageLayoutTab(tab.id, { icon: iconKey });
   };
 
-  const iconElement =
-    isIconEditable && isDefined(tab) ? (
-      <IconPicker
-        dropdownId={`page-layout-tab-icon-picker-${tab.id}`}
-        selectedIconKey={selectedIconKey ?? undefined}
-        onChange={handleIconChange}
-        className={iconPickerContainerStyles}
-        clickableComponent={
-          <StyledClickableIconWrapper aria-label={t`Choose icon`}>
-            {renderedIcon}
-          </StyledClickableIconWrapper>
-        }
-      />
-    ) : (
-      renderedIcon
-    );
+  const iconElement = isIconEditable ? (
+    <IconPicker
+      dropdownId={`page-layout-header-icon-picker-${sidePanelPage}-${pageLayoutId}`}
+      selectedIconKey={selectedIconKey ?? undefined}
+      onChange={handleIconChange}
+      className={iconPickerContainerStyles}
+      clickableComponent={
+        <StyledClickableIconWrapper aria-label={t`Choose icon`}>
+          {renderedIcon}
+        </StyledClickableIconWrapper>
+      }
+    />
+  ) : (
+    renderedIcon
+  );
 
   return (
     <HeaderIdentifier

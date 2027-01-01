@@ -1,0 +1,160 @@
+---
+title: Filtru cu cip
+description: Afișează un filtru ca un rând de segmente editabile pentru proprietatea, condiția și valoarea sa.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import FilterChipReference from '/snippets/ui/generated/components/input/filter-chip.mdx';
+
+## Prezentare generală {#overview}
+
+`FilterChip` afișează un filtru ca segmente unite: ce este filtrat, cum și cu ce valoare. Fiecare segment este propriul său control, astfel încât o persoană poate modifica o parte fără a reconstrui filtrul.
+
+<StoryEmbed storyId="ui-components-input-filterchip--display" title="Etichetă de filtru" height={100} />
+
+Eticheta acoperă doar prezentarea. Aplicația dvs. gestionează starea filtrului, aplică filtrul la date și decide ce deschide fiecare segment.
+
+## Anatomie {#anatomy}
+
+| Parte         | Rol                                                                                    |
+| ------------- | -------------------------------------------------------------------------------------- |
+| `Root`        | Grupează segmentele și setează culoarea. Denumiți-l cu `aria-label`.                   |
+| `Proprietate` | Proprietatea filtrată, cu un `startIcon` opțional.                                     |
+| `Operator`    | Condiția, cum ar fi "este" sau "conține".                                              |
+| `Valoare`     | O valoare aleasă dintr-un meniu sau selector. Acceptă text sau conținut precum un Tag. |
+| `Intrare`     | O valoare introdusă direct. Utilizați-o în locul lui `Value`.                          |
+| `Acțiune`     | Un buton cu pictogramă la final, de obicei pentru a elimina sau a reseta filtrul.      |
+
+Fiecare parte, cu excepția `Root`, este opțională. Plasați părțile direct în `Root`, în ordinea de citire.
+
+## Utilizare {#usage}
+
+```tsx
+import { FilterChip } from 'twenty-ui/components/input';
+import { IconCurrencyDollar, IconX } from 'twenty-ui/icon';
+
+export const RevenueFilter = ({ onRemove }: { onRemove: () => void }) => (
+  <FilterChip.Root aria-label="Revenue filter">
+    <FilterChip.Property startIcon={<IconCurrencyDollar />}>
+      Revenue
+    </FilterChip.Property>
+    <FilterChip.Operator>≥</FilterChip.Operator>
+    <FilterChip.Value>$1,000,000</FilterChip.Value>
+    <FilterChip.Action aria-label="Remove filter" onClick={onRemove}>
+      <IconX />
+    </FilterChip.Action>
+  </FilterChip.Root>
+);
+```
+
+## Valori introduse {#typed-values}
+
+Utilizați `FilterChip.Input` pentru text și numere. Este un câmp de introducere a textului controlat, care se adaptează conținutului său. Apăsarea pe acesta selectează întreaga valoare, iar Enter sau Escape părăsește câmpul. Escape nu restabilește valoarea anterioară.
+
+```tsx
+import { useState } from 'react';
+import { FilterChip } from 'twenty-ui/components/input';
+import { IconUser } from 'twenty-ui/icon';
+
+export const NameFilter = () => {
+  const [value, setValue] = useState('');
+
+  return (
+    <FilterChip.Root aria-label="Name filter">
+      <FilterChip.Property startIcon={<IconUser />}>Name</FilterChip.Property>
+      <FilterChip.Operator>contains</FilterChip.Operator>
+      <FilterChip.Input
+        aria-label="Name value"
+        placeholder="Value"
+        value={value}
+        onValueChange={setValue}
+      />
+    </FilterChip.Root>
+  );
+};
+```
+
+<StoryEmbed storyId="ui-components-input-filterchip--inline-value" title="Etichetă de filtru cu o valoare introdusă" height={100} />
+
+Setați `aria-invalid` pentru a marca o valoare care nu poate fi aplicată.
+
+## Meniuri {#menus}
+
+Transmiteți un segment către `Dropdown.Trigger` pentru a deschide un meniu din acesta. [Dropdown](/ro/ui/components/navigation/dropdown) gestionează apoi deschiderea, focalizarea și navigarea cu tastatura.
+
+```tsx
+import { useState } from 'react';
+import { FilterChip } from 'twenty-ui/components/input';
+import { Dropdown } from 'twenty-ui/components/navigation';
+
+const CONDITIONS = [
+  { value: 'contains', label: 'contains' },
+  { value: 'isEmpty', label: 'is empty' },
+];
+
+export const DomainFilter = () => {
+  const [condition, setCondition] = useState('contains');
+
+  return (
+    <FilterChip.Root aria-label="Domain filter">
+      <FilterChip.Property>Domain</FilterChip.Property>
+      <Dropdown.Root type="picker">
+        <Dropdown.Trigger
+          render={
+            <FilterChip.Operator>
+              {CONDITIONS.find(({ value }) => value === condition)?.label}
+            </FilterChip.Operator>
+          }
+        />
+        <Dropdown.Content aria-label="Domain conditions" width={200}>
+          <Dropdown.Section>
+            <Dropdown.SelectionGroup
+              aria-label="Conditions"
+              value={condition}
+              onValueChange={(value) => setCondition(value ?? condition)}
+            >
+              {CONDITIONS.map(({ value, label }) => (
+                <Dropdown.OptionItem key={value} value={value}>
+                  {label}
+                </Dropdown.OptionItem>
+              ))}
+            </Dropdown.SelectionGroup>
+          </Dropdown.Section>
+        </Dropdown.Content>
+      </Dropdown.Root>
+    </FilterChip.Root>
+  );
+};
+```
+
+<StoryEmbed storyId="ui-components-input-filterchip--operator-menu" title="Etichetă de filtru cu un meniu de condiții" height={240} />
+
+Omiteți valoarea atunci când condiția nu are nevoie de una, cum ar fi "este gol".
+
+## Segmente fixe {#fixed-segments}
+
+Setați `disabled` pentru un segment care nu poate fi modificat. Își păstrează contrastul complet, astfel încât filtrul rămâne lizibil, și nu mai reacționează la trecerea cursorului sau la apăsare.
+
+<StoryEmbed storyId="ui-components-input-filterchip--fixed-segments" title="Etichetă de filtru cu segmente fixe" height={100} />
+
+## Culoare {#color}
+
+Utilizați `color="danger"` pentru un filtru care necesită atenție, cum ar fi unul care afișează înregistrări șterse. Alte filtre păstrează valoarea neutră implicită.
+
+<StoryEmbed storyId="ui-components-input-filterchip--danger" title="Etichetă de filtru de pericol" height={100} />
+
+## Aspect {#layout}
+
+Eticheta are înălțimea de 24 px. Etichetele mai lungi de 200 px sunt trunchiate. Etichetele nu se micșorează, așadar permiteți unui rând de etichete să treacă pe rândul următor sau să deruleze.
+
+## Accesibilitate {#accessibility}
+
+`Root` redă un grup. Dați-i un nume care identifică filtrul, cum ar fi "Filtru de venituri", deoarece mai multe etichete sunt adesea alăturate. Segmentele și acțiunile sunt butoane native în ordinea de navigare cu Tab. Dați lui `FilterChip.Input` și fiecărui `FilterChip.Action` propriul nume accesibil.
+
+## Proprietăți {#props}
+
+<FilterChipReference />
+
+<PageBanner illustration="page-cover-filter-chip" />

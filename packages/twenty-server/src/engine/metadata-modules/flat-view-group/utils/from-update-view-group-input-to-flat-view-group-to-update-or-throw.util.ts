@@ -1,4 +1,5 @@
-import { t } from '@lingui/core/macro';
+import { msg, t } from '@lingui/core/macro';
+import { isUndefined } from '@sniptt/guards';
 import {
   extractAndSanitizeObjectStringFields,
   isDefined,
@@ -7,7 +8,9 @@ import {
 
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { FLAT_VIEW_GROUP_EDITABLE_PROPERTIES } from 'src/engine/metadata-modules/flat-view-group/constants/flat-view-group-editable-properties.constant';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { applyUpdateToOverridableFlatEntity } from 'src/engine/metadata-modules/overrides/utils/apply-update-to-overridable-flat-entity.util';
+import { isCallerOverridingEntity } from 'src/engine/metadata-modules/overrides/utils/is-caller-overriding-entity.util';
+import { findActiveFlatEntityById } from 'src/engine/metadata-modules/overrides/utils/find-active-flat-entity-by-id.util';
 import { type FlatViewGroup } from 'src/engine/metadata-modules/flat-view-group/types/flat-view-group.type';
 import { type UpdateViewGroupInput } from 'src/engine/metadata-modules/view-group/dtos/inputs/update-view-group.input';
 import {
@@ -15,12 +18,15 @@ import {
   ViewGroupExceptionCode,
 } from 'src/engine/metadata-modules/view-group/exceptions/view-group.exception';
 import { type UniversalFlatViewGroup } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-view-group.type';
-import { mergeUpdateInExistingRecord } from 'src/utils/merge-update-in-existing-record.util';
 
 export const fromUpdateViewGroupInputToFlatViewGroupToUpdateOrThrow = ({
   updateViewGroupInput: rawUpdateViewGroupInput,
   flatViewGroupMaps,
+  callerApplicationUniversalIdentifier,
+  workspaceCustomApplicationUniversalIdentifier,
 }: {
+  callerApplicationUniversalIdentifier: string;
+  workspaceCustomApplicationUniversalIdentifier: string;
   updateViewGroupInput: UpdateViewGroupInput;
   flatViewGroupMaps: FlatEntityMaps<FlatViewGroup>;
 }): UniversalFlatViewGroup => {
@@ -30,7 +36,8 @@ export const fromUpdateViewGroupInputToFlatViewGroupToUpdateOrThrow = ({
       ['id'],
     );
 
-  const existingFlatViewGroupToUpdate = findFlatEntityByIdInFlatEntityMaps({
+  const existingFlatViewGroupToUpdate = findActiveFlatEntityById({
+    metadataName: 'viewGroup',
     flatEntityId: viewGroupToUpdateId,
     flatEntityMaps: flatViewGroupMaps,
   });
@@ -45,10 +52,36 @@ export const fromUpdateViewGroupInputToFlatViewGroupToUpdateOrThrow = ({
     update,
     FLAT_VIEW_GROUP_EDITABLE_PROPERTIES,
   );
+  const isFieldValueChanged =
+    !isUndefined(updatedEditableGroupProperties.fieldValue) &&
+    updatedEditableGroupProperties.fieldValue !==
+      existingFlatViewGroupToUpdate.fieldValue;
 
-  return mergeUpdateInExistingRecord({
-    existing: existingFlatViewGroupToUpdate,
-    properties: FLAT_VIEW_GROUP_EDITABLE_PROPERTIES,
+  if (
+    isFieldValueChanged &&
+    isCallerOverridingEntity({
+      callerApplicationUniversalIdentifier,
+      entityApplicationUniversalIdentifier:
+        existingFlatViewGroupToUpdate.applicationUniversalIdentifier,
+      workspaceCustomApplicationUniversalIdentifier,
+      isSystemSideEffect: false,
+    })
+  ) {
+    throw new ViewGroupException(
+      t`The field value of a view group owned by an application cannot be changed`,
+      ViewGroupExceptionCode.INVALID_VIEW_GROUP_DATA,
+      {
+        userFriendlyMessage: msg`The value of a group that comes from an application cannot be changed`,
+      },
+    );
+  }
+
+  return applyUpdateToOverridableFlatEntity({
+    metadataName: 'viewGroup',
+    flatEntity: existingFlatViewGroupToUpdate,
     update: updatedEditableGroupProperties,
+    callerApplicationUniversalIdentifier,
+    workspaceCustomApplicationUniversalIdentifier,
+    relatedFlatEntityMaps: {},
   });
 };

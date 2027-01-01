@@ -27,8 +27,10 @@ type Agent {
   avatarColor: String
   avatarFace: String
   avatarShape: String
+  callerPermissions: AgentCallerPermissions!
   createdAt: DateTime!
   description: String
+  humanReview: JSON
   icon: String
   id: UUID!
   isActive: Boolean!
@@ -42,9 +44,15 @@ type Agent {
   prompt: String!
   responseFormat: JSON
   roleId: UUID
-  triggers: [JSON!]!
   universalIdentifier: UUID!
   updatedAt: DateTime!
+}
+
+type AgentCallerPermissions {
+  canDelete: Boolean!
+  canRun: Boolean!
+  canShare: Boolean!
+  canUpdate: Boolean!
 }
 
 type AgentChatChannel {
@@ -70,6 +78,24 @@ type AgentChatChannelRole {
   canAccessAllAgentChatChannels: Boolean! @deprecated(reason: "Use canAccessAllInboxChannels instead.")
   canAccessAllInboxChannels: Boolean!
   icon: String
+  id: UUID!
+  label: String!
+}
+
+type AgentChatChannelShare {
+  hasAiAccess: Boolean!
+  id: ID!
+  principalId: UUID!
+  principalType: RecordSharePrincipalType!
+  rowCause: RecordShareRowCause!
+}
+
+type AgentChatChannelSharing {
+  roles: [AgentChatChannelSharingRole!]!
+  shares: [AgentChatChannelShare!]!
+}
+
+type AgentChatChannelSharingRole {
   id: UUID!
   label: String!
 }
@@ -241,6 +267,12 @@ type AgentRun {
   threadId: UUID
   threadTitle: String
   toolNames: [String!]!
+
+  """Inbox channel whose members must answer before a waiting run continues"""
+  waitingForInboxChannelId: UUID
+
+  """Member who must answer before a waiting run continues"""
+  waitingForWorkspaceMemberId: UUID
 }
 
 type AgentRunInsights {
@@ -411,6 +443,7 @@ enum AllMetadataName {
   permissionFlag
   relatedRecordPath
   role
+  roleApplication
   rolePermissionFlag
   roleTarget
   rowLevelPermissionPredicate
@@ -420,6 +453,7 @@ enum AllMetadataName {
   settingsMenuItem
   skill
   timelineActivityType
+  trigger
   validationRule
   view
   viewField
@@ -587,10 +621,29 @@ type ApplicationAuthorization {
   workspaceId: UUID!
 }
 
+type ApplicationBillingOperationAmount {
+  creditsPerUnitMicro: Int
+  label: String!
+  operation: String!
+  status: ApplicationBillingOperationAmountStatus!
+}
+
+input ApplicationBillingOperationAmountInput {
+  creditsPerUnitMicro: Int!
+  operation: String!
+}
+
+enum ApplicationBillingOperationAmountStatus {
+  DECLARED
+  PENDING
+  RETIRED
+}
+
 type ApplicationBillingPrice {
   amountCents: Int!
   billingPeriod: ApplicationBillingPricePeriod!
   currency: ApplicationBillingPriceCurrency!
+  freeQuantity: Int
   label: String!
   per: ApplicationBillingPriceUnit
   type: ApplicationBillingPriceType!
@@ -880,6 +933,12 @@ type ApplicationMonitoringVersion {
   version: String!
 }
 
+type ApplicationPendingApplicationPermission {
+  applicationUniversalIdentifier: String!
+  canAccessAllPermissionFlags: Boolean!
+  canAccessApplication: Boolean!
+}
+
 type ApplicationPendingObjectRecordsPermissions {
   canCreateAllRecords: Boolean!
   canDestroyAllRecords: Boolean!
@@ -891,7 +950,9 @@ type ApplicationPendingObjectRecordsPermissions {
 }
 
 type ApplicationPendingPermissions {
+  applicationPermissions: [ApplicationPendingApplicationPermission!]!
   canAccessAllAgentChatChannels: Boolean! @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+  canAccessAllApplications: Boolean!
   canAccessAllInboxChannels: Boolean!
   canAccessAllTools: Boolean!
   canUpdateAllSettings: Boolean!
@@ -908,6 +969,13 @@ type ApplicationPendingRecordsPermissions {
   objects: [ApplicationPendingObjectRecordsPermissions!]!
 }
 
+type ApplicationPlanPriceInclusion {
+  includedPerWorkspace: Int
+  includedPerWorkspaceMember: Int
+  isFullyIncluded: Boolean!
+  priceUniversalIdentifier: String!
+}
+
 type ApplicationPreferences {
   applicationId: UUID!
   connectionProviders: [ApplicationConnectionProvider!]!
@@ -916,6 +984,8 @@ type ApplicationPreferences {
 }
 
 type ApplicationRegistration {
+  billingOperationAmounts: [ApplicationBillingOperationAmount!]!
+  billingPrices: [ApplicationBillingPrice!]!
   createdAt: DateTime!
   galleryImagesUrls: [String!]!
   id: UUID!
@@ -1156,6 +1226,7 @@ scalar BigInt
 type Billing {
   billingUrl: String
   isBillingEnabled: Boolean!
+  sellablePlanKeys: [BillingPlanKey!]!
   stripePublishableKey: String
   trialPeriods: [BillingTrialPeriod!]!
 }
@@ -1164,6 +1235,16 @@ type BillingApplicationConnectedAccountOwner {
   billingSubscriptionItemId: UUID!
   connectedAccountCount: Int!
   userWorkspaceId: UUID!
+}
+
+type BillingApplicationInclusion {
+  applicationId: UUID!
+  applicationName: String!
+  billingSubscriptionItemId: UUID
+  freeQuantity: Int!
+  includedInPlanQuantity: Int!
+  pricePer: ApplicationBillingPriceUnit
+  priceUniversalIdentifier: String!
 }
 
 type BillingCreditOneTimeTopUp {
@@ -1215,6 +1296,7 @@ type BillingEntitlement {
 enum BillingEntitlementKey {
   AUDIT_LOGS
   CUSTOM_DOMAIN
+  CUSTOM_INDEXES
   CUSTOM_ROLES
   RECORD_SHARING
   RLS
@@ -1254,7 +1336,9 @@ type BillingPlan {
 """The different billing plans available"""
 enum BillingPlanKey {
   ENTERPRISE
+  ENTERPRISE_V2
   ORGANIZATION_V2
+  ORGANIZATION_V3
   PRO
   PRO_V2
 }
@@ -1278,6 +1362,7 @@ type BillingProduct {
 enum BillingProductKey {
   APPLICATION
   BASE_PRODUCT
+  FULL_SEAT
   RESOURCE_CREDIT
 }
 
@@ -1308,7 +1393,9 @@ type BillingSession {
 type BillingSubscription {
   billingSubscriptionItems: [BillingSubscriptionItem!]
   cancelAt: DateTime
+  cancelAtPeriodEnd: Boolean
   collectionMethod: BillingSubscriptionCollectionMethod
+  currency: String
   currentPeriodEnd: DateTime
   hasUserCredits: Boolean
   id: UUID!
@@ -1500,6 +1587,17 @@ enum ChartNumberFormat {
 
 type ChatConfiguration {
   configurationType: WidgetConfigurationType!
+}
+
+type ChatFollowUp {
+  appEventApplicationName: String
+  appEventLabel: String
+  cronPattern: String
+  expiresAt: DateTime
+  id: UUID!
+  instructions: String!
+  recordEventName: String
+  runsOnceAt: DateTime
 }
 
 type ChatStreamCatchupChunks {
@@ -1759,6 +1857,7 @@ input CreateAgentInput {
   avatarFace: String
   avatarShape: String
   description: String
+  humanReview: JSON
   icon: String
   isPrivate: Boolean
   label: String!
@@ -1768,7 +1867,6 @@ input CreateAgentInput {
   prompt: String!
   responseFormat: JSON
   roleId: UUID
-  triggers: [JSON!]
 }
 
 input CreateApiKeyInput {
@@ -1795,6 +1893,14 @@ type CreateApplicationFileUploadsResult {
 type CreateApplicationRegistration {
   applicationRegistration: ApplicationRegistration!
   clientSecret: String!
+}
+
+input CreateApplicationRegistrationBillingPriceInput {
+  amountCents: Int!
+  applicationRegistrationId: String!
+  freeQuantity: Int
+  label: String!
+  per: ApplicationBillingPriceUnit
 }
 
 input CreateApplicationRegistrationInput {
@@ -1837,6 +1943,7 @@ input CreateCommandMenuItemInput {
   availabilityNativePageKey: String
   availabilityObjectMetadataId: UUID
   availabilityType: CommandMenuItemAvailabilityType
+  conditionalAvailability: JSON
   conditionalAvailabilityExpression: String
   conditionalPinnedExpression: String
   coreWorkflowVersionId: UUID
@@ -1915,10 +2022,7 @@ input CreateIndexInput {
 }
 
 input CreateLogicFunctionFromSourceInput {
-  cronTriggerSettings: JSON
-  databaseEventTriggerSettings: JSON
   description: String
-  httpRouteTriggerSettings: JSON
   id: UUID
   name: String!
   serverRouteTriggerSettings: JSON
@@ -2001,6 +2105,7 @@ input CreateOneObjectInput {
 }
 
 input CreatePageLayoutInput {
+  isPrivate: Boolean
   name: String!
   objectMetadataId: UUID
   type: PageLayoutType = RECORD_PAGE
@@ -2024,13 +2129,6 @@ input CreatePageLayoutWidgetInput {
   type: WidgetType!
 }
 
-input CreateRecordExportInput {
-  fieldMetadataIds: [UUID!]!
-  filter: JSON
-  objectMetadataId: UUID!
-  orderBy: JSON
-}
-
 input CreateRelatedRecordPathInput {
   firstFieldMetadataId: UUID
   isInherent: Boolean
@@ -2041,6 +2139,11 @@ input CreateRelatedRecordPathInput {
 
 input CreateRoleInput {
   canAccessAllAgentChatChannels: Boolean @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+
+  """
+  Applies to applications without their own role application entry: the role can use them with all their permissions
+  """
+  canAccessAllApplications: Boolean
   canAccessAllInboxChannels: Boolean
   canAccessAllTools: Boolean
   canBeAssignedToAgents: Boolean
@@ -2064,6 +2167,15 @@ input CreateSkillInput {
   id: UUID
   label: String!
   name: String!
+}
+
+input CreateTriggerInput {
+  agentId: UUID
+  isActive: Boolean
+  logicFunctionId: UUID
+  settings: JSON!
+  targetSettings: JSON
+  type: TriggerType!
 }
 
 input CreateUnsubscribeTopicInput {
@@ -2234,6 +2346,11 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
+input DeleteApplicationRegistrationBillingPriceInput {
+  applicationRegistrationId: String!
+  universalIdentifier: String!
+}
+
 input DeleteApprovedAccessDomainInput {
   id: UUID!
 }
@@ -2259,6 +2376,10 @@ type DeleteSso {
 
 input DeleteSsoInput {
   identityProviderId: UUID!
+}
+
+input DeleteTriggerInput {
+  id: UUID!
 }
 
 type DeleteTwoFactorAuthenticationMethod {
@@ -2449,6 +2570,7 @@ enum EngineComponentKey {
   ASSIGN_AI_CHAT
   CANCEL_DASHBOARD_LAYOUT
   CANCEL_MESSAGE_CAMPAIGN
+  CHANGE_RECORD_AVATAR
   COMPOSE_CAMPAIGN
   COMPOSE_EMAIL
   CREATE_NEW_RECORD
@@ -2509,6 +2631,7 @@ enum EngineComponentKey {
   SEE_DELETED_RECORDS
   SEE_RUNS_WORKFLOW
   SEE_RUNS_WORKFLOW_VERSION
+  SEE_SETTINGS_WORKFLOW
   SEE_VERSIONS_WORKFLOW
   SEE_VERSIONS_WORKFLOW_VERSION
   SEE_WORKFLOW_WORKFLOW_RUN
@@ -2516,6 +2639,7 @@ enum EngineComponentKey {
   SEND_MESSAGE_CAMPAIGN
   SEND_MESSAGE_CAMPAIGN_TEST
   SHARE_RECORD
+  SHARE_WORKFLOW
   SNOOZE_AI_CHAT
   STOP_WORKFLOW_RUN
   SUBSCRIBE_TO_AI_CHAT
@@ -2656,6 +2780,9 @@ enum EventLogTable {
 
 type EventMetadata {
   applicationId: UUID!
+
+  """Whether the caller may add a trigger that listens to it"""
+  canStartTrigger: Boolean!
   description: String
   icon: String
   id: UUID!
@@ -2691,23 +2818,23 @@ type FeatureFlag {
 }
 
 enum FeatureFlagKey {
-  IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED
   IS_AI_CHAT_INBOX_ENABLED
   IS_AI_DATA_POLICY_ENABLED
+  IS_ALL_VIEWS_ENABLED
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS
   IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED
   IS_DASHBOARD_FILTERS_ENABLED
+  IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED
+  IS_EVENT_TYPES_ENABLED
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED
   IS_INTERNAL_IMPORT_COLUMN_ENABLED
   IS_MCP_APPS_ENABLED
-  IS_MCP_SERVERS_ENABLED
   IS_METADATA_SHARING_ENABLED
   IS_PRIVATE_RECORDS_ENABLED
   IS_RECORD_GROUP_TABS_ENABLED
   IS_RECORD_LEVEL_SHARING_ENABLED
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT
-  IS_SETTINGS_FORM_AI_ENABLED
 }
 
 type Field {
@@ -2793,6 +2920,7 @@ enum FieldMetadataType {
   ACTOR
   ADDRESS
   ARRAY
+  AVATAR
   BOOLEAN
   CURRENCY
   DATE
@@ -2800,6 +2928,7 @@ enum FieldMetadataType {
   EMAILS
   FILES
   FULL_NAME
+  ICON
   LINKS
   MORPH_RELATION
   MULTI_SELECT
@@ -3382,12 +3511,9 @@ type LogicFunction {
   applicationId: UUID
   canRunOnDemand: Boolean
   createdAt: DateTime!
-  cronTriggerSettings: JSON
-  databaseEventTriggerSettings: JSON
   description: String
   executionMode: LogicFunctionExecutionMode!
   handlerName: String!
-  httpRouteTriggerSettings: JSON
   id: UUID!
   name: String!
   runtime: String!
@@ -3395,6 +3521,7 @@ type LogicFunction {
   sourceHandlerPath: String!
   timeoutSeconds: Float!
   toolTriggerSettings: JSON
+  triggerTypes: [TriggerType!]!
   universalIdentifier: UUID
   updatedAt: DateTime!
   workflowActionTriggerSettings: JSON
@@ -3460,7 +3587,8 @@ input MarkAppChannelThreadAsReadInput {
 
 type MarketplaceApp {
   author: String!
-  category: String!
+  categories: [String!]!
+  category: String! @deprecated(reason: "Use categories instead")
   connectUrl: String
   description: String!
   hasMcpServers: Boolean!
@@ -3476,9 +3604,11 @@ type MarketplaceAppDetail {
   author: String
   billingPrices: [ApplicationBillingPrice!]!
   billsCredits: Boolean!
-  category: String
+  categories: [String!]!
+  category: String @deprecated(reason: "Use categories instead")
   connectUrl: String
   content: ApplicationContent
+  defaultRole: RoleManifest
   defaultRoleUniversalIdentifier: String
   description: String
   emailSupport: String
@@ -3489,13 +3619,14 @@ type MarketplaceAppDetail {
   issueReportUrl: String
   latestAvailableVersion: String
   logoUrl: String
-  manifest: JSON @deprecated(reason: "Use the explicit MarketplaceAppDetail fields (description, author, roles, ...) instead")
+  manifest: JSON @deprecated(reason: "Use the explicit MarketplaceAppDetail fields (description, author, defaultRole, ...) instead")
   name: String!
   objects: [MarketplaceAppObject!]
+  planPriceInclusions: [ApplicationPlanPriceInclusion!]
   pricingDescription: String
   requestedCapabilities: [String!]!
   requestedIframeMediaPermissions: [IframeMediaPermission!]!
-  roles: [MarketplaceAppRole!]
+  roles: [MarketplaceAppRole!] @deprecated(reason: "Use defaultRole instead")
   screenshots: [String!]! @deprecated(reason: "Use galleryImages instead")
   sourcePackage: String
   sourceType: ApplicationRegistrationSourceType!
@@ -3511,6 +3642,8 @@ type MarketplaceAppObject {
 }
 
 type MarketplaceAppRole {
+  applicationPermissions: [MarketplaceAppRoleApplicationPermission!]
+  canAccessAllApplications: Boolean
   canAccessAllInboxChannels: Boolean
   canAccessAllTools: Boolean
   canDestroyAllObjectRecords: Boolean
@@ -3525,6 +3658,12 @@ type MarketplaceAppRole {
   objectPermissions: [MarketplaceAppRoleObjectPermission!]
   permissionFlagUniversalIdentifiers: [String!]
   universalIdentifier: String!
+}
+
+type MarketplaceAppRoleApplicationPermission {
+  applicationUniversalIdentifier: String!
+  canAccessAllPermissionFlags: Boolean
+  canAccessApplication: Boolean
 }
 
 type MarketplaceAppRoleFieldPermission {
@@ -3727,15 +3866,27 @@ enum MetadataEventAction {
   UPDATED
 }
 
+enum MetadataShareAccessLevel {
+  EDITOR
+  RUNNER
+  VIEWER
+}
+
 type MetadataShareDTO {
-  createdAt: DateTime!
-  id: UUID!
-  sharedWithRoleId: UUID
-  sharedWithUserWorkspaceId: UUID
+  accessLevel: MetadataShareAccessLevel!
+  id: ID!
+  principalId: UUID!
+  principalType: RecordSharePrincipalType!
 }
 
 type MetadataSharingDTO {
+  roles: [MetadataSharingRoleDTO!]!
   shares: [MetadataShareDTO!]!
+}
+
+type MetadataSharingRoleDTO {
+  id: UUID!
+  label: String!
 }
 
 type MetadataTranslation {
@@ -3812,6 +3963,7 @@ enum ModelFamily {
 }
 
 type Mutation {
+  acceptOAuthClientInstallRequest(id: UUID!): Boolean!
   activateSkill(id: UUID!): Skill!
   activateWorkspace(data: ActivateWorkspaceInput!): Workspace!
   addAgentChatMessageReaction(emoji: String!, messageId: UUID!): [AgentMessageReactionSummary!]!
@@ -3821,6 +3973,9 @@ type Mutation {
   approveApplicationPendingPermissions(applicationId: UUID!, applicationVersion: String!): Application!
   archiveInboxThread(input: ArchiveInboxThreadInput!): Boolean!
   assignAgentChatThread(assigneeWorkspaceMemberId: UUID, threadId: UUID!): Boolean!
+
+  """Assigns up to 200 threads and returns the number skipped."""
+  assignAgentChatThreads(assigneeWorkspaceMemberId: UUID, threadIds: [UUID!]!): Int!
   assignRoleToAgent(agentId: UUID!, roleId: UUID!): Boolean!
   assignRoleToApiKey(apiKeyId: UUID!, roleId: UUID!): Boolean!
   attachRecordToInboxThread(input: InboxThreadRecordInput!): Boolean!
@@ -3845,6 +4000,7 @@ type Mutation {
   createAppMessageChannel(input: CreateAppMessageChannelInput!): MessageChannel!
   createApplicationFileUploads(applicationUniversalIdentifier: String!, files: [ApplicationFileUploadRequestInput!]!): CreateApplicationFileUploadsResult!
   createApplicationRegistration(input: CreateApplicationRegistrationInput!): CreateApplicationRegistration!
+  createApplicationRegistrationBillingPrice(input: CreateApplicationRegistrationBillingPriceInput!): ApplicationRegistration!
   createApprovedAccessDomain(input: CreateApprovedAccessDomainInput!): ApprovedAccessDomain!
   createBillingPaymentMethodSetupIntent: BillingPaymentIntent!
   createCalendarEvent(input: CreateCalendarEventInput!): CreateCalendarEventOutput!
@@ -3879,6 +4035,7 @@ type Mutation {
   createSAMLIdentityProvider(input: SetupSAMLSsoInput!): SetupSso!
   createSkill(input: CreateSkillInput!): Skill!
   createSubscriptionPaymentIntent(idempotencyKey: String!, plan: BillingPlanKey!, recurringInterval: SubscriptionInterval!, requirePaymentMethod: Boolean! = true, successUrlPath: String): BillingPaymentIntent!
+  createTrigger(input: CreateTriggerInput!): Trigger!
   createUnsubscribeTopic(input: CreateUnsubscribeTopicInput!): UnsubscribeTopic!
   createUsageLimit(input: CreateUsageLimitInput!): UsageLimit!
   createValidationRule(input: CreateValidationRuleInput!): ValidationRule!
@@ -3891,11 +4048,14 @@ type Mutation {
   createViewSort(input: CreateViewSortInput!): ViewSort!
   createWebhook(input: CreateWebhookInput!): Webhook!
   deactivateSkill(id: UUID!): Skill!
+  declineOAuthClientInstallRequest(id: UUID!): Boolean!
   deleteAgentChatChannel(channelId: UUID!, destinationChannelId: UUID): Boolean!
   deleteAppKeyValue(key: String!, scope: AppKeyValueScope = WORKSPACE): Boolean!
   deleteAppMessageChannel(id: UUID!): MessageChannel!
   deleteApplicationRegistration(id: String!): Boolean!
+  deleteApplicationRegistrationBillingPrice(input: DeleteApplicationRegistrationBillingPriceInput!): ApplicationRegistration!
   deleteApprovedAccessDomain(input: DeleteApprovedAccessDomainInput!): Boolean!
+  deleteChatFollowUp(id: UUID!, threadId: UUID!): Boolean!
   deleteCommandMenuItem(id: UUID!): CommandMenuItem!
   deleteConnectedAccount(id: UUID!): ConnectedAccountPublicDTO!
   deleteCurrentWorkspace: Workspace!
@@ -3917,6 +4077,7 @@ type Mutation {
   deleteRelatedRecordPath(id: UUID!): RelatedRecordPath!
   deleteSSOIdentityProvider(input: DeleteSsoInput!): DeleteSso!
   deleteSkill(id: UUID!): Skill!
+  deleteTrigger(input: DeleteTriggerInput!): Trigger!
   deleteTwoFactorAuthenticationMethod(twoFactorAuthenticationMethodId: UUID!): DeleteTwoFactorAuthenticationMethod!
   deleteUnsubscribeTopic(id: String!): Boolean!
   deleteUsageLimit(usageLimitId: UUID!): Boolean!
@@ -3983,8 +4144,9 @@ type Mutation {
   purchaseCreditOneTimeTopUp(creditAmount: Int!, idempotencyKey: UUID!): BillingCreditOneTimeTopUp!
   refreshEnterpriseValidityToken: Boolean!
   releaseEnterpriseServerBinding: EnterpriseLicenseInfoDTO!
+  removeAgentChatChannelShare(channelId: UUID!, principal: RecordSharePrincipalInput!): AgentChatChannelSharing!
   removeAgentChatMessageReaction(emoji: String!, messageId: UUID!): [AgentMessageReactionSummary!]!
-  removeMetadataShare(metadata: ShareableMetadataInput!, sharedWithRoleId: UUID, sharedWithUserWorkspaceId: UUID): MetadataSharingDTO!
+  removeMetadataShare(metadata: ShareableMetadataInput!, principal: RecordSharePrincipalInput!): MetadataSharingDTO!
   removeQueryFromEventStream(input: RemoveQueryFromEventStreamInput!): Boolean!
   removeRecordShare(principal: RecordSharePrincipalInput!, target: RecordTargetInput!): RecordSharingDTO!
   removeRoleFromAgent(agentId: UUID!): Boolean!
@@ -3992,6 +4154,7 @@ type Mutation {
   renewToken(appToken: String!): AuthTokens! @deprecated(reason: "Refresh tokens are no longer issued; this is removed once the last one expires.")
   reopenAgentChatThreadInChannel(threadId: UUID!): Boolean! @deprecated(reason: "Use updateAgentChatThreadChannelInboxState instead")
   reportAppConnectionAuthFailure(input: ReportAppConnectionAuthFailureInput!): Boolean!
+  requestOAuthClientInstall(clientId: String!): OAuthClientInstallRequestStatus!
   resendEmailVerificationToken(affiliatePartnerName: String, email: String!, origin: String!): ResendEmailVerificationToken!
   resendWorkspaceInvitation(appTokenId: String!): SendInvitations!
   resetAiChatAssistantProfile: AiChatAssistantProfile!
@@ -4014,6 +4177,7 @@ type Mutation {
   runMyApplicationHealthCheck(applicationId: UUID!): ApplicationHealthCheckResult
   runSettingsFormAi(input: RunSettingsFormAiInput!): SettingsFormAiResult!
   saveImapSmtpCaldavAccount(connectionParameters: EmailAccountConnectionParameters!, handle: String!, id: UUID): ImapSmtpCaldavConnectionSuccess!
+  saveRole(role: RoleManifest!): Role!
   sendAppChannelMessage(input: SendAppChannelMessageInput!): SendAppChannelMessageOutput!
   sendChatMessage(browsingContext: JSON, channelId: UUID, fileAttachments: [FileAttachmentInput!], isAssistantMentioned: Boolean, isAssistantParticipant: Boolean, mentionedWorkspaceMemberIds: [UUID!], messageId: UUID!, modelId: String, quotedMessageId: UUID, recipientWorkspaceMemberIds: [UUID!], shouldAssistantReply: Boolean, text: String!, threadId: UUID!): SendChatMessageResult!
   sendEmail(input: SendEmailInput!): SendEmailOutput!
@@ -4021,12 +4185,14 @@ type Mutation {
   sendInvitations(emails: [String!]!, roleId: UUID): SendInvitations!
   sendMessageCampaign(input: SendMessageCampaignInput!): SendMessageCampaignOutputDTO!
   sendMessageCampaignTest(input: SendMessageCampaignTestInput!): SendEmailViaDomainOutput!
+  sendQueuedChatMessagesNow(threadId: UUID!): Boolean!
+  setAgentChatChannelShare(channelId: UUID!, principal: RecordSharePrincipalInput!): AgentChatChannelSharing!
   setAppKeyValue(input: SetAppKeyValueInput!): AppKeyValue!
   setApplicationPrimaryPublicDomain(applicationId: String!, publicDomainId: String!): PublicDomain!
   setBillingPartnerCode(partnerCode: String!): BillingPartnerCode!
   setEnterpriseKey(enterpriseKey: String!): EnterpriseLicenseInfoDTO!
   setInboxAttentionPreferences(input: SetInboxAttentionPreferencesInput!): UserWorkspace!
-  setMetadataShare(metadata: ShareableMetadataInput!, sharedWithRoleId: UUID, sharedWithUserWorkspaceId: UUID): MetadataSharingDTO!
+  setMetadataShare(accessLevel: MetadataShareAccessLevel!, metadata: ShareableMetadataInput!, principal: RecordSharePrincipalInput!): MetadataSharingDTO!
   setRecordPrivate(isPrivate: Boolean!, target: RecordTargetInput!): RecordSharingDTO!
   setRecordShare(accessLevel: RecordShareAccessLevel!, principal: RecordSharePrincipalInput!, target: RecordTargetInput!): RecordSharingDTO!
   setResourceCreditSubscriptionPrice(priceId: String!): BillingUpdate!
@@ -4065,6 +4231,8 @@ type Mutation {
   updateAppMessageChannel(input: UpdateAppMessageChannelInput!): MessageChannel!
   updateApplication(id: UUID!, input: UpdateApplicationInput!): Application!
   updateApplicationRegistration(input: UpdateApplicationRegistrationInput!): ApplicationRegistration!
+  updateApplicationRegistrationBilling(input: UpdateApplicationRegistrationBillingInput!): ApplicationRegistration!
+  updateApplicationRegistrationBillingPrice(input: UpdateApplicationRegistrationBillingPriceInput!): ApplicationRegistration!
   updateApplicationRegistrationVariable(input: UpdateApplicationRegistrationVariableInput!): ApplicationRegistrationVariable!
   updateCalendarChannel(input: UpdateCalendarChannelInput!): CalendarChannel!
   updateCommandMenuItem(input: UpdateCommandMenuItemInput!): CommandMenuItem!
@@ -4097,6 +4265,7 @@ type Mutation {
   updateSkill(input: UpdateSkillInput!): Skill!
   updateTabPresence(input: UpdateTabPresenceInput!): Boolean!
   updateTimelineActivityType(input: UpdateTimelineActivityTypeInput!): TimelineActivityType!
+  updateTrigger(input: UpdateTriggerInput!): Trigger!
   updateUnsubscribeTopic(input: UpdateUnsubscribeTopicInput!): UnsubscribeTopic!
   updateUsageLimit(input: UpdateUsageLimitInput!): UsageLimit!
   updateUserCreditsFallback(userCreditsFallback: UserCreditsFallback!): BillingCustomer!
@@ -4189,6 +4358,20 @@ enum NavigationMenuItemType {
 
 type NotesConfiguration {
   configurationType: WidgetConfigurationType!
+}
+
+type OAuthClientInstallRequest {
+  applicationRegistration: PublicApplicationRegistration!
+  id: UUID!
+  redirectUris: [String!]!
+  userId: UUID!
+}
+
+enum OAuthClientInstallRequestStatus {
+  CAN_REQUEST
+  DECLINED
+  NOT_NEEDED
+  PENDING
 }
 
 type Object {
@@ -4423,11 +4606,13 @@ type PageInfo {
 type PageLayout {
   applicationId: UUID!
   createdAt: DateTime!
+  createdByUserWorkspaceId: UUID
   defaultTabToFocusOnMobileAndSidePanelId: UUID
   deletedAt: DateTime
   filters: [PageLayoutFilter!]!
   id: UUID!
   isFirstTabPinned: Boolean!
+  isPrivate: Boolean!
   isSystemSideEffect: Boolean!
   name: String!
   objectMetadataId: UUID
@@ -4575,14 +4760,24 @@ type PermissionFlag {
   description: String
   icon: String
   id: UUID!
+  isRelevantForAgents: Boolean!
+  isRelevantForApiKeys: Boolean!
+  isRelevantForUsers: Boolean!
   key: String!
   label: String!
   permissionType: String!
+  position: Float!
   universalIdentifier: UUID!
   updatedAt: DateTime!
 }
 
 enum PermissionFlagType {
+  AGENT_CREATE
+  AGENT_CREATE_PRIVATE
+  AGENT_DELETE
+  AGENT_READ
+  AGENT_RUN
+  AGENT_UPDATE
   AI
   AI_SETTINGS
   API_KEYS_AND_WEBHOOKS
@@ -4594,20 +4789,50 @@ enum PermissionFlagType {
   DATA_MODEL
   DOWNLOAD_FILE
   EXPORT_CSV
+  FRONT_COMPONENT_CREATE
+  FRONT_COMPONENT_DELETE
+  FRONT_COMPONENT_UPDATE
   HTTP_REQUEST_TOOL
   IMPERSONATE
   IMPORT_CSV
+  INBOX_CHANNEL_OPEN
   LAYOUTS
+  LOGIC_FUNCTION_CREATE
+  LOGIC_FUNCTION_DELETE
+  LOGIC_FUNCTION_READ
+  LOGIC_FUNCTION_RUN
+  LOGIC_FUNCTION_UPDATE
   MARKETPLACE_APPS
+  NAVIGATION_UPDATE
+  PAGE_CREATE
+  PAGE_CREATE_PRIVATE
+  PAGE_DELETE
+  PAGE_READ
+  PAGE_UPDATE
   PROFILE_INFORMATION
   READ_PRIVATE_CHANNELS
+  RECORD_LAYOUT_UPDATE
   ROLES
   SECURITY
   SEND_EMAIL_TOOL
   SSO_BYPASS
   UPLOAD_FILE
   VIEWS
+  VIEW_CREATE
+  VIEW_DELETE
+  VIEW_READ
+  VIEW_UPDATE
+  WEBHOOK_CREATE
+  WEBHOOK_DELETE
+  WEBHOOK_READ
+  WEBHOOK_UPDATE
   WORKFLOWS
+  WORKFLOW_CREATE
+  WORKFLOW_CREATE_PRIVATE
+  WORKFLOW_DELETE
+  WORKFLOW_READ
+  WORKFLOW_RUN
+  WORKFLOW_UPDATE
   WORKSPACE
   WORKSPACE_MEMBERS
 }
@@ -4751,7 +4976,8 @@ type PublicWorkspaceDataSummary {
 
 type Query {
   accessGroupPropagationProgress: AccessGroupPropagationProgress!
-  agentChatChannelRoles: [AgentChatChannelRole!]!
+  agentChatChannelRoles: [AgentChatChannelRole!]! @deprecated(reason: "Use agentChatChannelSharing instead")
+  agentChatChannelSharing(channelId: UUID!): AgentChatChannelSharing!
   agentChatChannelSummaries: [AgentChatChannelSummary!]!
   agentChatChannelThreadIds(after: String, assignment: AgentChatChannelAssignmentFilter, channelId: UUID!, filter: AgentChatChannelThreadFilter, first: Int, status: AgentChatChannelThreadStatus): AgentChatChannelThreadIds!
   agentChatChannels: [AgentChatChannel!]!
@@ -4779,12 +5005,14 @@ type Query {
   applicationSdkClientChecksums(applicationId: UUID!): SdkClientChecksums
   barChartData(input: BarChartDataInput!): BarChartData!
   billingApplicationConnectedAccountOwners: [BillingApplicationConnectedAccountOwner!]!
+  billingApplicationInclusions: [BillingApplicationInclusion!]!
   billingPartnerCode: BillingPartnerCode!
   billingPlans: [BillingPlan!]!
   billingPortalSession(forPaymentMethodUpdate: Boolean, returnUrlPath: String): BillingSession!
   calendarChannels: [PublicCalendarChannel!]!
   callRecordingIdForCalendarEvent(calendarEventId: UUID!): UUID
   callRecordingIdForCall(callId: UUID!): UUID
+  chatFollowUps(threadId: UUID!): [ChatFollowUp!]!
   chatMessages(agentUniversalIdentifier: UUID, threadId: UUID, threadKey: String): [AgentMessage!]!
   chatStreamCatchupChunks(agentUniversalIdentifier: UUID, threadId: UUID, threadKey: String): ChatStreamCatchupChunks!
   chatThread(id: UUID!): AgentChatThread!
@@ -4891,7 +5119,6 @@ type Query {
   inboxAttention: InboxAttention!
   isApplicationStopped(applicationUniversalIdentifier: String!): Boolean!
   lineChartData(input: LineChartDataInput!): LineChartData!
-  listPlans: [BillingPlan!]! @deprecated(reason: "Use billingPlans instead.")
   mcpServer(id: UUID!): McpServer
   mcpServers: [McpServer!]!
   messageSuppressions(input: FindMessageSuppressionsInput!): MessageSuppressionList!
@@ -4907,6 +5134,7 @@ type Query {
   myUserApplicationVariables: [WorkspaceMemberApplicationVariables!]!
   navigationMenuItem(id: UUID!): NavigationMenuItem
   navigationMenuItems: [NavigationMenuItem!]!
+  oAuthClientInstallRequestStatus(clientId: String!): OAuthClientInstallRequestStatus!
   object(
     """The id of the record to find."""
     id: UUID!
@@ -4920,6 +5148,7 @@ type Query {
     paging: CursorPaging! = {first: 10}
   ): ObjectConnection!
   onlineWorkspaceMemberIds: [UUID!]!
+  pendingOAuthClientInstallRequests: [OAuthClientInstallRequest!]!
   pieChartData(input: PieChartDataInput!): PieChartData!
   previewMessageCampaignAudience(input: PreviewMessageCampaignAudienceInput!): CampaignAudiencePreviewDTO!
   previewMessageCampaignSend(input: PreviewMessageCampaignSendInput!): PreviewMessageCampaignSendOutputDTO!
@@ -4929,9 +5158,20 @@ type Query {
   recordSharing(target: RecordTargetInput!): RecordSharingDTO!
   relatedRecordPaths: [RelatedRecordPath!]!
   rolesBypassingChannelVisibility: RolesBypassingChannelVisibility!
+  sharedItems(principal: RecordSharePrincipalInput!): [SharedItemDTO!]!
   skill(id: UUID!): Skill
   skills: [Skill!]!
   timelineActivityTypes: [TimelineActivityType!]!
+
+  """
+  The triggers of one logic function, agent or workflow: pass exactly one id
+  """
+  triggers(agentId: UUID, logicFunctionId: UUID, workflowId: UUID): [Trigger!]!
+
+  """
+  The triggers an event starts, among those whose target the caller may read
+  """
+  triggersOfEvent(eventUniversalIdentifier: UUID!): [Trigger!]!
   twoFactorAuthenticationBackupCodeStatus: TwoFactorAuthenticationBackupCodeStatus!
   twoFactorAuthenticationRecoveryStatus(userId: UUID!): TwoFactorAuthenticationRecoveryStatus!
   unsubscribeTopics: [UnsubscribeTopic!]!
@@ -5097,6 +5337,11 @@ type Role {
   applicationId: UUID!
   areRecordPermissionsEditable: Boolean!
   canAccessAllAgentChatChannels: Boolean! @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+
+  """
+  Applies to applications without their own role application entry: the role can use them with all their permissions
+  """
+  canAccessAllApplications: Boolean!
   canAccessAllInboxChannels: Boolean!
   canAccessAllTools: Boolean!
   canBeAssignedToAgents: Boolean!
@@ -5113,8 +5358,12 @@ type Role {
   id: UUID!
   isEditable: Boolean!
   label: String!
+
+  """The whole role, as saveRole takes it"""
+  manifest: RoleManifest!
   objectPermissions: [ObjectPermission!]
   permissionFlags: [RolePermissionFlag!]
+  roleApplications: [RoleApplication!]!
   rowLevelPermissionFieldPermissions: [FieldPermission!]
   rowLevelPermissionPredicateGroups: [RowLevelPermissionPredicateGroup!]
   rowLevelPermissionPredicates: [RowLevelPermissionPredicate!]
@@ -5123,9 +5372,22 @@ type Role {
   workspaceMembers: [WorkspaceMember!]!
 }
 
-type RolePermissionFlag {
-  flag: String!
+type RoleApplication {
+  authorizedApplicationId: UUID!
+  authorizedApplicationUniversalIdentifier: UUID!
+  canAccessAllPermissionFlags: Boolean!
+  canAccessApplication: Boolean!
   id: UUID!
+  roleId: UUID!
+}
+
+"""A role as an application manifest declares it"""
+scalar RoleManifest
+
+type RolePermissionFlag {
+  flag: String! @deprecated(reason: "Use permissionFlagUniversalIdentifier")
+  id: UUID!
+  permissionFlagUniversalIdentifier: UUID!
   roleId: UUID!
 }
 
@@ -5149,6 +5411,7 @@ type RowLevelPermissionPredicate {
   rowLevelPermissionPredicateGroupId: String
   rowLevelPermissionRuleId: String
   subFieldName: String
+  universalIdentifier: String!
   value: JSON
   workspaceMemberFieldMetadataId: String
   workspaceMemberRelationFieldMetadataId: String
@@ -5169,6 +5432,7 @@ type RowLevelPermissionPredicateGroup {
   positionInRowLevelPermissionPredicateGroup: Float
   roleId: String!
   rowLevelPermissionRuleId: String
+  universalIdentifier: String!
 }
 
 enum RowLevelPermissionPredicateGroupLogicalOperator {
@@ -5204,6 +5468,7 @@ type RowLevelPermissionRule {
   canUpdateRecords: Boolean!
   id: UUID!
   objectMetadataId: UUID!
+  universalIdentifier: String!
 }
 
 input RowLevelPermissionRuleInput {
@@ -5538,7 +5803,21 @@ input ShareableMetadataInput {
 }
 
 enum ShareableMetadataName {
+  AGENT
+  PAGE_LAYOUT
+  VIEW
   WORKFLOW
+}
+
+type SharedItemDTO {
+  accessLevel: MetadataShareAccessLevel!
+  id: ID!
+  label: String
+  metadataId: UUID!
+  metadataName: ShareableMetadataName!
+  ownerWorkspaceMemberId: UUID
+  principalId: UUID!
+  principalType: RecordSharePrincipalType!
 }
 
 type SignUp {
@@ -5604,7 +5883,6 @@ type SubdomainAvailabilityDTO {
 type Subscription {
   eventLogsLive(fieldFilters: [EventLogFieldFilterInput!], table: EventLogTable!): [EventLogRecord!]
   exportQueryResults(input: ExportQueryResultsInput!): RecordExport!
-  exportRecords(input: CreateRecordExportInput!): RecordExport! @deprecated(reason: "Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records.")
   logicFunctionLogs(input: LogicFunctionLogsInput!): LogicFunctionLogs!
   onAgentChatEvent(agentUniversalIdentifier: UUID, runId: UUID, threadId: UUID, threadKey: String): AgentChatEvent!
   onEventSubscription(eventStreamId: String!): EventSubscription
@@ -5700,6 +5978,26 @@ type TransientToken {
   transientToken: AuthToken!
 }
 
+type Trigger {
+  agentId: UUID
+  applicationId: UUID!
+  createdAt: DateTime!
+  id: UUID!
+  isActive: Boolean!
+  logicFunctionId: UUID
+  settings: TriggerSettings!
+  targetName: String
+
+  """
+  How the target runs: instructions and conversation for an agent, null otherwise
+  """
+  targetSettings: JSON
+  type: TriggerType!
+  universalIdentifier: UUID!
+  updatedAt: DateTime!
+  workflowId: UUID
+}
+
 input TriggerAddPeopleToMessageListJobInput {
   messageListId: UUID!
   personFilter: JSON!
@@ -5707,6 +6005,28 @@ input TriggerAddPeopleToMessageListJobInput {
 
 type TriggerAddPeopleToMessageListJobResult {
   jobId: String!
+}
+
+type TriggerAppEventSettings {
+  condition: String
+  connectedAccountId: UUID
+  eventUniversalIdentifier: UUID!
+}
+
+type TriggerCronSettings {
+  pattern: String!
+  spreadMs: Float
+}
+
+type TriggerDatabaseEventSettings {
+  """Null for a trigger that listens to every action"""
+  action: String
+  batchMode: Boolean
+  condition: String
+
+  """Null for a trigger that listens to every object"""
+  objectMetadataId: UUID
+  watchedFieldMetadataIds: [UUID!]
 }
 
 input TriggerInstallApplicationInput {
@@ -5723,6 +6043,24 @@ type TriggerInstallApplicationJobResult {
 
 type TriggerInstallApplicationResult {
   jobId: String!
+}
+
+type TriggerRouteSettings {
+  forwardedRequestHeaders: [String!]
+  httpMethods: [String!]!
+  isAuthRequired: Boolean!
+
+  """Null for a workflow, which is called at its own address"""
+  path: String
+}
+
+union TriggerSettings = TriggerAppEventSettings | TriggerCronSettings | TriggerDatabaseEventSettings | TriggerRouteSettings
+
+enum TriggerType {
+  APP_EVENT
+  CRON
+  DATABASE_EVENT
+  ROUTE
 }
 
 input TriggerUninstallApplicationInput {
@@ -5834,6 +6172,7 @@ input UpdateAgentInput {
   avatarFace: String
   avatarShape: String
   description: String
+  humanReview: JSON
   icon: String
   id: UUID!
   isActive: Boolean
@@ -5845,7 +6184,6 @@ input UpdateAgentInput {
   prompt: String
   responseFormat: JSON
   roleId: UUID
-  triggers: [JSON!]
 }
 
 input UpdateApiKeyInput {
@@ -5865,6 +6203,20 @@ input UpdateAppMessageChannelInput {
 
 input UpdateApplicationInput {
   autoUpgrade: Boolean
+}
+
+input UpdateApplicationRegistrationBillingInput {
+  billingOperationAmounts: [ApplicationBillingOperationAmountInput!]
+  id: String!
+}
+
+input UpdateApplicationRegistrationBillingPriceInput {
+  amountCents: Int!
+  applicationRegistrationId: String!
+  freeQuantity: Int
+  label: String!
+  per: ApplicationBillingPriceUnit
+  universalIdentifier: String!
 }
 
 input UpdateApplicationRegistrationInput {
@@ -5986,11 +6338,8 @@ input UpdateLogicFunctionFromSourceInput {
 }
 
 input UpdateLogicFunctionFromSourceInputUpdates {
-  cronTriggerSettings: JSON
-  databaseEventTriggerSettings: JSON
   description: String
   handlerName: String
-  httpRouteTriggerSettings: JSON
   name: String
   sourceHandlerCode: String
   sourceHandlerPath: String
@@ -6116,6 +6465,7 @@ input UpdatePageLayoutFilterInput {
 }
 
 input UpdatePageLayoutInput {
+  isPrivate: Boolean
   name: String
   objectMetadataId: UUID
   type: PageLayoutType
@@ -6184,6 +6534,11 @@ input UpdateRoleInput {
 
 input UpdateRolePayload {
   canAccessAllAgentChatChannels: Boolean @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+
+  """
+  Applies to applications without their own role application entry: the role can use them with all their permissions
+  """
+  canAccessAllApplications: Boolean
   canAccessAllInboxChannels: Boolean
   canAccessAllTools: Boolean
   canBeAssignedToAgents: Boolean
@@ -6220,6 +6575,21 @@ input UpdateTimelineActivityTypeInput {
   isActive: Boolean
   label: String
   translations: [MetadataTranslationOverrideInput!]
+}
+
+input UpdateTriggerInput {
+  id: UUID!
+  update: UpdateTriggerInputUpdates!
+}
+
+input UpdateTriggerInputUpdates {
+  isActive: Boolean
+
+  """Replaces the settings of the trigger"""
+  settings: JSON
+
+  """Replaces how the target runs"""
+  targetSettings: JSON
 }
 
 input UpdateUnsubscribeTopicInput {
@@ -6421,6 +6791,7 @@ input UpdateWorkspaceInput {
   isInternalMessagesImportEnabled: Boolean
   isMicrosoftAuthBypassEnabled: Boolean
   isMicrosoftAuthEnabled: Boolean
+  isOAuthClientInstallRestricted: Boolean
   isPasswordAuthBypassEnabled: Boolean
   isPasswordAuthEnabled: Boolean
   isPublicInviteLinkEnabled: Boolean
@@ -6489,7 +6860,8 @@ input UpsertObjectPermissionsInput {
 }
 
 input UpsertPermissionFlagsInput {
-  permissionFlagKeys: [String!]!
+  permissionFlagKeys: [String!] @deprecated(reason: "Use permissionFlagUniversalIdentifiers")
+  permissionFlagUniversalIdentifiers: [UUID!]
   roleId: UUID!
 }
 
@@ -6885,6 +7257,7 @@ type View {
   calendarEndFieldMetadataId: UUID
   calendarFieldMetadataId: UUID
   calendarLayout: ViewCalendarLayout
+  callerPermissions: ViewCallerPermissions!
   createdAt: DateTime!
   createdByUserWorkspaceId: UUID
   groupLoadLimit: Int
@@ -6924,6 +7297,12 @@ enum ViewCalendarLayout {
   DAY
   MONTH
   WEEK
+}
+
+type ViewCallerPermissions {
+  canDelete: Boolean!
+  canShare: Boolean!
+  canUpdate: Boolean!
 }
 
 type ViewConfiguration {
@@ -7035,6 +7414,7 @@ type ViewFilter {
   createdAt: DateTime!
   fieldMetadataId: UUID!
   id: UUID!
+  isActive: Boolean!
   operand: ViewFilterOperand!
   positionInViewFilterGroup: Float
   relationTargetFieldMetadataId: UUID
@@ -7049,6 +7429,7 @@ type ViewFilter {
 type ViewFilterGroup {
   createdAt: DateTime!
   id: UUID!
+  isActive: Boolean!
   logicalOperator: ViewFilterGroupLogicalOperator!
   parentViewFilterGroupId: UUID
   positionInViewFilterGroup: Float
@@ -7087,6 +7468,7 @@ type ViewGroup {
   createdAt: DateTime!
   fieldValue: String!
   id: UUID!
+  isActive: Boolean!
   isVisible: Boolean!
   position: Float!
   updatedAt: DateTime!
@@ -7118,6 +7500,7 @@ type ViewSort {
   direction: ViewSortDirection!
   fieldMetadataId: UUID!
   id: UUID!
+  isActive: Boolean!
   relationTargetFieldMetadataId: UUID
   subFieldName: String
   updatedAt: DateTime!
@@ -7299,6 +7682,7 @@ type Workspace {
   isInternalMessagesImportEnabled: Boolean! @deprecated(reason: "Use isInternalImportEnabled")
   isMicrosoftAuthBypassEnabled: Boolean!
   isMicrosoftAuthEnabled: Boolean!
+  isOAuthClientInstallRestricted: Boolean
   isPasswordAuthBypassEnabled: Boolean!
   isPasswordAuthEnabled: Boolean!
   isPublicInviteLinkEnabled: Boolean!

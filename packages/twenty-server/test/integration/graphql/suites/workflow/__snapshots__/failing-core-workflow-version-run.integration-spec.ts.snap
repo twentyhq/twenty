@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Core workflow version runs should fail with a member session without the WORKFLOWS permission should refuse to run a workspace workflow through the GraphQL API 1`] = `
 {
@@ -31,15 +31,15 @@ exports[`Core workflow version runs should fail with an OAuth client signed in a
     "subCode": "FORBIDDEN",
     "userFriendlyMessage": "Workflow not found",
   },
-  "message": "Core workflow '<id>' is private to another member",
+  "message": "'workflow.read' is not permitted on core workflow '<id>'",
   "name": "ForbiddenError",
 }
 `;
 
 exports[`Core workflow version runs should fail with an OAuth client signed in as the admin running a private workflow of another member should refuse through the MCP run_workflow tool 1`] = `
 {
-  "error": "Core workflow '<id>' is private to another member",
-  "message": "Failed to run workflow: Core workflow '<id>' is private to another member",
+  "error": "'workflow.read' is not permitted on core workflow '<id>'",
+  "message": "Failed to run workflow: 'workflow.read' is not permitted on core workflow '<id>'",
   "success": false,
 }
 `;
@@ -91,15 +91,15 @@ exports[`Core workflow version runs should fail with an admin session running a 
     "subCode": "FORBIDDEN",
     "userFriendlyMessage": "Workflow not found",
   },
-  "message": "Core workflow '<id>' is private to another member",
+  "message": "'workflow.read' is not permitted on core workflow '<id>'",
   "name": "ForbiddenError",
 }
 `;
 
 exports[`Core workflow version runs should fail with an admin session running a private workflow of another member should refuse through the MCP run_workflow tool 1`] = `
 {
-  "error": "Core workflow '<id>' is private to another member",
-  "message": "Failed to run workflow: Core workflow '<id>' is private to another member",
+  "error": "'workflow.read' is not permitted on core workflow '<id>'",
+  "message": "Failed to run workflow: 'workflow.read' is not permitted on core workflow '<id>'",
   "success": false,
 }
 `;

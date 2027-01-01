@@ -5,6 +5,9 @@ import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMembe
 import { SETTINGS_EXPERIENCE_PAGE } from '@/settings/experience/constants/SettingsExperiencePage';
 import { SETTINGS_EXPERIENCE_SECTION_IDS } from '@/settings/experience/constants/SettingsExperienceSectionIds';
 import { SETTINGS_EXPERIENCE_TABS } from '@/settings/experience/constants/SettingsExperienceTabs';
+// Christmas: remove with the theme
+import { CHRISTMAS_APPEARANCE_VALUE } from '@/christmas/constants/ChristmasAppearanceValue';
+import { useChristmasColorScheme } from '@/christmas/hooks/useChristmasColorScheme';
 // Salesfarce: on removal, import useColorScheme from '@/workspace-member/hooks/useColorScheme'
 import { useSalesfarceColorScheme } from '@/salesfarce/hooks/useSalesfarceColorScheme';
 // Salesfarce: remove with the theme
@@ -35,11 +38,18 @@ export const SettingsAppearance = () => {
   const { t } = useLingui();
   const appearanceLabel = t(APPEARANCE_SECTION.label);
   // Salesfarce: on removal, call useColorScheme() instead
-  const { colorScheme, setColorScheme } = useSalesfarceColorScheme();
+  // Christmas: on removal, unwrap useChristmasColorScheme()
+  const { colorScheme, setColorScheme } = useChristmasColorScheme(
+    useSalesfarceColorScheme(),
+  );
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
   const choices: {
     // Salesfarce: on removal, drop the Salesfarce union
-    value: ColorScheme | typeof SALESFARCE_APPEARANCE_VALUE;
+    // Christmas: on removal, drop the Christmas union
+    value:
+      | ColorScheme
+      | typeof SALESFARCE_APPEARANCE_VALUE
+      | typeof CHRISTMAS_APPEARANCE_VALUE;
     label: string;
   }[] = [
     { value: doNotTranslate('Light'), label: t`Light` },
@@ -47,6 +57,8 @@ export const SettingsAppearance = () => {
     { value: doNotTranslate('System'), label: t`System settings` },
     // Salesfarce: remove with the theme
     { value: SALESFARCE_APPEARANCE_VALUE, label: t`Salesfarce` },
+    // Christmas: remove with the theme
+    { value: CHRISTMAS_APPEARANCE_VALUE, label: t`Merry CRMas` },
   ];
 
   return (
@@ -59,8 +71,12 @@ export const SettingsAppearance = () => {
         value={colorScheme}
         disabled={!isDefined(currentWorkspaceMember)}
         // Salesfarce: on removal, drop the Salesfarce union
+        // Christmas: on removal, drop the Christmas union
         onValueChange={(
-          value: ColorScheme | typeof SALESFARCE_APPEARANCE_VALUE,
+          value:
+            | ColorScheme
+            | typeof SALESFARCE_APPEARANCE_VALUE
+            | typeof CHRISTMAS_APPEARANCE_VALUE,
         ) => {
           void setColorScheme(value);
         }}

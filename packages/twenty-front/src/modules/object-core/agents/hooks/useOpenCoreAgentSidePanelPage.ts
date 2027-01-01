@@ -3,7 +3,6 @@ import { type IconComponent } from 'twenty-ui/icon';
 import { v4 } from 'uuid';
 
 import { coreAgentSidePanelAgentIdComponentState } from '@/object-core/agents/states/coreAgentSidePanelAgentIdComponentState';
-import { coreAgentSidePanelTriggerIdComponentState } from '@/object-core/agents/states/coreAgentSidePanelTriggerIdComponentState';
 import { type CoreAgentSidePanelPage } from '@/object-core/agents/types/CoreAgentSidePanelPage';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 
@@ -13,13 +12,11 @@ export const useOpenCoreAgentSidePanelPage = () => {
 
   const openCoreAgentSidePanelPage = ({
     agentId,
-    triggerId = null,
     page,
     pageTitle,
     pageIcon,
   }: {
     agentId: string;
-    triggerId?: string | null;
     page: CoreAgentSidePanelPage;
     pageTitle: string;
     pageIcon: IconComponent;
@@ -31,12 +28,6 @@ export const useOpenCoreAgentSidePanelPage = () => {
         instanceId: pageId,
       }),
       agentId,
-    );
-    store.set(
-      coreAgentSidePanelTriggerIdComponentState.atomFamily({
-        instanceId: pageId,
-      }),
-      triggerId,
     );
 
     navigateSidePanelMenu({

@@ -32,8 +32,11 @@ import { isFieldRelationManyToOne } from '@/object-record/record-field/ui/types/
 import { isFieldRelationOneToMany } from '@/object-record/record-field/ui/types/guards/isFieldRelationOneToMany';
 import { isDefined } from 'twenty-shared/utils';
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
+import { RecordFieldDisplayOverridesContext } from '@/object-record/record-field/ui/contexts/RecordFieldDisplayOverridesContext';
+import { getMatchingRecordFieldDisplayOverrides } from '@/object-record/record-field/ui/utils/getMatchingRecordFieldDisplayOverrides';
 import { AddressFieldDisplay } from '@/object-record/record-field/ui/meta-types/display/components/AddressFieldDisplay';
 import { ChipFieldDisplay } from '@/object-record/record-field/ui/meta-types/display/components/ChipFieldDisplay';
+import { AvatarFieldDisplay } from '@/object-record/record-field/ui/meta-types/display/components/AvatarFieldDisplay';
 import { CurrencyFieldDisplay } from '@/object-record/record-field/ui/meta-types/display/components/CurrencyFieldDisplay';
 import { DateFieldDisplay } from '@/object-record/record-field/ui/meta-types/display/components/DateFieldDisplay';
 import { DateTimeFieldDisplay } from '@/object-record/record-field/ui/meta-types/display/components/DateTimeFieldDisplay';
@@ -46,6 +49,8 @@ import { SelectFieldDisplay } from '@/object-record/record-field/ui/meta-types/d
 import { TextFieldDisplay } from '@/object-record/record-field/ui/meta-types/display/components/TextFieldDisplay';
 import { UuidFieldDisplay } from '@/object-record/record-field/ui/meta-types/display/components/UuidFieldDisplay';
 import { isFieldAddress } from '@/object-record/record-field/ui/types/guards/isFieldAddress';
+import { isFieldAvatar } from '@/object-record/record-field/ui/types/guards/isFieldAvatar';
+import { isFieldIcon } from '@/object-record/record-field/ui/types/guards/isFieldIcon';
 import { isFieldCurrency } from '@/object-record/record-field/ui/types/guards/isFieldCurrency';
 import { isFieldDate } from '@/object-record/record-field/ui/types/guards/isFieldDate';
 import { isFieldDateTime } from '@/object-record/record-field/ui/types/guards/isFieldDateTime';
@@ -75,8 +80,24 @@ export const FieldDisplay = () => {
     fieldName: fieldDefinition.metadata.fieldName,
   });
 
+  const recordFieldDisplayOverrides = useContext(
+    RecordFieldDisplayOverridesContext,
+  );
+
+  const recordFieldDisplayOverride = getMatchingRecordFieldDisplayOverrides({
+    recordFieldDisplayOverrides,
+    objectNameSingular: fieldDefinition.metadata.objectMetadataNameSingular,
+    fieldNames: [fieldDefinition.metadata.fieldName],
+  }).at(0);
+
   if (isDefined(isForbidden) && isForbidden) {
     return <ForbiddenFieldDisplay />;
+  }
+
+  if (isDefined(recordFieldDisplayOverride)) {
+    const { FieldDisplayOverride } = recordFieldDisplayOverride;
+
+    return <FieldDisplayOverride />;
   }
 
   if (isDefined(coreRecordReferenceField)) {
@@ -137,5 +158,7 @@ export const FieldDisplay = () => {
     <EmailsFieldDisplay />
   ) : isFieldPhones(fieldDefinition) ? (
     <PhonesFieldDisplay />
+  ) : isFieldAvatar(fieldDefinition) || isFieldIcon(fieldDefinition) ? (
+    <AvatarFieldDisplay />
   ) : null;
 };

@@ -11,7 +11,7 @@ Usa [Logic and performance](/it/developers/extend/apps/guides/logic-and-performa
 
 L'API di Twenty accetta **500 richieste al minuto per registrazione dell'applicazione** per le richieste effettuate da un'app a proprio nome: esecuzioni senza una persona alle spalle (cron, webhook, hook di installazione) e client creati con `runAs: 'application'`. Il budget è condiviso da ogni spazio di lavoro che ha installato l'app e le richieste che lo superano vengono rifiutate con un `429`. Le richieste effettuate in qualità della persona che ha attivato un'esecuzione vengono invece conteggiate rispetto ai limiti di quella persona. Le pratiche riportate di seguito mantengono un'app entro tale budget man mano che aumenta il numero di installazioni, e entro i limiti dei servizi che chiama.
 
-* **Distribuisci le esecuzioni cron con `spreadMs`.** Un trigger cron si avvia in ogni workspace nello stesso minuto, quindi ogni installazione attinge contemporaneamente al budget condiviso. Imposta `spreadMs` su un intervallo ampio, ad esempio un'ora, e ogni workspace viene eseguito con il proprio offset stabile all'interno di tale intervallo. Gli accodamenti di job sono inoltre limitati a 2.000 al minuto per registrazione dell'applicazione, e un tick cron oltre tale limite viene ignorato nelle aree di lavoro rimanenti; pertanto, mantieni una scansione idempotente e lascia che il tick successivo recuperi. Consulta [Distribuire un cron tra i workspace](/it/developers/extend/apps/logic/logic-functions#spread-a-cron-across-workspaces).
+* **Distribuisci le esecuzioni cron con `spreadMs`.** Un trigger cron si avvia in ogni workspace nello stesso minuto, quindi ogni installazione attinge contemporaneamente al budget condiviso. Imposta `spreadMs` su un intervallo ampio, ad esempio un'ora, e ogni workspace viene eseguito con il proprio offset stabile all'interno di tale intervallo. Gli accodamenti di job sono inoltre limitati a 2.000 al minuto per registrazione dell'applicazione, e un tick cron oltre tale limite viene ignorato nelle aree di lavoro rimanenti; pertanto, mantieni una scansione idempotente e lascia che il tick successivo recuperi. Consulta [Distribuire un cron tra gli spazi di lavoro](/it/developers/extend/apps/logic/triggers#spread-a-cron-across-workspaces).
 
 ```ts src/logic-functions/nightly-sweep.ts
 import { defineLogicFunction } from 'twenty-sdk/define';
@@ -20,7 +20,13 @@ export default defineLogicFunction({
   universalIdentifier: 'b7c2e4d1-0f5a-4c3e-9d8b-6a1f2e3c4d5b',
   name: 'nightly-sweep',
   timeoutSeconds: 30,
-  cronTriggerSettings: { pattern: '0 3 * * *', spreadMs: 60 * 60 * 1000 },
+  triggers: [
+    {
+      universalIdentifier: '5b0c8f3e-2a7d-4e1b-9c64-1f8a3d5e7b92',
+      type: 'CRON',
+      settings: { pattern: '0 3 * * *', spreadMs: 60 * 60 * 1000 },
+    },
+  ],
   handler: async () => {
     // ...
   },

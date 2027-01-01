@@ -5,6 +5,7 @@ import {
   deleteCoreWorkflows,
   updateCoreWorkflowVersionTrigger,
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
+import { findTriggerRowsOfWorkflow } from 'test/integration/metadata/suites/trigger/utils/find-trigger-rows.util';
 
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
@@ -69,29 +70,31 @@ describe('Database event trigger filter (e2e)', () => {
     }
   });
 
-  it('builds the trigger filter into the automated trigger read by the listener', async () => {
-    const { workflowAutomatedTriggerMaps } =
-      await global.workflowTestServices.workspaceCache.getOrRecompute(
-        SEED_APPLE_WORKSPACE_ID,
-        ['workflowAutomatedTriggerMaps'],
-      );
+  it('builds the trigger filter into the condition of the trigger row read by the dispatcher', async () => {
+    const [triggerRow] = await findTriggerRowsOfWorkflow(coreWorkflowId);
 
-    const automatedTrigger =
-      workflowAutomatedTriggerMaps.byWorkflowId[coreWorkflowId];
-
-    expect(automatedTrigger?.type).toBe('DATABASE_EVENT');
-    expect(automatedTrigger?.settings).toMatchObject({
-      eventName: 'company.created',
-      filter: {
-        stepFilterGroups: [{ id: STEP_FILTER_GROUP_ID }],
-        stepFilters: [
-          {
-            operand: 'CONTAINS',
-            value: FILTER_VALUE,
-            stepOutputKey: '{{trigger.properties.after.name}}',
-          },
+    expect(triggerRow.type).toBe('DATABASE_EVENT');
+    expect(triggerRow.settings).toMatchObject({
+      action: 'created',
+      conditionTree: {
+        type: 'FUNCTION_CALL',
+        functionName: 'includes',
+        arguments: [
+          { type: 'FIELD' },
+          { type: 'LITERAL', value: FILTER_VALUE },
         ],
       },
     });
+
+    const { flatTriggerMaps } =
+      await global.workflowTestServices.workspaceCache.getOrRecompute(
+        SEED_APPLE_WORKSPACE_ID,
+        ['flatTriggerMaps'],
+      );
+
+    expect(
+      flatTriggerMaps.byUniversalIdentifier[triggerRow.universalIdentifier]
+        ?.workflowId,
+    ).toBe(coreWorkflowId);
   });
 });

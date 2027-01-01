@@ -19,9 +19,11 @@ import {
   createChildDecider,
   type FlatChild,
 } from 'src/engine/core-modules/application/application-manifest/utils/create-child-decider.util';
+import { findConditionalAvailabilityObjectUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/find-conditional-availability-object-universal-identifier.util';
 import { getVerticalListFlatPageLayoutWidgetsInOrder } from 'src/engine/core-modules/application/application-manifest/utils/get-vertical-list-flat-page-layout-widgets-in-order.util';
 import { getUnsupportedPageLayoutReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unsupported-page-layout-reason.util';
 import { getUnsupportedPageLayoutWidgetReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unsupported-page-layout-widget-reason.util';
+import { listConditionalAvailabilityFields } from 'src/engine/core-modules/application/application-manifest/utils/list-conditional-availability-fields.util';
 import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatPageLayoutTab } from 'src/engine/metadata-modules/flat-page-layout-tab/types/flat-page-layout-tab.type';
@@ -51,6 +53,23 @@ export const reconstructPageLayoutsManifest = ({
   pageLayoutWidgets: StandalonePageLayoutWidgetManifest[];
   coverage: ApplicationExportCoverageEntry[];
 } => {
+  const listPageLayoutTabConditionalAvailabilityFields = (
+    pageLayoutTabUniversalIdentifier: string,
+  ) =>
+    listConditionalAvailabilityFields({
+      lookup: {
+        objectMaps: [allFlatEntityMaps.flatObjectMetadataMaps],
+        fieldMaps: [allFlatEntityMaps.flatFieldMetadataMaps],
+      },
+      objectUniversalIdentifier:
+        findConditionalAvailabilityObjectUniversalIdentifier({
+          parent: {
+            type: 'pageLayoutTab',
+            universalIdentifier: pageLayoutTabUniversalIdentifier,
+          },
+          allFlatEntityMapsList: [allFlatEntityMaps],
+        }),
+    });
   const coverage: ApplicationExportCoverageEntry[] = [];
   const pageLayoutStatusByUniversalIdentifier = new Map<string, ParentStatus>();
   const exportedFlatPageLayouts: FlatPageLayout[] = [];
@@ -201,6 +220,10 @@ export const reconstructPageLayoutsManifest = ({
       pageLayoutWidgets.push(
         fromFlatPageLayoutWidgetToStandalonePageLayoutWidgetManifest({
           flatPageLayoutWidget,
+          conditionalAvailabilityFields:
+            listPageLayoutTabConditionalAvailabilityFields(
+              flatPageLayoutWidget.pageLayoutTabUniversalIdentifier,
+            ),
           position: flatPageLayoutWidget.position,
         }),
       );
@@ -225,6 +248,10 @@ export const reconstructPageLayoutsManifest = ({
         (flatPageLayoutWidget) =>
           fromFlatPageLayoutWidgetToPageLayoutWidgetManifest({
             flatPageLayoutWidget,
+            conditionalAvailabilityFields:
+              listPageLayoutTabConditionalAvailabilityFields(
+                flatPageLayoutWidget.pageLayoutTabUniversalIdentifier,
+              ),
             isPositionImpliedByOrder: isDefined(orderedFlatPageLayoutWidgets),
           }),
       ),
@@ -245,6 +272,10 @@ export const reconstructPageLayoutsManifest = ({
     tabs.push(
       fromFlatPageLayoutTabToPageLayoutTabManifest({
         flatPageLayoutTab,
+        conditionalAvailabilityFields:
+          listPageLayoutTabConditionalAvailabilityFields(
+            flatPageLayoutTab.universalIdentifier,
+          ),
         widgets: widgetsByPageLayoutTabUniversalIdentifier.get(
           flatPageLayoutTab.universalIdentifier,
         ),
@@ -274,6 +305,10 @@ export const reconstructPageLayoutsManifest = ({
   const pageLayoutTabs = standaloneFlatPageLayoutTabs.map((flatPageLayoutTab) =>
     fromFlatPageLayoutTabToStandalonePageLayoutTabManifest({
       flatPageLayoutTab,
+      conditionalAvailabilityFields:
+        listPageLayoutTabConditionalAvailabilityFields(
+          flatPageLayoutTab.universalIdentifier,
+        ),
       widgets: widgetsByPageLayoutTabUniversalIdentifier.get(
         flatPageLayoutTab.universalIdentifier,
       ),

@@ -8,6 +8,7 @@ import {
   type PermissionsCustomApplicationPrincipal,
   type PermissionsRolePrincipal,
   type PermissionsWebhookPrincipal,
+  type PermissionsWorkflowPrincipal,
   type PermissionsWorkspaceMemberPrincipal,
 } from 'src/engine/permissions/internal/principal/types/permissions-principal.type';
 
@@ -20,6 +21,7 @@ export type PermissionsMainPrincipalWithRole = WithRoleIds<
   | PermissionsApiKeyPrincipal
   | PermissionsAgentPrincipal
   | PermissionsWebhookPrincipal
+  | PermissionsWorkflowPrincipal
   | PermissionsApplicationIdPrincipal
   | PermissionsRolePrincipal
 >;
@@ -36,7 +38,8 @@ export type PermissionsPrincipalsWithRolesContext = {
   workspaceId: string;
   mainPrincipal: PermissionsMainPrincipalWithRole;
   limitingPrincipal?: PermissionsLimitingPrincipalWithRole;
+  inheritedLimitingRoleIds?: string[];
   applicationPrincipal: PermissionsApplicationPrincipalWithRole;
-  // narrows what the roles allow, and leaves no reach beyond them
-  runtimeLimitingRole?: RuntimeLimitingRole;
+  // narrow what the roles allow, and leave no reach beyond them
+  runtimeLimitingRoles?: RuntimeLimitingRole[];
 };

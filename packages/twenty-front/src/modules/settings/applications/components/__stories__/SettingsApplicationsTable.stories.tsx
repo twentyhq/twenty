@@ -276,9 +276,6 @@ export const LoadingStatusesShowsASkeletonInTheStatusColumn: Story = {
 };
 
 export const HidesTheDescriptionOnMobile: Story = {
-  parameters: {
-    viewport: { defaultViewport: 'mobile1' },
-  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -292,4 +289,5 @@ export const HidesTheDescriptionOnMobile: Story = {
     expect(acmeRow).not.toHaveTextContent('Keeps Acme in sync');
     expect(acmeRow.scrollWidth).toBeLessThanOrEqual(acmeRow.clientWidth);
   },
+  globals: { viewport: { value: 'mobile1' } },
 };

@@ -62,6 +62,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import { useStore } from 'jotai';
 import React, {
+  type ReactNode,
   useCallback,
   useContext,
   useEffect,
@@ -102,7 +103,12 @@ const StyledResetReactflowStyles = styled.div`
 `;
 
 const StyledStatusTagContainer = styled.div`
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  gap: ${themeCssVariables.spacing[2]};
   left: 0;
+  max-width: 100%;
   padding: ${themeCssVariables.spacing[4]};
   position: absolute;
   top: 0;
@@ -124,6 +130,7 @@ export const WorkflowDiagramCanvasBase = ({
   tagContainerTestId,
   tagColor,
   tagText,
+  tagDescription,
   onInit,
   onConnect,
   onDeleteEdge,
@@ -133,6 +140,7 @@ export const WorkflowDiagramCanvasBase = ({
   handlePaneContextMenu,
   nodesConnectable = false,
   nodesDraggable = false,
+  shouldUnselectNodeOnSidePanelClose = true,
 }: {
   nodeTypes: Partial<
     Record<
@@ -160,6 +168,7 @@ export const WorkflowDiagramCanvasBase = ({
   tagContainerTestId: string;
   tagColor: TagColor;
   tagText: string;
+  tagDescription?: ReactNode;
   onInit?: () => void;
   onConnect?: (params: WorkflowConnection) => void;
   onDeleteEdge?: (edge: WorkflowDiagramEdge) => void;
@@ -168,6 +177,7 @@ export const WorkflowDiagramCanvasBase = ({
   startNodeCreation?: (params: StartNodeCreationParams) => void;
   nodesConnectable?: boolean;
   nodesDraggable?: boolean;
+  shouldUnselectNodeOnSidePanelClose?: boolean;
   handlePaneContextMenu?: ({
     x,
     y,
@@ -322,7 +332,10 @@ export const WorkflowDiagramCanvasBase = ({
 
   useListenToSidePanelClosing(() => {
     resetWorkflowInsertStepIds();
-    setWorkflowSelectedNode(undefined);
+
+    if (shouldUnselectNodeOnSidePanelClose) {
+      setWorkflowSelectedNode(undefined);
+    }
   });
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -719,6 +732,7 @@ export const WorkflowDiagramCanvasBase = ({
 
       <StyledStatusTagContainer data-testid={tagContainerTestId}>
         <Tag color={tagColor}>{tagText}</Tag>
+        {tagDescription}
       </StyledStatusTagContainer>
     </StyledResetReactflowStyles>
   );

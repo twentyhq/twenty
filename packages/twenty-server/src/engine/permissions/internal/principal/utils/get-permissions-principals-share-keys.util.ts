@@ -14,7 +14,12 @@ export const getPermissionsPrincipalsShareKeys = (
       isPermissionMainPrincipalWorkspaceMember(principals.mainPrincipal)
         ? principals.mainPrincipal.workspaceMemberId
         : undefined,
-      ...getPermissionsPrincipalsRoleIds(principals),
+      // an inherited limit must not open records shared with its role
+      ...getPermissionsPrincipalsRoleIds({
+        mainPrincipal: principals.mainPrincipal,
+        limitingPrincipal: principals.limitingPrincipal,
+        applicationPrincipal: principals.applicationPrincipal,
+      }),
     ].filter(isDefined),
   ),
 ];

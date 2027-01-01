@@ -1,3 +1,4 @@
+import { isRolePermissionFlagOnOneItem } from 'src/engine/metadata-modules/role-permission-flag/utils/is-role-permission-flag-on-one-item.util';
 import { Injectable } from '@nestjs/common';
 
 import { MetadataFlatEntityMapsCacheProvider } from 'src/engine/workspace-cache/interfaces/metadata-flat-entity-maps-cache-provider.service';
@@ -22,7 +23,7 @@ const FLAT_ROLE_ROWS_REQUIREMENT = {
     groupBy: ['roleId'],
   },
   rolePermissionFlag: {
-    columns: ['id', 'universalIdentifier'],
+    columns: ['id', 'universalIdentifier', 'scope'],
     groupBy: ['roleId'],
   },
   fieldPermission: {
@@ -42,6 +43,10 @@ const FLAT_ROLE_ROWS_REQUIREMENT = {
     groupBy: ['roleId'],
   },
   rowLevelPermissionRule: {
+    columns: ['id', 'universalIdentifier'],
+    groupBy: ['roleId'],
+  },
+  roleApplication: {
     columns: ['id', 'universalIdentifier'],
     groupBy: ['roleId'],
   },
@@ -68,6 +73,7 @@ export class WorkspaceFlatRoleMapCacheService extends MetadataFlatEntityMapsCach
       rowLevelPermissionPredicateGroup: rowLevelPermissionPredicateGroups,
       agentChatChannelRole: inboxChannelRoles,
       rowLevelPermissionRule: rowLevelPermissionRules,
+      roleApplication: roleApplications,
     } = rows;
 
     const applicationIdToUniversalIdentifierMap =
@@ -82,8 +88,12 @@ export class WorkspaceFlatRoleMapCacheService extends MetadataFlatEntityMapsCach
           roleTargets: roleTargets.byRoleId.get(roleEntity.id) || [],
           objectPermissions:
             objectPermissions.byRoleId.get(roleEntity.id) || [],
-          rolePermissionFlags:
-            rolePermissionFlags.byRoleId.get(roleEntity.id) || [],
+          rolePermissionFlags: (
+            rolePermissionFlags.byRoleId.get(roleEntity.id) || []
+          ).filter(
+            (rolePermissionFlag) =>
+              !isRolePermissionFlagOnOneItem(rolePermissionFlag),
+          ),
           fieldPermissions: fieldPermissions.byRoleId.get(roleEntity.id) || [],
           rowLevelPermissionPredicates:
             rowLevelPermissionPredicates.byRoleId.get(roleEntity.id) || [],
@@ -93,6 +103,7 @@ export class WorkspaceFlatRoleMapCacheService extends MetadataFlatEntityMapsCach
             inboxChannelRoles.byRoleId.get(roleEntity.id) || [],
           rowLevelPermissionRules:
             rowLevelPermissionRules.byRoleId.get(roleEntity.id) || [],
+          roleApplications: roleApplications.byRoleId.get(roleEntity.id) || [],
         },
         applicationIdToUniversalIdentifierMap,
       });

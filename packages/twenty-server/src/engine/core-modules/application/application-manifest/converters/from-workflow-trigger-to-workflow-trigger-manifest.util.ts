@@ -51,7 +51,11 @@ const fromManualTriggerSettings = ({
   settings: WorkflowManualTrigger['settings'];
   resolvers: WorkflowManifestInverseReferenceResolvers;
 }) => {
-  const { availability, icon, isPinned } = settings;
+  const { availability, icon, isPinned, conditionalAvailability } = settings;
+
+  if (isDefined(conditionalAvailability)) {
+    resolvers.markUnsupported('manual trigger visibility rule');
+  }
 
   if (!isDefined(availability) && !isDefined(icon) && !isDefined(isPinned)) {
     return undefined;

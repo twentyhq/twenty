@@ -249,6 +249,44 @@ Rolul declarat cu [`defineApplicationRole()`](/ro/developers/extend/apps/config/
 
 Cand schetezi o aplicatie noua, CLI creaza un fisier de rol starter la `src/default-role.ts`. Consultați [Roluri și permisiuni](/ro/developers/extend/apps/config/roles) pentru referința completă.
 
+## Aplicațiile instalate ale aplicației Custom din spațiul de lucru {#installed-applications-of-the-workspace-custom-application}
+
+<Warning>
+  `defineInstalledApplication()` este în faza de **alfa** și predispusă la modificări incompatibile: câmpurile sale, fișierele pe care le scrie pull și ce fac `plan` și `apply` cu acestea se pot schimba în orice versiune. Funcționează numai în spații de lucru în care un administrator de server a activat indicatorul de funcționalitate `IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED`. Fără aceasta, pull nu scrie niciun fișier, iar serverul respinge o aplicație declarată.
+</Warning>
+
+Aplicația Custom a spațiului de lucru, pe care proiectul `twenty app pull` o creează pentru un spațiu de lucru, poate lista celelalte aplicații instalate în acel spațiu de lucru. Fiecare are propriul fișier:
+
+```ts src/installed-applications/last-contact.installed-application.ts
+import { defineInstalledApplication } from 'twenty-sdk/define';
+
+export default defineInstalledApplication({
+  universalIdentifier: '3d1f6a2e-8b4c-4e7a-9c2d-5f6a7b8c9d0e',
+  name: 'Last contact',
+  version: '1.2.0',
+});
+```
+
+| Câmp                  | Descriere                                                                                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `universalIdentifier` | `universalIdentifier` al aplicației instalate. Obligatoriu                                                                                              |
+| `name`                | Etichetă opțională. Pull o utilizează pentru a denumi fișierul; nu este niciodată comparată cu spațiul de lucru                                         |
+| `versiune`            | Versiune exactă opțională, cum ar fi `1.2.0`. Intervalele precum `^1.2.0` sunt respinse. Omiteți-o pentru a verifica doar dacă aplicația este instalată |
+
+`twenty app pull` scrie aceste fișiere pentru dvs. Omite aplicația standard Twenty și clienții OAuth, precum Twenty CLI sau un client MCP conectat.
+
+`plan`, `apply` și `dev` compară fișierele cu spațiul de lucru și se opresc cu `INSTALLED_APPLICATIONS_MISMATCH` când o aplicație declarată lipsește sau este instalată la o altă versiune. Acestea nu instalează, nu actualizează și nu dezinstalează aplicații. O aplicație instalată care nu are fișier este lăsată neschimbată.
+
+Pentru a rezolva o neconcordanță:
+
+* rulați `twenty app pull` când spațiul de lucru este corect, de exemplu după ce o aplicație s-a actualizat singură;
+* instalați sau actualizați aplicația când fișierele sunt corecte;
+* ștergeți fișierul unei aplicații pe care nu o mai utilizați, dacă pull l-a păstrat.
+
+<Note>
+Numai aplicația Custom a spațiului de lucru poate utiliza `defineInstalledApplication()`. Serverul respinge orice altă aplicație care declară una, atât când se sincronizează, cât și când este instalată.
+</Note>
+
 ## Metadate pentru marketplace {#marketplace-metadata}
 
 Dacă intenționați să [publicați aplicația](/ro/developers/extend/apps/operations/publishing), aceste câmpuri opționale controlează modul în care apare în marketplace:

@@ -3,6 +3,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 
 import { PostgresAdvisoryLockService } from 'src/database/typeorm/postgres-advisory-lock.service';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type AllFlatEntityOperationByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
@@ -12,29 +13,26 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 import { msg } from '@lingui/core/macro';
 import { CommandMenuItemAvailabilityType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
+import { type WorkflowValidationIssue } from 'twenty-shared/workflow';
 import { DataSource } from 'typeorm';
 
-import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
-import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
-import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import {
   WorkflowVersionEntity,
   WorkflowVersionStatus as CoreWorkflowVersionStatus,
 } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { type WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
-import { CoreWorkflowTriggerService } from 'src/engine/core-modules/workflow/services/core-workflow-trigger.service';
-import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
+import { type RunIdentity } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
+import { CoreWorkflowRunIdentityService } from 'src/engine/core-modules/workflow/services/core-workflow-run-identity.service';
 import { buildCoreWorkflowNotFoundException } from 'src/engine/core-modules/workflow/utils/build-core-workflow-not-found-exception.util';
 import { getCoreWorkflowVersionEditLockKey } from 'src/engine/core-modules/workflow/utils/get-core-workflow-version-edit-lock-key.util';
 import { CommandMenuItemService } from 'src/engine/metadata-modules/command-menu-item/command-menu-item.service';
 import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
+import { buildPermissionFlagDeniedException } from 'src/engine/guards/utils/build-permission-flag-denied-exception.util';
+import { EventTriggerAccessService } from 'src/engine/metadata-modules/event-metadata/services/event-trigger-access.service';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { WorkflowVersionValidationWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-validation/workflow-version-validation.workspace-service';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
-import { WORKFLOW_CRON_TRIGGER_CACHE_KEY } from 'src/modules/workflow/workflow-trigger/automated-trigger/crons/constants/workflow-cron-trigger-cache-key.constant';
-import { type CachedCronTrigger } from 'src/modules/workflow/workflow-trigger/automated-trigger/crons/types/cached-cron-trigger.type';
-import { publishCronTriggerCacheEntry } from 'src/modules/workflow/workflow-trigger/automated-trigger/crons/utils/publish-cron-trigger-cache-entry.util';
 import {
   WorkflowTriggerException,
   WorkflowTriggerExceptionCode,
@@ -44,10 +42,7 @@ import {
   WorkflowTriggerType,
   type WorkflowTrigger,
 } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
-import { assertPickRecordLoadBalanceConfigIsValid } from 'src/modules/workflow/workflow-trigger/utils/assert-pick-record-load-balance-config-is-valid.util';
-import { isAppEventTriggerMissingConnectedAccount } from 'src/modules/workflow/workflow-trigger/utils/is-app-event-trigger-missing-connected-account.util';
-import { assertVersionCanBeActivated } from 'src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util';
-import { computeCronPatternFromSchedule } from 'src/modules/workflow/workflow-trigger/utils/compute-cron-pattern-from-schedule';
+import { assertVersionStatusIsActivableOrThrow } from 'src/modules/workflow/workflow-trigger/utils/assert-version-status-is-activable-or-throw.util';
 import { getWorkflowCommandMenuItemLabel } from 'src/modules/workflow/workflow-trigger/utils/get-workflow-command-menu-item-label.util';
 
 type ResolvedCoreVersion = {
@@ -68,15 +63,14 @@ export class CoreWorkflowLifecycleWorkspaceService {
     private readonly coreDataSource: DataSource,
     private readonly postgresAdvisoryLockService: PostgresAdvisoryLockService,
     private readonly coreWorkflowAccessService: CoreWorkflowAccessService,
-    private readonly coreWorkflowTriggerService: CoreWorkflowTriggerService,
+    private readonly coreWorkflowRunIdentityService: CoreWorkflowRunIdentityService,
     private readonly workflowMetadataReadService: WorkflowMetadataReadService,
     private readonly workflowVersionValidationWorkspaceService: WorkflowVersionValidationWorkspaceService,
     private readonly commandMenuItemService: CommandMenuItemService,
-    @InjectCacheStorage(CacheStorageNamespace.ModuleWorkflow)
-    private readonly cacheStorageService: CacheStorageService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
+    private readonly eventTriggerAccessService: EventTriggerAccessService,
   ) {}
 
   async validateCoreWorkflowVersion({
@@ -85,7 +79,7 @@ export class CoreWorkflowLifecycleWorkspaceService {
   }: {
     workspaceId: string;
     coreWorkflowVersionId: string;
-  }): Promise<boolean> {
+  }): Promise<WorkflowValidationIssue[]> {
     const loaded =
       await this.coreWorkflowAccessService.findReadableCoreWorkflowVersion({
         workspaceId,
@@ -114,16 +108,12 @@ export class CoreWorkflowLifecycleWorkspaceService {
       );
     }
 
-    await this.workflowVersionValidationWorkspaceService.assertWorkflowVersionIsActivableOrThrow(
-      {
-        workspaceId,
-        applicationId: coreWorkflow.applicationId,
-        trigger: coreWorkflowVersion.triggers?.[0] ?? null,
-        steps: coreWorkflowVersion.steps,
-      },
-    );
-
-    return true;
+    return this.workflowVersionValidationWorkspaceService.validate({
+      workspaceId,
+      applicationId: coreWorkflow.applicationId,
+      trigger: coreWorkflowVersion.triggers?.[0] ?? null,
+      steps: coreWorkflowVersion.steps,
+    });
   }
 
   async activateCoreWorkflowVersion({
@@ -149,31 +139,28 @@ export class CoreWorkflowLifecycleWorkspaceService {
       },
     );
 
-    assertVersionCanBeActivated({
-      workflowVersion: {
-        id: coreWorkflowVersion.id,
-        status: coreWorkflowVersion.status,
-        trigger,
-        steps,
-      },
+    if (
+      trigger?.type === WorkflowTriggerType.APP_EVENT &&
+      !(await this.eventTriggerAccessService.canListenToEvent({
+        eventUniversalIdentifier: trigger.settings.eventUniversalIdentifier,
+        authContext: workspaceAuthContextStorage.getStore(),
+      }))
+    ) {
+      throw buildPermissionFlagDeniedException();
+    }
+
+    const runAs =
+      trigger?.type === WorkflowTriggerType.MANUAL
+        ? undefined
+        : await this.coreWorkflowRunIdentityService.findIdentityHeldByCallerOrThrow(
+            { workspaceId, coreWorkflowId: coreWorkflow.id },
+          );
+
+    assertVersionStatusIsActivableOrThrow({
+      status: coreWorkflowVersion.status,
       isLastPublishedVersion:
         coreWorkflow.lastPublishedCoreWorkflowVersionId ===
         coreWorkflowVersion.id,
-    });
-
-    await this.assertAppEventTriggerHasConnectedAccountOrThrow({
-      workspaceId,
-      workflowApplicationId: coreWorkflow.applicationId,
-      trigger,
-    });
-
-    const { objectIdByNameSingular, flatFieldMetadataMaps } =
-      await this.workflowMetadataReadService.getFlatEntityMaps(workspaceId);
-
-    assertPickRecordLoadBalanceConfigIsValid({
-      steps: steps ?? [],
-      objectIdByNameSingular,
-      flatFieldMetadataMaps,
     });
 
     await this.withCoreWorkflowLifecycleLock({
@@ -203,10 +190,27 @@ export class CoreWorkflowLifecycleWorkspaceService {
         }
 
         const [lockedCoreWorkflow] = await this.coreDataSource.query(
-          `SELECT "lastPublishedCoreWorkflowVersionId" FROM core."workflow"
-             WHERE "id" = $1 AND "workspaceId" = $2`,
-          [coreWorkflow.id, workspaceId],
+          `SELECT "lastPublishedCoreWorkflowVersionId",
+                  "runAs" IS NOT DISTINCT FROM $3::jsonb AS "isRunAsUnchanged"
+             FROM core."workflow" WHERE "id" = $1 AND "workspaceId" = $2`,
+          [
+            coreWorkflow.id,
+            workspaceId,
+            isDefined(coreWorkflow.runAs)
+              ? JSON.stringify(coreWorkflow.runAs)
+              : null,
+          ],
         );
+
+        if (isDefined(runAs) && lockedCoreWorkflow?.isRunAsUnchanged !== true) {
+          throw new WorkflowTriggerException(
+            'Who the workflow runs as changed during activation',
+            WorkflowTriggerExceptionCode.INVALID_INPUT,
+            {
+              userFriendlyMessage: msg`Who this workflow runs as changed, please reload and retry`,
+            },
+          );
+        }
 
         const activeVersions = await this.coreDataSource.query(
           `SELECT id FROM core."workflowVersion" WHERE "coreWorkflowId" = $1 AND "workspaceId" = $2 AND status = 'ACTIVE'`,
@@ -266,33 +270,21 @@ export class CoreWorkflowLifecycleWorkspaceService {
           coreWorkflowUpdate: {
             coreWorkflowId: coreWorkflow.id,
             lastPublishedCoreWorkflowVersionId: coreWorkflowVersion.id,
+            runAs,
           },
         });
 
         if (isDefined(previous)) {
-          if (
-            previous.coreWorkflowVersion.status ===
-            CoreWorkflowVersionStatus.ACTIVE
-          ) {
-            await this.deleteCronTriggerCacheEntry(previous);
-          }
-
           await this.deleteCommandMenuItem({
             workspaceId,
             resolved: previous,
           });
         }
 
-        await this.writeCronTriggerCacheEntry(resolved);
-
         await this.createOrUpdateCommandMenuItem({
           workspaceId,
           resolved,
         });
-
-        await this.coreWorkflowTriggerService.invalidateAutomatedTriggerMaps(
-          workspaceId,
-        );
       },
     });
 
@@ -340,13 +332,7 @@ export class CoreWorkflowLifecycleWorkspaceService {
           ]),
         });
 
-        await this.deleteCronTriggerCacheEntry(resolved);
-
         await this.deleteCommandMenuItem({ workspaceId, resolved });
-
-        await this.coreWorkflowTriggerService.invalidateAutomatedTriggerMaps(
-          workspaceId,
-        );
       },
     });
 
@@ -440,6 +426,7 @@ export class CoreWorkflowLifecycleWorkspaceService {
     coreWorkflowUpdate?: {
       coreWorkflowId: string;
       lastPublishedCoreWorkflowVersionId: string | null;
+      runAs?: RunIdentity;
     };
   }): Promise<void> {
     const { flatWorkflowVersionMaps, flatWorkflowMaps } =
@@ -469,6 +456,9 @@ export class CoreWorkflowLifecycleWorkspaceService {
             }),
             lastPublishedCoreWorkflowVersionId:
               coreWorkflowUpdate.lastPublishedCoreWorkflowVersionId,
+            ...(isDefined(coreWorkflowUpdate.runAs)
+              ? { runAs: coreWorkflowUpdate.runAs }
+              : {}),
           },
         ]
       : [];
@@ -533,45 +523,6 @@ export class CoreWorkflowLifecycleWorkspaceService {
     }
   }
 
-  private async writeCronTriggerCacheEntry(
-    resolved: ResolvedCoreVersion,
-  ): Promise<void> {
-    const { trigger, coreWorkflow, coreWorkflowVersion } = resolved;
-
-    if (!isDefined(trigger) || trigger.type !== WorkflowTriggerType.CRON) {
-      return;
-    }
-
-    const cachedTrigger: CachedCronTrigger = {
-      workspaceId: coreWorkflowVersion.workspaceId,
-      workflowId: coreWorkflow.id,
-      ...(isDefined(coreWorkflow.workspaceWorkflowId)
-        ? { legacyWorkflowId: coreWorkflow.workspaceWorkflowId }
-        : {}),
-      pattern: computeCronPatternFromSchedule(trigger),
-      coreWorkflowVersionId: coreWorkflowVersion.id,
-    };
-
-    await publishCronTriggerCacheEntry({
-      cacheStorageService: this.cacheStorageService,
-      cachedTrigger,
-      logger: this.logger,
-    });
-  }
-
-  private async deleteCronTriggerCacheEntry(
-    resolved: ResolvedCoreVersion,
-  ): Promise<void> {
-    if (resolved.trigger?.type !== WorkflowTriggerType.CRON) {
-      return;
-    }
-
-    await this.cacheStorageService.hashDelete({
-      key: WORKFLOW_CRON_TRIGGER_CACHE_KEY,
-      field: resolved.coreWorkflow.id,
-    });
-  }
-
   private async createOrUpdateCommandMenuItem({
     workspaceId,
     resolved,
@@ -630,6 +581,8 @@ export class CoreWorkflowLifecycleWorkspaceService {
           isPinned: trigger.settings.isPinned,
           availabilityType,
           availabilityObjectMetadataId,
+          conditionalAvailability:
+            trigger.settings.conditionalAvailability ?? null,
         },
         workspaceId,
       );
@@ -709,49 +662,5 @@ export class CoreWorkflowLifecycleWorkspaceService {
     }
 
     return { availabilityType, availabilityObjectMetadataId };
-  }
-
-  private async assertAppEventTriggerHasConnectedAccountOrThrow({
-    workspaceId,
-    workflowApplicationId,
-    trigger,
-  }: {
-    workspaceId: string;
-    workflowApplicationId: string;
-    trigger: WorkflowTrigger | null;
-  }): Promise<void> {
-    if (
-      trigger?.type !== WorkflowTriggerType.APP_EVENT ||
-      isDefined(trigger.settings.connectedAccountId)
-    ) {
-      return;
-    }
-
-    const { flatEventMetadataMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        { workspaceId, flatMapsKeys: ['flatEventMetadataMaps'] },
-      );
-    const event = findFlatEntityByUniversalIdentifier({
-      flatEntityMaps: flatEventMetadataMaps,
-      universalIdentifier: trigger.settings.eventUniversalIdentifier,
-    });
-
-    if (
-      !isAppEventTriggerMissingConnectedAccount({
-        connectedAccountId: trigger.settings.connectedAccountId,
-        workflowApplicationId,
-        event,
-      })
-    ) {
-      return;
-    }
-
-    throw new WorkflowTriggerException(
-      'App event trigger has no connected account',
-      WorkflowTriggerExceptionCode.INVALID_WORKFLOW_TRIGGER,
-      {
-        userFriendlyMessage: msg`Choose the account whose events start the workflow`,
-      },
-    );
   }
 }

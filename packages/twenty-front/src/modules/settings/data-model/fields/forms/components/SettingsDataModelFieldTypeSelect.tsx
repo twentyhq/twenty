@@ -12,6 +12,7 @@ const EXCLUDED_FIELD_TYPES: FieldMetadataType[] = [
   FieldMetadataType.ACTOR,
   FieldMetadataType.UUID,
   FieldMetadataType.RELATION,
+  FieldMetadataType.ICON,
 ];
 
 const SELECTABLE_FIELD_TYPES = Object.keys(SETTINGS_FIELD_TYPE_CONFIGS)

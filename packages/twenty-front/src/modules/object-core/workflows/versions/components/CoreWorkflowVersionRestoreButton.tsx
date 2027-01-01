@@ -1,6 +1,9 @@
+import { useQuery } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
 import { Button } from 'twenty-ui/primitives/input';
 
+import { GetCoreWorkflowDocument } from '~/generated/graphql';
+import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { RESTORE_CORE_WORKFLOW_VERSION_MODAL_ID } from '@/object-core/workflows/versions/constants/RestoreCoreWorkflowVersionModalId';
 import { useRestoreCoreWorkflowVersionAsDraft } from '@/object-core/workflows/versions/hooks/useRestoreCoreWorkflowVersionAsDraft';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
@@ -15,6 +18,11 @@ export const CoreWorkflowVersionRestoreButton = ({
 }) => {
   const { t } = useLingui();
   const { openDialog } = useDialog();
+  const apolloCoreClient = useApolloCoreClient();
+  const { data } = useQuery(GetCoreWorkflowDocument, {
+    client: apolloCoreClient,
+    variables: { coreWorkflowId: workflowId },
+  });
   const {
     restoreCoreWorkflowVersionAsDraft,
     isRestoring,
@@ -24,6 +32,10 @@ export const CoreWorkflowVersionRestoreButton = ({
     workflowId,
     coreWorkflowVersionId,
   });
+
+  if (data?.coreWorkflow?.canUpdate !== true) {
+    return null;
+  }
 
   const handleRestoreClick = () => {
     if (hasExistingDraft) {

@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 import { ToolCategory } from 'twenty-shared/ai';
@@ -15,9 +16,10 @@ import {
   WorkflowVersionStepException,
   WorkflowVersionStepExceptionCode,
 } from 'src/modules/workflow/common/exceptions/workflow-version-step.exception';
-import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-access-policy.constant';
+import { WORKFLOW_TOOL_AUTH_PRINCIPALS } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-auth-principals.constant';
 import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
 import { type WorkflowToolContext } from 'src/modules/workflow/workflow-tools/types/workflow-tool-context.type';
+import { buildWorkflowToolFailureOutput } from 'src/modules/workflow/workflow-tools/utils/build-workflow-tool-failure-output.util';
 import { resolveCoreWorkflowIdOrThrow } from 'src/modules/workflow/workflow-tools/utils/resolve-core-workflow-id-or-throw.util';
 
 const WORKFLOW_STATUSES = [
@@ -74,7 +76,11 @@ const updateWorkflowSchema = z
 @DefineTool({
   name: 'update_workflow',
   category: ToolCategory.WORKFLOW,
-  accessPolicy: WORKFLOW_TOOL_ACCESS_POLICY,
+  accessPolicy: {
+    authPrincipals: WORKFLOW_TOOL_AUTH_PRINCIPALS,
+    requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_UPDATE],
+    acceptsPermissionOnOneItem: true,
+  },
   icon: 'IconSettingsAutomation',
   isDestructive: true,
   description:
@@ -164,11 +170,10 @@ export class UpdateWorkflowTool extends WorkflowBaseTool<
         },
       };
     } catch (error) {
-      return {
-        success: false,
-        error: error.message,
-        message: `Failed to update workflow: ${error.message}`,
-      };
+      return buildWorkflowToolFailureOutput({
+        error,
+        messagePrefix: 'Failed to update workflow',
+      });
     }
   }
 

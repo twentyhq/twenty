@@ -1,22 +1,20 @@
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
+import { isViewActionPermitted } from '@/views/utils/isViewActionPermitted';
+import { isDefined } from 'twenty-shared/utils';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 export const useCanPersistViewChanges = () => {
   const { currentView } = useGetCurrentViewOnly();
-  const hasViewsPermission = useHasPermissionFlag(PermissionFlagType.VIEWS);
+  const canUpdateViews = useHasPermissionFlag(PermissionFlagType.VIEW_UPDATE);
 
-  if (!currentView) {
-    return { canPersistChanges: false };
-  }
-
-  if (hasViewsPermission) {
-    return { canPersistChanges: true };
-  }
-
-  // Users without VIEWS permission can only persist unlisted views
-  // (which are always their own, filtered by backend)
-  const canPersistChanges = currentView.isPrivate;
-
-  return { canPersistChanges };
+  return {
+    canPersistChanges:
+      isDefined(currentView) &&
+      isViewActionPermitted({
+        view: currentView,
+        action: 'canUpdate',
+        isPermittedOnWorkspaceViews: canUpdateViews,
+      }),
+  };
 };

@@ -43,8 +43,10 @@ export const fetchCalendarEventsByFilter = async (
   client: Pick<CoreApiClient, 'query'>,
   filter: Record<string, unknown>,
 ): Promise<CalendarEventRecord[]> => {
-  const calendarEventNodes = await fetchAllNodes<CalendarEventNode>(
-    async (afterCursor) => {
+  const calendarEventNodes = await fetchAllNodes(
+    async (
+      afterCursor,
+    ): Promise<ConnectionPage<CalendarEventNode> | undefined> => {
       const queryResult = await client.query({
         calendarEvents: {
           __args: {
@@ -83,9 +85,7 @@ export const fetchCalendarEventsByFilter = async (
         },
       });
 
-      return queryResult.calendarEvents as
-        | ConnectionPage<CalendarEventNode>
-        | undefined;
+      return queryResult.calendarEvents;
     },
   );
 

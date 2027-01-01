@@ -10,7 +10,6 @@ import {
 
 import { mediaUp } from '@/tokens';
 import { THEME_LIGHT } from 'twenty-ui/theme';
-import { previewFontSize } from '@/app-preview/preview-font-size';
 import { APP_PREVIEW_CHROME } from '@/app-preview/app-preview-chrome';
 
 import { SidebarFolder } from './SidebarFolder';
@@ -83,7 +82,7 @@ const WorkspaceName = styled.span`
       display: block;
       color: ${THEME_LIGHT.font.color.primary};
       font-family: var(--font-product), sans-serif;
-      font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+      font-size: ${THEME_LIGHT.font.size.md};
       font-weight: ${THEME_LIGHT.font.weight.medium};
       line-height: 1.4;
     }

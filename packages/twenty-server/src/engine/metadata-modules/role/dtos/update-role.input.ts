@@ -11,6 +11,7 @@ import {
 } from 'class-validator';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
+import { CAN_ACCESS_ALL_APPLICATIONS_DESCRIPTION } from 'src/engine/metadata-modules/role/constants/can-access-all-applications-description.constant';
 import { LEGACY_INBOX_CHANNEL_ACCESS_DEPRECATION_REASON } from 'src/engine/metadata-modules/role/constants/legacy-inbox-channel-access-deprecation-reason.constant';
 
 @InputType()
@@ -40,6 +41,14 @@ export class UpdateRolePayload {
   @IsOptional()
   @Field({ nullable: true })
   canAccessAllTools?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  @Field({
+    nullable: true,
+    description: CAN_ACCESS_ALL_APPLICATIONS_DESCRIPTION,
+  })
+  canAccessAllApplications?: boolean;
 
   @IsBoolean()
   @IsOptional()

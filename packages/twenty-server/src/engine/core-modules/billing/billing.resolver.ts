@@ -13,6 +13,7 @@ import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
 import { BillingApplicationConnectedAccountOwnerDTO } from 'src/engine/core-modules/billing/dtos/billing-application-connected-account-owner.dto';
+import { BillingApplicationInclusionDTO } from 'src/engine/core-modules/billing/dtos/billing-application-inclusion.dto';
 import { BillingCreditOneTimeTopUpDTO } from 'src/engine/core-modules/billing/dtos/billing-credit-one-time-top-up.dto';
 import { BillingEndTrialPeriodDTO } from 'src/engine/core-modules/billing/dtos/billing-end-trial-period.dto';
 import { BillingResourceCreditUsageDTO } from 'src/engine/core-modules/billing/dtos/billing-resource-credit-usage.dto';
@@ -419,14 +420,6 @@ export class BillingResolver {
     return plans.map(formatBillingDatabaseProductToGraphqlDTO);
   }
 
-  @Query(() => [BillingPlanDTO], {
-    deprecationReason: 'Use billingPlans instead.',
-  })
-  @UseGuards(AccessPolicyGuard(BILLING_PLAN_READ_ACCESS_POLICY))
-  async listPlans(): Promise<BillingPlanDTO[]> {
-    return this.billingPlans();
-  }
-
   @Mutation(() => BillingEndTrialPeriodDTO)
   @UseGuards(AccessPolicyGuard(BILLING_ACCESS_POLICY))
   async endSubscriptionTrialPeriod(
@@ -494,6 +487,38 @@ export class BillingResolver {
       });
 
     return this.billingApplicationProductService.findConnectedAccountOwners({
+      workspaceId: workspace.id,
+      billingSubscriptionItems:
+        billingSubscription?.billingSubscriptionItems ?? [],
+    });
+  }
+
+  @Query(() => [BillingApplicationInclusionDTO])
+  @UseGuards(
+    AccessPolicyGuard({
+      authPrincipals: {
+        userSession: {
+          standard: true,
+          impersonated: true,
+          playground: false,
+          workspaceAgnostic: false,
+        },
+        apiKey: false,
+        oauthClient: false,
+        application: false,
+      },
+      requiredPermissionFlags: [PermissionFlagType.BILLING],
+    }),
+  )
+  async billingApplicationInclusions(
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ): Promise<BillingApplicationInclusionDTO[]> {
+    const billingSubscription =
+      await this.billingSubscriptionService.getCurrentBillingSubscription({
+        workspaceId: workspace.id,
+      });
+
+    return this.billingApplicationProductService.findInclusions({
       workspaceId: workspace.id,
       billingSubscriptionItems:
         billingSubscription?.billingSubscriptionItems ?? [],

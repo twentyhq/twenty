@@ -1,9 +1,10 @@
-import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { useChildRecordFiltersAndRecordFilterGroups } from '@/object-record/advanced-filter/hooks/useChildRecordFiltersAndRecordFilterGroups';
 import { rootLevelRecordFilterGroupComponentSelector } from '@/object-record/advanced-filter/states/rootLevelRecordFilterGroupComponentSelector';
 import { useSetRecordFilterUsedInAdvancedFilterDropdownRow } from '@/object-record/advanced-filter/hooks/useSetRecordFilterUsedInAdvancedFilterDropdownRow';
 import { useUpsertRecordFilterGroup } from '@/object-record/record-filter-group/hooks/useUpsertRecordFilterGroup';
 import { useUpsertRecordFilter } from '@/object-record/record-filter/hooks/useUpsertRecordFilter';
+import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
+import { type DashboardFilterBindingField } from '@/page-layout/dashboard-filters/types/DashboardFilterBindingField';
 import { buildDisconnectedRecordFilter } from '@/side-panel/pages/page-layout/utils/buildDisconnectedRecordFilter';
 import { useSetDashboardFilterBinding } from '@/side-panel/pages/page-layout/hooks/useSetDashboardFilterBinding';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
@@ -26,14 +27,16 @@ export const useDisconnectDashboardFilter = () => {
 
   const disconnectDashboardFilter = ({
     filterId,
-    fieldMetadataItem,
+    bindingField,
+    fieldTypeAndLabel,
   }: {
     filterId: string;
-    fieldMetadataItem: Pick<FieldMetadataItem, 'id' | 'label' | 'type'>;
+    bindingField: DashboardFilterBindingField;
+    fieldTypeAndLabel: Pick<RecordFilter, 'type' | 'label'>;
   }) => {
     const isDisconnected = setDashboardFilterBinding({
       filterId,
-      fieldMetadataId: null,
+      bindingField: null,
     });
 
     if (!isDisconnected) {
@@ -50,7 +53,8 @@ export const useDisconnectDashboardFilter = () => {
     }
 
     const newRecordFilter = buildDisconnectedRecordFilter({
-      fieldMetadataItem,
+      bindingField,
+      fieldTypeAndLabel,
       recordFilterGroupId,
       positionInRecordFilterGroup: lastChildPosition + 1,
     });

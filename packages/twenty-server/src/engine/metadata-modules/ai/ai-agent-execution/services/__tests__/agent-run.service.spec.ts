@@ -1,5 +1,6 @@
 import { type AgentResponseFormat } from 'twenty-shared/ai';
 
+import { RunIdentityService } from 'src/engine/core-modules/run-identity/services/run-identity.service';
 import { AgentRunCallerContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-caller-context.service';
 import { AgentRunService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run.service';
 import {
@@ -37,7 +38,6 @@ const buildService = (overrides: Record<string, unknown>) => {
     label: 'Researcher',
     responseFormat: { type: 'text' },
     isActive: true,
-    triggers: [],
     overrides: {
       [WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER]: overrides,
     },
@@ -45,19 +45,26 @@ const buildService = (overrides: Record<string, unknown>) => {
   const agentRepository = {
     findOne: jest.fn().mockResolvedValue(agentRow),
   };
-  const applicationLookupService = {
-    findById: jest.fn().mockResolvedValue(APPLICATION),
+  const workspaceCacheService = {
+    getOrRecompute: jest.fn().mockResolvedValue({
+      flatApplicationMaps: { byId: { [APPLICATION.id]: APPLICATION } },
+    }),
   };
   const agentActorContextService = {
     buildApplicationAgentContext: jest.fn().mockResolvedValue({
       application: APPLICATION,
-      authContext: { type: 'application', application: APPLICATION },
+      authContext: {
+        type: 'application',
+        workspace: { id: WORKSPACE_ID },
+        application: APPLICATION,
+      },
       agentRoleId: undefined,
     }),
   };
   const agentRunnerService = { start: jest.fn().mockResolvedValue(undefined) };
 
   const service = new AgentRunService(
+    { findPermittedAgentOrThrow: async () => agentRow } as never,
     agentActorContextService as never,
     agentRunnerService as never,
     {} as never,
@@ -65,11 +72,13 @@ const buildService = (overrides: Record<string, unknown>) => {
     {} as never,
     {} as never,
     new AgentRunCallerContextService(
-      agentActorContextService as never,
+      new RunIdentityService({} as never, {} as never),
       {} as never,
     ),
-    {} as never,
-    applicationLookupService as never,
+    workspaceCacheService as never,
+    {
+      isReachable: async () => true,
+    } as never,
     agentRepository as never,
   );
 
@@ -81,6 +90,7 @@ const runAgent = (service: AgentRunService) =>
     workspace: { id: WORKSPACE_ID } as never,
     requestUserWorkspaceId: null,
     requestWorkspaceMemberId: null,
+    authContext: { type: 'application', application: APPLICATION } as never,
     callerApplication: APPLICATION as never,
     input: {
       agentUniversalIdentifier: AGENT_UNIVERSAL_IDENTIFIER,
@@ -100,7 +110,7 @@ describe('AgentRunService', () => {
           type: 'AGENT_API_RUN',
           ref: {
             agentId: AGENT_ID,
-            runAsWorkspaceMemberId: null,
+            identity: { authority: { type: 'application' }, limits: [] },
             requestUserWorkspaceId: null,
             createdBy: {
               source: 'APPLICATION',

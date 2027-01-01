@@ -17,7 +17,10 @@ import { type FlatViewGroupMaps } from 'src/engine/metadata-modules/flat-view-gr
 import { FLAT_VIEW_EDITABLE_PROPERTIES } from 'src/engine/metadata-modules/flat-view/constants/flat-view-editable-properties.constant';
 import { type FlatViewMaps } from 'src/engine/metadata-modules/flat-view/types/flat-view-maps.type';
 import { fromViewOverridesToUniversalOverrides } from 'src/engine/metadata-modules/flat-view/utils/from-view-overrides-to-universal-overrides.util';
-import { handleFlatViewUpdateSideEffect } from 'src/engine/metadata-modules/flat-view/utils/handle-flat-view-update-side-effect.util';
+import {
+  type FlatViewUpdateSideEffects,
+  handleFlatViewUpdateSideEffect,
+} from 'src/engine/metadata-modules/flat-view/utils/handle-flat-view-update-side-effect.util';
 import { validateViewGroupLoadLimitOrThrow } from 'src/engine/metadata-modules/flat-view/utils/validate-view-group-load-limit-or-throw.util';
 import { findInvalidTranslationOverrideProperties } from 'src/engine/metadata-modules/overrides/utils/find-invalid-translation-override-properties.util';
 import { isCallerOverridingEntity } from 'src/engine/metadata-modules/overrides/utils/is-caller-overriding-entity.util';
@@ -29,7 +32,6 @@ import {
   ViewException,
   ViewExceptionCode,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
-import { type UniversalFlatViewGroup } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-view-group.type';
 import { type UniversalFlatView } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-view.type';
 import { mergeUpdateInExistingRecord } from 'src/utils/merge-update-in-existing-record.util';
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
@@ -50,11 +52,7 @@ export const fromUpdateViewInputToFlatViewToUpdateOrThrow = ({
   flatFieldMetadataOptionMaps: FlatFieldMetadataOptionMaps;
   callerApplicationUniversalIdentifier: string;
   workspaceCustomApplicationUniversalIdentifier: string;
-}): {
-  flatViewToUpdate: UniversalFlatView;
-  flatViewGroupsToDelete: UniversalFlatViewGroup[];
-  flatViewGroupsToCreate: UniversalFlatViewGroup[];
-} => {
+}): { flatViewToUpdate: UniversalFlatView } & FlatViewUpdateSideEffects => {
   const { id: viewToUpdateId } =
     trimAndRemoveDuplicatedWhitespacesFromObjectStringProperties(
       rawUpdateViewInput,
@@ -256,23 +254,17 @@ export const fromUpdateViewInputToFlatViewToUpdateOrThrow = ({
     flatViewToUpdate.universalOverrides = null;
   }
 
-  const effectiveFlatViewToUpdate = resolveEffectiveFlatEntity({
-    metadataName: 'view',
-    flatEntity: { ...mergedRecord, overrides },
+  const sideEffects = handleFlatViewUpdateSideEffect({
+    fromFlatView: existingFlatViewToUpdate,
+    toFlatView: { ...mergedRecord, overrides },
+    flatViewGroupMaps: flatViewGroupMaps,
+    flatFieldMetadataMaps: flatFieldMetadataMaps,
+    flatFieldMetadataOptionMaps,
+    workspaceCustomApplicationUniversalIdentifier,
   });
-
-  const { flatViewGroupsToDelete, flatViewGroupsToCreate } =
-    handleFlatViewUpdateSideEffect({
-      fromFlatView: effectiveExistingFlatView,
-      toFlatView: effectiveFlatViewToUpdate,
-      flatViewGroupMaps: flatViewGroupMaps,
-      flatFieldMetadataMaps: flatFieldMetadataMaps,
-      flatFieldMetadataOptionMaps,
-    });
 
   return {
     flatViewToUpdate,
-    flatViewGroupsToDelete,
-    flatViewGroupsToCreate,
+    ...sideEffects,
   };
 };

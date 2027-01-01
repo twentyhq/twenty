@@ -1,7 +1,7 @@
 import { Command } from 'nest-commander';
 import {
   type AgentResponseFormat,
-  type AiRunScope,
+  type LegacyAiRunScope,
   type ModelConfiguration,
 } from 'twenty-shared/ai';
 import { type RolePermissionGrants } from 'twenty-shared/application';
@@ -245,7 +245,7 @@ export class InlineWorkflowStepAgentsCommand extends ProvisionedWorkspaceCommand
   }: {
     dataSource: DataSource;
     roleIds: string[];
-  }): Promise<Map<string, AiRunScope>> {
+  }): Promise<Map<string, LegacyAiRunScope>> {
     if (roleIds.length === 0) {
       return new Map();
     }

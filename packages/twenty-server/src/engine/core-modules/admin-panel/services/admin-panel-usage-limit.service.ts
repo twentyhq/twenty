@@ -50,26 +50,20 @@ export class AdminPanelUsageLimitService {
   private async findDefaultLimitValues(
     workspaceId: string,
   ): Promise<Map<OptionalNumericConfigVariableKey, number | null>> {
-    const limitValueConfigVariables = new Set(
-      Object.values(UsageResourceType).flatMap((resourceType) =>
-        findUsageLimitDefaults({ resourceType }).flatMap((usageLimitDefault) =>
-          usageLimitDefault.limitKind === 'speed'
-            ? []
-            : [usageLimitDefault.limitValueConfigVariable],
-        ),
-      ),
+    const usageLimitDefaults = Object.values(UsageResourceType).flatMap(
+      (resourceType) => findUsageLimitDefaults({ resourceType }),
     );
 
     return new Map(
       await Promise.all(
-        [...limitValueConfigVariables].map(
+        usageLimitDefaults.map(
           async (
-            limitValueConfigVariable,
+            usageLimitDefault,
           ): Promise<[OptionalNumericConfigVariableKey, number | null]> => [
-            limitValueConfigVariable,
+            usageLimitDefault.limitValueConfigVariable,
             await this.usageLimitDefaultValueService.findDefaultLimitValue({
               workspaceId,
-              limitValueConfigVariable,
+              usageLimitDefault,
             }),
           ],
         ),

@@ -85,6 +85,8 @@ import { type TwentyConfigService } from 'src/engine/core-modules/twenty-config/
 
 export type BullMQDriverOptions = QueueOptions;
 
+const BULLMQ_DEFAULT_WORKER_CONCURRENCY = 1;
+
 type BullMQJobsOptions = JobsOptions & {
   broadcastTo?: QueueJobRecipient;
   fairBase?: number;
@@ -168,6 +170,42 @@ export class BullMQDriver
           'Current number of jobs waiting for their scheduled time (delay or retry backoff)',
       },
       callback: () => this.collectJobCountsByQueue(['delayed']),
+    });
+
+    this.metricsService.createMultiObservableGauge({
+      metricName: 'twenty_queue_jobs_active_total',
+      options: {
+        description: 'Current number of jobs being processed',
+      },
+      callback: () => this.collectJobCountsByQueue(['active']),
+    });
+
+    this.metricsService.createMultiObservableGauge({
+      metricName: 'twenty_queue_worker_concurrency',
+      options: {
+        description:
+          'Jobs one worker process serving the queue runs in parallel',
+      },
+      callback: async () => this.collectWorkerConcurrencyByQueue(),
+    });
+
+    this.metricsService.createMultiObservableGauge({
+      metricName: 'twenty_queue_global_concurrency',
+      options: {
+        description:
+          'Jobs of the queue allowed to run in parallel across all worker processes, for queues that set a limit',
+      },
+      callback: async () => this.collectGlobalConcurrencyByQueue(),
+    });
+
+    this.metricsService.createMultiObservableGauge({
+      metricName: 'twenty_queue_head_job_wait_ms',
+      options: {
+        description:
+          'Time the next job to start has been waiting, 0 when no job waits',
+        unit: 'ms',
+      },
+      callback: () => this.collectHeadJobWaitMsByQueue(),
     });
 
     this.metricsService.createMultiObservableGauge({
@@ -261,6 +299,74 @@ export class BullMQDriver
     }
 
     return observations;
+  }
+
+  private collectWorkerConcurrencyByQueue(): Array<{
+    value: number;
+    attributes: { queue: string };
+  }> {
+    return this.getWorkedQueueNames().map((queueName) => ({
+      value:
+        this.workerOptionsMap[queueName]?.concurrency ??
+        BULLMQ_DEFAULT_WORKER_CONCURRENCY,
+      attributes: { queue: queueName },
+    }));
+  }
+
+  private collectGlobalConcurrencyByQueue(): Array<{
+    value: number;
+    attributes: { queue: string };
+  }> {
+    return this.getWorkedQueueNames().flatMap((queueName) => {
+      const globalConcurrency =
+        this.workerOptionsMap[queueName]?.globalConcurrency;
+
+      return isDefined(globalConcurrency)
+        ? [{ value: globalConcurrency, attributes: { queue: queueName } }]
+        : [];
+    });
+  }
+
+  private async collectHeadJobWaitMsByQueue(): Promise<
+    Array<{ value: number; attributes: { queue: string } }>
+  > {
+    const observations: Array<{
+      value: number;
+      attributes: { queue: string };
+    }> = [];
+
+    for (const queueName of this.getWorkedQueueNames()) {
+      try {
+        const [headJob] = (
+          await this.queueMap[queueName].getJobs(
+            ['waiting', 'paused', 'prioritized'],
+            0,
+            0,
+            true,
+          )
+        ).filter(isDefined);
+        const isFirstAttempt =
+          isDefined(headJob) && headJob.attemptsStarted === 0;
+
+        observations.push({
+          value: isFirstAttempt
+            ? (computeJobQueueWaitMs({ job: headJob, now: Date.now() }) ?? 0)
+            : 0,
+          attributes: { queue: queueName },
+        });
+      } catch (error) {
+        this.logger.error(
+          `Failed to collect head job wait metrics for queue ${queueName}`,
+          error,
+        );
+      }
+    }
+
+    return observations;
+  }
+
+  private getWorkedQueueNames(): MessageQueue[] {
+    return Object.keys(this.workerMap) as MessageQueue[];
   }
 
   register(queueName: MessageQueue): void {

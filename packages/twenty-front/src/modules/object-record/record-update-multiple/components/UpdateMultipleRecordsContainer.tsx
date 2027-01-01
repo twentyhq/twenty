@@ -1,10 +1,12 @@
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
+import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { recordFieldInputIsFieldInErrorComponentState } from '@/object-record/record-field/ui/states/recordFieldInputIsFieldInErrorComponentState';
 import { getRecordFormFieldInputInstanceId } from '@/object-record/record-form/utils/getRecordFormFieldInputInstanceId';
 import { contextStoreNumberOfSelectedRecordsComponentState } from '@/context-store/states/contextStoreNumberOfSelectedRecordsComponentState';
 import { UpdateMultipleRecordsFooter } from '@/object-record/record-update-multiple/components/UpdateMultipleRecordsFooter';
 import { UpdateMultipleRecordsForm } from '@/object-record/record-update-multiple/components/UpdateMultipleRecordsForm';
 import { useUpdateMultipleRecordsActions } from '@/object-record/record-update-multiple/hooks/useUpdateMultipleRecordsActions';
+import { computeUpdateMultipleRecordsInput } from '@/object-record/record-update-multiple/utils/computeUpdateMultipleRecordsInput';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
@@ -62,6 +64,7 @@ export const UpdateMultipleRecordsContainer = ({
   const { objectMetadataItem } = useObjectMetadataItem({
     objectNameSingular,
   });
+  const { objectMetadataItems } = useObjectMetadataItems();
   const store = useStore();
   const formInstanceId = useId();
   const contentId = useId();
@@ -101,7 +104,13 @@ export const UpdateMultipleRecordsContainer = ({
 
   const handleConfirmedUpdate = async () => {
     try {
-      await updateRecords(fieldUpdates);
+      await updateRecords(
+        computeUpdateMultipleRecordsInput({
+          fieldUpdates,
+          fieldMetadataItems: objectMetadataItem.fields,
+          objectMetadataItems,
+        }),
+      );
       closeSidePanelMenu();
     } catch (error) {
       enqueueToast({

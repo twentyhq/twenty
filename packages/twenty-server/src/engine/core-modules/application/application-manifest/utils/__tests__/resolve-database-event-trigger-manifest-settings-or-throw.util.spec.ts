@@ -15,6 +15,7 @@ const SIGNAL_STATUS = '66666666-6666-4666-8666-666666666666';
 const COMPANY_OBJECT = '88888888-8888-4888-8888-888888888888';
 const COMPANY_NAME = '99999999-9999-4999-8999-999999999999';
 const ARCHIVED_SCORE = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const COMPANY_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 
 const addField = (
   maps: ReturnType<typeof createEmptyAllFlatEntityMaps>,
@@ -59,6 +60,12 @@ const buildLookup = () => {
     universalIdentifier: COMPANY_NAME,
     name: 'name',
     type: FieldMetadataType.TEXT,
+    objectMetadataUniversalIdentifier: COMPANY_OBJECT,
+  });
+  addField(existing, {
+    universalIdentifier: COMPANY_ID,
+    name: 'id',
+    type: FieldMetadataType.UUID,
     objectMetadataUniversalIdentifier: COMPANY_OBJECT,
   });
   addField(existing, {
@@ -117,8 +124,9 @@ describe('resolveDatabaseEventTriggerManifestSettingsOrThrow', () => {
         batchMode: true,
       }),
     ).toEqual({
-      eventName: 'opportunity.updated',
-      updatedFields: ['stage', 'companyId'],
+      objectMetadataUniversalIdentifier: OPPORTUNITY,
+      action: 'updated',
+      watchedFieldMetadataUniversalIdentifiers: [STAGE, COMPANY],
       conditionTree: {
         type: 'GROUP',
         logicalOperator: 'AND',
@@ -154,7 +162,8 @@ describe('resolveDatabaseEventTriggerManifestSettingsOrThrow', () => {
         condition: "status == 'NEW'",
       }),
     ).toEqual({
-      eventName: 'signal.created',
+      objectMetadataUniversalIdentifier: SIGNAL,
+      action: 'created',
       conditionTree: {
         type: 'COMPARISON',
         operator: 'EQUAL',
@@ -171,13 +180,23 @@ describe('resolveDatabaseEventTriggerManifestSettingsOrThrow', () => {
         conditionTree: { type: 'LITERAL', value: true },
         conditionBindings: { stage: STAGE },
       } as Parameters<typeof resolve>[0]),
-    ).toEqual({ eventName: 'opportunity.created' });
+    ).toEqual({
+      objectMetadataUniversalIdentifier: OPPORTUNITY,
+      action: 'created',
+    });
   });
 
   it('listens to every object when no object is given', () => {
-    expect(resolve({ on: 'recordEvent', action: '*' })).toEqual({
-      eventName: '*.*',
-    });
+    expect(resolve({ on: 'recordEvent', action: '*' })).toEqual({});
+  });
+
+  it('accepts what a trigger condition reads beyond the record: the event and a previous relation id', () => {
+    expect(() =>
+      resolve({
+        eventName: 'opportunity.updated',
+        condition: 'isDefined(event.userId) and isDefined(previous.company.id)',
+      }),
+    ).not.toThrow();
   });
 
   it('keeps the event name form and checks its condition against the object', () => {
@@ -187,7 +206,8 @@ describe('resolveDatabaseEventTriggerManifestSettingsOrThrow', () => {
         condition: "isDefined(company) and company.name != 'Acme'",
       }),
     ).toEqual({
-      eventName: 'opportunity.created',
+      objectMetadataUniversalIdentifier: OPPORTUNITY,
+      action: 'created',
       conditionTree: {
         type: 'GROUP',
         logicalOperator: 'AND',
@@ -290,7 +310,8 @@ describe('resolveDatabaseEventTriggerManifestSettingsOrThrow built-in fields', (
         condition: 'isDefined(createdAt)',
       }),
     ).toEqual({
-      eventName: 'signal.created',
+      objectMetadataUniversalIdentifier: SIGNAL,
+      action: 'created',
       conditionTree: {
         type: 'FUNCTION_CALL',
         functionName: 'isDefined',

@@ -36,6 +36,7 @@ export interface WorkspaceInternalContext {
     | 'buildWriteRecordsAccessSQLCondition'
     | 'assertCreatedRecordsMatchRowLevelPermissionsOrThrow'
     | 'assertUpdatesKeepRecordAccessOrThrow'
+    | 'assertWrittenRecordsUpdatableOrThrow'
   >;
   recordFieldPermissions: Pick<
     RecordFieldPermissionsReadService,

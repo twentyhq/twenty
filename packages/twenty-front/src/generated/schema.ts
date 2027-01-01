@@ -13,16 +13,10 @@ export type Scalars = {
 };
 
 export type AnswerToolCallInput = {
-  modelId?: InputMaybe<Scalars['String']['input']>;
   /** The answer, validated against what the tool call asked */
   response: Scalars['JSON']['input'];
   threadId: Scalars['UUID']['input'];
   toolCallId: Scalars['String']['input'];
-};
-
-export type AnswerToolCallResult = {
-  __typename?: 'AnswerToolCallResult';
-  streamId?: Maybe<Scalars['String']['output']>;
 };
 
 export enum CalendarChannelVisibility {
@@ -69,12 +63,17 @@ export type CoreWorkflowDto = {
   __typename?: 'CoreWorkflowDTO';
   applicationId?: Maybe<Scalars['UUID']['output']>;
   canChangeVisibility: Scalars['Boolean']['output'];
+  canDelete: Scalars['Boolean']['output'];
+  canRun: Scalars['Boolean']['output'];
+  canUpdate: Scalars['Boolean']['output'];
   createdAt: Scalars['String']['output'];
   id: Scalars['UUID']['output'];
   isPrivate: Scalars['Boolean']['output'];
   isSystem: Scalars['Boolean']['output'];
   lastPublishedCoreWorkflowVersionId?: Maybe<Scalars['UUID']['output']>;
   name?: Maybe<Scalars['String']['output']>;
+  /** Who its automatic runs act as; null when nobody is set */
+  runsAs?: Maybe<RunIdentityDescription>;
   statuses: Array<CoreWorkflowStatus>;
   updatedAt: Scalars['String']['output'];
   workspaceWorkflowId?: Maybe<Scalars['UUID']['output']>;
@@ -460,7 +459,7 @@ export enum MessageChannelVisibility {
 export type Mutation = {
   __typename?: 'Mutation';
   activateCoreWorkflowVersion: Scalars['Boolean']['output'];
-  answerToolCall: AnswerToolCallResult;
+  answerToolCall: Scalars['Boolean']['output'];
   computeStepOutputSchema: Scalars['JSON']['output'];
   createCoreWorkflow: CoreWorkflowDto;
   createCoreWorkflowVersionEdge: WorkflowVersionStepChanges;
@@ -477,6 +476,8 @@ export type Mutation = {
   duplicateCoreWorkflowVersionStep: WorkflowVersionStepChanges;
   generateSignedDpa: GenerateSignedDpaResult;
   retryWorkflowRun: WorkflowRun;
+  /** Makes the automatic runs of this workflow act as the caller */
+  runCoreWorkflowAsMe: Scalars['Boolean']['output'];
   runCoreWorkflowVersion: RunWorkflowVersion;
   stopWorkflowRun: WorkflowRun;
   submitFormStep: Scalars['Boolean']['output'];
@@ -576,6 +577,11 @@ export type MutationRetryWorkflowRunArgs = {
 };
 
 
+export type MutationRunCoreWorkflowAsMeArgs = {
+  input: RunCoreWorkflowAsMeInput;
+};
+
+
 export type MutationRunCoreWorkflowVersionArgs = {
   input: RunCoreWorkflowVersionInput;
 };
@@ -644,6 +650,7 @@ export type Query = {
   __typename?: 'Query';
   coreWorkflow?: Maybe<CoreWorkflowDto>;
   coreWorkflowById?: Maybe<CoreWorkflowDto>;
+  coreWorkflowRunIdentity?: Maybe<RunIdentityDescription>;
   coreWorkflowRunInsights?: Maybe<CoreWorkflowRunInsights>;
   coreWorkflowVersionById?: Maybe<CoreWorkflowVersionDto>;
   coreWorkflowVersions: Array<CoreWorkflowVersionDto>;
@@ -684,6 +691,11 @@ export type QueryCoreWorkflowArgs = {
 
 export type QueryCoreWorkflowByIdArgs = {
   coreWorkflowId: Scalars['UUID']['input'];
+};
+
+
+export type QueryCoreWorkflowRunIdentityArgs = {
+  workflowRunId: Scalars['UUID']['input'];
 };
 
 
@@ -825,6 +837,10 @@ export type QueryWorkflowStepConnectedAccountHandleArgs = {
   connectedAccountId: Scalars['UUID']['input'];
 };
 
+export type RunCoreWorkflowAsMeInput = {
+  coreWorkflowId: Scalars['UUID']['input'];
+};
+
 export type RunCoreWorkflowVersionInput = {
   /** Core workflow version ID */
   coreWorkflowVersionId: Scalars['UUID']['input'];
@@ -833,6 +849,22 @@ export type RunCoreWorkflowVersionInput = {
   /** Workflow run ID */
   workflowRunId?: InputMaybe<Scalars['UUID']['input']>;
 };
+
+export type RunIdentityDescription = {
+  __typename?: 'RunIdentityDescription';
+  /** False when nothing can run as it anymore, such as a member who left or a revoked API key */
+  isAvailable: Scalars['Boolean']['output'];
+  /** Null once it was deleted for good */
+  name?: Maybe<Scalars['String']['output']>;
+  type: RunIdentityType;
+};
+
+export enum RunIdentityType {
+  API_KEY = 'API_KEY',
+  APPLICATION = 'APPLICATION',
+  ROLE = 'ROLE',
+  WORKSPACE_MEMBER = 'WORKSPACE_MEMBER'
+}
 
 export type RunWorkflowVersion = {
   __typename?: 'RunWorkflowVersion';

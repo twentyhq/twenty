@@ -51,7 +51,7 @@ export class WorkspaceMemberDeleteOnePostQueryHook implements WorkspacePostQuery
     }
 
     const deletedWorkspaceMember = payload[0];
-    const targettedWorkspaceMemberId = deletedWorkspaceMember.id;
+    const targetedWorkspaceMemberId = deletedWorkspaceMember.id;
 
     const workspace = authContext.workspace;
 
@@ -66,7 +66,7 @@ export class WorkspaceMemberDeleteOnePostQueryHook implements WorkspacePostQuery
 
         return workspaceMemberRepository.findOne({
           where: {
-            id: targettedWorkspaceMemberId,
+            id: targetedWorkspaceMemberId,
           },
           withDeleted: true,
         });

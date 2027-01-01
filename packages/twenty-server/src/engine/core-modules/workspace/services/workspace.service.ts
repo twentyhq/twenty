@@ -134,6 +134,7 @@ import { prefillOpportunitiesOwner } from 'src/engine/workspace-manager/standard
 import { prefillOpportunities } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-opportunities.util';
 import { prefillPeople } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-people.util';
 import { prefillWorkflowCommandMenuItems } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-workflow-command-menu-items.util';
+import { PrefillWorkflowTriggerService } from 'src/engine/workspace-manager/standard-objects-prefill-data/services/prefill-workflow-trigger.service';
 import { prefillWorkflows } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-workflows.util';
 import { WorkspaceManagerService } from 'src/engine/workspace-manager/workspace-manager.service';
 import { DEFAULT_FEATURE_FLAGS } from 'src/engine/workspace-manager/workspace-migration/constant/default-feature-flags';
@@ -165,6 +166,7 @@ export class WorkspaceService {
     inviteHash: PermissionFlagType.WORKSPACE_MEMBERS,
     isPublicInviteLinkEnabled: PermissionFlagType.SECURITY,
     workspaceDiscoverability: PermissionFlagType.SECURITY,
+    isOAuthClientInstallRestricted: PermissionFlagType.SECURITY,
     allowImpersonation: PermissionFlagType.SECURITY,
     isGoogleAuthEnabled: PermissionFlagType.SECURITY,
     isMicrosoftAuthEnabled: PermissionFlagType.SECURITY,
@@ -214,6 +216,7 @@ export class WorkspaceService {
     private readonly applicationService: ApplicationService,
     private readonly preInstalledAppsService: PreInstalledAppsService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
+    private readonly prefillWorkflowTriggerService: PrefillWorkflowTriggerService,
     private readonly workspaceCacheStorageService: WorkspaceCacheStorageService,
     private readonly subdomainManagerService: SubdomainManagerService,
     private readonly workspaceSchemaService: WorkspaceSchemaService,
@@ -527,6 +530,19 @@ export class WorkspaceService {
           },
         );
       }
+    }
+
+    if (
+      isDefined(payload.isOAuthClientInstallRestricted) &&
+      !isDefined(workspace.isOAuthClientInstallRestricted)
+    ) {
+      throw new PermissionsException(
+        PermissionsExceptionMessage.PERMISSION_DENIED,
+        PermissionsExceptionCode.PERMISSION_DENIED,
+        {
+          userFriendlyMessage: msg`This setting is not available until the upgrade has completed.`,
+        },
+      );
     }
 
     if (
@@ -1443,10 +1459,6 @@ export class WorkspaceService {
         workspaceId,
         softDelete,
       });
-      await this.coreEntityCacheService.invalidate(
-        'userWorkspaceEntity',
-        userWorkspaceOfRemovedWorkspaceMember.id,
-      );
     }
 
     const hasOtherUserWorkspaces = isDefined(
@@ -1644,6 +1656,18 @@ export class WorkspaceService {
     } catch (error) {
       this.logger.error(
         `Non-critical: failed to prefill workflow command menu items for workspace ${workspaceId}`,
+        error,
+      );
+      this.exceptionHandlerService.captureExceptions([error as Error]);
+    }
+
+    try {
+      await this.prefillWorkflowTriggerService.publishPrefilledWorkflowTriggers(
+        { workspaceId },
+      );
+    } catch (error) {
+      this.logger.error(
+        `Non-critical: failed to prefill workflow triggers for workspace ${workspaceId}`,
         error,
       );
       this.exceptionHandlerService.captureExceptions([error as Error]);

@@ -1,6 +1,7 @@
 import {
   defineLogicFunction,
   type ObjectRecordUpdateEvent,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
 } from 'twenty-sdk/define';
 import { type DatabaseEventBatchPayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
@@ -56,6 +57,8 @@ const handler = async (
   await scheduleMeetings(upcomingMeetingStartsAts, now.getTime());
 };
 
+const CALENDAR_EVENT = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.calendarEvent;
+
 export default defineLogicFunction({
   universalIdentifier:
     CALENDAR_EVENT_RESCHEDULED_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
@@ -63,9 +66,14 @@ export default defineLogicFunction({
   description:
     "Schedules a meeting's new time slot when its start time changes or it is un-canceled, so last contact is updated once it starts, or applies it right away when it already started.",
   timeoutSeconds: BATCH_HANDLER_TIMEOUT_SECONDS,
-  databaseEventTriggerSettings: {
-    eventName: 'calendarEvent.updated',
-    updatedFields: ['startsAt', 'isCanceled'],
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: CALENDAR_EVENT.universalIdentifier,
+    action: 'updated',
+    watchedFieldUniversalIdentifiers: [
+      CALENDAR_EVENT.fields.startsAt.universalIdentifier,
+      CALENDAR_EVENT.fields.isCanceled.universalIdentifier,
+    ],
     batchMode: true,
   },
   handler,

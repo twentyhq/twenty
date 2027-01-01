@@ -1,8 +1,10 @@
 import { Field, HideField, ObjectType } from '@nestjs/graphql';
 
 import {
+  IsBoolean,
   IsDateString,
   IsIn,
+  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -50,6 +52,22 @@ export class PermissionFlagDTO {
   @IsIn(PERMISSION_FLAG_PERMISSION_TYPES)
   @Field(() => String)
   permissionType: PermissionFlagPermissionType;
+
+  @IsBoolean()
+  @Field()
+  isRelevantForUsers: boolean;
+
+  @IsBoolean()
+  @Field()
+  isRelevantForAgents: boolean;
+
+  @IsBoolean()
+  @Field()
+  isRelevantForApiKeys: boolean;
+
+  @IsInt()
+  @Field()
+  position: number;
 
   @HideField()
   workspaceId: string;

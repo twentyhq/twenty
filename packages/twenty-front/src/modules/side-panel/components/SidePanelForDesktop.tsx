@@ -5,6 +5,7 @@ import { SIDE_PANEL_CLICK_OUTSIDE_ID } from '@/side-panel/constants/SidePanelCli
 import { SIDE_PANEL_CONSTRAINTS } from '@/side-panel/constants/SidePanelConstraints';
 import { useSidePanelCloseAnimationCompleteCleanup } from '@/side-panel/hooks/useSidePanelCloseAnimationCompleteCleanup';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
+import { sidePanelSlideOffsetState } from '@/side-panel/states/sidePanelSlideOffsetState';
 import { isSidePanelClosingState } from '@/side-panel/states/isSidePanelClosingState';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import {
@@ -29,7 +30,10 @@ import { themeCssVariables } from 'twenty-ui/theme';
 const StyledSidePanelWrapper = styled.div<{
   isOpen: boolean;
   isResizing: boolean;
+  slideOffset: number;
 }>`
+  --side-panel-slide-offset: ${({ slideOffset }) => slideOffset}px;
+
   flex-shrink: 0;
   min-width: 0;
   overflow: hidden;
@@ -43,6 +47,33 @@ const StyledSidePanelWrapper = styled.div<{
     from {
       width: 100%;
     }
+  }
+
+  @keyframes sidePanelSlideIn {
+    from {
+      inset-inline-start: calc(-1 * var(--side-panel-slide-offset));
+    }
+  }
+
+  @keyframes sidePanelSlideOut {
+    to {
+      inset-inline-start: calc(-1 * var(--side-panel-slide-offset));
+    }
+  }
+
+  &[data-slide] {
+    inset-inline-start: 0;
+    position: relative;
+  }
+
+  &[data-slide='in'] {
+    animation: sidePanelSlideIn
+      calc(${themeCssVariables.animation.duration.normal} * 1s);
+  }
+
+  &[data-slide='out'] {
+    animation: sidePanelSlideOut
+      calc(${themeCssVariables.animation.duration.normal} * 1s);
   }
 
   &[data-shrink-from-full-width='true'] {
@@ -101,6 +132,10 @@ export const SidePanelForDesktop = () => {
   const setIsResizablePanelDragging = useSetAtomState(
     isResizablePanelDraggingState,
   );
+
+  const sidePanelSlideOffset = useAtomStateValue(sidePanelSlideOffsetState);
+  const slideDirection = isSidePanelOpened ? 'in' : 'out';
+  const slide = sidePanelSlideOffset > 0 ? slideDirection : undefined;
 
   const shouldShowContent = isSidePanelOpened || shouldRenderContent;
 
@@ -198,6 +233,8 @@ export const SidePanelForDesktop = () => {
         onTransitionEnd={handleTransitionEnd}
         onAnimationEnd={handleAnimationEnd}
         data-shrink-from-full-width={isShrinkingFromFullWidth}
+        data-slide={slide}
+        slideOffset={sidePanelSlideOffset}
         data-side-panel=""
         data-click-outside-id={SIDE_PANEL_CLICK_OUTSIDE_ID}
       >

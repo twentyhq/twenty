@@ -12,4 +12,6 @@ export type ApplicationBillingPrice = {
   amountCents: number;
   currency?: (typeof APPLICATION_BILLING_PRICE_CURRENCIES)[number];
   per?: (typeof APPLICATION_BILLING_PRICE_UNITS)[number];
+  // Set on the registration only: the server drops it from a manifest
+  freeQuantity?: number;
 };

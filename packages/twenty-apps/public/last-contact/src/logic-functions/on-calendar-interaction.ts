@@ -1,6 +1,7 @@
 import {
   defineLogicFunction,
   type ObjectRecordUpdateEvent,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
 } from 'twenty-sdk/define';
 import { type DatabaseEventBatchPayload } from 'twenty-sdk/logic-function';
 
@@ -43,15 +44,22 @@ const handler = async (
   });
 };
 
+const CALENDAR_EVENT_PARTICIPANT =
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.calendarEventParticipant;
+
 export default defineLogicFunction({
   universalIdentifier: CALENDAR_INTERACTION_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   name: 'on-calendar-interaction',
   description:
     "Enqueues a paced update of a person's last-contacted fields, and of the last contact on their company and opportunities, when a calendar event participant is linked to them.",
   timeoutSeconds: BATCH_HANDLER_TIMEOUT_SECONDS,
-  databaseEventTriggerSettings: {
-    eventName: 'calendarEventParticipant.updated',
-    updatedFields: ['personId'],
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: CALENDAR_EVENT_PARTICIPANT.universalIdentifier,
+    action: 'updated',
+    watchedFieldUniversalIdentifiers: [
+      CALENDAR_EVENT_PARTICIPANT.fields.person.universalIdentifier,
+    ],
     batchMode: true,
   },
   handler,

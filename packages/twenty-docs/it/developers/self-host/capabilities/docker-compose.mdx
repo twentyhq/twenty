@@ -226,6 +226,14 @@ Raccomandiamo fortemente di configurare Twenty dietro un proxy inverso con termi
 
   Se si distribuisce in un ambiente senza stato (ad esempio, alcuni servizi di cloud), configura l'archiviazione esterna per mantenere i dati.
 
+### ClickHouse per i log di audit e le analisi {#clickhouse-for-audit-logs-and-analytics}
+
+I log di audit, le analisi di utilizzo e il monitoraggio dell'app richiedono ClickHouse, che il file `docker-compose.yml` predefinito non include. Eseguilo separatamente, imposta `CLICKHOUSE_URL` per il server e il worker (l'ultimo segmento del percorso è il nome del database, ad esempio `http://default:password@clickhouse-host:8123/twenty`), quindi esegui le migrazioni di ClickHouse e ripeti l'operazione dopo ogni aggiornamento:
+
+```bash
+docker compose exec server yarn clickhouse:migrate:prod
+```
+
 ## Backup e ripristino {#backup-and-restore}
 
 I backup regolari proteggono i dati del tuo CRM dalla perdita.

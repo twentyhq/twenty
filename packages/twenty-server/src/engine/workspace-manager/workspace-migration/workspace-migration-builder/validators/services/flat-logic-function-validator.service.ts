@@ -9,7 +9,7 @@ import { APPLICATION_SOURCE_ENTRY_EXTENSIONS } from 'src/engine/core-modules/fil
 import { validateFilePath } from 'src/engine/core-modules/file-storage/utils/validate-file-path.util';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
-import { HANDLER_NAME_REGEX } from 'src/engine/metadata-modules/logic-function/constants/handler.contant';
+import { HANDLER_NAME_REGEX } from 'src/engine/metadata-modules/logic-function/constants/handler.constant';
 import { LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { LogicFunctionExceptionCode } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 import { isLogicFunctionReadyForPrebuiltInstall } from 'src/engine/metadata-modules/logic-function/utils/is-logic-function-ready-for-prebuilt-install.util';
@@ -17,8 +17,8 @@ import { type FailedFlatEntityValidation } from 'src/engine/workspace-manager/wo
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
 import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { type UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
-import { validateLogicFunctionCronTriggerSpread } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util';
 import { validateLogicFunctionForwardedRequestHeaders } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util';
+import { validateLogicFunctionRequiredPermissionFlags } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-required-permission-flags.util';
 import { validateLogicFunctionServerRouteApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-server-route-application.util';
 
 @Injectable()
@@ -30,6 +30,7 @@ export class FlatLogicFunctionValidatorService {
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatLogicFunctionMaps: optimisticFlatLogicFunctionMaps,
+      flatPermissionFlagMaps,
     },
     buildOptions,
   }: FlatEntityUpdateValidationArgs<
@@ -101,11 +102,7 @@ export class FlatLogicFunctionValidatorService {
     }
 
     validationResult.errors.push(
-      ...validateLogicFunctionCronTriggerSpread({
-        cronTriggerSettings: flatEntityUpdate.cronTriggerSettings,
-      }),
       ...validateLogicFunctionForwardedRequestHeaders({
-        httpRouteTriggerSettings: flatEntityUpdate.httpRouteTriggerSettings,
         serverRouteTriggerSettings: flatEntityUpdate.serverRouteTriggerSettings,
         identityAssertionHeaderName: this.twentyConfigService.get(
           'SERVER_ADMIN_IDENTITY_ASSERTION_HEADER',
@@ -117,6 +114,14 @@ export class FlatLogicFunctionValidatorService {
         serverRouteTriggerSettings: flatEntityUpdate.serverRouteTriggerSettings,
         workspaceCustomApplicationUniversalIdentifier:
           buildOptions.workspaceCustomApplicationUniversalIdentifier,
+      }),
+      ...validateLogicFunctionRequiredPermissionFlags({
+        applicationUniversalIdentifier:
+          existingFlatLogicFunction.applicationUniversalIdentifier,
+        // an update leaving the flags out has none to check
+        requiredPermissionFlagUniversalIdentifiers:
+          flatEntityUpdate.requiredPermissionFlagUniversalIdentifiers ?? [],
+        flatPermissionFlagMaps,
       }),
     );
 
@@ -184,6 +189,7 @@ export class FlatLogicFunctionValidatorService {
     flatEntityToValidate: flatLogicFunctionToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatLogicFunctionMaps: optimisticFlatLogicFunctionMaps,
+      flatPermissionFlagMaps,
     },
     buildOptions,
   }: UniversalFlatEntityValidationArgs<
@@ -255,12 +261,7 @@ export class FlatLogicFunctionValidatorService {
     }
 
     validationResult.errors.push(
-      ...validateLogicFunctionCronTriggerSpread({
-        cronTriggerSettings: flatLogicFunctionToValidate.cronTriggerSettings,
-      }),
       ...validateLogicFunctionForwardedRequestHeaders({
-        httpRouteTriggerSettings:
-          flatLogicFunctionToValidate.httpRouteTriggerSettings,
         serverRouteTriggerSettings:
           flatLogicFunctionToValidate.serverRouteTriggerSettings,
         identityAssertionHeaderName: this.twentyConfigService.get(
@@ -274,6 +275,13 @@ export class FlatLogicFunctionValidatorService {
           flatLogicFunctionToValidate.serverRouteTriggerSettings,
         workspaceCustomApplicationUniversalIdentifier:
           buildOptions.workspaceCustomApplicationUniversalIdentifier,
+      }),
+      ...validateLogicFunctionRequiredPermissionFlags({
+        applicationUniversalIdentifier:
+          flatLogicFunctionToValidate.applicationUniversalIdentifier,
+        requiredPermissionFlagUniversalIdentifiers:
+          flatLogicFunctionToValidate.requiredPermissionFlagUniversalIdentifiers,
+        flatPermissionFlagMaps,
       }),
     );
 

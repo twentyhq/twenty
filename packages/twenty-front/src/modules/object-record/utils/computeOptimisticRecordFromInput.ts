@@ -96,11 +96,10 @@ export const computeOptimisticRecordFromInput = ({
     const isRelationField = isFieldRelation(fieldMetadataItem);
     const isMorphRelationField = isFieldMorphRelation(fieldMetadataItem);
     if (!isRelationField && !isMorphRelationField) {
-      if (!isDefined(recordInputFieldValue)) {
-        continue;
-      }
-
-      if (!fieldMetadataItem.isNullable && recordInputFieldValue == null) {
+      if (
+        isUndefined(recordInputFieldValue) ||
+        (!fieldMetadataItem.isNullable && isNull(recordInputFieldValue))
+      ) {
         continue;
       }
 
@@ -138,10 +137,10 @@ export const computeOptimisticRecordFromInput = ({
 
       const targetNameSingular =
         fieldMetadataItem.relation?.targetObjectMetadata.nameSingular;
-      const targetObjectMetataDataItem = objectMetadataItems.find(
+      const targetObjectMetadataItem = objectMetadataItems.find(
         ({ nameSingular }) => nameSingular === targetNameSingular,
       );
-      if (!isDefined(targetObjectMetataDataItem)) {
+      if (!isDefined(targetObjectMetadataItem)) {
         throw new Error(
           doNotTranslate(
             'Should never occur, encountered invalid relation definition',
@@ -151,7 +150,7 @@ export const computeOptimisticRecordFromInput = ({
 
       const cachedRecord = getRecordFromCache({
         cache,
-        objectMetadataItem: targetObjectMetataDataItem,
+        objectMetadataItem: targetObjectMetadataItem,
         objectMetadataItems,
         recordId: recordInputFieldIdValue as string,
         objectPermissionsByObjectMetadataId,

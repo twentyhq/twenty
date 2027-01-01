@@ -6,11 +6,15 @@ import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/st
 import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
 import { NavigationMenuSectionMenu } from '@/navigation-menu-item/edit/components/NavigationMenuSectionMenu';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
-import { type NavigationMenuItem } from '~/generated-metadata/graphql';
+import {
+  type NavigationMenuItem,
+  PermissionFlagType,
+} from '~/generated-metadata/graphql';
 import { ComponentWithRouterDecorator } from '~/testing/decorators/ComponentWithRouterDecorator';
 import { IconsProviderDecorator } from '~/testing/decorators/IconsProviderDecorator';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
+import { mockedUserData } from '~/testing/mock-data/users';
 
 const CUSTOM_SECTION: NavigationMenuItem = {
   id: 'sales-section',
@@ -39,6 +43,12 @@ const meta: Meta<typeof NavigationMenuSectionMenu> = {
     IconsProviderDecorator,
     ToastDecorator,
   ],
+  parameters: {
+    currentUserWorkspace: {
+      ...mockedUserData.currentUserWorkspace,
+      permissionFlags: [PermissionFlagType.NAVIGATION_UPDATE],
+    },
+  },
   beforeEach: () => {
     jotaiStore.set(isLayoutCustomizationModeEnabledState.atom, true);
     jotaiStore.set(navigationMenuItemsDraftState.atom, [

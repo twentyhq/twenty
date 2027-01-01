@@ -7,7 +7,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { useReturnFromExpandedAiChat } from '@/ai-chat/hooks/useReturnFromExpandedAiChat';
 import { useSwitchToNewAiChatInInboxChannel } from '@/inbox/hooks/useSwitchToNewAiChatInInboxChannel';
 import { getExpandedAiChatReturnLocation } from '@/ai-chat/utils/getExpandedAiChatReturnLocation';
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { currentNavigationMenuTabIdState } from '@/navigation-menu-item/common/states/currentNavigationMenuTabIdState';
 import { useGetIsAiChatNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useGetIsAiChatNavigationMenuTab';
 import { navigationMenuTabIdToOpenFirstItemState } from '@/navigation-menu-item/common/states/navigationMenuTabIdToOpenFirstItemState';
@@ -18,7 +18,6 @@ import { useIsSettingsPage } from '@/navigation/hooks/useIsSettingsPage';
 import { currentMobileNavigationDrawerState } from '@/navigation/states/currentMobileNavigationDrawerState';
 import { getNavigationDrawerHomeDestination } from '@/navigation/utils/getNavigationDrawerHomeDestination';
 import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNavigationDrawerExpanded';
-import { navigationDrawerActiveTabState } from '@/ui/navigation/states/navigationDrawerActiveTabState';
 import { navigationDrawerExpandedMemorizedState } from '@/ui/navigation/states/navigationDrawerExpandedMemorizedState';
 import {
   type NavigationDrawerActiveTab,
@@ -53,9 +52,6 @@ export const useSwitchNavigationDrawerTab = () => {
   const setCurrentMobileNavigationDrawer = useSetAtomState(
     currentMobileNavigationDrawerState,
   );
-  const setNavigationDrawerActiveTab = useSetAtomState(
-    navigationDrawerActiveTabState,
-  );
   const store = useStore();
   const setCurrentNavigationMenuTabId = useSetAtomState(
     currentNavigationMenuTabIdState,
@@ -85,8 +81,6 @@ export const useSwitchNavigationDrawerTab = () => {
   };
 
   const switchToNavigationMenu = () => {
-    setNavigationDrawerActiveTab(NAVIGATION_DRAWER_TABS.NAVIGATION_MENU);
-
     if (isSettingsDrawer) {
       leaveSettingsDrawer();
       navigate(
@@ -115,14 +109,11 @@ export const useSwitchNavigationDrawerTab = () => {
       return;
     }
 
-    setNavigationDrawerActiveTab(NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY);
     leaveSettingsDrawer();
     navigate(navigationMemorizedUrl, { replace: true });
   };
 
   const openNavigationMenuPage = (path: string) => {
-    setNavigationDrawerActiveTab(NAVIGATION_DRAWER_TABS.NAVIGATION_MENU);
-
     if (isSettingsDrawer) {
       leaveSettingsDrawer();
     }
@@ -136,7 +127,7 @@ export const useSwitchNavigationDrawerTab = () => {
   const switchToNavigationMenuTab = (tabId: string | null) => {
     const previousTabId = store.get(currentNavigationMenuTabIdState.atom);
     const shouldOpenTabPage =
-      !store.get(isLayoutCustomizationModeEnabledState.atom) &&
+      !store.get(isNavigationCustomizationEnabledSelector.atom) &&
       tabId !== previousTabId;
     const shouldOpenAiChatPage =
       shouldOpenTabPage &&
@@ -167,23 +158,10 @@ export const useSwitchNavigationDrawerTab = () => {
     }
   };
 
-  const switchToAiChat = () => {
-    setCurrentMobileNavigationDrawer('main');
-    setNavigationDrawerActiveTab(NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY);
-    switchToNewAiChat();
-  };
-
-  // AI mode also lists chat history beside other pages, so only the chat and inbox pages make a click a no-op.
   const switchNavigationDrawerTab = (mode: NavigationDrawerActiveTab) => {
     switch (mode) {
       case NAVIGATION_DRAWER_TABS.NAVIGATION_MENU:
         switchToNavigationMenuTab(null);
-        break;
-      case NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY:
-        if (isAiModePage) {
-          return;
-        }
-        switchToAiChat();
         break;
       case NAVIGATION_DRAWER_TABS.SETTINGS:
         // The mobile settings drawer can outlive its route (browser back), so check the page, not the drawer.

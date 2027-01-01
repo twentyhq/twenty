@@ -1,38 +1,35 @@
 import { useLingui } from '@lingui/react/macro';
-import { Link, useLocation } from 'react-router-dom';
-import { AppPath } from 'twenty-shared/types';
-import { getAppPath } from 'twenty-shared/utils';
+import { useContext } from 'react';
+import { Link } from 'react-router-dom';
 import { IconButton } from 'twenty-ui/components/input';
 import { IconHome } from 'twenty-ui/icon';
 
 import { AiChatCloseButton } from '@/ai-chat/components/AiChatCloseButton';
 import { useDefaultHomePagePath } from '@/navigation/hooks/useDefaultHomePagePath';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { SidePanelToggleButton } from '@/side-panel/components/SidePanelToggleButton';
-import { isInboxPath } from '~/utils/isInboxPath';
 
 export const AiChatNewThreadPageActions = () => {
   const { t } = useLingui();
-  const { pathname } = useLocation();
   const { defaultHomePagePath } = useDefaultHomePagePath();
+  const isInSecondPane = useContext(PaneContext)?.panePosition === 'second';
 
   return (
     <>
-      <IconButton
-        size="sm"
-        variant="outline"
-        aria-label={t`Home`}
-        nativeButton={false}
-        render={<Link to={defaultHomePagePath} />}
-      >
-        <IconHome />
-      </IconButton>
-      <AiChatCloseButton
-        destinationPath={
-          isInboxPath(pathname)
-            ? getAppPath(AppPath.AiChatInbox, { threadId: null })
-            : undefined
-        }
-      />
+      {!isInSecondPane && (
+        <>
+          <IconButton
+            size="sm"
+            variant="outline"
+            aria-label={t`Home`}
+            nativeButton={false}
+            render={<Link to={defaultHomePagePath} />}
+          >
+            <IconHome />
+          </IconButton>
+          <AiChatCloseButton />
+        </>
+      )}
       <SidePanelToggleButton />
     </>
   );

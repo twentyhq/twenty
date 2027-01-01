@@ -23,6 +23,8 @@ export const FILTERABLE_FIELD_TYPES = [
   'FILES',
   'BOOLEAN',
   'UUID',
+  'AVATAR',
+  'ICON',
 ] as const;
 
 type FilterableFieldTypeBaseLiteral = (typeof FILTERABLE_FIELD_TYPES)[number];

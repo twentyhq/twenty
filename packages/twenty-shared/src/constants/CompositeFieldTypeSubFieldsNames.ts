@@ -48,4 +48,11 @@ export const COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES = {
     tiptap: 'tiptap',
     files: 'files',
   },
+  [FieldMetadataType.AVATAR]: {
+    iconName: 'iconName',
+    iconColor: 'iconColor',
+    emoji: 'emoji',
+    backgroundColor: 'backgroundColor',
+    files: 'files',
+  },
 } as const;

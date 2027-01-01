@@ -14,7 +14,7 @@ import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-fiel
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
-import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
+import { RecordAccessService } from 'src/engine/permissions/internal/record-access/services/record-access.service';
 import { type RecordReadRestrictions } from 'src/engine/permissions/types/record-read-restrictions.type';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
@@ -30,7 +30,7 @@ import {
 export class RecordValuePermissionsReadService {
   constructor(
     private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
-    private readonly recordPermissionsReadService: RecordPermissionsReadService,
+    private readonly recordAccessService: RecordAccessService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
   ) {}
 
@@ -170,7 +170,7 @@ export class RecordValuePermissionsReadService {
       timelineActivities,
       flatObjectMetadataMaps,
       filterReadableRecordIds: ({ objectMetadataId, recordIds }) =>
-        this.recordPermissionsReadService.filterGrantedRecordIds({
+        this.recordAccessService.findAccessibleRecordIds({
           principals: permissionsPrincipals,
           objectMetadataId,
           operationType: 'read',

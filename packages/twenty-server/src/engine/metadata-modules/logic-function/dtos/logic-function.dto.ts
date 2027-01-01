@@ -17,9 +17,6 @@ import {
 } from 'class-validator';
 import graphqlTypeJson from 'graphql-type-json';
 import {
-  CronTriggerSettings,
-  DatabaseEventTriggerSettings,
-  HttpRouteTriggerSettings,
   ServerRouteTriggerSettings,
   ToolTriggerSettings,
   WorkflowActionTriggerSettings,
@@ -67,21 +64,6 @@ export class LogicFunctionDTO {
   @IsString()
   @Field()
   handlerName: string;
-
-  @IsObject()
-  @IsOptional()
-  @Field(() => graphqlTypeJson, { nullable: true })
-  cronTriggerSettings?: CronTriggerSettings;
-
-  @IsObject()
-  @IsOptional()
-  @Field(() => graphqlTypeJson, { nullable: true })
-  databaseEventTriggerSettings?: DatabaseEventTriggerSettings;
-
-  @IsObject()
-  @IsOptional()
-  @Field(() => graphqlTypeJson, { nullable: true })
-  httpRouteTriggerSettings?: HttpRouteTriggerSettings;
 
   @IsObject()
   @IsOptional()

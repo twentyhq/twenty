@@ -65,6 +65,25 @@ describe('SettingsFormAiReply', () => {
     expect(screen.getByText('Form updated')).toBeInTheDocument();
   });
 
+  it('says when the form does not accept the value it picked', () => {
+    renderReply({
+      fieldUpdates: [
+        {
+          fieldName: 'targetUrl',
+          label: 'Endpoint URL',
+          status: 'REJECTED_BY_FORM',
+        },
+      ],
+    });
+
+    expect(
+      screen.getByText(
+        "Couldn't use that value for Endpoint URL, kept the current one",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Form updated')).not.toBeInTheDocument();
+  });
+
   it('says when it could not find the icon it picked', () => {
     renderReply({
       fieldUpdates: [

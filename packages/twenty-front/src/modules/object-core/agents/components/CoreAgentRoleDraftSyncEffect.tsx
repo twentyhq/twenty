@@ -4,7 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { coreAgentDraftRoleFamilyState } from '@/object-core/agents/states/coreAgentDraftRoleFamilyState';
 import { coreAgentInitialDraftRoleFamilyState } from '@/object-core/agents/states/coreAgentInitialDraftRoleFamilyState';
-import { mergePersistedRoleIntoDraftRole } from '@/settings/roles/role/utils/mergePersistedRoleIntoDraftRole';
+import { getSyncedDraftRole } from '@/settings/roles/role/utils/getSyncedDraftRole';
 import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
@@ -25,8 +25,10 @@ export const CoreAgentRoleDraftSyncEffect = ({
 
   const store = useStore();
 
+  const savedRole = settingsPersistedRole?.manifest;
+
   useEffect(() => {
-    if (!isDefined(settingsPersistedRole)) {
+    if (!isDefined(savedRole)) {
       return;
     }
 
@@ -36,20 +38,20 @@ export const CoreAgentRoleDraftSyncEffect = ({
     const currentDraftRole = store.get(draftRoleAtom);
     const initialDraftRole = store.get(initialDraftRoleAtom);
 
-    const nextDraftRole = mergePersistedRoleIntoDraftRole({
+    const nextDraftRole = getSyncedDraftRole({
       draftRole: currentDraftRole,
       initialDraftRole,
-      persistedRole: settingsPersistedRole,
+      savedRole,
     });
 
     if (!isDeeplyEqual(currentDraftRole, nextDraftRole)) {
       store.set(draftRoleAtom, nextDraftRole);
     }
 
-    if (!isDeeplyEqual(initialDraftRole, settingsPersistedRole)) {
-      store.set(initialDraftRoleAtom, settingsPersistedRole);
+    if (!isDeeplyEqual(initialDraftRole, savedRole)) {
+      store.set(initialDraftRoleAtom, savedRole);
     }
-  }, [agentId, settingsPersistedRole, store]);
+  }, [agentId, savedRole, store]);
 
   return null;
 };

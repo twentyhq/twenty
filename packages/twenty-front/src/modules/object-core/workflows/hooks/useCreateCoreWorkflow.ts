@@ -1,7 +1,7 @@
 import { useMutation } from '@apollo/client/react';
 import { t } from '@lingui/core/macro';
 import { useCallback, useState } from 'react';
-import { PermissionFlagType } from 'twenty-shared/constants';
+
 import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -18,12 +18,16 @@ import {
 } from '~/generated/graphql';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 import { logError } from '~/utils/logError';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 export const useCreateCoreWorkflow = () => {
   const apolloCoreClient = useApolloCoreClient();
 
   const canCreateCoreWorkflow = useHasPermissionFlag(
-    PermissionFlagType.WORKFLOWS,
+    PermissionFlagType.WORKFLOW_CREATE_PRIVATE,
+  );
+  const canCreatePublicCoreWorkflow = useHasPermissionFlag(
+    PermissionFlagType.WORKFLOW_CREATE,
   );
 
   const [createCoreWorkflowMutation] = useMutation<
@@ -52,7 +56,7 @@ export const useCreateCoreWorkflow = () => {
 
     try {
       const { data } = await createCoreWorkflowMutation({
-        variables: { input: {} },
+        variables: { input: { isPrivate: !canCreatePublicCoreWorkflow } },
       });
 
       coreWorkflowId = data?.createCoreWorkflow.id;
@@ -85,6 +89,7 @@ export const useCreateCoreWorkflow = () => {
     await invalidateCoreWorkflowQueries(apolloCoreClient);
   }, [
     canCreateCoreWorkflow,
+    canCreatePublicCoreWorkflow,
     apolloCoreClient,
     createCoreWorkflowMutation,
     navigate,

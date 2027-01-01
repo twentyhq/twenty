@@ -19,15 +19,19 @@ import {
   ButtonRow,
 } from '@/ui';
 
-import { FAQ_QUESTIONS } from './faq.data';
+import { FAQ_QUESTIONS, type FaqQuestion } from './faq.data';
 import { FaqItems } from './FaqItems';
 
-export function Faq() {
+export function Faq({
+  questions = FAQ_QUESTIONS.default,
+}: {
+  questions?: readonly FaqQuestion[];
+}) {
   const i18n = getServerI18n();
 
   return (
     <SectionShell background={<FaqBackdrop />} rhythm="spacious" scheme="dark">
-      <JsonLd data={buildFaqPageJsonLd(i18n, FAQ_QUESTIONS)} />
+      <JsonLd data={buildFaqPageJsonLd(i18n, questions)} />
       <SectionStack>
         <SectionIntro>
           <Eyebrow>{i18n._(msg`Any Questions?`)}</Eyebrow>
@@ -44,7 +48,7 @@ export function Faq() {
             <TalkToUsButton label={msg`Talk to us`} variant="outlined" />
           </ButtonRow>
         </SectionIntro>
-        <FaqItems questions={FAQ_QUESTIONS} />
+        <FaqItems questions={questions} />
       </SectionStack>
     </SectionShell>
   );

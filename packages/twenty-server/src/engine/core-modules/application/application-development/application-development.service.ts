@@ -1,5 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import fastDeepEqual from 'fast-deep-equal';
+import { type BillableOperations } from 'twenty-shared/application';
 import { FileFolder } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -19,16 +21,21 @@ import { ApplicationManifestExportService } from 'src/engine/core-modules/applic
 import { type ApplicationExport } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
 import { ApplicationVersionValidationService } from 'src/engine/core-modules/application/application-package/application-version-validation.service';
 import { VERSION_REASON_TO_APPLICATION_EXCEPTION_CODE } from 'src/engine/core-modules/application/application-package/constants/version-reason-to-exception-code.constant';
+import { ApplicationRegistrationBillingService } from 'src/engine/core-modules/application/application-registration-billing/application-registration-billing.service';
 import { ApplicationRegistrationAssetService } from 'src/engine/core-modules/application/application-registration/application-registration-asset.service';
 import { ApplicationRegistrationLookupService } from 'src/engine/core-modules/application/application-registration/application-registration-lookup/application-registration-lookup.service';
+import { type ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
+import { type ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import {
   ApplicationException,
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
 import { ApplicationLookupService } from 'src/engine/core-modules/application/application-lookup/application-lookup.service';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { resolveAcceptedBillingOperationAmountsOnInstallCompleted } from 'src/engine/core-modules/application/utils/resolve-accepted-billing-operation-amounts-on-install-completed.util';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
+import { LogicFunctionWarmUpService } from 'src/engine/core-modules/logic-function/logic-function-warm-up/logic-function-warm-up.service';
 import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.service';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { validateFilePath } from 'src/engine/core-modules/file-storage/utils/validate-file-path.util';
@@ -49,10 +56,12 @@ export class ApplicationDevelopmentService {
     private readonly applicationManifestExportService: ApplicationManifestExportService,
     private readonly applicationRegistrationLookupService: ApplicationRegistrationLookupService,
     private readonly applicationRegistrationAssetService: ApplicationRegistrationAssetService,
+    private readonly applicationRegistrationBillingService: ApplicationRegistrationBillingService,
     private readonly applicationVersionValidationService: ApplicationVersionValidationService,
     private readonly fileStorageService: FileStorageService,
     private readonly throttlerService: ThrottlerService,
     private readonly cacheLockService: CacheLockService,
+    private readonly logicFunctionWarmUpService: LogicFunctionWarmUpService,
   ) {}
 
   async createDevelopmentApplication({
@@ -310,11 +319,27 @@ export class ApplicationDevelopmentService {
         inferDeletionFromMissingEntities,
       });
 
+    if (application.sourceType === ApplicationRegistrationSourceType.LOCAL) {
+      await this.syncDevelopmentBillingOperationAmounts({
+        application,
+        applicationRegistration,
+        declaredOperations: manifest.application.billing?.operations ?? {},
+        workspaceId,
+      });
+    }
+
     await this.syncRegistrationMetadata(
       applicationRegistration.id,
       manifest,
       workspaceId,
     );
+
+    await this.logicFunctionWarmUpService.enqueueForWorkspaceMigration({
+      workspaceId,
+      applicationId: application.id,
+      applicationUniversalIdentifier: application.universalIdentifier,
+      workspaceMigration,
+    });
 
     return {
       applicationUniversalIdentifier:
@@ -326,6 +351,49 @@ export class ApplicationDevelopmentService {
         cascadeDeletionParentByUniversalIdentifier,
       }),
     };
+  }
+
+  // No install freezes the amounts of a development application: it follows its registration
+  private async syncDevelopmentBillingOperationAmounts({
+    application,
+    applicationRegistration,
+    declaredOperations,
+    workspaceId,
+  }: {
+    application: Pick<
+      ApplicationEntity,
+      'id' | 'acceptedBillingOperationAmounts'
+    >;
+    applicationRegistration: Pick<
+      ApplicationRegistrationEntity,
+      'billingOperationAmounts' | 'ownerWorkspaceId'
+    >;
+    declaredOperations: BillableOperations;
+    workspaceId: string;
+  }): Promise<void> {
+    const acceptedBillingOperationAmounts =
+      resolveAcceptedBillingOperationAmountsOnInstallCompleted({
+        acceptedBillingOperationAmounts: null,
+        registrationBillingOperationAmounts:
+          this.applicationRegistrationBillingService.resolveBillingOperationAmounts(
+            applicationRegistration,
+          ),
+        declaredOperations,
+      }) ?? null;
+
+    if (
+      fastDeepEqual(
+        acceptedBillingOperationAmounts,
+        application.acceptedBillingOperationAmounts,
+      )
+    ) {
+      return;
+    }
+
+    await this.applicationService.update(application.id, {
+      acceptedBillingOperationAmounts,
+      workspaceId,
+    });
   }
 
   // Pull cannot export everything the workspace custom application owns yet,

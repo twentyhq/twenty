@@ -11,11 +11,13 @@ import { DropdownMenuHeaderLeftComponent } from '@/ui/layout/dropdown/components
 import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/DropdownMenuItemsContainer';
 import { DropdownMenuSeparator } from '@/ui/layout/dropdown/components/DropdownMenuSeparator';
 import { DropdownComponentInstanceContext } from '@/ui/layout/dropdown/contexts/DropdownComponentInstanceContext';
+import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { useHotkeysOnFocusedElement } from '@/ui/utilities/hotkey/hooks/useHotkeysOnFocusedElement';
 import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
 import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
+import { useIsSingleViewPage } from '@/views/single-view/hooks/useIsSingleViewPage';
 import { viewObjectMetadataIdComponentState } from '@/views/states/viewObjectMetadataIdComponentState';
 import { ViewType, viewTypeIconKeyMapping } from '@/views/types/ViewType';
 import { ViewPickerCreateButton } from '@/views/view-picker/components/ViewPickerCreateButton';
@@ -53,6 +55,8 @@ export const ViewPickerContentCreateMode = () => {
     DropdownComponentInstanceContext,
   );
   const { viewPickerMode, setViewPickerMode } = useViewPickerMode();
+  const isSingleViewPage = useIsSingleViewPage();
+  const { closeDropdown } = useCloseDropdown();
   const [hasManuallySelectedIcon, setHasManuallySelectedIcon] = useState(false);
 
   const viewObjectMetadataId = useAtomComponentStateValue(
@@ -148,6 +152,10 @@ export const ViewPickerContentCreateMode = () => {
 
   const handleClose = async () => {
     setViewPickerMode('list');
+
+    if (isSingleViewPage) {
+      closeDropdown(dropdownId);
+    }
   };
 
   const objectLabel = objectMetadataItem.labelPlural;

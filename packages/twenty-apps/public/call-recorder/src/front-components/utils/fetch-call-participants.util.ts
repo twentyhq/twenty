@@ -85,8 +85,10 @@ const fetchParticipantsForCalendarEvent = async ({
 }): Promise<CallParticipantNode[]> => {
   let fetchedParticipantCount = 0;
 
-  return fetchAllNodes<CallParticipantNode>(
-    async (afterCursor) => {
+  return fetchAllNodes(
+    async (
+      afterCursor,
+    ): Promise<ConnectionPage<CallParticipantNode> | undefined> => {
       const queryResult = await client.query({
         calendarEventParticipants: {
           __args: {
@@ -107,9 +109,7 @@ const fetchParticipantsForCalendarEvent = async ({
         },
       });
 
-      const connection = queryResult.calendarEventParticipants as
-        | ConnectionPage<CallParticipantNode>
-        | undefined;
+      const connection = queryResult.calendarEventParticipants;
 
       fetchedParticipantCount += connection?.edges?.length ?? 0;
 

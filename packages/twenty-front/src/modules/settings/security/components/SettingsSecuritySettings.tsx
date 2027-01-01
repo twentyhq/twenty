@@ -2,12 +2,14 @@ import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { authProvidersState } from '@/client-config/states/authProvidersState';
 import { isClickHouseConfiguredState } from '@/client-config/states/isClickHouseConfiguredState';
 import { isMultiWorkspaceEnabledState } from '@/client-config/states/isMultiWorkspaceEnabledState';
+import { useBillingEntitlementPlanLabel } from '@/settings/billing/hooks/useBillingEntitlementPlanLabel';
 import { SettingsEnterpriseFeatureGateCard } from '@/settings/components/SettingsEnterpriseFeatureGateCard';
 import { SettingsOptionCardContentButton } from '@/settings/components/SettingsOptions/SettingsOptionCardContentButton';
 import { SettingsOptionCardContentCounter } from '@/settings/components/SettingsOptions/SettingsOptionCardContentCounter';
 import { SettingsRoleDefaultRole } from '@/settings/roles/components/SettingsRolesDefaultRole';
 import { SettingsRolesQueryEffect } from '@/settings/roles/components/SettingsRolesQueryEffect';
 import { useSettingsAllRoles } from '@/settings/roles/hooks/useSettingsAllRoles';
+import { SettingsSecurityApplicationInstallPolicy } from '@/settings/security/components/SettingsSecurityApplicationInstallPolicy';
 import { SettingsSecurityAuthBypassOptionsList } from '@/settings/security/components/SettingsSecurityAuthBypassOptionsList';
 import { SettingsSecurityAuthProvidersOptionsList } from '@/settings/security/components/SettingsSecurityAuthProvidersOptionsList';
 import { SettingsSecurityEditableProfileFields } from '@/settings/security/components/SettingsSecurityEditableProfileFields';
@@ -64,6 +66,9 @@ const SECURITY_SECTIONS =
 export const SettingsSecuritySettings = () => {
   const { t } = useLingui();
   const { enqueueToast } = useToast();
+  const ssoPlanLabel = useBillingEntitlementPlanLabel(
+    BillingEntitlementKey.SSO,
+  );
 
   const isMultiWorkspaceEnabled = useAtomStateValue(
     isMultiWorkspaceEnabledState,
@@ -182,13 +187,18 @@ export const SettingsSecuritySettings = () => {
                   SECURITY_SECTIONS[SETTINGS_GENERAL_SECTION_IDS.SSO].label,
                 )}
                 description={t`Configure an SSO connection`}
-                actions={<OrganizationAdornment />}
+                actions={
+                  <OrganizationAdornment
+                    entitlementKey={BillingEntitlementKey.SSO}
+                  />
+                }
               />
               {hasSsoEntitlement ? (
                 <SettingsSsoIdentitiesProvidersListCard />
               ) : (
                 <SettingsEnterpriseFeatureGateCard
-                  description={t`Upgrade to Organization to configure SSO.`}
+                  entitlementKey={BillingEntitlementKey.SSO}
+                  description={t`Upgrade to ${ssoPlanLabel} to configure SSO.`}
                 />
               )}
             </Section.Root>
@@ -221,7 +231,11 @@ export const SettingsSecuritySettings = () => {
                   .label,
               )}
               description={t`Configure how long audit logs are retained`}
-              actions={<OrganizationAdornment />}
+              actions={
+                <OrganizationAdornment
+                  entitlementKey={BillingEntitlementKey.AUDIT_LOGS}
+                />
+              }
             />
             {hasAuditLogsEntitlement ? (
               <Card.Root>
@@ -249,6 +263,7 @@ export const SettingsSecuritySettings = () => {
               </Card.Root>
             ) : (
               <SettingsEnterpriseFeatureGateCard
+                entitlementKey={BillingEntitlementKey.AUDIT_LOGS}
                 description={t`Logs are kept ${proPlanEventLogRetentionInHours} hours on your plan. Upgrade to customize retention.`}
               />
             )}
@@ -300,6 +315,7 @@ export const SettingsSecuritySettings = () => {
             <Card.Root>
               <SettingsRoleDefaultRole roles={roles} divider />
               <SettingsSecurityEditableProfileFields divider />
+              <SettingsSecurityApplicationInstallPolicy divider />
               <SettingsOptionCardContentCounter
                 Icon={IconTrash}
                 title={t`Erasure of soft-deleted records`}

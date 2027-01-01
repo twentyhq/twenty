@@ -6,7 +6,7 @@ import { type BaseAccessRolePrincipal } from 'src/engine/permissions/internal/pr
 
 export const getApplicationBaseAccessRolePrincipals = ({
   flatApplicationMaps,
-  flatRoleTargetByApplicationIdMaps,
+  roleIdsByTarget,
 }: ApplicationBaseAccessRoleMaps): BaseAccessRolePrincipal[] =>
   Object.values(flatApplicationMaps.byId)
     .filter(isDefined)
@@ -15,7 +15,7 @@ export const getApplicationBaseAccessRolePrincipals = ({
         !isDefined(flatApplication.deletedAt) &&
         !isOAuthOnlyApplication(flatApplication),
     )
-    .filter(({ id }) => isDefined(flatRoleTargetByApplicationIdMaps[id]))
+    .filter(({ id }) => isDefined(roleIdsByTarget.targetApplicationId[id]))
     .map(({ id: applicationId }) => ({
       type: 'application' as const,
       applicationId,

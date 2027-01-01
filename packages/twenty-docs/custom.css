@@ -1650,6 +1650,10 @@ div:has(> .sidebar-group a[href$='/user-guide/introduction']) + div {
   --page-banner-illustration: url('/images/documentation/page-cover-icons-v1/filter.svg');
 }
 
+#content-area:has([data-page-banner='page-cover-filter-chip']) {
+  --page-banner-illustration: url('/images/documentation/page-cover-icons-v1/filter-chip.svg');
+}
+
 #content-area:has([data-page-banner='page-cover-image']) {
   --page-banner-illustration: url('/images/documentation/page-cover-icons-v1/image.svg');
 }

@@ -32,6 +32,7 @@ export const computeViewGroupsReplacementForView = ({
     fieldValue: viewGroup.fieldValue,
     position: viewGroup.position,
     isVisible: viewGroup.isVisible,
+    isActive: viewGroup.isActive,
   }));
 
   return { viewGroupIdsToRemove, viewGroupsToAdd };

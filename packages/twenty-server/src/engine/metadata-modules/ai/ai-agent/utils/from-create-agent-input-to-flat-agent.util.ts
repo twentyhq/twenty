@@ -1,4 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
+import { type AgentHumanReview } from 'twenty-shared/ai';
 import { computeMetadataNameFromLabel } from 'twenty-shared/metadata';
 import {
   isDefined,
@@ -13,18 +14,32 @@ import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/
 import { resolveEntityRelationUniversalIdentifiers } from 'src/engine/metadata-modules/flat-entity/utils/resolve-entity-relation-universal-identifiers.util';
 import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target.type';
 
-export type FromCreateAgentInputToFlatAgentArgs = {
+type FromCreateAgentInputToFlatAgentArgs = {
   createAgentInput: CreateAgentInput;
   workspaceId: string;
   userWorkspaceId: string | undefined;
-  flatApplication: FlatApplication;
+  creatorWorkspaceMemberId: string | undefined;
+  flatApplication: Pick<FlatApplication, 'id' | 'universalIdentifier'>;
   flatRoleMaps: AllFlatEntityMaps['flatRoleMaps'];
 };
+
+const buildCreatorHumanReview = (
+  creatorWorkspaceMemberId: string | undefined,
+): AgentHumanReview | null =>
+  isDefined(creatorWorkspaceMemberId)
+    ? {
+        reviewer: {
+          type: 'WORKSPACE_MEMBER',
+          workspaceMemberId: creatorWorkspaceMemberId,
+        },
+      }
+    : null;
 
 export const fromCreateAgentInputToFlatAgent = ({
   createAgentInput: rawCreateAgentInput,
   workspaceId,
   userWorkspaceId,
+  creatorWorkspaceMemberId,
   flatApplication,
   flatRoleMaps,
 }: FromCreateAgentInputToFlatAgentArgs): {
@@ -64,7 +79,10 @@ export const fromCreateAgentInputToFlatAgent = ({
     applicationId: flatApplication.id,
     applicationUniversalIdentifier: flatApplication.universalIdentifier,
     modelConfiguration: createAgentInput.modelConfiguration ?? null,
-    triggers: createAgentInput.triggers ?? [],
+    humanReview:
+      createAgentInput.humanReview === undefined
+        ? buildCreatorHumanReview(creatorWorkspaceMemberId)
+        : createAgentInput.humanReview,
     isPrivate,
     createdByUserWorkspaceId: userWorkspaceId ?? null,
     navigationMenuItemIds: [],
@@ -94,7 +112,9 @@ export const fromCreateAgentInputToFlatAgent = ({
       agentUniversalIdentifier: flatAgentToCreate.universalIdentifier,
       apiKeyId: null,
       webhookId: null,
+      workflowId: null,
       webhookUniversalIdentifier: null,
+      workflowUniversalIdentifier: null,
       targetApplicationId: null,
       targetApplicationUniversalIdentifier: null,
       createdAt,

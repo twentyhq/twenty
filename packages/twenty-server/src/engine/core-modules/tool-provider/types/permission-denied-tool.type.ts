@@ -1,6 +1,6 @@
-import { type PermissionFlagType } from 'twenty-shared/constants';
+import { type TwentyPermissionFlag } from 'twenty-shared/application';
 
 export type PermissionDeniedTool = {
   name: string;
-  missingPermissionFlags: PermissionFlagType[];
+  missingPermissionFlags: TwentyPermissionFlag[];
 };

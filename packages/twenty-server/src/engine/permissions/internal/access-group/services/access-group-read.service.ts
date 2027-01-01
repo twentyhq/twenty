@@ -8,11 +8,11 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { type AccessGroupWithoutCompactId } from 'src/engine/permissions/internal/access-group/types/access-group-without-compact-id.type';
 import { buildPrincipalsRelatedRecordPathAccessGroupsOrThrow } from 'src/engine/permissions/internal/access-group/utils/build-principals-related-record-path-access-groups-or-throw.util';
 import { buildRoleAccessGroupsOrThrow } from 'src/engine/permissions/internal/access-group/utils/build-role-access-groups-or-throw.util';
-import { type PermissionsObjectAccessRequest } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
+import { type PermissionsAccessRequest } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
 import { canRelatedRecordPathExtendAccess } from 'src/engine/permissions/internal/related-record-path/utils/can-related-record-path-extend-access.util';
 import { type RlsWorkspaceMember } from 'src/engine/permissions/internal/rls/types/rls-workspace-member.type';
 import { isPermissionMainPrincipalWorkspaceMember } from 'src/engine/permissions/internal/principal/utils/is-permission-main-principal-workspace-member.util';
-import { AccessGroupReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/access-group-read.repository';
+import { AccessGroupRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/access-group.repository';
 import { attachRlsRelationValues } from 'src/engine/permissions/internal/rls/utils/attach-rls-relation-values.util';
 import { type RlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/types/rls-workspace-member-predicates.type';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
@@ -22,7 +22,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 export class AccessGroupReadService {
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly accessGroupReadRepository: AccessGroupReadRepository,
+    private readonly accessGroupRepository: AccessGroupRepository,
   ) {}
 
   async findPrincipalsAccessGroupCompactIds({
@@ -70,13 +70,20 @@ export class AccessGroupReadService {
     });
   }
 
+  // undefined when no path grants access, empty when one does but its groups do not exist yet
   async findPrincipalsRelatedRecordPathAccessGroupCompactIds(
-    request: PermissionsObjectAccessRequest,
-  ): Promise<number[]> {
+    request: PermissionsAccessRequest,
+  ): Promise<number[] | undefined> {
+    const accessGroups =
+      await this.buildPrincipalsRelatedRecordPathAccessGroups(request);
+
+    if (!isNonEmptyArray(accessGroups)) {
+      return undefined;
+    }
+
     return this.findCompactIds({
       workspaceId: request.principals.workspaceId,
-      accessGroups:
-        await this.buildPrincipalsRelatedRecordPathAccessGroups(request),
+      accessGroups,
     });
   }
 
@@ -84,7 +91,7 @@ export class AccessGroupReadService {
     request,
     sourceFields,
   }: {
-    request: PermissionsObjectAccessRequest;
+    request: PermissionsAccessRequest;
     sourceFields: {
       sourceObjectMetadataId: string | null;
       sourceFieldMetadataId: string;
@@ -109,7 +116,7 @@ export class AccessGroupReadService {
   }
 
   private async buildPrincipalsRelatedRecordPathAccessGroups(
-    request: PermissionsObjectAccessRequest,
+    request: PermissionsAccessRequest,
   ): Promise<AccessGroupWithoutCompactId[]> {
     if (!canRelatedRecordPathExtendAccess(request)) {
       return [];
@@ -187,7 +194,7 @@ export class AccessGroupReadService {
       return [];
     }
 
-    return this.accessGroupReadRepository.findCompactIdsByGroupHashes({
+    return this.accessGroupRepository.findCompactIdsByGroupHashes({
       workspaceId,
       groupHashes: accessGroups.map(({ groupHash }) => groupHash),
     });

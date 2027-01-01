@@ -21,6 +21,7 @@ import {
   formatToHumanReadableTime,
 } from '~/utils/format/formatDate';
 import { useLingui } from '@lingui/react/macro';
+import { EventCardCalendarEventSkeleton } from '@/activities/timeline-activities/rows/calendar/components/EventCardCalendarEventSkeleton';
 
 const StyledEventCardCalendarEventContainer = styled.div`
   cursor: pointer;
@@ -146,7 +147,7 @@ export const EventCardCalendarEvent = ({
   }
 
   if (loading) {
-    return <div>{t`Loading...`}</div>;
+    return <EventCardCalendarEventSkeleton />;
   }
 
   if (!isDefined(calendarEvent)) {

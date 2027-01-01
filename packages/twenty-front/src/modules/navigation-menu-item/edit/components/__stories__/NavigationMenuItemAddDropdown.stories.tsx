@@ -33,7 +33,11 @@ const meta: Meta<typeof NavigationMenuItemAddDropdown> = {
     PermissionFlagsDecorator,
   ],
   parameters: {
-    permissionFlags: [PermissionFlagType.WORKFLOWS, PermissionFlagType.AI],
+    permissionFlags: [
+      PermissionFlagType.WORKFLOW_READ,
+      PermissionFlagType.AGENT_READ,
+      PermissionFlagType.NAVIGATION_UPDATE,
+    ],
     msw: {
       handlers: [
         graphql.query<FindManyAgentsQuery>('FindManyAgents', () =>
@@ -57,8 +61,16 @@ const meta: Meta<typeof NavigationMenuItemAddDropdown> = {
                   roleId: null,
                   isSystem: false,
                   isActive: true,
+                  isPrivate: false,
+                  callerPermissions: {
+                    __typename: 'AgentCallerPermissions',
+                    canUpdate: true,
+                    canDelete: true,
+                    canRun: true,
+                    canShare: true,
+                  },
                   modelConfiguration: null,
-                  triggers: [],
+                  humanReview: null,
                   applicationId: null,
                   createdAt: '2026-01-01T00:00:00.000Z',
                   updatedAt: '2026-01-01T00:00:00.000Z',

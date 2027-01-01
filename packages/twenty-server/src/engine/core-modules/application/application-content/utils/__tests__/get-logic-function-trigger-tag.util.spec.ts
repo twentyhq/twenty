@@ -1,45 +1,32 @@
 import { getLogicFunctionTriggerTag } from 'src/engine/core-modules/application/application-content/utils/get-logic-function-trigger-tag.util';
 
-const EVENT_UNIVERSAL_IDENTIFIER = '20000000-0000-4000-8000-000000000001';
-
 describe('getLogicFunctionTriggerTag', () => {
-  it('should tag an installed logic function triggered by an app event', () => {
+  it.each([
+    ['APP_EVENT', 'APP_EVENT'],
+    ['DATABASE_EVENT', 'DATABASE_EVENT'],
+    ['ROUTE', 'HTTP_ROUTE'],
+    ['CRON', 'CRON'],
+  ] as const)('should tag a %s trigger as %s', (triggerType, tag) => {
     expect(
       getLogicFunctionTriggerTag({
-        appEventTriggerSettings: {
-          eventUniversalIdentifier: EVENT_UNIVERSAL_IDENTIFIER,
-        },
-        databaseEventTriggerSettings: null,
-        workflowActionTriggerSettings: null,
+        logicFunction: { workflowActionTriggerSettings: null },
+        triggerTypes: [triggerType],
       }),
-    ).toBe('APP_EVENT');
+    ).toBe(tag);
   });
 
-  it('should tag a manifest logic function triggered by an app event', () => {
+  it('should tag a logic function that only runs as a workflow action', () => {
     expect(
       getLogicFunctionTriggerTag({
-        eventTriggerSettings: {
-          on: 'appEvent',
-          eventUniversalIdentifier: EVENT_UNIVERSAL_IDENTIFIER,
-        },
+        logicFunction: { workflowActionTriggerSettings: {} },
+        triggerTypes: [],
       }),
-    ).toBe('APP_EVENT');
-  });
-
-  it('should tag a manifest logic function triggered by a record event', () => {
-    expect(
-      getLogicFunctionTriggerTag({
-        eventTriggerSettings: { on: 'recordEvent', action: '*' },
-      }),
-    ).toBe('DATABASE_EVENT');
+    ).toBe('WORKFLOW_ACTION');
   });
 
   it('should return null without any trigger', () => {
     expect(
-      getLogicFunctionTriggerTag({
-        appEventTriggerSettings: null,
-        databaseEventTriggerSettings: null,
-      }),
+      getLogicFunctionTriggerTag({ logicFunction: {}, triggerTypes: [] }),
     ).toBeNull();
   });
 });

@@ -2,24 +2,30 @@ import { ApplicationService } from 'src/engine/core-modules/application/applicat
 import { Injectable } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
-import { getReachableApplications } from 'src/engine/core-modules/application/utils/get-reachable-applications.util';
+import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
+import { getCallingApplicationScope } from 'src/engine/core-modules/application/utils/get-calling-application-scope.util';
 import { WorkflowVersionEntity } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
+import { type CoreWorkflowCallerPermissions } from 'src/engine/core-modules/workflow/types/core-workflow-caller-permissions.type';
+import { type CoreWorkflowPermissionFlag } from 'src/engine/core-modules/workflow/types/core-workflow-permission-flag.type';
 import { type CoreWorkflowReadCaller } from 'src/engine/core-modules/workflow/types/core-workflow-read-caller.type';
+import { buildCoreWorkflowNotPermittedException } from 'src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util';
 import { buildCoreWorkflowNotFoundException } from 'src/engine/core-modules/workflow/utils/build-core-workflow-not-found-exception.util';
+import { buildPermissionFlagDeniedException } from 'src/engine/guards/utils/build-permission-flag-denied-exception.util';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatWorkflowVersion } from 'src/engine/metadata-modules/flat-workflow-version/types/flat-workflow-version.type';
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
-import { ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
-import { MetadataShareReachService } from 'src/engine/permissions/metadata-share/services/metadata-share-reach.service';
+import { ItemAccessService } from 'src/engine/permissions/metadata-permissions/services/item-access.service';
+import { type VisibilityCandidate } from 'src/engine/permissions/metadata-permissions/types/visibility-candidate.type';
 import {
   WorkflowQueryValidationException,
   WorkflowQueryValidationExceptionCode,
@@ -36,7 +42,7 @@ export class CoreWorkflowAccessService {
     @InjectWorkspaceScopedRepository(WorkflowVersionEntity)
     private readonly coreWorkflowVersionRepository: WorkspaceScopedRepository<WorkflowVersionEntity>,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly metadataShareReachService: MetadataShareReachService,
+    private readonly itemAccessService: ItemAccessService,
   ) {}
 
   async filterFlatWorkflowsVisibleToCaller({
@@ -48,20 +54,22 @@ export class CoreWorkflowAccessService {
     workspaceId: string;
     flatWorkflows: FlatWorkflow[];
   }): Promise<FlatWorkflow[]> {
-    const { visible: flatWorkflowsVisibleToCaller } =
-      await this.metadataShareReachService.partitionByVisibilityToCaller({
+    const isReadableByCaller =
+      await this.itemAccessService.buildIsPermittedToCaller({
         workspaceId,
-        metadataName: ShareableMetadataName.WORKFLOW,
-        privatableEntities: flatWorkflows,
+        metadataName: 'workflow',
+        permissionFlag: ItemPermissionFlag.WORKFLOW_READ,
       });
 
-    return flatWorkflowsVisibleToCaller.filter(({ applicationId }) =>
-      canCallerReachApplication({
-        callingApplication: callerApplication,
-        applicationId,
-        operation: 'read',
-        workspaceCustomApplicationId,
-      }),
+    return flatWorkflows.filter(
+      (flatWorkflow) =>
+        isReadableByCaller(flatWorkflow) &&
+        isApplicationInCallingApplicationScope({
+          callingApplication: callerApplication,
+          applicationId: flatWorkflow.applicationId,
+          operation: 'read',
+          workspaceCustomApplicationId,
+        }),
     );
   }
 
@@ -83,6 +91,52 @@ export class CoreWorkflowAccessService {
       });
 
     return flatWorkflowsVisibleToCaller.length > 0;
+  }
+
+  async buildGetCallerPermissions({
+    workspaceId,
+    authContext = workspaceAuthContextStorage.getStore(),
+  }: {
+    workspaceId: string;
+    authContext?: WorkspaceAuthContext;
+  }): Promise<
+    (
+      coreWorkflow: VisibilityCandidate & Pick<FlatWorkflow, 'applicationId'>,
+    ) => CoreWorkflowCallerPermissions
+  > {
+    const [
+      isUpdatableByCaller,
+      isDeletableByCaller,
+      isRunnableByCaller,
+      isManagedByApplication,
+    ] = await Promise.all([
+      this.buildIsAllowedToCaller({
+        workspaceId,
+        authContext,
+        permissionFlag: ItemPermissionFlag.WORKFLOW_UPDATE,
+      }),
+      this.buildIsAllowedToCaller({
+        workspaceId,
+        authContext,
+        permissionFlag: ItemPermissionFlag.WORKFLOW_DELETE,
+      }),
+      this.buildIsAllowedToCaller({
+        workspaceId,
+        authContext,
+        permissionFlag: ItemPermissionFlag.WORKFLOW_RUN,
+      }),
+      this.buildIsManagedByApplication({ workspaceId }),
+    ]);
+
+    return (coreWorkflow) => ({
+      canUpdate:
+        isUpdatableByCaller(coreWorkflow) &&
+        !isManagedByApplication(coreWorkflow),
+      canDelete:
+        isDeletableByCaller(coreWorkflow) &&
+        !isManagedByApplication(coreWorkflow),
+      canRun: isRunnableByCaller(coreWorkflow),
+    });
   }
 
   async assertCoreWorkflowsAreEditableOrThrow({
@@ -117,25 +171,11 @@ export class CoreWorkflowAccessService {
       coreWorkflowIds,
     });
 
-    await this.assertLoadedCoreWorkflowsAreReadableOrThrow({
+    await this.assertLoadedCoreWorkflowsArePermittedOrThrow({
       workspaceId,
       coreWorkflows,
+      permissionFlag: ItemPermissionFlag.WORKFLOW_DELETE,
     });
-
-    const sharedCoreWorkflow = coreWorkflows.find(
-      (coreWorkflow) =>
-        !isPrivatableEntityVisibleToCaller({ privatableEntity: coreWorkflow }),
-    );
-
-    if (isDefined(sharedCoreWorkflow)) {
-      throw new WorkflowQueryValidationException(
-        `Core workflow '${sharedCoreWorkflow.id}' can only be deleted by its creator`,
-        WorkflowQueryValidationExceptionCode.FORBIDDEN,
-        {
-          userFriendlyMessage: msg`Only the workspace member who created this workflow can delete it`,
-        },
-      );
-    }
 
     await this.assertLoadedCoreWorkflowsAreNotManagedByApplicationOrThrow({
       workspaceId,
@@ -242,14 +282,14 @@ export class CoreWorkflowAccessService {
     callerApplication: FlatApplication | undefined;
     coreWorkflowVersionIds: string[];
   }): Promise<void> {
-    const reachableApplications = getReachableApplications({
+    const callingApplicationScope = getCallingApplicationScope({
       callingApplication: callerApplication,
       operation: 'trigger',
       workspaceCustomApplicationId,
     });
 
     if (
-      reachableApplications.type === 'all' ||
+      callingApplicationScope.type === 'all' ||
       coreWorkflowVersionIds.length === 0
     ) {
       return;
@@ -265,12 +305,12 @@ export class CoreWorkflowAccessService {
 
     const hasWorkflowOfAnotherApplication = coreWorkflows.some(
       ({ applicationId }) =>
-        applicationId !== reachableApplications.applicationId,
+        applicationId !== callingApplicationScope.applicationId,
     );
 
     if (hasWorkflowOfAnotherApplication) {
       throw new WorkflowQueryValidationException(
-        `Application '${reachableApplications.applicationId}' cannot start a workflow owned by another application`,
+        `Application '${callingApplicationScope.applicationId}' cannot start a workflow owned by another application`,
         WorkflowQueryValidationExceptionCode.FORBIDDEN,
         {
           userFriendlyMessage: msg`An application can only start its own workflows.`,
@@ -295,28 +335,69 @@ export class CoreWorkflowAccessService {
     });
   }
 
-  async assertCoreWorkflowVersionsAreAccessibleOrThrow({
+  async assertCoreWorkflowVersionsArePermittedOrThrow({
     workspaceId,
     coreWorkflowVersionIds,
+    permissionFlag,
   }: {
     workspaceId: string;
     coreWorkflowVersionIds: string[];
+    permissionFlag: CoreWorkflowPermissionFlag;
   }): Promise<void> {
     if (coreWorkflowVersionIds.length === 0) {
       return;
     }
 
-    await this.assertCoreWorkflowsAreAccessibleOrThrow({
+    await this.assertLoadedCoreWorkflowsArePermittedOrThrow({
       workspaceId,
-      coreWorkflowIds: await this.findParentCoreWorkflowIds({
+      coreWorkflows: await this.findFlatWorkflows({
         workspaceId,
-        coreWorkflowVersionIds,
+        coreWorkflowIds: await this.findParentCoreWorkflowIds({
+          workspaceId,
+          coreWorkflowVersionIds,
+        }),
       }),
+      permissionFlag,
+    });
+  }
+
+  async assertCoreWorkflowOfRunIsPermittedOrThrow({
+    workspaceId,
+    coreWorkflowId,
+    permissionFlag,
+    authContext = workspaceAuthContextStorage.getStore(),
+  }: {
+    workspaceId: string;
+    coreWorkflowId: string | null;
+    permissionFlag: CoreWorkflowPermissionFlag;
+    authContext?: WorkspaceAuthContext;
+  }): Promise<void> {
+    const coreWorkflows = await this.findFlatWorkflows({
+      workspaceId,
+      coreWorkflowIds: isDefined(coreWorkflowId) ? [coreWorkflowId] : [],
+    });
+
+    // A run outlives its workflow, and no share covers it then
+    if (
+      coreWorkflows.length === 0 &&
+      !(await this.itemAccessService.hasPermissionFlagOnEveryItem({
+        authContext,
+        permissionFlag,
+      }))
+    ) {
+      throw buildPermissionFlagDeniedException();
+    }
+
+    await this.assertLoadedCoreWorkflowsArePermittedOrThrow({
+      workspaceId,
+      coreWorkflows,
+      permissionFlag,
+      authContext,
     });
   }
 
   // The command menu lists every member's manual triggers in one read, so the rule comes back as a filter.
-  async findInaccessibleWorkflowVersionIds({
+  async findNonRunnableWorkflowVersionIds({
     workspaceId,
     coreWorkflowVersionIds,
   }: {
@@ -332,24 +413,26 @@ export class CoreWorkflowAccessService {
       coreWorkflowVersionIds,
     });
 
-    const { hidden: inaccessibleCoreWorkflows } =
-      await this.metadataShareReachService.partitionByVisibilityToCaller({
-        workspaceId,
-        metadataName: ShareableMetadataName.WORKFLOW,
-        privatableEntities: await this.findFlatWorkflows({
-          workspaceId,
-          coreWorkflowIds: [
-            ...new Set(
-              coreWorkflowVersions
-                .map(({ coreWorkflowId }) => coreWorkflowId)
-                .filter(isDefined),
-            ),
-          ],
-        }),
-      });
+    const coreWorkflows = await this.findFlatWorkflows({
+      workspaceId,
+      coreWorkflowIds: [
+        ...new Set(
+          coreWorkflowVersions
+            .map(({ coreWorkflowId }) => coreWorkflowId)
+            .filter(isDefined),
+        ),
+      ],
+    });
 
-    const inaccessibleCoreWorkflowIds = new Set(
-      inaccessibleCoreWorkflows.map(({ id }) => id),
+    const isRunnableByCaller = await this.buildIsAllowedToCaller({
+      workspaceId,
+      permissionFlag: ItemPermissionFlag.WORKFLOW_RUN,
+    });
+
+    const nonRunnableCoreWorkflowIds = new Set(
+      coreWorkflows
+        .filter((coreWorkflow) => !isRunnableByCaller(coreWorkflow))
+        .map(({ id }) => id),
     );
 
     return new Set(
@@ -357,7 +440,7 @@ export class CoreWorkflowAccessService {
         .filter(
           ({ coreWorkflowId }) =>
             isDefined(coreWorkflowId) &&
-            inaccessibleCoreWorkflowIds.has(coreWorkflowId),
+            nonRunnableCoreWorkflowIds.has(coreWorkflowId),
         )
         .map(({ id }) => id),
     );
@@ -401,12 +484,17 @@ export class CoreWorkflowAccessService {
     workspaceId: string;
     coreWorkflows: Pick<
       WorkflowEntity,
-      'id' | 'applicationId' | 'isPrivate' | 'createdByUserWorkspaceId'
+      | 'id'
+      | 'universalIdentifier'
+      | 'applicationId'
+      | 'isPrivate'
+      | 'createdByUserWorkspaceId'
     >[];
   }): Promise<void> {
-    await this.assertLoadedCoreWorkflowsAreReadableOrThrow({
+    await this.assertLoadedCoreWorkflowsArePermittedOrThrow({
       workspaceId,
       coreWorkflows,
+      permissionFlag: ItemPermissionFlag.WORKFLOW_UPDATE,
     });
 
     await this.assertLoadedCoreWorkflowsAreNotManagedByApplicationOrThrow({
@@ -426,18 +514,11 @@ export class CoreWorkflowAccessService {
       return;
     }
 
-    const { workspaceCustomFlatApplication, twentyStandardFlatApplication } =
-      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
-        { workspaceId },
-      );
+    const isManagedByApplication = await this.buildIsManagedByApplication({
+      workspaceId,
+    });
 
-    if (
-      coreWorkflows.some(
-        (coreWorkflow) =>
-          coreWorkflow.applicationId !== workspaceCustomFlatApplication.id &&
-          coreWorkflow.applicationId !== twentyStandardFlatApplication.id,
-      )
-    ) {
+    if (coreWorkflows.some(isManagedByApplication)) {
       throw new WorkflowQueryValidationException(
         'Application workflows can only be changed by synchronizing their application',
         WorkflowQueryValidationExceptionCode.FORBIDDEN,
@@ -448,6 +529,57 @@ export class CoreWorkflowAccessService {
     }
   }
 
+  private async buildIsManagedByApplication({
+    workspaceId,
+  }: {
+    workspaceId: string;
+  }): Promise<(coreWorkflow: Pick<FlatWorkflow, 'applicationId'>) => boolean> {
+    const { workspaceCustomFlatApplication, twentyStandardFlatApplication } =
+      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId },
+      );
+
+    return ({ applicationId }) =>
+      applicationId !== workspaceCustomFlatApplication.id &&
+      applicationId !== twentyStandardFlatApplication.id;
+  }
+
+  // Endpoints refuse an action the caller holds on no item, even to the owner of a private one
+  private async buildIsAllowedToCaller({
+    workspaceId,
+    permissionFlag,
+    authContext = workspaceAuthContextStorage.getStore(),
+  }: {
+    workspaceId: string;
+    permissionFlag: CoreWorkflowPermissionFlag;
+    authContext?: WorkspaceAuthContext;
+  }): Promise<(coreWorkflow: VisibilityCandidate) => boolean> {
+    const [isHeldOnAnyItem, isReadableByCaller, isPermittedToCaller] =
+      await Promise.all([
+        this.itemAccessService.hasPermissionFlagOnAnyItem({
+          authContext,
+          permissionFlag,
+        }),
+        this.itemAccessService.buildIsPermittedToCaller({
+          workspaceId,
+          metadataName: 'workflow',
+          permissionFlag: ItemPermissionFlag.WORKFLOW_READ,
+          authContext,
+        }),
+        this.itemAccessService.buildIsPermittedToCaller({
+          workspaceId,
+          metadataName: 'workflow',
+          permissionFlag,
+          authContext,
+        }),
+      ]);
+
+    return (coreWorkflow) =>
+      isHeldOnAnyItem &&
+      isReadableByCaller(coreWorkflow) &&
+      isPermittedToCaller(coreWorkflow);
+  }
+
   async assertLoadedCoreWorkflowsAreReadableOrThrow({
     workspaceId,
     coreWorkflows,
@@ -455,32 +587,54 @@ export class CoreWorkflowAccessService {
     workspaceId: string;
     coreWorkflows: Pick<
       WorkflowEntity,
-      'id' | 'isPrivate' | 'createdByUserWorkspaceId'
+      'id' | 'universalIdentifier' | 'isPrivate' | 'createdByUserWorkspaceId'
     >[];
   }): Promise<void> {
-    const { hidden: unreadableCoreWorkflows } =
-      await this.metadataShareReachService.partitionByVisibilityToCaller({
-        workspaceId,
-        metadataName: ShareableMetadataName.WORKFLOW,
-        privatableEntities: coreWorkflows,
-      });
-
-    const [unreadableCoreWorkflow] = unreadableCoreWorkflows;
-
-    if (isDefined(unreadableCoreWorkflow)) {
-      throw this.buildPrivateCoreWorkflowException(unreadableCoreWorkflow.id);
-    }
+    await this.assertLoadedCoreWorkflowsArePermittedOrThrow({
+      workspaceId,
+      coreWorkflows,
+      permissionFlag: ItemPermissionFlag.WORKFLOW_READ,
+    });
   }
 
-  private buildPrivateCoreWorkflowException(coreWorkflowId: string) {
-    return new WorkflowQueryValidationException(
-      `Core workflow '${coreWorkflowId}' is private to another member`,
-      WorkflowQueryValidationExceptionCode.FORBIDDEN,
-      {
-        // Same message as a missing workflow, so a private one does not announce that it exists.
-        userFriendlyMessage: msg`Workflow not found`,
-      },
-    );
+  private async assertLoadedCoreWorkflowsArePermittedOrThrow({
+    workspaceId,
+    coreWorkflows,
+    permissionFlag,
+    authContext,
+  }: {
+    workspaceId: string;
+    coreWorkflows: Pick<
+      WorkflowEntity,
+      'id' | 'universalIdentifier' | 'isPrivate' | 'createdByUserWorkspaceId'
+    >[];
+    permissionFlag: CoreWorkflowPermissionFlag;
+    authContext?: WorkspaceAuthContext;
+  }): Promise<void> {
+    // Read comes first, so a workflow the caller cannot see is always reported as missing.
+    for (const requiredPermissionFlag of new Set<CoreWorkflowPermissionFlag>([
+      ItemPermissionFlag.WORKFLOW_READ,
+      permissionFlag,
+    ])) {
+      const isPermittedToCaller =
+        await this.itemAccessService.buildIsPermittedToCaller({
+          workspaceId,
+          metadataName: 'workflow',
+          permissionFlag: requiredPermissionFlag,
+          authContext,
+        });
+
+      const refusedCoreWorkflow = coreWorkflows.find(
+        (coreWorkflow) => !isPermittedToCaller(coreWorkflow),
+      );
+
+      if (isDefined(refusedCoreWorkflow)) {
+        throw buildCoreWorkflowNotPermittedException({
+          coreWorkflowId: refusedCoreWorkflow.id,
+          permissionFlag: requiredPermissionFlag,
+        });
+      }
+    }
   }
 
   private async findFlatWorkflows({

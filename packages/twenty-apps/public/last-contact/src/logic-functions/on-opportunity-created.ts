@@ -1,6 +1,7 @@
 import {
   defineLogicFunction,
   type ObjectRecordCreateEvent,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
 } from 'twenty-sdk/define';
 import { type DatabaseEventBatchPayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
@@ -37,14 +38,18 @@ const handler = async (
   ]);
 };
 
+const OPPORTUNITY = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity;
+
 export default defineLogicFunction({
   universalIdentifier: OPPORTUNITY_CREATED_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   name: 'on-opportunity-created',
   description:
     "Computes an opportunity's last contact from its point of contact when the opportunity is created.",
   timeoutSeconds: BATCH_HANDLER_TIMEOUT_SECONDS,
-  databaseEventTriggerSettings: {
-    eventName: 'opportunity.created',
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: OPPORTUNITY.universalIdentifier,
+    action: 'created',
     batchMode: true,
   },
   handler,

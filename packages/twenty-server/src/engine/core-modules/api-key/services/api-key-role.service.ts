@@ -65,12 +65,12 @@ export class ApiKeyRoleService {
     apiKeyId: string,
     workspaceId: string,
   ): Promise<string> {
-    const { apiKeyRoleMap } = await this.workspaceCacheService.getOrRecompute(
+    const { roleIdsByTarget } = await this.workspaceCacheService.getOrRecompute(
       workspaceId,
-      ['apiKeyRoleMap'],
+      ['roleIdsByTarget'],
     );
 
-    const roleId = apiKeyRoleMap[apiKeyId];
+    const roleId = roleIdsByTarget.apiKeyId[apiKeyId]?.[0];
 
     if (!isDefined(roleId)) {
       throw new ApiKeyException(
@@ -89,13 +89,13 @@ export class ApiKeyRoleService {
     apiKeyId: string;
     workspaceId: string;
   }): Promise<RoleDTO> {
-    const { apiKeyRoleMap, flatRoleMaps } =
+    const { roleIdsByTarget, flatRoleMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'apiKeyRoleMap',
+        'roleIdsByTarget',
         'flatRoleMaps',
       ]);
 
-    const roleId = apiKeyRoleMap[apiKeyId];
+    const roleId = roleIdsByTarget.apiKeyId[apiKeyId]?.[0];
 
     if (!isDefined(roleId)) {
       throw new ApiKeyException(

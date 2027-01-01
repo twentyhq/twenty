@@ -20,16 +20,16 @@ import { type PrivateRecordState } from 'src/engine/permissions/internal/private
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { getPermissionsPrincipalsLimitingRoleIds } from 'src/engine/permissions/principal/utils/get-permissions-principals-limiting-role-ids.util';
 import { getPermissionsPrincipalsShareKeys } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-share-keys.util';
-import { RecordPermissionReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-permission-read.repository';
-import { PrivateRecordRepository } from 'src/engine/permissions/internal/private-record/repositories/private-record.repository';
+import { RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
+import { PrivateRecordRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/private-record.repository';
 import { DENIED_RECORD_PERMISSIONS } from 'src/engine/permissions/internal/record-permissions/constants/denied-record-permissions.constant';
 import { type RecordPermissionsDTO } from 'src/engine/permissions/internal/record-permissions/dtos/record-permissions.dto';
-import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
+import { RecordAccessService } from 'src/engine/permissions/internal/record-access/services/record-access.service';
 import {
   type RecordSharingDTO,
   type RecordSharingGrantDTO,
   type RecordSharingRoleDTO,
-} from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
+} from 'src/engine/permissions/record-share/dtos/record-sharing.dto';
 import { isRecordSharingEnabled } from 'src/engine/permissions/record-share/utils/is-record-sharing-enabled.util';
 import { isPrivateRecordsEnabled } from 'src/engine/permissions/internal/private-record/utils/is-private-records-enabled.util';
 import { type RecordSharingArgs } from 'src/engine/permissions/internal/record-share/types/record-sharing-args.type';
@@ -49,9 +49,9 @@ type ViewerRecordAccess = {
 export class RecordSharingReadService {
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly recordPermissionReadRepository: RecordPermissionReadRepository,
+    private readonly recordShareRepository: RecordShareRepository,
     private readonly privateRecordRepository: PrivateRecordRepository,
-    private readonly recordPermissionsReadService: RecordPermissionsReadService,
+    private readonly recordAccessService: RecordAccessService,
     private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
   ) {}
 
@@ -191,18 +191,16 @@ export class RecordSharingReadService {
     return (
       permissions.canUpdate &&
       viewerAccessLevel === RecordShareAccessLevel.FULL &&
-      (await this.recordPermissionsReadService.canAllRecordsOrRlsAccessOperation(
-        {
-          principals:
-            await this.principalPermissionsReadService.resolvePermissionsPrincipals(
-              {
-                authContext: args.authContext,
-              },
-            ),
-          objectMetadataId: flatObjectMetadata.id,
-          operationType: 'update',
-        },
-      ))
+      (await this.recordAccessService.canAllRecordsOrRlsAccessOperation({
+        principals:
+          await this.principalPermissionsReadService.resolvePermissionsPrincipals(
+            {
+              authContext: args.authContext,
+            },
+          ),
+        objectMetadataId: flatObjectMetadata.id,
+        operationType: 'update',
+      }))
     );
   }
 
@@ -315,23 +313,23 @@ export class RecordSharingReadService {
     transactionScope?: RecordPermissionTransactionScope;
   }) {
     const workspaceId = authContext.workspace.id;
-    const { roleIdsWithAllRecordsAccess } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'roleIdsWithAllRecordsAccess',
-      ]);
+    const { rolesAccess } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['rolesAccess'],
+    );
     const principals =
       await this.principalPermissionsReadService.resolvePermissionsPrincipals({
         authContext,
       });
     const canRoleAccessAllRecords = (roleId: string) =>
-      roleIdsWithAllRecordsAccess.includes(roleId);
+      rolesAccess[roleId]?.canUpdateAllSettings ?? false;
     const canAccessAllRecords =
       isDefined(principals) &&
       principals.mainPrincipal.roleIds.some(canRoleAccessAllRecords) &&
       getPermissionsPrincipalsLimitingRoleIds(principals).every(
         canRoleAccessAllRecords,
       );
-    const shares = await this.recordPermissionReadRepository.findRecordShares({
+    const shares = await this.recordShareRepository.findRecordShares({
       workspaceId,
       objectMetadataId,
       recordIds: [recordId],
@@ -408,12 +406,15 @@ export class RecordSharingReadService {
     flatObjectMetadata,
   }: {
     args: RecordSharingArgs;
-    flatObjectMetadata: Pick<FlatObjectMetadata, 'nameSingular'>;
+    flatObjectMetadata: Pick<FlatObjectMetadata, 'id'>;
   }): Promise<RecordPermissionsDTO> {
     const permissionsByRecordId =
-      await this.recordPermissionsReadService.findRecordsActions({
-        authContext: args.authContext,
-        objectNameSingular: flatObjectMetadata.nameSingular,
+      await this.recordAccessService.findRecordsPermissions({
+        principals:
+          await this.principalPermissionsReadService.resolvePermissionsPrincipals(
+            { authContext: args.authContext },
+          ),
+        objectMetadataId: flatObjectMetadata.id,
         recordIds: [args.recordId],
         transactionScope: args.transactionScope,
       });

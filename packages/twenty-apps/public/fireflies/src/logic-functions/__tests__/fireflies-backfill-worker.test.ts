@@ -8,10 +8,10 @@ import firefliesBackfillWorkerLogicFunction from 'src/logic-functions/fireflies-
 import { LOGIC_FUNCTION_EXECUTION_CONTEXT } from 'src/logic-functions/__tests__/logic-function-execution-context.test-support';
 
 const fetchMock = vi.fn();
-const enqueueJobMock = vi.hoisted(() => vi.fn());
+const enqueueJobsMock = vi.hoisted(() => vi.fn());
 
 vi.mock('twenty-sdk/logic-function', () => ({
-  enqueueJob: enqueueJobMock,
+  enqueueJobs: enqueueJobsMock,
 }));
 
 describe('firefliesBackfillWorkerLogicFunction', () => {
@@ -23,7 +23,7 @@ describe('firefliesBackfillWorkerLogicFunction', () => {
     fetchMock.mockImplementation(
       async () => new Response('invalid request', { status: 400 }),
     );
-    enqueueJobMock.mockResolvedValue({ enqueued: true });
+    enqueueJobsMock.mockResolvedValue({ enqueued: true });
   });
 
   afterEach(() => {
@@ -81,13 +81,13 @@ describe('firefliesBackfillWorkerLogicFunction', () => {
         enqueuedBatchCount: 2,
       }),
     );
-    expect(enqueueJobMock).toHaveBeenCalledTimes(2);
-    expect(enqueueJobMock.mock.calls[0][0].payload.transcriptIds).toHaveLength(
-      20,
-    );
-    expect(enqueueJobMock.mock.calls[1][0].payload.transcriptIds).toHaveLength(
-      5,
-    );
+    expect(enqueueJobsMock).toHaveBeenCalledTimes(2);
+    expect(
+      enqueueJobsMock.mock.calls[0][0].jobs[0].payload.transcriptIds,
+    ).toHaveLength(20);
+    expect(
+      enqueueJobsMock.mock.calls[1][0].jobs[0].payload.transcriptIds,
+    ).toHaveLength(5);
 
     const [, request] = fetchMock.mock.calls[0];
     const { variables } = JSON.parse(String((request as RequestInit).body)) as {
@@ -108,7 +108,7 @@ describe('firefliesBackfillWorkerLogicFunction', () => {
     );
 
     serveFirefliesApi([transcripts], fetchMock);
-    enqueueJobMock
+    enqueueJobsMock
       .mockResolvedValueOnce({ enqueued: true })
       .mockRejectedValueOnce(new Error('Network failed'));
 
@@ -120,7 +120,7 @@ describe('firefliesBackfillWorkerLogicFunction', () => {
     ).rejects.toThrow(
       'Fireflies backfill enqueued 1 of 2 batches before enqueue failed: Network failed',
     );
-    expect(enqueueJobMock).toHaveBeenCalledTimes(2);
+    expect(enqueueJobsMock).toHaveBeenCalledTimes(2);
   });
 
   it('fails discovery when Fireflies listing fails', async () => {
@@ -130,7 +130,7 @@ describe('firefliesBackfillWorkerLogicFunction', () => {
         LOGIC_FUNCTION_EXECUTION_CONTEXT,
       ),
     ).rejects.toThrow('Fireflies backfill listing failed');
-    expect(enqueueJobMock).not.toHaveBeenCalled();
+    expect(enqueueJobsMock).not.toHaveBeenCalled();
   });
 
   it('skips discovery when the Fireflies api key is missing', async () => {

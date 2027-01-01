@@ -5,7 +5,6 @@ import { Text } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { useIsAiChatThreadShownAsUnread } from '@/ai-chat/threads/hooks/useIsAiChatThreadShownAsUnread';
-import { useAiChatThreadDisplayLabel } from '@/ai-chat/threads/hooks/useAiChatThreadDisplayLabel';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 
 const StyledTitle = styled.div`
@@ -15,16 +14,16 @@ const StyledTitle = styled.div`
 `;
 
 type AiChatThreadTitleProps = {
-  thread: AiChatThreadRecord;
+  thread: Pick<AiChatThreadRecord, 'id' | 'deletedAt'>;
+  displayLabel: string;
 };
 
-export const AiChatThreadTitle = ({ thread }: AiChatThreadTitleProps) => {
+export const AiChatThreadTitle = ({
+  thread,
+  displayLabel,
+}: AiChatThreadTitleProps) => {
   const { t } = useLingui();
   const isUnread = useIsAiChatThreadShownAsUnread(thread);
-  const displayLabel = useAiChatThreadDisplayLabel({
-    thread,
-    fallbackLabel: t`Untitled`,
-  });
 
   return (
     <Text

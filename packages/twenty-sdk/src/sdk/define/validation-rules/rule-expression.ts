@@ -3,6 +3,8 @@ import {
   EXPRESSION_NOW_VARIABLE_NAME,
   EXPRESSION_PREVIOUS_VARIABLE_NAME,
 } from 'twenty-shared/constants';
+import { CONDITIONAL_EVALUATION_FUNCTIONS } from 'twenty-shared/conditional-evaluation';
+import { isPlainObject } from 'twenty-shared/utils';
 
 export type RuleExpression = {
   readonly source: string;
@@ -21,11 +23,16 @@ type RuleExpressionFunctionBuilders = {
       Parameters<(typeof EXPRESSION_FUNCTIONS)[TName]['evaluate']>
     >
   ) => RuleExpression;
+} & {
+  [TName in keyof typeof CONDITIONAL_EVALUATION_FUNCTIONS]: (
+    ...operands: RuleExpressionOperands<
+      Parameters<(typeof CONDITIONAL_EVALUATION_FUNCTIONS)[TName]>
+    >
+  ) => RuleExpression;
 };
 
-const isRuleExpression = (
-  operand: RuleExpressionOperand,
-): operand is RuleExpression => typeof operand === 'object';
+export const isRuleExpression = (value: unknown): value is RuleExpression =>
+  isPlainObject(value) && 'isCompound' in value;
 
 const toLiteralOrThrow = (value: string | number | boolean): string => {
   if (typeof value === 'number' && !Number.isFinite(value)) {
@@ -66,7 +73,10 @@ const buildLogical =
       : buildCompound(operands.map(toSource).join(` ${operator} `));
 
 const functionBuilders = Object.fromEntries(
-  Object.keys(EXPRESSION_FUNCTIONS).map((name) => [
+  [
+    ...Object.keys(EXPRESSION_FUNCTIONS),
+    ...Object.keys(CONDITIONAL_EVALUATION_FUNCTIONS),
+  ].map((name) => [
     name,
     (...operands: RuleExpressionOperand[]) =>
       buildAtom(`${name}(${operands.map(toSource).join(', ')})`),

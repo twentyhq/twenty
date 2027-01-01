@@ -6,13 +6,20 @@ import { convertPredicateToRecordFilter } from '@/settings/roles/role-permission
 import { getWorkspaceMemberNameById } from '@/settings/roles/role-permissions/object-overrides/utils/getWorkspaceMemberNameById';
 import { getRowLevelPermissionRuleLabel } from '@/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { type RowLevelPermissionPredicate } from '~/generated-metadata/graphql';
+import { fieldMetadataIdByUniversalIdentifierSelector } from '@/object-metadata/states/fieldMetadataIdByUniversalIdentifierSelector';
+import { type RulePredicate } from '@/settings/roles/role-permissions/rule-conditions/types/RulePredicate';
+import { getPredicateFromManifest } from '@/settings/roles/role-permissions/rule-conditions/utils/getPredicateFromManifest';
+import { type RowLevelPermissionRulePredicateManifest } from 'twenty-shared/application';
 
 export const useRowLevelPermissionRuleLabel = (
   objectMetadataItem: EnrichedObjectMetadataItem,
 ) => {
   const fieldMetadataItemByIdMap = useAtomStateValue(
     fieldMetadataItemByIdMapSelector,
+  );
+
+  const fieldMetadataIdByUniversalIdentifier = useAtomStateValue(
+    fieldMetadataIdByUniversalIdentifierSelector,
   );
 
   const currentWorkspaceMembers = useAtomStateValue(
@@ -25,7 +32,7 @@ export const useRowLevelPermissionRuleLabel = (
 
   const { getRecordFilterDisplayValue } = useGetRecordFilterDisplayValue();
 
-  const getDateValueLabel = (predicate: RowLevelPermissionPredicate) =>
+  const getDateValueLabel = (predicate: RulePredicate) =>
     getRecordFilterDisplayValue(
       convertPredicateToRecordFilter(
         predicate,
@@ -35,9 +42,16 @@ export const useRowLevelPermissionRuleLabel = (
       ),
     ).trim();
 
-  const getRuleLabel = (predicates: RowLevelPermissionPredicate[]) =>
+  const getRuleLabel = (
+    predicateManifests: RowLevelPermissionRulePredicateManifest[],
+  ) =>
     getRowLevelPermissionRuleLabel({
-      predicates,
+      predicates: predicateManifests.map((predicateManifest) =>
+        getPredicateFromManifest({
+          predicateManifest,
+          fieldMetadataIdByUniversalIdentifier,
+        }),
+      ),
       objectMetadataItem,
       fieldMetadataItemByIdMap,
       recordLabelById: workspaceMemberNameById,

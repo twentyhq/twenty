@@ -9,10 +9,12 @@ import { createUnipileHostedAuthLink } from 'src/unipile/utils/create-unipile-ho
 
 export const instagramAuthorizeHandler = async ({
   callbackUrl,
+  reconnectingConnection,
 }: AuthorizeConnectionPayload): Promise<AuthorizeConnectionResult> => ({
   authorizationUrl: await createUnipileHostedAuthLink({
     provider: 'instagram',
     callbackUrl,
+    reconnectingAccountId: reconnectingConnection?.externalAccountId,
   }),
 });
 

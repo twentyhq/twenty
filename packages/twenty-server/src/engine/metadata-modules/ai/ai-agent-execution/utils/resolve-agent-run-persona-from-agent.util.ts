@@ -1,7 +1,7 @@
 import { tipTapDocumentToMarkdown } from 'twenty-shared/utils';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { type ResolvedAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
+import { type ResolvedConfiguredAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
 import { type AgentEntity } from 'src/engine/metadata-modules/ai/ai-agent/entities/agent.entity';
 
 export const resolveAgentRunPersonaFromAgent = ({
@@ -20,9 +20,9 @@ export const resolveAgentRunPersonaFromAgent = ({
   >;
   application: FlatApplication;
 } & Pick<
-  ResolvedAgentRunPersona['permissions'],
+  ResolvedConfiguredAgentRunPersona['permissions'],
   'explicitObjectGrants'
->): ResolvedAgentRunPersona => ({
+>): ResolvedConfiguredAgentRunPersona => ({
   type: 'agent',
   agentId: agent.id,
   application,

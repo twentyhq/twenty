@@ -3,17 +3,23 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import { type IdentifiedAccount } from 'twenty-shared/application';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { IsNull, Not, Repository } from 'typeorm';
 
+import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { AppConnectionAccessService } from 'src/engine/core-modules/application/connection-provider/app-connection-access.service';
 import { ConnectionProviderExceptionCode } from 'src/engine/core-modules/application/connection-provider/connection-provider-exception-code.enum';
 import { type ConnectionProviderEntity } from 'src/engine/core-modules/application/connection-provider/connection-provider.entity';
 import { ConnectionProviderException } from 'src/engine/core-modules/application/connection-provider/connection-provider.exception';
 import { type TokenExchangeResponse } from 'src/engine/core-modules/application/connection-provider/types/token-exchange-response.type';
 import { extractEmailFromIdTokenClaims } from 'src/engine/core-modules/application/connection-provider/utils/extract-email-from-id-token-claims.util';
+import {
+  AuthException,
+  AuthExceptionCode,
+} from 'src/engine/core-modules/auth/auth.exception';
 import { BillingSubscriptionUpdateService } from 'src/engine/core-modules/billing/services/billing-subscription-update.service';
 import { type PlaintextString } from 'src/engine/core-modules/secret-encryption/branded-strings/plaintext-string.type';
+import { assertUserWorkspaceIsNotSuspendedOrThrow } from 'src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import {
   ConnectedAccountEntity,
@@ -45,6 +51,7 @@ export class ConnectionProviderConnectedAccountService {
     private readonly userRepository: Repository<UserEntity>,
     private readonly workspaceEventEmitter: WorkspaceEventEmitter,
     private readonly billingSubscriptionUpdateService: BillingSubscriptionUpdateService,
+    private readonly coreEntityCacheService: CoreEntityCacheService,
   ) {}
 
   async assertCallerCanConnectOrThrow({
@@ -60,6 +67,20 @@ export class ConnectionProviderConnectedAccountService {
     scope: ConnectedAccountScope;
     reconnectingConnectedAccountId: string | null;
   }): Promise<ConnectedAccountEntity | null> {
+    const userWorkspace = await this.coreEntityCacheService.get(
+      'userWorkspaceEntity',
+      userWorkspaceId,
+    );
+
+    if (!isDefined(userWorkspace)) {
+      throw new AuthException(
+        'User workspace not found',
+        AuthExceptionCode.USER_WORKSPACE_NOT_FOUND,
+      );
+    }
+
+    assertUserWorkspaceIsNotSuspendedOrThrow({ userWorkspace });
+
     const reconnectTarget = await this.findReconnectTargetUsableByCallerOrThrow(
       {
         connectionProviderId,
@@ -195,13 +216,22 @@ export class ConnectionProviderConnectedAccountService {
       const reconnectingAccount =
         await this.connectedAccountRepository.findOneBy(reconnectTarget);
 
-      const connectedAccount = isDefined(reconnectingAccount?.archivedAt)
-        ? await this.chargeThenPersist({
-            workspaceId,
-            provider,
-            persist: reconnect,
-          })
-        : await reconnect();
+      const isArchived = isDefined(reconnectingAccount?.archivedAt);
+      const isOwnerChanging =
+        isDefined(reconnectingAccount) &&
+        reconnectingAccount.userWorkspaceId !== userWorkspaceId;
+
+      const connectedAccount =
+        isArchived || isOwnerChanging
+          ? await this.chargeThenPersist({
+              workspaceId,
+              provider,
+              userWorkspaceId,
+              reconnectingConnectedAccountId,
+              shouldNotifyBilled: isArchived,
+              persist: reconnect,
+            })
+          : await reconnect();
 
       this.emitConnectionChanged(connectedAccount);
 
@@ -227,6 +257,8 @@ export class ConnectionProviderConnectedAccountService {
     const connectedAccount = await this.chargeThenPersist({
       workspaceId,
       provider,
+      userWorkspaceId,
+      shouldNotifyBilled: true,
       persist: () => this.connectedAccountRepository.save(created),
     });
 
@@ -252,17 +284,27 @@ export class ConnectionProviderConnectedAccountService {
   private async chargeThenPersist({
     workspaceId,
     provider,
+    userWorkspaceId,
+    reconnectingConnectedAccountId,
+    shouldNotifyBilled,
     persist,
   }: {
     workspaceId: string;
     provider: Pick<ConnectionProviderEntity, 'displayName' | 'applicationId'>;
+    userWorkspaceId: string;
+    reconnectingConnectedAccountId?: string;
+    shouldNotifyBilled: boolean;
     persist: () => Promise<ConnectedAccountEntity>;
   }): Promise<ConnectedAccountEntity> {
     const chargeOutcome =
       await this.billingSubscriptionUpdateService.chargeApplicationsThenPersist(
         {
           workspaceId,
-          additionalConnectedAccountApplicationId: provider.applicationId,
+          additionalConnectedAccount: {
+            applicationId: provider.applicationId,
+            userWorkspaceId,
+            reconnectingConnectedAccountId,
+          },
           persist,
         },
       );
@@ -274,10 +316,15 @@ export class ConnectionProviderConnectedAccountService {
       );
     }
 
-    if (chargeOutcome.isCharged) {
+    if (
+      shouldNotifyBilled &&
+      isNonEmptyArray(chargeOutcome.chargedPriceUniversalIdentifiers)
+    ) {
       this.emitBilled({
         connectedAccount: chargeOutcome.persisted,
         connectionProviderDisplayName: provider.displayName,
+        billedPriceUniversalIdentifiers:
+          chargeOutcome.chargedPriceUniversalIdentifiers,
       });
     }
 
@@ -293,12 +340,14 @@ export class ConnectionProviderConnectedAccountService {
       userWorkspaceId,
     },
     connectionProviderDisplayName,
+    billedPriceUniversalIdentifiers,
   }: {
     connectedAccount: Pick<
       ConnectedAccountEntity,
       'id' | 'workspaceId' | 'applicationId' | 'handle' | 'userWorkspaceId'
     >;
     connectionProviderDisplayName: string;
+    billedPriceUniversalIdentifiers: string[];
   }): void {
     if (!isDefined(applicationId)) {
       return;
@@ -314,6 +363,7 @@ export class ConnectionProviderConnectedAccountService {
           userWorkspaceId,
           connectionProviderDisplayName,
           billedAt: new Date().toISOString(),
+          billedPriceUniversalIdentifiers,
         },
       ],
       workspaceId,

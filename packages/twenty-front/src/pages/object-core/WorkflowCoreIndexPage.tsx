@@ -1,5 +1,5 @@
-import { AppPath } from 'twenty-shared/types';
-import { getAppPath, isDefined } from 'twenty-shared/utils';
+import { SidePanelPages } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { IconSettingsAutomation } from 'twenty-ui/icon';
 
 import { CommandMenuContextProvider } from '@/command-menu-item/contexts/CommandMenuContextProvider';
@@ -10,7 +10,7 @@ import { CommandMenuItemContainerType } from '@/command-menu-item/types/CommandM
 import { CoreObjectIndexPageLayout } from '@/object-core/components/CoreObjectIndexPageLayout';
 import { CoreObjectTable } from '@/object-core/components/CoreObjectTable';
 import { CoreObjectTableAddNewRow } from '@/object-core/components/CoreObjectTableAddNewRow';
-import { useCoreWorkflowsSelection } from '@/object-core/workflows/hooks/useCoreWorkflowsSelection';
+import { useCoreObjectsSelection } from '@/object-core/hooks/useCoreObjectsSelection';
 import { useListenToCoreWorkflowEvents } from '@/object-core/workflows/hooks/useListenToCoreWorkflowEvents';
 import { useListenToCoreWorkflowRunEvents } from '@/object-core/workflows/hooks/useListenToCoreWorkflowRunEvents';
 import { useCreateCoreWorkflow } from '@/object-core/workflows/hooks/useCreateCoreWorkflow';
@@ -19,7 +19,8 @@ import { hasAppliedCoreObjectFilters } from '@/object-core/filters/utils/hasAppl
 import { CORE_WORKFLOW_FILTER_FIELDS } from '@/object-core/workflows/constants/CoreWorkflowFilterFields';
 import { CORE_WORKFLOWS_DEFAULT_FILTER_SETTINGS } from '@/object-core/workflows/constants/CoreWorkflowsDefaultFilterSettings';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { CoreWorkflowsFilterButton } from '@/object-core/workflows/components/CoreWorkflowsFilterButton';
+import { CoreObjectFilterButton } from '@/object-core/filters/components/CoreObjectFilterButton';
+import { coreWorkflowsSelectionState } from '@/object-core/workflows/states/coreWorkflowsSelectionState';
 import { CoreWorkflowsSelectionToContextStoreEffect } from '@/object-core/workflows/components/CoreWorkflowsSelectionToContextStoreEffect';
 import { WORKFLOW_CORE_TABLE_COLUMNS } from '@/object-core/workflows/constants/WorkflowCoreTableColumns';
 import {
@@ -27,16 +28,13 @@ import {
   CORE_WORKFLOWS_TABLE_ID,
   useCoreWorkflows,
 } from '@/object-core/workflows/hooks/useCoreWorkflows';
-import { type CoreWorkflowTableRow } from '@/object-core/workflows/types/CoreWorkflowTableRow';
+import { getCoreWorkflowLink } from '@/object-core/workflows/utils/getCoreWorkflowLink';
 import { buildCoreWorkflowTableRows } from '@/object-core/workflows/utils/buildCoreWorkflowTableRows';
 import { CoreWorkflowsPermissionGate } from '@/object-core/workflows/components/CoreWorkflowsPermissionGate';
 import { SidePanelToggleButton } from '@/side-panel/components/SidePanelToggleButton';
 import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import { useWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/useWorkspaceSurfaceScopedComponentInstanceId';
 import { useLingui } from '@lingui/react/macro';
-
-const getCoreWorkflowLink = (workflow: Pick<CoreWorkflowTableRow, 'id'>) =>
-  getAppPath(AppPath.WorkflowCoreShowPage, { coreWorkflowId: workflow.id });
 
 const WorkflowCoreIndexContent = () => {
   const { t } = useLingui();
@@ -59,13 +57,16 @@ const WorkflowCoreIndexContent = () => {
     useCreateCoreWorkflow();
 
   const {
-    displayedCoreWorkflows,
+    selectedItems: selectedCoreWorkflows,
     selectedRowIds,
-    selectedCoreWorkflows,
     selectedRowCount,
     toggleRow,
     selectRows,
-  } = useCoreWorkflowsSelection({ coreWorkflows });
+  } = useCoreObjectsSelection({
+    items: coreWorkflows,
+    selectionState: coreWorkflowsSelectionState,
+    filterSettingsState: coreWorkflowsFilterSettingsState,
+  });
 
   useListenToCoreWorkflowEvents({ refetch: refetchLoadedCoreWorkflows });
   useListenToCoreWorkflowRunEvents({
@@ -75,7 +76,7 @@ const WorkflowCoreIndexContent = () => {
   });
 
   const coreWorkflowTableRows = buildCoreWorkflowTableRows({
-    coreWorkflows: displayedCoreWorkflows,
+    coreWorkflows,
     runSummaryByCoreWorkflowId,
   });
 
@@ -95,7 +96,7 @@ const WorkflowCoreIndexContent = () => {
     !isInitialLoading &&
     !hasError &&
     !hasNextPage &&
-    displayedCoreWorkflows.length === 0;
+    coreWorkflows.length === 0;
 
   return (
     <CoreObjectIndexPageLayout
@@ -116,7 +117,10 @@ const WorkflowCoreIndexContent = () => {
               <PinnedCommandMenuItemButtons />
             </CommandMenuContextProvider>
           </CommandMenuComponentInstanceContext.Provider>
-          <CoreWorkflowsFilterButton isFilterActive={hasAppliedFilters} />
+          <CoreObjectFilterButton
+            isFilterActive={hasAppliedFilters}
+            filtersPage={SidePanelPages.WorkflowCoreFilters}
+          />
           <SidePanelToggleButton />
         </>
       }

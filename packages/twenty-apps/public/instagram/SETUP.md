@@ -14,7 +14,7 @@ Instagram accounts are connected through [Unipile](https://www.unipile.com) (API
 1. In your Unipile application, create an **Account key** (API keys → Account key). A service key also works but grants more than the app needs.
 2. Add a webhook endpoint:
    - **URL**: `https://<twenty-server>/webhooks/server/<application-registration-id>/8165761b-166e-4844-aa4b-f3fa9d780ebd`, where `<application-registration-id>` is the last segment of the app's page URL under **Settings → Developers → Apps → My apps** (`/settings/developers/apps/<application-registration-id>`). URLs without the registration id are deprecated and will stop resolving.
-   - **Events**: `message.new`, `message.receipt.read`, `account.status.disconnected`, `account.status.errored`, `account.initial_sync.completed`
+   - **Events**: `message.new`, `message.update`, `message.delete`, `message.receipt.read`, `account.status.disconnected`, `account.status.errored`, `account.initial_sync.completed`
    - **Accounts**: leave empty so every connected account is covered, including future ones.
 
 The LinkedIn and WhatsApp apps can share the same Unipile application: give each app its own webhook endpoint, each one ignores the events of the other provider.
@@ -25,6 +25,7 @@ The LinkedIn and WhatsApp apps can share the same Unipile application: give each
 2. Open Instagram under **Settings → Developers → Apps → My apps** and, in the **Config** tab, set these **Server Variables**:
    - `UNIPILE_API_KEY`: the Unipile account key
    - `UNIPILE_WEBHOOK_SECRET`: the webhook endpoint's signing secret
+   - `UNIPILE_HOSTED_AUTH_DOMAIN` (optional): a hostname verified under Unipile's Custom domains, such as `auth.example.com`, to serve the connection page instead of `auth.unipile.com`
 3. Members connect from **Settings → Apps preferences → Instagram**.
 
 ## How it works

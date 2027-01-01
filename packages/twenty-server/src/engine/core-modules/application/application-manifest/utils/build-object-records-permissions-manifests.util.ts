@@ -11,7 +11,7 @@ type AllRecordsPermissionsManifest = Omit<
   'rowLevelRecordsPermissions' | keyof FieldRestrictionsManifest
 >;
 
-type FieldRestriction = {
+export type FieldRestriction = {
   objectUniversalIdentifier: string;
   fieldUniversalIdentifier: string;
   rowLevelPermissionRuleUniversalIdentifier: string | null;

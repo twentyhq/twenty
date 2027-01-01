@@ -2,6 +2,7 @@ import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { type FlatViewFilter } from '@/metadata-store/types/FlatViewFilter';
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
+import { isRecordFilterConsideredEmpty } from '@/object-record/record-filter/utils/isRecordFilterConsideredEmpty';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { usePerformViewFilterApiPersist } from '@/views/hooks/internal/usePerformViewFilterApiPersist';
 import { usePerformViewFilterGroupApiPersist } from '@/views/hooks/internal/usePerformViewFilterGroupApiPersist';
@@ -104,9 +105,15 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
           currentRecordFiltersCallbackState,
         );
 
-        const newViewFilters = currentRecordFilters.map(
-          mapRecordFilterToViewFilter,
+        const emptyRecordFilters = currentRecordFilters.filter(
+          (recordFilter) =>
+            !isDefined(recordFilter.recordFilterGroupId) &&
+            isRecordFilterConsideredEmpty(recordFilter),
         );
+
+        const newViewFilters = currentRecordFilters
+          .filter((recordFilter) => !emptyRecordFilters.includes(recordFilter))
+          .map(mapRecordFilterToViewFilter);
 
         const viewFiltersToCreate = getViewFiltersToCreate(
           currentViewFilters,
@@ -149,6 +156,7 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
             input: {
               id: viewFilter.id,
               update: {
+                fieldMetadataId: viewFilter.fieldMetadataId,
                 value: viewFilter.value,
                 operand: viewFilter.operand,
                 positionInViewFilterGroup: viewFilter.positionInViewFilterGroup,
@@ -189,6 +197,12 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
         if (deleteResult.status === 'failed') {
           return;
         }
+
+        store.set(currentRecordFiltersCallbackState, (recordFilters) =>
+          recordFilters.filter(
+            (recordFilter) => !emptyRecordFilters.includes(recordFilter),
+          ),
+        );
 
         const destroyFilterGroupResult = await performViewFilterGroupApiDestroy(
           viewFilterGroupIdsToDestroy,

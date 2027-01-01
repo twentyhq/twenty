@@ -1,4 +1,7 @@
+import { PageLayoutTabLayoutMode, WidgetType } from 'twenty-shared/types';
+
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { CreateCompleteDashboardTool } from 'src/modules/dashboard/tools/create-complete-dashboard.tool';
 
 const WORKSPACE_ID = '20202020-aaaa-4d02-bf25-6aeccf7ea419';
@@ -31,6 +34,9 @@ const buildDeps = ({ insert }: { insert: jest.Mock }) => {
       recordPositionService: {
         buildRecordPosition: jest.fn().mockResolvedValue(1),
       },
+      pageLayoutAccessService: {
+        assertCanUseViewsOrThrow: jest.fn().mockResolvedValue(undefined),
+      },
       workspaceOrmManager: {
         executeInWorkspaceContext: jest
           .fn()
@@ -49,6 +55,7 @@ const buildTool = (deps: ReturnType<typeof buildDeps>['deps']) =>
     deps.pageLayoutWidgetService as never,
     deps.workspaceOrmManager as never,
     deps.recordPositionService as never,
+    deps.pageLayoutAccessService as never,
   );
 
 describe('CreateCompleteDashboardTool', () => {
@@ -85,5 +92,48 @@ describe('CreateCompleteDashboardTool', () => {
 
     expect(result.success).toBe(true);
     expect(destroy).not.toHaveBeenCalled();
+  });
+
+  it('creates nothing when a widget reuses a view the caller cannot edit', async () => {
+    const { deps } = buildDeps({ insert: jest.fn() });
+
+    deps.pageLayoutAccessService.assertCanUseViewsOrThrow.mockRejectedValue(
+      new Error('Permission denied'),
+    );
+
+    const result = await buildTool(deps).execute({
+      input: {
+        title: 'Revenue',
+        tabTitle: 'Main',
+        widgets: [
+          {
+            title: 'Deals',
+            type: WidgetType.RECORD_TABLE,
+            position: {
+              layoutMode: PageLayoutTabLayoutMode.GRID,
+              row: 0,
+              column: 0,
+              rowSpan: 8,
+              columnSpan: 12,
+            },
+            configuration: {
+              configurationType: WidgetConfigurationType.RECORD_TABLE,
+              viewId: '20202020-dddd-4d02-bf25-6aeccf7ea419',
+            },
+          },
+        ],
+      },
+      context: { workspaceId: WORKSPACE_ID, authContext: AUTH_CONTEXT },
+    });
+
+    expect(result.success).toBe(false);
+    expect(
+      deps.pageLayoutAccessService.assertCanUseViewsOrThrow,
+    ).toHaveBeenCalledWith({
+      workspaceId: WORKSPACE_ID,
+      viewReferences: [{ viewId: '20202020-dddd-4d02-bf25-6aeccf7ea419' }],
+      authContext: AUTH_CONTEXT,
+    });
+    expect(deps.pageLayoutService.create).not.toHaveBeenCalled();
   });
 });

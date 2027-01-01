@@ -59,6 +59,8 @@ export const fromCreateViewSortInputToFlatViewSortToCreate = ({
     createdAt,
     updatedAt: createdAt,
     deletedAt: null,
+    isActive: true,
+    universalOverrides: null,
     universalIdentifier: createViewSortInput.universalIdentifier ?? v4(),
     direction: createViewSortInput.direction ?? ViewSortDirection.ASC,
     subFieldName: createViewSortInput.subFieldName ?? null,

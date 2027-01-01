@@ -93,6 +93,28 @@ describe('resolveToolCallAlias', () => {
     });
   });
 
+  it('gives the role-wide access of update_role under its save_role names', () => {
+    expect(
+      resolveToolCallAlias({
+        toolName: 'update_role',
+        toolArguments: {
+          id: 'role-id',
+          canReadAllObjectRecords: true,
+          canDestroyAllObjectRecords: false,
+          canAccessAllTools: true,
+        },
+      }),
+    ).toEqual({
+      toolName: 'save_role',
+      toolArguments: {
+        id: 'role-id',
+        canReadAllRecords: true,
+        canDestroyAllRecords: false,
+        canAccessAllTools: true,
+      },
+    });
+  });
+
   it('leaves current tools unchanged', () => {
     const toolArguments = { objects: [] };
 

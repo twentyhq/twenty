@@ -10,12 +10,14 @@ import { isDefined } from 'twenty-shared/utils';
 import {
   CODE_INTERPRETER_MAX_OUTPUT_FILE_COUNT,
   CODE_INTERPRETER_MAX_OUTPUT_FILE_SIZE_BYTES,
+  DEFAULT_CODE_INTERPRETER_IDLE_TIMEOUT_MS,
   DEFAULT_CODE_INTERPRETER_TIMEOUT_MS,
 } from 'src/engine/core-modules/code-interpreter/code-interpreter.constants';
 import { getOrCreateSessionSandbox } from 'src/engine/core-modules/code-interpreter/drivers/utils/get-or-create-session-sandbox.util';
 import { releaseSessionSandboxes } from 'src/engine/core-modules/code-interpreter/drivers/utils/release-session-sandboxes.util';
 import { sweepExpiredSessionSandboxes } from 'src/engine/core-modules/code-interpreter/drivers/utils/sweep-expired-session-sandboxes.util';
 import { getMimeType } from 'src/engine/core-modules/code-interpreter/utils/get-mime-type.util';
+import { runWithDuration } from 'src/engine/core-modules/code-interpreter/utils/run-with-duration.util';
 import { truncateCodeInterpreterOutput } from 'src/engine/core-modules/code-interpreter/utils/truncate-code-interpreter-output.util';
 
 import {
@@ -71,8 +73,6 @@ export class E2BDriver implements CodeInterpreterDriver {
   ): Promise<CodeExecutionResult> {
     const { apiKey, template } = this.options;
     const sessionId = context?.sessionId;
-    const idleTimeoutMs =
-      this.options.idleTimeoutMs ?? DEFAULT_CODE_INTERPRETER_TIMEOUT_MS;
     const timeoutMs =
       this.options.timeoutMs ?? DEFAULT_CODE_INTERPRETER_TIMEOUT_MS;
 
@@ -89,7 +89,6 @@ export class E2BDriver implements CodeInterpreterDriver {
         sessionId,
         actorKey: context?.actorKey,
         timeoutMs,
-        idleTimeoutMs,
       }));
     } else {
       sandbox = await Sandbox.create(template, { apiKey, timeoutMs });
@@ -137,26 +136,30 @@ export class E2BDriver implements CodeInterpreterDriver {
       const outputFiles: OutputFile[] = [];
       let chartCounter = 0;
 
-      const execution = await sandbox.runCode(envSetup + code, {
-        onStdout: (data) => callbacks?.onStdout?.(data.line),
-        onStderr: (data) => callbacks?.onStderr?.(data.line),
-        onResult: async (result) => {
-          if (
-            !isNonEmptyString(result.png) ||
-            outputFiles.length >= CODE_INTERPRETER_MAX_OUTPUT_FILE_COUNT
-          ) {
-            return;
-          }
+      const execution = await runWithDuration({
+        run: () =>
+          sandbox.runCode(envSetup + code, {
+            onStdout: (data) => callbacks?.onStdout?.(data.line),
+            onStderr: (data) => callbacks?.onStderr?.(data.line),
+            onResult: async (result) => {
+              if (
+                !isNonEmptyString(result.png) ||
+                outputFiles.length >= CODE_INTERPRETER_MAX_OUTPUT_FILE_COUNT
+              ) {
+                return;
+              }
 
-          const outputFile: OutputFile = {
-            filename: `chart-${chartCounter++}.png`,
-            content: Buffer.from(result.png, 'base64'),
-            mimeType: 'image/png',
-          };
+              const outputFile: OutputFile = {
+                filename: `chart-${chartCounter++}.png`,
+                content: Buffer.from(result.png, 'base64'),
+                mimeType: 'image/png',
+              };
 
-          outputFiles.push(outputFile);
-          await callbacks?.onResult?.(outputFile);
-        },
+              outputFiles.push(outputFile);
+              await callbacks?.onResult?.(outputFile);
+            },
+          }),
+        onRunEnd: callbacks?.onRunEnd,
       });
 
       try {
@@ -204,9 +207,26 @@ export class E2BDriver implements CodeInterpreterDriver {
         error: execution.error?.value,
       };
     } finally {
-      if (!keepWarm) {
+      if (keepWarm) {
+        await this.pauseAfterIdle(sandbox);
+      } else {
         await sandbox.kill();
       }
+    }
+  }
+
+  private async pauseAfterIdle(sandbox: Sandbox): Promise<void> {
+    const idleTimeoutMs =
+      this.options.idleTimeoutMs ?? DEFAULT_CODE_INTERPRETER_IDLE_TIMEOUT_MS;
+
+    try {
+      await sandbox.setTimeout(idleTimeoutMs);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+
+      this.logger.warn(
+        `Failed to shorten idle time of sandbox ${sandbox.sandboxId}: ${reason}`,
+      );
     }
   }
 

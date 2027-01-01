@@ -5,4 +5,5 @@ export const ROLE_TARGET_FOREIGN_KEY_PROPERTIES = [
   'apiKeyId',
   'agentId',
   'webhookId',
+  'workflowId',
 ] as const satisfies MetadataEntityPropertyName<'roleTarget'>[];

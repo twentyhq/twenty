@@ -171,6 +171,7 @@ export class ObjectRecordEventPublisher {
     const permissionsAuthContext: PermissionsAuthContext = {
       type: 'user',
       workspace: { id: workspaceEventBatch.workspaceId },
+      userWorkspaceId,
       workspaceMemberId,
       ...(isDefined(applicationId)
         ? { application: { id: applicationId } }

@@ -9,7 +9,6 @@ import {
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { type FlatConnectionProvider } from 'src/engine/metadata-modules/flat-connection-provider/types/flat-connection-provider.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -31,6 +30,8 @@ import { McpServerSignInService } from 'src/engine/metadata-modules/mcp-server/s
 import { McpServerToolSyncService } from 'src/engine/metadata-modules/mcp-server/services/mcp-server-tool-sync.service';
 import { findMcpServerSignInFlatConnectionProvider } from 'src/engine/metadata-modules/mcp-server/utils/find-mcp-server-sign-in-flat-connection-provider.util';
 import { validateMcpServerSignInInputOrThrow } from 'src/engine/metadata-modules/mcp-server/utils/validate-mcp-server-sign-in-input-or-throw.util';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 
 @Injectable()
 export class McpServerService {
@@ -39,6 +40,7 @@ export class McpServerService {
     private readonly mcpServerMigrationService: McpServerMigrationService,
     private readonly mcpServerSignInService: McpServerSignInService,
     private readonly mcpServerToolSyncService: McpServerToolSyncService,
+    private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
   async findAll(workspaceId: string): Promise<McpServerDTO[]> {
@@ -122,6 +124,14 @@ export class McpServerService {
       errorMessage:
         'Multiple validation errors occurred while creating MCP server',
     });
+
+    // No account can be connected to a new sign-in yet: the tools load after the first one
+    if (isDefined(signInFlatConnectionProvider)) {
+      return this.findByIdOrThrow({
+        id: flatMcpServerToCreate.id,
+        workspaceId,
+      });
+    }
 
     return this.syncTools({
       id: flatMcpServerToCreate.id,
@@ -297,15 +307,15 @@ export class McpServerService {
     };
   }
 
-  // An application token only manages its own servers, as list_mcp_servers only shows those it reaches
+  // list_mcp_servers only shows the servers a caller reaches, so it manages no other
   async assertCallerCanManageOrThrow({
     id,
     workspaceId,
-    callingApplication,
+    caller,
   }: {
     id: string;
     workspaceId: string;
-    callingApplication: FlatApplication | undefined;
+    caller: Pick<ToolContext, 'authContext' | 'application'>;
   }): Promise<void> {
     const { flatMcpServerMaps } =
       await this.mcpServerMigrationService.getFlatMaps(workspaceId);
@@ -316,11 +326,12 @@ export class McpServerService {
 
     if (
       !isDefined(flatMcpServer) ||
-      !canCallerReachApplication({
-        callingApplication,
-        applicationId: flatMcpServer.applicationId,
+      !(await this.applicationAccessService.isReachable({
+        authContext: caller.authContext,
+        callingApplication: caller.application,
         operation: 'manage',
-      })
+        applicationId: flatMcpServer.applicationId,
+      }))
     ) {
       throw new McpServerException(
         `MCP server ${id} not found`,

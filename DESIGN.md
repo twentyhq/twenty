@@ -65,16 +65,23 @@ Pick colors by role, through semantic tokens. Palette steps (`color.blue9`, `col
 
 ## Typography
 
-Inter everywhere in the product, with a 13px root: `font.size.md` is `1rem` = 13px. DM Mono (`code.font.family`) for code, IDs and logs.
+Inter everywhere in the product, at 13px: `font.size.md`. Sizes are written in pixels, and the interface scale zooms the whole page. DM Mono (`code.font.family`) for code, IDs and logs.
 
-| Use | Primitive | Size | Weight |
-|---|---|---|---|
-| Titles | `Heading` (`xxl`, `xl`, `lg`), sized like the sibling screen's title | 24px, 20px, 16px | semibold |
-| Side panel titles | `Text weight="semibold"` | 13px | semibold |
-| Body, values, menu items | `Text` | 13px | regular or medium |
-| Secondary lines | `Text size="sm"` | 12px | regular |
-| Group and section labels | `Text size="xs"` | 11px | semibold |
-| Chat messages | chat components | 13px on 24px lines | regular |
+| Use | Token | Primitive | Size / line height | Weight |
+|---|---|---|---|---|
+| Key numbers, prices | `heading.display` | `Heading size="xxl"` | 24px / 26px | semibold |
+| Sign-in, onboarding and error titles | `heading.title` | `Heading size="xl"` | 20px / 24px | semibold |
+| Record and dialog titles | `heading.page` | `Heading size="lg"` | 16px / 20px | semibold |
+| Section and side panel titles | `heading.section` | `Heading size="md"`, `Text weight="semibold"` | 13px / 16px | semibold |
+| Body, values, menu items | `text.body` | `Text` | 13px / 16px, 20px when it wraps | regular or medium |
+| Secondary lines | `text.description` | `Text size="sm"` | 12px / 16px | regular |
+| Group labels, field labels, hints | `text.caption` | `Text size="xs"` | 11px / 14px | semibold for group labels |
+| Smallest badges, calendar dates | `text.micro` | `Text size="xxs"` | 8px / 10px | semibold |
+| Chat messages | `text.body` | chat components | 13px / 24px | regular |
+
+The `heading` and `text` tokens say where the text sits. Every name carries `size` and `lineHeight`, in pixels; `heading` names also carry `weight`. `text.body` has three line heights: `lineHeight` on one line, `lineHeightParagraph` when the text wraps, `lineHeightReading` for long reading such as chat. Write `var(--t-heading-section-size)`, `var(--t-heading-section-line-height)` and `var(--t-heading-section-weight)` rather than `font.size.md` when a component styles its own title. `Heading` and `Text` do not read these line heights yet.
+
+When two texts of different sizes share a row, align them on the baseline, not on the center: a 12px text centered in a 16px line sits half a pixel higher than its 13px neighbour.
 
 - Use `Heading` and `Text` from `twenty-ui/primitives/typography` instead of setting font sizes by hand.
 - Three weights: regular for reading, medium for emphasis and unread items, semibold for titles and labels.
@@ -152,7 +159,7 @@ When no sibling sits next to your work, start from these reference screens:
 |---|---|
 | A settings list with a create action | `SettingsRolesList` |
 | A settings page with cards and actions under them | `SettingsAdminUserDetail` |
-| A list inside a page section | `WorkflowAiAgentPermissionsPermissionRow` (`ListItem` rows) |
+| A list inside a page section | `SectionList` (`ListItem` rows) |
 | A side panel form | `SidePanelRecordUpdateFormPage` |
 | A side panel list | `SidePanelSearchRecordsPage` |
 | A multi-select picker | `SettingsMorphRelationMultiSelect` |
@@ -254,7 +261,7 @@ The side panel is where secondary work happens: record previews, AI chat outside
 - Tool calls stay out of the answer. They collapse into monochrome thinking steps ("Worked for 12s"), and results surface as chips.
 - The response header says who is working ("Marcel is thinking"). A pending question or approval replaces the composer until answered.
 - Hover actions: copy everywhere; edit and delete on your own messages; reply and react on teammates' and the AI's; retry on the AI's. Replying to the AI asks it to answer, like a mention. Messages get no thumbs up or down.
-- A new chat shows who is in it, centered: avatars, names and status, with the composer at the bottom. With only the agent, three outline prompt buttons follow.
+- A new chat shows who is in it, centered: avatars, names and status, with the composer at the bottom. With only the agent, three outline prompt buttons follow. In a channel, a line with the channel chip says who can read and reply; with nobody else in it, the channel takes their place.
 
 ### States
 

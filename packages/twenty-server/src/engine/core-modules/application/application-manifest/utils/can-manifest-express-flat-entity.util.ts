@@ -11,6 +11,8 @@ const WORKSPACE_BOUND_PROPERTIES = [
   'userWorkspaceId',
   'apiKeyId',
   'webhookId',
+  'workflowId',
+  'inboxThreadId',
   'targetApplicationId',
   'workflowVersionId',
   'coreWorkflowVersionId',
@@ -20,7 +22,6 @@ const WORKSPACE_BOUND_PROPERTIES = [
 type ProbedPropertyName =
   | (typeof WORKSPACE_BOUND_PROPERTIES)[number]
   | 'frontComponentUniversalIdentifier'
-  | 'workflowId'
   | 'agentId';
 
 type ProbedFlatEntity = {
@@ -57,10 +58,7 @@ export const canManifestExpressFlatEntity = ({
     return false;
   }
 
-  if (
-    metadataName === 'navigationMenuItem' &&
-    (isDefined(flatEntity.workflowId) || isDefined(flatEntity.agentId))
-  ) {
+  if (metadataName === 'navigationMenuItem' && isDefined(flatEntity.agentId)) {
     return false;
   }
 

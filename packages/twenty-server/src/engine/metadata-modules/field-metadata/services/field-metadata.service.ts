@@ -363,6 +363,7 @@ export class FieldMetadataService {
       flatViewFieldsToDelete,
       flatViewFieldsToUpdate,
       flatViewSortsToDelete,
+      flatViewSortsToUpdate,
       flatViewsToUpdate,
       flatViewsToDelete,
     } = inputTranspilationResult.result;
@@ -439,7 +440,7 @@ export class FieldMetadataService {
             viewSort: {
               flatEntityToCreate: [],
               flatEntityToDelete: flatViewSortsToDelete,
-              flatEntityToUpdate: [],
+              flatEntityToUpdate: flatViewSortsToUpdate,
             },
           },
           workspaceId,

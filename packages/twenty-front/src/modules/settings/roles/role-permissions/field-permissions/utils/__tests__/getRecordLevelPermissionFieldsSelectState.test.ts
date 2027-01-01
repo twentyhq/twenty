@@ -2,7 +2,6 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { getRecordLevelPermissionFieldsSelectState } from '@/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState';
 import { FieldMetadataType } from 'twenty-shared/types';
-import { type FieldPermission } from '~/generated-metadata/graphql';
 
 const buildField = ({
   id,
@@ -31,30 +30,13 @@ const OBJECT_METADATA_ITEM: Pick<EnrichedObjectMetadataItem, 'fields'> = {
   ],
 };
 
-const buildFieldPermission = ({
-  fieldMetadataId,
-  ...overrides
-}: Pick<FieldPermission, 'fieldMetadataId'> &
-  Partial<FieldPermission>): FieldPermission => ({
-  id: `permission-${fieldMetadataId}`,
-  fieldMetadataId,
-  objectMetadataId: 'object',
-  roleId: 'role',
-  ...overrides,
-});
-
 describe('getRecordLevelPermissionFieldsSelectState', () => {
   it('locks required fields and morph relations, which the server rejects on a record-level permission', () => {
     const { allowedFieldIds, lockedReasonByFieldId } =
       getRecordLevelPermissionFieldsSelectState({
         objectMetadataItem: OBJECT_METADATA_ITEM,
-        roleFieldPermissions: [],
-        recordLevelPermissionFieldPermissions: [
-          buildFieldPermission({
-            fieldMetadataId: 'city',
-            canReadFieldValue: false,
-          }),
-        ],
+        objectFieldRestrictions: undefined,
+        ruleFieldRestrictions: { unreadableFields: ['city'] },
         mode: 'read',
       });
 
@@ -69,13 +51,8 @@ describe('getRecordLevelPermissionFieldsSelectState', () => {
     const { allowedFieldIds, lockedReasonByFieldId } =
       getRecordLevelPermissionFieldsSelectState({
         objectMetadataItem: OBJECT_METADATA_ITEM,
-        roleFieldPermissions: [
-          buildFieldPermission({
-            fieldMetadataId: 'email',
-            canReadFieldValue: false,
-          }),
-        ],
-        recordLevelPermissionFieldPermissions: [],
+        objectFieldRestrictions: { unreadableFields: ['email'] },
+        ruleFieldRestrictions: undefined,
         mode: 'read',
       });
 

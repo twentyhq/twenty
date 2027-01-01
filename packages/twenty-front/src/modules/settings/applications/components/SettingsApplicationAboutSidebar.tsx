@@ -1,13 +1,23 @@
 import { AppChip } from '@/applications/components/AppChip';
 import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
+import { ApplicationPlanInclusionLine } from '@/marketplace/components/ApplicationPlanInclusionLine';
+import { type ApplicationPricingLine } from '@/marketplace/types/ApplicationPricingLine';
+import { APPLICATION_CATEGORY_SECTIONS } from '@/settings/applications/constants/ApplicationCategorySections';
 import { type ApplicationContentLink } from '@/settings/applications/types/ApplicationContentLink';
 import { getInstallCountEstimate } from '@/settings/applications/utils/getInstallCountEstimate';
 import { css } from '@linaria/core';
 import { styled } from '@linaria/react';
+import { type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { plural } from '@lingui/core/macro';
+import { isKnownApplicationCategory } from 'twenty-shared/application';
 import { isNonEmptyString } from '@sniptt/guards';
-import { emailSchema, isDefined, isSafeUrl } from 'twenty-shared/utils';
+import {
+  emailSchema,
+  isDefined,
+  isNonEmptyArray,
+  isSafeUrl,
+} from 'twenty-shared/utils';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import {
   IconAlertTriangle,
@@ -45,8 +55,9 @@ type SettingsApplicationAboutSidebarProps = {
   author?: string;
   version?: string;
   installCount?: number;
-  category?: string;
+  categories?: string[];
   pricingDescription?: string;
+  pricingLines?: ApplicationPricingLine[];
   isPaid?: boolean;
   developerLinks?: DeveloperLinks;
   contentLink?: ApplicationContentLink;
@@ -55,7 +66,7 @@ type SettingsApplicationAboutSidebarProps = {
 type AboutRow = {
   Icon: IconComponent;
   label: string;
-  tooltip?: string;
+  tooltip?: ReactNode;
 };
 
 type ResourceLink = AboutRow & {
@@ -157,6 +168,12 @@ const StyledRowIcon = styled.div`
   flex-shrink: 0;
 `;
 
+const StyledPricingLines = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${themeCssVariables.spacing['0.5']};
+`;
+
 export const SettingsApplicationAboutSidebar = ({
   applicationId,
   logoUrl,
@@ -166,8 +183,9 @@ export const SettingsApplicationAboutSidebar = ({
   author,
   version,
   installCount,
-  category,
+  categories = [],
   pricingDescription,
+  pricingLines = [],
   isPaid = false,
   developerLinks,
   contentLink,
@@ -178,7 +196,11 @@ export const SettingsApplicationAboutSidebar = ({
 
   const trimmedAuthor = toTrimmedText(author);
   const trimmedVersion = toTrimmedText(version);
-  const trimmedCategory = toTrimmedText(category);
+  const categoryTitles = categories.map((category) =>
+    isKnownApplicationCategory(category)
+      ? t(APPLICATION_CATEGORY_SECTIONS[category].title)
+      : category,
+  );
   const trimmedPricingDescription = toTrimmedText(pricingDescription);
 
   const getInstallCountRows = (): AboutRow[] => {
@@ -207,6 +229,28 @@ export const SettingsApplicationAboutSidebar = ({
     ];
   };
 
+  const getPaidAppTooltip = (): ReactNode => {
+    if (!isNonEmptyArray(pricingLines)) {
+      return trimmedPricingDescription;
+    }
+
+    return (
+      <StyledPricingLines>
+        {pricingLines.map(({ label, isPlanInclusion }, index) =>
+          isPlanInclusion ? (
+            <ApplicationPlanInclusionLine
+              key={index}
+              label={label}
+              isInTooltip
+            />
+          ) : (
+            <div key={index}>{label}</div>
+          ),
+        )}
+      </StyledPricingLines>
+    );
+  };
+
   const aboutRows: AboutRow[] = [
     ...(isDefined(trimmedAuthor)
       ? [{ Icon: IconUserCircle, label: t`by ${trimmedAuthor}` }]
@@ -215,15 +259,15 @@ export const SettingsApplicationAboutSidebar = ({
       ? [{ Icon: IconVersions, label: trimmedVersion }]
       : []),
     ...getInstallCountRows(),
-    ...(isDefined(trimmedCategory)
-      ? [{ Icon: IconTag, label: trimmedCategory }]
+    ...(isNonEmptyArray(categoryTitles)
+      ? [{ Icon: IconTag, label: categoryTitles.join(', ') }]
       : []),
     ...(isPaid
       ? [
           {
             Icon: IconCurrencyDollar,
             label: t`Paid app`,
-            tooltip: trimmedPricingDescription,
+            tooltip: getPaidAppTooltip(),
           },
         ]
       : []),
@@ -306,6 +350,7 @@ export const SettingsApplicationAboutSidebar = ({
               <OverflowingTextWithTooltip
                 text={label}
                 tooltipContent={tooltip}
+                isTooltipMultiline
                 alwaysShowTooltip={isDefined(tooltip)}
               />
             </StyledRow>

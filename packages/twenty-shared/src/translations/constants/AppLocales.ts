@@ -17,6 +17,7 @@ export const APP_LOCALES = {
   'he-IL': 'he-IL',
   'hu-HU': 'hu-HU',
   'hy-AM': 'hy-AM',
+  'id-ID': 'id-ID',
   'it-IT': 'it-IT',
   'ja-JP': 'ja-JP',
   'ko-KR': 'ko-KR',

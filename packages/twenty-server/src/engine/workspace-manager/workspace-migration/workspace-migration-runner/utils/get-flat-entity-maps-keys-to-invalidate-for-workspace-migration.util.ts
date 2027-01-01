@@ -25,9 +25,20 @@ const EXTRA_DELETE_AFFECTED_METADATA_NAMES: Partial<
   Record<AllMetadataName, AllMetadataName[]>
 > = {
   // Database cascades also invalidate bindings and filters when their parents or sources disappear.
-  fieldMetadata: ['pageLayoutFilterBinding', 'pageLayoutFilter', 'pageLayout'],
-  objectMetadata: ['pageLayoutFilterBinding', 'pageLayoutFilter', 'pageLayout'],
-  pageLayout: ['pageLayoutFilterBinding'],
+  fieldMetadata: [
+    'pageLayoutFilterBinding',
+    'pageLayoutFilter',
+    'pageLayout',
+    'rolePermissionFlag',
+  ],
+  objectMetadata: [
+    'pageLayoutFilterBinding',
+    'pageLayoutFilter',
+    'pageLayout',
+    'rolePermissionFlag',
+  ],
+  view: ['rolePermissionFlag'],
+  pageLayout: ['pageLayoutFilterBinding', 'rolePermissionFlag'],
   pageLayoutFilter: ['pageLayoutFilterBinding'],
   pageLayoutTab: ['pageLayoutFilterBinding'],
   pageLayoutWidget: ['pageLayoutFilterBinding'],
@@ -35,7 +46,10 @@ const EXTRA_DELETE_AFFECTED_METADATA_NAMES: Partial<
   role: ['fieldMetadata'],
   rowLevelPermissionPredicateGroup: ['fieldMetadata'],
   rowLevelPermissionRule: ['fieldMetadata'],
-  workflow: ['workflowVersion'],
+  workflow: ['workflowVersion', 'trigger', 'rolePermissionFlag'],
+  // Triggers have no inverse relation on their target, whose delete cascades to them
+  agent: ['trigger', 'rolePermissionFlag'],
+  logicFunction: ['trigger'],
 };
 
 const getUpdateAffectedMetadataNames = ({

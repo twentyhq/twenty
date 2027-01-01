@@ -1,3 +1,4 @@
+import { type RoleManifest } from 'twenty-shared/application';
 import { type CurrentWorkspaceMember } from '@/auth/states/currentWorkspaceMemberState';
 import { SettingsRoleAssignmentEntityPickerDropdown } from '@/settings/roles/role-assignment/components/SettingsRoleAssignmentEntityPickerDropdown';
 import { SettingsRoleAssignmentTable } from '@/settings/roles/role-assignment/components/SettingsRoleAssignmentTable';
@@ -16,7 +17,7 @@ import { type FlatAgent } from '@/metadata-store/types/FlatAgent';
 import { type ApiKeyForRole } from '~/generated-metadata/graphql';
 import {
   type PartialWorkspaceMember,
-  type RoleWithPartialMembers,
+  type RoleTargets,
 } from '@/settings/roles/types/RoleWithPartialMembers';
 import { ROLE_TARGET_CONFIG } from '@/settings/roles/role-assignment/constants/RoleTargetConfig';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
@@ -30,7 +31,8 @@ const StyledAssignToMemberContainer = styled.div`
 type RoleAssignmentSectionProps = {
   roleTargetType: keyof typeof ROLE_TARGET_CONFIG;
   roleId: string;
-  settingsDraftRole: RoleWithPartialMembers;
+  settingsDraftRole: RoleManifest;
+  roleTargets: RoleTargets;
   currentWorkspaceMember?: CurrentWorkspaceMember;
   onSelect: (
     roleTarget: PartialWorkspaceMember | FlatAgent | ApiKeyForRole,
@@ -43,6 +45,7 @@ export const RoleAssignmentSection = ({
   roleTargetType,
   roleId,
   settingsDraftRole,
+  roleTargets,
   currentWorkspaceMember,
   onSelect,
   allWorkspaceMembersHaveThisRole,
@@ -53,7 +56,7 @@ export const RoleAssignmentSection = ({
     return null;
   }
 
-  const assignedIds = config.getAssignedIds(settingsDraftRole);
+  const assignedIds = config.getAssignedIds(roleTargets);
   const excludedIds = config.getExcludedIds(
     assignedIds,
     currentWorkspaceMember?.id,

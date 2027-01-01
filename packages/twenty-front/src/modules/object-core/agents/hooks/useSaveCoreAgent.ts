@@ -7,7 +7,6 @@ import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsF
 import { useCoreAgentDirtyState } from '@/object-core/agents/hooks/useCoreAgentDirtyState';
 import { useCoreAgentDraft } from '@/object-core/agents/hooks/useCoreAgentDraft';
 import { useCoreAgentRole } from '@/object-core/agents/hooks/useCoreAgentRole';
-import { coreAgentDiscardCountFamilyState } from '@/object-core/agents/states/coreAgentDiscardCountFamilyState';
 import { coreAgentDraftRoleFamilyState } from '@/object-core/agents/states/coreAgentDraftRoleFamilyState';
 import { coreAgentInitialDraftRoleFamilyState } from '@/object-core/agents/states/coreAgentInitialDraftRoleFamilyState';
 import { coreAgentIsSavingFamilyState } from '@/object-core/agents/states/coreAgentIsSavingFamilyState';
@@ -48,6 +47,7 @@ export const useSaveCoreAgent = (agent: CoreAgent) => {
     roleId,
     isCreateMode: isNewRole,
     draftRole: coreAgentDraftRole,
+    newRoleTargets: { agents: [agent] },
   });
 
   const coreAgentInitialDraftRole = useAtomFamilyStateValue(
@@ -60,10 +60,6 @@ export const useSaveCoreAgent = (agent: CoreAgent) => {
   );
   const setCoreAgentInitialDraftRole = useSetAtomFamilyState(
     coreAgentInitialDraftRoleFamilyState,
-    agent.id,
-  );
-  const setCoreAgentDiscardCount = useSetAtomFamilyState(
-    coreAgentDiscardCountFamilyState,
     agent.id,
   );
   const setCoreAgentNewRoleId = useSetAtomFamilyState(
@@ -90,14 +86,12 @@ export const useSaveCoreAgent = (agent: CoreAgent) => {
       if (isRoleDirty) {
         const savedRole = await saveDraftRoleToDB();
 
-        if (isDefined(savedRole)) {
-          setCoreAgentInitialDraftRole(savedRole);
-          setCoreAgentDraftRole((currentDraftRole) =>
-            isDeeplyEqual(currentDraftRole, coreAgentDraftRole)
-              ? savedRole
-              : currentDraftRole,
-          );
-        }
+        setCoreAgentInitialDraftRole(savedRole.manifest);
+        setCoreAgentDraftRole((currentDraftRole) =>
+          isDeeplyEqual(currentDraftRole, coreAgentDraftRole)
+            ? savedRole.manifest
+            : currentDraftRole,
+        );
       }
 
       if (isDraftDirty) {
@@ -113,9 +107,7 @@ export const useSaveCoreAgent = (agent: CoreAgent) => {
               modelId: draft.modelId,
               prompt: draft.prompt,
               modelConfiguration: draft.modelConfiguration,
-              ...(!isDeeplyEqual(draft.triggers, agent.triggers) && {
-                triggers: draft.triggers,
-              }),
+              humanReview: draft.humanReview,
             },
           },
         });
@@ -139,7 +131,6 @@ export const useSaveCoreAgent = (agent: CoreAgent) => {
 
   const discardCoreAgentChanges = () => {
     resetDraft();
-    setCoreAgentDiscardCount((discardCount) => discardCount + 1);
 
     if (isDefined(coreAgentInitialDraftRole)) {
       setCoreAgentDraftRole(coreAgentInitialDraftRole);

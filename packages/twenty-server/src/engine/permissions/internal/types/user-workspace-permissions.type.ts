@@ -1,8 +1,8 @@
-import { type PermissionFlagType } from 'twenty-shared/constants';
+import { type TwentyPermissionFlag } from 'twenty-shared/application';
 
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
 export type UserWorkspacePermissions = {
-  permissionFlags: Record<PermissionFlagType, boolean>;
+  permissionFlags: Record<TwentyPermissionFlag, boolean>;
   recordsPermissions: RoleRecordsPermissions;
 };

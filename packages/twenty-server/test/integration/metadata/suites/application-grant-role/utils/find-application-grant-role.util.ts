@@ -101,7 +101,7 @@ export const findRolePermissionSnapshot = async (roleId: string) => {
   const query = (sql: string) => globalThis.testDataSource.query(sql, [roleId]);
 
   const [switches] = await query(
-    `SELECT "canUpdateAllSettings", "canAccessAllTools", "canAccessAllAgentChatChannels",
+    `SELECT "canUpdateAllSettings", "canAccessAllTools", "canAccessAllInboxChannels",
             "canReadAllObjectRecords", "canCreateAllObjectRecords", "canUpdateAllObjectRecords",
             "canSoftDeleteAllObjectRecords", "canDestroyAllObjectRecords"
      FROM core."role" WHERE id = $1`,

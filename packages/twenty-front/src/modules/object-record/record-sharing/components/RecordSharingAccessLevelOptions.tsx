@@ -1,62 +1,39 @@
 import { useLingui } from '@lingui/react/macro';
+import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import {
-  IconEye,
-  IconKey,
-  IconLock,
-  IconPencil,
-  IconTrash,
-} from 'twenty-ui/icon';
+import { IconTrash } from 'twenty-ui/icon';
 
-import { RECORD_SHARE_ACCESS_LEVEL_OPTIONS } from '@/object-record/record-sharing/constants/RecordShareAccessLevelOptions';
-import { RecordShareAccessLevel } from '~/generated-metadata/graphql';
+import { type SharingAccessLevels } from '@/object-record/record-sharing/types/SharingAccessLevels';
 
-const ACCESS_LEVEL_ICONS = {
-  [RecordShareAccessLevel.NONE]: IconLock,
-  [RecordShareAccessLevel.READ]: IconEye,
-  [RecordShareAccessLevel.READ_WRITE]: IconPencil,
-  [RecordShareAccessLevel.FULL]: IconKey,
-};
-
-type RecordSharingAccessLevelOptionsProps = {
-  value: RecordShareAccessLevel;
-  onChange: (value: RecordShareAccessLevel) => void;
+type RecordSharingAccessLevelOptionsProps<TAccessLevel extends string> = {
+  options: SharingAccessLevels<TAccessLevel>['options'];
+  value: TAccessLevel;
+  onChange?: (value: TAccessLevel) => void;
   onRemove?: () => void;
-  closeOnSelect?: boolean;
-  shouldExcludeFullAccess?: boolean;
 };
 
-export const RecordSharingAccessLevelOptions = ({
+export const RecordSharingAccessLevelOptions = <TAccessLevel extends string>({
+  options,
   value,
   onChange,
   onRemove,
-  closeOnSelect,
-  shouldExcludeFullAccess = false,
-}: RecordSharingAccessLevelOptionsProps) => {
+}: RecordSharingAccessLevelOptionsProps<TAccessLevel>) => {
   const { t } = useLingui();
-  const options = RECORD_SHARE_ACCESS_LEVEL_OPTIONS.filter(
-    (option) =>
-      !shouldExcludeFullAccess || option.value !== RecordShareAccessLevel.FULL,
-  );
 
   return (
     <>
       <Dropdown.Section>
-        {options.map((option) => {
-          const Icon = ACCESS_LEVEL_ICONS[option.value];
-
-          return (
-            <Dropdown.OptionItem
-              key={option.value}
-              startIcon={<Icon />}
-              selected={option.value === value}
-              closeOnSelect={closeOnSelect}
-              onSelect={() => onChange(option.value)}
-            >
-              {t(option.label)}
-            </Dropdown.OptionItem>
-          );
-        })}
+        {options.map((option) => (
+          <Dropdown.OptionItem
+            key={option.value}
+            startIcon={<option.Icon />}
+            selected={option.value === value}
+            disabled={!isDefined(onChange)}
+            onSelect={() => onChange?.(option.value)}
+          >
+            {t(option.label)}
+          </Dropdown.OptionItem>
+        ))}
       </Dropdown.Section>
       {onRemove && (
         <>

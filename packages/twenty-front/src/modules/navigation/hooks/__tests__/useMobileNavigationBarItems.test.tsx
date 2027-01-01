@@ -1,6 +1,4 @@
 import { useSwitchToNewAiChat } from '@/ai-chat/composer/hooks/useSwitchToNewAiChat';
-import { navigationDrawerActiveTabState } from '@/ui/navigation/states/navigationDrawerActiveTabState';
-import { NAVIGATION_DRAWER_TABS } from '@/ui/navigation/states/navigationDrawerTabs';
 import { currentNavigationMenuItemFolderIdFamilyState } from '@/navigation-menu-item/common/states/currentNavigationMenuItemFolderIdFamilyState';
 import { type NamedNavigationMenuItem } from '@/navigation-menu-item/common/types/NamedNavigationMenuItem';
 import { useWorkspaceNavigationMenuContainers } from '@/navigation-menu-item/display/hooks/useWorkspaceNavigationMenuContainers';
@@ -294,34 +292,5 @@ describe('useMobileNavigationBarItems', () => {
 
     act(() => tapItem(result, 'tab-sales-tab'));
     expect(store.get(salesFolderIdAtom)).toBeNull();
-  });
-
-  it('keeps each open folder on its own tab when leaving the AI drawer', () => {
-    jest
-      .mocked(useWorkspaceNavigationMenuContainers)
-      .mockReturnValue([SALES_TAB]);
-
-    const { result, store } = renderMobileNavigationBarItems('/objects/people');
-    const salesFolderIdAtom =
-      currentNavigationMenuItemFolderIdFamilyState.atomFamily('sales-tab');
-    const homeFolderIdAtom =
-      currentNavigationMenuItemFolderIdFamilyState.atomFamily('home');
-
-    act(() => tapItem(result, 'home'));
-    act(() => store.set(homeFolderIdAtom, 'home-folder'));
-    act(() => tapItem(result, 'tab-sales-tab'));
-    act(() => store.set(salesFolderIdAtom, 'deals'));
-    act(() =>
-      store.set(
-        navigationDrawerActiveTabState.atom,
-        NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,
-      ),
-    );
-
-    act(() => tapItem(result, 'home'));
-    expect(store.get(homeFolderIdAtom)).toBe('home-folder');
-
-    act(() => tapItem(result, 'tab-sales-tab'));
-    expect(store.get(salesFolderIdAtom)).toBe('deals');
   });
 });

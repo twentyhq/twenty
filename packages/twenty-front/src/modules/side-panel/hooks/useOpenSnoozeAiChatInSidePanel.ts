@@ -14,20 +14,8 @@ export const useOpenSnoozeAiChatInSidePanel = () => {
   const store = useStore();
   const { navigateSidePanelMenu } = useSidePanelMenu();
 
-  const openSnoozeAiChatInSidePanel = useCallback(
-    ({
-      threadIds,
-      isInChannel,
-    }: {
-      threadIds: string[];
-      isInChannel: boolean;
-    }) => {
-      const pageId = v4();
-
-      store.set(
-        snoozeAiChatThreadIdsComponentState.atomFamily({ instanceId: pageId }),
-        threadIds,
-      );
+  const openSnoozePage = useCallback(
+    ({ pageId, isInChannel }: { pageId: string; isInChannel: boolean }) => {
       store.set(
         isSnoozeInboxForChannelComponentState.atomFamily({
           instanceId: pageId,
@@ -45,5 +33,41 @@ export const useOpenSnoozeAiChatInSidePanel = () => {
     [navigateSidePanelMenu, store, t],
   );
 
-  return { openSnoozeAiChatInSidePanel };
+  const openSnoozeAiChatInSidePanel = useCallback(
+    ({
+      threadIds,
+      isInChannel,
+    }: {
+      threadIds: string[];
+      isInChannel: boolean;
+    }) => {
+      const pageId = v4();
+
+      store.set(
+        snoozeAiChatThreadIdsComponentState.atomFamily({ instanceId: pageId }),
+        threadIds,
+      );
+
+      openSnoozePage({ pageId, isInChannel });
+    },
+    [openSnoozePage, store],
+  );
+
+  const openSnoozeInboxThreadsTargetedInContextStoreInSidePanel = useCallback(
+    ({
+      contextStoreInstanceId,
+      isInChannel,
+    }: {
+      contextStoreInstanceId: string;
+      isInChannel: boolean;
+    }) => {
+      openSnoozePage({ pageId: contextStoreInstanceId, isInChannel });
+    },
+    [openSnoozePage],
+  );
+
+  return {
+    openSnoozeAiChatInSidePanel,
+    openSnoozeInboxThreadsTargetedInContextStoreInSidePanel,
+  };
 };

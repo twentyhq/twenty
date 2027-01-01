@@ -3,13 +3,13 @@ import { useDashboardFilterVariablePickerOrThrow } from '@/side-panel/pages/page
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 
 export const DashboardFilterVariablePicker: VariablePickerComponent = () => {
-  const { recordFilterId, fieldMetadataId } =
+  const { recordFilterId, bindingField } =
     useDashboardFilterVariablePickerOrThrow();
 
   return (
     <DashboardFilterPicker
       dropdownId={`dashboard-filter-rule-${recordFilterId}`}
-      fieldMetadataId={fieldMetadataId}
+      bindingField={bindingField}
       recordFilterId={recordFilterId}
       isAttachedToInput
     />

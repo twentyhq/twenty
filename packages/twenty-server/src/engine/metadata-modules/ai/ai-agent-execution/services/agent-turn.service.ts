@@ -33,7 +33,7 @@ import {
   getCallLevelProviderOptions,
   injectCacheBreakpoint,
 } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/provider-options.util';
-import { AGENT_CONFIG } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/agent-config.const';
+import { AGENT_CONFIG } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/agent-config.constant';
 import { repairToolCall } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/repair-tool-call.util';
 import {
   AiBillingService,
@@ -237,7 +237,12 @@ export class AgentTurnService {
 
     const registeredModel = this.aiModelRegistryService.resolveModelForAgent(
       { modelId },
-      { ...workspace, effectiveAiDataPolicy: aiDataPolicy },
+      {
+        ...workspace,
+        effectiveAiDataPolicy: aiDataPolicy,
+        arePremiumModelsAllowed:
+          await this.aiBillingService.arePremiumModelsAllowed(workspace.id),
+      },
     );
     const modelConfig = this.aiModelRegistryService.getEffectiveModelConfig(
       registeredModel.modelId,

@@ -202,6 +202,7 @@ describe('FrontComponentMcpAppService', () => {
       frontComponent: FRONT_COMPONENT,
       userId: '20202020-0000-4000-8000-000000000005',
       userWorkspaceId: '20202020-0000-4000-8000-000000000006',
+      limits: [],
     });
 
     expect(session).toEqual({

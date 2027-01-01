@@ -140,6 +140,22 @@ describe('linkedinCallbackHandler', () => {
     expect(mocks.updateAccount).not.toHaveBeenCalled();
   });
 
+  it('reconnects an account this workspace claimed long before this sign-in', async () => {
+    mocks.kvGet.mockResolvedValueOnce('workspace-id');
+    mocks.getUnipileAccount.mockResolvedValue({
+      id: 'acc_1',
+      provider: 'linkedin',
+      user_id: 'ACoME',
+      created_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+    });
+
+    await expect(
+      linkedinCallbackHandler(buildPayload({ account_id: 'acc_1' }), context),
+    ).resolves.toMatchObject({
+      externalAccountId: 'acc_1',
+    });
+  });
+
   it('leaves the connection name to Twenty when Unipile has no account name', async () => {
     mocks.getUnipileAccount.mockResolvedValue({
       id: 'acc_1',

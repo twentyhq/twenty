@@ -1,7 +1,6 @@
 import { styled } from '@linaria/react';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-import { previewFontSize } from '../preview-font-size';
 import { type CellSelectColor } from '../types';
 
 const TagPill = styled.span<{ $background: string; $color: string }>`
@@ -11,7 +10,7 @@ const TagPill = styled.span<{ $background: string; $color: string }>`
   color: ${({ $color }) => $color};
   display: inline-flex;
   font-family: var(--font-product), sans-serif;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.regular};
   height: ${THEME_LIGHT.spacing(5)};
   max-width: 100%;

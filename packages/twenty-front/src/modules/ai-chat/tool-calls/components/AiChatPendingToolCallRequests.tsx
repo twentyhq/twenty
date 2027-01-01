@@ -6,6 +6,7 @@ import { AiChatRecordApprovalDeck } from '@/ai-chat/tool-calls/components/AiChat
 import { AiChatToolCallRequestCard } from '@/ai-chat/tool-calls/components/AiChatToolCallRequestCard';
 import { useAiChatRecordApprovalNavigation } from '@/ai-chat/tool-calls/hooks/useAiChatRecordApprovalNavigation';
 import { useAiChatRequestCardNavigation } from '@/ai-chat/tool-calls/hooks/useAiChatRequestCardNavigation';
+import { getAiChatApprovalBackCardCount } from '@/ai-chat/tool-calls/utils/getAiChatApprovalBackCardCount';
 
 const StyledRequests = styled.div`
   display: flex;
@@ -28,7 +29,13 @@ export const AiChatPendingToolCallRequests = () => {
 
   return (
     <StyledRequests>
-      <AiChatApprovalStack cardCount={requestCards.length} isHeightLimited>
+      <AiChatApprovalStack
+        backCardCount={getAiChatApprovalBackCardCount({
+          activeIndex: currentIndex,
+          cards: requestCards,
+        })}
+        isHeightLimited
+      >
         {requestCards.map((card, index) => (
           <div key={card.toolCallId} hidden={index !== currentIndex}>
             {card.requests.length > 1 ? (

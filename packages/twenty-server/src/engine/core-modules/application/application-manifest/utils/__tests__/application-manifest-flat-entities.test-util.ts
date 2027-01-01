@@ -42,7 +42,9 @@ export const ROLE_TARGET: FlatRoleTarget = {
   agentUniversalIdentifier: null,
   apiKeyId: null,
   webhookId: null,
+  workflowId: null,
   webhookUniversalIdentifier: null,
+  workflowUniversalIdentifier: null,
   targetApplicationId: null,
   targetApplicationUniversalIdentifier: null,
 };
@@ -141,6 +143,10 @@ export const PRIVATE_WORKFLOW: FlatWorkflow = {
   isSystem: false,
   isPrivate: true,
   createdByUserWorkspaceId: MEMBER_USER_WORKSPACE_ID,
+  runAs: {
+    authority: { type: 'workflow', workflowId: 'workflow-id' },
+    limits: [],
+  },
   navigationMenuItemIds: [],
   navigationMenuItemUniversalIdentifiers: [],
 };

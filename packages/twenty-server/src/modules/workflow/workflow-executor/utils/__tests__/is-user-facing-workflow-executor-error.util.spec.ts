@@ -15,6 +15,10 @@ import {
   LogicFunctionExceptionCode,
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 import {
+  PermissionsException,
+  PermissionsExceptionCode,
+} from 'src/engine/permissions/permissions.exception';
+import {
   WorkflowStepExecutorException,
   WorkflowStepExecutorExceptionCode,
 } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
@@ -43,6 +47,24 @@ describe('isUserFacingWorkflowExecutorError', () => {
     const error = new BillingException(
       'Subscription not found',
       BillingExceptionCode.BILLING_SUBSCRIPTION_NOT_FOUND,
+    );
+
+    expect(isUserFacingWorkflowExecutorError(error)).toBe(false);
+  });
+
+  it.each([
+    PermissionsExceptionCode.APPLICATION_NOT_AUTHORIZED,
+    PermissionsExceptionCode.PERMISSION_FLAG_NOT_GRANTED,
+  ])('returns true for an app step refused by the run role: %s', (code) => {
+    const error = new PermissionsException('Refused', code);
+
+    expect(isUserFacingWorkflowExecutorError(error)).toBe(true);
+  });
+
+  it('returns false for other permission errors', () => {
+    const error = new PermissionsException(
+      'No role',
+      PermissionsExceptionCode.NO_ROLE_FOUND_FOR_USER_WORKSPACE,
     );
 
     expect(isUserFacingWorkflowExecutorError(error)).toBe(false);

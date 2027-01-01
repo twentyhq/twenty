@@ -2,6 +2,7 @@ import { isDefined } from 'src/utils/is-defined';
 import { sleepForMilliseconds } from 'src/utils/sleep-for-milliseconds.util';
 
 import { FIREFLIES_API_MAX_ATTEMPTS } from 'src/logic-functions/constants/fireflies-api-max-attempts.constant';
+import { FIREFLIES_API_TIMEOUT_MILLISECONDS } from 'src/logic-functions/constants/fireflies-api-timeout-milliseconds.constant';
 import { FIREFLIES_API_RETRY_DELAY_MILLISECONDS } from 'src/logic-functions/constants/fireflies-api-retry-delay-milliseconds.constant';
 import { isRetryableFirefliesApiStatus } from 'src/logic-functions/utils/is-retryable-fireflies-api-status.util';
 
@@ -22,6 +23,12 @@ type FirefliesApiFailure = {
 export type FirefliesApiResult<TData> =
   | FirefliesApiSuccess<TData>
   | FirefliesApiFailure;
+
+const FIREFLIES_API_TIMEOUT_FAILURE: FirefliesApiFailure = {
+  ok: false,
+  status: 408,
+  errorMessage: `Fireflies API did not answer within ${FIREFLIES_API_TIMEOUT_MILLISECONDS / 1_000} seconds`,
+};
 
 type FirefliesGraphqlError = {
   message?: string;
@@ -50,19 +57,29 @@ type FirefliesApiRequestParams = {
 export const firefliesApiRequest = async <TData = unknown>(
   params: FirefliesApiRequestParams,
 ): Promise<FirefliesApiResult<TData>> =>
-  performFirefliesApiRequestWithRetries<TData>({ params, attemptNumber: 1 });
+  performFirefliesApiRequestWithRetries<TData>({
+    params,
+    signal: AbortSignal.timeout(FIREFLIES_API_TIMEOUT_MILLISECONDS),
+    attemptNumber: 1,
+  });
 
 const performFirefliesApiRequestWithRetries = async <TData>({
   params,
+  signal,
   attemptNumber,
 }: {
   params: FirefliesApiRequestParams;
+  signal: AbortSignal;
   attemptNumber: number;
 }): Promise<FirefliesApiResult<TData>> => {
-  const result = await performFirefliesApiRequest<TData>(params);
+  const result = await performFirefliesApiRequest<TData>({
+    ...params,
+    signal,
+  });
 
   if (
     result.ok ||
+    signal.aborted ||
     !isRetryableFirefliesApiStatus(result.status) ||
     attemptNumber >= FIREFLIES_API_MAX_ATTEMPTS
   ) {
@@ -75,6 +92,7 @@ const performFirefliesApiRequestWithRetries = async <TData>({
 
   return performFirefliesApiRequestWithRetries<TData>({
     params,
+    signal,
     attemptNumber: attemptNumber + 1,
   });
 };
@@ -83,7 +101,10 @@ const performFirefliesApiRequest = async <TData = unknown>({
   apiKey,
   query,
   variables,
-}: FirefliesApiRequestParams): Promise<FirefliesApiResult<TData>> => {
+  signal,
+}: FirefliesApiRequestParams & { signal: AbortSignal }): Promise<
+  FirefliesApiResult<TData>
+> => {
   let response: Response;
 
   try {
@@ -94,8 +115,13 @@ const performFirefliesApiRequest = async <TData = unknown>({
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({ query, variables }),
+      signal,
     });
   } catch (error) {
+    if (signal.aborted) {
+      return FIREFLIES_API_TIMEOUT_FAILURE;
+    }
+
     return {
       ok: false,
       status: 0,
@@ -109,6 +135,10 @@ const performFirefliesApiRequest = async <TData = unknown>({
   try {
     envelope = (await response.json()) as FirefliesGraphqlEnvelope<TData>;
   } catch (error) {
+    if (signal.aborted) {
+      return FIREFLIES_API_TIMEOUT_FAILURE;
+    }
+
     parseError = error as Error;
   }
 

@@ -1,63 +1,82 @@
-import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
-import { getRoleWithRuleOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithRuleOperations';
-import { getRoleWithoutRowLevelPermissionRules } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithoutRowLevelPermissionRules';
-import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
-import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
+import { type RowLevelRecordsPermissionsManifest } from 'twenty-shared/application';
 import { v7 } from 'uuid';
 
-export const useRowLevelPermissionRulesInDraftRole = (roleId: string) => {
+import { getRoleWithUpdatedObject } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithUpdatedObject';
+import { getRoleWithUpdatedRule } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithUpdatedRule';
+import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
+import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
+
+export const useRowLevelPermissionRulesInDraftRole = ({
+  roleId,
+  objectUniversalIdentifier,
+}: {
+  roleId: string;
+  objectUniversalIdentifier: string;
+}) => {
   const setSettingsDraftRole = useSetAtomFamilyState(
     settingsDraftRoleFamilyState,
     roleId,
   );
 
-  const createRule = (objectMetadataId: string) => {
-    const rowLevelPermissionRuleId = v7();
+  const createRule = () => {
+    const ruleUniversalIdentifier = v7();
 
-    setSettingsDraftRole((currentSettingsDraftRole) => ({
-      ...currentSettingsDraftRole,
-      rowLevelPermissionRules: [
-        ...(currentSettingsDraftRole.rowLevelPermissionRules ?? []),
-        {
-          __typename: 'RowLevelPermissionRule',
-          id: rowLevelPermissionRuleId,
-          objectMetadataId,
-          canReadRecords: true,
-          canCreateRecords: false,
-          canUpdateRecords: false,
-          canSoftDeleteRecords: false,
-          canDestroyRecords: false,
-        },
-      ],
-    }));
+    setSettingsDraftRole((currentSettingsDraftRole) =>
+      getRoleWithUpdatedObject({
+        role: currentSettingsDraftRole,
+        objectUniversalIdentifier,
+        getUpdatedObject: (object) => ({
+          ...object,
+          rowLevelRecordsPermissions: [
+            ...(object.rowLevelRecordsPermissions ?? []),
+            {
+              universalIdentifier: ruleUniversalIdentifier,
+              canReadRecords: true,
+              canCreateRecords: false,
+              canUpdateRecords: false,
+              canSoftDeleteRecords: false,
+              canDestroyRecords: false,
+            },
+          ],
+        }),
+      }),
+    );
 
-    return rowLevelPermissionRuleId;
+    return ruleUniversalIdentifier;
   };
 
-  const setRuleOperations = ({
-    rowLevelPermissionRuleId,
-    operations,
+  const updateRule = ({
+    ruleUniversalIdentifier,
+    getUpdatedRule,
   }: {
-    rowLevelPermissionRuleId: string;
-    operations: SettingsRoleObjectPermissionKey[];
-  }) => {
+    ruleUniversalIdentifier: string;
+    getUpdatedRule: (
+      rule: RowLevelRecordsPermissionsManifest,
+    ) => RowLevelRecordsPermissionsManifest;
+  }) =>
     setSettingsDraftRole((currentSettingsDraftRole) =>
-      getRoleWithRuleOperations({
+      getRoleWithUpdatedRule({
         role: currentSettingsDraftRole,
-        rowLevelPermissionRuleId,
-        operations,
+        objectUniversalIdentifier,
+        ruleUniversalIdentifier,
+        getUpdatedRule,
       }),
     );
-  };
 
-  const deleteRule = (rowLevelPermissionRuleId: string) => {
+  const deleteRule = (ruleUniversalIdentifier: string) =>
     setSettingsDraftRole((currentSettingsDraftRole) =>
-      getRoleWithoutRowLevelPermissionRules({
+      getRoleWithUpdatedObject({
         role: currentSettingsDraftRole,
-        shouldRemoveRule: (rule) => rule.id === rowLevelPermissionRuleId,
+        objectUniversalIdentifier,
+        getUpdatedObject: (object) => ({
+          ...object,
+          rowLevelRecordsPermissions: object.rowLevelRecordsPermissions?.filter(
+            ({ universalIdentifier }) =>
+              universalIdentifier !== ruleUniversalIdentifier,
+          ),
+        }),
       }),
     );
-  };
 
-  return { createRule, setRuleOperations, deleteRule };
+  return { createRule, updateRule, deleteRule };
 };

@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { Fragment, lazy, Suspense } from 'react';
 import {
   createRoutesFromElements,
   Navigate,
@@ -20,8 +20,13 @@ import { APP_PREFERENCES_PATH_BY_LEGACY_ACCOUNTS_PATH } from '@/settings/app-pre
 import { SettingsProtectedRouteWrapper } from '@/settings/components/SettingsProtectedRouteWrapper';
 import { SettingsSkeletonLoader } from '@/settings/components/SettingsSkeletonLoader';
 import { SettingPublicDomain } from '@/settings/domains/components/SettingPublicDomain';
-import { SettingsPath } from 'twenty-shared/types';
-import { getSettingsPath } from 'twenty-shared/utils';
+import { AppPath, SettingsPath } from 'twenty-shared/types';
+import {
+  getAppPath,
+  getSettingsPath,
+  isDefined,
+  isValidUuid,
+} from 'twenty-shared/utils';
 import {
   FeatureFlagKey,
   PermissionFlagType,
@@ -50,8 +55,23 @@ const LEGACY_DEVELOPERS_SETTINGS_PATHS = [
   { suffix: '', to: SettingsPath.Developers },
   { suffix: '/apis/new', to: SettingsPath.NewApiKey },
   { suffix: '/apis/:apiKeyId', to: SettingsPath.ApiKeyDetail },
-  { suffix: '/webhooks/new', to: SettingsPath.NewWebhook },
-  { suffix: '/webhooks/:webhookId', to: SettingsPath.WebhookDetail },
+] as const;
+
+const LEGACY_WEBHOOKS_SETTINGS_PATHS = [
+  'developers/webhooks',
+  `${LEGACY_DEVELOPERS_SETTINGS_PATH_PREFIX}/webhooks`,
+];
+
+const LEGACY_LOGIC_FUNCTION_DETAIL_PATHS = [
+  'functions/:logicFunctionId',
+  'applications/:applicationId/logicFunctions/:logicFunctionId',
+];
+
+const LEGACY_TOOL_DETAIL_PATH = 'ai/tools/:toolIdentifier';
+
+const LEGACY_MCP_SERVERS_SETTINGS_PATHS = [
+  { path: 'ai/new-mcp-server', to: SettingsPath.NewMcpServer },
+  { path: 'ai/mcp-servers/:mcpServerId', to: SettingsPath.McpServerDetail },
 ] as const;
 
 const LEGACY_APPLICATION_REGISTRATION_DETAIL_PATH =
@@ -60,6 +80,7 @@ const LEGACY_APPLICATION_REGISTRATION_DETAIL_PATH =
 type LegacySettingsPathRedirectProps = {
   to:
     | (typeof LEGACY_DEVELOPERS_SETTINGS_PATHS)[number]['to']
+    | (typeof LEGACY_MCP_SERVERS_SETTINGS_PATHS)[number]['to']
     | SettingsPath.ApplicationRegistrationDetail
     | SettingsPath.ObjectNewFieldConfigure;
 };
@@ -73,9 +94,9 @@ const getLegacySettingsPathRedirectPathname = (
       return getSettingsPath(SettingsPath.ApiKeyDetail, {
         apiKeyId: params.apiKeyId ?? null,
       });
-    case SettingsPath.WebhookDetail:
-      return getSettingsPath(SettingsPath.WebhookDetail, {
-        webhookId: params.webhookId ?? null,
+    case SettingsPath.McpServerDetail:
+      return getSettingsPath(SettingsPath.McpServerDetail, {
+        mcpServerId: params.mcpServerId ?? null,
       });
     case SettingsPath.ApplicationRegistrationDetail:
       return getSettingsPath(SettingsPath.ApplicationRegistrationDetail, {
@@ -87,7 +108,7 @@ const getLegacySettingsPathRedirectPathname = (
       });
     case SettingsPath.Developers:
     case SettingsPath.NewApiKey:
-    case SettingsPath.NewWebhook:
+    case SettingsPath.NewMcpServer:
       return getSettingsPath(to);
   }
 };
@@ -106,6 +127,60 @@ function LegacySettingsPathRedirect({ to }: LegacySettingsPathRedirectProps) {
   }
 
   const pathname = getLegacySettingsPathRedirectPathname(to, params);
+
+  return (
+    <Navigate to={`${pathname}${location.search}${location.hash}`} replace />
+  );
+}
+
+function LegacyWebhooksTabRedirect() {
+  const { hash } = useLocation();
+
+  return hash === '#webhooks' ? (
+    <Navigate to={AppPath.WebhookIndexPage} replace />
+  ) : (
+    <Outlet />
+  );
+}
+
+function LegacyWebhookPathRedirect() {
+  const { webhookId } = useParams();
+
+  return (
+    <Navigate
+      to={
+        isDefined(webhookId)
+          ? getAppPath(AppPath.WebhookShowPage, { webhookId })
+          : AppPath.WebhookIndexPage
+      }
+      replace
+    />
+  );
+}
+
+function LegacyToolPathRedirect() {
+  const { toolIdentifier } = useParams();
+
+  return (
+    <Navigate
+      to={
+        isDefined(toolIdentifier) && isValidUuid(toolIdentifier)
+          ? getAppPath(AppPath.LogicFunctionShowPage, {
+              logicFunctionId: toolIdentifier,
+            })
+          : getSettingsPath(SettingsPath.AI)
+      }
+      replace
+    />
+  );
+}
+
+function LegacyLogicFunctionPathRedirect() {
+  const location = useLocation();
+  const { logicFunctionId = null } = useParams();
+  const pathname = getAppPath(AppPath.LogicFunctionShowPage, {
+    logicFunctionId,
+  });
 
   return (
     <Navigate to={`${pathname}${location.search}${location.hash}`} replace />
@@ -164,6 +239,14 @@ const SettingsObjectDetailPage = lazy(() =>
   ),
 );
 
+const SettingsEventTypeDetail = lazy(() =>
+  import('~/pages/settings/data-model/SettingsEventTypeDetail').then(
+    (module) => ({
+      default: module.SettingsEventTypeDetail,
+    }),
+  ),
+);
+
 const SettingsObjectOverview = lazy(() =>
   import('~/pages/settings/data-model/SettingsObjectOverview').then(
     (module) => ({
@@ -184,14 +267,6 @@ const SettingsDevelopersApiKeysNew = lazy(() =>
   import('~/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew').then(
     (module) => ({
       default: module.SettingsDevelopersApiKeysNew,
-    }),
-  ),
-);
-
-const SettingsLogicFunctionDetail = lazy(() =>
-  import('~/pages/settings/logic-functions/SettingsLogicFunctionDetail').then(
-    (module) => ({
-      default: module.SettingsLogicFunctionDetail,
     }),
   ),
 );
@@ -291,12 +366,6 @@ const SettingsAI = lazy(() =>
 const SettingsAiUsageUserDetail = lazy(() =>
   import('~/pages/settings/ai/SettingsAiUsageUserDetail').then((module) => ({
     default: module.SettingsAiUsageUserDetail,
-  })),
-);
-
-const SettingsToolDetail = lazy(() =>
-  import('~/pages/settings/ai/SettingsToolDetail').then((module) => ({
-    default: module.SettingsToolDetail,
   })),
 );
 
@@ -440,6 +509,14 @@ const SettingsApplicationRegistrationMonitoring = lazy(() =>
   ),
 );
 
+const SettingsApplicationRegistrationPrice = lazy(() =>
+  import('~/pages/settings/applications/SettingsApplicationRegistrationPrice').then(
+    (module) => ({
+      default: module.SettingsApplicationRegistrationPrice,
+    }),
+  ),
+);
+
 const SettingsSkillForm = lazy(() =>
   import('~/pages/settings/ai/SettingsSkillForm').then((module) => ({
     default: module.SettingsSkillForm,
@@ -564,32 +641,20 @@ const SettingsObjects = lazy(() =>
   })),
 );
 
-const SettingsDevelopersWebhookNew = lazy(() =>
-  import('~/pages/settings/developers/webhooks/components/SettingsDevelopersWebhookNew').then(
+const SettingsApplicationsMcpServerNew = lazy(() =>
+  import('~/pages/settings/applications/SettingsApplicationsMcpServerNew').then(
     (module) => ({
-      default: module.SettingsDevelopersWebhookNew,
+      default: module.SettingsApplicationsMcpServerNew,
     }),
   ),
 );
 
-const SettingsDevelopersWebhookDetail = lazy(() =>
-  import('~/pages/settings/developers/webhooks/components/SettingsDevelopersWebhookDetail').then(
+const SettingsApplicationsMcpServerDetail = lazy(() =>
+  import('~/pages/settings/applications/SettingsApplicationsMcpServerDetail').then(
     (module) => ({
-      default: module.SettingsDevelopersWebhookDetail,
+      default: module.SettingsApplicationsMcpServerDetail,
     }),
   ),
-);
-
-const SettingsAiMcpServerNew = lazy(() =>
-  import('~/pages/settings/ai/SettingsAiMcpServerNew').then((module) => ({
-    default: module.SettingsAiMcpServerNew,
-  })),
-);
-
-const SettingsAiMcpServerDetail = lazy(() =>
-  import('~/pages/settings/ai/SettingsAiMcpServerDetail').then((module) => ({
-    default: module.SettingsAiMcpServerDetail,
-  })),
 );
 
 const SettingsObjectNewFieldConfigure = lazy(() =>
@@ -798,6 +863,14 @@ const SettingsRoleRule = lazy(() =>
   })),
 );
 
+const SettingsRoleApplication = lazy(() =>
+  import('~/pages/settings/members/roles/SettingsRoleApplication').then(
+    (module) => ({
+      default: module.SettingsRoleApplication,
+    }),
+  ),
+);
+
 type CreateSettingsRouteObjectsArgs = {
   isAdminPageEnabled?: boolean;
 };
@@ -829,6 +902,17 @@ const createSettingsRouteElements = ({
   isAdminPageEnabled,
 }: CreateSettingsRouteObjectsArgs) => (
   <>
+    {LEGACY_LOGIC_FUNCTION_DETAIL_PATHS.map((path) => (
+      <Route
+        key={path}
+        path={path}
+        element={<LegacyLogicFunctionPathRedirect />}
+      />
+    ))}
+    <Route
+      path={LEGACY_TOOL_DETAIL_PATH}
+      element={<LegacyToolPathRedirect />}
+    />
     <Route path={SettingsPath.ProfilePage} element={<SettingsProfile />} />
     <Route
       path={SettingsPath.TwoFactorAuthenticationStrategyConfig}
@@ -995,19 +1079,14 @@ const createSettingsRouteElements = ({
         path={SettingsPath.AiUsageUserDetail}
         element={<SettingsAiUsageUserDetail />}
       />
-      <Route
-        path={SettingsPath.AiToolDetail}
-        element={<SettingsToolDetail />}
-      />
-      <Route
-        path={SettingsPath.LogicFunctionDetail}
-        element={<SettingsLogicFunctionDetail />}
-      />
     </Route>
     <Route
       element={
         <SettingsProtectedRouteWrapper
-          settingsPermission={PermissionFlagType.LAYOUTS}
+          settingsPermission={[
+            PermissionFlagType.NAVIGATION_UPDATE,
+            PermissionFlagType.RECORD_LAYOUT_UPDATE,
+          ]}
         />
       }
     >
@@ -1028,6 +1107,20 @@ const createSettingsRouteElements = ({
       <Route
         path={SettingsPath.WorkspaceMemberPage}
         element={<SettingsWorkspaceMember />}
+      />
+    </Route>
+    <Route
+      element={
+        <SettingsProtectedRouteWrapper
+          settingsPermission={PermissionFlagType.DATA_MODEL}
+          requiredFeatureFlag={FeatureFlagKey.IS_EVENT_TYPES_ENABLED}
+        />
+      }
+    >
+      <Route
+        path={SettingsPath.EventTypeDetail}
+        element={<SettingsEventTypeDetail />}
+        handle={EXPANDABLE_SETTINGS_ROUTE_HANDLE}
       />
     </Route>
     <Route
@@ -1144,68 +1237,89 @@ const createSettingsRouteElements = ({
         element={<SettingsRoleRule />}
         handle={MAIN_AND_SIDE_PANEL_SETTINGS_ROUTE_HANDLE}
       />
+      <Route
+        path={SettingsPath.RoleApplication}
+        element={<SettingsRoleApplication />}
+        handle={MAIN_AND_SIDE_PANEL_SETTINGS_ROUTE_HANDLE}
+      />
     </Route>
-    <Route
-      element={
-        <SettingsProtectedRouteWrapper
-          settingsPermission={PermissionFlagType.API_KEYS_AND_WEBHOOKS}
-        />
-      }
-    >
-      {LEGACY_DEVELOPERS_SETTINGS_PATHS.map(({ suffix, to }) => (
+    {LEGACY_WEBHOOKS_SETTINGS_PATHS.map((path) => (
+      <Fragment key={path}>
         <Route
-          key={suffix}
-          path={`${LEGACY_DEVELOPERS_SETTINGS_PATH_PREFIX}${suffix}`}
-          element={<LegacySettingsPathRedirect to={to} />}
+          path={`${path}/new`}
+          element={<Navigate to={AppPath.WebhookNewPage} replace />}
         />
-      ))}
-      <Route path={SettingsPath.Developers} element={<SettingsDevelopers />} />
+        <Route
+          path={`${path}/:webhookId`}
+          element={<LegacyWebhookPathRedirect />}
+        />
+      </Fragment>
+    ))}
+    <Route element={<LegacyWebhooksTabRedirect />}>
       <Route
-        path={SettingsPath.ApplicationRegistrationDetail}
-        element={<SettingsApplicationRegistrationDetails />}
-      />
-      <Route
-        path={SettingsPath.ApplicationRegistrationMonitoring}
-        element={<SettingsApplicationRegistrationMonitoring />}
-      />
-      <Route
-        path={LEGACY_APPLICATION_REGISTRATION_DETAIL_PATH}
         element={
-          <LegacySettingsPathRedirect
-            to={SettingsPath.ApplicationRegistrationDetail}
+          <SettingsProtectedRouteWrapper
+            settingsPermission={PermissionFlagType.API_KEYS_AND_WEBHOOKS}
           />
         }
-      />
-      <Route
-        path={`${SettingsPath.GraphQLPlayground}`}
-        element={<SettingsGraphQLPlayground />}
-      />
-      <Route
-        path={`${SettingsPath.RestPlayground}/*`}
-        element={<SettingsRestPlayground />}
-      />
-      <Route
-        path={SettingsPath.NewApiKey}
-        element={<SettingsDevelopersApiKeysNew />}
-      />
-      <Route
-        path={SettingsPath.ApiKeyDetail}
-        element={<SettingsDevelopersApiKeyDetail />}
-      />
-      <Route
-        path={SettingsPath.NewWebhook}
-        element={<SettingsDevelopersWebhookNew />}
-      />
-      <Route
-        path={SettingsPath.WebhookDetail}
-        element={<SettingsDevelopersWebhookDetail />}
-      />
+      >
+        {LEGACY_DEVELOPERS_SETTINGS_PATHS.map(({ suffix, to }) => (
+          <Route
+            key={suffix}
+            path={`${LEGACY_DEVELOPERS_SETTINGS_PATH_PREFIX}${suffix}`}
+            element={<LegacySettingsPathRedirect to={to} />}
+          />
+        ))}
+        <Route
+          path={SettingsPath.Developers}
+          element={<SettingsDevelopers />}
+        />
+        <Route
+          path={SettingsPath.ApplicationRegistrationDetail}
+          element={<SettingsApplicationRegistrationDetails />}
+        />
+        <Route
+          path={SettingsPath.ApplicationRegistrationMonitoring}
+          element={<SettingsApplicationRegistrationMonitoring />}
+        />
+        <Route
+          path={SettingsPath.ApplicationRegistrationNewPrice}
+          element={<SettingsApplicationRegistrationPrice />}
+        />
+        <Route
+          path={SettingsPath.ApplicationRegistrationPriceDetail}
+          element={<SettingsApplicationRegistrationPrice />}
+        />
+        <Route
+          path={LEGACY_APPLICATION_REGISTRATION_DETAIL_PATH}
+          element={
+            <LegacySettingsPathRedirect
+              to={SettingsPath.ApplicationRegistrationDetail}
+            />
+          }
+        />
+        <Route
+          path={`${SettingsPath.GraphQLPlayground}`}
+          element={<SettingsGraphQLPlayground />}
+        />
+        <Route
+          path={`${SettingsPath.RestPlayground}/*`}
+          element={<SettingsRestPlayground />}
+        />
+        <Route
+          path={SettingsPath.NewApiKey}
+          element={<SettingsDevelopersApiKeysNew />}
+        />
+        <Route
+          path={SettingsPath.ApiKeyDetail}
+          element={<SettingsDevelopersApiKeyDetail />}
+        />
+      </Route>
     </Route>
     <Route
       element={
         <SettingsProtectedRouteWrapper
-          settingsPermission={PermissionFlagType.AI_SETTINGS}
-          requiredFeatureFlag={FeatureFlagKey.IS_MCP_SERVERS_ENABLED}
+          settingsPermission={PermissionFlagType.APPLICATIONS}
         />
       }
     >
@@ -1217,13 +1331,20 @@ const createSettingsRouteElements = ({
         }
       >
         <Route
-          path={SettingsPath.AiNewMcpServer}
-          element={<SettingsAiMcpServerNew />}
+          path={SettingsPath.NewMcpServer}
+          element={<SettingsApplicationsMcpServerNew />}
         />
         <Route
-          path={SettingsPath.AiMcpServerDetail}
-          element={<SettingsAiMcpServerDetail />}
+          path={SettingsPath.McpServerDetail}
+          element={<SettingsApplicationsMcpServerDetail />}
         />
+        {LEGACY_MCP_SERVERS_SETTINGS_PATHS.map(({ path, to }) => (
+          <Route
+            key={path}
+            path={path}
+            element={<LegacySettingsPathRedirect to={to} />}
+          />
+        ))}
       </Route>
     </Route>
 
@@ -1269,10 +1390,6 @@ const createSettingsRouteElements = ({
       <Route
         path={SettingsPath.AvailableApplicationContentTypeDetail}
         element={<SettingsApplicationContentTypeDetail />}
-      />
-      <Route
-        path={SettingsPath.ApplicationLogicFunctionDetail}
-        element={<SettingsLogicFunctionDetail />}
       />
       <Route
         path={SettingsPath.ApplicationFrontComponentDetail}

@@ -9,7 +9,7 @@ import { COMMAND_MENU_SEE_IN_SEARCH_RESULTS_ITEM_ID } from '@/command-menu-item/
 import { CommandMenuContext } from '@/command-menu-item/contexts/CommandMenuContext';
 import { CommandMenuAskAiFallbackItem } from '@/command-menu-item/display/components/CommandMenuAskAiFallbackItem';
 import { CommandMenuItemRenderer } from '@/command-menu-item/display/components/CommandMenuItemRenderer';
-import { CommandMenuItemSectionGroup } from '@/command-menu-item/display/components/CommandMenuItemSectionGroup';
+import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { useCommandMenuAppActions } from '@/command-menu-item/display/hooks/useCommandMenuAppActions';
 import { useCommandMenuItemCurrentViewSectionContext } from '@/command-menu-item/display/hooks/useCommandMenuItemCurrentViewSectionContext';
 import { useCommandMenuItemObjectSectionContext } from '@/command-menu-item/display/hooks/useCommandMenuItemObjectSectionContext';
@@ -54,6 +54,7 @@ import {
   IconBox,
   IconCheckbox,
   IconCommand,
+  IconInbox,
   IconPlus,
   IconSearch,
   IconSearchOff,
@@ -80,6 +81,7 @@ const SECTION_ICONS: Record<DisplayedCommandMenuItemSection, IconComponent> = {
   SETTINGS: IconSettings,
   CREATE_RECORD: IconPlus,
   DEVELOPER: IconCommand,
+  INBOX: IconInbox,
   ASK_AI: IconSparkles,
   SEARCH: IconSearch,
 };
@@ -191,8 +193,11 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
     nonFallbackCommandMenuItems,
   );
 
-  const commandMenuItemsBySection =
-    groupCommandMenuItemsBySection(matchingItems);
+  const commandMenuItemsBySection = groupCommandMenuItemsBySection({
+    commandMenuItems: matchingItems,
+    isInboxEnabled:
+      commandMenuContextApi.featureFlags.IS_AI_CHAT_INBOX_ENABLED ?? false,
+  });
 
   const settingsSearchEntries = useSettingsSearchCommandMenuEntries({
     search: sidePanelSearch,
@@ -266,6 +271,8 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
         return t`Create record`;
       case 'DEVELOPER':
         return t`Developer`;
+      case 'INBOX':
+        return t`Inbox`;
       case 'ASK_AI':
         return t`Ask AI`;
       case 'SEARCH':
@@ -536,7 +543,7 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
           const heading = getSectionHeading(section);
 
           return (
-            <CommandMenuItemSectionGroup
+            <SidePanelGroup
               heading={heading}
               Icon={SECTION_ICONS[section]}
               context={getSectionContext(section)}
@@ -557,7 +564,7 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
               key={section}
             >
               {renderSectionRows(section)}
-            </CommandMenuItemSectionGroup>
+            </SidePanelGroup>
           );
         })}
       </SidePanelList>

@@ -3,10 +3,10 @@ import { MockedProvider } from '@apollo/client/testing/react';
 import { createStore, Provider as JotaiProvider } from 'jotai';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { type ReactNode } from 'react';
 import userEvent from '@testing-library/user-event';
-import { IconComment, IconHome, IconSettings } from 'twenty-ui/icon';
+import { IconHome, IconSettings } from 'twenty-ui/icon';
 import { ToastProvider } from 'twenty-ui/components/feedback';
 
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
@@ -187,7 +187,10 @@ const renderTabSwitcher = ({
   );
   store.set(currentUserWorkspaceState.atom, {
     ...mockedUserData.currentUserWorkspace,
-    permissionFlags: [PermissionFlagType.AI],
+    permissionFlags: [
+      PermissionFlagType.AI,
+      PermissionFlagType.NAVIGATION_UPDATE,
+    ],
   });
 
   render(
@@ -209,9 +212,6 @@ const renderTabSwitcher = ({
   return { store };
 };
 
-const waitForInboxAttention = () =>
-  act(() => new Promise((resolve) => setTimeout(resolve, 0)));
-
 describe('MainNavigationDrawerTabSwitcher', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -224,11 +224,6 @@ describe('MainNavigationDrawerTabSwitcher', () => {
         Icon: IconHome,
         label: 'Home',
         tab: NAVIGATION_DRAWER_TABS.NAVIGATION_MENU,
-      },
-      {
-        Icon: IconComment,
-        label: 'AI',
-        tab: NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,
       },
       {
         Icon: IconSettings,
@@ -255,11 +250,11 @@ describe('MainNavigationDrawerTabSwitcher', () => {
 
     renderTabSwitcher();
 
-    await userEvent.click(screen.getByRole('button', { name: 'AI' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
 
     expect(mockSwitchNavigationDrawerTab).toHaveBeenCalledTimes(1);
     expect(mockSwitchNavigationDrawerTab).toHaveBeenCalledWith(
-      NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,
+      NAVIGATION_DRAWER_TABS.SETTINGS,
     );
   });
 
@@ -280,93 +275,6 @@ describe('MainNavigationDrawerTabSwitcher', () => {
     expect(
       screen.queryByRole('button', { name: 'Settings' }),
     ).not.toBeInTheDocument();
-  });
-
-  it.each([
-    [true, 'AI', NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY],
-    [false, 'AI', NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY],
-  ] as const)(
-    'disables navigation while editing layout with expanded=%s and tab=%s and restores it afterward',
-    async (isExpanded, label, drawerTab) => {
-      jest
-        .mocked(useIsNavigationDrawerContentExpanded)
-        .mockReturnValue(isExpanded);
-      const { store } = renderTabSwitcher({
-        isLayoutCustomizationModeEnabled: true,
-      });
-      const settingsButton = screen.getByRole('button', { name: label });
-
-      expect(settingsButton).toHaveAttribute('aria-disabled', 'true');
-      expect(screen.getByRole('button', { name: 'Home' })).toBeEnabled();
-      expect(screen.getByRole('button', { name: 'Home' })).toHaveAttribute(
-        'aria-disabled',
-        'false',
-      );
-
-      await userEvent.click(settingsButton);
-      expect(settingsButton).toHaveFocus();
-      await userEvent.keyboard('{Enter} ');
-
-      expect(mockSwitchNavigationDrawerTab).not.toHaveBeenCalled();
-
-      act(() => {
-        store.set(isLayoutCustomizationModeEnabledState.atom, false);
-      });
-
-      expect(settingsButton).toHaveAttribute('aria-disabled', 'false');
-      await userEvent.click(settingsButton);
-
-      expect(mockSwitchNavigationDrawerTab).toHaveBeenCalledTimes(1);
-      expect(mockSwitchNavigationDrawerTab).toHaveBeenCalledWith(drawerTab);
-    },
-  );
-
-  it.each([
-    [InboxAttentionLevel.RED, 'AI, needs your attention', 'red'],
-    [InboxAttentionLevel.GRAY, 'AI, has updates', 'tertiary'],
-  ] as const)(
-    'labels and counts the inbox by its %s attention',
-    async (level, expectedName, expectedBadgeColor) => {
-      renderTabSwitcher({ inboxAttention: { count: 3, level } });
-
-      const inboxButton = await screen.findByRole('button', {
-        name: expectedName,
-      });
-
-      expect(within(inboxButton).getByText('3')).toHaveAttribute(
-        'data-badge-color',
-        expectedBadgeColor,
-      );
-    },
-  );
-
-  it('does not mark the inbox when nothing needs attention', async () => {
-    renderTabSwitcher();
-    await waitForInboxAttention();
-
-    expect(screen.getByRole('button', { name: 'AI' })).toBeInTheDocument();
-  });
-
-  it('does not mark the inbox while the inbox feature flag is off', async () => {
-    mockIsInboxEnabled = false;
-    renderTabSwitcher({
-      inboxAttention: { count: 1, level: InboxAttentionLevel.RED },
-    });
-    await waitForInboxAttention();
-
-    expect(screen.getByRole('button', { name: 'AI' })).toBeInTheDocument();
-  });
-
-  it('does not mark the inbox while it is open', async () => {
-    jest
-      .mocked(useActiveNavigationDrawerTab)
-      .mockReturnValue(NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY);
-    renderTabSwitcher({
-      inboxAttention: { count: 1, level: InboxAttentionLevel.RED },
-    });
-    await waitForInboxAttention();
-
-    expect(screen.getByRole('button', { name: 'AI' })).toBeInTheDocument();
   });
 
   it('renders nothing when no tab is available', () => {

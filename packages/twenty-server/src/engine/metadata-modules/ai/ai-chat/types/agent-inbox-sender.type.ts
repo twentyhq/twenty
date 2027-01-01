@@ -2,4 +2,5 @@ import { type FlatApplication } from 'src/engine/core-modules/application/types/
 
 export type AgentInboxSender =
   | { type: 'application'; application: FlatApplication }
-  | { type: 'workflow'; workflowId: string; workflowName: string };
+  | { type: 'workflow'; workflowId: string; workflowName: string }
+  | { type: 'agent'; agentId: string; agentLabel: string };

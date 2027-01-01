@@ -27,7 +27,7 @@ We recommend building automations for two main purposes:
 3. Give your workflow a name
 
 <Note>
-You need a role with the **Workflows** permission to see and edit workflows. Ask an admin to grant it under **Settings → Members → Roles**.
+You need a role with the **See** action on **Workflows** to see workflows, and the matching actions (such as **Run**, **Edit** or **Create**) to work with them. Ask an admin to grant them under **Settings → Members → Roles**.
 </Note>
 
 ### Step 2: Add a Trigger
@@ -36,7 +36,7 @@ Every workflow starts with a trigger. Choose from:
 - **Schedule**: Run at specific times (daily, weekly, etc.)
 - **Manual**: Triggered by a user action
 - **Webhook**: Triggered by a webhook
-- **App event**: When an installed app reports one of its events, such as a message received. These are listed under **Apps** in the trigger picker
+- **Event**: When an installed app reports one of its events, such as a message received, or when something happens in your workspace, such as a sign-in or a data export request. App events are listed under **Apps** in the trigger picker, and workspace events under **System events**, which needs the Security permission
 
 <img src="/images/user-guide/workflows/workflow_triggers.png" style={{width:'100%'}}/>
 

@@ -1,7 +1,6 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { UseFilters, UseGuards, UsePipes } from '@nestjs/common';
 import { Args, Mutation } from '@nestjs/graphql';
-
-import { PermissionFlagType } from 'twenty-shared/constants';
 
 import { CoreResolver } from 'src/engine/api/graphql/graphql-config/decorators/core-resolver.decorator';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
@@ -36,7 +35,8 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
       oauthClient: { withUser: true, withoutUser: false },
       application: { withUser: true, withoutUser: false },
     },
-    requiredPermissionFlags: [PermissionFlagType.WORKFLOWS],
+    requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_RUN],
+    acceptsPermissionOnOneItem: true,
   }),
 )
 @UseFilters(

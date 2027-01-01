@@ -1,7 +1,5 @@
 import { FieldMetadataType } from 'twenty-shared/types';
 
-import { RelationType } from 'src/engine/metadata-modules/field-metadata/interfaces/relation-type.interface';
-
 import {
   buildComputedTableSource,
   type ComputedTableSourcePermissions,
@@ -48,17 +46,13 @@ const GADGET_TABLE_SHAPE = buildTableShape({
   nameSingular: 'gadget',
   columnNames: ['id', 'price', 'supplierId', 'total', 'supplierLabel'],
   overrides: {
-    relationShapeByFieldName: {
-      supplier: {
-        fieldName: 'supplier',
-        fieldMetadataId: 'gadget-supplier',
-        relationType: RelationType.MANY_TO_ONE,
+    computedLookupShapes: [
+      {
+        alias: 'lookup0',
         targetObjectMetadataId: 'supplier-object',
-        targetFieldMetadataId: null,
-        joinColumnName: 'supplierId',
+        recordIdExpression: '"record"."supplierId"',
       },
-    },
-    computedLookupShapes: [{ alias: 'lookup0', relationFieldName: 'supplier' }],
+    ],
     computedColumnShapes: [
       {
         columnName: 'total',

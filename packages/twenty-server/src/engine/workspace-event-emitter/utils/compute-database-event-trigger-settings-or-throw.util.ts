@@ -1,4 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
+import { DATABASE_EVENT_TRIGGER_CONDITION_COMPILE_OPTIONS } from 'twenty-shared/constants';
 import { type DatabaseEventTriggerSettings } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -78,6 +79,7 @@ export const computeDatabaseEventTriggerSettingsOrThrow = ({
   const compilation = compileValidationRuleTree({
     expression: condition,
     fields,
+    ...DATABASE_EVENT_TRIGGER_CONDITION_COMPILE_OPTIONS,
   });
 
   if (!compilation.isValid) {

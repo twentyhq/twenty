@@ -13,21 +13,23 @@ import {
   AppTokenType,
 } from 'src/engine/core-modules/app-token/app-token.entity';
 import { ApplicationAuthorizationService } from 'src/engine/core-modules/application/application-authorization/services/application-authorization.service';
+import { type ApplicationTokenGrant } from 'src/engine/core-modules/application/application-authorization/types/application-token-grant.type';
 import { isApplicationTokenCoveredByAuthorization } from 'src/engine/core-modules/application/application-authorization/utils/is-application-token-covered-by-authorization.util';
-import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
+import { OAuthClientInstallService } from 'src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service';
 import { OAuthClientRegistrationResolverService } from 'src/engine/core-modules/application/application-oauth/oauth-client-registration/oauth-client-registration-resolver.service';
 import { ApplicationRegistrationService } from 'src/engine/core-modules/application/application-registration/application-registration.service';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
-import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { OAuthErrorResponse } from 'src/engine/core-modules/application/application-oauth/types/oauth-error-response.type';
 import { OAuthTokenResponse } from 'src/engine/core-modules/application/application-oauth/types/oauth-token-response.type';
 import { isConfidentialApplicationOAuthClient } from 'src/engine/core-modules/application/application-oauth/utils/is-confidential-application-oauth-client.util';
+import { resolveGrantedOAuthScopes } from 'src/engine/core-modules/application/application-oauth/utils/resolve-granted-oauth-scopes.util';
 import { ApplicationTokenService } from 'src/engine/core-modules/auth/token/services/application-token.service';
 import { type ApplicationRefreshTokenJwtPayload } from 'src/engine/core-modules/auth/types/application-refresh-token-jwt-payload.type';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
+import { OAuthClientAccessService } from 'src/engine/permissions/application-access/oauth-client-access.service';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 
 @Injectable()
@@ -49,8 +51,9 @@ export class OAuthService {
     private readonly applicationAuthorizationService: ApplicationAuthorizationService,
     private readonly applicationRegistrationService: ApplicationRegistrationService,
     private readonly oAuthClientRegistrationResolverService: OAuthClientRegistrationResolverService,
-    private readonly applicationService: ApplicationService,
+    private readonly oAuthClientInstallService: OAuthClientInstallService,
     private readonly twentyConfigService: TwentyConfigService,
+    private readonly oAuthClientAccessService: OAuthClientAccessService,
   ) {}
 
   async exchangeAuthorizationCode(params: {
@@ -242,10 +245,26 @@ export class OAuthService {
       );
     }
 
-    const application = await this.findOrCreateOAuthApplication({
-      applicationRegistration,
-      workspaceId: authCodeToken.workspaceId,
+    const userWorkspace = await this.userWorkspaceRepository.findOne({
+      where: {
+        userId: authCodeToken.userId,
+        workspaceId: authCodeToken.workspaceId,
+      },
     });
+
+    if (!isDefined(userWorkspace) || isDefined(userWorkspace.suspendedAt)) {
+      return this.errorResponse(
+        'invalid_grant',
+        'User no longer has access to this workspace',
+      );
+    }
+
+    const application =
+      await this.oAuthClientInstallService.findOrInstallApplication({
+        applicationRegistration,
+        workspaceId: authCodeToken.workspaceId,
+        userWorkspaceId: userWorkspace.id,
+      });
 
     if (!isDefined(application)) {
       return this.errorResponse(
@@ -254,23 +273,19 @@ export class OAuthService {
       );
     }
 
-    const userWorkspace = await this.userWorkspaceRepository.findOne({
-      where: {
-        userId: authCodeToken.userId,
+    if (
+      !(await this.oAuthClientAccessService.canMemberUseApplication({
         workspaceId: authCodeToken.workspaceId,
-      },
-    });
-
-    if (!userWorkspace) {
-      return this.errorResponse(
-        'invalid_grant',
-        'User no longer has access to this workspace',
-      );
+        userWorkspaceId: userWorkspace.id,
+        application,
+      }))
+    ) {
+      return this.roleDoesNotAuthorizeApplicationResponse();
     }
 
-    const grantedScope =
-      authCodeToken.context?.scope ??
-      applicationRegistration.oAuthScopes.join(' ');
+    const grantedScopes = isDefined(authCodeToken.context?.scope)
+      ? this.parseScopes(authCodeToken.context.scope)
+      : applicationRegistration.oAuthScopes;
 
     // Recorded first so a refresh token never exists without a revocable grant
     const applicationAuthorizationId =
@@ -279,7 +294,7 @@ export class OAuthService {
         workspaceId: authCodeToken.workspaceId,
         userWorkspaceId: userWorkspace.id,
         applicationId: application.id,
-        scopes: this.parseScopes(grantedScope),
+        scopes: grantedScopes,
       });
 
     const { applicationAccessToken, applicationRefreshToken } =
@@ -300,7 +315,7 @@ export class OAuthService {
       token_type: 'Bearer',
       expires_in: this.getAccessTokenExpiresInSeconds(),
       refresh_token: applicationRefreshToken.token,
-      scope: grantedScope,
+      scope: resolveGrantedOAuthScopes(grantedScopes).join(' '),
     };
   }
 
@@ -439,7 +454,7 @@ export class OAuthService {
         ? await this.consumeUserAuthorization({
             userId: payload.userId,
             workspaceId: payload.workspaceId,
-            applicationId: application.id,
+            application,
             refreshToken: payload,
           })
         : undefined;
@@ -464,7 +479,9 @@ export class OAuthService {
         token_type: 'Bearer',
         expires_in: this.getAccessTokenExpiresInSeconds(),
         refresh_token: applicationRefreshToken.token,
-        scope: applicationRegistration.oAuthScopes.join(' '),
+        scope: (
+          consumedAuthorization?.scopes ?? applicationRegistration.oAuthScopes
+        ).join(' '),
       };
     } catch (error) {
       this.logger.warn(`Refresh token grant failed: client=${clientId}`, error);
@@ -602,12 +619,13 @@ export class OAuthService {
         return { active: false };
       }
 
+      const grant = await this.findRefreshTokenGrant(decoded);
+
       if (
-        isDefined(decoded.userId) &&
-        !(await this.isRefreshTokenAuthorized({
-          userId: decoded.userId,
-          applicationId: decoded.applicationId,
-          refreshToken: decoded,
+        !isDefined(grant) ||
+        !(await this.canTokenBearerUseApplication({
+          token: decoded,
+          application,
         }))
       ) {
         return { active: false };
@@ -618,7 +636,7 @@ export class OAuthService {
         sub: decoded.sub,
         client_id: clientId,
         token_type: 'Bearer',
-        scope: clientValidation.oAuthScopes.join(' '),
+        scope: (grant.scopes ?? clientValidation.oAuthScopes).join(' '),
         aud: decoded.workspaceId,
         iss: this.twentyConfigService.get('SERVER_URL'),
         exp: decoded.exp,
@@ -645,10 +663,17 @@ export class OAuthService {
           return { active: false };
         }
 
-        if (
-          !(await this.applicationAuthorizationService.isAccessTokenAuthorized(
+        const grant =
+          await this.applicationAuthorizationService.findAccessTokenGrant(
             payload,
-          ))
+          );
+
+        if (
+          !isDefined(grant) ||
+          !(await this.canTokenBearerUseApplication({
+            token: payload,
+            application,
+          }))
         ) {
           return { active: false };
         }
@@ -658,7 +683,7 @@ export class OAuthService {
           sub: payload.sub,
           client_id: clientId,
           token_type: 'Bearer',
-          scope: clientValidation.oAuthScopes.join(' '),
+          scope: (grant.scopes ?? clientValidation.oAuthScopes).join(' '),
           aud: payload.workspaceId,
           iss: this.twentyConfigService.get('SERVER_URL'),
         };
@@ -704,21 +729,21 @@ export class OAuthService {
   private async consumeUserAuthorization({
     userId,
     workspaceId,
-    applicationId,
+    application,
     refreshToken,
   }: {
     userId: string;
     workspaceId: string;
-    applicationId: string;
+    application: ApplicationEntity;
     refreshToken: Pick<ApplicationRefreshTokenJwtPayload, 'iat'>;
   }): Promise<
-    | { error: OAuthErrorResponse; applicationAuthorizationId?: never }
-    | { error?: never; applicationAuthorizationId: string }
+    | { error: OAuthErrorResponse }
+    | { error?: never; applicationAuthorizationId: string; scopes: string[] }
   > {
     const authorization =
       await this.applicationAuthorizationService.findByUserAndApplication({
         userId,
-        applicationId,
+        applicationId: application.id,
       });
 
     if (
@@ -743,13 +768,23 @@ export class OAuthService {
       where: { userId, workspaceId },
     });
 
-    if (!userWorkspace) {
+    if (!isDefined(userWorkspace) || isDefined(userWorkspace.suspendedAt)) {
       return {
         error: this.errorResponse(
           'invalid_grant',
           'User no longer has access to this workspace',
         ),
       };
+    }
+
+    if (
+      !(await this.oAuthClientAccessService.canMemberUseApplication({
+        workspaceId,
+        userWorkspaceId: userWorkspace.id,
+        application,
+      }))
+    ) {
+      return { error: this.roleDoesNotAuthorizeApplicationResponse() };
     }
 
     if (!isDefined(authorization)) {
@@ -760,9 +795,10 @@ export class OAuthService {
               userId,
               workspaceId,
               userWorkspaceId: userWorkspace.id,
-              applicationId,
+              applicationId: application.id,
             },
           ),
+        scopes: resolveGrantedOAuthScopes(null),
       };
     }
 
@@ -770,7 +806,10 @@ export class OAuthService {
       authorization.id,
     );
 
-    return { applicationAuthorizationId: authorization.id };
+    return {
+      applicationAuthorizationId: authorization.id,
+      scopes: resolveGrantedOAuthScopes(authorization.scopes),
+    };
   }
 
   // Lays a row down first, or the refresh path would backfill a fresh active one for a pre-table token
@@ -806,69 +845,67 @@ export class OAuthService {
     );
   }
 
-  private async isRefreshTokenAuthorized({
-    userId,
-    applicationId,
-    refreshToken,
-  }: {
-    userId: string;
-    applicationId: string;
-    refreshToken: Pick<ApplicationRefreshTokenJwtPayload, 'iat'>;
-  }): Promise<boolean> {
+  private async findRefreshTokenGrant(
+    refreshToken: Pick<
+      ApplicationRefreshTokenJwtPayload,
+      'userId' | 'applicationId' | 'iat'
+    >,
+  ): Promise<ApplicationTokenGrant | null> {
+    if (!isDefined(refreshToken.userId)) {
+      return { scopes: undefined };
+    }
+
     const authorization =
       await this.applicationAuthorizationService.findByUserAndApplication({
-        userId,
-        applicationId,
+        userId: refreshToken.userId,
+        applicationId: refreshToken.applicationId,
       });
 
-    return (
-      !isDefined(authorization) ||
-      isApplicationTokenCoveredByAuthorization({
+    if (
+      isDefined(authorization) &&
+      !isApplicationTokenCoveredByAuthorization({
         authorization,
         token: refreshToken,
       })
-    );
+    ) {
+      return null;
+    }
+
+    return { scopes: resolveGrantedOAuthScopes(authorization?.scopes) };
+  }
+
+  private async canTokenBearerUseApplication({
+    token: { workspaceId, userWorkspaceId },
+    application,
+  }: {
+    token: Pick<
+      ApplicationRefreshTokenJwtPayload,
+      'workspaceId' | 'userWorkspaceId'
+    >;
+    application: ApplicationEntity;
+  }): Promise<boolean> {
+    if (!isDefined(userWorkspaceId)) {
+      return true;
+    }
+
+    const userWorkspace = await this.userWorkspaceRepository.findOne({
+      where: { id: userWorkspaceId, workspaceId },
+    });
+
+    if (isDefined(userWorkspace?.suspendedAt)) {
+      return false;
+    }
+
+    return this.oAuthClientAccessService.canMemberUseApplication({
+      workspaceId,
+      userWorkspaceId,
+      application,
+    });
   }
 
   // RFC 6749 §3.3: an empty scope means no scopes, not one blank one
   private parseScopes(scope: string): string[] {
     return scope.split(' ').filter((entry) => entry.length > 0);
-  }
-
-  private async findOrCreateOAuthApplication({
-    applicationRegistration,
-    workspaceId,
-  }: {
-    applicationRegistration: ApplicationRegistrationEntity;
-    workspaceId: string;
-  }): Promise<ApplicationEntity | null> {
-    const existingApplication = await this.applicationRepository.findOne(
-      workspaceId,
-      {
-        where: {
-          applicationRegistrationId: applicationRegistration.id,
-        },
-      },
-    );
-
-    if (isDefined(existingApplication)) {
-      return existingApplication;
-    }
-
-    if (!isOAuthOnlyApplication(applicationRegistration)) {
-      return null;
-    }
-
-    return this.applicationService.create({
-      universalIdentifier: applicationRegistration.universalIdentifier,
-      name: applicationRegistration.name,
-      description: `OAuth application registered as "${applicationRegistration.name}"`,
-      version: applicationRegistration.latestAvailableVersion ?? '1.0.0',
-      sourcePath: 'oauth-install',
-      sourceType: applicationRegistration.sourceType,
-      applicationRegistrationId: applicationRegistration.id,
-      workspaceId,
-    });
   }
 
   // OAuth RFC 6749 requires expires_in as seconds
@@ -878,6 +915,13 @@ export class OAuthService {
     );
 
     return Math.floor(ms(duration) / 1000);
+  }
+
+  private roleDoesNotAuthorizeApplicationResponse(): OAuthErrorResponse {
+    return this.errorResponse(
+      'invalid_grant',
+      "The user's role does not authorize this application",
+    );
   }
 
   private errorResponse(

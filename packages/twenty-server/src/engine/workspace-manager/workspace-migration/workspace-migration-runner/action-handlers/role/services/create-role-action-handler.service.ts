@@ -54,6 +54,7 @@ export class CreateRoleActionHandlerService extends WorkspaceMigrationRunnerActi
             fieldPermissionIds: [],
             rowLevelPermissionRuleIds: [],
             agentChatChannelRoleIds: [],
+            roleApplicationIds: [],
             ...emptyUniversalForeignKeyAggregators,
           };
         },

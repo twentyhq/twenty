@@ -1,6 +1,6 @@
-import request from 'supertest';
 import { googleIdentityHandlers } from 'test/integration/google/mocks/google-identity-handlers.util';
 import { googleTokenHandlers } from 'test/integration/google/mocks/google-token-handlers.util';
+import { completeSocialSignIn } from 'test/integration/graphql/utils/complete-social-sign-in.util';
 import { deleteWorkspaceInvitationsByEmail } from 'test/integration/graphql/utils/seed-workspace-invitation.util';
 import { signUp } from 'test/integration/graphql/utils/sign-up.util';
 import { sendInvitations } from 'test/integration/graphql/suites/user-session/utils/send-invitations.util';
@@ -11,7 +11,6 @@ import {
 } from 'test/integration/saml-callback/utils/account-state-sql.util';
 import { getYcombinatorAdminAccessToken } from 'test/integration/sso/utils/get-ycombinator-admin-access-token.util';
 import { setupHttpMock } from 'test/integration/utils/http-mock.util';
-import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
 
 import { UserSessionRevokedReason } from 'src/engine/core-modules/user-session/types/user-session-revoked-reason.type';
@@ -38,21 +37,6 @@ const findSessionRevokedReasons = async (): Promise<(string | null)[]> => {
     );
 
   return sessions.map(({ revokedReason }) => revokedReason);
-};
-
-const completeGoogleSignIn = async (state: Record<string, string>) => {
-  const response = await request(`http://localhost:${APP_PORT}`)
-    .get('/auth/google/redirect')
-    .query({
-      code: 'mock-authorization-code',
-      state: JSON.stringify(state),
-    });
-
-  const location = response.headers.location;
-
-  assertIsDefinedOrThrow(location);
-
-  return location;
 };
 
 const signUpWithPassword = async () => {
@@ -88,7 +72,10 @@ describe('Google sign-in onto an unverified password account', () => {
   it('signs in from the default domain, clearing the unverified password', async () => {
     await signUpWithPassword();
 
-    const location = await completeGoogleSignIn({});
+    const location = await completeSocialSignIn({
+      provider: 'google',
+      state: {},
+    });
 
     expect(location).toContain('ssoExchangeToken=');
     await expectPasswordClearedAndSessionsRevoked();
@@ -103,8 +90,9 @@ describe('Google sign-in onto an unverified password account', () => {
       token: await getYcombinatorAdminAccessToken(),
     });
 
-    const location = await completeGoogleSignIn({
-      workspaceId: SEED_YCOMBINATOR_WORKSPACE_ID,
+    const location = await completeSocialSignIn({
+      provider: 'google',
+      state: { workspaceId: SEED_YCOMBINATOR_WORKSPACE_ID },
     });
 
     expect(location).toContain('loginToken=');

@@ -292,7 +292,6 @@ export const buildCallParticipantStandardFlatFieldMetadatas = ({
       icon: 'IconArrowsLeftRight',
       isNullable: false,
       isUIEditable: false,
-      defaultValue: "'FROM'",
       options: [
         {
           id: 'f42e6e4e-7e04-4fb3-b9c1-a0722297294f',

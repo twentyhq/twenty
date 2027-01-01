@@ -195,7 +195,9 @@ export class CalDavCreateEventService implements CalendarEventCreationDriver {
         isCanceled: false,
         isPrivate: false,
         status: 'CONFIRMED',
-        organizerHandle: '',
+        organizerHandle: isDefined(organizerEmail)
+          ? organizerEmail.toLowerCase()
+          : '',
         resourceHandles: [],
         conferenceLinkLabel: '',
         conferenceLinkUrl: '',

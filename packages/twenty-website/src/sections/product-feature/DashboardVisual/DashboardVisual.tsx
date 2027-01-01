@@ -6,7 +6,6 @@ import { styled } from '@linaria/react';
 import { IconDotsVertical, IconLayoutDashboard } from '@/icons';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-import { previewFontSize } from '@/app-preview/preview-font-size';
 import { mediaUp } from '@/tokens';
 
 import { BarChart } from './components/BarChart';
@@ -48,20 +47,20 @@ const BreadcrumbIcon = styled.span`
 
 const BreadcrumbText = styled.span`
   color: ${THEME_LIGHT.font.color.secondary};
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.sm)};
+  font-size: ${THEME_LIGHT.font.size.sm};
 
   ${mediaUp('md')} {
-    font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+    font-size: ${THEME_LIGHT.font.size.md};
   }
 `;
 
 const BreadcrumbCurrent = styled.span`
   color: ${THEME_LIGHT.font.color.primary};
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.sm)};
+  font-size: ${THEME_LIGHT.font.size.sm};
   font-weight: ${THEME_LIGHT.font.weight.medium};
 
   ${mediaUp('md')} {
-    font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+    font-size: ${THEME_LIGHT.font.size.md};
   }
 `;
 
@@ -88,7 +87,7 @@ const SearchChip = styled.span`
   border-radius: ${THEME_LIGHT.border.radius.sm};
   color: ${THEME_LIGHT.font.color.light};
   display: inline-flex;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.sm)};
+  font-size: ${THEME_LIGHT.font.size.sm};
   padding: 4px 8px;
 `;
 
@@ -161,7 +160,7 @@ const WidgetHeader = styled.span`
   color: ${THEME_LIGHT.font.color.primary};
   display: flex;
   flex-shrink: 0;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.medium};
   height: 24px;
 `;

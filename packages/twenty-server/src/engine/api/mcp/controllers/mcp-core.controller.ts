@@ -13,7 +13,6 @@ import { type Request, type Response } from 'express';
 import { ApiPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { McpAuthGuard } from 'src/engine/api/mcp/guards/mcp-auth.guard';
 import { parseMcpToolMode } from 'src/engine/api/mcp/utils/parse-mcp-tool-mode.util';
 import { McpProtocolService } from 'src/engine/api/mcp/services/mcp-protocol.service';
 import { type McpCoreQueryContext } from 'src/engine/api/mcp/types/mcp-core-query-context.type';
@@ -34,10 +33,11 @@ import { AuthUser } from 'src/engine/decorators/auth/auth-user.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { WorkspaceNotSuspendedGuard } from 'src/engine/guards/workspace-not-suspended.guard';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
+import { OAuthBearerGuard } from 'src/engine/guards/oauth-bearer.guard';
 
 @Controller(ApiPath.Mcp)
 @UseGuards(
-  McpAuthGuard,
+  OAuthBearerGuard,
   AccessPolicyGuard({
     authPrincipals: {
       userSession: {

@@ -1,7 +1,6 @@
 'use client';
 
 import { styled } from '@linaria/react';
-import { useState } from 'react';
 
 import {
   EASING,
@@ -15,7 +14,7 @@ import { BillingToggle } from './BillingToggle';
 import { FEATURE_TRANSITION_TIMING } from './feature-transition-timing';
 import { getPlanCardRowTemplate } from './get-plan-card-row-template';
 import { PlanCard } from './PlanCard';
-import { PLANS_DATA, type PlansBillingPeriod } from './plans-data';
+import { PLANS_DATA } from '@/pricing-state/plans-data';
 import { SelfHostToggle } from './SelfHostToggle';
 import { usePricingState } from '@/pricing-state';
 
@@ -86,8 +85,7 @@ const CardsGrid = styled.div<{ $cardRowTemplate: string }>`
 `;
 
 export function PricingBoard() {
-  const [billing, setBilling] = useState<PlansBillingPeriod>('yearly');
-  const { hosting, setHosting } = usePricingState();
+  const { billing, setBilling, hosting, setHosting } = usePricingState();
 
   const featureCount = Math.max(
     PLANS_DATA.pro.cells[hosting][billing].features.length,

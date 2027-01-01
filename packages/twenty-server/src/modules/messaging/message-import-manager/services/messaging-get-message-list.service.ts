@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 
+import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { type MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { type MessageFolder } from 'src/modules/messaging/message-folder-manager/interfaces/message-folder-driver.interface';
 
@@ -52,5 +53,15 @@ export class MessagingGetMessageListService {
           MessageImportDriverExceptionCode.PROVIDER_NOT_SUPPORTED,
         );
     }
+  }
+
+  public async getGroupEmailMessageExternalIds(
+    connectedAccount: Pick<ConnectedAccountEntity, 'id' | 'provider'>,
+  ): Promise<string[]> {
+    return connectedAccount.provider === ConnectedAccountProvider.GOOGLE
+      ? this.gmailGetMessageListService.getGroupEmailMessageExternalIds(
+          connectedAccount,
+        )
+      : [];
   }
 }

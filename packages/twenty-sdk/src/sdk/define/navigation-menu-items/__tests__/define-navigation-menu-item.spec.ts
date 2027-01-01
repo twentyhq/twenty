@@ -1,4 +1,3 @@
-import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 
 import { defineNavigationMenuItem } from '@/sdk/define/navigation-menu-items/define-navigation-menu-item';
@@ -39,15 +38,8 @@ describe('defineNavigationMenuItem', () => {
   });
 
   it('should keep a role visibility rule', () => {
-    const conditionalAvailability: ConditionalEvaluationNode = {
-      type: 'COMPARISON',
-      operator: 'EQUAL',
-      left: { type: 'VARIABLE', path: 'currentRole.universalIdentifier' },
-      right: {
-        type: 'LITERAL',
-        value: '20202020-0000-4000-8000-000000000001',
-      },
-    };
+    const conditionalAvailability =
+      'currentRole.universalIdentifier == "20202020-0000-4000-8000-000000000001"';
 
     const result = defineNavigationMenuItem({
       ...LINK_ITEM_CONFIG,
@@ -64,15 +56,12 @@ describe('defineNavigationMenuItem', () => {
   it('should reject a visibility rule that reads the current record', () => {
     const result = defineNavigationMenuItem({
       ...LINK_ITEM_CONFIG,
-      conditionalAvailability: {
-        type: 'VARIABLE',
-        path: 'currentRecord.amount',
-      },
+      conditionalAvailability: 'currentRecord.amount',
     });
 
     expect(result.success).toBe(false);
     expect(result.errors).toEqual([
-      expect.stringContaining('NavigationMenuItem "Docs"'),
+      expect.stringContaining('navigationMenuItem "Docs"'),
     ]);
   });
 });

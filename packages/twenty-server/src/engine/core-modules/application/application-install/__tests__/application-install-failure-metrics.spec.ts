@@ -16,11 +16,14 @@ import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
+import { LogicFunctionWarmUpService } from 'src/engine/core-modules/logic-function/logic-function-warm-up/logic-function-warm-up.service';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { ApplicationRegistrationBillingService } from 'src/engine/core-modules/application/application-registration-billing/application-registration-billing.service';
+import { WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { BillingSubscriptionUpdateService } from 'src/engine/core-modules/billing/services/billing-subscription-update.service';
 
 const WORKSPACE_ID = '6f1b5d8e-1d1e-4b1a-9a43-2f4cbbd0e002';
@@ -89,14 +92,13 @@ describe('ApplicationInstallService failure metrics', () => {
           provide: getQueueToken(MessageQueue.applicationLifecycleHookQueue),
           useValue: {},
         },
-        {
-          provide: getQueueToken(MessageQueue.lambdaManagementQueue),
-          useValue: {},
-        },
+        { provide: LogicFunctionWarmUpService, useValue: {} },
         { provide: WorkspaceCacheService, useValue: {} },
         { provide: MetricsService, useValue: metricsService },
         { provide: EventLogEmitterService, useValue: eventLogEmitterService },
         { provide: BillingSubscriptionUpdateService, useValue: {} },
+        { provide: ApplicationRegistrationBillingService, useValue: {} },
+        { provide: WorkspaceEventEmitter, useValue: {} },
       ],
     }).compile();
 

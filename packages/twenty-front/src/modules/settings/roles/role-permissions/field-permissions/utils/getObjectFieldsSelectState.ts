@@ -7,13 +7,13 @@ import { type SettingsRoleFieldsSelectMode } from '@/settings/roles/role-permiss
 import { type SettingsRoleFieldsSelectState } from '@/settings/roles/role-permissions/field-permissions/types/SettingsRoleFieldsSelectState';
 import { getReadOnlyFieldLockedReason } from '@/settings/roles/role-permissions/field-permissions/utils/getReadOnlyFieldLockedReason';
 import { getUserFacingFieldMetadataItemsSortedByLabel } from '@/settings/roles/role-permissions/field-permissions/utils/getUserFacingFieldMetadataItemsSortedByLabel';
-import { isFieldAllowedByFieldPermission } from '@/settings/roles/role-permissions/field-permissions/utils/isFieldAllowedByFieldPermission';
+import { isFieldAllowed } from '@/settings/roles/role-permissions/field-permissions/utils/isFieldAllowed';
+import { type FieldRestrictionsManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
-import { type FieldPermission } from '~/generated-metadata/graphql';
 
 const getLockedReason = ({
   field,
-  fieldPermission,
+  fieldRestrictions,
   mode,
   isAlwaysVisibleLabelIdentifier,
 }: {
@@ -21,15 +21,13 @@ const getLockedReason = ({
     FieldMetadataItem,
     'id' | 'isUIEditable' | 'name' | 'isSystem' | 'universalIdentifier'
   >;
-  fieldPermission: FieldPermission | undefined;
+  fieldRestrictions: FieldRestrictionsManifest | undefined;
   mode: SettingsRoleFieldsSelectMode;
   isAlwaysVisibleLabelIdentifier: boolean;
 }): MessageDescriptor | undefined => {
-  const hasReadRestriction = fieldPermission?.canReadFieldValue === false;
-
   const readOnlyFieldLockedReason = getReadOnlyFieldLockedReason({
     field,
-    fieldPermission,
+    fieldRestrictions,
     mode,
   });
 
@@ -41,7 +39,14 @@ const getLockedReason = ({
     return msg`Always visible`;
   }
 
-  if (mode === 'update' && hasReadRestriction) {
+  if (
+    mode === 'update' &&
+    !isFieldAllowed({
+      fieldRestrictions,
+      fieldUniversalIdentifier: field.universalIdentifier,
+      mode: 'read',
+    })
+  ) {
     return msg`Can't be seen`;
   }
 
@@ -50,14 +55,14 @@ const getLockedReason = ({
 
 export const getObjectFieldsSelectState = ({
   objectMetadataItem,
-  fieldPermissions,
+  fieldRestrictions,
   mode,
 }: {
   objectMetadataItem: Pick<
     EnrichedObjectMetadataItem,
     'fields' | 'labelIdentifierFieldMetadataId'
   >;
-  fieldPermissions: FieldPermission[];
+  fieldRestrictions: FieldRestrictionsManifest | undefined;
   mode: SettingsRoleFieldsSelectMode;
 }): SettingsRoleFieldsSelectState => {
   const fieldMetadataItems =
@@ -66,24 +71,24 @@ export const getObjectFieldsSelectState = ({
   const lockedReasonByFieldId: Record<string, MessageDescriptor> = {};
 
   for (const field of fieldMetadataItems) {
-    const fieldPermission = fieldPermissions.find(
-      ({ fieldMetadataId }) => fieldMetadataId === field.id,
-    );
-
     const isAlwaysVisibleLabelIdentifier =
       mode === 'read' &&
       field.id === objectMetadataItem.labelIdentifierFieldMetadataId;
 
     if (
       isAlwaysVisibleLabelIdentifier ||
-      isFieldAllowedByFieldPermission({ fieldPermission, mode })
+      isFieldAllowed({
+        fieldRestrictions,
+        fieldUniversalIdentifier: field.universalIdentifier,
+        mode,
+      })
     ) {
       allowedFieldIds.push(field.id);
     }
 
     const lockedReason = getLockedReason({
       field,
-      fieldPermission,
+      fieldRestrictions,
       mode,
       isAlwaysVisibleLabelIdentifier,
     });

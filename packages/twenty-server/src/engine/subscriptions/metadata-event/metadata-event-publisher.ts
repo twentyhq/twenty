@@ -7,6 +7,9 @@ import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { NavigationMenuItemRecordIdentifierService } from 'src/engine/metadata-modules/navigation-menu-item/services/navigation-menu-item-record-identifier.service';
+import { PAGE_LAYOUT_LINK_METADATA_NAMES } from 'src/engine/metadata-modules/page-layout-access/constants/page-layout-link-metadata-names.constant';
+import { PAGE_LAYOUT_PART_METADATA_NAMES } from 'src/engine/metadata-modules/page-layout-access/constants/page-layout-part-metadata-names.constant';
+import { findPageLayoutOfPart } from 'src/engine/metadata-modules/page-layout-access/utils/find-page-layout-of-part.util';
 import { VIEW_CHILD_METADATA_NAMES } from 'src/engine/metadata-modules/view/constants/view-child-metadata-names.constant';
 import { type MetadataEventBatch } from 'src/engine/subscriptions/metadata-event/types/metadata-event-batch.type';
 import { computeRecipientsWhoLostAccess } from 'src/engine/subscriptions/metadata-event/utils/compute-recipients-who-lost-access.util';
@@ -23,10 +26,22 @@ type BroadcastEventRecord = {
   createdByUserWorkspaceId?: string | null;
   coreWorkflowId?: string | null;
   viewId?: string | null;
+  pageLayoutId?: string | null;
+  pageLayoutTabId?: string | null;
+  pageLayoutFilterId?: string | null;
+  overrides?: unknown;
+  applicationUniversalIdentifier?: string;
 };
 
 type RecipientParentFlatEntityMaps = Partial<
-  Pick<AllFlatEntityMaps, 'flatWorkflowMaps' | 'flatViewMaps'>
+  Pick<
+    AllFlatEntityMaps,
+    | 'flatWorkflowMaps'
+    | 'flatViewMaps'
+    | 'flatPageLayoutMaps'
+    | 'flatPageLayoutTabMaps'
+    | 'flatPageLayoutFilterMaps'
+  >
 >;
 
 const getBroadcastEventRecord = (event: MetadataEventBatch['events'][number]) =>
@@ -34,30 +49,18 @@ const getBroadcastEventRecord = (event: MetadataEventBatch['events'][number]) =>
     ? event.properties.before
     : event.properties.after) as BroadcastEventRecord | undefined;
 
-const getWorkflowRecipientUserWorkspaceIds = (
-  workflow: Pick<
+const getPrivatableEntityRecipientUserWorkspaceIds = (
+  privatableEntity: Pick<
     BroadcastEventRecord,
     'isPrivate' | 'createdByUserWorkspaceId'
   >,
 ): string[] | undefined => {
-  if (!workflow.isPrivate) {
+  if (!privatableEntity.isPrivate) {
     return undefined;
   }
 
-  return isNonEmptyString(workflow.createdByUserWorkspaceId)
-    ? [workflow.createdByUserWorkspaceId]
-    : [];
-};
-
-const getAgentRecipientUserWorkspaceIds = (
-  agent: Pick<BroadcastEventRecord, 'isPrivate' | 'createdByUserWorkspaceId'>,
-): string[] | undefined => {
-  if (!agent.isPrivate) {
-    return undefined;
-  }
-
-  return isNonEmptyString(agent.createdByUserWorkspaceId)
-    ? [agent.createdByUserWorkspaceId]
+  return isNonEmptyString(privatableEntity.createdByUserWorkspaceId)
+    ? [privatableEntity.createdByUserWorkspaceId]
     : [];
 };
 
@@ -74,11 +77,48 @@ const getViewRecipientUserWorkspaceIds = (
     : [];
 };
 
+const getPageLayoutLinkRecipientUserWorkspaceIds = ({
+  record,
+  flatPageLayoutMaps,
+}: {
+  record:
+    | Pick<BroadcastEventRecord, 'userWorkspaceId' | 'pageLayoutId'>
+    | undefined;
+  flatPageLayoutMaps: AllFlatEntityMaps['flatPageLayoutMaps'] | undefined;
+}): string[] | undefined => {
+  const ownerUserWorkspaceIds = isNonEmptyString(record?.userWorkspaceId)
+    ? [record.userWorkspaceId]
+    : undefined;
+  const flatPageLayout =
+    isDefined(flatPageLayoutMaps) && isNonEmptyString(record?.pageLayoutId)
+      ? findFlatEntityByIdInFlatEntityMaps({
+          flatEntityMaps: flatPageLayoutMaps,
+          flatEntityId: record.pageLayoutId,
+        })
+      : undefined;
+  const pageRecipientUserWorkspaceIds = isDefined(flatPageLayout)
+    ? getPrivatableEntityRecipientUserWorkspaceIds(flatPageLayout)
+    : undefined;
+
+  if (!isDefined(pageRecipientUserWorkspaceIds)) {
+    return ownerUserWorkspaceIds;
+  }
+
+  return isDefined(ownerUserWorkspaceIds)
+    ? ownerUserWorkspaceIds.filter((userWorkspaceId) =>
+        pageRecipientUserWorkspaceIds.includes(userWorkspaceId),
+      )
+    : pageRecipientUserWorkspaceIds;
+};
+
 const resolveRecipientUserWorkspaceIds = ({
   metadataName,
   record,
   flatWorkflowMaps,
   flatViewMaps,
+  flatPageLayoutMaps,
+  flatPageLayoutTabMaps,
+  flatPageLayoutFilterMaps,
 }: RecipientParentFlatEntityMaps & {
   metadataName: MetadataEventBatch['metadataName'];
   record: BroadcastEventRecord | undefined;
@@ -96,20 +136,39 @@ const resolveRecipientUserWorkspaceIds = ({
       : [];
   }
 
+  if (
+    isDefined(flatPageLayoutMaps) &&
+    isDefined(flatPageLayoutTabMaps) &&
+    isDefined(flatPageLayoutFilterMaps)
+  ) {
+    const flatPageLayout = isDefined(record)
+      ? findPageLayoutOfPart({
+          part: record,
+          flatPageLayoutMaps,
+          flatPageLayoutTabMaps,
+          flatPageLayoutFilterMaps,
+        })
+      : undefined;
+
+    return isDefined(flatPageLayout)
+      ? getPrivatableEntityRecipientUserWorkspaceIds(flatPageLayout)
+      : [];
+  }
+
   switch (metadataName) {
     case 'view':
       return isDefined(record) ? getViewRecipientUserWorkspaceIds(record) : [];
     case 'navigationMenuItem':
-      return isNonEmptyString(record?.userWorkspaceId)
-        ? [record.userWorkspaceId]
-        : undefined;
+    case 'commandMenuItem':
+      return getPageLayoutLinkRecipientUserWorkspaceIds({
+        record,
+        flatPageLayoutMaps,
+      });
     case 'workflow':
-      return isDefined(record)
-        ? getWorkflowRecipientUserWorkspaceIds(record)
-        : undefined;
+    case 'pageLayout':
     case 'agent':
       return isDefined(record)
-        ? getAgentRecipientUserWorkspaceIds(record)
+        ? getPrivatableEntityRecipientUserWorkspaceIds(record)
         : undefined;
     case 'workflowVersion': {
       const coreWorkflowId = record?.coreWorkflowId;
@@ -127,7 +186,7 @@ const resolveRecipientUserWorkspaceIds = ({
         return [];
       }
 
-      return getWorkflowRecipientUserWorkspaceIds(parentFlatWorkflow);
+      return getPrivatableEntityRecipientUserWorkspaceIds(parentFlatWorkflow);
     }
     default:
       return undefined;
@@ -223,6 +282,25 @@ export class MetadataEventPublisher {
     if (VIEW_CHILD_METADATA_NAMES.includes(metadataName)) {
       return this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         { workspaceId, flatMapsKeys: ['flatViewMaps'] },
+      );
+    }
+
+    if (PAGE_LAYOUT_PART_METADATA_NAMES.includes(metadataName)) {
+      return this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        {
+          workspaceId,
+          flatMapsKeys: [
+            'flatPageLayoutMaps',
+            'flatPageLayoutTabMaps',
+            'flatPageLayoutFilterMaps',
+          ],
+        },
+      );
+    }
+
+    if (PAGE_LAYOUT_LINK_METADATA_NAMES.includes(metadataName)) {
+      return this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        { workspaceId, flatMapsKeys: ['flatPageLayoutMaps'] },
       );
     }
 
@@ -322,6 +400,9 @@ export class MetadataEventPublisher {
             {
               targetRecordId,
               targetObjectMetadataId,
+              userWorkspaceId: isNonEmptyString(after.userWorkspaceId)
+                ? after.userWorkspaceId
+                : undefined,
               workspaceId: metadataEventBatch.workspaceId,
             },
           );

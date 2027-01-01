@@ -39,4 +39,28 @@ describe('isConnectedAccountUsableByCaller', () => {
       }),
     ).toBe(false);
   });
+
+  it('rejects a private account for a caller without a user workspace', () => {
+    expect(
+      isConnectedAccountUsableByCaller({
+        connectedAccount: {
+          userWorkspaceId: OTHER_USER_WORKSPACE_ID,
+          scope: 'USER',
+        },
+        userWorkspaceId: undefined,
+      }),
+    ).toBe(false);
+  });
+
+  it('accepts a workspace-shared account for a caller without a user workspace', () => {
+    expect(
+      isConnectedAccountUsableByCaller({
+        connectedAccount: {
+          userWorkspaceId: OTHER_USER_WORKSPACE_ID,
+          scope: 'WORKSPACE',
+        },
+        userWorkspaceId: undefined,
+      }),
+    ).toBe(true);
+  });
 });

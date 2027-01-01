@@ -1,7 +1,7 @@
-import { PermissionFlagType } from 'twenty-shared/constants';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 
 import { isNavigationMenuItemReadable } from '@/navigation-menu-item/common/utils/isNavigationMenuItemReadable';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 describe('isNavigationMenuItemReadable', () => {
   it('keeps native page items, which do not depend on an object', () => {
@@ -16,7 +16,7 @@ describe('isNavigationMenuItemReadable', () => {
           createdAt: '',
           updatedAt: '',
         },
-        permissionFlagMap: { [PermissionFlagType.WORKFLOWS]: true },
+        permissionFlagMap: { [PermissionFlagType.WORKFLOW_READ]: true },
         objectMetadataItems: [],
         views: [],
         objectPermissionsByObjectMetadataId: {},
@@ -36,7 +36,7 @@ describe('isNavigationMenuItemReadable', () => {
           createdAt: '',
           updatedAt: '',
         },
-        permissionFlagMap: { [PermissionFlagType.AI]: false },
+        permissionFlagMap: { [PermissionFlagType.AGENT_READ]: false },
         objectMetadataItems: [],
         views: [],
         objectPermissionsByObjectMetadataId: {},

@@ -7,7 +7,6 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { ApplicationGrantRoleModule } from 'src/engine/core-modules/application/application-grant-role/application-grant-role.module';
-import { ApplicationLookupModule } from 'src/engine/core-modules/application/application-lookup/application-lookup.module';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { ApplicationManifestApplyService } from 'src/engine/core-modules/application/application-manifest/application-manifest-apply.service';
@@ -39,7 +38,6 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
       FileEntity,
     ]),
     ApplicationGrantRoleModule,
-    ApplicationLookupModule,
     ApplicationModule,
     ApplicationHealthModule,
     ApplicationPackageModule,

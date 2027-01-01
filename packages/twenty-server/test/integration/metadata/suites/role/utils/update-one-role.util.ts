@@ -14,6 +14,7 @@ export const updateOneRole = async ({
   input,
   gqlFields,
   expectToFail,
+  token,
 }: PerformMetadataQueryParams<UpdateOneRoleFactoryInput>): CommonResponseBody<{
   updateOneRole: RoleDTO;
 }> => {
@@ -22,7 +23,7 @@ export const updateOneRole = async ({
     gqlFields,
   });
 
-  const response = await makeMetadataApiRequest(graphqlOperation);
+  const response = await makeMetadataApiRequest(graphqlOperation, token);
 
   if (expectToFail === true) {
     warnIfNoErrorButExpectedToFail({

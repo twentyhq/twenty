@@ -77,7 +77,7 @@ const meta: Meta<typeof AddColumnStory> = {
   },
   parameters: {
     recordTableObjectNameSingular: 'company',
-    permissionFlags: [PermissionFlagType.VIEWS],
+    permissionFlags: [PermissionFlagType.VIEW_UPDATE],
     msw: {
       handlers: [
         graphql.mutation('CreateManyViewFields', ({ variables }) => {

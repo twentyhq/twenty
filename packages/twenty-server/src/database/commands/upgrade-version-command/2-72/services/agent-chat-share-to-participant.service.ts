@@ -11,8 +11,8 @@ import { findAgentChatRecordIdsByPrivacy } from 'src/database/commands/upgrade-v
 import { getWorkspaceAgentHistoryTable } from 'src/engine/metadata-modules/ai/ai-history/utils/get-workspace-agent-history-table.util';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/constants/is-private-column-name.constant';
-import { PrivateRecordSystemWriteService } from 'src/engine/permissions/private-record/services/private-record-system-write.service';
-import { RecordShareSystemWriteService } from 'src/engine/permissions/record-share/services/record-share-system-write.service';
+import { RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
+import { PrivateRecordWriteService } from 'src/engine/permissions/private-record/services/private-record-write.service';
 import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
@@ -47,8 +47,8 @@ export class AgentChatShareToParticipantService {
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly threadAccessService: InboxThreadAccessService,
-    private readonly recordShareSystemWriteService: RecordShareSystemWriteService,
-    private readonly privateRecordSystemWriteService: PrivateRecordSystemWriteService,
+    private readonly recordShareRepository: RecordShareRepository,
+    private readonly privateRecordWriteService: PrivateRecordWriteService,
   ) {}
 
   async moveSharesToParticipants(workspaceId: string): Promise<number> {
@@ -137,11 +137,10 @@ export class AgentChatShareToParticipantService {
       [threadIds, threadObjectMetadataId],
     );
 
-    await this.recordShareSystemWriteService.deleteRecordSharesByRecordIds({
+    await this.recordShareRepository.deleteRecordShares({
       workspaceId,
-      objectMetadataId: threadObjectMetadataId,
-      recordIds: threadIds,
       transactionScope,
+      criteria: { objectMetadataId: threadObjectMetadataId, recordIds: threadIds },
     });
 
     for (const objectName of SHARED_CHAT_OBJECT_NAMES) {
@@ -163,13 +162,12 @@ export class AgentChatShareToParticipantService {
       });
 
       for (const recordIds of chunk(privateRecordIds, QUERY_MAX_RECORDS)) {
-        await this.recordShareSystemWriteService.deleteRecordSharesByRecordIds({
+        await this.recordShareRepository.deleteRecordShares({
           workspaceId,
-          objectMetadataId: objectMetadata.id,
-          recordIds,
           transactionScope,
+          criteria: { objectMetadataId: objectMetadata.id, recordIds },
         });
-        await this.privateRecordSystemWriteService.setRecordsPrivacy({
+        await this.privateRecordWriteService.setRecordsPrivacyWithoutPermissionCheck({
           workspaceId,
           objectMetadataId: objectMetadata.id,
           recordIds,
@@ -247,11 +245,13 @@ export class AgentChatShareToParticipantService {
       [threadIds, threadObjectMetadataId, workspaceId],
     );
 
-    await this.recordShareSystemWriteService.deleteRecordSharesByRecordIds({
+    await this.recordShareRepository.deleteRecordShares({
       workspaceId,
-      objectMetadataId: participantObjectMetadataId,
-      recordIds: deletedParticipants.map(({ id }) => String(id)),
       transactionScope,
+      criteria: {
+        objectMetadataId: participantObjectMetadataId,
+        recordIds: deletedParticipants.map(({ id }) => String(id)),
+      },
     });
   }
 }

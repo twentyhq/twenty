@@ -3,7 +3,6 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { TEAMS_ASSISTANT_HELP_REQUESTS } from 'src/features/chat/logic-functions/constants/teams-assistant-help-requests';
 import { TEAMS_ASSISTANT_SUGGESTED_PROMPTS } from 'src/features/chat/logic-functions/constants/teams-assistant-suggested-prompts';
 import { isTeamsHelpRequest } from 'src/features/chat/logic-functions/utils/is-teams-help-request';
 
@@ -24,7 +23,6 @@ type ManifestCommand = {
 const commandLists: { commands: ManifestCommand[] }[] =
   manifest.bots[0].commandLists;
 const commands = commandLists.flatMap((commandList) => commandList.commands);
-const promptStarters = commands.filter((command) => command.type === 'prompt');
 
 const readPngSize = (fileName: string) => {
   const png = readFileSync(join(PACKAGE_DIRECTORY, fileName));
@@ -44,29 +42,25 @@ describe('Teams app package manifest', () => {
     expect(manifest.description.full.length).toBeLessThanOrEqual(4000);
   });
 
-  it('should only list commands the bot answers without the assistant', () => {
-    const commandTitles = commands
-      .filter((command) => command.type !== 'prompt')
-      .map((command) => command.title);
+  it('should declare every command with the same type', () => {
+    expect(commands).not.toHaveLength(0);
 
-    expect(commandTitles).not.toHaveLength(0);
-
-    for (const commandTitle of commandTitles) {
-      expect(TEAMS_ASSISTANT_HELP_REQUESTS.has(commandTitle)).toBe(true);
+    for (const command of commands) {
+      expect(command.type).toBe('prompt');
+      expect(command.prompt?.trim()).toBeTruthy();
     }
   });
 
-  it('should give every prompt starter a prompt the assistant answers', () => {
-    expect(promptStarters).not.toHaveLength(0);
+  it('should offer a help prompt the bot answers without the assistant', () => {
+    const helpCommands = commands.filter((command) =>
+      isTeamsHelpRequest(command.prompt ?? ''),
+    );
 
-    for (const promptStarter of promptStarters) {
-      expect(promptStarter.prompt?.trim()).toBeTruthy();
-      expect(isTeamsHelpRequest(promptStarter.prompt ?? '')).toBe(false);
-    }
+    expect(helpCommands.map((command) => command.title)).toEqual(['help']);
   });
 
   it('should offer the help text examples as prompt starters', () => {
-    const prompts = promptStarters.map((promptStarter) => promptStarter.prompt);
+    const prompts = commands.map((command) => command.prompt);
 
     for (const suggestedPrompt of TEAMS_ASSISTANT_SUGGESTED_PROMPTS) {
       expect(prompts).toContain(suggestedPrompt);

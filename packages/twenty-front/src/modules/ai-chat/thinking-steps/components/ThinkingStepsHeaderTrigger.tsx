@@ -71,7 +71,7 @@ export const ThinkingStepsHeaderTrigger = ({
             ease: EASE_OUT,
           }}
         >
-          <ThinkingStepsChevron isShownOnHover />
+          <ThinkingStepsChevron isExpanded={isExpanded} isShownOnHover />
         </StyledChevronSlot>
       )}
     </Collapsible.Trigger>

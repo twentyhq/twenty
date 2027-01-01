@@ -365,6 +365,13 @@ export const ALL_MANY_TO_ONE_METADATA_RELATIONS = {
       isNullable: true,
       universalForeignKey: 'webhookUniversalIdentifier',
     },
+    workflow: {
+      metadataName: 'workflow',
+      foreignKey: 'workflowId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'workflowUniversalIdentifier',
+    },
     targetApplication: null,
     workspace: null,
     application: null,
@@ -386,6 +393,53 @@ export const ALL_MANY_TO_ONE_METADATA_RELATIONS = {
       isNullable: false,
       universalForeignKey: 'permissionFlagUniversalIdentifier',
     },
+    workflow: {
+      metadataName: 'workflow',
+      foreignKey: 'workflowId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'workflowUniversalIdentifier',
+    },
+    inboxChannel: {
+      metadataName: 'agentChatChannel',
+      foreignKey: 'inboxChannelId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'inboxChannelUniversalIdentifier',
+    },
+    agent: {
+      metadataName: 'agent',
+      foreignKey: 'agentId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'agentUniversalIdentifier',
+    },
+    view: {
+      metadataName: 'view',
+      foreignKey: 'viewId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'viewUniversalIdentifier',
+    },
+    pageLayout: {
+      metadataName: 'pageLayout',
+      foreignKey: 'pageLayoutId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'pageLayoutUniversalIdentifier',
+    },
+  },
+  roleApplication: {
+    workspace: null,
+    application: null,
+    role: {
+      metadataName: 'role',
+      foreignKey: 'roleId',
+      inverseOneToManyProperty: 'roleApplications',
+      isNullable: false,
+      universalForeignKey: 'roleUniversalIdentifier',
+    },
+    authorizedApplication: null,
   },
   permissionFlag: {
     workspace: null,
@@ -458,6 +512,7 @@ export const ALL_MANY_TO_ONE_METADATA_RELATIONS = {
   },
   pageLayout: {
     workspace: null,
+    createdBy: null,
     objectMetadata: {
       metadataName: 'objectMetadata',
       foreignKey: 'objectMetadataId',
@@ -759,6 +814,32 @@ export const ALL_MANY_TO_ONE_METADATA_RELATIONS = {
   eventMetadata: {
     workspace: null,
     application: null,
+  },
+  trigger: {
+    workspace: null,
+    application: null,
+    logicFunction: {
+      metadataName: 'logicFunction',
+      foreignKey: 'logicFunctionId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'logicFunctionUniversalIdentifier',
+    },
+    agent: {
+      metadataName: 'agent',
+      foreignKey: 'agentId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'agentUniversalIdentifier',
+    },
+    workflow: {
+      metadataName: 'workflow',
+      foreignKey: 'workflowId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'workflowUniversalIdentifier',
+    },
+    createdBy: null,
   },
   timelineActivityType: {
     workspace: null,

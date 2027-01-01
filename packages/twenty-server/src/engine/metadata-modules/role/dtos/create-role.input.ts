@@ -8,6 +8,7 @@ import {
   IsUUID,
 } from 'class-validator';
 
+import { CAN_ACCESS_ALL_APPLICATIONS_DESCRIPTION } from 'src/engine/metadata-modules/role/constants/can-access-all-applications-description.constant';
 import { LEGACY_INBOX_CHANNEL_ACCESS_DEPRECATION_REASON } from 'src/engine/metadata-modules/role/constants/legacy-inbox-channel-access-deprecation-reason.constant';
 
 @InputType()
@@ -44,6 +45,14 @@ export class CreateRoleInput {
   @IsOptional()
   @Field({ nullable: true })
   canAccessAllTools?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  @Field({
+    nullable: true,
+    description: CAN_ACCESS_ALL_APPLICATIONS_DESCRIPTION,
+  })
+  canAccessAllApplications?: boolean;
 
   @IsBoolean()
   @IsOptional()

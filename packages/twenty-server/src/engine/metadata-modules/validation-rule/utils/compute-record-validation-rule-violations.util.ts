@@ -1,12 +1,13 @@
 /* @license Enterprise */
 
+import { parseStoredExpressionTree } from 'twenty-shared/expression';
 import {
   type ObjectRecord,
   type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import {
-  createValidationRuleEvaluator,
-  printStoredExpressionTree,
+  createValidationRuleExpressionNodeEvaluator,
+  isDefined,
 } from 'twenty-shared/utils';
 
 import { type FlatValidationRule } from 'src/engine/metadata-modules/flat-validation-rule/types/flat-validation-rule.type';
@@ -40,14 +41,16 @@ export const computeRecordValidationRuleViolations = ({
   const violations: RecordValidationRuleViolation[] = [];
   const evaluationErrors: RecordValidationRuleViolation[] = [];
 
-  const ruleEvaluators = validationRules.map((validationRule) => ({
-    validationRule,
-    evaluate: createValidationRuleEvaluator({
-      expression:
-        printStoredExpressionTree({ tree: validationRule.tree, fields }) ?? '',
-      fields,
-    }),
-  }));
+  const ruleEvaluators = validationRules.map((validationRule) => {
+    const node = parseStoredExpressionTree({ tree: validationRule.tree });
+
+    return {
+      validationRule,
+      evaluate: isDefined(node)
+        ? createValidationRuleExpressionNodeEvaluator({ node, fields })
+        : undefined,
+    };
+  });
 
   for (const record of records) {
     for (const { validationRule, evaluate } of ruleEvaluators) {
@@ -55,13 +58,13 @@ export const computeRecordValidationRuleViolations = ({
         return { violations, evaluationErrors };
       }
 
-      const evaluationResult = evaluate({
+      const evaluationResult = evaluate?.({
         record,
         previousRecord: previousRecordById?.get(String(record.id)),
         now,
       });
 
-      if (evaluationResult.status === 'passed') {
+      if (evaluationResult?.status === 'passed') {
         continue;
       }
 
@@ -73,7 +76,7 @@ export const computeRecordValidationRuleViolations = ({
         inputIndex: inputIndexByRecordId.get(String(record.id)) ?? null,
       };
 
-      if (evaluationResult.status === 'failed') {
+      if (evaluationResult?.status === 'failed') {
         violations.push(violation);
       } else {
         evaluationErrors.push(violation);

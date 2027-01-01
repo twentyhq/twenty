@@ -41,7 +41,7 @@ const buildFlatRole = (
     workspaceId: 'workspace-id',
     canUpdateAllSettings: false,
     canAccessAllTools: false,
-    canAccessAllAgentChatChannels: false,
+    canAccessAllInboxChannels: false,
     canReadAllObjectRecords: false,
     canCreateAllObjectRecords: false,
     canUpdateAllObjectRecords: false,

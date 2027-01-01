@@ -3,12 +3,14 @@ import type { UninstallHandler } from '@/sdk/define/logic-functions/uninstall-pa
 
 export type UninstallLogicFunctionConfig = Omit<
   LogicFunctionConfig,
+  | 'triggers'
   | 'cronTriggerSettings'
   | 'databaseEventTriggerSettings'
   | 'eventTriggerSettings'
   | 'httpRouteTriggerSettings'
   | 'toolTriggerSettings'
   | 'workflowActionTriggerSettings'
+  | 'requiredPermissionFlagUniversalIdentifiers'
   | 'handler'
 > & {
   handler: UninstallHandler;

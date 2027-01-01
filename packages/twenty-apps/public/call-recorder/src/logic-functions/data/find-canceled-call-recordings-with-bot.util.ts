@@ -20,8 +20,10 @@ type CanceledCallRecordingNode = {
 export const findCanceledCallRecordingsWithBot = async (
   client: Pick<CoreApiClient, 'query'>,
 ): Promise<CanceledCallRecordingBot[]> => {
-  const canceledCallRecordingNodes =
-    await fetchAllNodes<CanceledCallRecordingNode>(async (afterCursor) => {
+  const canceledCallRecordingNodes = await fetchAllNodes(
+    async (
+      afterCursor,
+    ): Promise<ConnectionPage<CanceledCallRecordingNode> | undefined> => {
       const queryResult = await client.query({
         callRecordings: {
           __args: {
@@ -46,10 +48,9 @@ export const findCanceledCallRecordingsWithBot = async (
         },
       });
 
-      return queryResult.callRecordings as
-        | ConnectionPage<CanceledCallRecordingNode>
-        | undefined;
-    });
+      return queryResult.callRecordings;
+    },
+  );
 
   return canceledCallRecordingNodes.flatMap((canceledCallRecordingNode) => {
     const externalBotId = normalizeOptionalString(

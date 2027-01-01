@@ -37,16 +37,13 @@ describe('fromPageLayoutTabManifestToUniversalFlatPageLayoutTab', () => {
   });
 
   it('should convert a fully specified page layout tab manifest', () => {
-    const conditionalAvailability =
-      buildDeviceConditionalEvaluationNode('MOBILE');
-
     const result = fromPageLayoutTabManifestToUniversalFlatPageLayoutTab({
       pageLayoutTabManifest: {
         universalIdentifier: 'tab-uuid-2',
         title: 'Details',
         position: 1,
         icon: 'IconLayout',
-        conditionalAvailability,
+        conditionalAvailability: 'device == "MOBILE"',
         widgets: [],
         layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
       },
@@ -58,7 +55,9 @@ describe('fromPageLayoutTabManifestToUniversalFlatPageLayoutTab', () => {
     expect(result.title).toBe('Details');
     expect(result.position).toBe(1);
     expect(result.icon).toBe('IconLayout');
-    expect(result.conditionalAvailability).toEqual(conditionalAvailability);
+    expect(result.conditionalAvailability).toEqual(
+      buildDeviceConditionalEvaluationNode('MOBILE'),
+    );
     expect(result.layoutMode).toBe(PageLayoutTabLayoutMode.VERTICAL_LIST);
   });
 });

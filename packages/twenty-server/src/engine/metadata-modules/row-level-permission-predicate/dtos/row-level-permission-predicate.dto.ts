@@ -17,6 +17,9 @@ export class RowLevelPermissionPredicateDTO {
   id: string;
 
   @Field(() => String)
+  universalIdentifier: string;
+
+  @Field(() => String)
   fieldMetadataId: string;
 
   @Field(() => String, { nullable: true })

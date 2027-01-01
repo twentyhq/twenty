@@ -1,7 +1,7 @@
-import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
+import { isDefined } from 'twenty-shared/utils';
+import { settingsNewRoleTargetsFamilyState } from '@/settings/roles/states/settingsNewRoleTargetsFamilyState';
 import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
 import { type PartialWorkspaceMember } from '@/settings/roles/types/RoleWithPartialMembers';
-import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 import { useMutation } from '@apollo/client/react';
 import { UpdateWorkspaceMemberRoleDocument } from '~/generated-metadata/graphql';
@@ -24,12 +24,8 @@ export const useUpdateWorkspaceMemberRole = (roleId: string) => {
     settingsPersistedRoleFamilyState,
     roleId,
   );
-  const settingsDraftRole = useAtomFamilyStateValue(
-    settingsDraftRoleFamilyState,
-    roleId,
-  );
-  const setSettingsDraftRole = useSetAtomFamilyState(
-    settingsDraftRoleFamilyState,
+  const setSettingsNewRoleTargets = useSetAtomFamilyState(
+    settingsNewRoleTargetsFamilyState,
     roleId,
   );
 
@@ -40,10 +36,10 @@ export const useUpdateWorkspaceMemberRole = (roleId: string) => {
   const updateWorkspaceMemberRoleDraftState = ({
     workspaceMember,
   }: UpdateWorkspaceMemberRoleDraftStateParams) => {
-    setSettingsDraftRole({
-      ...settingsDraftRole,
+    setSettingsNewRoleTargets((newRoleTargets) => ({
+      ...newRoleTargets,
       workspaceMembers: [
-        ...settingsDraftRole.workspaceMembers,
+        ...newRoleTargets.workspaceMembers,
         {
           id: workspaceMember.id,
           name: workspaceMember.name,
@@ -52,7 +48,7 @@ export const useUpdateWorkspaceMemberRole = (roleId: string) => {
           avatarUrl: workspaceMember.avatarUrl,
         },
       ],
-    });
+    }));
   };
 
   const addWorkspaceMemberToRoleAndUpdateState = async ({
@@ -67,24 +63,25 @@ export const useUpdateWorkspaceMemberRole = (roleId: string) => {
 
     if (data?.updateWorkspaceMemberRole !== undefined) {
       const updatedWorkspaceMember = data.updateWorkspaceMemberRole;
-      const updatedWorkspaceMembers = [
-        ...settingsDraftRole.workspaceMembers,
-        {
-          id: updatedWorkspaceMember.id,
-          name: updatedWorkspaceMember.name,
-          colorScheme: updatedWorkspaceMember.colorScheme,
-          userEmail: updatedWorkspaceMember.userEmail,
-          userId: updatedWorkspaceMember.userId,
-        },
-      ];
 
-      const updatedRole = {
-        ...settingsDraftRole,
-        workspaceMembers: updatedWorkspaceMembers,
-      };
+      setSettingsPersistedRole((persistedRole) => {
+        if (!isDefined(persistedRole)) {
+          return persistedRole;
+        }
 
-      setSettingsPersistedRole(updatedRole);
-      setSettingsDraftRole(updatedRole);
+        return {
+          ...persistedRole,
+          workspaceMembers: [
+            ...persistedRole.workspaceMembers,
+            {
+              id: updatedWorkspaceMember.id,
+              name: updatedWorkspaceMember.name,
+              userEmail: updatedWorkspaceMember.userEmail,
+              userId: updatedWorkspaceMember.userId,
+            },
+          ],
+        };
+      });
     }
 
     return data?.updateWorkspaceMemberRole;

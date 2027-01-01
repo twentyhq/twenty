@@ -1,3 +1,4 @@
+import { isRolePermissionFlagOnOneItem } from 'src/engine/metadata-modules/role-permission-flag/utils/is-role-permission-flag-on-one-item.util';
 import { Injectable } from '@nestjs/common';
 
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
@@ -13,7 +14,7 @@ const FLAT_PERMISSION_FLAG_ROWS_REQUIREMENT = {
   permissionFlag: true,
   application: ['id', 'universalIdentifier'],
   rolePermissionFlag: {
-    columns: true,
+    columns: ['id', 'universalIdentifier', 'scope'],
     groupBy: ['permissionFlagId'],
   },
 } as const;
@@ -43,8 +44,12 @@ export class WorkspaceFlatPermissionFlagMapCacheService extends MetadataFlatEnti
       const flatDefinition = fromPermissionFlagEntityToFlatPermissionFlag({
         entity: {
           ...definition,
-          rolePermissionFlags:
-            rolePermissionFlags.byPermissionFlagId.get(definition.id) ?? [],
+          rolePermissionFlags: (
+            rolePermissionFlags.byPermissionFlagId.get(definition.id) ?? []
+          ).filter(
+            (rolePermissionFlag) =>
+              !isRolePermissionFlagOnOneItem(rolePermissionFlag),
+          ),
         },
         applicationIdToUniversalIdentifierMap,
       });

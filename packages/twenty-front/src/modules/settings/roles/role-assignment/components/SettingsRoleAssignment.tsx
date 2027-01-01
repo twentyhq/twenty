@@ -7,6 +7,7 @@ import { RoleAssignmentSection } from '@/settings/roles/role-assignment/componen
 import { SettingsRoleAssignmentConfirmationModal } from '@/settings/roles/role-assignment/components/SettingsRoleAssignmentConfirmationModal';
 import { type SettingsRoleAssignmentConfirmationModalSelectedRoleTarget } from '@/settings/roles/role-assignment/types/SettingsRoleAssignmentConfirmationModalSelectedRoleTarget';
 import { useSettingsAllRoles } from '@/settings/roles/hooks/useSettingsAllRoles';
+import { useSettingsRoleTargets } from '@/settings/roles/hooks/useSettingsRoleTargets';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { isDialogOpenedComponentState } from '@/ui/layout/dialog/states/isDialogOpenedComponentState';
@@ -44,6 +45,8 @@ export const SettingsRoleAssignment = ({
     roleId,
   );
 
+  const roleTargets = useSettingsRoleTargets(roleId);
+
   const navigateSettings = useNavigateSettings();
   const {
     addWorkspaceMemberToRoleAndUpdateState,
@@ -77,7 +80,7 @@ export const SettingsRoleAssignment = ({
   const roleMaps = buildRoleMaps(settingsAllRoles);
 
   const assignedWorkspaceMemberIds =
-    ROLE_TARGET_CONFIG.member.getAssignedIds(settingsDraftRole);
+    ROLE_TARGET_CONFIG.member.getAssignedIds(roleTargets);
 
   const assignableWorkspaceMembers = currentWorkspaceMembers.filter(
     (member) => member.id !== currentWorkspaceMember?.id,
@@ -213,6 +216,7 @@ export const SettingsRoleAssignment = ({
           roleTargetType={roleTargetType as keyof typeof ROLE_TARGET_CONFIG}
           roleId={roleId}
           settingsDraftRole={settingsDraftRole}
+          roleTargets={roleTargets}
           currentWorkspaceMember={
             roleTargetType === 'member'
               ? currentWorkspaceMember || undefined

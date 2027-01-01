@@ -13,6 +13,7 @@ import {
   Not,
   type QueryRunner,
   type Repository,
+  type EntityManager,
 } from 'typeorm';
 import { v4 } from 'uuid';
 
@@ -34,7 +35,7 @@ import { type ApplicationCallerOperation } from 'src/engine/core-modules/applica
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { APPLICATION_INSTALLATION_CHANGED_EVENT } from 'src/engine/core-modules/application/constants/application-installation-changed.constant';
 import { type ApplicationInstallationChangedEvent } from 'src/engine/core-modules/application/types/application-installation-changed.type';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
+import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
 import { buildApplicationIframeMediaPermissionGrantQuery } from 'src/engine/core-modules/application/utils/build-application-iframe-media-permission-grant-query.util';
 import { findActiveFlatApplicationById } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-id.util';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
@@ -54,9 +55,9 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
 import { type QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 import { WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
-import { type ReachableApplications } from 'src/engine/core-modules/application/types/reachable-applications.type';
+import { type CallingApplicationScope } from 'src/engine/core-modules/application/types/calling-application-scope.type';
 import { getCallingApplicationFromAuthContext } from 'src/engine/core-modules/application/utils/get-calling-application-from-auth-context.util';
-import { getReachableApplications } from 'src/engine/core-modules/application/utils/get-reachable-applications.util';
+import { getCallingApplicationScope } from 'src/engine/core-modules/application/utils/get-calling-application-scope.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 
@@ -240,8 +241,8 @@ export class ApplicationService {
 
   private async getApplicationsVisibleToCaller(
     authContext: WorkspaceAuthContext,
-  ): Promise<ReachableApplications> {
-    const reachableApplications = getReachableApplications({
+  ): Promise<CallingApplicationScope> {
+    const callingApplicationScope = getCallingApplicationScope({
       callingApplication: getCallingApplicationFromAuthContext(authContext),
       operation: 'read',
       workspaceCustomApplicationId:
@@ -249,7 +250,7 @@ export class ApplicationService {
     });
 
     if (
-      reachableApplications.type === 'all' ||
+      callingApplicationScope.type === 'all' ||
       (await this.settingPermissionsService.hasPermissionFlag({
         authContext,
         permissionFlag: PermissionFlagType.APPLICATIONS,
@@ -258,7 +259,7 @@ export class ApplicationService {
       return { type: 'all' };
     }
 
-    return reachableApplications;
+    return callingApplicationScope;
   }
 
   async findReadableInstalledFlatApplication({
@@ -273,7 +274,7 @@ export class ApplicationService {
     callingApplication: ApplicationCallerOperation['callingApplication'];
   }): Promise<FlatApplication | undefined> {
     if (
-      !canCallerReachApplication({
+      !isApplicationInCallingApplicationScope({
         applicationId,
         callingApplication,
         operation: 'read',
@@ -993,7 +994,15 @@ export class ApplicationService {
     return updatedApplication;
   }
 
-  async delete(universalIdentifier: string, workspaceId: string) {
+  async delete({
+    universalIdentifier,
+    workspaceId,
+    assertDeletable,
+  }: {
+    universalIdentifier: string;
+    workspaceId: string;
+    assertDeletable?: (entityManager: EntityManager) => Promise<void>;
+  }) {
     const application =
       await this.applicationLookupService.findByUniversalIdentifier({
         universalIdentifier,
@@ -1013,6 +1022,8 @@ export class ApplicationService {
     await queryRunner.startTransaction();
 
     try {
+      await assertDeletable?.(queryRunner.manager);
+
       await queryRunner.manager.update(
         ApplicationEntity,
         { id: application.id },

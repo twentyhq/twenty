@@ -13,12 +13,14 @@ Twenty sends an HTTP POST to your URL whenever a record is created, updated, or 
 
 ## Create a Webhook
 
-1. Go to **Settings → Developers → Webhooks**
-2. Click **Create webhook**
+1. Open **Webhooks** from the **Automations** folder of your sidebar, or press `Cmd+K` (`Ctrl+K` on Windows) and type "Webhooks"
+2. Click **Create**
 3. Enter your webhook URL (must be publicly accessible)
 4. Click **Save**
 
 The webhook activates immediately and starts sending notifications.
+
+Your role chooses what you can do with webhooks: **See**, **Edit**, **Create** and **Delete**, in the **Webhooks** row of its [permissions](/user-guide/permissions-access/capabilities/permissions). To create or edit a webhook, you also need the **Roles** permission, because each webhook is attached to a role.
 
 <VimeoEmbed videoId="928786708" title="Creating a webhook" />
 
@@ -26,7 +28,7 @@ The webhook activates immediately and starts sending notifications.
 
 **Edit**: Click the webhook → Update URL → **Save**
 
-**Delete**: Click the webhook → **Delete** → Confirm
+**Delete**: Click the webhook → **Delete** → Confirm. To delete several, select them in the list, press `Cmd+K` and choose **Delete Webhooks**
 
 ## Events
 

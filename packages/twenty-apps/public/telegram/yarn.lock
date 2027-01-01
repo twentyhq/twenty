@@ -960,8 +960,8 @@ __metadata:
     oxlint: "npm:^0.16.0"
     react: "npm:^19.0.0"
     react-dom: "npm:^19.0.0"
-    twenty-client-sdk: "npm:^2.72.0"
-    twenty-sdk: "npm:^2.72.0"
+    twenty-client-sdk: "npm:^2.74.0"
+    twenty-sdk: "npm:^2.74.0"
     twenty-ui: "npm:^2.62.0"
     typescript: "npm:^5.9.3"
     vite-tsconfig-paths: "npm:^4.2.1"
@@ -2389,9 +2389,9 @@ __metadata:
   linkType: hard
 
 "tar@npm:^8.0.2":
-  version: 8.1.4
-  resolution: "tar@npm:8.1.4"
-  checksum: 10c0/742611a44fe46338d9f13e82b260db0171fc262ffbac794b62ae3d0d61ece925687e7c93a7bafbb2680f28d3537d5ca2ca8981879e61161568496942bde948f7
+  version: 8.2.2
+  resolution: "tar@npm:8.2.2"
+  checksum: 10c0/9a1e16ef4807cdb84dba9629dd55a23fa96fb1031cc2f6a51df464b58fe70a330c5d7cf9dd52fdd64948a2c996ca1dd7f4373247906637462b1e70f6572a29ba
   languageName: node
   linkType: hard
 
@@ -2483,30 +2483,30 @@ __metadata:
   languageName: node
   linkType: hard
 
-"twenty-client-sdk@npm:2.72.0, twenty-client-sdk@npm:^2.72.0":
-  version: 2.72.0
-  resolution: "twenty-client-sdk@npm:2.72.0"
+"twenty-client-sdk@npm:2.74.0, twenty-client-sdk@npm:^2.74.0":
+  version: 2.74.0
+  resolution: "twenty-client-sdk@npm:2.74.0"
   dependencies:
     esbuild: "npm:^0.28.1"
     graphql: "npm:^16.8.1"
     lodash: "npm:^4.17.21"
     prettier: "npm:^3.8.3"
-  checksum: 10c0/98583ae49fcbe412bb1fde0ed5f2c8a0755e630be824963492d521d02d050934f154ee924102e01cd8e7026f76a226a9056dbbc21ded296692d9544077375c43
+  checksum: 10c0/01b5e590fd9f49332f400be5ee8718982473a64f7a5ada7a15de848e20ffe7c1930fec9c749adf31701b7c6b4097f577aad2565fd9c241b676da1b4edb60bf55
   languageName: node
   linkType: hard
 
-"twenty-sdk@npm:^2.72.0":
-  version: 2.72.0
-  resolution: "twenty-sdk@npm:2.72.0"
+"twenty-sdk@npm:^2.74.0":
+  version: 2.74.0
+  resolution: "twenty-sdk@npm:2.74.0"
   dependencies:
     "@sniptt/guards": "npm:^0.2.0"
     esbuild: "npm:^0.28.1"
     preact: "npm:^11.0.0"
     react: "npm:^19.2.0"
     react-dom: "npm:^19.2.0"
-    twenty-client-sdk: "npm:2.72.0"
+    twenty-client-sdk: "npm:2.74.0"
     uuid: "npm:^13.0.2"
-  checksum: 10c0/197dc9f9c86a7fbfe4013a970ac9999528d51a756046c7114736c4762bd76526e794daa449bdc53a8856df2fa1f1d1e7c98256d049cd4879bae6bcfdf16e12bc
+  checksum: 10c0/50afcbc4696a3ff6957a48c4d259d73d64cc513d4031bb637a8df49d32458a313c76acfdc89b60c0406e9194bdd8bb720581e09cfd548a8b7d462b0c53de2ef6
   languageName: node
   linkType: hard
 
@@ -2802,8 +2802,8 @@ __metadata:
   linkType: hard
 
 "ws@npm:^8.18.0":
-  version: 8.23.1
-  resolution: "ws@npm:8.23.1"
+  version: 8.23.4
+  resolution: "ws@npm:8.23.4"
   peerDependencies:
     bufferutil: ^4.0.1
     utf-8-validate: ">=5.0.2"
@@ -2812,7 +2812,7 @@ __metadata:
       optional: true
     utf-8-validate:
       optional: true
-  checksum: 10c0/32af99bf5f81d55a76446de997d4335e4a2597f2d70ed6e1955fad2df397f48ed076ccc26595980890b71da68e72bfa87f7a99f7a8d2e8f65f2a998ea32b8c68
+  checksum: 10c0/81233c045521475503b5d7a36d60103bdafbdbb9640ef2c6413e1f11002cc0c88271ddfe0a0df1370e4d8d2021cffeaf25bab16c01eb4b7946f1b1ab0f31b836
   languageName: node
   linkType: hard
 

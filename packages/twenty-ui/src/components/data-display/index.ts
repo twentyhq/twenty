@@ -33,5 +33,7 @@ export { TextLink } from './TextLink/TextLink';
 export type { TextLinkProps } from './TextLink/types/TextLinkProps';
 export { TintedIconTile } from './TintedIconTile/TintedIconTile';
 export type { TintedIconTileProps } from './TintedIconTile/types/TintedIconTileProps';
+export type { TintedIconTileShape } from './TintedIconTile/types/TintedIconTileShape';
+export type { TintedIconTileSize } from './TintedIconTile/types/TintedIconTileSize';
 export type { IconTileColorShades } from './TintedIconTile/utils/getIconTileColorShades';
 export { getIconTileColorShades } from './TintedIconTile/utils/getIconTileColorShades';

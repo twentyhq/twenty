@@ -1,42 +1,47 @@
+import { RowLevelPermissionPredicateOperand } from 'twenty-shared/types';
+
 import { getCoreAgentObjectRules } from '@/object-core/agents/utils/getCoreAgentObjectRules';
 
 describe('getCoreAgentObjectRules', () => {
   it('counts only the rules of the given object, once per field', () => {
     const role = {
-      fieldPermissions: [
-        {
-          objectMetadataId: 'people',
-          canReadFieldValue: false,
-          canUpdateFieldValue: false,
-        },
-        {
-          objectMetadataId: 'people',
-          canReadFieldValue: false,
-          canUpdateFieldValue: null,
-        },
-        {
-          objectMetadataId: 'people',
-          canReadFieldValue: null,
-          canUpdateFieldValue: false,
-        },
-        {
-          objectMetadataId: 'companies',
-          canReadFieldValue: false,
-          canUpdateFieldValue: false,
-        },
-      ],
-      rowLevelPermissionPredicates: [{ objectMetadataId: 'companies' }],
+      recordsPermissions: {
+        objects: [
+          {
+            objectUniversalIdentifier: 'people',
+            unreadableFields: ['email', 'phone'],
+            uneditableFields: ['email', 'city'],
+          },
+          {
+            objectUniversalIdentifier: 'companies',
+            unreadableFields: ['name'],
+            uneditableFields: ['name'],
+            rowLevelRecordsPermissions: [
+              {
+                universalIdentifier: 'rule',
+                predicates: [
+                  {
+                    universalIdentifier: 'predicate',
+                    fieldUniversalIdentifier: 'name',
+                    operand: RowLevelPermissionPredicateOperand.IS_EMPTY,
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
     };
 
     expect(
-      getCoreAgentObjectRules({ role, objectMetadataId: 'people' }),
+      getCoreAgentObjectRules({ role, objectUniversalIdentifier: 'people' }),
     ).toEqual({
       hasRule: false,
       unreadableFieldCount: 2,
       readOnlyFieldCount: 1,
     });
     expect(
-      getCoreAgentObjectRules({ role, objectMetadataId: 'companies' }),
+      getCoreAgentObjectRules({ role, objectUniversalIdentifier: 'companies' }),
     ).toEqual({
       hasRule: true,
       unreadableFieldCount: 1,

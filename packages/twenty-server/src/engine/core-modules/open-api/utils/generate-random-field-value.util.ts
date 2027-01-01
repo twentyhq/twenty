@@ -101,6 +101,17 @@ export const generateRandomFieldValue = ({
       };
     }
 
+    case FieldMetadataType.AVATAR:
+    case FieldMetadataType.ICON: {
+      return {
+        iconName: 'IconStar',
+        iconColor: 'blue',
+        emoji: null,
+        backgroundColor: 'turquoise',
+        files: [],
+      };
+    }
+
     case FieldMetadataType.RATING: {
       return 'RATING_5';
     }

@@ -53,6 +53,7 @@ export const useLocaleOptions = (): LocaleOption[] => {
     'el-GR': t`Greek`,
     'he-IL': t`Hebrew`,
     'hu-HU': t`Hungarian`,
+    'id-ID': t`Indonesian`,
     'it-IT': t`Italian`,
     'ja-JP': t`Japanese`,
     'ko-KR': t`Korean`,

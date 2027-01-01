@@ -3,6 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { useFocusedRecordBoardCard } from '@/object-record/record-board/hooks/useFocusedRecordBoardCard';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
+import { useFocusedRecordListRow } from '@/object-record/record-list/hooks/useFocusedRecordListRow';
 import { useFocusedRecordTableRow } from '@/object-record/record-table/hooks/useFocusedRecordTableRow';
 import { useUnfocusRecordTableCell } from '@/object-record/record-table/record-table-cell/hooks/useUnfocusRecordTableCell';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
@@ -20,6 +21,7 @@ export const RecordIndexPaneBlurCleanupEffect = () => {
   const { unfocusRecordTableCell } = useUnfocusRecordTableCell(recordIndexId);
   const { unfocusRecordTableRow } = useFocusedRecordTableRow(recordIndexId);
   const { unfocusBoardCard } = useFocusedRecordBoardCard(recordIndexId);
+  const { unfocusRecordListRow } = useFocusedRecordListRow(recordIndexId);
 
   useEffect(() => {
     if (!isInUnfocusedPane) {
@@ -29,11 +31,13 @@ export const RecordIndexPaneBlurCleanupEffect = () => {
     unfocusRecordTableCell();
     unfocusRecordTableRow();
     unfocusBoardCard();
+    unfocusRecordListRow();
   }, [
     isInUnfocusedPane,
     unfocusRecordTableCell,
     unfocusRecordTableRow,
     unfocusBoardCard,
+    unfocusRecordListRow,
   ]);
 
   return null;

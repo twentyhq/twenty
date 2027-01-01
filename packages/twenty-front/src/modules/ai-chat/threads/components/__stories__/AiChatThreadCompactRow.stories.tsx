@@ -17,8 +17,6 @@ const meta = {
   decorators: [ComponentDecorator],
   parameters: { container: { width: 368 } },
   args: {
-    variant: 'compact',
-    id: 'renewal',
     label: 'Cloud renewal prep',
     avatar: <Avatar name="Sarah" size="md" shape="circle" />,
     title: <Text color="primary">Cloud renewal prep</Text>,
@@ -29,7 +27,6 @@ const meta = {
     ),
     activityTime: <Text color="secondary">3d</Text>,
     onClick: fn(),
-    onContextMenu: fn(),
   },
 } satisfies Meta<typeof AiChatThreadRow>;
 

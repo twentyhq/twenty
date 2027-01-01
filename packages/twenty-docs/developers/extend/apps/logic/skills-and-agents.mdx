@@ -112,7 +112,9 @@ export default defineAgent({
 });
 ```
 
-An `EVENT` trigger takes the same settings as a [logic function's `eventTriggerSettings`](/developers/extend/apps/logic/logic-functions#database-event-trigger-payload), except that it needs one object and one action. With `on: 'appEvent'` and an `eventUniversalIdentifier`, it runs on one of your app's [events](/developers/extend/apps/logic/events#triggering-an-agent) instead, with no object or action, and its run receives the event occurrence rather than a record. The earlier `DATABASE_EVENT` trigger with an `eventName` is still accepted. `instructions` (optional) are added to the agent's prompt for the runs the trigger starts.
+A triggered agent works on its own until someone picks a reviewer under **Human review** on its page in Twenty. From then on it can ask that person or inbox channel a question or propose an action, and it waits for their answer in the inbox. The agent decides when to ask, so say it in its `prompt` if an action needs an approval.
+
+See [Triggers](/developers/extend/apps/logic/triggers) for the settings of each type, what an agent accepts, and [`instructions` and `conversation`](/developers/extend/apps/logic/triggers#agent-triggers). The earlier `DATABASE_EVENT` trigger with an `eventName` is deprecated: it still works, but the build warns about it.
 
 By default an agent returns free-form text. To get structured output, set `responseFormat` to `{ type: 'json' }` and provide a `schema`:
 
@@ -494,8 +496,10 @@ your application when nobody did. It never exceeds your application's role, and
 an application without a default role cannot call it.
 
 Without `scope`, the call reads and writes no records. To let it use the
-database, pass a `scope`. It uses its own properties (`canReadAllObjectRecords`,
-`objectPermissions`, `fieldPermissions`), not a role's `recordsPermissions` block:
+database, pass a `scope`. It declares record access in `recordsPermissions`, the
+same block a role uses.
+`canAccessAllApplications` and `applicationPermissions` (per app, by
+`applicationUniversalIdentifier`) pick the apps whose tools it may use:
 
 ```ts
 const { object } = await ai.generate({
@@ -509,9 +513,11 @@ const { object } = await ai.generate({
     },
   },
   scope: {
-    objectPermissions: [
-      { objectUniversalIdentifier: OPPORTUNITY_UID, canReadObjectRecords: true },
-    ],
+    recordsPermissions: {
+      objects: [
+        { objectUniversalIdentifier: OPPORTUNITY_UID, canReadAllRecords: true },
+      ],
+    },
   },
 });
 ```

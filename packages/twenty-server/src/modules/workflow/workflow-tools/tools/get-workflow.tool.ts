@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { ToolCategory } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
@@ -8,9 +9,9 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { CoreWorkflowLifecycleWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service';
 import { CoreWorkflowListService } from 'src/engine/core-modules/workflow/services/core-workflow-list.service';
 import { CoreWorkflowVersionListService } from 'src/engine/core-modules/workflow/services/core-workflow-version-list.service';
-import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-access-policy.constant';
+import { WORKFLOW_TOOL_AUTH_PRINCIPALS } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-auth-principals.constant';
 import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
-import { collectWorkflowValidationIssues } from 'src/modules/workflow/workflow-tools/utils/collect-workflow-validation-issues.util';
+import { buildWorkflowValidationReport } from 'src/modules/workflow/workflow-tools/utils/build-workflow-validation-report.util';
 import { findCurrentCoreWorkflowVersion } from 'src/modules/workflow/workflow-tools/utils/find-current-core-workflow-version.util';
 import { resolveCoreWorkflowIdOrThrow } from 'src/modules/workflow/workflow-tools/utils/resolve-core-workflow-id-or-throw.util';
 
@@ -38,12 +39,16 @@ const getWorkflowSchema = z
 @DefineTool({
   name: 'get_workflow',
   category: ToolCategory.WORKFLOW,
-  accessPolicy: WORKFLOW_TOOL_ACCESS_POLICY,
+  accessPolicy: {
+    authPrincipals: WORKFLOW_TOOL_AUTH_PRINCIPALS,
+    requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_READ],
+    acceptsPermissionOnOneItem: true,
+  },
   icon: 'IconSettingsAutomation',
   isReadOnly: true,
   description: `Read a workflow: its name, every version (DRAFT, ACTIVE, DEACTIVATED or ARCHIVED, in creation order) and the full graph of one version.
 
-The version returned is the draft if there is one, else the published version, unless coreWorkflowVersionId names another. Its trigger and steps come in the exact shape save_workflow accepts, connections included (each step's nextStepIds, IF_ELSE branches and ITERATOR loop settings), and each step carries its settings.outputSchema. issues lists what must be fixed before that version can be activated.
+The version returned is the draft if there is one, else the published version, unless coreWorkflowVersionId names another. Its trigger and steps come in the exact shape save_workflow accepts, connections included (each step's nextStepIds, IF_ELSE branches and ITERATOR loop settings), and each step carries its settings.outputSchema. issues lists what must be fixed before that version can be activated, and warnings what looks wrong but does not block it.
 
 To edit, change the graph and send it back whole to save_workflow. To restore an older version, read it here and save its trigger and steps.`,
 })
@@ -115,8 +120,8 @@ export class GetWorkflowTool extends WorkflowBaseTool<
         };
       }
 
-      const issues = await collectWorkflowValidationIssues(() =>
-        this.coreWorkflowLifecycleService.validateCoreWorkflowVersion({
+      const validationReport = buildWorkflowValidationReport(
+        await this.coreWorkflowLifecycleService.validateCoreWorkflowVersion({
           workspaceId,
           coreWorkflowVersionId: version.id,
         }),
@@ -135,7 +140,7 @@ export class GetWorkflowTool extends WorkflowBaseTool<
             status: version.status,
             trigger: versionContent.trigger,
             steps: versionContent.steps,
-            issues,
+            ...validationReport,
           },
           versions: coreWorkflowVersions.map((coreWorkflowVersion) => ({
             coreWorkflowVersionId: coreWorkflowVersion.id,

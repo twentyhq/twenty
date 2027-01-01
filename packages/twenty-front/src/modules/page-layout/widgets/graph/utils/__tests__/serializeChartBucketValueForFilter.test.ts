@@ -45,6 +45,17 @@ describe('serializeChartBucketValueForFilter', () => {
       expect(result).toBe('["EUR"]');
     });
 
+    it('should wrap ACTOR source subfield value in JSON array', () => {
+      const result = serializeChartBucketValueForFilter({
+        fieldType: FieldMetadataType.ACTOR,
+        bucketRawValue: 'MANUAL',
+        operand: ViewFilterOperand.IS,
+        subFieldName: 'source',
+      });
+
+      expect(result).toBe('["MANUAL"]');
+    });
+
     it('should not wrap CURRENCY amountMicros subfield value in JSON array', () => {
       const result = serializeChartBucketValueForFilter({
         fieldType: FieldMetadataType.CURRENCY,

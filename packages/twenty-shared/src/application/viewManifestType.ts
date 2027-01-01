@@ -30,6 +30,7 @@ export type ViewFieldManifest = SyncableEntityOptions & {
   relationTargetFieldMetadataUniversalIdentifier?: string;
   relationScope?: UniversalViewFieldRelationScope;
   label?: string;
+  conditionalAvailability?: string;
 };
 
 export type StandaloneViewFieldManifest = ViewFieldManifest & {
@@ -86,6 +87,7 @@ export type ViewManifest = SyncableEntityOptions & {
   icon?: string;
   position?: number;
   isCompact?: boolean;
+  /** @deprecated No longer read. Use `openRecordIn` on the object instead. */
   openRecordIn?: ViewOpenRecordIn;
   mainGroupByFieldMetadataUniversalIdentifier?: string;
   shouldHideEmptyGroups?: boolean;

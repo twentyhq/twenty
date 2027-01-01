@@ -3,4 +3,5 @@ export type ViewGroup = {
   isVisible: boolean;
   fieldValue: string;
   position: number;
+  isActive?: boolean;
 };

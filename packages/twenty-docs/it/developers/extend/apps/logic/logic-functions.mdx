@@ -9,6 +9,8 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Le funzioni logiche sono funzioni TypeScript lato server che vengono eseguite sulla piattaforma Twenty. Possono essere attivate da richieste HTTP, pianificazioni cron o eventi del database — e possono anche essere esposte come strumenti per agenti di IA.
 
+Per visualizzare le funzioni di uno spazio di lavoro, apri **Functions** nella cartella **Automations** della barra laterale oppure digita **Functions** nel menu dei comandi (`Cmd + K` o `Ctrl + K`). Da lì puoi leggere il codice e i trigger di una funzione e testarla. Le funzioni installate da un'app sono di sola lettura. Ti serve un ruolo con l'azione **See** su **Functions**.
+
 Mantieni il lavoro in linea breve e prevedibile. Per modifiche in blocco, importazioni lunghe e
 servizi con limitazione della frequenza, consulta [quando raggruppare o accodare il lavoro](/it/developers/extend/apps/guides/logic-and-performance).
 
@@ -42,25 +44,30 @@ export default defineLogicFunction({
   name: 'create-new-post-card',
   timeoutSeconds: 2,
   handler,
-  httpRouteTriggerSettings: {
-    path: '/post-card/create',
-    httpMethod: 'POST',
-    isAuthRequired: true,
-  },
+  triggers: [
+    {
+      universalIdentifier: 'c6a18e5f-3d94-4b72-a0e7-5d2f9b8c1e43',
+      type: 'ROUTE',
+      settings: {
+        path: '/post-card/create',
+        httpMethods: ['POST'],
+        isAuthRequired: true,
+      },
+    },
+  ],
 });
 ```
 
-Tipi di trigger disponibili:
-
-* **httpRoute**: Espone la tua funzione su un percorso e metodo HTTP. Nel codice dell'app, anteponi al percorso della route `/s/` quando utilizzi `RestApiClient`; l'URL distribuito utilizza la base `TWENTY_FUNCTIONS_URL` iniettata (o `\<server-url>/s` quando non è impostata).
+L'elenco `triggers` indica cosa avvia la funzione: una pianificazione, una modifica a un record, un evento della tua app o una richiesta HTTP. Consulta [Trigger](/it/developers/extend/apps/logic/triggers) per le impostazioni di ciascun tipo.
 
 <Note>
 Per richiamare, da un componente front-end (headless), una funzione logica attivata da una rotta, vedi [Chiamare una funzione logica](/it/developers/extend/apps/layout/front-components#calling-a-logic-function).
 </Note>
-* **cron**: Esegue la tua funzione secondo una pianificazione utilizzando un'espressione CRON. Imposta `spreadMs` per evitare che ogni workspace lo esegua nello stesso minuto. Vedi [Distribuire un cron tra i workspace](#spread-a-cron-across-workspaces).
-* **databaseEvent**: viene eseguito quando i record di un oggetto vengono creati, aggiornati, eliminati, distrutti, ripristinati o sottoposti a upsert. Puoi limitarlo agli aggiornamenti di alcuni campi e ai record che soddisfano una condizione. Vedi [Payload degli eventi del database](#database-event-trigger-payload).
-* **appEvent**: Viene eseguita quando la tua app emette uno degli eventi che dichiara. La funzione riceve il verificarsi dell'evento. Consulta [L'attivazione di una funzione di logica](/it/developers/extend/apps/logic/events#triggering-a-logic-function).
-* **serverRoute**: espone una singola route HTTP con ambito di registrazione. Una funzione di **resolver** (dichiarata con `serverRouteTriggerSettings`) viene eseguita nel workspace proprietario e restituisce una `Response` sincrona, oppure il workspace di destinazione e la funzione logica di destinazione da mettere in coda; nel percorso di messa in coda la piattaforma conferma con `202` ed esegue tale **destinazione** nella coda dei worker. Vedi [Trigger route del server](#server-route-trigger).
+
+Una funzione può anche essere chiamata in modi non presenti in questo elenco:
+
+* **Una route del server**: espone una singola route HTTP con ambito di registrazione. Una funzione di **resolver** (dichiarata con `serverRouteTriggerSettings`) viene eseguita nel workspace proprietario e restituisce una `Response` sincrona, oppure il workspace di destinazione e la funzione logica di destinazione da mettere in coda; nel percorso di messa in coda la piattaforma conferma con `202` ed esegue tale **destinazione** nella coda dei worker. Vedi [Trigger route del server](#server-route-trigger).
+* **Uno strumento di IA o un'azione di workflow**: consulta [Esporre una funzione come strumento di IA o azione di workflow](#exposing-a-function-as-an-ai-tool-or-workflow-action).
 
 <Note>
 Puoi anche eseguire manualmente una funzione utilizzando la CLI:
@@ -129,12 +136,18 @@ export default defineLogicFunction({
   universalIdentifier: 'e56d363b-0bdc-4d8a-a393-6f0d1c75bdcf',
   name: 'webhook-handler',
   handler,
-  httpRouteTriggerSettings: {
-    path: '/webhook',
-    httpMethod: 'POST',
-    isAuthRequired: false,
-    forwardedRequestHeaders: ['x-webhook-signature', 'content-type'],
-  },
+  triggers: [
+    {
+      universalIdentifier: '3e8a6d2f-7c14-4b95-8f0a-1d5b9c7e4a28',
+      type: 'ROUTE',
+      settings: {
+        path: '/webhook',
+        httpMethods: ['POST'],
+        isAuthRequired: false,
+        forwardedRequestHeaders: ['x-webhook-signature', 'content-type'],
+      },
+    },
+  ],
 });
 ```
 
@@ -215,7 +228,7 @@ Oltre alle risposte specifiche del tuo handler, la piattaforma risponde direttam
 
 #### Trigger route del server
 
-`httpRouteTriggerSettings` espone una funzione sotto `/s/` e risolve lo spazio di lavoro dall'host della richiesta — il che funziona quando ogni spazio di lavoro ha il proprio dominio. I provider di terze parti, tuttavia, inviano gli eventi di ogni tenant a **un** URL. Per questo caso, usa `serverRouteTriggerSettings`.
+Un trigger `ROUTE` espone una funzione in `/s/` e risolve lo spazio di lavoro dall'host della richiesta — il che funziona quando ogni spazio di lavoro ha il proprio dominio. I provider di terze parti, tuttavia, inviano gli eventi di ogni tenant a **un** URL. Per questo caso, usa `serverRouteTriggerSettings`.
 
 Il trigger ha due parti:
 
@@ -461,29 +474,12 @@ Per le eliminazioni logiche, `.deleted` segue la struttura in stile aggiornament
 Per le eliminazioni permanenti, usa `.destroyed`.
 
 <Note>
-  `eventTriggerSettings.watchedFieldUniversalIdentifiers` filtra quali eventi di aggiornamento
+  `watchedFieldUniversalIdentifiers` nelle `settings` del trigger filtra quali eventi di aggiornamento
   attivano la funzione. `event.properties.updatedFields` indica quali campi
   sono effettivamente cambiati nell'evento corrente.
 </Note>
 
-`eventTriggerSettings` con `on: 'recordEvent'` accetta:
-
-| Proprietà                          | Descrizione                                                                                                                                                                                                                                                 |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `on`                               | `'recordEvent'`: il trigger resta in ascolto degli eventi dei record.                                                                                                                                                                                       |
-| `objectUniversalIdentifier`        | Oggetto facoltativo su cui restare in ascolto. Ometterlo per restare in ascolto su ogni oggetto.                                                                                                                                                            |
-| `azione`                           | `created`, `updated`, `deleted`, `destroyed`, `restored`, `upserted` o `*` per tutti.                                                                                                                                                                       |
-| `watchedFieldUniversalIdentifiers` | Elenco facoltativo dei campi dell'oggetto. In caso di aggiornamenti e upsert, solo le modifiche che interessano uno di essi attivano la funzione. Le relazioni con molti record non possono essere elencate.                                                |
-| `condizione`                       | [Espressione di regola](/it/user-guide/data-model/capabilities/validation-rules#write-a-condition) facoltativa che il record deve soddisfare. `precedente.\<field>` lo legge prima di un aggiornamento. Richiede `objectUniversalIdentifier`. |
-| `batchMode`                        | Booleano facoltativo. Quando è `true`, l'handler viene chiamato una volta per ogni batch di record anziché una volta per record. Il server decide quanti record contiene un batch, fino a 200.                                                              |
-
-La compilazione non riesce quando un oggetto o un campo è sconosciuto oppure quando la condizione legge un campo che l'oggetto non possiede. Una condizione legge il record nel modo in cui lo restituisce l'API, come una regola di convalida: `company.id` per l'azienda correlata, `company.employees > 100` per uno dei suoi campi. I campi correlati vengono letti quando l'evento viene inviato, con le autorizzazioni dell'applicazione, quindi un record correlato che l'applicazione non può leggere viene considerato vuoto. `previous.` riguarda solo i campi del record stesso.
-
-<Note>
-  Il precedente `databaseEventTriggerSettings`, con `eventName` (ad esempio
-  `person.updated` o `*.created`) e `updatedFields` (nomi dei campi), è ancora
-  accettato, ma verrà rimosso in una versione futura. Impostane uno dei due, non entrambi.
-</Note>
+Consulta [Esegui quando cambia un record](/it/developers/extend/apps/logic/triggers#run-when-a-record-changes) per le impostazioni del trigger.
 
 Esempio di evento "created":
 
@@ -525,29 +521,18 @@ const PERSON = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person;
 
 export default defineLogicFunction({
   ...,
-  eventTriggerSettings: {
-    on: 'recordEvent',
-    objectUniversalIdentifier: PERSON.universalIdentifier,
-    action: 'updated',
-    watchedFieldUniversalIdentifiers: [PERSON.fields.emails.universalIdentifier],
-  },
-});
-```
-
-Attiva solo quando un'opportunità passa alla fase cliente:
-
-```ts
-const OPPORTUNITY = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity;
-
-export default defineLogicFunction({
-  ...,
-  eventTriggerSettings: {
-    on: 'recordEvent',
-    objectUniversalIdentifier: OPPORTUNITY.universalIdentifier,
-    action: 'updated',
-    watchedFieldUniversalIdentifiers: [OPPORTUNITY.fields.stage.universalIdentifier],
-    condition: "stage == 'CUSTOMER' and previous.stage != 'CUSTOMER'",
-  },
+  triggers: [
+    {
+      universalIdentifier: '8d3f7b1a-5e92-4c06-9a4d-2f6c8e0b5d73',
+      type: 'EVENT',
+      settings: {
+        on: 'recordEvent',
+        objectUniversalIdentifier: PERSON.universalIdentifier,
+        action: 'updated',
+        watchedFieldUniversalIdentifiers: [PERSON.fields.emails.universalIdentifier],
+      },
+    },
+  ],
 });
 ```
 
@@ -607,13 +592,19 @@ export default defineLogicFunction({
   universalIdentifier: 'dea21374-eb9d-4c0a-b163-515051269ca2',
   name: 'on-person-email-updated',
   timeoutSeconds: 5,
-  eventTriggerSettings: {
-    on: 'recordEvent',
-    objectUniversalIdentifier: PERSON.universalIdentifier,
-    action: 'updated',
-    watchedFieldUniversalIdentifiers: [PERSON.fields.emails.universalIdentifier],
-    batchMode: true,
-  },
+  triggers: [
+    {
+      universalIdentifier: '1b9e4c6d-3a78-4f51-b2e7-8c0d5f7a9e34',
+      type: 'EVENT',
+      settings: {
+        on: 'recordEvent',
+        objectUniversalIdentifier: PERSON.universalIdentifier,
+        action: 'updated',
+        watchedFieldUniversalIdentifiers: [PERSON.fields.emails.universalIdentifier],
+        batchMode: true,
+      },
+    },
+  ],
   handler,
 });
 ```
@@ -710,7 +701,7 @@ Le funzioni logiche possono essere esposte su due superfici, ciascuna con il pro
 * **`toolTriggerSettings`** — rende la funzione individuabile dalle funzionalità di IA di Twenty (chat, MCP, function calling). Usa lo standard JSON Schema, il formato che gli LLM comprendono nativamente.
 * **`workflowActionTriggerSettings`** — fa apparire la funzione come un passaggio nel builder visivo dei flussi di lavoro. Usa il ricco `InputSchema` di Twenty affinché il builder possa visualizzare correttamente editor di campi, selettori di variabili ed etichette.
 
-Una funzione può optare per uno, l'altro o entrambi. Si affiancano a `cronTriggerSettings`, `eventTriggerSettings` e `httpRouteTriggerSettings` — stesso schema, stessa struttura.
+Una funzione può optare per uno, l'altro o entrambi. Si trovano accanto ai `triggers` della funzione.
 
 <Note>
   **Relazione con l'azione Code del workflow.** L'azione **Code** incorporata nel
@@ -807,6 +798,45 @@ export default defineLogicFunction({
   },
 });
 ```
+
+##### Limitare chi può richiamare una funzione
+
+Elenca i flag di autorizzazione in `requiredPermissionFlagUniversalIdentifiers` per decidere quali ruoli possono richiamare una funzione. Usa i flag di sistema (`SystemPermissionFlag`) o i flag dichiarati dalla tua app con [`definePermissionFlag()`](/it/developers/extend/apps/config/roles). Il ruolo del chiamante deve concedere ogni flag nell'elenco:
+
+```ts src/permission-flags/use-web-search.permission-flag.ts
+import { definePermissionFlag } from 'twenty-sdk/define';
+
+export const USE_WEB_SEARCH_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER =
+  '6f0b8d2e-3c41-4a7e-9b55-1d2f3a4b5c6d';
+
+export default definePermissionFlag({
+  universalIdentifier: USE_WEB_SEARCH_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+  key: 'USE_WEB_SEARCH',
+  label: 'Web Search',
+  description: 'Search the web, as an AI tool or a workflow step',
+  permissionType: 'tool',
+});
+```
+
+```ts src/logic-functions/web-search.function.ts
+import { defineLogicFunction } from 'twenty-sdk/define';
+
+import { USE_WEB_SEARCH_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER } from 'src/permission-flags/use-web-search.permission-flag';
+
+export default defineLogicFunction({
+  // ...
+  requiredPermissionFlagUniversalIdentifiers: [
+    USE_WEB_SEARCH_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+  ],
+  toolTriggerSettings: {},
+});
+```
+
+* Il controllo riguarda le chiamate dalla chat AI, dagli agenti, da MCP e dalle route server che richiedono l'autenticazione. Un passaggio di un workflow che esegue la funzione viene controllato quando viene eseguito, in base a chi rappresenta l'esecuzione: il membro che ha avviato un'esecuzione manuale, il creatore del workflow per un'esecuzione automatica o l'app stessa per un workflow distribuito dalla tua app.
+* Le esecuzioni avviate da un trigger (cron, eventi del database, route pubbliche) e le chiamate effettuate con il token della tua app non vengono controllate.
+* Una funzione senza flag può essere richiamata da ogni ruolo che può usare la tua app; vedi [app autorizzate](/it/developers/extend/apps/config/roles).
+* Un agente AI ottiene la funzione come strumento solo quando il suo ruolo consente la tua app e concede i flag.
+* Richiede `"engines": { "twenty": ">=2.76.0" }`.
 
 ##### Rendering di una chiamata dello strumento con un componente front
 
@@ -1529,26 +1559,5 @@ Invia il corpo tramite `node:http` senza memorizzarlo nel buffer e genera `Uploa
 **Non** devi passare questi elementi ai client — vengono letti automaticamente da `process.env` e [Quale accesso utilizza una chiamata](#whose-access-a-call-uses) spiega come scegliere tra di essi. Le autorizzazioni della tua applicazione sono determinate dal ruolo dichiarato con `defineApplicationRole()` (o referenziato tramite `defaultRoleUniversalIdentifier` in `application-config.ts`); un'esecuzione che agisce come una persona non può mai superare né tale ruolo né il proprio.
 
 </Note>
-
-## Distribuire un cron tra i workspace {#spread-a-cron-across-workspaces}
-
-Un pattern cron corrisponde allo stesso minuto in ogni workspace in cui è installata la tua app. Aggiungi `spreadMs` per spostare le esecuzioni di ogni workspace in base al proprio offset:
-
-```ts
-export default defineLogicFunction({
-  universalIdentifier: 'b7c2e4d1-0f5a-4c3e-9d8b-6a1f2e3c4d5b',
-  name: 'nightly-sweep',
-  cronTriggerSettings: { pattern: '0 3 * * *', spreadMs: 60 * 60 * 1000 },
-  handler,
-});
-```
-
-Ogni workspace riceve un offset in `[0, spreadMs)`, arrotondato per difetto al minuto e derivato dal workspace e da `universalIdentifier` della funzione, così rimane uguale da un'esecuzione alla successiva. Il pattern viene valutato con un ritardo pari a tale valore nel workspace: con l'esempio sopra, un workspace con un offset di 37 minuti viene eseguito alle 03:37 ogni giorno.
-
-* `spreadMs` è un numero intero compreso tra `120000` (2 minuti) e `86400000` (24 ore).
-* L'offset modifica quando viene eseguito il cron, non la frequenza. Un cron eseguito ogni minuto continua a essere eseguito ogni minuto e un cron orario con un `spreadMs` di 24 ore continua a essere eseguito una volta all'ora in ogni workspace.
-* Non esiste un intervallo minimo tra i workspace né un limite al numero di esecuzioni nello stesso minuto: gli offset sono distribuiti, non coordinati.
-* La modifica di `spreadMs` modifica l'offset, quindi l'esecuzione in prossimità della modifica può essere ignorata o avvenire due volte.
-* Senza `spreadMs`, il cron viene eseguito nel minuto in cui il suo pattern corrisponde.
 
 <PageBanner illustration="card-page-logic-functions" />
