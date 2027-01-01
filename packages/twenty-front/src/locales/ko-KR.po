@@ -8590,11 +8590,6 @@ msgstr "새 계정을 워크스페이스에 연결"
 msgid "Connect additional MCP clients using install links or client docs."
 msgstr "설치 링크 또는 클라이언트 문서를 사용해 MCP 클라이언트를 추가로 연결하세요."
 
-#. js-lingui-id: vPCRNy
-#: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
-msgid "Connect AI assistants like Claude or Cursor to your workspace via the Model Context Protocol"
-msgstr "Model Context Protocol을 통해 Claude나 Cursor와 같은 AI 어시스턴트를 워크스페이스에 연결하세요"
-
 #. js-lingui-id: Qfj2/j
 #: src/modules/activities/emails/components/EmptyInboxPlaceholder.tsx
 msgid "Connect an account"
@@ -8626,15 +8621,15 @@ msgstr "여기에서 {recordName}님과의 대화를 확인하려면 이메일, 
 msgid "Connect Google, Microsoft or CalDAV and enable calendar sync before creating an event."
 msgstr "이벤트를 만들기 전에 Google, Microsoft 또는 CalDAV를 연결하고 캘린더 동기화를 활성화하세요."
 
-#. js-lingui-id: +RyxXW
-#: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
-msgid "Connect remote MCP servers so agents can use their tools"
-msgstr "에이전트가 도구를 사용할 수 있도록 원격 MCP 서버를 연결하세요"
-
 #. js-lingui-id: u6ylxz
 #: src/pages/settings/developers/tabs/SettingsDevelopersCliTab.tsx
 msgid "Connect to this workspace"
 msgstr "이 작업공간에 연결"
+
+#. js-lingui-id: OzfDF/
+#: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
+msgid "Connect tools like Linear or Notion so AI chat, agents and workflows can use them"
+msgstr ""
 
 #. js-lingui-id: YLx3sC
 #: src/modules/settings/accounts/components/SettingsAccountsListEmptyStateCard.tsx
@@ -14482,6 +14477,11 @@ msgstr "표현식이 유효하지 않습니다"
 msgid "External Event ID"
 msgstr "외부 이벤트 ID"
 
+#. js-lingui-id: hkRggJ
+#: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
+msgid "External MCP servers"
+msgstr ""
+
 #. js-lingui-id: ejIVcx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 msgid "External tools agents and workflows can use"
@@ -19411,6 +19411,11 @@ msgstr "{host}에서 마이크를 사용하도록 허용"
 msgid "Let {host} use your microphone and camera"
 msgstr "{host}에서 마이크와 카메라를 사용하도록 허용"
 
+#. js-lingui-id: tBmrQ7
+#: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
+msgid "Let AI assistants like Claude or Cursor work with your workspace"
+msgstr ""
+
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let creators share their private workflows with other members."
@@ -20512,11 +20517,6 @@ msgstr "MCP 클라이언트 구성"
 msgid "MCP server"
 msgstr "MCP 서버"
 
-#. js-lingui-id: 8CWirf
-#: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
-msgid "MCP Server"
-msgstr "MCP 서버"
-
 #. js-lingui-id: 8uHtaz
 #: src/modules/settings/mcp-servers/hooks/useCreateMcpServer.ts
 msgid "MCP server {label} created successfully"
@@ -20533,9 +20533,7 @@ msgid "MCP server deleted successfully"
 msgstr "MCP 서버가 성공적으로 삭제되었습니다"
 
 #. js-lingui-id: 8qgfac
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
 msgid "MCP servers"
 msgstr "MCP 서버"
 
@@ -27117,11 +27115,6 @@ msgstr "추론 데이터가 처리되는 리전(선택 사항)"
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Register as development instance"
 msgstr "개발 인스턴스로 등록"
-
-#. js-lingui-id: SqH8YF
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Register external MCP servers in Developers settings and expose their tools to AI chat."
-msgstr "개발자 설정에서 외부 MCP 서버를 등록하고 해당 도구를 AI 채팅에 노출합니다."
 
 #. js-lingui-id: ARGZDy
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -34283,6 +34276,11 @@ msgstr "{name}의 도구"
 msgid "Tools have not been synced yet"
 msgstr "도구가 아직 동기화되지 않았습니다"
 
+#. js-lingui-id: PMtAUv
+#: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
+msgid "Tools load when an account is connected"
+msgstr ""
+
 #. js-lingui-id: WWy8TN
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBoxSidesInput.tsx
 msgid "Top"
@@ -37860,6 +37858,11 @@ msgstr "워크스페이스 로고"
 #: src/modules/auth/sign-in-up/hooks/useSignUpInNewWorkspace.ts
 msgid "Workspace logo upload failed"
 msgstr "워크스페이스 로고 업로드에 실패했습니다"
+
+#. js-lingui-id: zjV5Mb
+#: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
+msgid "Workspace MCP server"
+msgstr ""
 
 #. js-lingui-id: CbGxon
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
