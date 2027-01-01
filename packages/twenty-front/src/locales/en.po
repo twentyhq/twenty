@@ -8611,11 +8611,6 @@ msgstr "Connect email, WhatsApp or LinkedIn to see your conversations here."
 msgid "Connect email, WhatsApp or LinkedIn to see your conversations with {recordName} here."
 msgstr "Connect email, WhatsApp or LinkedIn to see your conversations with {recordName} here."
 
-#. js-lingui-id: QwibWc
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Connect external MCP servers in Apps settings so AI chat, agents and workflows can use their tools."
-msgstr "Connect external MCP servers in Apps settings so AI chat, agents and workflows can use their tools."
-
 #. js-lingui-id: TA7R1S
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
 msgid "Connect Google, Microsoft or CalDAV and enable calendar sync before creating an event."
@@ -20533,7 +20528,6 @@ msgid "MCP server deleted successfully"
 msgstr "MCP server deleted successfully"
 
 #. js-lingui-id: 8qgfac
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 msgid "MCP servers"
 msgstr "MCP servers"

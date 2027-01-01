@@ -8616,11 +8616,6 @@ msgstr "여기에서 대화를 확인하려면 이메일, WhatsApp 또는 Linked
 msgid "Connect email, WhatsApp or LinkedIn to see your conversations with {recordName} here."
 msgstr "여기에서 {recordName}님과의 대화를 확인하려면 이메일, WhatsApp 또는 LinkedIn을 연결하세요."
 
-#. js-lingui-id: QwibWc
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Connect external MCP servers in Apps settings so AI chat, agents and workflows can use their tools."
-msgstr ""
-
 #. js-lingui-id: TA7R1S
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
 msgid "Connect Google, Microsoft or CalDAV and enable calendar sync before creating an event."
@@ -20538,7 +20533,6 @@ msgid "MCP server deleted successfully"
 msgstr "MCP 서버가 성공적으로 삭제되었습니다"
 
 #. js-lingui-id: 8qgfac
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 msgid "MCP servers"
 msgstr "MCP 서버"
