@@ -62,7 +62,7 @@ export class AccessGroupSyncSchedulerService {
         },
       );
     } catch (error) {
-      // An upgrade from before 2.42 gets here before the table exists
+      // An upgrade from before 2.59 gets here before the table has its current name
       this.logger.error(
         `Failed to persist the access group sync of workspace ${workspaceId}: ${error instanceof Error ? error.message : String(error)}`,
       );
