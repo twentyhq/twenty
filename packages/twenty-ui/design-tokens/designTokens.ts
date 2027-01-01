@@ -7,11 +7,13 @@ import { BOX_SHADOW_TOKENS } from './boxShadow';
 import { BUTTONS_TOKENS } from './buttons';
 import { CODE_TOKENS } from './code';
 import { COLOR_TOKENS } from './color';
+import { CONTROL_TOKENS } from './control';
 import { FONT_TOKENS } from './font';
 import { GRAY_SCALE_TOKENS } from './grayScale';
 import { HEADING_TOKENS } from './heading';
 import { ICON_TOKENS } from './icon';
 import { ILLUSTRATION_ICON_TOKENS } from './illustrationIcon';
+import { INPUT_TOKENS } from './input';
 import { MODAL_TOKENS } from './modal';
 import { SNACK_BAR_TOKENS } from './snackBar';
 import { SPACING_TOKENS } from './spacing';
@@ -23,6 +25,7 @@ import { TOOLTIP_TOKENS } from './tooltip';
 import { type DesignTokenNode } from './types/DesignTokenNode';
 
 export const DESIGN_TOKENS: DesignTokenNode = {
+  control: CONTROL_TOKENS,
   icon: ICON_TOKENS,
   modal: MODAL_TOKENS,
   heading: HEADING_TOKENS,
@@ -37,6 +40,7 @@ export const DESIGN_TOKENS: DesignTokenNode = {
   clickableElementBackgroundTransition: token('background 0.1s ease'),
   lastLayerZIndex: token('2147483647', { unit: 'number' }),
   buttons: BUTTONS_TOKENS,
+  input: INPUT_TOKENS,
   accent: ACCENT_TOKENS,
   background: BACKGROUND_TOKENS,
   blur: BLUR_TOKENS,
