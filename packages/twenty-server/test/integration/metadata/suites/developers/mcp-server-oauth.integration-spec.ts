@@ -13,10 +13,8 @@ import {
 } from 'test/integration/metadata/suites/utils/mcp-server-fake-server.util';
 import { buildSignedInBrowserHeaders } from 'test/integration/metadata/suites/connection-provider/utils/build-signed-in-browser-headers.util';
 import { readFlowCookie } from 'test/integration/metadata/suites/connection-provider/utils/read-flow-cookie.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { updateConfigVariable } from 'test/integration/twenty-config/utils/update-config-variable.util';
 import { generateTransientTokenResponse } from 'test/integration/utils/generate-transient-token.util';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -144,11 +142,6 @@ describe('MCP server sign-in through an oauth-discovery connection provider (e2e
   };
 
   beforeAll(async () => {
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_MCP_SERVERS_ENABLED,
-      value: true,
-      expectToFail: false,
-    });
     await updateConfigVariable({
       input: {
         key: 'OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS',

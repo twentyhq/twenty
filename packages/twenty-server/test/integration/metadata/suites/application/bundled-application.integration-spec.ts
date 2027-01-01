@@ -4,9 +4,7 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { installApplication } from 'test/integration/metadata/suites/application/utils/install-application.util';
 import { upsertApplicationRegistrationFromCatalog } from 'test/integration/metadata/suites/application/utils/upsert-application-registration-from-catalog.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { v4 as uuidv4 } from 'uuid';
 
 import { BUNDLED_APPLICATIONS } from 'src/engine/core-modules/application/application-bundled/constants/bundled-applications.constant';
@@ -39,13 +37,6 @@ const findMarketplaceApps = async (): Promise<
 const findMarketplaceAppIds = async (): Promise<string[]> =>
   (await findMarketplaceApps()).map(({ id }) => id);
 
-const setMcpServersEnabled = (value: boolean) =>
-  updateFeatureFlag({
-    featureFlag: FeatureFlagKey.IS_MCP_SERVERS_ENABLED,
-    value,
-    expectToFail: false,
-  });
-
 describe('Bundled applications (integration)', () => {
   beforeAll(async () => {
     jest.useRealTimers();
@@ -56,21 +47,14 @@ describe('Bundled applications (integration)', () => {
   });
 
   afterAll(async () => {
-    await setMcpServersEnabled(true);
     await cleanupApplicationAndAppRegistration({
       applicationUniversalIdentifier: UNIVERSAL_IDENTIFIER,
     });
     jest.useFakeTimers();
   });
 
-  it('should list a bundled MCP server app only while MCP servers are enabled', async () => {
-    await setMcpServersEnabled(true);
+  it('should list a bundled MCP server app', async () => {
     expect(await findMarketplaceAppIds()).toContain(UNIVERSAL_IDENTIFIER);
-
-    await setMcpServersEnabled(false);
-    expect(await findMarketplaceAppIds()).not.toContain(UNIVERSAL_IDENTIFIER);
-
-    await setMcpServersEnabled(true);
   });
 
   it('should flag the listing as having MCP servers', async () => {
