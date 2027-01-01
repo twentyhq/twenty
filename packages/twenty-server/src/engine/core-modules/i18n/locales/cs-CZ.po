@@ -3991,6 +3991,7 @@ msgid "Choose between {minimum} and {maximum} credits."
 msgstr "Vyberte si mezi {minimum} a {maximum} kredity."
 
 #. js-lingui-id: +eCqA7
+#: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
 msgstr "Vyberte jednu osobu nebo jednu roli, se kterou chcete sdílet."
@@ -18098,6 +18099,11 @@ msgstr "Toto oprávnění je pro pole zakázáno a nelze jej udělit."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-object-permission-grants-no-disabled-action.util.ts
 msgid "This permission is disabled on the object and cannot be granted"
 msgstr "Toto oprávnění je pro objekt zakázáno a nelze jej udělit"
+
+#. js-lingui-id: gN3lwS
+#: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
+msgid "This person or role can't be added to a channel."
+msgstr ""
 
 #. js-lingui-id: wJWFt2
 #: src/engine/core-modules/billing/billing.exception.ts

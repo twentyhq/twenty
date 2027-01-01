@@ -3991,6 +3991,7 @@ msgid "Choose between {minimum} and {maximum} credits."
 msgstr "Válasszon {minimum} és {maximum} kredit között."
 
 #. js-lingui-id: +eCqA7
+#: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
 msgstr "Válasszon ki egy személyt vagy egy szerepkört a megosztáshoz."
@@ -18098,6 +18099,11 @@ msgstr "Ez az engedély le van tiltva a mezőn, és nem adható meg"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-object-permission-grants-no-disabled-action.util.ts
 msgid "This permission is disabled on the object and cannot be granted"
 msgstr "Ez az engedély le van tiltva az objektumon, és nem adható meg"
+
+#. js-lingui-id: gN3lwS
+#: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
+msgid "This person or role can't be added to a channel."
+msgstr ""
 
 #. js-lingui-id: wJWFt2
 #: src/engine/core-modules/billing/billing.exception.ts

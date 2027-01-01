@@ -3991,6 +3991,7 @@ msgid "Choose between {minimum} and {maximum} credits."
 msgstr "Виберіть від {minimum} до {maximum} кредитів."
 
 #. js-lingui-id: +eCqA7
+#: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
 msgstr "Виберіть одну особу або одну роль, з якою хочете поділитися."
@@ -18098,6 +18099,11 @@ msgstr "Цей дозвіл вимкнено для поля, і його нем
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-object-permission-grants-no-disabled-action.util.ts
 msgid "This permission is disabled on the object and cannot be granted"
 msgstr "Цей дозвіл вимкнено для об’єкта, і його не можна надати"
+
+#. js-lingui-id: gN3lwS
+#: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
+msgid "This person or role can't be added to a channel."
+msgstr ""
 
 #. js-lingui-id: wJWFt2
 #: src/engine/core-modules/billing/billing.exception.ts
