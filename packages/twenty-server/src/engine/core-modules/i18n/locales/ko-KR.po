@@ -21718,7 +21718,7 @@ msgid "You need the Applications permission to change what an app can access."
 msgstr "앱이 액세스할 수 있는 항목을 변경하려면 애플리케이션 권한이 필요합니다."
 
 #. js-lingui-id: 3LlswU
-#: src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util.ts
+#: src/engine/core-modules/user-workspace/member-suspended.exception.ts
 msgid "Your access to this workspace is suspended. Contact a workspace admin."
 msgstr "이 워크스페이스에 대한 액세스가 정지되었습니다. 워크스페이스 관리자에게 문의하세요."
 

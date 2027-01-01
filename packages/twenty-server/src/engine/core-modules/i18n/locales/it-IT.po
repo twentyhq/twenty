@@ -21718,7 +21718,7 @@ msgid "You need the Applications permission to change what an app can access."
 msgstr "È necessaria l'autorizzazione Applicazioni per modificare ciò a cui un'app può accedere."
 
 #. js-lingui-id: 3LlswU
-#: src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util.ts
+#: src/engine/core-modules/user-workspace/member-suspended.exception.ts
 msgid "Your access to this workspace is suspended. Contact a workspace admin."
 msgstr "Il tuo accesso a questo spazio di lavoro è sospeso. Contatta un amministratore dello spazio di lavoro."
 
