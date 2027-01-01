@@ -3103,7 +3103,7 @@ msgstr "Voeg mense of almal by"
 #. js-lingui-id: jsfM8s
 #: src/modules/object-record/record-sharing/components/RecordSharingInvitation.tsx
 msgid "Add people or roles"
-msgstr ""
+msgstr "Voeg mense of rolle by"
 
 #. js-lingui-id: 7RdLYg
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldInput.tsx
@@ -6717,7 +6717,7 @@ msgstr "Kan nie op enige rekord gesien word nie"
 #. js-lingui-id: Zh2yqw
 #: src/modules/inbox/sharing/components/SidePanelShareInboxChannelPage.tsx
 msgid "Can't open channels yet: needs a role with AI access"
-msgstr ""
+msgstr "Kan nog nie kanale oopmaak nie: benodig 'n rol met KI-toegang"
 
 #. js-lingui-id: bJoZ8f
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
@@ -8638,7 +8638,7 @@ msgstr "Koppel aan hierdie werkruimte"
 #. js-lingui-id: OzfDF/
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
 msgid "Connect tools like Linear or Notion so AI chat, agents and workflows can use them"
-msgstr ""
+msgstr "Koppel nutsgoed soos Linear of Notion sodat KI-klets, agente en workflows dit kan gebruik"
 
 #. js-lingui-id: YLx3sC
 #: src/modules/settings/accounts/components/SettingsAccountsListEmptyStateCard.tsx
@@ -14489,7 +14489,7 @@ msgstr "Eksterne gebeurtenis-ID"
 #. js-lingui-id: hkRggJ
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
 msgid "External MCP servers"
-msgstr ""
+msgstr "Eksterne MCP-bedieners"
 
 #. js-lingui-id: ejIVcx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -16413,7 +16413,7 @@ msgstr "GitHub-magtiging het misluk of is geweier. Koppel asseblief weer jou Git
 #. js-lingui-id: bjHHHH
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Give read access"
-msgstr ""
+msgstr "Gee leestoegang"
 
 #. js-lingui-id: 6fEjwu
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
@@ -18664,17 +18664,17 @@ msgstr "Die kode daarvan kon nie na die stap geskuif word nie, dus kan dit nie h
 #. js-lingui-id: BwpMGw
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Its triggers on these records may not run until it can see them."
-msgstr ""
+msgstr "Die snellers daarvan op hierdie rekords sal dalk nie loop voordat dit hulle kan sien nie."
 
 #. js-lingui-id: Ot74V3
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Its triggers on these records may not run until you save."
-msgstr ""
+msgstr "Sy snellers op hierdie rekords sal moontlik nie loop totdat jy stoor nie."
 
 #. js-lingui-id: rcT0SK
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Its triggers on these records may not run. Giving access lets it see all {grantableObjectLabels}."
-msgstr ""
+msgstr "Die snellers daarvan op hierdie rekords sal dalk nie loop nie. Deur toegang te gee, kan dit alle {grantableObjectLabels} sien."
 
 #. js-lingui-id: J6OYmT
 #: src/modules/ui/input/hooks/useColorLabels.ts
@@ -19443,7 +19443,7 @@ msgstr "Laat {host} jou mikrofoon en kamera gebruik"
 #. js-lingui-id: tBmrQ7
 #: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
 msgid "Let AI assistants like Claude or Cursor work with your workspace"
-msgstr ""
+msgstr "Laat KI-assistente soos Claude of Cursor met jou werkruimte werk"
 
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -25042,7 +25042,7 @@ msgstr ""
 #. js-lingui-id: v8fxDX
 #: src/modules/inbox/sharing/constants/InboxChannelAccessLevels.ts
 msgid "Participant"
-msgstr ""
+msgstr "Deelnemer"
 
 #. js-lingui-id: MZHPuB
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
@@ -25276,7 +25276,7 @@ msgstr "Mense wat jy byvoeg, kry hierdie werkvloei selfs al het hul rol nie toeg
 #. js-lingui-id: NDjKWe
 #: src/modules/inbox/sharing/components/SidePanelShareInboxChannelPage.tsx
 msgid "People you add read and reply in this channel. Access to all channels is set on each role."
-msgstr ""
+msgstr "Mense wat jy byvoeg, lees en antwoord in hierdie kanaal. Toegang tot alle kanale word vir elke rol gestel."
 
 #. js-lingui-id: j1MFtm
 #: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
@@ -28733,7 +28733,7 @@ msgstr "Stoor hierdie kodes op ’n veilige plek, soos ’n wagwoordbestuurder. 
 #. js-lingui-id: aSRUOj
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Save to let this agent see {unsavedObjectLabels}"
-msgstr ""
+msgstr "Stoor om hierdie agent {unsavedObjectLabels} te laat sien"
 
 #. js-lingui-id: kv9Dnn
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
@@ -33368,7 +33368,7 @@ msgstr "Hierdie adres is reeds geneem"
 #. js-lingui-id: eaUfsf
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "This agent can't see {objectLabels}"
-msgstr ""
+msgstr "Hierdie agent kan nie {objectLabels} sien nie"
 
 #. js-lingui-id: 3/k/dA
 #: src/modules/object-core/agents/components/SidePanelCoreAgentPermissionsPage.tsx
@@ -34313,7 +34313,7 @@ msgstr "Hulpmiddels is nog nie gesinkroniseer nie"
 #. js-lingui-id: PMtAUv
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
 msgid "Tools load when an account is connected"
-msgstr ""
+msgstr "Nutsgoed laai wanneer ’n rekening gekoppel is"
 
 #. js-lingui-id: WWy8TN
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBoxSidesInput.tsx
@@ -37896,7 +37896,7 @@ msgstr "Laai van werkruimtelogo het misluk"
 #. js-lingui-id: zjV5Mb
 #: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
 msgid "Workspace MCP server"
-msgstr ""
+msgstr "Werkruimte MCP-bediener"
 
 #. js-lingui-id: CbGxon
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts

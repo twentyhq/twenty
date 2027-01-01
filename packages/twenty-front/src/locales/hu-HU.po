@@ -3103,7 +3103,7 @@ msgstr "Személyek vagy mindenki hozzáadása"
 #. js-lingui-id: jsfM8s
 #: src/modules/object-record/record-sharing/components/RecordSharingInvitation.tsx
 msgid "Add people or roles"
-msgstr ""
+msgstr "Személyek vagy szerepkörök hozzáadása"
 
 #. js-lingui-id: 7RdLYg
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldInput.tsx
@@ -6717,7 +6717,7 @@ msgstr "Egyetlen rekordban sem látható"
 #. js-lingui-id: Zh2yqw
 #: src/modules/inbox/sharing/components/SidePanelShareInboxChannelPage.tsx
 msgid "Can't open channels yet: needs a role with AI access"
-msgstr ""
+msgstr "Még nem nyithat meg csatornákat: AI-hozzáféréssel rendelkező szerepkör szükséges"
 
 #. js-lingui-id: bJoZ8f
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
@@ -8638,7 +8638,7 @@ msgstr "Csatlakozás ehhez a munkaterülethez"
 #. js-lingui-id: OzfDF/
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
 msgid "Connect tools like Linear or Notion so AI chat, agents and workflows can use them"
-msgstr ""
+msgstr "Csatlakoztasson olyan eszközöket, mint a Linear vagy a Notion, hogy az AI-csevegés, az ügynökök és a munkafolyamatok használhassák őket"
 
 #. js-lingui-id: YLx3sC
 #: src/modules/settings/accounts/components/SettingsAccountsListEmptyStateCard.tsx
@@ -14489,7 +14489,7 @@ msgstr "Külső eseményazonosító"
 #. js-lingui-id: hkRggJ
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
 msgid "External MCP servers"
-msgstr ""
+msgstr "Külső MCP-szerverek"
 
 #. js-lingui-id: ejIVcx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -16413,7 +16413,7 @@ msgstr "A GitHub-engedélyezés sikertelen volt vagy meg lett tagadva. Kérjük,
 #. js-lingui-id: bjHHHH
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Give read access"
-msgstr ""
+msgstr "Olvasási hozzáférés megadása"
 
 #. js-lingui-id: 6fEjwu
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
@@ -18664,17 +18664,17 @@ msgstr "A kódját nem sikerült áthelyezni a lépésbe, ezért itt nem szerkes
 #. js-lingui-id: BwpMGw
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Its triggers on these records may not run until it can see them."
-msgstr ""
+msgstr "Előfordulhat, hogy a rekordokon lévő eseményindítói nem futnak le, amíg nem látja őket."
 
 #. js-lingui-id: Ot74V3
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Its triggers on these records may not run until you save."
-msgstr ""
+msgstr "Előfordulhat, hogy az ezeken a rekordokon lévő eseményindítói nem futnak, amíg nem menti."
 
 #. js-lingui-id: rcT0SK
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Its triggers on these records may not run. Giving access lets it see all {grantableObjectLabels}."
-msgstr ""
+msgstr "Előfordulhat, hogy a rekordokon lévő eseményindítói nem futnak le. A hozzáférés megadásával az összes {grantableObjectLabels} láthatóvá válik számára."
 
 #. js-lingui-id: J6OYmT
 #: src/modules/ui/input/hooks/useColorLabels.ts
@@ -19443,7 +19443,7 @@ msgstr "{host} használhatja a mikrofonját és a kameráját"
 #. js-lingui-id: tBmrQ7
 #: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
 msgid "Let AI assistants like Claude or Cursor work with your workspace"
-msgstr ""
+msgstr "Tegye lehetővé, hogy az olyan AI-asszisztensek, mint a Claude vagy a Cursor, használhassák a munkaterületét"
 
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -25042,7 +25042,7 @@ msgstr "bekezdés"
 #. js-lingui-id: v8fxDX
 #: src/modules/inbox/sharing/constants/InboxChannelAccessLevels.ts
 msgid "Participant"
-msgstr ""
+msgstr "Résztvevő"
 
 #. js-lingui-id: MZHPuB
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
@@ -25276,7 +25276,7 @@ msgstr "A hozzáadott személyek akkor is hozzáférést kapnak ehhez a munkafol
 #. js-lingui-id: NDjKWe
 #: src/modules/inbox/sharing/components/SidePanelShareInboxChannelPage.tsx
 msgid "People you add read and reply in this channel. Access to all channels is set on each role."
-msgstr ""
+msgstr "A hozzáadott személyek ebben a csatornában olvashatnak és válaszolhatnak. Az összes csatornához való hozzáférés szerepkörönként van beállítva."
 
 #. js-lingui-id: j1MFtm
 #: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
@@ -28733,7 +28733,7 @@ msgstr "Mentse el ezeket a kódokat biztonságos helyre, például egy jelszóke
 #. js-lingui-id: aSRUOj
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Save to let this agent see {unsavedObjectLabels}"
-msgstr ""
+msgstr "Mentse a módosításokat, hogy ez az ügynök láthassa: {unsavedObjectLabels}"
 
 #. js-lingui-id: kv9Dnn
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
@@ -33368,7 +33368,7 @@ msgstr "Ez a cím már foglalt"
 #. js-lingui-id: eaUfsf
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "This agent can't see {objectLabels}"
-msgstr ""
+msgstr "Ez az ügynök nem láthatja: {objectLabels}"
 
 #. js-lingui-id: 3/k/dA
 #: src/modules/object-core/agents/components/SidePanelCoreAgentPermissionsPage.tsx
@@ -34313,7 +34313,7 @@ msgstr "Az eszközök még nincsenek szinkronizálva"
 #. js-lingui-id: PMtAUv
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
 msgid "Tools load when an account is connected"
-msgstr ""
+msgstr "Az eszközök fiók csatlakoztatásakor töltődnek be"
 
 #. js-lingui-id: WWy8TN
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBoxSidesInput.tsx
@@ -37896,7 +37896,7 @@ msgstr "A munkaterületi logó feltöltése nem sikerült"
 #. js-lingui-id: zjV5Mb
 #: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
 msgid "Workspace MCP server"
-msgstr ""
+msgstr "Munkaterület MCP-kiszolgáló"
 
 #. js-lingui-id: CbGxon
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts

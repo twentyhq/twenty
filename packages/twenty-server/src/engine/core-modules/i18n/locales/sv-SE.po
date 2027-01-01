@@ -18109,7 +18109,7 @@ msgstr "Denna behörighet är inaktiverad för objektet och kan inte beviljas"
 #. js-lingui-id: gN3lwS
 #: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
 msgid "This person or role can't be added to a channel."
-msgstr ""
+msgstr "Den här personen eller rollen kan inte läggas till i en kanal."
 
 #. js-lingui-id: wJWFt2
 #: src/engine/core-modules/billing/billing.exception.ts

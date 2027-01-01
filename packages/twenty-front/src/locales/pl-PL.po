@@ -3103,7 +3103,7 @@ msgstr "Dodaj osoby lub wszystkich"
 #. js-lingui-id: jsfM8s
 #: src/modules/object-record/record-sharing/components/RecordSharingInvitation.tsx
 msgid "Add people or roles"
-msgstr ""
+msgstr "Dodaj osoby lub role"
 
 #. js-lingui-id: 7RdLYg
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldInput.tsx
@@ -6717,7 +6717,7 @@ msgstr "Nie można wyświetlić w żadnym rekordzie"
 #. js-lingui-id: Zh2yqw
 #: src/modules/inbox/sharing/components/SidePanelShareInboxChannelPage.tsx
 msgid "Can't open channels yet: needs a role with AI access"
-msgstr ""
+msgstr "Nie można jeszcze otworzyć kanałów: wymagana jest rola z dostępem do AI"
 
 #. js-lingui-id: bJoZ8f
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
@@ -8638,7 +8638,7 @@ msgstr "Połącz z tą przestrzenią roboczą"
 #. js-lingui-id: OzfDF/
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
 msgid "Connect tools like Linear or Notion so AI chat, agents and workflows can use them"
-msgstr ""
+msgstr "Połącz narzędzia takie jak Linear lub Notion, aby czat AI, agenci i workflow mogły z nich korzystać"
 
 #. js-lingui-id: YLx3sC
 #: src/modules/settings/accounts/components/SettingsAccountsListEmptyStateCard.tsx
@@ -14489,7 +14489,7 @@ msgstr "Zewnętrzny identyfikator zdarzenia"
 #. js-lingui-id: hkRggJ
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
 msgid "External MCP servers"
-msgstr ""
+msgstr "Zewnętrzne serwery MCP"
 
 #. js-lingui-id: ejIVcx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -16413,7 +16413,7 @@ msgstr "Autoryzacja GitHub nie powiodła się lub została odrzucona. Połącz p
 #. js-lingui-id: bjHHHH
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Give read access"
-msgstr ""
+msgstr "Przyznaj dostęp do odczytu"
 
 #. js-lingui-id: 6fEjwu
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
@@ -18664,17 +18664,17 @@ msgstr "Jego kod nie mógł zostać przeniesiony do kroku, więc nie można go t
 #. js-lingui-id: BwpMGw
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Its triggers on these records may not run until it can see them."
-msgstr ""
+msgstr "Jego wyzwalacze dla tych rekordów mogą się nie uruchomić, dopóki nie będzie mógł ich zobaczyć."
 
 #. js-lingui-id: Ot74V3
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Its triggers on these records may not run until you save."
-msgstr ""
+msgstr "Jego wyzwalacze dla tych rekordów mogą nie działać, dopóki nie zapiszesz."
 
 #. js-lingui-id: rcT0SK
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Its triggers on these records may not run. Giving access lets it see all {grantableObjectLabels}."
-msgstr ""
+msgstr "Jego wyzwalacze dla tych rekordów mogą się nie uruchomić. Przyznanie dostępu pozwala mu zobaczyć wszystkie {grantableObjectLabels}."
 
 #. js-lingui-id: J6OYmT
 #: src/modules/ui/input/hooks/useColorLabels.ts
@@ -19443,7 +19443,7 @@ msgstr "Zezwól {host} na używanie mikrofonu i kamery"
 #. js-lingui-id: tBmrQ7
 #: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
 msgid "Let AI assistants like Claude or Cursor work with your workspace"
-msgstr ""
+msgstr "Pozwól asystentom AI, takim jak Claude lub Cursor, pracować z Twoim obszarem roboczym"
 
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -25042,7 +25042,7 @@ msgstr ""
 #. js-lingui-id: v8fxDX
 #: src/modules/inbox/sharing/constants/InboxChannelAccessLevels.ts
 msgid "Participant"
-msgstr ""
+msgstr "Uczestnik"
 
 #. js-lingui-id: MZHPuB
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
@@ -25276,7 +25276,7 @@ msgstr "Dodane osoby otrzymają ten workflow, nawet jeśli ich rola nie ma dost�
 #. js-lingui-id: NDjKWe
 #: src/modules/inbox/sharing/components/SidePanelShareInboxChannelPage.tsx
 msgid "People you add read and reply in this channel. Access to all channels is set on each role."
-msgstr ""
+msgstr "Dodane osoby mogą czytać i odpowiadać na tym kanale. Dostęp do wszystkich kanałów jest ustawiany dla każdej roli."
 
 #. js-lingui-id: j1MFtm
 #: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
@@ -28733,7 +28733,7 @@ msgstr "Zapisz te kody w bezpiecznym miejscu, np. w menedżerze haseł. Każdy k
 #. js-lingui-id: aSRUOj
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Save to let this agent see {unsavedObjectLabels}"
-msgstr ""
+msgstr "Zapisz, aby ten agent mógł zobaczyć {unsavedObjectLabels}"
 
 #. js-lingui-id: kv9Dnn
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
@@ -33368,7 +33368,7 @@ msgstr "Ten adres jest już zajęty"
 #. js-lingui-id: eaUfsf
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "This agent can't see {objectLabels}"
-msgstr ""
+msgstr "Ten agent nie może zobaczyć {objectLabels}"
 
 #. js-lingui-id: 3/k/dA
 #: src/modules/object-core/agents/components/SidePanelCoreAgentPermissionsPage.tsx
@@ -34313,7 +34313,7 @@ msgstr "Narzędzia nie zostały jeszcze zsynchronizowane"
 #. js-lingui-id: PMtAUv
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
 msgid "Tools load when an account is connected"
-msgstr ""
+msgstr "Narzędzia ładują się po połączeniu konta"
 
 #. js-lingui-id: WWy8TN
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBoxSidesInput.tsx
@@ -37896,7 +37896,7 @@ msgstr "Przesyłanie logo przestrzeni roboczej nie powiodło się"
 #. js-lingui-id: zjV5Mb
 #: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
 msgid "Workspace MCP server"
-msgstr ""
+msgstr "Serwer MCP przestrzeni roboczej"
 
 #. js-lingui-id: CbGxon
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
