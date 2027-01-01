@@ -10,6 +10,7 @@ import { isDefined } from 'twenty-shared/utils';
 import {
   CODE_INTERPRETER_MAX_OUTPUT_FILE_COUNT,
   CODE_INTERPRETER_MAX_OUTPUT_FILE_SIZE_BYTES,
+  DEFAULT_CODE_INTERPRETER_IDLE_TIMEOUT_MS,
   DEFAULT_CODE_INTERPRETER_TIMEOUT_MS,
 } from 'src/engine/core-modules/code-interpreter/code-interpreter.constants';
 import { getOrCreateSessionSandbox } from 'src/engine/core-modules/code-interpreter/drivers/utils/get-or-create-session-sandbox.util';
@@ -61,6 +62,7 @@ async function uploadDirectoryToSandbox(
 
 export class E2BDriver implements CodeInterpreterDriver {
   private readonly logger = new Logger(E2BDriver.name);
+  private readonly lastRunBySessionId = new Map<string, Promise<void>>();
 
   constructor(private options: E2BDriverOptions) {}
 
@@ -70,10 +72,45 @@ export class E2BDriver implements CodeInterpreterDriver {
     context?: ExecutionContext,
     callbacks?: StreamCallbacks,
   ): Promise<CodeExecutionResult> {
+    const run = () => this.executeInSandbox(code, files, context, callbacks);
+
+    return isDefined(context?.sessionId)
+      ? this.runAfterPreviousInSession(context.sessionId, run)
+      : run();
+  }
+
+  // Parallel calls share one sandbox that runs them in turn, so waiting here keeps the wait out of the billed time.
+  private async runAfterPreviousInSession<TResult>(
+    sessionId: string,
+    run: () => Promise<TResult>,
+  ): Promise<TResult> {
+    const previousRun =
+      this.lastRunBySessionId.get(sessionId) ?? Promise.resolve();
+    const result = previousRun.then(run);
+    const currentRun = result.then(
+      () => undefined,
+      () => undefined,
+    );
+
+    this.lastRunBySessionId.set(sessionId, currentRun);
+
+    try {
+      return await result;
+    } finally {
+      if (this.lastRunBySessionId.get(sessionId) === currentRun) {
+        this.lastRunBySessionId.delete(sessionId);
+      }
+    }
+  }
+
+  private async executeInSandbox(
+    code: string,
+    files?: InputFile[],
+    context?: ExecutionContext,
+    callbacks?: StreamCallbacks,
+  ): Promise<CodeExecutionResult> {
     const { apiKey, template } = this.options;
     const sessionId = context?.sessionId;
-    const idleTimeoutMs =
-      this.options.idleTimeoutMs ?? DEFAULT_CODE_INTERPRETER_TIMEOUT_MS;
     const timeoutMs =
       this.options.timeoutMs ?? DEFAULT_CODE_INTERPRETER_TIMEOUT_MS;
 
@@ -90,7 +127,6 @@ export class E2BDriver implements CodeInterpreterDriver {
         sessionId,
         actorKey: context?.actorKey,
         timeoutMs,
-        idleTimeoutMs,
       }));
     } else {
       sandbox = await Sandbox.create(template, { apiKey, timeoutMs });
@@ -209,9 +245,24 @@ export class E2BDriver implements CodeInterpreterDriver {
         error: execution.error?.value,
       };
     } finally {
-      if (!keepWarm) {
+      if (keepWarm) {
+        await this.pauseAfterIdle(sandbox);
+      } else {
         await sandbox.kill();
       }
+    }
+  }
+
+  private async pauseAfterIdle(sandbox: Sandbox): Promise<void> {
+    const idleTimeoutMs =
+      this.options.idleTimeoutMs ?? DEFAULT_CODE_INTERPRETER_IDLE_TIMEOUT_MS;
+
+    try {
+      await sandbox.setTimeout(idleTimeoutMs);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+
+      this.logger.warn(`Failed to shorten sandbox idle time: ${reason}`);
     }
   }
 
