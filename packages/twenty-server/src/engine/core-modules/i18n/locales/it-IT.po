@@ -15274,7 +15274,7 @@ msgstr "shareWith indica lo stesso principale più di una volta"
 #. js-lingui-id: e6aEVY
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing-entitlement.service.ts
 msgid "Sharing requires the Organization plan."
-msgstr ""
+msgstr "La condivisione richiede il piano Organizzazione."
 
 #. js-lingui-id: K9lEbt
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts

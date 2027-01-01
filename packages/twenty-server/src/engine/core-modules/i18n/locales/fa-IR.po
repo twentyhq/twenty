@@ -15274,7 +15274,7 @@ msgstr "shareWith یک اصلی را بیش از یک بار مشخص می‌ک�
 #. js-lingui-id: e6aEVY
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing-entitlement.service.ts
 msgid "Sharing requires the Organization plan."
-msgstr ""
+msgstr "اشتراک‌گذاری به طرح سازمانی نیاز دارد."
 
 #. js-lingui-id: K9lEbt
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts

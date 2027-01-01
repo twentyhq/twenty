@@ -35793,7 +35793,7 @@ msgstr "레코드 수준 조건을 설정하려면 {rowLevelPermissionsPlanLabel
 #. js-lingui-id: llTojJ
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordUpgradeCard.tsx
 msgid "Upgrade to {sharingPlanLabel} to add people or roles."
-msgstr ""
+msgstr "사용자 또는 역할을 추가하려면 {sharingPlanLabel}(으)로 업그레이드하세요."
 
 #. js-lingui-id: +X4C45
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx

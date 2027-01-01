@@ -35795,7 +35795,7 @@ msgstr "Passa a {rowLevelPermissionsPlanLabel} per impostare condizioni a livell
 #. js-lingui-id: llTojJ
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordUpgradeCard.tsx
 msgid "Upgrade to {sharingPlanLabel} to add people or roles."
-msgstr ""
+msgstr "Passa a {sharingPlanLabel} per aggiungere persone o ruoli."
 
 #. js-lingui-id: +X4C45
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx

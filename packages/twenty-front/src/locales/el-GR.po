@@ -35795,7 +35795,7 @@ msgstr "Αναβαθμίστε σε {rowLevelPermissionsPlanLabel} για να �
 #. js-lingui-id: llTojJ
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordUpgradeCard.tsx
 msgid "Upgrade to {sharingPlanLabel} to add people or roles."
-msgstr ""
+msgstr "Αναβαθμίστε σε {sharingPlanLabel} για να προσθέσετε άτομα ή ρόλους."
 
 #. js-lingui-id: +X4C45
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx

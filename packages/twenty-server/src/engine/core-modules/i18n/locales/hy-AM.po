@@ -15274,7 +15274,7 @@ msgstr "shareWith-ը նույն սկզբունքային սուբյեկտը նշ
 #. js-lingui-id: e6aEVY
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing-entitlement.service.ts
 msgid "Sharing requires the Organization plan."
-msgstr ""
+msgstr "Համօգտագործումը պահանջում է Organization փաթեթ։"
 
 #. js-lingui-id: K9lEbt
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
