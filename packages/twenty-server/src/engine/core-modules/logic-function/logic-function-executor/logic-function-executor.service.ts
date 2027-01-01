@@ -52,7 +52,7 @@ import { ALLOWED_OUTBOUND_HOSTS_ENV_VARIABLE_NAME } from 'src/engine/core-module
 import { ENGINE_INJECTED_SECRET_ENV_VARIABLE_NAMES } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/engine-injected-secret-env-variable-names.constant';
 import { buildAllowedOutboundHosts } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-allowed-outbound-hosts.util';
 import { buildLogicFunctionErrorLogLine } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-logic-function-error-log-line.util';
-import { buildLogicFunctionExecutionUsage } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-logic-function-execution-usage.util';
+import { buildCodeExecutionUsage } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-code-execution-usage.util';
 import { buildLogicFunctionRunMetricEvent } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-logic-function-run-metric-event.util';
 import { buildWorkflowCodeStepFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-workflow-code-step-flat-logic-function.util';
 import { isLogicFunctionRetryScheduled } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/is-logic-function-retry-scheduled.util';
@@ -1062,11 +1062,12 @@ export class LogicFunctionExecutorService {
     // Billing-exempt apps skip the invocation charge; their explicit chargeCredits and AI usage are still billed.
     await this.usageLimitQuotaService.charge({
       workspaceId,
-      events: buildLogicFunctionExecutionUsage({
+      events: buildCodeExecutionUsage({
         durationMs: result.billedDurationMs,
         isBillingExempt: isBillingExemptApplication(
           flatApplication.universalIdentifier,
         ),
+        resourceType: UsageResourceType.LOGIC_FUNCTION,
         resourceId: flatLogicFunction.id,
         spenders,
       }),
