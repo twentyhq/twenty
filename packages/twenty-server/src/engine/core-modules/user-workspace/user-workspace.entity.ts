@@ -121,6 +121,7 @@ export class UserWorkspaceEntity extends WorkspaceRelatedEntity {
   @WasIntroducedInUpgrade({
     upgradeCommandName: ADD_SUSPENDED_AT_TO_USER_WORKSPACE_UPGRADE_COMMAND_NAME,
   })
+  @Field(() => Date, { nullable: true })
   @Column({ nullable: true, type: 'timestamptz' })
   suspendedAt: Date | null;
 

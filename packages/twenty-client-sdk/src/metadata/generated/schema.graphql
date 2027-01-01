@@ -4142,6 +4142,7 @@ type Mutation {
   openDirectMessage(workspaceMemberId: UUID!): UUID!
   prepareGettingStartedWorkflow(stepActionKey: GettingStartedStepActionKey!): GettingStartedWorkflow!
   purchaseCreditOneTimeTopUp(creditAmount: Int!, idempotencyKey: UUID!): BillingCreditOneTimeTopUp!
+  reactivateWorkspaceMember(workspaceMemberId: UUID!): UserWorkspace!
   refreshEnterpriseValidityToken: Boolean!
   releaseEnterpriseServerBinding: EnterpriseLicenseInfoDTO!
   removeAgentChatChannelShare(channelId: UUID!, principal: RecordSharePrincipalInput!): AgentChatChannelSharing!
@@ -4209,6 +4210,7 @@ type Mutation {
   stopAgentChatStream(threadId: UUID!): Boolean!
   stopGenerate(input: StopGenerateInput!): Boolean!
   stopImpersonation: StopImpersonation!
+  suspendWorkspaceMember(workspaceMemberId: UUID!): UserWorkspace!
   switchBillingPlan(plan: BillingPlanKey): BillingUpdate!
   switchSubscriptionInterval: BillingUpdate!
   syncAppMessageFolders(input: SyncAppMessageFoldersInput!): [MessageFolder!]!
@@ -7187,6 +7189,7 @@ type UserWorkspace {
   locale: String!
   objectRecordsPermissions: [ObjectRecordsPermissions!]
   permissionFlags: [PermissionFlagType!]
+  suspendedAt: DateTime
   twoFactorAuthenticationMethodSummary: [TwoFactorAuthenticationMethodSummary!]
   updatedAt: DateTime!
   user: User!

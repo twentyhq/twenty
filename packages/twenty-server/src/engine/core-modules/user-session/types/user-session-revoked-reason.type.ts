@@ -6,4 +6,5 @@ export enum UserSessionRevokedReason {
   ImpersonationEnded = 'IMPERSONATION_ENDED',
   TwoFactorAuthenticationReset = 'TWO_FACTOR_AUTHENTICATION_RESET',
   EmailVerified = 'EMAIL_VERIFIED',
+  MemberSuspended = 'MEMBER_SUSPENDED',
 }
