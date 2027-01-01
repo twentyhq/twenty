@@ -216,6 +216,37 @@ describe('resolveServerBinding', () => {
     }
   });
 
+  it.each([
+    ['has no dev slot yet', {}],
+    [
+      'already holds the dev slot',
+      {
+        [STRIPE_METADATA_KEY.DEV_SERVER_ID]: 'server-a',
+        [STRIPE_METADATA_KEY.DEV_SERVER_LAST_SEEN_AT]: daysAgoIso(1),
+      },
+    ],
+  ])(
+    'rejects the bound production server as its own development instance when it %s',
+    (_scenario, devSlotMetadata) => {
+      const decision = resolveServerBinding({
+        stripeMetadata: {
+          [STRIPE_METADATA_KEY.BOUND_SERVER_ID]: 'server-a',
+          [STRIPE_METADATA_KEY.BOUND_SERVER_LAST_SEEN_AT]: daysAgoIso(1),
+          ...devSlotMetadata,
+        },
+        serverId: 'server-a',
+        instanceType: 'development',
+        autoReleaseDays: AUTO_RELEASE_DAYS,
+        now: NOW,
+      });
+
+      expect(decision.outcome).toBe('rejected');
+      if (decision.outcome === 'rejected') {
+        expect(decision.code).toBe('ENTERPRISE_DEV_REQUIRES_ACTIVE_PRODUCTION');
+      }
+    },
+  );
+
   it('rejects a production instance that lost its serverId while a binding exists', () => {
     const decision = resolveServerBinding({
       stripeMetadata: {

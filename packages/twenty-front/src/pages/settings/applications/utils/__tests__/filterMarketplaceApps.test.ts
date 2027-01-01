@@ -5,19 +5,19 @@ const apps = [
     name: 'Slack',
     description: 'Your CRM, in the conversation.',
     author: 'Twenty',
-    category: 'Communication',
+    categories: ['Talk to Twenty'],
   },
   {
     name: 'People Data Labs',
     description: 'Enrich People and Companies.',
     author: 'Twenty',
-    category: 'Enrichment',
+    categories: ['Data & enrichment'],
   },
   {
     name: 'מערכת 🚀',
     description: 'وصف',
     author: 'Zoë',
-    category: '',
+    categories: ['Other'],
   },
 ];
 
@@ -31,7 +31,7 @@ describe('filterMarketplaceApps', () => {
     ).toEqual(apps);
   });
 
-  it('matches case-insensitively on name, description, author and category', () => {
+  it('matches case-insensitively on name, description, author and categories', () => {
     expect(
       filterMarketplaceApps({ marketplaceApps: apps, searchTerm: 'SLACK' }).map(
         ({ name }) => name,
@@ -49,7 +49,7 @@ describe('filterMarketplaceApps', () => {
     expect(
       filterMarketplaceApps({
         marketplaceApps: apps,
-        searchTerm: 'communication',
+        searchTerm: 'talk to',
       }).map(({ name }) => name),
     ).toEqual(['Slack']);
   });

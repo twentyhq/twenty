@@ -1,7 +1,7 @@
 import { type ReactElement } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { useHomeNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useHomeNavigationMenuTab';
 import { NavigationMenuCustomizeSidebarMenuContent } from '@/navigation-menu-item/edit/components/NavigationMenuCustomizeSidebarMenuContent';
 import { NavigationMenuResetHomeConfirmationDialog } from '@/navigation-menu-item/edit/reset-home/components/NavigationMenuResetHomeConfirmationDialog';
@@ -22,14 +22,14 @@ export const MainNavigationDrawerHomeTabMenu = ({
   isActive,
   onSelect,
 }: MainNavigationDrawerHomeTabMenuProps) => {
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
   const { homeNavigationMenuTab } = useHomeNavigationMenuTab();
   const canCustomizeSidebar = useCanCustomizeSidebar();
 
   const isTabMenuAvailable =
-    isLayoutCustomizationModeEnabled ||
+    isNavigationCustomizationEnabled ||
     (canCustomizeSidebar && isDefined(homeNavigationMenuTab));
 
   if (!isTabMenuAvailable) {
@@ -43,10 +43,10 @@ export const MainNavigationDrawerHomeTabMenu = ({
         tabId={homeNavigationMenuTab?.id}
         tabButton={tabButton}
         isActive={isActive}
-        isTabButtonTrigger={isActive && isLayoutCustomizationModeEnabled}
+        isTabButtonTrigger={isActive && isNavigationCustomizationEnabled}
         onSelect={onSelect}
       >
-        {isLayoutCustomizationModeEnabled ? (
+        {isNavigationCustomizationEnabled ? (
           <MainNavigationDrawerHomeTabEditMenuContent />
         ) : (
           <NavigationMenuCustomizeSidebarMenuContent

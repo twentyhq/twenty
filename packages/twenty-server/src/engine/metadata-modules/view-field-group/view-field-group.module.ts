@@ -1,3 +1,4 @@
+import { PageLayoutAccessModule } from 'src/engine/metadata-modules/page-layout-access/page-layout-access.module';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
@@ -16,6 +17,7 @@ import { MetadataVisibilityModule } from 'src/engine/permissions/metadata-permis
 
 @Module({
   imports: [
+    PageLayoutAccessModule,
     MetadataVisibilityModule,
     ViewPermissionsModule,
     ApplicationTranslationCatalogModule,

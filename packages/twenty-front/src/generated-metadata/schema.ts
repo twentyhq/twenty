@@ -108,6 +108,27 @@ export type AgentChatChannelRole = {
   label: Scalars['String']['output'];
 };
 
+export type AgentChatChannelShare = {
+  __typename?: 'AgentChatChannelShare';
+  hasAiAccess: Scalars['Boolean']['output'];
+  id: Scalars['ID']['output'];
+  principalId: Scalars['UUID']['output'];
+  principalType: RecordSharePrincipalType;
+  rowCause: RecordShareRowCause;
+};
+
+export type AgentChatChannelSharing = {
+  __typename?: 'AgentChatChannelSharing';
+  roles: Array<AgentChatChannelSharingRole>;
+  shares: Array<AgentChatChannelShare>;
+};
+
+export type AgentChatChannelSharingRole = {
+  __typename?: 'AgentChatChannelSharingRole';
+  id: Scalars['UUID']['output'];
+  label: Scalars['String']['output'];
+};
+
 export type AgentChatChannelSummary = {
   __typename?: 'AgentChatChannelSummary';
   assignedCount: Scalars['Int']['output'];
@@ -2224,6 +2245,7 @@ export type CreateOneObjectInput = {
 };
 
 export type CreatePageLayoutInput = {
+  isPrivate?: InputMaybe<Scalars['Boolean']['input']>;
   name: Scalars['String']['input'];
   objectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   type?: InputMaybe<PageLayoutType>;
@@ -2956,7 +2978,6 @@ export enum FeatureFlagKey {
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED = 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED',
   IS_INTERNAL_IMPORT_COLUMN_ENABLED = 'IS_INTERNAL_IMPORT_COLUMN_ENABLED',
   IS_MCP_APPS_ENABLED = 'IS_MCP_APPS_ENABLED',
-  IS_MCP_SERVERS_ENABLED = 'IS_MCP_SERVERS_ENABLED',
   IS_METADATA_SHARING_ENABLED = 'IS_METADATA_SHARING_ENABLED',
   IS_PRIVATE_RECORDS_ENABLED = 'IS_PRIVATE_RECORDS_ENABLED',
   IS_RECORD_GROUP_TABS_ENABLED = 'IS_RECORD_GROUP_TABS_ENABLED',
@@ -3756,6 +3777,8 @@ export type MarkAppChannelThreadAsReadInput = {
 export type MarketplaceApp = {
   __typename?: 'MarketplaceApp';
   author: Scalars['String']['output'];
+  categories: Array<Scalars['String']['output']>;
+  /** @deprecated Use categories instead */
   category: Scalars['String']['output'];
   connectUrl?: Maybe<Scalars['String']['output']>;
   description: Scalars['String']['output'];
@@ -3773,6 +3796,8 @@ export type MarketplaceAppDetail = {
   author?: Maybe<Scalars['String']['output']>;
   billingPrices: Array<ApplicationBillingPrice>;
   billsCredits: Scalars['Boolean']['output'];
+  categories: Array<Scalars['String']['output']>;
+  /** @deprecated Use categories instead */
   category?: Maybe<Scalars['String']['output']>;
   connectUrl?: Maybe<Scalars['String']['output']>;
   content?: Maybe<ApplicationContent>;
@@ -4338,6 +4363,7 @@ export type Mutation = {
   purchaseCreditOneTimeTopUp: BillingCreditOneTimeTopUp;
   refreshEnterpriseValidityToken: Scalars['Boolean']['output'];
   releaseEnterpriseServerBinding: EnterpriseLicenseInfoDto;
+  removeAgentChatChannelShare: AgentChatChannelSharing;
   removeAgentChatMessageReaction: Array<AgentMessageReactionSummary>;
   removeMetadataShare: MetadataSharingDto;
   removeQueryFromEventStream: Scalars['Boolean']['output'];
@@ -4381,6 +4407,7 @@ export type Mutation = {
   sendMessageCampaign: SendMessageCampaignOutputDto;
   sendMessageCampaignTest: SendEmailViaDomainOutput;
   sendQueuedChatMessagesNow: Scalars['Boolean']['output'];
+  setAgentChatChannelShare: AgentChatChannelSharing;
   setAppKeyValue: AppKeyValue;
   setApplicationPrimaryPublicDomain: PublicDomain;
   setBillingPartnerCode: BillingPartnerCode;
@@ -5387,6 +5414,12 @@ export type MutationPurchaseCreditOneTimeTopUpArgs = {
 };
 
 
+export type MutationRemoveAgentChatChannelShareArgs = {
+  channelId: Scalars['UUID']['input'];
+  principal: RecordSharePrincipalInput;
+};
+
+
 export type MutationRemoveAgentChatMessageReactionArgs = {
   emoji: Scalars['String']['input'];
   messageId: Scalars['UUID']['input'];
@@ -5595,6 +5628,12 @@ export type MutationSendMessageCampaignTestArgs = {
 
 export type MutationSendQueuedChatMessagesNowArgs = {
   threadId: Scalars['UUID']['input'];
+};
+
+
+export type MutationSetAgentChatChannelShareArgs = {
+  channelId: Scalars['UUID']['input'];
+  principal: RecordSharePrincipalInput;
 };
 
 
@@ -6530,11 +6569,13 @@ export type PageLayout = {
   __typename?: 'PageLayout';
   applicationId: Scalars['UUID']['output'];
   createdAt: Scalars['DateTime']['output'];
+  createdByUserWorkspaceId?: Maybe<Scalars['UUID']['output']>;
   defaultTabToFocusOnMobileAndSidePanelId?: Maybe<Scalars['UUID']['output']>;
   deletedAt?: Maybe<Scalars['DateTime']['output']>;
   filters: Array<PageLayoutFilter>;
   id: Scalars['UUID']['output'];
   isFirstTabPinned: Scalars['Boolean']['output'];
+  isPrivate: Scalars['Boolean']['output'];
   isSystemSideEffect: Scalars['Boolean']['output'];
   name: Scalars['String']['output'];
   objectMetadataId?: Maybe<Scalars['UUID']['output']>;
@@ -6727,6 +6768,9 @@ export enum PermissionFlagType {
   DATA_MODEL = 'DATA_MODEL',
   DOWNLOAD_FILE = 'DOWNLOAD_FILE',
   EXPORT_CSV = 'EXPORT_CSV',
+  FRONT_COMPONENT_CREATE = 'FRONT_COMPONENT_CREATE',
+  FRONT_COMPONENT_DELETE = 'FRONT_COMPONENT_DELETE',
+  FRONT_COMPONENT_UPDATE = 'FRONT_COMPONENT_UPDATE',
   HTTP_REQUEST_TOOL = 'HTTP_REQUEST_TOOL',
   IMPERSONATE = 'IMPERSONATE',
   IMPORT_CSV = 'IMPORT_CSV',
@@ -6738,8 +6782,15 @@ export enum PermissionFlagType {
   LOGIC_FUNCTION_RUN = 'LOGIC_FUNCTION_RUN',
   LOGIC_FUNCTION_UPDATE = 'LOGIC_FUNCTION_UPDATE',
   MARKETPLACE_APPS = 'MARKETPLACE_APPS',
+  NAVIGATION_UPDATE = 'NAVIGATION_UPDATE',
+  PAGE_CREATE = 'PAGE_CREATE',
+  PAGE_CREATE_PRIVATE = 'PAGE_CREATE_PRIVATE',
+  PAGE_DELETE = 'PAGE_DELETE',
+  PAGE_READ = 'PAGE_READ',
+  PAGE_UPDATE = 'PAGE_UPDATE',
   PROFILE_INFORMATION = 'PROFILE_INFORMATION',
   READ_PRIVATE_CHANNELS = 'READ_PRIVATE_CHANNELS',
+  RECORD_LAYOUT_UPDATE = 'RECORD_LAYOUT_UPDATE',
   ROLES = 'ROLES',
   SECURITY = 'SECURITY',
   SEND_EMAIL_TOOL = 'SEND_EMAIL_TOOL',
@@ -6919,7 +6970,9 @@ export type PublicWorkspaceDataSummary = {
 export type Query = {
   __typename?: 'Query';
   accessGroupPropagationProgress: AccessGroupPropagationProgress;
+  /** @deprecated Use agentChatChannelSharing instead */
   agentChatChannelRoles: Array<AgentChatChannelRole>;
+  agentChatChannelSharing: AgentChatChannelSharing;
   agentChatChannelSummaries: Array<AgentChatChannelSummary>;
   agentChatChannelThreadIds: AgentChatChannelThreadIds;
   agentChatChannels: Array<AgentChatChannel>;
@@ -7077,6 +7130,7 @@ export type Query = {
   recordSharing: RecordSharingDto;
   relatedRecordPaths: Array<RelatedRecordPath>;
   rolesBypassingChannelVisibility: RolesBypassingChannelVisibility;
+  sharedItems: Array<SharedItemDto>;
   skill?: Maybe<Skill>;
   skills: Array<Skill>;
   timelineActivityTypes: Array<TimelineActivityType>;
@@ -7098,6 +7152,11 @@ export type Query = {
   webhooks: Array<Webhook>;
   workspaceApplicationAuthorizations: Array<ApplicationAuthorization>;
   workspaceApplicationConnectedMemberCounts: Array<ApplicationConnectedMemberCount>;
+};
+
+
+export type QueryAgentChatChannelSharingArgs = {
+  channelId: Scalars['UUID']['input'];
 };
 
 
@@ -7660,6 +7719,11 @@ export type QueryRecordPermissionsArgs = {
 
 export type QueryRecordSharingArgs = {
   target: RecordTargetInput;
+};
+
+
+export type QuerySharedItemsArgs = {
+  principal: RecordSharePrincipalInput;
 };
 
 
@@ -8360,9 +8424,22 @@ export type ShareableMetadataInput = {
 
 export enum ShareableMetadataName {
   AGENT = 'AGENT',
+  PAGE_LAYOUT = 'PAGE_LAYOUT',
   VIEW = 'VIEW',
   WORKFLOW = 'WORKFLOW'
 }
+
+export type SharedItemDto = {
+  __typename?: 'SharedItemDTO';
+  accessLevel: MetadataShareAccessLevel;
+  id: Scalars['ID']['output'];
+  label?: Maybe<Scalars['String']['output']>;
+  metadataId: Scalars['UUID']['output'];
+  metadataName: ShareableMetadataName;
+  ownerWorkspaceMemberId?: Maybe<Scalars['UUID']['output']>;
+  principalId: Scalars['UUID']['output'];
+  principalType: RecordSharePrincipalType;
+};
 
 export type SignUp = {
   __typename?: 'SignUp';
@@ -9062,6 +9139,7 @@ export type UpdatePageLayoutFilterInput = {
 };
 
 export type UpdatePageLayoutInput = {
+  isPrivate?: InputMaybe<Scalars['Boolean']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   objectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   type?: InputMaybe<PageLayoutType>;

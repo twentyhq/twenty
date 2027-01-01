@@ -11,7 +11,6 @@ import { RecordSharingAccessLevelOptions } from '@/object-record/record-sharing/
 import { type Sharing } from '@/object-record/record-sharing/types/Sharing';
 import { type SharingAccessLevels } from '@/object-record/record-sharing/types/SharingAccessLevels';
 import { type SharingState } from '@/object-record/record-sharing/types/SharingState';
-import { getRecordShareRoleAccessNote } from '@/object-record/record-sharing/utils/getRecordShareRoleAccessNote';
 import { getSharingAccessLevelLabel } from '@/object-record/record-sharing/utils/getSharingAccessLevelLabel';
 import { type PartialWorkspaceMember } from '@/settings/roles/types/RoleWithPartialMembers';
 import { SidePanelShareRecordDropdownItem } from '@/side-panel/pages/share-record/components/SidePanelShareRecordDropdownItem';
@@ -22,7 +21,7 @@ import {
 } from '~/generated-metadata/graphql';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
-const StyledRoleAccessNote = styled.div`
+const StyledNote = styled.div`
   color: ${themeCssVariables.font.color.tertiary};
   font-size: ${themeCssVariables.font.size.xs};
   padding: 0 ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[1]}
@@ -34,8 +33,7 @@ type SidePanelShareRecordRecipientProps<TAccessLevel extends string> = {
   share: Sharing<TAccessLevel>['shares'][number];
   label: string;
   member: PartialWorkspaceMember | undefined;
-  roles: Sharing<TAccessLevel>['roles'];
-  objectLabelPlural: string;
+  note: string | undefined;
   isSaving: boolean;
   setShare: SharingState<TAccessLevel>['setShare'];
   removeShare: SharingState<TAccessLevel>['removeShare'];
@@ -46,8 +44,7 @@ export const SidePanelShareRecordRecipient = <TAccessLevel extends string>({
   share,
   label,
   member,
-  roles,
-  objectLabelPlural,
+  note,
   isSaving,
   setShare,
   removeShare,
@@ -55,7 +52,6 @@ export const SidePanelShareRecordRecipient = <TAccessLevel extends string>({
   const { t } = useLingui();
   const theme = useTheme();
   const isRole = share.principalType === RecordSharePrincipalType.ROLE;
-  const principalRoleId = isRole ? share.principalId : share.principalRoleId;
   const principal = isRole
     ? { roleId: share.principalId }
     : { workspaceMemberId: share.principalId };
@@ -70,10 +66,6 @@ export const SidePanelShareRecordRecipient = <TAccessLevel extends string>({
       />
     </ListItemIconContainer>
   ) : undefined;
-  const roleAccessNote = getRecordShareRoleAccessNote({
-    principalRole: roles.find(({ id }) => id === principalRoleId),
-    objectLabelPlural,
-  });
   const isEditable = share.rowCause === RecordShareRowCause.MANUAL;
   const getRecipientItem = () => {
     if (!isEditable) {
@@ -127,9 +119,7 @@ export const SidePanelShareRecordRecipient = <TAccessLevel extends string>({
   return (
     <>
       {getRecipientItem()}
-      {isDefined(roleAccessNote) && (
-        <StyledRoleAccessNote>{roleAccessNote}</StyledRoleAccessNote>
-      )}
+      {isDefined(note) && <StyledNote>{note}</StyledNote>}
     </>
   );
 };

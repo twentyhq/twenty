@@ -9,11 +9,10 @@ import {
   type FakeMcpServer,
   startFakeMcpServer,
 } from 'test/integration/metadata/suites/utils/mcp-server-fake-server.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { updateConfigVariable } from 'test/integration/twenty-config/utils/update-config-variable.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
-import { ConnectedAccountProvider, FeatureFlagKey } from 'twenty-shared/types';
+import { ConnectedAccountProvider } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -35,11 +34,6 @@ describe('mcpServer tool sync (e2e)', () => {
   const createdConnectionProviderIds: string[] = [];
 
   beforeAll(async () => {
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_MCP_SERVERS_ENABLED,
-      value: true,
-      expectToFail: false,
-    });
     await updateConfigVariable({
       input: {
         key: 'OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS',

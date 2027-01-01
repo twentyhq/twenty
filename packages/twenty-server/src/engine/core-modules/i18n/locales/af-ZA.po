@@ -3991,6 +3991,7 @@ msgid "Choose between {minimum} and {maximum} credits."
 msgstr "Kies tussen {minimum} en {maximum} krediete."
 
 #. js-lingui-id: +eCqA7
+#: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
 msgstr "Kies een persoon of een rol om mee te deel."
@@ -4883,17 +4884,35 @@ msgstr "Skep veldtog"
 msgid "Create File Upload"
 msgstr "Skep lêeroplaai"
 
+#. js-lingui-id: Al0FB2
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create front components"
+msgstr "Skep front-end-komponente"
+
 #. js-lingui-id: 9mkKqT
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create functions"
 msgstr "Skep funksies"
 
+#. js-lingui-id: H5C2R6
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create pages"
+msgstr "Skep bladsye"
+
 #. js-lingui-id: XpC2Gp
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create private agents"
 msgstr "Skep private agente"
+
+#. js-lingui-id: TUyCsy
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create private pages"
+msgstr "Skep private bladsye"
 
 #. js-lingui-id: b0Usph
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -5230,6 +5249,18 @@ msgstr "Kliënt"
 msgctxt "permissionFlag.description"
 msgid "Customize page layouts and UI structure"
 msgstr "Pas bladsy-uitlegte en UI-struktuur aan"
+
+#. js-lingui-id: HBkbxM
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Customize record pages and forms"
+msgstr "Pas rekordbladsye en vorms aan"
+
+#. js-lingui-id: Y2zSwp
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Customize the workspace navigation"
+msgstr "Pas die werksruimtenavigasie aan"
 
 #. js-lingui-id: gmoxtb
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5681,11 +5712,23 @@ msgctxt "permissionFlag.label"
 msgid "Delete agents"
 msgstr "Verwyder agente"
 
+#. js-lingui-id: cciNOB
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete front components"
+msgstr "Verwyder front-end-komponente"
+
 #. js-lingui-id: GncdyH
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete functions"
 msgstr "Verwyder funksies"
+
+#. js-lingui-id: 8r1vR4
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete pages"
+msgstr "Verwyder bladsye"
 
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
@@ -6106,6 +6149,12 @@ msgctxt "permissionFlag.description"
 msgid "Edit data structure and fields"
 msgstr "Wysig gegevensstruktuur en velde"
 
+#. js-lingui-id: 9T6C5F
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit front components"
+msgstr "Wysig front-end-komponente"
+
 #. js-lingui-id: RiarkX
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
@@ -6129,6 +6178,12 @@ msgstr "Redigeer uitleg"
 msgctxt "permissionFlag.description"
 msgid "Edit own profile information"
 msgstr "Wysig eie პროფielinligting"
+
+#. js-lingui-id: DhGezF
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit pages"
+msgstr "Wysig bladsye"
 
 #. js-lingui-id: YIPW8n
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -10206,11 +10261,6 @@ msgstr "Bestuur werkvloeie"
 msgid "Manage your apps in settings."
 msgstr "Bestuur jou toepassings in instellings."
 
-#. js-lingui-id: Ff72+G
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "Managing applications is required."
-msgstr "Die bestuur van toepassings word vereis."
-
 #. js-lingui-id: paJTob
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -11905,6 +11955,12 @@ msgstr "Slegs ’n keusefilter kan ’n bronveld hê"
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "Slegs ’n bedieneradministrateur kan herstelkodes vir hierdie lid bestuur."
+
+#. js-lingui-id: CnI/Y8
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
+msgid "Only a standalone page can be private"
+msgstr "Slegs 'n selfstandige bladsy kan privaat wees"
 
 #. js-lingui-id: /XTwTq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
@@ -14794,6 +14850,12 @@ msgstr "Sien verwyderde {objectLabelPlural}"
 msgctxt "permissionFlag.label"
 msgid "See functions"
 msgstr "Sien funksies"
+
+#. js-lingui-id: J9U03L
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See pages"
+msgstr "Sien bladsye"
 
 #. js-lingui-id: VGVS7x
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -18037,6 +18099,11 @@ msgstr "Hierdie toestemming is op die veld gedeaktiveer en kan nie toegestaan wo
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-object-permission-grants-no-disabled-action.util.ts
 msgid "This permission is disabled on the object and cannot be granted"
 msgstr "Hierdie toestemming is op die objek gedeaktiveer en kan nie toegestaan word nie"
+
+#. js-lingui-id: gN3lwS
+#: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
+msgid "This person or role can't be added to a channel."
+msgstr ""
 
 #. js-lingui-id: wJWFt2
 #: src/engine/core-modules/billing/billing.exception.ts
@@ -21714,6 +21781,11 @@ msgstr "Jou gekoopte krediete kon nie bygevoeg word nie. Kontak asseblief onders
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Your records are in, organized around how you work."
 msgstr "Jou rekords is ingevoer, georganiseer rondom hoe jy werk."
+
+#. js-lingui-id: Ej8rkE
+#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+msgid "Your role cannot create components."
+msgstr "Jou rol kan nie komponente skep nie."
 
 #. js-lingui-id: vAscP2
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts

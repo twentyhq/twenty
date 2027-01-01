@@ -9,9 +9,8 @@ import { CardTitle } from "/snippets/card-title.mdx"
 
 ## Aggiungi metadati di mercato {#add-marketplace-metadata}
 
-La [application config](/it/developers/extend/apps/config/application) contiene l'identità
-che appare nel marketplace: autore, categoria, logo e supporta i link
-. Metti un logo in `public/` e fai riferimento con `logo`.
+La [configurazione dell'applicazione](/it/developers/extend/apps/config/application) contiene l'identità visualizzata nel marketplace: autore, categorie, logo e link
+di assistenza. Metti un logo in `public/` e fai riferimento con `logo`.
 
 ```ts filename="src/application-config.ts"
 import { defineApplication } from 'twenty-sdk/define';
@@ -23,7 +22,7 @@ export default defineApplication({
     'Create reusable document templates and generate personalized documents from your CRM records.',
   logo: 'public/document-generator.svg',
   author: 'Twenty',
-  category: 'Productivity',
+  categories: ['Productivity'],
   websiteUrl: 'https://docs.twenty.com/it/developers/extend/apps',
   termsUrl: 'https://www.twenty.com/terms',
   emailSupport: 'contact@twenty.com',

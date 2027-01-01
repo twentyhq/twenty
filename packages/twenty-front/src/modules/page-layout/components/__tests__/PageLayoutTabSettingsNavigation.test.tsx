@@ -1,4 +1,3 @@
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { PageLayoutTabListNewTabDropdownContent } from '@/page-layout/components/PageLayoutTabListNewTabDropdownContent';
 import { PageLayoutTabListReorderableOverflowDropdown } from '@/page-layout/components/PageLayoutTabListReorderableOverflowDropdown';
 import {
@@ -28,6 +27,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { SidePanelPages } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { PageLayoutType } from '~/generated-metadata/graphql';
+import { enableLayoutCustomizationMode } from '~/testing/utils/enableLayoutCustomizationMode';
 
 const TAB_LIST_ID = getTabListInstanceIdFromPageLayoutId(
   PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -112,7 +112,7 @@ describe('tab settings navigation during a closing panel', () => {
       const activeTabAtom = activeTabIdComponentState.atomFamily({
         instanceId: TAB_LIST_ID,
       });
-      store.set(isLayoutCustomizationModeEnabledState.atom, true);
+      enableLayoutCustomizationMode({ store });
       store.set(activeTabAtom, 'active-tab');
       store.set(settingsTabAtom, 'active-tab');
       store.set(

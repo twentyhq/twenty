@@ -12,27 +12,29 @@ import { ApplicationService } from 'src/engine/core-modules/application/applicat
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { NotFoundError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
-import { type FlatAgent } from 'src/engine/metadata-modules/flat-agent/types/flat-agent.type';
 import { ALL_MANY_TO_ONE_METADATA_RELATIONS } from 'src/engine/metadata-modules/flat-entity/constant/all-many-to-one-metadata-relations.constant';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { getRolePermissionFlagItemUniversalIdentifier } from 'src/engine/metadata-modules/role-permission-flag/utils/get-role-permission-flag-item-universal-identifier.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatRolePermissionFlag } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
-import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
-import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
 import { ChannelVisibilityRuleSyncService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync.service';
 import {
   type MetadataSharingDTO,
   type ShareableMetadataInput,
 } from 'src/engine/permissions/internal/metadata-share/dtos/metadata-sharing.dto';
+import { type SharedItemDTO } from 'src/engine/permissions/internal/metadata-share/dtos/shared-item.dto';
+import { type FlatShareableMetadata } from 'src/engine/permissions/internal/metadata-share/types/flat-shareable-metadata.type';
 import { buildMetadataShares } from 'src/engine/permissions/internal/metadata-share/utils/build-metadata-shares.util';
+import { buildSharedItems } from 'src/engine/permissions/internal/metadata-share/utils/build-shared-items.util';
 import { getMetadataSharePermissionFlagUniversalIdentifiers } from 'src/engine/permissions/internal/metadata-share/utils/get-metadata-share-permission-flag-universal-identifiers.util';
-import { type RecordSharePrincipalInput } from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
+import { type RecordSharePrincipalInput } from 'src/engine/permissions/record-share/dtos/record-sharing.dto';
 import { assertRecordSharePrincipalExistsOrThrow } from 'src/engine/permissions/internal/record-share/utils/assert-record-share-principal-exists-or-throw.util';
 import { resolveRecordSharePrincipalOrThrow } from 'src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util';
+import { resolveRecordSharePrincipalRoleIds } from 'src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-role-ids.util';
 import { resolveRecordSharePrincipalUserWorkspaceId } from 'src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-user-workspace-id.util';
 import { type MetadataShareAccessLevel } from 'src/engine/permissions/metadata-share/enums/metadata-share-access-level.enum';
+import { ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
 import { findPrincipalBaseAccessFlatRole } from 'src/engine/permissions/principal-base-access-role/utils/find-principal-base-access-flat-role.util';
 import {
   RecordShareException,
@@ -42,8 +44,6 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 import { type UniversalFlatRolePermissionFlag } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role-permission-flag.type';
-
-type FlatShareableMetadata = FlatWorkflow | FlatAgent | FlatView;
 
 type MetadataSharingArgs = {
   metadata: ShareableMetadataInput;
@@ -86,6 +86,59 @@ export class MetadataSharingService {
       flatMetadata,
       workspaceId: authContext.workspace.id,
     });
+  }
+
+  async findSharedItems({
+    principal,
+    authContext,
+  }: Pick<MetadataShareArgs, 'principal' | 'authContext'>): Promise<
+    SharedItemDTO[]
+  > {
+    const {
+      flatRolePermissionFlagMaps,
+      flatRoleMaps,
+      flatRoleTargetMaps,
+      flatWorkspaceMemberMaps,
+      roleIdsByTarget,
+      ...flatShareableMetadataMapsByKey
+    } = await this.workspaceCacheService.getOrRecompute(
+      authContext.workspace.id,
+      [
+        'flatRolePermissionFlagMaps',
+        'flatRoleMaps',
+        'flatRoleTargetMaps',
+        'flatWorkspaceMemberMaps',
+        'roleIdsByTarget',
+        'flatWorkflowMaps',
+        'flatAgentMaps',
+        'flatViewMaps',
+        'flatPageLayoutMaps',
+      ],
+    );
+    const roleIds = resolveRecordSharePrincipalRoleIds({
+      principals: [resolveRecordSharePrincipalOrThrow(principal)],
+      flatWorkspaceMemberMaps,
+      roleIdsByTarget,
+    }).flat();
+    const flatRolePermissionFlags = Object.values(
+      flatRolePermissionFlagMaps.byUniversalIdentifier,
+    )
+      .filter(isDefined)
+      .filter(({ roleId }) => roleIds.includes(roleId));
+
+    return Object.values(ShareableMetadataName).flatMap((metadataName) =>
+      buildSharedItems({
+        metadataName,
+        flatShareableMetadataMaps:
+          flatShareableMetadataMapsByKey[
+            getMetadataFlatEntityMapsKey(metadataName)
+          ],
+        flatRolePermissionFlags,
+        flatRoleMaps,
+        flatRoleTargetMaps,
+        flatWorkspaceMemberMaps,
+      }),
+    );
   }
 
   async setMetadataShare({
@@ -353,6 +406,7 @@ export class MetadataSharingService {
           inboxChannelUniversalIdentifier: null,
           agentUniversalIdentifier: null,
           viewUniversalIdentifier: null,
+          pageLayoutUniversalIdentifier: null,
           [itemUniversalForeignKey]: flatMetadata.universalIdentifier,
           createdAt: now,
           updatedAt: now,

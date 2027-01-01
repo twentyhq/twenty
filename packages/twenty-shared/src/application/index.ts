@@ -49,12 +49,10 @@ export {
   APPLICATION_CAPABILITIES,
   isApplicationCapability,
 } from './applicationCapabilityType';
-export type {
-  KnownApplicationCategory,
-  ApplicationCategory,
-} from './applicationCategoryType';
+export type { ApplicationCategory } from './applicationCategoryType';
 export {
   APPLICATION_CATEGORIES,
+  MAX_APPLICATION_CATEGORIES,
   isKnownApplicationCategory,
 } from './applicationCategoryType';
 export { ApplicationHealthStatus } from './applicationHealthStatus';
@@ -525,6 +523,7 @@ export { normalizeLegacyCompliantRoleManifest } from './utils/normalizeLegacyCom
 export { normalizeMcpServerManifest } from './utils/normalizeMcpServerManifest';
 export { normalizeMessagingProviderManifest } from './utils/normalizeMessagingProviderManifest';
 export { normalizeNavigationMenuItemManifest } from './utils/normalizeNavigationMenuItemManifest';
+export { resolveApplicationCategories } from './utils/resolveApplicationCategories';
 export { resolveApplicationPermissionGrant } from './utils/resolveApplicationPermissionGrant';
 export { resolveCreateGrant } from './utils/resolveCreateGrant';
 export {

@@ -35,6 +35,7 @@ type RecordSharingInvitationProps = {
   selectedRecipients: RecordSharingInvitationRecipient[];
   hasInvalidAccessLevel: boolean;
   canInvite: boolean;
+  canInviteEveryone: boolean;
   isSubmitting?: boolean;
   onSearchChange: (search: string) => void;
   onInvite: () => void;
@@ -46,12 +47,16 @@ export const RecordSharingInvitation = ({
   selectedRecipients,
   hasInvalidAccessLevel,
   canInvite,
+  canInviteEveryone,
   isSubmitting = false,
   onSearchChange,
   onInvite,
 }: RecordSharingInvitationProps) => {
   const { t } = useLingui();
   const isDisabled = !canInvite || isSubmitting;
+  const searchLabel = canInviteEveryone
+    ? t`Add people or everyone`
+    : t`Add people or roles`;
   const hasSelection = isNonEmptyArray(selectedRecipients);
   const selectedRecipientCount = selectedRecipients.length;
 
@@ -62,8 +67,8 @@ export const RecordSharingInvitation = ({
           <Input
             ref={searchInputRef}
             role="searchbox"
-            aria-label={t`Add people or everyone`}
-            placeholder={t`Add people or everyone`}
+            aria-label={searchLabel}
+            placeholder={searchLabel}
             value={search}
             variant="plain"
             disabled={isDisabled}

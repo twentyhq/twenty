@@ -1,6 +1,7 @@
 import { Field, InputType } from '@nestjs/graphql';
 
 import {
+  IsBoolean,
   IsEnum,
   IsNotEmpty,
   IsOptional,
@@ -30,4 +31,9 @@ export class CreatePageLayoutInput {
   @IsUUID()
   @IsOptional()
   objectMetadataId?: string | null;
+
+  @Field({ nullable: true })
+  @IsBoolean()
+  @IsOptional()
+  isPrivate?: boolean;
 }

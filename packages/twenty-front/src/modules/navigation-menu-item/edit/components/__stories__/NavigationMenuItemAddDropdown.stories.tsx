@@ -36,6 +36,7 @@ const meta: Meta<typeof NavigationMenuItemAddDropdown> = {
     permissionFlags: [
       PermissionFlagType.WORKFLOW_READ,
       PermissionFlagType.AGENT_READ,
+      PermissionFlagType.NAVIGATION_UPDATE,
     ],
     msw: {
       handlers: [

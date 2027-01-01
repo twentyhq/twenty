@@ -39,7 +39,7 @@ const buildDriver = async (fetchFunction: FetchLike) => {
       },
       {
         provide: DomainServerConfigService,
-        useValue: { getFrontUrl: () => new URL('http://localhost:3001') },
+        useValue: { getBaseUrl: () => new URL('http://localhost:3001') },
       },
     ],
   }).compile();

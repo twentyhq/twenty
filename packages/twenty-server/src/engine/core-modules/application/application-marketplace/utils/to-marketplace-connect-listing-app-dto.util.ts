@@ -11,7 +11,7 @@ export const toMarketplaceConnectListingAppDTO = ({
     | 'name'
     | 'description'
     | 'author'
-    | 'category'
+    | 'categories'
     | 'logoPath'
     | 'connectUrl'
   >;
@@ -21,7 +21,8 @@ export const toMarketplaceConnectListingAppDTO = ({
   name: connectListing.name,
   description: connectListing.description,
   author: connectListing.author,
-  category: connectListing.category,
+  category: connectListing.categories[0],
+  categories: connectListing.categories,
   logoUrl: new URL(connectListing.logoPath, frontBaseUrl).toString(),
   connectUrl: connectListing.connectUrl,
   isListed: true,

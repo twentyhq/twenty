@@ -96,7 +96,13 @@ const meta: Meta<typeof NavigationMenuItemEditable> = {
     IconsProviderDecorator,
     ToastDecorator,
   ],
-  parameters: { container: { width: 240 } },
+  parameters: {
+    container: { width: 240 },
+    currentUserWorkspace: {
+      ...mockedUserData.currentUserWorkspace,
+      permissionFlags: [PermissionFlagType.NAVIGATION_UPDATE],
+    },
+  },
   beforeEach: () => {
     jotaiStore.set(selectedNavigationMenuItemIdInEditModeState.atom, null);
     jotaiStore.set(navigationMenuItemIdToRenameState.atom, null);
@@ -379,7 +385,10 @@ export const ObjectColorDraftReturnsToPersistedValue: Story = {
   parameters: {
     currentUserWorkspace: {
       ...mockedUserData.currentUserWorkspace,
-      permissionFlags: [PermissionFlagType.DATA_MODEL],
+      permissionFlags: [
+        PermissionFlagType.DATA_MODEL,
+        PermissionFlagType.NAVIGATION_UPDATE,
+      ],
     },
   },
   beforeEach: () => {

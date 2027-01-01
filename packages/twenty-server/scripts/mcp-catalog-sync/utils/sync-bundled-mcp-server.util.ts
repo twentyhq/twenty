@@ -1,5 +1,6 @@
 import isEqual from 'lodash.isequal';
 import semver from 'semver';
+import { type ApplicationCategory } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type BundledMcpServer } from 'src/engine/core-modules/application/application-bundled/mcp-servers/types/bundled-mcp-server.type';
@@ -9,6 +10,7 @@ import { type McpRegistryServer } from '../types/mcp-registry-server.type';
 import { buildBundledMcpServer } from './build-bundled-mcp-server.util';
 
 const INITIAL_VERSION = '1.0.0';
+const DEFAULT_CATEGORIES: ApplicationCategory[] = ['Other'];
 
 export const syncBundledMcpServer = async ({
   registryName,
@@ -58,10 +60,18 @@ export const syncBundledMcpServer = async ({
   }
 
   if (!isDefined(committedMcpServer)) {
-    return { ...mcpServer, version: INITIAL_VERSION };
+    return {
+      ...mcpServer,
+      version: INITIAL_VERSION,
+      categories: DEFAULT_CATEGORIES,
+    };
   }
 
-  const { version: committedVersion, ...committedContent } = committedMcpServer;
+  const {
+    version: committedVersion,
+    categories,
+    ...committedContent
+  } = committedMcpServer;
 
   if (isEqual(mcpServer, committedContent)) {
     return committedMcpServer;
@@ -76,5 +86,5 @@ export const syncBundledMcpServer = async ({
   }
 
   // Workspaces only upgrade an installed app when its version increases
-  return { ...mcpServer, version: bumpedVersion };
+  return { ...mcpServer, version: bumpedVersion, categories };
 };

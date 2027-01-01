@@ -8,7 +8,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { LogConsoleRecordChangeFields } from '@/log-console/components/LogConsoleRecordChangeFields';
 import { LOG_CONSOLE_RECORD_ACTIONS } from '@/log-console/constants/LogConsoleRecordActions';
 import { objectMetadataItemsByIdMapSelector } from '@/object-metadata/states/objectMetadataItemsByIdMapSelector';
-import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
+import { useOpenRecordShowPage } from '@/object-record/record-index/hooks/useOpenRecordShowPage';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { type EventLogRecord } from '~/generated-metadata/graphql';
 
@@ -30,7 +30,7 @@ export const LogConsoleRecordChangeDetail = ({
   entry,
 }: LogConsoleRecordChangeDetailProps) => {
   const { t } = useLingui();
-  const { openRecordInSidePanel } = useOpenRecordInSidePanel();
+  const { openRecordShowPage } = useOpenRecordShowPage();
   const objectMetadataItemsByIdMap = useAtomStateValue(
     objectMetadataItemsByIdMapSelector,
   );
@@ -61,7 +61,7 @@ export const LogConsoleRecordChangeDetail = ({
           size="sm"
           startIcon={<IconArrowUpRight />}
           onClick={() =>
-            openRecordInSidePanel({
+            openRecordShowPage({
               recordId: recordSnapshot.id,
               objectNameSingular: objectMetadataItem.nameSingular,
             })

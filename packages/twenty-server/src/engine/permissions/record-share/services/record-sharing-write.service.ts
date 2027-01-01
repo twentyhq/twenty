@@ -28,7 +28,7 @@ import { validateShareWithPrincipalsOrThrow } from 'src/engine/permissions/inter
 import {
   type RecordSharePrincipalInput,
   type RecordSharingDTO,
-} from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
+} from 'src/engine/permissions/record-share/dtos/record-sharing.dto';
 import { type RecordSharingArgs } from 'src/engine/permissions/internal/record-share/types/record-sharing-args.type';
 import { type ShareWithInput } from 'src/engine/permissions/record-share/types/share-with-input.type';
 import { type CreatedRecordSharing } from 'src/engine/permissions/record-share/utils/resolve-created-record-sharing-or-throw.util';

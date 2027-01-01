@@ -10,6 +10,7 @@ import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storag
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 import { type PrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/types/privatable-metadata-name.type';
+import { type ItemPermissionFlagPrefix } from 'src/engine/permissions/metadata-permissions/types/item-permission-flag-prefix.type';
 import { type VisibilityCandidate } from 'src/engine/permissions/metadata-permissions/types/visibility-candidate.type';
 import { isPrivatableEntityOwnedByCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-owned-by-caller.util';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
@@ -31,7 +32,7 @@ export class ItemAccessService {
     metadataName: TMetadataName;
     permissionFlag: Extract<
       ItemPermissionFlagType,
-      `${TMetadataName}.${string}`
+      `${ItemPermissionFlagPrefix<TMetadataName>}.${string}`
     >;
     authContext?: WorkspaceAuthContext;
   }): Promise<(item: VisibilityCandidate) => boolean> {

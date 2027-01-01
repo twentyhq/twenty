@@ -57,7 +57,6 @@ describe('RouteTrigger authentication (integration)', () => {
       sourcePath: 'route-trigger-authentication-test-app',
     });
 
-    jest.useRealTimers();
     await uploadApplicationFile({
       applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
       fileFolder: 'BuiltLogicFunction',
@@ -67,7 +66,6 @@ describe('RouteTrigger authentication (integration)', () => {
       contentType: 'application/javascript',
       expectToFail: false,
     });
-    jest.useFakeTimers();
 
     await syncApplication({
       manifest: buildBaseManifest({
@@ -93,8 +91,6 @@ describe('RouteTrigger authentication (integration)', () => {
     });
 
     applicationAccessToken = tokenPair.applicationAccessToken.token;
-
-    jest.useRealTimers();
   }, 60000);
 
   afterAll(async () => {

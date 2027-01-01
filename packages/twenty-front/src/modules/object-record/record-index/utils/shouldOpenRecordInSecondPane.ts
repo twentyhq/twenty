@@ -1,6 +1,7 @@
 import { parsePath, type Path } from 'react-router-dom';
 import { OpenRecordIn } from 'twenty-shared/types';
 
+import { type OpenRecordInWithoutSidePanel } from '@/object-record/record-index/types/OpenRecordInWithoutSidePanel';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 
 export const shouldOpenRecordInSecondPane = ({
@@ -10,7 +11,7 @@ export const shouldOpenRecordInSecondPane = ({
   sourcePaneLocation,
   destinationPath,
 }: {
-  openRecordIn: OpenRecordIn;
+  openRecordIn: OpenRecordInWithoutSidePanel;
   isLayoutCustomizationModeEnabled: boolean;
   sourcePanePosition: PanePosition;
   sourcePaneLocation: Pick<Path, 'pathname'> | null;

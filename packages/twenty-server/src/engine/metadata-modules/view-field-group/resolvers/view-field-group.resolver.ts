@@ -1,3 +1,5 @@
+import { CustomPermissionGuard } from 'src/engine/guards/custom-permission.guard';
+import { PageLayoutAccessService } from 'src/engine/metadata-modules/page-layout-access/services/page-layout-access.service';
 import { UseFilters, UseGuards, UsePipes } from '@nestjs/common';
 import {
   Args,
@@ -9,7 +11,6 @@ import {
 } from '@nestjs/graphql';
 
 import { isArray } from '@sniptt/guards';
-import { PermissionFlagType } from 'twenty-shared/constants';
 
 import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
@@ -59,6 +60,7 @@ const VIEW_FIELD_GROUP_ACCESS_POLICY: AccessPolicy = {
 @UseFilters(ViewGraphqlApiExceptionFilter, AuthGraphqlApiExceptionFilter)
 export class ViewFieldGroupResolver {
   constructor(
+    private readonly pageLayoutAccessService: PageLayoutAccessService,
     private readonly viewFieldGroupService: ViewFieldGroupService,
     private readonly fieldsWidgetUpsertService: FieldsWidgetUpsertService,
     private readonly applicationTranslationCatalogService: ApplicationTranslationCatalogService,
@@ -216,8 +218,9 @@ export class ViewFieldGroupResolver {
         oauthClient: true,
         application: true,
       },
-      requiredPermissionFlags: [PermissionFlagType.LAYOUTS],
+      requiredPermissionFlags: [],
     }),
+    CustomPermissionGuard,
   )
   @UsePipes(ResolverValidationPipe)
   async upsertFieldsWidget(
@@ -225,6 +228,11 @@ export class ViewFieldGroupResolver {
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
     @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewEntity> {
+    await this.pageLayoutAccessService.assertCanUpdateWidgetViewOrThrow({
+      widgetId: input.widgetId,
+      workspaceId,
+    });
+
     return await this.fieldsWidgetUpsertService.upsertFieldsWidget({
       input,
       workspaceId,

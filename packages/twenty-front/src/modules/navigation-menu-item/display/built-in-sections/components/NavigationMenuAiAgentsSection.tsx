@@ -6,7 +6,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { IconPlus } from 'twenty-ui/icon';
 
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { AI_AGENTS_NAVIGATION_SECTION_ID } from '@/navigation-menu-item/common/constants/AiAgentsNavigationSectionId';
 import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/display/effect-components/NavigationMenuTabFirstItemOpenEffect';
 import { NavigationMenuSectionSeeMore } from '@/navigation-menu-item/display/sections/components/NavigationMenuSectionSeeMore';
@@ -37,8 +37,8 @@ export const NavigationMenuAiAgentsSection = ({
 }: NavigationMenuAiAgentsSectionProps) => {
   const { t } = useLingui();
   const { pathname } = useLocation();
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
   const canReadAgents = useHasPermissionFlag(PermissionFlagType.AGENT_READ);
   const { data, refetch } = useQuery(FindManyAgentsDocument, {
@@ -73,7 +73,7 @@ export const NavigationMenuAiAgentsSection = ({
         <NavigationMenuTabFirstItemOpenEffect to={agentLink} />
         <NavigationDrawerItem
           label={agent.label}
-          to={isLayoutCustomizationModeEnabled ? undefined : agentLink}
+          to={isNavigationCustomizationEnabled ? undefined : agentLink}
           Icon={() => (
             <CoreAgentRowIcon
               agentId={agent.id}

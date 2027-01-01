@@ -14,7 +14,6 @@ import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMet
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { WorkspaceRouteObjectsContext } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
-import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
@@ -32,6 +31,7 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { useStore } from 'jotai';
 import { graphql, HttpResponse } from 'msw';
 import { useContext, useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   expect,
   fireEvent,
@@ -40,7 +40,7 @@ import {
   waitFor,
   within,
 } from 'storybook/test';
-import { AppPath, OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
+import { AppPath, SidePanelPages } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { Button } from 'twenty-ui/primitives/input';
 import { ComponentDecorator } from 'twenty-ui/testing';
@@ -200,11 +200,6 @@ const RecordCreationFlow = ({
       ...mockCurrentWorkspace,
       featureFlags: [],
     });
-    store.set(currentWorkspaceMemberState.atom, (member) =>
-      isDefined(member)
-        ? { ...member, openRecordIn: OpenRecordIn.SIDE_PANEL }
-        : member,
-    );
     setIsReady(true);
   }, [
     applyChanges,
@@ -300,7 +295,7 @@ const RecordCreationFlowContent = ({
     buildRecordInput: () => ({ name: 'Filter default', employees: 10 }),
     onRecordCreated,
   });
-  const currentPage = useAtomStateValue(sidePanelNavigationStackState).at(-1);
+  const location = useLocation();
   const [result, setResult] = useState<ObjectRecord | null>();
 
   const handleCreate = async () => {
@@ -324,7 +319,7 @@ const RecordCreationFlowContent = ({
         <Button title="Create company" onClick={handleCreate} />
       )}
       {isDefined(commandOrigin) && (
-        <p role="status">Opened: {currentPage?.routedLocation?.pathname}</p>
+        <p role="status">Opened: {location.pathname}</p>
       )}
       <RecordCreationFormSidePanel />
       {result === null && <p>Creation cancelled</p>}
@@ -338,7 +333,7 @@ const RecordCreationFlowContent = ({
               store.get(recordStoreFamilyState.atomFamily(result.id))?.name,
             )}
           </p>
-          <p>Opened: {currentPage?.routedLocation?.pathname}</p>
+          <p>Opened: {location.pathname}</p>
         </div>
       )}
     </>
@@ -415,8 +410,10 @@ const submitCompany = async (canvasElement: HTMLElement, shortcut?: string) => {
     'Created Acme with 10 employees',
   );
   await expect(canvas.getByRole('status')).toHaveTextContent('Stored: Acme');
-  await expect(canvas.getByRole('status')).toHaveTextContent(
-    'Opened: /object/company/',
+  await waitFor(() =>
+    expect(canvas.getByRole('status')).toHaveTextContent(
+      'Opened: /object/company/',
+    ),
   );
   await expect(createCompanyRequest).toHaveBeenCalledTimes(1);
   await expect(createCompanyRequest).toHaveBeenCalledWith(

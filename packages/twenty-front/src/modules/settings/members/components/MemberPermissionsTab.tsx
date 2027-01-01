@@ -1,4 +1,5 @@
 import { SettingsRolePermissions } from '@/settings/roles/role-permissions/components/SettingsRolePermissions';
+import { SettingsSharedItemsSection } from '@/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection';
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 import { Select } from '@/ui/input/components/Select';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
@@ -41,7 +42,7 @@ const StyledRoleSelector = styled.div`
 `;
 
 type MemberPermissionsTabProps = {
-  member: Pick<WorkspaceMember, 'id'>;
+  member: Pick<WorkspaceMember, 'id' | 'name'>;
   roles: RoleWithPartialMembers[];
   allRoles: RoleWithPartialMembers[];
 };
@@ -95,7 +96,7 @@ export const MemberPermissionsTab = ({
           workspaceMemberId: member.id,
           roleId: pendingRole.id,
         },
-        refetchQueries: ['GetRoles'],
+        refetchQueries: ['GetRoles', 'GetSharedItems'],
       });
       enqueueToast({
         status: 'success',
@@ -118,9 +119,26 @@ export const MemberPermissionsTab = ({
     }
   };
 
+  const memberFirstName = member.name.firstName;
+  const sharedItemsSection = (
+    <SettingsSharedItemsSection
+      principal={{ workspaceMemberId: member.id }}
+      description={t`Items shared with ${memberFirstName} or with their role`}
+      principalLabelById={{
+        [member.id]: memberFirstName,
+        ...Object.fromEntries(
+          roles.map(({ id, label }) => [id, t`${label} role`]),
+        ),
+      }}
+    />
+  );
+
   if (!isDefined(primaryRole)) {
     return (
-      <StyledNoRoleContainer>{t`No role assigned to this member`}</StyledNoRoleContainer>
+      <>
+        <StyledNoRoleContainer>{t`No role assigned to this member`}</StyledNoRoleContainer>
+        {sharedItemsSection}
+      </>
     );
   }
 
@@ -157,6 +175,7 @@ export const MemberPermissionsTab = ({
           arePermissionFlagsEditable={false}
         />
       </Section.Root>
+      {sharedItemsSection}
 
       {pendingRole && (
         <ConfirmationDialog

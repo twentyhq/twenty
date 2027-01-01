@@ -28,6 +28,7 @@ import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-m
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type ObjectMetadataDTO } from 'src/engine/metadata-modules/object-metadata/dtos/object-metadata.dto';
 import { isCallerOverridingEntity } from 'src/engine/metadata-modules/overrides/utils/is-caller-overriding-entity.util';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 import { ApplicationTranslationCatalogService } from 'src/engine/metadata-modules/application-translation-catalog/services/application-translation-catalog.service';
@@ -41,6 +42,7 @@ export class CommandMenuItemService {
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
     private readonly applicationTranslationCatalogService: ApplicationTranslationCatalogService,
+    private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
 
   async findAll(workspaceId: string): Promise<CommandMenuItemDTO[]> {
@@ -52,8 +54,14 @@ export class CommandMenuItemService {
         },
       );
 
+    const isPageLayoutVisibleToCaller =
+      await this.metadataVisibilityService.buildIsPageLayoutVisibleToCaller({
+        workspaceId,
+      });
+
     return Object.values(flatCommandMenuItemMaps.byUniversalIdentifier)
       .filter(isDefined)
+      .filter(({ pageLayoutId }) => isPageLayoutVisibleToCaller(pageLayoutId))
       .sort((a, b) => a.position - b.position)
       .map(fromFlatCommandMenuItemToCommandMenuItemDto);
   }
@@ -76,6 +84,15 @@ export class CommandMenuItemService {
     });
 
     if (!isDefined(flatCommandMenuItem)) {
+      return null;
+    }
+
+    const isPageLayoutVisibleToCaller =
+      await this.metadataVisibilityService.buildIsPageLayoutVisibleToCaller({
+        workspaceId,
+      });
+
+    if (!isPageLayoutVisibleToCaller(flatCommandMenuItem.pageLayoutId)) {
       return null;
     }
 

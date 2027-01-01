@@ -64,6 +64,7 @@ export enum SidePanelPages {
   ShareWorkflow = 'share-workflow',
   ShareAgent = 'share-agent',
   ShareView = 'share-view',
+  ShareInboxChannel = 'share-inbox-channel',
   ChangeRecordAvatar = 'change-record-avatar',
   SnoozeAiChat = 'snooze-ai-chat',
   AssignAiChat = 'assign-ai-chat',
