@@ -1,0 +1,48 @@
+---
+title: Connetti server MCP esterni
+description: Consenti alla chat AI, agli agenti e ai workflow di usare strumenti come Linear, Notion o Sentry da Twenty.
+---
+
+import { PageBanner } from '/snippets/page-banner.mdx';
+
+Un server MCP esterno fornisce a Twenty gli strumenti di un altro prodotto. Una volta connesso, puoi chiedere alla chat AI informazioni sui tuoi problemi di Linear o sugli errori di Sentry senza uscire da Twenty.
+
+È l'opposto del [server MCP dell'area di lavoro](/it/user-guide/ai/capabilities/mcp), che consente ad assistenti come Claude o Cursor di lavorare con i tuoi dati di Twenty.
+
+## Connetti un server dal marketplace {#connect-a-server-from-the-marketplace}
+
+1. Vai a **Impostazioni → App**, apri il server desiderato nella scheda **Marketplace** e fai clic su **Installa**.
+2. Nella pagina che si apre, connetti il tuo account. Gli altri membri possono farlo da **Impostazioni → Preferenze app**.
+3. Approva l'accesso nella pagina del fornitore. Tornerai a Twenty con gli strumenti caricati.
+
+Ogni membro connette il proprio account e Twenty agisce in base a ciò che quell'account può vedere e fare nell'altro prodotto.
+
+## Connetti qualsiasi altro server {#connect-any-other-server}
+
+1. Vai a **Impostazioni → App → Installate**. In **Server MCP esterni**, fai clic su **Aggiungi server MCP**.
+2. Inserisci un'etichetta, un nome e l'URL del server. Il nome viene anteposto al nome di ciascuno dei suoi strumenti e non può essere modificato in seguito.
+3. Salva. Se il server richiede l'accesso, connetti il tuo account nella pagina che si apre.
+
+Il tuo ruolo deve avere accesso alle impostazioni **Sviluppatori**. Il server deve essere raggiungibile da Twenty e non deve richiedere l'accesso oppure deve accettare Twenty senza prima registrare un'app. I server che accettano solo una chiave API non sono supportati.
+
+## Usa gli strumenti {#use-the-tools}
+
+* **Chat AI**: chiedi ciò di cui hai bisogno e indica il prodotto, ad esempio *"Elenca i miei problemi aperti di Linear"*.
+* **Agenti**: concedi all'agente l'accesso all'app nelle sue autorizzazioni.
+* **Workflow**: aggiungi un passaggio che esegue uno degli strumenti del server.
+
+## Risoluzione dei problemi {#troubleshooting}
+
+**Gli strumenti sono mancanti o non aggiornati**
+
+* Apri il server in **Server MCP esterni** e fai clic su **Sincronizza strumenti**.
+
+**Il server ti chiede di accedere di nuovo**
+
+* Il fornitore ha interrotto la connessione. Riconnetti il tuo account nella pagina del server.
+
+**Il fornitore rifiuta la connessione**
+
+* Alcuni fornitori accettano solo indirizzi che hanno approvato. Questo è più comune nelle istanze self-hosted, che hanno ciascuna il proprio indirizzo. Chiedi al fornitore di approvare il tuo.
+
+<PageBanner illustration="card-page-mcp" />
