@@ -3,12 +3,18 @@ import { I18nProvider } from '@lingui/react';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type RoleManifest } from 'twenty-shared/application';
+import {
+  ItemPermissionFlag,
+  TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+} from 'twenty-shared/constants';
+import { RowLevelPermissionPredicateOperand } from 'twenty-shared/types';
 
 import { CoreAgentTriggerReadAccessCallout } from '@/object-core/agents/components/CoreAgentTriggerReadAccessCallout';
 import { coreAgentDraftRoleFamilyState } from '@/object-core/agents/states/coreAgentDraftRoleFamilyState';
 import { coreAgentInitialDraftRoleFamilyState } from '@/object-core/agents/states/coreAgentInitialDraftRoleFamilyState';
 import { coreAgentNewRoleIdFamilyState } from '@/object-core/agents/states/coreAgentNewRoleIdFamilyState';
 import { buildCoreAgentNewRole } from '@/object-core/agents/utils/buildCoreAgentNewRole';
+import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type Trigger } from '@/triggers/types/Trigger';
 import { buildDefaultCronTriggerSettings } from '@/triggers/utils/buildDefaultCronTriggerSettings';
 import { buildDefaultRecordEventTriggerSettings } from '@/triggers/utils/buildDefaultRecordEventTriggerSettings';
@@ -22,6 +28,9 @@ const ROLE_ID = 'role-id';
 
 const PERSON_OBJECT = getMockObjectMetadataItemOrThrow('person');
 const COMPANY_OBJECT = getMockObjectMetadataItemOrThrow('company');
+const WORKFLOW_RUN_OBJECT = getMockObjectMetadataItemOrThrow('workflowRun');
+const WORKSPACE_MEMBER_OBJECT =
+  getMockObjectMetadataItemOrThrow('workspaceMember');
 
 let mockTriggers: Trigger[] = [];
 
@@ -67,12 +76,39 @@ const buildRoleWithPersonPermissions = (
   },
 });
 
+const buildRecordRule = (canReadRecords: boolean) => ({
+  universalIdentifier: 'rule',
+  canReadRecords,
+  predicates: [
+    {
+      universalIdentifier: 'predicate',
+      fieldUniversalIdentifier: 'field',
+      operand: RowLevelPermissionPredicateOperand.IS_NOT_EMPTY,
+    },
+  ],
+});
+
+const buildTriggerOnObject = ({ id }: { id: string }) =>
+  buildTrigger({
+    id: `trigger-${id}`,
+    settings: buildDefaultRecordEventTriggerSettings({
+      objectMetadataId: id,
+      action: 'created',
+    }),
+  });
+
 const renderCallout = ({
   role = NEW_ROLE,
   isReadOnly = false,
-}: { role?: RoleManifest; isReadOnly?: boolean } = {}) => {
+  objectMetadataItems,
+}: {
+  role?: RoleManifest;
+  isReadOnly?: boolean;
+  objectMetadataItems?: EnrichedObjectMetadataItem[];
+} = {}) => {
   const MetadataWrapper = getJestMetadataAndApolloMocksWrapper({
     apolloMocks: [],
+    objectMetadataItems,
     onInitializeJotaiStore: (store) => {
       store.set(coreAgentNewRoleIdFamilyState.atomFamily(AGENT_ID), ROLE_ID);
       store.set(coreAgentDraftRoleFamilyState.atomFamily(AGENT_ID), role);
@@ -133,16 +169,7 @@ describe('CoreAgentTriggerReadAccessCallout', () => {
   });
 
   it('only names the objects the agent cannot see', () => {
-    mockTriggers = [
-      buildTrigger({}),
-      buildTrigger({
-        id: 'company-trigger',
-        settings: buildDefaultRecordEventTriggerSettings({
-          objectMetadataId: COMPANY_OBJECT.id,
-          action: 'created',
-        }),
-      }),
-    ];
+    mockTriggers = [buildTrigger({}), buildTriggerOnObject(COMPANY_OBJECT)];
     renderCallout({
       role: buildRoleWithPersonPermissions({ canReadAllRecords: true }),
     });
@@ -160,9 +187,7 @@ describe('CoreAgentTriggerReadAccessCallout', () => {
   it('warns when a record rule does not allow reading', () => {
     renderCallout({
       role: buildRoleWithPersonPermissions({
-        rowLevelRecordsPermissions: [
-          { universalIdentifier: 'rule', canReadRecords: false },
-        ],
+        rowLevelRecordsPermissions: [buildRecordRule(false)],
       }),
     });
 
@@ -172,11 +197,84 @@ describe('CoreAgentTriggerReadAccessCallout', () => {
   it('stays hidden when a record rule allows reading some records', () => {
     renderCallout({
       role: buildRoleWithPersonPermissions({
-        rowLevelRecordsPermissions: [
-          { universalIdentifier: 'rule', canReadRecords: true },
-        ],
+        rowLevelRecordsPermissions: [buildRecordRule(true)],
       }),
     });
+
+    expect(screen.queryByText(/this agent/i)).not.toBeInTheDocument();
+  });
+
+  it('warns without offering access when the object does not allow reading', () => {
+    renderCallout({
+      role: buildRoleWithPersonPermissions({
+        rowLevelRecordsPermissions: [buildRecordRule(true)],
+      }),
+      objectMetadataItems: [
+        COMPANY_OBJECT,
+        {
+          ...PERSON_OBJECT,
+          disabledObjectPermissionActions: ['canReadObjectRecords'],
+        },
+      ],
+    });
+
+    expect(screen.getByText("This agent can't see People")).toBeVisible();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('warns without offering access when the object permissions cannot be edited', () => {
+    renderCallout({
+      objectMetadataItems: [
+        COMPANY_OBJECT,
+        { ...PERSON_OBJECT, isUIEditable: false },
+      ],
+    });
+
+    expect(screen.getByText("This agent can't see People")).toBeVisible();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('only offers access to the objects it can unlock', async () => {
+    mockTriggers = [
+      buildTriggerOnObject(PERSON_OBJECT),
+      buildTriggerOnObject(WORKFLOW_RUN_OBJECT),
+    ];
+    renderCallout();
+
+    expect(
+      screen.getByText("This agent can't see People, Workflow Runs"),
+    ).toBeVisible();
+    expect(screen.getByText(/lets it see all People\./)).toBeVisible();
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Give read access' }),
+    );
+
+    expect(
+      screen.getByText("This agent can't see Workflow Runs"),
+    ).toBeVisible();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('reads workflow runs through the workflow permission', () => {
+    mockTriggers = [buildTriggerOnObject(WORKFLOW_RUN_OBJECT)];
+    renderCallout({
+      role: {
+        ...NEW_ROLE,
+        permissionFlagUniversalIdentifiers: [
+          TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[
+            ItemPermissionFlag.WORKFLOW_READ
+          ],
+        ],
+      },
+    });
+
+    expect(screen.queryByText(/this agent/i)).not.toBeInTheDocument();
+  });
+
+  it('stays hidden for workspace members, which every role can see', () => {
+    mockTriggers = [buildTriggerOnObject(WORKSPACE_MEMBER_OBJECT)];
+    renderCallout();
 
     expect(screen.queryByText(/this agent/i)).not.toBeInTheDocument();
   });
