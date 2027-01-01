@@ -35,6 +35,7 @@ import {
   ROLE_CACHE_KEYS,
   withoutIds,
 } from 'test/integration/upgrade/utils/marketplace-application-role-test.util';
+import { copyChannelPermissionsToInboxChannelRoles } from 'test/integration/upgrade/utils/copy-channel-permissions-to-inbox-channel-roles.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { type Manifest } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
@@ -336,6 +337,7 @@ describe('2-66 workspace command - move marketplace application role holders to 
 
     expect(channelResponse.body.errors).toBeUndefined();
     channelId = channelResponse.body.data.createAgentChatChannel.id;
+    await copyChannelPermissionsToInboxChannelRoles();
     // Permissions on one item did not exist yet when this command shipped
     await query(
       `DELETE FROM core."rolePermissionFlag" WHERE "inboxChannelId" = $1`,
@@ -353,6 +355,7 @@ describe('2-66 workspace command - move marketplace application role holders to 
     );
     await workspaceCacheService().invalidateAndRecompute(WORKSPACE_ID, [
       ...ROLE_CACHE_KEYS,
+      'flatAgentChatChannelRoleMaps',
     ]);
 
     const { rolesPermissions } = await workspaceCacheService().getOrRecompute(

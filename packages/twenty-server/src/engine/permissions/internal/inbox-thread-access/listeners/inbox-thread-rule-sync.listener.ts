@@ -31,9 +31,6 @@ export class InboxThreadRuleSyncListener {
   @OnEvent('metadata.rolePermissionFlag.deleted')
   @OnEvent('metadata.agentChatChannel.created')
   @OnEvent('metadata.agentChatChannel.deleted')
-  @OnEvent('metadata.agentChatChannelRole.created')
-  @OnEvent('metadata.agentChatChannelRole.updated')
-  @OnEvent('metadata.agentChatChannelRole.deleted')
   async handleChatAccessChanged({
     workspaceId,
   }: Pick<MetadataEventBatch, 'workspaceId'>): Promise<void> {

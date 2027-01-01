@@ -1,5 +1,5 @@
 import {
-  getInboxChannelRoleUniversalIdentifier,
+  getRolePermissionFlagUniversalIdentifier,
   type InboxChannelManifest,
 } from 'twenty-shared/application';
 
@@ -17,7 +17,7 @@ export const reconstructInboxChannelsManifest = ({
 }: {
   applicationAllFlatEntityMaps: Pick<
     AllFlatEntityMaps,
-    'flatAgentChatChannelMaps' | 'flatAgentChatChannelRoleMaps'
+    'flatAgentChatChannelMaps' | 'flatRolePermissionFlagMaps'
   >;
   resolvableRoleUniversalIdentifiers: ReadonlySet<string>;
 }): {
@@ -26,8 +26,8 @@ export const reconstructInboxChannelsManifest = ({
 } => {
   const inboxChannels: InboxChannelManifest[] = [];
   const coverage: ApplicationExportCoverageEntry[] = [];
-  const flatInboxChannelRoles = sortFlatEntitiesByUniversalIdentifier(
-    applicationAllFlatEntityMaps.flatAgentChatChannelRoleMaps,
+  const flatRolePermissionFlags = sortFlatEntitiesByUniversalIdentifier(
+    applicationAllFlatEntityMaps.flatRolePermissionFlagMaps,
   );
 
   for (const flatInboxChannel of sortFlatEntitiesByUniversalIdentifier(
@@ -35,9 +35,9 @@ export const reconstructInboxChannelsManifest = ({
   )) {
     const roleUniversalIdentifiers: string[] = [];
 
-    for (const flatInboxChannelRole of flatInboxChannelRoles) {
+    for (const flatRolePermissionFlag of flatRolePermissionFlags) {
       if (
-        flatInboxChannelRole.channelUniversalIdentifier !==
+        flatRolePermissionFlag.inboxChannelUniversalIdentifier !==
         flatInboxChannel.universalIdentifier
       ) {
         continue;
@@ -45,22 +45,23 @@ export const reconstructInboxChannelsManifest = ({
 
       const isReproducible =
         resolvableRoleUniversalIdentifiers.has(
-          flatInboxChannelRole.roleUniversalIdentifier,
+          flatRolePermissionFlag.roleUniversalIdentifier,
         ) &&
-        flatInboxChannelRole.universalIdentifier ===
-          getInboxChannelRoleUniversalIdentifier({
+        flatRolePermissionFlag.universalIdentifier ===
+          getRolePermissionFlagUniversalIdentifier({
             applicationUniversalIdentifier:
-              flatInboxChannelRole.applicationUniversalIdentifier,
-            inboxChannelUniversalIdentifier:
-              flatInboxChannel.universalIdentifier,
+              flatRolePermissionFlag.applicationUniversalIdentifier,
+            permissionFlagUniversalIdentifier:
+              flatRolePermissionFlag.permissionFlagUniversalIdentifier,
+            itemUniversalIdentifier: flatInboxChannel.universalIdentifier,
             roleUniversalIdentifier:
-              flatInboxChannelRole.roleUniversalIdentifier,
+              flatRolePermissionFlag.roleUniversalIdentifier,
           });
 
       if (!isReproducible) {
         coverage.push({
-          metadataName: 'agentChatChannelRole',
-          universalIdentifier: flatInboxChannelRole.universalIdentifier,
+          metadataName: 'rolePermissionFlag',
+          universalIdentifier: flatRolePermissionFlag.universalIdentifier,
           status: ApplicationExportCoverageStatus.UNSUPPORTED,
           reason:
             'inbox channel access a definition cannot express: it targets a role the application does not export, or was not created from a definition',
@@ -69,12 +70,12 @@ export const reconstructInboxChannelsManifest = ({
       }
 
       roleUniversalIdentifiers.push(
-        flatInboxChannelRole.roleUniversalIdentifier,
+        flatRolePermissionFlag.roleUniversalIdentifier,
       );
       coverage.push(
         buildExportedCoverageEntry({
-          metadataName: 'agentChatChannelRole',
-          flatEntity: flatInboxChannelRole,
+          metadataName: 'rolePermissionFlag',
+          flatEntity: flatRolePermissionFlag,
         }),
       );
     }

@@ -169,7 +169,6 @@ export { getConnectionProviderUniversalIdentifier } from './deterministic-identi
 export { getFieldPermissionUniversalIdentifier } from './deterministic-identifier/get-field-permission-universal-identifier.util';
 export { getFieldUniversalIdentifier } from './deterministic-identifier/get-field-universal-identifier.util';
 export { getFrontComponentUniversalIdentifier } from './deterministic-identifier/get-front-component-universal-identifier.util';
-export { getInboxChannelRoleUniversalIdentifier } from './deterministic-identifier/get-inbox-channel-role-universal-identifier.util';
 export { getIndexFieldUniversalIdentifier } from './deterministic-identifier/get-index-field-universal-identifier.util';
 export { getIndexUniversalIdentifier } from './deterministic-identifier/get-index-universal-identifier.util';
 export { getInitialViewFieldUniversalIdentifier } from './deterministic-identifier/get-initial-view-field-universal-identifier.util';

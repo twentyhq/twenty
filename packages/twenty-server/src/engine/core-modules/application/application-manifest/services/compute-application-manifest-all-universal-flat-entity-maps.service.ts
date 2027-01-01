@@ -33,7 +33,6 @@ import { fromFieldManifestToUniversalFlatFieldMetadata } from 'src/engine/core-m
 import { fromFrontComponentManifestToUniversalFlatFrontComponent } from 'src/engine/core-modules/application/application-manifest/converters/from-front-component-manifest-to-universal-flat-front-component.util';
 import { fromIndexManifestToUniversalFlatIndex } from 'src/engine/core-modules/application/application-manifest/converters/from-index-manifest-to-universal-flat-index.util';
 import { fromInboxChannelManifestToUniversalFlatInboxChannel } from 'src/engine/core-modules/application/application-manifest/converters/from-inbox-channel-manifest-to-universal-flat-inbox-channel.util';
-import { fromInboxChannelRoleToUniversalFlatInboxChannelRole } from 'src/engine/core-modules/application/application-manifest/converters/from-inbox-channel-role-to-universal-flat-inbox-channel-role.util';
 import { fromInboxChannelRoleToUniversalFlatRolePermissionFlag } from 'src/engine/core-modules/application/application-manifest/converters/from-inbox-channel-role-to-universal-flat-role-permission-flag.util';
 import { fromResolvableTriggerManifestToUniversalFlatTrigger } from 'src/engine/core-modules/application/application-manifest/converters/from-resolvable-trigger-manifest-to-universal-flat-trigger.util';
 import { listResolvableTriggerManifests } from 'src/engine/core-modules/application/application-manifest/utils/list-resolvable-trigger-manifests.util';
@@ -575,18 +574,6 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
           );
         }
 
-        addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-          universalFlatEntity:
-            fromInboxChannelRoleToUniversalFlatInboxChannelRole({
-              inboxChannelUniversalIdentifier:
-                inboxChannelManifest.universalIdentifier,
-              roleUniversalIdentifier,
-              applicationUniversalIdentifier,
-              now,
-            }),
-          universalFlatEntityMapsToMutate:
-            allUniversalFlatEntityMaps.flatAgentChatChannelRoleMaps,
-        });
         addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
           universalFlatEntity:
             fromInboxChannelRoleToUniversalFlatRolePermissionFlag({

@@ -19,7 +19,6 @@ import {
   UPDATE_CHANNEL,
   waitForChatAccessRuleSync,
 } from 'test/integration/graphql/suites/chat-channel/utils/chat-channel-test.util';
-import { readInboxChannelRolePairs } from 'test/integration/graphql/suites/chat-channel/utils/read-inbox-channel-role-pairs.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
@@ -95,7 +94,7 @@ const readChannel = async (): Promise<
 const readChannelRoleIds = async (channelId: string): Promise<string[]> =>
   (
     await global.testDataSource.query(
-      `SELECT "roleId" FROM core."inboxChannelRole" WHERE "channelId" = $1 ORDER BY "roleId"`,
+      `SELECT "roleId" FROM core."rolePermissionFlag" WHERE "inboxChannelId" = $1 ORDER BY "roleId"`,
       [channelId],
     )
   ).map(({ roleId }: { roleId: string }) => roleId);
@@ -188,13 +187,6 @@ describe('Inbox channels declared in an application manifest', () => {
       applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
     });
   }, 120_000);
-
-  afterEach(async () => {
-    const { inboxChannelRoles, rolePermissionFlags } =
-      await readInboxChannelRolePairs();
-
-    expect(rolePermissionFlags).toEqual(inboxChannelRoles);
-  });
 
   it('creates the channel and opens it to the application role and its grant', async () => {
     const { errors } = await syncApplication({
