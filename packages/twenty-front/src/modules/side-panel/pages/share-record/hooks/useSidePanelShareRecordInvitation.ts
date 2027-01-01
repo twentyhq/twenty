@@ -49,7 +49,10 @@ export const useSidePanelShareRecordInvitation = <TAccessLevel extends string>({
     workspaceName,
   };
   const everyoneRecipients: RecordSharingInvitationRecipient[] =
-    isDefined(sharing) && isDefined(currentWorkspace) && !hasGeneralAccess
+    isDefined(setPrivate) &&
+    isDefined(sharing) &&
+    isDefined(currentWorkspace) &&
+    !hasGeneralAccess
       ? [
           {
             kind: 'everyone',
@@ -101,7 +104,7 @@ export const useSidePanelShareRecordInvitation = <TAccessLevel extends string>({
 
   const inviteRecipient = (recipient: RecordSharingInvitationRecipient) => {
     if (recipient.kind === 'everyone') {
-      return setPrivate(false);
+      return setPrivate?.(false);
     }
 
     const principal =

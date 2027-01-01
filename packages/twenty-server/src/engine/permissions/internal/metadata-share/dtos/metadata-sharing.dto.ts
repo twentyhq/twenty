@@ -14,7 +14,7 @@ import { ShareableMetadataName } from 'src/engine/permissions/metadata-share/enu
 import {
   RecordSharingGrantDTO,
   RecordSharingRoleDTO,
-} from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
+} from 'src/engine/permissions/record-share/dtos/record-sharing.dto';
 
 registerEnumType(ShareableMetadataName, { name: 'ShareableMetadataName' });
 registerEnumType(MetadataShareAccessLevel, {

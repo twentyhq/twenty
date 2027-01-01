@@ -14,7 +14,7 @@ import {
 } from 'src/engine/permissions/internal/metadata-share/dtos/metadata-sharing.dto';
 import { MetadataSharingService } from 'src/engine/permissions/internal/metadata-share/services/metadata-sharing.service';
 import { MetadataShareAccessLevel } from 'src/engine/permissions/metadata-share/enums/metadata-share-access-level.enum';
-import { RecordSharePrincipalInput } from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
+import { RecordSharePrincipalInput } from 'src/engine/permissions/record-share/dtos/record-sharing.dto';
 import { runSharingRequest } from 'src/engine/permissions/internal/record-share/utils/run-sharing-request.util';
 
 @MetadataResolver()
