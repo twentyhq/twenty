@@ -98,8 +98,6 @@ export const setupApplicationWithResources = async ({
     sourcePath: `test-${applicationUniversalIdentifier}`,
   });
 
-  jest.useRealTimers();
-
   await uploadApplicationFile({
     applicationUniversalIdentifier,
     fileFolder: 'BuiltFrontComponent',
@@ -109,8 +107,6 @@ export const setupApplicationWithResources = async ({
     contentType: 'application/javascript',
     expectToFail: false,
   });
-
-  jest.useFakeTimers();
 
   await syncApplication({
     manifest: buildBaseManifest({
