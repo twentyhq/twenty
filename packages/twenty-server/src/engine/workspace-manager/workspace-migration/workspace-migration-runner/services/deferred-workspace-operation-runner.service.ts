@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { DataSource, In, type QueryRunner } from 'typeorm';
 import { type QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 
@@ -258,7 +258,7 @@ export class DeferredWorkspaceOperationRunnerService {
     workspaceId: string;
     ids: string[];
   }): Promise<void> {
-    if (ids.length === 0) {
+    if (!isNonEmptyArray(ids)) {
       return;
     }
 
