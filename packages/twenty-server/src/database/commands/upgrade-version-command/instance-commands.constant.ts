@@ -429,6 +429,7 @@ import { AddViewIdToRolePermissionFlagFastInstanceCommand } from 'src/database/c
 import { AddHumanReviewToAgentFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-instance-command-fast-1798662951991-add-human-review-to-agent';
 import { AddPageLayoutIdToRolePermissionFlagFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-instance-command-fast-1798726500000-add-page-layout-id-to-role-permission-flag';
 import { AddPrivacyToPageLayoutFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-78/2-78-instance-command-fast-1798723800000-add-privacy-to-page-layout';
+import { DropMetadataShareCoreTableFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-79/2-79-instance-command-fast-1798648207519-drop-metadata-share-core-table';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -860,4 +861,5 @@ export const INSTANCE_COMMANDS = [
   AddHumanReviewToAgentFastInstanceCommand,
   AddPrivacyToPageLayoutFastInstanceCommand,
   AddPageLayoutIdToRolePermissionFlagFastInstanceCommand,
+  DropMetadataShareCoreTableFastInstanceCommand,
 ];
