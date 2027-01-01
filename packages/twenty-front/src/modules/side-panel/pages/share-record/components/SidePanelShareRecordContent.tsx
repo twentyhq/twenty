@@ -21,6 +21,7 @@ import { SidePanelShareRecordList } from '@/side-panel/pages/share-record/compon
 import { SidePanelShareRecordRecipient } from '@/side-panel/pages/share-record/components/SidePanelShareRecordRecipient';
 import { SidePanelShareRecordRetryItem } from '@/side-panel/pages/share-record/components/SidePanelShareRecordRetryItem';
 import { SidePanelShareRecordSkeleton } from '@/side-panel/pages/share-record/components/SidePanelShareRecordSkeleton';
+import { SidePanelShareRecordUpgradeCard } from '@/side-panel/pages/share-record/components/SidePanelShareRecordUpgradeCard';
 import { useSidePanelShareRecordInvitation } from '@/side-panel/pages/share-record/hooks/useSidePanelShareRecordInvitation';
 import { useSidePanelShareRecordSearch } from '@/side-panel/pages/share-record/hooks/useSidePanelShareRecordSearch';
 import { SidePanelFooter } from '@/ui/layout/side-panel/components/SidePanelFooter';
@@ -141,7 +142,10 @@ export const SidePanelShareRecordContent = <TAccessLevel extends string>({
 
   return (
     <StyledContainer>
-      {canManageSharing && !isDefined(error) && (
+      {canManageSharing && !isDefined(error) && !isDefined(setShare) && (
+        <SidePanelShareRecordUpgradeCard />
+      )}
+      {canManageSharing && !isDefined(error) && isDefined(setShare) && (
         <RecordSharingInvitation
           searchInputRef={searchInputRef}
           search={search}

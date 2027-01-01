@@ -2,6 +2,7 @@ import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
+import userEvent from '@testing-library/user-event';
 import { type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import {
@@ -80,11 +81,13 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
 const renderSharing = ({
   sharingOverrides = {},
   isLoading = false,
+  isSharingInPlan = true,
   error,
   getShareNote,
 }: {
   sharingOverrides?: Partial<RecordSharingFieldsFragment>;
   isLoading?: boolean;
+  isSharingInPlan?: boolean;
   error?: Error;
   getShareNote?: (share: { id: string }) => string | undefined;
 } = {}) =>
@@ -98,7 +101,7 @@ const renderSharing = ({
       sharingState={{
         sharing: { ...sharing, ...sharingOverrides },
         setPrivate,
-        setShare,
+        setShare: isSharingInPlan ? setShare : undefined,
         removeShare,
         refetch,
         loading: isLoading,
@@ -201,6 +204,38 @@ describe('Share record side panel', () => {
     await waitFor(() =>
       expect(screen.getByText('Added people get this record.')).toBeVisible(),
     );
+  });
+
+  it('only offers to remove shares when the plan does not include sharing', async () => {
+    const user = userEvent.setup();
+
+    renderSharing({
+      isSharingInPlan: false,
+      sharingOverrides: { shares: [buildShare({})] },
+    });
+
+    expect(
+      await screen.findByText(
+        'Upgrade to Organization to add people or roles.',
+      ),
+    ).toBeVisible();
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Restricted' })).toBeEnabled();
+
+    await user.click(
+      screen.getByRole('button', { name: 'Alice Smith Viewer' }),
+    );
+
+    expect(
+      await screen.findByRole('menuitemradio', { name: 'Editor' }),
+    ).toBeDisabled();
+
+    await user.click(screen.getByRole('menuitem', { name: 'Remove access' }));
+
+    expect(removeShare).toHaveBeenCalledWith({
+      principal: { workspaceMemberId: 'alice-member' },
+    });
+    expect(setShare).not.toHaveBeenCalled();
   });
 
   it('shows the note of the share it belongs to', async () => {
