@@ -197,6 +197,7 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
   "agentChatChannel",
   "agent",
   "view",
+  "pageLayout",
 ]
 `;
 

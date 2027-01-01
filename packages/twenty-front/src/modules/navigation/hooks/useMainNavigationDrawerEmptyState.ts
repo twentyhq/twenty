@@ -1,6 +1,6 @@
 import { NavigationMenuItemType } from 'twenty-shared/types';
 
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { isMetadataStoreEntityUpToDateFamilySelector } from '@/metadata-store/states/isMetadataStoreEntityUpToDateFamilySelector';
 import { useActiveNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useActiveNavigationMenuTab';
 import { useIsEveryNavigationMenuTabHidden } from '@/navigation-menu-item/display/hooks/useIsEveryNavigationMenuTabHidden';
@@ -33,8 +33,8 @@ export const useMainNavigationDrawerEmptyState = () => {
   const { isBuiltInSectionAvailable } =
     useNavigationMenuBuiltInSectionAvailability();
   const hasFavorites = useHasFavorites();
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
   const areNavigationMenuItemsLoaded = useAtomFamilySelectorValue(
     isMetadataStoreEntityUpToDateFamilySelector,
@@ -57,7 +57,7 @@ export const useMainNavigationDrawerEmptyState = () => {
 
   const shouldShowEmptyState =
     areNavigationMenuItemsLoaded &&
-    !isLayoutCustomizationModeEnabled &&
+    !isNavigationCustomizationEnabled &&
     (isEveryTabHidden || isTabContentEmptyAfterRules);
 
   const getEmptyStateReason =
@@ -84,6 +84,6 @@ export const useMainNavigationDrawerEmptyState = () => {
   return {
     activeNavigationMenuTab,
     emptyStateReason: getEmptyStateReason(),
-    isEditingEmptyTab: isLayoutCustomizationModeEnabled && isActiveTabEmpty,
+    isEditingEmptyTab: isNavigationCustomizationEnabled && isActiveTabEmpty,
   };
 };

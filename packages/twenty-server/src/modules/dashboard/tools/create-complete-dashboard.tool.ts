@@ -9,6 +9,8 @@ import {
   widgetConfigurationSchema,
   widgetTypeSchema,
 } from 'src/engine/metadata-modules/page-layout/tools/schemas/widget.schema';
+import { PageLayoutAccessService } from 'src/engine/metadata-modules/page-layout-access/services/page-layout-access.service';
+import { getWidgetViewReferences } from 'src/engine/metadata-modules/page-layout-access/utils/get-widget-view-references.util';
 import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service';
 import { RecordPositionService } from 'src/engine/core-modules/record-position/services/record-position.service';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -19,7 +21,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { PageLayoutTabService } from 'src/engine/metadata-modules/page-layout-tab/services/page-layout-tab.service';
 import { PageLayoutWidgetService } from 'src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service';
 import { PageLayoutService } from 'src/engine/metadata-modules/page-layout/services/page-layout.service';
-import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-tool-access-policy.constant';
+import { DASHBOARD_CREATE_TOOL_ACCESS_POLICY } from 'src/modules/dashboard/tools/constants/dashboard-create-tool-access-policy.constant';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { resolveWidgetFieldNamesToIds } from 'src/engine/metadata-modules/page-layout/tools/utils/resolve-widget-field-names-to-metadata-ids.util';
 
@@ -112,7 +114,7 @@ CHART FILTERS (AGGREGATE_CHART, BAR_CHART, LINE_CHART, PIE_CHART):
 
 AGGREGATION OPERATIONS: COUNT, SUM, AVG, MIN, MAX, COUNT_EMPTY, COUNT_NOT_EMPTY`,
   category: ToolCategory.PAGE_LAYOUT,
-  accessPolicy: PAGE_LAYOUT_TOOL_ACCESS_POLICY,
+  accessPolicy: DASHBOARD_CREATE_TOOL_ACCESS_POLICY,
   icon: 'IconAppWindow',
 })
 export class CreateCompleteDashboardTool extends BaseTool<
@@ -127,6 +129,7 @@ export class CreateCompleteDashboardTool extends BaseTool<
     private readonly pageLayoutWidgetService: PageLayoutWidgetService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly recordPositionService: RecordPositionService,
+    private readonly pageLayoutAccessService: PageLayoutAccessService,
   ) {
     super();
   }
@@ -149,6 +152,13 @@ export class CreateCompleteDashboardTool extends BaseTool<
     try {
       const tabTitle = parameters.tabTitle ?? 'Main';
       const widgets = parameters.widgets ?? [];
+
+      await this.pageLayoutAccessService.assertCanUseViewsOrThrow({
+        workspaceId: context.workspaceId,
+        viewReferences: getWidgetViewReferences(widgets),
+        authContext: context.authContext,
+      });
+
       const identifierMaps =
         widgets.length > 0
           ? await this.pageLayoutToolService.computePageLayoutIdentifierMaps(

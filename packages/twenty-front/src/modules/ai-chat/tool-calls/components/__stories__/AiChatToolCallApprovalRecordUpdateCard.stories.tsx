@@ -3,9 +3,15 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { graphql, HttpResponse } from 'msw';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { type ProposedToolCall } from 'twenty-shared/ai';
+import { AppPath } from 'twenty-shared/types';
+import { getAppPath } from 'twenty-shared/utils';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { AiChatToolCallApprovalCard } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalCard';
+import { WorkspaceRouteObjectsContext } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
+import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
+import { WorkspaceSurfaceContext } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
+import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { graphqlMocks } from '~/testing/graphqlMocks';
 import { IconsProviderDecorator } from '~/testing/decorators/IconsProviderDecorator';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
@@ -86,6 +92,48 @@ export const LongRecordName: Story = {
     const recordNameRight = recordName.getBoundingClientRect().right;
 
     await expect(recordNameRight).toBeLessThanOrEqual(cardRight);
+  },
+};
+
+export const RecordChipStaysInSidePanel: Story = {
+  decorators: [
+    (Story) => (
+      <WorkspaceRouteObjectsContext.Provider
+        value={[
+          {
+            path: AppPath.RecordShowPage,
+            handle: { workspaceSurfaces: ['main', 'side-panel'] },
+          },
+        ]}
+      >
+        <WorkspaceSurfaceContext.Provider
+          value={{
+            type: 'side-panel',
+            instanceId: 'ask-ai-side-panel-page',
+            ownsRouteLocation: false,
+          }}
+        >
+          <Story />
+        </WorkspaceSurfaceContext.Provider>
+      </WorkspaceRouteObjectsContext.Provider>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(await canvas.findByText(LONG_FIRST_NAME));
+
+    await waitFor(() =>
+      expect(
+        jotaiStore.get(sidePanelNavigationStackState.atom).at(-1)
+          ?.routedLocation?.pathname,
+      ).toBe(
+        getAppPath(AppPath.RecordShowPage, {
+          objectNameSingular: 'person',
+          objectRecordId: PERSON.id,
+        }),
+      ),
+    );
   },
 };
 

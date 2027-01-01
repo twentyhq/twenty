@@ -4,7 +4,6 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 type OpenRecordInCardMediaType =
   | 'member-preference'
-  | 'side-panel'
   | 'full-page'
   | 'split-view';
 
@@ -57,23 +56,11 @@ const StyledMemberPreferenceIcon = styled.div`
   width: 16px;
 `;
 
-const StyledSidePanelPreview = styled.div`
+const StyledSplitViewPreview = styled.div`
   display: flex;
   flex: 1;
   gap: 2px;
   min-height: 0;
-`;
-
-const StyledSidePanelContent = styled.div`
-  background-color: ${themeCssVariables.border.color.medium};
-  border-radius: 1px;
-  flex: 1;
-`;
-
-const StyledSidePanel = styled.div`
-  background-color: ${themeCssVariables.accent.accent7};
-  border-radius: 1px;
-  width: 6px;
 `;
 
 const StyledFullPage = styled.div`
@@ -99,11 +86,11 @@ const StyledSplitViewRecord = styled.div`
   flex: 1;
 `;
 
-const SidePanelPreview = () => (
-  <StyledSidePanelPreview>
-    <StyledSidePanelContent />
-    <StyledSidePanel />
-  </StyledSidePanelPreview>
+const SplitViewPreview = () => (
+  <StyledSplitViewPreview>
+    <StyledSplitViewList />
+    <StyledSplitViewRecord />
+  </StyledSplitViewPreview>
 );
 
 const OpenRecordInPreview = ({
@@ -112,15 +99,8 @@ const OpenRecordInPreview = ({
   type: Exclude<OpenRecordInCardMediaType, 'member-preference'>;
 }) => {
   switch (type) {
-    case 'side-panel':
-      return <SidePanelPreview />;
     case 'split-view':
-      return (
-        <StyledSidePanelPreview>
-          <StyledSplitViewList />
-          <StyledSplitViewRecord />
-        </StyledSidePanelPreview>
-      );
+      return <SplitViewPreview />;
     case 'full-page':
       return (
         <StyledFullPage>
@@ -135,7 +115,7 @@ export const OpenRecordInCardMedia = ({ type }: OpenRecordInCardMediaProps) => {
     return (
       <StyledPreviewFrame>
         <StyledMemberPreferenceCanvas>
-          <SidePanelPreview />
+          <SplitViewPreview />
           <StyledFullPage />
           <StyledMemberPreferenceIcon>
             <IconUserCircle size={14} />

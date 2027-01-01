@@ -34,6 +34,7 @@ export const updateOnePageLayoutQueryFactory = ({
       name: input.name,
       type: input.type,
       objectMetadataId: input.objectMetadataId,
+      isPrivate: input.isPrivate,
     },
   },
 });

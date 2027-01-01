@@ -1,3 +1,5 @@
+/** @jest-config-loader ts-node */
+
 import { type JestConfigWithTsJest } from 'ts-jest';
 
 import jestIntegrationConfig from './jest-integration.config';

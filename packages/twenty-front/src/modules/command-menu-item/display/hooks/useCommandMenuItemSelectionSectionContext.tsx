@@ -8,7 +8,7 @@ import {
 import { allowRequestsToTwentyIconsState } from '@/client-config/states/allowRequestsToTwentyIcons';
 import { CommandMenuContext } from '@/command-menu-item/contexts/CommandMenuContext';
 import { CommandMenuItemSelectionRecordStack } from '@/command-menu-item/display/components/CommandMenuItemSelectionRecordStack';
-import { type CommandMenuItemSectionContext } from '@/command-menu-item/types/CommandMenuItemSectionContext';
+import { type SidePanelGroupContext } from '@/side-panel/types/SidePanelGroupContext';
 import { getSelectedRecordsCountLabel } from '@/command-menu-item/utils/getSelectedRecordsCountLabel';
 import { useContextStoreObjectMetadataItem } from '@/context-store/hooks/useContextStoreObjectMetadataItem';
 import { recordChipGeneratorsSelector } from '@/object-metadata/states/recordChipGeneratorsSelector';
@@ -24,7 +24,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 const MAX_STACKED_RECORDS = 3;
 
 export const useCommandMenuItemSelectionSectionContext = ():
-  | CommandMenuItemSectionContext
+  | SidePanelGroupContext
   | undefined => {
   const { commandMenuContextApi } = useContext(CommandMenuContext);
   const { objectMetadataItem } = useContextStoreObjectMetadataItem();

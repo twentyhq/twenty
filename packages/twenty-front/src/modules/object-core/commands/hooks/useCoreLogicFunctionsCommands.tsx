@@ -4,7 +4,7 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { IconBrandTypescript } from 'twenty-ui/icon';
 
 import { CommandMenuContext } from '@/command-menu-item/contexts/CommandMenuContext';
-import { type CommandMenuItemSectionContext } from '@/command-menu-item/types/CommandMenuItemSectionContext';
+import { type SidePanelGroupContext } from '@/side-panel/types/SidePanelGroupContext';
 import { useGetOneLogicFunction } from '@/logic-functions/hooks/useGetOneLogicFunction';
 import { CORE_LOGIC_FUNCTION_DELETE_CURRENT_COMMAND_ID } from '@/object-core/commands/constants/CoreLogicFunctionDeleteCurrentCommandId';
 import { CORE_LOGIC_FUNCTION_TEST_COMMAND_ID } from '@/object-core/commands/constants/CoreLogicFunctionTestCommandId';
@@ -77,13 +77,15 @@ export const useCoreLogicFunctionsCommands = () => {
 
   const icon = <IconBrandTypescript size={16} />;
 
-  const objectSectionContext: CommandMenuItemSectionContext | undefined =
-    isIndexPage ? { icon, label: t`Functions` } : undefined;
+  const objectSectionContext: SidePanelGroupContext | undefined = isIndexPage
+    ? { icon, label: t`Functions` }
+    : undefined;
 
-  const pageSectionContext: CommandMenuItemSectionContext | undefined =
-    isDefined(currentCoreLogicFunction)
-      ? { icon, label: currentCoreLogicFunction.name }
-      : undefined;
+  const pageSectionContext: SidePanelGroupContext | undefined = isDefined(
+    currentCoreLogicFunction,
+  )
+    ? { icon, label: currentCoreLogicFunction.name }
+    : undefined;
 
   return {
     currentCoreLogicFunction,

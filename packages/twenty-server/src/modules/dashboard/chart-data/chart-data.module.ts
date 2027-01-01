@@ -12,12 +12,14 @@ import { ChartPageFilterService } from 'src/modules/dashboard/chart-data/service
 import { ChartRelationLabelService } from 'src/modules/dashboard/chart-data/services/chart-relation-label.service';
 import { LineChartDataService } from 'src/modules/dashboard/chart-data/services/line-chart-data.service';
 import { PieChartDataService } from 'src/modules/dashboard/chart-data/services/pie-chart-data.service';
+import { MetadataVisibilityModule } from 'src/engine/permissions/metadata-permissions/metadata-visibility.module';
 
 @Module({
   imports: [
     CoreCommonApiModule,
     FeatureFlagModule,
     WorkspaceManyOrAllFlatEntityMapsCacheModule,
+    MetadataVisibilityModule,
   ],
   providers: [
     ChartDataQueryService,

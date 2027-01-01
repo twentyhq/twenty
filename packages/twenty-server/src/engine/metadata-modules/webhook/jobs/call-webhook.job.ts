@@ -4,10 +4,6 @@ import crypto from 'crypto';
 
 import { ensureAbsoluteUrl } from 'twenty-shared/utils';
 
-import {
-  buildWorkspaceEventEnvelope,
-  computeEventContextFields,
-} from 'src/engine/core-modules/event-logs/emit/build-event-envelope';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
 import { type TrackEventProperties } from 'src/engine/core-modules/event-logs/emit/events.type';
 import { Process } from 'src/engine/core-modules/message-queue/decorators/process.decorator';
@@ -61,16 +57,16 @@ export class CallWebhookJob {
   private async recordWebhookResponses(
     webhookResponses: WebhookResponse[],
   ): Promise<void> {
-    await this.eventLogEmitterService.dispatch(
-      webhookResponses.map(({ workspaceId, respondedAt, properties }) =>
-        buildWorkspaceEventEnvelope(
-          computeEventContextFields({ workspaceId }),
-          'webhookDelivered',
+    await this.eventLogEmitterService.emitWorkspaceEvents({
+      event: 'webhookDelivered',
+      occurrences: webhookResponses.map(
+        ({ workspaceId, respondedAt, properties }) => ({
+          contextFields: { workspaceId },
           properties,
-          respondedAt,
-        ),
+          occurredAt: respondedAt,
+        }),
       ),
-    );
+    });
   }
 
   private async callWebhook(data: WebhookJobData): Promise<WebhookResponse> {

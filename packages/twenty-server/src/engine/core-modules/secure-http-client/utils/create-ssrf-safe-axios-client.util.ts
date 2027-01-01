@@ -1,16 +1,20 @@
+import * as http from 'http';
+import * as https from 'https';
+
 import axios, {
   type AxiosInstance,
   type CreateAxiosDefaults,
   type InternalAxiosRequestConfig,
 } from 'axios';
 import axiosRetry from 'axios-retry';
-import { isNumber } from '@sniptt/guards';
+import { isNumber, isUndefined } from '@sniptt/guards';
 
 import { ALLOW_ALL_INTERNAL_HOSTS } from 'src/engine/core-modules/secure-http-client/constants/allow-all-internal-hosts.constant';
 import { OUTBOUND_HTTP_DEFAULT_MAX_PAYLOAD_SIZE_BYTES } from 'src/engine/core-modules/secure-http-client/constants/outbound-http-default-max-payload-size-bytes.constant';
 import { OUTBOUND_HTTP_DEFAULT_TIMEOUT_MS } from 'src/engine/core-modules/secure-http-client/constants/outbound-http-default-timeout-ms.constant';
 import { OutboundRequestBlockedError } from 'src/engine/core-modules/secure-http-client/errors/outbound-request-blocked.error';
 import { type SecureHttpClientConfig } from 'src/engine/core-modules/secure-http-client/secure-http-client-config.type';
+import { buildAxiosEgressProxyConfig } from 'src/engine/core-modules/secure-http-client/utils/build-axios-egress-proxy-config.util';
 import { createSsrfSafeAgent } from 'src/engine/core-modules/secure-http-client/utils/create-ssrf-safe-agent.util';
 
 const MAX_REDIRECTS = 5;
@@ -37,9 +41,11 @@ const assertAllowedProtocol = (
 export const createSsrfSafeAxiosClient = ({
   config,
   allowedInternalHosts,
+  egressProxyUrl,
 }: {
   config?: SecureHttpClientConfig;
   allowedInternalHosts: string[];
+  egressProxyUrl?: string;
 }): AxiosInstance => {
   const { retries, shouldResetTimeout, ...axiosConfig } = config ?? {};
   const isSafeModeEnabled = !allowedInternalHosts.includes(
@@ -58,8 +64,16 @@ export const createSsrfSafeAxiosClient = ({
   const client = isSafeModeEnabled
     ? axios.create({
         ...boundedAxiosConfig,
-        httpAgent: createSsrfSafeAgent('http', allowedInternalHosts),
-        httpsAgent: createSsrfSafeAgent('https', allowedInternalHosts),
+        ...(isUndefined(egressProxyUrl)
+          ? {
+              httpAgent: createSsrfSafeAgent('http', allowedInternalHosts),
+              httpsAgent: createSsrfSafeAgent('https', allowedInternalHosts),
+            }
+          : {
+              proxy: buildAxiosEgressProxyConfig(egressProxyUrl),
+              httpAgent: new http.Agent({ keepAlive: false }),
+              httpsAgent: new https.Agent({ keepAlive: false }),
+            }),
         maxRedirects: Math.min(
           axiosConfig.maxRedirects ?? MAX_REDIRECTS,
           MAX_REDIRECTS,

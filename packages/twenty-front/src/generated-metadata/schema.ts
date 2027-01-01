@@ -1443,6 +1443,7 @@ export type BillingProduct = {
 export enum BillingProductKey {
   APPLICATION = 'APPLICATION',
   BASE_PRODUCT = 'BASE_PRODUCT',
+  FULL_SEAT = 'FULL_SEAT',
   RESOURCE_CREDIT = 'RESOURCE_CREDIT'
 }
 
@@ -2224,6 +2225,7 @@ export type CreateOneObjectInput = {
 };
 
 export type CreatePageLayoutInput = {
+  isPrivate?: InputMaybe<Scalars['Boolean']['input']>;
   name: Scalars['String']['input'];
   objectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   type?: InputMaybe<PageLayoutType>;
@@ -2688,6 +2690,7 @@ export enum EngineComponentKey {
   ASSIGN_AI_CHAT = 'ASSIGN_AI_CHAT',
   CANCEL_DASHBOARD_LAYOUT = 'CANCEL_DASHBOARD_LAYOUT',
   CANCEL_MESSAGE_CAMPAIGN = 'CANCEL_MESSAGE_CAMPAIGN',
+  CHANGE_RECORD_AVATAR = 'CHANGE_RECORD_AVATAR',
   COMPOSE_CAMPAIGN = 'COMPOSE_CAMPAIGN',
   COMPOSE_EMAIL = 'COMPOSE_EMAIL',
   CREATE_NEW_RECORD = 'CREATE_NEW_RECORD',
@@ -2905,6 +2908,8 @@ export enum EventLogTable {
 export type EventMetadata = {
   __typename?: 'EventMetadata';
   applicationId: Scalars['UUID']['output'];
+  /** Whether the caller may add a trigger that listens to it */
+  canStartTrigger: Scalars['Boolean']['output'];
   description?: Maybe<Scalars['String']['output']>;
   icon?: Maybe<Scalars['String']['output']>;
   id: Scalars['UUID']['output'];
@@ -2951,10 +2956,8 @@ export enum FeatureFlagKey {
   IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED = 'IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED',
   IS_EVENT_TYPES_ENABLED = 'IS_EVENT_TYPES_ENABLED',
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED = 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED',
-  IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED = 'IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED',
   IS_INTERNAL_IMPORT_COLUMN_ENABLED = 'IS_INTERNAL_IMPORT_COLUMN_ENABLED',
   IS_MCP_APPS_ENABLED = 'IS_MCP_APPS_ENABLED',
-  IS_MCP_SERVERS_ENABLED = 'IS_MCP_SERVERS_ENABLED',
   IS_METADATA_SHARING_ENABLED = 'IS_METADATA_SHARING_ENABLED',
   IS_PRIVATE_RECORDS_ENABLED = 'IS_PRIVATE_RECORDS_ENABLED',
   IS_RECORD_GROUP_TABS_ENABLED = 'IS_RECORD_GROUP_TABS_ENABLED',
@@ -3754,6 +3757,8 @@ export type MarkAppChannelThreadAsReadInput = {
 export type MarketplaceApp = {
   __typename?: 'MarketplaceApp';
   author: Scalars['String']['output'];
+  categories: Array<Scalars['String']['output']>;
+  /** @deprecated Use categories instead */
   category: Scalars['String']['output'];
   connectUrl?: Maybe<Scalars['String']['output']>;
   description: Scalars['String']['output'];
@@ -3771,6 +3776,8 @@ export type MarketplaceAppDetail = {
   author?: Maybe<Scalars['String']['output']>;
   billingPrices: Array<ApplicationBillingPrice>;
   billsCredits: Scalars['Boolean']['output'];
+  categories: Array<Scalars['String']['output']>;
+  /** @deprecated Use categories instead */
   category?: Maybe<Scalars['String']['output']>;
   connectUrl?: Maybe<Scalars['String']['output']>;
   content?: Maybe<ApplicationContent>;
@@ -6528,11 +6535,13 @@ export type PageLayout = {
   __typename?: 'PageLayout';
   applicationId: Scalars['UUID']['output'];
   createdAt: Scalars['DateTime']['output'];
+  createdByUserWorkspaceId?: Maybe<Scalars['UUID']['output']>;
   defaultTabToFocusOnMobileAndSidePanelId?: Maybe<Scalars['UUID']['output']>;
   deletedAt?: Maybe<Scalars['DateTime']['output']>;
   filters: Array<PageLayoutFilter>;
   id: Scalars['UUID']['output'];
   isFirstTabPinned: Scalars['Boolean']['output'];
+  isPrivate: Scalars['Boolean']['output'];
   isSystemSideEffect: Scalars['Boolean']['output'];
   name: Scalars['String']['output'];
   objectMetadataId?: Maybe<Scalars['UUID']['output']>;
@@ -6725,6 +6734,9 @@ export enum PermissionFlagType {
   DATA_MODEL = 'DATA_MODEL',
   DOWNLOAD_FILE = 'DOWNLOAD_FILE',
   EXPORT_CSV = 'EXPORT_CSV',
+  FRONT_COMPONENT_CREATE = 'FRONT_COMPONENT_CREATE',
+  FRONT_COMPONENT_DELETE = 'FRONT_COMPONENT_DELETE',
+  FRONT_COMPONENT_UPDATE = 'FRONT_COMPONENT_UPDATE',
   HTTP_REQUEST_TOOL = 'HTTP_REQUEST_TOOL',
   IMPERSONATE = 'IMPERSONATE',
   IMPORT_CSV = 'IMPORT_CSV',
@@ -6736,8 +6748,15 @@ export enum PermissionFlagType {
   LOGIC_FUNCTION_RUN = 'LOGIC_FUNCTION_RUN',
   LOGIC_FUNCTION_UPDATE = 'LOGIC_FUNCTION_UPDATE',
   MARKETPLACE_APPS = 'MARKETPLACE_APPS',
+  NAVIGATION_UPDATE = 'NAVIGATION_UPDATE',
+  PAGE_CREATE = 'PAGE_CREATE',
+  PAGE_CREATE_PRIVATE = 'PAGE_CREATE_PRIVATE',
+  PAGE_DELETE = 'PAGE_DELETE',
+  PAGE_READ = 'PAGE_READ',
+  PAGE_UPDATE = 'PAGE_UPDATE',
   PROFILE_INFORMATION = 'PROFILE_INFORMATION',
   READ_PRIVATE_CHANNELS = 'READ_PRIVATE_CHANNELS',
+  RECORD_LAYOUT_UPDATE = 'RECORD_LAYOUT_UPDATE',
   ROLES = 'ROLES',
   SECURITY = 'SECURITY',
   SEND_EMAIL_TOOL = 'SEND_EMAIL_TOOL',
@@ -7080,6 +7099,8 @@ export type Query = {
   timelineActivityTypes: Array<TimelineActivityType>;
   /** The triggers of one logic function, agent or workflow: pass exactly one id */
   triggers: Array<Trigger>;
+  /** The triggers an event starts, among those whose target the caller may read */
+  triggersOfEvent: Array<Trigger>;
   twoFactorAuthenticationBackupCodeStatus: TwoFactorAuthenticationBackupCodeStatus;
   twoFactorAuthenticationRecoveryStatus: TwoFactorAuthenticationRecoveryStatus;
   unsubscribeTopics: Array<UnsubscribeTopic>;
@@ -7668,6 +7689,11 @@ export type QueryTriggersArgs = {
   agentId?: InputMaybe<Scalars['UUID']['input']>;
   logicFunctionId?: InputMaybe<Scalars['UUID']['input']>;
   workflowId?: InputMaybe<Scalars['UUID']['input']>;
+};
+
+
+export type QueryTriggersOfEventArgs = {
+  eventUniversalIdentifier: Scalars['UUID']['input'];
 };
 
 
@@ -8351,6 +8377,7 @@ export type ShareableMetadataInput = {
 
 export enum ShareableMetadataName {
   AGENT = 'AGENT',
+  PAGE_LAYOUT = 'PAGE_LAYOUT',
   VIEW = 'VIEW',
   WORKFLOW = 'WORKFLOW'
 }
@@ -8571,6 +8598,7 @@ export type Trigger = {
   isActive: Scalars['Boolean']['output'];
   logicFunctionId?: Maybe<Scalars['UUID']['output']>;
   settings: TriggerSettings;
+  targetName?: Maybe<Scalars['String']['output']>;
   /** How the target runs: instructions and conversation for an agent, null otherwise */
   targetSettings?: Maybe<Scalars['JSON']['output']>;
   type: TriggerType;
@@ -9052,6 +9080,7 @@ export type UpdatePageLayoutFilterInput = {
 };
 
 export type UpdatePageLayoutInput = {
+  isPrivate?: InputMaybe<Scalars['Boolean']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   objectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   type?: InputMaybe<PageLayoutType>;

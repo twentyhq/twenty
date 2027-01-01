@@ -1,0 +1,1 @@
+export const SIDE_PANEL_GROUP_PREVIEW_ITEM_COUNT = 3;

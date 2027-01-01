@@ -102,10 +102,6 @@ describe('Manifest sync - settings menu items', () => {
       sourcePath: 'settings-menu-item-manifest-sync',
     });
 
-    // setupApplicationForSync leaves fake timers installed, under which the
-    // multipart upload never resolves.
-    jest.useRealTimers();
-
     await uploadBuiltFrontComponentFile({
       applicationUniversalIdentifier: TEST_APP_ID,
       componentName: 'SyncSettings',

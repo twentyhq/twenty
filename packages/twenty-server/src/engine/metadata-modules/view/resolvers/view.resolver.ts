@@ -1,3 +1,4 @@
+import { PageLayoutAccessService } from 'src/engine/metadata-modules/page-layout-access/services/page-layout-access.service';
 import { UseFilters, UseGuards, UsePipes } from '@nestjs/common';
 import {
   Args,
@@ -60,6 +61,7 @@ import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 @UseFilters(ViewGraphqlApiExceptionFilter, AuthGraphqlApiExceptionFilter)
 export class ViewResolver {
   constructor(
+    private readonly pageLayoutAccessService: PageLayoutAccessService,
     private readonly viewService: ViewService,
     private readonly viewWidgetUpsertService: ViewWidgetUpsertService,
     private readonly applicationTranslationCatalogService: ApplicationTranslationCatalogService,
@@ -279,14 +281,20 @@ export class ViewResolver {
         oauthClient: true,
         application: true,
       },
-      requiredPermissionFlags: [PermissionFlagType.LAYOUTS],
+      requiredPermissionFlags: [],
     }),
+    CustomPermissionGuard,
   )
   @UsePipes(ResolverValidationPipe)
   async upsertViewWidget(
     @Args('input') input: UpsertViewWidgetInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<ViewEntity> {
+    await this.pageLayoutAccessService.assertCanUpdateWidgetViewOrThrow({
+      widgetId: input.widgetId,
+      workspaceId,
+    });
+
     return await this.viewWidgetUpsertService.upsertViewWidget({
       input,
       workspaceId,

@@ -1,4 +1,3 @@
-import { useSidePanelHistory } from '@/side-panel/hooks/useSidePanelHistory';
 import { workflowRunIteratorSubStepIterationIndexComponentState } from '@/side-panel/pages/workflow/step/view-run/states/workflowRunIteratorSubStepIterationIndexComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { styled } from '@linaria/react';
@@ -7,6 +6,7 @@ import { useWorkflowRun } from '@/workflow/hooks/useWorkflowRun';
 import { useWorkflowRunIdOrThrow } from '@/workflow/hooks/useWorkflowRunIdOrThrow';
 import { type WorkflowFormAction } from '@/workflow/types/Workflow';
 import { WorkflowRunSSESubscribeEffect } from '@/workflow/workflow-diagram/components/WorkflowRunSSESubscribeEffect';
+import { useCloseWorkflowRunStep } from '@/workflow/workflow-diagram/hooks/useCloseWorkflowRunStep';
 import { WorkflowStepBody } from '@/workflow/workflow-steps/components/WorkflowStepBody';
 import { useUpdateWorkflowRunStep } from '@/workflow/workflow-steps/hooks/useUpdateWorkflowRunStep';
 import { WorkflowFormFields } from '@/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowFormFields';
@@ -55,7 +55,7 @@ export const WorkflowEditActionFormFiller = ({
         context: instructionsContext,
       })
     : undefined;
-  const { goBackFromSidePanel } = useSidePanelHistory();
+  const { closeWorkflowRunStep } = useCloseWorkflowRunStep();
   const { updateWorkflowRunStep } = useUpdateWorkflowRunStep();
   const [error, setError] = useState<string | undefined>(undefined);
 
@@ -126,7 +126,7 @@ export const WorkflowEditActionFormFiller = ({
               stepId={action.id}
               disabled={!canSubmit}
               getResponse={getResponse}
-              onSubmitted={goBackFromSidePanel}
+              onSubmitted={closeWorkflowRunStep}
             />,
           ]}
         />

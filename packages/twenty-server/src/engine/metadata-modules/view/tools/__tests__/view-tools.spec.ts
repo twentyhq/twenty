@@ -1,6 +1,5 @@
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { PermissionFlagType } from 'twenty-shared/constants';
 import {
   FieldActorSource,
   FieldMetadataType,
@@ -24,6 +23,7 @@ import { DeleteViewTool } from 'src/engine/metadata-modules/view/tools/delete-vi
 import { GetViewTool } from 'src/engine/metadata-modules/view/tools/get-view.tool';
 import { GetViewQueryParametersTool } from 'src/engine/metadata-modules/view/tools/get-view-query-parameters.tool';
 import { ListViewsTool } from 'src/engine/metadata-modules/view/tools/list-views.tool';
+import { PageLayoutAccessService } from 'src/engine/metadata-modules/page-layout-access/services/page-layout-access.service';
 import { SaveViewTool } from 'src/engine/metadata-modules/view/tools/save-view.tool';
 import { type SaveViewInput } from 'src/engine/metadata-modules/view/tools/schemas/save-view-input.schema';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
@@ -37,6 +37,7 @@ import { ViewEntityLookupService } from 'src/engine/metadata-modules/view/servic
 
 describe('View tools', () => {
   let testingModule: TestingModule;
+  const canUpdateWidgetView = jest.fn();
   let viewService: jest.Mocked<ViewService>;
   let completeViewUpsertService: jest.Mocked<CompleteViewUpsertService>;
   let viewQueryParamsService: jest.Mocked<ViewQueryParamsService>;
@@ -152,11 +153,16 @@ describe('View tools', () => {
   };
 
   beforeEach(async () => {
+    canUpdateWidgetView.mockReset().mockResolvedValue(false);
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ListViewsTool,
         GetViewTool,
         GetViewQueryParametersTool,
+        {
+          provide: PageLayoutAccessService,
+          useValue: { canUpdateWidgetView },
+        },
         SaveViewTool,
         DeleteViewTool,
         ViewAccessService,
@@ -765,11 +771,9 @@ describe('View tools', () => {
         );
       });
 
-      it('should let the Layouts permission edit a widget view', async () => {
-        settingPermissionsService.hasPermissionFlag.mockImplementation(
-          async ({ permissionFlag }) =>
-            permissionFlag === PermissionFlagType.LAYOUTS,
-        );
+      it('should let someone who can update the page edit its widget view', async () => {
+        settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
+        canUpdateWidgetView.mockResolvedValue(true);
 
         const widgetView = { ...mockView, type: ViewType.TABLE_WIDGET };
 
@@ -797,11 +801,9 @@ describe('View tools', () => {
         );
       });
 
-      it('should let the Layouts permission send back a whole get_view result', async () => {
-        settingPermissionsService.hasPermissionFlag.mockImplementation(
-          async ({ permissionFlag }) =>
-            permissionFlag === PermissionFlagType.LAYOUTS,
-        );
+      it('should let someone who can update the page send back a whole get_view result', async () => {
+        settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
+        canUpdateWidgetView.mockResolvedValue(true);
 
         const widgetView = {
           ...savedView,
@@ -849,10 +851,8 @@ describe('View tools', () => {
       });
 
       it('should require the Views permission to rename a widget view', async () => {
-        settingPermissionsService.hasPermissionFlag.mockImplementation(
-          async ({ permissionFlag }) =>
-            permissionFlag === PermissionFlagType.LAYOUTS,
-        );
+        settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
+        canUpdateWidgetView.mockResolvedValue(true);
         viewService.findById.mockResolvedValue({
           ...mockView,
           type: ViewType.TABLE_WIDGET,

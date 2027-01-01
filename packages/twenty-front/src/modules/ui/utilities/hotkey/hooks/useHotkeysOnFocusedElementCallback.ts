@@ -1,7 +1,8 @@
-import { useCallback } from 'react';
+import { useCallback, useContext } from 'react';
 
 import { DEBUG_FOCUS_STACK } from '@/ui/utilities/focus/constants/DebugFocusStack';
 import { currentFocusIdSelector } from '@/ui/utilities/focus/states/currentFocusIdSelector';
+import { IsHotkeyBoundaryActiveContext } from '@/ui/utilities/hotkey/contexts/IsHotkeyBoundaryActiveContext';
 import { useStore } from 'jotai';
 import {
   type Hotkey,
@@ -13,6 +14,7 @@ export const useHotkeysOnFocusedElementCallback = (
   dependencies?: OptionsOrDependencyArray,
 ) => {
   const store = useStore();
+  const isHotkeyBoundaryActive = useContext(IsHotkeyBoundaryActiveContext);
 
   const dependencyArray = Array.isArray(dependencies) ? dependencies : [];
 
@@ -30,6 +32,10 @@ export const useHotkeysOnFocusedElementCallback = (
       focusId: string;
       preventDefault?: boolean;
     }) => {
+      if (!isHotkeyBoundaryActive()) {
+        return;
+      }
+
       const currentFocusId = store.get(currentFocusIdSelector.atom);
 
       if (currentFocusId !== focusId) {
@@ -70,6 +76,6 @@ export const useHotkeysOnFocusedElementCallback = (
       return callback(keyboardEvent, hotkeysEvent);
     },
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [...dependencyArray, store],
+    [...dependencyArray, store, isHotkeyBoundaryActive],
   );
 };

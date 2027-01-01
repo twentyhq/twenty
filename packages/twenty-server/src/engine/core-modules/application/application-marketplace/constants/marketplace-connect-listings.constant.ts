@@ -17,7 +17,7 @@ export const MARKETPLACE_CONNECT_LISTINGS: MarketplaceConnectListing[] = [
     aboutDescription:
       'Connect Claude to Twenty to work with your records from a conversation. Each member connects their own Claude account, and Claude acts with that member’s permissions.',
     author: 'Anthropic',
-    category: 'Productivity',
+    categories: ['Talk to Twenty'],
     logoPath: `${OAUTH_CLIENT_LOGO_DIRECTORY}claude.webp`,
     coverImagePath: '/images/oauth-clients/covers/claude.webp',
     websiteUrl: 'https://claude.ai',
@@ -32,7 +32,7 @@ export const MARKETPLACE_CONNECT_LISTINGS: MarketplaceConnectListing[] = [
     aboutDescription:
       'Connect ChatGPT to Twenty to work with your records from a conversation. Each member connects their own ChatGPT account, and ChatGPT acts with that member’s permissions.',
     author: 'OpenAI',
-    category: 'Productivity',
+    categories: ['Talk to Twenty'],
     logoPath: `${OAUTH_CLIENT_LOGO_DIRECTORY}chatgpt.webp`,
     coverImagePath: '/images/oauth-clients/covers/chatgpt.webp',
     websiteUrl: 'https://chatgpt.com',
@@ -47,7 +47,7 @@ export const MARKETPLACE_CONNECT_LISTINGS: MarketplaceConnectListing[] = [
     aboutDescription:
       'The Twenty CLI scaffolds an app, runs it against your workspace while you develop, and deploys it. You sign in from the terminal, and the CLI acts with your permissions.',
     author: 'Twenty',
-    category: 'Developer tools',
+    categories: ['Productivity'],
     logoPath: `${OAUTH_CLIENT_LOGO_DIRECTORY}twenty-cli.svg`,
     coverImagePath: '/images/oauth-clients/covers/twenty-cli.webp',
     websiteUrl:

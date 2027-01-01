@@ -16,7 +16,7 @@ export const CORE_LOGIC_FUNCTION_TRIGGER_OPTIONS: CoreLogicFunctionTriggerOption
     { value: 'SERVER_ROUTE', label: msg`Server route`, color: 'sky' },
     { value: 'CRON', label: msg`Cron`, color: 'orange' },
     { value: 'DATABASE_EVENT', label: msg`Database event`, color: 'green' },
-    { value: 'APP_EVENT', label: msg`App event`, color: 'turquoise' },
+    { value: 'APP_EVENT', label: msg`Event`, color: 'turquoise' },
     { value: 'AI_TOOL', label: msg`AI tool`, color: 'purple' },
     { value: 'WORKFLOW_ACTION', label: msg`Workflow action`, color: 'gray' },
   ];

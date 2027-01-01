@@ -30,7 +30,7 @@ export const buildBundledMcpServer = ({
 }: {
   registryServer: McpRegistryServer;
   directoryEntry: McpConnectorDirectoryEntry | undefined;
-}): Omit<BundledMcpServer, 'version'> | undefined => {
+}): Omit<BundledMcpServer, 'version' | 'categories'> | undefined => {
   // The registry can declare an API-key header on a server that also signs in with OAuth
   const remote = [
     ...(registryServer.remotes ?? []),

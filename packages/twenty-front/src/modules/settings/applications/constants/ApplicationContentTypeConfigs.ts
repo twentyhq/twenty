@@ -199,7 +199,7 @@ export const APPLICATION_CONTENT_TYPE_CONFIGS: Record<
     ],
     tags: {
       DATABASE_EVENT: { label: msg`Database event`, color: 'blue' },
-      APP_EVENT: { label: msg`App event`, color: 'pink' },
+      APP_EVENT: { label: msg`Event`, color: 'pink' },
       HTTP_ROUTE: { label: msg`HTTP route`, color: 'purple' },
       SERVER_ROUTE: { label: msg`Server route`, color: 'iris' },
       CRON: { label: msg`Schedule`, color: 'orange' },

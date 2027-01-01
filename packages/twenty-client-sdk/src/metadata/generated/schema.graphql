@@ -1344,6 +1344,7 @@ type BillingProduct {
 enum BillingProductKey {
   APPLICATION
   BASE_PRODUCT
+  FULL_SEAT
   RESOURCE_CREDIT
 }
 
@@ -2086,6 +2087,7 @@ input CreateOneObjectInput {
 }
 
 input CreatePageLayoutInput {
+  isPrivate: Boolean
   name: String!
   objectMetadataId: UUID
   type: PageLayoutType = RECORD_PAGE
@@ -2550,6 +2552,7 @@ enum EngineComponentKey {
   ASSIGN_AI_CHAT
   CANCEL_DASHBOARD_LAYOUT
   CANCEL_MESSAGE_CAMPAIGN
+  CHANGE_RECORD_AVATAR
   COMPOSE_CAMPAIGN
   COMPOSE_EMAIL
   CREATE_NEW_RECORD
@@ -2759,6 +2762,9 @@ enum EventLogTable {
 
 type EventMetadata {
   applicationId: UUID!
+
+  """Whether the caller may add a trigger that listens to it"""
+  canStartTrigger: Boolean!
   description: String
   icon: String
   id: UUID!
@@ -2804,10 +2810,8 @@ enum FeatureFlagKey {
   IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED
   IS_EVENT_TYPES_ENABLED
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED
-  IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED
   IS_INTERNAL_IMPORT_COLUMN_ENABLED
   IS_MCP_APPS_ENABLED
-  IS_MCP_SERVERS_ENABLED
   IS_METADATA_SHARING_ENABLED
   IS_PRIVATE_RECORDS_ENABLED
   IS_RECORD_GROUP_TABS_ENABLED
@@ -3565,7 +3569,8 @@ input MarkAppChannelThreadAsReadInput {
 
 type MarketplaceApp {
   author: String!
-  category: String!
+  categories: [String!]!
+  category: String! @deprecated(reason: "Use categories instead")
   connectUrl: String
   description: String!
   hasMcpServers: Boolean!
@@ -3581,7 +3586,8 @@ type MarketplaceAppDetail {
   author: String
   billingPrices: [ApplicationBillingPrice!]!
   billsCredits: Boolean!
-  category: String
+  categories: [String!]!
+  category: String @deprecated(reason: "Use categories instead")
   connectUrl: String
   content: ApplicationContent
   defaultRole: RoleManifest
@@ -4580,11 +4586,13 @@ type PageInfo {
 type PageLayout {
   applicationId: UUID!
   createdAt: DateTime!
+  createdByUserWorkspaceId: UUID
   defaultTabToFocusOnMobileAndSidePanelId: UUID
   deletedAt: DateTime
   filters: [PageLayoutFilter!]!
   id: UUID!
   isFirstTabPinned: Boolean!
+  isPrivate: Boolean!
   isSystemSideEffect: Boolean!
   name: String!
   objectMetadataId: UUID
@@ -4761,6 +4769,9 @@ enum PermissionFlagType {
   DATA_MODEL
   DOWNLOAD_FILE
   EXPORT_CSV
+  FRONT_COMPONENT_CREATE
+  FRONT_COMPONENT_DELETE
+  FRONT_COMPONENT_UPDATE
   HTTP_REQUEST_TOOL
   IMPERSONATE
   IMPORT_CSV
@@ -4772,8 +4783,15 @@ enum PermissionFlagType {
   LOGIC_FUNCTION_RUN
   LOGIC_FUNCTION_UPDATE
   MARKETPLACE_APPS
+  NAVIGATION_UPDATE
+  PAGE_CREATE
+  PAGE_CREATE_PRIVATE
+  PAGE_DELETE
+  PAGE_READ
+  PAGE_UPDATE
   PROFILE_INFORMATION
   READ_PRIVATE_CHANNELS
+  RECORD_LAYOUT_UPDATE
   ROLES
   SECURITY
   SEND_EMAIL_TOOL
@@ -5127,6 +5145,11 @@ type Query {
   The triggers of one logic function, agent or workflow: pass exactly one id
   """
   triggers(agentId: UUID, logicFunctionId: UUID, workflowId: UUID): [Trigger!]!
+
+  """
+  The triggers an event starts, among those whose target the caller may read
+  """
+  triggersOfEvent(eventUniversalIdentifier: UUID!): [Trigger!]!
   twoFactorAuthenticationBackupCodeStatus: TwoFactorAuthenticationBackupCodeStatus!
   twoFactorAuthenticationRecoveryStatus(userId: UUID!): TwoFactorAuthenticationRecoveryStatus!
   unsubscribeTopics: [UnsubscribeTopic!]!
@@ -5759,6 +5782,7 @@ input ShareableMetadataInput {
 
 enum ShareableMetadataName {
   AGENT
+  PAGE_LAYOUT
   VIEW
   WORKFLOW
 }
@@ -5929,6 +5953,7 @@ type Trigger {
   isActive: Boolean!
   logicFunctionId: UUID
   settings: TriggerSettings!
+  targetName: String
 
   """
   How the target runs: instructions and conversation for an agent, null otherwise
@@ -6407,6 +6432,7 @@ input UpdatePageLayoutFilterInput {
 }
 
 input UpdatePageLayoutInput {
+  isPrivate: Boolean
   name: String
   objectMetadataId: UUID
   type: PageLayoutType

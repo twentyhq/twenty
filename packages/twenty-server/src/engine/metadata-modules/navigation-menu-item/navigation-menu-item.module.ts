@@ -20,6 +20,7 @@ import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
 import { ApplicationTranslationCatalogModule } from 'src/engine/metadata-modules/application-translation-catalog/application-translation-catalog.module';
+import { MetadataVisibilityModule } from 'src/engine/permissions/metadata-permissions/metadata-visibility.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { ApplicationTranslationCatalogModule } from 'src/engine/metadata-modules
     ApplicationModule,
     FlatNavigationMenuItemModule,
     PermissionsModule,
+    MetadataVisibilityModule,
     FeatureFlagModule,
     FileModule,
   ],

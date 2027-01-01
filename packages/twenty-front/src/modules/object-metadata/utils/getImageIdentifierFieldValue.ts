@@ -27,7 +27,8 @@ export const getImageIdentifierFieldValue = (
 
       return isNonEmptyString(url) ? url : null;
     }
-    case FieldMetadataType.AVATAR: {
+    case FieldMetadataType.AVATAR:
+    case FieldMetadataType.ICON: {
       const url = isFieldAvatarValue(fieldValue)
         ? fieldValue.files?.[0]?.url
         : undefined;

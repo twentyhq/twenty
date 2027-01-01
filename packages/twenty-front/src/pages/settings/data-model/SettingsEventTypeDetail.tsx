@@ -7,6 +7,7 @@ import { SettingsPageContainer } from '@/settings/components/SettingsPageContain
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SETTINGS_DATA_MODEL_PAGE } from '@/settings/data-model/constants/SettingsDataModelPage';
 import { SETTINGS_DATA_MODEL_TAB_IDS } from '@/settings/data-model/constants/SettingsDataModelTabIds';
+import { SettingsEventTypeTriggersSection } from '@/settings/data-model/event-types/components/SettingsEventTypeTriggersSection';
 import { SettingsEventTypePropertiesSection } from '@/settings/data-model/event-types/components/SettingsEventTypePropertiesSection';
 import { useEventTypes } from '@/event-types/hooks/useEventTypes';
 
@@ -60,6 +61,9 @@ export const SettingsEventTypeDetail = () => {
     >
       <SettingsPageContainer>
         <SettingsEventTypePropertiesSection eventType={eventType} />
+        {eventType.canStartTrigger && (
+          <SettingsEventTypeTriggersSection eventType={eventType} />
+        )}
       </SettingsPageContainer>
     </SettingsPageLayout>
   );

@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import { msg } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
-import { In, Repository } from 'typeorm';
+import { In, IsNull, Repository } from 'typeorm';
 
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
@@ -291,9 +291,10 @@ export class RoleAssignmentWriteService {
     }
 
     if (isDefined(adminRoleIdToValidate)) {
-      await this.validateMoreThanOneWorkspaceMemberHasAdminRoleOrThrow({
+      await this.assertAnotherActiveAdminRemainsOrThrow({
         workspaceId,
         adminRoleId: adminRoleIdToValidate,
+        leavingUserWorkspaceIds: userWorkspaceIdsToAssign,
       });
     }
 
@@ -330,27 +331,41 @@ export class RoleAssignmentWriteService {
     ) {
       const adminRole = roleOfUserWorkspace;
 
-      await this.validateMoreThanOneWorkspaceMemberHasAdminRoleOrThrow({
+      await this.assertAnotherActiveAdminRemainsOrThrow({
         adminRoleId: adminRole.id,
         workspaceId,
+        leavingUserWorkspaceIds: [userWorkspaceId],
       });
     }
   }
 
-  private async validateMoreThanOneWorkspaceMemberHasAdminRoleOrThrow({
+  private async assertAnotherActiveAdminRemainsOrThrow({
     adminRoleId,
     workspaceId,
+    leavingUserWorkspaceIds,
   }: {
     adminRoleId: string;
     workspaceId: string;
+    leavingUserWorkspaceIds: string[];
   }) {
-    const workspaceMembersWithAdminRole =
-      await this.findWorkspaceMembersWithRole({
-        roleId: adminRoleId,
-        workspaceId,
-      });
+    const adminUserWorkspaceIds = await this.findUserWorkspaceIdsWithRole({
+      roleId: adminRoleId,
+      workspaceId,
+    });
 
-    if (workspaceMembersWithAdminRole.length === 1) {
+    const hasRemainingActiveAdmin = await this.userWorkspaceRepository.existsBy(
+      {
+        id: In(
+          adminUserWorkspaceIds.filter(
+            (userWorkspaceId) =>
+              !leavingUserWorkspaceIds.includes(userWorkspaceId),
+          ),
+        ),
+        suspendedAt: IsNull(),
+      },
+    );
+
+    if (!hasRemainingActiveAdmin) {
       throw new PermissionsException(
         PermissionsExceptionMessage.CANNOT_UNASSIGN_LAST_ADMIN,
         PermissionsExceptionCode.CANNOT_UNASSIGN_LAST_ADMIN,
@@ -361,13 +376,13 @@ export class RoleAssignmentWriteService {
     }
   }
 
-  private async findWorkspaceMembersWithRole({
+  private async findUserWorkspaceIdsWithRole({
     roleId,
     workspaceId,
   }: {
     roleId: string;
     workspaceId: string;
-  }): Promise<FlatWorkspaceMember[]> {
+  }): Promise<string[]> {
     const { flatRoleTargetMaps, flatWorkspaceMemberMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatRoleTargetMaps',
@@ -383,14 +398,8 @@ export class RoleAssignmentWriteService {
       )
       .map(({ userWorkspaceId }) => userWorkspaceId)
       .filter(isDefined)
-      .map((userWorkspaceId) => {
-        const workspaceMemberId =
-          flatWorkspaceMemberMaps.idByUserWorkspaceId[userWorkspaceId];
-
-        return isDefined(workspaceMemberId)
-          ? flatWorkspaceMemberMaps.byId[workspaceMemberId]
-          : undefined;
-      })
-      .filter(isDefined);
+      .filter((userWorkspaceId) =>
+        isDefined(flatWorkspaceMemberMaps.idByUserWorkspaceId[userWorkspaceId]),
+      );
   }
 }

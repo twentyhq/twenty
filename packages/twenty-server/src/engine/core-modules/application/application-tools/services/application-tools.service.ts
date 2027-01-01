@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { isNonEmptyString } from '@sniptt/guards';
 import { PermissionFlagType } from 'twenty-shared/constants';
-import { FeatureFlagKey, SettingsPath } from 'twenty-shared/types';
+import { SettingsPath } from 'twenty-shared/types';
 import {
   getSettingsPath,
   isDefined,
@@ -29,7 +29,6 @@ import { getApplicationAuthorDisplayName } from 'src/engine/core-modules/applica
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
-import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { type FlatApplicationVariableMaps } from 'src/engine/metadata-modules/flat-application-variable/types/flat-application-variable-maps.type';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
@@ -51,7 +50,6 @@ export class ApplicationToolsService {
     private readonly applicationBillingPriceService: ApplicationBillingPriceService,
     private readonly applicationGrantRoleService: ApplicationGrantRoleService,
     private readonly settingPermissionsService: SettingPermissionsService,
-    private readonly featureFlagService: FeatureFlagService,
     private readonly workspaceDomainsService: WorkspaceDomainsService,
     private readonly domainServerConfigService: DomainServerConfigService,
     private readonly twentyConfigService: TwentyConfigService,
@@ -60,16 +58,13 @@ export class ApplicationToolsService {
 
   // An unlisted package is whatever its author uploaded: it must never reach the AI
   async findReviewedMarketplaceApps({
-    workspaceId,
     kind = 'all',
   }: {
-    workspaceId: string;
     kind?: MarketplaceKind;
   }): Promise<MarketplaceAppDTO[]> {
     const apps = await this.marketplaceQueryService.findManyMarketplaceApps({
       isListed: true,
-      shouldIncludeMcpServerApplications:
-        await this.isMcpServersEnabled(workspaceId),
+      shouldIncludeMcpServerApplications: true,
     });
 
     return apps.filter((app) => {
@@ -85,18 +80,14 @@ export class ApplicationToolsService {
   }
 
   async findReviewedMarketplaceApp({
-    workspaceId,
     universalIdentifier,
   }: {
-    workspaceId: string;
     universalIdentifier: string;
   }): Promise<ReviewedMarketplaceApp | undefined> {
-    const shouldIncludeMcpServerApplications =
-      await this.isMcpServersEnabled(workspaceId);
     const [app] = await this.marketplaceQueryService.findManyMarketplaceApps({
       universalIdentifiers: [universalIdentifier],
       isListed: true,
-      shouldIncludeMcpServerApplications,
+      shouldIncludeMcpServerApplications: true,
     });
 
     if (!isDefined(app)) {
@@ -105,7 +96,7 @@ export class ApplicationToolsService {
 
     const detail = await this.marketplaceQueryService.findMarketplaceAppDetail({
       universalIdentifier,
-      shouldIncludeMcpServerApplications,
+      shouldIncludeMcpServerApplications: true,
       shouldIncludeBillingPrices:
         this.applicationBillingPriceService.shouldShowApplicationPrices(),
     });
@@ -356,12 +347,5 @@ export class ApplicationToolsService {
     return this.workspaceDomainsService
       .buildWorkspaceURL({ workspace: authContext.workspace, pathname })
       .toString();
-  }
-
-  private isMcpServersEnabled(workspaceId: string): Promise<boolean> {
-    return this.featureFlagService.isFeatureEnabled(
-      FeatureFlagKey.IS_MCP_SERVERS_ENABLED,
-      workspaceId,
-    );
   }
 }

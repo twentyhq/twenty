@@ -6,7 +6,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { useEnterLayoutCustomizationMode } from '@/layout-customization/hooks/useEnterLayoutCustomizationMode';
 import { MainNavigationDrawerEmptyStateIllustration } from '@/navigation/components/MainNavigationDrawerEmptyStateIllustration';
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { NavigationMenuAddSectionButton } from '@/navigation-menu-item/edit/components/NavigationMenuAddSectionButton';
 import { currentNavigationMenuTabIdState } from '@/navigation-menu-item/common/states/currentNavigationMenuTabIdState';
@@ -37,8 +37,8 @@ export const MainNavigationDrawerEmptyState = ({
 }: MainNavigationDrawerEmptyStateProps) => {
   const { t } = useLingui();
   const canCustomizeSidebar = useCanCustomizeSidebar();
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
   const { enterLayoutCustomizationMode } = useEnterLayoutCustomizationMode();
   const setCurrentNavigationMenuTabId = useSetAtomState(
@@ -52,7 +52,7 @@ export const MainNavigationDrawerEmptyState = ({
 
   const isEmptyTabForEditor =
     reason === 'empty-tab' &&
-    (canCustomizeSidebar || isLayoutCustomizationModeEnabled);
+    (canCustomizeSidebar || isNavigationCustomizationEnabled);
 
   const title = isEmptyTabForEditor ? t`Empty tab` : t`Tab not shared`;
 
@@ -76,7 +76,7 @@ export const MainNavigationDrawerEmptyState = ({
           <EmptyState.Title>{title}</EmptyState.Title>
           <StyledDescription>{getDescription()}</StyledDescription>
         </EmptyState.Content>
-        {isLayoutCustomizationModeEnabled && (
+        {isNavigationCustomizationEnabled && (
           <EmptyState.Actions>
             <NavigationMenuAddSectionButton
               containerId={containerId}
@@ -84,7 +84,7 @@ export const MainNavigationDrawerEmptyState = ({
             />
           </EmptyState.Actions>
         )}
-        {canCustomizeSidebar && !isLayoutCustomizationModeEnabled && (
+        {canCustomizeSidebar && !isNavigationCustomizationEnabled && (
           <EmptyState.Actions>
             <Button
               startIcon={<IconPaint />}

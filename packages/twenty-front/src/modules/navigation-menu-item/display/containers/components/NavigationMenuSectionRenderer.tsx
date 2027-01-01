@@ -1,4 +1,4 @@
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { isNavigationMenuItemBuiltInSection } from '@/navigation-menu-item/common/utils/isNavigationMenuItemBuiltInSection';
 import { NavigationMenuBuiltInSection } from '@/navigation-menu-item/display/built-in-sections/components/NavigationMenuBuiltInSection';
 import { NavigationMenuEditableBuiltInSection } from '@/navigation-menu-item/display/built-in-sections/components/NavigationMenuEditableBuiltInSection';
@@ -15,21 +15,21 @@ type NavigationMenuSectionRendererProps = {
 export const NavigationMenuSectionRenderer = ({
   section,
 }: NavigationMenuSectionRendererProps) => {
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
   const namedSection = { ...section, name: section.name ?? '' };
 
   const renderSection = () => {
     if (isNavigationMenuItemBuiltInSection(section)) {
-      return isLayoutCustomizationModeEnabled ? (
+      return isNavigationCustomizationEnabled ? (
         <NavigationMenuEditableBuiltInSection section={namedSection} />
       ) : (
         <NavigationMenuBuiltInSection section={namedSection} />
       );
     }
 
-    return isLayoutCustomizationModeEnabled ? (
+    return isNavigationCustomizationEnabled ? (
       <NavigationMenuEditableSection section={namedSection} />
     ) : (
       <NavigationMenuSection section={namedSection} />

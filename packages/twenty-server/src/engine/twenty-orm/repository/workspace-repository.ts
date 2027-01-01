@@ -1,5 +1,5 @@
 import { msg } from '@lingui/core/macro';
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyString, isUndefined } from '@sniptt/guards';
 import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import {
   type ObjectRecord,
@@ -39,6 +39,8 @@ import { NO_RECORD_READ_RESTRICTIONS } from 'src/engine/permissions/constants/no
 import { type RecordReadRestrictions } from 'src/engine/permissions/types/record-read-restrictions.type';
 import { getColumnNameToFieldMetadataIdMap } from 'src/engine/metadata-modules/flat-field-metadata/utils/get-column-name-to-field-metadata-id.util';
 import { formatData } from 'src/engine/twenty-orm/utils/format-data.util';
+import { getWrittenIconFieldNames } from 'src/engine/twenty-orm/utils/get-written-icon-field-names.util';
+import { mergeIconFieldValuesWithStoredRecord } from 'src/engine/twenty-orm/utils/merge-icon-field-values-with-stored-record.util';
 import { formatResult } from 'src/engine/twenty-orm/utils/format-result.util';
 import { formatTwentyOrmEventToDatabaseBatchEvent } from 'src/engine/twenty-orm/utils/format-twenty-orm-event-to-database-batch-event.util';
 import {
@@ -1207,9 +1209,27 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       recordsToUpdate = enriched.entities;
     }
 
+    const latestRecordById = new Map<string, Record<string, unknown>>(
+      Object.entries(existingRecordsMapById),
+    );
+
     const records = recordsToUpdate.map((data, index) => {
       const id = writableInputs[index].id;
-      const { id: _id, ...setColumns } = this.formatWriteData(data);
+      const mergedData = mergeIconFieldValuesWithStoredRecord({
+        data,
+        storedRecord: latestRecordById.get(id),
+        columnShapeByColumnName:
+          this.options.tableShape.columnShapeByColumnName,
+      });
+
+      latestRecordById.set(id, {
+        ...latestRecordById.get(id),
+        ...Object.fromEntries(
+          Object.entries(mergedData).filter(([, value]) => !isUndefined(value)),
+        ),
+      });
+
+      const { id: _id, ...setColumns } = this.formatWriteData(mergedData);
 
       return { id, setColumns, recordBefore: rawRecordBeforeById.get(id) };
     });
@@ -2012,10 +2032,17 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       );
     }
 
+    const { columnShapeByColumnName } = this.options.tableShape;
+    const isWritingIconField =
+      kind === 'update' &&
+      isDefined(data) &&
+      getWrittenIconFieldNames({ data, columnShapeByColumnName }).length > 0;
+
     const canSkipBeforeImage =
       this.options.shouldBypassPermissionChecks &&
       this.options.shouldSkipEventEmission &&
       !writtenRecordsValidator?.shouldReadRecordsBeforeWrite &&
+      !isWritingIconField &&
       !(
         kind === 'update' &&
         isDefined(data) &&
@@ -2051,11 +2078,24 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       );
     }
 
+    if (isWritingIconField && recordsBefore.length > 1) {
+      throw new TwentyOrmException(
+        `Cannot update multiple records with icon field at once`,
+        TwentyOrmExceptionCode.INVALID_INPUT,
+        {
+          userFriendlyMessage: msg`You can only update one record with icon field at once.`,
+        },
+      );
+    }
+
     let filesFieldFileIds = null;
     let dataToWrite = data;
+    const formattedBefore =
+      kind === 'update' && isDefined(data)
+        ? this.formatResult<ObjectRecord[]>(recordsBefore)
+        : [];
 
     if (kind === 'update' && isDefined(data)) {
-      const formattedBefore = this.formatResult<ObjectRecord[]>(recordsBefore);
       const filesFieldDiff =
         this.filesFieldSync.computeFilesFieldDiffBeforeUpdateOne(
           data,
@@ -2079,7 +2119,13 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     let setColumns: Record<string, unknown> | undefined;
 
     if (kind === 'update' && isDefined(dataToWrite)) {
-      const { id: _id, ...columns } = this.formatWriteData(dataToWrite);
+      const { id: _id, ...columns } = this.formatWriteData(
+        mergeIconFieldValuesWithStoredRecord({
+          data: dataToWrite,
+          storedRecord: formattedBefore[0],
+          columnShapeByColumnName,
+        }),
+      );
 
       setColumns = columns;
     }

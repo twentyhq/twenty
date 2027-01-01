@@ -1,23 +1,24 @@
 import { useLocation } from 'react-router-dom';
 import { useIsMobile } from 'twenty-ui/utilities';
 
+import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { useIsLayoutCustomizationAllowedOnCurrentPage } from '@/layout-customization/hooks/useIsLayoutCustomizationAllowedOnCurrentPage';
 import { useActiveNavigationDrawerTab } from '@/navigation/hooks/useActiveNavigationDrawerTab';
 import { isSidebarCustomizationAllowedOnPage } from '@/navigation/utils/isSidebarCustomizationAllowedOnPage';
-import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
-import { PermissionFlagType } from '~/generated-metadata/graphql';
-
 export const useCanCustomizeSidebar = () => {
   const isMobile = useIsMobile();
   const { pathname } = useLocation();
-  const hasLayoutsPermission = useHasPermissionFlag(PermissionFlagType.LAYOUTS);
+  const canUpdateNavigation = useHasPermissionFlag(
+    PermissionFlagType.NAVIGATION_UPDATE,
+  );
   const isLayoutCustomizationAllowedOnCurrentPage =
     useIsLayoutCustomizationAllowedOnCurrentPage();
   const activeNavigationDrawerTab = useActiveNavigationDrawerTab();
 
   return (
     !isMobile &&
-    hasLayoutsPermission &&
+    canUpdateNavigation &&
     isSidebarCustomizationAllowedOnPage({
       pathname,
       activeNavigationDrawerTab,

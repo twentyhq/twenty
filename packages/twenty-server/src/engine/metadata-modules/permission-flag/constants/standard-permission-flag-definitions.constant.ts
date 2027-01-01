@@ -528,6 +528,48 @@ const ITEM_PERMISSION_FLAG_LABELS: Record<ItemPermissionFlagType, string> = {
   [ItemPermissionFlag.VIEW_DELETE]: i18nLabel(
     msg({ message: 'Delete views', context: 'permissionFlag.label' }),
   ),
+  [ItemPermissionFlag.PAGE_READ]: i18nLabel(
+    msg({ message: 'See pages', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.PAGE_CREATE]: i18nLabel(
+    msg({ message: 'Create pages', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.PAGE_CREATE_PRIVATE]: i18nLabel(
+    msg({ message: 'Create private pages', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.PAGE_UPDATE]: i18nLabel(
+    msg({ message: 'Edit pages', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.PAGE_DELETE]: i18nLabel(
+    msg({ message: 'Delete pages', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.RECORD_LAYOUT_UPDATE]: i18nLabel(
+    msg({
+      message: 'Customize record pages and forms',
+      context: 'permissionFlag.label',
+    }),
+  ),
+  [ItemPermissionFlag.NAVIGATION_UPDATE]: i18nLabel(
+    msg({
+      message: 'Customize the workspace navigation',
+      context: 'permissionFlag.label',
+    }),
+  ),
+  [ItemPermissionFlag.FRONT_COMPONENT_CREATE]: i18nLabel(
+    msg({
+      message: 'Create front components',
+      context: 'permissionFlag.label',
+    }),
+  ),
+  [ItemPermissionFlag.FRONT_COMPONENT_UPDATE]: i18nLabel(
+    msg({ message: 'Edit front components', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.FRONT_COMPONENT_DELETE]: i18nLabel(
+    msg({
+      message: 'Delete front components',
+      context: 'permissionFlag.label',
+    }),
+  ),
   [ItemPermissionFlag.INBOX_CHANNEL_OPEN]: i18nLabel(
     msg({ message: 'Open inbox channels', context: 'permissionFlag.label' }),
   ),
@@ -554,6 +596,13 @@ const STANDALONE_ITEM_PERMISSION_FLAGS: StandardPermissionFlag[] = [
     label: ITEM_PERMISSION_FLAG_LABELS[ItemPermissionFlag.VIEW_READ],
     description: null,
     icon: 'IconTable',
+    ...RELEVANT_FOR_EVERYONE,
+  },
+  {
+    key: ItemPermissionFlag.PAGE_READ,
+    label: ITEM_PERMISSION_FLAG_LABELS[ItemPermissionFlag.PAGE_READ],
+    description: null,
+    icon: 'IconLayoutDashboard',
     ...RELEVANT_FOR_EVERYONE,
   },
   {

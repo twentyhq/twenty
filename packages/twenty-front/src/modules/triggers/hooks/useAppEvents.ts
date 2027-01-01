@@ -1,8 +1,11 @@
+import { getApplicationDisplayName } from '@/applications/utils/getApplicationDisplayName';
 import { isTwentyStandardApplication } from '@/applications/utils/isTwentyStandardApplication';
 import { sortItemsByApplication } from '@/applications/utils/sortItemsByApplication';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useEventTypes } from '@/event-types/hooks/useEventTypes';
+import { type AppEvent } from '@/triggers/types/AppEvent';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { isDefined } from 'twenty-shared/utils';
 
 export const useAppEvents = () => {
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
@@ -11,19 +14,29 @@ export const useAppEvents = () => {
 
   const installedApplications = currentWorkspace?.installedApplications ?? [];
 
-  const twentyStandardApplicationId = installedApplications.find(
-    isTwentyStandardApplication,
-  )?.id;
+  const appEvents = sortItemsByApplication({
+    items: eventTypes,
+    installedApplications,
+    getLabel: (eventType) => eventType.label,
+  }).map((eventType): AppEvent => {
+    const application = installedApplications.find(
+      ({ id }) => id === eventType.applicationId,
+    );
+
+    return {
+      ...eventType,
+      applicationName: isDefined(application)
+        ? getApplicationDisplayName({ application, currentWorkspace })
+        : undefined,
+      isSystemEvent: isTwentyStandardApplication(application),
+    };
+  });
 
   return {
-    // Twenty's own events are not dispatched to triggers yet
-    appEvents: sortItemsByApplication({
-      items: eventTypes.filter(
-        ({ applicationId }) => applicationId !== twentyStandardApplicationId,
-      ),
-      installedApplications,
-      getLabel: (appEvent) => appEvent.label,
-    }),
+    appEvents,
+    selectableAppEvents: appEvents.filter(
+      ({ canStartTrigger }) => canStartTrigger,
+    ),
     isLoading,
   };
 };

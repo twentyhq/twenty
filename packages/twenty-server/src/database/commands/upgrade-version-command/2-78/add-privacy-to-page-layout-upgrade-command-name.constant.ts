@@ -1,0 +1,2 @@
+export const ADD_PRIVACY_TO_PAGE_LAYOUT_UPGRADE_COMMAND_NAME =
+  '2.78.0_AddPrivacyToPageLayoutFastInstanceCommand_1798723800000';

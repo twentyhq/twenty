@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { RecordPositionModule } from 'src/engine/core-modules/record-position/record-position.module';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
+import { PageLayoutAccessModule } from 'src/engine/metadata-modules/page-layout-access/page-layout-access.module';
 import { PageLayoutTabModule } from 'src/engine/metadata-modules/page-layout-tab/page-layout-tab.module';
 import { PageLayoutWidgetModule } from 'src/engine/metadata-modules/page-layout-widget/page-layout-widget.module';
 import { PageLayoutModule } from 'src/engine/metadata-modules/page-layout/page-layout.module';
@@ -15,6 +16,7 @@ import { ListDashboardsTool } from 'src/modules/dashboard/tools/list-dashboards.
 @Module({
   imports: [
     DashboardModule,
+    PageLayoutAccessModule,
     PageLayoutToolsModule,
     PageLayoutModule,
     PageLayoutTabModule,
