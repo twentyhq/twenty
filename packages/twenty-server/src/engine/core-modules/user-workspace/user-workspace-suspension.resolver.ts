@@ -4,7 +4,6 @@ import { Args, Mutation } from '@nestjs/graphql';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
-import { WORKSPACE_MEMBER_REACTIVATION_ACCESS_POLICY } from 'src/engine/core-modules/user-workspace/constants/workspace-member-reactivation-access-policy.constant';
 import { WORKSPACE_MEMBER_SUSPENSION_ACCESS_POLICY } from 'src/engine/core-modules/user-workspace/constants/workspace-member-suspension-access-policy.constant';
 import { UserWorkspaceSuspensionService } from 'src/engine/core-modules/user-workspace/services/user-workspace-suspension.service';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
@@ -16,13 +15,13 @@ import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/uti
 
 @MetadataResolver(() => UserWorkspaceEntity)
 @UseFilters(PermissionsGraphqlApiExceptionFilter, AuthGraphqlApiExceptionFilter)
+@UseGuards(AccessPolicyGuard(WORKSPACE_MEMBER_SUSPENSION_ACCESS_POLICY))
 export class UserWorkspaceSuspensionResolver {
   constructor(
     private readonly userWorkspaceSuspensionService: UserWorkspaceSuspensionService,
   ) {}
 
   @Mutation(() => UserWorkspaceEntity)
-  @UseGuards(AccessPolicyGuard(WORKSPACE_MEMBER_SUSPENSION_ACCESS_POLICY))
   async suspendWorkspaceMember(
     @Args('workspaceMemberId', { type: () => UUIDScalarType })
     workspaceMemberId: string,
@@ -37,7 +36,6 @@ export class UserWorkspaceSuspensionResolver {
   }
 
   @Mutation(() => UserWorkspaceEntity)
-  @UseGuards(AccessPolicyGuard(WORKSPACE_MEMBER_REACTIVATION_ACCESS_POLICY))
   async reactivateWorkspaceMember(
     @Args('workspaceMemberId', { type: () => UUIDScalarType })
     workspaceMemberId: string,

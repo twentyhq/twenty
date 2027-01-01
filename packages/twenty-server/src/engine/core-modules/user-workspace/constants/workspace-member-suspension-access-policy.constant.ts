@@ -12,7 +12,7 @@ export const WORKSPACE_MEMBER_SUSPENSION_ACCESS_POLICY: AccessPolicy = {
     },
     apiKey: false,
     oauthClient: { withUser: true, withoutUser: false },
-    application: { withUser: true, withoutUser: false },
+    application: false,
   },
   requiredPermissionFlags: [PermissionFlagType.WORKSPACE_MEMBERS],
 };
