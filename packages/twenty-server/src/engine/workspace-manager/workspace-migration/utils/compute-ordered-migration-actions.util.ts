@@ -92,9 +92,7 @@ export const computeOrderedMigrationActions = (
     ...aggregatedOrchestratorActionsReport.rolePermissionFlag.delete,
     ...aggregatedOrchestratorActionsReport.permissionFlag.delete,
     ...aggregatedOrchestratorActionsReport.permissionFlag.create,
-    ...aggregatedOrchestratorActionsReport.rolePermissionFlag.create,
     ...aggregatedOrchestratorActionsReport.permissionFlag.update,
-    ...aggregatedOrchestratorActionsReport.rolePermissionFlag.update,
 
     ...aggregatedOrchestratorActionsReport.roleApplication.create,
     ...aggregatedOrchestratorActionsReport.roleApplication.update,
@@ -119,6 +117,10 @@ export const computeOrderedMigrationActions = (
 
     // commandMenuItem.pageLayoutId is a non-deferrable FK
     ...aggregatedOrchestratorActionsReport.pageLayout.create,
+
+    // A permission on one item points to that item, so every shareable item exists first
+    ...aggregatedOrchestratorActionsReport.rolePermissionFlag.create,
+    ...aggregatedOrchestratorActionsReport.rolePermissionFlag.update,
 
     ...aggregatedOrchestratorActionsReport.commandMenuItem.create,
     ...aggregatedOrchestratorActionsReport.commandMenuItem.update,

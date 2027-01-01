@@ -92,7 +92,7 @@ export class FlatRolePermissionFlagValidatorService {
           flatRoleTargetMaps,
           buildOptions,
           isEditableGrantChange:
-            !isRolePermissionFlagOnOneItem(flatRolePermissionFlagToValidate) &&
+            isRolePermissionFlagOnOneItem(flatRolePermissionFlagToValidate) ||
             isDefined(
               findEditableApplicationGrant({
                 flatRole: referencedRole,
@@ -270,8 +270,13 @@ export class FlatRolePermissionFlagValidatorService {
       flatRoleTargetMaps,
     },
     buildOptions,
-  }: UniversalFlatEntityValidationArgs<
-    typeof ALL_METADATA_NAME.rolePermissionFlag
+  }: Pick<
+    UniversalFlatEntityValidationArgs<
+      typeof ALL_METADATA_NAME.rolePermissionFlag
+    >,
+    | 'buildOptions'
+    | 'flatEntityToValidate'
+    | 'optimisticFlatEntityMapsAndRelatedFlatEntityMaps'
   >): FailedFlatEntityValidation<'rolePermissionFlag', 'delete'> {
     const validationResult = getEmptyFlatEntityValidationError({
       flatEntityMinimalInformation: {
@@ -312,18 +317,22 @@ export class FlatRolePermissionFlagValidatorService {
             flatRole: referencedRole,
             flatRoleTargetMaps,
             buildOptions,
-            isEditableGrantChange: isDefined(editableGrant),
+            isEditableGrantChange:
+              isRolePermissionFlagOnOneItem(existingFlatRolePermissionFlag) ||
+              isDefined(editableGrant),
           }),
         );
 
         const isPermissionFlagRequested =
-          editableGrant?.requestedFlatRole?.rolePermissionFlagUniversalIdentifiers.some(
+          !isRolePermissionFlagOnOneItem(existingFlatRolePermissionFlag) &&
+          (editableGrant?.requestedFlatRole?.rolePermissionFlagUniversalIdentifiers.some(
             (requestedUniversalIdentifier) =>
               optimisticFlatRolePermissionFlagMaps.byUniversalIdentifier[
                 requestedUniversalIdentifier
               ]?.permissionFlagUniversalIdentifier ===
               existingFlatRolePermissionFlag.permissionFlagUniversalIdentifier,
-          ) ?? false;
+          ) ??
+            false);
 
         if (isPermissionFlagRequested) {
           validationResult.errors.push(getRequestedPermissionRemovedError());

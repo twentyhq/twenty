@@ -4,12 +4,14 @@ import { getApplicationGrantRoleUniversalIdentifier } from 'twenty-shared/applic
 import { isDefined, removeUndefinedFields } from 'twenty-shared/utils';
 import { v4, v7 } from 'uuid';
 
+import { fromInboxChannelRoleToUniversalFlatRolePermissionFlag } from 'src/engine/core-modules/application/application-manifest/converters/from-inbox-channel-role-to-universal-flat-role-permission-flag.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { addRoleIdsToFlatInboxChannel } from 'src/engine/metadata-modules/inbox-channel/utils/add-role-ids-to-flat-inbox-channel.util';
 import { buildInboxChannelViewsToCreateForChannels } from 'src/engine/metadata-modules/inbox-channel/utils/build-inbox-channel-views-to-create-for-channels.util';
 import { buildInboxChannelViewsToCreate } from 'src/engine/metadata-modules/inbox-channel/utils/build-inbox-channel-views-to-create.util';
 import { buildInboxChannelRolesToCreate } from 'src/engine/metadata-modules/inbox-channel/utils/build-inbox-channel-roles-to-create.util';
 import { findInboxChannelRoleUniversalIdentifiersOrThrow } from 'src/engine/metadata-modules/inbox-channel/utils/find-inbox-channel-role-universal-identifiers-or-throw.util';
+import { findInboxChannelFlatRolePermissionFlags } from 'src/engine/metadata-modules/inbox-channel/utils/find-inbox-channel-flat-role-permission-flags.util';
 import { findInboxChannelFlatViews } from 'src/engine/metadata-modules/inbox-channel/utils/find-inbox-channel-flat-views.util';
 import { findFlatInboxChannelOrThrow } from 'src/engine/metadata-modules/inbox-channel/utils/find-flat-inbox-channel-or-throw.util';
 import { validateInboxChannelNameOrThrow } from 'src/engine/metadata-modules/inbox-channel/utils/validate-inbox-channel-name-or-throw.util';
@@ -26,6 +28,7 @@ import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/
 import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatNavigationMenuItem } from 'src/engine/metadata-modules/flat-navigation-menu-item/types/flat-navigation-menu-item.type';
+import { type FlatRolePermissionFlag } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
@@ -37,7 +40,10 @@ type ChannelChanges = Partial<
 
 type ChannelMaps = Pick<
   AllFlatEntityMaps,
-  'flatAgentChatChannelMaps' | 'flatAgentChatChannelRoleMaps' | 'flatRoleMaps'
+  | 'flatAgentChatChannelMaps'
+  | 'flatAgentChatChannelRoleMaps'
+  | 'flatRoleMaps'
+  | 'flatRolePermissionFlagMaps'
 >;
 
 @Injectable()
@@ -120,6 +126,12 @@ export class InboxChannelMetadataService {
         .map(({ position }) => position),
     );
 
+    const roleUniversalIdentifiers =
+      findInboxChannelRoleUniversalIdentifiersOrThrow({
+        flatRoleMaps: channelMaps.flatRoleMaps,
+        roleIds,
+      });
+
     await this.runMigration({
       workspaceId,
       applicationUniversalIdentifier:
@@ -142,15 +154,21 @@ export class InboxChannelMetadataService {
       ],
       channelRolesToCreate: buildInboxChannelRolesToCreate({
         channelUniversalIdentifier,
-        roleUniversalIdentifiers:
-          findInboxChannelRoleUniversalIdentifiersOrThrow({
-            flatRoleMaps: channelMaps.flatRoleMaps,
-            roleIds,
-          }),
+        roleUniversalIdentifiers,
         applicationUniversalIdentifier:
           workspaceCustomFlatApplication.universalIdentifier,
         now,
       }),
+      rolePermissionFlagsToCreate: roleUniversalIdentifiers.map(
+        (roleUniversalIdentifier) =>
+          fromInboxChannelRoleToUniversalFlatRolePermissionFlag({
+            inboxChannelUniversalIdentifier: channelUniversalIdentifier,
+            roleUniversalIdentifier,
+            applicationUniversalIdentifier:
+              workspaceCustomFlatApplication.universalIdentifier,
+            now,
+          }),
+      ),
       ...buildInboxChannelViewsToCreate({
         channelId,
         applicationUniversalIdentifier:
@@ -257,6 +275,15 @@ export class InboxChannelMetadataService {
       now,
     });
 
+    const currentRolePermissionFlags = findInboxChannelFlatRolePermissionFlags({
+      channelUniversalIdentifier: channel.universalIdentifier,
+      flatRolePermissionFlagMaps: channelMaps.flatRolePermissionFlagMaps,
+    });
+    const isRolePermissionFlagOfRole =
+      (roleUniversalIdentifier: string) =>
+      (rolePermissionFlag: FlatRolePermissionFlag) =>
+        rolePermissionFlag.roleUniversalIdentifier === roleUniversalIdentifier;
+
     const isChannelChanged = Object.keys(definedChanges).length > 0;
 
     if (
@@ -279,6 +306,28 @@ export class InboxChannelMetadataService {
         : [],
       channelRolesToCreate,
       channelRolesToDelete,
+      rolePermissionFlagsToCreate: channelRolesToCreate
+        .filter(
+          ({ roleUniversalIdentifier }) =>
+            !currentRolePermissionFlags.some(
+              isRolePermissionFlagOfRole(roleUniversalIdentifier),
+            ),
+        )
+        .map(({ roleUniversalIdentifier }) =>
+          fromInboxChannelRoleToUniversalFlatRolePermissionFlag({
+            inboxChannelUniversalIdentifier: channel.universalIdentifier,
+            roleUniversalIdentifier,
+            applicationUniversalIdentifier:
+              workspaceCustomFlatApplication.universalIdentifier,
+            now,
+          }),
+        ),
+      rolePermissionFlagsToDelete: channelRolesToDelete.flatMap(
+        ({ roleUniversalIdentifier }) =>
+          currentRolePermissionFlags.filter(
+            isRolePermissionFlagOfRole(roleUniversalIdentifier),
+          ),
+      ),
     });
 
     return this.findChannelOrThrow({ workspaceId, channelId });
@@ -422,6 +471,7 @@ export class InboxChannelMetadataService {
           'flatAgentChatChannelMaps',
           'flatAgentChatChannelRoleMaps',
           'flatRoleMaps',
+          'flatRolePermissionFlagMaps',
         ],
       },
     );
@@ -435,6 +485,8 @@ export class InboxChannelMetadataService {
     channelsToDelete = [],
     channelRolesToCreate = [],
     channelRolesToDelete = [],
+    rolePermissionFlagsToCreate = [],
+    rolePermissionFlagsToDelete = [],
     navigationMenuItemsToDelete = [],
     viewsToCreate = [],
     viewFiltersToCreate = [],
@@ -449,6 +501,8 @@ export class InboxChannelMetadataService {
     channelsToDelete?: FlatInboxChannel[];
     channelRolesToCreate?: FlatEntityToCreateDeleteUpdate<'agentChatChannelRole'>['flatEntityToCreate'];
     channelRolesToDelete?: FlatInboxChannelRole[];
+    rolePermissionFlagsToCreate?: FlatEntityToCreateDeleteUpdate<'rolePermissionFlag'>['flatEntityToCreate'];
+    rolePermissionFlagsToDelete?: FlatRolePermissionFlag[];
     navigationMenuItemsToDelete?: FlatNavigationMenuItem[];
     viewsToCreate?: FlatEntityToCreateDeleteUpdate<'view'>['flatEntityToCreate'];
     viewFiltersToCreate?: FlatEntityToCreateDeleteUpdate<'viewFilter'>['flatEntityToCreate'];
@@ -469,6 +523,11 @@ export class InboxChannelMetadataService {
               flatEntityToCreate: channelRolesToCreate,
               flatEntityToUpdate: [],
               flatEntityToDelete: channelRolesToDelete,
+            },
+            rolePermissionFlag: {
+              flatEntityToCreate: rolePermissionFlagsToCreate,
+              flatEntityToUpdate: [],
+              flatEntityToDelete: rolePermissionFlagsToDelete,
             },
             navigationMenuItem: {
               flatEntityToCreate: [],

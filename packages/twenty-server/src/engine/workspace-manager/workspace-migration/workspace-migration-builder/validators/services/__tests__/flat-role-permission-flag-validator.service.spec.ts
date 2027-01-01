@@ -108,4 +108,47 @@ describe('FlatRolePermissionFlagValidatorService', () => {
       `Permission flag ${UNKNOWN_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER} not found in this workspace`,
     );
   });
+
+  it.each([
+    { scope: 'ONE_ITEM' as const, expectedCodes: [] },
+    {
+      scope: 'ALL_ITEMS' as const,
+      expectedCodes: [PermissionsExceptionCode.ROLE_NOT_EDITABLE],
+    },
+  ])(
+    'lets a role that cannot be edited lose a permission with scope $scope: $expectedCodes',
+    ({ scope, expectedCodes }) => {
+      const {
+        flatEntityToValidate,
+        optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+        buildOptions,
+      } = buildCreationArgs(UNKNOWN_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER);
+      const rolePermissionFlag = {
+        ...flatEntityToValidate,
+        scope,
+        inboxChannelUniversalIdentifier:
+          scope === 'ONE_ITEM' ? 'channel' : null,
+      };
+
+      const { errors } = validator.validateFlatRolePermissionFlagDeletion({
+        flatEntityToValidate: rolePermissionFlag,
+        optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
+          ...optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+          flatRolePermissionFlagMaps: {
+            byUniversalIdentifier: {
+              [rolePermissionFlag.universalIdentifier]: rolePermissionFlag,
+            },
+          },
+          flatRoleMaps: {
+            byUniversalIdentifier: {
+              [ROLE_UNIVERSAL_IDENTIFIER]: { ...FLAT_ROLE, isEditable: false },
+            },
+          },
+        },
+        buildOptions,
+      });
+
+      expect(errors.map(({ code }) => code)).toEqual(expectedCodes);
+    },
+  );
 });

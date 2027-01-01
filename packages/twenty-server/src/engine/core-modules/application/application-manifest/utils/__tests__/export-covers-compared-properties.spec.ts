@@ -901,7 +901,8 @@ const EXPORTED_KINDS: ExportedKind[] = [
       ...NESTED_ROLE_CHILD_GAPS,
       scope: ONE_ITEM_PERMISSION_GAP,
       workflowUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
-      inboxChannelUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
+      inboxChannelUniversalIdentifier:
+        'the roles a channel is open to are written in the channel',
       agentUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
       viewUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
       pageLayoutUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,

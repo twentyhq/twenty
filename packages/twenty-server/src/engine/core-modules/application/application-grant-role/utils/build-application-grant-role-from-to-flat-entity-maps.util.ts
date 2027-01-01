@@ -9,6 +9,7 @@ import { v4, v5 } from 'uuid';
 import { type ApplicationGrantRoleFlatEntityMaps } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-flat-entity-maps.type';
 import { type ApplicationGrantRoleMetadataName } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-metadata-name.type';
 import { computeApplicationGrantRoleLabel } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-label.util';
+import { fromInboxChannelRoleToUniversalFlatRolePermissionFlag } from 'src/engine/core-modules/application/application-manifest/converters/from-inbox-channel-role-to-universal-flat-role-permission-flag.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type MetadataToFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/types/metadata-to-flat-entity-maps-key.type';
 import { getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/get-sub-universal-flat-entity-by-universal-identifiers-maps-or-throw.util';
@@ -389,6 +390,23 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
     updatedAt: now,
   };
 
+  const requestedInboxChannelRoles = isDefined(flatAgentChatChannelRoleMaps)
+    ? Object.values(
+        findInboxChannelRoleUniversalFlatEntityMaps({
+          flatRole: requestedFlatRole,
+          flatAgentChatChannelRoleMaps,
+        }).byUniversalIdentifier,
+      ).filter(isDefined)
+    : [];
+  const rolePermissionMaps = buildGrantRolePermissionUniversalFlatEntityMaps({
+    grantPermissions,
+    requestedFlatRole,
+    existingGrantRole,
+    flatEntityMaps,
+    owner,
+    toCopyUniversalIdentifier,
+  });
+
   return {
     flatRoleMaps: toUniversalFlatEntityMaps([
       {
@@ -447,37 +465,59 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
           targetFlatApplication.universalIdentifier,
       },
     ]),
-    ...buildGrantRolePermissionUniversalFlatEntityMaps({
-      grantPermissions,
-      requestedFlatRole,
-      existingGrantRole,
-      flatEntityMaps,
-      owner,
-      toCopyUniversalIdentifier,
-    }),
+    ...rolePermissionMaps,
+    flatRolePermissionFlagMaps: toUniversalFlatEntityMaps([
+      ...Object.values(
+        rolePermissionMaps.flatRolePermissionFlagMaps.byUniversalIdentifier,
+      ).filter(isDefined),
+      ...requestedInboxChannelRoles.map(({ channelUniversalIdentifier }) =>
+        fromInboxChannelRoleToUniversalFlatRolePermissionFlag({
+          inboxChannelUniversalIdentifier: channelUniversalIdentifier,
+          roleUniversalIdentifier: owner.roleUniversalIdentifier,
+          applicationUniversalIdentifier: owner.applicationUniversalIdentifier,
+          now,
+        }),
+      ),
+    ]),
     ...(isDefined(flatAgentChatChannelRoleMaps)
       ? {
           flatAgentChatChannelRoleMaps: toUniversalFlatEntityMaps(
-            Object.values(
-              findInboxChannelRoleUniversalFlatEntityMaps({
-                flatRole: requestedFlatRole,
-                flatAgentChatChannelRoleMaps,
-              }).byUniversalIdentifier,
-            )
-              .filter(isDefined)
-              .map((flatInboxChannelRole) => ({
-                ...owner,
-                universalIdentifier: toCopyUniversalIdentifier(
-                  flatInboxChannelRole.universalIdentifier,
-                ),
-                channelUniversalIdentifier:
-                  flatInboxChannelRole.channelUniversalIdentifier,
-              })),
+            requestedInboxChannelRoles.map((flatInboxChannelRole) => ({
+              ...owner,
+              universalIdentifier: toCopyUniversalIdentifier(
+                flatInboxChannelRole.universalIdentifier,
+              ),
+              channelUniversalIdentifier:
+                flatInboxChannelRole.channelUniversalIdentifier,
+            })),
           ),
         }
       : {}),
   };
 };
+
+// A flat role only lists the permissions it holds on every item
+const findInboxChannelRolePermissionFlags = ({
+  existingGrantRole,
+  flatRolePermissionFlagMaps,
+}: Pick<
+  BuildApplicationGrantRoleFromToFlatEntityMapsArgs,
+  'existingGrantRole'
+> &
+  Pick<
+    BuildApplicationGrantRoleFromToFlatEntityMapsArgs['flatEntityMaps'],
+    'flatRolePermissionFlagMaps'
+  >) =>
+  isDefined(existingGrantRole)
+    ? Object.values(flatRolePermissionFlagMaps.byUniversalIdentifier)
+        .filter(isDefined)
+        .filter(
+          ({ roleUniversalIdentifier, inboxChannelUniversalIdentifier }) =>
+            roleUniversalIdentifier ===
+              existingGrantRole.flatRole.universalIdentifier &&
+            isDefined(inboxChannelUniversalIdentifier),
+        )
+    : [];
 
 // From is the current grant, to is the grant holding grantPermissions: the builder diffs them
 export const buildApplicationGrantRoleFromToFlatEntityMaps = (
@@ -501,7 +541,16 @@ export const buildApplicationGrantRoleFromToFlatEntityMaps = (
       to: to.flatFieldPermissionMaps,
     },
     flatRolePermissionFlagMaps: {
-      from: from.flatRolePermissionFlagMaps,
+      from: toUniversalFlatEntityMaps([
+        ...Object.values(
+          from.flatRolePermissionFlagMaps.byUniversalIdentifier,
+        ).filter(isDefined),
+        ...findInboxChannelRolePermissionFlags({
+          existingGrantRole: args.existingGrantRole,
+          flatRolePermissionFlagMaps:
+            args.flatEntityMaps.flatRolePermissionFlagMaps,
+        }),
+      ]),
       to: to.flatRolePermissionFlagMaps,
     },
     flatRoleApplicationMaps: {
