@@ -15271,6 +15271,11 @@ msgstr "shareWith 指定的工作區成員不屬於此工作區"
 msgid "shareWith names the same principal more than once"
 msgstr "shareWith 多次指定相同的主體"
 
+#. js-lingui-id: e6aEVY
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing-entitlement.service.ts
+msgid "Sharing requires the Organization plan."
+msgstr ""
+
 #. js-lingui-id: K9lEbt
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"

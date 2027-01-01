@@ -35790,6 +35790,11 @@ msgstr "升级到 {rowLevelPermissionsPlanLabel} 以添加记录级权限"
 msgid "Upgrade to {rowLevelPermissionsPlanLabel} to set record-level conditions."
 msgstr "升级到 {rowLevelPermissionsPlanLabel} 以设置记录级条件。"
 
+#. js-lingui-id: llTojJ
+#: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordUpgradeCard.tsx
+msgid "Upgrade to {sharingPlanLabel} to add people or roles."
+msgstr ""
+
 #. js-lingui-id: +X4C45
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 msgid "Upgrade to {ssoPlanLabel} to configure SSO."

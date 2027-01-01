@@ -15271,6 +15271,11 @@ msgstr "shareWith indica un membro dello spazio di lavoro che non appartiene a q
 msgid "shareWith names the same principal more than once"
 msgstr "shareWith indica lo stesso principale più di una volta"
 
+#. js-lingui-id: e6aEVY
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing-entitlement.service.ts
+msgid "Sharing requires the Organization plan."
+msgstr ""
+
 #. js-lingui-id: K9lEbt
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"

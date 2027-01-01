@@ -15271,6 +15271,11 @@ msgstr "shareWith nimeää työtilan jäsenen, joka ei kuulu tähän työtilaan"
 msgid "shareWith names the same principal more than once"
 msgstr "shareWith nimeää saman päämiehen useammin kuin kerran"
 
+#. js-lingui-id: e6aEVY
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing-entitlement.service.ts
+msgid "Sharing requires the Organization plan."
+msgstr ""
+
 #. js-lingui-id: K9lEbt
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"

@@ -35792,6 +35792,11 @@ msgstr "Opgradér til {rowLevelPermissionsPlanLabel} for at tilføje tilladelser
 msgid "Upgrade to {rowLevelPermissionsPlanLabel} to set record-level conditions."
 msgstr "Opgradér til {rowLevelPermissionsPlanLabel} for at angive betingelser på postniveau."
 
+#. js-lingui-id: llTojJ
+#: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordUpgradeCard.tsx
+msgid "Upgrade to {sharingPlanLabel} to add people or roles."
+msgstr ""
+
 #. js-lingui-id: +X4C45
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 msgid "Upgrade to {ssoPlanLabel} to configure SSO."
