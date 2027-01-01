@@ -76,7 +76,7 @@ export class UserWorkspaceSuspensionService {
       reason: UserSessionRevokedReason.MemberSuspended,
     });
 
-    await this.connectedAccountMetadataService.disconnectAllOfUserWorkspace({
+    await this.connectedAccountMetadataService.disconnectUserScopedAccounts({
       userWorkspaceId: userWorkspace.id,
       workspaceId,
     });

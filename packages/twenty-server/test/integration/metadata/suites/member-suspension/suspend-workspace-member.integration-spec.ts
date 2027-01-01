@@ -28,7 +28,10 @@ import { UserSessionRevokedReason } from 'src/engine/core-modules/user-session/t
 import { UserSessionEntity } from 'src/engine/core-modules/user-session/user-session.entity';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { AuthProviderEnum } from 'src/engine/core-modules/workspace/types/workspace.type';
-import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
+import {
+  ConnectedAccountEntity,
+  type ConnectedAccountScope,
+} from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { PermissionsExceptionMessage } from 'src/engine/permissions/permissions.exception';
 import { type RoleAssignmentWriteService } from 'src/engine/permissions/role-assignment/role-assignment-write.service';
@@ -55,7 +58,9 @@ const findSuspendedUserWorkspaceIds = async () => {
     .map(({ id }) => id);
 };
 
-const connectMailboxOfPhil = async () => {
+const connectMailboxOfPhil = async ({
+  scope = 'USER',
+}: { scope?: ConnectedAccountScope } = {}) => {
   const connectedAccount = await getCoreRepository<ConnectedAccountEntity>(
     ConnectedAccountEntity,
   ).save({
@@ -65,6 +70,7 @@ const connectMailboxOfPhil = async () => {
     workspaceId: SEED_APPLE_WORKSPACE_ID,
     userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.PHIL,
     connectionParameters: {},
+    scope,
   });
 
   await getCoreRepository<MessageChannelEntity>(MessageChannelEntity).save({
@@ -237,6 +243,25 @@ describe('Suspend and reactivate a workspace member', () => {
     await getCoreRepository<ConnectedAccountEntity>(
       ConnectedAccountEntity,
     ).delete(connectedAccountId);
+  });
+
+  it('keeps connections shared with the whole workspace', async () => {
+    const connectedAccountId = await connectMailboxOfPhil({
+      scope: 'WORKSPACE',
+    });
+
+    await suspendWorkspaceMember({ input: PHIL });
+
+    const { connectedAccount, messageChannel } =
+      await findMailbox(connectedAccountId);
+
+    await getCoreRepository<ConnectedAccountEntity>(
+      ConnectedAccountEntity,
+    ).delete(connectedAccountId);
+
+    expect(connectedAccount.archivedAt).toBeNull();
+    expect(connectedAccount.connectionParameters).not.toBeNull();
+    expect(messageChannel.isSyncEnabled).toBe(true);
   });
 
   it('refuses callers who cannot manage members', async () => {
