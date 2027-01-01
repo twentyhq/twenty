@@ -30,7 +30,7 @@ export const buildInboxChannelShares = ({
 }: {
   flatRoles: FlatRole[];
   flatInboxChannelRoles: FlatInboxChannelRole[];
-  flatRoleTargetMaps: Pick<FlatRoleTargetMaps, 'byUniversalIdentifier'>;
+  flatRoleTargetMaps: FlatRoleTargetMaps;
   flatWorkspaceMemberMaps: Pick<FlatWorkspaceMemberMaps, 'idByUserWorkspaceId'>;
   roleIdsByTarget: Pick<RoleIdsByTarget, 'userWorkspaceId'>;
   rolesAccess: Record<string, RoleAccess>;
@@ -50,19 +50,19 @@ export const buildInboxChannelShares = ({
     );
 
     if (isPrincipalBaseAccessRole(flatRole)) {
+      if (!isDefined(flatInboxChannelRole)) {
+        return [];
+      }
+
       const userWorkspaceId = findPrincipalBaseAccessRoleUserWorkspaceId({
-        roleId: flatRole.id,
+        flatRole,
         flatRoleTargetMaps,
       });
       const workspaceMemberId = isDefined(userWorkspaceId)
         ? flatWorkspaceMemberMaps.idByUserWorkspaceId[userWorkspaceId]
         : undefined;
 
-      if (
-        !isDefined(flatInboxChannelRole) ||
-        !isDefined(userWorkspaceId) ||
-        !isDefined(workspaceMemberId)
-      ) {
+      if (!isDefined(userWorkspaceId) || !isDefined(workspaceMemberId)) {
         return [];
       }
 

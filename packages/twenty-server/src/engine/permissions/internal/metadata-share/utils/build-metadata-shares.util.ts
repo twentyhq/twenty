@@ -25,7 +25,7 @@ export const buildMetadataShares = ({
   metadataName: ShareableMetadataName;
   flatRolePermissionFlags: FlatRolePermissionFlag[];
   flatRoleMaps: FlatRoleMaps;
-  flatRoleTargetMaps: Pick<FlatRoleTargetMaps, 'byUniversalIdentifier'>;
+  flatRoleTargetMaps: FlatRoleTargetMaps;
   flatWorkspaceMemberMaps: Pick<FlatWorkspaceMemberMaps, 'idByUserWorkspaceId'>;
 }): MetadataShareDTO[] => {
   const flatRolePermissionFlagsByRoleId = groupBy(
@@ -57,7 +57,7 @@ export const buildMetadataShares = ({
     }
 
     const userWorkspaceId = findPrincipalBaseAccessRoleUserWorkspaceId({
-      roleId,
+      flatRole,
       flatRoleTargetMaps,
     });
     const workspaceMemberId = isDefined(userWorkspaceId)
