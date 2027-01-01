@@ -1,4 +1,4 @@
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { type ObjectLiteral } from 'typeorm';
 
 import { RelationType } from 'src/engine/metadata-modules/field-metadata/interfaces/relation-type.interface';
@@ -595,6 +595,7 @@ const renderExistsFilter = ({
   unreadableColumnReplacements,
   unreadableRelationConditions,
   tableSourceByObjectMetadataId,
+  substituteNestedTokens,
 }: {
   existsFilterClause: Pick<
     ExistsFilterClause,
@@ -612,6 +613,7 @@ const renderExistsFilter = ({
   unreadableColumnReplacements: UnreadableColumnReplacements | undefined;
   unreadableRelationConditions: UnreadableRelationConditions;
   tableSourceByObjectMetadataId?: TableSourceByObjectMetadataId;
+  substituteNestedTokens: (expression: string) => string;
 }): string => {
   const conditions = [
     existsFilterClause.correlationCondition,
@@ -663,7 +665,7 @@ const renderExistsFilter = ({
 
   return `EXISTS (SELECT 1 FROM ${tableExpression} AS ${escapeIdentifier(
     existsFilterClause.alias,
-  )} WHERE ${conditions.join(' AND ')})`;
+  )} WHERE ${substituteNestedTokens(conditions.join(' AND '))})`;
 };
 
 export const substituteExistsFilterTokens = ({
@@ -681,25 +683,45 @@ export const substituteExistsFilterTokens = ({
   unreadableRelationConditions?: UnreadableRelationConditions;
   tableSourceByObjectMetadataId?: TableSourceByObjectMetadataId;
 }): string => {
+  if (!isNonEmptyArray(existsFilterClauses)) {
+    return expression;
+  }
+
   const unreadableColumnReplacements = buildUnreadableColumnReplacements(
     unreadableColumnConditions,
   );
-
-  return existsFilterClauses.reduce(
-    (substituted, existsFilterClause) =>
-      substituted.split(existsFilterClause.token).join(
-        renderExistsFilter({
-          existsFilterClause,
-          existsFilterClauses,
-          includeDeleted,
-          unreadableColumnConditions,
-          unreadableColumnReplacements,
-          unreadableRelationConditions,
-          tableSourceByObjectMetadataId,
-        }),
-      ),
-    expression,
+  const tokenPattern = new RegExp(
+    `(${existsFilterClauses.map(({ token }) => escapeRegularExpression(token)).join('|')})`,
   );
+
+  // Only conditions hold tokens, so a rendered table source is never searched for them
+  const substituteTokens = (expressionWithTokens: string): string =>
+    expressionWithTokens
+      .split(SQL_TEXT_SEGMENTS)
+      .flatMap((segment, segmentIndex) =>
+        segmentIndex % 2 === 1 ? [segment] : segment.split(tokenPattern),
+      )
+      .map((segment) => {
+        const existsFilterClause = existsFilterClauses.find(
+          ({ token }) => token === segment,
+        );
+
+        return isDefined(existsFilterClause)
+          ? renderExistsFilter({
+              existsFilterClause,
+              existsFilterClauses,
+              includeDeleted,
+              unreadableColumnConditions,
+              unreadableColumnReplacements,
+              unreadableRelationConditions,
+              tableSourceByObjectMetadataId,
+              substituteNestedTokens: substituteTokens,
+            })
+          : segment;
+      })
+      .join('');
+
+  return substituteTokens(expression);
 };
 
 export const buildWhereExpression = (
