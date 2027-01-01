@@ -113,9 +113,18 @@ describe('Code interpreter billing', () => {
     expect(findUsageRefusal.mock.calls[0][0].spenders).toEqual(
       expectedSpenders,
     );
-    expect(charge.mock.calls[0][0].events[0].spenders).toEqual(
-      expectedSpenders,
-    );
+    expect(charge.mock.calls[0][0].events).toEqual([
+      expect.objectContaining({
+        unit: UsageUnit.INVOCATION,
+        resourceId: 'agent-id',
+        spenders: expectedSpenders,
+      }),
+      expect.objectContaining({
+        unit: UsageUnit.MILLISECOND,
+        resourceId: 'agent-id',
+        spenders: expectedSpenders,
+      }),
+    ]);
   });
 
   it('charges a run that times out', async () => {
@@ -130,6 +139,13 @@ describe('Code interpreter billing', () => {
 
     expect((await run()).success).toBe(false);
     expect(charge).toHaveBeenCalledTimes(1);
+    expect(charge.mock.calls[0][0].events).toContainEqual(
+      expect.objectContaining({
+        creditsUsedMicro: 6_000,
+        quantity: 60_000,
+        unit: UsageUnit.MILLISECOND,
+      }),
+    );
   });
 
   it('does not charge when the sandbox never ran the code', async () => {
