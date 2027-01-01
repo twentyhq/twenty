@@ -70,13 +70,20 @@ export class AccessGroupReadService {
     });
   }
 
+  // undefined when no path grants access, empty when one does but its groups do not exist yet
   async findPrincipalsRelatedRecordPathAccessGroupCompactIds(
     request: PermissionsAccessRequest,
-  ): Promise<number[]> {
+  ): Promise<number[] | undefined> {
+    const accessGroups =
+      await this.buildPrincipalsRelatedRecordPathAccessGroups(request);
+
+    if (!isNonEmptyArray(accessGroups)) {
+      return undefined;
+    }
+
     return this.findCompactIds({
       workspaceId: request.principals.workspaceId,
-      accessGroups:
-        await this.buildPrincipalsRelatedRecordPathAccessGroups(request),
+      accessGroups,
     });
   }
 
