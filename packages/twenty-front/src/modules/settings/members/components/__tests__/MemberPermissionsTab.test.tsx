@@ -63,6 +63,7 @@ const PERSISTED_ROLE: RoleWithPartialMembers = {
 
 const MEMBER = {
   id: '20202020-0000-4000-8000-000000000002',
+  name: { firstName: 'Jony', lastName: 'Ive' },
 };
 
 describe('MemberPermissionsTab', () => {

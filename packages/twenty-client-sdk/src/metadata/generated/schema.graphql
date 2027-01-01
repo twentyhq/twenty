@@ -5137,6 +5137,7 @@ type Query {
   recordSharing(target: RecordTargetInput!): RecordSharingDTO!
   relatedRecordPaths: [RelatedRecordPath!]!
   rolesBypassingChannelVisibility: RolesBypassingChannelVisibility!
+  sharedItems(principal: RecordSharePrincipalInput!): [SharedItemDTO!]!
   skill(id: UUID!): Skill
   skills: [Skill!]!
   timelineActivityTypes: [TimelineActivityType!]!
@@ -5785,6 +5786,17 @@ enum ShareableMetadataName {
   PAGE_LAYOUT
   VIEW
   WORKFLOW
+}
+
+type SharedItemDTO {
+  accessLevel: MetadataShareAccessLevel!
+  id: ID!
+  label: String
+  metadataId: UUID!
+  metadataName: ShareableMetadataName!
+  ownerWorkspaceMemberId: UUID
+  principalId: UUID!
+  principalType: RecordSharePrincipalType!
 }
 
 type SignUp {

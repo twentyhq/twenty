@@ -1,4 +1,5 @@
 import { SettingsRolePermissions } from '@/settings/roles/role-permissions/components/SettingsRolePermissions';
+import { SettingsSharedItemsSection } from '@/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection';
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 import { Select } from '@/ui/input/components/Select';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
@@ -41,7 +42,7 @@ const StyledRoleSelector = styled.div`
 `;
 
 type MemberPermissionsTabProps = {
-  member: Pick<WorkspaceMember, 'id'>;
+  member: Pick<WorkspaceMember, 'id' | 'name'>;
   roles: RoleWithPartialMembers[];
   allRoles: RoleWithPartialMembers[];
 };
@@ -126,6 +127,7 @@ export const MemberPermissionsTab = ({
 
   const oldRoleLabel = primaryRole.label;
   const newRoleLabel = pendingRole?.label || '';
+  const memberFirstName = member.name.firstName;
 
   return (
     <>
@@ -157,6 +159,16 @@ export const MemberPermissionsTab = ({
           arePermissionFlagsEditable={false}
         />
       </Section.Root>
+      <SettingsSharedItemsSection
+        principal={{ workspaceMemberId: member.id }}
+        description={t`Items shared with ${memberFirstName} or with their role`}
+        principalLabelById={{
+          [member.id]: memberFirstName,
+          ...Object.fromEntries(
+            roles.map(({ id, label }) => [id, t`${label} role`]),
+          ),
+        }}
+      />
 
       {pendingRole && (
         <ConfirmationDialog
