@@ -27,8 +27,8 @@ export const SettingsMcpServersSection = () => {
   return (
     <Section.Root>
       <Section.Header
-        title={t`MCP servers`}
-        description={t`Connect remote MCP servers so agents can use their tools`}
+        title={t`External MCP servers`}
+        description={t`Connect tools like Linear or Notion so AI chat, agents and workflows can use them`}
       />
       <SettingsMcpServersTable />
       <TableFooter>

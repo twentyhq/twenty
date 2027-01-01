@@ -11,6 +11,7 @@ import { ApplicationRegistrationModule } from 'src/engine/core-modules/applicati
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { ConnectionProviderCustomController } from 'src/engine/core-modules/application/connection-provider/connection-provider-custom.controller';
 import { ConnectionProviderFlowRedirectService } from 'src/engine/core-modules/application/connection-provider/connection-provider-flow-redirect.service';
+import { ConnectionSignInHookModule } from 'src/engine/core-modules/application/connection-provider/connection-sign-in-hook.module';
 import { ConnectionProviderOAuthController } from 'src/engine/core-modules/application/connection-provider/connection-provider-oauth.controller';
 import { ConnectionProviderModule } from 'src/engine/core-modules/application/connection-provider/connection-provider.module';
 import { ApplicationConnectionsModule } from 'src/engine/core-modules/application/connection-provider/connections/application-connections.module';
@@ -126,6 +127,7 @@ import { AuthService } from './services/auth.service';
     OAuthClientAccessModule,
     ApplicationModule,
     ConnectionProviderModule,
+    ConnectionSignInHookModule,
     ApplicationConnectionsModule,
     WorkspaceCacheModule,
     SecureHttpClientModule,

@@ -28,20 +28,6 @@
     "categories": ["Productivity"]
   },
   {
-    "registryName": "com.intercom.mcp/intercom",
-    "universalIdentifier": "9d466987-6d90-5c33-a3a5-b040f1f3d9bf",
-    "name": "intercom",
-    "label": "Intercom",
-    "author": "Intercom",
-    "description": "Access to Intercom data for better customer insights",
-    "aboutDescription": "The Intercom MCP Server gives your AI tools access to customer data—conversations, tickets, and user data. This lets teams across your business, not just support, use that data in their workflows: from spotting bugs and shaping the product roadmap to refining messaging and preparing for QBRs. Every team can act with clearer visibility into what customers need.",
-    "websiteUrl": "https://intercom.com",
-    "logoUrl": "https://twenty-icons.com/intercom.com",
-    "url": "https://mcp.intercom.com/mcp",
-    "version": "1.0.0",
-    "categories": ["Customer insights"]
-  },
-  {
     "registryName": "app.linear/linear",
     "universalIdentifier": "b0bb3fd5-177e-58c7-9e72-ffcc7b804a45",
     "name": "linear",

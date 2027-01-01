@@ -1,0 +1,52 @@
+---
+title: Connect External MCP Servers
+description: Let AI chat, agents and workflows use tools like Linear, Notion or Sentry from Twenty.
+---
+
+import { PageBanner } from '/snippets/page-banner.mdx';
+
+An external MCP server gives Twenty the tools of another product. Once it is connected, you can ask the AI chat about your Linear issues or Sentry errors without leaving Twenty.
+
+This is the opposite of the [workspace MCP server](/user-guide/ai/capabilities/mcp), which lets assistants such as Claude or Cursor work with your Twenty data.
+
+## Turn it on
+
+External MCP servers are optional for now. An admin turns on **MCP servers** in **Settings → Community → Features**.
+
+## Connect a server from the marketplace
+
+1. Go to **Settings → Apps**, open the server you want in the **Marketplace** tab and click **Install**.
+2. On the page that opens, connect your account. Other members do this from **Settings → Apps preferences**.
+3. Approve the access on the provider's page. You come back to Twenty with the tools loaded.
+
+Each member connects their own account, and Twenty acts with what that account can see and do in the other product.
+
+## Connect any other server
+
+1. Go to **Settings → Apps → Installed**. Under **External MCP servers**, click **Add MCP server**.
+2. Enter a label, a name and the URL of the server. The name starts the name of each of its tools and cannot be changed later.
+3. Save. If the server asks for a sign-in, connect your account on the page that opens.
+
+Your role must have access to the **Developers** settings. The server must be reachable from Twenty, and either need no sign-in or accept Twenty without registering an app first. Servers that only take an API key are not supported.
+
+## Use the tools
+
+- **AI chat**: ask for what you need and name the product, for example _"List my open Linear issues"_.
+- **Agents**: give the agent access to the app in its permissions.
+- **Workflows**: add a step that runs one of the server's tools.
+
+## Troubleshooting
+
+**The tools are missing or out of date**
+
+- Open the server under **External MCP servers** and click **Sync tools**.
+
+**The server asks you to sign in again**
+
+- The provider ended the connection. Reconnect your account on the server's page.
+
+**The provider refuses the connection**
+
+- Some providers only accept addresses they have approved. This is more common on self-hosted instances, which each have their own address. Ask the provider to approve yours.
+
+<PageBanner illustration="card-page-mcp" />

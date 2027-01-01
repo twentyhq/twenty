@@ -180,7 +180,10 @@ describe('MCP server sign-in through an oauth-discovery connection provider (e2e
       getConnectionProviderId(),
     );
 
-    expect(mcpServer.signInScope).toBe('USER');
+    expect(mcpServer).toMatchObject({
+      signInScope: 'USER',
+      toolsSyncError: null,
+    });
     expect(connectionProvider).toMatchObject({
       type: 'oauth-discovery',
       scope: 'USER',
@@ -243,7 +246,7 @@ describe('MCP server sign-in through an oauth-discovery connection provider (e2e
     });
   });
 
-  it('stores the tokens as an app connected account and syncs the tools with them', async () => {
+  it('stores the tokens as an app connected account and loads the tools with them', async () => {
     const redirectUrl = await signIn();
 
     expect(redirectUrl.searchParams.get('errorMessage')).toBeNull();
@@ -262,14 +265,16 @@ describe('MCP server sign-in through an oauth-discovery connection provider (e2e
     expect(connectedAccounts[0].accessToken).toMatch(/^enc:v2:/);
     expect(connectedAccounts[0].refreshToken).toMatch(/^enc:v2:/);
 
-    const syncResponse = await syncMcpServerTools({ id: mcpServer.id });
+    const [syncedMcpServer] = await globalThis.testDataSource.query(
+      'SELECT tools, "toolsSyncedAt", "toolsSyncError" FROM core."mcpServer" WHERE id = $1',
+      [mcpServer.id],
+    );
 
-    expect(syncResponse.body.data.syncMcpServerTools.toolsSyncError).toBeNull();
-    expect(
-      syncResponse.body.data.syncMcpServerTools.tools.map(
-        ({ name }: { name: string }) => name,
-      ),
-    ).toEqual(['search_docs']);
+    expect(syncedMcpServer).toMatchObject({
+      tools: [expect.objectContaining({ name: 'search_docs' })],
+      toolsSyncedAt: expect.any(Date),
+      toolsSyncError: null,
+    });
   });
 
   it('reuses the registered client when reconnecting', async () => {
