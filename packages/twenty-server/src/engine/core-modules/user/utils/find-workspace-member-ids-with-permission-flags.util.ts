@@ -19,8 +19,12 @@ export const findWorkspaceMemberIdsWithPermissionFlags = ({
   >;
   roleIdsByTarget: Pick<RoleIdsByTarget, 'userWorkspaceId'>;
   rolesAccess: Record<string, RoleAccess>;
-}): string[] =>
-  [
+}): string[] => {
+  const suspendedUserWorkspaceIds = new Set(
+    flatWorkspaceMemberMaps.suspendedUserWorkspaceIds,
+  );
+
+  return [
     ...findUserWorkspaceIdsWithPermissionFlags({
       permissionFlags,
       roleIdsByTarget,
@@ -28,13 +32,11 @@ export const findWorkspaceMemberIdsWithPermissionFlags = ({
     }),
   ]
     .filter(
-      (userWorkspaceId) =>
-        !flatWorkspaceMemberMaps.suspendedUserWorkspaceIds.includes(
-          userWorkspaceId,
-        ),
+      (userWorkspaceId) => !suspendedUserWorkspaceIds.has(userWorkspaceId),
     )
     .map(
       (userWorkspaceId) =>
         flatWorkspaceMemberMaps.idByUserWorkspaceId[userWorkspaceId],
     )
     .filter(isDefined);
+};

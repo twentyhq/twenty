@@ -533,6 +533,10 @@ export class UserWorkspaceService {
       ]);
     }
 
+    await this.coreEntityCacheService.invalidate(
+      'userWorkspaceEntity',
+      userWorkspaceId,
+    );
     await this.workspaceCacheService.flush(workspaceId, [
       'flatWorkspaceMemberMaps',
     ]);

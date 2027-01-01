@@ -184,12 +184,11 @@ describe('Agent chat web push notifications', () => {
     await waitForAllJobsToFinish();
     webPush.clearNotifications();
 
-    await setUserWorkspaceSuspendedAt({
-      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
-      suspendedAt: new Date(),
-    });
-
     try {
+      await setUserWorkspaceSuspendedAt({
+        userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+        suspendedAt: new Date(),
+      });
       await sendMemberMessage({ threadId, text: 'Confidential update' });
 
       expect(webPush.findNotifications(threadId)).toEqual([]);

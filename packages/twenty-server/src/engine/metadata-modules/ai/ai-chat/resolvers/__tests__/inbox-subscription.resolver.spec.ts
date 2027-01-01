@@ -177,7 +177,7 @@ describe('Shared conversation subscriptions', () => {
       WORKSPACE,
       APPLICATION,
       undefined,
-      VIEWER_USER_WORKSPACE_ID,
+      undefined,
     );
 
     await expect(subscription.next()).resolves.toEqual({
@@ -319,7 +319,7 @@ describe('Shared conversation subscriptions', () => {
       WORKSPACE,
       { id: 'application-id' } as never,
       undefined,
-      VIEWER_USER_WORKSPACE_ID,
+      undefined,
     );
 
     await expect(subscription.next()).resolves.toEqual({
