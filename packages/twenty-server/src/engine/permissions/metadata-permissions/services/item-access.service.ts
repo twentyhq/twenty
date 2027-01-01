@@ -56,15 +56,22 @@ export class ItemAccessService {
       }),
     ]);
 
-    return (item) =>
-      isWithinLimits &&
-      (universalIdentifiersSharedWithCaller.has(item.universalIdentifier) ||
-        (item.isPrivate
-          ? isPrivatableEntityOwnedByCaller({
-              privatableEntity: item,
-              authContext,
-            })
-          : isPermittedByRole));
+    return (item) => {
+      const isOwnedByCaller = isPrivatableEntityOwnedByCaller({
+        privatableEntity: item,
+        authContext,
+      });
+      // Creators choose who an item is shared with, so a share never adds to their own access
+      const isSharedWithCaller =
+        !isOwnedByCaller &&
+        universalIdentifiersSharedWithCaller.has(item.universalIdentifier);
+
+      return (
+        isWithinLimits &&
+        (isSharedWithCaller ||
+          (item.isPrivate ? isOwnedByCaller : isPermittedByRole))
+      );
+    };
   }
 
   async hasPermissionFlagOnEveryItem({
