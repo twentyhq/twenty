@@ -42,6 +42,9 @@ import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev
 const PHIL = { workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.PHIL };
 const JANE = { workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE };
 
+let createdConnectedAccountIds: string[] = [];
+let createdSessionIds: string[] = [];
+
 const findSuspendedUserWorkspaceIds = async () => {
   const userWorkspaces = await getCoreRepository<UserWorkspaceEntity>(
     UserWorkspaceEntity,
@@ -83,6 +86,8 @@ const connectMailboxOfPhil = async ({
     isSyncEnabled: true,
   });
 
+  createdConnectedAccountIds.push(connectedAccount.id);
+
   return connectedAccount.id;
 };
 
@@ -107,6 +112,8 @@ const startSessionOfPhil = async (
     authProvider: AuthProviderEnum.Password,
     ...workspace,
   });
+
+  createdSessionIds.push(session.id);
 
   return session.id;
 };
@@ -137,6 +144,14 @@ describe('Suspend and reactivate a workspace member', () => {
     await updateWorkspaceMemberRole({
       input: { ...PHIL, roleId: guestRoleId },
     });
+    await getCoreRepository<ConnectedAccountEntity>(
+      ConnectedAccountEntity,
+    ).delete({ id: In(createdConnectedAccountIds) });
+    await getCoreRepository<UserSessionEntity>(UserSessionEntity).delete({
+      id: In(createdSessionIds),
+    });
+    createdConnectedAccountIds = [];
+    createdSessionIds = [];
   });
 
   it('locks the member out, then gives the same role back on reactivation', async () => {
@@ -190,11 +205,6 @@ describe('Suspend and reactivate a workspace member', () => {
       UserSessionRevokedReason.MemberSuspended,
     );
     expect(await findRevokedReason(workspaceAgnosticSessionId)).toBeNull();
-
-    await getCoreRepository<UserSessionEntity>(UserSessionEntity).delete([
-      appleSessionId,
-      workspaceAgnosticSessionId,
-    ]);
   });
 
   it('finishes disconnecting mailboxes when suspending again, and keeps the first date', async () => {
@@ -218,10 +228,6 @@ describe('Suspend and reactivate a workspace member', () => {
     expect(connectedAccount.archivedAt).not.toBeNull();
     expect(connectedAccount.connectionParameters).toBeNull();
     expect(messageChannel.isSyncEnabled).toBe(false);
-
-    await getCoreRepository<ConnectedAccountEntity>(
-      ConnectedAccountEntity,
-    ).delete(connectedAccountId);
   });
 
   it('keeps connections shared with the whole workspace', async () => {
@@ -233,10 +239,6 @@ describe('Suspend and reactivate a workspace member', () => {
 
     const { connectedAccount, messageChannel } =
       await findMailbox(connectedAccountId);
-
-    await getCoreRepository<ConnectedAccountEntity>(
-      ConnectedAccountEntity,
-    ).delete(connectedAccountId);
 
     expect(connectedAccount.archivedAt).toBeNull();
     expect(connectedAccount.connectionParameters).not.toBeNull();
