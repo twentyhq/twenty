@@ -3,11 +3,13 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import { WorkflowActionType } from 'twenty-shared/workflow';
 import { HttpTool } from 'src/engine/core-modules/tool/tools/http-tool/http-tool';
 import { HttpRequestWorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/http-request/http-request.workflow-action';
-import { type WorkflowActionSettings } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action-settings.type';
-import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
+import {
+  type WorkflowAction,
+  type WorkflowHttpRequestAction,
+} from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { WorkflowRunStepLogWorkspaceService } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run-step-log.workspace-service';
 
-const baseSettings: WorkflowActionSettings = {
+const baseSettings: WorkflowAction['settings'] = {
   outputSchema: {},
   errorHandlingOptions: {
     retryOnFailure: { value: 0 },
@@ -16,14 +18,16 @@ const baseSettings: WorkflowActionSettings = {
   input: {},
 };
 
-const buildHttpRequestStep = (input: Record<string, unknown>): WorkflowAction =>
+const buildHttpRequestStep = (
+  input: Record<string, unknown>,
+): WorkflowHttpRequestAction =>
   ({
     id: 'step-1',
     type: WorkflowActionType.HTTP_REQUEST,
     name: 'HTTP Request',
     valid: true,
     settings: { ...baseSettings, input },
-  }) as WorkflowAction;
+  }) as WorkflowHttpRequestAction;
 
 describe('HttpRequestWorkflowAction', () => {
   let action: HttpRequestWorkflowAction;
@@ -58,13 +62,11 @@ describe('HttpRequestWorkflowAction', () => {
 
   it('resolves variables in the request input and forwards them to the HTTP tool with the run and step', async () => {
     await action.execute({
-      currentStepId: 'step-1',
-      steps: [
-        buildHttpRequestStep({
-          url: 'https://api.example.com/users/{{trigger.id}}',
-          method: 'GET',
-        }),
-      ],
+      step: buildHttpRequestStep({
+        url: 'https://api.example.com/users/{{trigger.id}}',
+        method: 'GET',
+      }),
+      steps: [],
       context: { trigger: { id: '42' } },
       runInfo: { workspaceId: 'workspace-1', workflowRunId: 'run-1' },
     });
@@ -85,14 +87,12 @@ describe('HttpRequestWorkflowAction', () => {
 
   it('persists an HTTP_REQUEST step log', async () => {
     await action.execute({
-      currentStepId: 'step-1',
-      steps: [
-        buildHttpRequestStep({
-          url: 'https://api.example.com/users',
-          method: 'POST',
-          body: { name: 'John' },
-        }),
-      ],
+      step: buildHttpRequestStep({
+        url: 'https://api.example.com/users',
+        method: 'POST',
+        body: { name: 'John' },
+      }),
+      steps: [],
       context: {},
       runInfo: { workspaceId: 'workspace-1', workflowRunId: 'run-1' },
     });
@@ -107,26 +107,5 @@ describe('HttpRequestWorkflowAction', () => {
         }),
       }),
     );
-  });
-
-  it('throws when the current step is not an HTTP request action', async () => {
-    await expect(
-      action.execute({
-        currentStepId: 'step-1',
-        steps: [
-          {
-            ...buildHttpRequestStep({
-              url: 'https://example.com',
-              method: 'GET',
-            }),
-            type: WorkflowActionType.SEND_EMAIL,
-          } as WorkflowAction,
-        ],
-        context: {},
-        runInfo: { workspaceId: 'workspace-1', workflowRunId: 'run-1' },
-      }),
-    ).rejects.toThrow('Step is not an HTTP request action');
-
-    expect(mockHttpTool.execute).not.toHaveBeenCalled();
   });
 });

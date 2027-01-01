@@ -8,28 +8,16 @@ import {
 } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import { type WorkflowActionInput } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
 import { type WorkflowActionOutput } from 'src/modules/workflow/workflow-executor/types/workflow-action-output.type';
-import { findStepOrThrow } from 'src/modules/workflow/workflow-executor/utils/find-step-or-throw.util';
-import { isWorkflowIfElseAction } from 'src/modules/workflow/workflow-executor/workflow-actions/if-else/guards/is-workflow-if-else-action.guard';
 import { resolveStepFilters } from 'src/modules/workflow/workflow-executor/utils/resolve-step-filters.util';
 import { findMatchingBranch } from 'src/modules/workflow/workflow-executor/workflow-actions/if-else/utils/find-matching-branch.util';
+import { type WorkflowIfElseAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 @Injectable()
-export class IfElseWorkflowAction implements WorkflowAction {
-  async execute(input: WorkflowActionInput): Promise<WorkflowActionOutput> {
-    const { currentStepId, steps, context } = input;
-
-    const step = findStepOrThrow({
-      stepId: currentStepId,
-      steps,
-    });
-
-    if (!isWorkflowIfElseAction(step)) {
-      throw new WorkflowStepExecutorException(
-        'Step is not an if-else action',
-        WorkflowStepExecutorExceptionCode.INVALID_STEP_TYPE,
-      );
-    }
-
+export class IfElseWorkflowAction implements WorkflowAction<WorkflowIfElseAction> {
+  async execute({
+    step,
+    context,
+  }: WorkflowActionInput<WorkflowIfElseAction>): Promise<WorkflowActionOutput> {
     const { stepFilterGroups, stepFilters, branches } = step.settings.input;
 
     if (!branches || branches.length === 0) {

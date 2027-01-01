@@ -22,7 +22,6 @@ import { WorkflowStepExecutorException } from 'src/modules/workflow/workflow-exe
 import { WorkflowExecutionContextService } from 'src/modules/workflow/workflow-executor/services/workflow-execution-context.service';
 import { type WorkflowExecutionContext } from 'src/modules/workflow/workflow-executor/types/workflow-execution-context.type';
 import { type WorkflowFormAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
-import { isWorkflowFormAction } from 'src/modules/workflow/workflow-executor/workflow-actions/form/guards/is-workflow-form-action.guard';
 import {
   WorkflowRunException,
   WorkflowRunExceptionCode,
@@ -94,7 +93,7 @@ export class WorkflowRunnerWorkspaceService {
       (candidateStep) => candidateStep.id === stepId,
     );
 
-    if (!isDefined(step) || !isWorkflowFormAction(step)) {
+    if (step?.type !== 'FORM') {
       throw new WorkflowVersionStepException(
         'Step is not a form step of this run',
         WorkflowVersionStepExceptionCode.NOT_FOUND,

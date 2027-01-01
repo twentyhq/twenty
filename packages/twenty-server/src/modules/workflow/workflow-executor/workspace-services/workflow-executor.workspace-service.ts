@@ -315,7 +315,7 @@ export class WorkflowExecutorWorkspaceService {
     executedStep: WorkflowAction;
     executedStepOutput: WorkflowActionOutput;
   }): Promise<{
-    nextStepIdsToExecute?: string[];
+    nextStepIdsToExecute?: string[] | null;
     nextStepIdsToSkip?: string[];
     nextStepIdsToFailSafely?: string[];
   }> {
@@ -624,7 +624,7 @@ export class WorkflowExecutorWorkspaceService {
       }
 
       return await workflowAction.execute({
-        currentStepId: stepId,
+        step,
         steps,
         context: getWorkflowRunContext(stepInfos),
         runInfo: {

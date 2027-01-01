@@ -1,4 +1,7 @@
-import { WorkflowActionType } from 'twenty-shared/workflow';
+import {
+  type WorkflowWaitForEventAction,
+  WorkflowActionType,
+} from 'twenty-shared/workflow';
 
 import { WaitForEventWorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/wait-for-event/wait-for-event.workflow-action';
 
@@ -6,23 +9,21 @@ const NOW = new Date('2026-10-04T10:00:00.000Z');
 
 const executeWithInput = (input: Record<string, unknown>) =>
   new WaitForEventWorkflowAction().execute({
-    currentStepId: 'step-id',
-    steps: [
-      {
-        id: 'step-id',
-        name: 'Wait for Event',
-        type: WorkflowActionType.WAIT_FOR_EVENT,
-        valid: true,
-        settings: {
-          input,
-          outputSchema: {},
-          errorHandlingOptions: {
-            continueOnFailure: { value: false },
-            retryOnFailure: { value: false },
-          },
+    step: {
+      id: 'step-id',
+      name: 'Wait for Event',
+      type: WorkflowActionType.WAIT_FOR_EVENT,
+      valid: true,
+      settings: {
+        input: input as WorkflowWaitForEventAction['settings']['input'],
+        outputSchema: {},
+        errorHandlingOptions: {
+          continueOnFailure: { value: false },
+          retryOnFailure: { value: 0 },
         },
       },
-    ] as never,
+    },
+    steps: [] as never,
     context: { trigger: { object: { id: 'company-id' } } },
     runInfo: { workflowRunId: 'run-id', workspaceId: 'workspace-id' },
   });

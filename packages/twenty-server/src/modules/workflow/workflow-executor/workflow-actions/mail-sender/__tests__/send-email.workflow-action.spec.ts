@@ -10,11 +10,13 @@ import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-ac
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { WorkflowExecutionContextService } from 'src/modules/workflow/workflow-executor/services/workflow-execution-context.service';
 import { SendEmailWorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/mail-sender/send-email.workflow-action';
-import { type WorkflowActionSettings } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action-settings.type';
-import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
+import {
+  type WorkflowAction,
+  type WorkflowSendEmailAction,
+} from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { WorkflowRunStepLogWorkspaceService } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run-step-log.workspace-service';
 
-const baseSettings: WorkflowActionSettings = {
+const baseSettings: WorkflowAction['settings'] = {
   outputSchema: {},
   errorHandlingOptions: {
     retryOnFailure: { value: 0 },
@@ -29,14 +31,16 @@ const emailInput = {
   subject: 'Test',
 };
 
-const buildSendEmailStep = (input: Record<string, unknown>): WorkflowAction =>
+const buildSendEmailStep = (
+  input: Record<string, unknown>,
+): WorkflowSendEmailAction =>
   ({
     id: 'step-1',
     type: WorkflowActionType.SEND_EMAIL,
     name: 'Send Email',
     valid: true,
     settings: { ...baseSettings, input },
-  }) as WorkflowAction;
+  }) as WorkflowSendEmailAction;
 
 const WORKSPACE_MEMBER_ID = '20202020-2222-4222-8222-222222222222';
 const USER_WORKSPACE_ID = '20202020-3333-4333-8333-333333333333';
@@ -110,8 +114,8 @@ describe('SendEmailWorkflowAction', () => {
 
   const executeWithBody = (body: string | undefined) =>
     action.execute({
-      currentStepId: 'step-1',
-      steps: [buildSendEmailStep({ ...emailInput, body })],
+      step: buildSendEmailStep({ ...emailInput, body }),
+      steps: [],
       context: {
         trigger: {
           name: 'John',
@@ -230,8 +234,8 @@ describe('SendEmailWorkflowAction', () => {
       });
 
       await action.execute({
-        currentStepId: 'step-1',
-        steps: [buildSendEmailStep({ ...emailInput, body: rawHtmlBody })],
+        step: buildSendEmailStep({ ...emailInput, body: rawHtmlBody }),
+        steps: [],
         context: { trigger: { name: '<b>John</b>' } },
         runInfo: {
           workspaceId: 'workspace-1',
@@ -252,21 +256,19 @@ describe('SendEmailWorkflowAction', () => {
 
     it('should keep placeholders from resolved values inert', async () => {
       await action.execute({
-        currentStepId: 'step-1',
-        steps: [
-          buildSendEmailStep({
-            ...emailInput,
-            body: JSON.stringify({
-              type: 'doc',
-              content: [
-                {
-                  type: 'paragraph',
-                  content: [{ type: 'text', text: '{{trigger.name}}' }],
-                },
-              ],
-            }),
+        step: buildSendEmailStep({
+          ...emailInput,
+          body: JSON.stringify({
+            type: 'doc',
+            content: [
+              {
+                type: 'paragraph',
+                content: [{ type: 'text', text: '{{trigger.name}}' }],
+              },
+            ],
           }),
-        ],
+        }),
+        steps: [],
         context: {
           trigger: {
             name: '{{trigger.email}}',
@@ -308,14 +310,12 @@ describe('SendEmailWorkflowAction', () => {
   describe('sender resolution', () => {
     const executeWithSender = (connectedAccountId: string) =>
       action.execute({
-        currentStepId: 'step-1',
-        steps: [
-          buildSendEmailStep({
-            connectedAccountId,
-            recipients: { to: 'test@example.com' },
-            subject: 'Test',
-          }),
-        ],
+        step: buildSendEmailStep({
+          connectedAccountId,
+          recipients: { to: 'test@example.com' },
+          subject: 'Test',
+        }),
+        steps: [],
         context: {},
         runInfo: { workspaceId: 'workspace-1', workflowRunId: 'run-1' },
       });
@@ -429,13 +429,11 @@ describe('SendEmailWorkflowAction', () => {
 
     it('forwards the configured from handle to the email tool', async () => {
       await action.execute({
-        currentStepId: 'step-1',
-        steps: [
-          buildSendEmailStep({
-            ...emailInput,
-            fromHandle: 'sales@company.com',
-          }),
-        ],
+        step: buildSendEmailStep({
+          ...emailInput,
+          fromHandle: 'sales@company.com',
+        }),
+        steps: [],
         context: {},
         runInfo: { workspaceId: 'workspace-1', workflowRunId: 'run-1' },
       });
@@ -448,13 +446,11 @@ describe('SendEmailWorkflowAction', () => {
 
     it('resolves workflow variables inside the from handle', async () => {
       await action.execute({
-        currentStepId: 'step-1',
-        steps: [
-          buildSendEmailStep({
-            ...emailInput,
-            fromHandle: '{{trigger.email}}',
-          }),
-        ],
+        step: buildSendEmailStep({
+          ...emailInput,
+          fromHandle: '{{trigger.email}}',
+        }),
+        steps: [],
         context: { trigger: { email: 'john@example.com' } },
         runInfo: { workspaceId: 'workspace-1', workflowRunId: 'run-1' },
       });
@@ -481,8 +477,8 @@ describe('SendEmailWorkflowAction', () => {
 
   it('sends from the account picked in the step without holding the run to its own mailboxes', async () => {
     await action.execute({
-      currentStepId: 'step-1',
-      steps: [buildSendEmailStep(emailInput)],
+      step: buildSendEmailStep(emailInput),
+      steps: [],
       context: {},
       runInfo: { workspaceId: 'workspace-1', workflowRunId: 'run-1' },
     });
@@ -492,25 +488,5 @@ describe('SendEmailWorkflowAction', () => {
       expect.any(Object),
     );
     expect(mockSendEmailTool.execute).not.toHaveBeenCalled();
-  });
-
-  describe('step type guard', () => {
-    it('throws when the current step is not a send-email action', async () => {
-      await expect(
-        action.execute({
-          currentStepId: 'step-1',
-          steps: [
-            {
-              ...buildSendEmailStep(emailInput),
-              type: WorkflowActionType.DRAFT_EMAIL,
-            } as WorkflowAction,
-          ],
-          context: {},
-          runInfo: { workspaceId: 'workspace-1', workflowRunId: 'run-1' },
-        }),
-      ).rejects.toThrow('Step is not a send-email action');
-
-      expect(mockSendEmailTool.executeWorkflowStep).not.toHaveBeenCalled();
-    });
   });
 });

@@ -1,7 +1,9 @@
 import { isWorkflowIfElseAction } from 'src/modules/workflow/workflow-executor/workflow-actions/if-else/guards/is-workflow-if-else-action.guard';
 import { isWorkflowIteratorAction } from 'src/modules/workflow/workflow-executor/workflow-actions/iterator/guards/is-workflow-iterator-action.guard';
-import { type WorkflowIteratorActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/iterator/types/workflow-iterator-action-settings.type';
-import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
+import {
+  type WorkflowAction,
+  type WorkflowIteratorAction,
+} from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 const traverseSteps = ({
   iteratorStepId,
@@ -33,7 +35,7 @@ const traverseSteps = ({
 
     if (isWorkflowIteratorAction(step)) {
       const nestedIteratorInput = step.settings
-        .input as WorkflowIteratorActionInput;
+        .input as WorkflowIteratorAction['settings']['input'];
 
       if (nestedIteratorInput.initialLoopStepIds) {
         const nestedLoopStepIds = getAllStepIdsInLoop({

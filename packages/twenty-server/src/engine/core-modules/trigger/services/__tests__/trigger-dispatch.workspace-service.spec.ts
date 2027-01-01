@@ -26,12 +26,7 @@ import { STANDARD_EVENT_METADATA_DEFINITIONS } from 'src/engine/metadata-modules
 import { EventTriggerAccessService } from 'src/engine/metadata-modules/event-metadata/services/event-trigger-access.service';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { TriggerDispatchWorkspaceService } from 'src/engine/core-modules/trigger/services/trigger-dispatch.workspace-service';
-import {
-  type DispatchableAppEventTrigger,
-  type DispatchableCronTrigger,
-  type DispatchableDatabaseEventTrigger,
-  type DispatchableTrigger,
-} from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
+import { type DispatchableTrigger } from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
 import {
   type AgentTriggerTarget,
   type ConversationTriggerTarget,
@@ -99,8 +94,10 @@ const buildDatabaseEventTrigger = ({
   universalIdentifier?: string;
   applicationId?: string;
   target?: TriggerTarget;
-  settings?: Partial<DispatchableDatabaseEventTrigger['settings']>;
-} = {}): DispatchableDatabaseEventTrigger => ({
+  settings?: Partial<
+    DispatchableTrigger<TriggerTarget, 'DATABASE_EVENT'>['settings']
+  >;
+} = {}): DispatchableTrigger<TriggerTarget, 'DATABASE_EVENT'> => ({
   universalIdentifier,
   applicationId,
   target,
@@ -122,7 +119,7 @@ const buildCronTrigger = ({
   applicationId?: string;
   target?: TriggerTarget;
   spreadMs?: number;
-} = {}): DispatchableCronTrigger => ({
+} = {}): DispatchableTrigger<TriggerTarget, 'CRON'> => ({
   universalIdentifier,
   applicationId,
   target,
@@ -139,8 +136,10 @@ const buildAppEventTrigger = ({
   universalIdentifier?: string;
   applicationId?: string;
   target?: TriggerTarget;
-  settings?: Partial<DispatchableAppEventTrigger['settings']>;
-} = {}): DispatchableAppEventTrigger => ({
+  settings?: Partial<
+    DispatchableTrigger<TriggerTarget, 'APP_EVENT'>['settings']
+  >;
+} = {}): DispatchableTrigger<TriggerTarget, 'APP_EVENT'> => ({
   universalIdentifier,
   applicationId,
   target,
@@ -753,7 +752,13 @@ describe('TriggerDispatchWorkspaceService', () => {
       ['an agent', () => agentTargetService],
       ['a workflow', () => workflowTargetService],
     ])('for a trigger of %s', (_, getTargetService) => {
-      it.each<[string, DispatchableDatabaseEventTrigger['settings'], boolean]>([
+      it.each<
+        [
+          string,
+          DispatchableTrigger<TriggerTarget, 'DATABASE_EVENT'>['settings'],
+          boolean,
+        ]
+      >([
         ['any object', { action: 'created' }, true],
         ['any action', { objectMetadataId: 'person-object-id' }, true],
         ['any action on any object', {}, true],
@@ -1497,7 +1502,11 @@ describe('TriggerDispatchWorkspaceService', () => {
         nextTrigger,
       ]);
       logicFunctionTargetService.enqueueCronRun.mockImplementation(
-        async ({ trigger }: { trigger: DispatchableCronTrigger }) => {
+        async ({
+          trigger,
+        }: {
+          trigger: DispatchableTrigger<TriggerTarget, 'CRON'>;
+        }) => {
           if (trigger === failingTrigger) {
             throw failure;
           }

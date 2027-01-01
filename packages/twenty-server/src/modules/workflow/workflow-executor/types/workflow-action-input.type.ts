@@ -5,9 +5,10 @@ export type WorkflowRunInfo = {
   workspaceId: string;
 };
 
-export type WorkflowActionInput = {
-  currentStepId: string;
-  steps: WorkflowAction[];
-  context: Record<string, unknown>;
-  runInfo: WorkflowRunInfo;
-};
+export type WorkflowActionInput<TStep extends WorkflowAction = WorkflowAction> =
+  {
+    step: TStep;
+    steps: WorkflowAction[];
+    context: Record<string, unknown>;
+    runInfo: WorkflowRunInfo;
+  };

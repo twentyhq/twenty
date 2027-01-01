@@ -13,7 +13,7 @@ import { validateWorkflowConversationStep } from 'src/modules/workflow/workflow-
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 type WorkflowStepValidationByType = {
-  [TType in WorkflowActionType]: {
+  [TType in WorkflowAction['type']]: {
     settings: WorkflowSettingDeclaration<
       Extract<WorkflowAction, { type: TType }>
     >[];

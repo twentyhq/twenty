@@ -6,7 +6,6 @@ import {
 } from 'twenty-shared/workflow';
 import { v4 } from 'uuid';
 
-import { isWorkflowEmptyAction } from 'src/modules/workflow/workflow-executor/workflow-actions/empty/guards/is-workflow-empty-action.guard';
 import { isWorkflowIfElseAction } from 'src/modules/workflow/workflow-executor/workflow-actions/if-else/guards/is-workflow-if-else-action.guard';
 import {
   type WorkflowAction,
@@ -44,7 +43,7 @@ export const getEmptyChildStepIdsForIfElse = ({
   return childStepIds.filter((childStepId) => {
     const childStep = allSteps.find((step) => step.id === childStepId);
 
-    return isDefined(childStep) && isWorkflowEmptyAction(childStep);
+    return isDefined(childStep) && childStep.type === 'EMPTY';
   });
 };
 
@@ -81,7 +80,7 @@ const updateIfElseStepOnDeletion = ({
   stepToDeleteChildrenIds?: string[];
   allRemovedStepIds: string[];
   replacementEmptyNodes: WorkflowAction[];
-  deletedStepPosition?: { x: number; y: number };
+  deletedStepPosition?: WorkflowAction['position'];
 }): WorkflowAction => {
   if (!isWorkflowIfElseAction(step)) {
     return step;
