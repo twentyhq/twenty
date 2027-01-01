@@ -149,6 +149,7 @@ The extension only accepts skill names made of lowercase letters, digits and sin
 MCP connections inherit the permissions of the authenticated user (OAuth) or the role assigned to the API key. To restrict what the MCP server can do:
 
 - **OAuth**: The user's workspace role applies. A role can also block a client: turn off **All apps**, or the client itself, in the role's apps. Members with only that role can no longer connect it, and existing connections stop working.
+- **OAuth client role**: Each connected client also gets its own role, with full access by default. The client can only do what both its role and the member's role allow. To limit a client, open it in **Settings → Apps → Installed** and change its **Access** tab. This needs both the **Workspace Apps** and **Roles** permissions.
 - **API Key**: Assign a role to the API key under **Settings → Members → Roles**. See [Permissions](/user-guide/permissions-access/capabilities/permissions).
 
 To choose which clients can connect in the first place, go to **Settings → General → Security** and set **Members can connect** to **Only apps installed by an admin**. Clients that are already installed stay allowed. A member who tries another one can ask an admin, who accepts or declines the request in **Settings → Apps → Installed**. An admin can also install a client by connecting it.

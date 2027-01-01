@@ -385,6 +385,12 @@ When a workspace upgrades an app installed from the marketplace, the new version
 
 The upgrade itself is never blocked, auto-upgrades included, and nothing is approved automatically. Until someone approves, the app keeps running with the access it already had. A first install, and an app that `twenty app dev` installed, get what their role asks for. When the app was installed from the marketplace or a tarball, `twenty app dev` syncs over that installation, and anything wider still waits for approval.
 
+### Access added by an admin
+
+What your role asks for is a minimum. A workspace member with both the **Workspace Apps** and **Roles** permissions can give an installed app more from its **Access** tab in **Settings → Apps → Installed**: record access, workflow, agent, function and view actions, settings pages, actions, and access to other apps. What the app asks for and was granted shows **Requested by** the app's name and cannot be removed. An app installed with `twenty app dev` has no **Access** tab, since its access follows its role on every sync.
+
+An upgrade keeps what an admin added. A permission the new version no longer asks for is removed, even when an admin had also given it.
+
 ### Checking before you use new access
 
 An app reads what is still waiting with its own token, through `findOneApplication`. `pendingPermissions` has the shape of a role, where `true` marks what an approval would add, and is `null` once everything the role asks for is granted:
