@@ -22,14 +22,17 @@ const formatObjectLabels = (
   objectMetadataItems: Pick<EnrichedObjectMetadataItem, 'labelPlural'>[],
 ) => objectMetadataItems.map(({ labelPlural }) => labelPlural).join(', ');
 
-const getRoleWithReadAccess = (
-  role: RoleManifest,
+const getRoleWithReadAccess = ({
+  role,
+  objectMetadataItems,
+}: {
+  role: RoleManifest;
   objectMetadataItems: Pick<
     EnrichedObjectMetadataItem,
     'universalIdentifier'
-  >[],
-) =>
-  objectMetadataItems.reduce(
+  >[];
+}) =>
+  objectMetadataItems.reduce<RoleManifest>(
     (grants, { universalIdentifier }) =>
       getGrantsWithRecordOperation({
         grants,
@@ -82,7 +85,10 @@ export const CoreAgentTriggerReadAccessCallout = ({
             (objectMetadataItem) =>
               objectMetadataItem.isUIEditable &&
               canCoreAgentRoleReadObject({
-                role: getRoleWithReadAccess(role, [objectMetadataItem]),
+                role: getRoleWithReadAccess({
+                  role,
+                  objectMetadataItems: [objectMetadataItem],
+                }),
                 objectMetadataItem,
               }),
           );
@@ -93,7 +99,10 @@ export const CoreAgentTriggerReadAccessCallout = ({
 
     const handleGrantAccess = () =>
       updateRole((currentRole) =>
-        getRoleWithReadAccess(currentRole, grantableObjectMetadataItems),
+        getRoleWithReadAccess({
+          role: currentRole,
+          objectMetadataItems: grantableObjectMetadataItems,
+        }),
       );
 
     return (

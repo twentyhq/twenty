@@ -20,7 +20,13 @@ export const canCoreAgentRoleReadObject = ({
   role,
   objectMetadataItem,
 }: {
-  role: RoleManifest;
+  role: Pick<
+    RoleManifest,
+    | 'recordsPermissions'
+    | 'canUpdateAllSettings'
+    | 'canAccessAllTools'
+    | 'permissionFlagUniversalIdentifiers'
+  >;
   objectMetadataItem: Pick<
     EnrichedObjectMetadataItem,
     'universalIdentifier' | 'disabledObjectPermissionActions'
