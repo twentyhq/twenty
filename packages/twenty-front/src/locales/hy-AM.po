@@ -18661,9 +18661,9 @@ msgstr "Դրա զրույցները տեղափոխվում են {destinationChan
 msgid "Its code could not be moved into the step, so it cannot be edited here."
 msgstr "Դրա կոդը հնարավոր չեղավ տեղափոխել քայլին, ուստի այն այստեղ հնարավոր չէ խմբագրել։"
 
-#. js-lingui-id: KYYts9
+#. js-lingui-id: BwpMGw
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
-msgid "Its triggers on these records may not run until its role gives it access."
+msgid "Its triggers on these records may not run until it can see them."
 msgstr ""
 
 #. js-lingui-id: Ot74V3
@@ -18671,9 +18671,9 @@ msgstr ""
 msgid "Its triggers on these records may not run until you save."
 msgstr ""
 
-#. js-lingui-id: MuWpVj
+#. js-lingui-id: rcT0SK
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
-msgid "Its triggers on these records may not run. Giving access lets it see all of them."
+msgid "Its triggers on these records may not run. Giving access lets it see all {grantableObjectLabels}."
 msgstr ""
 
 #. js-lingui-id: J6OYmT
