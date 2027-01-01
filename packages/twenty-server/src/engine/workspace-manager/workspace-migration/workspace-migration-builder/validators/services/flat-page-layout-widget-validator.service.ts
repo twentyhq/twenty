@@ -43,7 +43,7 @@ export class FlatPageLayoutWidgetValidatorService {
     private readonly flatPageLayoutWidgetTypeValidatorService: FlatPageLayoutWidgetTypeValidatorService,
   ) {}
 
-  public async validateFlatPageLayoutWidgetUpdate({
+  public async validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     finalFlatEntityMaps,
@@ -186,7 +186,7 @@ export class FlatPageLayoutWidgetValidatorService {
     return validationResult;
   }
 
-  public validateFlatPageLayoutWidgetDeletion({
+  public validateDeletion({
     flatEntityToValidate: { universalIdentifier },
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatPageLayoutWidgetMaps: optimisticFlatPageLayoutWidgetMaps,
@@ -220,7 +220,7 @@ export class FlatPageLayoutWidgetValidatorService {
     return validationResult;
   }
 
-  public async validateFlatPageLayoutWidgetCreation({
+  public async validateCreation({
     finalFlatEntityMaps,
     flatEntityToValidate: flatPageLayoutWidgetToValidate,
     additionalCacheDataMaps,

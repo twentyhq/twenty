@@ -2,13 +2,13 @@ import { createEmptyOrchestratorActionsReport } from 'src/engine/workspace-manag
 import { type OrchestratorActionsReport } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 import { aggregateSameMetadataCreateActions } from 'src/engine/workspace-manager/workspace-migration/utils/aggregate-same-metadata-create-actions.util';
 import { buildUniversalFlatViewField } from 'src/engine/workspace-manager/workspace-migration/utils/__tests__/build-universal-flat-view-field.test-util';
-import { type UniversalCreateViewFieldAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/view-field/types/workspace-migration-view-field-action.type';
+import { type AllUniversalWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-action-common.type';
 
 const buildCreateViewFieldAction = ({
   universalIdentifier,
 }: {
   universalIdentifier: string;
-}): UniversalCreateViewFieldAction => ({
+}): AllUniversalWorkspaceMigrationAction<'create', 'viewField'> => ({
   type: 'create',
   metadataName: 'viewField',
   flatEntities: [buildUniversalFlatViewField({ universalIdentifier })],

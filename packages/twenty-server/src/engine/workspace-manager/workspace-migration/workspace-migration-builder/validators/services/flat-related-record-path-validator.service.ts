@@ -323,7 +323,7 @@ export class FlatRelatedRecordPathValidatorService {
     return [];
   }
 
-  public validateFlatRelatedRecordPathCreation({
+  public validateCreation({
     flatEntityToValidate: universalFlatRelatedRecordPath,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
   }: UniversalFlatEntityValidationArgs<
@@ -347,7 +347,7 @@ export class FlatRelatedRecordPathValidatorService {
     return validationResult;
   }
 
-  public validateFlatRelatedRecordPathDeletion({
+  public validateDeletion({
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatRelatedRecordPathMaps,
@@ -375,7 +375,7 @@ export class FlatRelatedRecordPathValidatorService {
     return validationResult;
   }
 
-  public validateFlatRelatedRecordPathUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,

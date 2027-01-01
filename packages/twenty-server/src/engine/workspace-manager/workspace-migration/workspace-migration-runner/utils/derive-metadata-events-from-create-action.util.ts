@@ -1,5 +1,3 @@
-import { assertUnreachable } from 'twenty-shared/utils';
-
 import { type AllFlatWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-action-common.type';
 import { METADATA_EVENTS_TO_EMIT } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/constants/metadata-event-to-emit.constant';
 import {
@@ -20,21 +18,6 @@ const deriveAllMetadataEventsFromCreateAction = (
   flatAction: AllFlatWorkspaceMigrationAction<'create'>,
 ): MetadataEvent[] => {
   switch (flatAction.metadataName) {
-    case 'fieldMetadata': {
-      return flatAction.flatEntities.map(
-        (flatFieldMetadata): CreateMetadataEvent<'fieldMetadata'> => ({
-          type: 'created',
-          recordId: flatFieldMetadata.id,
-          metadataName: 'fieldMetadata',
-          properties: {
-            after: flatEntityToScalarFlatEntity({
-              flatEntity: flatFieldMetadata,
-              metadataName: 'fieldMetadata',
-            }),
-          },
-        }),
-      );
-    }
     case 'objectMetadata': {
       const objectEvent: CreateMetadataEvent<'objectMetadata'> = {
         type: 'created',
@@ -64,54 +47,7 @@ const deriveAllMetadataEventsFromCreateAction = (
 
       return [objectEvent, ...fieldEvents];
     }
-    case 'applicationVariable': {
-      return [];
-    }
-    case 'view':
-    case 'viewField':
-    case 'viewGroup':
-    case 'viewFieldGroup':
-    case 'rowLevelPermissionPredicate':
-    case 'rowLevelPermissionPredicateGroup':
-    case 'rowLevelPermissionRule':
-    case 'viewFilterGroup':
-    case 'index':
-    case 'logicFunction':
-    case 'viewFilter':
-    case 'role':
-    case 'roleTarget':
-    case 'agent':
-    case 'skill':
-    case 'pageLayout':
-    case 'pageLayoutWidget':
-    case 'pageLayoutTab':
-    case 'pageLayoutFilter':
-    case 'pageLayoutFilterBinding':
-    case 'commandMenuItem':
-    case 'frontComponent':
-    case 'navigationMenuItem':
-    case 'rolePermissionFlag':
-    case 'roleApplication':
-    case 'permissionFlag':
-    case 'objectPermission':
-    case 'fieldPermission':
-    case 'viewSort':
-    case 'webhook':
-    case 'mcpServer':
-    case 'workflow':
-    case 'workflowVersion':
-    case 'connectionProvider':
-    case 'messagingProvider':
-    case 'eventMetadata':
-    case 'trigger':
-    case 'timelineActivityType':
-    case 'agentChatChannel':
-    case 'agentChatChannelRole':
-    case 'settingsMenuItem':
-    case 'fieldMetadataOption':
-    case 'relatedRecordPath':
-    case 'validationRule':
-    case 'searchFieldMetadata': {
+    default: {
       return flatAction.flatEntities.map((flatEntity) => ({
         type: 'created',
         recordId: flatEntity.id,
@@ -123,9 +59,6 @@ const deriveAllMetadataEventsFromCreateAction = (
           }),
         },
       }));
-    }
-    default: {
-      assertUnreachable(flatAction);
     }
   }
 };

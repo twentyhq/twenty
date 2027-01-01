@@ -49,7 +49,7 @@ const WORKSPACE_MEMBER_RELATION_FILTER_FIELD_TYPES: FieldMetadataType[] = [
 
 @Injectable()
 export class FlatRowLevelPermissionPredicateValidatorService {
-  validateFlatRowLevelPermissionPredicateCreation({
+  validateCreation({
     flatEntityToValidate: flatPredicateToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
     buildOptions,
@@ -248,7 +248,7 @@ export class FlatRowLevelPermissionPredicateValidatorService {
     return validationResult;
   }
 
-  validateFlatRowLevelPermissionPredicateDeletion({
+  validateDeletion({
     flatEntityToValidate: flatPredicateToDelete,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
   }: UniversalFlatEntityValidationArgs<
@@ -280,7 +280,7 @@ export class FlatRowLevelPermissionPredicateValidatorService {
     return validationResult;
   }
 
-  validateFlatRowLevelPermissionPredicateUpdate({
+  validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,

@@ -19,7 +19,7 @@ import { validateRoleBelongsToCallerApplication } from 'src/engine/workspace-man
 
 @Injectable()
 export class FlatObjectPermissionValidatorService {
-  validateFlatObjectPermissionCreation({
+  validateCreation({
     flatEntityToValidate: flatObjectPermissionToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatObjectPermissionMaps: optimisticFlatObjectPermissionMaps,
@@ -163,7 +163,7 @@ export class FlatObjectPermissionValidatorService {
     return validationResult;
   }
 
-  validateFlatObjectPermissionUpdate({
+  validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
@@ -320,7 +320,7 @@ export class FlatObjectPermissionValidatorService {
     return validationResult;
   }
 
-  validateFlatObjectPermissionDeletion({
+  validateDeletion({
     flatEntityToValidate: { universalIdentifier },
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatObjectPermissionMaps: optimisticFlatObjectPermissionMaps,

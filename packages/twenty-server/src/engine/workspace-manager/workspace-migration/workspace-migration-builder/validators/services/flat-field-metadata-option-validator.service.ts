@@ -247,7 +247,7 @@ export class FlatFieldMetadataOptionValidatorService {
     return errors;
   }
 
-  public validateFlatFieldMetadataOptionCreation({
+  public validateCreation({
     flatEntityToValidate: universalFlatFieldMetadataOption,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
     finalFlatEntityMaps,
@@ -276,7 +276,7 @@ export class FlatFieldMetadataOptionValidatorService {
     return validationResult;
   }
 
-  public validateFlatFieldMetadataOptionDeletion({
+  public validateDeletion({
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatFieldMetadataOptionMaps,
@@ -330,7 +330,7 @@ export class FlatFieldMetadataOptionValidatorService {
     return validationResult;
   }
 
-  public validateFlatFieldMetadataOptionUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,

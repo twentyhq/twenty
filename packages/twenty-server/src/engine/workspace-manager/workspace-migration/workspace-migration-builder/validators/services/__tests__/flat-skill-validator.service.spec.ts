@@ -84,14 +84,14 @@ const validateWorkspaceUpdate = ({
   flatEntityUpdate: FlatEntityUpdateValidationArgs<'skill'>['flatEntityUpdate'];
   universalIdentifier?: string;
 }) =>
-  new FlatSkillValidatorService().validateFlatSkillUpdate({
+  new FlatSkillValidatorService().validateUpdate({
     ...buildValidationContext(),
     flatEntityUpdate,
     universalIdentifier,
   });
 
 const validateWorkspaceCreation = (name: string) =>
-  new FlatSkillValidatorService().validateFlatSkillCreation({
+  new FlatSkillValidatorService().validateCreation({
     ...buildValidationContext(),
     remainingFlatEntityMapsToValidate: { byUniversalIdentifier: {} },
     flatEntityToValidate: {

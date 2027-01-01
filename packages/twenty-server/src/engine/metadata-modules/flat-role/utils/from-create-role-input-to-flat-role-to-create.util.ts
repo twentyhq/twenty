@@ -3,6 +3,7 @@ import { v4, v7 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
+import { buildEmptyFlatRoleAggregators } from 'src/engine/metadata-modules/flat-role/utils/build-empty-flat-role-aggregators.util';
 import { type CreateRoleInput } from 'src/engine/metadata-modules/role/dtos/create-role.input';
 
 export const fromCreateRoleInputToFlatRoleToCreate = ({
@@ -60,23 +61,6 @@ export const fromCreateRoleInputToFlatRoleToCreate = ({
     universalIdentifier: createRoleInput.universalIdentifier ?? v4(),
     applicationId: flatApplication.id,
     applicationUniversalIdentifier: flatApplication.universalIdentifier,
-    roleTargetIds: [],
-    roleTargetUniversalIdentifiers: [],
-    objectPermissionIds: [],
-    rolePermissionFlagIds: [],
-    objectPermissionUniversalIdentifiers: [],
-    rolePermissionFlagUniversalIdentifiers: [],
-    fieldPermissionIds: [],
-    rowLevelPermissionRuleIds: [],
-    fieldPermissionUniversalIdentifiers: [],
-    rowLevelPermissionRuleUniversalIdentifiers: [],
-    rowLevelPermissionPredicateIds: [],
-    agentChatChannelRoleIds: [],
-    rowLevelPermissionPredicateUniversalIdentifiers: [],
-    agentChatChannelRoleUniversalIdentifiers: [],
-    roleApplicationIds: [],
-    roleApplicationUniversalIdentifiers: [],
-    rowLevelPermissionPredicateGroupIds: [],
-    rowLevelPermissionPredicateGroupUniversalIdentifiers: [],
+    ...buildEmptyFlatRoleAggregators(),
   };
 };

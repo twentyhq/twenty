@@ -17,7 +17,7 @@ import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/
 export class FlatSearchFieldMetadataValidatorService {
   constructor() {}
 
-  validateFlatSearchFieldMetadataCreation({
+  validateCreation({
     flatEntityToValidate: flatSearchFieldMetadataToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatSearchFieldMetadataMaps: optimisticFlatSearchFieldMetadataMaps,
@@ -147,7 +147,7 @@ export class FlatSearchFieldMetadataValidatorService {
     return validationResult;
   }
 
-  public validateFlatSearchFieldMetadataUpdate({
+  public validateUpdate({
     universalIdentifier,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatSearchFieldMetadataMaps: optimisticFlatSearchFieldMetadataMaps,
@@ -183,7 +183,7 @@ export class FlatSearchFieldMetadataValidatorService {
     return validationResult;
   }
 
-  public validateFlatSearchFieldMetadataDeletion({
+  public validateDeletion({
     flatEntityToValidate: { universalIdentifier },
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatSearchFieldMetadataMaps: optimisticFlatSearchFieldMetadataMaps,

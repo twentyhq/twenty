@@ -25,7 +25,7 @@ import { validateRoleBelongsToCallerApplication } from 'src/engine/workspace-man
 
 @Injectable()
 export class FlatRoleApplicationValidatorService {
-  validateFlatRoleApplicationCreation({
+  validateCreation({
     flatEntityToValidate: flatRoleApplicationToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatRoleApplicationMaps: optimisticFlatRoleApplicationMaps,
@@ -78,7 +78,7 @@ export class FlatRoleApplicationValidatorService {
     return validationResult;
   }
 
-  validateFlatRoleApplicationUpdate({
+  validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
@@ -130,7 +130,7 @@ export class FlatRoleApplicationValidatorService {
     return validationResult;
   }
 
-  validateFlatRoleApplicationDeletion({
+  validateDeletion({
     flatEntityToValidate: { universalIdentifier },
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatRoleApplicationMaps: optimisticFlatRoleApplicationMaps,

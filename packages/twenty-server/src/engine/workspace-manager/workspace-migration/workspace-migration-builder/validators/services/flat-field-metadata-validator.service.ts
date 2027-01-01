@@ -38,7 +38,7 @@ export class FlatFieldMetadataValidatorService {
     private readonly flatFieldMetadataTypeValidatorService: FlatFieldMetadataTypeValidatorService,
   ) {}
 
-  validateFlatFieldMetadataUpdate({
+  validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     finalFlatEntityMaps,
@@ -306,7 +306,7 @@ export class FlatFieldMetadataValidatorService {
     return validationResult;
   }
 
-  validateFlatFieldMetadataDeletion({
+  validateDeletion({
     remainingFlatEntityMapsToValidate,
     flatEntityToValidate: { universalIdentifier },
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
@@ -413,7 +413,7 @@ export class FlatFieldMetadataValidatorService {
     return validationResult;
   }
 
-  validateFlatFieldMetadataCreation({
+  validateCreation({
     flatEntityToValidate: flatFieldMetadataToValidate,
     finalFlatEntityMaps,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {

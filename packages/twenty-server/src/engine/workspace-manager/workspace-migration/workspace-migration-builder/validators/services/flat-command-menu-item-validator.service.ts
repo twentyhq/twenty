@@ -23,7 +23,7 @@ import { type UniversalFlatCommandMenuItem } from 'src/engine/workspace-manager/
 
 @Injectable()
 export class FlatCommandMenuItemValidatorService {
-  public validateFlatCommandMenuItemCreation({
+  public validateCreation({
     flatEntityToValidate: flatCommandMenuItem,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatObjectMetadataMaps,
@@ -108,7 +108,7 @@ export class FlatCommandMenuItemValidatorService {
     return validationResult;
   }
 
-  public validateFlatCommandMenuItemDeletion({
+  public validateDeletion({
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatCommandMenuItemMaps: optimisticFlatCommandMenuItemMaps,
@@ -140,7 +140,7 @@ export class FlatCommandMenuItemValidatorService {
     return validationResult;
   }
 
-  public validateFlatCommandMenuItemUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {

@@ -3,6 +3,8 @@ import { Inject, SetMetadata } from '@nestjs/common';
 import chunk from 'lodash.chunk';
 import { AllMetadataName } from 'twenty-shared/metadata';
 import { QueryRunner } from 'typeorm';
+import { type QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
+import { v7 } from 'uuid';
 
 import { LoggerService } from 'src/engine/core-modules/logger/logger.service';
 import { WORKSPACE_MIGRATION_DURATION_MS_BUCKET_BOUNDARIES } from 'src/engine/core-modules/metrics/constants/workspace-migration-duration-ms-bucket-boundaries.constant';
@@ -13,7 +15,6 @@ import { WorkspaceMigrationRunnerEntityTranspilationError } from 'src/engine/wor
 import { CREATE_ACTION_INSERT_CHUNK_SIZE } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/constants/create-action-insert-chunk-size.constant';
 import { ALL_METADATA_ENTITY_BY_METADATA_NAME } from 'src/engine/metadata-modules/flat-entity/constant/all-metadata-entity-by-metadata-name.constant';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
-import { FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { MetadataFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity.type';
 import { MetadataRelatedFlatEntityMapsKeys } from 'src/engine/metadata-modules/flat-entity/types/metadata-related-flat-entity-maps-keys.type';
 import { MetadataToFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/types/metadata-to-flat-entity-maps-key.type';
@@ -21,8 +22,13 @@ import { WorkspaceMigrationActionType } from 'src/engine/metadata-modules/flat-e
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { UniversalFlatEntityUpdate } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-entity-update.type';
+import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
+import { type SyncableEntity } from 'src/engine/workspace-manager/types/syncable-entity.interface';
+import { resolveUniversalRelationIdentifiersToIds } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/resolve-universal-relation-identifiers-to-ids.util';
+import { resolveUniversalUpdateRelationIdentifiersToIds } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/resolve-universal-update-relation-identifiers-to-ids.util';
+import { getFlatEntityEmptyForeignKeyAggregators } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/get-flat-entity-empty-foreign-key-aggregators.util';
+import { transpileUniversalProperties } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/transpile-universal-properties.util';
 import { sanitizeUniversalFlatEntityUpdate } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/sanitize-universal-flat-entity-update.util';
-import { BaseFlatDeleteWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/base-flat-delete-workspace-migration-action.type';
 import {
   buildActionHandlerKey,
   type AllFlatWorkspaceMigrationAction,
@@ -65,7 +71,7 @@ export type ActionHandlerExecuteResult<TMetadataName extends AllMetadataName> =
     deferredOperations: DeferredWorkspaceOperation[];
   };
 
-export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
+export class BaseWorkspaceMigrationRunnerActionHandlerService<
   TActionType extends WorkspaceMigrationActionType,
   TMetadataName extends AllMetadataName,
   TUniversalAction extends // TODO create abstracted type utils
@@ -93,9 +99,138 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
   @Inject(MetricsService)
   protected readonly metricsService: MetricsService;
 
-  public abstract transpileUniversalActionToFlatAction(
+  public async transpileUniversalActionToFlatAction(
     context: WorkspaceMigrationActionRunnerArgs<TUniversalAction>,
-  ): Promise<TFlatAction>;
+  ): Promise<TFlatAction> {
+    const { action } = context;
+
+    switch (action.type) {
+      case 'create':
+        return {
+          ...action,
+          flatEntities: await this.transpileUniversalFlatEntities({
+            ...context,
+            action,
+          }),
+        } as unknown as TFlatAction;
+      case 'update':
+        return {
+          type: 'update',
+          metadataName: this.metadataName,
+          entityId: this.findFlatEntityIdOrThrow({
+            universalIdentifier: action.universalIdentifier,
+            allFlatEntityMaps: context.allFlatEntityMaps,
+          }),
+          update: transpileUniversalProperties({
+            metadataName: this.metadataName,
+            properties: resolveUniversalUpdateRelationIdentifiersToIds({
+              metadataName: action.metadataName,
+              universalUpdate: action.update,
+              allFlatEntityMaps: context.allFlatEntityMaps,
+            }),
+            allFlatEntityMaps: context.allFlatEntityMaps,
+          }),
+        } as unknown as TFlatAction;
+      case 'delete':
+        return {
+          type: 'delete',
+          metadataName: this.metadataName,
+          entityId: this.findFlatEntityIdOrThrow({
+            universalIdentifier: action.universalIdentifier,
+            allFlatEntityMaps: context.allFlatEntityMaps,
+          }),
+        } as unknown as TFlatAction;
+    }
+  }
+
+  private findFlatEntityIdOrThrow({
+    universalIdentifier,
+    allFlatEntityMaps,
+  }: {
+    universalIdentifier: string;
+    allFlatEntityMaps: AllFlatEntityMaps;
+  }): string {
+    return findFlatEntityByUniversalIdentifierOrThrow<
+      MetadataFlatEntity<AllMetadataName>
+    >({
+      flatEntityMaps:
+        allFlatEntityMaps[getMetadataFlatEntityMapsKey(this.metadataName)],
+      universalIdentifier,
+    }).id;
+  }
+
+  private async transpileUniversalFlatEntities({
+    action,
+    allFlatEntityMaps,
+    flatApplication,
+    workspaceId,
+    preallocatedIdByUniversalIdentifierByMetadataName,
+  }: WorkspaceMigrationActionRunnerArgs<
+    AllUniversalWorkspaceMigrationAction<'create'>
+  >): Promise<MetadataFlatEntity<TMetadataName>[]> {
+    const idByUniversalIdentifier = Object.fromEntries(
+      action.flatEntities.map(({ universalIdentifier }) => [
+        universalIdentifier,
+        action.createdEntityIdByUniversalIdentifier?.[universalIdentifier] ??
+          v7(),
+      ]),
+    );
+    const flatEntities: MetadataFlatEntity<TMetadataName>[] = [];
+
+    for (const universalFlatEntity of action.flatEntities) {
+      try {
+        flatEntities.push({
+          ...universalFlatEntity,
+          ...transpileUniversalProperties({
+            metadataName: this.metadataName,
+            properties: universalFlatEntity,
+            allFlatEntityMaps,
+          }),
+          ...resolveUniversalRelationIdentifiersToIds({
+            metadataName: action.metadataName,
+            universalForeignKeyValues: universalFlatEntity as Record<
+              string,
+              string | null | undefined
+            >,
+            flatEntityMaps: allFlatEntityMaps,
+            // Entities of one batch can reference each other before reaching the maps
+            preallocatedIdByUniversalIdentifierByMetadataName: {
+              ...preallocatedIdByUniversalIdentifierByMetadataName,
+              [this.metadataName]: {
+                ...preallocatedIdByUniversalIdentifierByMetadataName?.[
+                  this.metadataName
+                ],
+                ...idByUniversalIdentifier,
+              },
+            },
+          }),
+          ...(await this.resolveAdditionalProperties(
+            universalFlatEntity as MetadataUniversalFlatEntity<TMetadataName>,
+            workspaceId,
+          )),
+          ...getFlatEntityEmptyForeignKeyAggregators(this.metadataName),
+          applicationId: flatApplication.id,
+          id: idByUniversalIdentifier[universalFlatEntity.universalIdentifier],
+          workspaceId,
+        } as unknown as MetadataFlatEntity<TMetadataName>);
+      } catch (error) {
+        throw new WorkspaceMigrationRunnerEntityTranspilationError({
+          universalIdentifier: universalFlatEntity.universalIdentifier,
+          transpilationError: error,
+        });
+      }
+    }
+
+    return flatEntities;
+  }
+
+  // For the properties of a created entity that its relations and universal properties do not give
+  protected async resolveAdditionalProperties(
+    _universalFlatEntity: MetadataUniversalFlatEntity<TMetadataName>,
+    _workspaceId: string,
+  ): Promise<Partial<MetadataFlatEntity<TMetadataName>>> {
+    return {};
+  }
 
   protected async insertFlatEntitiesInRepository({
     flatEntities,
@@ -146,35 +281,33 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
     });
   }
 
-  protected transpileUniversalDeleteActionToFlatDeleteAction(
-    context: 'delete' extends TActionType
-      ? WorkspaceMigrationActionRunnerArgs<
-          AllUniversalWorkspaceMigrationAction<'delete'>
-        >
-      : never,
-  ): BaseFlatDeleteWorkspaceMigrationAction<TMetadataName> {
-    const { action, allFlatEntityMaps } = context;
+  async executeForMetadata({
+    flatAction,
+    queryRunner,
+    workspaceId,
+  }: WorkspaceMigrationActionRunnerContext<TFlatAction>): Promise<void> {
+    const repository = queryRunner.manager.getRepository<
+      SyncableEntity & { id: string }
+    >(ALL_METADATA_ENTITY_BY_METADATA_NAME[this.metadataName]);
 
-    const flatEntityMaps = allFlatEntityMaps[
-      getMetadataFlatEntityMapsKey(action.metadataName)
-    ] as FlatEntityMaps<MetadataFlatEntity<typeof action.metadataName>>;
-
-    const flatEntity = findFlatEntityByUniversalIdentifierOrThrow({
-      flatEntityMaps,
-      universalIdentifier: action.universalIdentifier,
-    });
-
-    return {
-      type: 'delete',
-      metadataName: this.metadataName,
-      entityId: flatEntity.id,
-    };
-  }
-
-  executeForMetadata(
-    _context: WorkspaceMigrationActionRunnerContext<TFlatAction>,
-  ): Promise<void> {
-    return Promise.resolve();
+    switch (flatAction.type) {
+      case 'create':
+        await this.insertFlatEntitiesInRepository({
+          queryRunner,
+          flatEntities:
+            flatAction.flatEntities as MetadataFlatEntity<TMetadataName>[],
+        });
+        break;
+      case 'update':
+        await repository.update(
+          { id: flatAction.entityId, workspaceId },
+          flatAction.update as QueryDeepPartialEntity<SyncableEntity>,
+        );
+        break;
+      case 'delete':
+        await repository.delete({ id: flatAction.entityId, workspaceId });
+        break;
+    }
   }
 
   executeForWorkspaceSchema(
@@ -436,7 +569,7 @@ export function WorkspaceMigrationRunnerActionHandler<
   TActionType,
   TMetadataName
 > {
-  abstract class ActionHandlerService extends BaseWorkspaceMigrationRunnerActionHandlerService<
+  class ActionHandlerService extends BaseWorkspaceMigrationRunnerActionHandlerService<
     TActionType,
     TMetadataName
   > {
