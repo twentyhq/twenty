@@ -53,7 +53,13 @@ export class CodeInterpreterDriverFactory extends DriverFactoryBase<CodeInterpre
         }
 
         // An idle local kernel exits and loses its variables, so it stays up longer than an E2B sandbox, which only pauses.
-        return new LocalDriver({ timeoutMs, idleTimeoutMs: timeoutMs });
+        return new LocalDriver({
+          timeoutMs,
+          idleTimeoutMs: Math.max(
+            timeoutMs,
+            this.twentyConfigService.get('CODE_INTERPRETER_IDLE_TIMEOUT_MS'),
+          ),
+        });
       }
 
       case CodeInterpreterDriverType.E_2_B: {

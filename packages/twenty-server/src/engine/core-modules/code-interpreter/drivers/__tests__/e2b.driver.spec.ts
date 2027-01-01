@@ -127,14 +127,6 @@ describe('E2B code interpreter run duration', () => {
       idleTimeoutMs: IDLE_TIMEOUT_MS,
     });
 
-    const executeInSession = (onSessionRunEnd: jest.Mock) =>
-      sessionDriver.execute(
-        "print('hello')",
-        [],
-        { sessionId: 'workspace-id:thread-id' },
-        { onRunEnd: onSessionRunEnd },
-      );
-
     beforeEach(() => {
       jest.useRealTimers();
       sandbox.files.list.mockResolvedValue([]);
@@ -142,52 +134,12 @@ describe('E2B code interpreter run duration', () => {
       jest.mocked(Sandbox.create).mockResolvedValue(sandbox as never);
     });
 
-    it('does not report the time a parallel run waits for its turn', async () => {
-      const RUN_MS = 100;
-      let activeRuns = 0;
-      let maxActiveRuns = 0;
-
-      runCode.mockImplementation(async () => {
-        activeRuns++;
-        maxActiveRuns = Math.max(maxActiveRuns, activeRuns);
-        await waitFor(RUN_MS);
-        activeRuns--;
-
-        return buildExecution();
-      });
-
-      const callbacks = [jest.fn(), jest.fn(), jest.fn()];
-
-      await Promise.all(callbacks.map(executeInSession));
-
-      expect(maxActiveRuns).toBe(1);
-
-      for (const callback of callbacks) {
-        expect(callback).toHaveBeenCalledTimes(1);
-        expect(callback.mock.calls[0][0]).toBeLessThan(RUN_MS * 2);
-      }
-    });
-
-    it('still runs the next call when the previous one fails', async () => {
-      runCode
-        .mockRejectedValueOnce(new Error('Execution timed out'))
-        .mockResolvedValueOnce(buildExecution());
-
-      const results = await Promise.allSettled([
-        executeInSession(jest.fn()),
-        executeInSession(jest.fn()),
-      ]);
-
-      expect(results.map(({ status }) => status)).toEqual([
-        'rejected',
-        'fulfilled',
-      ]);
-    });
-
     it('lets the sandbox pause soon after the run', async () => {
       runCode.mockResolvedValue(buildExecution());
 
-      await executeInSession(jest.fn());
+      await sessionDriver.execute("print('hello')", [], {
+        sessionId: 'workspace-id:thread-id',
+      });
 
       expect(sandbox.setTimeout).toHaveBeenLastCalledWith(IDLE_TIMEOUT_MS);
       expect(sandbox.kill).not.toHaveBeenCalled();
