@@ -849,7 +849,7 @@ msgstr "{count, plural, one {{formattedCount} visualització de pàgina} other {
 #. js-lingui-id: TR+MX+
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "{count, plural, one {{formattedCount} run} other {{formattedCount} runs}}"
-msgstr ""
+msgstr "{count, plural, one {{formattedCount} execució} other {{formattedCount} execucions}}"
 
 #. js-lingui-id: JBM5me
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -1129,7 +1129,7 @@ msgid "{headersCount} headers received"
 msgstr "S'han rebut {headersCount} capçaleres"
 
 #. js-lingui-id: UKiDo3
-#: src/modules/command-menu-item/display/components/CommandMenuItemSectionGroup.tsx
+#: src/modules/side-panel/components/SidePanelGroup.tsx
 msgid "{heading}: {contextLabel}"
 msgstr "{heading}: {contextLabel}"
 
@@ -1740,6 +1740,11 @@ msgstr "{totalSeconds} s"
 #: src/modules/validation-rules/components/SettingsValidationRuleHelperDetails.tsx
 msgid "{typeLabel} field"
 msgstr "camp {typeLabel}"
+
+#. js-lingui-id: gtt3B7
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
+msgid "{typeLabel}, paused"
+msgstr "{typeLabel}, en pausa"
 
 #. js-lingui-id: fzpQ2b
 #: src/modules/ui/input/components/internal/date/components/RelativeDatePickerHeader.tsx
@@ -3599,6 +3604,7 @@ msgstr "agent"
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip.tsx
 #: src/modules/object-core/commands/hooks/useCoreAgentSectionContexts.tsx
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypeLabels.ts
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentStepAgentField.tsx
 msgid "Agent"
 msgstr "Agent"
@@ -3653,6 +3659,7 @@ msgstr "Cerca web de l'agent"
 #: src/modules/navigation-menu-item/display/built-in-sections/components/NavigationMenuAiAgentsSection.tsx
 #: src/modules/navigation-menu-item/display/native-page/constants/NativePageNavigationMenuItemConfigs.ts
 #: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemAutomationOptions.ts
+#: src/modules/object-core/agents/components/SidePanelShareAgentPage.tsx
 #: src/modules/object-core/agents/utils/getCoreAgentBreadcrumbLinks.ts
 #: src/modules/object-core/commands/hooks/useCoreAgentSectionContexts.tsx
 #: src/modules/object-core/commands/hooks/useCoreAgentSectionContexts.tsx
@@ -4304,11 +4311,6 @@ msgstr "URI de redirecció permesos per als fluxos d'OAuth"
 msgid "Allows"
 msgstr "Permet"
 
-#. js-lingui-id: MMCGJ4
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Alpha. Export the installed apps with the workspace custom app, and check them when it is applied from code."
-msgstr "Alfa. Exporteu les aplicacions instal·lades amb l'aplicació personalitzada de l'espai de treball i comproveu-les quan s'apliqui des del codi."
-
 #. js-lingui-id: Yn0ZH1
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -4645,6 +4647,7 @@ msgid "API Keys"
 msgstr "Claus API"
 
 #. js-lingui-id: 8GKTlg
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "API name"
 msgstr "Nom de l'API"
@@ -4718,6 +4721,7 @@ msgstr "app"
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTableColumns.tsx
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
 #: src/modules/settings/roles/components/SettingsRolesTableHeader.tsx
@@ -4735,13 +4739,6 @@ msgstr "No s'ha pogut carregar la configuració de l'aplicació. Comproveu la co
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDangerZone.tsx
 msgid "App deleted successfully"
 msgstr "Aplicació suprimida amb èxit"
-
-#. js-lingui-id: 1mPfpo
-#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
-#: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
-msgid "App event"
-msgstr "Esdeveniment de l'aplicació"
 
 #. js-lingui-id: Oh+wHS
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -4991,8 +4988,7 @@ msgstr "aplicacions"
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
-#: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
-#: src/modules/triggers/components/TriggerTypeList.tsx
+#: src/modules/triggers/components/TriggerTypePicker.tsx
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
@@ -5281,6 +5277,11 @@ msgstr "Demana canvis..."
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentConversationFields.tsx
 msgid "Ask for human input"
 msgstr "Demana intervenció humana"
+
+#. js-lingui-id: J5BtaS
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Ask questions and update records from the tools you already use"
+msgstr "Feu preguntes i actualitzeu els registres des de les eines que ja feu servir"
 
 #. js-lingui-id: mc9nK2
 #: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
@@ -5755,6 +5756,7 @@ msgid "Avatar"
 msgstr "Avatar"
 
 #. js-lingui-id: JC0nnT
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Avatar type"
 msgstr "Tipus d'avatar"
@@ -5794,6 +5796,7 @@ msgstr "mM"
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathPicker.tsx
 #: src/modules/side-panel/components/SidePanelBackButton.tsx
 #: src/modules/spreadsheet-import/components/StepNavigationButton.tsx
+#: src/modules/workflow/workflow-diagram/components/WorkflowRunStepInPaneHeader.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowDropdownStepOutputItems.tsx
 #: src/modules/workflow/workflow-variables/components/WorkflowVariablesDropdownStepItems.tsx
 #: src/pages/onboarding/BookCall.tsx
@@ -5845,7 +5848,7 @@ msgid "Background"
 msgstr "Fons"
 
 #. js-lingui-id: MLZyiY
-#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputBackgroundColorPicker.tsx
 msgid "Background color"
 msgstr "Color de fons"
 
@@ -5922,6 +5925,11 @@ msgstr "Cco"
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "BCC"
 msgstr "CCO"
+
+#. js-lingui-id: DoYRAs
+#: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
+msgid "Before emailing a customer. Leave empty to let the agent decide."
+msgstr "Abans d'enviar un correu electrònic a un client. Deixeu-ho buit perquè l'agent decideixi."
 
 #. js-lingui-id: 0RN/5C
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
@@ -6232,6 +6240,11 @@ msgstr "Desglossament per models d'IA."
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/AgentOutputSchemaBuilder.tsx
 msgid "Brief explanation of this output field"
 msgstr "Breu explicació d'aquest camp de sortida"
+
+#. js-lingui-id: qHt14A
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Bring your conversations with customers into Twenty"
+msgstr "Porteu les converses amb els clients a Twenty"
 
 #. js-lingui-id: IjfaX/
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterFieldSelect.tsx
@@ -6620,6 +6633,11 @@ msgstr "Prefix de trucada"
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
 msgid "Calls"
 msgstr "Trucades"
+
+#. js-lingui-id: x6cnfv
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Calls & meetings"
+msgstr "Trucades i reunions"
 
 #. js-lingui-id: rT2cV+
 #: src/modules/media-access/components/MediaAccessSessionRow.tsx
@@ -7017,6 +7035,7 @@ msgstr "Canvia la configuració {name}"
 #. js-lingui-id: VyTYmS
 #: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
 #: src/modules/object-record/record-show/components/RecordIdentifierBarAvatarPicker.tsx
+#: src/modules/side-panel/hooks/useOpenChangeRecordAvatarInSidePanel.ts
 msgid "Change avatar"
 msgstr "Canvia l'avatar"
 
@@ -7115,6 +7134,7 @@ msgstr "canal"
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientPicker.tsx
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip.tsx
+#: src/modules/object-core/agents/components/CoreAgentReviewerSelect.tsx
 msgid "Channel"
 msgstr "Canal"
 
@@ -7919,7 +7939,7 @@ msgid "Collapse"
 msgstr "Contraure"
 
 #. js-lingui-id: 9prKyv
-#: src/modules/command-menu-item/display/components/CommandMenuItemCollapsibleSectionHeading.tsx
+#: src/modules/side-panel/components/SidePanelGroupCollapsibleHeading.tsx
 msgid "Collapse {heading}"
 msgstr "Redueix {heading}"
 
@@ -8173,6 +8193,11 @@ msgstr "Queixa"
 msgid "Complete setup"
 msgstr "Completa la configuració"
 
+#. js-lingui-id: ZpGs+q
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Complete your records and search the web"
+msgstr "Completa els teus registres i cerca al web"
+
 #. js-lingui-id: 2PsTzL
 #: src/modules/workflow/workflow-diagram/utils/generateNodesAndEdgesForIteratorNode.ts
 #: src/modules/workflow/workflow-diagram/utils/generateNodesAndEdgesForIteratorNode.ts
@@ -8220,6 +8245,11 @@ msgstr "Previsualització del component"
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Component preview with sample data"
 msgstr "Previsualització del component amb dades de mostra"
+
+#. js-lingui-id: RRa/CR
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
+msgid "Components"
+msgstr "Components"
 
 #. js-lingui-id: rYRNgS
 #: src/modules/activities/emails/hooks/useComposeEmailRelatedRecordAction.ts
@@ -8560,11 +8590,6 @@ msgstr "Connecteu un nou compte al vostre espai de treball"
 msgid "Connect additional MCP clients using install links or client docs."
 msgstr "Connecta clients MCP addicionals mitjançant enllaços d'instal·lació o documentació del client."
 
-#. js-lingui-id: vPCRNy
-#: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
-msgid "Connect AI assistants like Claude or Cursor to your workspace via the Model Context Protocol"
-msgstr "Connecta assistents d’IA com Claude o Cursor al teu espai de treball mitjançant el Model Context Protocol"
-
 #. js-lingui-id: Qfj2/j
 #: src/modules/activities/emails/components/EmptyInboxPlaceholder.tsx
 msgid "Connect an account"
@@ -8596,15 +8621,15 @@ msgstr "Connecta el correu electrònic, WhatsApp o LinkedIn per veure les teves 
 msgid "Connect Google, Microsoft or CalDAV and enable calendar sync before creating an event."
 msgstr "Connecta Google, Microsoft o CalDAV i activa la sincronització del calendari abans de crear un esdeveniment."
 
-#. js-lingui-id: +RyxXW
-#: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
-msgid "Connect remote MCP servers so agents can use their tools"
-msgstr "Connecta servidors MCP remots perquè els agents puguin utilitzar les seves eines"
-
 #. js-lingui-id: u6ylxz
 #: src/pages/settings/developers/tabs/SettingsDevelopersCliTab.tsx
 msgid "Connect to this workspace"
 msgstr "Connecta't a aquest espai de treball"
+
+#. js-lingui-id: OzfDF/
+#: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
+msgid "Connect tools like Linear or Notion so AI chat, agents and workflows can use them"
+msgstr ""
 
 #. js-lingui-id: YLx3sC
 #: src/modules/settings/accounts/components/SettingsAccountsListEmptyStateCard.tsx
@@ -9147,7 +9172,7 @@ msgid "Could not be proposed"
 msgstr "No s'ha pogut proposar"
 
 #. js-lingui-id: 9aT57j
-#: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
+#: src/modules/object-core/workflows/hooks/useSetCoreWorkflowPrivate.ts
 msgid "Could not change who can see this workflow"
 msgstr "No s'ha pogut canviar qui pot veure aquest flux de treball"
 
@@ -10085,6 +10110,7 @@ msgstr "Data actual"
 
 #. js-lingui-id: aQm4W7
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Current image"
 msgstr "Imatge actual"
 
@@ -10322,6 +10348,11 @@ msgstr "Client"
 msgid "Customer deals need an amount"
 msgstr "Les ofertes de clients necessiten un import"
 
+#. js-lingui-id: VCW39P
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Customer insights"
+msgstr "Informació sobre els clients"
+
 #. js-lingui-id: AdXh0n
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "customer_satisfaction"
@@ -10520,15 +10551,24 @@ msgstr "Giny del tauler de comandament"
 msgid "Dashboard widget · Sample data"
 msgstr "Giny del tauler · Dades de mostra"
 
+#. js-lingui-id: Tqv050
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
+msgid "Dashboards and pages"
+msgstr "Taulers de control i pàgines"
+
 #. js-lingui-id: HKH+W+
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
 #: src/modules/side-panel/pages/page-layout/constants/ChartSettingsHeadings.ts
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
-#: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
-#: src/modules/triggers/components/TriggerTypeList.tsx
+#: src/modules/triggers/components/TriggerTypePicker.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/utils/getActionHeaderTypeOrThrow.ts
 msgid "Data"
 msgstr "Dades"
+
+#. js-lingui-id: 9C9Cor
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Data & enrichment"
+msgstr "Dades i enriquiment"
 
 #. js-lingui-id: nxnCld
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
@@ -10545,7 +10585,7 @@ msgstr "Exportació de dades"
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Data export requested"
-msgstr ""
+msgstr "S'ha sol·licitat l'exportació de dades"
 
 #. js-lingui-id: xpZXLn
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
@@ -10606,6 +10646,7 @@ msgid "Data Residency"
 msgstr "Residència de dades"
 
 #. js-lingui-id: r+cVRP
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectSearchSection.tsx
 msgid "Data type"
@@ -10823,7 +10864,7 @@ msgstr "Disminueix el valor"
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
 #: src/modules/ai-chat/constants/AiChatAssistantAvatarFaceLabels.ts
 #: src/modules/ai/components/AiModelPinSelect.tsx
-#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputIconColorPicker.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
 #: src/modules/settings/admin-panel/config-variables/constants/ConfigVariableSourceOptions.ts
 #: src/modules/settings/data-model/fields/forms/address/components/MultiSelectAddressFields.tsx
@@ -12231,6 +12272,11 @@ msgstr "Arrossegueu per moure"
 msgid "Drag to move, click for options"
 msgstr "Arrossega per moure, fes clic per veure les opcions"
 
+#. js-lingui-id: xMqVIU
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
+msgid "Drop an image here"
+msgstr "Deixa una imatge aquí"
+
 #. js-lingui-id: VIbDgE
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupEditor.tsx
 msgid "Drop fields here"
@@ -12645,7 +12691,8 @@ msgstr "Editat"
 
 #. js-lingui-id: uBAxNB
 #: src/modules/logic-functions/hooks/useLogicFunctionDetail.ts
-#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevelOptions.ts
+#: src/modules/metadata-sharing/constants/MetadataShareAccessLevels.ts
+#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevels.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetLayoutDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
 msgid "Editor"
@@ -12960,6 +13007,7 @@ msgid "Embedding this workspace"
 msgstr "Incrustació d'aquest espai de treball"
 
 #. js-lingui-id: tKlWWY
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Emoji"
@@ -13845,9 +13893,12 @@ msgstr "esdeveniment"
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleWebhookColumns.tsx
 #: src/modules/log-console/utils/__tests__/getLogConsoleFieldFilters.test.ts
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
+#: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/triggers/components/TriggerAppEventFields.tsx
 #: src/modules/triggers/components/TriggerRecordEventActionSelect.tsx
+#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
@@ -13858,6 +13909,25 @@ msgstr "Esdeveniment"
 #: src/modules/settings/event-logs/components/EventLogFilters.tsx
 msgid "Event type"
 msgstr "Tipus d'esdeveniment"
+
+#. js-lingui-id: 2RMfqV
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
+#: src/pages/settings/data-model/SettingsEventTypeDetail.tsx
+#: src/pages/settings/data-model/SettingsObjects.tsx
+#: src/pages/settings/data-model/SettingsObjects.tsx
+msgid "Event types"
+msgstr "Tipus d'esdeveniment"
+
+#. js-lingui-id: 2cfBYv
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
+msgid "Event types could not be loaded. Check your connection and try again."
+msgstr "No s'han pogut carregar els tipus d'esdeveniment. Comproveu la connexió i torneu-ho a provar."
+
+#. js-lingui-id: r9qmL+
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Event types tab in the data model settings"
+msgstr "Pestanya de tipus d'esdeveniment a la configuració del model de dades"
 
 #. js-lingui-id: poC90w
 #: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
@@ -14029,7 +14099,9 @@ msgstr ""
 #. js-lingui-id: PsQmAw
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityVisibilitySettings.tsx
 #: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemVisibilityOption.ts
+#: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
 #: src/modules/object-core/workflows/constants/CoreWorkflowVisibilityOptions.ts
+#: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
@@ -14058,6 +14130,11 @@ msgstr "Tothom amb accés a {objectLabelPlural}"
 #: src/modules/settings/accounts/components/SettingsAccountsMessageVisibilityCard.tsx
 msgid "Everything"
 msgstr "Tot"
+
+#. js-lingui-id: MYCnaz
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Everything else"
+msgstr "Tota la resta"
 
 #. js-lingui-id: BnV3Mw
 #: src/modules/applications/utils/getCustomApplicationReadme.ts
@@ -14196,7 +14273,7 @@ msgid "Expand"
 msgstr "Ampliar"
 
 #. js-lingui-id: AgpQjB
-#: src/modules/command-menu-item/display/components/CommandMenuItemCollapsibleSectionHeading.tsx
+#: src/modules/side-panel/components/SidePanelGroupCollapsibleHeading.tsx
 msgid "Expand {heading}"
 msgstr "Amplia {heading}"
 
@@ -14348,7 +14425,7 @@ msgstr "Exporta dades"
 #. js-lingui-id: tUuWJD
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Export ID"
-msgstr ""
+msgstr "ID de l'exportació"
 
 #. js-lingui-id: ciTEKZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
@@ -14399,6 +14476,11 @@ msgstr "L'expressió no és vàlida"
 #: src/modules/workflow/workflow-variables/utils/generate/computeStepOutputSchema.ts
 msgid "External Event ID"
 msgstr "ID d'esdeveniment extern"
+
+#. js-lingui-id: hkRggJ
+#: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
+msgid "External MCP servers"
+msgstr ""
 
 #. js-lingui-id: ejIVcx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -16007,7 +16089,7 @@ msgid "Full"
 msgstr "Complet"
 
 #. js-lingui-id: scmRyR
-#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevelOptions.ts
+#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevels.ts
 msgid "Full access"
 msgstr "Accés complet"
 
@@ -16068,6 +16150,7 @@ msgstr "Totalment personalitzable"
 #: src/modules/log-console/constants/LogConsoleFunctionRunColumns.tsx
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleHelperDetails.tsx
 msgid "Function"
@@ -16086,7 +16169,7 @@ msgstr "Fitxers de la funció"
 #. js-lingui-id: 5K/eZn
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Function ID"
-msgstr ""
+msgstr "ID de la funció"
 
 #. js-lingui-id: p7n73I
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionShowContent.tsx
@@ -17155,6 +17238,11 @@ msgstr "https://mcp.example.com/mcp"
 msgid "Human Input"
 msgstr "Entrada Humana"
 
+#. js-lingui-id: O4Vcwk
+#: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
+msgid "Human review"
+msgstr "Revisió humana"
+
 #. js-lingui-id: mkWad2
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Hungarian"
@@ -17186,6 +17274,7 @@ msgid "iCal UID"
 msgstr "UID d'iCal"
 
 #. js-lingui-id: wwu18a
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 #: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
@@ -17194,6 +17283,12 @@ msgstr "UID d'iCal"
 #: src/pages/settings/ai/constants/SettingsSkillFormDefinition.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
+msgid "Icon"
+msgstr "Icona"
+
+#. js-lingui-id: nddU4i
+#: src/modules/settings/data-model/constants/SettingsNonCompositeFieldTypeConfigs.ts
+msgctxt "Field type"
 msgid "Icon"
 msgstr "Icona"
 
@@ -17208,7 +17303,7 @@ msgid "Icon and Name"
 msgstr "Icona i nom"
 
 #. js-lingui-id: ELJlha
-#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputIconColorPicker.tsx
 msgid "Icon color"
 msgstr "Color de la icona"
 
@@ -17228,6 +17323,7 @@ msgid "Icon on destination"
 msgstr "Icona a la destinació"
 
 #. js-lingui-id: mcmuCe
+#: src/modules/ui/input/components/IconPickerInline.tsx
 #: src/modules/ui/input/components/IconPickerMenu.tsx
 #: src/modules/ui/input/components/IconPickerMenu.tsx
 msgid "Icons"
@@ -17254,7 +17350,7 @@ msgstr "Metadades XML del Proveïdor d'Identitat"
 #. js-lingui-id: QSzGDE
 #: src/modules/log-console/constants/LogConsoleFunctionRunStatuses.ts
 msgid "Idle"
-msgstr ""
+msgstr "Inactiu"
 
 #. js-lingui-id: 5Iw/up
 #: src/modules/settings/security/utils/parseSamlMetadataFromXmlFile.ts
@@ -17334,6 +17430,7 @@ msgstr "imatge"
 
 #. js-lingui-id: hG89Ed
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
@@ -17787,7 +17884,7 @@ msgstr "Valors inicials"
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
-#: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
+#: src/modules/workflow/workflow-steps/components/WorkflowRunStepView.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsAiAgentDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowEditActionLogicFunction.tsx
@@ -17934,11 +18031,6 @@ msgstr "Instal·lades"
 #: src/modules/settings/applications/components/SettingsApplicationsInstalledAppsSection.tsx
 msgid "Installed apps"
 msgstr "Aplicacions instal·lades"
-
-#. js-lingui-id: eh8UVP
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Installed apps as code"
-msgstr "Aplicacions instal·lades com a codi"
 
 #. js-lingui-id: ZRGYoa
 #: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
@@ -18256,11 +18348,10 @@ msgstr "Convida {selectedRecipientCount}"
 msgid "Invite as"
 msgstr "Convida com a"
 
-#. js-lingui-id: n+SzcH
-#. placeholder {0}: getRecordShareAccessLevelLabel(value)
+#. js-lingui-id: Yjl20Q
 #: src/modules/object-record/record-sharing/components/RecordSharingInvitationAccessPicker.tsx
-msgid "Invite as {0}"
-msgstr "Convida com a {0}"
+msgid "Invite as {accessLevelLabel}"
+msgstr "Convida com a {accessLevelLabel}"
 
 #. js-lingui-id: 0M8+El
 #: src/modules/settings/members/constants/SettingsMembersPage.ts
@@ -19320,6 +19411,11 @@ msgstr "Permet que {host} utilitzi el micròfon"
 msgid "Let {host} use your microphone and camera"
 msgstr "Permet que {host} utilitzi el micròfon i la càmera"
 
+#. js-lingui-id: tBmrQ7
+#: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
+msgid "Let AI assistants like Claude or Cursor work with your workspace"
+msgstr ""
+
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let creators share their private workflows with other members."
@@ -19826,6 +19922,7 @@ msgstr "Carregant correus electrònics"
 
 #. js-lingui-id: lwb3JB
 #: src/modules/ai-chat/messages/components/AiChatMessageReactionPickerContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Loading emojis"
 msgstr "S'estan carregant els emojis"
@@ -19854,6 +19951,7 @@ msgstr "Carregant més xats..."
 #: src/modules/activities/components/CustomResolverFetchMoreLoader.tsx
 #: src/modules/object-record/record-picker/multiple-record-picker/components/MultipleRecordPickerFetchMoreLoader.tsx
 #: src/modules/settings/event-logs/components/EventLogResultsTable.tsx
+#: src/modules/ui/input/components/IconPickerInline.tsx
 #: src/modules/ui/input/components/IconPickerMenu.tsx
 msgid "Loading more..."
 msgstr "Carregant més..."
@@ -20060,7 +20158,7 @@ msgstr "Tancar sessió"
 #. js-lingui-id: w/bY7R
 #: src/modules/logic-functions/components/LogicFunctionLogs.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobDetailsExpandable.tsx
-#: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
+#: src/modules/workflow/workflow-steps/components/WorkflowRunStepView.tsx
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 #: src/pages/settings/general/SettingsGeneral.tsx
 msgid "Logs"
@@ -20419,11 +20517,6 @@ msgstr "Configuració del client MCP"
 msgid "MCP server"
 msgstr "Servidor MCP"
 
-#. js-lingui-id: 8CWirf
-#: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
-msgid "MCP Server"
-msgstr "Servidor MCP"
-
 #. js-lingui-id: 8uHtaz
 #: src/modules/settings/mcp-servers/hooks/useCreateMcpServer.ts
 msgid "MCP server {label} created successfully"
@@ -20440,9 +20533,7 @@ msgid "MCP server deleted successfully"
 msgstr "El servidor MCP s'ha suprimit correctament"
 
 #. js-lingui-id: 8qgfac
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
 msgid "MCP servers"
 msgstr "Servidors MCP"
 
@@ -20720,6 +20811,11 @@ msgstr "Capçalera Message-ID"
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Messages"
 msgstr "Missatges"
+
+#. js-lingui-id: I9tZpz
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Messaging channels"
+msgstr "Canals de missatges"
 
 #. js-lingui-id: MlyoA4
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -21333,11 +21429,6 @@ msgstr "el meu {dynamicValueLabel}"
 msgid "My apps"
 msgstr "Les meves aplicacions"
 
-#. js-lingui-id: XTGSZU
-#: src/modules/views/view-picker/components/ViewPickerListContent.tsx
-msgid "My unlisted views"
-msgstr "Les meves vistes no llistades"
-
 #. js-lingui-id: /alAyH
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "my-skill"
@@ -21378,6 +21469,8 @@ msgstr "N/A"
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableTable.tsx
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 #: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
@@ -22050,6 +22143,7 @@ msgstr "Novè"
 #. js-lingui-id: 1UzENP
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
@@ -22216,7 +22310,7 @@ msgid "No available tabs"
 msgstr "No hi ha pestanyes disponibles"
 
 #. js-lingui-id: JovN0g
-#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputBackgroundColorPicker.tsx
 msgid "No background"
 msgstr "Sense fons"
 
@@ -22422,6 +22516,7 @@ msgstr "No s'han trobat fils de correu electrònic"
 
 #. js-lingui-id: quWMra
 #: src/modules/ai-chat/messages/components/AiChatMessageReactionPickerContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "No emoji found"
 msgstr "No s'ha trobat cap emoji"
@@ -22442,6 +22537,11 @@ msgstr "No hi ha errors ni avisos durant aquest període"
 #: src/modules/settings/event-logs/components/EventLogResultsTable.tsx
 msgid "No event logs found"
 msgstr "No s'han trobat registres d'esdeveniments"
+
+#. js-lingui-id: d8XawS
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
+msgid "No event types found"
+msgstr "No s'han trobat tipus d'esdeveniment"
 
 #. js-lingui-id: l7y8S8
 #: src/modules/activities/calendar/components/CalendarEventsEmptyState.tsx
@@ -22689,6 +22789,11 @@ msgstr "Sense notes"
 msgid "No objects found"
 msgstr "No s'ha trobat cap objecte"
 
+#. js-lingui-id: Y9ukrA
+#: src/modules/object-core/agents/components/CoreAgentReviewerSelect.tsx
+msgid "No one, the agent never asks"
+msgstr "Ningú, l'agent no ho demana mai"
+
 #. js-lingui-id: XIpopT
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartAggregateOperationSelectionDropdownContent.tsx
 msgid "No operations found"
@@ -22876,6 +22981,7 @@ msgstr "Cap resultat"
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartDataSourceDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableDataSourceDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableGroupByDropdownContent.tsx
+#: src/modules/ui/input/components/IconPickerInline.tsx
 #: src/modules/ui/input/components/ThemeColorPickerMenu.tsx
 msgid "No results found"
 msgstr "No s'han trobat resultats"
@@ -23182,7 +23288,7 @@ msgid "No, read the guide"
 msgstr "No, llegeix la guia"
 
 #. js-lingui-id: Ah7JCB
-#: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
+#: src/modules/workflow/workflow-steps/components/WorkflowRunStepView.tsx
 msgid "Node"
 msgstr "Node"
 
@@ -23432,6 +23538,11 @@ msgstr "Encara no s'ha enviat res. La campanya torna als vostres esborranys i po
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Nothing runs until every request is answered"
 msgstr "No s'executarà res fins que es respongui a totes les sol·licituds"
+
+#. js-lingui-id: MUHj8o
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
+msgid "Nothing starts on this event yet"
+msgstr "Aquest esdeveniment encara no inicia res"
 
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
@@ -23685,6 +23796,7 @@ msgstr "Camps únics de l'objecte"
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 #: src/pages/settings/data-model/SettingsObjectIndexes.tsx
 #: src/pages/settings/data-model/SettingsObjectOverview.tsx
+#: src/pages/settings/data-model/SettingsObjects.tsx
 #: src/pages/settings/data-model/SettingsObjects.tsx
 #: src/pages/settings/data-model/SettingsObjects.tsx
 #: src/pages/settings/data-model/SettingsObjectSearch.tsx
@@ -24014,6 +24126,11 @@ msgstr "només el {dayName}"
 msgid "only on {remainingDays} and {lastDay}"
 msgstr "només els {remainingDays} i l'últim dia del mes"
 
+#. js-lingui-id: S+7+ew
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
+msgid "Only one image can be used as an avatar"
+msgstr "Només es pot utilitzar una imatge com a avatar"
+
 #. js-lingui-id: YSJayJ
 #: src/modules/object-record/record-sharing/utils/getRecordSharingReadOnlyDescription.ts
 msgid "Only the creator of this record and people with full access to it can change who has access."
@@ -24024,10 +24141,25 @@ msgstr "Només el creador d'aquest registre i les persones amb accés complet po
 msgid "Only the creator of this record, people with full access to it and admins can change who has access."
 msgstr "Només el creador d'aquest registre, les persones amb accés complet i els administradors poden canviar qui hi té accés."
 
+#. js-lingui-id: TNCKsh
+#: src/modules/object-core/agents/components/SidePanelShareAgentPage.tsx
+msgid "Only the person who created this agent can change who has access."
+msgstr "Només la persona que ha creat aquest agent pot canviar qui hi té accés."
+
+#. js-lingui-id: 6eceoO
+#: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
+msgid "Only the person who created this view can change who has access."
+msgstr "Només la persona que ha creat aquesta vista pot canviar qui hi té accés."
+
 #. js-lingui-id: NsgZWG
 #: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
 msgid "Only the person who created this workflow can change this"
 msgstr "Només la persona que ha creat aquest flux de treball pot canviar-ho"
+
+#. js-lingui-id: G72c4c
+#: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
+msgid "Only the person who created this workflow can change who has access."
+msgstr "Només la persona que ha creat aquest flux de treball pot canviar qui hi té accés."
 
 #. js-lingui-id: saaSLd
 #: src/modules/activities/emails/components/EmailThreadNotShared.tsx
@@ -24196,12 +24328,6 @@ msgstr "Obrir en Outlook"
 #: src/modules/object-record/record-table/record-table-cell/components/RecordTableCellEditButton.tsx
 msgid "Open record"
 msgstr "Obrir el registre"
-
-#. js-lingui-id: aL6QIz
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
-#: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
-msgid "Open records alongside the current page"
-msgstr "Obre els registres al costat de la pàgina actual"
 
 #. js-lingui-id: EBIp8F
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -24463,6 +24589,11 @@ msgstr "o"
 msgid "Or"
 msgstr "O"
 
+#. js-lingui-id: wmk9D1
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
+msgid "or pick one from your computer"
+msgstr "o trieu-ne una del vostre ordinador"
+
 #. js-lingui-id: LB8WVl
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
 msgid "Or write your own response"
@@ -24539,6 +24670,7 @@ msgstr "El missatge original no està disponible"
 #: src/modules/page-layout/widgets/fields/utils/buildDefaultFieldsWidgetGroups.ts
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsQuestion.tsx
 #: src/modules/settings/admin-panel/constants/BillingArrangementReasonLabels.ts
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutDashboardWidgetTypeSelect.tsx
@@ -24612,8 +24744,7 @@ msgid "Other workspaces rely on this app's server route, which is served from th
 msgstr "Altres espais de treball depenen de la ruta del servidor d'aquesta aplicació, que se serveix des d'aquest espai de treball. Transferiu la propietat de l'aplicació a un altre espai de treball on estigui instal·lada, o desinstal·leu-la de tots els altres espais de treball, abans de desinstal·lar-la aquí."
 
 #. js-lingui-id: NuKR0h
-#: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
-#: src/modules/triggers/components/TriggerTypeList.tsx
+#: src/modules/triggers/components/TriggerTypePicker.tsx
 msgid "Others"
 msgstr "Altres"
 
@@ -24658,8 +24789,8 @@ msgstr "Outlook"
 #: src/modules/logic-functions/components/LogicFunctionExecutionResult.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
-#: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
 #: src/modules/workflow/components/WorkflowStepExecutionResult.tsx
+#: src/modules/workflow/workflow-steps/components/WorkflowRunStepView.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/AgentOutputSchemaBuilder.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsAiAgentDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
@@ -25056,7 +25187,7 @@ msgstr "S'ha afegit el mètode de pagament. S'està tornant a intentar fer el pa
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Payment received"
-msgstr ""
+msgstr "Pagament rebut"
 
 #. js-lingui-id: OvqmUS
 #: src/modules/settings/billing/hooks/useWaitForPaymentRecovery.tsx
@@ -25103,10 +25234,25 @@ msgstr "Persones a qui he enviat correus electrònics i de qui n'he rebut."
 msgid "People I’ve sent emails to."
 msgstr "Persones a qui he enviat correus electrònics."
 
-#. js-lingui-id: XFoNbi
-#: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
-msgid "People you add get this record even if their role can't access {objectLabelPlural}. Field permissions still apply."
-msgstr "Les persones que afegiu obtenen aquest registre encara que el seu rol no pugui accedir a {objectLabelPlural}. Els permisos dels camps encara s'apliquen."
+#. js-lingui-id: MCcFDr
+#: src/modules/object-core/agents/components/SidePanelShareAgentPage.tsx
+msgid "People you add get this agent even if their role can't access Agents."
+msgstr "Les persones que afegiu reben aquest agent encara que el seu rol no pugui accedir als agents."
+
+#. js-lingui-id: WNsVMJ
+#: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordPage.tsx
+msgid "People you add get this record even if their role can't access {labelPlural}. Field permissions still apply."
+msgstr "Les persones que afegiu reben aquest registre encara que el seu rol no pugui accedir a {labelPlural}. Els permisos de camp continuen aplicant-se."
+
+#. js-lingui-id: TFW3Ke
+#: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
+msgid "People you add get this workflow even if their role can't access Workflows."
+msgstr "Les persones que afegiu reben aquest flux de treball encara que el seu rol no pugui accedir als fluxos de treball."
+
+#. js-lingui-id: j1MFtm
+#: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
+msgid "People you add see this view, with only the records their role gives them."
+msgstr "Les persones que afegiu veuen aquesta vista, només amb els registres que els permet el seu rol."
 
 #. js-lingui-id: VloFYI
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
@@ -25958,6 +26104,11 @@ msgstr "Processant..."
 msgid "Product news and tips, once a month"
 msgstr "Novetats i consells sobre el producte, un cop al mes"
 
+#. js-lingui-id: N42ane
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Productivity"
+msgstr "Productivitat"
+
 #. js-lingui-id: N0/YTc
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "profession"
@@ -25979,6 +26130,11 @@ msgstr "Perfil - Configuració"
 msgid "Profile Picture"
 msgstr ""
 
+#. js-lingui-id: sxfzcw
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Projects, documents and everyday work"
+msgstr "Projectes, documents i feina quotidiana"
+
 #. js-lingui-id: W9uQXX
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
 #: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsPageContent.tsx
@@ -25988,6 +26144,8 @@ msgid "Prompt"
 msgstr ""
 
 #. js-lingui-id: l/UFPv
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 msgid "Properties"
@@ -26810,6 +26968,11 @@ msgstr "La gravació ha fallat"
 msgid "Recording Scheduled"
 msgstr "Gravació programada"
 
+#. js-lingui-id: eo6JZE
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Recordings, transcripts and summaries"
+msgstr "Enregistraments, transcripcions i resums"
+
 #. js-lingui-id: ECgtG5
 #: src/modules/object-record/record-filter/utils/computeRelationFilterDisplayValue.ts
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
@@ -26953,11 +27116,6 @@ msgstr "Regió on es processen les dades d'inferència (opcional)"
 msgid "Register as development instance"
 msgstr "Registra com a instància de desenvolupament"
 
-#. js-lingui-id: SqH8YF
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Register external MCP servers in Developers settings and expose their tools to AI chat."
-msgstr "Registreu servidors MCP externs a la configuració de desenvolupadors i exposeu les seves eines al xat d'IA."
-
 #. js-lingui-id: ARGZDy
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Registered as a development instance. This instance will not be billed."
@@ -27095,6 +27253,8 @@ msgstr "Remote"
 
 #. js-lingui-id: t/YqKh
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/object-record/record-group/components/RecordGroupReorderConfirmationModal.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu.tsx
@@ -27265,6 +27425,7 @@ msgstr "Elimina de la barra lateral"
 
 #. js-lingui-id: 5ywtDz
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Remove image"
 msgstr "Elimina la imatge"
 
@@ -27510,6 +27671,7 @@ msgstr "Repetir el"
 
 #. js-lingui-id: YOzD/a
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Replace image"
 msgstr "Substitueix la imatge"
 
@@ -27623,6 +27785,7 @@ msgstr "obligatori"
 
 #. js-lingui-id: TMLAx2
 #: src/modules/settings/ai/components/SettingsToolParameterTable.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 msgid "Required"
 msgstr "Obligatori"
 
@@ -27874,6 +28037,8 @@ msgid "Restoring {objectLabel}"
 msgstr "S'està restaurant {objectLabel}"
 
 #. js-lingui-id: rNDhLF
+#: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
+#: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordGeneralAccessItem.tsx
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordGeneralAccessItem.tsx
 msgid "Restricted"
@@ -27991,6 +28156,16 @@ msgstr "Revisa l'accés als mitjans"
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Reviewed by Twenty"
 msgstr "Revisada per Twenty"
+
+#. js-lingui-id: Ipfhs6
+#: src/modules/object-core/agents/components/CoreAgentReviewerSelect.tsx
+msgid "Reviewer"
+msgstr "Revisor"
+
+#. js-lingui-id: U1uGfC
+#: src/modules/object-core/agents/components/CoreAgentReviewerSelect.tsx
+msgid "Reviewer not available"
+msgstr "Revisor no disponible"
 
 #. js-lingui-id: GXsAby
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantRowDropdownMenu.tsx
@@ -28287,6 +28462,11 @@ msgstr "Executar aquesta eina de debò?"
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
 msgid "Run tool"
 msgstr "Executa l'eina"
+
+#. js-lingui-id: cHgIaD
+#: src/modules/metadata-sharing/constants/MetadataShareAccessLevels.ts
+msgid "Runner"
+msgstr "Executor"
 
 #. js-lingui-id: RiQMUh
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
@@ -28894,6 +29074,7 @@ msgstr "Cerca fils de correu electrònic"
 
 #. js-lingui-id: Sb71rQ
 #: src/modules/ai-chat/messages/components/AiChatMessageReactionPickerContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Search emojis"
 msgstr "Cerca emojis"
@@ -28971,12 +29152,19 @@ msgstr "Cerca carpetes..."
 msgid "Search for a user..."
 msgstr "Cerca un usuari..."
 
+#. js-lingui-id: Lkymgo
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
+msgid "Search for an event type..."
+msgstr "Cerca un tipus d'esdeveniment..."
+
 #. js-lingui-id: ofuw3g
 #: src/pages/settings/data-model/SettingsObjectTable.tsx
 msgid "Search for an object..."
 msgstr "Cerca un objecte..."
 
 #. js-lingui-id: lnwW17
+#: src/modules/ui/input/components/IconPickerInline.tsx
+#: src/modules/ui/input/components/IconPickerInline.tsx
 #: src/modules/ui/input/components/IconPickerMenu.tsx
 #: src/modules/ui/input/components/IconPickerMenu.tsx
 msgid "Search icon"
@@ -29920,10 +30108,10 @@ msgstr "Enviar correu electrònic de prova"
 msgid "Send Test Email"
 msgstr "Enviar correu electrònic de prova"
 
-#. js-lingui-id: w2gEyq
+#. js-lingui-id: uWY2W3
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Send the logic functions of apps that declare no outbound hosts, and workflow code steps, through the egress proxy too. Their runs can then reach public hosts only."
-msgstr "Envieu també a través del servidor intermediari de sortida les funcions lògiques de les aplicacions que no declaren cap amfitrió de sortida i els passos de codi dels fluxos de treball. Les seves execucions només podran arribar a amfitrions públics."
+msgid "Send the logic functions of apps that declare no outbound hosts, workflow code steps and HTTP requests through the egress proxy too. Their runs can then reach public hosts only."
+msgstr "Envieu també a través del servidor intermediari de sortida les funcions lògiques de les aplicacions que no declaren cap amfitrió de sortida, els passos de codi de flux de treball i les sol·licituds HTTP. Les seves execucions només podran arribar a amfitrions públics."
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts
@@ -30278,10 +30466,22 @@ msgid "Shape, color, face"
 msgstr "Forma, color, cara"
 
 #. js-lingui-id: Z8lGw6
+#: src/modules/object-core/agents/hooks/useOpenShareAgentSidePanel.ts
+#: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
+#: src/modules/object-core/workflows/hooks/useOpenShareWorkflowSidePanel.ts
+#: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
 #: src/modules/side-panel/hooks/useOpenShareRecordInSidePanel.ts
+#: src/modules/views/sharing/hooks/useOpenShareViewSidePanel.ts
+#: src/modules/views/view-picker/components/ViewPickerOptionDropdown.tsx
 msgid "Share"
 msgstr "Compartir"
+
+#. js-lingui-id: +EbiPZ
+#: src/modules/object-core/commands/hooks/useCoreAgentPageCommands.ts
+#: src/modules/object-core/commands/hooks/useCoreAgentsSelectionCommands.ts
+msgid "Share Agent"
+msgstr "Comparteix l'agent"
 
 #. js-lingui-id: ErsUGa
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
@@ -30589,9 +30789,6 @@ msgid "Side by side"
 msgstr "Costat a costat"
 
 #. js-lingui-id: P7rcbf
-#: src/modules/navigation/constants/OpenRecordInOptions.ts
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
-#: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Side panel"
 msgstr "Panell lateral"
@@ -31300,10 +31497,10 @@ msgstr "Iniciat"
 msgid "Started automatically"
 msgstr "Iniciat automàticament"
 
-#. js-lingui-id: HkgQrr
+#. js-lingui-id: vk/ABw
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
-msgid "Started by the {eventName} app event"
-msgstr "Iniciat per l'esdeveniment de l'aplicació {eventName}"
+msgid "Started by the {eventName} event"
+msgstr "Iniciat per l'esdeveniment {eventName}"
 
 #. js-lingui-id: BWWnfa
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
@@ -32078,6 +32275,16 @@ msgstr "Sistema"
 msgid "System › Notifications"
 msgstr "Sistema › Notificacions"
 
+#. js-lingui-id: EGUomm
+#: src/modules/triggers/components/TriggerAppEventFields.tsx
+msgid "System event"
+msgstr "Esdeveniment del sistema"
+
+#. js-lingui-id: rbz1fF
+#: src/modules/triggers/components/TriggerTypePicker.tsx
+msgid "System events"
+msgstr "Esdeveniments del sistema"
+
 #. js-lingui-id: bbR21S
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 msgid "System fields"
@@ -32215,6 +32422,11 @@ msgstr "Assumeix la propietat d'una aplicació que has publicat a npm. Introduei
 #: src/modules/onboarding/components/BookCallStepBody.tsx
 msgid "Talk to our team"
 msgstr "Parla amb el nostre equip"
+
+#. js-lingui-id: 0ccGts
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Talk to Twenty"
+msgstr "Parla amb Twenty"
 
 #. js-lingui-id: bcrHWv
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
@@ -32537,6 +32749,11 @@ msgstr "La moneda de l'import calculat: un codi entre cometes com ara \"USD\", o
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
 msgid "The Data Processing Agreement could not be loaded. Please try again."
 msgstr "No s'ha pogut carregar l'Acord de tractament de dades. Torna-ho a intentar."
+
+#. js-lingui-id: ZQ0vr6
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
+msgid "The data sent with each event"
+msgstr "Les dades enviades amb cada esdeveniment"
 
 #. js-lingui-id: 0H+RG6
 #: src/modules/validation-rules/constants/ValidationRuleKeywords.ts
@@ -32941,6 +33158,11 @@ msgstr "Els detalls complets de l'esdeveniment seran compartits amb el teu equip
 msgid "The whole workspace"
 msgstr "Tot l'espai de treball"
 
+#. js-lingui-id: gxZzAK
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
+msgid "The workflows, agents and functions this event starts"
+msgstr "Els fluxos de treball, agents i funcions que inicia aquest esdeveniment"
+
 #. js-lingui-id: bEXHAZ
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
 msgid "The workspace that claimed this app registration"
@@ -33334,6 +33556,11 @@ msgstr "Aquest correu electrònic no es pot enviar"
 #: src/modules/ai-chat/threads/utils/getAiChatThreadSnoozeOptions.ts
 msgid "This evening"
 msgstr "Aquest vespre"
+
+#. js-lingui-id: Ctfg+F
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
+msgid "This event has no properties"
+msgstr "Aquest esdeveniment no té propietats"
 
 #. js-lingui-id: own57K
 #: src/modules/activities/files/components/DocumentViewer.tsx
@@ -34049,6 +34276,11 @@ msgstr "Eines de {name}"
 msgid "Tools have not been synced yet"
 msgstr "Les eines encara no s'han sincronitzat"
 
+#. js-lingui-id: PMtAUv
+#: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
+msgid "Tools load when an account is connected"
+msgstr ""
+
 #. js-lingui-id: WWy8TN
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBoxSidesInput.tsx
 msgid "Top"
@@ -34304,9 +34536,15 @@ msgstr "Tipus de desencadenador"
 #: src/modules/logic-functions/hooks/useLogicFunctionDetail.ts
 #: src/modules/object-core/logic-functions/constants/CoreLogicFunctionFilterFields.ts
 #: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTableColumns.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 #: src/modules/triggers/components/TriggersSection.tsx
 msgid "Triggers"
 msgstr "Activadors"
+
+#. js-lingui-id: qS1txF
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
+msgid "Triggers could not be loaded. Check your connection and try again."
+msgstr "No s'han pogut carregar els desencadenadors. Comproveu la connexió i torneu-ho a provar."
 
 #. js-lingui-id: jejLb4
 #: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
@@ -35013,6 +35251,11 @@ msgstr "Il·limitat"
 msgid "Unlisted"
 msgstr "No Llistat"
 
+#. js-lingui-id: /qdA5N
+#: src/modules/views/view-picker/components/ViewPickerListContent.tsx
+msgid "Unlisted views"
+msgstr "Vistes no llistades"
+
 #. js-lingui-id: 8vc1Dy
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Unlock premium features like SSO, row-level security, and audit logs."
@@ -35125,6 +35368,7 @@ msgstr "S'han donat de baixa de tot"
 
 #. js-lingui-id: uxfv+n
 #: src/modules/activities/emails/hooks/useUploadEmailImage.ts
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Unsupported image format"
 msgstr "Format d'imatge no compatible"
 
@@ -35150,6 +35394,7 @@ msgstr "Fins a {snoozedUntilDay}"
 #: src/modules/object-record/record-title-cell/components/RecordTitleCellTextFieldDisplay.tsx
 #: src/modules/object-record/record-title-cell/components/RecordTitleFullNameFieldDisplay.tsx
 #: src/modules/page-layout/hooks/usePageLayoutAddTabStrategy.ts
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 #: src/modules/settings/data-model/fields/preview/hooks/usePreviewRecord.ts
 #: src/modules/ui/field/display/components/GlobalFilePreviewModal.tsx
 #: src/modules/ui/field/display/utils/getChipLabel.tsx
@@ -35588,6 +35833,7 @@ msgstr "Carrega fitxers"
 
 #. js-lingui-id: 6MxxvO
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Upload image"
 msgstr "Carrega la imatge"
 
@@ -35625,6 +35871,7 @@ msgstr "S'està carregant {fileName}"
 
 #. js-lingui-id: GxkJXS
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
 #: src/modules/object-record/record-form/components/RecordFormFilesFieldInput.tsx
 msgid "Uploading..."
@@ -36268,6 +36515,11 @@ msgstr "vista"
 msgid "View"
 msgstr "Vista"
 
+#. js-lingui-id: W3w/Rf
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
+msgid "View {label}"
+msgstr "Mostra {label}"
+
 #. js-lingui-id: rswoI3
 #: src/modules/triggers/components/TriggersSection.tsx
 msgid "View {triggerLabel}"
@@ -36407,7 +36659,8 @@ msgid "View workspace"
 msgstr "Visualitza l'espai de treball"
 
 #. js-lingui-id: M/TIv1
-#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevelOptions.ts
+#: src/modules/metadata-sharing/constants/MetadataShareAccessLevels.ts
+#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevels.ts
 msgid "Viewer"
 msgstr "Lector"
 
@@ -36418,6 +36671,7 @@ msgstr "Lector"
 #: src/modules/settings/layout/components/SettingsLayoutItemsStats.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutDashboardWidgetTypeSelect.tsx
+#: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Views"
 msgstr "Vistes"
@@ -36525,6 +36779,16 @@ msgstr "Esperant"
 msgid "Waiting Children"
 msgstr "Infants en espera"
 
+#. js-lingui-id: UfzKo2
+#: src/modules/object-core/agents/utils/getCoreAgentRunWaitingLabel.ts
+msgid "Waiting for {channelName}"
+msgstr "Esperant {channelName}"
+
+#. js-lingui-id: dbeEf9
+#: src/modules/object-core/agents/utils/getCoreAgentRunWaitingLabel.ts
+msgid "Waiting for {memberName}"
+msgstr "Esperant {memberName}"
+
 #. js-lingui-id: 7YxIQV
 #: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
 msgid "Waiting for a form to be filled in"
@@ -36544,6 +36808,11 @@ msgstr "Esperant la sortida..."
 #: src/modules/media-access/components/MediaAccessSessionRow.tsx
 msgid "Waiting for permission"
 msgstr "Esperant permís"
+
+#. js-lingui-id: N6oHir
+#: src/modules/object-core/agents/utils/getCoreAgentRunWaitingLabel.ts
+msgid "Waiting for you"
+msgstr "Esperant-vos"
 
 #. js-lingui-id: oEVtpW
 #: src/modules/ai-chat/messages/components/AiChatMessageWaitingStatus.tsx
@@ -36931,6 +37200,11 @@ msgstr "El que veu i paga un espai de treball quan instal·la l'aplicació"
 msgid "What AI model should your agent run on"
 msgstr "En quin model d'IA s'hauria d'executar l'agent"
 
+#. js-lingui-id: ZR7+kT
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
+msgid "What can happen in this workspace, from Twenty and from your apps"
+msgstr "El que pot passar en aquest espai de treball, des de Twenty i des de les vostres aplicacions"
+
 #. js-lingui-id: ivJ1Xk
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts
 msgid "What can you do?"
@@ -37037,6 +37311,11 @@ msgstr "Què conté aquest camp"
 msgid "What this field is called and what it holds"
 msgstr "Com s'anomena aquest camp i què conté"
 
+#. js-lingui-id: Jfly16
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "What your customers pay, ask and do"
+msgstr "El que paguen, demanen i fan els teus clients"
+
 #. js-lingui-id: RlSr4h
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
 msgid "Whatsapp"
@@ -37112,6 +37391,11 @@ msgstr "Quan serà desactivada la clau"
 msgid "When the value of this formula is computed"
 msgstr "Quan es calcula el valor d'aquesta fórmula"
 
+#. js-lingui-id: 2RWuMa
+#: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
+msgid "When to ask"
+msgstr "Quan demanar-ho"
+
 #. js-lingui-id: kKHjOh
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "When your trial ends, you will be charged {priceLabel}."
@@ -37172,6 +37456,11 @@ msgstr "Quina consulta hauria de ser més ràpida?"
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
 msgid "Who can see and do what."
 msgstr "Qui pot veure i fer què."
+
+#. js-lingui-id: h49Gbc
+#: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
+msgid "Who can the agent ask in the inbox when it runs on its own?"
+msgstr "A qui pot demanar l'agent a la safata d'entrada quan s'executa sol?"
 
 #. js-lingui-id: 9y+sLE
 #: src/modules/workflow/workflow-variables/utils/getWorkflowVariableSpecialItems.ts
@@ -37300,6 +37589,7 @@ msgstr "flux de treball"
 #: src/modules/object-core/commands/hooks/useCoreObjectsCommands.ts
 #: src/modules/object-record/object-filter-dropdown/constants/ActorSourceFilterOptions.ts
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypeLabels.ts
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 #: src/pages/object-core/WorkflowCoreShowPage.tsx
 msgid "Workflow"
 msgstr "Flux de treball"
@@ -37347,7 +37637,7 @@ msgid "Workflow settings"
 msgstr "Configuració del flux de treball"
 
 #. js-lingui-id: 1p/qH4
-#: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
+#: src/modules/workflow/workflow-steps/components/WorkflowRunStepView.tsx
 msgid "Workflow step results"
 msgstr "Resultats dels passos del flux de treball"
 
@@ -37376,6 +37666,7 @@ msgstr "Versions del flux de treball"
 #: src/modules/navigation-menu-item/display/native-page/constants/NativePageNavigationMenuItemConfigs.ts
 #: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemAutomationOptions.ts
 #: src/modules/object-core/commands/hooks/useCoreObjectsCommands.ts
+#: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
@@ -37455,6 +37746,7 @@ msgstr "Fluxos de treball, funcions, agents i eines que actuen per al vostre equ
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
+#: src/pages/settings/data-model/SettingsEventTypeDetail.tsx
 #: src/pages/settings/data-model/SettingsNewObject.tsx
 #: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
@@ -37495,7 +37787,7 @@ msgstr "Comunicacions de l'espai de treball"
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Workspace created"
-msgstr ""
+msgstr "Espai de treball creat"
 
 #. js-lingui-id: fQ8teq
 #: src/modules/auth/sign-in-up/hooks/useSignUpInNewWorkspace.ts
@@ -37566,6 +37858,11 @@ msgstr "Logotip de l'espai de treball"
 #: src/modules/auth/sign-in-up/hooks/useSignUpInNewWorkspace.ts
 msgid "Workspace logo upload failed"
 msgstr "No s'ha pogut carregar el logotip de l'espai de treball"
+
+#. js-lingui-id: zjV5Mb
+#: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
+msgid "Workspace MCP server"
+msgstr ""
 
 #. js-lingui-id: CbGxon
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
@@ -37815,6 +38112,7 @@ msgstr "sí"
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdmins.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
 #: src/modules/settings/ai/components/SettingsToolParameterTable.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx

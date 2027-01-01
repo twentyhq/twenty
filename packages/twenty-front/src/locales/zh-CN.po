@@ -849,7 +849,7 @@ msgstr "{count, plural, other {{formattedCount} 次页面浏览}}"
 #. js-lingui-id: TR+MX+
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "{count, plural, one {{formattedCount} run} other {{formattedCount} runs}}"
-msgstr ""
+msgstr "{count, plural, other {{formattedCount} 次运行}}"
 
 #. js-lingui-id: JBM5me
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -1129,7 +1129,7 @@ msgid "{headersCount} headers received"
 msgstr "已接收 {headersCount} 个请求头"
 
 #. js-lingui-id: UKiDo3
-#: src/modules/command-menu-item/display/components/CommandMenuItemSectionGroup.tsx
+#: src/modules/side-panel/components/SidePanelGroup.tsx
 msgid "{heading}: {contextLabel}"
 msgstr "{heading}：{contextLabel}"
 
@@ -1740,6 +1740,11 @@ msgstr "{totalSeconds}秒"
 #: src/modules/validation-rules/components/SettingsValidationRuleHelperDetails.tsx
 msgid "{typeLabel} field"
 msgstr "{typeLabel} 字段"
+
+#. js-lingui-id: gtt3B7
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
+msgid "{typeLabel}, paused"
+msgstr "{typeLabel}，已暂停"
 
 #. js-lingui-id: fzpQ2b
 #: src/modules/ui/input/components/internal/date/components/RelativeDatePickerHeader.tsx
@@ -3599,6 +3604,7 @@ msgstr "代理"
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip.tsx
 #: src/modules/object-core/commands/hooks/useCoreAgentSectionContexts.tsx
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypeLabels.ts
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentStepAgentField.tsx
 msgid "Agent"
 msgstr "代理"
@@ -3653,6 +3659,7 @@ msgstr "智能体网络搜索"
 #: src/modules/navigation-menu-item/display/built-in-sections/components/NavigationMenuAiAgentsSection.tsx
 #: src/modules/navigation-menu-item/display/native-page/constants/NativePageNavigationMenuItemConfigs.ts
 #: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemAutomationOptions.ts
+#: src/modules/object-core/agents/components/SidePanelShareAgentPage.tsx
 #: src/modules/object-core/agents/utils/getCoreAgentBreadcrumbLinks.ts
 #: src/modules/object-core/commands/hooks/useCoreAgentSectionContexts.tsx
 #: src/modules/object-core/commands/hooks/useCoreAgentSectionContexts.tsx
@@ -4304,11 +4311,6 @@ msgstr "OAuth 流程允许的重定向 URI"
 msgid "Allows"
 msgstr "允许"
 
-#. js-lingui-id: MMCGJ4
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Alpha. Export the installed apps with the workspace custom app, and check them when it is applied from code."
-msgstr "Alpha。使用工作区自定义应用导出已安装的应用，并在从代码应用时检查它们。"
-
 #. js-lingui-id: Yn0ZH1
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -4645,6 +4647,7 @@ msgid "API Keys"
 msgstr "API 密钥"
 
 #. js-lingui-id: 8GKTlg
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "API name"
 msgstr "API 名称"
@@ -4718,6 +4721,7 @@ msgstr "应用"
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTableColumns.tsx
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
 #: src/modules/settings/roles/components/SettingsRolesTableHeader.tsx
@@ -4735,13 +4739,6 @@ msgstr "无法加载应用配置。请检查您的连接，然后重试。"
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDangerZone.tsx
 msgid "App deleted successfully"
 msgstr "应用删除成功"
-
-#. js-lingui-id: 1mPfpo
-#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
-#: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
-msgid "App event"
-msgstr "应用事件"
 
 #. js-lingui-id: Oh+wHS
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -4991,8 +4988,7 @@ msgstr "应用"
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
-#: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
-#: src/modules/triggers/components/TriggerTypeList.tsx
+#: src/modules/triggers/components/TriggerTypePicker.tsx
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
@@ -5281,6 +5277,11 @@ msgstr "请求更改……"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentConversationFields.tsx
 msgid "Ask for human input"
 msgstr "请求人工输入"
+
+#. js-lingui-id: J5BtaS
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Ask questions and update records from the tools you already use"
+msgstr "从您已在使用的工具中提问并更新记录"
 
 #. js-lingui-id: mc9nK2
 #: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
@@ -5755,6 +5756,7 @@ msgid "Avatar"
 msgstr "头像"
 
 #. js-lingui-id: JC0nnT
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Avatar type"
 msgstr "头像类型"
@@ -5794,6 +5796,7 @@ msgstr "十亿"
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathPicker.tsx
 #: src/modules/side-panel/components/SidePanelBackButton.tsx
 #: src/modules/spreadsheet-import/components/StepNavigationButton.tsx
+#: src/modules/workflow/workflow-diagram/components/WorkflowRunStepInPaneHeader.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowDropdownStepOutputItems.tsx
 #: src/modules/workflow/workflow-variables/components/WorkflowVariablesDropdownStepItems.tsx
 #: src/pages/onboarding/BookCall.tsx
@@ -5845,7 +5848,7 @@ msgid "Background"
 msgstr "背景"
 
 #. js-lingui-id: MLZyiY
-#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputBackgroundColorPicker.tsx
 msgid "Background color"
 msgstr "背景颜色"
 
@@ -5922,6 +5925,11 @@ msgstr "密送"
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "BCC"
 msgstr "密件抄送"
+
+#. js-lingui-id: DoYRAs
+#: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
+msgid "Before emailing a customer. Leave empty to let the agent decide."
+msgstr "在向客户发送电子邮件之前。留空以让代理决定。"
 
 #. js-lingui-id: 0RN/5C
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
@@ -6232,6 +6240,11 @@ msgstr "按 AI 模型的明细。"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/AgentOutputSchemaBuilder.tsx
 msgid "Brief explanation of this output field"
 msgstr "对这个输出字段的简要解释"
+
+#. js-lingui-id: qHt14A
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Bring your conversations with customers into Twenty"
+msgstr "将您与客户的对话引入 Twenty"
 
 #. js-lingui-id: IjfaX/
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterFieldSelect.tsx
@@ -6620,6 +6633,11 @@ msgstr "国家区号"
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
 msgid "Calls"
 msgstr "通话"
+
+#. js-lingui-id: x6cnfv
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Calls & meetings"
+msgstr "通话和会议"
 
 #. js-lingui-id: rT2cV+
 #: src/modules/media-access/components/MediaAccessSessionRow.tsx
@@ -7017,6 +7035,7 @@ msgstr "更改{name}设置"
 #. js-lingui-id: VyTYmS
 #: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
 #: src/modules/object-record/record-show/components/RecordIdentifierBarAvatarPicker.tsx
+#: src/modules/side-panel/hooks/useOpenChangeRecordAvatarInSidePanel.ts
 msgid "Change avatar"
 msgstr "更改头像"
 
@@ -7115,6 +7134,7 @@ msgstr "频道"
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientPicker.tsx
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip.tsx
+#: src/modules/object-core/agents/components/CoreAgentReviewerSelect.tsx
 msgid "Channel"
 msgstr "频道"
 
@@ -7919,7 +7939,7 @@ msgid "Collapse"
 msgstr "折叠"
 
 #. js-lingui-id: 9prKyv
-#: src/modules/command-menu-item/display/components/CommandMenuItemCollapsibleSectionHeading.tsx
+#: src/modules/side-panel/components/SidePanelGroupCollapsibleHeading.tsx
 msgid "Collapse {heading}"
 msgstr "折叠{heading}"
 
@@ -8173,6 +8193,11 @@ msgstr "投诉"
 msgid "Complete setup"
 msgstr "完成设置"
 
+#. js-lingui-id: ZpGs+q
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Complete your records and search the web"
+msgstr "完善您的记录并搜索网络"
+
 #. js-lingui-id: 2PsTzL
 #: src/modules/workflow/workflow-diagram/utils/generateNodesAndEdgesForIteratorNode.ts
 #: src/modules/workflow/workflow-diagram/utils/generateNodesAndEdgesForIteratorNode.ts
@@ -8220,6 +8245,11 @@ msgstr "组件预览"
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Component preview with sample data"
 msgstr "使用示例数据的组件预览"
+
+#. js-lingui-id: RRa/CR
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
+msgid "Components"
+msgstr "组件"
 
 #. js-lingui-id: rYRNgS
 #: src/modules/activities/emails/hooks/useComposeEmailRelatedRecordAction.ts
@@ -8560,11 +8590,6 @@ msgstr "将新账户连接到工作区"
 msgid "Connect additional MCP clients using install links or client docs."
 msgstr "使用安装链接或客户端文档连接更多 MCP 客户端。"
 
-#. js-lingui-id: vPCRNy
-#: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
-msgid "Connect AI assistants like Claude or Cursor to your workspace via the Model Context Protocol"
-msgstr "通过 Model Context Protocol 将 Claude 或 Cursor 等 AI 助手连接到你的工作区"
-
 #. js-lingui-id: Qfj2/j
 #: src/modules/activities/emails/components/EmptyInboxPlaceholder.tsx
 msgid "Connect an account"
@@ -8596,15 +8621,15 @@ msgstr "连接电子邮件、WhatsApp 或 LinkedIn，即可在此查看您与 {r
 msgid "Connect Google, Microsoft or CalDAV and enable calendar sync before creating an event."
 msgstr "在创建事件之前，请连接 Google、Microsoft 或 CalDAV 并启用日历同步。"
 
-#. js-lingui-id: +RyxXW
-#: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
-msgid "Connect remote MCP servers so agents can use their tools"
-msgstr "连接远程 MCP 服务器，以便智能体可以使用其工具"
-
 #. js-lingui-id: u6ylxz
 #: src/pages/settings/developers/tabs/SettingsDevelopersCliTab.tsx
 msgid "Connect to this workspace"
 msgstr "连接到此工作区"
+
+#. js-lingui-id: OzfDF/
+#: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
+msgid "Connect tools like Linear or Notion so AI chat, agents and workflows can use them"
+msgstr ""
 
 #. js-lingui-id: YLx3sC
 #: src/modules/settings/accounts/components/SettingsAccountsListEmptyStateCard.tsx
@@ -9147,7 +9172,7 @@ msgid "Could not be proposed"
 msgstr "无法提议"
 
 #. js-lingui-id: 9aT57j
-#: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
+#: src/modules/object-core/workflows/hooks/useSetCoreWorkflowPrivate.ts
 msgid "Could not change who can see this workflow"
 msgstr "无法更改谁可以查看此工作流"
 
@@ -10085,6 +10110,7 @@ msgstr "当前日期"
 
 #. js-lingui-id: aQm4W7
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Current image"
 msgstr "当前图片"
 
@@ -10322,6 +10348,11 @@ msgstr "客户"
 msgid "Customer deals need an amount"
 msgstr "客户交易需要填写金额"
 
+#. js-lingui-id: VCW39P
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Customer insights"
+msgstr "客户洞察"
+
 #. js-lingui-id: AdXh0n
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "customer_satisfaction"
@@ -10520,15 +10551,24 @@ msgstr "仪表板小组件"
 msgid "Dashboard widget · Sample data"
 msgstr "仪表板小组件 · 示例数据"
 
+#. js-lingui-id: Tqv050
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
+msgid "Dashboards and pages"
+msgstr "仪表板和页面"
+
 #. js-lingui-id: HKH+W+
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
 #: src/modules/side-panel/pages/page-layout/constants/ChartSettingsHeadings.ts
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
-#: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
-#: src/modules/triggers/components/TriggerTypeList.tsx
+#: src/modules/triggers/components/TriggerTypePicker.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/utils/getActionHeaderTypeOrThrow.ts
 msgid "Data"
 msgstr "数据"
+
+#. js-lingui-id: 9C9Cor
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Data & enrichment"
+msgstr "数据与充实"
 
 #. js-lingui-id: nxnCld
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
@@ -10545,7 +10585,7 @@ msgstr "数据导出"
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Data export requested"
-msgstr ""
+msgstr "已请求导出数据"
 
 #. js-lingui-id: xpZXLn
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
@@ -10606,6 +10646,7 @@ msgid "Data Residency"
 msgstr "数据驻留"
 
 #. js-lingui-id: r+cVRP
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectSearchSection.tsx
 msgid "Data type"
@@ -10823,7 +10864,7 @@ msgstr "减小值"
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
 #: src/modules/ai-chat/constants/AiChatAssistantAvatarFaceLabels.ts
 #: src/modules/ai/components/AiModelPinSelect.tsx
-#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputIconColorPicker.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
 #: src/modules/settings/admin-panel/config-variables/constants/ConfigVariableSourceOptions.ts
 #: src/modules/settings/data-model/fields/forms/address/components/MultiSelectAddressFields.tsx
@@ -12231,6 +12272,11 @@ msgstr "拖动以移动"
 msgid "Drag to move, click for options"
 msgstr "拖动以移动，点击查看选项"
 
+#. js-lingui-id: xMqVIU
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
+msgid "Drop an image here"
+msgstr "将图片拖放到此处"
+
 #. js-lingui-id: VIbDgE
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupEditor.tsx
 msgid "Drop fields here"
@@ -12645,7 +12691,8 @@ msgstr "已编辑"
 
 #. js-lingui-id: uBAxNB
 #: src/modules/logic-functions/hooks/useLogicFunctionDetail.ts
-#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevelOptions.ts
+#: src/modules/metadata-sharing/constants/MetadataShareAccessLevels.ts
+#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevels.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetLayoutDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
 msgid "Editor"
@@ -12960,6 +13007,7 @@ msgid "Embedding this workspace"
 msgstr "嵌入此工作区"
 
 #. js-lingui-id: tKlWWY
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Emoji"
@@ -13845,9 +13893,12 @@ msgstr "event"
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleWebhookColumns.tsx
 #: src/modules/log-console/utils/__tests__/getLogConsoleFieldFilters.test.ts
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
+#: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/triggers/components/TriggerAppEventFields.tsx
 #: src/modules/triggers/components/TriggerRecordEventActionSelect.tsx
+#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
@@ -13858,6 +13909,25 @@ msgstr "事件"
 #: src/modules/settings/event-logs/components/EventLogFilters.tsx
 msgid "Event type"
 msgstr "事件类型"
+
+#. js-lingui-id: 2RMfqV
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
+#: src/pages/settings/data-model/SettingsEventTypeDetail.tsx
+#: src/pages/settings/data-model/SettingsObjects.tsx
+#: src/pages/settings/data-model/SettingsObjects.tsx
+msgid "Event types"
+msgstr "事件类型"
+
+#. js-lingui-id: 2cfBYv
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
+msgid "Event types could not be loaded. Check your connection and try again."
+msgstr "无法加载事件类型。请检查您的连接，然后重试。"
+
+#. js-lingui-id: r9qmL+
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Event types tab in the data model settings"
+msgstr "数据模型设置中的事件类型选项卡"
 
 #. js-lingui-id: poC90w
 #: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
@@ -14029,7 +14099,9 @@ msgstr ""
 #. js-lingui-id: PsQmAw
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityVisibilitySettings.tsx
 #: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemVisibilityOption.ts
+#: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
 #: src/modules/object-core/workflows/constants/CoreWorkflowVisibilityOptions.ts
+#: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
@@ -14058,6 +14130,11 @@ msgstr "所有有权访问 {objectLabelPlural} 的人"
 #: src/modules/settings/accounts/components/SettingsAccountsMessageVisibilityCard.tsx
 msgid "Everything"
 msgstr "一切"
+
+#. js-lingui-id: MYCnaz
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Everything else"
+msgstr "其他所有内容"
 
 #. js-lingui-id: BnV3Mw
 #: src/modules/applications/utils/getCustomApplicationReadme.ts
@@ -14196,7 +14273,7 @@ msgid "Expand"
 msgstr "展开"
 
 #. js-lingui-id: AgpQjB
-#: src/modules/command-menu-item/display/components/CommandMenuItemCollapsibleSectionHeading.tsx
+#: src/modules/side-panel/components/SidePanelGroupCollapsibleHeading.tsx
 msgid "Expand {heading}"
 msgstr "展开{heading}"
 
@@ -14348,7 +14425,7 @@ msgstr "导出数据"
 #. js-lingui-id: tUuWJD
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Export ID"
-msgstr ""
+msgstr "导出 ID"
 
 #. js-lingui-id: ciTEKZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
@@ -14399,6 +14476,11 @@ msgstr "表达式无效"
 #: src/modules/workflow/workflow-variables/utils/generate/computeStepOutputSchema.ts
 msgid "External Event ID"
 msgstr "外部事件 ID"
+
+#. js-lingui-id: hkRggJ
+#: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
+msgid "External MCP servers"
+msgstr ""
 
 #. js-lingui-id: ejIVcx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -16007,7 +16089,7 @@ msgid "Full"
 msgstr "完整"
 
 #. js-lingui-id: scmRyR
-#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevelOptions.ts
+#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevels.ts
 msgid "Full access"
 msgstr "完全访问"
 
@@ -16068,6 +16150,7 @@ msgstr "完全可自定义"
 #: src/modules/log-console/constants/LogConsoleFunctionRunColumns.tsx
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleHelperDetails.tsx
 msgid "Function"
@@ -16086,7 +16169,7 @@ msgstr "函数文件"
 #. js-lingui-id: 5K/eZn
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Function ID"
-msgstr ""
+msgstr "函数 ID"
 
 #. js-lingui-id: p7n73I
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionShowContent.tsx
@@ -17155,6 +17238,11 @@ msgstr "https://mcp.example.com/mcp"
 msgid "Human Input"
 msgstr "人工输入"
 
+#. js-lingui-id: O4Vcwk
+#: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
+msgid "Human review"
+msgstr "人工审核"
+
 #. js-lingui-id: mkWad2
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Hungarian"
@@ -17186,6 +17274,7 @@ msgid "iCal UID"
 msgstr "iCal UID"
 
 #. js-lingui-id: wwu18a
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 #: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
@@ -17194,6 +17283,12 @@ msgstr "iCal UID"
 #: src/pages/settings/ai/constants/SettingsSkillFormDefinition.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
+msgid "Icon"
+msgstr "图标"
+
+#. js-lingui-id: nddU4i
+#: src/modules/settings/data-model/constants/SettingsNonCompositeFieldTypeConfigs.ts
+msgctxt "Field type"
 msgid "Icon"
 msgstr "图标"
 
@@ -17208,7 +17303,7 @@ msgid "Icon and Name"
 msgstr "图标和名称"
 
 #. js-lingui-id: ELJlha
-#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputIconColorPicker.tsx
 msgid "Icon color"
 msgstr "图标颜色"
 
@@ -17228,6 +17323,7 @@ msgid "Icon on destination"
 msgstr "目标上的图标"
 
 #. js-lingui-id: mcmuCe
+#: src/modules/ui/input/components/IconPickerInline.tsx
 #: src/modules/ui/input/components/IconPickerMenu.tsx
 #: src/modules/ui/input/components/IconPickerMenu.tsx
 msgid "Icons"
@@ -17254,7 +17350,7 @@ msgstr "身份提供商元数据 XML"
 #. js-lingui-id: QSzGDE
 #: src/modules/log-console/constants/LogConsoleFunctionRunStatuses.ts
 msgid "Idle"
-msgstr ""
+msgstr "空闲"
 
 #. js-lingui-id: 5Iw/up
 #: src/modules/settings/security/utils/parseSamlMetadataFromXmlFile.ts
@@ -17334,6 +17430,7 @@ msgstr "图片"
 
 #. js-lingui-id: hG89Ed
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
@@ -17787,7 +17884,7 @@ msgstr "初始值"
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
-#: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
+#: src/modules/workflow/workflow-steps/components/WorkflowRunStepView.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsAiAgentDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowEditActionLogicFunction.tsx
@@ -17934,11 +18031,6 @@ msgstr "已安装"
 #: src/modules/settings/applications/components/SettingsApplicationsInstalledAppsSection.tsx
 msgid "Installed apps"
 msgstr "已安装的应用"
-
-#. js-lingui-id: eh8UVP
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Installed apps as code"
-msgstr "已安装的应用即代码"
 
 #. js-lingui-id: ZRGYoa
 #: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
@@ -18256,11 +18348,10 @@ msgstr "邀请 {selectedRecipientCount}"
 msgid "Invite as"
 msgstr "以...身份邀请"
 
-#. js-lingui-id: n+SzcH
-#. placeholder {0}: getRecordShareAccessLevelLabel(value)
+#. js-lingui-id: Yjl20Q
 #: src/modules/object-record/record-sharing/components/RecordSharingInvitationAccessPicker.tsx
-msgid "Invite as {0}"
-msgstr "以 {0} 身份邀请"
+msgid "Invite as {accessLevelLabel}"
+msgstr "以 {accessLevelLabel} 身份邀请"
 
 #. js-lingui-id: 0M8+El
 #: src/modules/settings/members/constants/SettingsMembersPage.ts
@@ -19320,6 +19411,11 @@ msgstr "允许 {host} 使用您的麦克风"
 msgid "Let {host} use your microphone and camera"
 msgstr "允许 {host} 使用您的麦克风和摄像头"
 
+#. js-lingui-id: tBmrQ7
+#: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
+msgid "Let AI assistants like Claude or Cursor work with your workspace"
+msgstr ""
+
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let creators share their private workflows with other members."
@@ -19826,6 +19922,7 @@ msgstr "正在加载电子邮件"
 
 #. js-lingui-id: lwb3JB
 #: src/modules/ai-chat/messages/components/AiChatMessageReactionPickerContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Loading emojis"
 msgstr "正在加载表情"
@@ -19854,6 +19951,7 @@ msgstr "正在加载更多对话……"
 #: src/modules/activities/components/CustomResolverFetchMoreLoader.tsx
 #: src/modules/object-record/record-picker/multiple-record-picker/components/MultipleRecordPickerFetchMoreLoader.tsx
 #: src/modules/settings/event-logs/components/EventLogResultsTable.tsx
+#: src/modules/ui/input/components/IconPickerInline.tsx
 #: src/modules/ui/input/components/IconPickerMenu.tsx
 msgid "Loading more..."
 msgstr "正在加载更多…"
@@ -20060,7 +20158,7 @@ msgstr "注销"
 #. js-lingui-id: w/bY7R
 #: src/modules/logic-functions/components/LogicFunctionLogs.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobDetailsExpandable.tsx
-#: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
+#: src/modules/workflow/workflow-steps/components/WorkflowRunStepView.tsx
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 #: src/pages/settings/general/SettingsGeneral.tsx
 msgid "Logs"
@@ -20419,11 +20517,6 @@ msgstr "MCP 客户端配置"
 msgid "MCP server"
 msgstr "MCP 服务器"
 
-#. js-lingui-id: 8CWirf
-#: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
-msgid "MCP Server"
-msgstr "MCP服务器"
-
 #. js-lingui-id: 8uHtaz
 #: src/modules/settings/mcp-servers/hooks/useCreateMcpServer.ts
 msgid "MCP server {label} created successfully"
@@ -20440,9 +20533,7 @@ msgid "MCP server deleted successfully"
 msgstr "MCP 服务器删除成功"
 
 #. js-lingui-id: 8qgfac
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
 msgid "MCP servers"
 msgstr "MCP 服务器"
 
@@ -20720,6 +20811,11 @@ msgstr "Message-ID 标头"
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Messages"
 msgstr "消息"
+
+#. js-lingui-id: I9tZpz
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Messaging channels"
+msgstr "消息通道"
 
 #. js-lingui-id: MlyoA4
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -21333,11 +21429,6 @@ msgstr "我的 {dynamicValueLabel}"
 msgid "My apps"
 msgstr "我的应用"
 
-#. js-lingui-id: XTGSZU
-#: src/modules/views/view-picker/components/ViewPickerListContent.tsx
-msgid "My unlisted views"
-msgstr "我的未列出的视图"
-
 #. js-lingui-id: /alAyH
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "my-skill"
@@ -21378,6 +21469,8 @@ msgstr "不适用"
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableTable.tsx
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 #: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
@@ -22050,6 +22143,7 @@ msgstr "第九"
 #. js-lingui-id: 1UzENP
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
@@ -22216,7 +22310,7 @@ msgid "No available tabs"
 msgstr "没有可用的选项卡"
 
 #. js-lingui-id: JovN0g
-#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputBackgroundColorPicker.tsx
 msgid "No background"
 msgstr "无背景"
 
@@ -22422,6 +22516,7 @@ msgstr "未找到电子邮件线程"
 
 #. js-lingui-id: quWMra
 #: src/modules/ai-chat/messages/components/AiChatMessageReactionPickerContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "No emoji found"
 msgstr "未找到表情"
@@ -22442,6 +22537,11 @@ msgstr "本周期内没有错误或警告"
 #: src/modules/settings/event-logs/components/EventLogResultsTable.tsx
 msgid "No event logs found"
 msgstr "未找到事件日志"
+
+#. js-lingui-id: d8XawS
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
+msgid "No event types found"
+msgstr "未找到事件类型"
 
 #. js-lingui-id: l7y8S8
 #: src/modules/activities/calendar/components/CalendarEventsEmptyState.tsx
@@ -22689,6 +22789,11 @@ msgstr "无笔记"
 msgid "No objects found"
 msgstr "未找到对象"
 
+#. js-lingui-id: Y9ukrA
+#: src/modules/object-core/agents/components/CoreAgentReviewerSelect.tsx
+msgid "No one, the agent never asks"
+msgstr "无人，智能体从不询问"
+
 #. js-lingui-id: XIpopT
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartAggregateOperationSelectionDropdownContent.tsx
 msgid "No operations found"
@@ -22876,6 +22981,7 @@ msgstr "无结果"
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartDataSourceDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableDataSourceDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableGroupByDropdownContent.tsx
+#: src/modules/ui/input/components/IconPickerInline.tsx
 #: src/modules/ui/input/components/ThemeColorPickerMenu.tsx
 msgid "No results found"
 msgstr "未找到结果"
@@ -23182,7 +23288,7 @@ msgid "No, read the guide"
 msgstr "否，阅读指南"
 
 #. js-lingui-id: Ah7JCB
-#: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
+#: src/modules/workflow/workflow-steps/components/WorkflowRunStepView.tsx
 msgid "Node"
 msgstr "节点"
 
@@ -23432,6 +23538,11 @@ msgstr "尚未发送任何内容。营销活动将返回您的草稿，您可以
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Nothing runs until every request is answered"
 msgstr "在所有请求得到答复之前，不会运行任何内容"
+
+#. js-lingui-id: MUHj8o
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
+msgid "Nothing starts on this event yet"
+msgstr "此事件尚未启动任何内容"
 
 #. js-lingui-id: DYCPYF
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
@@ -23685,6 +23796,7 @@ msgstr "对象唯一字段"
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 #: src/pages/settings/data-model/SettingsObjectIndexes.tsx
 #: src/pages/settings/data-model/SettingsObjectOverview.tsx
+#: src/pages/settings/data-model/SettingsObjects.tsx
 #: src/pages/settings/data-model/SettingsObjects.tsx
 #: src/pages/settings/data-model/SettingsObjects.tsx
 #: src/pages/settings/data-model/SettingsObjectSearch.tsx
@@ -24014,6 +24126,11 @@ msgstr "仅在 {dayName}"
 msgid "only on {remainingDays} and {lastDay}"
 msgstr "仅在 {remainingDays} 和 {lastDay}"
 
+#. js-lingui-id: S+7+ew
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
+msgid "Only one image can be used as an avatar"
+msgstr "只能使用一张图片作为头像"
+
 #. js-lingui-id: YSJayJ
 #: src/modules/object-record/record-sharing/utils/getRecordSharingReadOnlyDescription.ts
 msgid "Only the creator of this record and people with full access to it can change who has access."
@@ -24024,10 +24141,25 @@ msgstr "只有此记录的创建者和拥有完全访问权限的人员才能更
 msgid "Only the creator of this record, people with full access to it and admins can change who has access."
 msgstr "只有此记录的创建者、拥有完全访问权限的人员和管理员才能更改谁有访问权限。"
 
+#. js-lingui-id: TNCKsh
+#: src/modules/object-core/agents/components/SidePanelShareAgentPage.tsx
+msgid "Only the person who created this agent can change who has access."
+msgstr "只有创建此代理的人员才能更改谁有权访问。"
+
+#. js-lingui-id: 6eceoO
+#: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
+msgid "Only the person who created this view can change who has access."
+msgstr "只有创建此视图的人员才能更改谁有权访问。"
+
 #. js-lingui-id: NsgZWG
 #: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
 msgid "Only the person who created this workflow can change this"
 msgstr "只有创建此工作流的人员可以更改此设置"
+
+#. js-lingui-id: G72c4c
+#: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
+msgid "Only the person who created this workflow can change who has access."
+msgstr "只有创建此工作流的人员可以更改谁有访问权限。"
 
 #. js-lingui-id: saaSLd
 #: src/modules/activities/emails/components/EmailThreadNotShared.tsx
@@ -24196,12 +24328,6 @@ msgstr "打开Outlook"
 #: src/modules/object-record/record-table/record-table-cell/components/RecordTableCellEditButton.tsx
 msgid "Open record"
 msgstr "打开记录"
-
-#. js-lingui-id: aL6QIz
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
-#: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
-msgid "Open records alongside the current page"
-msgstr "在当前页面旁边打开记录"
 
 #. js-lingui-id: EBIp8F
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -24463,6 +24589,11 @@ msgstr "或"
 msgid "Or"
 msgstr "或"
 
+#. js-lingui-id: wmk9D1
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
+msgid "or pick one from your computer"
+msgstr "或从您的电脑中选择一张"
+
 #. js-lingui-id: LB8WVl
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionOtherOption.tsx
 msgid "Or write your own response"
@@ -24539,6 +24670,7 @@ msgstr "原始消息不可用"
 #: src/modules/page-layout/widgets/fields/utils/buildDefaultFieldsWidgetGroups.ts
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsQuestion.tsx
 #: src/modules/settings/admin-panel/constants/BillingArrangementReasonLabels.ts
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutDashboardWidgetTypeSelect.tsx
@@ -24612,8 +24744,7 @@ msgid "Other workspaces rely on this app's server route, which is served from th
 msgstr "其他工作区依赖此应用的服务器路由，该路由由此工作区提供服务。请将应用所有权转移到已安装该应用的其他工作区，或先从所有其他工作区中卸载该应用，再在此处卸载。"
 
 #. js-lingui-id: NuKR0h
-#: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
-#: src/modules/triggers/components/TriggerTypeList.tsx
+#: src/modules/triggers/components/TriggerTypePicker.tsx
 msgid "Others"
 msgstr "其他"
 
@@ -24658,8 +24789,8 @@ msgstr "Outlook 邮箱"
 #: src/modules/logic-functions/components/LogicFunctionExecutionResult.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
-#: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
 #: src/modules/workflow/components/WorkflowStepExecutionResult.tsx
+#: src/modules/workflow/workflow-steps/components/WorkflowRunStepView.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/AgentOutputSchemaBuilder.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsAiAgentDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
@@ -25056,7 +25187,7 @@ msgstr "付款方式已添加。正在重试您的付款..."
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Payment received"
-msgstr ""
+msgstr "已收到付款"
 
 #. js-lingui-id: OvqmUS
 #: src/modules/settings/billing/hooks/useWaitForPaymentRecovery.tsx
@@ -25103,10 +25234,25 @@ msgstr "我曾发送或接收过电子邮件的人。"
 msgid "People I’ve sent emails to."
 msgstr "我曾发送过电子邮件的人。"
 
-#. js-lingui-id: XFoNbi
-#: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
-msgid "People you add get this record even if their role can't access {objectLabelPlural}. Field permissions still apply."
-msgstr "即使其角色无法访问 {objectLabelPlural}，您添加的人员也能获得此记录。字段权限仍然适用。"
+#. js-lingui-id: MCcFDr
+#: src/modules/object-core/agents/components/SidePanelShareAgentPage.tsx
+msgid "People you add get this agent even if their role can't access Agents."
+msgstr "即使其角色无法访问代理，你添加的人员也会获得此代理。"
+
+#. js-lingui-id: WNsVMJ
+#: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordPage.tsx
+msgid "People you add get this record even if their role can't access {labelPlural}. Field permissions still apply."
+msgstr "即使其角色无法访问 {labelPlural}，您添加的人员也能获得此记录。字段权限仍然适用。"
+
+#. js-lingui-id: TFW3Ke
+#: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
+msgid "People you add get this workflow even if their role can't access Workflows."
+msgstr "即使其角色无法访问工作流，您添加的人员也能获得此工作流。"
+
+#. js-lingui-id: j1MFtm
+#: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
+msgid "People you add see this view, with only the records their role gives them."
+msgstr "您添加的人员可以查看此视图，但只能查看其角色允许他们查看的记录。"
 
 #. js-lingui-id: VloFYI
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
@@ -25958,6 +26104,11 @@ msgstr "处理中……"
 msgid "Product news and tips, once a month"
 msgstr "产品新闻和提示，每月一次"
 
+#. js-lingui-id: N42ane
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Productivity"
+msgstr "生产力"
+
 #. js-lingui-id: N0/YTc
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "profession"
@@ -25979,6 +26130,11 @@ msgstr "个人资料 - 设置"
 msgid "Profile Picture"
 msgstr ""
 
+#. js-lingui-id: sxfzcw
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Projects, documents and everyday work"
+msgstr "项目、文档和日常工作"
+
 #. js-lingui-id: W9uQXX
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
 #: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsPageContent.tsx
@@ -25988,6 +26144,8 @@ msgid "Prompt"
 msgstr ""
 
 #. js-lingui-id: l/UFPv
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 msgid "Properties"
@@ -26810,6 +26968,11 @@ msgstr "录制失败"
 msgid "Recording Scheduled"
 msgstr "已安排录制"
 
+#. js-lingui-id: eo6JZE
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Recordings, transcripts and summaries"
+msgstr "录音、转录和摘要"
+
 #. js-lingui-id: ECgtG5
 #: src/modules/object-record/record-filter/utils/computeRelationFilterDisplayValue.ts
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
@@ -26953,11 +27116,6 @@ msgstr "推理数据处理所在区域（可选）"
 msgid "Register as development instance"
 msgstr "注册为开发实例"
 
-#. js-lingui-id: SqH8YF
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Register external MCP servers in Developers settings and expose their tools to AI chat."
-msgstr "在开发者设置中注册外部 MCP 服务器，并将其工具提供给 AI 聊天。"
-
 #. js-lingui-id: ARGZDy
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Registered as a development instance. This instance will not be billed."
@@ -27095,6 +27253,8 @@ msgstr "远程"
 
 #. js-lingui-id: t/YqKh
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/object-record/record-group/components/RecordGroupReorderConfirmationModal.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu.tsx
@@ -27265,6 +27425,7 @@ msgstr "从侧边栏移除"
 
 #. js-lingui-id: 5ywtDz
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Remove image"
 msgstr "移除图片"
 
@@ -27510,6 +27671,7 @@ msgstr "重复日期"
 
 #. js-lingui-id: YOzD/a
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Replace image"
 msgstr "替换图片"
 
@@ -27623,6 +27785,7 @@ msgstr "必填"
 
 #. js-lingui-id: TMLAx2
 #: src/modules/settings/ai/components/SettingsToolParameterTable.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 msgid "Required"
 msgstr "必填"
 
@@ -27874,6 +28037,8 @@ msgid "Restoring {objectLabel}"
 msgstr "正在恢复 {objectLabel}"
 
 #. js-lingui-id: rNDhLF
+#: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
+#: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordGeneralAccessItem.tsx
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordGeneralAccessItem.tsx
 msgid "Restricted"
@@ -27991,6 +28156,16 @@ msgstr "查看媒体访问权限"
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Reviewed by Twenty"
 msgstr "已由 Twenty 审核"
+
+#. js-lingui-id: Ipfhs6
+#: src/modules/object-core/agents/components/CoreAgentReviewerSelect.tsx
+msgid "Reviewer"
+msgstr "Reviewer"
+
+#. js-lingui-id: U1uGfC
+#: src/modules/object-core/agents/components/CoreAgentReviewerSelect.tsx
+msgid "Reviewer not available"
+msgstr "审核者不可用"
 
 #. js-lingui-id: GXsAby
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantRowDropdownMenu.tsx
@@ -28287,6 +28462,11 @@ msgstr "要实际运行此工具吗？"
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
 msgid "Run tool"
 msgstr "运行工具"
+
+#. js-lingui-id: cHgIaD
+#: src/modules/metadata-sharing/constants/MetadataShareAccessLevels.ts
+msgid "Runner"
+msgstr "运行者"
 
 #. js-lingui-id: RiQMUh
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
@@ -28894,6 +29074,7 @@ msgstr "搜索电子邮件线程"
 
 #. js-lingui-id: Sb71rQ
 #: src/modules/ai-chat/messages/components/AiChatMessageReactionPickerContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInline.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Search emojis"
 msgstr "搜索表情"
@@ -28971,12 +29152,19 @@ msgstr "搜索文件夹..."
 msgid "Search for a user..."
 msgstr "搜索用户..."
 
+#. js-lingui-id: Lkymgo
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
+msgid "Search for an event type..."
+msgstr "搜索事件类型……"
+
 #. js-lingui-id: ofuw3g
 #: src/pages/settings/data-model/SettingsObjectTable.tsx
 msgid "Search for an object..."
 msgstr "搜索对象..."
 
 #. js-lingui-id: lnwW17
+#: src/modules/ui/input/components/IconPickerInline.tsx
+#: src/modules/ui/input/components/IconPickerInline.tsx
 #: src/modules/ui/input/components/IconPickerMenu.tsx
 #: src/modules/ui/input/components/IconPickerMenu.tsx
 msgid "Search icon"
@@ -29920,10 +30108,10 @@ msgstr "发送测试邮件"
 msgid "Send Test Email"
 msgstr "发送测试邮件"
 
-#. js-lingui-id: w2gEyq
+#. js-lingui-id: uWY2W3
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Send the logic functions of apps that declare no outbound hosts, and workflow code steps, through the egress proxy too. Their runs can then reach public hosts only."
-msgstr "同样将未声明任何出站主机的应用逻辑函数和工作流代码步骤通过出口代理发送。这样，它们的运行将只能访问公共主机。"
+msgid "Send the logic functions of apps that declare no outbound hosts, workflow code steps and HTTP requests through the egress proxy too. Their runs can then reach public hosts only."
+msgstr "也将未声明出站主机的应用逻辑函数、工作流代码步骤和 HTTP 请求通过出口代理发送。这样，它们的运行将只能访问公共主机。"
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts
@@ -30278,10 +30466,22 @@ msgid "Shape, color, face"
 msgstr "形状、颜色、表情"
 
 #. js-lingui-id: Z8lGw6
+#: src/modules/object-core/agents/hooks/useOpenShareAgentSidePanel.ts
+#: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
+#: src/modules/object-core/workflows/hooks/useOpenShareWorkflowSidePanel.ts
+#: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
 #: src/modules/side-panel/hooks/useOpenShareRecordInSidePanel.ts
+#: src/modules/views/sharing/hooks/useOpenShareViewSidePanel.ts
+#: src/modules/views/view-picker/components/ViewPickerOptionDropdown.tsx
 msgid "Share"
 msgstr "分享"
+
+#. js-lingui-id: +EbiPZ
+#: src/modules/object-core/commands/hooks/useCoreAgentPageCommands.ts
+#: src/modules/object-core/commands/hooks/useCoreAgentsSelectionCommands.ts
+msgid "Share Agent"
+msgstr "共享代理"
 
 #. js-lingui-id: ErsUGa
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
@@ -30589,9 +30789,6 @@ msgid "Side by side"
 msgstr "并排"
 
 #. js-lingui-id: P7rcbf
-#: src/modules/navigation/constants/OpenRecordInOptions.ts
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
-#: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Side panel"
 msgstr "侧边栏"
@@ -31300,10 +31497,10 @@ msgstr "已开始"
 msgid "Started automatically"
 msgstr "自动启动"
 
-#. js-lingui-id: HkgQrr
+#. js-lingui-id: vk/ABw
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
-msgid "Started by the {eventName} app event"
-msgstr "由 {eventName} 应用事件启动"
+msgid "Started by the {eventName} event"
+msgstr "由 {eventName} 事件触发"
 
 #. js-lingui-id: BWWnfa
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
@@ -32078,6 +32275,16 @@ msgstr "系统"
 msgid "System › Notifications"
 msgstr "系统 › 通知"
 
+#. js-lingui-id: EGUomm
+#: src/modules/triggers/components/TriggerAppEventFields.tsx
+msgid "System event"
+msgstr "系统事件"
+
+#. js-lingui-id: rbz1fF
+#: src/modules/triggers/components/TriggerTypePicker.tsx
+msgid "System events"
+msgstr "系统事件"
+
 #. js-lingui-id: bbR21S
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 msgid "System fields"
@@ -32215,6 +32422,11 @@ msgstr "认领你发布到 npm 的应用。请输入其准确的软件包名称�
 #: src/modules/onboarding/components/BookCallStepBody.tsx
 msgid "Talk to our team"
 msgstr "与我们的团队沟通"
+
+#. js-lingui-id: 0ccGts
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Talk to Twenty"
+msgstr "与 Twenty 对话"
 
 #. js-lingui-id: bcrHWv
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
@@ -32537,6 +32749,11 @@ msgstr "计算金额的货币：带引号的代码，例如 \"USD\"，或其他�
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
 msgid "The Data Processing Agreement could not be loaded. Please try again."
 msgstr "无法加载数据处理协议。请重试。"
+
+#. js-lingui-id: ZQ0vr6
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
+msgid "The data sent with each event"
+msgstr "随每个事件发送的数据"
 
 #. js-lingui-id: 0H+RG6
 #: src/modules/validation-rules/constants/ValidationRuleKeywords.ts
@@ -32941,6 +33158,11 @@ msgstr "整个事件详情将与您的团队分享。"
 msgid "The whole workspace"
 msgstr "整个工作区"
 
+#. js-lingui-id: gxZzAK
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
+msgid "The workflows, agents and functions this event starts"
+msgstr "此事件启动的工作流、代理和函数"
+
 #. js-lingui-id: bEXHAZ
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
 msgid "The workspace that claimed this app registration"
@@ -33334,6 +33556,11 @@ msgstr "无法发送此邮件"
 #: src/modules/ai-chat/threads/utils/getAiChatThreadSnoozeOptions.ts
 msgid "This evening"
 msgstr "今晚"
+
+#. js-lingui-id: Ctfg+F
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
+msgid "This event has no properties"
+msgstr "此事件没有属性"
 
 #. js-lingui-id: own57K
 #: src/modules/activities/files/components/DocumentViewer.tsx
@@ -34049,6 +34276,11 @@ msgstr "来自{name}的工具"
 msgid "Tools have not been synced yet"
 msgstr "工具尚未同步"
 
+#. js-lingui-id: PMtAUv
+#: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
+msgid "Tools load when an account is connected"
+msgstr ""
+
 #. js-lingui-id: WWy8TN
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBoxSidesInput.tsx
 msgid "Top"
@@ -34304,9 +34536,15 @@ msgstr "触发类型"
 #: src/modules/logic-functions/hooks/useLogicFunctionDetail.ts
 #: src/modules/object-core/logic-functions/constants/CoreLogicFunctionFilterFields.ts
 #: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTableColumns.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 #: src/modules/triggers/components/TriggersSection.tsx
 msgid "Triggers"
 msgstr "触发器"
+
+#. js-lingui-id: qS1txF
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
+msgid "Triggers could not be loaded. Check your connection and try again."
+msgstr "无法加载触发器。请检查您的连接，然后重试。"
 
 #. js-lingui-id: jejLb4
 #: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
@@ -35013,6 +35251,11 @@ msgstr "无限制"
 msgid "Unlisted"
 msgstr "未列出"
 
+#. js-lingui-id: /qdA5N
+#: src/modules/views/view-picker/components/ViewPickerListContent.tsx
+msgid "Unlisted views"
+msgstr "未列出的视图"
+
 #. js-lingui-id: 8vc1Dy
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Unlock premium features like SSO, row-level security, and audit logs."
@@ -35125,6 +35368,7 @@ msgstr "个已全部退订"
 
 #. js-lingui-id: uxfv+n
 #: src/modules/activities/emails/hooks/useUploadEmailImage.ts
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Unsupported image format"
 msgstr "不支持的图片格式"
 
@@ -35150,6 +35394,7 @@ msgstr "至 {snoozedUntilDay}"
 #: src/modules/object-record/record-title-cell/components/RecordTitleCellTextFieldDisplay.tsx
 #: src/modules/object-record/record-title-cell/components/RecordTitleFullNameFieldDisplay.tsx
 #: src/modules/page-layout/hooks/usePageLayoutAddTabStrategy.ts
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 #: src/modules/settings/data-model/fields/preview/hooks/usePreviewRecord.ts
 #: src/modules/ui/field/display/components/GlobalFilePreviewModal.tsx
 #: src/modules/ui/field/display/utils/getChipLabel.tsx
@@ -35588,6 +35833,7 @@ msgstr "上传文件"
 
 #. js-lingui-id: 6MxxvO
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 msgid "Upload image"
 msgstr "上传图片"
 
@@ -35625,6 +35871,7 @@ msgstr "正在上传 {fileName}"
 
 #. js-lingui-id: GxkJXS
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputInlineImage.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
 #: src/modules/object-record/record-form/components/RecordFormFilesFieldInput.tsx
 msgid "Uploading..."
@@ -36268,6 +36515,11 @@ msgstr "视图"
 msgid "View"
 msgstr "视图"
 
+#. js-lingui-id: W3w/Rf
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
+msgid "View {label}"
+msgstr "查看 {label}"
+
 #. js-lingui-id: rswoI3
 #: src/modules/triggers/components/TriggersSection.tsx
 msgid "View {triggerLabel}"
@@ -36407,7 +36659,8 @@ msgid "View workspace"
 msgstr "查看工作区"
 
 #. js-lingui-id: M/TIv1
-#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevelOptions.ts
+#: src/modules/metadata-sharing/constants/MetadataShareAccessLevels.ts
+#: src/modules/object-record/record-sharing/constants/RecordShareAccessLevels.ts
 msgid "Viewer"
 msgstr "查看者"
 
@@ -36418,6 +36671,7 @@ msgstr "查看者"
 #: src/modules/settings/layout/components/SettingsLayoutItemsStats.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutDashboardWidgetTypeSelect.tsx
+#: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Views"
 msgstr "视图"
@@ -36525,6 +36779,16 @@ msgstr "等待中"
 msgid "Waiting Children"
 msgstr "等待子任务"
 
+#. js-lingui-id: UfzKo2
+#: src/modules/object-core/agents/utils/getCoreAgentRunWaitingLabel.ts
+msgid "Waiting for {channelName}"
+msgstr "正在等待 {channelName}"
+
+#. js-lingui-id: dbeEf9
+#: src/modules/object-core/agents/utils/getCoreAgentRunWaitingLabel.ts
+msgid "Waiting for {memberName}"
+msgstr "正在等待 {memberName}"
+
 #. js-lingui-id: 7YxIQV
 #: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
 msgid "Waiting for a form to be filled in"
@@ -36544,6 +36808,11 @@ msgstr "正在等待输出..."
 #: src/modules/media-access/components/MediaAccessSessionRow.tsx
 msgid "Waiting for permission"
 msgstr "等待权限"
+
+#. js-lingui-id: N6oHir
+#: src/modules/object-core/agents/utils/getCoreAgentRunWaitingLabel.ts
+msgid "Waiting for you"
+msgstr "正在等待您"
 
 #. js-lingui-id: oEVtpW
 #: src/modules/ai-chat/messages/components/AiChatMessageWaitingStatus.tsx
@@ -36931,6 +37200,11 @@ msgstr "工作区安装该应用程序时看到并支付的内容"
 msgid "What AI model should your agent run on"
 msgstr "您的代理应使用哪种 AI 模型运行"
 
+#. js-lingui-id: ZR7+kT
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
+msgid "What can happen in this workspace, from Twenty and from your apps"
+msgstr "此工作区中可能发生的情况，来自 Twenty 和您的应用"
+
 #. js-lingui-id: ivJ1Xk
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts
 msgid "What can you do?"
@@ -37037,6 +37311,11 @@ msgstr "此字段包含的内容"
 msgid "What this field is called and what it holds"
 msgstr "此字段的名称及其包含的内容"
 
+#. js-lingui-id: Jfly16
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "What your customers pay, ask and do"
+msgstr "客户的付款、咨询和行为"
+
 #. js-lingui-id: RlSr4h
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
 msgid "Whatsapp"
@@ -37112,6 +37391,11 @@ msgstr "密钥何时会被禁用"
 msgid "When the value of this formula is computed"
 msgstr "何时计算此公式的值"
 
+#. js-lingui-id: 2RWuMa
+#: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
+msgid "When to ask"
+msgstr "何时询问"
+
 #. js-lingui-id: kKHjOh
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "When your trial ends, you will be charged {priceLabel}."
@@ -37172,6 +37456,11 @@ msgstr "哪个查询应该更快？"
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
 msgid "Who can see and do what."
 msgstr "谁可以查看和执行哪些操作。"
+
+#. js-lingui-id: h49Gbc
+#: src/modules/object-core/agents/components/CoreAgentHumanReviewSection.tsx
+msgid "Who can the agent ask in the inbox when it runs on its own?"
+msgstr "智能体自行运行时，可以在收件箱中向谁询问？"
 
 #. js-lingui-id: 9y+sLE
 #: src/modules/workflow/workflow-variables/utils/getWorkflowVariableSpecialItems.ts
@@ -37300,6 +37589,7 @@ msgstr "工作流"
 #: src/modules/object-core/commands/hooks/useCoreObjectsCommands.ts
 #: src/modules/object-record/object-filter-dropdown/constants/ActorSourceFilterOptions.ts
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypeLabels.ts
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 #: src/pages/object-core/WorkflowCoreShowPage.tsx
 msgid "Workflow"
 msgstr "工作流"
@@ -37347,7 +37637,7 @@ msgid "Workflow settings"
 msgstr "工作流设置"
 
 #. js-lingui-id: 1p/qH4
-#: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
+#: src/modules/workflow/workflow-steps/components/WorkflowRunStepView.tsx
 msgid "Workflow step results"
 msgstr "工作流步骤结果"
 
@@ -37376,6 +37666,7 @@ msgstr "工作流版本"
 #: src/modules/navigation-menu-item/display/native-page/constants/NativePageNavigationMenuItemConfigs.ts
 #: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemAutomationOptions.ts
 #: src/modules/object-core/commands/hooks/useCoreObjectsCommands.ts
+#: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
@@ -37455,6 +37746,7 @@ msgstr "代表您的团队执行操作的工作流、函数、智能体和工具
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
+#: src/pages/settings/data-model/SettingsEventTypeDetail.tsx
 #: src/pages/settings/data-model/SettingsNewObject.tsx
 #: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
@@ -37495,7 +37787,7 @@ msgstr "工作区通信"
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Workspace created"
-msgstr ""
+msgstr "已创建工作区"
 
 #. js-lingui-id: fQ8teq
 #: src/modules/auth/sign-in-up/hooks/useSignUpInNewWorkspace.ts
@@ -37566,6 +37858,11 @@ msgstr "工作区标志"
 #: src/modules/auth/sign-in-up/hooks/useSignUpInNewWorkspace.ts
 msgid "Workspace logo upload failed"
 msgstr "工作区徽标上传失败"
+
+#. js-lingui-id: zjV5Mb
+#: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
+msgid "Workspace MCP server"
+msgstr ""
 
 #. js-lingui-id: CbGxon
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
@@ -37815,6 +38112,7 @@ msgstr "是"
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdmins.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
 #: src/modules/settings/ai/components/SettingsToolParameterTable.tsx
+#: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx

@@ -15,6 +15,7 @@ import { type FailedFlatEntityValidation } from 'src/engine/workspace-manager/wo
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
 import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { type UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
+import { validateAgentHumanReview } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-human-review.util';
 import { validateAgentAvatar } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util';
 import { validateAgentNameUniqueness } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-name-uniqueness.util';
 import { validateAgentRequiredProperties } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-required-properties.util';
@@ -64,7 +65,10 @@ export class FlatAgentValidatorService {
       );
     }
 
-    validationResult.errors.push(...validateAgentAvatar(flatAgent));
+    validationResult.errors.push(
+      ...validateAgentAvatar(flatAgent),
+      ...validateAgentHumanReview(flatAgent.humanReview),
+    );
 
     return validationResult;
   }
@@ -224,6 +228,8 @@ export class FlatAgentValidatorService {
       ...(isDefined(effectiveOptimisticFlatAgent)
         ? validateAgentAvatar(effectiveOptimisticFlatAgent)
         : []),
+      ...validateAgentHumanReview(flatEntityUpdate.humanReview),
+      ...validateAgentHumanReview(effectiveOptimisticFlatAgent?.humanReview),
     );
 
     return validationResult;

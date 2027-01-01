@@ -17,6 +17,7 @@ import { saveOAuthClientRecordsPermissions } from 'test/integration/oauth/utils/
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { buildRecordsPermissions } from 'twenty-shared/application';
 
+import { type CoreWorkflowRunIdentityService } from 'src/engine/core-modules/workflow/services/core-workflow-run-identity.service';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
@@ -54,6 +55,25 @@ const activate = ({
 describe('Publishing a workflow that runs as someone else (e2e)', () => {
   const coreWorkflowIds: string[] = [];
 
+  const setRunningAsJony = async (coreWorkflowId: string) => {
+    await global.testDataSource.query(
+      `UPDATE core."workflow" SET "runAs" = $2::jsonb WHERE id = $1`,
+      [
+        coreWorkflowId,
+        JSON.stringify({
+          authority: {
+            type: 'workspaceMember',
+            workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+          },
+          limits: [],
+        }),
+      ],
+    );
+    await getAppProviderByClassName<WorkspaceCacheService>(
+      'WorkspaceCacheService',
+    ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, ['flatWorkflowMaps']);
+  };
+
   const createDraftRunningAsJony = async (trigger: object) => {
     const created = await createCoreWorkflow({ name: 'Publish identity' });
 
@@ -72,22 +92,7 @@ describe('Publishing a workflow that runs as someone else (e2e)', () => {
       coreWorkflowVersionId: created.coreWorkflowVersionId,
       stepType: 'DELAY',
     });
-    await global.testDataSource.query(
-      `UPDATE core."workflow" SET "runAs" = $2::jsonb WHERE id = $1`,
-      [
-        created.coreWorkflowId,
-        JSON.stringify({
-          authority: {
-            type: 'workspaceMember',
-            workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-          },
-          limits: [],
-        }),
-      ],
-    );
-    await getAppProviderByClassName<WorkspaceCacheService>(
-      'WorkspaceCacheService',
-    ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, ['flatWorkflowMaps']);
+    await setRunningAsJony(created.coreWorkflowId);
 
     return created;
   };
@@ -125,6 +130,56 @@ describe('Publishing a workflow that runs as someone else (e2e)', () => {
     expect(await activate({ coreWorkflowVersionId })).toEqual({
       data: { activateCoreWorkflowVersion: true },
     });
+  });
+
+  it('refuses when someone takes the workflow over while it is being published', async () => {
+    const { coreWorkflowId, coreWorkflowVersionId } =
+      await createDraftRunningAsJony({
+        type: 'DATABASE_EVENT',
+        settings: { eventName: 'rocket.created', outputSchema: {} },
+      });
+
+    await runCoreWorkflowAsMe({
+      coreWorkflowId,
+      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    });
+
+    const runIdentityService =
+      getAppProviderByClassName<CoreWorkflowRunIdentityService>(
+        'CoreWorkflowRunIdentityService',
+      );
+    const findHeldIdentity =
+      runIdentityService.findIdentityHeldByCallerOrThrow.bind(
+        runIdentityService,
+      );
+    const findHeldIdentitySpy = jest
+      .spyOn(runIdentityService, 'findIdentityHeldByCallerOrThrow')
+      .mockImplementationOnce(async (args) => {
+        const heldIdentity = await findHeldIdentity(args);
+
+        await setRunningAsJony(coreWorkflowId);
+
+        return heldIdentity;
+      });
+
+    try {
+      const { errors } = await activate({ coreWorkflowVersionId });
+
+      expect(errors[0].extensions.userFriendlyMessage).toBe(
+        'Who this workflow runs as changed, please reload and retry',
+      );
+    } finally {
+      findHeldIdentitySpy.mockRestore();
+    }
+
+    const [{ runAs }] = await global.testDataSource.query(
+      `SELECT "runAs" FROM core."workflow" WHERE id = $1`,
+      [coreWorkflowId],
+    );
+
+    expect(runAs.authority.workspaceMemberId).toBe(
+      WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+    );
   });
 
   it('lets anyone publish a manual workflow, which runs as whoever starts it', async () => {

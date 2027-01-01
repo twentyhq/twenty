@@ -6,6 +6,7 @@ import { useOpenRecordShowPage } from '@/object-record/record-index/hooks/useOpe
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
+import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { LinkChip } from '@/ui/navigation/link/components/LinkChip/LinkChip';
 import { type TriggerEventType } from '@/ui/navigation/types/TriggerEventType';
 import { type MouseEvent } from 'react';
@@ -51,6 +52,7 @@ export const RecordChip = ({
 
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
   const { openRecordShowPage } = useOpenRecordShowPage();
+  const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
 
   const openRecordIn = useResolveOpenRecordIn(objectNameSingular);
 
@@ -83,7 +85,7 @@ export const RecordChip = ({
       return onClick;
     }
 
-    if (openRecordIn === OpenRecordIn.SIDE_PANEL) {
+    if (isInSidePanel && openRecordIn === OpenRecordIn.SPLIT_VIEW) {
       return () =>
         openRecordInSidePanel({ recordId: record.id, objectNameSingular });
     }

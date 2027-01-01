@@ -53,16 +53,12 @@ describe('ai.generate runs followed by their caller (integration)', () => {
   let otherToken: string;
 
   beforeAll(async () => {
-    // one after the other, since each setup switches Jest's process-wide timer mode
     ({ application, token } = await setupApplicationWithToken(
       'Generate Stream Probe',
     ));
     ({ application: otherApplication, token: otherToken } =
       await setupApplicationWithToken('Generate Stream Other Probe'));
   }, 120000);
-
-  // setupApplicationWithResources leaves fake timers on, which would freeze every wait below
-  beforeEach(() => jest.useRealTimers());
 
   afterEach(() => jest.restoreAllMocks());
 

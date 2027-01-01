@@ -12,11 +12,8 @@ import { RECORD_TABLE_CLICK_OUTSIDE_LISTENER_ID } from '@/object-record/record-t
 import { recordTableCellEditModePositionComponentState } from '@/object-record/record-table/states/recordTableCellEditModePositionComponentState';
 import { getRecordFieldInputInstanceId } from '@/object-record/utils/getRecordFieldInputId';
 
-import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
-import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { useOpenRecordFromIndexView } from '@/object-record/record-index/hooks/useOpenRecordFromIndexView';
 import { useActiveRecordTableRow } from '@/object-record/record-table/hooks/useActiveRecordTableRow';
-import { useFocusedRecordTableRow } from '@/object-record/record-table/hooks/useFocusedRecordTableRow';
 import { useFocusRecordTableCell } from '@/object-record/record-table/record-table-cell/hooks/useFocusRecordTableCell';
 import { isRecordTableRowFocusActiveComponentState } from '@/object-record/record-table/states/isRecordTableRowFocusActiveComponentState';
 import { clickOutsideListenerIsActivatedComponentState } from '@/ui/utilities/pointer-event/states/clickOutsideListenerIsActivatedComponentState';
@@ -25,7 +22,6 @@ import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentTyp
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { OpenRecordIn } from 'twenty-shared/types';
 
 export const useOpenRecordTableCell = (recordTableId: string) => {
   const store = useStore();
@@ -49,10 +45,7 @@ export const useOpenRecordTableCell = (recordTableId: string) => {
   const { removeLastFocusItemFromFocusStackByComponentType } =
     useRemoveLastFocusItemFromFocusStackByComponentType();
 
-  const { activateRecordTableRow, deactivateRecordTableRow } =
-    useActiveRecordTableRow(recordTableId);
-
-  const { unfocusRecordTableRow } = useFocusedRecordTableRow(recordTableId);
+  const { deactivateRecordTableRow } = useActiveRecordTableRow(recordTableId);
 
   const setIsRecordTableRowFocusActive = useSetAtomComponentState(
     isRecordTableRowFocusActiveComponentState,
@@ -62,10 +55,6 @@ export const useOpenRecordTableCell = (recordTableId: string) => {
   const { focusRecordTableCell } = useFocusRecordTableCell();
 
   const { openRecordFromIndexView } = useOpenRecordFromIndexView();
-
-  const { objectNameSingular } = useRecordIndexContextOrThrow();
-
-  const openRecordIn = useResolveOpenRecordIn(objectNameSingular);
 
   const openTableCell = useCallback(
     ({
@@ -100,11 +89,6 @@ export const useOpenRecordTableCell = (recordTableId: string) => {
 
       if ((isFirstColumnCell && !isEmpty) || isNavigating) {
         leaveTableFocus();
-
-        if (openRecordIn === OpenRecordIn.SIDE_PANEL) {
-          activateRecordTableRow(cellPosition.row);
-          unfocusRecordTableRow();
-        }
 
         openRecordFromIndexView({ recordId });
 
@@ -162,9 +146,6 @@ export const useOpenRecordTableCell = (recordTableId: string) => {
       toggleClickOutside,
       leaveTableFocus,
       openRecordFromIndexView,
-      openRecordIn,
-      activateRecordTableRow,
-      unfocusRecordTableRow,
       store,
     ],
   );

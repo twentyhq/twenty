@@ -38,6 +38,7 @@ import {
   PageLayoutWidth,
 } from '~/generated-metadata/graphql';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
+import { enableLayoutCustomizationMode } from '~/testing/utils/enableLayoutCustomizationMode';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
 import { setTestObjectMetadataItemsInMetadataStore } from '~/testing/utils/setTestObjectMetadataItemsInMetadataStore';
@@ -172,10 +173,11 @@ const meta: Meta<typeof RecordPageNoteWidgetStory> = {
       draft: [],
       status: 'up-to-date',
     });
-    jotaiStore.set(
-      isLayoutCustomizationModeEnabledState.atom,
-      args.isEditable && args.layoutType === PageLayoutType.RECORD_PAGE,
-    );
+    if (args.isEditable && args.layoutType === PageLayoutType.RECORD_PAGE) {
+      enableLayoutCustomizationMode({ store: jotaiStore });
+    } else {
+      jotaiStore.set(isLayoutCustomizationModeEnabledState.atom, false);
+    }
     jotaiStore.set(
       isDashboardInEditModeComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,

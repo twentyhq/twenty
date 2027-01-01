@@ -9,7 +9,11 @@ import { generatePath, useLocation } from 'react-router-dom';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { AppPath, SettingsPath } from 'twenty-shared/types';
 import { getAppPath, getSettingsPath } from 'twenty-shared/utils';
-import { OnboardingStatus, PageLayoutType } from '~/generated-metadata/graphql';
+import {
+  FindOnePageLayoutTypeDocument,
+  OnboardingStatus,
+  PageLayoutType,
+} from '~/generated-metadata/graphql';
 
 import { useIsCurrentLocationOnAWorkspace } from '@/domain-manager/hooks/useIsCurrentLocationOnAWorkspace';
 import { usePageChangeEffectNavigateLocation } from '@/app/hooks/usePageChangeEffectNavigateLocation';
@@ -101,6 +105,7 @@ jest.mock('@/app/routing/components/WorkspaceRouteObjectsProvider', () => {
     useWorkspaceRouteObjects: () => [
       { path: AppPath.RecordIndexPage },
       { path: AppPath.RecordShowPage },
+      { path: AppPath.PageLayoutPage },
       {
         path: getAppPath(AppPath.RecordIndexPage, {
           objectNamePlural: 'workflows',
@@ -696,5 +701,33 @@ describe('usePageChangeEffectNavigateLocation — suspended workspace settings p
     setupMockState();
 
     expect(usePageChangeEffectNavigateLocation()).toEqual(res);
+  });
+});
+
+describe('usePageChangeEffectNavigateLocation — page layout in a split view pane', () => {
+  it('redirects to not found when the first pane shows a page layout that is not a standalone page', () => {
+    const splitViewPathname = `${getAppPath(AppPath.PageLayoutPage, {
+      pageLayoutId: 'record-page-layout-id',
+    })}/split/object/company/record-id`;
+
+    setupMockIsMatchingLocation(splitViewPathname);
+    setupMockCanDisplaySplitView(true);
+    setupMockOnboardingStatus(OnboardingStatus.COMPLETED);
+    setupMockIsWorkspaceActivationStatusEqualsTo(false);
+    setupMockIsLogged(true);
+    setupMockIsOnAWorkspace(true);
+    jest.mocked(useQuery).mockClear();
+    setupMockUseQuery({
+      data: { getPageLayout: { type: PageLayoutType.RECORD_PAGE } },
+    });
+    setupMockUsePathname(splitViewPathname);
+    setupMockState();
+
+    expect(usePageChangeEffectNavigateLocation()).toEqual(AppPath.NotFound);
+    expect(useQuery).toHaveBeenCalledTimes(1);
+    expect(useQuery).toHaveBeenCalledWith(FindOnePageLayoutTypeDocument, {
+      variables: { id: 'record-page-layout-id' },
+      skip: false,
+    });
   });
 });

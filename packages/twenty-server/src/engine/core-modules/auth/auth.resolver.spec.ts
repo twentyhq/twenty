@@ -275,7 +275,7 @@ describe('AuthResolver', () => {
           provide: EventLogEmitterService,
           useValue: {
             createContext: jest.fn().mockReturnValue({
-              insertWorkspaceEvent: jest.fn(),
+              emitWorkspaceEvent: jest.fn(),
             }),
           },
         },

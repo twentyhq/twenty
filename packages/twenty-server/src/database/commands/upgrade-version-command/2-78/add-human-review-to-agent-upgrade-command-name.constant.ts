@@ -1,0 +1,2 @@
+export const ADD_HUMAN_REVIEW_TO_AGENT_UPGRADE_COMMAND_NAME =
+  '2.78.0_AddHumanReviewToAgentFastInstanceCommand_1798662951991';

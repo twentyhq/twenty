@@ -4,7 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import type { NavigationMenuItemDropResult } from '@/navigation-menu-item/common/types/NavigationMenuItemDropResult';
 
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { useUpdateManyNavigationMenuItems } from '@/navigation-menu-item/common/hooks/useUpdateManyNavigationMenuItems';
 import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
 import { openNavigationMenuItemFolderIdsState } from '@/navigation-menu-item/common/states/openNavigationMenuItemFolderIdsState';
@@ -86,7 +86,7 @@ export const useHandleNavigationMenuItemDragAndDrop = (
       return (
         sourceDroppableId.startsWith('workspace-') &&
         destinationDroppableId.startsWith('workspace-') &&
-        store.get(isLayoutCustomizationModeEnabledState.atom) &&
+        store.get(isNavigationCustomizationEnabledSelector.atom) &&
         isDefined(store.get(navigationMenuItemsDraftState.atom))
       );
     }

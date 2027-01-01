@@ -5,17 +5,17 @@ import {
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
 
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { useReadableNavigationMenuItems } from '@/navigation-menu-item/display/hooks/useReadableNavigationMenuItems';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
 
 let mockPermissionFlagMap: Partial<Record<PermissionFlagType, boolean>> = {};
-let mockIsLayoutCustomizationModeEnabled = false;
+let mockIsNavigationCustomizationEnabled = false;
 
 jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
   useAtomStateValue: (state: unknown) => {
-    if (state === isLayoutCustomizationModeEnabledState) {
-      return mockIsLayoutCustomizationModeEnabled;
+    if (state === isNavigationCustomizationEnabledSelector) {
+      return mockIsNavigationCustomizationEnabled;
     }
 
     return state === permissionFlagMapSelector ? mockPermissionFlagMap : [];
@@ -38,7 +38,7 @@ const FOLDER: NavigationMenuItem = {
 describe('useReadableNavigationMenuItems', () => {
   beforeEach(() => {
     mockPermissionFlagMap = {};
-    mockIsLayoutCustomizationModeEnabled = false;
+    mockIsNavigationCustomizationEnabled = false;
   });
 
   it('keeps empty Favorites folders visible for renaming and adding items', () => {

@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`User deletion from an SSO session should fail when the user also belongs to a workspace outside the identity provider 1`] = `
 {

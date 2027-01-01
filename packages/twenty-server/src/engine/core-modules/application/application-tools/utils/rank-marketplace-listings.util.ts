@@ -1,7 +1,7 @@
 type SearchableListing = {
   name: string;
   description: string;
-  category: string;
+  categories: string[];
   author: string;
 };
 
@@ -31,14 +31,14 @@ export const rankMarketplaceListings = <TListing extends SearchableListing>({
 
   return listings
     .map((listing) => {
-      const { name, description, category, author } = listing;
+      const { name, description, categories, author } = listing;
 
       return {
         listing,
         nameMatchCount: countMatches({ words, text: name.toLowerCase() }),
         matchCount: countMatches({
           words,
-          text: `${name} ${description} ${category} ${author}`.toLowerCase(),
+          text: `${name} ${description} ${categories.join(' ')} ${author}`.toLowerCase(),
         }),
       };
     })

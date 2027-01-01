@@ -1,3 +1,5 @@
+import { getWidgetViewReferences } from 'src/engine/metadata-modules/page-layout-access/utils/get-widget-view-references.util';
+import { PageLayoutAccessService } from 'src/engine/metadata-modules/page-layout-access/services/page-layout-access.service';
 import { t } from '@lingui/core/macro';
 import { ToolCategory } from 'twenty-shared/ai';
 import { isNonEmptyString } from '@sniptt/guards';
@@ -88,6 +90,7 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
   readonly inputSchema = updatePageLayoutWidgetSchema;
 
   constructor(
+    private readonly pageLayoutAccessService: PageLayoutAccessService,
     private readonly pageLayoutToolService: PageLayoutToolService,
     private readonly pageLayoutWidgetService: PageLayoutWidgetService,
   ) {
@@ -109,6 +112,18 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
         isUIEditable,
         ...rest
       } = parameters;
+      await this.pageLayoutAccessService.assertCanUpdateOrThrow({
+        workspaceId: context.workspaceId,
+        pageLayoutTabIds: isDefined(rest.pageLayoutTabId)
+          ? [rest.pageLayoutTabId]
+          : [],
+        pageLayoutWidgetIds: [widgetId],
+        viewReferences: getWidgetViewReferences([
+          { id: widgetId, configuration },
+        ]),
+        authContext: context.authContext,
+      });
+
       const hasDisplaySettings =
         isDefined(fieldDisplayMode) || isDefined(isUIEditable);
 

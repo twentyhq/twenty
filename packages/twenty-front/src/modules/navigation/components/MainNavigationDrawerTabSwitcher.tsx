@@ -6,6 +6,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { isDefined } from 'twenty-shared/utils';
 
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { useActiveNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useActiveNavigationMenuTab';
 import { useGetNavigationMenuTabAttentionLabel } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel';
 import { useIsHomeNavigationMenuTabHidden } from '@/navigation-menu-item/display/hooks/useIsHomeNavigationMenuTabHidden';
@@ -67,6 +68,9 @@ export const MainNavigationDrawerTabSwitcher = ({
   const isLayoutCustomizationModeEnabled = useAtomStateValue(
     isLayoutCustomizationModeEnabledState,
   );
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
+  );
   const isMobile = useIsMobile();
   const isExpanded = useIsNavigationDrawerContentExpanded();
   const drawerTabs = useNavigationDrawerTabs();
@@ -96,6 +100,7 @@ export const MainNavigationDrawerTabSwitcher = ({
     isPinnedToBottom,
     isExpanded,
     isLayoutCustomizationModeEnabled,
+    isNavigationCustomizationEnabled,
     isHomeNavigationMenuTabHidden,
   });
 
@@ -105,7 +110,7 @@ export const MainNavigationDrawerTabSwitcher = ({
   if (
     drawerTabs.length === 0 ||
     (isPinnedToBottom &&
-      !isLayoutCustomizationModeEnabled &&
+      !isNavigationCustomizationEnabled &&
       isOnlyOneTabVisible)
   ) {
     return null;
@@ -145,7 +150,7 @@ export const MainNavigationDrawerTabSwitcher = ({
 
         const isHomeTabInEditMode =
           drawerTab === NAVIGATION_DRAWER_TABS.NAVIGATION_MENU &&
-          isLayoutCustomizationModeEnabled;
+          isNavigationCustomizationEnabled;
 
         const drawerTabButton = (
           <MainNavigationDrawerTab

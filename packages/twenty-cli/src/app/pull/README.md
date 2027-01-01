@@ -107,6 +107,34 @@ static-string rules, whitespace normalization and deduplication are checked
 against the SDK reference by parity tests. It does not depend on ts-morph or
 load parser tooling for help and command discovery.
 
+## Identifiers derived from the application
+
+The server derives the identifiers of system fields, system views, initial
+views, record page layouts, their view fields and index fields from the owning
+application's identifier. A workspace custom application has a different
+identifier in every workspace, so writing those values as literals would tie
+the source to the workspace it was pulled from.
+
+`buildDerivedUniversalIdentifierCalls` recomputes every candidate with the
+app SDK's own `twenty-sdk/define` helpers, and the writer prints a value that
+matches one as that helper call. A helper the installed SDK does not export
+leaves its values as literals. Only rendering changes:
+configs, change detection and the baseline still hold plain strings, and an
+unchanged entity keeps the file an older pull wrote.
+
+Calls read the application identifier from a constant, so changing it there
+rederives them all at build. `resolveApplicationIdentifierSource` picks where
+that constant lives. The file must import nothing but the SDK: the application
+definition may import other definitions, so importing it back could be a cycle.
+
+- With no application definition yet, pull writes
+  `src/constants/universal-identifiers.ts` once and never rewrites it.
+- That file is reused when it already holds `APPLICATION_UNIVERSAL_IDENTIFIER`
+  and an existing application definition, if any, imports it.
+- Any other existing application definition is imported directly
+  (`application.config.universalIdentifier`) when it only imports the SDK.
+- Otherwise derived identifiers stay literals.
+
 ## Workflows and Code-step files
 
 Workflows arrive in `manifest.workflows` and are written as `defineWorkflow`
@@ -163,12 +191,15 @@ unrelated files are refused.
 
 Public assets unchanged on the server preserve local edits; remote changes use
 the usual overwrite report. Missing remote assets leave local files untouched.
-If the remote package omits `twenty-sdk`, pull retains the local SDK dependency
-so the workspace custom app remains usable with the CLI.
+Pull retains the local `twenty-sdk` and any local `devDependencies` the remote
+package does not declare in any dependency field, so the workspace custom app
+remains usable with the CLI. The remote version wins for every package it
+declares, and runtime `dependencies` removed remotely are not restored.
 
 The baseline stores remote `dependencyFingerprints` separately from written
 `sourceFingerprints` for this case. Other exported dependency contents are
-copied exactly. Dependency files unchanged on the server preserve local edits;
+copied exactly, so `yarn.lock` can lack the retained packages until the next
+`yarn install`. Dependency files unchanged on the server preserve local edits;
 remote changes replace local contents and use the usual overwrite report.
 Missing remote files leave local files untouched.
 

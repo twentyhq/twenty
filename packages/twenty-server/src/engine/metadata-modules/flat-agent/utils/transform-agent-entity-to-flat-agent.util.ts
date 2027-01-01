@@ -41,6 +41,7 @@ export const transformAgentEntityToFlatAgent = ({
     universalIdentifier: agentEntity.universalIdentifier,
     applicationId: agentEntity.applicationId,
     modelConfiguration: agentEntity.modelConfiguration,
+    humanReview: agentEntity.humanReview,
     isActive: agentEntity.isActive,
     isPrivate: agentEntity.isPrivate,
     createdByUserWorkspaceId: agentEntity.createdByUserWorkspaceId,

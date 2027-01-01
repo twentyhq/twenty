@@ -8,12 +8,3 @@ import { compileMessage } from '@lingui/message-utils/compileMessage';
 i18n.setMessagesCompiler(compileMessage);
 i18n.load('en', {});
 i18n.activate('en');
-
-declare global {
-  namespace jest {
-    interface Matchers<R> {
-      toThrowError(error?: string | RegExp | Error): R;
-      toBeCalledTimes(expected: number): R;
-    }
-  }
-}

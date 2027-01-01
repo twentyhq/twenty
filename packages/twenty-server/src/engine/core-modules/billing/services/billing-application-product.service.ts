@@ -36,7 +36,7 @@ import {
   type ConnectedAccountCount,
 } from 'src/engine/core-modules/billing/utils/compute-connected-account-counts-per-member.util';
 import { computeApplicationPriceQuantity } from 'src/engine/core-modules/billing/utils/compute-application-price-quantity.util';
-import { isBaseProductSubscriptionItem } from 'src/engine/core-modules/billing/utils/is-base-product-subscription-item.util';
+import { getSubscriptionPlanProduct } from 'src/engine/core-modules/billing/utils/get-subscription-plan-product.util';
 import { parsePlanApplicationBillingOrThrow } from 'src/engine/core-modules/billing/utils/parse-plan-application-billing-or-throw.util';
 import { transformStripePriceToDatabasePrice } from 'src/engine/core-modules/billing/utils/transform-stripe-price-to-database-price.util';
 import { transformStripeProductToDatabaseProduct } from 'src/engine/core-modules/billing/utils/transform-stripe-product-to-database-product.util';
@@ -222,11 +222,9 @@ export class BillingApplicationProductService {
       'id' | 'quantity' | 'billingProduct'
     >[];
   }): Promise<BillingApplicationInclusionDTO[]> {
-    const baseBillingProduct = billingSubscriptionItems.find(
-      isBaseProductSubscriptionItem,
-    )?.billingProduct;
+    const planProduct = getSubscriptionPlanProduct(billingSubscriptionItems);
 
-    if (!isDefined(baseBillingProduct)) {
+    if (!isDefined(planProduct)) {
       return [];
     }
 
@@ -247,7 +245,7 @@ export class BillingApplicationProductService {
             getConnectedAccountPricedApplicationIds(declaredPrices),
         }),
       planApplicationBillingByApplicationUniversalIdentifier:
-        parsePlanApplicationBillingOrThrow(baseBillingProduct),
+        parsePlanApplicationBillingOrThrow(planProduct),
       billingSubscriptionItems,
     });
   }

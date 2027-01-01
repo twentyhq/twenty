@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Application registration instance flags (integration) updateAdminApplicationRegistration should fail for a caller without server admin access 1`] = `
 {

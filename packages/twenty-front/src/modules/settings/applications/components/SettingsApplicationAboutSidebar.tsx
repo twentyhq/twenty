@@ -2,6 +2,7 @@ import { AppChip } from '@/applications/components/AppChip';
 import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
 import { ApplicationPlanInclusionLine } from '@/marketplace/components/ApplicationPlanInclusionLine';
 import { type ApplicationPricingLine } from '@/marketplace/types/ApplicationPricingLine';
+import { APPLICATION_CATEGORY_SECTIONS } from '@/settings/applications/constants/ApplicationCategorySections';
 import { type ApplicationContentLink } from '@/settings/applications/types/ApplicationContentLink';
 import { getInstallCountEstimate } from '@/settings/applications/utils/getInstallCountEstimate';
 import { css } from '@linaria/core';
@@ -9,6 +10,7 @@ import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { plural } from '@lingui/core/macro';
+import { isKnownApplicationCategory } from 'twenty-shared/application';
 import { isNonEmptyString } from '@sniptt/guards';
 import {
   emailSchema,
@@ -53,7 +55,7 @@ type SettingsApplicationAboutSidebarProps = {
   author?: string;
   version?: string;
   installCount?: number;
-  category?: string;
+  categories?: string[];
   pricingDescription?: string;
   pricingLines?: ApplicationPricingLine[];
   isPaid?: boolean;
@@ -181,7 +183,7 @@ export const SettingsApplicationAboutSidebar = ({
   author,
   version,
   installCount,
-  category,
+  categories = [],
   pricingDescription,
   pricingLines = [],
   isPaid = false,
@@ -194,7 +196,11 @@ export const SettingsApplicationAboutSidebar = ({
 
   const trimmedAuthor = toTrimmedText(author);
   const trimmedVersion = toTrimmedText(version);
-  const trimmedCategory = toTrimmedText(category);
+  const categoryTitles = categories.map((category) =>
+    isKnownApplicationCategory(category)
+      ? t(APPLICATION_CATEGORY_SECTIONS[category].title)
+      : category,
+  );
   const trimmedPricingDescription = toTrimmedText(pricingDescription);
 
   const getInstallCountRows = (): AboutRow[] => {
@@ -253,8 +259,8 @@ export const SettingsApplicationAboutSidebar = ({
       ? [{ Icon: IconVersions, label: trimmedVersion }]
       : []),
     ...getInstallCountRows(),
-    ...(isDefined(trimmedCategory)
-      ? [{ Icon: IconTag, label: trimmedCategory }]
+    ...(isNonEmptyArray(categoryTitles)
+      ? [{ Icon: IconTag, label: categoryTitles.join(', ') }]
       : []),
     ...(isPaid
       ? [

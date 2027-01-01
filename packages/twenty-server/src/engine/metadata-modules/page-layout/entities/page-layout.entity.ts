@@ -14,6 +14,8 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import { ADD_PRIVACY_TO_PAGE_LAYOUT_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-78/add-privacy-to-page-layout-upgrade-command-name.constant';
+import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
 import { ADD_IS_SYSTEM_SIDE_EFFECT_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-15/is-system-side-effect-upgrade-command-name.constant';
 import { ADD_PAGE_LAYOUT_IS_FIRST_TAB_PINNED_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-38/add-page-layout-is-first-tab-pinned-upgrade-command-name.constant';
@@ -40,6 +42,9 @@ import { SyncableEntity } from 'src/engine/workspace-manager/types/syncable-enti
   ['defaultTabToFocusOnMobileAndSidePanelId'],
   { where: '"defaultTabToFocusOnMobileAndSidePanelId" IS NOT NULL' },
 )
+@Index('IDX_PAGE_LAYOUT_CREATED_BY_USER_WORKSPACE', [
+  'createdByUserWorkspaceId',
+])
 export class PageLayoutEntity
   extends SyncableEntity
   implements Required<PageLayoutEntity>
@@ -132,6 +137,25 @@ export class PageLayoutEntity
     default: PageLayoutWidth.WIDE,
   })
   width: PageLayoutWidth;
+
+  @WasIntroducedInUpgrade({
+    upgradeCommandName: ADD_PRIVACY_TO_PAGE_LAYOUT_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ type: 'boolean', nullable: false, default: false })
+  isPrivate: boolean;
+
+  @WasIntroducedInUpgrade({
+    upgradeCommandName: ADD_PRIVACY_TO_PAGE_LAYOUT_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ nullable: true, type: 'uuid' })
+  createdByUserWorkspaceId: string | null;
+
+  @ManyToOne(() => UserWorkspaceEntity, { onDelete: 'SET NULL' })
+  @JoinColumn({
+    name: 'createdByUserWorkspaceId',
+    foreignKeyConstraintName: 'FK_PAGE_LAYOUT_CREATED_BY_USER_WORKSPACE_ID',
+  })
+  createdBy: Relation<UserWorkspaceEntity> | null;
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;

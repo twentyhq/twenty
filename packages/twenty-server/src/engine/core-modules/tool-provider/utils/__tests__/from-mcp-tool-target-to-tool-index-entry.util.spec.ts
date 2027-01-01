@@ -49,4 +49,18 @@ describe('fromMcpToolTargetToToolIndexEntry', () => {
       ),
     ).not.toHaveProperty('isDestructive');
   });
+
+  it('should only mention propose_tool_call where someone can approve the call', () => {
+    expect(
+      fromMcpToolTargetToToolIndexEntry(buildTarget(null)).description,
+    ).toContain('propose_tool_call');
+
+    const { description } = fromMcpToolTargetToToolIndexEntry({
+      ...buildTarget(null),
+      isApprovalUnavailable: true,
+    });
+
+    expect(description).toContain('nobody can approve it');
+    expect(description).not.toContain('propose_tool_call');
+  });
 });

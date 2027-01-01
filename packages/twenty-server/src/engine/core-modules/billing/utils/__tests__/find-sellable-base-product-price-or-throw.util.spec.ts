@@ -49,6 +49,15 @@ describe('findSellableBaseProductPriceOrThrow', () => {
     ).toBe(price);
   });
 
+  it('finds the price of a product on the FULL_SEAT key', () => {
+    const price = buildPrice({
+      stripePriceId: 'price_current',
+      billingProduct: buildProduct({ productKey: BillingProductKey.FULL_SEAT }),
+    });
+
+    expect(findSellableBaseProductPriceOrThrow([price])).toBe(price);
+  });
+
   it('skips a price on a product marked legacy', () => {
     const current = buildPrice({ stripePriceId: 'price_current' });
     const legacy = buildPrice({

@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Workspace access settings with an application token should fail should refuse an invitation with the admin role, creating no invitation 1`] = `
 {

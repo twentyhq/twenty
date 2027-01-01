@@ -285,7 +285,7 @@ describe('Iframe application media permissions', () => {
     });
   });
 
-  it('omits owner details and grants for an unrelated application principal', async () => {
+  it('omits owner details, grants and commands for an unrelated application principal', async () => {
     const response = await readWidgetPermissions(otherApplicationToken);
 
     expect(response.body.errors).toBeUndefined();
@@ -299,8 +299,6 @@ describe('Iframe application media permissions', () => {
     );
 
     expect(commandResponse.body.errors).toBeUndefined();
-    expect(commandResponse.body.data.commandMenuItem.frontComponent).toEqual({
-      applicationGrantedIframeMediaPermissions: [],
-    });
+    expect(commandResponse.body.data.commandMenuItem).toBeNull();
   });
 });

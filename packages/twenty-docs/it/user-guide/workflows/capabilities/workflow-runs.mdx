@@ -9,6 +9,21 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Un'**Esecuzione** è una registrazione dell'esecuzione di un flusso di lavoro. Ogni volta che un flusso di lavoro viene attivato — che sia da un evento di record, una pianificazione, un'azione manuale o un webhook — viene creata una nuova esecuzione.
 
+## Per conto di chi viene eseguita un'esecuzione {#who-a-run-acts-as}
+
+Ogni esecuzione usa l'accesso di qualcuno per leggere e modificare i record:
+
+* Un'esecuzione avviata manualmente da un membro opera per conto di quel membro.
+* Un'esecuzione automatica (evento record, pianificazione, webhook) opera con l'identità salvata nel workflow: un membro, un'app, una chiave API o un ruolo. Un nuovo workflow viene eseguito per conto della persona che lo ha creato.
+
+Ogni esecuzione registra la propria identità all'avvio, quindi la modifica successiva del workflow non influisce sulle esecuzioni già in corso. L'esecuzione mostra con quale identità ha agito.
+
+Per vedere con quale identità viene eseguito un workflow, selezionalo e fai clic su **Impostazioni**. In **Autorizzazioni**, **Esegui come** mostra l'identità oppure, per un workflow manuale, **Persona che lo avvia**. Quando non è impostata alcuna identità o tale identità non è più disponibile, un avviso spiega perché il workflow non può essere eseguito e l'editor del workflow mostra il motivo in un'etichetta rossa. Quando non è impostata alcuna identità, ogni esecuzione automatica non riesce e restituisce l'errore "Questo workflow non specifica con quale identità viene eseguito".
+
+### Pubblicare un workflow eseguito con l'identità di un'altra persona {#publishing-a-workflow-that-runs-as-someone-else}
+
+Puoi attivare solo un workflow automatico eseguito con un'identità che possiedi: la tua, nell'ambito degli accessi di cui disponi attualmente, oppure il ruolo del workflow se disponi dell'autorizzazione **Ruoli**. Altrimenti Twenty mostra una finestra di dialogo che indica con quale identità viene eseguito il workflow e comunica che non puoi pubblicare a suo nome. Fai clic su **Pubblica ed esegui come me** per fare in modo che il workflow venga eseguito con la tua identità e attivarlo. Le sue esecuzioni automatiche useranno quindi i tuoi accessi e i passaggi che richiedono accessi di cui non disponi non riusciranno.
+
 ## Visualizzazione delle esecuzioni {#viewing-runs}
 
 ### Dall'editor del flusso di lavoro {#from-the-workflow-editor}

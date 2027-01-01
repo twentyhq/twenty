@@ -45,7 +45,7 @@ describe('checkIfFeatureFlagIsEnabledOnWorkspace', () => {
 
   it('should return false when feature flag is not found', () => {
     const workspace = makeWorkspace([
-      { key: FeatureFlagKey.IS_MCP_SERVERS_ENABLED, value: true },
+      { key: FeatureFlagKey.IS_RECORD_GROUP_TABS_ENABLED, value: true },
     ]);
 
     expect(

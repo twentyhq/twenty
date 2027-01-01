@@ -1,4 +1,3 @@
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import {
   PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -9,7 +8,12 @@ import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayo
 import { renderHook } from '@testing-library/react';
 import { createStore } from 'jotai';
 import { type ReactNode } from 'react';
-import { PageLayoutType, PageLayoutWidth } from '~/generated-metadata/graphql';
+import {
+  PageLayoutType,
+  PageLayoutWidth,
+  PermissionFlagType,
+} from '~/generated-metadata/graphql';
+import { enableLayoutCustomizationMode } from '~/testing/utils/enableLayoutCustomizationMode';
 
 const getWrapper =
   (
@@ -31,7 +35,7 @@ describe('useIsPageLayoutInEditMode', () => {
     const store = createStore();
     const wrapper = getWrapper(store, PageLayoutType.RECORD_PAGE);
 
-    store.set(isLayoutCustomizationModeEnabledState.atom, true);
+    enableLayoutCustomizationMode({ store });
     store.set(
       isDashboardInEditModeComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -46,6 +50,21 @@ describe('useIsPageLayoutInEditMode', () => {
     expect(result.current).toBe(true);
   });
 
+  it('should keep record pages out of edit mode when the user can only update the navigation', () => {
+    const store = createStore();
+
+    enableLayoutCustomizationMode({
+      store,
+      permissionFlags: [PermissionFlagType.NAVIGATION_UPDATE],
+    });
+
+    const { result } = renderHook(() => useIsPageLayoutInEditMode(), {
+      wrapper: getWrapper(store, PageLayoutType.RECORD_PAGE),
+    });
+
+    expect(result.current).toBe(false);
+  });
+
   it('should infer record page layout type from persisted layout when layoutType is omitted', () => {
     const store = createStore();
 
@@ -58,7 +77,7 @@ describe('useIsPageLayoutInEditMode', () => {
       </PageLayoutTestWrapper>
     );
 
-    store.set(isLayoutCustomizationModeEnabledState.atom, true);
+    enableLayoutCustomizationMode({ store });
     store.set(
       isDashboardInEditModeComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -99,7 +118,7 @@ describe('useIsPageLayoutInEditMode', () => {
     const store = createStore();
     const wrapper = getWrapper(store, PageLayoutType.DASHBOARD);
 
-    store.set(isLayoutCustomizationModeEnabledState.atom, true);
+    enableLayoutCustomizationMode({ store });
     store.set(
       isDashboardInEditModeComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,

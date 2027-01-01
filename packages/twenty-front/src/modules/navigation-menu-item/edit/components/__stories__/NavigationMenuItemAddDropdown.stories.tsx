@@ -36,6 +36,7 @@ const meta: Meta<typeof NavigationMenuItemAddDropdown> = {
     permissionFlags: [
       PermissionFlagType.WORKFLOW_READ,
       PermissionFlagType.AGENT_READ,
+      PermissionFlagType.NAVIGATION_UPDATE,
     ],
     msw: {
       handlers: [
@@ -69,6 +70,7 @@ const meta: Meta<typeof NavigationMenuItemAddDropdown> = {
                     canShare: true,
                   },
                   modelConfiguration: null,
+                  humanReview: null,
                   applicationId: null,
                   createdAt: '2026-01-01T00:00:00.000Z',
                   updatedAt: '2026-01-01T00:00:00.000Z',

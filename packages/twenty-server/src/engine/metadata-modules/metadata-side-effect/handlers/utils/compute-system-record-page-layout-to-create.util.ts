@@ -157,6 +157,8 @@ export const computeSystemRecordPageLayoutToCreate = ({
     isSystemSideEffect: true,
     isFirstTabPinned: true,
     width: PageLayoutWidth.WIDE,
+    isPrivate: false,
+    createdByUserWorkspaceId: null,
     createdAt: now,
     updatedAt: now,
     deletedAt: null,

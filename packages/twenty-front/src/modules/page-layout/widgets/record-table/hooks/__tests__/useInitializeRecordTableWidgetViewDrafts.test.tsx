@@ -22,6 +22,7 @@ import { type ReactNode } from 'react';
 import { PageLayoutType } from '~/generated-metadata/graphql';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 import { setTestViewsInMetadataStore } from '~/testing/utils/setTestViewsInMetadataStore';
+import { enableLayoutCustomizationMode } from '~/testing/utils/enableLayoutCustomizationMode';
 
 const view = constructViewFromRecordTableWidgetViewSnapshot(
   buildRecordTableWidgetViewSnapshot(
@@ -78,7 +79,7 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
   it('should seed the draft and persisted snapshots of view-backed widgets in edit mode', () => {
     const store = createStore();
 
-    store.set(isLayoutCustomizationModeEnabledState.atom, true);
+    enableLayoutCustomizationMode({ store });
     setTestViewsInMetadataStore(store, [view]);
     store.set(
       pageLayoutDraftComponentState.atomFamily({
@@ -110,7 +111,7 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
   it('should not seed a widget before its object views are loaded', () => {
     const store = createStore();
 
-    store.set(isLayoutCustomizationModeEnabledState.atom, true);
+    enableLayoutCustomizationMode({ store });
     store.set(metadataStoreState.atomFamily('views'), {
       current: [],
       draft: [],
@@ -167,7 +168,7 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
       getMockObjectMetadataItemOrThrow('company'),
     );
 
-    store.set(isLayoutCustomizationModeEnabledState.atom, true);
+    enableLayoutCustomizationMode({ store });
     setTestViewsInMetadataStore(store, [view]);
     store.set(
       pageLayoutDraftComponentState.atomFamily({

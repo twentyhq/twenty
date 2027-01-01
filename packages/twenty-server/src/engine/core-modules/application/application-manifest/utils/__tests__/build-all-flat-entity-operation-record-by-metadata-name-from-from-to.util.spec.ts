@@ -49,6 +49,8 @@ const PAGE_LAYOUT: FlatPageLayout = {
   isSystemSideEffect: false,
   isFirstTabPinned: true,
   width: PageLayoutWidth.WIDE,
+  isPrivate: false,
+  createdByUserWorkspaceId: null,
   deletedAt: null,
 };
 

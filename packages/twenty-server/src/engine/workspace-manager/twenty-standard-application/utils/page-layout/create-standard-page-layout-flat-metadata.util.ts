@@ -122,6 +122,8 @@ export const createStandardPageLayoutFlatMetadata = ({
     isSystemSideEffect: type === PageLayoutType.RECORD_PAGE,
     isFirstTabPinned: true,
     width: PageLayoutWidth.WIDE,
+    isPrivate: false,
+    createdByUserWorkspaceId: null,
     navigationMenuItemIds: [],
     tabIds: [],
     filterIds: [],

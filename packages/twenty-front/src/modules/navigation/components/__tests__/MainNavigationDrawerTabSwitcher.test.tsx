@@ -187,7 +187,10 @@ const renderTabSwitcher = ({
   );
   store.set(currentUserWorkspaceState.atom, {
     ...mockedUserData.currentUserWorkspace,
-    permissionFlags: [PermissionFlagType.AI],
+    permissionFlags: [
+      PermissionFlagType.AI,
+      PermissionFlagType.NAVIGATION_UPDATE,
+    ],
   });
 
   render(

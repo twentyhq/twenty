@@ -1,5 +1,6 @@
-import { BillingProductKey } from '~/generated-metadata/graphql';
+import { type BillingProductKey } from '~/generated-metadata/graphql';
 
+import { isFullSeatProductKey } from '@/settings/billing/utils/isFullSeatProductKey';
 import { isSellableBillingProduct } from '@/settings/billing/utils/isSellableBillingProduct';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
@@ -15,7 +16,7 @@ export const findSellableBaseProductOrThrow = <
 ): TProduct => {
   const sellableBaseProducts = baseProducts.filter(
     (product) =>
-      product.metadata.productKey === BillingProductKey.BASE_PRODUCT &&
+      isFullSeatProductKey(product.metadata.productKey) &&
       isSellableBillingProduct(product),
   );
 

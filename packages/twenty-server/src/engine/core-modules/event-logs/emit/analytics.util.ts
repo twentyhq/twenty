@@ -11,7 +11,7 @@ import {
   type PageviewProperties,
   pageviewSchema,
 } from 'src/engine/core-modules/event-logs/emit/events/pageview/pageview';
-import { TRACK_EVENT_SCHEMAS } from 'src/engine/core-modules/event-logs/emit/constants/track-event-schemas.constant';
+import { TRACK_EVENT_DEFINITIONS } from 'src/engine/core-modules/event-logs/emit/constants/track-event-definitions.constant';
 import { type GenericTrackEvent } from 'src/engine/core-modules/event-logs/emit/types/generic-track-event.type';
 
 const common = (
@@ -37,14 +37,11 @@ export function makeTrackEvent<T extends TrackEventName>(
   event: T,
   properties: TrackEventProperties<T>,
   occurredAt?: Date,
-): GenericTrackEvent<T> {
-  if (!Object.prototype.hasOwnProperty.call(TRACK_EVENT_SCHEMAS, event)) {
-    throw new Error(`Schema for event ${event} is not implemented`);
-  }
-
+): GenericTrackEvent {
+  const { logName, schema } = TRACK_EVENT_DEFINITIONS[event];
   const errors = getEventPropertyValuesErrors({
     eventName: event,
-    schema: TRACK_EVENT_SCHEMAS[event],
+    schema,
     values: properties,
   });
 
@@ -54,7 +51,7 @@ export function makeTrackEvent<T extends TrackEventName>(
 
   return {
     type: 'track',
-    event,
+    event: logName,
     properties,
     ...common(occurredAt),
   };

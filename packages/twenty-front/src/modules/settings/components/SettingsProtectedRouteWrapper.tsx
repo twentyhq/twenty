@@ -1,6 +1,6 @@
 import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
 import { useIsLogged } from '@/auth/hooks/useIsLogged';
-import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { useHasAnyPermissionFlag } from '@/settings/roles/hooks/useHasAnyPermissionFlag';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { Trans } from '@lingui/react/macro';
@@ -15,7 +15,7 @@ import {
 
 type SettingsProtectedRouteWrapperProps = {
   children?: ReactNode;
-  settingsPermission: PermissionFlagType;
+  settingsPermission: PermissionFlagType | PermissionFlagType[];
   requiredFeatureFlag?: FeatureFlagKey;
 };
 
@@ -25,7 +25,7 @@ export const SettingsProtectedRouteWrapper = ({
   requiredFeatureFlag,
 }: SettingsProtectedRouteWrapperProps) => {
   const isLogged = useIsLogged();
-  const hasPermission = useHasPermissionFlag(settingsPermission);
+  const hasPermission = useHasAnyPermissionFlag([settingsPermission].flat());
   const requiredFeatureFlagEnabled = useIsFeatureEnabled(
     requiredFeatureFlag || null,
   );
