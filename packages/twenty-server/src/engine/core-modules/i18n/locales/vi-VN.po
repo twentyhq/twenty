@@ -15274,7 +15274,7 @@ msgstr "shareWith chỉ định cùng một chủ thể nhiều lần"
 #. js-lingui-id: e6aEVY
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing-entitlement.service.ts
 msgid "Sharing requires the Organization plan."
-msgstr ""
+msgstr "Việc chia sẻ yêu cầu Gói Tổ chức."
 
 #. js-lingui-id: K9lEbt
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts

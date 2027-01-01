@@ -35793,7 +35793,7 @@ msgstr "Frissítsen erre: {rowLevelPermissionsPlanLabel}, hogy rekordszintű fel
 #. js-lingui-id: llTojJ
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordUpgradeCard.tsx
 msgid "Upgrade to {sharingPlanLabel} to add people or roles."
-msgstr ""
+msgstr "Frissítsen erre: {sharingPlanLabel}, hogy személyeket vagy szerepköröket adhasson hozzá."
 
 #. js-lingui-id: +X4C45
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
