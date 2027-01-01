@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 
 import { msg } from '@lingui/core/macro';
+import { isDisposableEmail } from 'disposable-email-domains-js';
 import { TWENTY_ICONS_BASE_URL } from 'twenty-shared/constants';
 import { isDefined, isWorkEmail } from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
@@ -452,6 +453,8 @@ export class SignInUpService {
     },
     queryRunner?: QueryRunner,
   ) {
+    this.assertEmailIsNotDisposable(newUserWithPicture.email);
+
     const userCreated = this.userRepository.create({
       ...newUserWithPicture,
       canImpersonate,
@@ -486,6 +489,24 @@ export class SignInUpService {
     });
 
     return savedUser;
+  }
+
+  private assertEmailIsNotDisposable(email: string | undefined): void {
+    if (
+      !this.twentyConfigService.get('IS_DISPOSABLE_EMAIL_BLOCKLIST_ENABLED') ||
+      !isDefined(email) ||
+      !isDisposableEmail(email)
+    ) {
+      return;
+    }
+
+    throw new AuthException(
+      'Temporary email addresses are not accepted. Use another email address.',
+      AuthExceptionCode.INVALID_INPUT,
+      {
+        userFriendlyMessage: msg`Temporary email addresses are not accepted. Use another email address.`,
+      },
+    );
   }
 
   private async isSignUpEnabled(): Promise<boolean> {

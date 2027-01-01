@@ -1287,21 +1287,34 @@ export class AuthService {
       : foundUser;
 
     if (!workspaceId && !workspaceInviteHash) {
-      const user =
-        existingUser ??
-        (await this.signInUpService.signUpWithoutWorkspace(
+      let user: UserEntity;
+
+      try {
+        user =
+          existingUser ??
+          (await this.signInUpService.signUpWithoutWorkspace(
+            {
+              firstName,
+              lastName,
+              email,
+              picture,
+              locale,
+              isEmailAlreadyVerified: true,
+            },
+            {
+              provider: authProvider,
+            },
+          ));
+      } catch (error) {
+        return this.guardRedirectService.getRedirectErrorUrlAndCaptureExceptions(
           {
-            firstName,
-            lastName,
-            email,
-            picture,
-            locale,
-            isEmailAlreadyVerified: true,
+            error,
+            workspace:
+              this.workspaceDomainsService.getSubdomainAndCustomDomainFromWorkspaceFallbackOnDefaultSubdomain(),
+            pathname: AppPath.SignInUp,
           },
-          {
-            provider: authProvider,
-          },
-        ));
+        );
+      }
 
       const ssoExchangeToken =
         await this.ssoExchangeTokenService.generateSsoExchangeToken({

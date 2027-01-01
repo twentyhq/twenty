@@ -1,0 +1,25 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`Sign up with a disposable email should fail when the blocklist is enabled when accepting a personal invitation 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Temporary email addresses are not accepted. Use another email address.",
+  },
+  "message": "Temporary email addresses are not accepted. Use another email address.",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Sign up with a disposable email should fail when the blocklist is enabled when signing up with a password 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Temporary email addresses are not accepted. Use another email address.",
+  },
+  "message": "Temporary email addresses are not accepted. Use another email address.",
+  "name": "UserInputError",
+}
+`;

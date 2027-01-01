@@ -25371,6 +25371,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"disposable-email-domains-js@npm:2.11.0":
+  version: 2.11.0
+  resolution: "disposable-email-domains-js@npm:2.11.0"
+  checksum: 10c0/a0e6988b17ff6f6d949dde09357554ac493fb48dafbd729e3a6f2a5a146d65be4b9ca91e332426f6aca6d5a06954bf652fb8a91dc26b21ad308f2bd068f9a92e
+  languageName: node
+  linkType: hard
+
 "docker-compose@npm:^1.4.2":
   version: 1.4.2
   resolution: "docker-compose@npm:1.4.2"
@@ -42987,6 +42994,7 @@ __metadata:
     dataloader: "npm:2.2.2"
     date-fns: "npm:4.4.0"
     digest-fetch: "npm:^3.1.1"
+    disposable-email-domains-js: "npm:2.11.0"
     dompurify: "npm:^3.5.2"
     dotenv: "npm:16.4.5"
     email-reply-parser: "npm:^2.3.5"
