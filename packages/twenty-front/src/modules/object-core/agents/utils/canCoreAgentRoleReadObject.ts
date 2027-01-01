@@ -1,15 +1,26 @@
-import { type RoleManifest } from 'twenty-shared/application';
+import {
+  buildRoleAccessFromGrants,
+  isTwentyPermissionFlagGrantedByRoleAccess,
+  type RoleManifest,
+  type TwentyPermissionFlag,
+} from 'twenty-shared/application';
+import {
+  ItemPermissionFlag,
+  PermissionFlagType,
+} from 'twenty-shared/constants';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getObjectDisabledOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectDisabledOperations';
 import { getObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperations';
-import { getObjectRecordsPermissions } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectRecordsPermissions';
+import { getObjectRowLevelPermissionRules } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectRowLevelPermissionRules';
 
+// Mirrors how the server resolves read access in compute-role-records-permissions.util.ts
 export const canCoreAgentRoleReadObject = ({
   role,
   objectMetadataItem,
 }: {
-  role: Pick<RoleManifest, 'recordsPermissions'>;
+  role: RoleManifest;
   objectMetadataItem: Pick<
     EnrichedObjectMetadataItem,
     'universalIdentifier' | 'disabledObjectPermissionActions'
@@ -17,19 +28,47 @@ export const canCoreAgentRoleReadObject = ({
 }): boolean => {
   const objectUniversalIdentifier = objectMetadataItem.universalIdentifier;
 
-  const canReadAllRecords = getObjectOperations({
-    role,
-    objectUniversalIdentifier,
-    disabledOperations: getObjectDisabledOperations(objectMetadataItem),
-  }).includes('canReadAllRecords');
+  const isPermissionFlagGranted = (permissionFlag: TwentyPermissionFlag) =>
+    isTwentyPermissionFlagGrantedByRoleAccess({
+      roleAccess: buildRoleAccessFromGrants({ grants: role }),
+      permissionFlag,
+    });
 
-  const canReadSomeRecords =
-    getObjectRecordsPermissions({
-      role,
-      objectUniversalIdentifier,
-    })?.rowLevelRecordsPermissions?.some(
-      ({ canReadRecords }) => canReadRecords === true,
-    ) ?? false;
+  if (
+    getObjectDisabledOperations(objectMetadataItem).includes(
+      'canReadAllRecords',
+    )
+  ) {
+    return false;
+  }
 
-  return canReadAllRecords || canReadSomeRecords;
+  if (
+    objectUniversalIdentifier ===
+    STANDARD_OBJECTS.workspaceMember.universalIdentifier
+  ) {
+    return true;
+  }
+
+  if (
+    objectUniversalIdentifier ===
+      STANDARD_OBJECTS.inboxThread.universalIdentifier &&
+    !isPermissionFlagGranted(PermissionFlagType.AI)
+  ) {
+    return false;
+  }
+
+  const canReadAllRecords =
+    objectUniversalIdentifier ===
+    STANDARD_OBJECTS.workflowRun.universalIdentifier
+      ? isPermissionFlagGranted(ItemPermissionFlag.WORKFLOW_READ)
+      : getObjectOperations({ role, objectUniversalIdentifier }).includes(
+          'canReadAllRecords',
+        );
+
+  return (
+    canReadAllRecords ||
+    getObjectRowLevelPermissionRules({ role, objectUniversalIdentifier }).some(
+      ({ rule }) => rule.canReadRecords === true,
+    )
+  );
 };
