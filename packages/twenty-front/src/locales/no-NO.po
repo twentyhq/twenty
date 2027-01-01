@@ -1255,6 +1255,11 @@ msgstr "{label} (foreldet)"
 msgid "{label} filter"
 msgstr "{label}-filter"
 
+#. js-lingui-id: tCR7eZ
+#: src/modules/settings/members/components/MemberPermissionsTab.tsx
+msgid "{label} role"
+msgstr ""
+
 #. js-lingui-id: SJ7pLq
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
@@ -2380,6 +2385,7 @@ msgstr "Godkjente og signerte DPA-er for dette arbeidsområdet, med malversjon o
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissionsTable.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 msgid "Access"
@@ -3103,7 +3109,7 @@ msgstr "Legg til personer eller alle"
 #. js-lingui-id: jsfM8s
 #: src/modules/object-record/record-sharing/components/RecordSharingInvitation.tsx
 msgid "Add people or roles"
-msgstr ""
+msgstr "Legg til personer eller roller"
 
 #. js-lingui-id: 7RdLYg
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldInput.tsx
@@ -6717,7 +6723,7 @@ msgstr "Kan ikke vises på noen post"
 #. js-lingui-id: Zh2yqw
 #: src/modules/inbox/sharing/components/SidePanelShareInboxChannelPage.tsx
 msgid "Can't open channels yet: needs a role with AI access"
-msgstr ""
+msgstr "Kan ikke åpne kanaler ennå: trenger en rolle med KI-tilgang"
 
 #. js-lingui-id: bJoZ8f
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
@@ -8638,7 +8644,7 @@ msgstr "Koble til dette arbeidsområdet"
 #. js-lingui-id: OzfDF/
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
 msgid "Connect tools like Linear or Notion so AI chat, agents and workflows can use them"
-msgstr ""
+msgstr "Koble til verktøy som Linear eller Notion slik at AI-chat, agenter og arbeidsflyter kan bruke dem"
 
 #. js-lingui-id: YLx3sC
 #: src/modules/settings/accounts/components/SettingsAccountsListEmptyStateCard.tsx
@@ -11515,6 +11521,7 @@ msgstr "Slettet {successfulCount} av {totalCount} tilkoblinger. Kunne ikke slett
 
 #. js-lingui-id: +UxBoG
 #: src/modules/object-record/record-sharing/utils/getRecordShareLabel.ts
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 msgid "Deleted member"
 msgstr "Slettet medlem"
 
@@ -14489,7 +14496,7 @@ msgstr "Ekstern hendelses-ID"
 #. js-lingui-id: hkRggJ
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
 msgid "External MCP servers"
-msgstr ""
+msgstr "Eksterne MCP-servere"
 
 #. js-lingui-id: ejIVcx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -16413,7 +16420,7 @@ msgstr "GitHub-autoriseringen mislyktes eller ble avslått. Koble til GitHub-kon
 #. js-lingui-id: bjHHHH
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Give read access"
-msgstr ""
+msgstr "Gi lesetilgang"
 
 #. js-lingui-id: 6fEjwu
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
@@ -18636,6 +18643,16 @@ msgstr "elementer"
 msgid "Items"
 msgstr "Elementer"
 
+#. js-lingui-id: N6zfh2
+#: src/modules/settings/roles/role/components/SettingsRole.tsx
+msgid "Items people shared with this role, on top of the permissions above"
+msgstr ""
+
+#. js-lingui-id: qJ7vbm
+#: src/modules/settings/members/components/MemberPermissionsTab.tsx
+msgid "Items shared with {memberFirstName} or with their role"
+msgstr ""
+
 #. js-lingui-id: +qz/bj
 #: src/modules/workflow/workflow-steps/workflow-actions/iterator-action/components/WorkflowEditActionIterator.tsx
 msgid "Items to iterate over"
@@ -18661,20 +18678,20 @@ msgstr "Chattene flyttes til {destinationChannelName}. Dette kan ikke angres."
 msgid "Its code could not be moved into the step, so it cannot be edited here."
 msgstr "Koden kunne ikke flyttes til trinnet, så den kan ikke redigeres her."
 
-#. js-lingui-id: KYYts9
+#. js-lingui-id: BwpMGw
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
-msgid "Its triggers on these records may not run until its role gives it access."
-msgstr ""
+msgid "Its triggers on these records may not run until it can see them."
+msgstr "Utløserne på disse postene kjører kanskje ikke før den kan se dem."
 
 #. js-lingui-id: Ot74V3
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Its triggers on these records may not run until you save."
-msgstr ""
+msgstr "Utløserne for disse postene kjører kanskje ikke før du lagrer."
 
-#. js-lingui-id: MuWpVj
+#. js-lingui-id: rcT0SK
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
-msgid "Its triggers on these records may not run. Giving access lets it see all of them."
-msgstr ""
+msgid "Its triggers on these records may not run. Giving access lets it see all {grantableObjectLabels}."
+msgstr "Utløserne på disse postene kjører kanskje ikke. Ved å gi tilgang kan den se alle {grantableObjectLabels}."
 
 #. js-lingui-id: J6OYmT
 #: src/modules/ui/input/hooks/useColorLabels.ts
@@ -19443,7 +19460,7 @@ msgstr "La {host} bruke mikrofonen og kameraet ditt"
 #. js-lingui-id: tBmrQ7
 #: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
 msgid "Let AI assistants like Claude or Cursor work with your workspace"
-msgstr ""
+msgstr "La AI-assistenter som Claude eller Cursor arbeide med arbeidsområdet ditt"
 
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -21513,6 +21530,7 @@ msgstr "N/A"
 #: src/modules/settings/roles/role-permissions/inbox-channels/components/SettingsRolePermissionsInboxChannelsSection.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
@@ -24873,6 +24891,7 @@ msgid "Own database schema"
 msgstr "Eget databaseskjema"
 
 #. js-lingui-id: LtI9AS
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordRecipient.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
@@ -25042,7 +25061,7 @@ msgstr ""
 #. js-lingui-id: v8fxDX
 #: src/modules/inbox/sharing/constants/InboxChannelAccessLevels.ts
 msgid "Participant"
-msgstr ""
+msgstr "Deltaker"
 
 #. js-lingui-id: MZHPuB
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
@@ -25276,7 +25295,7 @@ msgstr "Personer du legger til, får tilgang til denne arbeidsflyten selv om rol
 #. js-lingui-id: NDjKWe
 #: src/modules/inbox/sharing/components/SidePanelShareInboxChannelPage.tsx
 msgid "People you add read and reply in this channel. Access to all channels is set on each role."
-msgstr ""
+msgstr "Personene du legger til, kan lese og svare i denne kanalen. Tilgang til alle kanaler angis for hver rolle."
 
 #. js-lingui-id: j1MFtm
 #: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
@@ -28733,7 +28752,7 @@ msgstr "Lagre disse kodene på et trygt sted, for eksempel i en passordbehandler
 #. js-lingui-id: aSRUOj
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Save to let this agent see {unsavedObjectLabels}"
-msgstr ""
+msgstr "Lagre for å la denne agenten se {unsavedObjectLabels}"
 
 #. js-lingui-id: kv9Dnn
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
@@ -30571,10 +30590,20 @@ msgstr "Delt innboks"
 msgid "Shared inbox emails"
 msgstr "Delte e-poster i innboksen"
 
+#. js-lingui-id: 9WxqFZ
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
+msgid "Shared items"
+msgstr ""
+
 #. js-lingui-id: hkY6lZ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
 msgid "Shared record"
 msgstr "Delt oppføring"
+
+#. js-lingui-id: jqnSi6
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
+msgid "Shared with"
+msgstr ""
 
 #. js-lingui-id: wxSZkW
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
@@ -33368,7 +33397,7 @@ msgstr "Denne adressen er allerede tatt"
 #. js-lingui-id: eaUfsf
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "This agent can't see {objectLabels}"
-msgstr ""
+msgstr "Denne agenten kan ikke se {objectLabels}"
 
 #. js-lingui-id: 3/k/dA
 #: src/modules/object-core/agents/components/SidePanelCoreAgentPermissionsPage.tsx
@@ -34313,7 +34342,7 @@ msgstr "Verktøyene er ikke synkronisert ennå"
 #. js-lingui-id: PMtAUv
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
 msgid "Tools load when an account is connected"
-msgstr ""
+msgstr "Verktøy lastes inn når en konto er tilkoblet"
 
 #. js-lingui-id: WWy8TN
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBoxSidesInput.tsx
@@ -35430,6 +35459,7 @@ msgstr "Til {snoozedUntilDay}"
 #: src/modules/page-layout/hooks/usePageLayoutAddTabStrategy.ts
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 #: src/modules/settings/data-model/fields/preview/hooks/usePreviewRecord.ts
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/ui/field/display/components/GlobalFilePreviewModal.tsx
 #: src/modules/ui/field/display/utils/getChipLabel.tsx
 #: src/pages/object-core/WorkflowCoreShowPage.tsx
@@ -37896,7 +37926,7 @@ msgstr "Opplasting av arbeidsområdets logo mislyktes"
 #. js-lingui-id: zjV5Mb
 #: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
 msgid "Workspace MCP server"
-msgstr ""
+msgstr "MCP-server for arbeidsområde"
 
 #. js-lingui-id: CbGxon
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts

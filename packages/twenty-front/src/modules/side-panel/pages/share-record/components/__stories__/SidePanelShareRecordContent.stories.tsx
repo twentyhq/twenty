@@ -250,6 +250,34 @@ export const Default: Story = {
   },
 };
 
+export const PlanWithoutSharing: Story = {
+  args: {
+    sharingState: {
+      sharing: SHARING,
+      loading: false,
+      error: undefined,
+      saving: false,
+      isUpgradeRequired: true,
+      setPrivate,
+      removeShare,
+      refetch,
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+
+    await expect(await page.findByText('Organization feature')).toBeVisible();
+    await expect(page.queryByRole('searchbox')).not.toBeInTheDocument();
+    await userEvent.click(
+      page.getByRole('button', { name: 'Phil Schiler Editor' }),
+    );
+    await userEvent.click(
+      await page.findByRole('menuitem', { name: 'Remove access' }),
+    );
+    await waitFor(() => expect(removeShare).toHaveBeenCalledTimes(1));
+  },
+};
+
 export const AddPeople: Story = {
   play: async ({ canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);

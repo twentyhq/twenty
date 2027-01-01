@@ -81,15 +81,17 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
 const renderSharing = ({
   sharingOverrides = {},
   isLoading = false,
+  canAddShares = true,
+  isUpgradeRequired = false,
   error,
   getShareNote,
-  canAddShares = true,
 }: {
   sharingOverrides?: Partial<RecordSharingFieldsFragment>;
   isLoading?: boolean;
+  canAddShares?: boolean;
+  isUpgradeRequired?: boolean;
   error?: Error;
   getShareNote?: (share: { id: string }) => string | undefined;
-  canAddShares?: boolean;
 } = {}) =>
   render(
     <SidePanelShareRecordContent
@@ -102,6 +104,7 @@ const renderSharing = ({
         sharing: { ...sharing, ...sharingOverrides },
         setPrivate,
         setShare: canAddShares ? setShare : undefined,
+        isUpgradeRequired,
         removeShare,
         refetch,
         loading: isLoading,
@@ -206,6 +209,39 @@ describe('Share record side panel', () => {
     );
   });
 
+  it('only offers to remove shares when the plan does not include sharing', async () => {
+    const user = userEvent.setup();
+
+    renderSharing({
+      canAddShares: false,
+      isUpgradeRequired: true,
+      sharingOverrides: { shares: [buildShare({})] },
+    });
+
+    expect(
+      await screen.findByText(
+        'Upgrade to Organization to add people or roles.',
+      ),
+    ).toBeVisible();
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Restricted' })).toBeEnabled();
+
+    await user.click(
+      screen.getByRole('button', { name: 'Alice Smith Viewer' }),
+    );
+
+    expect(
+      await screen.findByRole('menuitemradio', { name: 'Editor' }),
+    ).toBeDisabled();
+
+    await user.click(screen.getByRole('menuitem', { name: 'Remove access' }));
+
+    expect(removeShare).toHaveBeenCalledWith({
+      principal: { workspaceMemberId: 'alice-member' },
+    });
+    expect(setShare).not.toHaveBeenCalled();
+  });
+
   it('only lets access be removed when shares cannot be added', async () => {
     const user = userEvent.setup();
 
@@ -236,6 +272,7 @@ describe('Share record side panel', () => {
     expect(
       screen.getByText('You can remove access, but not add people or roles.'),
     ).toBeVisible();
+    expect(screen.queryByText(/^Upgrade to/)).toBeNull();
   });
 
   it('shows the note of the share it belongs to', async () => {

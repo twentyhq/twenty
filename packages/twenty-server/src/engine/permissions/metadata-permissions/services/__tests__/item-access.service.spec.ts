@@ -29,6 +29,16 @@ const OWNED_ITEM = {
   isPrivate: true,
   createdByUserWorkspaceId: 'caller',
 };
+const SHARED_OWNED_ITEM = {
+  universalIdentifier: 'shared-owned',
+  isPrivate: true,
+  createdByUserWorkspaceId: 'caller',
+};
+const SHARED_OWNED_PUBLIC_ITEM = {
+  universalIdentifier: 'shared-owned-public',
+  isPrivate: false,
+  createdByUserWorkspaceId: 'caller',
+};
 const SHARED_ITEM = {
   universalIdentifier: 'shared',
   isPrivate: true,
@@ -73,6 +83,8 @@ const findPermittedItems = async (
     sharedUniversalIdentifiers: [
       SHARED_ITEM.universalIdentifier,
       SHARED_PUBLIC_ITEM.universalIdentifier,
+      SHARED_OWNED_ITEM.universalIdentifier,
+      SHARED_OWNED_PUBLIC_ITEM.universalIdentifier,
     ],
   }).buildIsPermittedToCaller({
     workspaceId: WORKSPACE_ID,
@@ -85,6 +97,8 @@ const findPermittedItems = async (
     PUBLIC_ITEM,
     SHARED_PUBLIC_ITEM,
     OWNED_ITEM,
+    SHARED_OWNED_ITEM,
+    SHARED_OWNED_PUBLIC_ITEM,
     SHARED_ITEM,
     NOT_SHARED_ITEM,
   ].filter(isPermittedToCaller);
@@ -94,16 +108,23 @@ describe('ItemAccessService', () => {
   it('should permit public, owned and shared items when the role grants the flag', async () => {
     expect(
       await findPermittedItems({ isGrantedByRole: true, isWithinLimits: true }),
-    ).toEqual([PUBLIC_ITEM, SHARED_PUBLIC_ITEM, OWNED_ITEM, SHARED_ITEM]);
+    ).toEqual([
+      PUBLIC_ITEM,
+      SHARED_PUBLIC_ITEM,
+      OWNED_ITEM,
+      SHARED_OWNED_ITEM,
+      SHARED_OWNED_PUBLIC_ITEM,
+      SHARED_ITEM,
+    ]);
   });
 
-  it('should permit owned and shared items without the role flag', async () => {
+  it('should permit private owned items and items shared by others without the role flag', async () => {
     expect(
       await findPermittedItems({
         isGrantedByRole: false,
         isWithinLimits: true,
       }),
-    ).toEqual([SHARED_PUBLIC_ITEM, OWNED_ITEM, SHARED_ITEM]);
+    ).toEqual([SHARED_PUBLIC_ITEM, OWNED_ITEM, SHARED_OWNED_ITEM, SHARED_ITEM]);
   });
 
   it('should refuse every item outside the caller limits', async () => {

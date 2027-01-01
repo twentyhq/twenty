@@ -18103,7 +18103,7 @@ msgstr "Tämä lupa on poistettu käytöstä objektissa, eikä sitä voi myönt�
 #. js-lingui-id: gN3lwS
 #: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
 msgid "This person or role can't be added to a channel."
-msgstr ""
+msgstr "Tätä henkilöä tai roolia ei voi lisätä kanavaan."
 
 #. js-lingui-id: wJWFt2
 #: src/engine/core-modules/billing/billing.exception.ts
