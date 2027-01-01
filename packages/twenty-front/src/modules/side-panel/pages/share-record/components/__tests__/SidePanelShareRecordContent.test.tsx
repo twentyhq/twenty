@@ -1,6 +1,7 @@
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -82,11 +83,13 @@ const renderSharing = ({
   isLoading = false,
   error,
   getShareNote,
+  canAddShares = true,
 }: {
   sharingOverrides?: Partial<RecordSharingFieldsFragment>;
   isLoading?: boolean;
   error?: Error;
   getShareNote?: (share: { id: string }) => string | undefined;
+  canAddShares?: boolean;
 } = {}) =>
   render(
     <SidePanelShareRecordContent
@@ -98,7 +101,7 @@ const renderSharing = ({
       sharingState={{
         sharing: { ...sharing, ...sharingOverrides },
         setPrivate,
-        setShare,
+        setShare: canAddShares ? setShare : undefined,
         removeShare,
         refetch,
         loading: isLoading,
@@ -201,6 +204,30 @@ describe('Share record side panel', () => {
     await waitFor(() =>
       expect(screen.getByText('Added people get this record.')).toBeVisible(),
     );
+  });
+
+  it('only lets access be removed when shares cannot be added', async () => {
+    const user = userEvent.setup();
+
+    renderSharing({
+      canAddShares: false,
+      sharingOverrides: { shares: [buildShare({})] },
+    });
+
+    await user.click(
+      await screen.findByRole('button', { name: /Alice Smith/ }),
+    );
+    await user.click(await screen.findByText('Remove access'));
+
+    expect(removeShare).toHaveBeenCalledWith({
+      principal: { workspaceMemberId: 'alice-member' },
+    });
+    expect(
+      screen.queryByRole('searchbox', { name: 'Add people or everyone' }),
+    ).toBeNull();
+    expect(
+      screen.getByText('You can remove access, but not add people or roles.'),
+    ).toBeVisible();
   });
 
   it('shows the note of the share it belongs to', async () => {

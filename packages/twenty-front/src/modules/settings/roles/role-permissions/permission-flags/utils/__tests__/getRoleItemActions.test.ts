@@ -44,6 +44,7 @@ describe('getRoleItemActions', () => {
     ).toEqual([
       { itemPermissionFlag: 'view.update', isGranted: true },
       { itemPermissionFlag: 'view.create', isGranted: false },
+      { itemPermissionFlag: 'view.share', isGranted: false },
       { itemPermissionFlag: 'view.delete', isGranted: false },
     ]);
   });
@@ -55,7 +56,7 @@ describe('getRoleItemActions', () => {
       ],
     });
 
-    expect(actions).toHaveLength(6);
+    expect(actions).toHaveLength(7);
     expect(
       actions.every(
         ({ isGranted, includedInLabel }) =>

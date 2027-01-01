@@ -333,9 +333,9 @@ export const ChangeAccessWithoutMovingRecipients: Story = {
   render: (args) => {
     const [sharing, setSharing] = useState(args.sharingState.sharing);
     const handleSetShare = async (
-      input: Parameters<typeof args.sharingState.setShare>[0],
+      input: Parameters<NonNullable<typeof args.sharingState.setShare>>[0],
     ) => {
-      const result = await args.sharingState.setShare(input);
+      const result = await args.sharingState.setShare?.(input);
 
       if (isDefined(result)) {
         setSharing(result);

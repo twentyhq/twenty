@@ -2,15 +2,17 @@ import { SettingsRolePermissionFlagsTableRow } from '@/settings/roles/role-permi
 import { type ApplicationGrantConstraints } from '@/settings/roles/role-permissions/object-overrides/types/ApplicationGrantConstraints';
 import { OBJECT_OVERRIDE_TABLE_GRID_TEMPLATE_COLUMNS } from '@/settings/roles/role-permissions/object-overrides/constants/ObjectOverrideTableGridTemplateColumns';
 import { SettingsRoleItemActionsTableRow } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRoleItemActionsTableRow';
-import { SETTINGS_ROLE_ITEM_TYPES } from '@/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes';
 import { useSettingsPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useSettingsPermissionFlags';
+import { getRoleItemTypes } from '@/settings/roles/role-permissions/permission-flags/utils/getRoleItemTypes';
 import { Table } from '@/ui/layout/table/components/Table';
 import { TableBody } from '@/ui/layout/table/components/TableBody';
 import { TableHeader } from '@/ui/layout/table/components/TableHeader';
 import { TableRow } from '@/ui/layout/table/components/TableRow';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useLingui } from '@lingui/react/macro';
 import { type PermissionFlagPermissionType } from 'twenty-shared/application';
 import { Section } from 'twenty-ui/components/layout';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 const TWENTY_PERMISSION_TYPES: PermissionFlagPermissionType[] = [
   'settings',
@@ -30,6 +32,9 @@ export const SettingsRolePermissionsTwentySection = ({
 }: SettingsRolePermissionsTwentySectionProps) => {
   const { t } = useLingui();
   const permissionFlags = useSettingsPermissionFlags();
+  const isMetadataSharingEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_METADATA_SHARING_ENABLED,
+  );
 
   return (
     <Section.Root>
@@ -46,7 +51,7 @@ export const SettingsRolePermissionsTwentySection = ({
           <TableHeader />
         </TableRow>
         <TableBody>
-          {SETTINGS_ROLE_ITEM_TYPES.map((itemType) => (
+          {getRoleItemTypes({ isMetadataSharingEnabled }).map((itemType) => (
             <SettingsRoleItemActionsTableRow
               key={itemType.key}
               roleId={roleId}

@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconTrash } from 'twenty-ui/icon';
 
@@ -7,7 +8,7 @@ import { type SharingAccessLevels } from '@/object-record/record-sharing/types/S
 type RecordSharingAccessLevelOptionsProps<TAccessLevel extends string> = {
   options: SharingAccessLevels<TAccessLevel>['options'];
   value: TAccessLevel;
-  onChange: (value: TAccessLevel) => void;
+  onChange?: (value: TAccessLevel) => void;
   onRemove?: () => void;
 };
 
@@ -27,7 +28,8 @@ export const RecordSharingAccessLevelOptions = <TAccessLevel extends string>({
             key={option.value}
             startIcon={<option.Icon />}
             selected={option.value === value}
-            onSelect={() => onChange(option.value)}
+            disabled={!isDefined(onChange)}
+            onSelect={() => onChange?.(option.value)}
           >
             {t(option.label)}
           </Dropdown.OptionItem>

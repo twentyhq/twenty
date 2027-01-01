@@ -38,7 +38,7 @@ export const useSidePanelShareRecordInvitation = <TAccessLevel extends string>({
   >([]);
   const [accessLevel, setAccessLevel] = useState(accessLevels.defaultValue);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const canInvite = sharing?.canManageSharing ?? false;
+  const canInvite = isDefined(setShare) && (sharing?.canManageSharing ?? false);
   const isBusy = isSubmitting || saving;
   const workspaceName = currentWorkspace?.displayName ?? '';
   const { hasGeneralAccess, label: generalAccessLabel } =
@@ -112,7 +112,7 @@ export const useSidePanelShareRecordInvitation = <TAccessLevel extends string>({
         ? { roleId: recipient.id }
         : { workspaceMemberId: recipient.id };
 
-    return setShare({ principal, accessLevel });
+    return setShare?.({ principal, accessLevel });
   };
 
   const onInvite = async (): Promise<boolean> => {

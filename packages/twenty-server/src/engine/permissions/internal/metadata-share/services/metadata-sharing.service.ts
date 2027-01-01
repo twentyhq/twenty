@@ -11,7 +11,10 @@ import { v7 } from 'uuid';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
-import { NotFoundError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
+import {
+  ForbiddenError,
+  NotFoundError,
+} from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { type FlatAgent } from 'src/engine/metadata-modules/flat-agent/types/flat-agent.type';
 import { ALL_MANY_TO_ONE_METADATA_RELATIONS } from 'src/engine/metadata-modules/flat-entity/constant/all-many-to-one-metadata-relations.constant';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
@@ -23,6 +26,7 @@ import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
 import { ChannelVisibilityRuleSyncService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync.service';
+import { SHARE_PERMISSION_FLAG_BY_SHAREABLE_METADATA_NAME } from 'src/engine/permissions/internal/metadata-share/constants/share-permission-flag-by-shareable-metadata-name.constant';
 import {
   type MetadataSharingDTO,
   type ShareableMetadataInput,
@@ -39,6 +43,7 @@ import {
   RecordShareException,
   RecordShareExceptionCode,
 } from 'src/engine/permissions/record-share/record-share.exception';
+import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
@@ -73,6 +78,7 @@ export class MetadataSharingService {
     private readonly applicationService: ApplicationService,
     private readonly cacheLockService: CacheLockService,
     private readonly channelVisibilityRuleSyncService: ChannelVisibilityRuleSyncService,
+    private readonly settingPermissionsService: SettingPermissionsService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
   ) {}
@@ -106,6 +112,9 @@ export class MetadataSharingService {
       metadata,
       authContext,
     });
+
+    await this.assertCanShareOrThrow({ metadata, authContext });
+
     const permissionFlagUniversalIdentifiers =
       getMetadataSharePermissionFlagUniversalIdentifiers({
         metadataName: metadata.metadataName,
@@ -158,6 +167,26 @@ export class MetadataSharingService {
     }
 
     return this.findSharesOfMetadata({ metadata, flatMetadata, workspaceId });
+  }
+
+  private async assertCanShareOrThrow({
+    metadata,
+    authContext,
+  }: MetadataSharingArgs): Promise<void> {
+    const permissionFlag =
+      SHARE_PERMISSION_FLAG_BY_SHAREABLE_METADATA_NAME[metadata.metadataName];
+
+    if (
+      !(await this.settingPermissionsService.hasPermissionFlag({
+        authContext,
+        permissionFlag,
+      }))
+    ) {
+      throw new ForbiddenError(
+        `'${permissionFlag}' is required to share a ${metadata.metadataName}`,
+        { userFriendlyMessage: msg`Your role doesn't let you share this.` },
+      );
+    }
   }
 
   private async findManageableMetadataOrThrow({

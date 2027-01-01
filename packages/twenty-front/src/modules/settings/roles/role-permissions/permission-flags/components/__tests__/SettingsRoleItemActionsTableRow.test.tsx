@@ -59,12 +59,12 @@ describe('SettingsRoleItemActionsTableRow', () => {
     renderRows([TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER.WORKFLOWS]);
 
     await user.click(
-      screen.getByText('See, run, edit, create, create private, delete'),
+      screen.getByText('See, run, edit, create, create private, share, delete'),
     );
     await user.click(screen.getByRole('option', { name: 'Delete' }));
 
     expect(
-      screen.getByText('See, run, edit, create, create private'),
+      screen.getByText('See, run, edit, create, create private, share'),
     ).toBeInTheDocument();
     expect(
       screen.getByText('See, run, edit, create, delete'),
@@ -96,7 +96,7 @@ describe('SettingsRoleItemActionsTableRow', () => {
     });
 
     await user.click(
-      screen.getByText('See, run, edit, create, create private, delete'),
+      screen.getByText('See, run, edit, create, create private, share, delete'),
     );
 
     expect(screen.getByRole('option', { name: /Run/ })).toBeDisabled();
@@ -122,9 +122,9 @@ describe('SettingsRoleItemActionsTableRow', () => {
     });
 
     await user.click(
-      screen.getByText('See, run, edit, create, create private, delete'),
+      screen.getByText('See, run, edit, create, create private, share, delete'),
     );
 
-    expect(screen.getAllByText('Requested by Lead enricher')).toHaveLength(6);
+    expect(screen.getAllByText('Requested by Lead enricher')).toHaveLength(7);
   });
 });

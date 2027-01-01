@@ -4,9 +4,11 @@ import { useToast } from 'twenty-ui/components/feedback';
 
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
+import { SHARE_PERMISSION_FLAG_BY_METADATA_NAME } from '@/metadata-sharing/constants/SharePermissionFlagByMetadataName';
 import { buildMetadataSharing } from '@/metadata-sharing/utils/buildMetadataSharing';
 import { buildReadOnlySharing } from '@/metadata-sharing/utils/buildReadOnlySharing';
 import { type SharingState } from '@/object-record/record-sharing/types/SharingState';
+import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import {
   GetMetadataSharingDocument,
@@ -27,6 +29,9 @@ export const useMetadataSharing = ({
   canManageSharing: boolean;
 }): Omit<SharingState<MetadataShareAccessLevel>, 'setPrivate'> => {
   const { enqueueToast } = useToast();
+  const hasSharePermission = useHasPermissionFlag(
+    SHARE_PERMISSION_FLAG_BY_METADATA_NAME[metadata.metadataName],
+  );
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
   const { data, loading, error, refetch, updateQuery } = useQuery(
     GetMetadataSharingDocument,
@@ -79,15 +84,17 @@ export const useMetadataSharing = ({
     loading,
     error,
     saving: savingShare || removingShare,
-    setShare: ({ principal, accessLevel }) =>
-      changeSharing(
-        async () =>
-          (
-            await setShareMutation({
-              variables: { metadata, principal, accessLevel },
-            })
-          ).data?.setMetadataShare,
-      ),
+    setShare: hasSharePermission
+      ? ({ principal, accessLevel }) =>
+          changeSharing(
+            async () =>
+              (
+                await setShareMutation({
+                  variables: { metadata, principal, accessLevel },
+                })
+              ).data?.setMetadataShare,
+          )
+      : undefined,
     removeShare: ({ principal }) =>
       changeSharing(
         async () =>
