@@ -18015,6 +18015,11 @@ msgstr "Den här modellen kan inte besvara en av frågorna som ställdes."
 msgid "This model cannot be used for this tier."
 msgstr "Den här modellen kan inte användas för den här nivån."
 
+#. js-lingui-id: buwoug
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This model is not included in a free trial without a credit card. Add a card or pick another model."
+msgstr ""
+
 #. js-lingui-id: /XKGep
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 #: src/engine/metadata-modules/utils/exceptions/invalid-metadata.exception.ts

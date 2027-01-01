@@ -18009,6 +18009,11 @@ msgstr "Αυτό το μοντέλο δεν μπορεί να απαντήσει
 msgid "This model cannot be used for this tier."
 msgstr "Αυτό το μοντέλο δεν μπορεί να χρησιμοποιηθεί για αυτό το επίπεδο."
 
+#. js-lingui-id: buwoug
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This model is not included in a free trial without a credit card. Add a card or pick another model."
+msgstr ""
+
 #. js-lingui-id: /XKGep
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 #: src/engine/metadata-modules/utils/exceptions/invalid-metadata.exception.ts
