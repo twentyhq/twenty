@@ -12,7 +12,6 @@ import { InboxChannelAccessService } from 'src/engine/metadata-modules/ai/ai-cha
 import { InboxThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-access.service';
 import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
 import { isPrincipalBaseAccessRole } from 'src/engine/permissions/principal-base-access-role/utils/is-principal-base-access-role.util';
-import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
 import { InboxThreadRuleSyncService } from 'src/engine/permissions/inbox-thread-access/services/inbox-thread-rule-sync.service';
 import { InboxSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-sharing.service';
 import { type AgentInboxCallerAuthContext } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-inbox-caller-auth-context.type';
@@ -127,10 +126,13 @@ export class InboxChannelService {
       workspaceId,
       channelId,
       changes,
-      roleIds: isDefined(roleIds)
-        ? [
+      // A list of roles says nothing of the people the channel is shared with
+      getRoleIds: isDefined(roleIds)
+        ? (currentRoles) => [
             ...roleIds,
-            ...(await this.findMemberRoleIds({ workspaceId, channelId })),
+            ...currentRoles
+              .filter(isPrincipalBaseAccessRole)
+              .map(({ id }) => id),
           ]
         : undefined,
     });
@@ -276,30 +278,6 @@ export class InboxChannelService {
         canAccessAllAgentChatChannels: canAccessAllInboxChannels,
       }))
       .sort((left, right) => left.label.localeCompare(right.label));
-  }
-
-  // A list of roles says nothing of the people the channel is shared with
-  private async findMemberRoleIds({
-    workspaceId,
-    channelId,
-  }: {
-    workspaceId: string;
-    channelId: string;
-  }): Promise<string[]> {
-    const [{ roleIds }, { flatRoleMaps }] = await Promise.all([
-      this.channelMetadataService.findChannelOrThrow({
-        workspaceId,
-        channelId,
-      }),
-      this.workspaceCacheService.getOrRecompute(workspaceId, ['flatRoleMaps']),
-    ]);
-
-    return findManyFlatEntityByIdInFlatEntityMaps({
-      flatEntityIds: roleIds,
-      flatEntityMaps: flatRoleMaps,
-    })
-      .filter(isPrincipalBaseAccessRole)
-      .map(({ id }) => id);
   }
 
   // Moved chats keep their channel status

@@ -31,11 +31,15 @@ const JONY_SHARE = {
   hasAiAccess: true,
 };
 
-const setShare = (
-  channelId: string,
-  principal: RecordSharePrincipalInput,
-  token: string = APPLE_JANE_ADMIN_ACCESS_TOKEN,
-) =>
+const setShare = ({
+  channelId,
+  principal,
+  token = APPLE_JANE_ADMIN_ACCESS_TOKEN,
+}: {
+  channelId: string;
+  principal: RecordSharePrincipalInput;
+  token?: string;
+}) =>
   makeMetadataApiRequest(
     { query: SET_CHANNEL_SHARE, variables: { channelId, principal } },
     token,
@@ -59,7 +63,10 @@ describe('Chat channel sharing through the authenticated API', () => {
 
     expect(await listMemberChannelIds()).not.toContain(channelId);
 
-    const setResponse = await setShare(channelId, { workspaceMemberId: JONY });
+    const setResponse = await setShare({
+      channelId,
+      principal: { workspaceMemberId: JONY },
+    });
 
     assertGraphQLSuccessfulResponse(setResponse);
     expect(
@@ -90,7 +97,7 @@ describe('Chat channel sharing through the authenticated API', () => {
     const channelId = await createChannel({ roleIds: [memberRoleId] });
 
     assertGraphQLSuccessfulResponse(
-      await setShare(channelId, { workspaceMemberId: JONY }),
+      await setShare({ channelId, principal: { workspaceMemberId: JONY } }),
     );
     assertGraphQLSuccessfulResponse(
       await updateChannel(channelId, { roleIds: [] }),
@@ -117,7 +124,10 @@ describe('Chat channel sharing through the authenticated API', () => {
     const { id: adminRoleId } = await findOneRoleByLabel({ label: 'Admin' });
     const channelId = await createChannel();
 
-    const response = await setShare(channelId, { roleId: memberRoleId });
+    const response = await setShare({
+      channelId,
+      principal: { roleId: memberRoleId },
+    });
 
     assertGraphQLSuccessfulResponse(response);
 
@@ -142,7 +152,7 @@ describe('Chat channel sharing through the authenticated API', () => {
       { workspaceMemberId: channelId },
       { roleId: channelId },
     ]) {
-      const response = await setShare(channelId, principal);
+      const response = await setShare({ channelId, principal });
 
       expect(response.body.errors?.[0]?.extensions?.subCode).toBe(
         'INVALID_CHAT_CHANNEL_ROLE',
@@ -153,11 +163,11 @@ describe('Chat channel sharing through the authenticated API', () => {
   it('refuses members who cannot manage channels', async () => {
     const channelId = await createChannel();
 
-    const response = await setShare(
+    const response = await setShare({
       channelId,
-      { workspaceMemberId: JONY },
-      APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    );
+      principal: { workspaceMemberId: JONY },
+      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    });
 
     expect(response.body.errors?.[0]?.extensions?.code).toBe('FORBIDDEN');
   });

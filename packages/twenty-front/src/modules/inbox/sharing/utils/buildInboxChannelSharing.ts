@@ -5,7 +5,10 @@ import { type InboxChannelSharingFieldsFragment } from '~/generated-metadata/gra
 export const buildInboxChannelSharing = ({
   roles,
   shares,
-}: InboxChannelSharingFieldsFragment): Sharing<InboxChannelAccessLevel> => ({
+}: Pick<
+  InboxChannelSharingFieldsFragment,
+  'roles' | 'shares'
+>): Sharing<InboxChannelAccessLevel> => ({
   isShareable: true,
   isPrivate: true,
   canManageSharing: true,

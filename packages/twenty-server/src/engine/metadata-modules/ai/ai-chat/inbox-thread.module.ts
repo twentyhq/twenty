@@ -8,7 +8,6 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { TypeORMModule } from 'src/database/typeorm/typeorm.module';
 import { CoreEntityCacheModule } from 'src/engine/core-entity-cache/core-entity-cache.module';
-import { CacheLockModule } from 'src/engine/core-modules/cache-lock/cache-lock.module';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { UserWorkspaceModule } from 'src/engine/core-modules/user-workspace/user-workspace.module';
 import { InboxThreadLifecycleModule } from 'src/engine/metadata-modules/ai/ai-chat/inbox-thread-lifecycle.module';
@@ -43,7 +42,6 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
 // without its streaming, tool and workflow dependencies
 @Module({
   imports: [
-    CacheLockModule,
     InboxChannelAccessModule,
     InboxChannelModule,
     InboxThreadAccessModule,

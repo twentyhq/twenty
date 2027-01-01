@@ -15,6 +15,7 @@ import { type FlatInboxChannelRole } from 'src/engine/metadata-modules/flat-inbo
 import { type FlatRoleTargetMaps } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target-maps.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { type RoleIdsByTarget } from 'src/engine/metadata-modules/role-target/types/role-ids-by-target.type';
+import { findPrincipalBaseAccessRoleUserWorkspaceId } from 'src/engine/permissions/principal-base-access-role/utils/find-principal-base-access-role-user-workspace-id.util';
 import { isPrincipalBaseAccessRole } from 'src/engine/permissions/principal-base-access-role/utils/is-principal-base-access-role.util';
 import { MISSING_ROLE_ACCESS } from 'src/engine/permissions/role/constants/missing-role-access.constant';
 
@@ -35,9 +36,6 @@ export const buildInboxChannelShares = ({
   rolesAccess: Record<string, RoleAccess>;
   workspaceCustomApplicationId: string;
 }): InboxChannelShareDTO[] => {
-  const flatRoleTargets = Object.values(
-    flatRoleTargetMaps.byUniversalIdentifier,
-  );
   const hasAiAccess = (roleIds: string[]) =>
     roleIds.some((roleId) =>
       isTwentyPermissionFlagGrantedByRoleAccess({
@@ -52,28 +50,33 @@ export const buildInboxChannelShares = ({
     );
 
     if (isPrincipalBaseAccessRole(flatRole)) {
-      const userWorkspaceId = flatRoleTargets.find(
-        (flatRoleTarget) => flatRoleTarget?.roleId === flatRole.id,
-      )?.userWorkspaceId;
+      const userWorkspaceId = findPrincipalBaseAccessRoleUserWorkspaceId({
+        roleId: flatRole.id,
+        flatRoleTargetMaps,
+      });
       const workspaceMemberId = isDefined(userWorkspaceId)
         ? flatWorkspaceMemberMaps.idByUserWorkspaceId[userWorkspaceId]
         : undefined;
 
-      return isDefined(flatInboxChannelRole) &&
-        isDefined(userWorkspaceId) &&
-        isDefined(workspaceMemberId)
-        ? [
-            {
-              id: flatInboxChannelRole.id,
-              principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
-              principalId: workspaceMemberId,
-              rowCause: RecordShareRowCause.MANUAL,
-              hasAiAccess: hasAiAccess(
-                roleIdsByTarget.userWorkspaceId[userWorkspaceId] ?? [],
-              ),
-            },
-          ]
-        : [];
+      if (
+        !isDefined(flatInboxChannelRole) ||
+        !isDefined(userWorkspaceId) ||
+        !isDefined(workspaceMemberId)
+      ) {
+        return [];
+      }
+
+      return [
+        {
+          id: flatInboxChannelRole.id,
+          principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
+          principalId: workspaceMemberId,
+          rowCause: RecordShareRowCause.MANUAL,
+          hasAiAccess: hasAiAccess(
+            roleIdsByTarget.userWorkspaceId[userWorkspaceId] ?? [],
+          ),
+        },
+      ];
     }
 
     if (!flatRole.canBeAssignedToUsers) {
@@ -92,18 +95,19 @@ export const buildInboxChannelShares = ({
       ];
     }
 
-    return isDefined(flatInboxChannelRole)
-      ? [
-          {
-            ...roleShare,
-            id: flatInboxChannelRole.id,
-            rowCause:
-              flatInboxChannelRole.applicationId ===
-              workspaceCustomApplicationId
-                ? RecordShareRowCause.MANUAL
-                : RecordShareRowCause.APPLICATION,
-          },
-        ]
-      : [];
+    if (!isDefined(flatInboxChannelRole)) {
+      return [];
+    }
+
+    return [
+      {
+        ...roleShare,
+        id: flatInboxChannelRole.id,
+        rowCause:
+          flatInboxChannelRole.applicationId === workspaceCustomApplicationId
+            ? RecordShareRowCause.MANUAL
+            : RecordShareRowCause.APPLICATION,
+      },
+    ];
   });
 };

@@ -12,6 +12,7 @@ import { type FlatRoleMaps } from 'src/engine/metadata-modules/flat-role/types/f
 import { type MetadataShareDTO } from 'src/engine/permissions/internal/metadata-share/dtos/metadata-sharing.dto';
 import { findMetadataShareAccessLevel } from 'src/engine/permissions/internal/metadata-share/utils/find-metadata-share-access-level.util';
 import { type ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
+import { findPrincipalBaseAccessRoleUserWorkspaceId } from 'src/engine/permissions/principal-base-access-role/utils/find-principal-base-access-role-user-workspace-id.util';
 import { isPrincipalBaseAccessRole } from 'src/engine/permissions/principal-base-access-role/utils/is-principal-base-access-role.util';
 
 export const buildMetadataShares = ({
@@ -36,10 +37,6 @@ export const buildMetadataShares = ({
     ({ roleId }) => roleId,
   );
 
-  const flatRoleTargets = Object.values(
-    flatRoleTargetMaps.byUniversalIdentifier,
-  );
-
   const findPrincipal = (
     roleId: string,
   ): Pick<MetadataShareDTO, 'principalType' | 'principalId'> | undefined => {
@@ -59,9 +56,10 @@ export const buildMetadataShares = ({
       };
     }
 
-    const userWorkspaceId = flatRoleTargets.find(
-      (flatRoleTarget) => flatRoleTarget?.roleId === roleId,
-    )?.userWorkspaceId;
+    const userWorkspaceId = findPrincipalBaseAccessRoleUserWorkspaceId({
+      roleId,
+      flatRoleTargetMaps,
+    });
     const workspaceMemberId = isDefined(userWorkspaceId)
       ? flatWorkspaceMemberMaps.idByUserWorkspaceId[userWorkspaceId]
       : undefined;

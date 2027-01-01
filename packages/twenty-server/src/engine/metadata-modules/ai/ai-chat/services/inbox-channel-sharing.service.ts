@@ -3,7 +3,6 @@ import { Injectable } from '@nestjs/common';
 import { msg } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
-import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { type InboxChannelSharingDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-channel-sharing.dto';
 import { buildInboxChannelShares } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-channel-shares.util';
@@ -40,7 +39,6 @@ export class InboxChannelSharingService {
     private readonly channelMetadataService: InboxChannelMetadataService,
     private readonly inboxThreadRuleSyncService: InboxThreadRuleSyncService,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly cacheLockService: CacheLockService,
   ) {}
 
   async findSharing({
@@ -127,20 +125,16 @@ export class InboxChannelSharingService {
       principal,
     });
 
-    // The channel saves its roles as a whole, so overlapping changes would undo each other
-    await this.cacheLockService.withLock(async () => {
-      const { roleIds } = await this.channelMetadataService.findChannelOrThrow({
-        workspaceId: workspace.id,
-        channelId,
-      });
-
-      await this.channelMetadataService.updateChannel({
-        workspaceId: workspace.id,
-        channelId,
-        changes: {},
-        roleIds: getRoleIds({ roleIds, principalRoleId }),
-      });
-    }, `inbox-channel-share:${workspace.id}:${channelId}`);
+    await this.channelMetadataService.updateChannel({
+      workspaceId: workspace.id,
+      channelId,
+      changes: {},
+      getRoleIds: (currentRoles) =>
+        getRoleIds({
+          roleIds: currentRoles.map(({ id }) => id),
+          principalRoleId,
+        }),
+    });
 
     await this.inboxThreadRuleSyncService.syncWorkspace(workspace.id);
 
@@ -241,12 +235,14 @@ export class InboxChannelSharingService {
         flatWorkspaceMember.userId
       ];
 
-    return isDefined(userWorkspaceId)
-      ? findPrincipalBaseAccessFlatRole({
-          flatRoleMaps,
-          principal: { type: 'userWorkspace', userWorkspaceId },
-          workspaceCustomApplicationId: workspace.workspaceCustomApplicationId,
-        })?.id
-      : undefined;
+    if (!isDefined(userWorkspaceId)) {
+      return undefined;
+    }
+
+    return findPrincipalBaseAccessFlatRole({
+      flatRoleMaps,
+      principal: { type: 'userWorkspace', userWorkspaceId },
+      workspaceCustomApplicationId: workspace.workspaceCustomApplicationId,
+    })?.id;
   }
 }
