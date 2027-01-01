@@ -23,7 +23,11 @@ export const findDispatchableConversationTriggers = ({
 
   return findDispatchableTriggers({
     flatTriggerMaps,
-    findTarget: ({ inboxThreadId, createdByUserWorkspaceId, targetSettings }) =>
+    findTarget: ({
+      inboxThreadId,
+      createdByUserWorkspaceId,
+      targetSettings,
+    }) =>
       isDefined(inboxThreadId) &&
       isDefined(createdByUserWorkspaceId) &&
       !suspendedUserWorkspaceIds.has(createdByUserWorkspaceId)
