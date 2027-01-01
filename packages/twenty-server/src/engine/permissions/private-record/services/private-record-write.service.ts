@@ -14,7 +14,7 @@ import { NotFoundError } from 'src/engine/core-modules/graphql/utils/graphql-err
 import { isPrivateRecordsEnabled } from 'src/engine/permissions/internal/private-record/utils/is-private-records-enabled.util';
 import { RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
 import { hasCreatedByField } from 'src/engine/permissions/internal/record-permission-repository/utils/has-created-by-field.util';
-import { type RecordSharingDTO } from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
+import { type RecordSharingDTO } from 'src/engine/permissions/record-share/dtos/record-sharing.dto';
 import { RecordSharingChangeService } from 'src/engine/permissions/internal/record-share/services/record-sharing-change.service';
 import { type RecordSharingArgs } from 'src/engine/permissions/internal/record-share/types/record-sharing-args.type';
 import { type RecordSharingChange } from 'src/engine/permissions/internal/record-share/types/record-sharing-change.type';

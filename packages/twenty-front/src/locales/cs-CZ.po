@@ -16401,6 +16401,11 @@ msgstr "GIN (fulltextové vyhledávání a JSONB)"
 msgid "GitHub authorization failed or was denied. Please connect your GitHub account again."
 msgstr "Autorizace GitHubu selhala nebo byla zamítnuta. Připojte prosím znovu svůj účet na GitHubu."
 
+#. js-lingui-id: bjHHHH
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "Give read access"
+msgstr ""
+
 #. js-lingui-id: 6fEjwu
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Gives the AI"
@@ -18646,6 +18651,21 @@ msgstr "Jeho chaty se přesunou do {destinationChannelName}. Tuto akci nelze vr�
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionCode.tsx
 msgid "Its code could not be moved into the step, so it cannot be edited here."
 msgstr "Jeho kód nebylo možné přesunout do kroku, takže jej zde nelze upravit."
+
+#. js-lingui-id: KYYts9
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "Its triggers on these records may not run until its role gives it access."
+msgstr ""
+
+#. js-lingui-id: Ot74V3
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "Its triggers on these records may not run until you save."
+msgstr ""
+
+#. js-lingui-id: MuWpVj
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "Its triggers on these records may not run. Giving access lets it see all of them."
+msgstr ""
 
 #. js-lingui-id: J6OYmT
 #: src/modules/ui/input/hooks/useColorLabels.ts
@@ -28708,6 +28728,11 @@ msgstr "Uložit nastavení"
 msgid "Save these codes somewhere safe, like a password manager. Each code works once. You won't be able to see them again."
 msgstr "Uložte tyto kódy na bezpečné místo, například do správce hesel. Každý kód lze použít jednou. Už je nebudete moci znovu zobrazit."
 
+#. js-lingui-id: aSRUOj
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "Save to let this agent see {unsavedObjectLabels}"
+msgstr ""
+
 #. js-lingui-id: kv9Dnn
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
 msgid "Save your changes first"
@@ -33335,6 +33360,11 @@ msgstr "Tato akce smaže tuto složku a položku navigačního menu uvnitř. Chc
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWorkspaceCreationForm.tsx
 msgid "This address is already taken"
 msgstr "Tato adresa je již obsazená"
+
+#. js-lingui-id: eaUfsf
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "This agent can't see {objectLabels}"
+msgstr ""
 
 #. js-lingui-id: 3/k/dA
 #: src/modules/object-core/agents/components/SidePanelCoreAgentPermissionsPage.tsx

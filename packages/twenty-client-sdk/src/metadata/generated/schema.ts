@@ -84,6 +84,27 @@ export interface AgentChatChannelRole {
     __typename: 'AgentChatChannelRole'
 }
 
+export interface AgentChatChannelShare {
+    hasAiAccess: Scalars['Boolean']
+    id: Scalars['ID']
+    principalId: Scalars['UUID']
+    principalType: RecordSharePrincipalType
+    rowCause: RecordShareRowCause
+    __typename: 'AgentChatChannelShare'
+}
+
+export interface AgentChatChannelSharing {
+    roles: AgentChatChannelSharingRole[]
+    shares: AgentChatChannelShare[]
+    __typename: 'AgentChatChannelSharing'
+}
+
+export interface AgentChatChannelSharingRole {
+    id: Scalars['UUID']
+    label: Scalars['String']
+    __typename: 'AgentChatChannelSharingRole'
+}
+
 export interface AgentChatChannelSummary {
     assignedCount: Scalars['Int']
     assignedToMeCount: Scalars['Int']
@@ -2942,6 +2963,7 @@ export interface Mutation {
     purchaseCreditOneTimeTopUp: BillingCreditOneTimeTopUp
     refreshEnterpriseValidityToken: Scalars['Boolean']
     releaseEnterpriseServerBinding: EnterpriseLicenseInfoDTO
+    removeAgentChatChannelShare: AgentChatChannelSharing
     removeAgentChatMessageReaction: AgentMessageReactionSummary[]
     removeMetadataShare: MetadataSharingDTO
     removeQueryFromEventStream: Scalars['Boolean']
@@ -2985,6 +3007,7 @@ export interface Mutation {
     sendMessageCampaign: SendMessageCampaignOutputDTO
     sendMessageCampaignTest: SendEmailViaDomainOutput
     sendQueuedChatMessagesNow: Scalars['Boolean']
+    setAgentChatChannelShare: AgentChatChannelSharing
     setAppKeyValue: AppKeyValue
     setApplicationPrimaryPublicDomain: PublicDomain
     setBillingPartnerCode: BillingPartnerCode
@@ -3636,7 +3659,9 @@ export interface PublicWorkspaceDataSummary {
 
 export interface Query {
     accessGroupPropagationProgress: AccessGroupPropagationProgress
+    /** @deprecated Use agentChatChannelSharing instead */
     agentChatChannelRoles: AgentChatChannelRole[]
+    agentChatChannelSharing: AgentChatChannelSharing
     agentChatChannelSummaries: AgentChatChannelSummary[]
     agentChatChannelThreadIds: AgentChatChannelThreadIds
     agentChatChannels: AgentChatChannel[]
@@ -5255,6 +5280,30 @@ export interface AgentChatChannelRoleGenqlSelection{
     canAccessAllAgentChatChannels?: boolean | number
     canAccessAllInboxChannels?: boolean | number
     icon?: boolean | number
+    id?: boolean | number
+    label?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface AgentChatChannelShareGenqlSelection{
+    hasAiAccess?: boolean | number
+    id?: boolean | number
+    principalId?: boolean | number
+    principalType?: boolean | number
+    rowCause?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface AgentChatChannelSharingGenqlSelection{
+    roles?: AgentChatChannelSharingRoleGenqlSelection
+    shares?: AgentChatChannelShareGenqlSelection
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface AgentChatChannelSharingRoleGenqlSelection{
     id?: boolean | number
     label?: boolean | number
     __typename?: boolean | number
@@ -8458,6 +8507,7 @@ export interface MutationGenqlSelection{
     purchaseCreditOneTimeTopUp?: (BillingCreditOneTimeTopUpGenqlSelection & { __args: {creditAmount: Scalars['Int'], idempotencyKey: Scalars['UUID']} })
     refreshEnterpriseValidityToken?: boolean | number
     releaseEnterpriseServerBinding?: EnterpriseLicenseInfoDTOGenqlSelection
+    removeAgentChatChannelShare?: (AgentChatChannelSharingGenqlSelection & { __args: {channelId: Scalars['UUID'], principal: RecordSharePrincipalInput} })
     removeAgentChatMessageReaction?: (AgentMessageReactionSummaryGenqlSelection & { __args: {emoji: Scalars['String'], messageId: Scalars['UUID']} })
     removeMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {metadata: ShareableMetadataInput, principal: RecordSharePrincipalInput} })
     removeQueryFromEventStream?: { __args: {input: RemoveQueryFromEventStreamInput} }
@@ -8501,6 +8551,7 @@ export interface MutationGenqlSelection{
     sendMessageCampaign?: (SendMessageCampaignOutputDTOGenqlSelection & { __args: {input: SendMessageCampaignInput} })
     sendMessageCampaignTest?: (SendEmailViaDomainOutputGenqlSelection & { __args: {input: SendMessageCampaignTestInput} })
     sendQueuedChatMessagesNow?: { __args: {threadId: Scalars['UUID']} }
+    setAgentChatChannelShare?: (AgentChatChannelSharingGenqlSelection & { __args: {channelId: Scalars['UUID'], principal: RecordSharePrincipalInput} })
     setAppKeyValue?: (AppKeyValueGenqlSelection & { __args: {input: SetAppKeyValueInput} })
     setApplicationPrimaryPublicDomain?: (PublicDomainGenqlSelection & { __args: {applicationId: Scalars['String'], publicDomainId: Scalars['String']} })
     setBillingPartnerCode?: (BillingPartnerCodeGenqlSelection & { __args: {partnerCode: Scalars['String']} })
@@ -9196,7 +9247,9 @@ export interface PublicWorkspaceDataSummaryGenqlSelection{
 
 export interface QueryGenqlSelection{
     accessGroupPropagationProgress?: AccessGroupPropagationProgressGenqlSelection
+    /** @deprecated Use agentChatChannelSharing instead */
     agentChatChannelRoles?: AgentChatChannelRoleGenqlSelection
+    agentChatChannelSharing?: (AgentChatChannelSharingGenqlSelection & { __args: {channelId: Scalars['UUID']} })
     agentChatChannelSummaries?: AgentChatChannelSummaryGenqlSelection
     agentChatChannelThreadIds?: (AgentChatChannelThreadIdsGenqlSelection & { __args: {after?: (Scalars['String'] | null), assignment?: (AgentChatChannelAssignmentFilter | null), channelId: Scalars['UUID'], filter?: (AgentChatChannelThreadFilter | null), first?: (Scalars['Int'] | null), status?: (AgentChatChannelThreadStatus | null)} })
     agentChatChannels?: AgentChatChannelGenqlSelection
@@ -11210,6 +11263,30 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isAgentChatChannelRole = (obj?: { __typename?: any } | null): obj is AgentChatChannelRole => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isAgentChatChannelRole"')
       return AgentChatChannelRole_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const AgentChatChannelShare_possibleTypes: string[] = ['AgentChatChannelShare']
+    export const isAgentChatChannelShare = (obj?: { __typename?: any } | null): obj is AgentChatChannelShare => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isAgentChatChannelShare"')
+      return AgentChatChannelShare_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const AgentChatChannelSharing_possibleTypes: string[] = ['AgentChatChannelSharing']
+    export const isAgentChatChannelSharing = (obj?: { __typename?: any } | null): obj is AgentChatChannelSharing => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isAgentChatChannelSharing"')
+      return AgentChatChannelSharing_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const AgentChatChannelSharingRole_possibleTypes: string[] = ['AgentChatChannelSharingRole']
+    export const isAgentChatChannelSharingRole = (obj?: { __typename?: any } | null): obj is AgentChatChannelSharingRole => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isAgentChatChannelSharingRole"')
+      return AgentChatChannelSharingRole_possibleTypes.includes(obj.__typename)
     }
     
 

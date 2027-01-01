@@ -108,6 +108,27 @@ export type AgentChatChannelRole = {
   label: Scalars['String']['output'];
 };
 
+export type AgentChatChannelShare = {
+  __typename?: 'AgentChatChannelShare';
+  hasAiAccess: Scalars['Boolean']['output'];
+  id: Scalars['ID']['output'];
+  principalId: Scalars['UUID']['output'];
+  principalType: RecordSharePrincipalType;
+  rowCause: RecordShareRowCause;
+};
+
+export type AgentChatChannelSharing = {
+  __typename?: 'AgentChatChannelSharing';
+  roles: Array<AgentChatChannelSharingRole>;
+  shares: Array<AgentChatChannelShare>;
+};
+
+export type AgentChatChannelSharingRole = {
+  __typename?: 'AgentChatChannelSharingRole';
+  id: Scalars['UUID']['output'];
+  label: Scalars['String']['output'];
+};
+
 export type AgentChatChannelSummary = {
   __typename?: 'AgentChatChannelSummary';
   assignedCount: Scalars['Int']['output'];
@@ -4343,6 +4364,7 @@ export type Mutation = {
   purchaseCreditOneTimeTopUp: BillingCreditOneTimeTopUp;
   refreshEnterpriseValidityToken: Scalars['Boolean']['output'];
   releaseEnterpriseServerBinding: EnterpriseLicenseInfoDto;
+  removeAgentChatChannelShare: AgentChatChannelSharing;
   removeAgentChatMessageReaction: Array<AgentMessageReactionSummary>;
   removeMetadataShare: MetadataSharingDto;
   removeQueryFromEventStream: Scalars['Boolean']['output'];
@@ -4386,6 +4408,7 @@ export type Mutation = {
   sendMessageCampaign: SendMessageCampaignOutputDto;
   sendMessageCampaignTest: SendEmailViaDomainOutput;
   sendQueuedChatMessagesNow: Scalars['Boolean']['output'];
+  setAgentChatChannelShare: AgentChatChannelSharing;
   setAppKeyValue: AppKeyValue;
   setApplicationPrimaryPublicDomain: PublicDomain;
   setBillingPartnerCode: BillingPartnerCode;
@@ -5392,6 +5415,12 @@ export type MutationPurchaseCreditOneTimeTopUpArgs = {
 };
 
 
+export type MutationRemoveAgentChatChannelShareArgs = {
+  channelId: Scalars['UUID']['input'];
+  principal: RecordSharePrincipalInput;
+};
+
+
 export type MutationRemoveAgentChatMessageReactionArgs = {
   emoji: Scalars['String']['input'];
   messageId: Scalars['UUID']['input'];
@@ -5600,6 +5629,12 @@ export type MutationSendMessageCampaignTestArgs = {
 
 export type MutationSendQueuedChatMessagesNowArgs = {
   threadId: Scalars['UUID']['input'];
+};
+
+
+export type MutationSetAgentChatChannelShareArgs = {
+  channelId: Scalars['UUID']['input'];
+  principal: RecordSharePrincipalInput;
 };
 
 
@@ -6936,7 +6971,9 @@ export type PublicWorkspaceDataSummary = {
 export type Query = {
   __typename?: 'Query';
   accessGroupPropagationProgress: AccessGroupPropagationProgress;
+  /** @deprecated Use agentChatChannelSharing instead */
   agentChatChannelRoles: Array<AgentChatChannelRole>;
+  agentChatChannelSharing: AgentChatChannelSharing;
   agentChatChannelSummaries: Array<AgentChatChannelSummary>;
   agentChatChannelThreadIds: AgentChatChannelThreadIds;
   agentChatChannels: Array<AgentChatChannel>;
@@ -7116,6 +7153,11 @@ export type Query = {
   webhooks: Array<Webhook>;
   workspaceApplicationAuthorizations: Array<ApplicationAuthorization>;
   workspaceApplicationConnectedMemberCounts: Array<ApplicationConnectedMemberCount>;
+};
+
+
+export type QueryAgentChatChannelSharingArgs = {
+  channelId: Scalars['UUID']['input'];
 };
 
 

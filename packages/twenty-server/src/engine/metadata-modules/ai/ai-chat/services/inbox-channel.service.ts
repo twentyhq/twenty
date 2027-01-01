@@ -11,6 +11,7 @@ import { type InboxChannelRoleDTO } from 'src/engine/metadata-modules/ai/ai-chat
 import { InboxChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-access.service';
 import { InboxThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-access.service';
 import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
+import { isPrincipalBaseAccessRole } from 'src/engine/permissions/principal-base-access-role/utils/is-principal-base-access-role.util';
 import { InboxThreadRuleSyncService } from 'src/engine/permissions/inbox-thread-access/services/inbox-thread-rule-sync.service';
 import { InboxSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-sharing.service';
 import { type AgentInboxCallerAuthContext } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-inbox-caller-auth-context.type';
@@ -125,7 +126,15 @@ export class InboxChannelService {
       workspaceId,
       channelId,
       changes,
-      roleIds,
+      // A list of roles says nothing of the people the channel is shared with
+      getRoleIds: isDefined(roleIds)
+        ? (currentRoles) => [
+            ...roleIds,
+            ...currentRoles
+              .filter(isPrincipalBaseAccessRole)
+              .map(({ id }) => id),
+          ]
+        : undefined,
     });
 
     if (isDefined(roleIds)) {
