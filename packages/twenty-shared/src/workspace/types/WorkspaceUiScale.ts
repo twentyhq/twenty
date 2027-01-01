@@ -1,3 +1,5 @@
-import { type WORKSPACE_UI_SCALES } from '@/workspace/constants/WorkspaceUiScales';
+import { type NAMED_UI_SCALE_PERCENTAGES } from '@/workspace/constants/NamedUiScalePercentages';
 
-export type WorkspaceUiScale = (typeof WORKSPACE_UI_SCALES)[number];
+export type WorkspaceUiScale =
+  | keyof typeof NAMED_UI_SCALE_PERCENTAGES
+  | `${number}`;

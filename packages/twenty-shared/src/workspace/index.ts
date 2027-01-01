@@ -9,7 +9,9 @@
 
 export { DEFAULT_WORKSPACE_ACCENT_COLOR } from './constants/DefaultWorkspaceAccentColor';
 export { DEFAULT_WORKSPACE_UI_SCALE } from './constants/DefaultWorkspaceUiScale';
+export { NAMED_UI_SCALE_PERCENTAGES } from './constants/NamedUiScalePercentages';
 export { PROVISIONED_WORKSPACE_ACTIVATION_STATUSES } from './constants/ProvisionedWorkspaceActivationStatuses';
+export { UI_SCALE_PERCENTAGE_RANGE } from './constants/UiScalePercentageRange';
 export { WORKSPACE_ACCENT_COLORS } from './constants/WorkspaceAccentColors';
 export { WORKSPACE_UI_SCALES } from './constants/WorkspaceUiScales';
 export type { WorkspaceAccentColor } from './types/WorkspaceAccentColor';
@@ -18,6 +20,7 @@ export type { WorkspaceCompanyEnrichment } from './types/WorkspaceCompanyEnrichm
 export type { WorkspaceEnrichmentResult } from './types/WorkspaceEnrichmentResult';
 export type { WorkspacePersonEnrichment } from './types/WorkspacePersonEnrichment';
 export type { WorkspaceUiScale } from './types/WorkspaceUiScale';
+export { getUiScalePercentage } from './utils/getUiScalePercentage';
 export { getWorkspaceMemberNameOrEmail } from './utils/getWorkspaceMemberNameOrEmail';
 export { isWorkspaceAccentColor } from './utils/isWorkspaceAccentColor';
 export { isWorkspaceProvisioned } from './utils/isWorkspaceProvisioned';

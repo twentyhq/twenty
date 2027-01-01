@@ -4,7 +4,7 @@ import { UserInputError } from 'src/engine/core-modules/graphql/utils/graphql-er
 import { assertWorkspaceMemberUpdateValuesAreValid } from 'src/engine/core-modules/user/utils/assert-workspace-member-update-values-are-valid.util';
 
 describe('assertWorkspaceMemberUpdateValuesAreValid', () => {
-  it.each(['Smaller', 'Default', 'Large', 'Larger'] as const)(
+  it.each(['Smaller', 'Default', 'Large', 'Larger', '90', '103', '125'])(
     'should accept uiScale %s',
     (uiScale) => {
       expect(() =>
@@ -21,14 +21,22 @@ describe('assertWorkspaceMemberUpdateValuesAreValid', () => {
     ).not.toThrow();
   });
 
-  it.each(['smaller', 'XL', '', 'constructor', 1.25, null, ['Large']])(
-    'should reject uiScale %p',
-    (uiScale) => {
-      expect(() =>
-        assertWorkspaceMemberUpdateValuesAreValid({ update: { uiScale } }),
-      ).toThrow(UserInputError);
-    },
-  );
+  it.each([
+    'smaller',
+    'XL',
+    '',
+    'constructor',
+    '89',
+    '126',
+    '103.5',
+    103,
+    null,
+    ['Large'],
+  ])('should reject uiScale %p', (uiScale) => {
+    expect(() =>
+      assertWorkspaceMemberUpdateValuesAreValid({ update: { uiScale } }),
+    ).toThrow(UserInputError);
+  });
 
   it('should reject a first name over the length limit', () => {
     expect(() =>
