@@ -4,10 +4,12 @@ import { addDays, subDays, subHours } from 'date-fns';
 import gql from 'graphql-tag';
 import { http, HttpResponse } from 'msw';
 import {
+  quitBillingFixtureRedis,
   refreshCurrentBillingSubscription,
   resetBillingCreditState,
   setupResourceCreditSubscription,
 } from 'test/integration/billing/utils/billing-credit-fixtures.util';
+import { updateWorkspace } from 'test/integration/graphql/utils/update-workspace.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { makeRestApiRequest } from 'test/integration/rest/utils/make-rest-api-request.util';
 import { setupHttpMock } from 'test/integration/utils/http-mock.util';
@@ -127,7 +129,11 @@ describe('premium AI models during a free trial', () => {
   });
 
   afterAll(async () => {
-    await setSubscription({ status: 'active', hasPaymentMethod: null });
+    try {
+      await setSubscription({ status: 'active', hasPaymentMethod: null });
+    } finally {
+      await quitBillingFixtureRedis();
+    }
   });
 
   it.each([
@@ -187,6 +193,26 @@ describe('premium AI models during a free trial', () => {
 
     expect(response.status).toBe(201);
     expect(calledModelNames).toEqual(['standard-model']);
+  });
+
+  it('falls back to a standard model when a tier is pinned to a premium one', async () => {
+    await setSubscription({ status: 'trialing', hasPaymentMethod: false });
+    await updateWorkspace({
+      data: {
+        isAutoModelSelectionEnabled: false,
+        aiModelIdByTier: { smart: PREMIUM_MODEL_ID },
+      },
+    });
+
+    try {
+      await generateText(AUTO_SELECT_MODEL_ID_BY_TIER.smart);
+
+      expect(calledModelNames).toEqual(['standard-model']);
+    } finally {
+      await updateWorkspace({
+        data: { isAutoModelSelectionEnabled: true, aiModelIdByTier: {} },
+      });
+    }
   });
 
   it.each([

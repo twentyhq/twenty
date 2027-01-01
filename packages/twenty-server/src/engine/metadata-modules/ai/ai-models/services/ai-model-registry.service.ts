@@ -859,7 +859,6 @@ export class AiModelRegistryService {
     }
   }
 
-  // a tier is always accepted here: it falls back to a model the workspace can use
   assertPremiumModelAllowedOrThrow({
     modelId,
     arePremiumModelsAllowed,
