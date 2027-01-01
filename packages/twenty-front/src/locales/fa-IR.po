@@ -1258,7 +1258,7 @@ msgstr "فیلتر {label}"
 #. js-lingui-id: tCR7eZ
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
 msgid "{label} role"
-msgstr ""
+msgstr "نقش {label}"
 
 #. js-lingui-id: SJ7pLq
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
@@ -18646,12 +18646,12 @@ msgstr "موارد"
 #. js-lingui-id: N6zfh2
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
 msgid "Items people shared with this role, on top of the permissions above"
-msgstr ""
+msgstr "مواردی که افراد علاوه بر مجوزهای بالا با این نقش به اشتراک گذاشته‌اند"
 
 #. js-lingui-id: qJ7vbm
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
 msgid "Items shared with {memberFirstName} or with their role"
-msgstr ""
+msgstr "موارد به‌اشتراک‌گذاشته‌شده با {memberFirstName} یا نقش آن‌ها"
 
 #. js-lingui-id: +qz/bj
 #: src/modules/workflow/workflow-steps/workflow-actions/iterator-action/components/WorkflowEditActionIterator.tsx
@@ -30593,7 +30593,7 @@ msgstr "ایمیل‌های صندوق ورودی مشترک"
 #. js-lingui-id: 9WxqFZ
 #: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 msgid "Shared items"
-msgstr ""
+msgstr "موارد به‌اشتراک‌گذاشته‌شده"
 
 #. js-lingui-id: hkY6lZ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
@@ -30603,7 +30603,7 @@ msgstr "رکورد به‌اشتراک‌گذاشته‌شده"
 #. js-lingui-id: jqnSi6
 #: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 msgid "Shared with"
-msgstr ""
+msgstr "به‌اشتراک‌گذاشته‌شده با"
 
 #. js-lingui-id: wxSZkW
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
