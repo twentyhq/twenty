@@ -61,7 +61,6 @@ export class ItemAccessService {
         privatableEntity: item,
         authContext,
       });
-      // Creators choose who an item is shared with, so a share never adds to their own access
       const isSharedWithCaller =
         !isOwnedByCaller &&
         universalIdentifiersSharedWithCaller.has(item.universalIdentifier);
