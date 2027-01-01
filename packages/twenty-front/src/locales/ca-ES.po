@@ -3097,9 +3097,13 @@ msgstr "Afegeix persones o un canal"
 
 #. js-lingui-id: px+kkc
 #: src/modules/object-record/record-sharing/components/RecordSharingInvitation.tsx
-#: src/modules/object-record/record-sharing/components/RecordSharingInvitation.tsx
 msgid "Add people or everyone"
 msgstr "Afegeix persones o tothom"
+
+#. js-lingui-id: jsfM8s
+#: src/modules/object-record/record-sharing/components/RecordSharingInvitation.tsx
+msgid "Add people or roles"
+msgstr ""
 
 #. js-lingui-id: 7RdLYg
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldInput.tsx
@@ -3984,7 +3988,6 @@ msgid "All apps"
 msgstr "Totes les aplicacions"
 
 #. js-lingui-id: QWgUv2
-#: src/modules/inbox/components/NavigationDrawerInboxChannelRolesSubmenu.tsx
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "All channels"
 msgstr "Tots els canals"
@@ -6711,6 +6714,11 @@ msgstr "No es pot veure"
 msgid "Can't be seen on any record"
 msgstr "No es pot veure en cap registre"
 
+#. js-lingui-id: Zh2yqw
+#: src/modules/inbox/sharing/components/SidePanelShareInboxChannelPage.tsx
+msgid "Can't open channels yet: needs a role with AI access"
+msgstr ""
+
 #. js-lingui-id: bJoZ8f
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
 msgid "Can't run: nobody is set for it to run as"
@@ -7161,6 +7169,7 @@ msgstr "Visibilitat dels canals a les claus d'API"
 
 #. js-lingui-id: lfFsZ4
 #: src/modules/inbox/components/NavigationDrawerInboxChannelsSection.tsx
+#: src/modules/inbox/sharing/components/SidePanelShareInboxChannelPage.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/settings/roles/role-permissions/inbox-channels/components/SettingsRolePermissionsInboxChannelsSection.tsx
 #: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
@@ -19991,11 +20000,6 @@ msgstr "Carregant registres"
 msgid "Loading retention configuration..."
 msgstr "Carregant configuració de retenció..."
 
-#. js-lingui-id: zTAQ2r
-#: src/modules/inbox/components/NavigationDrawerInboxChannelRolesSubmenu.tsx
-msgid "Loading roles"
-msgstr "Carregant rols"
-
 #. js-lingui-id: WvgJbz
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordSkeleton.tsx
 msgid "Loading sharing settings"
@@ -23011,11 +23015,6 @@ msgstr "No s'han trobat resultats"
 msgid "No role assigned to this member"
 msgstr "No s'ha assignat cap rol a aquest membre"
 
-#. js-lingui-id: s7Snbr
-#: src/modules/inbox/components/NavigationDrawerInboxChannelRolesSubmenu.tsx
-msgid "No roles"
-msgstr "Sense rols"
-
 #. js-lingui-id: 9mcJ/7
 #: src/modules/settings/roles/components/SettingsRolesList.tsx
 msgid "No roles found"
@@ -25040,6 +25039,11 @@ msgstr "Aplicacions de pagament instal·lades en aquest espai de treball. Els pr
 msgid "paragraph"
 msgstr ""
 
+#. js-lingui-id: v8fxDX
+#: src/modules/inbox/sharing/constants/InboxChannelAccessLevels.ts
+msgid "Participant"
+msgstr ""
+
 #. js-lingui-id: MZHPuB
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 #: src/modules/side-panel/hooks/useOpenAiChatParticipantsInSidePanel.ts
@@ -25268,6 +25272,11 @@ msgstr "Les persones que afegiu reben aquest registre encara que el seu rol no p
 #: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
 msgid "People you add get this workflow even if their role can't access Workflows."
 msgstr "Les persones que afegiu reben aquest flux de treball encara que el seu rol no pugui accedir als fluxos de treball."
+
+#. js-lingui-id: NDjKWe
+#: src/modules/inbox/sharing/components/SidePanelShareInboxChannelPage.tsx
+msgid "People you add read and reply in this channel. Access to all channels is set on each role."
+msgstr ""
 
 #. js-lingui-id: j1MFtm
 #: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
@@ -28308,7 +28317,6 @@ msgid "Role updated successfully"
 msgstr "El rol s'ha actualitzat correctament"
 
 #. js-lingui-id: 5dJK4M
-#: src/modules/inbox/components/NavigationDrawerInboxChannelRolesSubmenu.tsx
 #: src/modules/object-record/record-sharing/utils/getRecordSharingRecipientGroups.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -28317,12 +28325,6 @@ msgstr "El rol s'ha actualitzat correctament"
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
 msgid "Roles"
 msgstr "Rols"
-
-#. js-lingui-id: //zMaz
-#: src/modules/inbox/components/NavigationDrawerInboxChannelRolesSubmenu.tsx
-#: src/modules/inbox/components/NavigationDrawerInboxChannelRolesSubmenu.tsx
-msgid "Roles in this channel"
-msgstr "Rols en aquest canal"
 
 #. js-lingui-id: lwoET+
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
@@ -30491,6 +30493,8 @@ msgid "Shape, color, face"
 msgstr "Forma, color, cara"
 
 #. js-lingui-id: Z8lGw6
+#: src/modules/inbox/components/NavigationDrawerInboxChannelActionsDropdown.tsx
+#: src/modules/inbox/sharing/hooks/useOpenShareInboxChannelSidePanel.ts
 #: src/modules/object-core/agents/hooks/useOpenShareAgentSidePanel.ts
 #: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
 #: src/modules/object-core/workflows/hooks/useOpenShareWorkflowSidePanel.ts

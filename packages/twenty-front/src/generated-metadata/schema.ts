@@ -7131,6 +7131,7 @@ export type Query = {
   recordSharing: RecordSharingDto;
   relatedRecordPaths: Array<RelatedRecordPath>;
   rolesBypassingChannelVisibility: RolesBypassingChannelVisibility;
+  sharedItems: Array<SharedItemDto>;
   skill?: Maybe<Skill>;
   skills: Array<Skill>;
   timelineActivityTypes: Array<TimelineActivityType>;
@@ -7719,6 +7720,11 @@ export type QueryRecordPermissionsArgs = {
 
 export type QueryRecordSharingArgs = {
   target: RecordTargetInput;
+};
+
+
+export type QuerySharedItemsArgs = {
+  principal: RecordSharePrincipalInput;
 };
 
 
@@ -8423,6 +8429,18 @@ export enum ShareableMetadataName {
   VIEW = 'VIEW',
   WORKFLOW = 'WORKFLOW'
 }
+
+export type SharedItemDto = {
+  __typename?: 'SharedItemDTO';
+  accessLevel: MetadataShareAccessLevel;
+  id: Scalars['ID']['output'];
+  label?: Maybe<Scalars['String']['output']>;
+  metadataId: Scalars['UUID']['output'];
+  metadataName: ShareableMetadataName;
+  ownerWorkspaceMemberId?: Maybe<Scalars['UUID']['output']>;
+  principalId: Scalars['UUID']['output'];
+  principalType: RecordSharePrincipalType;
+};
 
 export type SignUp = {
   __typename?: 'SignUp';
