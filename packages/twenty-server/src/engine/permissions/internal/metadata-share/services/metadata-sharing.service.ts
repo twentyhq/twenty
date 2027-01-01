@@ -88,7 +88,6 @@ export class MetadataSharingService {
     });
   }
 
-  // For a member, also what is shared with the roles they hold
   async findSharedItems({
     principal,
     authContext,

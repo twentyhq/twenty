@@ -6,6 +6,7 @@ import { Avatar } from 'twenty-ui/primitives/data-display';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
+import { ToastOnQueryErrorEffect } from '@/apollo/components/ToastOnQueryErrorEffect';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { METADATA_SHARE_ACCESS_LEVELS } from '@/metadata-sharing/constants/MetadataShareAccessLevels';
 import { SHARED_ITEM_KIND_ICONS } from '@/settings/roles/role-permissions/shared-items/constants/SharedItemKindIcons';
@@ -22,7 +23,6 @@ import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 type SettingsSharedItemsSectionProps = {
   principal: RecordSharePrincipalInput;
   description: string;
-  // Adds a column for lists that mix items shared with a member and their role
   principalLabelById?: Record<string, string>;
 };
 
@@ -36,10 +36,10 @@ export const SettingsSharedItemsSection = ({
   const currentWorkspaceMembers = useAtomStateValue(
     currentWorkspaceMembersState,
   );
-  const sharedItems = useSharedItems(principal);
+  const { sharedItems, error } = useSharedItems(principal);
 
   if (sharedItems.length === 0) {
-    return null;
+    return <ToastOnQueryErrorEffect error={error} />;
   }
 
   const hasPrincipalColumn = isDefined(principalLabelById);
@@ -49,6 +49,7 @@ export const SettingsSharedItemsSection = ({
 
   return (
     <Section.Root>
+      <ToastOnQueryErrorEffect error={error} />
       <Section.Header title={t`Shared items`} description={description} />
       <Table>
         <TableRow gridTemplateColumns={gridTemplateColumns}>
@@ -91,7 +92,7 @@ export const SettingsSharedItemsSection = ({
                   />
                 </TableCell>
                 <TableCell gap={themeCssVariables.spacing[2]} overflow="hidden">
-                  {isDefined(owner) && (
+                  {isDefined(owner) ? (
                     <>
                       <Avatar
                         src={getAbsoluteImageUrl(owner.avatarUrl)}
@@ -104,6 +105,8 @@ export const SettingsSharedItemsSection = ({
                         text={`${owner.name.firstName} ${owner.name.lastName}`}
                       />
                     </>
+                  ) : (
+                    t`Deleted member`
                   )}
                 </TableCell>
                 {hasPrincipalColumn && (

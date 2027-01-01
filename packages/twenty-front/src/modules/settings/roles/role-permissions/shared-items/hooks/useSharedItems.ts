@@ -15,11 +15,11 @@ export const useSharedItems = (principal: RecordSharePrincipalInput) => {
   );
   const canManageRoles = useHasPermissionFlag(PermissionFlagType.ROLES);
 
-  const { data } = useQuery(GetSharedItemsDocument, {
+  const { data, error } = useQuery(GetSharedItemsDocument, {
     variables: { principal },
     fetchPolicy: 'cache-and-network',
     skip: !isMetadataSharingEnabled || !canManageRoles,
   });
 
-  return data?.sharedItems ?? [];
+  return { sharedItems: data?.sharedItems ?? [], error };
 };

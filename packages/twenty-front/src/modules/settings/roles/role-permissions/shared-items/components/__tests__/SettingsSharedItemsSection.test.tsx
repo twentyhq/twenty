@@ -4,6 +4,7 @@ import { I18nProvider } from '@lingui/react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { createStore, Provider as JotaiProvider } from 'jotai';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
+import { ToastProvider } from 'twenty-ui/components/feedback';
 import { ThemeProvider } from 'twenty-ui/theme';
 
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
@@ -13,6 +14,7 @@ import { SettingsSharedItemsSection } from '@/settings/roles/role-permissions/sh
 import {
   FeatureFlagKey,
   GetSharedItemsDocument,
+  type GetSharedItemsQuery,
   MetadataShareAccessLevel,
   PermissionFlagType,
   RecordSharePrincipalType,
@@ -55,7 +57,7 @@ const renderSection = ({
   permissionFlags = [PermissionFlagType.ROLES],
   principalLabelById,
 }: {
-  sharedItems: (typeof SHARED_WITH_ROLE)[];
+  sharedItems: GetSharedItemsQuery['sharedItems'];
   permissionFlags?: PermissionFlagType[];
   principalLabelById?: Record<string, string>;
 }) => {
@@ -91,11 +93,13 @@ const renderSection = ({
       >
         <ThemeProvider colorScheme="light">
           <I18nProvider i18n={i18n}>
-            <SettingsSharedItemsSection
-              principal={principal}
-              description="What is shared"
-              principalLabelById={principalLabelById}
-            />
+            <ToastProvider>
+              <SettingsSharedItemsSection
+                principal={principal}
+                description="What is shared"
+                principalLabelById={principalLabelById}
+              />
+            </ToastProvider>
           </I18nProvider>
         </ThemeProvider>
       </MockedProvider>
@@ -128,6 +132,14 @@ describe('SettingsSharedItemsSection', () => {
     expect(await screen.findByText('Shared with')).toBeVisible();
     expect(screen.getByText('Sales role')).toBeVisible();
     expect(screen.getByText('Jony')).toBeVisible();
+  });
+
+  it('should name an owner who left the workspace', async () => {
+    renderSection({
+      sharedItems: [{ ...SHARED_WITH_ROLE, ownerWorkspaceMemberId: null }],
+    });
+
+    expect(await screen.findByText('Deleted member')).toBeVisible();
   });
 
   it('should not show the section when nothing is shared', async () => {
