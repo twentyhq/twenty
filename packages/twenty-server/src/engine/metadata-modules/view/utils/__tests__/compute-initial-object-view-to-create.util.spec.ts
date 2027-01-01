@@ -1,4 +1,4 @@
-import { getInitialObjectViewUniversalIdentifier } from 'src/engine/metadata-modules/view/utils/get-initial-object-view-universal-identifier.util';
+import { getInitialViewUniversalIdentifier } from 'twenty-shared/application';
 import { ViewType } from 'twenty-shared/types';
 
 import { computeInitialObjectViewToCreate } from 'src/engine/metadata-modules/view/utils/compute-initial-object-view-to-create.util';
@@ -37,7 +37,7 @@ describe('computeInitialObjectViewToCreate', () => {
     });
 
     expect(initialView.universalIdentifier).toBe(
-      getInitialObjectViewUniversalIdentifier({
+      getInitialViewUniversalIdentifier({
         viewApplicationUniversalIdentifier: applicationUniversalIdentifier,
         objectUniversalIdentifier: objectMetadata.universalIdentifier,
       }),

@@ -421,6 +421,13 @@ export const ALL_MANY_TO_ONE_METADATA_RELATIONS = {
       isNullable: true,
       universalForeignKey: 'viewUniversalIdentifier',
     },
+    pageLayout: {
+      metadataName: 'pageLayout',
+      foreignKey: 'pageLayoutId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'pageLayoutUniversalIdentifier',
+    },
   },
   roleApplication: {
     workspace: null,
@@ -505,6 +512,7 @@ export const ALL_MANY_TO_ONE_METADATA_RELATIONS = {
   },
   pageLayout: {
     workspace: null,
+    createdBy: null,
     objectMetadata: {
       metadataName: 'objectMetadata',
       foreignKey: 'objectMetadataId',

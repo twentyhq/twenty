@@ -1,7 +1,7 @@
 import { styled } from '@linaria/react';
 import { lazy, type ReactNode, Suspense } from 'react';
 
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 const LazyNavigationMenuTabMoreButtonDropTarget = lazy(() =>
@@ -22,14 +22,14 @@ type MainNavigationDrawerMoreTabsDropTargetProps = {
 export const MainNavigationDrawerMoreTabsDropTarget = ({
   children,
 }: MainNavigationDrawerMoreTabsDropTargetProps) => {
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
 
   return (
     <StyledMoreButtonContainer>
       {children}
-      {isLayoutCustomizationModeEnabled && (
+      {isNavigationCustomizationEnabled && (
         <Suspense fallback={null}>
           <LazyNavigationMenuTabMoreButtonDropTarget />
         </Suspense>

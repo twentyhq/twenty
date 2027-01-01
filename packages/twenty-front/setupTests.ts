@@ -70,7 +70,6 @@ if (globalThis.ResizeObserver === undefined) {
 declare global {
   namespace jest {
     interface Matchers<R> {
-      toThrowError(error?: string | RegExp | Error): R;
       toMatchSnapshot(propertyMatchers?: any): R;
     }
   }

@@ -11,7 +11,7 @@ import { CalendarEventParticipantsAvatarGroup } from '@/activities/calendar/comp
 import { type Call } from '@/activities/timeline-activities/rows/call/types/Call';
 import { getCallKind } from '@/activities/timeline-activities/rows/call/utils/getCallKind';
 import { getUnsavedExternalParticipantHandles } from '@/activities/timeline-activities/rows/call/utils/getUnsavedExternalParticipantHandles';
-import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
+import { useOpenRecordShowPage } from '@/object-record/record-index/hooks/useOpenRecordShowPage';
 import { UserContext } from '@/users/contexts/UserContext';
 import { formatToHumanReadableTime } from '~/utils/format/formatDate';
 import { formatRoundedDuration } from '~/utils/format/formatRoundedDuration';
@@ -73,7 +73,7 @@ export const EventCardCallContent = ({
   call,
   statusColor,
 }: EventCardCallContentProps) => {
-  const { openRecordInSidePanel } = useOpenRecordInSidePanel();
+  const { openRecordShowPage } = useOpenRecordShowPage();
   const { timeZone } = useContext(UserContext);
   const theme = useTheme();
   const { getIcon } = useIcons();
@@ -103,9 +103,10 @@ export const EventCardCallContent = ({
     .join(' · ');
 
   const handleOpen = () =>
-    openRecordInSidePanel({
+    openRecordShowPage({
       recordId: call.id,
       objectNameSingular: StandardObjectNameSingular.Call,
+      shouldOpenBesideCurrentPage: true,
     });
 
   const handleKeyDown = (keyboardEvent: KeyboardEvent<HTMLDivElement>) => {

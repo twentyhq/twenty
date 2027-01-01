@@ -1,3 +1,4 @@
+import { type DerivedUniversalIdentifierCall } from '@/app/pull/build-derived-universal-identifier-calls';
 import {
   FIELD_ENUM_BINDINGS,
   INDEX_ENUM_BINDINGS,
@@ -11,6 +12,11 @@ import {
   WORKFLOW_ENUM_BINDINGS,
   writeDefineFile,
 } from '@/app/pull/write-define-file';
+import {
+  getFieldUniversalIdentifier,
+  getInitialViewUniversalIdentifier,
+  getInitialViewFieldUniversalIdentifier,
+} from 'twenty-shared/application';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { describe, expect, it } from 'vitest';
 
@@ -725,5 +731,140 @@ describe('writeDefineFile', () => {
     expect(file).toContain("type: 'RECORD',");
     expect(file).toContain("type: 'FIND_RECORDS',");
     expect(file).toContain("type: 'DATABASE_EVENT',");
+  });
+  describe('with derived universal identifiers', () => {
+    const applicationUniversalIdentifier =
+      'c6d53553-10ec-4f7a-b49c-f8fd8e19351c';
+    const objectUniversalIdentifier = 'ee01aba1-2ac0-4ff6-8d15-da6882186d24';
+    const viewUniversalIdentifier = getInitialViewUniversalIdentifier({
+      viewApplicationUniversalIdentifier: applicationUniversalIdentifier,
+      objectUniversalIdentifier,
+    });
+    const createdAtUniversalIdentifier = getFieldUniversalIdentifier({
+      applicationUniversalIdentifier,
+      objectUniversalIdentifier,
+      name: 'createdAt',
+    });
+    const viewFieldUniversalIdentifier = getInitialViewFieldUniversalIdentifier(
+      {
+        applicationUniversalIdentifier,
+        viewUniversalIdentifier,
+        fieldMetadataUniversalIdentifier: createdAtUniversalIdentifier,
+      },
+    );
+    const derivedUniversalIdentifiers = {
+      applicationUniversalIdentifier,
+      applicationIdentifierImport: {
+        kind: 'application-definition' as const,
+        path: '../application.config',
+      },
+      callByUniversalIdentifier: new Map<
+        string,
+        DerivedUniversalIdentifierCall
+      >([
+        [
+          viewUniversalIdentifier,
+          {
+            helperName: 'getInitialViewUniversalIdentifier',
+            argument: {
+              viewApplicationUniversalIdentifier:
+                applicationUniversalIdentifier,
+              objectUniversalIdentifier,
+            },
+          },
+        ],
+        [
+          createdAtUniversalIdentifier,
+          {
+            helperName: 'getFieldUniversalIdentifier',
+            argument: {
+              applicationUniversalIdentifier,
+              objectUniversalIdentifier,
+              name: 'createdAt',
+            },
+          },
+        ],
+        [
+          viewFieldUniversalIdentifier,
+          {
+            helperName: 'getInitialViewFieldUniversalIdentifier',
+            argument: {
+              applicationUniversalIdentifier,
+              viewUniversalIdentifier,
+              fieldMetadataUniversalIdentifier: createdAtUniversalIdentifier,
+            },
+          },
+        ],
+      ]),
+    };
+
+    it('should write a derived identifier as nested helper calls reading the application identifier from the application definition', () => {
+      const { content: file, requiredSdkExports } = writeDefineFile({
+        definer: 'defineView',
+        config: {
+          universalIdentifier: viewUniversalIdentifier,
+          objectUniversalIdentifier,
+          fields: [
+            {
+              universalIdentifier: viewFieldUniversalIdentifier,
+              fieldMetadataUniversalIdentifier: createdAtUniversalIdentifier,
+            },
+          ],
+        },
+        derivedUniversalIdentifiers,
+      });
+
+      expect(file).toContain(
+        "import application from '../application.config';",
+      );
+      expect(file).not.toContain(`'${applicationUniversalIdentifier}'`);
+      expect(file).not.toContain(`'${createdAtUniversalIdentifier}'`);
+      expect(file)
+        .toContain(`fieldMetadataUniversalIdentifier: getFieldUniversalIdentifier({
+          applicationUniversalIdentifier: application.config.universalIdentifier,
+          objectUniversalIdentifier: '${objectUniversalIdentifier}',
+          name: 'createdAt',
+        }),`);
+      expect(requiredSdkExports).toEqual([
+        'defineView',
+        'getFieldUniversalIdentifier',
+        'getInitialViewFieldUniversalIdentifier',
+        'getInitialViewUniversalIdentifier',
+      ]);
+    });
+
+    it('should escape the application import path', () => {
+      const { content: file } = writeDefineFile({
+        definer: 'defineView',
+        config: { universalIdentifier: viewUniversalIdentifier },
+        derivedUniversalIdentifiers: {
+          ...derivedUniversalIdentifiers,
+          applicationIdentifierImport: {
+            kind: 'application-definition',
+            path: "../team's-application.config",
+          },
+        },
+      });
+
+      expect(file).toContain(
+        "import application from '../team\\'s-application.config';",
+      );
+    });
+
+    it('should leave every identifier as a literal without derived universal identifiers', () => {
+      const { content: file, requiredSdkExports } = writeDefineFile({
+        definer: 'defineView',
+        config: {
+          universalIdentifier: viewUniversalIdentifier,
+          objectUniversalIdentifier,
+        },
+      });
+
+      expect(file).toContain(
+        `universalIdentifier: '${viewUniversalIdentifier}',`,
+      );
+      expect(file).not.toContain('import application');
+      expect(requiredSdkExports).toEqual(['defineView']);
+    });
   });
 });

@@ -1,6 +1,6 @@
 import { lazy, type ReactNode, Suspense } from 'react';
 
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 const LazyNavigationMenuTabDropTarget = lazy(() =>
@@ -18,11 +18,11 @@ export const MainNavigationDrawerTabDropTarget = ({
   tabId,
   children,
 }: MainNavigationDrawerTabDropTargetProps) => {
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
 
-  if (!isLayoutCustomizationModeEnabled) {
+  if (!isNavigationCustomizationEnabled) {
     return children;
   }
 

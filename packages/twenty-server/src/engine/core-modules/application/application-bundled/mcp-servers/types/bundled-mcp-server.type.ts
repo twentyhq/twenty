@@ -1,3 +1,5 @@
+import { type ApplicationCategory } from 'twenty-shared/application';
+
 export type BundledMcpServer = {
   registryName: string;
   universalIdentifier: string;
@@ -10,4 +12,5 @@ export type BundledMcpServer = {
   websiteUrl: string;
   logoUrl: string | null;
   url: string;
+  categories: ApplicationCategory[];
 };

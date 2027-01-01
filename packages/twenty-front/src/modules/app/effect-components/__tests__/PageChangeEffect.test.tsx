@@ -10,7 +10,7 @@ import { IconSettings } from 'twenty-ui/icon';
 import { PageChangeEffect } from '@/app/effect-components/PageChangeEffect';
 import { WorkspaceRouteObjectsContext } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { useCommandMenuHotKeys } from '@/command-menu/hooks/useCommandMenuHotKeys';
+import { CommandMenuHotkeysEffect } from '@/command-menu/components/CommandMenuHotkeysEffect';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
@@ -81,12 +81,6 @@ const MainPageNavigatorEffect = () => {
   const navigate = useNavigate();
 
   navigateMainPage = navigate;
-
-  return null;
-};
-
-const CommandMenuHotKeysEffect = () => {
-  useCommandMenuHotKeys();
 
   return null;
 };
@@ -192,7 +186,7 @@ const renderPageChangeEffect = (lists?: ReactNode) => {
   render(
     <>
       <PageChangeEffect />
-      <CommandMenuHotKeysEffect />
+      <CommandMenuHotkeysEffect />
       {lists}
     </>,
     { wrapper },

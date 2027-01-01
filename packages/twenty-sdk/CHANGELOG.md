@@ -18,6 +18,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - **`assignInboxThread({ threadId, assigneeWorkspaceMemberId })` in `twenty-sdk/logic-function` and `twenty-sdk/front-component`.** Assigns a conversation to a member, reassigns it, or unassigns it with `null`, as a teammate would from the inbox. It runs like `attachRecordToInboxThread`: a member must be able to edit the conversation, and your application can act on one it wrote in or one its default role was granted. The assignee must be able to reply, or the call fails with `CHAT_THREAD_ASSIGNEE_CANNOT_REPLY` and changes nothing. Requires Twenty 2.73.
 
+- **`getInitialViewUniversalIdentifier`, `getInitialViewFieldUniversalIdentifier` and `getIndexFieldUniversalIdentifier` in `twenty-sdk/define`.** They compute the identifier of an object's initial "All" view, of its columns and of the fields of an index from the application identifier, like the system view helpers already exported. `twenty app pull` writes identifiers it can derive this way as these calls, so a pulled workspace custom application can be applied to another workspace.
+
 - **`uploadOrThrow` in `twenty-sdk/logic-function`.** Streams a `ReadableStream` to an upload URL, such as the one `createFileUpload` returns, over `node:http` without buffering the whole file in memory. It takes `body`, `sizeBytes`, `uploadUrl`, `contentType`, an optional `signal` and an optional `onProgress(uploadedBytes)` callback, and throws `UploadFailedError` (with `statusCode`) on a non-2xx answer. Apps that copied this helper (meet, call-recorder, companion, fathom, allo) can switch to it once they depend on this SDK version.
 
 - **`response` on the dispatch a server route resolver returns.** Set it to a `Response` and Twenty sends it to the caller in place of `{ queued: true }` once the target is queued, for providers that reject an acknowledgement body they do not recognize. Give it a `2xx` status. Requires Twenty 2.73.
@@ -105,6 +107,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   The returned `{ id, path, size, createdAt, url }` is unchanged. `uploadFile` now requires a Twenty server that exposes the `createFileUpload` and `completeFileUpload` mutations.
 
 ### Removed
+
+- **`defineInstalledApplication` and `InstalledApplicationManifest` in `twenty-sdk/define`.** This alpha helper shipped in 2.76 and 2.77 behind a feature flag. Delete the files in `src/installed-applications` when you upgrade.
 
 - **The per-file multipart fallback in `twenty app deploy` and `twenty app dev`.** Application files are only uploaded straight to file storage now (`createApplicationFileUploads`, PUT, `completeApplicationFileUploads`). The CLI no longer falls back to the `uploadApplicationFile` mutation on a server that lacks the batch mutations, so deploying to a server older than the direct upload fails instead of degrading.
 

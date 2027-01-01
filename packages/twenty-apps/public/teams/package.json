@@ -1,7 +1,7 @@
 {
   "name": "@twentyhq/teams",
   "version": "1.5.1",
-  "description": "Sync Microsoft Teams meeting transcripts into Twenty Call Recordings, with optional AI summaries.",
+  "description": "Chat with the Twenty assistant in Microsoft Teams, and sync meeting transcripts into Twenty Call Recordings, with optional AI summaries.",
   "author": "Twenty",
   "license": "MIT",
   "engines": {

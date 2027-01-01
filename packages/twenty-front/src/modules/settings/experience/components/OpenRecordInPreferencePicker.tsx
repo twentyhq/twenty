@@ -1,16 +1,20 @@
+import { type OpenRecordInWithoutSidePanel } from '@/object-record/record-index/types/OpenRecordInWithoutSidePanel';
 import { SettingsRadioSettingsCard } from '@/settings/components/SettingsRadioSettingsCard';
 import { OpenRecordInCardMedia } from '@/settings/experience/components/OpenRecordInCardMedia';
 import { useOpenRecordInPreference } from '@/settings/experience/hooks/useOpenRecordInPreference';
+import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
+import { type ReactNode } from 'react';
 import { OpenRecordIn } from 'twenty-shared/types';
 
-const openRecordInPreferenceOptions = [
-  {
-    value: OpenRecordIn.SIDE_PANEL,
-    title: msg`Side panel`,
-    description: msg`Open records alongside the current page`,
-    cardMedia: <OpenRecordInCardMedia type="side-panel" />,
-  },
+type OpenRecordInPreferenceOption = {
+  value: OpenRecordInWithoutSidePanel;
+  title: MessageDescriptor;
+  description: MessageDescriptor;
+  cardMedia: ReactNode;
+};
+
+const openRecordInPreferenceOptions: OpenRecordInPreferenceOption[] = [
   {
     value: OpenRecordIn.RECORD_PAGE,
     title: msg`Full page`,
@@ -29,7 +33,7 @@ export const OpenRecordInPreferencePicker = () => {
   const { openRecordInPreference, setOpenRecordInPreference } =
     useOpenRecordInPreference();
 
-  const handleChange = (value: OpenRecordIn) => {
+  const handleChange = (value: OpenRecordInWithoutSidePanel) => {
     void setOpenRecordInPreference(value);
   };
 

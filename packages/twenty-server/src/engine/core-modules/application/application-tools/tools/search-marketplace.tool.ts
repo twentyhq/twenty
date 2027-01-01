@@ -25,7 +25,7 @@ const searchMarketplaceInputSchema = z.strictObject({
     .string()
     .optional()
     .describe(
-      'Words to match against the name, description, category and author, e.g. "slack" or "enrichment". Omit to list everything.',
+      'Words to match against the name, description, categories and author, e.g. "slack" or "enrichment". Omit to list everything.',
     ),
   kind: z
     .enum(['application', 'mcpServer', 'all'])
@@ -72,7 +72,6 @@ export class SearchMarketplaceTool extends BaseTool<
 
     const [listings, installedVersions] = await Promise.all([
       this.applicationToolsService.findReviewedMarketplaceApps({
-        workspaceId,
         kind,
       }),
       this.findInstalledVersions({ workspaceId, authContext }),
@@ -83,7 +82,7 @@ export class SearchMarketplaceTool extends BaseTool<
         universalIdentifier: listing.id,
         name: listing.name,
         description: listing.description,
-        category: listing.category,
+        categories: listing.categories,
         author: listing.author,
         kind: listing.hasMcpServers ? 'mcpServer' : 'application',
         isInstalled: installedVersions?.has(listing.id),
@@ -111,7 +110,6 @@ export class SearchMarketplaceTool extends BaseTool<
   }): Promise<ToolOutput> {
     const [reviewedApp, installedVersions] = await Promise.all([
       this.applicationToolsService.findReviewedMarketplaceApp({
-        workspaceId,
         universalIdentifier,
       }),
       this.findInstalledVersions({ workspaceId, authContext }),

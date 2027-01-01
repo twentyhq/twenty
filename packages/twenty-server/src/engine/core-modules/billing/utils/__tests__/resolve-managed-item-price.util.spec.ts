@@ -11,14 +11,15 @@ const toUpdatePrices = {
 };
 
 describe('resolveManagedItemPrice', () => {
-  it('prices the base product at the seat count', () => {
-    expect(
-      resolveManagedItemPrice({
-        productKey: BillingProductKey.BASE_PRODUCT,
-        toUpdatePrices,
-      }),
-    ).toEqual({ price: 'price_base_year', quantity: 7 });
-  });
+  it.each([BillingProductKey.FULL_SEAT, BillingProductKey.BASE_PRODUCT])(
+    'prices the full seat at the seat count for the %s key',
+    (productKey) => {
+      expect(resolveManagedItemPrice({ productKey, toUpdatePrices })).toEqual({
+        price: 'price_base_year',
+        quantity: 7,
+      });
+    },
+  );
 
   it('prices the resource credit at a single unit', () => {
     expect(

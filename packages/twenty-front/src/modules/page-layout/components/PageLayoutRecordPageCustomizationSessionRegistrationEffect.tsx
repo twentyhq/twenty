@@ -1,5 +1,5 @@
 import { activeCustomizationPageLayoutIdsState } from '@/layout-customization/states/activeCustomizationPageLayoutIdsState';
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isRecordLayoutCustomizationEnabledSelector } from '@/layout-customization/states/isRecordLayoutCustomizationEnabledSelector';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
@@ -15,8 +15,8 @@ import { PageLayoutType } from '~/generated-metadata/graphql';
 export const PageLayoutRecordPageCustomizationSessionRegistrationEffect =
   () => {
     const store = useStore();
-    const isLayoutCustomizationModeEnabled = useAtomStateValue(
-      isLayoutCustomizationModeEnabledState,
+    const isRecordLayoutCustomizationEnabled = useAtomStateValue(
+      isRecordLayoutCustomizationEnabledSelector,
     );
     const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
     const pageLayoutPersisted = useAtomComponentStateValue(
@@ -27,7 +27,7 @@ export const PageLayoutRecordPageCustomizationSessionRegistrationEffect =
     );
 
     useEffect(() => {
-      if (!isLayoutCustomizationModeEnabled) {
+      if (!isRecordLayoutCustomizationEnabled) {
         return;
       }
 
@@ -52,7 +52,7 @@ export const PageLayoutRecordPageCustomizationSessionRegistrationEffect =
           : [...activeIds, pageLayoutPersisted.id],
       );
     }, [
-      isLayoutCustomizationModeEnabled,
+      isRecordLayoutCustomizationEnabled,
       isPageLayoutInEditMode,
       pageLayoutDraftState,
       pageLayoutPersisted,

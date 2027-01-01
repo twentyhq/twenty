@@ -11,6 +11,7 @@ export const resolveManagedItemPrice = ({
   toUpdatePrices: SubscriptionStripePrices;
 }): { price: string; quantity: number } | undefined => {
   switch (productKey) {
+    case BillingProductKey.FULL_SEAT:
     case BillingProductKey.BASE_PRODUCT:
       return {
         price: toUpdatePrices.baseProductPriceId,

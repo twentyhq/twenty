@@ -7,6 +7,7 @@ import { IconPencil } from 'twenty-ui/icon';
 
 import { commandMenuItemsDraftState } from '@/command-menu-item/edit/states/commandMenuItemsDraftState';
 import { commandMenuItemsSelector } from '@/command-menu-item/states/commandMenuItemsSelector';
+import { useCanCustomizeLayout } from '@/layout-customization/hooks/useCanCustomizeLayout';
 import { activeCustomizationPageLayoutIdsState } from '@/layout-customization/states/activeCustomizationPageLayoutIdsState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { currentNavigationMenuTabIdState } from '@/navigation-menu-item/common/states/currentNavigationMenuTabIdState';
@@ -23,19 +24,21 @@ import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfo
 import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNavigationDrawerExpanded';
 import { useToast } from 'twenty-ui/components/feedback';
 import { useIsMobile } from 'twenty-ui/utilities';
-
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 export const useEnterLayoutCustomizationMode = () => {
   const store = useStore();
   const { navigateSidePanel } = useNavigateSidePanel();
   const { enqueueToast } = useToast();
-  const hasLayoutsPermission = useHasPermissionFlag(PermissionFlagType.LAYOUTS);
+  const canCustomizeLayout = useCanCustomizeLayout();
+  const canUpdateNavigation = useHasPermissionFlag(
+    PermissionFlagType.NAVIGATION_UPDATE,
+  );
   const isMobile = useIsMobile();
   const activeNavigationMenuTabId = useActiveNavigationMenuTab()?.id;
 
   const enterLayoutCustomizationMode = useCallback((): boolean => {
-    if (!hasLayoutsPermission) {
+    if (!canCustomizeLayout) {
       return false;
     }
 
@@ -68,6 +71,14 @@ export const useEnterLayoutCustomizationMode = () => {
       }
     }
 
+    store.set(activeCustomizationPageLayoutIdsState.atom, []);
+
+    if (!canUpdateNavigation) {
+      store.set(isLayoutCustomizationModeEnabledState.atom, true);
+
+      return true;
+    }
+
     const prefetchNavigationMenuItems = store.get(
       navigationMenuItemsSelector.atom,
     );
@@ -78,8 +89,6 @@ export const useEnterLayoutCustomizationMode = () => {
 
     const persistedCommandMenuItems = store.get(commandMenuItemsSelector.atom);
     store.set(commandMenuItemsDraftState.atom, persistedCommandMenuItems);
-
-    store.set(activeCustomizationPageLayoutIdsState.atom, []);
 
     if (isDefined(activeNavigationMenuTabId)) {
       store.set(
@@ -113,7 +122,8 @@ export const useEnterLayoutCustomizationMode = () => {
   }, [
     activeNavigationMenuTabId,
     enqueueToast,
-    hasLayoutsPermission,
+    canCustomizeLayout,
+    canUpdateNavigation,
     isMobile,
     navigateSidePanel,
     store,

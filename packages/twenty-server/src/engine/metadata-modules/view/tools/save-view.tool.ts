@@ -16,6 +16,7 @@ import {
   type SaveViewInput,
   saveViewInputSchema,
 } from 'src/engine/metadata-modules/view/tools/schemas/save-view-input.schema';
+import { PageLayoutAccessService } from 'src/engine/metadata-modules/page-layout-access/services/page-layout-access.service';
 import { CompleteViewUpsertService } from 'src/engine/metadata-modules/view/tools/services/complete-view-upsert.service';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 import { getViewTypeKind } from 'src/engine/metadata-modules/view/tools/utils/get-view-type-kind.util';
@@ -47,6 +48,7 @@ export class SaveViewTool extends BaseTool<typeof saveViewInputSchema> {
 
   constructor(
     private readonly completeViewUpsertService: CompleteViewUpsertService,
+    private readonly pageLayoutAccessService: PageLayoutAccessService,
     private readonly viewAccessService: ViewAccessService,
     private readonly viewService: ViewService,
     private readonly viewToolIdentifierService: ViewToolIdentifierService,
@@ -64,8 +66,14 @@ export class SaveViewTool extends BaseTool<typeof saveViewInputSchema> {
           viewId: input.id,
           authContext,
           permissionFlag: ItemPermissionFlag.VIEW_UPDATE,
-          isLayoutsPermissionEnoughForWidgetView: (view) =>
-            this.isEditableWithLayouts({ input, view, workspaceId }),
+          isPagePermissionEnoughForWidgetView: async (view) =>
+            isDefined(authContext) &&
+            (await this.pageLayoutAccessService.canUpdateWidgetView({
+              viewId: view.id,
+              workspaceId,
+              authContext,
+            })) &&
+            (await this.isEditableWithLayouts({ input, view, workspaceId })),
         })
       : undefined;
 

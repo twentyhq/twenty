@@ -5,14 +5,12 @@ import { Injectable } from '@nestjs/common';
 
 import { type Manifest } from 'twenty-shared/application';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { fromFlatApplicationToApplicationManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-application-to-application-manifest.util';
 import { ApplicationFrontComponentExportService } from 'src/engine/core-modules/application/application-manifest/services/application-front-component-export.service';
 import { type ApplicationExport } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
 import { assertFlatApplicationIsExportable } from 'src/engine/core-modules/application/application-manifest/utils/assert-flat-application-is-exportable.util';
-import { buildInstalledApplicationsManifest } from 'src/engine/core-modules/application/application-manifest/utils/build-installed-applications-manifest.util';
 import { classifyApplicationFlatEntities } from 'src/engine/core-modules/application/application-manifest/utils/classify-application-flat-entities.util';
 import { getApplicationSubAllFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/get-application-sub-all-flat-entity-maps.util';
 import { getPrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/utils/get-private-universal-identifiers-by-metadata-name.util';
@@ -88,11 +86,10 @@ export class ApplicationManifestExportService {
     shouldIncludeLogicFunctionSources?: boolean;
     shouldIncludePublicAssets?: boolean;
   }): Promise<ApplicationExport> {
-    const { flatApplicationMaps, featureFlagsMap, ...allFlatEntityMaps } =
+    const { flatApplicationMaps, ...allFlatEntityMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         ...Object.values(ALL_METADATA_NAME).map(getMetadataFlatEntityMapsKey),
         'flatApplicationMaps',
-        'featureFlagsMap',
       ]);
 
     const flatApplication = findActiveFlatApplicationByUniversalIdentifier(
@@ -369,17 +366,6 @@ export class ApplicationManifestExportService {
       settingsMenuItems: [],
       relatedRecordPaths,
       inboxChannels,
-      ...(flatApplication.id === workspaceCustomFlatApplication.id &&
-      featureFlagsMap[
-        FeatureFlagKey.IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED
-      ] === true
-        ? {
-            installedApplications: buildInstalledApplicationsManifest({
-              flatApplicationMaps,
-              workspaceCustomFlatApplication,
-            }),
-          }
-        : {}),
       workflows,
       validationRules,
       ...(isDefined(translations) ? { translations } : {}),

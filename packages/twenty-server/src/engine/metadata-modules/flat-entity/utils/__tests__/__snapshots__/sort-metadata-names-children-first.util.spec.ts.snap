@@ -4,8 +4,8 @@ exports[`sortMetadataNamesChildrenFirst should return metadata names sorted with
 [
   "rowLevelPermissionPredicate",
   "navigationMenuItem",
-  "fieldPermission",
   "rolePermissionFlag",
+  "fieldPermission",
   "commandMenuItem",
   "pageLayoutFilterBinding",
   "relatedRecordPath",

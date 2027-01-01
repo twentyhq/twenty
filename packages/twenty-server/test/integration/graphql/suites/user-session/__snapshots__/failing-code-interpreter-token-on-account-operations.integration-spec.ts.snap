@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Account operations with a code interpreter sandbox token should fail for Jane running the interpreter directly should refuse currentUser selecting availableWorkspaces 1`] = `
 {

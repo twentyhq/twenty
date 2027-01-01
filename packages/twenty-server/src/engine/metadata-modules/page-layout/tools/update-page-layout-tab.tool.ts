@@ -1,3 +1,4 @@
+import { PageLayoutAccessService } from 'src/engine/metadata-modules/page-layout-access/services/page-layout-access.service';
 import { ToolCategory } from 'twenty-shared/ai';
 import { z } from 'zod';
 
@@ -49,14 +50,23 @@ export class UpdatePageLayoutTabTool extends BaseTool<
 > {
   readonly inputSchema = updatePageLayoutTabSchema;
 
-  constructor(private readonly pageLayoutTabService: PageLayoutTabService) {
+  constructor(
+    private readonly pageLayoutAccessService: PageLayoutAccessService,
+    private readonly pageLayoutTabService: PageLayoutTabService,
+  ) {
     super();
   }
 
   async execute({
     input: { id, ...updateData },
-    context: { workspaceId },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof updatePageLayoutTabSchema>) {
+    await this.pageLayoutAccessService.assertCanUpdateOrThrow({
+      workspaceId,
+      pageLayoutTabIds: [id],
+      authContext,
+    });
+
     const tab = await this.pageLayoutTabService.update({
       id,
       workspaceId,

@@ -5,7 +5,7 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-tool-access-policy.constant';
+import { DASHBOARD_READ_TOOL_ACCESS_POLICY } from 'src/modules/dashboard/tools/constants/dashboard-read-tool-access-policy.constant';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 
 const listDashboardsSchema = z.strictObject({
@@ -22,7 +22,7 @@ const listDashboardsSchema = z.strictObject({
   name: 'list_dashboards',
   description: `List all dashboards in the workspace. Use get_dashboard to retrieve full layout structure.`,
   category: ToolCategory.PAGE_LAYOUT,
-  accessPolicy: PAGE_LAYOUT_TOOL_ACCESS_POLICY,
+  accessPolicy: DASHBOARD_READ_TOOL_ACCESS_POLICY,
   icon: 'IconAppWindow',
   isReadOnly: true,
 })

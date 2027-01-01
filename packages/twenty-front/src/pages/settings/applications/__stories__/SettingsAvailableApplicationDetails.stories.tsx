@@ -37,7 +37,7 @@ const LINKEDIN_MARKETPLACE_APP_DETAIL: FindMarketplaceAppDetailQuery['findMarket
     description:
       'Your LinkedIn conversations, on the people and companies they are about.',
     author: 'Twenty',
-    category: 'Communication',
+    categories: ['Messaging channels'],
     logoUrl: null,
     websiteUrl: null,
     connectUrl: null,

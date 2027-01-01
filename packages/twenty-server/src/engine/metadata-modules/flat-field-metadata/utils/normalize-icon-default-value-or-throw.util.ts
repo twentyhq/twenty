@@ -41,9 +41,12 @@ export const normalizeIconDefaultValueOrThrow = ({
     );
   }
 
-  const { iconName, iconColor, emoji, backgroundColor } = transformIconField(
-    validatedDefaultValue,
-  );
+  const {
+    iconName = null,
+    iconColor = null,
+    emoji = null,
+    backgroundColor = null,
+  } = transformIconField(validatedDefaultValue);
 
   if (!isNonEmptyString(iconName) && !isNonEmptyString(emoji)) {
     throw new CommonQueryRunnerException(

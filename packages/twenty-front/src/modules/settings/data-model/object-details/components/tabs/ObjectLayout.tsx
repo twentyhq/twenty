@@ -49,7 +49,9 @@ export const ObjectLayout = ({ objectMetadataItem }: ObjectLayoutProps) => {
   const { t } = useLingui();
   const navigateApp = useNavigateApp();
   const { enterLayoutCustomizationMode } = useEnterLayoutCustomizationMode();
-  const hasLayoutsPermission = useHasPermissionFlag(PermissionFlagType.LAYOUTS);
+  const canUpdateRecordLayouts = useHasPermissionFlag(
+    PermissionFlagType.RECORD_LAYOUT_UPDATE,
+  );
   const { openDialog } = useDialog();
   const { resetPageLayoutToDefault } = useResetPageLayoutToDefault();
 
@@ -67,7 +69,7 @@ export const ObjectLayout = ({ objectMetadataItem }: ObjectLayoutProps) => {
   const firstRecord = records[0];
 
   const handleCustomizeRecordPage = () => {
-    if (!hasLayoutsPermission || !isDefined(firstRecord)) {
+    if (!canUpdateRecordLayouts || !isDefined(firstRecord)) {
       return;
     }
 
@@ -92,7 +94,7 @@ export const ObjectLayout = ({ objectMetadataItem }: ObjectLayoutProps) => {
   };
 
   const handleConfirmReset = async () => {
-    if (!hasLayoutsPermission || !isDefined(pageLayout)) {
+    if (!canUpdateRecordLayouts || !isDefined(pageLayout)) {
       return;
     }
 
@@ -131,7 +133,9 @@ export const ObjectLayout = ({ objectMetadataItem }: ObjectLayoutProps) => {
                     size="sm"
                     startIcon={<IconPencil />}
                     onClick={handleCustomizeRecordPage}
-                    disabled={!hasLayoutsPermission || !isDefined(firstRecord)}
+                    disabled={
+                      !canUpdateRecordLayouts || !isDefined(firstRecord)
+                    }
                     variant="solid"
                     color="accent"
                   >{t`Customize`}</Button>
@@ -157,7 +161,7 @@ export const ObjectLayout = ({ objectMetadataItem }: ObjectLayoutProps) => {
           size="sm"
           startIcon={<IconReload />}
           onClick={handleResetPageLayout}
-          disabled={!hasLayoutsPermission || !isDefined(pageLayout)}
+          disabled={!canUpdateRecordLayouts || !isDefined(pageLayout)}
           variant="outline"
         >{t`Reset to default`}</Button>
       </Section.Root>

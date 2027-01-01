@@ -1,3 +1,4 @@
+import { PageLayoutAccessModule } from 'src/engine/metadata-modules/page-layout-access/page-layout-access.module';
 import { Module } from '@nestjs/common';
 
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
@@ -11,7 +12,11 @@ import { ViewToolOutputService } from 'src/engine/metadata-modules/view/tools/se
 import { ViewModule } from 'src/engine/metadata-modules/view/view.module';
 
 @Module({
-  imports: [ViewModule, WorkspaceManyOrAllFlatEntityMapsCacheModule],
+  imports: [
+    PageLayoutAccessModule,
+    ViewModule,
+    WorkspaceManyOrAllFlatEntityMapsCacheModule,
+  ],
   providers: [
     ViewToolIdentifierService,
     ViewToolOutputService,

@@ -1,5 +1,4 @@
 import { CommandMenuContext } from '@/command-menu-item/contexts/CommandMenuContext';
-import { useSidePanelWorkflowNavigation } from '@/side-panel/pages/workflow/hooks/useSidePanelWorkflowNavigation';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useWorkflowRun } from '@/workflow/hooks/useWorkflowRun';
@@ -9,6 +8,7 @@ import { workflowVisualizerWorkflowIdComponentState } from '@/workflow/states/wo
 import { workflowVisualizerWorkflowRunIdComponentState } from '@/workflow/states/workflowVisualizerWorkflowRunIdComponentState';
 import { workflowVisualizerWorkflowVersionIdComponentState } from '@/workflow/states/workflowVisualizerWorkflowVersionIdComponentState';
 import { type WorkflowRunState } from '@/workflow/types/Workflow';
+import { useOpenWorkflowRunStep } from '@/workflow/workflow-diagram/hooks/useOpenWorkflowRunStep';
 import { workflowDiagramComponentState } from '@/workflow/workflow-diagram/states/workflowDiagramComponentState';
 import { workflowDiagramStatusComponentState } from '@/workflow/workflow-diagram/states/workflowDiagramStatusComponentState';
 import { workflowRunDiagramAutomaticallyOpenedStepsComponentState } from '@/workflow/workflow-diagram/states/workflowRunDiagramAutomaticallyOpenedStepsComponentState';
@@ -70,8 +70,7 @@ export const WorkflowRunVisualizerEffect = ({
       workflowRunDiagramAutomaticallyOpenedStepsComponentState,
     );
 
-  const { openWorkflowRunViewStepInSidePanel } =
-    useSidePanelWorkflowNavigation();
+  const { openWorkflowRunStep } = useOpenWorkflowRunStep();
 
   const { populateStepsOutputSchema } = useStepsOutputSchema();
 
@@ -211,7 +210,7 @@ export const WorkflowRunVisualizerEffect = ({
         },
       ]);
 
-      openWorkflowRunViewStepInSidePanel({
+      openWorkflowRunStep({
         workflowId: currentWorkflowVisualizerWorkflowId,
         workflowRunId,
         title: stepToOpenByDefault.data.name,
@@ -223,7 +222,7 @@ export const WorkflowRunVisualizerEffect = ({
     [
       flow,
       getIcon,
-      openWorkflowRunViewStepInSidePanel,
+      openWorkflowRunStep,
       workflowDiagram,
       workflowDiagramStatusState,
       workflowRunDiagramAutomaticallyOpenedStepsState,

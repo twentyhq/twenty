@@ -34,6 +34,7 @@ import { PermissionsException } from 'src/engine/permissions/permissions.excepti
 import { buildStandardFlatNavigationMenuItemMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/navigation-menu-item/build-standard-flat-navigation-menu-item-maps.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 
 @Injectable()
 export class NavigationMenuItemService {
@@ -43,6 +44,7 @@ export class NavigationMenuItemService {
     private readonly applicationService: ApplicationService,
     private readonly navigationMenuItemAccessService: NavigationMenuItemAccessService,
     private readonly navigationMenuItemRecordIdentifierService: NavigationMenuItemRecordIdentifierService,
+    private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
 
   async findAll({
@@ -68,6 +70,11 @@ export class NavigationMenuItemService {
         },
       );
 
+    const isPageLayoutVisibleToCaller =
+      await this.metadataVisibilityService.buildIsPageLayoutVisibleToCaller({
+        workspaceId,
+      });
+
     const filtered = Object.values(
       flatNavigationMenuItemMaps.byUniversalIdentifier,
     )
@@ -90,6 +97,7 @@ export class NavigationMenuItemService {
         // scope === 'user'
         return itemIsUserScoped && item.userWorkspaceId === userWorkspaceId;
       })
+      .filter((item) => isPageLayoutVisibleToCaller(item.pageLayoutId))
       .filter((item) => !isDefined(parentId) || item.parentId === parentId)
       .filter((item) => !isDefined(type) || item.type === type)
       .sort((a, b) => a.position - b.position);
@@ -120,6 +128,15 @@ export class NavigationMenuItemService {
     });
 
     if (!isDefined(flatNavigationMenuItem)) {
+      return null;
+    }
+
+    const isPageLayoutVisibleToCaller =
+      await this.metadataVisibilityService.buildIsPageLayoutVisibleToCaller({
+        workspaceId,
+      });
+
+    if (!isPageLayoutVisibleToCaller(flatNavigationMenuItem.pageLayoutId)) {
       return null;
     }
 
