@@ -8590,11 +8590,6 @@ msgstr "Collega un nuovo account al tuo workspace"
 msgid "Connect additional MCP clients using install links or client docs."
 msgstr "Collega ulteriori client MCP usando i link di installazione o la documentazione dei client."
 
-#. js-lingui-id: vPCRNy
-#: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
-msgid "Connect AI assistants like Claude or Cursor to your workspace via the Model Context Protocol"
-msgstr "Collega gli assistenti AI come Claude o Cursor al tuo spazio di lavoro tramite il Model Context Protocol"
-
 #. js-lingui-id: Qfj2/j
 #: src/modules/activities/emails/components/EmptyInboxPlaceholder.tsx
 msgid "Connect an account"
@@ -8626,15 +8621,15 @@ msgstr "Collega email, WhatsApp o LinkedIn per vedere qui le tue conversazioni c
 msgid "Connect Google, Microsoft or CalDAV and enable calendar sync before creating an event."
 msgstr "Collega Google, Microsoft o CalDAV e abilita la sincronizzazione del calendario prima di creare un evento."
 
-#. js-lingui-id: +RyxXW
-#: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
-msgid "Connect remote MCP servers so agents can use their tools"
-msgstr "Connetti server MCP remoti affinché gli agenti possano usare i relativi strumenti"
-
 #. js-lingui-id: u6ylxz
 #: src/pages/settings/developers/tabs/SettingsDevelopersCliTab.tsx
 msgid "Connect to this workspace"
 msgstr "Connettiti a questo spazio di lavoro"
+
+#. js-lingui-id: OzfDF/
+#: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
+msgid "Connect tools like Linear or Notion so AI chat, agents and workflows can use them"
+msgstr ""
 
 #. js-lingui-id: YLx3sC
 #: src/modules/settings/accounts/components/SettingsAccountsListEmptyStateCard.tsx
@@ -14482,6 +14477,11 @@ msgstr "L'espressione non è valida"
 msgid "External Event ID"
 msgstr "ID evento esterno"
 
+#. js-lingui-id: hkRggJ
+#: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
+msgid "External MCP servers"
+msgstr ""
+
 #. js-lingui-id: ejIVcx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 msgid "External tools agents and workflows can use"
@@ -19411,6 +19411,11 @@ msgstr "Consenti a {host} di usare il tuo microfono"
 msgid "Let {host} use your microphone and camera"
 msgstr "Consenti a {host} di usare il tuo microfono e la tua fotocamera"
 
+#. js-lingui-id: tBmrQ7
+#: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
+msgid "Let AI assistants like Claude or Cursor work with your workspace"
+msgstr ""
+
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let creators share their private workflows with other members."
@@ -20512,11 +20517,6 @@ msgstr "Configurazione client MCP"
 msgid "MCP server"
 msgstr "Server MCP"
 
-#. js-lingui-id: 8CWirf
-#: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
-msgid "MCP Server"
-msgstr "Server MCP"
-
 #. js-lingui-id: 8uHtaz
 #: src/modules/settings/mcp-servers/hooks/useCreateMcpServer.ts
 msgid "MCP server {label} created successfully"
@@ -20533,9 +20533,7 @@ msgid "MCP server deleted successfully"
 msgstr "Server MCP eliminato con successo"
 
 #. js-lingui-id: 8qgfac
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
 msgid "MCP servers"
 msgstr "Server MCP"
 
@@ -27117,11 +27115,6 @@ msgstr "Regione in cui vengono elaborati i dati di inferenza (opzionale)"
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Register as development instance"
 msgstr "Registrati come istanza di sviluppo"
-
-#. js-lingui-id: SqH8YF
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Register external MCP servers in Developers settings and expose their tools to AI chat."
-msgstr "Registra server MCP esterni nelle impostazioni Sviluppatori ed esponi i relativi strumenti alla chat IA."
 
 #. js-lingui-id: ARGZDy
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -34285,6 +34278,11 @@ msgstr "Strumenti di {name}"
 msgid "Tools have not been synced yet"
 msgstr "Gli strumenti non sono ancora stati sincronizzati"
 
+#. js-lingui-id: PMtAUv
+#: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
+msgid "Tools load when an account is connected"
+msgstr ""
+
 #. js-lingui-id: WWy8TN
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBoxSidesInput.tsx
 msgid "Top"
@@ -37862,6 +37860,11 @@ msgstr "Logo dello spazio di lavoro"
 #: src/modules/auth/sign-in-up/hooks/useSignUpInNewWorkspace.ts
 msgid "Workspace logo upload failed"
 msgstr "Caricamento del logo del workspace non riuscito"
+
+#. js-lingui-id: zjV5Mb
+#: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
+msgid "Workspace MCP server"
+msgstr ""
 
 #. js-lingui-id: CbGxon
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
