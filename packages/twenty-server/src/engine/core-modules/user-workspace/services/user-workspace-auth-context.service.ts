@@ -17,6 +17,7 @@ import {
 } from 'src/engine/core-modules/auth/auth.exception';
 import { buildUserAuthContext } from 'src/engine/core-modules/auth/utils/build-user-auth-context.util';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
+import { assertUserWorkspaceIsNotSuspendedOrThrow } from 'src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util';
 import { fromUserEntityToFlat } from 'src/engine/core-modules/user/utils/from-user-entity-to-flat.util';
 import { findUserWorkspaceIdOfActiveMember } from 'src/engine/core-modules/user/utils/find-user-workspace-id-of-active-member.util';
 import { OAuthClientAccessService } from 'src/engine/permissions/application-access/oauth-client-access.service';
@@ -111,6 +112,10 @@ export class UserWorkspaceAuthContextService {
         AuthExceptionCode.UNAUTHENTICATED,
       );
     }
+    assertUserWorkspaceIsNotSuspendedOrThrow({
+      userWorkspace,
+      exceptionCode: AuthExceptionCode.UNAUTHENTICATED,
+    });
     const { flatWorkspaceMemberMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatWorkspaceMemberMaps',

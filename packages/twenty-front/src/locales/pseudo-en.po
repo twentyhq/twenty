@@ -1250,6 +1250,11 @@ msgstr ""
 msgid "{label} filter"
 msgstr ""
 
+#. js-lingui-id: tCR7eZ
+#: src/modules/settings/members/components/MemberPermissionsTab.tsx
+msgid "{label} role"
+msgstr ""
+
 #. js-lingui-id: SJ7pLq
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
@@ -2375,6 +2380,7 @@ msgstr ""
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissionsTable.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 msgid "Access"
@@ -11510,6 +11516,7 @@ msgstr ""
 
 #. js-lingui-id: +UxBoG
 #: src/modules/object-record/record-sharing/utils/getRecordShareLabel.ts
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 msgid "Deleted member"
 msgstr ""
 
@@ -18595,6 +18602,16 @@ msgstr ""
 msgid "Items"
 msgstr ""
 
+#. js-lingui-id: N6zfh2
+#: src/modules/settings/roles/role/components/SettingsRole.tsx
+msgid "Items people shared with this role, on top of the permissions above"
+msgstr ""
+
+#. js-lingui-id: qJ7vbm
+#: src/modules/settings/members/components/MemberPermissionsTab.tsx
+msgid "Items shared with {memberFirstName} or with their role"
+msgstr ""
+
 #. js-lingui-id: +qz/bj
 #: src/modules/workflow/workflow-steps/workflow-actions/iterator-action/components/WorkflowEditActionIterator.tsx
 msgid "Items to iterate over"
@@ -18620,9 +18637,9 @@ msgstr ""
 msgid "Its code could not be moved into the step, so it cannot be edited here."
 msgstr ""
 
-#. js-lingui-id: KYYts9
+#. js-lingui-id: BwpMGw
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
-msgid "Its triggers on these records may not run until its role gives it access."
+msgid "Its triggers on these records may not run until it can see them."
 msgstr ""
 
 #. js-lingui-id: Ot74V3
@@ -18630,9 +18647,9 @@ msgstr ""
 msgid "Its triggers on these records may not run until you save."
 msgstr ""
 
-#. js-lingui-id: MuWpVj
+#. js-lingui-id: rcT0SK
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
-msgid "Its triggers on these records may not run. Giving access lets it see all of them."
+msgid "Its triggers on these records may not run. Giving access lets it see all {grantableObjectLabels}."
 msgstr ""
 
 #. js-lingui-id: J6OYmT
@@ -21472,6 +21489,7 @@ msgstr ""
 #: src/modules/settings/roles/role-permissions/inbox-channels/components/SettingsRolePermissionsInboxChannelsSection.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
@@ -24832,6 +24850,7 @@ msgid "Own database schema"
 msgstr ""
 
 #. js-lingui-id: LtI9AS
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordRecipient.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
@@ -30530,9 +30549,19 @@ msgstr ""
 msgid "Shared inbox emails"
 msgstr ""
 
+#. js-lingui-id: 9WxqFZ
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
+msgid "Shared items"
+msgstr ""
+
 #. js-lingui-id: hkY6lZ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
 msgid "Shared record"
+msgstr ""
+
+#. js-lingui-id: jqnSi6
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
+msgid "Shared with"
 msgstr ""
 
 #. js-lingui-id: wxSZkW
@@ -35389,6 +35418,7 @@ msgstr ""
 #: src/modules/page-layout/hooks/usePageLayoutAddTabStrategy.ts
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 #: src/modules/settings/data-model/fields/preview/hooks/usePreviewRecord.ts
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/ui/field/display/components/GlobalFilePreviewModal.tsx
 #: src/modules/ui/field/display/utils/getChipLabel.tsx
 #: src/pages/object-core/WorkflowCoreShowPage.tsx
@@ -35717,6 +35747,11 @@ msgstr ""
 #. js-lingui-id: i9jLfj
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 msgid "Upgrade to {rowLevelPermissionsPlanLabel} to set record-level conditions."
+msgstr ""
+
+#. js-lingui-id: llTojJ
+#: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordUpgradeCard.tsx
+msgid "Upgrade to {sharingPlanLabel} to add people or roles."
 msgstr ""
 
 #. js-lingui-id: +X4C45

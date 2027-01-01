@@ -56,15 +56,21 @@ export class ItemAccessService {
       }),
     ]);
 
-    return (item) =>
-      isWithinLimits &&
-      (universalIdentifiersSharedWithCaller.has(item.universalIdentifier) ||
-        (item.isPrivate
-          ? isPrivatableEntityOwnedByCaller({
-              privatableEntity: item,
-              authContext,
-            })
-          : isPermittedByRole));
+    return (item) => {
+      const isOwnedByCaller = isPrivatableEntityOwnedByCaller({
+        privatableEntity: item,
+        authContext,
+      });
+      const isSharedWithCaller =
+        !isOwnedByCaller &&
+        universalIdentifiersSharedWithCaller.has(item.universalIdentifier);
+
+      return (
+        isWithinLimits &&
+        (isSharedWithCaller ||
+          (item.isPrivate ? isOwnedByCaller : isPermittedByRole))
+      );
+    };
   }
 
   async hasPermissionFlagOnEveryItem({

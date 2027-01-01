@@ -1255,6 +1255,11 @@ msgstr "{label} (지원 중단됨)"
 msgid "{label} filter"
 msgstr "{label} 필터"
 
+#. js-lingui-id: tCR7eZ
+#: src/modules/settings/members/components/MemberPermissionsTab.tsx
+msgid "{label} role"
+msgstr "{label} 역할"
+
 #. js-lingui-id: SJ7pLq
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
@@ -2380,6 +2385,7 @@ msgstr "이 워크스페이스에 대해 수락 및 서명된 DPA와 해당 템�
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissionsTable.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 msgid "Access"
@@ -3103,7 +3109,7 @@ msgstr "사용자 또는 모든 사용자 추가"
 #. js-lingui-id: jsfM8s
 #: src/modules/object-record/record-sharing/components/RecordSharingInvitation.tsx
 msgid "Add people or roles"
-msgstr ""
+msgstr "사용자 또는 역할 추가"
 
 #. js-lingui-id: 7RdLYg
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldInput.tsx
@@ -6717,7 +6723,7 @@ msgstr "어떤 레코드에서도 볼 수 없음"
 #. js-lingui-id: Zh2yqw
 #: src/modules/inbox/sharing/components/SidePanelShareInboxChannelPage.tsx
 msgid "Can't open channels yet: needs a role with AI access"
-msgstr ""
+msgstr "아직 채널을 열 수 없음: AI 액세스 권한이 있는 역할이 필요합니다"
 
 #. js-lingui-id: bJoZ8f
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
@@ -8638,7 +8644,7 @@ msgstr "이 작업공간에 연결"
 #. js-lingui-id: OzfDF/
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
 msgid "Connect tools like Linear or Notion so AI chat, agents and workflows can use them"
-msgstr ""
+msgstr "AI 채팅, 에이전트 및 워크플로에서 사용할 수 있도록 Linear 또는 Notion과 같은 도구를 연결하세요"
 
 #. js-lingui-id: YLx3sC
 #: src/modules/settings/accounts/components/SettingsAccountsListEmptyStateCard.tsx
@@ -11515,6 +11521,7 @@ msgstr "총 {totalCount}개의 연결 중 {successfulCount}개를 삭제했습�
 
 #. js-lingui-id: +UxBoG
 #: src/modules/object-record/record-sharing/utils/getRecordShareLabel.ts
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 msgid "Deleted member"
 msgstr "삭제된 멤버"
 
@@ -14489,7 +14496,7 @@ msgstr "외부 이벤트 ID"
 #. js-lingui-id: hkRggJ
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
 msgid "External MCP servers"
-msgstr ""
+msgstr "외부 MCP 서버"
 
 #. js-lingui-id: ejIVcx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -16413,7 +16420,7 @@ msgstr "GitHub 권한 부여가 실패했거나 거부되었습니다. GitHub �
 #. js-lingui-id: bjHHHH
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Give read access"
-msgstr ""
+msgstr "읽기 액세스 권한 부여"
 
 #. js-lingui-id: 6fEjwu
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
@@ -18636,6 +18643,16 @@ msgstr "항목"
 msgid "Items"
 msgstr "항목"
 
+#. js-lingui-id: N6zfh2
+#: src/modules/settings/roles/role/components/SettingsRole.tsx
+msgid "Items people shared with this role, on top of the permissions above"
+msgstr "위 권한 외에 사용자가 이 역할과 공유한 항목"
+
+#. js-lingui-id: qJ7vbm
+#: src/modules/settings/members/components/MemberPermissionsTab.tsx
+msgid "Items shared with {memberFirstName} or with their role"
+msgstr "{memberFirstName} 또는 해당 역할과 공유된 항목"
+
 #. js-lingui-id: +qz/bj
 #: src/modules/workflow/workflow-steps/workflow-actions/iterator-action/components/WorkflowEditActionIterator.tsx
 msgid "Items to iterate over"
@@ -18661,20 +18678,20 @@ msgstr "채팅이 {destinationChannelName} 채널로 이동합니다. 이 작업
 msgid "Its code could not be moved into the step, so it cannot be edited here."
 msgstr "해당 코드를 단계로 이동할 수 없어 여기에서 편집할 수 없습니다."
 
-#. js-lingui-id: KYYts9
+#. js-lingui-id: BwpMGw
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
-msgid "Its triggers on these records may not run until its role gives it access."
-msgstr ""
+msgid "Its triggers on these records may not run until it can see them."
+msgstr "해당 레코드를 볼 수 있을 때까지 해당 레코드의 트리거가 실행되지 않을 수 있습니다."
 
 #. js-lingui-id: Ot74V3
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Its triggers on these records may not run until you save."
-msgstr ""
+msgstr "저장할 때까지 이 레코드의 트리거가 실행되지 않을 수 있습니다."
 
-#. js-lingui-id: MuWpVj
+#. js-lingui-id: rcT0SK
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
-msgid "Its triggers on these records may not run. Giving access lets it see all of them."
-msgstr ""
+msgid "Its triggers on these records may not run. Giving access lets it see all {grantableObjectLabels}."
+msgstr "이 레코드의 트리거가 실행되지 않을 수 있습니다. 액세스 권한을 부여하면 모든 {grantableObjectLabels}을 볼 수 있습니다."
 
 #. js-lingui-id: J6OYmT
 #: src/modules/ui/input/hooks/useColorLabels.ts
@@ -19443,7 +19460,7 @@ msgstr "{host}에서 마이크와 카메라를 사용하도록 허용"
 #. js-lingui-id: tBmrQ7
 #: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
 msgid "Let AI assistants like Claude or Cursor work with your workspace"
-msgstr ""
+msgstr "Claude 또는 Cursor와 같은 AI 어시스턴트가 워크스페이스에서 작업하도록 하세요"
 
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -21513,6 +21530,7 @@ msgstr "해당 없음"
 #: src/modules/settings/roles/role-permissions/inbox-channels/components/SettingsRolePermissionsInboxChannelsSection.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
@@ -24873,6 +24891,7 @@ msgid "Own database schema"
 msgstr "자체 데이터베이스 스키마"
 
 #. js-lingui-id: LtI9AS
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordRecipient.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
@@ -25042,7 +25061,7 @@ msgstr ""
 #. js-lingui-id: v8fxDX
 #: src/modules/inbox/sharing/constants/InboxChannelAccessLevels.ts
 msgid "Participant"
-msgstr ""
+msgstr "참가자"
 
 #. js-lingui-id: MZHPuB
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
@@ -25276,7 +25295,7 @@ msgstr "추가한 사람은 해당 역할이 Workflows에 액세스할 수 없�
 #. js-lingui-id: NDjKWe
 #: src/modules/inbox/sharing/components/SidePanelShareInboxChannelPage.tsx
 msgid "People you add read and reply in this channel. Access to all channels is set on each role."
-msgstr ""
+msgstr "추가한 사용자는 이 채널에서 읽고 답장할 수 있습니다. 모든 채널에 대한 액세스는 각 역할에서 설정됩니다."
 
 #. js-lingui-id: j1MFtm
 #: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
@@ -28733,7 +28752,7 @@ msgstr "이 코드를 비밀번호 관리자와 같은 안전한 곳에 저장�
 #. js-lingui-id: aSRUOj
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "Save to let this agent see {unsavedObjectLabels}"
-msgstr ""
+msgstr "이 에이전트가 {unsavedObjectLabels}을 볼 수 있도록 저장"
 
 #. js-lingui-id: kv9Dnn
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
@@ -30571,10 +30590,20 @@ msgstr "공유 받은 편지함"
 msgid "Shared inbox emails"
 msgstr "공유 받은편지함 이메일"
 
+#. js-lingui-id: 9WxqFZ
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
+msgid "Shared items"
+msgstr "공유된 항목"
+
 #. js-lingui-id: hkY6lZ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
 msgid "Shared record"
 msgstr "공유된 레코드"
+
+#. js-lingui-id: jqnSi6
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
+msgid "Shared with"
+msgstr "공유 대상"
 
 #. js-lingui-id: wxSZkW
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
@@ -33368,7 +33397,7 @@ msgstr "이 주소는 이미 사용 중입니다"
 #. js-lingui-id: eaUfsf
 #: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
 msgid "This agent can't see {objectLabels}"
-msgstr ""
+msgstr "이 에이전트는 {objectLabels}을 볼 수 없음"
 
 #. js-lingui-id: 3/k/dA
 #: src/modules/object-core/agents/components/SidePanelCoreAgentPermissionsPage.tsx
@@ -34313,7 +34342,7 @@ msgstr "도구가 아직 동기화되지 않았습니다"
 #. js-lingui-id: PMtAUv
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
 msgid "Tools load when an account is connected"
-msgstr ""
+msgstr "계정이 연결되면 도구가 로드됩니다"
 
 #. js-lingui-id: WWy8TN
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBoxSidesInput.tsx
@@ -35430,6 +35459,7 @@ msgstr "{snoozedUntilDay}까지"
 #: src/modules/page-layout/hooks/usePageLayoutAddTabStrategy.ts
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 #: src/modules/settings/data-model/fields/preview/hooks/usePreviewRecord.ts
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/ui/field/display/components/GlobalFilePreviewModal.tsx
 #: src/modules/ui/field/display/utils/getChipLabel.tsx
 #: src/pages/object-core/WorkflowCoreShowPage.tsx
@@ -35759,6 +35789,11 @@ msgstr "레코드 수준 권한을 추가하려면 {rowLevelPermissionsPlanLabel
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 msgid "Upgrade to {rowLevelPermissionsPlanLabel} to set record-level conditions."
 msgstr "레코드 수준 조건을 설정하려면 {rowLevelPermissionsPlanLabel} 플랜으로 업그레이드하세요."
+
+#. js-lingui-id: llTojJ
+#: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordUpgradeCard.tsx
+msgid "Upgrade to {sharingPlanLabel} to add people or roles."
+msgstr "사용자 또는 역할을 추가하려면 {sharingPlanLabel}(으)로 업그레이드하세요."
 
 #. js-lingui-id: +X4C45
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
@@ -37896,7 +37931,7 @@ msgstr "워크스페이스 로고 업로드에 실패했습니다"
 #. js-lingui-id: zjV5Mb
 #: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
 msgid "Workspace MCP server"
-msgstr ""
+msgstr "워크스페이스 MCP 서버"
 
 #. js-lingui-id: CbGxon
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts

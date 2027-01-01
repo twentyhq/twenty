@@ -15266,6 +15266,11 @@ msgstr "shareWith names a workspace member that does not belong to this workspac
 msgid "shareWith names the same principal more than once"
 msgstr "shareWith names the same principal more than once"
 
+#. js-lingui-id: e6aEVY
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing-entitlement.service.ts
+msgid "Sharing requires the Organization plan."
+msgstr "Sharing requires the Organization plan."
+
 #. js-lingui-id: K9lEbt
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
@@ -17998,6 +18003,11 @@ msgstr "This model cannot answer one of the questions asked."
 #: src/engine/core-modules/workspace/workspace.exception.ts
 msgid "This model cannot be used for this tier."
 msgstr "This model cannot be used for this tier."
+
+#. js-lingui-id: buwoug
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This model is not included in a free trial without a credit card. Add a card or pick another model."
+msgstr "This model is not included in a free trial without a credit card. Add a card or pick another model."
 
 #. js-lingui-id: /XKGep
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts

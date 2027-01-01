@@ -1,3 +1,5 @@
+import { AuthExceptionCode } from 'src/engine/core-modules/auth/auth.exception';
+import { MemberSuspendedException } from 'src/engine/core-modules/user-workspace/member-suspended.exception';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import {
   AiException,
@@ -174,6 +176,22 @@ describe('ConversationTriggerRunnerService', () => {
 
     expect(queueMemberMessage).not.toHaveBeenCalled();
     expect(deleteConversationTriggers).toHaveBeenCalledTimes(1);
+  });
+
+  it('should keep a trigger without posting while its member is suspended', async () => {
+    const { service, queueMemberMessage, deleteConversationTriggers } =
+      buildService({
+        resolveAuthorizedConversation: jest.fn().mockRejectedValue(
+          new MemberSuspendedException({
+            code: AuthExceptionCode.UNAUTHENTICATED,
+          }),
+        ),
+      });
+
+    await service.run(JOB);
+
+    expect(queueMemberMessage).not.toHaveBeenCalled();
+    expect(deleteConversationTriggers).not.toHaveBeenCalled();
   });
 
   it('should keep a trigger when its conversation could not be read', async () => {

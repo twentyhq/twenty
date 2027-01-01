@@ -2,6 +2,7 @@
 
 import {
   BadRequestException,
+  ForbiddenException,
   InternalServerErrorException,
 } from '@nestjs/common';
 
@@ -18,6 +19,8 @@ export const recordShareRestApiExceptionHandler = (
   switch (error.code) {
     case RecordShareExceptionCode.INVALID_SHARE_WITH:
       throw new BadRequestException(error.message);
+    case RecordShareExceptionCode.SHARING_NOT_ENTITLED:
+      throw new ForbiddenException(error.message);
     case RecordShareExceptionCode.TRANSACTION_SCOPE_WORKSPACE_MISMATCH:
       throw new InternalServerErrorException(error.message);
     default: {

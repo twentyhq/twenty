@@ -1,16 +1,15 @@
 import { Injectable } from '@nestjs/common';
 
-import { type ConversationTriggerTargetSettings } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
-import { fromFlatTriggerToDispatchableTrigger } from 'src/engine/core-modules/trigger/utils/from-flat-trigger-to-dispatchable-trigger.util';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { type TriggerTargetService } from 'src/engine/core-modules/trigger/types/trigger-target-service.type';
 import { type ConversationTriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
 import { CONVERSATION_TRIGGER_RUN_LIMITS } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/constants/conversation-trigger-limits.constant';
+import { findDispatchableConversationTriggers } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/utils/find-dispatchable-conversation-triggers.util';
 import { isDatabaseEventCausedByAssistantOfMember } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/utils/is-database-event-caused-by-assistant-of-member.util';
 import { RunConversationTriggerJob } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/jobs/run-conversation-trigger.job';
 import { type RunConversationTriggerJobData } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/types/run-conversation-trigger-job-data.type';
@@ -33,30 +32,16 @@ export class ConversationTriggerTargetService implements ConversationTriggerTarg
 
   findTriggers: ConversationTriggerTargetServiceContract['findTriggers'] =
     async (workspaceId) => {
-      const { flatTriggerMaps } =
+      const { flatTriggerMaps, flatWorkspaceMemberMaps } =
         await this.workspaceCacheService.getOrRecompute(workspaceId, [
           'flatTriggerMaps',
+          'flatWorkspaceMemberMaps',
         ]);
 
-      return Object.values(flatTriggerMaps.byUniversalIdentifier)
-        .filter(isDefined)
-        .map((flatTrigger) =>
-          isDefined(flatTrigger.inboxThreadId) &&
-          isDefined(flatTrigger.createdByUserWorkspaceId)
-            ? fromFlatTriggerToDispatchableTrigger<ConversationTriggerTarget>({
-                flatTrigger,
-                target: {
-                  type: 'CONVERSATION',
-                  inboxThreadId: flatTrigger.inboxThreadId,
-                  userWorkspaceId: flatTrigger.createdByUserWorkspaceId,
-                  memberApplicationId: (
-                    flatTrigger.targetSettings as ConversationTriggerTargetSettings
-                  ).applicationId,
-                },
-              })
-            : undefined,
-        )
-        .filter(isDefined);
+      return findDispatchableConversationTriggers({
+        flatTriggerMaps,
+        flatWorkspaceMemberMaps,
+      });
     };
 
   enqueueCronRun: ConversationTriggerTargetServiceContract['enqueueCronRun'] =
