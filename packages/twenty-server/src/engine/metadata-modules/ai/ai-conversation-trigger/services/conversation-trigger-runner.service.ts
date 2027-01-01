@@ -51,17 +51,16 @@ export class ConversationTriggerRunnerService {
       return;
     }
 
-    const conversation = isFlatTriggerExpired(flatTrigger)
-      ? null
-      : await this.findWritableConversation(flatTrigger);
+    if (isFlatTriggerExpired(flatTrigger)) {
+      await this.deleteTrigger(flatTrigger);
 
-    if (conversation === 'MEMBER_SUSPENDED') {
       return;
     }
 
-    if (!isDefined(conversation)) {
-      await this.deleteTrigger(flatTrigger);
+    const conversation =
+      await this.findWritableConversationOrDeleteTrigger(flatTrigger);
 
+    if (!isDefined(conversation)) {
       return;
     }
 
@@ -76,16 +75,20 @@ export class ConversationTriggerRunnerService {
     }
   }
 
-  private async findWritableConversation({
-    workspaceId,
-    universalIdentifier,
-    inboxThreadId,
-    createdByUserWorkspaceId,
-    targetSettings,
-  }: FlatTrigger): Promise<
-    InboxAuthorizedConversation | 'MEMBER_SUSPENDED' | null
-  > {
+  private async findWritableConversationOrDeleteTrigger(
+    flatTrigger: FlatTrigger,
+  ): Promise<InboxAuthorizedConversation | null> {
+    const {
+      workspaceId,
+      universalIdentifier,
+      inboxThreadId,
+      createdByUserWorkspaceId,
+      targetSettings,
+    } = flatTrigger;
+
     if (!isDefined(inboxThreadId) || !isDefined(createdByUserWorkspaceId)) {
+      await this.deleteTrigger(flatTrigger);
+
       return null;
     }
 
@@ -100,7 +103,7 @@ export class ConversationTriggerRunnerService {
       });
     } catch (error) {
       if (error instanceof MemberSuspendedException) {
-        return 'MEMBER_SUSPENDED';
+        return null;
       }
 
       if (!isConversationAccessLostError(error)) {
@@ -110,6 +113,7 @@ export class ConversationTriggerRunnerService {
       this.logger.log(
         `Removing trigger ${universalIdentifier} in workspace ${workspaceId}: its member can no longer write in conversation ${inboxThreadId}`,
       );
+      await this.deleteTrigger(flatTrigger);
 
       return null;
     }
