@@ -355,7 +355,7 @@ export class DiscoveredOAuthClientDriver implements OAuthClientDriver {
     const clientMetadataUrl = this.getClientMetadataUrl();
     const clientMetadata = buildOAuthDiscoveryClientMetadata({
       serverUrl: this.twentyConfigService.get('SERVER_URL'),
-      frontendUrl: this.domainServerConfigService.getFrontUrl().toString(),
+      frontendUrl: this.domainServerConfigService.getBaseUrl().toString(),
     });
 
     if (

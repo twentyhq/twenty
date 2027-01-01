@@ -278,6 +278,8 @@ export const DOCUMENTATION_PATHS = {
   USER_GUIDE_AI_CAPABILITIES_PERMISSIONS_ACCESS_CONTROL:
     '/user-guide/ai/capabilities/permissions-access-control',
   USER_GUIDE_AI_HOW_TOS_AI_FAQ: '/user-guide/ai/how-tos/ai-faq',
+  USER_GUIDE_AI_HOW_TOS_CONNECT_MCP_SERVERS:
+    '/user-guide/ai/how-tos/connect-mcp-servers',
   USER_GUIDE_AI_HOW_TOS_INBOX_NOTIFICATIONS:
     '/user-guide/ai/how-tos/inbox-notifications',
   USER_GUIDE_AI_HOW_TOS_USE_TWENTY_IN_SLACK:

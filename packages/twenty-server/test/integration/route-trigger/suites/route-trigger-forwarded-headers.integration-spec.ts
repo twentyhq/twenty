@@ -53,7 +53,6 @@ describe('RouteTrigger forwarded request headers (integration)', () => {
       sourcePath: 'route-trigger-forwarded-headers-test-app',
     });
 
-    jest.useRealTimers();
     await uploadApplicationFile({
       applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
       fileFolder: 'BuiltLogicFunction',
@@ -63,7 +62,6 @@ describe('RouteTrigger forwarded request headers (integration)', () => {
       contentType: 'application/javascript',
       expectToFail: false,
     });
-    jest.useFakeTimers();
 
     await syncApplication({
       manifest: buildBaseManifest({
@@ -106,8 +104,6 @@ describe('RouteTrigger forwarded request headers (integration)', () => {
        VALUES ($1, true, $2, $3)`,
       [APPLICATION_PUBLIC_DOMAIN, applicationId, SEED_APPLE_WORKSPACE_ID],
     );
-
-    jest.useRealTimers();
   }, 60000);
 
   afterAll(async () => {

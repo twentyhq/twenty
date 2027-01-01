@@ -72,7 +72,6 @@ export class SearchMarketplaceTool extends BaseTool<
 
     const [listings, installedVersions] = await Promise.all([
       this.applicationToolsService.findReviewedMarketplaceApps({
-        workspaceId,
         kind,
       }),
       this.findInstalledVersions({ workspaceId, authContext }),
@@ -111,7 +110,6 @@ export class SearchMarketplaceTool extends BaseTool<
   }): Promise<ToolOutput> {
     const [reviewedApp, installedVersions] = await Promise.all([
       this.applicationToolsService.findReviewedMarketplaceApp({
-        workspaceId,
         universalIdentifier,
       }),
       this.findInstalledVersions({ workspaceId, authContext }),

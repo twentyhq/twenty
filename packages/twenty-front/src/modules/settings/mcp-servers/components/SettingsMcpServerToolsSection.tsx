@@ -15,7 +15,7 @@ import { beautifyPastDateRelativeToNow } from '~/utils/date-utils';
 type SettingsMcpServerToolsSectionProps = {
   mcpServer: Pick<
     McpServerFragmentFragment,
-    'id' | 'tools' | 'toolsSyncedAt' | 'toolsSyncError'
+    'id' | 'connectionProviderId' | 'tools' | 'toolsSyncedAt' | 'toolsSyncError'
   >;
 };
 
@@ -31,6 +31,10 @@ export const SettingsMcpServerToolsSection = ({
       const lastSynced = beautifyPastDateRelativeToNow(mcpServer.toolsSyncedAt);
 
       return t`Last synced ${lastSynced}`;
+    }
+
+    if (isDefined(mcpServer.connectionProviderId)) {
+      return t`Tools load when an account is connected`;
     }
 
     return t`Tools have not been synced yet`;

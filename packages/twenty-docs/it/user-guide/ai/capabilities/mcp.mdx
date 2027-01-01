@@ -1,5 +1,5 @@
 ---
-title: Server MCP
+title: Server MCP dello spazio di lavoro
 description: Collega gli assistenti AI al tuo spazio di lavoro di Twenty utilizzando il Model Context Protocol.
 ---
 
@@ -17,6 +17,8 @@ Usa l'**URL dello spazio di lavoro** (l'URL che usi per accedere a Twenty) come 
 | **Auto-ospitato** | `https://{your-domain}/mcp`                                                    |
 
 L'endpoint utilizza il protocollo MCP `2026-07-28` e le revisioni precedenti fino a `2024-11-05` tramite Streamable HTTP. I client su `2026-07-28` chiamano `server/discover` e inviano ogni richiesta separatamente; i client meno recenti iniziano con `initialize` come prima.
+
+Per utilizzare invece gli strumenti di altri prodotti di Twenty, consulta [Connettere server MCP esterni](/it/user-guide/ai/how-tos/connect-mcp-servers).
 
 ## Metodi di autenticazione {#authentication-methods}
 

@@ -55,7 +55,6 @@ export const setupHttpResponseLogicFunctionApplication = async ({
     sourcePath: `test-${applicationUniversalIdentifier}`,
   });
 
-  jest.useRealTimers();
   await uploadApplicationFile({
     applicationUniversalIdentifier,
     fileFolder: 'BuiltLogicFunction',
@@ -65,7 +64,6 @@ export const setupHttpResponseLogicFunctionApplication = async ({
     contentType: 'application/javascript',
     expectToFail: false,
   });
-  jest.useFakeTimers();
 
   await syncApplication({
     manifest: buildBaseManifest({
@@ -87,8 +85,6 @@ export const setupHttpResponseLogicFunctionApplication = async ({
     }),
     expectToFail: false,
   });
-
-  jest.useRealTimers();
 
   const [{ id: applicationId, applicationRegistrationId }] =
     await globalThis.testDataSource.query(

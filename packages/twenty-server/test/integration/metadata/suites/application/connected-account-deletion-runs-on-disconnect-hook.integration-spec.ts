@@ -202,10 +202,6 @@ describe('Connected account deletion runs the on-disconnect hook', () => {
         'LogicFunctionExecutorService',
       );
 
-    // setupApplicationForSync leaves fake timers on, and the delete helper
-    // polls the job queues with real setTimeout calls.
-    jest.useRealTimers();
-
     revokeSpy = jest
       .spyOn(
         getAppProviderByClassName<AppOAuthRevokeService>(
