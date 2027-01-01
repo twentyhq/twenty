@@ -106,7 +106,7 @@ export const MemberSuspensionSection = ({
       <ConfirmationDialog
         dialogId={SUSPEND_MEMBER_DIALOG_ID}
         title={t`Suspend ${memberName}?`}
-        subtitle={t`They will lose access at once. Their mailboxes, calendars and connected apps will be disconnected, and have to be connected again later. Their records, role and synced emails are kept. Workspace API keys keep working.`}
+        subtitle={t`They will lose access at once. Their own mailboxes, calendars and connected apps will be disconnected, and have to be connected again later. Their records, role and synced emails are kept. Connections shared with the workspace and workspace API keys keep working.`}
         onConfirmClick={handleSuspend}
         confirmButtonText={t`Suspend member`}
       />
