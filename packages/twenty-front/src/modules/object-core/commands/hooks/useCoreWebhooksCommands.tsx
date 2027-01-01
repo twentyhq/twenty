@@ -1,62 +1,43 @@
 import { useLingui } from '@lingui/react/macro';
-import { useContext } from 'react';
+import { SidePanelPages } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { IconWebhook } from 'twenty-ui/icon';
+import { IconFilter, IconPlus, IconTrash, IconWebhook } from 'twenty-ui/icon';
 
-import { CommandMenuContext } from '@/command-menu-item/contexts/CommandMenuContext';
-import { type SidePanelGroupContext } from '@/side-panel/types/SidePanelGroupContext';
 import { getSelectedRecordsCountLabel } from '@/command-menu-item/utils/getSelectedRecordsCountLabel';
-import { CORE_WEBHOOK_DELETE_CURRENT_COMMAND_ID } from '@/object-core/commands/constants/CoreWebhookDeleteCurrentCommandId';
-import { CORE_WEBHOOKS_CREATE_COMMAND_ID } from '@/object-core/commands/constants/CoreWebhooksCreateCommandId';
-import { CORE_WEBHOOKS_DELETE_COMMAND_ID } from '@/object-core/commands/constants/CoreWebhooksDeleteCommandId';
-import { CORE_WEBHOOKS_FILTERS_COMMAND_ID } from '@/object-core/commands/constants/CoreWebhooksFiltersCommandId';
-import { isMatchingSidePanelSearch } from '@/object-core/commands/utils/isMatchingSidePanelSearch';
+import { CORE_OBJECT_COMMAND_IDS } from '@/object-core/commands/constants/CoreObjectCommandIds';
+import { type CoreObjectCommands } from '@/object-core/commands/types/CoreObjectCommands';
+import { useOpenCoreObjectFiltersSidePanel } from '@/object-core/filters/hooks/useOpenCoreObjectFiltersSidePanel';
+import { CORE_WEBHOOK_DELETE_DIALOG_ID } from '@/object-core/webhooks/constants/CoreWebhookDeleteDialogId';
 import { useCoreWebhookPermissions } from '@/object-core/webhooks/hooks/useCoreWebhookPermissions';
 import { useCurrentCoreWebhookId } from '@/object-core/webhooks/hooks/useCurrentCoreWebhookId';
+import { useDeleteSelectedCoreWebhooks } from '@/object-core/webhooks/hooks/useDeleteSelectedCoreWebhooks';
 import { useIsCoreWebhooksIndexPage } from '@/object-core/webhooks/hooks/useIsCoreWebhooksIndexPage';
-import { useSelectedCoreWebhookIds } from '@/object-core/webhooks/hooks/useSelectedCoreWebhookIds';
-import { sidePanelSearchState } from '@/side-panel/states/sidePanelSearchState';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useOpenNewCoreWebhookPage } from '@/object-core/webhooks/hooks/useOpenNewCoreWebhookPage';
+import { getDeleteCoreWebhooksConfirmationContent } from '@/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent';
+import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
+import { type SidePanelGroupContext } from '@/side-panel/types/SidePanelGroupContext';
+import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 
-export const useCoreWebhooksCommands = () => {
+export const useCoreWebhooksCommands = (): CoreObjectCommands => {
   const { t } = useLingui();
-  const { isInPreviewMode } = useContext(CommandMenuContext);
-  const sidePanelSearch = useAtomStateValue(sidePanelSearchState);
+  const { openDialog } = useDialog();
+  const { closeSidePanelMenu } = useSidePanelMenu();
+
   const { canRead, canCreate, canDelete } = useCoreWebhookPermissions();
-  const isIndexPage = useIsCoreWebhooksIndexPage() && canRead;
+  const isOnIndexPage = useIsCoreWebhooksIndexPage();
+  const isIndexPage = isOnIndexPage && canRead;
   const isShowPage = isDefined(useCurrentCoreWebhookId()) && canRead;
-  const selectedCoreWebhookIds = useSelectedCoreWebhookIds();
-  const hasSelection = isNonEmptyArray(selectedCoreWebhookIds);
+  const { deleteSelectedCoreWebhooks, selectedCoreWebhookIds } =
+    useDeleteSelectedCoreWebhooks();
+  const selectedWebhookIds = isOnIndexPage ? selectedCoreWebhookIds : [];
+  const hasSelection = isNonEmptyArray(selectedWebhookIds);
 
-  const isDisplayable = (label: string) =>
-    !isInPreviewMode && isMatchingSidePanelSearch({ label, sidePanelSearch });
-
-  const createCommandLabel = t`Create Webhook`;
-  const shouldDisplayCreateCommand =
-    isIndexPage &&
-    !hasSelection &&
-    canCreate &&
-    isDisplayable(createCommandLabel);
-
-  const filtersCommandLabel = t`Filter webhooks`;
-  const shouldDisplayFiltersCommand =
-    isIndexPage && isDisplayable(filtersCommandLabel);
-
-  const deleteCurrentCommandLabel = t`Delete Webhook`;
-  const shouldDisplayDeleteCurrentCommand =
-    isShowPage && canDelete && isDisplayable(deleteCurrentCommandLabel);
-
-  const deleteSelectionCommandLabel =
-    selectedCoreWebhookIds.length === 1
-      ? t`Delete Webhook`
-      : t`Delete Webhooks`;
-  const shouldDisplayDeleteSelectionCommand =
-    hasSelection && canDelete && isDisplayable(deleteSelectionCommandLabel);
+  const { openNewCoreWebhookPage } = useOpenNewCoreWebhookPage();
+  const { openCoreObjectFiltersSidePanel } = useOpenCoreObjectFiltersSidePanel(
+    SidePanelPages.WebhookCoreFilters,
+  );
 
   const icon = <IconWebhook size={16} />;
-
-  const coreWebhooksObjectSectionContext: SidePanelGroupContext | undefined =
-    isIndexPage ? { icon, label: t`Webhooks` } : undefined;
 
   const getSelectionSectionContext = (): SidePanelGroupContext | undefined => {
     if (isShowPage) {
@@ -70,36 +51,66 @@ export const useCoreWebhooksCommands = () => {
               labelSingular: t`Webhook`,
               labelPlural: t`Webhooks`,
             },
-            numberOfSelectedRecords: selectedCoreWebhookIds.length,
+            numberOfSelectedRecords: selectedWebhookIds.length,
           }),
         }
       : undefined;
   };
 
   return {
-    createCommandLabel,
-    shouldDisplayCreateCommand,
-    filtersCommandLabel,
-    shouldDisplayFiltersCommand,
-    deleteCurrentCommandLabel,
-    shouldDisplayDeleteCurrentCommand,
-    deleteSelectionCommandLabel,
-    shouldDisplayDeleteSelectionCommand,
-    coreWebhooksObjectSectionContext,
-    coreWebhooksSelectionSectionContext: getSelectionSectionContext(),
-    coreWebhooksIndexCommandIds: [
-      ...(shouldDisplayCreateCommand ? [CORE_WEBHOOKS_CREATE_COMMAND_ID] : []),
-      ...(shouldDisplayFiltersCommand
-        ? [CORE_WEBHOOKS_FILTERS_COMMAND_ID]
-        : []),
+    objectCommands: [
+      {
+        type: 'action',
+        id: CORE_OBJECT_COMMAND_IDS.WEBHOOKS_CREATE,
+        label: t`Create Webhook`,
+        Icon: IconPlus,
+        isAvailable: isIndexPage && !hasSelection && canCreate,
+        onClick: () => {
+          closeSidePanelMenu();
+          openNewCoreWebhookPage();
+        },
+      },
+      {
+        type: 'action',
+        id: CORE_OBJECT_COMMAND_IDS.WEBHOOKS_FILTERS,
+        label: t`Filter webhooks`,
+        Icon: IconFilter,
+        isAvailable: isIndexPage,
+        onClick: openCoreObjectFiltersSidePanel,
+      },
     ],
-    coreWebhooksSelectionCommandIds: [
-      ...(shouldDisplayDeleteCurrentCommand
-        ? [CORE_WEBHOOK_DELETE_CURRENT_COMMAND_ID]
-        : []),
-      ...(shouldDisplayDeleteSelectionCommand
-        ? [CORE_WEBHOOKS_DELETE_COMMAND_ID]
-        : []),
+    selectionCommands: [
+      {
+        type: 'action',
+        id: CORE_OBJECT_COMMAND_IDS.WEBHOOK_DELETE_CURRENT,
+        label: t`Delete Webhook`,
+        Icon: IconTrash,
+        isAvailable: isShowPage && canDelete,
+        onClick: () => {
+          closeSidePanelMenu();
+          openDialog(CORE_WEBHOOK_DELETE_DIALOG_ID);
+        },
+      },
+      {
+        type: 'confirmation',
+        id: CORE_OBJECT_COMMAND_IDS.WEBHOOKS_DELETE,
+        label:
+          selectedWebhookIds.length === 1
+            ? t`Delete Webhook`
+            : t`Delete Webhooks`,
+        Icon: IconTrash,
+        isAvailable: hasSelection && canDelete,
+        confirmation: {
+          ...getDeleteCoreWebhooksConfirmationContent(
+            selectedWebhookIds.length,
+          ),
+          onConfirm: deleteSelectedCoreWebhooks,
+        },
+      },
     ],
+    objectSectionContext: isIndexPage
+      ? { icon, label: t`Webhooks` }
+      : undefined,
+    selectionSectionContext: getSelectionSectionContext(),
   };
 };

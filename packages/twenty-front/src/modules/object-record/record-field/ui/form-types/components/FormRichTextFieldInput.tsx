@@ -6,11 +6,8 @@ import { getRichTextFieldSerializedContent } from '@/object-record/record-field/
 
 type FormRichTextFieldInputProps = {
   label?: string;
-  error?: string;
-  hint?: string;
   defaultValue: FieldRichTextValue | undefined;
   onChange: (value: FieldRichTextValue) => void;
-  onBlur?: () => void;
   readonly?: boolean;
   placeholder?: string;
   VariablePicker?: VariablePickerComponent;
@@ -18,8 +15,6 @@ type FormRichTextFieldInputProps = {
 
 export const FormRichTextFieldInput = ({
   label,
-  error,
-  hint,
   defaultValue,
   placeholder,
   onChange,
@@ -37,8 +32,6 @@ export const FormRichTextFieldInput = ({
   return (
     <FormAdvancedTextFieldInput
       label={label}
-      error={error}
-      hint={hint}
       defaultValue={getRichTextFieldSerializedContent(defaultValue)}
       placeholder={placeholder}
       onChange={handleChange}

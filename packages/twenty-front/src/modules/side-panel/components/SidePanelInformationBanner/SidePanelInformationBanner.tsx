@@ -1,5 +1,4 @@
 import { css } from '@linaria/core';
-import { clsx } from 'clsx';
 
 import { IconAlertTriangle, IconInfoCircle } from 'twenty-ui/icon';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
@@ -47,7 +46,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 export const SidePanelInformationBanner = ({
   message,
-  className,
   variant = 'default',
   tooltipMessage,
 }: SidePanelInformationBannerProps) => {
@@ -58,7 +56,7 @@ export const SidePanelInformationBanner = ({
       side="bottom"
       delay={500}
     >
-      <div className={clsx(styles.banner, className)}>
+      <div className={styles.banner}>
         <div className={styles.iconContainer}>
           {variant === 'default' ? (
             <IconInfoCircle size={16} />

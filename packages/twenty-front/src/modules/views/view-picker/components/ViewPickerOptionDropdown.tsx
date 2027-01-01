@@ -9,13 +9,13 @@ import { MenuItemWithOptionDropdown } from '@/ui/navigation/menu-item/components
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useCanDeleteView } from '@/views/hooks/useCanDeleteView';
 import { useCanShareView } from '@/views/sharing/hooks/useCanShareView';
-import { useOpenShareViewSidePanel } from '@/views/sharing/hooks/useOpenShareViewSidePanel';
+import { useOpenShareItemSidePanel } from '@/side-panel/hooks/useOpenShareItemSidePanel';
 import { type View } from '@/views/types/View';
 import { isViewActionPermitted } from '@/views/utils/isViewActionPermitted';
 import { useDestroyViewFromCurrentState } from '@/views/view-picker/hooks/useDestroyViewFromCurrentState';
 import { viewPickerReferenceViewIdComponentState } from '@/views/view-picker/states/viewPickerReferenceViewIdComponentState';
 import { useLingui } from '@lingui/react/macro';
-import { NavigationMenuItemType } from 'twenty-shared/types';
+import { NavigationMenuItemType, SidePanelPages } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v7 } from 'uuid';
 import {
@@ -59,7 +59,9 @@ export const ViewPickerOptionDropdown = ({
   const canUpdateViews = useHasPermissionFlag(PermissionFlagType.VIEW_UPDATE);
   const canDeleteView = useCanDeleteView(view);
   const canShareView = useCanShareView(view);
-  const { openShareViewSidePanel } = useOpenShareViewSidePanel();
+  const { openShareItemSidePanel } = useOpenShareItemSidePanel(
+    SidePanelPages.ShareView,
+  );
 
   const { createManyNavigationMenuItems } = useCreateManyNavigationMenuItems();
   const { navigationMenuItems, currentUserWorkspaceId } =
@@ -147,7 +149,7 @@ export const ViewPickerOptionDropdown = ({
             {canShareView && (
               <Dropdown.ActionItem
                 startIcon={<IconShare />}
-                onClick={() => openShareViewSidePanel(view.id)}
+                onClick={() => openShareItemSidePanel(view.id)}
               >{t`Share`}</Dropdown.ActionItem>
             )}
             {!isIndexView && !isLastView && canDeleteView && (

@@ -10,8 +10,7 @@ import { SelectableListContextProvider } from '@/ui/layout/selectable-list/state
 
 type SelectableListProps = {
   children: ReactNode;
-  selectableItemIdArray?: string[];
-  selectableItemIdMatrix?: string[][];
+  selectableItemIdArray: string[];
   onSelect?: (selected: string) => void;
   selectableListInstanceId: string;
   focusId: string;
@@ -21,7 +20,6 @@ type SelectableListProps = {
 export const SelectableList = ({
   children,
   selectableItemIdArray,
-  selectableItemIdMatrix,
   selectableListInstanceId,
   onSelect,
   focusId,
@@ -60,7 +58,6 @@ export const SelectableList = ({
   useSyncSelectableListItems({
     selectableListInstanceId,
     selectableItemIdArray,
-    selectableItemIdMatrix,
     preselection,
   });
 

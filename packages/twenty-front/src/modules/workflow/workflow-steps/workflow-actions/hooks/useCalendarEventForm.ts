@@ -1,20 +1,14 @@
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
+import { useDebouncedActionSettingsSave } from '@/workflow/workflow-steps/workflow-actions/hooks/useDebouncedActionSettingsSave';
 import { type CalendarEventFormData } from '@/workflow/types/CalendarEventFormData';
 import { type WorkflowCreateCalendarEventAction } from '@/workflow/types/Workflow';
 import { useState } from 'react';
 import { type JsonValue } from 'type-fest';
-import { useDebouncedCallback } from 'use-debounce';
-
-type UseCalendarEventFormParams = {
-  action: WorkflowCreateCalendarEventAction;
-  onActionUpdate?: (action: WorkflowCreateCalendarEventAction) => void;
-  readonly: boolean;
-};
 
 export const useCalendarEventForm = ({
   action,
-  onActionUpdate,
-  readonly,
-}: UseCalendarEventFormParams) => {
+  actionOptions,
+}: WorkflowActionEditorProps<WorkflowCreateCalendarEventAction>) => {
   const [formData, setFormData] = useState<CalendarEventFormData>(() => {
     const input = action.settings.input;
 
@@ -33,22 +27,10 @@ export const useCalendarEventForm = ({
     };
   });
 
-  const saveAction = useDebouncedCallback(
-    (nextFormData: CalendarEventFormData) => {
-      if (readonly) {
-        return;
-      }
-
-      onActionUpdate?.({
-        ...action,
-        settings: {
-          ...action.settings,
-          input: { ...nextFormData },
-        },
-      });
-    },
-    1_000,
-  );
+  const saveSettings = useDebouncedActionSettingsSave({
+    action,
+    actionOptions,
+  });
 
   const handleFieldChange = (
     fieldName: keyof CalendarEventFormData,
@@ -60,12 +42,11 @@ export const useCalendarEventForm = ({
     };
 
     setFormData(newFormData);
-    saveAction(newFormData);
+    saveSettings({ input: newFormData });
   };
 
   return {
     formData,
     handleFieldChange,
-    saveAction,
   };
 };

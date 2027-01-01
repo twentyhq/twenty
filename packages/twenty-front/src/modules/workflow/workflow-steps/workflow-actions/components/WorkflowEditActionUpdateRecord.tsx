@@ -1,10 +1,10 @@
+import { WorkflowRecordActionObjectSelect } from '@/workflow/workflow-steps/workflow-actions/components/WorkflowRecordActionObjectSelect';
+import { useDebouncedActionSettingsSave } from '@/workflow/workflow-steps/workflow-actions/hooks/useDebouncedActionSettingsSave';
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
-import { useObjectMetadataSelectHelpers } from '@/object-metadata/hooks/useObjectMetadataSelectHelpers';
 import { formatFieldMetadataItemAsFieldDefinition } from '@/object-metadata/utils/formatFieldMetadataItemAsFieldDefinition';
 import { FormSingleRecordPicker } from '@/object-record/record-field/ui/form-types/components/FormSingleRecordPicker';
 import { isFieldRelation } from '@/object-record/record-field/ui/types/guards/isFieldRelation';
-import { Select } from '@/ui/input/components/Select';
-import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { ObjectFieldsMultiSelect } from '@/object-metadata/components/ObjectFieldsMultiSelect';
 import { type WorkflowUpdateRecordAction } from '@/workflow/types/Workflow';
 import { WorkflowStepBody } from '@/workflow/workflow-steps/components/WorkflowStepBody';
@@ -13,51 +13,24 @@ import { WorkflowRecordActionFieldInput } from '@/workflow/workflow-steps/workfl
 import { type UpdateRecordFormData } from '@/workflow/workflow-steps/workflow-actions/types/UpdateRecordFormData';
 import { shouldDisplayFormField } from '@/workflow/workflow-steps/workflow-actions/utils/shouldDisplayFormField';
 import { WorkflowVariablePicker } from '@/workflow/workflow-variables/components/WorkflowVariablePicker';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import { canObjectBeManagedByAutomation } from 'twenty-shared/workflow';
 import { Separator } from 'twenty-ui/primitives/layout';
-import { type SelectOption } from 'twenty-ui/primitives/input';
 import { type JsonValue } from 'type-fest';
-import { useDebouncedCallback } from 'use-debounce';
 import { RelationType } from '~/generated-metadata/graphql';
 import { useLingui } from '@lingui/react/macro';
 
-type WorkflowEditActionUpdateRecordProps = {
-  action: WorkflowUpdateRecordAction;
-  actionOptions:
-    | {
-        readonly: true;
-      }
-    | {
-        readonly?: false;
-        onActionUpdate: (action: WorkflowUpdateRecordAction) => void;
-      };
-};
+type WorkflowEditActionUpdateRecordProps =
+  WorkflowActionEditorProps<WorkflowUpdateRecordAction>;
 
 export const WorkflowEditActionUpdateRecord = ({
   action,
   actionOptions,
 }: WorkflowEditActionUpdateRecordProps) => {
   const { t } = useLingui();
-  const { getSelectIconPropsFromObjectMetadataItem } =
-    useObjectMetadataSelectHelpers();
   const { activeNonSystemObjectMetadataItems } =
     useFilteredObjectMetadataItems();
-
-  const availableMetadata: Array<SelectOption<string>> =
-    activeNonSystemObjectMetadataItems
-      .filter((objectMetadataItem) =>
-        canObjectBeManagedByAutomation({
-          nameSingular: objectMetadataItem.nameSingular,
-        }),
-      )
-      .map((item) => ({
-        label: item.labelPlural,
-        value: item.nameSingular,
-        ...getSelectIconPropsFromObjectMetadataItem(item),
-      }));
 
   const [formData, setFormData] = useState<UpdateRecordFormData>({
     objectNameSingular: action.settings.input.objectName,
@@ -68,27 +41,46 @@ export const WorkflowEditActionUpdateRecord = ({
 
   const isFormDisabled = actionOptions.readonly ?? false;
 
+  const saveSettings = useDebouncedActionSettingsSave({
+    action,
+    actionOptions,
+  });
+
+  const updateFormData = (newFormData: UpdateRecordFormData) => {
+    setFormData(newFormData);
+
+    const {
+      objectNameSingular,
+      objectRecordId,
+      fieldsToUpdate,
+      ...objectRecord
+    } = newFormData;
+
+    saveSettings({
+      input: {
+        objectName: objectNameSingular,
+        objectRecordId: objectRecordId ?? '',
+        fieldsToUpdate,
+        objectRecord,
+      },
+    });
+  };
+
   const handleFieldChange = (
     fieldName: keyof UpdateRecordFormData,
     updatedValue: JsonValue,
   ) => {
-    const newFormData: UpdateRecordFormData = {
+    updateFormData({
       ...formData,
       [fieldName]: updatedValue,
-    };
-
-    setFormData(newFormData);
-
-    saveAction(newFormData);
+    });
   };
 
   const handleFieldClear = (fieldName: keyof UpdateRecordFormData) => {
     const newFormData: UpdateRecordFormData = { ...formData };
     delete newFormData[fieldName];
 
-    setFormData(newFormData);
-
-    saveAction(newFormData);
+    updateFormData(newFormData);
   };
 
   const selectedObjectMetadataItem = activeNonSystemObjectMetadataItems.find(
@@ -119,66 +111,20 @@ export const WorkflowEditActionUpdateRecord = ({
       )
     : [];
 
-  const saveAction = useDebouncedCallback(
-    async (formData: UpdateRecordFormData) => {
-      if (actionOptions.readonly) {
-        return;
-      }
-
-      const {
-        objectNameSingular: updatedObjectName,
-        objectRecordId: updatedObjectRecordId,
-        fieldsToUpdate: updatedFieldsToUpdate,
-        ...updatedOtherFields
-      } = formData;
-
-      actionOptions.onActionUpdate({
-        ...action,
-        settings: {
-          ...action.settings,
-          input: {
-            objectName: updatedObjectName,
-            objectRecordId: updatedObjectRecordId ?? '',
-            fieldsToUpdate: updatedFieldsToUpdate ?? [],
-            objectRecord: updatedOtherFields,
-          },
-        },
-      });
-    },
-    1_000,
-  );
-
-  useEffect(() => {
-    return () => {
-      saveAction.flush();
-    };
-  }, [saveAction]);
-
   return (
     <>
       <WorkflowStepBody>
-        <Select
+        <WorkflowRecordActionObjectSelect
           dropdownId="workflow-update-record-object-name"
-          label={t`Object`}
-          fullWidth
           disabled={isFormDisabled}
           value={formData.objectNameSingular}
-          emptyOption={{ label: t`Select an option`, value: '' }}
-          options={availableMetadata}
           onChange={(updatedObjectName) => {
-            const newFormData: UpdateRecordFormData = {
+            updateFormData({
               objectNameSingular: updatedObjectName,
               objectRecordId: '',
               fieldsToUpdate: [],
-            };
-
-            setFormData(newFormData);
-
-            saveAction(newFormData);
+            });
           }}
-          withSearchInput
-          dropdownSideOffset={4}
-          dropdownWidth={GenericDropdownContentWidth.ExtraLarge}
         />
 
         <Separator />

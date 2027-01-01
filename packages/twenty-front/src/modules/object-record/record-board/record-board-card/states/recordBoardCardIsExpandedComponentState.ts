@@ -1,9 +1,9 @@
-import { RecordBoardCardComponentInstanceContext } from '@/object-record/record-board/record-board-card/states/contexts/RecordBoardCardComponentInstanceContext';
+import { RecordFieldListComponentInstanceContext } from '@/object-record/record-field-list/states/contexts/RecordFieldListComponentInstanceContext';
 import { createAtomComponentState } from '@/ui/utilities/state/jotai/utils/createAtomComponentState';
 
 export const recordBoardCardIsExpandedComponentState =
   createAtomComponentState<boolean>({
     key: 'recordBoardCardIsExpandedComponentState',
     defaultValue: false,
-    componentInstanceContext: RecordBoardCardComponentInstanceContext,
+    componentInstanceContext: RecordFieldListComponentInstanceContext,
   });

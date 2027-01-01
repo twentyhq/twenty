@@ -1,25 +1,13 @@
-import { useDashboardChartConfiguration } from '@/page-layout/dashboard-filters/hooks/useDashboardChartConfiguration';
-import { useDashboardChartFilterInput } from '@/page-layout/dashboard-filters/hooks/useDashboardChartFilterInput';
-import { useObjectMetadataItemById } from '@/object-metadata/hooks/useObjectMetadataItemById';
-import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
+import { useGraphChartQueryInput } from '@/page-layout/widgets/graph/hooks/useGraphChartQueryInput';
+import { getGraphChartColors } from '@/page-layout/widgets/graph/utils/getGraphChartColors';
 import { type BarChartSeriesWithColor } from '@/page-layout/widgets/graph/graph-widget-bar-chart/types/BarChartSeries';
 import { getEffectiveGroupMode } from '@/page-layout/widgets/graph/graph-widget-bar-chart/utils/getEffectiveGroupMode';
 import { type BarChartDatum } from '@/page-layout/widgets/graph/graph-widget-bar-chart/types/BarChartDatum';
-import { type GraphColorMode } from '@/page-layout/widgets/graph/types/GraphColorMode';
-import { type RawDimensionValue } from '@/page-layout/widgets/graph/types/RawDimensionValue';
-import { determineChartItemColor } from '@/page-layout/widgets/graph/utils/determineChartItemColor';
-import { determineGraphColorMode } from '@/page-layout/widgets/graph/utils/determineGraphColorMode';
-import { extractBarChartDataConfiguration } from '@/page-layout/widgets/graph/utils/extractBarChartDataConfiguration';
-import { parseGraphColor } from '@/page-layout/widgets/graph/utils/parseGraphColor';
 import { useQuery } from '@apollo/client/react';
-import { isString } from '@sniptt/guards';
-import { useMemo } from 'react';
-import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import {
   BarChartDataDocument,
   type BarChartConfiguration,
-  type BarChartLayout,
   type BarChartSeries,
 } from '~/generated-metadata/graphql';
 
@@ -29,48 +17,16 @@ type UseGraphBarChartWidgetDataProps = {
   configuration: BarChartConfiguration;
 };
 
-type UseGraphBarChartWidgetDataResult = {
-  data: BarChartDatum[];
-  indexBy: string;
-  keys: string[];
-  series: BarChartSeriesWithColor[];
-  xAxisLabel: string;
-  yAxisLabel: string;
-  showDataLabels: boolean;
-  showLegend: boolean;
-  layout?: BarChartLayout;
-  groupMode: 'grouped' | 'stacked' | undefined;
-  loading: boolean;
-  isRefetching: boolean;
-  error?: Error;
-  hasTooManyGroups: boolean;
-  formattedToRawLookup: Map<string, RawDimensionValue>;
-  colorMode: GraphColorMode;
-  objectMetadataItem: ReturnType<
-    typeof useObjectMetadataItemById
-  >['objectMetadataItem'];
-};
-
 export const useGraphBarChartWidgetData = ({
   widgetId,
   objectMetadataItemId,
   configuration,
-}: UseGraphBarChartWidgetDataProps): UseGraphBarChartWidgetDataResult => {
-  const { objectMetadataItem } = useObjectMetadataItemById({
-    objectId: objectMetadataItemId,
-  });
-
-  const dashboardChartFilterInput = useDashboardChartFilterInput(widgetId);
-
-  const dashboardChartConfiguration = useDashboardChartConfiguration({
+}: UseGraphBarChartWidgetDataProps) => {
+  const { objectMetadataItem, input } = useGraphChartQueryInput({
     widgetId,
-    objectMetadataId: objectMetadataItem.id,
+    objectMetadataItemId,
     configuration,
   });
-
-  const dataConfiguration = extractBarChartDataConfiguration(
-    dashboardChartConfiguration,
-  );
 
   const {
     data: queryData,
@@ -78,13 +34,7 @@ export const useGraphBarChartWidgetData = ({
     loading,
     error,
   } = useQuery(BarChartDataDocument, {
-    variables: {
-      input: {
-        objectMetadataId: objectMetadataItemId,
-        ...dashboardChartFilterInput,
-        configuration: dataConfiguration,
-      },
-    },
+    variables: { input },
   });
 
   const effectiveQueryData = queryData ?? previousData;
@@ -107,47 +57,22 @@ export const useGraphBarChartWidgetData = ({
     ? configuration.secondaryAxisGroupByFieldMetadataId
     : configuration.primaryAxisGroupByFieldMetadataId;
 
-  const colorDeterminingField = objectMetadataItem?.fields?.find(
-    (field: { id: string }) => field.id === colorDeterminingFieldId,
+  const colorDeterminingField = objectMetadataItem.fields.find(
+    (field) => field.id === colorDeterminingFieldId,
   );
 
-  const selectFieldOptions = useMemo((): FieldMetadataItemOption[] | null => {
-    if (!isDefined(colorDeterminingField)) {
-      return null;
-    }
-
-    const isSelectField =
-      colorDeterminingField.type === FieldMetadataType.SELECT ||
-      colorDeterminingField.type === FieldMetadataType.MULTI_SELECT;
-
-    if (!isSelectField || !isDefined(colorDeterminingField.options)) {
-      return null;
-    }
-
-    return colorDeterminingField.options;
-  }, [colorDeterminingField]);
-
-  const configurationColor = parseGraphColor(configuration.color);
-
-  const colorMode = determineGraphColorMode({
-    configurationColor,
-    selectFieldOptions,
+  const { colorMode, getItemColor } = getGraphChartColors({
+    color: configuration.color,
+    colorFieldMetadataItem: colorDeterminingField,
+    formattedToRawLookup,
   });
 
   const series = effectiveQueryData?.barChartData?.series?.map(
     (seriesItem: BarChartSeries): BarChartSeriesWithColor => {
-      const rawValue = formattedToRawLookup.get(seriesItem.key);
-
-      const itemColor = determineChartItemColor({
-        configurationColor,
-        selectOptions: selectFieldOptions,
-        rawValue: isString(rawValue) ? rawValue : undefined,
-      });
-
       return {
         key: seriesItem.key,
         label: seriesItem.label,
-        color: itemColor,
+        color: getItemColor(seriesItem.key),
       };
     },
   );
@@ -172,7 +97,6 @@ export const useGraphBarChartWidgetData = ({
     formattedToRawLookup,
     objectMetadataItem,
     loading: loading && !previousData,
-    isRefetching: loading && !!previousData,
     error,
   };
 };

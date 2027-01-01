@@ -1,5 +1,5 @@
 import { styled } from '@linaria/react';
-import { type ComponentProps, type MouseEvent } from 'react';
+import { type ComponentProps } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -41,21 +41,15 @@ const StyledChildrenWrapper = styled.span`
 `;
 
 type DropdownMenuHeaderProps = ComponentProps<'li'> & {
-  onClick?: (event: MouseEvent<HTMLLIElement>) => void;
-  testId?: string;
-  className?: string;
   StartComponent?: React.ReactNode;
 };
 
 export const DropdownMenuHeader = ({
   children,
   StartComponent,
-  onClick,
-  testId,
-  className,
 }: DropdownMenuHeaderProps) => {
   return (
-    <StyledHeader data-testid={testId} className={className} onClick={onClick}>
+    <StyledHeader>
       {isDefined(StartComponent) && StartComponent}
       <StyledChildrenWrapper>{children}</StyledChildrenWrapper>
     </StyledHeader>

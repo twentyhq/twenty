@@ -61,7 +61,6 @@ type FormMultiRecordPickerProps = {
   onChange: (value: Array<RecordId | Variable> | Variable) => void;
   objectNameSingular: string;
   readonly?: boolean;
-  testId?: string;
   VariablePicker?: VariablePickerComponent;
 };
 
@@ -71,7 +70,6 @@ export const FormMultiRecordPicker = ({
   onChange,
   objectNameSingular,
   readonly,
-  testId,
   VariablePicker,
 }: FormMultiRecordPickerProps) => {
   const { t } = useLingui();
@@ -189,7 +187,7 @@ export const FormMultiRecordPicker = ({
   );
 
   return (
-    <FormFieldInputContainer data-testid={testId}>
+    <FormFieldInputContainer>
       {label ? <Field.Label>{label}</Field.Label> : null}
       <FormFieldInputRowContainer>
         {readonly || draftValue.type === 'variable' ? (

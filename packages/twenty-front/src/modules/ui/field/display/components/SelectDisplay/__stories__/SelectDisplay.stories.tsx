@@ -1,6 +1,5 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 
-import { IconUser } from 'twenty-ui/icon';
 import {
   A11Y_DEFER_COLOR_CONTRAST,
   CatalogDecorator,
@@ -26,13 +25,6 @@ export default meta;
 type Story = StoryObj<typeof SelectDisplay>;
 
 export const Default: Story = {
-  parameters: { a11y: A11Y_DEFER_COLOR_CONTRAST },
-};
-
-export const WithIcon: Story = {
-  args: {
-    Icon: IconUser,
-  },
   parameters: { a11y: A11Y_DEFER_COLOR_CONTRAST },
 };
 

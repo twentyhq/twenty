@@ -9,7 +9,7 @@ import { LightIconButton } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconDotsVertical } from 'twenty-ui/icon';
 import { ListItem } from 'twenty-ui/primitives/navigation';
-import { themeCssVariables, useTheme } from 'twenty-ui/theme';
+import { themeCssVariables } from 'twenty-ui/theme';
 import { type MenuItemWithOptionDropdownProps } from './types/MenuItemWithOptionDropdownProps';
 import { useLingui } from '@lingui/react/macro';
 
@@ -58,26 +58,19 @@ const StyledPrimaryListItem = styled(ListItem)`
 `;
 
 export const MenuItemWithOptionDropdown = ({
-  accent = 'default',
-  className,
   isIconDisplayedOnHoverOnly = true,
   dropdownContent,
   dropdownId,
-  LeftIcon,
   LeftComponent,
   RightIcon,
   onClick,
   onMouseEnter,
   onMouseLeave,
-  testId,
   text,
-  hasSubMenu = false,
-  dropdownSide = 'bottom',
   dropdownAlign = 'end',
   selected = false,
 }: MenuItemWithOptionDropdownProps) => {
   const { t } = useLingui();
-  const theme = useTheme();
   const isDropdownOpen = useAtomComponentStateValue(
     isDropdownOpenComponentState,
     dropdownId,
@@ -90,8 +83,6 @@ export const MenuItemWithOptionDropdown = ({
 
   return (
     <StyledMenuItemContainer
-      data-testid={testId ?? undefined}
-      className={className}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       focused={selected}
@@ -103,13 +94,8 @@ export const MenuItemWithOptionDropdown = ({
             <button type="button" onClick={handleMenuItemClick} />
           ) : undefined
         }
-        color={accent === 'danger' ? 'danger' : 'neutral'}
         focused={selected}
-        startIcon={
-          LeftComponent ??
-          (isDefined(LeftIcon) && <LeftIcon size={theme.icon.size.md} />)
-        }
-        hasSubmenu={hasSubMenu}
+        startIcon={LeftComponent}
       >
         {text}
       </StyledPrimaryListItem>
@@ -128,7 +114,7 @@ export const MenuItemWithOptionDropdown = ({
             }
           />
           <DropdownContent
-            side={dropdownSide}
+            side="bottom"
             align={dropdownAlign}
             onClick={(event) => event.stopPropagation()}
           >

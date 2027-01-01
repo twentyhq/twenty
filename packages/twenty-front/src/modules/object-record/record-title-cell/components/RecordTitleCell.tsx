@@ -25,13 +25,11 @@ import { useRecordTitleCellInstanceId } from '@/object-record/record-title-cell/
 import { RecordTitleCellContainerType } from '@/object-record/record-title-cell/types/RecordTitleCellContainerType';
 
 type RecordTitleCellProps = {
-  loading?: boolean;
   sizeVariant?: 'xs' | 'sm' | 'md';
   containerType: RecordTitleCellContainerType;
 };
 
 export const RecordTitleCell = ({
-  loading,
   sizeVariant,
   containerType,
 }: RecordTitleCellProps) => {
@@ -113,7 +111,6 @@ export const RecordTitleCell = ({
     ),
     displayModeContent: <RecordTitleCellFieldDisplay />,
     editModeContentOnly: isFieldInputOnly,
-    loading: loading,
     isReadOnly: isRecordFieldReadOnly,
     containerType,
   };

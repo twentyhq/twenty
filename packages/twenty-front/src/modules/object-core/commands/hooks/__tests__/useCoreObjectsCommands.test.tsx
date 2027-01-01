@@ -2,6 +2,7 @@ import { MockedProvider } from '@apollo/client/testing/react';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
+import { ToastProvider } from 'twenty-ui/components/feedback';
 import { ContextStorePageType } from 'twenty-shared/types';
 import { messages } from '~/locales/generated/en';
 import { act, renderHook } from '@testing-library/react';
@@ -32,23 +33,25 @@ let mockCommandMenuContextApi = {
 
 const Wrapper = ({ children }: { children: React.ReactNode }) => (
   <MockedProvider mocks={[]}>
-    <JotaiProvider store={jotaiStore}>
-      <I18nProvider i18n={i18n}>
-        <MemoryRouter initialEntries={['/command-menu']}>
-          <CommandMenuContext.Provider
-            value={{
-              displayType: 'listItem',
-              containerType: CommandMenuItemContainerType.CommandMenuList,
-              isInPreviewMode: false,
-              commandMenuItems: [],
-              commandMenuContextApi: mockCommandMenuContextApi,
-            }}
-          >
-            {children}
-          </CommandMenuContext.Provider>
-        </MemoryRouter>
-      </I18nProvider>
-    </JotaiProvider>
+    <ToastProvider>
+      <JotaiProvider store={jotaiStore}>
+        <I18nProvider i18n={i18n}>
+          <MemoryRouter initialEntries={['/command-menu']}>
+            <CommandMenuContext.Provider
+              value={{
+                displayType: 'listItem',
+                containerType: CommandMenuItemContainerType.CommandMenuList,
+                isInPreviewMode: false,
+                commandMenuItems: [],
+                commandMenuContextApi: mockCommandMenuContextApi,
+              }}
+            >
+              {children}
+            </CommandMenuContext.Provider>
+          </MemoryRouter>
+        </I18nProvider>
+      </JotaiProvider>
+    </ToastProvider>
   </MockedProvider>
 );
 
@@ -75,13 +78,17 @@ describe('useCoreObjectsCommands', () => {
 
   it('exposes selected workflow commands inside the command-menu route', () => {
     const { result } = renderCommands();
-    expect(result.current.shouldDisplayCoreWorkflowsDeleteCommand).toBe(true);
-    expect(result.current.shouldDisplayCoreWorkflowFiltersCommand).toBe(true);
+    expect(result.current.selectionCommands.map(({ label }) => label)).toEqual([
+      'Delete Workflow',
+    ]);
+    expect(result.current.objectCommands.map(({ label }) => label)).toEqual([
+      'Filter workflows',
+    ]);
   });
 
   it('labels the selection section with the selected workflow count', () => {
     const { result } = renderCommands();
-    expect(result.current.coreSelectionSectionContext).toEqual({
+    expect(result.current.selectionSectionContext).toEqual({
       label: '1 Workflow',
     });
   });
@@ -95,15 +102,14 @@ describe('useCoreObjectsCommands', () => {
 
     const { result } = renderCommands();
 
-    expect(result.current.shouldDisplayCoreWorkflowsDeleteCommand).toBe(true);
-    expect(result.current.selectedCoreWorkflowIds).toEqual([
-      'open-workflow-id',
+    expect(result.current.selectionCommands.map(({ label }) => label)).toEqual([
+      'Delete Workflow',
     ]);
   });
 
   it('does not expose core deletion without the workflow permission', () => {
     mockHasPermission.mockReturnValue(false);
     const { result } = renderCommands();
-    expect(result.current.shouldDisplayCoreWorkflowsDeleteCommand).toBe(false);
+    expect(result.current.selectionCommands).toEqual([]);
   });
 });

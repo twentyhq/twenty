@@ -3,7 +3,6 @@ import { multiSelectFieldValueSchema } from '@/object-record/record-field/ui/val
 
 export const isFieldMultiSelectValue = (
   fieldValue: unknown,
-  options?: string[],
 ): fieldValue is FieldMultiSelectValue => {
-  return multiSelectFieldValueSchema(options).safeParse(fieldValue).success;
+  return multiSelectFieldValueSchema().safeParse(fieldValue).success;
 };

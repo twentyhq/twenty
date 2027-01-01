@@ -2,13 +2,12 @@ import { type RecordGqlOperationFilter } from 'twenty-shared/types';
 import { mockedCompanyRecords } from '~/testing/mock-data/generated/data/companies/mock-companies-data';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
 
-import { type Company } from '@/companies/types/Company';
-import { getCompanyDomainName } from '@/object-metadata/utils/getCompanyDomainName';
+import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { getRecordFromRecordNode } from '@/object-record/cache/utils/getRecordFromRecordNode';
 import { isRecordMatchingFilter } from '@/object-record/record-filter/utils/isRecordMatchingFilter';
 
 const companiesMock = mockedCompanyRecords.map((record) =>
-  getRecordFromRecordNode<Company>({ recordNode: record }),
+  getRecordFromRecordNode({ recordNode: record }),
 );
 
 const objectMetadataItems = getTestEnrichedObjectMetadataItemsMock();
@@ -100,11 +99,11 @@ describe('isRecordMatchingFilter', () => {
 
   describe('Simple Filters', () => {
     it('matches a record with a simple equality filter on name', () => {
-      const companyMockInFilter = {
+      const companyMockInFilter: ObjectRecord = {
         ...companiesMock[0],
       };
 
-      const companyMockNotInFilter = {
+      const companyMockNotInFilter: ObjectRecord = {
         ...companiesMock[0],
         name: companyMockInFilter.name + 'Different',
       };
@@ -131,22 +130,22 @@ describe('isRecordMatchingFilter', () => {
     });
 
     it('matches a record with a simple equality filter on domainName', () => {
-      const companyMockInFilter = {
+      const companyMockInFilter: ObjectRecord = {
         ...companiesMock[0],
       };
 
-      const companyMockNotInFilter = {
+      const companyMockNotInFilter: ObjectRecord = {
         ...companiesMock[0],
         domainName: {
           primaryLinkUrl:
-            getCompanyDomainName(companyMockInFilter as Company) + 'Different',
+            companyMockInFilter.domainName.primaryLinkUrl + 'Different',
         },
       };
 
       const filter = {
         domainName: {
           primaryLinkUrl: {
-            eq: getCompanyDomainName(companyMockInFilter as Company),
+            eq: companyMockInFilter.domainName.primaryLinkUrl,
           },
         },
       };
@@ -170,12 +169,12 @@ describe('isRecordMatchingFilter', () => {
     });
 
     it('matches a record with a greater than filter on employees', () => {
-      const companyMockInFilter = {
+      const companyMockInFilter: ObjectRecord = {
         ...companiesMock[0],
         employees: 100,
       };
 
-      const companyMockNotInFilter = {
+      const companyMockNotInFilter: ObjectRecord = {
         ...companiesMock[0],
         employees: companyMockInFilter.employees - 50,
       };
@@ -241,13 +240,13 @@ describe('isRecordMatchingFilter', () => {
 
   describe('Complex And/Or/Not Nesting', () => {
     it('matches record with a combination of and + or filters', () => {
-      const companyMockInFilter = {
+      const companyMockInFilter: ObjectRecord = {
         ...companiesMock[0],
         idealCustomerProfile: true,
         employees: 100,
       };
 
-      const companyMockNotInFilter = {
+      const companyMockNotInFilter: ObjectRecord = {
         ...companiesMock[0],
         idealCustomerProfile: false,
         employees: 0,
@@ -258,7 +257,7 @@ describe('isRecordMatchingFilter', () => {
           {
             domainName: {
               primaryLinkUrl: {
-                eq: getCompanyDomainName(companyMockInFilter as Company),
+                eq: companyMockInFilter.domainName.primaryLinkUrl,
               },
             },
           },
@@ -299,13 +298,13 @@ describe('isRecordMatchingFilter', () => {
     });
 
     it('matches record with nested not filter', () => {
-      const companyMockInFilter = {
+      const companyMockInFilter: ObjectRecord = {
         ...companiesMock[0],
         idealCustomerProfile: true,
         employees: 100,
       };
 
-      const companyMockNotInFilter = {
+      const companyMockNotInFilter: ObjectRecord = {
         ...companiesMock[0],
         idealCustomerProfile: false,
         name: companyMockInFilter.name + 'Different',
@@ -344,17 +343,17 @@ describe('isRecordMatchingFilter', () => {
     });
 
     it('matches record with deep nesting of and, or, and not filters', () => {
-      const companyMockInFilter = {
+      const companyMockInFilter: ObjectRecord = {
         ...companiesMock[0],
         idealCustomerProfile: true,
         employees: 100,
       };
 
-      const companyMockNotInFilter = {
+      const companyMockNotInFilter: ObjectRecord = {
         ...companiesMock[0],
         domainName: {
           primaryLinkUrl:
-            getCompanyDomainName(companyMockInFilter as Company) + 'Different',
+            companyMockInFilter.domainName.primaryLinkUrl + 'Different',
         },
         employees: 5,
         name: companyMockInFilter.name + 'Different',
@@ -365,7 +364,7 @@ describe('isRecordMatchingFilter', () => {
           {
             domainName: {
               primaryLinkUrl: {
-                eq: getCompanyDomainName(companyMockInFilter as Company),
+                eq: companyMockInFilter.domainName.primaryLinkUrl,
               },
             },
           },
@@ -398,12 +397,12 @@ describe('isRecordMatchingFilter', () => {
     });
 
     it('matches record with and filter at root level', () => {
-      const companyMockInFilter = {
+      const companyMockInFilter: ObjectRecord = {
         ...companiesMock[0],
         idealCustomerProfile: true,
       };
 
-      const companyMockNotInFilter = {
+      const companyMockNotInFilter: ObjectRecord = {
         ...companiesMock[0],
         idealCustomerProfile: false,
         name: companyMockInFilter.name + 'Different',
@@ -440,13 +439,13 @@ describe('isRecordMatchingFilter', () => {
     });
 
     it('matches record with or filter at root level including a not condition', () => {
-      const companyMockInFilter = {
+      const companyMockInFilter: ObjectRecord = {
         ...companiesMock[0],
         idealCustomerProfile: true,
         employees: 100,
       };
 
-      const companyMockNotInFilter = {
+      const companyMockNotInFilter: ObjectRecord = {
         ...companiesMock[0],
         idealCustomerProfile: false,
         name: companyMockInFilter.name + 'Different',
@@ -482,13 +481,13 @@ describe('isRecordMatchingFilter', () => {
 
   describe('Implicit And Conditions', () => {
     it('matches record with implicit and of multiple operators within the same field', () => {
-      const companyMockInFilter = {
+      const companyMockInFilter: ObjectRecord = {
         ...companiesMock[0],
         idealCustomerProfile: true,
         employees: 100,
       };
 
-      const companyMockNotInFilter = {
+      const companyMockNotInFilter: ObjectRecord = {
         ...companiesMock[0],
         idealCustomerProfile: false,
         name: companyMockInFilter.name + 'Different',
@@ -523,11 +522,11 @@ describe('isRecordMatchingFilter', () => {
     });
 
     it('matches record with implicit and within an object passed to or', () => {
-      const companyMockInFilter = {
+      const companyMockInFilter: ObjectRecord = {
         ...companiesMock[0],
       };
 
-      const companyMockNotInFilter = {
+      const companyMockNotInFilter: ObjectRecord = {
         ...companiesMock[0],
         name: companyMockInFilter.name + 'Different',
         domainName: { primaryLinkUrl: companyMockInFilter.name + 'Different' },
@@ -538,7 +537,7 @@ describe('isRecordMatchingFilter', () => {
           name: { eq: companyMockInFilter.name },
           domainName: {
             primaryLinkUrl: {
-              eq: getCompanyDomainName(companyMockInFilter as Company),
+              eq: companyMockInFilter.domainName.primaryLinkUrl,
             },
           },
         },

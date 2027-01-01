@@ -32,19 +32,7 @@ describe('getMultiItemInputKeyDownHandler', () => {
     expect(onParentKeyDown).not.toHaveBeenCalled();
   });
 
-  it('routes Tab and Shift+Tab to their handlers', () => {
-    const onTab = jest.fn();
-    const onShiftTab = jest.fn();
-    const { input } = renderInput({ handlers: { onTab, onShiftTab } });
-
-    fireEvent.keyDown(input, { key: 'Tab' });
-    fireEvent.keyDown(input, { key: 'Tab', shiftKey: true });
-
-    expect(onTab).toHaveBeenCalledTimes(1);
-    expect(onShiftTab).toHaveBeenCalledTimes(1);
-  });
-
-  it('prevents the default Tab navigation when asked, even without a handler', () => {
+  it('prevents the default Tab navigation when asked', () => {
     const { input, onParentKeyDown } = renderInput({
       handlers: { shouldPreventTabNavigation: true },
     });

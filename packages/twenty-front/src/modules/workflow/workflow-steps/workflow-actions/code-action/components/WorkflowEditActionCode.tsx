@@ -1,3 +1,4 @@
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useFullScreenModal } from '@/ui/layout/fullscreen/hooks/useFullScreenModal';
 import { TabListRoot } from '@/ui/layout/tab-list/components/TabListRoot';
@@ -67,17 +68,8 @@ const StyledFullScreenCodeEditorContainer = styled.div`
   min-height: 0;
 `;
 
-type WorkflowEditActionCodeProps = {
-  action: WorkflowCodeAction;
-  actionOptions:
-    | {
-        readonly: true;
-      }
-    | {
-        readonly?: false;
-        onActionUpdate: (action: WorkflowCodeAction) => void;
-      };
-};
+type WorkflowEditActionCodeProps =
+  WorkflowActionEditorProps<WorkflowCodeAction>;
 
 export const WorkflowEditActionCode = ({
   action,
@@ -88,7 +80,7 @@ export const WorkflowEditActionCode = ({
   const isRunningFromLegacyFunction =
     !isDefined(action.settings.input.code) &&
     isNonEmptyString(action.settings.input.logicFunctionId);
-  const actionOptions: WorkflowEditActionCodeProps['actionOptions'] =
+  const actionOptions: WorkflowActionEditorProps<WorkflowCodeAction>['actionOptions'] =
     isRunningFromLegacyFunction ? { readonly: true } : givenActionOptions;
   const [isFullScreen, setIsFullScreen] = useState(false);
   const isMobile = useIsMobile();

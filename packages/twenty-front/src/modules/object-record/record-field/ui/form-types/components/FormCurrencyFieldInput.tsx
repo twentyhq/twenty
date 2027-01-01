@@ -1,9 +1,7 @@
 import { FormNumberFieldInput } from '@/object-record/record-field/ui/form-types/components/FormNumberFieldInput';
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
 import { FormNestedFieldInputContainer } from '@/object-record/record-field/ui/form-types/components/FormNestedFieldInputContainer';
-import { FormCurrencyAmountFieldInput } from '@/object-record/record-field/ui/form-types/components/FormCurrencyAmountFieldInput';
 import { FormSelectFieldInput } from '@/object-record/record-field/ui/form-types/components/FormSelectFieldInput';
-import { type FormFieldCurrencyInputSettings } from '@/object-record/record-field/ui/form-types/types/FormFieldCurrencyInputSettings';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 import { type FormFieldCurrencyValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { useCurrencies } from '@/ui/input/components/internal/hooks/useCurrencies';
@@ -19,7 +17,6 @@ type FormCurrencyFieldInputProps = {
   onChange: (value: FormFieldCurrencyValue) => void;
   VariablePicker?: VariablePickerComponent;
   readonly?: boolean;
-  amountUnit?: FormFieldCurrencyInputSettings['amountUnit'];
   subFieldPlaceholders?: Partial<Record<keyof FormFieldCurrencyValue, string>>;
 };
 
@@ -29,7 +26,6 @@ export const FormCurrencyFieldInput = ({
   onChange,
   VariablePicker,
   readonly,
-  amountUnit = 'micros',
   subFieldPlaceholders,
 }: FormCurrencyFieldInputProps) => {
   const { t } = useLingui();
@@ -62,11 +58,6 @@ export const FormCurrencyFieldInput = ({
     });
   };
 
-  const FormAmountInput =
-    amountUnit === 'units'
-      ? FormCurrencyAmountFieldInput
-      : FormNumberFieldInput;
-
   return (
     <FormFieldInputContainer>
       {label ? <Field.Label>{label}</Field.Label> : null}
@@ -80,13 +71,9 @@ export const FormCurrencyFieldInput = ({
           VariablePicker={VariablePicker}
           readonly={readonly}
         />
-        <FormAmountInput
-          label={amountUnit === 'units' ? t`Amount` : t`Amount Micros`}
-          hint={
-            amountUnit === 'micros'
-              ? t`Enter amount x 1 000 000 (e.g. $3.21 → 3210000)`
-              : undefined
-          }
+        <FormNumberFieldInput
+          label={t`Amount Micros`}
+          hint={t`Enter amount x 1 000 000 (e.g. $3.21 → 3210000)`}
           defaultValue={defaultValue?.amountMicros ?? ''}
           placeholder={subFieldPlaceholders?.amountMicros}
           onChange={handleAmountMicrosChange}

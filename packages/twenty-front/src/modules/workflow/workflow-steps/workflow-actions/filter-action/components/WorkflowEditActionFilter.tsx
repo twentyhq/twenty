@@ -1,3 +1,4 @@
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
 import { type WorkflowFilterAction } from '@/workflow/types/Workflow';
 import { WorkflowStepBody } from '@/workflow/workflow-steps/components/WorkflowStepBody';
 import { WorkflowStepFooter } from '@/workflow/workflow-steps/components/WorkflowStepFooter';
@@ -5,17 +6,8 @@ import { WorkflowStepFilterBuilder } from '@/workflow/workflow-steps/filters/com
 import { type FilterSettings } from '@/workflow/workflow-steps/filters/types/FilterSettings';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-type WorkflowEditActionFilterProps = {
-  action: WorkflowFilterAction;
-  actionOptions:
-    | {
-        readonly: true;
-      }
-    | {
-        readonly?: false;
-        onActionUpdate: (action: WorkflowFilterAction) => void;
-      };
-};
+type WorkflowEditActionFilterProps =
+  WorkflowActionEditorProps<WorkflowFilterAction>;
 
 export const WorkflowEditActionFilter = ({
   action,

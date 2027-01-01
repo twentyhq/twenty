@@ -11,7 +11,6 @@ import { getWorkflowStepDisplayName } from '@/workflow/utils/getWorkflowStepDisp
 import { workflowSelectedNodeComponentState } from '@/workflow/workflow-diagram/states/workflowSelectedNodeComponentState';
 import { DATABASE_TRIGGER_TYPES } from '@/workflow/workflow-trigger/constants/DatabaseTriggerTypes';
 import { OTHER_TRIGGER_TYPES } from '@/workflow/workflow-trigger/constants/OtherTriggerTypes';
-import { APP_EVENT_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/AppEventTrigger';
 import { TriggerTypePicker } from '@/triggers/components/TriggerTypePicker';
 import { useAppEvents } from '@/triggers/hooks/useAppEvents';
 import { type TriggerTypeOption } from '@/triggers/types/TriggerTypeOption';
@@ -98,13 +97,17 @@ export const SidePanelWorkflowSelectTriggerTypeContent = () => {
   return (
     <TriggerTypePicker
       recordTriggerOptions={DATABASE_TRIGGER_TYPES.map(buildTriggerTypeOption)}
-      otherTriggerOptions={OTHER_TRIGGER_TYPES.map(buildTriggerTypeOption)}
+      otherTriggerOptions={[
+        OTHER_TRIGGER_TYPES.MANUAL,
+        OTHER_TRIGGER_TYPES.CRON,
+        OTHER_TRIGGER_TYPES.WEBHOOK,
+      ].map(buildTriggerTypeOption)}
       appEvents={selectableAppEvents}
       onAppEventSelect={(appEvent) =>
         selectTrigger({
           trigger: buildAppEventWorkflowTrigger(appEvent),
           displayName: appEvent.label,
-          icon: APP_EVENT_TRIGGER.icon,
+          icon: OTHER_TRIGGER_TYPES.APP_EVENT.icon,
         })
       }
     />

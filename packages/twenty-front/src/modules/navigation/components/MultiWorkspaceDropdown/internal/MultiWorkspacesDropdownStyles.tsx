@@ -66,10 +66,9 @@ const StyledIconChevronDownContainer = styled.div<{ disabled?: boolean }>`
 `;
 
 export const StyledIconChevronDown = ({
-  disabled,
   ...props
-}: { disabled?: boolean } & React.ComponentProps<typeof IconChevronDown>) => (
-  <StyledIconChevronDownContainer disabled={disabled}>
+}: {} & React.ComponentProps<typeof IconChevronDown>) => (
+  <StyledIconChevronDownContainer>
     {/* oxlint-disable-next-line react/jsx-props-no-spreading */}
     <IconChevronDown {...props} />
   </StyledIconChevronDownContainer>

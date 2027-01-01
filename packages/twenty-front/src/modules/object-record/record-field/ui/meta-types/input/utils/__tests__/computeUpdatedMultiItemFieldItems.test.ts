@@ -1,6 +1,7 @@
 import { computeUpdatedMultiItemFieldItems } from '@/object-record/record-field/ui/meta-types/input/utils/computeUpdatedMultiItemFieldItems';
 
 const items = ['a', 'b', 'c'];
+const formatInput = ({ input }: { input: string }) => input;
 
 describe('computeUpdatedMultiItemFieldItems', () => {
   describe('empty input', () => {
@@ -10,6 +11,7 @@ describe('computeUpdatedMultiItemFieldItems', () => {
         items,
         editingIndex: null,
         singleItemMode: false,
+        formatInput,
       });
 
       expect(result).toBe(items);
@@ -21,6 +23,7 @@ describe('computeUpdatedMultiItemFieldItems', () => {
         items,
         editingIndex: 0,
         singleItemMode: true,
+        formatInput,
       });
 
       expect(result).toEqual([]);
@@ -32,6 +35,7 @@ describe('computeUpdatedMultiItemFieldItems', () => {
         items,
         editingIndex: 1,
         singleItemMode: false,
+        formatInput,
       });
 
       expect(result).toEqual(['a', 'c']);
@@ -45,6 +49,7 @@ describe('computeUpdatedMultiItemFieldItems', () => {
         items,
         editingIndex: null,
         singleItemMode: false,
+        formatInput,
       });
 
       expect(result).toEqual(['a', 'b', 'c', 'd']);
@@ -80,6 +85,7 @@ describe('computeUpdatedMultiItemFieldItems', () => {
         items,
         editingIndex: 1,
         singleItemMode: false,
+        formatInput,
       });
 
       expect(result).toEqual(['a', 'x', 'c']);

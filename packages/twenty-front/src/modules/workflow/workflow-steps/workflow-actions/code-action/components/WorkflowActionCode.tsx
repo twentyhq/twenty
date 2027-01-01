@@ -1,18 +1,7 @@
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
 import { type WorkflowCodeAction } from '@/workflow/types/Workflow';
 import { lazy, Suspense } from 'react';
 import { SidePanelSkeletonLoader } from '~/loading/components/SidePanelSkeletonLoader';
-
-type WorkflowActionCodeProps = {
-  action: WorkflowCodeAction;
-  actionOptions:
-    | {
-        readonly: true;
-      }
-    | {
-        readonly?: false;
-        onActionUpdate: (action: WorkflowCodeAction) => void;
-      };
-};
 
 const WorkflowEditActionCode = lazy(() =>
   import('@/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionCode').then(
@@ -29,6 +18,8 @@ const WorkflowReadonlyActionCode = lazy(() =>
     }),
   ),
 );
+
+type WorkflowActionCodeProps = WorkflowActionEditorProps<WorkflowCodeAction>;
 
 export const WorkflowActionCode = ({
   action,

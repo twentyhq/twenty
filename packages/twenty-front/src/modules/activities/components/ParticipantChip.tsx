@@ -46,11 +46,9 @@ type ParticipantChipVariant = 'default' | 'bold';
 export const ParticipantChip = ({
   participant,
   variant = 'default',
-  className,
 }: {
   participant: EmailThreadMessageParticipant;
   variant?: ParticipantChipVariant;
-  className?: string;
 }) => {
   const { person, workspaceMember } = participant;
 
@@ -62,7 +60,7 @@ export const ParticipantChip = ({
   const avatarUrl = person?.avatarUrl ?? workspaceMember?.avatarUrl ?? '';
 
   return (
-    <StyledContainer className={className}>
+    <StyledContainer>
       {isDefined(person) ? (
         <RecordChip
           objectNameSingular={StandardObjectNameSingular.Person}

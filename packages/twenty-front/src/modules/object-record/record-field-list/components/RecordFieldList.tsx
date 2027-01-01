@@ -5,8 +5,7 @@ import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions
 import { useIsRecordReadOnly } from '@/object-record/read-only/hooks/useIsRecordReadOnly';
 import { isRecordFieldReadOnly } from '@/object-record/read-only/utils/isRecordFieldReadOnly';
 import { useRecordRestrictedFieldNames } from '@/object-record/record-store/hooks/useRecordRestrictedFieldNames';
-import { RecordFieldListCellEditModePortal } from '@/object-record/record-field-list/anchored-portal/components/RecordFieldListCellEditModePortal';
-import { RecordFieldListCellHoveredPortal } from '@/object-record/record-field-list/anchored-portal/components/RecordFieldListCellHoveredPortal';
+import { RecordFieldListCellPortals } from '@/object-record/record-field-list/anchored-portal/components/RecordFieldListCellPortals';
 import { useRecordFieldListNonRelationFieldMetadataItems } from '@/object-record/record-field-list/hooks/useRecordFieldListNonRelationFieldMetadataItems';
 import { RecordFieldListComponentInstanceContext } from '@/object-record/record-field-list/states/contexts/RecordFieldListComponentInstanceContext';
 import { recordFieldListHoverPositionComponentState } from '@/object-record/record-field-list/states/recordFieldListHoverPositionComponentState';
@@ -130,13 +129,12 @@ export const RecordFieldList = ({
             );
           })}
         </PropertyBox>
-        <RecordFieldListCellHoveredPortal
+        <RecordFieldListCellPortals
           objectMetadataItem={objectMetadataItem}
           recordId={objectRecordId}
-        />
-        <RecordFieldListCellEditModePortal
-          objectMetadataItem={objectMetadataItem}
-          recordId={objectRecordId}
+          instanceIdPrefix={instanceId}
+          fieldMetadataItems={fieldMetadataItems}
+          shouldRemoveFocusOnClose
         />
       </RecordFieldListComponentInstanceContext.Provider>
     </FieldDescriptionTooltipProvider>

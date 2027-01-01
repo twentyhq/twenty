@@ -1,7 +1,6 @@
 import { RECORD_TABLE_COLUMN_DRAG_AND_DROP_WIDTH_CLASS_NAME } from '@/object-record/record-table/constants/RecordTableColumnDragAndDropWidthClassName';
 import { RECORD_TABLE_ROW_HEIGHT } from '@/object-record/record-table/constants/RecordTableRowHeight';
 import { styled } from '@linaria/react';
-import { cx } from '@linaria/core';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledPlaceholderDragAndDropCell = styled.div`
@@ -13,17 +12,10 @@ const StyledPlaceholderDragAndDropCell = styled.div`
   position: sticky;
 `;
 
-export const RecordTableDragAndDropPlaceholderCell = ({
-  className,
-}: {
-  className?: string;
-}) => {
+export const RecordTableDragAndDropPlaceholderCell = () => {
   return (
     <StyledPlaceholderDragAndDropCell
-      className={cx(
-        RECORD_TABLE_COLUMN_DRAG_AND_DROP_WIDTH_CLASS_NAME,
-        className,
-      )}
+      className={RECORD_TABLE_COLUMN_DRAG_AND_DROP_WIDTH_CLASS_NAME}
     />
   );
 };

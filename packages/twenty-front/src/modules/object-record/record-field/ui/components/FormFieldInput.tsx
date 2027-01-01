@@ -24,7 +24,6 @@ import { FormRichTextFieldInput } from '@/object-record/record-field/ui/form-typ
 import { FormSelectFieldInput } from '@/object-record/record-field/ui/form-types/components/FormSelectFieldInput';
 import { FormTextFieldInput } from '@/object-record/record-field/ui/form-types/components/FormTextFieldInput';
 import { FormUuidFieldInput } from '@/object-record/record-field/ui/form-types/components/FormUuidFieldInput';
-import { type FormFieldInputSettings } from '@/object-record/record-field/ui/form-types/types/FormFieldInputSettings';
 import { type FormFieldInputSubFieldPlaceholders } from '@/object-record/record-field/ui/form-types/types/FormFieldInputSubFieldPlaceholders';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 import { type FieldDefinition } from '@/object-record/record-field/ui/types/FieldDefinition';
@@ -75,10 +74,8 @@ type FormFieldInputProps = {
   readonly?: boolean;
   placeholder?: string;
   subFieldPlaceholders?: FormFieldInputSubFieldPlaceholders;
-  error?: string;
   onError?: (error: string | undefined) => void;
   timeZone?: string;
-  settings?: FormFieldInputSettings;
 };
 
 export const FormFieldInput = ({
@@ -90,10 +87,8 @@ export const FormFieldInput = ({
   readonly,
   placeholder,
   subFieldPlaceholders,
-  error,
   onError,
   timeZone,
-  settings,
 }: FormFieldInputProps) => {
   return isFieldNumber(field) || field.type === FieldMetadataType.NUMERIC ? (
     <FormNumberFieldInput
@@ -103,7 +98,6 @@ export const FormFieldInput = ({
       VariablePicker={VariablePicker}
       readonly={readonly}
       placeholder={placeholder}
-      error={error}
       onError={onError}
     />
   ) : isFieldBoolean(field) ? (
@@ -246,11 +240,6 @@ export const FormFieldInput = ({
     />
   ) : isFieldCurrency(field) ? (
     <FormCurrencyFieldInput
-      amountUnit={
-        settings?.type === FieldMetadataType.CURRENCY
-          ? settings.amountUnit
-          : undefined
-      }
       label={field.label}
       defaultValue={defaultValue as FormFieldCurrencyValue | null}
       onChange={onChange}

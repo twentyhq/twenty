@@ -12,8 +12,7 @@ import { getIsSingleWidgetTab } from '@/page-layout/utils/getIsSingleWidgetTab';
 import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutAndRecord';
 import { sortTabsByPosition } from '@/page-layout/utils/sortTabsByPosition';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
-import { RegularTabSettingsContent } from '@/side-panel/pages/page-layout/components/RegularTabSettingsContent';
-import { SingleWidgetTabSettingsContent } from '@/side-panel/pages/page-layout/components/SingleWidgetTabSettingsContent';
+import { TabSettingsContent } from '@/side-panel/pages/page-layout/components/TabSettingsContent';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
@@ -123,30 +122,13 @@ export const SidePanelPageLayoutTabSettingsContent = ({
     navigate(`#${tab.id}`);
   };
 
-  const isSingleWidgetTab = getIsSingleWidgetTab({ tab });
-
-  if (isSingleWidgetTab) {
-    return (
-      <SingleWidgetTabSettingsContent
-        tabConditionalAvailability={tab.conditionalAvailability}
-        canSetAsPinned={canSetAsPinned}
-        canUnpin={canUnpin}
-        canMoveLeft={canMoveLeft}
-        canMoveRight={canMoveRight}
-        isResetToDefaultDisabled={isResetToDefaultDisabled}
-        canDelete={canDelete}
-        onMoveLeft={() => moveLeft(tab.id)}
-        onMoveRight={() => moveRight(tab.id)}
-        onSetAsPinned={() => setAsPinnedTab(tab.id)}
-        onUnpin={handleUnpin}
-        onResetToDefault={handleResetToDefault}
-        onDelete={handleDelete}
-      />
-    );
-  }
+  const handleDuplicate = () => {
+    const newTabId = duplicateTab(tab.id);
+    navigate(`#${newTabId}`);
+  };
 
   return (
-    <RegularTabSettingsContent
+    <TabSettingsContent
       tabConditionalAvailability={tab.conditionalAvailability}
       canSetAsPinned={canSetAsPinned}
       canUnpin={canUnpin}
@@ -158,10 +140,7 @@ export const SidePanelPageLayoutTabSettingsContent = ({
       onMoveRight={() => moveRight(tab.id)}
       onSetAsPinned={() => setAsPinnedTab(tab.id)}
       onUnpin={handleUnpin}
-      onDuplicate={() => {
-        const newTabId = duplicateTab(tab.id);
-        navigate(`#${newTabId}`);
-      }}
+      onDuplicate={getIsSingleWidgetTab({ tab }) ? undefined : handleDuplicate}
       onResetToDefault={handleResetToDefault}
       onDelete={handleDelete}
     />

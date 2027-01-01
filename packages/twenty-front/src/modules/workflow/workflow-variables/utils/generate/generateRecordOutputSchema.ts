@@ -1,11 +1,6 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getRelationIdFieldNames } from '@/object-metadata/utils/getRelationIdFieldNames';
-import {
-  type FieldOutputSchemaV2,
-  type RecordFieldLeaf,
-  type RecordOutputSchemaV2,
-} from '@/workflow/workflow-variables/types/RecordOutputSchemaV2';
 import { generateFakeValue } from '@/workflow/workflow-variables/utils/generate/generateFakeValue';
 import {
   compositeTypeDefinitions,
@@ -13,6 +8,11 @@ import {
   RelationType,
 } from 'twenty-shared/types';
 import { capitalize, isDefined } from 'twenty-shared/utils';
+import {
+  type FieldOutputSchemaV2,
+  type RecordFieldLeaf,
+  type RecordOutputSchemaV2,
+} from 'twenty-shared/workflow';
 
 const camelToTitleCase = (camelCaseText: string): string =>
   capitalize(

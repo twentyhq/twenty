@@ -6,19 +6,14 @@ import {
 
 import { useMetadataErrorHandler } from '@/metadata-error-handler/hooks/useMetadataErrorHandler';
 import { type MetadataRequestResult } from '@/object-metadata/types/MetadataRequestResult';
-import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { CrudOperationType } from 'twenty-shared/types';
-import { useToast } from 'twenty-ui/components/feedback';
-import { useLingui } from '@lingui/react/macro';
 
 export const useUpdatePageLayoutWithTabsAndWidgets = () => {
-  const { t } = useLingui();
   const [updatePageLayoutWithTabsAndWidgetsMutation] = useMutation(
     UpdatePageLayoutWithTabsAndWidgetsDocument,
   );
 
   const { handleMetadataError } = useMetadataErrorHandler();
-  const { enqueueToast } = useToast();
 
   const updatePageLayoutWithTabsAndWidgets = async (
     id: string,
@@ -42,14 +37,10 @@ export const useUpdatePageLayoutWithTabsAndWidgets = () => {
         response: updatedPageLayout,
       };
     } catch (error) {
-      if (CombinedGraphQLErrors.is(error)) {
-        handleMetadataError(error, {
-          primaryMetadataName: 'pageLayout',
-          operationType: CrudOperationType.UPDATE,
-        });
-      } else {
-        enqueueToast({ status: 'error', children: t`An error occurred.` });
-      }
+      handleMetadataError(error, {
+        primaryMetadataName: 'pageLayout',
+        operationType: CrudOperationType.UPDATE,
+      });
 
       return {
         status: 'failed',

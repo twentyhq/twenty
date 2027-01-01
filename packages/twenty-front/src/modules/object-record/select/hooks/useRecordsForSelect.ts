@@ -9,10 +9,7 @@ import { DEFAULT_SEARCH_REQUEST_LIMIT } from '@/object-record/constants/DefaultS
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
 import { type SelectableItem } from '@/object-record/select/types/SelectableItem';
 import { makeAndFilterVariables } from '@/object-record/utils/makeAndFilterVariables';
-import {
-  type OrderBy,
-  type RecordGqlOperationFilter,
-} from 'twenty-shared/types';
+import { type RecordGqlOperationFilter } from 'twenty-shared/types';
 import {
   isDefined,
   turnAnyFieldFilterIntoRecordGqlFilter,
@@ -20,19 +17,15 @@ import {
 
 export const useRecordsForSelect = ({
   searchFilterText,
-  sortOrder = 'AscNullsLast',
   selectedIds,
   limit,
-  excludedRecordIds = [],
   objectNameSingular,
   allowRequestsToTwentyIcons,
   filter,
 }: {
   searchFilterText: string;
-  sortOrder?: OrderBy;
   selectedIds: string[];
   limit?: number;
-  excludedRecordIds?: string[];
   objectNameSingular: string;
   allowRequestsToTwentyIcons: boolean;
   filter?: RecordGqlOperationFilter;
@@ -49,7 +42,7 @@ export const useRecordsForSelect = ({
     objectNameSingular,
   });
 
-  const orderByField = getObjectOrderByField(sortOrder);
+  const orderByField = getObjectOrderByField('AscNullsLast');
   const identifierGqlFields = useIdentifierGqlFields({ objectNameSingular });
   const selectedIdsFilter = { id: { in: selectedIds } };
 
@@ -84,9 +77,8 @@ export const useRecordsForSelect = ({
     skip: !selectedIds.length,
   });
 
-  const notFilterIds = [...selectedIds, ...excludedRecordIds];
-  const notFilter = notFilterIds.length
-    ? { not: { id: { in: notFilterIds } } }
+  const notFilter = selectedIds.length
+    ? { not: { id: { in: selectedIds } } }
     : undefined;
   const { loading: recordsToSelectLoading, records: recordsToSelectData } =
     useFindManyRecords({

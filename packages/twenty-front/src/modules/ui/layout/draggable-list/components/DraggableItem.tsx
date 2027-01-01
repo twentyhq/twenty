@@ -17,7 +17,6 @@ type DraggableItemProps = {
     | JSX.Element
     | ((props: { isDragging: boolean }) => JSX.Element);
   disableDraggingBackground?: boolean;
-  restrictMovementTo?: 'x' | 'y' | 'none';
 };
 
 export const DraggableItem = ({
@@ -26,7 +25,6 @@ export const DraggableItem = ({
   index,
   itemComponent,
   disableDraggingBackground = false,
-  restrictMovementTo = 'y',
 }: DraggableItemProps) => {
   const draggableListGroupContext = useContext(DraggableListGroupContext);
 
@@ -82,7 +80,7 @@ export const DraggableItem = ({
         disabled={isDragDisabled}
         highlightWhileDragging={!disableDraggingBackground}
         orientation="horizontal"
-        restrictMovementTo={restrictMovementTo}
+        restrictMovementTo="y"
         collisionDetector={closestCenter}
       >
         {isFunction(itemComponent)

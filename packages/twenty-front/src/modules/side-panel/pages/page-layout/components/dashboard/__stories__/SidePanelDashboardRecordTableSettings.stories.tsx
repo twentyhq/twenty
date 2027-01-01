@@ -223,23 +223,3 @@ export const LayoutWithoutViewIsHidden: Story = {
     ).not.toBeInTheDocument();
   },
 };
-
-export const EmbeddedViewLayoutRows: Story = {
-  args: { shouldShowLayoutRowsOnly: true },
-  play: async ({ canvasElement }) => {
-    const body = within(canvasElement.ownerDocument.body);
-    const trigger = await body.findByRole('button', { name: /^Layout/ });
-    await userEvent.click(trigger);
-    await userEvent.click(await body.findByRole('option', { name: 'List' }));
-    await waitFor(() => expect(trigger).toHaveTextContent('List'));
-    expect(getWidgetViewSnapshot().view.type).toBe(ViewType.LIST_WIDGET);
-    await userEvent.click(trigger);
-    await userEvent.click(
-      await body.findByRole('option', { name: 'Calendar' }),
-    );
-    expect(
-      await body.findByRole('button', { name: /^Calendar view/ }),
-    ).toHaveTextContent('Month');
-    expect(onBackgroundClickOutside).not.toHaveBeenCalled();
-  },
-};

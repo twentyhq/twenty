@@ -14,7 +14,6 @@ import {
   resetJotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
 import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewComponentInstanceContext';
-import { getDefaultObjectPermissions } from '@/object-metadata/utils/getDefaultObjectPermissions';
 import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
@@ -66,11 +65,8 @@ const renderUpdateDroppedRecordOnBoard = (updateOneRecord: UpdateOneRecord) => {
           value={{
             objectMetadataItem: opportunityObjectMetadataItem,
             selectFieldMetadataItem: stageField,
-            createOneRecord: () => {},
             updateOneRecord,
-            deleteOneRecord: async () => {},
             recordBoardId: instanceId,
-            objectPermissions: getDefaultObjectPermissions(),
           }}
         >
           {children}

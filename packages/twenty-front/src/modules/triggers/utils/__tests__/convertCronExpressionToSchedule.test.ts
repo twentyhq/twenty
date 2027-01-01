@@ -1,5 +1,5 @@
+import { convertScheduleToCronExpression } from 'twenty-shared/application';
 import { convertCronExpressionToSchedule } from '@/triggers/utils/convertCronExpressionToSchedule';
-import { convertScheduleToCronExpression } from '@/triggers/utils/convertScheduleToCronExpression';
 
 describe('convertCronExpressionToSchedule', () => {
   it.each([

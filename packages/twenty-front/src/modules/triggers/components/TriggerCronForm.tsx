@@ -1,11 +1,13 @@
+import {
+  type TriggerSchedule,
+  convertScheduleToCronExpression,
+} from 'twenty-shared/application';
 import { useState } from 'react';
 
 import { TriggerCronSpreadField } from '@/triggers/components/TriggerCronSpreadField';
 import { TriggerScheduleFields } from '@/triggers/components/TriggerScheduleFields';
-import { type TriggerSchedule } from '@/triggers/types/TriggerSchedule';
 import { type TriggerCronSettings } from '@/triggers/types/TriggerSettings';
 import { convertCronExpressionToSchedule } from '@/triggers/utils/convertCronExpressionToSchedule';
-import { convertScheduleToCronExpression } from '@/triggers/utils/convertScheduleToCronExpression';
 
 type TriggerCronFormProps = {
   settings: TriggerCronSettings;

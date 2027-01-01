@@ -19,14 +19,12 @@ export type NavigationMenuItemSearchRecord = {
 type UseNavigationMenuItemSearchRecordsParams = {
   searchInput: string;
   currentItems: NavigationMenuItem[];
-  selectedObjectNameSingular?: string | null;
   skip?: boolean;
 };
 
 export const useNavigationMenuItemSearchRecords = ({
   searchInput,
   currentItems,
-  selectedObjectNameSingular = null,
   skip = false,
 }: UseNavigationMenuItemSearchRecordsParams) => {
   const trimmedSearchInput = searchInput.trim();
@@ -37,7 +35,7 @@ export const useNavigationMenuItemSearchRecords = ({
   );
 
   const includedObjectNameSingulars = useSearchableObjectNameSingulars({
-    selectedObjectNameSingular,
+    selectedObjectNameSingular: null,
   });
 
   const { loading: recordSearchLoading, searchRecords } =

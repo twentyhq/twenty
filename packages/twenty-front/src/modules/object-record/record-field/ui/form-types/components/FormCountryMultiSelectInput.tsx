@@ -10,13 +10,11 @@ import { type SelectOption } from 'twenty-ui/primitives/input';
 export const FormCountryMultiSelectInput = ({
   onChange,
   defaultValue,
-  label,
   readonly = false,
   VariablePicker,
 }: {
   onChange: (value: string | FieldMultiSelectValue) => void;
   defaultValue?: string | FieldMultiSelectValue;
-  label?: string;
   readonly?: boolean;
   VariablePicker?: VariablePickerComponent;
 }) => {
@@ -47,7 +45,6 @@ export const FormCountryMultiSelectInput = ({
 
   return (
     <FormMultiSelectFieldInput
-      label={label}
       onChange={onCountryChange}
       options={options}
       defaultValue={defaultValue}

@@ -10,7 +10,8 @@ import { useRecordShowContainerActions } from '@/object-record/record-show/hooks
 import { getRecordFieldInputInstanceId } from '@/object-record/utils/getRecordFieldInputId';
 import { FieldWidgetCellEditModePortal } from '@/page-layout/widgets/field/components/FieldWidgetCellEditModePortal';
 import { FieldWidgetCellHoveredPortal } from '@/page-layout/widgets/field/components/FieldWidgetCellHoveredPortal';
-import { FieldWidgetInlineCell } from '@/page-layout/widgets/field/components/FieldWidgetInlineCell';
+import { FieldWidgetInlineCellContainer } from '@/page-layout/widgets/field/components/FieldWidgetInlineCellContainer';
+import { RecordInlineCell } from '@/object-record/record-inline-cell/components/RecordInlineCell';
 import { fieldWidgetHoverComponentState } from '@/page-layout/widgets/field/states/fieldWidgetHoverComponentState';
 import { useFieldWidgetInstanceId } from '@/page-layout/widgets/field/hooks/useFieldWidgetInstanceId';
 import { useCurrentWidget } from '@/page-layout/widgets/hooks/useCurrentWidget';
@@ -99,7 +100,10 @@ export const FieldWidgetDisplay = ({
               }),
             }}
           >
-            <FieldWidgetInlineCell instanceIdPrefix={instanceId} />
+            <RecordInlineCell
+              instanceIdPrefix={instanceId}
+              CellContainer={FieldWidgetInlineCellContainer}
+            />
           </FieldContext.Provider>
         </StyledContainer>
 

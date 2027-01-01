@@ -409,7 +409,6 @@ const performSearchQueries = async ({
   searchableObjectMetadataItems,
   pickedRecordsObjectMetadataItems,
   pickedRecordIds,
-  limit = MULTIPLE_RECORD_PICKER_PAGE_SIZE,
   after = null,
 }: {
   client: ApolloClient;
@@ -417,7 +416,6 @@ const performSearchQueries = async ({
   searchableObjectMetadataItems: EnrichedObjectMetadataItem[];
   pickedRecordsObjectMetadataItems: EnrichedObjectMetadataItem[];
   pickedRecordIds: string[];
-  limit?: number;
   after?: string | null;
 }): Promise<
   [
@@ -447,7 +445,7 @@ const performSearchQueries = async ({
           ({ nameSingular }) => nameSingular,
         ),
         filter,
-        limit,
+        limit: MULTIPLE_RECORD_PICKER_PAGE_SIZE,
         after,
       },
     });

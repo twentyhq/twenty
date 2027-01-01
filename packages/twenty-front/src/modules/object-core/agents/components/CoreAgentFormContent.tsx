@@ -31,9 +31,7 @@ import { CoreAgentAvatarPicker } from '@/object-core/agents/components/CoreAgent
 import { CoreAgentOverviewTab } from '@/object-core/agents/components/CoreAgentOverviewTab';
 import { CoreAgentNewRoleDraftEffect } from '@/object-core/agents/components/CoreAgentNewRoleDraftEffect';
 import { CoreAgentRoleDraftSyncEffect } from '@/object-core/agents/components/CoreAgentRoleDraftSyncEffect';
-import { CORE_AGENT_CANCEL_EDITION_COMMAND_ID } from '@/object-core/commands/constants/CoreAgentCancelEditionCommandId';
-import { CORE_AGENT_SAVE_COMMAND_ID } from '@/object-core/commands/constants/CoreAgentSaveCommandId';
-import { CORE_AGENT_TEST_COMMAND_ID } from '@/object-core/commands/constants/CoreAgentTestCommandId';
+import { CORE_OBJECT_COMMAND_IDS } from '@/object-core/commands/constants/CoreObjectCommandIds';
 import { CoreAgentRunsContent } from '@/object-core/agents/components/CoreAgentRunsContent';
 import { CoreAgentSettingsContent } from '@/object-core/agents/components/CoreAgentSettingsContent';
 import { CORE_AGENT_DELETE_DIALOG_ID } from '@/object-core/agents/constants/CoreAgentDeleteDialogId';
@@ -132,7 +130,7 @@ export const CoreAgentFormContent = ({
                   <>
                     <CommandMenuButton
                       command={{
-                        key: CORE_AGENT_SAVE_COMMAND_ID,
+                        key: CORE_OBJECT_COMMAND_IDS.AGENT_SAVE,
                         label: t`Save Agent`,
                         shortLabel: t`Save`,
                         Icon: IconDeviceFloppy,
@@ -142,7 +140,7 @@ export const CoreAgentFormContent = ({
                     />
                     <CommandMenuButton
                       command={{
-                        key: CORE_AGENT_CANCEL_EDITION_COMMAND_ID,
+                        key: CORE_OBJECT_COMMAND_IDS.AGENT_CANCEL_EDITION,
                         label: t`Cancel Edition`,
                         shortLabel: t`Cancel`,
                         Icon: IconCancel,
@@ -154,7 +152,7 @@ export const CoreAgentFormContent = ({
                 {canTest && (
                   <CommandMenuButton
                     command={{
-                      key: CORE_AGENT_TEST_COMMAND_ID,
+                      key: CORE_OBJECT_COMMAND_IDS.AGENT_TEST,
                       label: t`Test Agent`,
                       shortLabel: t`Test`,
                       Icon: IconPlayerPlay,

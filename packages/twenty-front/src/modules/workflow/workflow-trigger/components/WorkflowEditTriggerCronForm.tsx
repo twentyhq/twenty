@@ -1,22 +1,13 @@
+import { type TriggerSchedule } from 'twenty-shared/application';
+import { type WorkflowTriggerEditorProps } from '@/workflow/workflow-trigger/types/WorkflowTriggerEditorProps';
 import { TriggerScheduleFields } from '@/triggers/components/TriggerScheduleFields';
-import { type TriggerSchedule } from '@/triggers/types/TriggerSchedule';
 import { type WorkflowCronTrigger } from '@/workflow/types/Workflow';
 import { WorkflowStepBody } from '@/workflow/workflow-steps/components/WorkflowStepBody';
 import { WorkflowStepFooter } from '@/workflow/workflow-steps/components/WorkflowStepFooter';
 import { TRIGGER_STEP_ID } from 'twenty-shared/workflow';
 
-type WorkflowEditTriggerCronFormProps = {
-  trigger: WorkflowCronTrigger;
-  triggerOptions:
-    | {
-        readonly: true;
-        onTriggerUpdate?: undefined;
-      }
-    | {
-        readonly?: false;
-        onTriggerUpdate: (trigger: WorkflowCronTrigger) => void;
-      };
-};
+type WorkflowEditTriggerCronFormProps =
+  WorkflowTriggerEditorProps<WorkflowCronTrigger>;
 
 export const WorkflowEditTriggerCronForm = ({
   trigger,

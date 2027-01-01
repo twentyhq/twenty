@@ -16,7 +16,6 @@ export type CommandMenuItemProps = {
   RightComponent?: ReactNode;
   contextualTextPosition?: 'left' | 'right';
   hasSubMenu?: boolean;
-  isSubMenuOpened?: boolean;
   disabled?: boolean;
   'aria-controls'?: string;
 };

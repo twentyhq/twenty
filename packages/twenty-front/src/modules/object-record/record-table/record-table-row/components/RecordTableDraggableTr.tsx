@@ -13,18 +13,12 @@ import { DragDropItemSortableHandleRefContext } from '@/ui/utilities/drag-and-dr
 import { useAtomComponentFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateValue';
 
 type RecordTableDraggableTrProps = {
-  className?: string;
   recordId: string;
-  isDragDisabled?: boolean;
-  onClick?: (event: React.MouseEvent<HTMLTableRowElement>) => void;
   children: ReactNode;
 };
 
 export const RecordTableDraggableTr = ({
-  className,
   recordId,
-  isDragDisabled,
-  onClick,
   children,
 }: RecordTableDraggableTrProps) => {
   const isRecordIdSecondaryDragMultiple = useAtomComponentFamilyStateValue(
@@ -50,7 +44,6 @@ export const RecordTableDraggableTr = ({
     <RecordTableTr
       recordId={recordId}
       ref={rowElementRef}
-      className={className}
       style={{
         opacity:
           isRecordIdPrimaryDrag || isRecordIdSecondaryDragMultiple
@@ -60,7 +53,6 @@ export const RecordTableDraggableTr = ({
       isDragging={false}
       data-testid={`row-id-${recordId}`}
       data-selectable-id={recordId}
-      onClick={onClick}
     >
       <DragDropItemSortableHandleRefContext.Provider value={setHandleElement}>
         <RecordTableRowDraggableContextProvider value={{ isDragging: false }}>
@@ -71,14 +63,12 @@ export const RecordTableDraggableTr = ({
         <RecordTableRowSortableInRecordGroup
           recordId={recordId}
           recordGroupId={recordGroupId}
-          isDragDisabled={isDragDisabled}
           rowElementRef={rowElementRef}
           handleElementRef={handleElementRef}
         />
       ) : (
         <RecordTableRowSortableWithoutRecordGroup
           recordId={recordId}
-          isDragDisabled={isDragDisabled}
           rowElementRef={rowElementRef}
           handleElementRef={handleElementRef}
         />

@@ -1,22 +1,40 @@
-import { type WorkflowTriggerType } from '@/workflow/types/Workflow';
-import { type DatabaseTriggerDefaultLabel } from '@/workflow/workflow-trigger/constants/DatabaseTriggerDefaultLabel';
-import { RECORD_IS_CREATED_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/RecordIsCreatedTrigger';
-import { RECORD_IS_DELETED_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/RecordIsDeletedTrigger';
-import { RECORD_IS_DESTROYED_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/RecordIsDestroyedTrigger';
-import { RECORD_IS_RESTORED_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/RecordIsRestoredTrigger';
-import { RECORD_IS_UPDATED_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/RecordIsUpdatedTrigger';
-import { RECORD_UPSERTED_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/RecordUpsertedTrigger';
+import { WORKFLOW_TRIGGER_DEFAULT_NAMES } from 'twenty-shared/workflow';
 
-export const DATABASE_TRIGGER_TYPES: Array<{
-  defaultLabel: DatabaseTriggerDefaultLabel;
-  type: WorkflowTriggerType;
-  icon: string;
-  event: string;
-}> = [
-  RECORD_IS_CREATED_TRIGGER,
-  RECORD_IS_UPDATED_TRIGGER,
-  RECORD_IS_DELETED_TRIGGER,
-  RECORD_UPSERTED_TRIGGER,
-  RECORD_IS_DESTROYED_TRIGGER,
-  RECORD_IS_RESTORED_TRIGGER,
-];
+export const DATABASE_TRIGGER_TYPES = [
+  {
+    defaultLabel: WORKFLOW_TRIGGER_DEFAULT_NAMES.DATABASE_EVENT.created,
+    type: 'DATABASE_EVENT',
+    icon: 'IconPlaylistAdd',
+    event: 'created',
+  },
+  {
+    defaultLabel: WORKFLOW_TRIGGER_DEFAULT_NAMES.DATABASE_EVENT.updated,
+    type: 'DATABASE_EVENT',
+    icon: 'IconRefreshDot',
+    event: 'updated',
+  },
+  {
+    defaultLabel: WORKFLOW_TRIGGER_DEFAULT_NAMES.DATABASE_EVENT.deleted,
+    type: 'DATABASE_EVENT',
+    icon: 'IconTrash',
+    event: 'deleted',
+  },
+  {
+    defaultLabel: WORKFLOW_TRIGGER_DEFAULT_NAMES.DATABASE_EVENT.upserted,
+    type: 'DATABASE_EVENT',
+    icon: 'IconPencilPlus',
+    event: 'upserted',
+  },
+  {
+    defaultLabel: WORKFLOW_TRIGGER_DEFAULT_NAMES.DATABASE_EVENT.destroyed,
+    type: 'DATABASE_EVENT',
+    icon: 'IconTrashX',
+    event: 'destroyed',
+  },
+  {
+    defaultLabel: WORKFLOW_TRIGGER_DEFAULT_NAMES.DATABASE_EVENT.restored,
+    type: 'DATABASE_EVENT',
+    icon: 'IconRestore',
+    event: 'restored',
+  },
+] as const;

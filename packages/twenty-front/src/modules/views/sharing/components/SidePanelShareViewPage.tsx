@@ -9,7 +9,7 @@ import { SidePanelShareRecordContent } from '@/side-panel/pages/share-record/com
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useSetViewPrivate } from '@/views/sharing/hooks/useSetViewPrivate';
-import { sharedViewIdComponentState } from '@/views/sharing/states/sharedViewIdComponentState';
+import { sharedItemIdComponentState } from '@/side-panel/pages/share-record/states/sharedItemIdComponentState';
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
 import { type View } from '@/views/types/View';
 import { ShareableMetadataName } from '~/generated-metadata/graphql';
@@ -61,9 +61,9 @@ const SidePanelShareViewPageContent = ({
 };
 
 export const SidePanelShareViewPage = () => {
-  const sharedViewId = useAtomComponentStateValue(sharedViewIdComponentState);
+  const sharedItemId = useAtomComponentStateValue(sharedItemIdComponentState);
   const view = useAtomFamilySelectorValue(viewFromViewIdFamilySelector, {
-    viewId: sharedViewId ?? '',
+    viewId: sharedItemId ?? '',
   });
 
   return isDefined(view) ? (

@@ -1,6 +1,5 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { StandardObjectNameSingular } from 'twenty-shared/types';
 import {
   IconAlertTriangle,
   IconCalendarTime,
@@ -14,17 +13,13 @@ import {
   CoreObjectTableRow,
 } from '@/object-core/components/CoreObjectTableRow';
 import { CORE_WORKFLOW_FAILED_RUNS_GRID_TEMPLATE_COLUMNS } from '@/object-core/workflows/constants/CoreWorkflowFailedRunsGridTemplateColumns';
+import { CoreObjectTableHeaderRow } from '@/object-core/components/CoreObjectTableHeaderRow';
+import { useOpenCoreWorkflowRun } from '@/object-core/workflows/hooks/useOpenCoreWorkflowRun';
 import { handleCoreObjectTableRowKeyDown } from '@/object-core/utils/handleCoreObjectTableRowKeyDown';
-import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { FieldDateDisplayFormat } from '@/object-record/record-field/ui/types/FieldMetadata';
-import { useOpenRecordShowPage } from '@/object-record/record-index/hooks/useOpenRecordShowPage';
 import { DateTimeDisplay } from '@/ui/field/display/components/DateTimeDisplay';
-import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { Table } from '@/ui/layout/table/components/Table';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
-import { TableHeader } from '@/ui/layout/table/components/TableHeader';
-import { TableHeaderText } from '@/ui/layout/table/components/TableHeaderText';
-import { TableRow } from '@/ui/layout/table/components/TableRow';
 import { type CoreWorkflowRunInsights } from '@/object-core/workflows/types/CoreWorkflowRunInsights';
 
 type FailedRun = CoreWorkflowRunInsights['recentFailedRuns'][number];
@@ -41,9 +36,7 @@ export const CoreWorkflowRecentFailedRuns = ({
   failedRuns,
 }: CoreWorkflowRecentFailedRunsProps) => {
   const { t } = useLingui();
-  const { openRecordInSidePanel } = useOpenRecordInSidePanel();
-  const { openRecordShowPage } = useOpenRecordShowPage();
-  const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
+  const { openCoreWorkflowRun } = useOpenCoreWorkflowRun();
 
   if (failedRuns.length === 0) {
     return <StyledEmpty>{t`No failed runs`}</StyledEmpty>;
@@ -51,42 +44,17 @@ export const CoreWorkflowRecentFailedRuns = ({
 
   return (
     <Table>
-      <TableRow
+      <CoreObjectTableHeaderRow
         gridTemplateColumns={CORE_WORKFLOW_FAILED_RUNS_GRID_TEMPLATE_COLUMNS}
-      >
-        <TableHeader>
-          <IconTextSize size={14} />
-          <TableHeaderText>{t`Name`}</TableHeaderText>
-        </TableHeader>
-        <TableHeader>
-          <IconCalendarTime size={14} />
-          <TableHeaderText>{t`Started`}</TableHeaderText>
-        </TableHeader>
-        <TableHeader>
-          <IconAlertTriangle size={14} />
-          <TableHeaderText>{t`Error`}</TableHeaderText>
-        </TableHeader>
-      </TableRow>
+        columns={[
+          { label: t`Name`, Icon: IconTextSize },
+          { label: t`Started`, Icon: IconCalendarTime },
+          { label: t`Error`, Icon: IconAlertTriangle },
+        ]}
+      />
       <CoreObjectTableBody>
         {failedRuns.map((failedRun) => {
-          const openRun = () => {
-            const workflowRunRecord = {
-              recordId: failedRun.id,
-              objectNameSingular: StandardObjectNameSingular.WorkflowRun,
-            };
-
-            if (isInSidePanel) {
-              openRecordInSidePanel(workflowRunRecord);
-
-              return;
-            }
-
-            openRecordShowPage({
-              ...workflowRunRecord,
-              shouldOpenBesideCurrentPage: true,
-            });
-          };
-
+          const openRun = () => openCoreWorkflowRun(failedRun.id);
           return (
             <CoreObjectTableRow
               key={failedRun.id}

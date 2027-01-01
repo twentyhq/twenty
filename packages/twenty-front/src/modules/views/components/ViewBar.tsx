@@ -17,7 +17,6 @@ import { ViewBarDetails } from './ViewBarDetails';
 
 type ViewBarProps = {
   viewBarId: string;
-  className?: string;
   optionsDropdownButton: ReactNode;
   isReadOnly?: boolean;
   shouldShowViewControls: boolean;
@@ -25,7 +24,6 @@ type ViewBarProps = {
 
 export const ViewBar = ({
   viewBarId,
-  className,
   optionsDropdownButton,
   isReadOnly = false,
   shouldShowViewControls,
@@ -37,9 +35,7 @@ export const ViewBar = ({
   }
 
   if (isReadOnly) {
-    return (
-      <TopBar className={className} leftComponent={<ViewPickerDropdown />} />
-    );
+    return <TopBar leftComponent={<ViewPickerDropdown />} />;
   }
 
   return (
@@ -49,7 +45,6 @@ export const ViewBar = ({
       <ViewBarRecordFieldEffect />
       <ViewBarPageTitle />
       <TopBar
-        className={className}
         leftComponent={<ViewPickerDropdown />}
         rightComponent={
           shouldShowViewControls && (

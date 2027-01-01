@@ -1,5 +1,4 @@
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
-import { useObjectPermissionsForObject } from '@/object-record/hooks/useObjectPermissionsForObject';
 import { RecordCalendar } from '@/object-record/record-calendar/components/RecordCalendar';
 import { RecordCalendarSSESubscribeEffect } from '@/object-record/record-calendar/components/RecordCalendarSSESubscribeEffect';
 import { RecordIndexCalendarDataLoaderEffect } from '@/object-record/record-calendar/components/RecordIndexCalendarDataLoaderEffect';
@@ -19,18 +18,11 @@ export const RecordCalendarContainer = ({
     objectNameSingular,
   });
 
-  const objectPermissions = useObjectPermissionsForObject(
-    objectMetadataItem.id,
-  );
-
   return (
     <RecordCalendarContextProvider
       value={{
         viewBarInstanceId,
-        objectNameSingular,
-        visibleRecordFields: [],
         objectMetadataItem,
-        objectPermissions,
       }}
     >
       <RecordCalendar />

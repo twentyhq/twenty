@@ -1,24 +1,16 @@
-import { type ReactNode, useCallback, useContext } from 'react';
+import { RecordDetailRelationSingleRecordPickerDropdown } from '@/object-record/record-field-list/record-detail-section/relation/components/RecordDetailRelationSingleRecordPickerDropdown';
+import { type ReactNode, useContext } from 'react';
 
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { useRecordFieldsScopeContextOrThrow } from '@/object-record/record-field-list/contexts/RecordFieldsScopeContext';
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
 import { FieldInputEventContext } from '@/object-record/record-field/ui/contexts/FieldInputEventContext';
 import { useAddNewRecordAndOpenSidePanel } from '@/object-record/record-field/ui/meta-types/input/hooks/useAddNewRecordAndOpenSidePanel';
-import { SingleRecordPicker } from '@/object-record/record-picker/single-record-picker/components/SingleRecordPicker';
-import { useSingleRecordPickerOpen } from '@/object-record/record-picker/single-record-picker/hooks/useSingleRecordPickerOpen';
-import { singleRecordPickerSearchFilterComponentState } from '@/object-record/record-picker/single-record-picker/states/singleRecordPickerSearchFilterComponentState';
-import { singleRecordPickerSelectedIdComponentState } from '@/object-record/record-picker/single-record-picker/states/singleRecordPickerSelectedIdComponentState';
 import { type RecordPickerPickableMorphItem } from '@/object-record/record-picker/types/RecordPickerPickableMorphItem';
 import { getRecordFieldCardRelationPickerDropdownId } from '@/object-record/record-show/utils/getRecordFieldCardRelationPickerDropdownId';
 import { recordStoreFamilySelector } from '@/object-record/record-store/states/selectors/recordStoreFamilySelector';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
-import { Dropdown } from '@/ui/layout/dropdown/components/Dropdown';
-import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
-import { dropdownPlacementComponentState } from '@/ui/layout/dropdown/states/dropdownPlacementComponentState';
-import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import {
   StandardObjectNameSingular,
   FieldMetadataType,
@@ -30,7 +22,6 @@ import { assertFieldMetadata } from '@/object-record/record-field/ui/types/guard
 import { isFieldRelation } from '@/object-record/record-field/ui/types/guards/isFieldRelation';
 import { CustomError, isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import { IconForbid } from 'twenty-ui/icon';
 
 type RecordDetailRelationSectionDropdownToOneProps = {
   dropdownTriggerClickableComponent: ReactNode;
@@ -85,11 +76,7 @@ export const RecordDetailRelationSectionDropdownToOne = ({
   const fieldValue = useAtomFamilySelectorValue(recordStoreFamilySelector, {
     recordId,
     fieldName,
-  }) as ({ id: string } & Record<string, unknown>) | ObjectRecord[] | null;
-
-  const relationRecords: ObjectRecord[] = fieldValue
-    ? [fieldValue as ObjectRecord]
-    : [];
+  }) as ObjectRecord | null;
 
   const dropdownId = getRecordFieldCardRelationPickerDropdownId({
     fieldDefinition,
@@ -97,34 +84,11 @@ export const RecordDetailRelationSectionDropdownToOne = ({
     instanceId: scopeInstanceId,
   });
 
-  const { closeDropdown } = useCloseDropdown();
-
-  const dropdownPlacement = useAtomComponentStateValue(
-    dropdownPlacementComponentState,
-    dropdownId,
-  );
-
-  const setSingleRecordPickerSearchFilter = useSetAtomComponentState(
-    singleRecordPickerSearchFilterComponentState,
-    dropdownId,
-  );
-
-  const setSingleRecordPickerSelectedId = useSetAtomComponentState(
-    singleRecordPickerSelectedIdComponentState,
-    dropdownId,
-  );
-
-  const handleCloseRelationPickerDropdown = useCallback(() => {
-    setSingleRecordPickerSearchFilter('');
-  }, [setSingleRecordPickerSearchFilter]);
-
   const { onSubmit } = useContext(FieldInputEventContext);
 
   const handleRelationPickerEntitySelected = (
     selectedMorphItem?: RecordPickerPickableMorphItem,
   ) => {
-    closeDropdown(dropdownId);
-
     if (!selectedMorphItem?.recordId || !relationFieldMetadataItem?.name) {
       return;
     }
@@ -141,50 +105,21 @@ export const RecordDetailRelationSectionDropdownToOne = ({
     recordId,
   });
 
-  const { openSingleRecordPicker } = useSingleRecordPickerOpen();
-
-  const handleOpenRelationPickerDropdown = () => {
-    setSingleRecordPickerSearchFilter('');
-    openSingleRecordPicker(dropdownId);
-
-    if (relationRecords.length > 0) {
-      setSingleRecordPickerSelectedId(relationRecords[0]?.id);
-    }
-  };
-
-  const handleCreateNew = (searchString?: string) => {
-    closeDropdown(dropdownId);
-
-    createNewRecordAndOpenSidePanel?.(searchString);
-  };
-
   const shouldAllowCreateNew =
     relationObjectMetadataNameSingular !==
     StandardObjectNameSingular.WorkspaceMember;
 
   return (
-    <Dropdown
+    <RecordDetailRelationSingleRecordPickerDropdown
       dropdownId={dropdownId}
-      dropdownPlacement="left-start"
-      onClose={handleCloseRelationPickerDropdown}
-      onOpen={handleOpenRelationPickerDropdown}
-      clickableComponent={dropdownTriggerClickableComponent}
-      dropdownComponents={
-        <SingleRecordPicker
-          focusId={dropdownId}
-          componentInstanceId={dropdownId}
-          EmptyIcon={IconForbid}
-          onMorphItemSelected={handleRelationPickerEntitySelected}
-          objectNameSingulars={[relationObjectMetadataNameSingular]}
-          recordPickerInstanceId={dropdownId}
-          onCancel={() => closeDropdown(dropdownId)}
-          onCreate={shouldAllowCreateNew ? handleCreateNew : undefined}
-          layoutDirection={
-            dropdownPlacement?.includes('end')
-              ? 'search-bar-on-bottom'
-              : 'search-bar-on-top'
-          }
-        />
+      dropdownTriggerClickableComponent={dropdownTriggerClickableComponent}
+      objectNameSingulars={[relationObjectMetadataNameSingular]}
+      selectedRecordId={fieldValue?.id}
+      onMorphItemSelected={handleRelationPickerEntitySelected}
+      onCreate={
+        shouldAllowCreateNew
+          ? (searchString) => createNewRecordAndOpenSidePanel?.(searchString)
+          : undefined
       }
     />
   );

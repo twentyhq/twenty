@@ -85,7 +85,6 @@ type ChatThreadComposerProps = {
   channelName: string;
   recipientName: string | null;
   isDisconnected: boolean;
-  isSendDisabled?: boolean;
   onSendMessage: (pendingMessage: PendingChatMessage) => Promise<unknown>;
   onMessageSent: () => Promise<unknown>;
   draftKey?: string;
@@ -95,7 +94,6 @@ export const ChatThreadComposer = ({
   channelName,
   recipientName,
   isDisconnected,
-  isSendDisabled = false,
   onSendMessage,
   onMessageSent,
   draftKey,
@@ -128,9 +126,7 @@ export const ChatThreadComposer = ({
 
   const text = draft.trim();
   const canSend =
-    !isDisconnected &&
-    !isSendDisabled &&
-    (isNonEmptyString(text) || isNonEmptyArray(files));
+    !isDisconnected && (isNonEmptyString(text) || isNonEmptyArray(files));
 
   const updatePendingMessage = (
     id: string,
@@ -294,7 +290,7 @@ export const ChatThreadComposer = ({
             <ChatThreadPendingMessage
               key={pendingMessage.id}
               pendingMessage={pendingMessage}
-              isRetryDisabled={isSendDisabled || isDisconnected}
+              isRetryDisabled={isDisconnected}
               onRetry={send}
               onDiscard={({ id }) => discardPendingMessage(id)}
             />

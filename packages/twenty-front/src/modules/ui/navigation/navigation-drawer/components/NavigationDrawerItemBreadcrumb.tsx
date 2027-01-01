@@ -4,20 +4,15 @@ import { MOBILE_VIEWPORT, themeCssVariables } from 'twenty-ui/theme';
 
 type NavigationDrawerItemBreadcrumbProps = {
   state?: NavigationDrawerSubItemState;
-  isCompact?: boolean;
 };
 
-const StyledNavigationDrawerItemBreadcrumbContainer = styled.div<{
-  isCompact: boolean;
-}>`
+const StyledNavigationDrawerItemBreadcrumbContainer = styled.div`
   height: ${themeCssVariables.spacing[7]};
 
-  margin-inline-end: ${({ isCompact }) =>
-    isCompact ? themeCssVariables.spacing[1] : themeCssVariables.spacing[2]};
-  margin-inline-start: ${({ isCompact }) =>
-    isCompact
-      ? themeCssVariables.spacing['1.5']
-      : `calc(${themeCssVariables.spacing[2]} - ${themeCssVariables.spacing['0.5']} / 4)`};
+  margin-inline-end: ${themeCssVariables.spacing[2]};
+  margin-inline-start: calc(
+    ${themeCssVariables.spacing[2]} - ${themeCssVariables.spacing['0.5']} / 4
+  );
   position: relative;
   width: 9px;
 
@@ -78,7 +73,6 @@ const StyledRoundedProtrusion = styled.div<{ darker: boolean }>`
 
 export const NavigationDrawerItemBreadcrumb = ({
   state,
-  isCompact = false,
 }: NavigationDrawerItemBreadcrumbProps) => {
   const showVerticalBar =
     state !== 'last-not-selected' && state !== 'last-selected';
@@ -94,7 +88,7 @@ export const NavigationDrawerItemBreadcrumb = ({
     state === 'last-selected';
 
   return (
-    <StyledNavigationDrawerItemBreadcrumbContainer isCompact={isCompact}>
+    <StyledNavigationDrawerItemBreadcrumbContainer>
       <StyledGapVerticalLine darker={gapShouldBeDarker} />
       <StyledRoundedProtrusion darker={protrusionShouldBeDarker} />
       {showVerticalBar && (

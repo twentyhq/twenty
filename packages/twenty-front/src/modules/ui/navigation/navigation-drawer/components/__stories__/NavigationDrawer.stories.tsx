@@ -16,7 +16,6 @@ import { graphqlMocks } from '~/testing/graphqlMocks';
 import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
 
-import { NavigationDrawerSubItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerSubItem';
 import { getSettingsPath } from 'twenty-shared/utils';
 import {
   IconAt,
@@ -143,7 +142,8 @@ export const Settings: Story = {
               to={getSettingsPath(SettingsPath.AppPreferences)}
               Icon={IconAt}
             />
-            <NavigationDrawerSubItem
+            <NavigationDrawerItem
+              indentationLevel={2}
               label="Emails"
               to={getSettingsPath(
                 SettingsPath.AppPreferences,
@@ -154,7 +154,8 @@ export const Settings: Story = {
               Icon={IconMail}
               subItemState="intermediate-before-selected"
             />
-            <NavigationDrawerSubItem
+            <NavigationDrawerItem
+              indentationLevel={2}
               label="Calendar"
               to={getSettingsPath(
                 SettingsPath.AppPreferences,

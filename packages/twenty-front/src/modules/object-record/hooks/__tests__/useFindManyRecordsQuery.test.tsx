@@ -38,13 +38,11 @@ const Wrapper = getJestMetadataAndApolloMocksWrapper({
 describe('useFindManyRecordsQuery', () => {
   it('should return a valid findManyRecordsQuery', () => {
     const objectNameSingular = 'person';
-    const computeReferences = true;
 
     const { result } = renderHook(
       () =>
         useFindManyRecordsQuery({
           objectNameSingular,
-          computeReferences,
         }),
       {
         wrapper: Wrapper,

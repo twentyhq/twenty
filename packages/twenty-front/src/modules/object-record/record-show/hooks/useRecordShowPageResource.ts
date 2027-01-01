@@ -8,11 +8,9 @@ import { buildFindOneRecordForShowPageOperationSignature } from '@/object-record
 export const useRecordShowPageResource = ({
   objectNameSingular,
   recordId,
-  skip,
 }: {
   objectNameSingular: string;
   recordId: string;
-  skip?: boolean;
 }) => {
   const { objectMetadataItem } = useObjectMetadataItem({ objectNameSingular });
   const { objectMetadataItems } = useObjectMetadataItems();
@@ -30,7 +28,6 @@ export const useRecordShowPageResource = ({
     objectNameSingular,
     recordGqlFields: operationSignature.fields,
     withSoftDeleted: true,
-    skip,
   });
 
   return queryResult;

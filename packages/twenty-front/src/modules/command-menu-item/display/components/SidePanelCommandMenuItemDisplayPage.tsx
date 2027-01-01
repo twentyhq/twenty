@@ -119,10 +119,10 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
     useContext(CommandMenuContext);
 
   const {
-    coreObjectCommandIds,
-    coreObjectSectionContext,
-    coreSelectionCommandIds,
-    coreSelectionSectionContext,
+    objectCommands: coreObjectCommands,
+    objectSectionContext: coreObjectSectionContext,
+    selectionCommands: coreSelectionCommands,
+    selectionSectionContext: coreSelectionSectionContext,
   } = useCoreObjectsCommands();
 
   const selectionSectionContext = useCommandMenuItemSelectionSectionContext();
@@ -301,13 +301,13 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
   const getSectionExtraItemIds = (section: CommandMenuItemSection) => {
     if (section === 'THIS_OBJECT') {
       return [
-        ...coreObjectCommandIds,
+        ...coreObjectCommands.map(({ id }) => id),
         ...getSectionAppActions(section).map((item) => item.id),
       ];
     }
 
     if (section === 'SELECTION') {
-      return coreSelectionCommandIds;
+      return coreSelectionCommands.map(({ id }) => id);
     }
 
     if (section === 'SETTINGS') {
@@ -480,8 +480,11 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
       {commandMenuItemsBySection[section].map((item) => (
         <CommandMenuItemRenderer item={item} key={item.id} />
       ))}
-      {(section === 'THIS_OBJECT' || section === 'SELECTION') && (
-        <CoreObjectsCommands section={section} />
+      {section === 'THIS_OBJECT' && (
+        <CoreObjectsCommands commands={coreObjectCommands} />
+      )}
+      {section === 'SELECTION' && (
+        <CoreObjectsCommands commands={coreSelectionCommands} />
       )}
       {getSectionAppActions(section).map((item) => {
         const handleClick = () => {

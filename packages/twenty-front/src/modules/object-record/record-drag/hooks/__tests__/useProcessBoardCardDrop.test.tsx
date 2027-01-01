@@ -2,7 +2,6 @@ import { act, renderHook } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 
-import { getDefaultObjectPermissions } from '@/object-metadata/utils/getDefaultObjectPermissions';
 import { RecordBoardContext } from '@/object-record/record-board/contexts/RecordBoardContext';
 import { RecordBoardComponentInstanceContext } from '@/object-record/record-board/states/contexts/RecordBoardComponentInstanceContext';
 import { useProcessBoardCardDrop } from '@/object-record/record-drag/hooks/useProcessBoardCardDrop';
@@ -72,11 +71,8 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
               value={{
                 objectMetadataItem: opportunityObjectMetadataItem,
                 selectFieldMetadataItem: stageField,
-                createOneRecord: () => {},
                 updateOneRecord: async () => {},
-                deleteOneRecord: async () => {},
                 recordBoardId: instanceId,
-                objectPermissions: getDefaultObjectPermissions(),
               }}
             >
               {children}

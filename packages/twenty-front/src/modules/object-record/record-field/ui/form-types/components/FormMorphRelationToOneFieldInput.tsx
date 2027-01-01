@@ -51,7 +51,6 @@ type FormMorphRelationToOneFieldInputProps = {
   onChange: (value: JsonValue) => void;
   onClear?: () => void;
   readonly?: boolean;
-  testId?: string;
   VariablePicker?: VariablePickerComponent;
 };
 
@@ -62,7 +61,6 @@ export const FormMorphRelationToOneFieldInput = ({
   onChange,
   onClear,
   readonly,
-  testId,
   VariablePicker,
 }: FormMorphRelationToOneFieldInputProps) => {
   const { t } = useLingui();
@@ -125,7 +123,7 @@ export const FormMorphRelationToOneFieldInput = ({
 
   if (hasForbiddenSelectedRecord) {
     return (
-      <FormFieldInputContainer data-testid={testId}>
+      <FormFieldInputContainer>
         {label ? <Field.Label>{label}</Field.Label> : null}
         <FormFieldInputRowContainer>
           <StyledReadonlyContainer>
@@ -145,7 +143,7 @@ export const FormMorphRelationToOneFieldInput = ({
 
   if (readableObjectNameSingulars.length === 0) {
     return (
-      <FormFieldInputContainer data-testid={testId}>
+      <FormFieldInputContainer>
         {label ? <Field.Label>{label}</Field.Label> : null}
         <FormFieldInputRowContainer>
           <StyledReadonlyContainer>
@@ -164,7 +162,6 @@ export const FormMorphRelationToOneFieldInput = ({
   return (
     <FormSingleRecordPicker
       label={label}
-      testId={testId}
       defaultValue={recordIdOrVariable}
       objectNameSingulars={readableObjectNameSingulars}
       selectedObjectNameSingular={selectedObjectNameSingular}

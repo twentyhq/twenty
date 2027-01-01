@@ -77,17 +77,14 @@ export const DropdownMenuItemsContainer = ({
   hasMaxHeight,
   scrollable = true,
   isMultiSelect = false,
-  className,
 }: {
   children: React.ReactNode;
   hasMaxHeight?: boolean;
   scrollable?: boolean;
   isMultiSelect?: boolean;
-  className?: string;
 }) => {
   return scrollable ? (
     <StyledScrollableContainer
-      className={className}
       maxHeight={
         hasMaxHeight ? DROPDOWN_MENU_ITEMS_CONTAINER_MAX_HEIGHT : undefined
       }
@@ -103,7 +100,6 @@ export const DropdownMenuItemsContainer = ({
     <StyledExternalContainer
       role="listbox"
       aria-multiselectable={isMultiSelect || undefined}
-      className={className}
     >
       <StyledInternalContainer>{children}</StyledInternalContainer>
     </StyledExternalContainer>

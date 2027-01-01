@@ -15,7 +15,6 @@ import { capitalize, isDefined } from 'twenty-shared/utils';
 
 type useDestroyOneRecordProps = {
   objectNameSingular: string;
-  refetchFindManyQuery?: boolean;
 };
 
 export const useDestroyOneRecord = ({

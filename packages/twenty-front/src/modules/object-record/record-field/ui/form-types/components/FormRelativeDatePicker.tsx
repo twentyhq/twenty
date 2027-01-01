@@ -22,7 +22,6 @@ const StyledContainer = styled.div`
 `;
 
 export type FormRelativeDatePickerProps = {
-  label?: string;
   defaultValue?: string;
   onChange: (value: RelativeDateFilter) => void;
   readonly?: boolean;

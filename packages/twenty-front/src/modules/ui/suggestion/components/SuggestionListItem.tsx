@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
-import { type ReactNode, type Ref } from 'react';
+import { type ReactNode } from 'react';
 import { ListItemButton } from 'twenty-ui/components/navigation';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -21,7 +21,6 @@ const StyledDescription = styled.span`
 
 type SuggestionListItemProps = {
   id?: string;
-  ref?: Ref<HTMLButtonElement>;
   children: ReactNode;
   startIcon?: ReactNode;
   description?: string;
@@ -31,7 +30,6 @@ type SuggestionListItemProps = {
 
 export const SuggestionListItem = ({
   id,
-  ref,
   children,
   startIcon,
   description,
@@ -40,7 +38,6 @@ export const SuggestionListItem = ({
 }: SuggestionListItemProps) => (
   <StyledListItemButton
     id={id}
-    ref={ref}
     role="option"
     aria-selected={selected}
     selected={selected}

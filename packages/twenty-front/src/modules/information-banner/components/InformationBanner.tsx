@@ -7,7 +7,6 @@ import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { type IconComponent } from 'twenty-ui/icon';
 import {
   Banner,
-  type BannerColor,
   type BannerStatus,
   type BannerVariant,
 } from 'twenty-ui/primitives/feedback';
@@ -29,7 +28,6 @@ const StyledContent = styled.div`
 
 export const InformationBanner = ({
   message,
-  color,
   status = 'info',
   variant = 'solid',
   buttonTitle,
@@ -40,7 +38,6 @@ export const InformationBanner = ({
   componentInstanceId,
 }: {
   message: string;
-  color?: BannerColor;
   status?: BannerStatus;
   variant?: BannerVariant;
   buttonTitle?: string;
@@ -64,7 +61,6 @@ export const InformationBanner = ({
     >
       {informationBannerIsOpen && (
         <Banner
-          color={color}
           status={status}
           variant={variant}
           onDismiss={onClose}

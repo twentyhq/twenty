@@ -1,6 +1,5 @@
+import { type TriggerSchedule } from 'twenty-shared/application';
 import { type MessageDescriptor } from '@lingui/core';
-
-import { type TriggerSchedule } from '@/triggers/types/TriggerSchedule';
 
 export type TriggerTargetDefinition = {
   // A null reason means that the target supports it

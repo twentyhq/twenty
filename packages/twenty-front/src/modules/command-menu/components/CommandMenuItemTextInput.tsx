@@ -16,6 +16,7 @@ type CommandMenuItemTextInputProps = {
   Icon?: IconComponent;
   value: string;
   onChange: (value: string) => void;
+  isValueValid?: (value: string) => boolean;
   placeholder?: string;
 };
 
@@ -31,11 +32,13 @@ export const CommandMenuItemTextInput = ({
   Icon,
   value,
   onChange,
+  isValueValid,
   placeholder,
 }: CommandMenuItemTextInputProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const focusId = `${id}-input`;
   const [draftValue, setDraftValue] = useState(value);
+  const [hasError, setHasError] = useState(false);
   const store = useStore();
 
   const { pushFocusItemToFocusStack } = usePushFocusItemToFocusStack();
@@ -61,7 +64,13 @@ export const CommandMenuItemTextInput = ({
       store.get(currentFocusIdSelector.atom) === focusId;
 
     if (isInputStillFocused && draftValue !== value) {
-      onChange(draftValue);
+      const isDraftValueValid = isValueValid?.(draftValue) ?? true;
+
+      setHasError(!isDraftValueValid);
+
+      if (isDraftValueValid) {
+        onChange(draftValue);
+      }
     }
 
     removeFocusItemFromFocusStackById({ focusId });
@@ -70,7 +79,13 @@ export const CommandMenuItemTextInput = ({
   const handleEscape = () => {
     removeFocusItemFromFocusStackById({ focusId });
     setDraftValue(value);
+    setHasError(false);
     inputRef.current?.blur();
+  };
+
+  const handleChange = (text: string) => {
+    setDraftValue(text);
+    setHasError(false);
   };
 
   const handleEnter = () => {
@@ -101,10 +116,12 @@ export const CommandMenuItemTextInput = ({
             ref={inputRef}
             value={draftValue}
             sizeVariant="sm"
-            onChange={setDraftValue}
+            onChange={handleChange}
             onFocus={handleFocus}
             onBlur={handleBlur}
             placeholder={placeholder}
+            error={hasError ? ' ' : undefined}
+            noErrorHelper
             textClickOutsideId={focusId}
           />
         </StyledRightAlignedTextInputContainer>

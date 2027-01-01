@@ -18,8 +18,7 @@ type RecordBoardWidgetProps = {
 export const RecordBoardWidget = ({
   isUIEditable = false,
 }: RecordBoardWidgetProps) => {
-  const { objectNameSingular, recordIndexId, viewBarInstanceId } =
-    useRecordIndexContextOrThrow();
+  const { objectNameSingular, recordIndexId } = useRecordIndexContextOrThrow();
 
   return (
     <>
@@ -30,7 +29,6 @@ export const RecordBoardWidget = ({
       <StyledBoardContainer>
         <RecordBoardContainer
           recordBoardId={recordIndexId}
-          viewBarId={viewBarInstanceId}
           objectNameSingular={objectNameSingular}
         />
       </StyledBoardContainer>

@@ -2,10 +2,8 @@ import { styled } from '@linaria/react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { CoreObjectFiltersBuilder } from '@/object-core/filters/components/CoreObjectFiltersBuilder';
-import { type CoreObjectFilterField } from '@/object-core/filters/types/CoreObjectFilterField';
+import { type CoreObjectFilters } from '@/object-core/filters/types/CoreObjectFilters';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
-import { type State } from '@/ui/utilities/state/jotai/types/State';
-import { type FilterSettings } from '@/workflow/workflow-steps/filters/types/FilterSettings';
 
 const StyledPageContainer = styled.div`
   display: flex;
@@ -14,15 +12,11 @@ const StyledPageContainer = styled.div`
 `;
 
 type SidePanelCoreObjectFiltersPageProps = {
-  instanceId: string;
-  filterFields: CoreObjectFilterField[];
-  filterSettingsState: State<FilterSettings>;
+  filters: CoreObjectFilters;
 };
 
 export const SidePanelCoreObjectFiltersPage = ({
-  instanceId,
-  filterFields,
-  filterSettingsState,
+  filters: { instanceId, filterFields, filterSettingsState },
 }: SidePanelCoreObjectFiltersPageProps) => {
   const [filterSettings, setFilterSettings] = useAtomState(filterSettingsState);
 

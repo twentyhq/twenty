@@ -1,10 +1,34 @@
 import { type WorkflowTriggerType } from '@/workflow/types/Workflow';
-import { CRON_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/CronTrigger';
-import { MANUAL_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/ManualTrigger';
-import { WEBHOOK_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/WebhookTrigger';
+import { doNotTranslate } from 'twenty-shared/i18n';
+import { WORKFLOW_TRIGGER_DEFAULT_NAMES } from 'twenty-shared/workflow';
 
-export const OTHER_TRIGGER_TYPES: Array<{
-  defaultLabel: string;
-  type: WorkflowTriggerType;
-  icon: string;
-}> = [MANUAL_TRIGGER, CRON_TRIGGER, WEBHOOK_TRIGGER];
+type OtherTriggerType = Exclude<WorkflowTriggerType, 'DATABASE_EVENT'>;
+
+export const OTHER_TRIGGER_TYPES: {
+  [TType in OtherTriggerType]: {
+    defaultLabel: string;
+    type: TType;
+    icon: string;
+  };
+} = {
+  MANUAL: {
+    defaultLabel: doNotTranslate('Launch manually'),
+    type: 'MANUAL',
+    icon: 'IconHandMove',
+  },
+  CRON: {
+    defaultLabel: WORKFLOW_TRIGGER_DEFAULT_NAMES.CRON,
+    type: 'CRON',
+    icon: 'IconClock',
+  },
+  WEBHOOK: {
+    defaultLabel: WORKFLOW_TRIGGER_DEFAULT_NAMES.WEBHOOK,
+    type: 'WEBHOOK',
+    icon: 'IconWebhook',
+  },
+  APP_EVENT: {
+    defaultLabel: WORKFLOW_TRIGGER_DEFAULT_NAMES.APP_EVENT,
+    type: 'APP_EVENT',
+    icon: 'IconApps',
+  },
+};

@@ -1,4 +1,4 @@
-import { type CombinedGraphQLErrors } from '@apollo/client/errors';
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { classifyMetadataError } from '@/metadata-error-handler/utils/classifyMetadataError';
 import {
@@ -73,12 +73,21 @@ export const useMetadataErrorHandler = () => {
   } as const satisfies Record<AllMetadataName, string>;
 
   const handleMetadataError = (
-    error: CombinedGraphQLErrors,
+    error: unknown,
     options: {
       primaryMetadataName: AllMetadataName;
       operationType: CrudOperationType;
+      fallbackMessage?: string;
     },
   ) => {
+    if (!CombinedGraphQLErrors.is(error)) {
+      enqueueToast({
+        status: 'error',
+        children: options.fallbackMessage ?? t`An error occurred.`,
+      });
+      return;
+    }
+
     const classification = classifyMetadataError({
       error,
       primaryMetadataName: options.primaryMetadataName,

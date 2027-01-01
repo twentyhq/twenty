@@ -1,8 +1,6 @@
 import { type Trigger } from '@/triggers/types/Trigger';
 import { getWorkflowStepDisplayName } from '@/workflow/utils/getWorkflowStepDisplayName';
-import { APP_EVENT_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/AppEventTrigger';
-import { CRON_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/CronTrigger';
-import { WEBHOOK_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/WebhookTrigger';
+import { OTHER_TRIGGER_TYPES } from '@/workflow/workflow-trigger/constants/OtherTriggerTypes';
 import { getRecordEventLabelAndIcon } from '@/workflow/workflow-trigger/utils/getRecordEventLabelAndIcon';
 
 export const getTriggerTypeLabelAndIcon = ({
@@ -13,9 +11,9 @@ export const getTriggerTypeLabelAndIcon = ({
   }
 
   const { defaultLabel, type, icon } = {
-    TriggerCronSettings: CRON_TRIGGER,
-    TriggerAppEventSettings: APP_EVENT_TRIGGER,
-    TriggerRouteSettings: WEBHOOK_TRIGGER,
+    TriggerCronSettings: OTHER_TRIGGER_TYPES.CRON,
+    TriggerAppEventSettings: OTHER_TRIGGER_TYPES.APP_EVENT,
+    TriggerRouteSettings: OTHER_TRIGGER_TYPES.WEBHOOK,
   }[settings.__typename];
 
   return {

@@ -3,7 +3,7 @@ import { useDashboardWidgetRecordFilters } from '@/page-layout/dashboard-filters
 import { PageLayoutWidgetErrorDisplay } from '@/page-layout/widgets/components/PageLayoutWidgetErrorDisplay';
 import { WidgetSkeletonLoader } from '@/page-layout/widgets/components/WidgetSkeletonLoader';
 import { useGraphWidgetAggregateQuery } from '@/page-layout/widgets/graph/hooks/useGraphWidgetAggregateQuery';
-import { assertAggregateChartWidgetOrThrow } from '@/page-layout/widgets/graph/utils/assertAggregateChartWidget';
+import { assertGraphWidgetOfTypeOrThrow } from '@/page-layout/widgets/graph/utils/assertGraphWidgetOfTypeOrThrow';
 import { useCurrentWidget } from '@/page-layout/widgets/hooks/useCurrentWidget';
 import { lazy, Suspense } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -19,7 +19,7 @@ const GraphWidgetAggregateChart = lazy(() =>
 export const GraphWidgetAggregateChartRenderer = () => {
   const widget = useCurrentWidget();
 
-  assertAggregateChartWidgetOrThrow(widget);
+  assertGraphWidgetOfTypeOrThrow(widget, 'AggregateChartConfiguration');
 
   const { objectMetadataItem } = useObjectMetadataItemById({
     objectId: widget.objectMetadataId,

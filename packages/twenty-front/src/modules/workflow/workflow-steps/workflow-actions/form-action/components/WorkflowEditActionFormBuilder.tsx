@@ -1,3 +1,5 @@
+import { useDebouncedActionSettingsSave } from '@/workflow/workflow-steps/workflow-actions/hooks/useDebouncedActionSettingsSave';
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
 import { FormFieldInputInnerContainer } from '@/object-record/record-field/ui/form-types/components/FormFieldInputInnerContainer';
 import { FormFieldInputRowContainer } from '@/object-record/record-field/ui/form-types/components/FormFieldInputRowContainer';
 import { FormFieldPlaceholder } from '@/object-record/record-field/ui/form-types/components/FormFieldPlaceholder';
@@ -23,7 +25,7 @@ import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { Callout } from 'twenty-ui/components/feedback';
@@ -36,23 +38,14 @@ import {
   IconTrash,
 } from 'twenty-ui/icon';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
-import { useDebouncedCallback } from 'use-debounce';
 import { v4 } from 'uuid';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 import { openUrlInNewTab } from '~/utils/openUrlInNewTab';
 
-export type WorkflowEditActionFormBuilderProps = {
-  triggerType: WorkflowTriggerType | undefined;
-  action: WorkflowFormAction;
-  actionOptions:
-    | {
-        readonly: true;
-      }
-    | {
-        readonly?: false;
-        onActionUpdate: (action: WorkflowFormAction) => void;
-      };
-};
+export type WorkflowEditActionFormBuilderProps =
+  WorkflowActionEditorProps<WorkflowFormAction> & {
+    triggerType: WorkflowTriggerType | undefined;
+  };
 
 type FormData = WorkflowFormActionField[];
 
@@ -233,19 +226,7 @@ export const WorkflowEditActionFormBuilder = ({
     saveAction({ input: copiedFormData, instructions });
   };
 
-  const saveAction = useDebouncedCallback(
-    (settings: { input: FormData; instructions: string | undefined }) => {
-      if (actionOptions.readonly === true) {
-        return;
-      }
-
-      actionOptions.onActionUpdate({
-        ...action,
-        settings: { ...action.settings, ...settings },
-      });
-    },
-    1_000,
-  );
+  const saveAction = useDebouncedActionSettingsSave({ action, actionOptions });
 
   const handleInstructionsChange = (updatedInstructions: string) => {
     if (actionOptions.readonly === true) {
@@ -256,12 +237,6 @@ export const WorkflowEditActionFormBuilder = ({
 
     saveAction({ input: formData, instructions: updatedInstructions });
   };
-
-  useEffect(() => {
-    return () => {
-      saveAction.flush();
-    };
-  }, [saveAction]);
 
   return (
     <>

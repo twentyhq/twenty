@@ -5,7 +5,7 @@ import { FieldMetadataType } from 'twenty-shared/types';
 
 import { getAppEventPropertyFieldType } from '@/triggers/utils/getAppEventPropertyFieldType';
 import { type ValidationRuleEditorField } from '@/validation-rules/types/ValidationRuleEditorField';
-import { APP_EVENT_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/AppEventTrigger';
+import { OTHER_TRIGGER_TYPES } from '@/workflow/workflow-trigger/constants/OtherTriggerTypes';
 
 const PROPERTIES_PATH = `${EXPRESSION_EVENT_VARIABLE_NAME}.properties`;
 
@@ -20,7 +20,7 @@ export const buildAppEventConditionEditorFields = (appEvent: {
     parentLabel: null,
     iconName: 'IconVariable',
     objectLabelSingular: appEvent.label,
-    objectIconName: APP_EVENT_TRIGGER.icon,
+    objectIconName: OTHER_TRIGGER_TYPES.APP_EVENT.icon,
     selectOptionValues: [],
     isSystem: false,
     hasMembers: false,

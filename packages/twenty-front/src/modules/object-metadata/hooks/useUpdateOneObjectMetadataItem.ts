@@ -9,22 +9,17 @@ import { useMetadataErrorHandler } from '@/metadata-error-handler/hooks/useMetad
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import { type FlatObjectMetadataItem } from '@/metadata-store/types/FlatObjectMetadataItem';
 import { type MetadataRequestResult } from '@/object-metadata/types/MetadataRequestResult';
-import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { CrudOperationType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { useToast } from 'twenty-ui/components/feedback';
-import { useLingui } from '@lingui/react/macro';
 
 // TODO: Slice the Apollo store synchronously in the update function instead of subscribing, so we can use update after read in the same function call
 export const useUpdateOneObjectMetadataItem = () => {
-  const { t } = useLingui();
   const [updateOneObjectMetadataItemMutation, { loading }] = useMutation(
     UpdateOneObjectMetadataItemDocument,
   );
 
   const client = useApolloClient();
   const { handleMetadataError } = useMetadataErrorHandler();
-  const { enqueueToast } = useToast();
   const { updateInDraft, replaceDraft, applyChanges } =
     useUpdateMetadataStoreDraft();
 
@@ -83,14 +78,10 @@ export const useUpdateOneObjectMetadataItem = () => {
         response,
       };
     } catch (error) {
-      if (CombinedGraphQLErrors.is(error)) {
-        handleMetadataError(error, {
-          primaryMetadataName: 'objectMetadata',
-          operationType: CrudOperationType.UPDATE,
-        });
-      } else {
-        enqueueToast({ status: 'error', children: t`An error occurred.` });
-      }
+      handleMetadataError(error, {
+        primaryMetadataName: 'objectMetadata',
+        operationType: CrudOperationType.UPDATE,
+      });
 
       return {
         status: 'failed',

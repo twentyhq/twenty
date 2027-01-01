@@ -23,7 +23,6 @@ type RecordChipProps = {
   maxWidth?: number;
   to?: string | undefined;
   size?: ChipSize;
-  isLabelHidden?: boolean;
   isIconHidden?: boolean;
   triggerEvent?: TriggerEventType;
   onClick?: (event: MouseEvent) => void;
@@ -38,7 +37,6 @@ export const RecordChip = ({
   to,
   size,
   forceDisableClick = false,
-  isLabelHidden = false,
   isIconHidden = false,
   triggerEvent = 'MOUSE_DOWN',
   onClick,
@@ -48,7 +46,7 @@ export const RecordChip = ({
     record,
   });
 
-  const { text: label, content } = getChipLabel(recordChipData.name);
+  const { content } = getChipLabel(recordChipData.name);
 
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
   const { openRecordShowPage } = useOpenRecordShowPage();
@@ -72,7 +70,7 @@ export const RecordChip = ({
           isIconHidden ? null : <RecordAvatar recordChipData={recordChipData} />
         }
       >
-        {isLabelHidden ? undefined : content}
+        {content}
       </Chip>
     );
   }
@@ -101,7 +99,6 @@ export const RecordChip = ({
       size={size}
       maxWidth={maxWidth}
       weight={isBold ? 'medium' : 'regular'}
-      aria-label={isLabelHidden ? label : undefined}
       startElement={
         isIconHidden ? null : <RecordAvatar recordChipData={recordChipData} />
       }
@@ -111,7 +108,7 @@ export const RecordChip = ({
       onClick={getRecordChipClickHandler()}
       triggerEvent={triggerEvent}
     >
-      {isLabelHidden ? undefined : content}
+      {content}
     </LinkChip>
   );
 };
