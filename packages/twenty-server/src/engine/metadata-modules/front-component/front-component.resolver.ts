@@ -106,15 +106,12 @@ export class FrontComponentResolver {
     @Parent() frontComponent: FrontComponentDTO,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<string | null> {
-    const { flatApplicationMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspace.id, [
-        'flatApplicationMaps',
-      ]);
+    const flatApplication = await this.findFlatApplication({
+      applicationId: frontComponent.applicationId,
+      workspaceId: workspace.id,
+    });
 
-    return (
-      flatApplicationMaps.byId[frontComponent.applicationId]
-        ?.frontComponentSharedDependenciesChecksum ?? null
-    );
+    return flatApplication?.frontComponentSharedDependenciesChecksum ?? null;
   }
 
   @ResolveField(() => String, { nullable: true })
@@ -123,13 +120,10 @@ export class FrontComponentResolver {
     @Parent() frontComponent: FrontComponentDTO,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<string | null> {
-    const { flatApplicationMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspace.id, [
-        'flatApplicationMaps',
-      ]);
-
-    const flatApplication =
-      flatApplicationMaps.byId[frontComponent.applicationId];
+    const flatApplication = await this.findFlatApplication({
+      applicationId: frontComponent.applicationId,
+      workspaceId: workspace.id,
+    });
 
     if (!isDefined(flatApplication)) {
       return null;
@@ -150,12 +144,12 @@ export class FrontComponentResolver {
     @Parent() frontComponent: FrontComponentDTO,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<string | undefined> {
-    const { flatApplicationMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspace.id, [
-        'flatApplicationMaps',
-      ]);
+    const flatApplication = await this.findFlatApplication({
+      applicationId: frontComponent.applicationId,
+      workspaceId: workspace.id,
+    });
 
-    return flatApplicationMaps.byId[frontComponent.applicationId]?.name;
+    return flatApplication?.name;
   }
 
   @ResolveField(() => [String], { nullable: true })
@@ -164,15 +158,12 @@ export class FrontComponentResolver {
     @Parent() frontComponent: FrontComponentDTO,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<ApplicationCapability[]> {
-    const { flatApplicationMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspace.id, [
-        'flatApplicationMaps',
-      ]);
+    const flatApplication = await this.findFlatApplication({
+      applicationId: frontComponent.applicationId,
+      workspaceId: workspace.id,
+    });
 
-    return (
-      flatApplicationMaps.byId[frontComponent.applicationId]
-        ?.grantedCapabilities ?? []
-    );
+    return flatApplication?.grantedCapabilities ?? [];
   }
 
   @ResolveField(() => [IframeMediaPermissionDTO], { nullable: true })
@@ -348,6 +339,21 @@ export class FrontComponentResolver {
     });
 
     return fromFlatFrontComponentToFrontComponentDto(flatFrontComponent);
+  }
+
+  private async findFlatApplication({
+    applicationId,
+    workspaceId,
+  }: {
+    applicationId: string;
+    workspaceId: string;
+  }): Promise<FlatApplication | undefined> {
+    const { flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatApplicationMaps',
+      ]);
+
+    return flatApplicationMaps.byId[applicationId];
   }
 
   // Reads hide these components, so writes report them as missing too

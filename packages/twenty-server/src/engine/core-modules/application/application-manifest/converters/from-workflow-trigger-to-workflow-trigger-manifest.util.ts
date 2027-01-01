@@ -10,7 +10,6 @@ import {
 import { type WorkflowManifestReferences } from 'src/engine/core-modules/application/application-manifest/types/workflow-manifest-references.type';
 import { computeWorkflowTriggerManifestDefaults } from 'src/engine/core-modules/application/application-manifest/utils/compute-workflow-trigger-manifest-defaults.util';
 import { buildWorkflowManifestInverseReferenceResolvers } from 'src/engine/core-modules/application/application-manifest/utils/build-workflow-manifest-inverse-reference-resolvers.util';
-import { type UpdateEventTriggerSettings } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/automated-trigger-settings';
 import {
   type WorkflowAppEventTrigger,
   type WorkflowCronTrigger,
@@ -93,8 +92,7 @@ const fromDatabaseEventTriggerSettings = ({
   settings,
   resolvers,
 }: {
-  settings: WorkflowDatabaseEventTrigger['settings'] &
-    Partial<UpdateEventTriggerSettings>;
+  settings: WorkflowDatabaseEventTrigger['settings'];
   resolvers: WorkflowManifestInverseReferenceResolvers;
 }) => {
   const [objectName, action, ...extraSegments] = settings.eventName.split('.');

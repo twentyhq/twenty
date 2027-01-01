@@ -14,8 +14,8 @@ import { InboxChannelAccessService } from 'src/engine/metadata-modules/ai/ai-cha
 import { InboxSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-sharing.service';
 import { type AgentInboxCallerAuthContext } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-inbox-caller-auth-context.type';
 import { type InboxAttentionThread } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-attention-thread.type';
-import { type InboxAttention } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-attention.type';
-import { type InboxTriageCounts } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-triage-counts.type';
+import { type InboxAttentionDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-attention.dto';
+import { type InboxTriageCountsDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-triage-counts.dto';
 import { buildInboxAttentionSummary } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-attention-summary.util';
 import { buildInboxThreadFacts } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-thread-facts.util';
 import { type InboxThreadParticipantWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread-participant.workspace-entity';
@@ -42,7 +42,7 @@ const IN_INBOX_CONDITION =
 const ATTENTION_CANDIDATE_CONDITION =
   '(thread.lastActivityAt IS NOT NULL AND (participant.lastReadAt IS NULL OR thread.lastActivityAt > participant.lastReadAt)) OR thread.pendingQuestionMessageId IS NOT NULL';
 
-const EMPTY_INBOX_TRIAGE_COUNTS: InboxTriageCounts = {
+const EMPTY_INBOX_TRIAGE_COUNTS: InboxTriageCountsDTO = {
   openCount: 0,
   needsInputCount: 0,
   mentionedCount: 0,
@@ -64,7 +64,7 @@ export class InboxAttentionService {
     authContext,
   }: {
     authContext: AgentInboxCallerAuthContext;
-  }): Promise<InboxAttention> {
+  }): Promise<InboxAttentionDTO> {
     const workspaceId = authContext.workspace.id;
 
     await this.sharingService.assertHasMentionResolutionOrThrow(workspaceId);
@@ -188,7 +188,7 @@ export class InboxAttentionService {
     authContext,
   }: {
     authContext: UserWorkspaceAuthContext;
-  }): Promise<InboxTriageCounts> {
+  }): Promise<InboxTriageCountsDTO> {
     return this.readInboxOrDefault({
       authContext,
       fallback: EMPTY_INBOX_TRIAGE_COUNTS,
@@ -219,7 +219,7 @@ export class InboxAttentionService {
             directMessageType: InboxThreadConversationType.DIRECT_MESSAGE,
             triageWorkspaceMemberId: authContext.workspaceMemberId,
           })
-          .getRawOne<InboxTriageCounts>();
+          .getRawOne<Record<keyof InboxTriageCountsDTO, number>>();
 
         return triageCounts ?? EMPTY_INBOX_TRIAGE_COUNTS;
       },

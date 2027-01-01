@@ -7,6 +7,7 @@ import { type ToolInput } from 'src/engine/core-modules/tool/types/tool-input.ty
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { type ToolExecutionContext } from 'src/engine/core-modules/tool/types/tool-execution-context.type';
 import { type Tool } from 'src/engine/core-modules/tool/types/tool.type';
+import { buildInvalidToolInputOutput } from 'src/engine/core-modules/tool/utils/build-invalid-tool-input-output.util';
 
 @Injectable()
 export class CompleteFileUploadTool implements Tool {
@@ -26,15 +27,10 @@ export class CompleteFileUploadTool implements Tool {
       CompleteFileUploadToolInputZodSchema.safeParse(parameters);
 
     if (!parseResult.success) {
-      return {
-        success: false,
-        message: 'Invalid input for complete file upload',
-        error: parseResult.error.issues
-          .map(
-            (issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`,
-          )
-          .join('; '),
-      };
+      return buildInvalidToolInputOutput({
+        toolLabel: 'complete file upload',
+        error: parseResult.error,
+      });
     }
 
     const { fileId } = parseResult.data;

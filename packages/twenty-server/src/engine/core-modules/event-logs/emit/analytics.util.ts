@@ -2,7 +2,6 @@ import { getEventPropertyValuesErrors } from 'twenty-shared/application';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { formatDateTimeForClickHouse } from 'src/database/clickhouse/utils/format-date-time-for-clickhouse.util';
-import { type EventCommonPropertiesType } from 'src/engine/core-modules/event-logs/emit/common.type';
 import {
   type TrackEventName,
   type TrackEventProperties,
@@ -14,9 +13,7 @@ import {
 import { TRACK_EVENT_DEFINITIONS } from 'src/engine/core-modules/event-logs/emit/constants/track-event-definitions.constant';
 import { type GenericTrackEvent } from 'src/engine/core-modules/event-logs/emit/types/generic-track-event.type';
 
-const common = (
-  occurredAt: Date = new Date(),
-): Record<EventCommonPropertiesType, string> => ({
+const common = (occurredAt: Date = new Date()) => ({
   timestamp: formatDateTimeForClickHouse(occurredAt),
   version: '1',
 });

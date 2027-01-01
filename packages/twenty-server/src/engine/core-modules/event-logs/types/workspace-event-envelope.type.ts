@@ -1,4 +1,5 @@
-import { type ApplicationLogSource } from 'twenty-shared/types';
+import { type ApplicationLogEntry } from 'src/engine/core-modules/event-logs/producers/application-log/application-log-entry.interface';
+import { type ApplicationMetricEvent } from 'src/engine/core-modules/event-logs/producers/application-metric-event/application-metric-event.type';
 
 export type EventContextFields = {
   workspaceId?: string | null;
@@ -42,36 +43,14 @@ export type UsageEventRow = {
   metadata: Record<string, unknown>;
 };
 
-export type ApplicationLogRow = {
-  timestamp: string;
-  workspaceId: string;
-  applicationId: string;
-  applicationRegistrationId: string;
-  applicationVersion: string;
-  source: ApplicationLogSource;
-  logicFunctionId: string;
-  logicFunctionName: string;
-  executionId: string;
-  level: string;
-  message: string;
-  errorCode: string;
-  properties: Record<string, unknown>;
-};
+export type ApplicationLogRow = Required<
+  Omit<ApplicationLogEntry, 'timestamp'>
+> & { timestamp: string };
 
-export type ApplicationMetricEventRow = {
-  timestamp: string;
-  applicationRegistrationId: string;
-  workspaceId: string;
-  applicationId: string;
-  applicationVersion: string;
-  source: ApplicationLogSource;
-  logicFunctionId: string;
-  logicFunctionName: string;
-  level: string;
-  errorCode: string;
-  durationMs: number;
-  occurrenceCount: number;
-};
+export type ApplicationMetricEventRow = Omit<
+  ApplicationMetricEvent,
+  'timestamp'
+> & { timestamp: string };
 
 // The `table` literals must match the registry's clickHouseTable values (EVENT_LOG_TYPES).
 export type WorkspaceEventEnvelope =

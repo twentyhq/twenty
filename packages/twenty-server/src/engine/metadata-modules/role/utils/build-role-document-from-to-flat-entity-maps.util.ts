@@ -4,13 +4,13 @@ import { isDefined } from 'twenty-shared/utils';
 import { fromPermissionFlagToUniversalFlatRolePermissionFlag } from 'src/engine/core-modules/application/application-manifest/converters/from-permission-flag-to-universal-flat-role-permission-flag.util';
 import { fromRoleManifestToUniversalFlatRecordsPermissionsOrThrow } from 'src/engine/core-modules/application/application-manifest/converters/from-role-manifest-to-universal-flat-records-permissions.util';
 import { fromRoleManifestToUniversalFlatRole } from 'src/engine/core-modules/application/application-manifest/converters/from-role-manifest-to-universal-flat-role.util';
-import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { fromApplicationPermissionGrantToUniversalFlatRoleApplication } from 'src/engine/metadata-modules/flat-role-application/utils/from-application-permission-grant-to-universal-flat-role-application.util';
 import { ROLE_DOCUMENT_METADATA_NAMES } from 'src/engine/metadata-modules/role/constants/role-document-metadata-names.constant';
 import {
   type RoleDocumentFlatEntityMapsKey,
   type RoleDocumentUniversalFlatEntityMaps,
 } from 'src/engine/metadata-modules/role/types/role-document-flat-entity-maps.type';
+import { buildFromToFlatEntityMapsOfMetadataNames } from 'src/engine/metadata-modules/role/utils/build-from-to-flat-entity-maps-of-metadata-names.util';
 import { findRoleUniversalFlatEntityMaps } from 'src/engine/metadata-modules/role/utils/find-role-universal-flat-entity-maps.util';
 import { toUniversalFlatEntityMaps } from 'src/engine/metadata-modules/role/utils/to-universal-flat-entity-maps.util';
 import { removeDisabledOperationsFromRowLevelPermissionRule } from 'src/engine/metadata-modules/row-level-permission-predicate/utils/remove-disabled-operations-from-row-level-permission-rule.util';
@@ -233,12 +233,9 @@ export const buildRoleDocumentFromToFlatEntityMaps = ({
     ),
   };
 
-  return Object.fromEntries(
-    ROLE_DOCUMENT_METADATA_NAMES.map(getMetadataFlatEntityMapsKey).map(
-      (flatEntityMapsKey) => [
-        flatEntityMapsKey,
-        { from: from[flatEntityMapsKey], to: to[flatEntityMapsKey] },
-      ],
-    ),
-  );
+  return buildFromToFlatEntityMapsOfMetadataNames({
+    metadataNames: ROLE_DOCUMENT_METADATA_NAMES,
+    from,
+    to,
+  });
 };

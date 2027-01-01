@@ -210,16 +210,10 @@ export class RoleResolver {
     @AuthUserWorkspaceId({ allowUndefined: true })
     actingUserWorkspaceId?: string,
   ): Promise<RoleDTO> {
-    const roleUniversalIdentifier =
-      await this.roleService.findRoleUniversalIdentifier({
-        workspaceId: workspace.id,
-        roleId: updateRoleInput.id,
-      });
-
-    await this.applicationGrantRoleEditService.assertCanEditRoleOrThrow({
+    await this.assertCanEditRoleByIdOrThrow({
       workspace,
       authContext,
-      roleUniversalIdentifier,
+      roleId: updateRoleInput.id,
     });
 
     return this.roleService.updateRole({
@@ -279,6 +273,26 @@ export class RoleResolver {
     return deletedRole.id;
   }
 
+  private async assertCanEditRoleByIdOrThrow({
+    workspace,
+    authContext,
+    roleId,
+  }: {
+    workspace: WorkspaceEntity;
+    authContext: WorkspaceAuthContext;
+    roleId: string;
+  }): Promise<void> {
+    await this.applicationGrantRoleEditService.assertCanEditRoleOrThrow({
+      workspace,
+      authContext,
+      roleUniversalIdentifier:
+        await this.roleService.findRoleUniversalIdentifier({
+          workspaceId: workspace.id,
+          roleId,
+        }),
+    });
+  }
+
   // Lockout protection only applies to human actors; API-key callers have no user workspace
   private async getActingRoleIds({
     workspaceId,
@@ -305,16 +319,10 @@ export class RoleResolver {
     upsertObjectPermissionsInput: UpsertObjectPermissionsInput,
     @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ObjectPermissionDTO[]> {
-    const roleUniversalIdentifier =
-      await this.roleService.findRoleUniversalIdentifier({
-        workspaceId: workspace.id,
-        roleId: upsertObjectPermissionsInput.roleId,
-      });
-
-    await this.applicationGrantRoleEditService.assertCanEditRoleOrThrow({
+    await this.assertCanEditRoleByIdOrThrow({
       workspace,
       authContext,
-      roleUniversalIdentifier,
+      roleId: upsertObjectPermissionsInput.roleId,
     });
 
     const flatObjectPermissions =
@@ -337,16 +345,10 @@ export class RoleResolver {
     upsertPermissionFlagsInput: UpsertPermissionFlagsInput,
     @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<RolePermissionFlagDTO[]> {
-    const roleUniversalIdentifier =
-      await this.roleService.findRoleUniversalIdentifier({
-        workspaceId: workspace.id,
-        roleId: upsertPermissionFlagsInput.roleId,
-      });
-
-    await this.applicationGrantRoleEditService.assertCanEditRoleOrThrow({
+    await this.assertCanEditRoleByIdOrThrow({
       workspace,
       authContext,
-      roleUniversalIdentifier,
+      roleId: upsertPermissionFlagsInput.roleId,
     });
 
     const flatRolePermissionFlags =

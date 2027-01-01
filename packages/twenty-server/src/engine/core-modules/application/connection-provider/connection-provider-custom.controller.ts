@@ -25,7 +25,7 @@ import {
   extractBody,
   extractRawBody,
   filterRequestHeaders,
-  normalizeQueryStringParameters,
+  normalizeRequestParameters,
 } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/route/utils/build-logic-function-event.util';
 import { UsageLimitRestApiExceptionFilter } from 'src/engine/core-modules/usage-limit/filters/usage-limit-rest-api-exception.filter';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
@@ -112,7 +112,7 @@ export class ConnectionProviderCustomController {
     queryStringParameters: Record<string, string | undefined>;
     headers: Record<string, string | undefined>;
   } {
-    const { state, ...queryStringParameters } = normalizeQueryStringParameters(
+    const { state, ...queryStringParameters } = normalizeRequestParameters(
       req.query,
     );
 

@@ -7,14 +7,13 @@ import {
 import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { createExportCoverage } from 'src/engine/core-modules/application/application-manifest/utils/create-export-coverage.util';
 import { fromFlatFieldMetadataToFieldManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-field-metadata-to-field-manifest.util';
 import { fromFlatIndexMetadataToIndexManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-index-metadata-to-index-manifest.util';
 import { fromFlatObjectMetadataToObjectManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-object-metadata-to-object-manifest.util';
 import { type ApplicationExportCoverageEntry } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
-import { buildExportedCoverageEntry } from 'src/engine/core-modules/application/application-manifest/utils/build-exported-coverage-entry.util';
 import { sortFlatEntitiesByUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/sort-flat-entities-by-universal-identifier.util';
 import { getUnsupportedRelationFieldReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unsupported-relation-field-reason.util';
-import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatIndexMetadata } from 'src/engine/metadata-modules/flat-index-metadata/types/flat-index-metadata.type';
@@ -98,7 +97,7 @@ export const reconstructDataModelManifest = ({
     flatFieldMetadataOptionMaps,
     flatIndexMaps,
   } = applicationAllFlatEntityMaps;
-  const coverage: ApplicationExportCoverageEntry[] = [];
+  const coverage = createExportCoverage();
 
   const flatObjectMetadatas = sortFlatEntitiesByUniversalIdentifier(
     flatObjectMetadataMaps,
@@ -117,12 +116,11 @@ export const reconstructDataModelManifest = ({
         ];
       }
 
-      coverage.push({
-        metadataName: 'objectMetadata',
-        universalIdentifier: flatObjectMetadata.universalIdentifier,
-        status: ApplicationExportCoverageStatus.UNSUPPORTED,
-        reason: 'object without label identifier field',
-      });
+      coverage.addUnsupported(
+        'objectMetadata',
+        flatObjectMetadata,
+        'object without label identifier field',
+      );
 
       return [];
     },
@@ -150,11 +148,7 @@ export const reconstructDataModelManifest = ({
       flatFieldMetadata.isSystemSideEffect &&
       !isKeptLabelIdentifierField({ flatFieldMetadata, flatObjectMetadata })
     ) {
-      coverage.push({
-        metadataName: 'fieldMetadata',
-        universalIdentifier: flatFieldMetadata.universalIdentifier,
-        status: ApplicationExportCoverageStatus.ENGINE_DERIVED,
-      });
+      coverage.addEngineDerived('fieldMetadata', flatFieldMetadata);
       continue;
     }
 
@@ -166,12 +160,11 @@ export const reconstructDataModelManifest = ({
         flatFieldMetadata.objectMetadataUniversalIdentifier,
       )
     ) {
-      coverage.push({
-        metadataName: 'fieldMetadata',
-        universalIdentifier: flatFieldMetadata.universalIdentifier,
-        status: ApplicationExportCoverageStatus.UNSUPPORTED,
-        reason: 'field of an unsupported object',
-      });
+      coverage.addUnsupported(
+        'fieldMetadata',
+        flatFieldMetadata,
+        'field of an unsupported object',
+      );
       continue;
     }
 
@@ -179,12 +172,11 @@ export const reconstructDataModelManifest = ({
       getUnsupportedRelationFieldReason(flatFieldMetadata);
 
     if (isDefined(unsupportedRelationReason)) {
-      coverage.push({
-        metadataName: 'fieldMetadata',
-        universalIdentifier: flatFieldMetadata.universalIdentifier,
-        status: ApplicationExportCoverageStatus.UNSUPPORTED,
-        reason: unsupportedRelationReason,
-      });
+      coverage.addUnsupported(
+        'fieldMetadata',
+        flatFieldMetadata,
+        unsupportedRelationReason,
+      );
       continue;
     }
 
@@ -198,12 +190,7 @@ export const reconstructDataModelManifest = ({
         ),
       }),
     );
-    coverage.push(
-      buildExportedCoverageEntry({
-        metadataName: 'fieldMetadata',
-        flatEntity: flatFieldMetadata,
-      }),
-    );
+    coverage.addExported('fieldMetadata', flatFieldMetadata);
   }
 
   const fieldManifests = [...fieldManifestByUniversalIdentifier.values()];
@@ -213,12 +200,7 @@ export const reconstructDataModelManifest = ({
       flatObjectMetadata,
       labelIdentifierFieldMetadataUniversalIdentifier,
     }) => {
-      coverage.push(
-        buildExportedCoverageEntry({
-          metadataName: 'objectMetadata',
-          flatEntity: flatObjectMetadata,
-        }),
-      );
+      coverage.addExported('objectMetadata', flatObjectMetadata);
 
       return fromFlatObjectMetadataToObjectManifest({
         flatObjectMetadata,
@@ -247,11 +229,7 @@ export const reconstructDataModelManifest = ({
     flatIndexMaps,
   )) {
     if (flatIndexMetadata.isSystemSideEffect) {
-      coverage.push({
-        metadataName: 'index',
-        universalIdentifier: flatIndexMetadata.universalIdentifier,
-        status: ApplicationExportCoverageStatus.ENGINE_DERIVED,
-      });
+      coverage.addEngineDerived('index', flatIndexMetadata);
       continue;
     }
 
@@ -263,22 +241,15 @@ export const reconstructDataModelManifest = ({
     });
 
     if (isDefined(unsupportedReason)) {
-      coverage.push({
-        metadataName: 'index',
-        universalIdentifier: flatIndexMetadata.universalIdentifier,
-        status: ApplicationExportCoverageStatus.UNSUPPORTED,
-        reason: unsupportedReason,
-      });
+      coverage.addUnsupported('index', flatIndexMetadata, unsupportedReason);
       continue;
     }
 
     indexes.push(fromFlatIndexMetadataToIndexManifest({ flatIndexMetadata }));
-    coverage.push({
-      metadataName: 'index',
+    coverage.addExported('index', {
       universalIdentifier: flatIndexMetadata.universalIdentifier,
-      status: ApplicationExportCoverageStatus.EXPORTED,
     });
   }
 
-  return { objects, fields, indexes, coverage };
+  return { objects, fields, indexes, coverage: coverage.entries };
 };

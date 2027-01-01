@@ -10,7 +10,7 @@ import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { Injectable } from '@nestjs/common';
 
-import { type ExtendedUIMessage } from 'twenty-shared/ai';
+import { type ExtendedUIMessage, type BrowsingContext } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
@@ -19,7 +19,6 @@ import { MessageQueueService } from 'src/engine/core-modules/message-queue/servi
 import { InboxMessageStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-status.enum';
 import { AgentRunSuspensionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-suspension.service';
 import { mapDBPartsToUIMessageParts } from 'src/engine/metadata-modules/ai/ai-history/utils/map-db-parts-to-ui-message-parts.util';
-import { type BrowsingContextType } from 'src/engine/metadata-modules/ai/ai-agent/types/browsing-context.type';
 import { InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 import { STREAM_INBOX_JOB_NAME } from 'src/engine/metadata-modules/ai/ai-chat/jobs/stream-inbox-job-name.constant';
 import { type StreamInboxJobData } from 'src/engine/metadata-modules/ai/ai-chat/jobs/stream-inbox-job.types';
@@ -113,7 +112,7 @@ export class InboxStreamingService {
     workspaceMemberId: string;
     workspace: Pick<WorkspaceEntity, 'id'>;
     modelId?: string;
-    browsingContext?: BrowsingContextType | null;
+    browsingContext?: BrowsingContext | null;
   }): Promise<{ streamId: string; messageId: string | null; turnId: string }> {
     const workspaceId = workspace.id;
     const thread = await this.threadService.getWritableThread({
@@ -307,7 +306,7 @@ export class InboxStreamingService {
     | 'messageId'
   > & {
     turnId: string;
-    browsingContext?: BrowsingContextType | null;
+    browsingContext?: BrowsingContext | null;
   }): Promise<void> {
     await this.messageQueueService.add<StreamInboxJobData>(
       STREAM_INBOX_JOB_NAME,

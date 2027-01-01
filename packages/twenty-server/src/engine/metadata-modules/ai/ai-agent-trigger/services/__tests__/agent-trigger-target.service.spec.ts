@@ -7,11 +7,7 @@ import type { ObjectRecordEvent } from 'twenty-shared/database-events';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
-import {
-  type DispatchableAppEventTrigger,
-  type DispatchableCronTrigger,
-  type DispatchableDatabaseEventTrigger,
-} from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
+import { type DispatchableTrigger } from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
 import { type AgentTriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
 import { AGENT_TRIGGER_RUN_LIMITS } from 'src/engine/metadata-modules/ai/ai-agent-trigger/constants/agent-trigger-run-limits.constant';
 import { AgentTriggerTargetService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-target.service';
@@ -52,21 +48,22 @@ const TRIGGER_BASE = {
   },
 };
 
-const CRON_TRIGGER: DispatchableCronTrigger<AgentTriggerTarget> = {
+const CRON_TRIGGER: DispatchableTrigger<AgentTriggerTarget, 'CRON'> = {
   ...TRIGGER_BASE,
   type: 'CRON',
   settings: { pattern: '0 9 * * 1' },
 };
 
-const APP_EVENT_TRIGGER: DispatchableAppEventTrigger<AgentTriggerTarget> = {
-  ...TRIGGER_BASE,
-  type: 'APP_EVENT',
-  settings: { eventUniversalIdentifier: EVENT_UNIVERSAL_IDENTIFIER },
-};
+const APP_EVENT_TRIGGER: DispatchableTrigger<AgentTriggerTarget, 'APP_EVENT'> =
+  {
+    ...TRIGGER_BASE,
+    type: 'APP_EVENT',
+    settings: { eventUniversalIdentifier: EVENT_UNIVERSAL_IDENTIFIER },
+  };
 
 const buildDatabaseEventTrigger = (
   batchMode?: boolean,
-): DispatchableDatabaseEventTrigger<AgentTriggerTarget> => ({
+): DispatchableTrigger<AgentTriggerTarget, 'DATABASE_EVENT'> => ({
   ...TRIGGER_BASE,
   type: 'DATABASE_EVENT',
   settings: { objectMetadataId: 'person-id', action: 'created', batchMode },
@@ -103,11 +100,13 @@ const buildWorkspaceEventBatch = (
 describe('AgentTriggerTargetService', () => {
   let messageQueueService: { add: jest.Mock; bulkAdd: jest.Mock };
   let throttler: { consumeAvailableRuns: jest.Mock; refundRuns: jest.Mock };
-  let roleIdsByTarget: { agentId: Record<string, string[]> };
+  let getOrRecompute: jest.Mock;
   let service: AgentTriggerTargetService;
 
   beforeEach(async () => {
-    roleIdsByTarget = { agentId: { [AGENT_ID]: ['agent-role-id'] } };
+    getOrRecompute = jest.fn().mockResolvedValue({
+      roleIdsByTarget: { agentId: { [AGENT_ID]: ['agent-role-id'] } },
+    });
     messageQueueService = {
       add: jest.fn().mockResolvedValue(undefined),
       bulkAdd: jest.fn().mockResolvedValue(undefined),
@@ -129,9 +128,7 @@ describe('AgentTriggerTargetService', () => {
         },
         {
           provide: WorkspaceCacheService,
-          useValue: {
-            getOrRecompute: jest.fn(async () => ({ roleIdsByTarget })),
-          },
+          useValue: { getOrRecompute },
         },
         { provide: AgentTriggerThrottlerService, useValue: throttler },
       ],
@@ -142,6 +139,45 @@ describe('AgentTriggerTargetService', () => {
 
   it('should act as the agent of the trigger', () => {
     expect(service.getActingAgentId?.(TRIGGER_BASE.target)).toBe(AGENT_ID);
+  });
+
+  describe('findTriggers', () => {
+    const findTriggers = ({
+      agentId = AGENT_ID,
+      agent = {},
+    }: {
+      agentId?: string | null;
+      agent?: { isActive?: boolean; deletedAt?: string };
+    }) => {
+      getOrRecompute.mockResolvedValue({
+        flatTriggerMaps: {
+          byUniversalIdentifier: {
+            [TRIGGER_ID]: { ...CRON_TRIGGER, isActive: true, agentId },
+          },
+        },
+        flatAgentMaps: {
+          byUniversalIdentifier: {
+            agent: { id: AGENT_ID, isActive: true, deletedAt: null, ...agent },
+          },
+          universalIdentifierById: { [AGENT_ID]: 'agent' },
+        },
+      });
+
+      return service.findTriggers(WORKSPACE_ID);
+    };
+
+    it('should target the agent of a row', async () => {
+      await expect(findTriggers({})).resolves.toMatchObject([CRON_TRIGGER]);
+    });
+
+    it.each([
+      ['another agent', { agentId: 'other-agent-id' }],
+      ['no agent', { agentId: null }],
+      ['an inactive agent', { agent: { isActive: false } }],
+      ['a deleted agent', { agent: { deletedAt: '2026-01-01' } }],
+    ])('should leave out a row of %s', async (_caseName, args) => {
+      await expect(findTriggers(args)).resolves.toEqual([]);
+    });
   });
 
   describe('record events', () => {
@@ -226,7 +262,7 @@ describe('AgentTriggerTargetService', () => {
     });
 
     it('should enqueue a run without a dispatched role for an agent that has none', async () => {
-      roleIdsByTarget = { agentId: {} };
+      getOrRecompute.mockResolvedValue({ roleIdsByTarget: { agentId: {} } });
 
       await enqueueRecordEventRuns({ events: buildEvents(1) });
 

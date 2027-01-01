@@ -743,10 +743,6 @@ export class ApplicationInstallService {
         getManifestOAuthClientSecretVariableNames(manifest),
     });
 
-    if (!isDefined(result)) {
-      this.logger.log('Pre-install hook executed successfully');
-    }
-
     if (result.error) {
       throw new ApplicationException(
         result.error.errorMessage,
@@ -887,10 +883,6 @@ export class ApplicationInstallService {
       payload,
       authContext: buildSystemAuthContext(workspaceId),
     });
-
-    if (!isDefined(result)) {
-      this.logger.log('Post-install hook executed successfully');
-    }
 
     if (result.error) {
       throw new ApplicationException(

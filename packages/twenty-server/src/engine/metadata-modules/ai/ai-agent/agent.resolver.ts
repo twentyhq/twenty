@@ -27,6 +27,7 @@ import { AiModelRegistryService } from 'src/engine/metadata-modules/ai/ai-models
 import { WorkspaceAiDataPolicyService } from 'src/engine/metadata-modules/ai/ai-models/services/workspace-ai-data-policy.service';
 import { IS_CUSTOM_DEPRECATION_REASON } from 'src/engine/metadata-modules/utils/constants/is-custom-deprecation-reason.constant';
 
+import { type ModelId } from 'src/engine/metadata-modules/ai/ai-models/types/model-id.type';
 import { AgentService } from './agent.service';
 
 import { AgentIdInput } from './dtos/agent-id.input';
@@ -147,15 +148,10 @@ export class AgentResolver {
     @AuthWorkspace() workspace: WorkspaceEntity,
     @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<AgentDTO> {
-    if (isNonEmptyString(input.modelId)) {
-      this.aiModelRegistryService.validateModelAvailabilityOrThrow({
-        modelId: input.modelId,
-        aiDataPolicy:
-          await this.workspaceAiDataPolicyService.getEffectiveAiDataPolicy(
-            workspace,
-          ),
-      });
-    }
+    await this.assertModelIsAvailableOrThrow({
+      modelId: input.modelId,
+      workspace,
+    });
 
     const createdAgent = await this.agentService.createOneAgent({
       input,
@@ -182,15 +178,10 @@ export class AgentResolver {
     @AuthWorkspace() workspace: WorkspaceEntity,
     @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<AgentDTO> {
-    if (isNonEmptyString(input.modelId)) {
-      this.aiModelRegistryService.validateModelAvailabilityOrThrow({
-        modelId: input.modelId,
-        aiDataPolicy:
-          await this.workspaceAiDataPolicyService.getEffectiveAiDataPolicy(
-            workspace,
-          ),
-      });
-    }
+    await this.assertModelIsAvailableOrThrow({
+      modelId: input.modelId,
+      workspace,
+    });
 
     const updatedAgent = await this.agentService.updateOneAgent({
       input,
@@ -224,5 +215,23 @@ export class AgentResolver {
     });
 
     return fromFlatAgentWithRoleIdToAgentDto(deletedFlatAgent);
+  }
+
+  private async assertModelIsAvailableOrThrow({
+    modelId,
+    workspace,
+  }: {
+    modelId: ModelId | undefined;
+    workspace: WorkspaceEntity;
+  }): Promise<void> {
+    if (isNonEmptyString(modelId)) {
+      this.aiModelRegistryService.validateModelAvailabilityOrThrow({
+        modelId,
+        aiDataPolicy:
+          await this.workspaceAiDataPolicyService.getEffectiveAiDataPolicy(
+            workspace,
+          ),
+      });
+    }
   }
 }

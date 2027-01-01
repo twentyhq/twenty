@@ -344,14 +344,6 @@ export class AiModelRegistryService {
     });
   }
 
-  getTranscriptionModel(
-    modelId: string,
-  ): RegisteredAiTranscriptionModel | undefined {
-    this.ensureFresh();
-
-    return this.transcriptionRegistry.get(modelId);
-  }
-
   getAvailableTranscriptionModels(): RegisteredAiTranscriptionModel[] {
     this.ensureFresh();
 
@@ -370,11 +362,6 @@ export class AiModelRegistryService {
     this.ensureFresh();
 
     return this.transcriptionConfigCache.get(modelId);
-  }
-
-  // same rule as getDefaultTranscriptionModel, or a deprecated-only registry would advertise unresolvable dictation
-  hasTranscriptionModel(): boolean {
-    return isDefined(this.getDefaultTranscriptionModel());
   }
 
   private registerEvaluationModel({

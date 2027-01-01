@@ -346,30 +346,11 @@ export class AuthResolver {
         user.email,
       );
 
-    const result = {
-      availableWorkspaces:
-        await this.userWorkspaceService.setLoginTokenToAvailableWorkspacesWhenAuthProviderMatch(
-          availableWorkspaces,
-          user,
-          AuthProviderEnum.Password,
-        ),
-      tokens: {
-        accessOrWorkspaceAgnosticToken:
-          await this.workspaceAgnosticTokenService.generateWorkspaceAgnosticToken(
-            {
-              userId: user.id,
-              authProvider: AuthProviderEnum.Password,
-            },
-          ),
-      },
-    };
-
-    await this.userSessionService.issueSessionForTokenPair({
-      tokenPair: result.tokens,
+    return this.signInWithPasswordUser({
+      user,
+      availableWorkspaces,
       request: context.req,
     });
-
-    return result;
   }
 
   @Mutation(() => VerifyEmailAndGetLoginTokenDTO)
@@ -380,24 +361,9 @@ export class AuthResolver {
     getAuthTokenFromEmailVerificationTokenInput: GetAuthTokenFromEmailVerificationTokenInput,
     @Args('origin') origin: string,
   ) {
-    const appToken =
-      await this.emailVerificationTokenService.validateEmailVerificationTokenOrThrow(
-        getAuthTokenFromEmailVerificationTokenInput,
-      );
-
-    if (
-      appToken.context?.email &&
-      appToken.context.email !== appToken.user.email
-    ) {
-      await this.userService.updateEmailFromVerificationToken({
-        userId: appToken.user.id,
-        email: appToken.context.email,
-      });
-    }
-
-    const user = await this.userService.markEmailAsVerified(appToken.user.id);
-
-    await this.appTokenRepository.remove(appToken);
+    const user = await this.verifyEmailFromToken(
+      getAuthTokenFromEmailVerificationTokenInput,
+    );
 
     const workspace =
       (await this.workspaceDomainsService.getWorkspaceByOriginOrDefaultWorkspace(
@@ -427,54 +393,20 @@ export class AuthResolver {
     getAuthTokenFromEmailVerificationTokenInput: GetAuthTokenFromEmailVerificationTokenInput,
     @Context() context: { req: Request },
   ) {
-    const appToken =
-      await this.emailVerificationTokenService.validateEmailVerificationTokenOrThrow(
-        getAuthTokenFromEmailVerificationTokenInput,
-      );
-
-    if (
-      appToken.context?.email &&
-      appToken.context.email !== appToken.user.email
-    ) {
-      await this.userService.updateEmailFromVerificationToken({
-        userId: appToken.user.id,
-        email: appToken.context.email,
-      });
-    }
-
-    const user = await this.userService.markEmailAsVerified(appToken.user.id);
-
-    await this.appTokenRepository.remove(appToken);
+    const user = await this.verifyEmailFromToken(
+      getAuthTokenFromEmailVerificationTokenInput,
+    );
 
     const availableWorkspaces =
       await this.userWorkspaceService.findAvailableWorkspacesByEmail(
         user.email,
       );
 
-    const result = {
-      availableWorkspaces:
-        await this.userWorkspaceService.setLoginTokenToAvailableWorkspacesWhenAuthProviderMatch(
-          availableWorkspaces,
-          user,
-          AuthProviderEnum.Password,
-        ),
-      tokens: {
-        accessOrWorkspaceAgnosticToken:
-          await this.workspaceAgnosticTokenService.generateWorkspaceAgnosticToken(
-            {
-              userId: user.id,
-              authProvider: AuthProviderEnum.Password,
-            },
-          ),
-      },
-    };
-
-    await this.userSessionService.issueSessionForTokenPair({
-      tokenPair: result.tokens,
+    return this.signInWithPasswordUser({
+      user,
+      availableWorkspaces,
       request: context.req,
     });
-
-    return result;
   }
 
   @Mutation(() => AuthTokens)
@@ -611,30 +543,11 @@ export class AuthResolver {
       verificationTrigger: EmailVerificationTrigger.SIGN_UP,
     });
 
-    const result = {
-      availableWorkspaces:
-        await this.userWorkspaceService.setLoginTokenToAvailableWorkspacesWhenAuthProviderMatch(
-          availableWorkspaces,
-          user,
-          AuthProviderEnum.Password,
-        ),
-      tokens: {
-        accessOrWorkspaceAgnosticToken:
-          await this.workspaceAgnosticTokenService.generateWorkspaceAgnosticToken(
-            {
-              userId: user.id,
-              authProvider: AuthProviderEnum.Password,
-            },
-          ),
-      },
-    };
-
-    await this.userSessionService.issueSessionForTokenPair({
-      tokenPair: result.tokens,
+    return this.signInWithPasswordUser({
+      user,
+      availableWorkspaces,
       request: context.req,
     });
-
-    return result;
   }
 
   @Mutation(() => SignUpDTO)
@@ -1414,5 +1327,67 @@ export class AuthResolver {
     return this.resetPasswordService.validatePasswordResetToken(
       args.passwordResetToken,
     );
+  }
+
+  private async verifyEmailFromToken(
+    getAuthTokenFromEmailVerificationTokenInput: GetAuthTokenFromEmailVerificationTokenInput,
+  ) {
+    const appToken =
+      await this.emailVerificationTokenService.validateEmailVerificationTokenOrThrow(
+        getAuthTokenFromEmailVerificationTokenInput,
+      );
+
+    if (
+      appToken.context?.email &&
+      appToken.context.email !== appToken.user.email
+    ) {
+      await this.userService.updateEmailFromVerificationToken({
+        userId: appToken.user.id,
+        email: appToken.context.email,
+      });
+    }
+
+    const user = await this.userService.markEmailAsVerified(appToken.user.id);
+
+    await this.appTokenRepository.remove(appToken);
+
+    return user;
+  }
+
+  private async signInWithPasswordUser({
+    user,
+    availableWorkspaces,
+    request,
+  }: {
+    user: UserEntity;
+    availableWorkspaces: Awaited<
+      ReturnType<UserWorkspaceService['findAvailableWorkspacesByEmail']>
+    >;
+    request: Request;
+  }) {
+    const result = {
+      availableWorkspaces:
+        await this.userWorkspaceService.setLoginTokenToAvailableWorkspacesWhenAuthProviderMatch(
+          availableWorkspaces,
+          user,
+          AuthProviderEnum.Password,
+        ),
+      tokens: {
+        accessOrWorkspaceAgnosticToken:
+          await this.workspaceAgnosticTokenService.generateWorkspaceAgnosticToken(
+            {
+              userId: user.id,
+              authProvider: AuthProviderEnum.Password,
+            },
+          ),
+      },
+    };
+
+    await this.userSessionService.issueSessionForTokenPair({
+      tokenPair: result.tokens,
+      request,
+    });
+
+    return result;
   }
 }

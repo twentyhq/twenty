@@ -1,11 +1,9 @@
 import {
-  INBOX_THREAD_PRESET_FILTER,
   type InboxAction,
   type InboxState,
-  type InboxThreadConversationType,
+  type InboxThreadStatus,
   turnViewPresetFilterIntoRecordGqlOperationFilter,
   getInboxThreadStatus,
-  isInboxThreadInPresetFilter,
 } from 'twenty-shared/ai';
 import {
   type RecordGqlOperationFilter,
@@ -91,6 +89,19 @@ const PERSONAL_THREAD_STATES: ThreadStateStep[][] = [
   [mentionJane, runPersonalInboxAction('READ')],
 ];
 
+const PERSONAL_PRESETS: [
+  ViewPresetFilter,
+  (status: Pick<InboxThreadStatus, 'scope' | 'isMentioned'>) => boolean,
+][] = [
+  [ViewPresetFilter.INBOX_OPEN, ({ scope }) => scope === 'INBOX'],
+  [ViewPresetFilter.INBOX_SNOOZED, ({ scope }) => scope === 'SNOOZED'],
+  [ViewPresetFilter.INBOX_DONE, ({ scope }) => scope === 'ARCHIVED'],
+  [
+    ViewPresetFilter.INBOX_MENTIONS,
+    ({ scope, isMentioned }) => scope === 'INBOX' && isMentioned,
+  ],
+];
+
 const CHANNEL_THREAD_STATES: ThreadStateStep[][] = [
   [],
   [markAsDoneInChannel],
@@ -101,7 +112,6 @@ const CHANNEL_THREAD_STATES: ThreadStateStep[][] = [
 
 type LoadedThread = {
   id: string;
-  conversationType: InboxThreadConversationType;
   lastActivityAt: string | null;
   participants: {
     edges: { node: InboxState & { workspaceMemberId: string } }[];
@@ -116,7 +126,7 @@ const findThreads = async (
       objectMetadataSingularName: 'inboxThread',
       objectMetadataPluralName: 'inboxThreads',
       gqlFields:
-        'id conversationType lastActivityAt participants { edges { node { workspaceMemberId lastReadAt archivedAt snoozedUntil isSubscribed lastMentionedAt mentionsResolvedAt } } }',
+        'id lastActivityAt participants { edges { node { workspaceMemberId lastReadAt archivedAt snoozedUntil isSubscribed lastMentionedAt mentionsResolvedAt } } }',
       filter,
       first: 200,
     }),
@@ -154,38 +164,28 @@ describe('Chat view preset filters through the record API', () => {
     return { channelId, threadIds };
   };
 
-  it('lists the same chats as the inbox tabs for each personal preset', async () => {
+  it('lists the chats whose inbox status matches each personal preset', async () => {
     const { threadIds } = await createThreadsInStates(PERSONAL_THREAD_STATES);
     const threads = await findThreads({ id: { in: threadIds } });
 
     expect(threads).toHaveLength(PERSONAL_THREAD_STATES.length);
 
-    for (const [viewPresetFilter, tabPresetFilter] of [
-      [ViewPresetFilter.INBOX_OPEN, INBOX_THREAD_PRESET_FILTER.OPEN],
-      [ViewPresetFilter.INBOX_SNOOZED, INBOX_THREAD_PRESET_FILTER.SNOOZED],
-      [ViewPresetFilter.INBOX_DONE, INBOX_THREAD_PRESET_FILTER.DONE],
-      [ViewPresetFilter.INBOX_MENTIONS, INBOX_THREAD_PRESET_FILTER.MENTIONS],
-    ] as const) {
-      const threadIdsInTab = threads
+    for (const [viewPresetFilter, isInPreset] of PERSONAL_PRESETS) {
+      const expectedThreadIds = threads
         .filter((thread) =>
-          isInboxThreadInPresetFilter({
-            thread,
-            inboxStatus: {
-              ...getInboxThreadStatus({
-                lastActivityAt: thread.lastActivityAt,
-                participant: thread.participants.edges.find(
-                  ({ node }) => node.workspaceMemberId === JANE,
-                )?.node,
-              }),
-              isAssignedToMe: false,
-            },
-            presetFilter: tabPresetFilter,
-          }),
+          isInPreset(
+            getInboxThreadStatus({
+              lastActivityAt: thread.lastActivityAt,
+              participant: thread.participants.edges.find(
+                ({ node }) => node.workspaceMemberId === JANE,
+              )?.node,
+            }),
+          ),
         )
         .map(({ id }) => id)
         .sort();
 
-      expect(threadIdsInTab.length).toBeGreaterThan(0);
+      expect(expectedThreadIds.length).toBeGreaterThan(0);
       expect(
         await findThreadIds({
           and: [
@@ -196,7 +196,7 @@ describe('Chat view preset filters through the record API', () => {
             }),
           ],
         }),
-      ).toEqual(threadIdsInTab);
+      ).toEqual(expectedThreadIds);
     }
   });
 

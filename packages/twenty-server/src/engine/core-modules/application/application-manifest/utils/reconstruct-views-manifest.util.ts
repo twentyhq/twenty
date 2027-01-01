@@ -4,6 +4,8 @@ import {
 } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
+import { forEachNestedChild } from 'src/engine/core-modules/application/application-manifest/utils/for-each-nested-child.util';
+import { createExportCoverage } from 'src/engine/core-modules/application/application-manifest/utils/create-export-coverage.util';
 import { fromFlatViewFieldGroupToViewFieldGroupManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-view-field-group-to-view-field-group-manifest.util';
 import { fromFlatViewFieldToStandaloneViewFieldManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-view-field-to-standalone-view-field-manifest.util';
 import { fromFlatViewFieldToViewFieldManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-view-field-to-view-field-manifest.util';
@@ -17,7 +19,6 @@ import {
 } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-view-to-view-manifest.util';
 import { type ApplicationExportCoverageEntry } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
 import { type ParentStatus } from 'src/engine/core-modules/application/application-manifest/types/export-classification.type';
-import { buildExportedCoverageEntry } from 'src/engine/core-modules/application/application-manifest/utils/build-exported-coverage-entry.util';
 import { compareByUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/compare-by-universal-identifier.util';
 import { sortFlatEntitiesByUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/sort-flat-entities-by-universal-identifier.util';
 import {
@@ -29,7 +30,6 @@ import { getUnresolvableFieldReason } from 'src/engine/core-modules/application/
 import { getUnsupportedViewFilterReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unsupported-view-filter-reason.util';
 import { getUnsupportedViewReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unsupported-view-reason.util';
 import { listConditionalAvailabilityFields } from 'src/engine/core-modules/application/application-manifest/utils/list-conditional-availability-fields.util';
-import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 
@@ -50,7 +50,7 @@ export const reconstructViewsManifest = ({
   viewFields: StandaloneViewFieldManifest[];
   coverage: ApplicationExportCoverageEntry[];
 } => {
-  const coverage: ApplicationExportCoverageEntry[] = [];
+  const coverage = createExportCoverage();
   const parentViewStatusByUniversalIdentifier = new Map<string, ParentStatus>();
   const exportedFlatViews: FlatView[] = [];
 
@@ -58,11 +58,7 @@ export const reconstructViewsManifest = ({
     applicationAllFlatEntityMaps.flatViewMaps,
   )) {
     if (flatView.isSystemSideEffect) {
-      coverage.push({
-        metadataName: 'view',
-        universalIdentifier: flatView.universalIdentifier,
-        status: ApplicationExportCoverageStatus.ENGINE_DERIVED,
-      });
+      coverage.addEngineDerived('view', flatView);
       parentViewStatusByUniversalIdentifier.set(
         flatView.universalIdentifier,
         'engineDerived',
@@ -78,12 +74,7 @@ export const reconstructViewsManifest = ({
     });
 
     if (isDefined(unsupportedReason)) {
-      coverage.push({
-        metadataName: 'view',
-        universalIdentifier: flatView.universalIdentifier,
-        status: ApplicationExportCoverageStatus.UNSUPPORTED,
-        reason: unsupportedReason,
-      });
+      coverage.addUnsupported('view', flatView, unsupportedReason);
       parentViewStatusByUniversalIdentifier.set(
         flatView.universalIdentifier,
         'unsupported',
@@ -174,103 +165,71 @@ export const reconstructViewsManifest = ({
     }
   }
 
-  for (const flatViewFieldGroup of sortFlatEntitiesByUniversalIdentifier(
-    applicationAllFlatEntityMaps.flatViewFieldGroupMaps,
-  )) {
-    if (
-      decideViewChild({
-        metadataName: 'viewFieldGroup',
-        flatEntity: flatViewFieldGroup,
-        isEngineDerived: flatViewFieldGroup.isSystemSideEffect,
-      }) === 'nested'
-    ) {
+  forEachNestedChild({
+    decideChild: decideViewChild,
+    metadataName: 'viewFieldGroup',
+    flatEntityMaps: applicationAllFlatEntityMaps.flatViewFieldGroupMaps,
+    isEngineDerived: ({ isSystemSideEffect }) => isSystemSideEffect,
+    onNested: (flatViewFieldGroup) =>
       childrenOf(flatViewFieldGroup.viewUniversalIdentifier)?.fieldGroups.push(
         fromFlatViewFieldGroupToViewFieldGroupManifest({ flatViewFieldGroup }),
-      );
-    }
-  }
+      ),
+  });
 
-  for (const flatViewFilterGroup of sortFlatEntitiesByUniversalIdentifier(
-    applicationAllFlatEntityMaps.flatViewFilterGroupMaps,
-  )) {
-    if (
-      decideViewChild({
-        metadataName: 'viewFilterGroup',
-        flatEntity: flatViewFilterGroup,
-      }) === 'nested'
-    ) {
+  forEachNestedChild({
+    decideChild: decideViewChild,
+    metadataName: 'viewFilterGroup',
+    flatEntityMaps: applicationAllFlatEntityMaps.flatViewFilterGroupMaps,
+    onNested: (flatViewFilterGroup) =>
       childrenOf(
         flatViewFilterGroup.viewUniversalIdentifier,
       )?.filterGroups.push(
         fromFlatViewFilterGroupToViewFilterGroupManifest({
           flatViewFilterGroup,
         }),
-      );
-    }
-  }
+      ),
+  });
 
-  for (const flatViewFilter of sortFlatEntitiesByUniversalIdentifier(
-    applicationAllFlatEntityMaps.flatViewFilterMaps,
-  )) {
-    if (
-      decideViewChild({
-        metadataName: 'viewFilter',
-        flatEntity: flatViewFilter,
-        unsupportedReason: getUnsupportedViewFilterReason({
-          flatViewFilter,
-          allFlatEntityMaps,
-        }),
-      }) === 'nested'
-    ) {
+  forEachNestedChild({
+    decideChild: decideViewChild,
+    metadataName: 'viewFilter',
+    flatEntityMaps: applicationAllFlatEntityMaps.flatViewFilterMaps,
+    getUnsupportedReason: (flatViewFilter) =>
+      getUnsupportedViewFilterReason({ flatViewFilter, allFlatEntityMaps }),
+    onNested: (flatViewFilter) =>
       childrenOf(flatViewFilter.viewUniversalIdentifier)?.filters.push(
         fromFlatViewFilterToViewFilterManifest({ flatViewFilter }),
-      );
-    }
-  }
+      ),
+  });
 
-  for (const flatViewGroup of sortFlatEntitiesByUniversalIdentifier(
-    applicationAllFlatEntityMaps.flatViewGroupMaps,
-  )) {
-    if (
-      decideViewChild({
-        metadataName: 'viewGroup',
-        flatEntity: flatViewGroup,
-      }) === 'nested'
-    ) {
+  forEachNestedChild({
+    decideChild: decideViewChild,
+    metadataName: 'viewGroup',
+    flatEntityMaps: applicationAllFlatEntityMaps.flatViewGroupMaps,
+    onNested: (flatViewGroup) =>
       childrenOf(flatViewGroup.viewUniversalIdentifier)?.groups.push(
         fromFlatViewGroupToViewGroupManifest({ flatViewGroup }),
-      );
-    }
-  }
+      ),
+  });
 
-  for (const flatViewSort of sortFlatEntitiesByUniversalIdentifier(
-    applicationAllFlatEntityMaps.flatViewSortMaps,
-  )) {
-    if (
-      decideViewChild({
+  forEachNestedChild({
+    decideChild: decideViewChild,
+    metadataName: 'viewSort',
+    flatEntityMaps: applicationAllFlatEntityMaps.flatViewSortMaps,
+    getUnsupportedReason: ({ fieldMetadataUniversalIdentifier }) =>
+      getUnresolvableFieldReason({
         metadataName: 'viewSort',
-        flatEntity: flatViewSort,
-        unsupportedReason: getUnresolvableFieldReason({
-          metadataName: 'viewSort',
-          fieldMetadataUniversalIdentifier:
-            flatViewSort.fieldMetadataUniversalIdentifier,
-          allFlatEntityMaps,
-        }),
-      }) === 'nested'
-    ) {
+        fieldMetadataUniversalIdentifier,
+        allFlatEntityMaps,
+      }),
+    onNested: (flatViewSort) =>
       childrenOf(flatViewSort.viewUniversalIdentifier)?.sorts.push(
         fromFlatViewSortToViewSortManifest({ flatViewSort }),
-      );
-    }
-  }
+      ),
+  });
 
   const views = exportedFlatViews.map((flatView) => {
-    coverage.push(
-      buildExportedCoverageEntry({
-        metadataName: 'view',
-        flatEntity: flatView,
-      }),
-    );
+    coverage.addExported('view', flatView);
 
     return fromFlatViewToViewManifest({
       flatView,
@@ -280,5 +239,5 @@ export const reconstructViewsManifest = ({
 
   viewFields.sort(compareByUniversalIdentifier);
 
-  return { views, viewFields, coverage };
+  return { views, viewFields, coverage: coverage.entries };
 };

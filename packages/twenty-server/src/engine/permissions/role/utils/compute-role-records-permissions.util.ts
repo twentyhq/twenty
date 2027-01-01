@@ -1,22 +1,26 @@
-import { type TwentyPermissionFlag } from 'twenty-shared/application';
+import {
+  buildRecordsPermissions,
+  type RecordsPermissions,
+  type TwentyPermissionFlag,
+} from 'twenty-shared/application';
 import {
   ItemPermissionFlag,
   PermissionFlagType,
 } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import {
-  type ObjectRecordsPermissions,
   type RowLevelPermissionPredicate,
   type RowLevelPermissionPredicateGroup,
   type RowLevelRecordsPermissions,
 } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { canRlsRuleAccessOperation, isDefined } from 'twenty-shared/utils';
 
 import { type FieldPermissionEntity } from 'src/engine/metadata-modules/object-permission/field-permission/field-permission.entity';
 import { type ObjectMetadataEntity } from 'src/engine/metadata-modules/object-metadata/object-metadata.entity';
 import { type ObjectPermissionEntity } from 'src/engine/metadata-modules/object-permission/object-permission.entity';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { type RowLevelPermissionRuleEntity } from 'src/engine/metadata-modules/row-level-permission-predicate/entities/row-level-permission-rule.entity';
+import { buildRowLevelRuleOperations } from 'src/engine/permissions/internal/role/utils/build-row-level-rule-operations.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
 const WORKFLOW_STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS: string[] = [
@@ -71,24 +75,6 @@ type RoleDefinitionForRecordsPermissions = Pick<
   })[];
 };
 
-type ObjectRecordsAccess = {
-  canCreate: boolean;
-  canRead: boolean;
-  canUpdate: boolean;
-  canSoftDelete: boolean;
-  canDestroy: boolean;
-};
-
-const grantAllObjectRecordsAccess = (
-  isGranted: boolean,
-): ObjectRecordsAccess => ({
-  canCreate: isGranted,
-  canRead: isGranted,
-  canUpdate: isGranted,
-  canSoftDelete: isGranted,
-  canDestroy: isGranted,
-});
-
 const resolveObjectRecordsAccess = ({
   objectMetadata: { id: objectMetadataId, isSystem, universalIdentifier },
   roleDefinition,
@@ -98,7 +84,7 @@ const resolveObjectRecordsAccess = ({
     'id' | 'isSystem' | 'universalIdentifier'
   >;
   roleDefinition: RoleDefinitionForRecordsPermissions;
-}): ObjectRecordsAccess => {
+}): RecordsPermissions => {
   const {
     isPermissionFlagGranted,
     objectPermissions,
@@ -109,25 +95,32 @@ const resolveObjectRecordsAccess = ({
     WORKFLOW_STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.includes(universalIdentifier)
   ) {
     return {
-      canCreate: isPermissionFlagGranted(ItemPermissionFlag.WORKFLOW_RUN),
-      canRead: isPermissionFlagGranted(ItemPermissionFlag.WORKFLOW_READ),
-      canUpdate: isPermissionFlagGranted(ItemPermissionFlag.WORKFLOW_UPDATE),
-      canSoftDelete: isPermissionFlagGranted(
+      canCreateAllRecords: isPermissionFlagGranted(
+        ItemPermissionFlag.WORKFLOW_RUN,
+      ),
+      canReadAllRecords: isPermissionFlagGranted(
+        ItemPermissionFlag.WORKFLOW_READ,
+      ),
+      canUpdateAllRecords: isPermissionFlagGranted(
+        ItemPermissionFlag.WORKFLOW_UPDATE,
+      ),
+      canSoftDeleteAllRecords: isPermissionFlagGranted(
         ItemPermissionFlag.WORKFLOW_DELETE,
       ),
-      canDestroy: isPermissionFlagGranted(ItemPermissionFlag.WORKFLOW_DELETE),
+      canDestroyAllRecords: isPermissionFlagGranted(
+        ItemPermissionFlag.WORKFLOW_DELETE,
+      ),
     };
   }
 
   if (
     universalIdentifier === STANDARD_OBJECTS.workspaceMember.universalIdentifier
   ) {
-    return {
-      ...grantAllObjectRecordsAccess(
+    return buildRecordsPermissions(
+      (action) =>
+        action === 'canReadAllRecords' ||
         isPermissionFlagGranted(PermissionFlagType.WORKSPACE_MEMBERS),
-      ),
-      canRead: true,
-    };
+    );
   }
 
   const objectPermissionOverride = objectPermissions.find(
@@ -136,20 +129,20 @@ const resolveObjectRecordsAccess = ({
   );
 
   return {
-    canCreate:
+    canCreateAllRecords:
       objectPermissionOverride?.canCreateObjectRecords ??
       roleDefinition.canCreateAllObjectRecords,
-    canRead:
+    canReadAllRecords:
       objectPermissionOverride?.canReadObjectRecords ??
       (roleDefinition.canReadAllObjectRecords ||
         (isSystem && areSystemObjectsReadableByDefault)),
-    canUpdate:
+    canUpdateAllRecords:
       objectPermissionOverride?.canUpdateObjectRecords ??
       roleDefinition.canUpdateAllObjectRecords,
-    canSoftDelete:
+    canSoftDeleteAllRecords:
       objectPermissionOverride?.canSoftDeleteObjectRecords ??
       roleDefinition.canSoftDeleteAllObjectRecords,
-    canDestroy:
+    canDestroyAllRecords:
       objectPermissionOverride?.canDestroyObjectRecords ??
       roleDefinition.canDestroyAllObjectRecords,
   };
@@ -208,40 +201,6 @@ const NO_FIELDS = {
   unreadableNestedFields: [],
 };
 
-const buildUnreadableNestedFields = (
-  fieldPermissions: RoleDefinitionForRecordsPermissions['fieldPermissions'],
-): Pick<ObjectRecordsPermissions, 'unreadableNestedFields'> => {
-  const unreadableNestedFields = fieldPermissions.flatMap(
-    ({ fieldMetadataId, sourceFieldMetadataId }) =>
-      isDefined(sourceFieldMetadataId)
-        ? [{ fieldMetadataId, sourceFieldMetadataId }]
-        : [],
-  );
-
-  return { unreadableNestedFields };
-};
-
-const buildObjectRecordsPermissions = ({
-  objectRecordsAccess,
-  objectFields,
-  rowLevelRecordsPermissions,
-}: {
-  objectRecordsAccess: ObjectRecordsAccess;
-  objectFields: Pick<
-    ObjectRecordsPermissions,
-    'unreadableFields' | 'uneditableFields' | 'unreadableNestedFields'
-  >;
-  rowLevelRecordsPermissions: RowLevelRecordsPermissions[];
-}): ObjectRecordsPermissions => ({
-  canCreateAllRecords: objectRecordsAccess.canCreate,
-  canReadAllRecords: objectRecordsAccess.canRead,
-  canUpdateAllRecords: objectRecordsAccess.canUpdate,
-  canSoftDeleteAllRecords: objectRecordsAccess.canSoftDelete,
-  canDestroyAllRecords: objectRecordsAccess.canDestroy,
-  ...objectFields,
-  ...(rowLevelRecordsPermissions.length > 0 && { rowLevelRecordsPermissions }),
-});
-
 export const computeRoleRecordsPermissions = ({
   roleDefinition,
   objectMetadataCollection,
@@ -292,11 +251,10 @@ export const computeRoleRecordsPermissions = ({
       .filter(({ predicates }) => predicates.length > 0)
       .map(({ rule, predicates }): RowLevelRecordsPermissions => ({
         ruleId: rule.id,
-        canCreateRecords: rule.canCreateRecords && hasAiAccess,
-        canReadRecords: rule.canReadRecords && hasAiAccess,
-        canUpdateRecords: rule.canUpdateRecords && hasAiAccess,
-        canSoftDeleteRecords: rule.canSoftDeleteRecords && hasAiAccess,
-        canDestroyRecords: rule.canDestroyRecords && hasAiAccess,
+        ...buildRowLevelRuleOperations(
+          (operationType) =>
+            hasAiAccess && canRlsRuleAccessOperation({ rule, operationType }),
+        ),
         predicates,
         predicateGroups: rowLevelPermissionPredicateGroups.filter(
           ({ rowLevelPermissionRuleId }) =>
@@ -321,8 +279,11 @@ export const computeRoleRecordsPermissions = ({
         !isDefined(fieldPermission.rowLevelPermissionRuleId),
     );
 
-    objects[objectMetadataId] = buildObjectRecordsPermissions({
-      objectFields: isWorkflowObject
+    objects[objectMetadataId] = {
+      ...buildRecordsPermissions(
+        (action) => hasAiAccess && objectRecordsAccess[action],
+      ),
+      ...(isWorkflowObject
         ? NO_FIELDS
         : {
             ...buildUnreadableAndUneditableFields({
@@ -331,17 +292,17 @@ export const computeRoleRecordsPermissions = ({
               resolveMorphRelationPermissionFieldIds,
               isLabelIdentifierAlwaysReadable: true,
             }),
-            ...buildUnreadableNestedFields(objectFieldPermissions),
-          },
-      objectRecordsAccess: {
-        canCreate: objectRecordsAccess.canCreate && hasAiAccess,
-        canRead: objectRecordsAccess.canRead && hasAiAccess,
-        canUpdate: objectRecordsAccess.canUpdate && hasAiAccess,
-        canSoftDelete: objectRecordsAccess.canSoftDelete && hasAiAccess,
-        canDestroy: objectRecordsAccess.canDestroy && hasAiAccess,
-      },
-      rowLevelRecordsPermissions,
-    });
+            unreadableNestedFields: objectFieldPermissions.flatMap(
+              ({ fieldMetadataId, sourceFieldMetadataId }) =>
+                isDefined(sourceFieldMetadataId)
+                  ? [{ fieldMetadataId, sourceFieldMetadataId }]
+                  : [],
+            ),
+          }),
+      ...(rowLevelRecordsPermissions.length > 0 && {
+        rowLevelRecordsPermissions,
+      }),
+    };
   }
 
   return {

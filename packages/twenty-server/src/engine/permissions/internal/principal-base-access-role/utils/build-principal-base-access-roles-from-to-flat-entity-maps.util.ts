@@ -9,6 +9,8 @@ import { fromRoleManifestToUniversalFlatRecordsPermissionsOrThrow } from 'src/en
 import { fromRoleManifestToUniversalFlatRole } from 'src/engine/core-modules/application/application-manifest/converters/from-role-manifest-to-universal-flat-role.util';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type MetadataToFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/types/metadata-to-flat-entity-maps-key.type';
+import { buildFromToFlatEntityMapsOfMetadataNames } from 'src/engine/metadata-modules/role/utils/build-from-to-flat-entity-maps-of-metadata-names.util';
+import { toUniversalFlatEntityMaps } from 'src/engine/metadata-modules/role/utils/to-universal-flat-entity-maps.util';
 import {
   PRINCIPAL_BASE_ACCESS_ROLE_LABEL_PREFIX,
   PRINCIPAL_BASE_ACCESS_ROLE_UNIVERSAL_IDENTIFIER_NAMESPACE,
@@ -115,19 +117,6 @@ const withUnreadableNestedFields = ({
   ];
 };
 
-const buildUniversalFlatEntityMaps = <
-  TUniversalFlatEntity extends { universalIdentifier: string },
->(
-  universalFlatEntities: TUniversalFlatEntity[],
-) => ({
-  byUniversalIdentifier: Object.fromEntries(
-    universalFlatEntities.map((universalFlatEntity) => [
-      universalFlatEntity.universalIdentifier,
-      universalFlatEntity,
-    ]),
-  ),
-});
-
 const findEntitiesOfRoles = <
   TFlatEntity extends { roleUniversalIdentifier: string },
 >({
@@ -213,23 +202,23 @@ export const buildPrincipalBaseAccessRolesFromToFlatEntityMaps = ({
   });
 
   const from: PrincipalBaseAccessRoleUniversalFlatEntityMaps = {
-    flatRoleMaps: buildUniversalFlatEntityMaps(existingFlatRoles),
-    flatRoleTargetMaps: buildUniversalFlatEntityMaps(existingFlatRoleTargets),
-    flatObjectPermissionMaps: buildUniversalFlatEntityMaps(
+    flatRoleMaps: toUniversalFlatEntityMaps(existingFlatRoles),
+    flatRoleTargetMaps: toUniversalFlatEntityMaps(existingFlatRoleTargets),
+    flatObjectPermissionMaps: toUniversalFlatEntityMaps(
       findExistingEntities(flatEntityMaps.flatObjectPermissionMaps),
     ),
-    flatFieldPermissionMaps: buildUniversalFlatEntityMaps(
+    flatFieldPermissionMaps: toUniversalFlatEntityMaps(
       findExistingEntities(flatEntityMaps.flatFieldPermissionMaps),
     ),
-    flatRowLevelPermissionRuleMaps: buildUniversalFlatEntityMaps(
+    flatRowLevelPermissionRuleMaps: toUniversalFlatEntityMaps(
       findExistingEntities(flatEntityMaps.flatRowLevelPermissionRuleMaps),
     ),
-    flatRowLevelPermissionPredicateGroupMaps: buildUniversalFlatEntityMaps(
+    flatRowLevelPermissionPredicateGroupMaps: toUniversalFlatEntityMaps(
       findExistingEntities(
         flatEntityMaps.flatRowLevelPermissionPredicateGroupMaps,
       ),
     ),
-    flatRowLevelPermissionPredicateMaps: buildUniversalFlatEntityMaps(
+    flatRowLevelPermissionPredicateMaps: toUniversalFlatEntityMaps(
       findExistingEntities(flatEntityMaps.flatRowLevelPermissionPredicateMaps),
     ),
   };
@@ -320,54 +309,32 @@ export const buildPrincipalBaseAccessRolesFromToFlatEntityMaps = ({
   );
 
   const to: PrincipalBaseAccessRoleUniversalFlatEntityMaps = {
-    flatRoleMaps: buildUniversalFlatEntityMaps(
+    flatRoleMaps: toUniversalFlatEntityMaps(
       desiredEntities.map(({ role }) => role),
     ),
-    flatRoleTargetMaps: buildUniversalFlatEntityMaps(
+    flatRoleTargetMaps: toUniversalFlatEntityMaps(
       desiredEntities.map(({ roleTarget }) => roleTarget).filter(isDefined),
     ),
-    flatObjectPermissionMaps: buildUniversalFlatEntityMaps(
+    flatObjectPermissionMaps: toUniversalFlatEntityMaps(
       desiredEntities.flatMap(({ objectPermissions }) => objectPermissions),
     ),
-    flatFieldPermissionMaps: buildUniversalFlatEntityMaps(
+    flatFieldPermissionMaps: toUniversalFlatEntityMaps(
       desiredEntities.flatMap(({ fieldPermissions }) => fieldPermissions),
     ),
-    flatRowLevelPermissionRuleMaps: buildUniversalFlatEntityMaps(
+    flatRowLevelPermissionRuleMaps: toUniversalFlatEntityMaps(
       desiredEntities.flatMap(({ rules }) => rules),
     ),
-    flatRowLevelPermissionPredicateGroupMaps: buildUniversalFlatEntityMaps(
+    flatRowLevelPermissionPredicateGroupMaps: toUniversalFlatEntityMaps(
       desiredEntities.flatMap(({ predicateGroups }) => predicateGroups),
     ),
-    flatRowLevelPermissionPredicateMaps: buildUniversalFlatEntityMaps(
+    flatRowLevelPermissionPredicateMaps: toUniversalFlatEntityMaps(
       desiredEntities.flatMap(({ predicates }) => predicates),
     ),
   };
 
-  return {
-    flatRoleMaps: { from: from.flatRoleMaps, to: to.flatRoleMaps },
-    flatRoleTargetMaps: {
-      from: from.flatRoleTargetMaps,
-      to: to.flatRoleTargetMaps,
-    },
-    flatObjectPermissionMaps: {
-      from: from.flatObjectPermissionMaps,
-      to: to.flatObjectPermissionMaps,
-    },
-    flatFieldPermissionMaps: {
-      from: from.flatFieldPermissionMaps,
-      to: to.flatFieldPermissionMaps,
-    },
-    flatRowLevelPermissionRuleMaps: {
-      from: from.flatRowLevelPermissionRuleMaps,
-      to: to.flatRowLevelPermissionRuleMaps,
-    },
-    flatRowLevelPermissionPredicateGroupMaps: {
-      from: from.flatRowLevelPermissionPredicateGroupMaps,
-      to: to.flatRowLevelPermissionPredicateGroupMaps,
-    },
-    flatRowLevelPermissionPredicateMaps: {
-      from: from.flatRowLevelPermissionPredicateMaps,
-      to: to.flatRowLevelPermissionPredicateMaps,
-    },
-  };
+  return buildFromToFlatEntityMapsOfMetadataNames({
+    metadataNames: PRINCIPAL_BASE_ACCESS_ROLE_METADATA_NAMES,
+    from,
+    to,
+  });
 };

@@ -19,6 +19,7 @@ import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-
 import { RecordFilesResolverService } from 'src/engine/core-modules/tool-provider/services/record-files-resolver.service';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { buildFailedToolOutput } from 'src/engine/core-modules/tool/utils/build-failed-tool-output.util';
 import { InboxSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-sharing.service';
 
 const FAILURE_MESSAGE = 'Failed to update inbox thread';
@@ -166,13 +167,7 @@ export class UpdateInboxThreadTool extends BaseTool<
         result: { id: threadId, title: thread.title, avatar: thread.avatar },
       };
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-
-      return {
-        success: false,
-        message: `${FAILURE_MESSAGE}: ${message}`,
-        error: message,
-      };
+      return buildFailedToolOutput({ failureMessage: FAILURE_MESSAGE, error });
     }
   }
 }

@@ -52,6 +52,7 @@ const findReadableChannelIds = (principal: BaseAccessRolePrincipal) =>
         [MessageChannelVisibility.METADATA]: ['subject'],
       },
       canUpdateRecords: false,
+      isExistingField: () => true,
     }).rowLevelRecordsPermissions ?? []
   ).map(({ unreadableFields, predicateGroups }) => ({
     unreadableFields,
@@ -112,6 +113,7 @@ describe('buildChannelVisibilityObjectRecordsPermissions', () => {
         channelIdFieldUniversalIdentifier: 'channelId',
         unreadableFieldUniversalIdentifiersByVisibility: {},
         canUpdateRecords: true,
+        isExistingField: () => true,
       }).rowLevelRecordsPermissions?.map(
         ({ canUpdateRecords }) => canUpdateRecords,
       ),

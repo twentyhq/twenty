@@ -4,7 +4,7 @@ import { type ConversationTriggerTargetSettings } from 'twenty-shared/applicatio
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
-import { fromFlatTriggerToDispatchableTrigger } from 'src/engine/core-modules/trigger/utils/from-flat-trigger-to-dispatchable-trigger.util';
+import { findDispatchableTriggers } from 'src/engine/core-modules/trigger/utils/find-dispatchable-triggers.util';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
@@ -38,25 +38,24 @@ export class ConversationTriggerTargetService implements ConversationTriggerTarg
           'flatTriggerMaps',
         ]);
 
-      return Object.values(flatTriggerMaps.byUniversalIdentifier)
-        .filter(isDefined)
-        .map((flatTrigger) =>
-          isDefined(flatTrigger.inboxThreadId) &&
-          isDefined(flatTrigger.createdByUserWorkspaceId)
-            ? fromFlatTriggerToDispatchableTrigger<ConversationTriggerTarget>({
-                flatTrigger,
-                target: {
-                  type: 'CONVERSATION',
-                  inboxThreadId: flatTrigger.inboxThreadId,
-                  userWorkspaceId: flatTrigger.createdByUserWorkspaceId,
-                  memberApplicationId: (
-                    flatTrigger.targetSettings as ConversationTriggerTargetSettings
-                  ).applicationId,
-                },
-              })
+      return findDispatchableTriggers({
+        flatTriggerMaps,
+        findTarget: ({
+          inboxThreadId,
+          createdByUserWorkspaceId,
+          targetSettings,
+        }) =>
+          isDefined(inboxThreadId) && isDefined(createdByUserWorkspaceId)
+            ? {
+                type: 'CONVERSATION' as const,
+                inboxThreadId,
+                userWorkspaceId: createdByUserWorkspaceId,
+                memberApplicationId: (
+                  targetSettings as ConversationTriggerTargetSettings
+                ).applicationId,
+              }
             : undefined,
-        )
-        .filter(isDefined);
+      });
     };
 
   enqueueCronRun: ConversationTriggerTargetServiceContract['enqueueCronRun'] =

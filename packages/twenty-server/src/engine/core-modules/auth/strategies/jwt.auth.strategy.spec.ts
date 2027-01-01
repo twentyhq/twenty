@@ -3,14 +3,9 @@ import { randomUUID } from 'crypto';
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
-import { msg } from '@lingui/core/macro';
-
 import { ApplicationAuthorizationService } from 'src/engine/core-modules/application/application-authorization/services/application-authorization.service';
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
-import {
-  AuthException,
-  AuthExceptionCode,
-} from 'src/engine/core-modules/auth/auth.exception';
+import { AuthExceptionCode } from 'src/engine/core-modules/auth/auth.exception';
 import { type JwtPayload } from 'src/engine/core-modules/auth/types/jwt-payload.type';
 import { JwtTokenTypeEnum } from 'src/engine/core-modules/auth/types/jwt-token-type.enum';
 import { ImpersonationAuthorizationService } from 'src/engine/core-modules/impersonation/services/impersonation-authorization.service';
@@ -182,6 +177,18 @@ describe('JwtAuthStrategy', () => {
     return module.get(JwtAuthStrategy);
   };
 
+  const storeWorkspace = (key: string, workspace: Partial<WorkspaceEntity>) => {
+    workspaceStore[key] = Object.assign(new WorkspaceEntity(), workspace);
+  };
+
+  const expectRejection = (
+    payload: object,
+    expected: { message?: string; code: keyof typeof AuthExceptionCode },
+  ) =>
+    expect(strategy.validate(payload as JwtPayload)).rejects.toMatchObject(
+      expected,
+    );
+
   describe('API_KEY validation', () => {
     it('should throw AuthException if type is API_KEY and workspace is not found', async () => {
       const payload = {
@@ -191,12 +198,10 @@ describe('JwtAuthStrategy', () => {
 
       strategy = await createStrategy();
 
-      await expect(strategy.validate(payload as JwtPayload)).rejects.toThrow(
-        new AuthException(
-          'Workspace not found',
-          AuthExceptionCode.WORKSPACE_NOT_FOUND,
-        ),
-      );
+      await expectRejection(payload, {
+        message: 'Workspace not found',
+        code: AuthExceptionCode.WORKSPACE_NOT_FOUND,
+      });
     });
 
     it('should throw AuthExceptionCode if type is API_KEY not found', async () => {
@@ -205,20 +210,15 @@ describe('JwtAuthStrategy', () => {
         type: JwtTokenTypeEnum.API_KEY,
       };
 
-      const mockWorkspace = new WorkspaceEntity();
-
-      mockWorkspace.id = 'workspace-id';
-      workspaceStore[payload.sub] = mockWorkspace;
+      storeWorkspace(payload.sub, { id: 'workspace-id' });
       apiKeyStore['workspace-id'] = {};
 
       strategy = await createStrategy();
 
-      await expect(strategy.validate(payload as JwtPayload)).rejects.toThrow(
-        new AuthException(
-          'This API Key is revoked',
-          AuthExceptionCode.FORBIDDEN_EXCEPTION,
-        ),
-      );
+      await expectRejection(payload, {
+        message: 'This API Key is revoked',
+        code: AuthExceptionCode.FORBIDDEN_EXCEPTION,
+      });
     });
 
     it('should throw AuthExceptionCode if API_KEY is revoked', async () => {
@@ -227,10 +227,7 @@ describe('JwtAuthStrategy', () => {
         type: JwtTokenTypeEnum.API_KEY,
       };
 
-      const mockWorkspace = new WorkspaceEntity();
-
-      mockWorkspace.id = 'workspace-id';
-      workspaceStore[payload.sub] = mockWorkspace;
+      storeWorkspace(payload.sub, { id: 'workspace-id' });
       apiKeyStore['workspace-id'] = {
         [payload.jti]: {
           id: 'api-key-id',
@@ -240,12 +237,10 @@ describe('JwtAuthStrategy', () => {
 
       strategy = await createStrategy();
 
-      await expect(strategy.validate(payload as JwtPayload)).rejects.toThrow(
-        new AuthException(
-          'This API Key is revoked',
-          AuthExceptionCode.FORBIDDEN_EXCEPTION,
-        ),
-      );
+      await expectRejection(payload, {
+        message: 'This API Key is revoked',
+        code: AuthExceptionCode.FORBIDDEN_EXCEPTION,
+      });
     });
 
     it.each([
@@ -292,10 +287,7 @@ describe('JwtAuthStrategy', () => {
         type: JwtTokenTypeEnum.API_KEY,
       };
 
-      const mockWorkspace = new WorkspaceEntity();
-
-      mockWorkspace.id = 'workspace-id';
-      workspaceStore[payload.sub] = mockWorkspace;
+      storeWorkspace(payload.sub, { id: 'workspace-id' });
       apiKeyStore['workspace-id'] = {
         [payload.jti]: {
           id: 'api-key-id',
@@ -329,21 +321,10 @@ describe('JwtAuthStrategy', () => {
 
       strategy = await createStrategy();
 
-      await expect(strategy.validate(payload as JwtPayload)).rejects.toThrow(
-        new AuthException(
-          'User or user workspace not found',
-          AuthExceptionCode.USER_NOT_FOUND,
-          {
-            userFriendlyMessage: msg`User does not have access to this workspace`,
-          },
-        ),
-      );
-
-      try {
-        await strategy.validate(payload as JwtPayload);
-      } catch (e) {
-        expect(e.code).toBe(AuthExceptionCode.USER_NOT_FOUND);
-      }
+      await expectRejection(payload, {
+        message: 'User or user workspace not found',
+        code: AuthExceptionCode.USER_NOT_FOUND,
+      });
     });
 
     it('should throw AuthExceptionCode if type is ACCESS, no jti, and userWorkspace not found', async () => {
@@ -365,21 +346,10 @@ describe('JwtAuthStrategy', () => {
 
       strategy = await createStrategy();
 
-      await expect(strategy.validate(payload as JwtPayload)).rejects.toThrow(
-        new AuthException(
-          'User or user workspace not found',
-          AuthExceptionCode.USER_NOT_FOUND,
-          {
-            userFriendlyMessage: msg`User does not have access to this workspace`,
-          },
-        ),
-      );
-
-      try {
-        await strategy.validate(payload as JwtPayload);
-      } catch (e) {
-        expect(e.code).toBe(AuthExceptionCode.USER_NOT_FOUND);
-      }
+      await expectRejection(payload, {
+        message: 'User or user workspace not found',
+        code: AuthExceptionCode.USER_NOT_FOUND,
+      });
     });
 
     it('should not throw if type is ACCESS, no jti, and user and userWorkspace exist', async () => {
@@ -400,27 +370,11 @@ describe('JwtAuthStrategy', () => {
         lastName: 'lastNameDefault',
       };
 
-      coreEntityCacheService.get.mockImplementation(
-        async (keyName: string, entityId: string) => {
-          if (keyName === 'workspaceEntity') {
-            return workspaceStore[entityId] ?? null;
-          }
-
-          if (keyName === 'user') {
-            return userStore[entityId] ?? null;
-          }
-
-          if (keyName === 'userWorkspaceEntity') {
-            return {
-              id: validUserWorkspaceId,
-              user: { id: validUserId, lastName: 'lastNameDefault' },
-              workspace: { id: validWorkspaceId },
-            };
-          }
-
-          return null;
-        },
-      );
+      userWorkspaceRepository.findOne.mockResolvedValue({
+        id: validUserWorkspaceId,
+        user: { id: validUserId, lastName: 'lastNameDefault' },
+        workspace: { id: validWorkspaceId },
+      });
 
       strategy = await createStrategy();
 
@@ -443,46 +397,22 @@ describe('JwtAuthStrategy', () => {
         workspaceId: tokenWorkspaceId,
       };
 
-      const mockWorkspace = new WorkspaceEntity();
-
-      mockWorkspace.id = tokenWorkspaceId;
-      workspaceStore[tokenWorkspaceId] = mockWorkspace;
+      storeWorkspace(tokenWorkspaceId, { id: tokenWorkspaceId });
       userStore[validUserId] = { id: validUserId, lastName: 'lastNameDefault' };
 
-      coreEntityCacheService.get.mockImplementation(
-        async (keyName: string, entityId: string) => {
-          if (keyName === 'workspaceEntity') {
-            return workspaceStore[entityId] ?? null;
-          }
-
-          if (keyName === 'user') {
-            return userStore[entityId] ?? null;
-          }
-
-          if (keyName === 'userWorkspaceEntity') {
-            return {
-              id: validUserWorkspaceId,
-              workspaceId: otherWorkspaceId,
-              user: { id: validUserId },
-              workspace: { id: otherWorkspaceId },
-            };
-          }
-
-          return null;
-        },
-      );
+      userWorkspaceRepository.findOne.mockResolvedValue({
+        id: validUserWorkspaceId,
+        workspaceId: otherWorkspaceId,
+        user: { id: validUserId },
+        workspace: { id: otherWorkspaceId },
+      });
 
       strategy = await createStrategy();
 
-      await expect(strategy.validate(payload as JwtPayload)).rejects.toThrow(
-        new AuthException(
-          'User or user workspace not found',
-          AuthExceptionCode.USER_NOT_FOUND,
-          {
-            userFriendlyMessage: msg`User does not have access to this workspace`,
-          },
-        ),
-      );
+      await expectRejection(payload, {
+        message: 'User or user workspace not found',
+        code: AuthExceptionCode.USER_NOT_FOUND,
+      });
     });
   });
 
@@ -627,37 +557,20 @@ describe('JwtAuthStrategy', () => {
         workspaceId: validWorkspaceId,
       };
 
-      const mockWorkspace = new WorkspaceEntity();
-
-      mockWorkspace.id = validWorkspaceId;
-      workspaceStore[validWorkspaceId] = mockWorkspace;
+      storeWorkspace(validWorkspaceId, { id: validWorkspaceId });
 
       strategy = await createStrategy();
 
-      await expect(strategy.validate(payload as JwtPayload)).rejects.toThrow(
-        new AuthException(
-          'Application not found',
-          AuthExceptionCode.APPLICATION_NOT_FOUND,
-          {
-            userFriendlyMessage: msg`Application not found.`,
-          },
-        ),
-      );
-
-      try {
-        await strategy.validate(payload as JwtPayload);
-      } catch (e) {
-        expect(e.code).toBe(AuthExceptionCode.APPLICATION_NOT_FOUND);
-      }
+      await expectRejection(payload, {
+        message: 'Application not found',
+        code: AuthExceptionCode.APPLICATION_NOT_FOUND,
+      });
     });
 
     it('should carry the agent an application token names', async () => {
       const applicationId = randomUUID();
       const workspaceId = randomUUID();
-      const workspace = new WorkspaceEntity();
-
-      workspace.id = workspaceId;
-      workspaceStore[workspaceId] = workspace;
+      storeWorkspace(workspaceId, { id: workspaceId });
       applicationStore[workspaceId] = {
         [applicationId]: { id: applicationId },
       };
@@ -690,22 +603,16 @@ describe('JwtAuthStrategy', () => {
         userWorkspaceId: randomUUID(),
       };
 
-      const mockWorkspace = new WorkspaceEntity();
-
-      mockWorkspace.id = validWorkspaceId;
-      workspaceStore[validWorkspaceId] = mockWorkspace;
+      storeWorkspace(validWorkspaceId, { id: validWorkspaceId });
       applicationStore[validWorkspaceId] = {
         [validApplicationId]: { id: validApplicationId },
       };
 
       strategy = await createStrategy();
 
-      try {
-        await strategy.validate(payload as JwtPayload);
-        throw new Error('Expected validate to reject');
-      } catch (e) {
-        expect(e.code).toBe(AuthExceptionCode.USER_NOT_FOUND);
-      }
+      await expectRejection(payload, {
+        code: AuthExceptionCode.USER_NOT_FOUND,
+      });
     });
 
     it('should reject an application token whose user is no longer a workspace member', async () => {
@@ -723,47 +630,27 @@ describe('JwtAuthStrategy', () => {
         userWorkspaceId: validUserWorkspaceId,
       };
 
-      const mockWorkspace = new WorkspaceEntity();
-
-      mockWorkspace.id = validWorkspaceId;
-      mockWorkspace.activationStatus = WorkspaceActivationStatus.ACTIVE;
-      workspaceStore[validWorkspaceId] = mockWorkspace;
+      storeWorkspace(validWorkspaceId, {
+        id: validWorkspaceId,
+        activationStatus: WorkspaceActivationStatus.ACTIVE,
+      });
       applicationStore[validWorkspaceId] = {
         [validApplicationId]: { id: validApplicationId },
       };
       userStore[validUserId] = { id: validUserId };
 
-      coreEntityCacheService.get.mockImplementation(
-        async (keyName: string, entityId: string) => {
-          if (keyName === 'workspaceEntity') {
-            return workspaceStore[entityId] ?? null;
-          }
-
-          if (keyName === 'user') {
-            return userStore[entityId] ?? null;
-          }
-
-          if (keyName === 'userWorkspaceEntity') {
-            return {
-              id: validUserWorkspaceId,
-              workspaceId: validWorkspaceId,
-              user: { id: validUserId },
-              workspace: { id: validWorkspaceId },
-            };
-          }
-
-          return null;
-        },
-      );
+      userWorkspaceRepository.findOne.mockResolvedValue({
+        id: validUserWorkspaceId,
+        workspaceId: validWorkspaceId,
+        user: { id: validUserId },
+        workspace: { id: validWorkspaceId },
+      });
 
       strategy = await createStrategy();
 
-      try {
-        await strategy.validate(payload as JwtPayload);
-        throw new Error('Expected validate to reject');
-      } catch (e) {
-        expect(e.code).toBe(AuthExceptionCode.FORBIDDEN_EXCEPTION);
-      }
+      await expectRejection(payload, {
+        code: AuthExceptionCode.FORBIDDEN_EXCEPTION,
+      });
     });
 
     it('should reject an application token whose workspace member is soft-deleted', async () => {
@@ -782,11 +669,10 @@ describe('JwtAuthStrategy', () => {
         userWorkspaceId: validUserWorkspaceId,
       };
 
-      const mockWorkspace = new WorkspaceEntity();
-
-      mockWorkspace.id = validWorkspaceId;
-      mockWorkspace.activationStatus = WorkspaceActivationStatus.ACTIVE;
-      workspaceStore[validWorkspaceId] = mockWorkspace;
+      storeWorkspace(validWorkspaceId, {
+        id: validWorkspaceId,
+        activationStatus: WorkspaceActivationStatus.ACTIVE,
+      });
       applicationStore[validWorkspaceId] = {
         [validApplicationId]: { id: validApplicationId },
       };
@@ -819,41 +705,51 @@ describe('JwtAuthStrategy', () => {
         },
       );
 
-      coreEntityCacheService.get.mockImplementation(
-        async (keyName: string, entityId: string) => {
-          if (keyName === 'workspaceEntity') {
-            return workspaceStore[entityId] ?? null;
-          }
-
-          if (keyName === 'user') {
-            return userStore[entityId] ?? null;
-          }
-
-          if (keyName === 'userWorkspaceEntity') {
-            return {
-              id: validUserWorkspaceId,
-              workspaceId: validWorkspaceId,
-              user: { id: validUserId },
-              workspace: { id: validWorkspaceId },
-            };
-          }
-
-          return null;
-        },
-      );
+      userWorkspaceRepository.findOne.mockResolvedValue({
+        id: validUserWorkspaceId,
+        workspaceId: validWorkspaceId,
+        user: { id: validUserId },
+        workspace: { id: validWorkspaceId },
+      });
 
       strategy = await createStrategy();
 
-      try {
-        await strategy.validate(payload as JwtPayload);
-        throw new Error('Expected validate to reject');
-      } catch (e) {
-        expect(e.code).toBe(AuthExceptionCode.FORBIDDEN_EXCEPTION);
-      }
+      await expectRejection(payload, {
+        code: AuthExceptionCode.FORBIDDEN_EXCEPTION,
+      });
     });
   });
 
   describe('Impersonation validation', () => {
+    const storeImpersonatedUser = ({
+      userId,
+      userWorkspaceId,
+      workspaceId,
+      allowImpersonation,
+    }: {
+      userId: string;
+      userWorkspaceId: string;
+      workspaceId: string;
+      allowImpersonation: boolean;
+    }) => {
+      const mockWorkspace = Object.assign(new WorkspaceEntity(), {
+        id: workspaceId,
+        allowImpersonation,
+      });
+      const mockUser = { id: userId, lastName: 'lastNameDefault' };
+
+      workspaceStore[workspaceId] = mockWorkspace;
+      userStore[userId] = mockUser;
+      userWorkspaceRepository.findOne.mockResolvedValue({
+        id: userWorkspaceId,
+        workspaceId,
+        user: mockUser,
+        workspace: mockWorkspace,
+      });
+
+      return { mockWorkspace, mockUser };
+    };
+
     it('should throw AuthException if impersonation token has missing impersonatorUserWorkspaceId', async () => {
       const validUserId = 'valid-user-id';
       const validUserWorkspaceId = randomUUID();
@@ -868,10 +764,7 @@ describe('JwtAuthStrategy', () => {
         impersonatedUserWorkspaceId: validUserWorkspaceId,
       };
 
-      const mockWorkspace = new WorkspaceEntity();
-
-      mockWorkspace.id = validWorkspaceId;
-      workspaceStore[validWorkspaceId] = mockWorkspace;
+      storeWorkspace(validWorkspaceId, { id: validWorkspaceId });
 
       userWorkspaceRepository.findOne.mockResolvedValue({
         id: validUserWorkspaceId,
@@ -881,12 +774,10 @@ describe('JwtAuthStrategy', () => {
 
       strategy = await createStrategy();
 
-      await expect(strategy.validate(payload as JwtPayload)).rejects.toThrow(
-        new AuthException(
-          'Invalid or missing user workspace ID in impersonation token',
-          AuthExceptionCode.FORBIDDEN_EXCEPTION,
-        ),
-      );
+      await expectRejection(payload, {
+        message: 'Invalid or missing user workspace ID in impersonation token',
+        code: AuthExceptionCode.FORBIDDEN_EXCEPTION,
+      });
     });
 
     it('should throw AuthException if impersonation token has missing impersonatedUserWorkspaceId', async () => {
@@ -904,10 +795,7 @@ describe('JwtAuthStrategy', () => {
         impersonatorUserWorkspaceId,
       };
 
-      const mockWorkspace = new WorkspaceEntity();
-
-      mockWorkspace.id = validWorkspaceId;
-      workspaceStore[validWorkspaceId] = mockWorkspace;
+      storeWorkspace(validWorkspaceId, { id: validWorkspaceId });
 
       userWorkspaceRepository.findOne.mockResolvedValue({
         id: validUserWorkspaceId,
@@ -917,12 +805,10 @@ describe('JwtAuthStrategy', () => {
 
       strategy = await createStrategy();
 
-      await expect(strategy.validate(payload as JwtPayload)).rejects.toThrow(
-        new AuthException(
-          'Invalid or missing user workspace ID in impersonation token',
-          AuthExceptionCode.FORBIDDEN_EXCEPTION,
-        ),
-      );
+      await expectRejection(payload, {
+        message: 'Invalid or missing user workspace ID in impersonation token',
+        code: AuthExceptionCode.FORBIDDEN_EXCEPTION,
+      });
     });
 
     it('should throw AuthException if user tries to impersonate themselves', async () => {
@@ -940,10 +826,7 @@ describe('JwtAuthStrategy', () => {
         impersonatedUserWorkspaceId: validUserWorkspaceId,
       };
 
-      const mockWorkspace = new WorkspaceEntity();
-
-      mockWorkspace.id = validWorkspaceId;
-      workspaceStore[validWorkspaceId] = mockWorkspace;
+      storeWorkspace(validWorkspaceId, { id: validWorkspaceId });
       userWorkspaceRepository.findOne.mockResolvedValue({
         id: validUserWorkspaceId,
         user: { id: validUserId, lastName: 'lastNameDefault' },
@@ -955,12 +838,10 @@ describe('JwtAuthStrategy', () => {
 
       strategy = await createStrategy();
 
-      await expect(strategy.validate(payload as JwtPayload)).rejects.toThrow(
-        new AuthException(
-          'User cannot impersonate themselves',
-          AuthExceptionCode.FORBIDDEN_EXCEPTION,
-        ),
-      );
+      await expectRejection(payload, {
+        message: 'User cannot impersonate themselves',
+        code: AuthExceptionCode.FORBIDDEN_EXCEPTION,
+      });
     });
 
     it('should throw AuthException if impersonator user workspace not found', async () => {
@@ -979,38 +860,12 @@ describe('JwtAuthStrategy', () => {
         impersonatedUserWorkspaceId: validUserWorkspaceId,
       };
 
-      const mockWorkspace = new WorkspaceEntity();
-
-      mockWorkspace.id = validWorkspaceId;
-      mockWorkspace.allowImpersonation = true;
-
-      const mockUser = { id: validUserId, lastName: 'lastNameDefault' };
-
-      workspaceStore[validWorkspaceId] = mockWorkspace;
-      userStore[validUserId] = mockUser;
-
-      coreEntityCacheService.get.mockImplementation(
-        async (keyName: string, entityId: string) => {
-          if (keyName === 'workspaceEntity') {
-            return workspaceStore[entityId] ?? null;
-          }
-
-          if (keyName === 'user') {
-            return userStore[entityId] ?? null;
-          }
-
-          if (keyName === 'userWorkspaceEntity') {
-            return {
-              id: validUserWorkspaceId,
-              workspaceId: validWorkspaceId,
-              user: mockUser,
-              workspace: mockWorkspace,
-            };
-          }
-
-          return null;
-        },
-      );
+      const { mockWorkspace } = storeImpersonatedUser({
+        userId: validUserId,
+        userWorkspaceId: validUserWorkspaceId,
+        workspaceId: validWorkspaceId,
+        allowImpersonation: true,
+      });
 
       userWorkspaceRepository.findOne
         .mockResolvedValueOnce(null)
@@ -1022,13 +877,11 @@ describe('JwtAuthStrategy', () => {
 
       strategy = await createStrategy();
 
-      await expect(strategy.validate(payload as JwtPayload)).rejects.toThrow(
-        new AuthException(
+      await expectRejection(payload, {
+        message:
           'Invalid impersonation token, cannot find impersonator or impersonated user workspace',
-          AuthExceptionCode.USER_WORKSPACE_NOT_FOUND,
-          { userFriendlyMessage: msg`User workspace not found.` },
-        ),
-      );
+        code: AuthExceptionCode.USER_WORKSPACE_NOT_FOUND,
+      });
     });
 
     it('should throw AuthException if impersonated user workspace not found', async () => {
@@ -1047,49 +900,22 @@ describe('JwtAuthStrategy', () => {
         impersonatedUserWorkspaceId: validUserWorkspaceId,
       };
 
-      const mockWorkspace = new WorkspaceEntity();
-
-      mockWorkspace.id = validWorkspaceId;
-      mockWorkspace.allowImpersonation = true;
-
-      const mockUser = { id: validUserId, lastName: 'lastNameDefault' };
-
-      workspaceStore[validWorkspaceId] = mockWorkspace;
-      userStore[validUserId] = mockUser;
-
-      coreEntityCacheService.get.mockImplementation(
-        async (keyName: string, entityId: string) => {
-          if (keyName === 'workspaceEntity') {
-            return workspaceStore[entityId] ?? null;
-          }
-
-          if (keyName === 'user') {
-            return userStore[entityId] ?? null;
-          }
-
-          if (keyName === 'userWorkspaceEntity') {
-            return {
-              id: validUserWorkspaceId,
-              workspaceId: validWorkspaceId,
-              user: mockUser,
-              workspace: mockWorkspace,
-            };
-          }
-
-          return null;
-        },
-      );
+      storeImpersonatedUser({
+        userId: validUserId,
+        userWorkspaceId: validUserWorkspaceId,
+        workspaceId: validWorkspaceId,
+        allowImpersonation: true,
+      });
 
       userWorkspaceRepository.findOne.mockResolvedValueOnce(null);
 
       strategy = await createStrategy();
 
-      await expect(strategy.validate(payload as JwtPayload)).rejects.toThrow(
-        new AuthException(
+      await expectRejection(payload, {
+        message:
           'Invalid impersonation token, cannot find impersonator or impersonated user workspace',
-          AuthExceptionCode.USER_WORKSPACE_NOT_FOUND,
-        ),
-      );
+        code: AuthExceptionCode.USER_WORKSPACE_NOT_FOUND,
+      });
     });
 
     it('should throw AuthException for server level impersonation without permission', async () => {
@@ -1109,38 +935,12 @@ describe('JwtAuthStrategy', () => {
         impersonatedUserWorkspaceId: validUserWorkspaceId,
       };
 
-      const mockWorkspace = new WorkspaceEntity();
-
-      mockWorkspace.id = validWorkspaceId;
-      mockWorkspace.allowImpersonation = false;
-
-      const mockUser = { id: validUserId, lastName: 'lastNameDefault' };
-
-      workspaceStore[validWorkspaceId] = mockWorkspace;
-      userStore[validUserId] = mockUser;
-
-      coreEntityCacheService.get.mockImplementation(
-        async (keyName: string, entityId: string) => {
-          if (keyName === 'workspaceEntity') {
-            return workspaceStore[entityId] ?? null;
-          }
-
-          if (keyName === 'user') {
-            return userStore[entityId] ?? null;
-          }
-
-          if (keyName === 'userWorkspaceEntity') {
-            return {
-              id: validUserWorkspaceId,
-              workspaceId: validWorkspaceId,
-              user: mockUser,
-              workspace: mockWorkspace,
-            };
-          }
-
-          return null;
-        },
-      );
+      const { mockWorkspace } = storeImpersonatedUser({
+        userId: validUserId,
+        userWorkspaceId: validUserWorkspaceId,
+        workspaceId: validWorkspaceId,
+        allowImpersonation: false,
+      });
 
       userWorkspaceRepository.findOne
         .mockResolvedValueOnce({
@@ -1160,12 +960,10 @@ describe('JwtAuthStrategy', () => {
 
       strategy = await createStrategy();
 
-      await expect(strategy.validate(payload as JwtPayload)).rejects.toThrow(
-        new AuthException(
-          'Server level impersonation not allowed',
-          AuthExceptionCode.FORBIDDEN_EXCEPTION,
-        ),
-      );
+      await expectRejection(payload, {
+        message: 'Server level impersonation not allowed',
+        code: AuthExceptionCode.FORBIDDEN_EXCEPTION,
+      });
     });
 
     it('should throw AuthException when no impersonation permissions are granted', async () => {
@@ -1184,38 +982,12 @@ describe('JwtAuthStrategy', () => {
         impersonatedUserWorkspaceId: validUserWorkspaceId,
       };
 
-      const mockWorkspace = new WorkspaceEntity();
-
-      mockWorkspace.id = validWorkspaceId;
-      mockWorkspace.allowImpersonation = false;
-
-      const mockUser = { id: validUserId, lastName: 'lastNameDefault' };
-
-      workspaceStore[validWorkspaceId] = mockWorkspace;
-      userStore[validUserId] = mockUser;
-
-      coreEntityCacheService.get.mockImplementation(
-        async (keyName: string, entityId: string) => {
-          if (keyName === 'workspaceEntity') {
-            return workspaceStore[entityId] ?? null;
-          }
-
-          if (keyName === 'user') {
-            return userStore[entityId] ?? null;
-          }
-
-          if (keyName === 'userWorkspaceEntity') {
-            return {
-              id: validUserWorkspaceId,
-              workspaceId: validWorkspaceId,
-              user: mockUser,
-              workspace: mockWorkspace,
-            };
-          }
-
-          return null;
-        },
-      );
+      const { mockWorkspace } = storeImpersonatedUser({
+        userId: validUserId,
+        userWorkspaceId: validUserWorkspaceId,
+        workspaceId: validWorkspaceId,
+        allowImpersonation: false,
+      });
 
       userWorkspaceRepository.findOne
         .mockResolvedValueOnce({
@@ -1235,12 +1007,10 @@ describe('JwtAuthStrategy', () => {
 
       strategy = await createStrategy();
 
-      await expect(strategy.validate(payload as JwtPayload)).rejects.toThrow(
-        new AuthException(
-          'Impersonation not allowed',
-          AuthExceptionCode.FORBIDDEN_EXCEPTION,
-        ),
-      );
+      await expectRejection(payload, {
+        message: 'Impersonation not allowed',
+        code: AuthExceptionCode.FORBIDDEN_EXCEPTION,
+      });
     });
 
     it('should throw AuthException when impersonatedUserWorkspaceId does not match userWorkspaceId', async () => {
@@ -1269,12 +1039,11 @@ describe('JwtAuthStrategy', () => {
 
       strategy = await createStrategy();
 
-      await expect(strategy.validate(payload as JwtPayload)).rejects.toThrow(
-        new AuthException(
+      await expectRejection(payload, {
+        message:
           'Token user workspace ID does not match impersonated user workspace ID',
-          AuthExceptionCode.FORBIDDEN_EXCEPTION,
-        ),
-      );
+        code: AuthExceptionCode.FORBIDDEN_EXCEPTION,
+      });
     });
 
     it('should successfully validate workspace level impersonation with permission', async () => {
@@ -1293,38 +1062,12 @@ describe('JwtAuthStrategy', () => {
         impersonatedUserWorkspaceId: validUserWorkspaceId,
       };
 
-      const mockWorkspace = new WorkspaceEntity();
-
-      mockWorkspace.id = validWorkspaceId;
-      mockWorkspace.allowImpersonation = false;
-
-      const mockUser = { id: validUserId, lastName: 'lastNameDefault' };
-
-      workspaceStore[validWorkspaceId] = mockWorkspace;
-      userStore[validUserId] = mockUser;
-
-      coreEntityCacheService.get.mockImplementation(
-        async (keyName: string, entityId: string) => {
-          if (keyName === 'workspaceEntity') {
-            return workspaceStore[entityId] ?? null;
-          }
-
-          if (keyName === 'user') {
-            return userStore[entityId] ?? null;
-          }
-
-          if (keyName === 'userWorkspaceEntity') {
-            return {
-              id: validUserWorkspaceId,
-              workspaceId: validWorkspaceId,
-              user: mockUser,
-              workspace: mockWorkspace,
-            };
-          }
-
-          return null;
-        },
-      );
+      const { mockWorkspace, mockUser } = storeImpersonatedUser({
+        userId: validUserId,
+        userWorkspaceId: validUserWorkspaceId,
+        workspaceId: validWorkspaceId,
+        allowImpersonation: false,
+      });
 
       userWorkspaceRepository.findOne
         .mockResolvedValueOnce({
@@ -1375,38 +1118,12 @@ describe('JwtAuthStrategy', () => {
         impersonatedUserWorkspaceId: validUserWorkspaceId,
       };
 
-      const mockWorkspace = new WorkspaceEntity();
-
-      mockWorkspace.id = validWorkspaceId;
-      mockWorkspace.allowImpersonation = true;
-
-      const mockUser = { id: validUserId, lastName: 'lastNameDefault' };
-
-      workspaceStore[validWorkspaceId] = mockWorkspace;
-      userStore[validUserId] = mockUser;
-
-      coreEntityCacheService.get.mockImplementation(
-        async (keyName: string, entityId: string) => {
-          if (keyName === 'workspaceEntity') {
-            return workspaceStore[entityId] ?? null;
-          }
-
-          if (keyName === 'user') {
-            return userStore[entityId] ?? null;
-          }
-
-          if (keyName === 'userWorkspaceEntity') {
-            return {
-              id: validUserWorkspaceId,
-              workspaceId: validWorkspaceId,
-              user: mockUser,
-              workspace: mockWorkspace,
-            };
-          }
-
-          return null;
-        },
-      );
+      const { mockWorkspace, mockUser } = storeImpersonatedUser({
+        userId: validUserId,
+        userWorkspaceId: validUserWorkspaceId,
+        workspaceId: validWorkspaceId,
+        allowImpersonation: true,
+      });
 
       userWorkspaceRepository.findOne
         .mockResolvedValueOnce({
@@ -1455,27 +1172,11 @@ describe('JwtAuthStrategy', () => {
       workspaceStore[validWorkspaceId] = new WorkspaceEntity();
       userStore[validUserId] = { id: validUserId, lastName: 'lastNameDefault' };
 
-      coreEntityCacheService.get.mockImplementation(
-        async (keyName: string, entityId: string) => {
-          if (keyName === 'workspaceEntity') {
-            return workspaceStore[entityId] ?? null;
-          }
-
-          if (keyName === 'user') {
-            return userStore[entityId] ?? null;
-          }
-
-          if (keyName === 'userWorkspaceEntity') {
-            return {
-              id: validUserWorkspaceId,
-              user: { id: validUserId, lastName: 'lastNameDefault' },
-              workspace: { id: validWorkspaceId },
-            };
-          }
-
-          return null;
-        },
-      );
+      userWorkspaceRepository.findOne.mockResolvedValue({
+        id: validUserWorkspaceId,
+        user: { id: validUserId, lastName: 'lastNameDefault' },
+        workspace: { id: validWorkspaceId },
+      });
 
       strategy = await createStrategy();
 

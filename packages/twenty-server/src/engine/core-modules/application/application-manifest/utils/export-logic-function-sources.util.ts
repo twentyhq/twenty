@@ -7,14 +7,11 @@ import { isDefined } from 'twenty-shared/utils';
 import { fromFlatLogicFunctionToLogicFunctionManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-logic-function-to-logic-function-manifest.util';
 import { type ApplicationSourceService } from 'src/engine/core-modules/application/application-manifest/services/application-source.service';
 import { type ApplicationExportFileBudget } from 'src/engine/core-modules/application/application-manifest/types/application-export-file-budget.type';
-import {
-  type ApplicationExportCoverageEntry,
-  type ApplicationExportFile,
-} from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
+import { type ApplicationExportFile } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
 import { getApplicationSourceResources } from 'src/engine/core-modules/application/application-manifest/utils/get-application-source-resources.util';
 import { sortFlatEntitiesByUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/sort-flat-entities-by-universal-identifier.util';
 import { ApplicationException } from 'src/engine/core-modules/application/application.exception';
-import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
+import { createExportCoverage } from 'src/engine/core-modules/application/application-manifest/utils/create-export-coverage.util';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { StreamSizeExceededError } from 'src/utils/stream-size-exceeded-error';
 
@@ -42,31 +39,24 @@ export const exportLogicFunctionSources = async ({
 }) => {
   const logicFunctions: LogicFunctionManifest[] = [];
   const files: ApplicationExportFile[] = [];
-  const coverage: ApplicationExportCoverageEntry[] = [];
+  const coverage = createExportCoverage();
   if (!shouldIncludeLogicFunctionSources) {
-    return { logicFunctions, files, coverage };
+    return { logicFunctions, files, coverage: coverage.entries };
   }
   for (const logicFunction of sortFlatEntitiesByUniversalIdentifier(
     applicationAllFlatEntityMaps.flatLogicFunctionMaps,
   )) {
-    const unsupportedCoverage: ApplicationExportCoverageEntry = {
-      metadataName: 'logicFunction',
-      universalIdentifier: logicFunction.universalIdentifier,
-      status: ApplicationExportCoverageStatus.UNSUPPORTED,
-    };
+    const { universalIdentifier } = logicFunction;
+    const addUnsupported = (reason: string) =>
+      coverage.addUnsupported('logicFunction', { universalIdentifier }, reason);
     if (!isRestorableApplicationSourcePath(logicFunction.sourceHandlerPath)) {
-      coverage.push({
-        ...unsupportedCoverage,
-        reason: 'source path cannot be restored inside an application',
-      });
+      addUnsupported('source path cannot be restored inside an application');
       continue;
     }
     if (!logicFunction.isBuildUpToDate) {
-      coverage.push({
-        ...unsupportedCoverage,
-        reason:
-          'logic function sources changed since the last build; apply the application again',
-      });
+      addUnsupported(
+        'logic function sources changed since the last build; apply the application again',
+      );
       continue;
     }
     const manifest = fromFlatLogicFunctionToLogicFunctionManifest({
@@ -76,11 +66,9 @@ export const exportLogicFunctionSources = async ({
       flatFieldMetadataMaps: allFlatEntityMaps.flatFieldMetadataMaps,
     });
     if (!isDefined(manifest)) {
-      coverage.push({
-        ...unsupportedCoverage,
-        reason:
-          'logic function build checksum is missing; apply the application again',
-      });
+      addUnsupported(
+        'logic function build checksum is missing; apply the application again',
+      );
       continue;
     }
     try {
@@ -97,11 +85,9 @@ export const exportLogicFunctionSources = async ({
         exportedFiles: existingFiles,
       });
       if (!isDefined(inventory)) {
-        coverage.push({
-          ...unsupportedCoverage,
-          reason:
-            'logic function source inventory is missing; apply the application with the current CLI to store its sources',
-        });
+        addUnsupported(
+          'logic function source inventory is missing; apply the application with the current CLI to store its sources',
+        );
         continue;
       }
       const newFiles = inventory.files.filter(
@@ -110,11 +96,9 @@ export const exportLogicFunctionSources = async ({
       );
       const encodedBytes = Buffer.byteLength(JSON.stringify(newFiles));
       if (encodedBytes > fileBudget.remainingBytes) {
-        coverage.push({
-          ...unsupportedCoverage,
-          reason:
-            'Logic function sources exceed the remaining shared file export budget.',
-        });
+        addUnsupported(
+          'Logic function sources exceed the remaining shared file export budget.',
+        );
         continue;
       }
       fileBudget.remainingBytes -= encodedBytes;
@@ -123,10 +107,7 @@ export const exportLogicFunctionSources = async ({
         sourceFiles: inventory.sourceFiles,
       });
       files.push(...newFiles);
-      coverage.push({
-        ...unsupportedCoverage,
-        status: ApplicationExportCoverageStatus.EXPORTED,
-      });
+      coverage.addExported('logicFunction', { universalIdentifier });
     } catch (error) {
       if (
         !(error instanceof StreamSizeExceededError) &&
@@ -134,8 +115,8 @@ export const exportLogicFunctionSources = async ({
       ) {
         throw error;
       }
-      coverage.push({ ...unsupportedCoverage, reason: error.message });
+      addUnsupported(error.message);
     }
   }
-  return { logicFunctions, files, coverage };
+  return { logicFunctions, files, coverage: coverage.entries };
 };

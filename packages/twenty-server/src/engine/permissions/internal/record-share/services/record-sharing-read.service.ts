@@ -58,23 +58,13 @@ export class RecordSharingReadService {
   async findRecordSharingPanel(
     args: RecordSharingArgs,
   ): Promise<RecordSharingDTO> {
-    const { flatObjectMetadata, featureFlagsMap } =
-      await this.findFlatObjectMetadataAndFeatureFlagsMapOrThrow(args);
-    const permissions = await this.findPermissions({
-      args,
-      flatObjectMetadata,
-    });
+    const recordSharing = await this.findRecordSharingAfterChange(args);
 
-    if (!permissions.canRead) {
+    if (!recordSharing.permissions.canRead) {
       throw new NotFoundError('Record not found');
     }
 
-    return this.buildSharingResponse({
-      args,
-      flatObjectMetadata,
-      featureFlagsMap,
-      permissions,
-    });
+    return recordSharing;
   }
 
   async findRecordSharingAfterChange(
