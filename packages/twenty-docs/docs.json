@@ -9283,6 +9283,18 @@
     {
       "source": "/zh/user-guide/settings/capabilities/updates-settings",
       "destination": "/zh/user-guide/settings/capabilities/community-settings"
+    },
+    {
+      "source": "/user-guide/ai/capabilities/mcp-server",
+      "destination": "/user-guide/ai/capabilities/mcp"
+    },
+    {
+      "source": "/user-guide/other/glossary",
+      "destination": "/user-guide/getting-started/capabilities/glossary"
+    },
+    {
+      "source": "/start/local-setup",
+      "destination": "/developers/contribute/capabilities/local-setup"
     }
   ]
 }
