@@ -23,6 +23,7 @@ Cost scales with the work. Everyday automation and quick AI messages cost a tiny
 | Send a quick AI chat message or simple AI step | A fraction of a cent | Hundreds per credit |
 | Run a large AI agent task (e.g. "configure 10 workspace objects") | Can run to **~\$1 or more** | A few per credit |
 | Run an AI web search | A fixed per-search cost | Hundreds of searches per credit |
+| Run code from the AI chat or an AI agent | \$0.0001 + \$0.0001 per second of runtime | **Thousands of runs per credit** |
 
 <Note>
 For most teams, standard automations are effectively free — you'll only make a noticeable dent in your balance when you lean on AI features or run heavy code nodes. That's by design: the included credits are meant to let you build without watching a meter.
@@ -49,6 +50,8 @@ When an action calls an AI model, we measure the exact tokens used and price the
 
 Cost varies by model: a lightweight model is dramatically cheaper per message than a top-tier reasoning model. You can see the per-action breakdown — including which model was used — in **Settings → Billing** by clicking **View usage**.
 
+When the AI chat or an AI agent runs code, for example to analyze a file or create a spreadsheet, that run is charged at the same rate as a [logic function](#how-logic-function-runs-are-metered), on top of the tokens. Only the time your code runs counts, including when it fails or times out.
+
 ## What's included
 
 Every subscription includes **workspace credits**, shared by the whole workspace. The amount depends on your plan and your number of users:
@@ -67,7 +70,7 @@ These credits are designed to cover everyday automation comfortably. One credit 
 
 ## Personal AI usage
 
-On the Pro, Organization and Enterprise plans, each member also gets a weekly AI allowance of their own. AI chat and web search use it before workspace credits:
+On the Pro, Organization and Enterprise plans, each member also gets a weekly AI allowance of their own. AI chat, web search and code run from the chat use it before workspace credits:
 
 | Plan | Personal AI Usage |
 |------|-------------------|

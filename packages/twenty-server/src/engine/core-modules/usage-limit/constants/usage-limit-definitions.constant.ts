@@ -87,6 +87,10 @@ export const USAGE_LIMIT_DEFINITIONS = {
           operationType: UsageOperationType.AI_WORKFLOW_WEB_SEARCH,
           allowedUnits: [UsageUnit.CREDIT, UsageUnit.INVOCATION],
         },
+        {
+          operationType: UsageOperationType.CODE_EXECUTION,
+          allowedUnits: [UsageUnit.CREDIT, UsageUnit.INVOCATION],
+        },
       ],
       allowedSpenderTypes: [
         'workspace',
@@ -100,6 +104,7 @@ export const USAGE_LIMIT_DEFINITIONS = {
           operationTypes: [
             UsageOperationType.AI_CHAT_TOKEN,
             UsageOperationType.WEB_SEARCH,
+            UsageOperationType.CODE_EXECUTION,
           ],
           limitKind: 'quota',
           spenderType: 'userWorkspace',

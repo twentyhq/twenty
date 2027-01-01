@@ -15,6 +15,7 @@ import {
 } from 'src/engine/core-modules/code-interpreter/code-interpreter.constants';
 import { LOCAL_DRIVER_PERSISTENT_KERNEL_SCRIPT } from 'src/engine/core-modules/code-interpreter/drivers/local-driver-kernel.constant';
 import { getMimeType } from 'src/engine/core-modules/code-interpreter/utils/get-mime-type.util';
+import { runWithDuration } from 'src/engine/core-modules/code-interpreter/utils/run-with-duration.util';
 import { truncateCodeInterpreterOutput } from 'src/engine/core-modules/code-interpreter/utils/truncate-code-interpreter-output.util';
 
 import {
@@ -154,7 +155,10 @@ export class LocalDriver implements CodeInterpreterDriver {
     let response: KernelResponse;
 
     try {
-      response = await this.runInSession(session, submission, timeoutMs);
+      response = await runWithDuration(
+        () => this.runInSession(session, submission, timeoutMs),
+        callbacks?.onRunEnd,
+      );
     } catch (error) {
       session.hasExited = true;
       if (this.sessions.get(sessionId) === session) {
@@ -225,13 +229,17 @@ export class LocalDriver implements CodeInterpreterDriver {
       const timeoutMs =
         this.options.timeoutMs ?? DEFAULT_CODE_INTERPRETER_TIMEOUT_MS;
 
-      const { stdout, stderr, exitCode, error } = await this.runPythonScript(
-        scriptPath,
-        workDir,
-        outputDir,
-        context?.env,
-        timeoutMs,
-        callbacks,
+      const { stdout, stderr, exitCode, error } = await runWithDuration(
+        () =>
+          this.runPythonScript(
+            scriptPath,
+            workDir,
+            outputDir,
+            context?.env,
+            timeoutMs,
+            callbacks,
+          ),
+        callbacks?.onRunEnd,
       );
 
       const outputFiles = await this.collectOutputFiles(outputDir, callbacks);

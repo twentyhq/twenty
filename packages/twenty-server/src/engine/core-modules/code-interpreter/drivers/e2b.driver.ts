@@ -16,6 +16,7 @@ import { getOrCreateSessionSandbox } from 'src/engine/core-modules/code-interpre
 import { releaseSessionSandboxes } from 'src/engine/core-modules/code-interpreter/drivers/utils/release-session-sandboxes.util';
 import { sweepExpiredSessionSandboxes } from 'src/engine/core-modules/code-interpreter/drivers/utils/sweep-expired-session-sandboxes.util';
 import { getMimeType } from 'src/engine/core-modules/code-interpreter/utils/get-mime-type.util';
+import { runWithDuration } from 'src/engine/core-modules/code-interpreter/utils/run-with-duration.util';
 import { truncateCodeInterpreterOutput } from 'src/engine/core-modules/code-interpreter/utils/truncate-code-interpreter-output.util';
 
 import {
@@ -137,27 +138,31 @@ export class E2BDriver implements CodeInterpreterDriver {
       const outputFiles: OutputFile[] = [];
       let chartCounter = 0;
 
-      const execution = await sandbox.runCode(envSetup + code, {
-        onStdout: (data) => callbacks?.onStdout?.(data.line),
-        onStderr: (data) => callbacks?.onStderr?.(data.line),
-        onResult: async (result) => {
-          if (
-            !isNonEmptyString(result.png) ||
-            outputFiles.length >= CODE_INTERPRETER_MAX_OUTPUT_FILE_COUNT
-          ) {
-            return;
-          }
+      const execution = await runWithDuration(
+        () =>
+          sandbox.runCode(envSetup + code, {
+            onStdout: (data) => callbacks?.onStdout?.(data.line),
+            onStderr: (data) => callbacks?.onStderr?.(data.line),
+            onResult: async (result) => {
+              if (
+                !isNonEmptyString(result.png) ||
+                outputFiles.length >= CODE_INTERPRETER_MAX_OUTPUT_FILE_COUNT
+              ) {
+                return;
+              }
 
-          const outputFile: OutputFile = {
-            filename: `chart-${chartCounter++}.png`,
-            content: Buffer.from(result.png, 'base64'),
-            mimeType: 'image/png',
-          };
+              const outputFile: OutputFile = {
+                filename: `chart-${chartCounter++}.png`,
+                content: Buffer.from(result.png, 'base64'),
+                mimeType: 'image/png',
+              };
 
-          outputFiles.push(outputFile);
-          await callbacks?.onResult?.(outputFile);
-        },
-      });
+              outputFiles.push(outputFile);
+              await callbacks?.onResult?.(outputFile);
+            },
+          }),
+        callbacks?.onRunEnd,
+      );
 
       try {
         const outputDir = await sandbox.files.list('/home/user/output');

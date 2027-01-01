@@ -14,6 +14,8 @@ import { FileService } from 'src/engine/core-modules/file/services/file.service'
 import { JwtWrapperService } from 'src/engine/core-modules/jwt/services/jwt-wrapper.service';
 import { SecureHttpClientService } from 'src/engine/core-modules/secure-http-client/secure-http-client.service';
 import { CodeInterpreterTool } from 'src/engine/core-modules/tool/tools/code-interpreter-tool/code-interpreter-tool';
+import { UsageLimitQuotaService } from 'src/engine/core-modules/usage-limit/services/usage-limit-quota.service';
+import { UsageQuotaAdmissionService } from 'src/engine/core-modules/usage-limit/services/usage-quota-admission.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 
 const SERVER_URL = 'http://localhost:3000';
@@ -66,6 +68,11 @@ const runInterpreter = async (
       { provide: FileUrlService, useValue: {} },
       { provide: SecureHttpClientService, useValue: {} },
       { provide: TwentyConfigService, useValue: { get: () => SERVER_URL } },
+      {
+        provide: UsageQuotaAdmissionService,
+        useValue: { findUsageRefusal: jest.fn().mockResolvedValue(null) },
+      },
+      { provide: UsageLimitQuotaService, useValue: { charge: jest.fn() } },
       { provide: JwtWrapperService, useValue: jwtWrapperService },
       {
         provide: ApplicationService,
