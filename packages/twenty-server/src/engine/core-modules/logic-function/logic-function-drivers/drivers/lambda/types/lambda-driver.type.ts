@@ -9,6 +9,7 @@ import { type CacheStorageService } from 'src/engine/core-modules/cache-storage/
 import { type LogicFunctionTranspileParams } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import { type LogicFunctionResourceService } from 'src/engine/core-modules/logic-function/logic-function-resource/logic-function-resource.service';
 import { type SdkClientArchiveService } from 'src/engine/core-modules/sdk-client/sdk-client-archive.service';
+import { type HttpEgressRequest } from 'src/engine/core-modules/tool/tools/http-tool/types/http-egress-request.type';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 export type LambdaDriverExecutorPayload = {
@@ -38,6 +39,10 @@ export type YarnInstallLambdaResult = {
 
 export type BuilderLambdaPayload = LogicFunctionTranspileParams & {
   action: 'transpile';
+};
+
+export type HttpEgressLambdaPayload = HttpEgressRequest & {
+  egressProxyUrl?: string;
 };
 
 export type BuilderLambdaResult = {

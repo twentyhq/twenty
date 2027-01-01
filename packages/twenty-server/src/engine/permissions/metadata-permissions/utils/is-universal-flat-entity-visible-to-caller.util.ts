@@ -3,6 +3,7 @@ import { type AllMetadataName } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
 import { isSystemAuthContext } from 'src/engine/core-modules/auth/guards/is-system-auth-context.guard';
+import { resolveEffectiveUniversalFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-universal-flat-entity-property.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ALL_MANY_TO_ONE_METADATA_RELATIONS } from 'src/engine/metadata-modules/flat-entity/constant/all-many-to-one-metadata-relations.constant';
 import { type MetadataToFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/types/metadata-to-flat-entity-maps-key.type';
@@ -17,6 +18,7 @@ import { findUniversalIdentifiersSharedWithCaller } from 'src/engine/permissions
 
 type UniversalFlatEntity = {
   universalIdentifier: string;
+  applicationUniversalIdentifier?: string;
   [key: string]: unknown;
 };
 
@@ -40,13 +42,58 @@ type PrivatableEntityReference = {
   universalIdentifier: string;
 };
 
+const INDIRECT_PAGE_LAYOUT_PARENTS: Partial<
+  Record<
+    AllMetadataName,
+    {
+      metadataName: 'pageLayoutTab' | 'pageLayoutFilter';
+      universalForeignKey: string;
+    }
+  >
+> = {
+  pageLayoutWidget: {
+    metadataName: 'pageLayoutTab',
+    universalForeignKey: 'pageLayoutTabUniversalIdentifier',
+  },
+  pageLayoutFilterBinding: {
+    metadataName: 'pageLayoutFilter',
+    universalForeignKey: 'pageLayoutFilterUniversalIdentifier',
+  },
+};
+
 const getPrivatableEntityReferences = ({
   metadataName,
   universalFlatEntity,
+  allUniversalFlatEntityMaps,
 }: {
   metadataName: AllMetadataName;
   universalFlatEntity: UniversalFlatEntity;
+  allUniversalFlatEntityMaps: UniversalFlatEntityMapsByMapsKey;
 }): PrivatableEntityReference[] => {
+  const indirectParent = INDIRECT_PAGE_LAYOUT_PARENTS[metadataName];
+
+  if (isDefined(indirectParent)) {
+    const parentUniversalIdentifier =
+      resolveEffectiveUniversalFlatEntityProperty({
+        metadataName,
+        universalFlatEntity,
+        property: indirectParent.universalForeignKey,
+      });
+    const parent = isNonEmptyString(parentUniversalIdentifier)
+      ? allUniversalFlatEntityMaps[
+          getMetadataFlatEntityMapsKey(indirectParent.metadataName)
+        ]?.byUniversalIdentifier[parentUniversalIdentifier]
+      : undefined;
+
+    return isDefined(parent)
+      ? getPrivatableEntityReferences({
+          metadataName: indirectParent.metadataName,
+          universalFlatEntity: parent,
+          allUniversalFlatEntityMaps,
+        })
+      : [];
+  }
+
   const parentReferences = Object.values<{
     metadataName: AllMetadataName;
     universalForeignKey: string;
@@ -104,6 +151,7 @@ export const isUniversalFlatEntityVisibleToCaller = ({
   return getPrivatableEntityReferences({
     metadataName,
     universalFlatEntity,
+    allUniversalFlatEntityMaps,
   }).every((reference) => {
     const privatableEntity =
       allUniversalFlatEntityMaps[

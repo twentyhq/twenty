@@ -47,6 +47,7 @@ export const fromCreateRolePermissionFlagInputToFlatRolePermissionFlagToCreate =
       inboxChannelUniversalIdentifier: null,
       agentUniversalIdentifier: null,
       viewUniversalIdentifier: null,
+      pageLayoutUniversalIdentifier: null,
       createdAt: now,
       updatedAt: now,
     };

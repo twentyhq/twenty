@@ -28,6 +28,8 @@ export const fromPageLayoutManifestToUniversalFlatPageLayout = ({
     isSystemSideEffect: false,
     isFirstTabPinned: pageLayoutManifest.isFirstTabPinned ?? true,
     width: pageLayoutManifest.width ?? PageLayoutWidth.WIDE,
+    isPrivate: false,
+    createdByUserWorkspaceId: null,
     createdAt: now,
     updatedAt: now,
     deletedAt: null,

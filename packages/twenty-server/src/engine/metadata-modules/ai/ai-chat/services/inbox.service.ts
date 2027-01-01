@@ -33,6 +33,8 @@ import { AgentConversationWriterService } from 'src/engine/metadata-modules/ai/a
 import { AgentTitleGenerationService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-title-generation.service';
 import { type AgentHistoryTransactionScope } from 'src/engine/metadata-modules/ai/ai-history/types/agent-history-transaction-scope.type';
 import { isAgentTurnOpenedByOtherMember } from 'src/engine/metadata-modules/ai/ai-history/utils/is-agent-turn-opened-by-other-member.util';
+import { buildInboxThreadWithoutAvatarWhere } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-thread-without-avatar-where.util';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
 
 type AddMessageArgs = {
@@ -61,6 +63,7 @@ export class InboxService {
     private readonly threadRecordEventService: InboxThreadRecordEventService,
     private readonly conversationWriterService: AgentConversationWriterService,
     private readonly threadService: InboxThreadService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
   private getMessageSenderValues({
@@ -502,11 +505,16 @@ export class InboxService {
     workspaceId: string;
   }): Promise<void> {
     try {
+      const { flatFieldMetadataMaps } =
+        await this.workspaceCacheService.getOrRecompute(workspaceId, [
+          'flatFieldMetadataMaps',
+        ]);
+
       await this.threadRepository.update(
         workspaceId,
         {
           id: threadId,
-          avatar: { iconName: IsNull(), emoji: IsNull(), files: IsNull() },
+          ...buildInboxThreadWithoutAvatarWhere({ flatFieldMetadataMaps }),
         },
         { avatar },
       );

@@ -16,6 +16,7 @@ import {
   isRecurringChargePeriod,
   isRecurringChargeUnit,
   isUsageOperationTypeValue,
+  MAX_APPLICATION_CATEGORIES,
   MAX_APPLICATION_BILLING_PRICE_AMOUNT_CENTS,
   MAX_RECURRING_CHARGE_MICRO_CREDITS_PER_UNIT,
   RECURRING_CHARGE_PERIODS,
@@ -306,13 +307,27 @@ export const defineApplication: DefineEntity<ApplicationConfig> = (config) => {
     );
   }
 
-  const { category } = config;
+  const categories = config.categories ?? [];
 
-  if (isNonEmptyString(category) && !isKnownApplicationCategory(category)) {
+  if (categories.length > MAX_APPLICATION_CATEGORIES) {
+    errors.push(
+      `An application can declare up to ${MAX_APPLICATION_CATEGORIES} categories`,
+    );
+  }
+
+  for (const category of categories) {
+    if (!isKnownApplicationCategory(category)) {
+      errors.push(
+        `Application category "${category}" is not one of: ${APPLICATION_CATEGORIES.join(
+          ', ',
+        )}. Ask for a new category at https://github.com/twentyhq/twenty.`,
+      );
+    }
+  }
+
+  if (isNonEmptyString(config.category)) {
     warnings.push(
-      `Application category "${category}" is not a known ApplicationCategory (${APPLICATION_CATEGORIES.join(
-        ', ',
-      )}). Arbitrary category strings are kept for backward compatibility and may be removed. Ask for a new category at https://github.com/twentyhq/twenty.`,
+      '`category` on defineApplication() is deprecated. Use `categories` instead.',
     );
   }
 

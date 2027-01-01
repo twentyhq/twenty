@@ -169,7 +169,7 @@ export const WORKFLOW_STEP_DEFAULT_NAMES: Array<{
   {
     type: 'APP_EVENT',
     name: APP_EVENT_TRIGGER.defaultLabel,
-    label: msg`App event`,
+    label: msg`Event`,
   },
   {
     type: 'DATABASE_EVENT',

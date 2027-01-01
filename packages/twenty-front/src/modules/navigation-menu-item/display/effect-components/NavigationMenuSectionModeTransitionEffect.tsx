@@ -4,7 +4,7 @@ import { useLayoutEffect } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { useTheme } from 'twenty-ui/theme';
 
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { NAVIGATION_MENU_SECTION_ROW_SELECTOR } from '@/navigation-menu-item/common/constants/NavigationMenuSectionRowSelector';
 import { navigationMenuSectionRenderedHeightFamilyState } from '@/navigation-menu-item/common/states/navigationMenuSectionRenderedHeightFamilyState';
 import { animateNavigationMenuElementHeight } from '@/navigation-menu-item/common/utils/animateNavigationMenuElementHeight';
@@ -40,23 +40,23 @@ export const NavigationMenuSectionModeTransitionEffect = ({
   const theme = useTheme();
   const shouldReduceMotion = useReducedMotion();
   const store = useStore();
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
   const duration = theme.animation.duration.normal;
 
   useLayoutEffect(
     () => () => {
       const isSwitchingMode =
-        isLayoutCustomizationModeEnabled !==
-        store.get(isLayoutCustomizationModeEnabledState.atom);
+        isNavigationCustomizationEnabled !==
+        store.get(isNavigationCustomizationEnabledSelector.atom);
 
       store.set(
         navigationMenuSectionRenderedHeightFamilyState.atomFamily(sectionId),
         isSwitchingMode ? getRenderedHeight(containerElement) : null,
       );
     },
-    [containerElement, isLayoutCustomizationModeEnabled, sectionId, store],
+    [containerElement, isNavigationCustomizationEnabled, sectionId, store],
   );
 
   useLayoutEffect(() => {

@@ -7,7 +7,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { useReturnFromExpandedAiChat } from '@/ai-chat/hooks/useReturnFromExpandedAiChat';
 import { useSwitchToNewAiChatInInboxChannel } from '@/inbox/hooks/useSwitchToNewAiChatInInboxChannel';
 import { getExpandedAiChatReturnLocation } from '@/ai-chat/utils/getExpandedAiChatReturnLocation';
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { currentNavigationMenuTabIdState } from '@/navigation-menu-item/common/states/currentNavigationMenuTabIdState';
 import { useGetIsAiChatNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useGetIsAiChatNavigationMenuTab';
 import { navigationMenuTabIdToOpenFirstItemState } from '@/navigation-menu-item/common/states/navigationMenuTabIdToOpenFirstItemState';
@@ -127,7 +127,7 @@ export const useSwitchNavigationDrawerTab = () => {
   const switchToNavigationMenuTab = (tabId: string | null) => {
     const previousTabId = store.get(currentNavigationMenuTabIdState.atom);
     const shouldOpenTabPage =
-      !store.get(isLayoutCustomizationModeEnabledState.atom) &&
+      !store.get(isNavigationCustomizationEnabledSelector.atom) &&
       tabId !== previousTabId;
     const shouldOpenAiChatPage =
       shouldOpenTabPage &&

@@ -56,6 +56,12 @@ export class PageLayoutDTO {
   })
   width: PageLayoutWidth;
 
+  @Field({ nullable: false, defaultValue: false })
+  isPrivate: boolean;
+
+  @Field(() => UUIDScalarType, { nullable: true })
+  createdByUserWorkspaceId?: string | null;
+
   @Field()
   createdAt: Date;
 

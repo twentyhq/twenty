@@ -9,7 +9,6 @@ import { TRIGGER_CREATE_DELETE_ACCESS_POLICY } from 'src/engine/metadata-modules
 import { TriggerService } from 'src/engine/metadata-modules/trigger/services/trigger.service';
 import { agentTriggerRunSchema } from 'src/engine/metadata-modules/trigger/tools/schemas/agent-trigger-run.schema';
 import { triggerDefinitionSchema } from 'src/engine/metadata-modules/trigger/tools/schemas/trigger-definition.schema';
-import { TriggerToolAccessService } from 'src/engine/metadata-modules/trigger/tools/services/trigger-tool-access.service';
 import { TriggerToolDefinitionService } from 'src/engine/metadata-modules/trigger/tools/services/trigger-tool-definition.service';
 import { getTriggerCallerFromToolContext } from 'src/engine/metadata-modules/trigger/tools/utils/get-trigger-caller-from-tool-context.util';
 
@@ -47,7 +46,6 @@ export class CreateTriggerTool extends BaseTool<
 
   constructor(
     private readonly triggerService: TriggerService,
-    private readonly triggerToolAccessService: TriggerToolAccessService,
     private readonly triggerToolDefinitionService: TriggerToolDefinitionService,
   ) {
     super();
@@ -58,13 +56,6 @@ export class CreateTriggerTool extends BaseTool<
     context,
   }: ToolExecuteArgs<typeof createTriggerInputSchema>): Promise<ToolOutput> {
     const { workspaceId } = context;
-
-    await this.triggerToolAccessService.assertAgentToolsEnabledForTargetOrThrow(
-      {
-        agentId,
-        workspaceId,
-      },
-    );
 
     const trigger = await this.triggerService.createTrigger({
       input: {

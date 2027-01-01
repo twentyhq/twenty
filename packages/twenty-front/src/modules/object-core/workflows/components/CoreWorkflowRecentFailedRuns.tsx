@@ -17,7 +17,9 @@ import { CORE_WORKFLOW_FAILED_RUNS_GRID_TEMPLATE_COLUMNS } from '@/object-core/w
 import { handleCoreObjectTableRowKeyDown } from '@/object-core/utils/handleCoreObjectTableRowKeyDown';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { FieldDateDisplayFormat } from '@/object-record/record-field/ui/types/FieldMetadata';
+import { useOpenRecordShowPage } from '@/object-record/record-index/hooks/useOpenRecordShowPage';
 import { DateTimeDisplay } from '@/ui/field/display/components/DateTimeDisplay';
+import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { Table } from '@/ui/layout/table/components/Table';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
 import { TableHeader } from '@/ui/layout/table/components/TableHeader';
@@ -40,6 +42,8 @@ export const CoreWorkflowRecentFailedRuns = ({
 }: CoreWorkflowRecentFailedRunsProps) => {
   const { t } = useLingui();
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
+  const { openRecordShowPage } = useOpenRecordShowPage();
+  const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
 
   if (failedRuns.length === 0) {
     return <StyledEmpty>{t`No failed runs`}</StyledEmpty>;
@@ -65,11 +69,23 @@ export const CoreWorkflowRecentFailedRuns = ({
       </TableRow>
       <CoreObjectTableBody>
         {failedRuns.map((failedRun) => {
-          const openRun = () =>
-            openRecordInSidePanel({
+          const openRun = () => {
+            const workflowRunRecord = {
               recordId: failedRun.id,
               objectNameSingular: StandardObjectNameSingular.WorkflowRun,
+            };
+
+            if (isInSidePanel) {
+              openRecordInSidePanel(workflowRunRecord);
+
+              return;
+            }
+
+            openRecordShowPage({
+              ...workflowRunRecord,
+              shouldOpenBesideCurrentPage: true,
             });
+          };
 
           return (
             <CoreObjectTableRow

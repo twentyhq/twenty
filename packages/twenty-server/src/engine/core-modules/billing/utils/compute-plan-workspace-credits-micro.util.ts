@@ -5,7 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type BillingSubscriptionEntity } from 'src/engine/core-modules/billing/entities/billing-subscription.entity';
 import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
 import { SubscriptionInterval } from 'src/engine/core-modules/billing/enums/billing-subscription-interval.enum';
-import { isBaseProductSubscriptionItem } from 'src/engine/core-modules/billing/utils/is-base-product-subscription-item.util';
+import { getSubscriptionPlanProduct } from 'src/engine/core-modules/billing/utils/get-subscription-plan-product.util';
 
 export type PlanWorkspaceCreditsMicro = {
   workspaceCreditsForSeatsMicro: number;
@@ -25,9 +25,7 @@ export const computePlanWorkspaceCreditsMicro = ({
 }: Pick<BillingSubscriptionEntity, 'billingSubscriptionItems' | 'interval'> & {
   seats: number;
 }): PlanWorkspaceCreditsMicro | null => {
-  const baseProductItem = billingSubscriptionItems.find(
-    isBaseProductSubscriptionItem,
-  );
+  const planProduct = getSubscriptionPlanProduct(billingSubscriptionItems);
   const resourceCreditItem = billingSubscriptionItems.find(
     ({ billingProduct }) =>
       billingProduct?.metadata?.productKey ===
@@ -39,9 +37,7 @@ export const computePlanWorkspaceCreditsMicro = ({
     );
 
   const workspaceCreditsForSeatsMicro =
-    toPositiveAmount(
-      baseProductItem?.billingProduct?.metadata?.workspaceCreditsPerSeat,
-    ) *
+    toPositiveAmount(planProduct?.metadata?.workspaceCreditsPerSeat) *
     seats *
     (interval === SubscriptionInterval.Year ? 12 : 1);
 

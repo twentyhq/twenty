@@ -7,13 +7,11 @@ import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRec
 import { useOpenInboxThreadInSplitView } from '@/inbox/hooks/useOpenInboxThreadInSplitView';
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { getRecordShowPagePath } from '@/object-record/record-index/utils/getRecordShowPagePath';
-import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 
 export const useOpenInboxThread = () => {
   const objectNameSingular = StandardObjectNameSingular.InboxThread;
   const openRecordIn = useResolveOpenRecordIn(objectNameSingular);
-  const { openRecordInSidePanel } = useOpenRecordInSidePanel();
   const { openAiChatThread } = useOpenAiChatThread();
   const { openInboxThreadInSplitView } = useOpenInboxThreadInSplitView();
   const { closeSidePanelMenu } = useSidePanelMenu();
@@ -23,18 +21,6 @@ export const useOpenInboxThread = () => {
     id: threadId,
     conversationType,
   }: Pick<AiChatThreadRecord, 'id' | 'conversationType'>) => {
-    const isDirectMessage =
-      conversationType === InboxThreadConversationType.DIRECT_MESSAGE;
-
-    if (openRecordIn === OpenRecordIn.SIDE_PANEL && isDirectMessage) {
-      openRecordInSidePanel({
-        objectNameSingular,
-        recordId: threadId,
-        resetNavigationStack: true,
-      });
-      return;
-    }
-
     const recordPath = getRecordShowPagePath({
       objectNameSingular,
       recordId: threadId,
@@ -47,11 +33,8 @@ export const useOpenInboxThread = () => {
       return;
     }
 
-    if (!isDirectMessage) {
-      openAiChatThread({
-        threadId,
-        shouldOpenInFullPage: openRecordIn !== OpenRecordIn.SIDE_PANEL,
-      });
+    if (conversationType !== InboxThreadConversationType.DIRECT_MESSAGE) {
+      openAiChatThread({ threadId, shouldOpenInFullPage: true });
       return;
     }
 

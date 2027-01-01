@@ -63,7 +63,7 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
   },
   [FeatureFlagKey.IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED]: {
     label: msg`Egress proxy for all logic functions`,
-    description: msg`Send the logic functions of apps that declare no outbound hosts, and workflow code steps, through the egress proxy too. Their runs can then reach public hosts only.`,
+    description: msg`Send the logic functions of apps that declare no outbound hosts, workflow code steps and HTTP requests through the egress proxy too. Their runs can then reach public hosts only.`,
   },
   [FeatureFlagKey.IS_MCP_APPS_ENABLED]: {
     label: msg`MCP Apps`,
@@ -76,10 +76,6 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
   [FeatureFlagKey.IS_ALL_VIEWS_ENABLED]: {
     label: msg`All views`,
     description: msg`Show views as pills with an All views menu, and edit a view as a draft until it is saved.`,
-  },
-  [FeatureFlagKey.IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED]: {
-    label: msg`Installed apps as code`,
-    description: msg`Alpha. Export the installed apps with the workspace custom app, and check them when it is applied from code.`,
   },
   [FeatureFlagKey.IS_EVENT_TYPES_ENABLED]: {
     label: msg`Event types`,

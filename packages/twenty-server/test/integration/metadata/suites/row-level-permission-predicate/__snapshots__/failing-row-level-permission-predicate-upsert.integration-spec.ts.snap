@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Row Level Permission Predicate upsert should fail when a one to many relation is compared with an operand other than emptiness 1`] = `
 {

@@ -4,7 +4,7 @@ import { type OverrideAuthorReadContext } from 'src/engine/metadata-modules/over
 import { readAuthoredOverrideProperty } from 'src/engine/metadata-modules/overrides/utils/read-authored-override-property.util';
 
 export type OverridableUniversalFlatEntity = {
-  applicationUniversalIdentifier: string;
+  applicationUniversalIdentifier?: string;
   universalOverrides?: unknown;
 };
 

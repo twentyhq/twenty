@@ -98,19 +98,6 @@ Use JSON output to inspect structured errors from a bounded apply:
 twenty app apply --json
 ```
 
-## Installed Applications
-
-Alpha and prone to breaking changes. The workspace needs the `IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED` feature flag, which a server administrator turns on. Without it, pull writes no file and the server refuses declared applications.
-
-Only the workspace Custom application can list the other applications installed in its workspace, one `defineInstalledApplication({ universalIdentifier, name, version })` file each in `src/installed-applications`. `twenty app pull` writes them. `name` is a label, and `version` is an optional exact version, never a range.
-
-Plan and apply only check these files. They never install, upgrade or uninstall an application. When a declared application is missing or at another version, they stop with `INSTALLED_APPLICATIONS_MISMATCH`:
-
-- If the workspace is right, run `twenty app pull`. If the file of an uninstalled application is still there, delete it.
-- If the files are right, install or upgrade the application, then retry. Ask the user first.
-
-Never add these files to another application: the server refuses them.
-
 ## Troubleshooting
 
 Start by identifying which layer is failing:

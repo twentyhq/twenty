@@ -1,4 +1,4 @@
-import { getViewFieldUniversalIdentifier } from 'twenty-shared/application';
+import { getInitialViewFieldUniversalIdentifier } from 'twenty-shared/application';
 import { FieldMetadataType } from 'twenty-shared/types';
 
 import { type AllFlatEntityOperationRecordByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-operation-record-by-metadata-name.type';
@@ -98,7 +98,7 @@ describe('computeInitialObjectViewFieldsToCreate', () => {
         initialViewUniversalIdentifier,
       );
       expect(initialViewField.universalIdentifier).toBe(
-        getViewFieldUniversalIdentifier({
+        getInitialViewFieldUniversalIdentifier({
           applicationUniversalIdentifier,
           viewUniversalIdentifier: initialViewUniversalIdentifier,
           fieldMetadataUniversalIdentifier:

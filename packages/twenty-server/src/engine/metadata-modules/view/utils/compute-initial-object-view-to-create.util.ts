@@ -1,4 +1,4 @@
-import { getInitialObjectViewUniversalIdentifier } from 'src/engine/metadata-modules/view/utils/get-initial-object-view-universal-identifier.util';
+import { getInitialViewUniversalIdentifier } from 'twenty-shared/application';
 import { VIEW_TYPE_DEFAULT_ICONS } from 'twenty-shared/constants';
 
 import { buildBaseUniversalFlatView } from 'src/engine/metadata-modules/view/utils/build-base-universal-flat-view.util';
@@ -24,7 +24,7 @@ export const computeInitialObjectViewToCreate = ({
   buildBaseUniversalFlatView({
     objectMetadataUniversalIdentifier: objectMetadata.universalIdentifier,
     applicationUniversalIdentifier,
-    universalIdentifier: getInitialObjectViewUniversalIdentifier({
+    universalIdentifier: getInitialViewUniversalIdentifier({
       viewApplicationUniversalIdentifier: applicationUniversalIdentifier,
       objectUniversalIdentifier: objectMetadata.universalIdentifier,
     }),

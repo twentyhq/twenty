@@ -1,12 +1,12 @@
 import { capitalize, isDefined } from 'twenty-shared/utils';
 import { useTheme } from 'twenty-ui/theme';
 
-import { type CommandMenuItemSectionContext } from '@/command-menu-item/types/CommandMenuItemSectionContext';
+import { type SidePanelGroupContext } from '@/side-panel/types/SidePanelGroupContext';
 import { useContextStoreObjectMetadataItem } from '@/context-store/hooks/useContextStoreObjectMetadataItem';
 import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataIcon';
 
 export const useCommandMenuItemObjectSectionContext = ():
-  | CommandMenuItemSectionContext
+  | SidePanelGroupContext
   | undefined => {
   const theme = useTheme();
   const { objectMetadataItem } = useContextStoreObjectMetadataItem();

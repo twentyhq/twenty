@@ -1,7 +1,7 @@
 import { ToolCategory } from 'twenty-shared/ai';
 import { z } from 'zod';
 
-import { APPLICATION_TOOLS_WRITE_ACCESS_POLICY } from 'src/engine/core-modules/application/application-tools/constants/application-tools-access-policies.constant';
+import { PUBLISH_FRONT_COMPONENT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-front-component/constants/publish-front-component-tool-access-policy.constant';
 import { getApplicationChangeApproval } from 'src/engine/core-modules/application/application-tools/utils/get-application-change-approval.util';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
@@ -18,7 +18,7 @@ const publishFrontComponentInputSchema = frontComponentDraftIdSchema.extend({
 @DefineTool({
   name: PUBLISH_FRONT_COMPONENT_TOOL.name,
   category: ToolCategory.FRONT_COMPONENT,
-  accessPolicy: APPLICATION_TOOLS_WRITE_ACCESS_POLICY,
+  accessPolicy: PUBLISH_FRONT_COMPONENT_TOOL_ACCESS_POLICY,
   isDestructive: true,
   icon: 'IconLayoutGridAdd',
   approval: PUBLISH_FRONT_COMPONENT_TOOL.approval,

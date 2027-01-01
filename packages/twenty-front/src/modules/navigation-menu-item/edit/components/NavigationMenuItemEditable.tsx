@@ -19,7 +19,7 @@ import { NavigationMenuItemMenu } from '@/navigation-menu-item/edit/components/N
 import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { selectedNavigationMenuItemIdInEditModeState } from '@/navigation-menu-item/common/states/selectedNavigationMenuItemIdInEditModeState';
 import { NavigationMenuItemActions } from '@/navigation-menu-item/edit/components/NavigationMenuItemActions';
 import { NavigationMenuItemRowActions } from '@/navigation-menu-item/edit/components/NavigationMenuItemRowActions';
@@ -73,8 +73,8 @@ export const NavigationMenuItemEditable = ({
   children,
   rightOptions,
 }: NavigationMenuItemEditableProps) => {
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
 
   const theme = useTheme();
@@ -99,7 +99,7 @@ export const NavigationMenuItemEditable = ({
   );
   const anchorId = `navigation-item-anchor-${item.id}`;
   const isWorkspace = !isDefined(item.userWorkspaceId);
-  const canOrganize = isLayoutCustomizationModeEnabled && isWorkspace;
+  const canOrganize = isNavigationCustomizationEnabled && isWorkspace;
   const canEdit =
     item.type === NavigationMenuItemType.LINK ||
     item.type === NavigationMenuItemType.FOLDER;
@@ -185,7 +185,7 @@ export const NavigationMenuItemEditable = ({
     <NavigationMenuItemTypeTooltip
       type={item.type}
       hidden={
-        !isLayoutCustomizationModeEnabled ||
+        !isNavigationCustomizationEnabled ||
         isDropdownOpen ||
         isColorPickerOpen ||
         selectedNavigationMenuItemIdInEditMode === item.id

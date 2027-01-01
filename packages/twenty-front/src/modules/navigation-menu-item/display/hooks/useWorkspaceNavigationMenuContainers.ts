@@ -1,7 +1,7 @@
 import { NavigationMenuItemType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { getNavigationMenuContainersInDisplayOrder } from '@/navigation-menu-item/common/utils/getNavigationMenuContainersInDisplayOrder';
 import { useNavigationMenuBuiltInSectionAvailability } from '@/navigation-menu-item/display/hooks/useNavigationMenuBuiltInSectionAvailability';
 import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
@@ -17,8 +17,8 @@ export const useWorkspaceNavigationMenuContainers = ({
   const { workspaceNavigationMenuItems } = useNavigationMenuItemsData();
   const { isBuiltInSectionAvailable, hasBuiltInSectionFeatureFlags } =
     useNavigationMenuBuiltInSectionAvailability();
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
 
   const containers = getNavigationMenuContainersInDisplayOrder({
@@ -35,7 +35,7 @@ export const useWorkspaceNavigationMenuContainers = ({
     );
   }
 
-  if (isLayoutCustomizationModeEnabled) {
+  if (isNavigationCustomizationEnabled) {
     return containers;
   }
 

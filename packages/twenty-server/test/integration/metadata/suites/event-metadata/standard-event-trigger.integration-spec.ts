@@ -14,6 +14,7 @@ import { deleteUserFromWorkspace } from 'test/integration/graphql/suites/user-se
 import { signUpInWorkspaceAndGetAccessToken } from 'test/integration/graphql/utils/sign-up-in-workspace-and-get-access-token.util';
 import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/create-one-agent.util';
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
+import { updateOneAgent } from 'test/integration/metadata/suites/agent/utils/update-one-agent.util';
 import { findManyEventMetadataQueryFactory } from 'test/integration/metadata/suites/event-metadata/utils/find-many-event-metadata-query-factory.util';
 import { upsertPermissionFlags } from 'test/integration/metadata/suites/role-permission-flag/utils/upsert-permission-flags.util';
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
@@ -21,6 +22,8 @@ import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delet
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { createTrigger } from 'test/integration/metadata/suites/trigger/utils/create-trigger.util';
+import { updateTrigger } from 'test/integration/metadata/suites/trigger/utils/update-trigger.util';
+import { findTriggersOfEvent } from 'test/integration/metadata/suites/trigger/utils/find-triggers-of-event.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
@@ -38,6 +41,12 @@ const USER_SIGNED_UP_IDENTIFIER =
   STANDARD_EVENT_METADATA_DEFINITIONS.userSignedUp.universalIdentifier;
 const RECORD_CREATED_IDENTIFIER =
   STANDARD_EVENT_METADATA_DEFINITIONS.recordCreated.universalIdentifier;
+
+const findSignInTriggers = (token?: string) =>
+  findTriggersOfEvent({
+    eventUniversalIdentifier: AUTH_SESSION_IDENTIFIER,
+    token,
+  });
 
 const buildTriggerSupportByEventName = async (token?: string) => {
   const response = await makeMetadataApiRequest(
@@ -59,6 +68,13 @@ const buildTriggerSupportByEventName = async (token?: string) => {
 describe("triggers on Twenty's own events (e2e)", () => {
   const agentLabel = `Sign-in watcher ${randomUUID().slice(0, 8)}`;
   let agentId: string;
+  let signInTriggerId: string;
+
+  const setIsAgentPrivate = (isPrivate: boolean) =>
+    updateOneAgent({
+      expectToFail: false,
+      input: { id: agentId, isPrivate },
+    });
 
   const createSignInTrigger = (
     args: { token?: string; expectToFail?: boolean } = {},
@@ -83,7 +99,10 @@ describe("triggers on Twenty's own events (e2e)", () => {
     });
 
     agentId = data.createOneAgent.id;
-    await createSignInTrigger();
+    await setIsAgentPrivate(false);
+    const { data: triggerData } = await createSignInTrigger();
+
+    signInTriggerId = triggerData.createTrigger.id;
   });
 
   afterEach(() => jest.restoreAllMocks());
@@ -191,6 +210,12 @@ describe("triggers on Twenty's own events (e2e)", () => {
     });
   });
 
+  it('lists the triggers of an event', async () => {
+    expect(await findSignInTriggers()).toEqual([
+      { targetName: agentLabel, isActive: true, agentId, workflowId: null },
+    ]);
+  });
+
   const createSignInWorkflow = async (token?: string) => {
     const { coreWorkflowId, coreWorkflowVersionId } = await createCoreWorkflow({
       name: 'On sign-in',
@@ -220,7 +245,7 @@ describe("triggers on Twenty's own events (e2e)", () => {
     return { coreWorkflowId, coreWorkflowVersionId };
   };
 
-  it('activates a workflow', async () => {
+  it('activates a workflow and lists its trigger', async () => {
     const { coreWorkflowId, coreWorkflowVersionId } =
       await createSignInWorkflow();
     const { errors } = await activateCoreWorkflowVersion({
@@ -228,6 +253,12 @@ describe("triggers on Twenty's own events (e2e)", () => {
     });
 
     expect(errors).toBeUndefined();
+    expect(await findSignInTriggers()).toContainEqual({
+      targetName: 'On sign-in',
+      isActive: true,
+      agentId: null,
+      workflowId: coreWorkflowId,
+    });
     await deleteCoreWorkflows({ coreWorkflowIds: [coreWorkflowId] });
   });
 
@@ -310,6 +341,31 @@ describe("triggers on Twenty's own events (e2e)", () => {
       expect(allowedErrors).toBeUndefined();
     });
 
+    it('lets them pause the trigger but not resume it', async () => {
+      const token = APPLE_JONY_MEMBER_ACCESS_TOKEN;
+      const { errors: pauseErrors } = await updateTrigger({
+        input: { id: signInTriggerId, update: { isActive: false } },
+        token,
+      });
+
+      expect(pauseErrors).toBeUndefined();
+
+      const { errors: resumeErrors } = await updateTrigger({
+        input: { id: signInTriggerId, update: { isActive: true } },
+        token,
+        expectToFail: true,
+      });
+
+      expect(resumeErrors?.[0].extensions.code).toBe('FORBIDDEN');
+
+      const { data, errors } = await updateTrigger({
+        input: { id: signInTriggerId, update: { isActive: true } },
+      });
+
+      expect(errors).toBeUndefined();
+      expect(data.updateTrigger.isActive).toBe(true);
+    });
+
     it('refuses to activate a workflow', async () => {
       const token = APPLE_JONY_MEMBER_ACCESS_TOKEN;
       const { coreWorkflowId, coreWorkflowVersionId } =
@@ -323,6 +379,34 @@ describe("triggers on Twenty's own events (e2e)", () => {
       expect(errors?.[0].extensions.code).toBe('FORBIDDEN');
 
       await deleteCoreWorkflows({ coreWorkflowIds: [coreWorkflowId], token });
+    });
+
+    it('leaves out the private agent of someone else', async () => {
+      const token = APPLE_JONY_MEMBER_ACCESS_TOKEN;
+
+      expect(await findSignInTriggers(token)).toHaveLength(1);
+
+      await setIsAgentPrivate(true);
+
+      expect(await findSignInTriggers()).toHaveLength(1);
+      expect(await findSignInTriggers(token)).toEqual([]);
+
+      await setIsAgentPrivate(false);
+    });
+
+    it('leaves out an agent they may not read', async () => {
+      await upsertPermissionFlags({
+        expectToFail: false,
+        input: {
+          roleId: builderRoleId,
+          permissionFlagKeys: [ItemPermissionFlag.WORKFLOW_READ],
+        },
+      });
+
+      expect(await findSignInTriggers()).toHaveLength(1);
+      expect(await findSignInTriggers(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toEqual(
+        [],
+      );
     });
   });
 });

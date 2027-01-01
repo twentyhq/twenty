@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Front component application token pair generation should fail when called with a user-bound application token 1`] = `
 {
@@ -37,7 +37,7 @@ exports[`Front component application token pair generation should fail when the 
     "subCode": "APPLICATION_NOT_FOUND",
     "userFriendlyMessage": "Application not found.",
   },
-  "message": "Application not found",
+  "message": "Application 20202020-0000-4000-8000-000000000000 not found",
   "name": "NotFoundError",
 }
 `;

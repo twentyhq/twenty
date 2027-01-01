@@ -10,7 +10,22 @@
     "websiteUrl": "https://amplitude.com/",
     "logoUrl": "https://twenty-icons.com/amplitude.com",
     "url": "https://mcp.amplitude.com/mcp",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "categories": ["Customer insights"]
+  },
+  {
+    "registryName": "com.boldsign/mcp",
+    "universalIdentifier": "7edcc76a-4b5d-5412-be8e-f48dc81683db",
+    "name": "boldsign",
+    "label": "BoldSign",
+    "author": "BoldSign",
+    "description": "Send documents for signature and track their status",
+    "aboutDescription": null,
+    "websiteUrl": "https://www.boldsign.com",
+    "logoUrl": "https://twenty-icons.com/boldsign.com",
+    "url": "https://mcp.boldsign.com/mcp",
+    "version": "1.0.0",
+    "categories": ["Productivity"]
   },
   {
     "registryName": "com.intercom.mcp/intercom",
@@ -23,7 +38,8 @@
     "websiteUrl": "https://intercom.com",
     "logoUrl": "https://twenty-icons.com/intercom.com",
     "url": "https://mcp.intercom.com/mcp",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "categories": ["Customer insights"]
   },
   {
     "registryName": "app.linear/linear",
@@ -36,7 +52,8 @@
     "websiteUrl": "https://linear.app",
     "logoUrl": "https://static.linear.app/integrations/mcp/icon-256.png",
     "url": "https://mcp.linear.app/mcp",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "categories": ["Productivity"]
   },
   {
     "registryName": "com.notion/mcp",
@@ -49,20 +66,8 @@
     "websiteUrl": "https://notion.com",
     "logoUrl": "https://twenty-icons.com/notion.com",
     "url": "https://mcp.notion.com/mcp",
-    "version": "1.0.0"
-  },
-  {
-    "registryName": "com.pandadoc/pandadoc",
-    "universalIdentifier": "9c34256f-fecf-5369-a39f-f4a4b9539fd4",
-    "name": "pandadoc",
-    "label": "PandaDoc",
-    "author": "PandaDoc",
-    "description": "Create, send, sign and track documents",
-    "aboutDescription": null,
-    "websiteUrl": "https://www.pandadoc.com",
-    "logoUrl": "https://twenty-icons.com/pandadoc.com",
-    "url": "https://mcp.pandadoc.com/v1/mcp",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "categories": ["Productivity"]
   },
   {
     "registryName": "io.github.PostHog/mcp",
@@ -75,7 +80,8 @@
     "websiteUrl": "https://posthog.com",
     "logoUrl": "https://twenty-icons.com/posthog.com",
     "url": "https://mcp.posthog.com/mcp",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "categories": ["Customer insights"]
   },
   {
     "registryName": "com.usepylon/mcp",
@@ -88,7 +94,36 @@
     "websiteUrl": "https://www.usepylon.com/",
     "logoUrl": "https://twenty-icons.com/usepylon.com",
     "url": "https://mcp.usepylon.com/",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "categories": ["Customer insights"]
+  },
+  {
+    "registryName": "dev.sentry/mcp",
+    "universalIdentifier": "e46c3ce6-39bf-5559-8234-990315c9bc16",
+    "name": "sentry",
+    "label": "Sentry",
+    "author": "Sentry",
+    "description": "Search, query, and debug errors intelligently",
+    "aboutDescription": null,
+    "websiteUrl": "https://sentry.io",
+    "logoUrl": "https://twenty-icons.com/sentry.io",
+    "url": "https://mcp.sentry.dev/mcp",
+    "version": "1.0.0",
+    "categories": ["Productivity"]
+  },
+  {
+    "registryName": "com.signnow/mcp",
+    "universalIdentifier": "d3f9b554-9f13-5db9-b948-7f8accb5ed6a",
+    "name": "signnow",
+    "label": "SignNow",
+    "author": "SignNow",
+    "description": "Send documents and templates for signature",
+    "aboutDescription": null,
+    "websiteUrl": "https://www.signnow.com",
+    "logoUrl": "https://twenty-icons.com/signnow.com",
+    "url": "https://mcp-server.signnow.com/mcp",
+    "version": "1.0.0",
+    "categories": ["Productivity"]
   },
   {
     "registryName": "com.stripe/mcp",
@@ -101,6 +136,7 @@
     "websiteUrl": "https://stripe.com",
     "logoUrl": "https://twenty-icons.com/stripe.com",
     "url": "https://mcp.stripe.com",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "categories": ["Customer insights"]
   }
 ]
