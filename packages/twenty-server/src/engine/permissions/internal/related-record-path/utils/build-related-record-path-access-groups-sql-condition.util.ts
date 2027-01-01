@@ -1,6 +1,6 @@
 /* @license Enterprise */
 
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type PermissionsRowAccessSqlRequest } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
 import { buildPrivateRecordStateSQLCondition } from 'src/engine/permissions/internal/private-record/utils/build-private-record-state-sql-condition.util';
@@ -17,7 +17,7 @@ export const buildRelatedRecordPathAccessGroupsSQLCondition = (
     request;
 
   if (
-    !isNonEmptyArray(principalsRelatedRecordPathAccessGroupCompactIds) ||
+    !isDefined(principalsRelatedRecordPathAccessGroupCompactIds) ||
     !canRelatedRecordPathExtendAccessToObject(request)
   ) {
     return undefined;

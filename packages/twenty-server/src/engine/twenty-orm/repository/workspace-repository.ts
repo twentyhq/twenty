@@ -3025,15 +3025,6 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     operationType: ObjectRecordsOperationType;
   }): void {
     if (alias === queryBuilder.alias) {
-      if (
-        operationType === 'read' &&
-        queryBuilder.areDeniedRecordsReadAsEmpty()
-      ) {
-        queryBuilder.addRowAccessCondition(ALWAYS_FALSE_CONDITION);
-
-        return;
-      }
-
       throw new PermissionsException(
         `${PermissionsExceptionMessage.PERMISSION_DENIED}: records of "${flatObjectMetadata.nameSingular}" are not ${operationType === 'read' ? 'readable' : 'writable'} through the API`,
         PermissionsExceptionCode.PERMISSION_DENIED,

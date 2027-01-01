@@ -224,9 +224,9 @@ export class ProcessNestedRelationsHelper {
       return emptyAggregatedValues;
     }
 
-    let targetObjectQueryBuilder = targetObjectRepository
-      .createQueryBuilder(targetObjectNameSingular)
-      .readDeniedRecordsAsEmpty();
+    let targetObjectQueryBuilder = targetObjectRepository.createQueryBuilder(
+      targetObjectNameSingular,
+    );
 
     const columnsToSelect: Record<string, boolean> = buildColumnsToSelect({
       selection: relationSelection.selection,
@@ -620,7 +620,6 @@ export class ProcessNestedRelationsHelper {
 
     const perParentRecordIdsQueryBuilder = targetObjectRepository
       .createQueryBuilder(targetObjectNameSingular)
-      .readDeniedRecordsAsEmpty()
       .select(`"${targetObjectNameSingular}"."id"`, 'id');
 
     this.applyNestedRelationFilterToBuilder({

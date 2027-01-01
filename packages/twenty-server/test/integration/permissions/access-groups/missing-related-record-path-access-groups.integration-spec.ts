@@ -38,7 +38,7 @@ const findChatTargets = () =>
     APPLE_JONY_MEMBER_ACCESS_TOKEN,
   );
 
-describe('nested relation to an object with no readable record', () => {
+describe('object readable through a related record whose access groups are missing', () => {
   beforeAll(async () => {
     await global.testDataSource.query(
       `DELETE FROM ${ACCESS_GROUP_TABLE}
@@ -69,11 +69,10 @@ describe('nested relation to an object with no readable record', () => {
     });
   });
 
-  it('should still refuse a direct query on the object', async () => {
+  it('should return no record to a direct query on the object', async () => {
     const response = await findChatTargets();
 
-    expect(response.body.errors?.[0]?.message).toContain(
-      'records of "inboxThreadTarget" are not readable through the API',
-    );
+    expect(response.body.errors).toBeUndefined();
+    expect(response.body.data.inboxThreadTargets.edges).toEqual([]);
   });
 });
