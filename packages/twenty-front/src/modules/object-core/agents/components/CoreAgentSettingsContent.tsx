@@ -4,6 +4,7 @@ import { Section } from 'twenty-ui/components/layout';
 import { CoreAgentHumanReviewSection } from '@/object-core/agents/components/CoreAgentHumanReviewSection';
 import { CoreAgentModelSection } from '@/object-core/agents/components/CoreAgentModelSection';
 import { CoreAgentPermissionsSection } from '@/object-core/agents/components/CoreAgentPermissionsSection';
+import { CoreAgentTriggerReadAccessCallout } from '@/object-core/agents/components/CoreAgentTriggerReadAccessCallout';
 import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
 import { type CoreAgentFormValues } from '@/object-core/agents/validation-schemas/coreAgentFormSchema';
 import { TriggersSection } from '@/triggers/components/TriggersSection';
@@ -34,6 +35,10 @@ export const CoreAgentSettingsContent = ({
 
   return (
     <>
+      <CoreAgentTriggerReadAccessCallout
+        agent={agent}
+        isReadOnly={isReadOnly}
+      />
       <TriggersSection
         targetId={{ agentId: agent.id }}
         isReadOnly={isReadOnly}

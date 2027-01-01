@@ -29,7 +29,7 @@ import {
 } from 'src/engine/permissions/internal/metadata-share/dtos/metadata-sharing.dto';
 import { buildMetadataShares } from 'src/engine/permissions/internal/metadata-share/utils/build-metadata-shares.util';
 import { getMetadataSharePermissionFlagUniversalIdentifiers } from 'src/engine/permissions/internal/metadata-share/utils/get-metadata-share-permission-flag-universal-identifiers.util';
-import { type RecordSharePrincipalInput } from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
+import { type RecordSharePrincipalInput } from 'src/engine/permissions/record-share/dtos/record-sharing.dto';
 import { assertRecordSharePrincipalExistsOrThrow } from 'src/engine/permissions/internal/record-share/utils/assert-record-share-principal-exists-or-throw.util';
 import { resolveRecordSharePrincipalOrThrow } from 'src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util';
 import { resolveRecordSharePrincipalUserWorkspaceId } from 'src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-user-workspace-id.util';

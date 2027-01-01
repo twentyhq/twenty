@@ -30,6 +30,7 @@ import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatNavigationMenuItem } from 'src/engine/metadata-modules/flat-navigation-menu-item/types/flat-navigation-menu-item.type';
 import { type FlatRolePermissionFlag } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag.type';
+import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
@@ -190,12 +191,12 @@ export class InboxChannelMetadataService {
     workspaceId,
     channelId,
     changes,
-    roleIds,
+    getRoleIds,
   }: {
     workspaceId: string;
     channelId: string;
     changes: ChannelChanges;
-    roleIds?: string[];
+    getRoleIds?: (currentRoles: FlatRole[]) => string[];
   }): Promise<FlatInboxChannelWithRoleIds> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -219,6 +220,13 @@ export class InboxChannelMetadataService {
       channelUniversalIdentifier: channel.universalIdentifier,
       flatRolePermissionFlagMaps: channelMaps.flatRolePermissionFlagMaps,
     });
+    // Computed from the roles compared below, so a role added meanwhile is never deleted
+    const roleIds = getRoleIds?.(
+      findManyFlatEntityByIdInFlatEntityMaps({
+        flatEntityIds: currentChannelRoles.map(({ roleId }) => roleId),
+        flatEntityMaps: channelMaps.flatRoleMaps,
+      }),
+    );
 
     // Grant roles are workspace-owned copies the application sync maintains
     const grantRoleUniversalIdentifiers = new Set(
