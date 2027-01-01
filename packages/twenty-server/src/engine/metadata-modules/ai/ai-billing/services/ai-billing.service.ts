@@ -42,7 +42,7 @@ export class AiBillingService {
   ) {}
 
   async arePremiumModelsAllowed(workspaceId: string): Promise<boolean> {
-    return !(await this.billingService.isMissingPaymentMethodBeforeFirstPayment(
+    return !(await this.billingService.isTrialingWithoutPaymentMethod(
       workspaceId,
     ));
   }

@@ -18,7 +18,6 @@ import { type UserCreditsFallback } from 'src/engine/core-modules/billing/enums/
 import { SubscriptionStatus } from 'src/engine/core-modules/billing/enums/billing-subscription-status.enum';
 import { BillingProductService } from 'src/engine/core-modules/billing/services/billing-product.service';
 import { BillingSubscriptionService } from 'src/engine/core-modules/billing/services/billing-subscription.service';
-import { isFirstPaymentPending } from 'src/engine/core-modules/billing/utils/is-first-payment-pending.util';
 import { isSendInvoiceSubscription } from 'src/engine/core-modules/billing/utils/is-send-invoice-subscription.util';
 import { StripeCustomerService } from 'src/engine/core-modules/billing/stripe/services/stripe-customer.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
@@ -162,9 +161,7 @@ export class BillingService {
     );
   }
 
-  async isMissingPaymentMethodBeforeFirstPayment(
-    workspaceId: string,
-  ): Promise<boolean> {
+  async isTrialingWithoutPaymentMethod(workspaceId: string): Promise<boolean> {
     if (!this.isBillingEnabled()) {
       return false;
     }
@@ -176,44 +173,19 @@ export class BillingService {
 
     if (
       currentBillingSubscription === NO_BILLING_SUBSCRIPTION ||
-      isSendInvoiceSubscription(currentBillingSubscription) ||
-      !isFirstPaymentPending({
-        ...currentBillingSubscription,
-        nowMs: Date.now(),
-      })
+      currentBillingSubscription.status !== SubscriptionStatus.Trialing ||
+      isSendInvoiceSubscription(currentBillingSubscription)
     ) {
       return false;
     }
 
-    return !(await this.hasPaymentMethod(workspaceId));
-  }
-
-  // Read from the database: adding a card does not invalidate the cached subscription
-  private async hasPaymentMethod(workspaceId: string): Promise<boolean> {
+    // Read from the database: adding a card does not invalidate the cached subscription
     const billingCustomer = await this.billingCustomerRepository.findOne(
       workspaceId,
       { where: {} },
     );
 
-    if (!isDefined(billingCustomer)) {
-      return false;
-    }
-
-    if (isDefined(billingCustomer.hasPaymentMethod)) {
-      return billingCustomer.hasPaymentMethod;
-    }
-
-    const { stripeCustomerId } = billingCustomer;
-    const hasPaymentMethod =
-      await this.stripeCustomerService.hasPaymentMethod(stripeCustomerId);
-
-    await this.billingCustomerRepository.update(
-      workspaceId,
-      { stripeCustomerId },
-      { hasPaymentMethod },
-    );
-
-    return hasPaymentMethod;
+    return billingCustomer?.hasPaymentMethod === false;
   }
 
   async isSubscriptionIncompleteOnboardingStatus(workspaceId: string) {
