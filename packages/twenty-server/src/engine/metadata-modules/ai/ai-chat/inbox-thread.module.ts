@@ -8,6 +8,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { TypeORMModule } from 'src/database/typeorm/typeorm.module';
 import { CoreEntityCacheModule } from 'src/engine/core-entity-cache/core-entity-cache.module';
+import { CacheLockModule } from 'src/engine/core-modules/cache-lock/cache-lock.module';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { UserWorkspaceModule } from 'src/engine/core-modules/user-workspace/user-workspace.module';
 import { InboxThreadLifecycleModule } from 'src/engine/metadata-modules/ai/ai-chat/inbox-thread-lifecycle.module';
@@ -17,6 +18,7 @@ import { MoveDeletedInboxChannelThreadsJob } from 'src/engine/metadata-modules/a
 import { InboxChannelMetadataSyncListener } from 'src/engine/metadata-modules/ai/ai-chat/listeners/inbox-channel-metadata-sync.listener';
 import { InboxAssistantPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-assistant-policy.service';
 import { InboxChannelAccessModule } from 'src/engine/metadata-modules/ai/ai-chat/inbox-channel-access.module';
+import { InboxChannelSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service';
 import { InboxChannelService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel.service';
 import { InboxChannelThreadsService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-threads.service';
 import { InboxDirectMessageIdentityService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-direct-message-identity.service';
@@ -41,6 +43,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
 // without its streaming, tool and workflow dependencies
 @Module({
   imports: [
+    CacheLockModule,
     InboxChannelAccessModule,
     InboxChannelModule,
     InboxThreadAccessModule,
@@ -67,6 +70,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     InboxChannelMetadataSyncListener,
     InboxThreadAccessService,
     InboxChannelService,
+    InboxChannelSharingService,
     InboxChannelThreadsService,
     InboxDirectMessageIdentityService,
     InboxSharingService,
@@ -91,6 +95,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     InboxAssistantPolicyService,
     InboxThreadAccessService,
     InboxChannelService,
+    InboxChannelSharingService,
     InboxChannelThreadsService,
     InboxDirectMessageIdentityService,
     InboxSharingService,

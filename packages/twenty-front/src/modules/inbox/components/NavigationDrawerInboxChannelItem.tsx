@@ -151,9 +151,6 @@ export const NavigationDrawerInboxChannelItem = ({
                   dropdownComponentInstanceIdFromProps: iconPickerDropdownId,
                 })
               }
-              onUpdate={(input) =>
-                void updateInboxChannel({ channelId: channel.id, input })
-              }
               onDelete={(destinationChannelId) => {
                 setDeleteDestinationChannelId(destinationChannelId);
                 openDialog(deleteDialogId);

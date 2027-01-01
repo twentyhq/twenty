@@ -1,10 +1,19 @@
+import { RecordSharePrincipalType } from '~/generated-metadata/graphql';
+
 import { getRecordShareRoleAccessNote } from '@/object-record/record-sharing/utils/getRecordShareRoleAccessNote';
 
 const OBJECT_LABEL_PLURAL = 'Opportunities';
 
 const getNote = (principalRole: { canRead: boolean | null } | undefined) =>
   getRecordShareRoleAccessNote({
-    principalRole,
+    share: {
+      principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
+      principalId: 'alice-member',
+      principalRoleId: 'sales-role',
+    },
+    roles: principalRole
+      ? [{ id: 'sales-role', label: 'Sales', ...principalRole }]
+      : [],
     objectLabelPlural: OBJECT_LABEL_PLURAL,
   });
 
