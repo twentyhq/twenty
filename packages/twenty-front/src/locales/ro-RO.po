@@ -16401,6 +16401,11 @@ msgstr "GIN (căutare full-text și JSONB)"
 msgid "GitHub authorization failed or was denied. Please connect your GitHub account again."
 msgstr "Autorizarea GitHub a eșuat sau a fost refuzată. Conectați din nou contul dvs. GitHub."
 
+#. js-lingui-id: bjHHHH
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "Give read access"
+msgstr ""
+
 #. js-lingui-id: 6fEjwu
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Gives the AI"
@@ -18646,6 +18651,21 @@ msgstr "Conversațiile sale sunt mutate în {destinationChannelName}. Această a
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionCode.tsx
 msgid "Its code could not be moved into the step, so it cannot be edited here."
 msgstr "Codul său nu a putut fi mutat în pas, deci nu poate fi editat aici."
+
+#. js-lingui-id: KYYts9
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "Its triggers on these records may not run until its role gives it access."
+msgstr ""
+
+#. js-lingui-id: Ot74V3
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "Its triggers on these records may not run until you save."
+msgstr ""
+
+#. js-lingui-id: MuWpVj
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "Its triggers on these records may not run. Giving access lets it see all of them."
+msgstr ""
 
 #. js-lingui-id: J6OYmT
 #: src/modules/ui/input/hooks/useColorLabels.ts
@@ -28708,6 +28728,11 @@ msgstr "Salvează setările"
 msgid "Save these codes somewhere safe, like a password manager. Each code works once. You won't be able to see them again."
 msgstr "Salvați aceste coduri într-un loc sigur, cum ar fi un manager de parole. Fiecare cod funcționează o singură dată. Nu le veți mai putea vedea."
 
+#. js-lingui-id: aSRUOj
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "Save to let this agent see {unsavedObjectLabels}"
+msgstr ""
+
 #. js-lingui-id: kv9Dnn
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
 msgid "Save your changes first"
@@ -33335,6 +33360,11 @@ msgstr "Această acțiune va șterge acest folder și elementul din meniul de na
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWorkspaceCreationForm.tsx
 msgid "This address is already taken"
 msgstr "Această adresă este deja folosită"
+
+#. js-lingui-id: eaUfsf
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "This agent can't see {objectLabels}"
+msgstr ""
 
 #. js-lingui-id: 3/k/dA
 #: src/modules/object-core/agents/components/SidePanelCoreAgentPermissionsPage.tsx
