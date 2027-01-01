@@ -8,7 +8,7 @@ import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorato
 import {
   RecordSharePrincipalInput,
   RecordSharingDTO,
-} from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
+} from 'src/engine/permissions/record-share/dtos/record-sharing.dto';
 import { RecordSharingReadService } from 'src/engine/permissions/internal/record-share/services/record-sharing-read.service';
 import { RecordSharingWriteService } from 'src/engine/permissions/record-share/services/record-sharing-write.service';
 import { RecordTargetInput } from 'src/engine/permissions/internal/record-permissions/dtos/record-target.input';

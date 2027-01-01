@@ -7,6 +7,7 @@ import { SidePanelCoreLogicFunctionFiltersPage } from '@/object-core/logic-funct
 import { SidePanelCoreWebhookFiltersPage } from '@/object-core/webhooks/components/SidePanelCoreWebhookFiltersPage';
 import { SidePanelCoreLogicFunctionTestPage } from '@/object-core/logic-functions/components/SidePanelCoreLogicFunctionTestPage';
 import { SidePanelShareAgentPage } from '@/object-core/agents/components/SidePanelShareAgentPage';
+import { SidePanelShareInboxChannelPage } from '@/inbox/sharing/components/SidePanelShareInboxChannelPage';
 import { SidePanelShareViewPage } from '@/views/sharing/components/SidePanelShareViewPage';
 import { SidePanelShareWorkflowPage } from '@/object-core/workflows/components/SidePanelShareWorkflowPage';
 import { SidePanelCoreWorkflowSettingsPage } from '@/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage';
@@ -166,6 +167,7 @@ export const SIDE_PANEL_PAGES_CONFIG = new Map<
   [SidePanelPages.ShareWorkflow, <SidePanelShareWorkflowPage />],
   [SidePanelPages.ShareAgent, <SidePanelShareAgentPage />],
   [SidePanelPages.ShareView, <SidePanelShareViewPage />],
+  [SidePanelPages.ShareInboxChannel, <SidePanelShareInboxChannelPage />],
   [SidePanelPages.ChangeRecordAvatar, <SidePanelChangeRecordAvatarPage />],
   [SidePanelPages.SnoozeAiChat, <SidePanelSnoozeAiChatPage />],
   [SidePanelPages.AssignAiChat, <SidePanelAssignAiChatPage />],

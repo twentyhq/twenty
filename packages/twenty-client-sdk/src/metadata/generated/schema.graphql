@@ -82,6 +82,24 @@ type AgentChatChannelRole {
   label: String!
 }
 
+type AgentChatChannelShare {
+  hasAiAccess: Boolean!
+  id: ID!
+  principalId: UUID!
+  principalType: RecordSharePrincipalType!
+  rowCause: RecordShareRowCause!
+}
+
+type AgentChatChannelSharing {
+  roles: [AgentChatChannelSharingRole!]!
+  shares: [AgentChatChannelShare!]!
+}
+
+type AgentChatChannelSharingRole {
+  id: UUID!
+  label: String!
+}
+
 type AgentChatChannelSummary {
   assignedCount: Int!
   assignedToMeCount: Int!
@@ -4126,6 +4144,7 @@ type Mutation {
   purchaseCreditOneTimeTopUp(creditAmount: Int!, idempotencyKey: UUID!): BillingCreditOneTimeTopUp!
   refreshEnterpriseValidityToken: Boolean!
   releaseEnterpriseServerBinding: EnterpriseLicenseInfoDTO!
+  removeAgentChatChannelShare(channelId: UUID!, principal: RecordSharePrincipalInput!): AgentChatChannelSharing!
   removeAgentChatMessageReaction(emoji: String!, messageId: UUID!): [AgentMessageReactionSummary!]!
   removeMetadataShare(metadata: ShareableMetadataInput!, principal: RecordSharePrincipalInput!): MetadataSharingDTO!
   removeQueryFromEventStream(input: RemoveQueryFromEventStreamInput!): Boolean!
@@ -4167,6 +4186,7 @@ type Mutation {
   sendMessageCampaign(input: SendMessageCampaignInput!): SendMessageCampaignOutputDTO!
   sendMessageCampaignTest(input: SendMessageCampaignTestInput!): SendEmailViaDomainOutput!
   sendQueuedChatMessagesNow(threadId: UUID!): Boolean!
+  setAgentChatChannelShare(channelId: UUID!, principal: RecordSharePrincipalInput!): AgentChatChannelSharing!
   setAppKeyValue(input: SetAppKeyValueInput!): AppKeyValue!
   setApplicationPrimaryPublicDomain(applicationId: String!, publicDomainId: String!): PublicDomain!
   setBillingPartnerCode(partnerCode: String!): BillingPartnerCode!
@@ -4956,7 +4976,8 @@ type PublicWorkspaceDataSummary {
 
 type Query {
   accessGroupPropagationProgress: AccessGroupPropagationProgress!
-  agentChatChannelRoles: [AgentChatChannelRole!]!
+  agentChatChannelRoles: [AgentChatChannelRole!]! @deprecated(reason: "Use agentChatChannelSharing instead")
+  agentChatChannelSharing(channelId: UUID!): AgentChatChannelSharing!
   agentChatChannelSummaries: [AgentChatChannelSummary!]!
   agentChatChannelThreadIds(after: String, assignment: AgentChatChannelAssignmentFilter, channelId: UUID!, filter: AgentChatChannelThreadFilter, first: Int, status: AgentChatChannelThreadStatus): AgentChatChannelThreadIds!
   agentChatChannels: [AgentChatChannel!]!

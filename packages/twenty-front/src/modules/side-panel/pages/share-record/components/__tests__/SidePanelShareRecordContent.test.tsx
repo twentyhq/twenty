@@ -81,10 +81,12 @@ const renderSharing = ({
   sharingOverrides = {},
   isLoading = false,
   error,
+  getShareNote,
 }: {
   sharingOverrides?: Partial<RecordSharingFieldsFragment>;
   isLoading?: boolean;
   error?: Error;
+  getShareNote?: (share: { id: string }) => string | undefined;
 } = {}) =>
   render(
     <SidePanelShareRecordContent
@@ -103,6 +105,7 @@ const renderSharing = ({
         saving: false,
         error,
       }}
+      getShareNote={getShareNote}
     />,
     {
       wrapper: Wrapper,
@@ -200,27 +203,22 @@ describe('Share record side panel', () => {
     );
   });
 
-  it('explains what a grant does for a role without access', async () => {
+  it('shows the note of the share it belongs to', async () => {
     renderSharing({
       sharingOverrides: {
-        roles: [
-          {
-            id: 'member-role',
-            label: 'Member',
-            canRead: false,
-            canUpdate: false,
-            __typename: 'RecordSharingRoleDTO',
-          },
+        shares: [
+          buildShare({}),
+          buildShare({
+            id: 'role-grant',
+            principalType: RecordSharePrincipalType.ROLE,
+            principalId: 'sales-role',
+          }),
         ],
-        shares: [buildShare({ principalRoleId: 'member-role' })],
       },
+      getShareNote: ({ id }) =>
+        id === 'role-grant' ? 'Gets this record only' : undefined,
     });
-    await waitFor(() =>
-      expect(
-        screen.getByText(
-          "Gets this record only: their role can't access Companies",
-        ),
-      ).toBeVisible(),
-    );
+
+    expect(await screen.findAllByText('Gets this record only')).toHaveLength(1);
   });
 });

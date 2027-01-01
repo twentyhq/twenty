@@ -19,7 +19,7 @@ type SidePanelShareRecordGeneralAccessItemProps = {
   hasManagedGeneralAccess: boolean;
   objectLabelPlural: string;
   isSaving: boolean;
-  setPrivate: SharingState<string>['setPrivate'];
+  setPrivate: NonNullable<SharingState<string>['setPrivate']>;
 };
 
 export const SidePanelShareRecordGeneralAccessItem = ({

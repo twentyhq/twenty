@@ -534,6 +534,31 @@ describe('buildAccessSQLCondition', () => {
     );
   });
 
+  it.each([
+    { compactIds: [], conditionCount: 2 },
+    { compactIds: undefined, conditionCount: 1 },
+  ])(
+    'builds $conditionCount group conditions when the related record path groups are $compactIds',
+    ({ compactIds, conditionCount }) => {
+      const policy = buildSQLConditionOutcome({
+        principals: readThroughRlsRule,
+        metadataMaps,
+        tableAlias: 'person',
+        flatObjectMetadata: person,
+        operationType: 'read',
+        principalsAccessGroupCompactIds: [42],
+        principalsRelatedRecordPathAccessGroupCompactIds: compactIds,
+      });
+
+      if (policy.kind !== 'gated') {
+        throw new Error('Expected a grant gate');
+      }
+      expect(
+        policy.sqlCondition.sql.match(/"person"\."_accessGroupIds" && CAST\(/g),
+      ).toHaveLength(conditionCount);
+    },
+  );
+
   it('keeps the role rule when the object is not listed through access groups', () => {
     (resolveRlsRuleRecordFilter as jest.Mock).mockReturnValue(NOTE_FILTER);
 

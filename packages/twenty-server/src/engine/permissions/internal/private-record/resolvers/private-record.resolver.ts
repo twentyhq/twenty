@@ -8,7 +8,7 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { CustomPermissionGuard } from 'src/engine/guards/custom-permission.guard';
 import { RecordTargetInput } from 'src/engine/permissions/internal/record-permissions/dtos/record-target.input';
 import { RECORD_SHARING_ACCESS_POLICY } from 'src/engine/permissions/internal/record-share/constants/record-sharing-access-policy.constant';
-import { RecordSharingDTO } from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
+import { RecordSharingDTO } from 'src/engine/permissions/record-share/dtos/record-sharing.dto';
 import { PrivateRecordWriteService } from 'src/engine/permissions/private-record/services/private-record-write.service';
 import { runSharingRequest } from 'src/engine/permissions/internal/record-share/utils/run-sharing-request.util';
 

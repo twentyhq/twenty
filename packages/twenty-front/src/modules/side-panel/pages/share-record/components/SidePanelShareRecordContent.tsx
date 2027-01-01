@@ -11,6 +11,7 @@ import { RecordSharingInvitation } from '@/object-record/record-sharing/componen
 import { RecordSharingInvitationAccessPicker } from '@/object-record/record-sharing/components/RecordSharingInvitationAccessPicker';
 import { RecordSharingInvitationRecipientPicker } from '@/object-record/record-sharing/components/RecordSharingInvitationRecipientPicker';
 import { type RecordSharingInvitationRecipient } from '@/object-record/record-sharing/types/RecordSharingInvitationRecipient';
+import { type Sharing } from '@/object-record/record-sharing/types/Sharing';
 import { type SharingAccessLevels } from '@/object-record/record-sharing/types/SharingAccessLevels';
 import { type SharingState } from '@/object-record/record-sharing/types/SharingState';
 import { getRecordSharingRecipientGroups } from '@/object-record/record-sharing/utils/getRecordSharingRecipientGroups';
@@ -52,12 +53,15 @@ const StyledSeparator = styled.div`
 `;
 
 type SidePanelShareRecordContentProps<TAccessLevel extends string> = {
-  recordUrl: string;
+  recordUrl?: string;
   objectLabelPlural: string;
   description: string;
   readOnlyDescription: string | undefined;
   accessLevels: SharingAccessLevels<TAccessLevel>;
   sharingState: SharingState<TAccessLevel>;
+  getShareNote?: (
+    share: Sharing<TAccessLevel>['shares'][number],
+  ) => string | undefined;
 };
 
 export const SidePanelShareRecordContent = <TAccessLevel extends string>({
@@ -67,6 +71,7 @@ export const SidePanelShareRecordContent = <TAccessLevel extends string>({
   readOnlyDescription,
   accessLevels,
   sharingState,
+  getShareNote,
 }: SidePanelShareRecordContentProps<TAccessLevel>) => {
   const { t } = useLingui();
   const {
@@ -144,6 +149,7 @@ export const SidePanelShareRecordContent = <TAccessLevel extends string>({
           selectedRecipients={invitation.selectedRecipients}
           hasInvalidAccessLevel={invitation.hasInvalidAccessLevel}
           canInvite={invitation.canInvite}
+          canInviteEveryone={isDefined(setPrivate)}
           isSubmitting={invitation.isSubmitting}
           onInvite={() => void handleInvite()}
         />
@@ -172,21 +178,22 @@ export const SidePanelShareRecordContent = <TAccessLevel extends string>({
                       />
                     </SidePanelShareRecordGroup>
                   )}
-                  {(!isInviting || matchesGeneralAccess) && (
-                    <SidePanelShareRecordGroup
-                      heading={isInviting ? t`Have access` : t`Everyone`}
-                    >
-                      <SidePanelShareRecordGeneralAccessItem
-                        isPrivate={sharing.isPrivate}
-                        hasManagedGeneralAccess={
-                          sharing.hasManagedGeneralAccess
-                        }
-                        objectLabelPlural={objectLabelPlural}
-                        isSaving={invitation.isSubmitting}
-                        setPrivate={setPrivate}
-                      />
-                    </SidePanelShareRecordGroup>
-                  )}
+                  {isDefined(setPrivate) &&
+                    (!isInviting || matchesGeneralAccess) && (
+                      <SidePanelShareRecordGroup
+                        heading={isInviting ? t`Have access` : t`Everyone`}
+                      >
+                        <SidePanelShareRecordGeneralAccessItem
+                          isPrivate={sharing.isPrivate}
+                          hasManagedGeneralAccess={
+                            sharing.hasManagedGeneralAccess
+                          }
+                          objectLabelPlural={objectLabelPlural}
+                          isSaving={invitation.isSubmitting}
+                          setPrivate={setPrivate}
+                        />
+                      </SidePanelShareRecordGroup>
+                    )}
                   {recipientGroups.map(({ heading, matchingShares }) =>
                     isNonEmptyArray(matchingShares) ? (
                       <SidePanelShareRecordGroup
@@ -201,8 +208,7 @@ export const SidePanelShareRecordContent = <TAccessLevel extends string>({
                             share={share}
                             label={label}
                             member={member}
-                            roles={sharing.roles}
-                            objectLabelPlural={objectLabelPlural}
+                            note={getShareNote?.(share)}
                             isSaving={invitation.isSubmitting}
                             setShare={setShare}
                             removeShare={removeShare}
@@ -246,19 +252,21 @@ export const SidePanelShareRecordContent = <TAccessLevel extends string>({
           </SidePanelShareRecordList>
         )}
       </StyledListContainer>
-      <SidePanelFooter
-        actions={[
-          <Button
-            key="copy-link"
-            size="sm"
-            variant="outline"
-            startIcon={<IconLink />}
-            onClick={() => void copyToClipboard(recordUrl)}
-          >
-            {t`Copy link`}
-          </Button>,
-        ]}
-      />
+      {isDefined(recordUrl) && (
+        <SidePanelFooter
+          actions={[
+            <Button
+              key="copy-link"
+              size="sm"
+              variant="outline"
+              startIcon={<IconLink />}
+              onClick={() => void copyToClipboard(recordUrl)}
+            >
+              {t`Copy link`}
+            </Button>,
+          ]}
+        />
+      )}
     </StyledContainer>
   );
 };

@@ -9,7 +9,6 @@ import { type FlatRoleTargetMaps } from 'src/engine/metadata-modules/flat-role-t
 import { type FlatRoleMaps } from 'src/engine/metadata-modules/flat-role/types/flat-role-maps.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { findInboxThreadAccessibleChannelIdsByRoles } from 'src/engine/permissions/internal/inbox-thread-access/utils/find-inbox-thread-accessible-channel-ids-by-roles.util';
-import { isPrincipalBaseAccessRole } from 'src/engine/permissions/principal-base-access-role/utils/is-principal-base-access-role.util';
 
 // TODO(@charlesBochet): read channel access from metadata sharing once available, here and in InboxThreadRuleSyncListener
 export const findInboxThreadAccessibleChannelIdsByUserWorkspaceId = ({
@@ -41,7 +40,7 @@ export const findInboxThreadAccessibleChannelIdsByUserWorkspaceId = ({
       flatEntityMaps: flatRoleMaps,
     });
 
-    if (!isDefined(flatRole) || isPrincipalBaseAccessRole(flatRole)) {
+    if (!isDefined(flatRole)) {
       continue;
     }
 
