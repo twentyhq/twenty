@@ -3819,6 +3819,7 @@ export interface Query {
     recordSharing: RecordSharingDTO
     relatedRecordPaths: RelatedRecordPath[]
     rolesBypassingChannelVisibility: RolesBypassingChannelVisibility
+    sharedItems: SharedItemDTO[]
     skill?: Skill
     skills: Skill[]
     timelineActivityTypes: TimelineActivityType[]
@@ -4239,6 +4240,18 @@ export interface SetupSso {
 }
 
 export type ShareableMetadataName = 'AGENT' | 'PAGE_LAYOUT' | 'VIEW' | 'WORKFLOW'
+
+export interface SharedItemDTO {
+    accessLevel: MetadataShareAccessLevel
+    id: Scalars['ID']
+    label?: Scalars['String']
+    metadataId: Scalars['UUID']
+    metadataName: ShareableMetadataName
+    ownerWorkspaceMemberId?: Scalars['UUID']
+    principalId: Scalars['UUID']
+    principalType: RecordSharePrincipalType
+    __typename: 'SharedItemDTO'
+}
 
 export interface SignUp {
     isEmailVerified: Scalars['Boolean']
@@ -9408,6 +9421,7 @@ export interface QueryGenqlSelection{
     recordSharing?: (RecordSharingDTOGenqlSelection & { __args: {target: RecordTargetInput} })
     relatedRecordPaths?: RelatedRecordPathGenqlSelection
     rolesBypassingChannelVisibility?: RolesBypassingChannelVisibilityGenqlSelection
+    sharedItems?: (SharedItemDTOGenqlSelection & { __args: {principal: RecordSharePrincipalInput} })
     skill?: (SkillGenqlSelection & { __args: {id: Scalars['UUID']} })
     skills?: SkillGenqlSelection
     timelineActivityTypes?: TimelineActivityTypeGenqlSelection
@@ -9897,6 +9911,19 @@ export interface SetupSsoGenqlSelection{
 }
 
 export interface ShareableMetadataInput {metadataId: Scalars['UUID'],metadataName: ShareableMetadataName}
+
+export interface SharedItemDTOGenqlSelection{
+    accessLevel?: boolean | number
+    id?: boolean | number
+    label?: boolean | number
+    metadataId?: boolean | number
+    metadataName?: boolean | number
+    ownerWorkspaceMemberId?: boolean | number
+    principalId?: boolean | number
+    principalType?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
 
 export interface SignUpGenqlSelection{
     isEmailVerified?: boolean | number
@@ -13908,6 +13935,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isSetupSso = (obj?: { __typename?: any } | null): obj is SetupSso => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isSetupSso"')
       return SetupSso_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const SharedItemDTO_possibleTypes: string[] = ['SharedItemDTO']
+    export const isSharedItemDTO = (obj?: { __typename?: any } | null): obj is SharedItemDTO => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isSharedItemDTO"')
+      return SharedItemDTO_possibleTypes.includes(obj.__typename)
     }
     
 
