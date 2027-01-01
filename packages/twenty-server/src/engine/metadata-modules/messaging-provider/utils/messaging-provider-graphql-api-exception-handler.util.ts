@@ -7,7 +7,7 @@ import {
   UserInputError,
 } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { LogicFunctionException } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
-import { logicFunctionGraphQLApiExceptionHandler } from 'src/engine/metadata-modules/logic-function/utils/logic-function-graphql-api-exception-handler.utils';
+import { logicFunctionGraphQLApiExceptionHandler } from 'src/engine/metadata-modules/logic-function/utils/logic-function-graphql-api-exception-handler.util';
 import {
   MessagingProviderException,
   MessagingProviderExceptionCode,
