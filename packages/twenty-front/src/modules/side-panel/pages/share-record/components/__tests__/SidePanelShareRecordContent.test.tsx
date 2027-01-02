@@ -1,8 +1,8 @@
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { render, screen, waitFor } from '@testing-library/react';
-import { Provider as JotaiProvider } from 'jotai';
 import userEvent from '@testing-library/user-event';
+import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import {
@@ -242,17 +242,37 @@ describe('Share record side panel', () => {
     expect(setShare).not.toHaveBeenCalled();
   });
 
-  it('does not suggest an upgrade when shares can only be removed for another reason', async () => {
+  it('only lets access be removed when shares cannot be added', async () => {
+    const user = userEvent.setup();
+
     renderSharing({
       canAddShares: false,
       sharingOverrides: { shares: [buildShare({})] },
     });
 
+    await user.click(
+      await screen.findByRole('button', { name: /Alice Smith/ }),
+    );
+
+    const removeAccess = await screen.findByText('Remove access');
+
     expect(
-      await screen.findByRole('button', { name: 'Alice Smith Viewer' }),
-    ).toBeEnabled();
+      screen.getByRole('menuitemradio', { name: 'Editor' }),
+    ).toBeDisabled();
+
+    await user.click(removeAccess);
+
+    expect(removeShare).toHaveBeenCalledTimes(1);
+    expect(removeShare).toHaveBeenCalledWith({
+      principal: { workspaceMemberId: 'alice-member' },
+    });
+    expect(
+      screen.queryByRole('searchbox', { name: 'Add people or everyone' }),
+    ).toBeNull();
+    expect(
+      screen.getByText('You can remove access, but not add people or roles.'),
+    ).toBeVisible();
     expect(screen.queryByText(/^Upgrade to/)).toBeNull();
-    expect(screen.queryByRole('searchbox')).toBeNull();
   });
 
   it('shows the note of the share it belongs to', async () => {

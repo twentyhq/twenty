@@ -12,6 +12,7 @@ export const TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER = {
   [ItemPermissionFlag.WORKFLOW_UPDATE]: '7873414f-ccdf-4f18-b8de-515351b17a9e',
   [ItemPermissionFlag.WORKFLOW_DELETE]: '88745900-ff42-4564-b55d-491ff0d6f9fe',
   [ItemPermissionFlag.WORKFLOW_RUN]: '4534654b-b92c-4505-86ab-c06224c8c527',
+  [ItemPermissionFlag.WORKFLOW_SHARE]: 'b545889a-e8dc-4795-9d6d-6a9bb7e2ba2e',
   [ItemPermissionFlag.LOGIC_FUNCTION_READ]:
     'c3b56c91-37ed-4364-a0cf-1cd169f72495',
   [ItemPermissionFlag.LOGIC_FUNCTION_CREATE]:
@@ -29,6 +30,7 @@ export const TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER = {
   [ItemPermissionFlag.AGENT_UPDATE]: '47e9c802-7b63-4a94-aedc-d2ab7f9212ef',
   [ItemPermissionFlag.AGENT_DELETE]: '950b2421-acbe-4182-956d-d9d0daf083c9',
   [ItemPermissionFlag.AGENT_RUN]: '17f4de98-dbdc-4c94-9d3d-893ca2cc0163',
+  [ItemPermissionFlag.AGENT_SHARE]: '4b4b8ed7-eb4a-4b69-a831-ecf5230b0dc1',
   [ItemPermissionFlag.WEBHOOK_READ]: 'c5db5964-7e05-4e1b-aa86-6d4b466e8303',
   [ItemPermissionFlag.WEBHOOK_CREATE]: '61eb812e-1f4d-40ae-a977-1999dc751159',
   [ItemPermissionFlag.WEBHOOK_UPDATE]: 'd3db37ba-435b-4990-8418-d151eb038d2c',
@@ -37,12 +39,14 @@ export const TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER = {
   [ItemPermissionFlag.VIEW_CREATE]: '615ec978-158a-4a72-8683-af9198c14ab5',
   [ItemPermissionFlag.VIEW_UPDATE]: '8b77ca29-c2b5-4cae-9847-8a797e0a779b',
   [ItemPermissionFlag.VIEW_DELETE]: '14ce880d-be63-4690-abc6-96cfefe5d89c',
+  [ItemPermissionFlag.VIEW_SHARE]: '39337376-bc1d-435f-ac7a-6566ea64bf69',
   [ItemPermissionFlag.PAGE_READ]: 'fc5aaeb0-9519-42e9-8c4b-681eaf0dd879',
   [ItemPermissionFlag.PAGE_CREATE]: '5ec5ae40-f059-4f92-a4db-adffc0093a75',
   [ItemPermissionFlag.PAGE_CREATE_PRIVATE]:
     '6f307144-63a0-45e6-b46a-30bce32d64e0',
   [ItemPermissionFlag.PAGE_UPDATE]: 'c0658777-6661-4a75-a5f9-fb624d8e3ec4',
   [ItemPermissionFlag.PAGE_DELETE]: '4ecbf825-1fb0-44aa-b75a-4ce2370e8289',
+  [ItemPermissionFlag.PAGE_SHARE]: 'ead6bc72-640e-4cb4-95a2-ca2c2dbf3a12',
   [ItemPermissionFlag.RECORD_LAYOUT_UPDATE]:
     '8a9bb9a5-4c62-42d0-bd7a-bf1401b86d5b',
   [ItemPermissionFlag.NAVIGATION_UPDATE]:

@@ -5,9 +5,11 @@ import { useToast } from 'twenty-ui/components/feedback';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
+import { SHARE_PERMISSION_FLAG_BY_METADATA_NAME } from '@/metadata-sharing/constants/SharePermissionFlagByMetadataName';
 import { buildMetadataSharing } from '@/metadata-sharing/utils/buildMetadataSharing';
 import { buildReadOnlySharing } from '@/metadata-sharing/utils/buildReadOnlySharing';
 import { type SharingState } from '@/object-record/record-sharing/types/SharingState';
+import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { checkIfBillingEntitlementIsEnabledOnWorkspace } from '@/workspace/utils/checkIfBillingEntitlementIsEnabledOnWorkspace';
 import {
@@ -30,6 +32,9 @@ export const useMetadataSharing = ({
   canManageSharing: boolean;
 }): Omit<SharingState<MetadataShareAccessLevel>, 'setPrivate'> => {
   const { enqueueToast } = useToast();
+  const hasSharePermission = useHasPermissionFlag(
+    SHARE_PERMISSION_FLAG_BY_METADATA_NAME[metadata.metadataName],
+  );
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const hasSharingEntitlement = checkIfBillingEntitlementIsEnabledOnWorkspace(
@@ -100,8 +105,9 @@ export const useMetadataSharing = ({
     loading,
     error,
     saving: savingShare || removingShare,
-    isUpgradeRequired: !hasSharingEntitlement,
-    setShare: hasSharingEntitlement ? setShare : undefined,
+    isUpgradeRequired: hasSharePermission && !hasSharingEntitlement,
+    setShare:
+      hasSharePermission && hasSharingEntitlement ? setShare : undefined,
     removeShare: ({ principal }) =>
       changeSharing(
         async () =>

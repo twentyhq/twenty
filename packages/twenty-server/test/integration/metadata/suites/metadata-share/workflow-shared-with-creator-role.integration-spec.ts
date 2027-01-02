@@ -57,11 +57,14 @@ describe('Sharing a workflow with a role its creator holds', () => {
       expectToFail: false,
     });
 
-  const letRoleOnlyReadWorkflows = () =>
+  const letRoleOnlyReadAndShareWorkflows = () =>
     upsertPermissionFlags({
       input: {
         roleId: sharedRoleId,
-        permissionFlagKeys: [ItemPermissionFlag.WORKFLOW_READ],
+        permissionFlagKeys: [
+          ItemPermissionFlag.WORKFLOW_READ,
+          ItemPermissionFlag.WORKFLOW_SHARE,
+        ],
       },
       expectToFail: false,
     });
@@ -130,7 +133,7 @@ describe('Sharing a workflow with a role its creator holds', () => {
     {
       title: 'shared after the role lost the permission',
       arrange: async () => {
-        await letRoleOnlyReadWorkflows();
+        await letRoleOnlyReadAndShareWorkflows();
         await shareWithOwnRole();
       },
     },
@@ -138,7 +141,7 @@ describe('Sharing a workflow with a role its creator holds', () => {
       title: 'shared before the role lost the permission',
       arrange: async () => {
         await shareWithOwnRole();
-        await letRoleOnlyReadWorkflows();
+        await letRoleOnlyReadAndShareWorkflows();
       },
     },
     {
@@ -147,7 +150,7 @@ describe('Sharing a workflow with a role its creator holds', () => {
         await setIsPrivate(true);
         await shareWithOwnRole();
         await setIsPrivate(false);
-        await letRoleOnlyReadWorkflows();
+        await letRoleOnlyReadAndShareWorkflows();
       },
     },
   ])(
@@ -165,7 +168,7 @@ describe('Sharing a workflow with a role its creator holds', () => {
   it('lets the creator and teammates edit a private workflow', async () => {
     await setIsPrivate(true);
     await shareWithOwnRole();
-    await letRoleOnlyReadWorkflows();
+    await letRoleOnlyReadAndShareWorkflows();
 
     await expect(renameAs(creatorToken)).resolves.toBeDefined();
     await expect(renameAs(TEAMMATE_TOKEN)).resolves.toBeDefined();

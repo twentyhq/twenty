@@ -471,6 +471,9 @@ const ITEM_PERMISSION_FLAG_LABELS: Record<ItemPermissionFlagType, string> = {
   [ItemPermissionFlag.WORKFLOW_RUN]: i18nLabel(
     msg({ message: 'Run workflows', context: 'permissionFlag.label' }),
   ),
+  [ItemPermissionFlag.WORKFLOW_SHARE]: i18nLabel(
+    msg({ message: 'Share workflows', context: 'permissionFlag.label' }),
+  ),
   [ItemPermissionFlag.LOGIC_FUNCTION_READ]: i18nLabel(
     msg({ message: 'See functions', context: 'permissionFlag.label' }),
   ),
@@ -504,6 +507,9 @@ const ITEM_PERMISSION_FLAG_LABELS: Record<ItemPermissionFlagType, string> = {
   [ItemPermissionFlag.AGENT_RUN]: i18nLabel(
     msg({ message: 'Run agents', context: 'permissionFlag.label' }),
   ),
+  [ItemPermissionFlag.AGENT_SHARE]: i18nLabel(
+    msg({ message: 'Share agents', context: 'permissionFlag.label' }),
+  ),
   [ItemPermissionFlag.WEBHOOK_READ]: i18nLabel(
     msg({ message: 'See webhooks', context: 'permissionFlag.label' }),
   ),
@@ -528,6 +534,9 @@ const ITEM_PERMISSION_FLAG_LABELS: Record<ItemPermissionFlagType, string> = {
   [ItemPermissionFlag.VIEW_DELETE]: i18nLabel(
     msg({ message: 'Delete views', context: 'permissionFlag.label' }),
   ),
+  [ItemPermissionFlag.VIEW_SHARE]: i18nLabel(
+    msg({ message: 'Share views', context: 'permissionFlag.label' }),
+  ),
   [ItemPermissionFlag.PAGE_READ]: i18nLabel(
     msg({ message: 'See pages', context: 'permissionFlag.label' }),
   ),
@@ -542,6 +551,9 @@ const ITEM_PERMISSION_FLAG_LABELS: Record<ItemPermissionFlagType, string> = {
   ),
   [ItemPermissionFlag.PAGE_DELETE]: i18nLabel(
     msg({ message: 'Delete pages', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.PAGE_SHARE]: i18nLabel(
+    msg({ message: 'Share pages', context: 'permissionFlag.label' }),
   ),
   [ItemPermissionFlag.RECORD_LAYOUT_UPDATE]: i18nLabel(
     msg({

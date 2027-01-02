@@ -11,7 +11,9 @@ import { findWorkflowSharing } from 'test/integration/metadata/suites/metadata-s
 import { shareWorkflow } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow.util';
 import { createRoleWithPermissionFlags } from 'test/integration/metadata/suites/role/utils/create-role-with-permission-flags.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
+import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { FeatureFlagKey, RecordSharePrincipalType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -120,6 +122,7 @@ describe('Metadata share cleanup', () => {
     let leavingUserWorkspaceId: string;
     let janeWorkflowId: string;
     let leavingMemberWorkflowId: string;
+    let sharingRoleId: string;
 
     beforeAll(async () => {
       const leavingMemberAccessToken = await signUpInWorkspaceAndGetAccessToken(
@@ -139,6 +142,17 @@ describe('Metadata share cleanup', () => {
       }
 
       leavingUserWorkspaceId = leavingUserWorkspace.id;
+
+      sharingRoleId = await createRoleWithPermissionFlags({
+        permissionFlagKeys: [ItemPermissionFlag.WORKFLOW_SHARE],
+      });
+      await updateWorkspaceMemberRole({
+        input: {
+          workspaceMemberId: data.currentUser.workspaceMember.id,
+          roleId: sharingRoleId,
+        },
+        expectToFail: false,
+      });
 
       janeWorkflowId = await createPrivateWorkflowOwnedBy(
         USER_WORKSPACE_DATA_SEED_IDS.JANE,
@@ -182,6 +196,10 @@ describe('Metadata share cleanup', () => {
     afterAll(async () => {
       await deleteCoreWorkflows({
         coreWorkflowIds: [janeWorkflowId, leavingMemberWorkflowId],
+      });
+      await deleteOneRole({
+        input: { idToDelete: sharingRoleId },
+        expectToFail: false,
       });
     });
 

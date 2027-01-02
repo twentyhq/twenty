@@ -19,6 +19,7 @@ const USER_FRIENDLY_MESSAGE_BY_PERMISSION_FLAG: Record<
   [ItemPermissionFlag.WORKFLOW_UPDATE]: msg`You cannot edit this workflow`,
   [ItemPermissionFlag.WORKFLOW_DELETE]: msg`Only the workspace member who created this workflow can delete it`,
   [ItemPermissionFlag.WORKFLOW_RUN]: msg`You cannot run this workflow`,
+  [ItemPermissionFlag.WORKFLOW_SHARE]: msg`You cannot share this workflow`,
 };
 
 export const buildCoreWorkflowNotPermittedException = ({

@@ -247,7 +247,11 @@ export const SidePanelShareRecordContent = <TAccessLevel extends string>({
                     <StyledDescription>{t`Workspace access is also managed by an application.`}</StyledDescription>
                   )}
                   {!sharing.hasManagedGeneralAccess && (
-                    <StyledDescription>{description}</StyledDescription>
+                    <StyledDescription>
+                      {isDefined(setShare)
+                        ? description
+                        : t`You can remove access, but not add people or roles.`}
+                    </StyledDescription>
                   )}
                 </>
               ) : (
