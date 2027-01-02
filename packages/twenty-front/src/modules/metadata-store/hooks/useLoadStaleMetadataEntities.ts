@@ -1,6 +1,6 @@
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import { type MetadataEntityKey } from '@/metadata-store/states/metadataStoreState';
-import { areStaleMetadataEntitiesLoadingState } from '@/metadata-store/states/areStaleMetadataEntitiesLoadingState';
+import { staleMetadataEntitiesLoadCountState } from '@/metadata-store/states/staleMetadataEntitiesLoadCountState';
 import { splitObjectMetadataGqlResponse } from '@/metadata-store/utils/splitObjectMetadataGqlResponse';
 import { splitPageLayoutWithRelated } from '@/metadata-store/utils/splitPageLayoutWithRelated';
 import { FIND_MANY_OBJECT_METADATA_ITEMS } from '@/object-metadata/graphql/queries';
@@ -47,7 +47,10 @@ export const useLoadStaleMetadataEntities = () => {
         return;
       }
 
-      store.set(areStaleMetadataEntitiesLoadingState.atom, true);
+      store.set(
+        staleMetadataEntitiesLoadCountState.atom,
+        (loadCount) => loadCount + 1,
+      );
 
       const fetchPromises: Promise<void>[] = [];
 
@@ -183,7 +186,10 @@ export const useLoadStaleMetadataEntities = () => {
 
       const settledFetches = await Promise.allSettled(fetchPromises);
 
-      store.set(areStaleMetadataEntitiesLoadingState.atom, false);
+      store.set(
+        staleMetadataEntitiesLoadCountState.atom,
+        (loadCount) => loadCount - 1,
+      );
 
       const firstRejectedFetch = settledFetches.find(
         (settledFetch) => settledFetch.status === 'rejected',

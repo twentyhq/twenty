@@ -1,5 +1,5 @@
 import { GettingStartedOpenedSection } from '@/getting-started/components/GettingStartedOpenedSection';
-import { areStaleMetadataEntitiesLoadingState } from '@/metadata-store/states/areStaleMetadataEntitiesLoadingState';
+import { staleMetadataEntitiesLoadCountState } from '@/metadata-store/states/staleMetadataEntitiesLoadCountState';
 import { metadataStoreStatusFamilySelector } from '@/metadata-store/states/metadataStoreStatusFamilySelector';
 import { MainNavigationDrawerEmptyState } from '@/navigation/components/MainNavigationDrawerEmptyState';
 import { useMainNavigationDrawerEmptyState } from '@/navigation/hooks/useMainNavigationDrawerEmptyState';
@@ -35,14 +35,14 @@ export const MainNavigationDrawerScrollableItems = () => {
     metadataStoreStatusFamilySelector,
     'navigationMenuItems',
   );
-  const areStaleMetadataEntitiesLoading = useAtomStateValue(
-    areStaleMetadataEntitiesLoadingState,
+  const staleMetadataEntitiesLoadCount = useAtomStateValue(
+    staleMetadataEntitiesLoadCountState,
   );
   const isNavigationContentShown = !isDefined(emptyStateReason);
   const isEmptyStateShown = !isNavigationContentShown || isEditingEmptyTab;
 
   if (
-    areStaleMetadataEntitiesLoading &&
+    staleMetadataEntitiesLoadCount > 0 &&
     navigationMenuItemsStatus === 'empty'
   ) {
     return <NavigationDrawerWorkspaceSectionSkeletonLoader />;

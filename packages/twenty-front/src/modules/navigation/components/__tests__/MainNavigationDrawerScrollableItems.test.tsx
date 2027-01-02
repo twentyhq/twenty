@@ -1,4 +1,4 @@
-import { areStaleMetadataEntitiesLoadingState } from '@/metadata-store/states/areStaleMetadataEntitiesLoadingState';
+import { staleMetadataEntitiesLoadCountState } from '@/metadata-store/states/staleMetadataEntitiesLoadCountState';
 import {
   metadataStoreState,
   type MetadataEntityStoreStatus,
@@ -44,7 +44,7 @@ const renderDrawer = ({
     status,
   });
 
-  store.set(areStaleMetadataEntitiesLoadingState.atom, isLoading);
+  store.set(staleMetadataEntitiesLoadCountState.atom, isLoading ? 1 : 0);
 
   render(
     <JotaiProvider store={store}>

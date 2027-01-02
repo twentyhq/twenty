@@ -1,5 +1,5 @@
 import { useLoadStaleMetadataEntities } from '@/metadata-store/hooks/useLoadStaleMetadataEntities';
-import { areStaleMetadataEntitiesLoadingState } from '@/metadata-store/states/areStaleMetadataEntitiesLoadingState';
+import { staleMetadataEntitiesLoadCountState } from '@/metadata-store/states/staleMetadataEntitiesLoadCountState';
 import {
   metadataStoreState,
   type MetadataEntityKey,
@@ -271,9 +271,7 @@ describe('useLoadStaleMetadataEntities', () => {
     await loader.rejectQuery({ query: FIND_MANY_OBJECT_METADATA_ITEMS, error });
 
     expect(settled).not.toHaveBeenCalled();
-    expect(loader.store.get(areStaleMetadataEntitiesLoadingState.atom)).toBe(
-      true,
-    );
+    expect(loader.store.get(staleMetadataEntitiesLoadCountState.atom)).toBe(1);
 
     await resolveEverythingButObjects(loader);
 
@@ -288,9 +286,32 @@ describe('useLoadStaleMetadataEntities', () => {
       ),
     );
     expect(settled).toHaveBeenCalledWith('rejected', error);
-    expect(loader.store.get(areStaleMetadataEntitiesLoadingState.atom)).toBe(
-      false,
-    );
+    expect(loader.store.get(staleMetadataEntitiesLoadCountState.atom)).toBe(0);
+  });
+
+  it('should count overlapping loads until each of them is done', async () => {
+    const { store, resolveQuery, startLoading } = renderLoader();
+    const getLoadCount = () =>
+      store.get(staleMetadataEntitiesLoadCountState.atom);
+
+    startLoading(['navigationMenuItems']);
+    startLoading(['frontComponents']);
+
+    expect(getLoadCount()).toBe(2);
+
+    await resolveQuery({
+      query: FindManyFrontComponentsDocument,
+      data: { frontComponents: [] },
+    });
+
+    expect(getLoadCount()).toBe(1);
+
+    await resolveQuery({
+      query: FindManyNavigationMenuItemsDocument,
+      data: { navigationMenuItems: [] },
+    });
+
+    expect(getLoadCount()).toBe(0);
   });
 
   it('should wait for both page layout queries before applying page layouts', async () => {
