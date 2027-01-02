@@ -120,7 +120,7 @@ export abstract class WorkspaceCommandRunner<
   parseExceptWorkspaceIdsFileOrThrow(path: string): Set<string> {
     const workspaceIds = readFileSync(path, 'utf8')
       .split('\n')
-      .map((line) => line.trim())
+      .map((line) => line.trim().toLowerCase())
       .filter(isNonEmptyString);
     const invalidWorkspaceId = workspaceIds.find(
       (workspaceId) => !isValidUuid(workspaceId),

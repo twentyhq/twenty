@@ -101,7 +101,7 @@ export class WorkspaceIteratorService {
       ? options.workspaceIds
       : await this.fetchWorkspaceIds(options);
     const isExcepted = (workspaceId: string) =>
-      options.exceptWorkspaceIds?.has(workspaceId) ?? false;
+      options.exceptWorkspaceIds?.has(workspaceId.toLowerCase()) ?? false;
     const exceptedWorkspaceIds = candidateWorkspaceIds.filter(isExcepted);
     const workspaceIdsToProcess = candidateWorkspaceIds.filter(
       (workspaceId) => !isExcepted(workspaceId),
