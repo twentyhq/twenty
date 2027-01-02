@@ -1,10 +1,12 @@
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import { type MetadataEntityKey } from '@/metadata-store/states/metadataStoreState';
+import { staleMetadataEntitiesLoadCountState } from '@/metadata-store/states/staleMetadataEntitiesLoadCountState';
 import { splitObjectMetadataGqlResponse } from '@/metadata-store/utils/splitObjectMetadataGqlResponse';
 import { splitPageLayoutWithRelated } from '@/metadata-store/utils/splitPageLayoutWithRelated';
 import { FIND_MANY_OBJECT_METADATA_ITEMS } from '@/object-metadata/graphql/queries';
 import { transformPageLayout } from '@/page-layout/utils/transformPageLayout';
 import { useApolloClient } from '@apollo/client/react';
+import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import {
@@ -36,6 +38,7 @@ const hasOverlap = (
 
 export const useLoadStaleMetadataEntities = () => {
   const client = useApolloClient();
+  const store = useStore();
   const { replaceDraft, applyChanges } = useUpdateMetadataStoreDraft();
 
   const loadStaleMetadataEntities = useCallback(
@@ -43,6 +46,11 @@ export const useLoadStaleMetadataEntities = () => {
       if (staleEntityKeys.length === 0) {
         return;
       }
+
+      store.set(
+        staleMetadataEntitiesLoadCountState.atom,
+        (loadCount) => loadCount + 1,
+      );
 
       const fetchPromises: Promise<void>[] = [];
 
@@ -60,6 +68,7 @@ export const useLoadStaleMetadataEntities = () => {
               replaceDraft('objectMetadataItems', flatObjects);
               replaceDraft('fieldMetadataItems', flatFields);
               replaceDraft('indexMetadataItems', flatIndexes);
+              applyChanges();
             }),
         );
       }
@@ -92,6 +101,7 @@ export const useLoadStaleMetadataEntities = () => {
             replaceDraft('pageLayouts', flatPageLayouts);
             replaceDraft('pageLayoutTabs', flatPageLayoutTabs);
             replaceDraft('pageLayoutWidgets', flatPageLayoutWidgets);
+            applyChanges();
           }),
         );
       }
@@ -112,6 +122,7 @@ export const useLoadStaleMetadataEntities = () => {
                 'logicFunctions',
                 result.data.findManyLogicFunctions,
               );
+              applyChanges();
             }),
         );
       }
@@ -132,6 +143,7 @@ export const useLoadStaleMetadataEntities = () => {
                 'navigationMenuItems',
                 result.data.navigationMenuItems,
               );
+              applyChanges();
             }),
         );
       }
@@ -149,6 +161,7 @@ export const useLoadStaleMetadataEntities = () => {
               }
 
               replaceDraft('commandMenuItems', result.data.commandMenuItems);
+              applyChanges();
             }),
         );
       }
@@ -166,13 +179,17 @@ export const useLoadStaleMetadataEntities = () => {
               }
 
               replaceDraft('frontComponents', result.data.frontComponents);
+              applyChanges();
             }),
         );
       }
 
       const settledFetches = await Promise.allSettled(fetchPromises);
 
-      applyChanges();
+      store.set(
+        staleMetadataEntitiesLoadCountState.atom,
+        (loadCount) => loadCount - 1,
+      );
 
       const firstRejectedFetch = settledFetches.find(
         (settledFetch) => settledFetch.status === 'rejected',
@@ -182,7 +199,7 @@ export const useLoadStaleMetadataEntities = () => {
         throw firstRejectedFetch.reason;
       }
     },
-    [client, replaceDraft, applyChanges],
+    [client, store, replaceDraft, applyChanges],
   );
 
   return { loadStaleMetadataEntities };

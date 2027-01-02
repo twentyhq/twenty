@@ -15,6 +15,7 @@ import {
   GetAuthTokensFromTwoFactorAuthenticationRecoveryCodeDocument,
   GetLoginTokenFromCredentialsDocument,
   GetWorkspaceCreationDefaultsDocument,
+  OnboardingStatus,
   SignInDocument,
   SignOutDocument,
   SignUpInWorkspaceDocument,
@@ -25,6 +26,7 @@ import {
 
 import { useMarkSessionActive } from '@/auth/hooks/useMarkSessionActive';
 import { currentUserState } from '@/auth/states/currentUserState';
+import { hasAuthenticatedOnboardedUserState } from '@/auth/states/hasAuthenticatedOnboardedUserState';
 import { isCookieAuthActiveState } from '@/auth/states/isCookieAuthActiveState';
 import { isPendingServerSignOutState } from '@/auth/states/isPendingServerSignOutState';
 import { affiliatePartnerNameState } from '@/auth/states/affiliatePartnerNameState';
@@ -137,6 +139,7 @@ export const useAuth = () => {
     store.set(isAppEffectRedirectEnabledState.atom, false);
     sessionStorage.clear();
     store.set(isCookieAuthActiveState.atom, false);
+    store.set(hasAuthenticatedOnboardedUserState.atom, false);
     store.set(currentUserState.atom, null);
     store.set(currentWorkspaceState.atom, null);
     store.set(currentWorkspaceMemberState.atom, null);
@@ -305,11 +308,21 @@ export const useAuth = () => {
     setIsAppEffectRedirectEnabled(false);
 
     try {
-      await loadCurrentUser();
+      const { user } = await loadCurrentUser();
+
+      store.set(
+        hasAuthenticatedOnboardedUserState.atom,
+        user.onboardingStatus === OnboardingStatus.COMPLETED,
+      );
     } finally {
       setIsAppEffectRedirectEnabled(true);
     }
-  }, [loadCurrentUser, markSessionActive, setIsAppEffectRedirectEnabled]);
+  }, [
+    loadCurrentUser,
+    markSessionActive,
+    setIsAppEffectRedirectEnabled,
+    store,
+  ]);
 
   const handleGetAuthTokensFromLoginToken = useCallback(
     async (loginToken: string) => {

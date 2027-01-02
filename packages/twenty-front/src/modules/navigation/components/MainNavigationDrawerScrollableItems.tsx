@@ -1,9 +1,13 @@
 import { GettingStartedOpenedSection } from '@/getting-started/components/GettingStartedOpenedSection';
+import { staleMetadataEntitiesLoadCountState } from '@/metadata-store/states/staleMetadataEntitiesLoadCountState';
+import { metadataStoreStatusFamilySelector } from '@/metadata-store/states/metadataStoreStatusFamilySelector';
 import { MainNavigationDrawerEmptyState } from '@/navigation/components/MainNavigationDrawerEmptyState';
 import { useMainNavigationDrawerEmptyState } from '@/navigation/hooks/useMainNavigationDrawerEmptyState';
 import { NavigationDrawerOpenedSection } from '@/navigation-menu-item/display/sections/components/NavigationDrawerOpenedSection';
 import { NAVIGATION_DRAWER_SECTIONS_GAP } from '@/ui/navigation/navigation-drawer/constants/NavigationDrawerSectionsGap';
 import { NavigationDrawerWorkspaceSectionSkeletonLoader } from '@/object-metadata/components/NavigationDrawerWorkspaceSectionSkeletonLoader';
+import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 import { styled } from '@linaria/react';
 import { lazy, Suspense } from 'react';
@@ -27,8 +31,22 @@ const StyledScrollableItemsContainer = styled.div<{ isFullHeight: boolean }>`
 export const MainNavigationDrawerScrollableItems = () => {
   const { activeNavigationMenuTab, emptyStateReason, isEditingEmptyTab } =
     useMainNavigationDrawerEmptyState();
+  const navigationMenuItemsStatus = useAtomFamilySelectorValue(
+    metadataStoreStatusFamilySelector,
+    'navigationMenuItems',
+  );
+  const staleMetadataEntitiesLoadCount = useAtomStateValue(
+    staleMetadataEntitiesLoadCountState,
+  );
   const isNavigationContentShown = !isDefined(emptyStateReason);
   const isEmptyStateShown = !isNavigationContentShown || isEditingEmptyTab;
+
+  if (
+    staleMetadataEntitiesLoadCount > 0 &&
+    navigationMenuItemsStatus === 'empty'
+  ) {
+    return <NavigationDrawerWorkspaceSectionSkeletonLoader />;
+  }
 
   const emptyState = isEmptyStateShown && (
     <MainNavigationDrawerEmptyState
