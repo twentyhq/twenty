@@ -16,8 +16,7 @@ const entries = Object.fromEntries(
   ]),
 );
 
-// Tooling skips dist/node_modules. Rolldown drops the `?source` query from `name`, so those
-// modules need their own suffix to not take the file name of the module they are built from.
+// Tooling skips dist/node_modules, and Rolldown drops the `?source` query from `name`.
 const getOutputFileName =
   (extension: 'cjs' | 'mjs') =>
   ({ name, facadeModuleId }: Rolldown.PreRenderedChunk) =>
