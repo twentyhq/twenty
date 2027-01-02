@@ -11,6 +11,7 @@ type DatabaseCrudObjectAccess = {
   canSoftDeleteRecords: boolean;
   canDestroyRecords: boolean;
   canBeManagedByAutomation: boolean;
+  canUpdateThroughAutomation: boolean;
   isSystem: boolean;
 };
 

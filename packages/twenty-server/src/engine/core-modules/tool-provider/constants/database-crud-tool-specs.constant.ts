@@ -98,8 +98,8 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
     isPlural: false,
     isDestructive: true,
     approval: { template: 'recordUpdate' },
-    isAvailable: ({ canUpdateRecords, canBeManagedByAutomation }) =>
-      canUpdateRecords && canBeManagedByAutomation,
+    isAvailable: ({ canUpdateRecords, canUpdateThroughAutomation }) =>
+      canUpdateRecords && canUpdateThroughAutomation,
     buildDescription: ({ labelSingular }) =>
       `Update an existing ${labelSingular} record. Provide the record ID and only the fields you want to change. Unspecified fields will remain unchanged. Returns the updated record with all current data.`,
     buildInputSchema: ({ objectMetadata, nonUpdatableFieldMetadataIds }) =>
@@ -112,8 +112,8 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
     verb: msg`Update`,
     isPlural: true,
     isDestructive: true,
-    isAvailable: ({ canUpdateRecords, canBeManagedByAutomation }) =>
-      canUpdateRecords && canBeManagedByAutomation,
+    isAvailable: ({ canUpdateRecords, canUpdateThroughAutomation }) =>
+      canUpdateRecords && canUpdateThroughAutomation,
     buildDescription: ({ labelPlural, snakePlural }) =>
       `Apply the SAME field values to all ${labelPlural} records matching a filter. Use when every matched record gets identical changes (e.g. bulk status change). For records that each have different data to update, use upsert_many_${snakePlural} instead. WARNING: Use specific filters to avoid unintended mass updates. Always verify the filter scope with a find query first.`,
     buildInputSchema: ({
