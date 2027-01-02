@@ -54,10 +54,7 @@ export const RecordDetailRelationSingleRecordPickerDropdown = ({
   const handleOpen = () => {
     setSingleRecordPickerSearchFilter('');
     openSingleRecordPicker(dropdownId);
-
-    if (isDefined(selectedRecordId)) {
-      setSingleRecordPickerSelectedId(selectedRecordId);
-    }
+    setSingleRecordPickerSelectedId(selectedRecordId);
   };
 
   const handleMorphItemSelected = (
