@@ -25,8 +25,9 @@ import {
   type ToolApproval,
   ToolCategory,
 } from 'twenty-shared/ai';
-import { toToolJsonSchema } from 'src/engine/core-modules/record-crud/utils/to-tool-json-schema.util';
 import { assertStrictToolInputSchemaOrThrow } from 'src/engine/core-modules/tool-provider/utils/assert-strict-tool-input-schema-or-throw.util';
+import { buildToolInputJsonSchemaOrThrow } from 'src/engine/core-modules/tool-provider/utils/build-tool-input-json-schema-or-throw.util';
+import { type ToolInputSchema } from 'src/engine/core-modules/tool-provider/types/tool-input-schema.type';
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { CodeInterpreterService } from 'src/engine/core-modules/code-interpreter/code-interpreter.service';
@@ -61,6 +62,7 @@ export class ActionToolProvider implements ToolProvider {
   readonly category = ToolCategory.ACTION;
 
   private readonly actionTools: Map<string, ActionTool>;
+  private readonly inputJsonSchemaByToolName = new Map<string, object>();
 
   constructor(
     private readonly httpTool: HttpTool,
@@ -154,6 +156,13 @@ export class ActionToolProvider implements ToolProvider {
         toolName,
         inputSchema: tool.inputSchema,
       });
+      this.inputJsonSchemaByToolName.set(
+        toolName,
+        buildToolInputJsonSchemaOrThrow({
+          toolName,
+          inputSchema: tool.inputSchema as ToolInputSchema,
+        }),
+      );
     }
   }
 
@@ -161,15 +170,21 @@ export class ActionToolProvider implements ToolProvider {
     return true;
   }
 
+  canProvideTool(toolName: string): boolean {
+    return this.actionTools.has(toolName);
+  }
+
   async generateDescriptors(
     context: ToolContext,
     options?: GenerateDescriptorOptions,
   ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
     const includeSchemas = options?.includeSchemas ?? true;
+    const toolNames = options?.toolNames;
     const actionTools = [...this.actionTools].filter(
       ([toolName]) =>
-        toolName !== 'code_interpreter' ||
-        this.codeInterpreterService.isEnabled(),
+        (!isDefined(toolNames) || toolNames.has(toolName)) &&
+        (toolName !== 'code_interpreter' ||
+          this.codeInterpreterService.isEnabled()),
     );
     const grantedPermissionFlags = await this.getGrantedPermissionFlags({
       permissionFlags: actionTools
@@ -281,7 +296,7 @@ export class ActionToolProvider implements ToolProvider {
       category: ToolCategory.ACTION,
       icon: labels?.icon ?? 'IconPlayerPlay',
       ...(includeSchemas && {
-        inputSchema: toToolJsonSchema(tool.inputSchema as z.ZodType),
+        inputSchema: this.inputJsonSchemaByToolName.get(toolName),
       }),
       executionRef: { kind: 'static', toolId: toolName },
       ...(isDefined(approval) && { approval }),

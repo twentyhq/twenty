@@ -17,6 +17,8 @@ export interface ToolProvider {
 
   isAvailable(context: ToolContext): Promise<boolean>;
 
+  canProvideTool(toolName: string): boolean;
+
   generateDescriptors(
     context: ToolContext,
     options?: GenerateDescriptorOptions,

@@ -12,7 +12,7 @@ export const buildToolInputJsonSchemaOrThrow = ({
     return toToolJsonSchema(inputSchema);
   } catch (error) {
     throw new Error(
-      `@DefineTool "${toolName}" has an inputSchema that cannot be converted to JSON schema: ${error instanceof Error ? error.message : String(error)}`,
+      `Tool "${toolName}" has an inputSchema that cannot be converted to JSON schema: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
 };

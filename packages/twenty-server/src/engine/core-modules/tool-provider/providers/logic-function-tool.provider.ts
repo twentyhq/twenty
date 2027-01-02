@@ -21,7 +21,10 @@ import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
-import { buildLogicFunctionToolName } from 'src/engine/core-modules/tool-provider/utils/build-logic-function-tool-name.util';
+import {
+  buildLogicFunctionToolName,
+  LOGIC_FUNCTION_TOOL_NAME_PREFIX,
+} from 'src/engine/core-modules/tool-provider/utils/build-logic-function-tool-name.util';
 
 @Injectable()
 export class LogicFunctionToolProvider implements ToolProvider {
@@ -36,6 +39,10 @@ export class LogicFunctionToolProvider implements ToolProvider {
   // A logic function checks its caller, so a context without one is offered none
   async isAvailable(context: ToolContext): Promise<boolean> {
     return isDefined(context.authContext);
+  }
+
+  canProvideTool(toolName: string): boolean {
+    return toolName.startsWith(LOGIC_FUNCTION_TOOL_NAME_PREFIX);
   }
 
   async execute({
@@ -76,6 +83,7 @@ export class LogicFunctionToolProvider implements ToolProvider {
     options?: GenerateDescriptorOptions,
   ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
     const includeSchemas = options?.includeSchemas ?? true;
+    const toolNames = options?.toolNames;
     const { authContext } = context;
 
     if (!isDefined(authContext)) {
@@ -121,7 +129,9 @@ export class LogicFunctionToolProvider implements ToolProvider {
           (fn): fn is FlatLogicFunction =>
             isDefined(fn) &&
             isDefined(fn.toolTriggerSettings) &&
-            fn.deletedAt === null,
+            fn.deletedAt === null &&
+            (!isDefined(toolNames) ||
+              toolNames.has(buildLogicFunctionToolName(fn.name))),
         ),
       });
 

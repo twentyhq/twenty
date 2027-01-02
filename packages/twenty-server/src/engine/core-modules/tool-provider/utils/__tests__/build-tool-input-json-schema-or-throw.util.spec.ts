@@ -31,7 +31,7 @@ describe('buildToolInputJsonSchemaOrThrow', () => {
         inputSchema: z.object({ runAt: z.date() }),
       }),
     ).toThrow(
-      '@DefineTool "schedule_webhook" has an inputSchema that cannot be converted to JSON schema',
+      'Tool "schedule_webhook" has an inputSchema that cannot be converted to JSON schema',
     );
   });
 });

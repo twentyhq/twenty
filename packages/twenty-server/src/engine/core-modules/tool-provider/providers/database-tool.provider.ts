@@ -35,6 +35,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { DATABASE_CRUD_TOOL_SPECS } from 'src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
+import { type DatabaseCrudToolSpec } from 'src/engine/core-modules/tool-provider/types/database-crud-tool-spec.type';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import {
   type ToolProvider,
@@ -48,7 +49,10 @@ import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { buildDatabaseCrudToolName } from 'src/engine/core-modules/tool-provider/utils/build-database-crud-tool-name.util';
+import {
+  buildDatabaseCrudToolName,
+  isDatabaseCrudToolName,
+} from 'src/engine/core-modules/tool-provider/utils/build-database-crud-tool-name.util';
 import { buildExplicitObjectPermissionByObjectId } from 'src/engine/core-modules/tool-provider/utils/build-explicit-object-permission-by-object-id.util';
 import { getDatabaseCrudToolFlatObjects } from 'src/engine/core-modules/tool-provider/utils/get-database-crud-tool-flat-objects.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -67,7 +71,7 @@ import { type RelationTargetObjectMetadataById } from 'src/engine/core-modules/r
 
 const DATABASE_CRUD_TOOL_SPEC_ENTRIES = Object.entries(
   DATABASE_CRUD_TOOL_SPECS,
-);
+) as [DatabaseCrudOperation, DatabaseCrudToolSpec][];
 
 @Injectable()
 export class DatabaseToolProvider implements ToolProvider {
@@ -100,6 +104,10 @@ export class DatabaseToolProvider implements ToolProvider {
 
   async isAvailable(_context: ToolContext): Promise<boolean> {
     return true;
+  }
+
+  canProvideTool(toolName: string): boolean {
+    return isDatabaseCrudToolName(toolName);
   }
 
   async execute({
@@ -406,6 +414,22 @@ export class DatabaseToolProvider implements ToolProvider {
         continue;
       }
 
+      const requestedTools = DATABASE_CRUD_TOOL_SPEC_ENTRIES.map(
+        ([operation, spec]) => ({
+          operation,
+          spec,
+          name: buildDatabaseCrudToolName({
+            operation,
+            nameSingular: flatObject.nameSingular,
+            namePlural: flatObject.namePlural,
+          }),
+        }),
+      ).filter(({ name }) => !isDefined(toolNames) || toolNames.has(name));
+
+      if (requestedTools.length === 0) {
+        continue;
+      }
+
       const isExplicitlyGranted = (action: RecordsPermissionAction) =>
         !requireExplicitObjectGrants || (explicitPermission?.[action] ?? false);
       const objectQuestion = { principals, objectMetadataId: flatObject.id };
@@ -453,19 +477,9 @@ export class DatabaseToolProvider implements ToolProvider {
         isSystem: flatObject.isSystem,
       };
       const snakePlural = camelToSnakeCase(flatObject.namePlural);
-      const availableTools = DATABASE_CRUD_TOOL_SPEC_ENTRIES.filter(
-        ([, spec]) => spec.isAvailable(objectAccess),
-      )
-        .map(([operation, spec]) => ({
-          operation: operation as DatabaseCrudOperation,
-          spec,
-          name: buildDatabaseCrudToolName({
-            operation: operation as DatabaseCrudOperation,
-            nameSingular: flatObject.nameSingular,
-            namePlural: flatObject.namePlural,
-          }),
-        }))
-        .filter(({ name }) => !isDefined(toolNames) || toolNames.has(name));
+      const availableTools = requestedTools.filter(({ spec }) =>
+        spec.isAvailable(objectAccess),
+      );
 
       if (availableTools.length === 0) {
         continue;
