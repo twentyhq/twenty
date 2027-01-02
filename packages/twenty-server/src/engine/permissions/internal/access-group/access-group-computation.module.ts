@@ -5,6 +5,7 @@ import { CacheLockModule } from 'src/engine/core-modules/cache-lock/cache-lock.m
 import { MetricsModule } from 'src/engine/core-modules/metrics/metrics.module';
 import { RecomputeRecordAccessGroupIdsCommand } from 'src/engine/permissions/internal/access-group/commands/recompute-record-access-group-ids.command';
 import { ComputeRecordAccessGroupIdsDeferredOperationHandlerService } from 'src/engine/permissions/internal/access-group/deferred-operation-handlers/compute-record-access-group-ids-deferred-operation-handler.service';
+import { SyncAccessGroupsDeferredOperationHandlerService } from 'src/engine/permissions/internal/access-group/deferred-operation-handlers/sync-access-groups-deferred-operation-handler.service';
 import { SyncAccessGroupsJob } from 'src/engine/permissions/internal/access-group/jobs/sync-access-groups.job';
 import { AccessGroupSyncListener } from 'src/engine/permissions/internal/access-group/listeners/access-group-sync.listener';
 import { RecordAccessGroupDeferredPlanExecutorService } from 'src/engine/permissions/internal/access-group/services/record-access-group-deferred-plan-executor.service';
@@ -16,6 +17,7 @@ import { RecordAccessGroupMetadataMapsService } from 'src/engine/permissions/int
 import { RecordAccessGroupPropagationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-propagation.service';
 import { RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
 import { AccessGroupSyncService } from 'src/engine/permissions/internal/access-group/services/access-group-sync.service';
+import { RequestedAccessGroupSyncService } from 'src/engine/permissions/internal/access-group/services/requested-access-group-sync.service';
 import { RlsWorkspaceMemberRelationValueMapsCacheService } from 'src/engine/permissions/internal/rls/services/rls-workspace-member-relation-value-maps-cache.service';
 import { RecordPermissionRepositoryModule } from 'src/engine/permissions/internal/record-permission-repository/record-permission-repository.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
@@ -41,7 +43,9 @@ import { WorkspaceMigrationRunnerModule } from 'src/engine/workspace-manager/wor
     AccessGroupSyncService,
     AccessGroupSyncListener,
     AccessGroupSyncSchedulerService,
+    RequestedAccessGroupSyncService,
     ComputeRecordAccessGroupIdsDeferredOperationHandlerService,
+    SyncAccessGroupsDeferredOperationHandlerService,
     RecomputeRecordAccessGroupIdsCommand,
     SyncAccessGroupsJob,
     RlsWorkspaceMemberRelationValueMapsCacheService,

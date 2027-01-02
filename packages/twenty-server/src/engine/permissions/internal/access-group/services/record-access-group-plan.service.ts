@@ -1,10 +1,8 @@
 /* @license Enterprise */
 
 import { Injectable } from '@nestjs/common';
-import { InjectDataSource } from '@nestjs/typeorm';
 
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { DataSource } from 'typeorm';
 
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
@@ -35,8 +33,6 @@ const buildRecordAccessGroupPlanLockKey = (workspaceId: string) =>
 @Injectable()
 export class RecordAccessGroupPlanService {
   constructor(
-    @InjectDataSource()
-    private readonly coreDataSource: DataSource,
     private readonly cacheLockService: CacheLockService,
     private readonly deferredWorkspaceOperationRunnerService: DeferredWorkspaceOperationRunnerService,
     private readonly recordAccessGroupMetadataMapsService: RecordAccessGroupMetadataMapsService,
@@ -328,10 +324,8 @@ export class RecordAccessGroupPlanService {
     workspaceId: string;
     steps: RecordAccessGroupPlanStep[];
   }): Promise<void> {
-    const queryRunner = this.coreDataSource.createQueryRunner();
-
-    try {
-      await this.deferredWorkspaceOperationRunnerService.persist({
+    await this.deferredWorkspaceOperationRunnerService.persistWithoutTransaction(
+      {
         workspaceId,
         applicationUniversalIdentifier:
           TWENTY_STANDARD_APPLICATION.universalIdentifier,
@@ -341,11 +335,8 @@ export class RecordAccessGroupPlanService {
             payload: { steps },
           },
         ],
-        queryRunner,
-      });
-    } finally {
-      await queryRunner.release();
-    }
+      },
+    );
 
     await this.deferredWorkspaceOperationRunnerService.enqueue(workspaceId);
   }

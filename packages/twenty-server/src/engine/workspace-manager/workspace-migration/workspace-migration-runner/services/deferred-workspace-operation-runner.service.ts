@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { DataSource, In, type QueryRunner } from 'typeorm';
 import { type QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 
@@ -46,6 +46,11 @@ import {
   type PersistedDeferredWorkspaceOperation,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation.type';
 import { getMetadataNamesToLoadForWorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/get-metadata-names-to-load-for-workspace-migration.util';
+
+const WAITING_STATUSES: DeferredWorkspaceOperationStatus[] = [
+  'PENDING',
+  'FAILED',
+];
 
 type DeferredOperationFlatEntityMaps = {
   allFlatEntityMaps: AllFlatEntityMaps;
@@ -100,6 +105,29 @@ export class DeferredWorkspaceOperationRunnerService {
           runByVersion: this.twentyConfigService.get('APP_VERSION') ?? null,
         })),
       );
+  }
+
+  async persistWithoutTransaction({
+    deferredOperations,
+    workspaceId,
+    applicationUniversalIdentifier,
+  }: {
+    deferredOperations: DeferredWorkspaceOperation[];
+    workspaceId: string;
+    applicationUniversalIdentifier: string;
+  }): Promise<void> {
+    const queryRunner = this.coreDataSource.createQueryRunner();
+
+    try {
+      await this.persist({
+        deferredOperations,
+        workspaceId,
+        applicationUniversalIdentifier,
+        queryRunner,
+      });
+    } finally {
+      await queryRunner.release();
+    }
   }
 
   async dispatchAfterCommit({
@@ -200,6 +228,44 @@ export class DeferredWorkspaceOperationRunnerService {
         isDeferredWorkspaceOperationNamed(deferredOperation, name),
       )
       .map(({ payload }) => payload);
+  }
+
+  async findWaitingOperations<TName extends DeferredWorkspaceOperationName>({
+    workspaceId,
+    name,
+  }: {
+    workspaceId: string;
+    name: TName;
+  }): Promise<
+    { id: string; payload: DeferredWorkspaceOperationPayload<TName> }[]
+  > {
+    const deferredOperations =
+      await this.deferredWorkspaceOperationRepository.find(workspaceId, {
+        where: { name, status: In(WAITING_STATUSES) },
+      });
+
+    return deferredOperations
+      .filter((deferredOperation) =>
+        isDeferredWorkspaceOperationNamed(deferredOperation, name),
+      )
+      .map(({ id, payload }) => ({ id, payload }));
+  }
+
+  async deleteWaitingOperations({
+    workspaceId,
+    ids,
+  }: {
+    workspaceId: string;
+    ids: string[];
+  }): Promise<void> {
+    if (!isNonEmptyArray(ids)) {
+      return;
+    }
+
+    await this.deferredWorkspaceOperationRepository.delete(workspaceId, {
+      id: In(ids),
+      status: In(WAITING_STATUSES),
+    });
   }
 
   async findUnfinishedOperationsAcrossWorkspaces<
