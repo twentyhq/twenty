@@ -48,18 +48,21 @@ export class ToolRegistryService {
 
   getCatalog(
     context: ToolContext,
-    options: ToolCatalogOptions & { includeSchemas: true },
+    options: ToolCatalogOptions &
+      GenerateDescriptorOptions & { includeSchemas: true },
   ): Promise<ToolDescriptor[]>;
   getCatalog(
     context: ToolContext,
-    options?: ToolCatalogOptions & { includeSchemas?: false },
+    options?: ToolCatalogOptions &
+      GenerateDescriptorOptions & { includeSchemas?: false },
   ): Promise<ToolIndexEntry[]>;
   async getCatalog(
     context: ToolContext,
     {
       categories,
       includeSchemas = false,
-    }: ToolCatalogOptions & { includeSchemas?: boolean } = {},
+      toolNames,
+    }: ToolCatalogOptions & GenerateDescriptorOptions = {},
   ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
     const executionContext = await this.resolveExecutionContext(context);
 
@@ -68,82 +71,36 @@ export class ToolRegistryService {
         context: executionContext,
         categories,
         includeSchemas,
+        toolNames,
       }),
       this.definedToolRegistryService.getAvailableDescriptors(
         executionContext,
-        { categories, includeSchemas },
+        { categories, includeSchemas, toolNames },
       ),
     ]);
 
     return [...providerDescriptors, ...definedToolDescriptors].filter(
-      (entry) => !context.excludedToolNames?.has(entry.name),
+      ({ name }) =>
+        !context.excludedToolNames?.has(name) &&
+        (!isDefined(toolNames) || toolNames.has(name)),
     );
   }
 
   async resolveSchemas({
     toolNames,
     context,
-    precomputedCatalog,
   }: {
     toolNames: string[];
     context: ToolContext;
-    precomputedCatalog?: ToolIndexEntry[];
   }): Promise<Map<string, object>> {
-    const executionContext = await this.resolveExecutionContext(context);
-    const index =
-      precomputedCatalog ?? (await this.getCatalog(executionContext));
-    const nameSet = new Set(toolNames);
-    const matchingEntries = index.filter((entry) => nameSet.has(entry.name));
+    const descriptors = await this.getCatalog(context, {
+      includeSchemas: true,
+      toolNames: new Set(toolNames),
+    });
 
-    const schemas = new Map<string, object>();
-    const byCategory = new Map<string, ToolIndexEntry[]>();
-
-    for (const entry of matchingEntries) {
-      const definedTool = this.definedToolRegistryService.findDefinedTool(
-        entry.name,
-      );
-
-      if (isDefined(definedTool)) {
-        schemas.set(entry.name, definedTool.inputJsonSchema);
-
-        continue;
-      }
-
-      const existing = byCategory.get(entry.category) ?? [];
-
-      existing.push(entry);
-      byCategory.set(entry.category, existing);
-    }
-
-    for (const [category, entries] of byCategory) {
-      const provider = this.providers.find(
-        (providerItem) => providerItem.category === category,
-      );
-
-      if (!provider) {
-        continue;
-      }
-
-      const entryNameSet = new Set(entries.map((entry) => entry.name));
-
-      const descriptors = await this.generateProviderDescriptors({
-        provider,
-        context: executionContext,
-        options: { includeSchemas: true, toolNames: entryNameSet },
-      });
-
-      for (const descriptor of descriptors) {
-        if (
-          entryNameSet.has(descriptor.name) &&
-          'inputSchema' in descriptor &&
-          descriptor.inputSchema
-        ) {
-          schemas.set(descriptor.name, descriptor.inputSchema);
-        }
-      }
-    }
-
-    return schemas;
+    return new Map(
+      descriptors.map(({ name, inputSchema }) => [name, inputSchema]),
+    );
   }
 
   hydrateToolSet(
@@ -217,23 +174,11 @@ export class ToolRegistryService {
     names: string[];
     context: ToolContext;
   } & ToolCatalogOptions): Promise<ToolDescriptor[]> {
-    const catalog = await this.getCatalog(context, { categories });
-    const resolvedNames = names.map(resolveToolNameAlias);
-    const nameSet = new Set(resolvedNames);
-    const matchingEntries = catalog.filter((entry) => nameSet.has(entry.name));
-
-    const schemas = await this.resolveSchemas({
-      toolNames: resolvedNames,
-      context: context,
-      precomputedCatalog: catalog,
+    return this.getCatalog(context, {
+      categories,
+      includeSchemas: true,
+      toolNames: new Set(names.map(resolveToolNameAlias)),
     });
-
-    return matchingEntries
-      .filter((entry) => schemas.has(entry.name))
-      .map((entry) => ({
-        ...entry,
-        inputSchema: schemas.get(entry.name)!,
-      }));
   }
 
   async getToolInfo(
@@ -247,18 +192,17 @@ export class ToolRegistryService {
       inputSchema?: object;
     }>
   > {
-    const catalog = await this.getCatalog(context);
     const resolvedNames = names.map(resolveToolNameAlias);
-    const nameSet = new Set(resolvedNames);
-    const matchingEntries = catalog.filter((entry) => nameSet.has(entry.name));
+    const matchingEntries = await this.getCatalog(context, {
+      toolNames: new Set(resolvedNames),
+    });
 
     let schemas: Map<string, object> | undefined;
 
     if (aspects.includes('schema')) {
       schemas = await this.resolveSchemas({
         toolNames: resolvedNames,
-        context: context,
-        precomputedCatalog: catalog,
+        context,
       });
     }
 
@@ -303,10 +247,11 @@ export class ToolRegistryService {
     toolName: string,
     context: ToolContext,
   ): Promise<ToolIndexEntry | undefined> {
-    const catalog = await this.getCatalog(context);
-    const resolvedToolName = resolveToolNameAlias(toolName);
+    const [entry] = await this.getCatalog(context, {
+      toolNames: new Set([resolveToolNameAlias(toolName)]),
+    });
 
-    return catalog.find((entry) => entry.name === resolvedToolName);
+    return entry;
   }
 
   async suggestSimilarToolNames(
@@ -354,8 +299,9 @@ export class ToolRegistryService {
           return buildToolNotCallableOutput(toolName);
         }
 
-        const index = await this.getCatalog(context);
-        const entry = index.find((indexEntry) => indexEntry.name === toolName);
+        const [entry] = await this.getCatalog(context, {
+          toolNames: new Set([toolName]),
+        });
 
         if (!isDefined(entry)) {
           const [permissionDeniedTool] = await this.findPermissionDeniedTools({
@@ -382,9 +328,10 @@ export class ToolRegistryService {
             };
           }
 
+          const catalog = await this.getCatalog(context);
           const similarToolNames = findSimilarNames({
             name: toolName,
-            candidateNames: index.map((indexEntry) => indexEntry.name),
+            candidateNames: catalog.map(({ name }) => name),
           });
           const suggestionHint =
             similarToolNames.length > 0
@@ -401,7 +348,6 @@ export class ToolRegistryService {
         const inputSchemas = await this.resolveSchemas({
           toolNames: [toolName],
           context,
-          precomputedCatalog: index,
         });
         const unknownArgumentsOutput = buildUnknownToolArgumentsOutput({
           toolName,
@@ -588,23 +534,26 @@ export class ToolRegistryService {
     context,
     categories,
     includeSchemas,
+    toolNames,
   }: {
     context: ToolContext;
-    categories: ToolCategory[] | undefined;
-    includeSchemas: boolean;
-  }): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
+  } & ToolCatalogOptions &
+    GenerateDescriptorOptions): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
     const descriptorsByProvider = await Promise.all(
       this.providers
         .filter(
           (provider) =>
-            !isDefined(categories) || categories.includes(provider.category),
+            (!isDefined(categories) ||
+              categories.includes(provider.category)) &&
+            (!isDefined(toolNames) ||
+              [...toolNames].some((name) => provider.canProvideTool(name))),
         )
         .map(async (provider) =>
           (await provider.isAvailable(context))
             ? this.generateProviderDescriptors({
                 provider,
                 context,
-                options: { includeSchemas },
+                options: { includeSchemas, toolNames },
               })
             : [],
         ),

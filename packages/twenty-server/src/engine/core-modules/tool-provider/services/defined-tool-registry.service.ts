@@ -1,16 +1,14 @@
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { DiscoveryService } from '@nestjs/core';
 
-import {
-  humanizeToolName,
-  isSnakeCaseToolName,
-  type ToolCategory,
-} from 'twenty-shared/ai';
+import { humanizeToolName, isSnakeCaseToolName } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { DEFINE_TOOL_METADATA_KEY } from 'src/engine/core-modules/tool-provider/constants/define-tool-metadata-key.constant';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
+import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
+import { type ToolCatalogOptions } from 'src/engine/core-modules/tool-provider/types/tool-catalog-options.type';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type DefineToolOptions } from 'src/engine/core-modules/tool-provider/types/define-tool-options.type';
 import { type DefinedTool } from 'src/engine/core-modules/tool-provider/types/defined-tool.type';
@@ -61,11 +59,13 @@ export class DefinedToolRegistryService implements OnModuleInit {
     {
       categories,
       includeSchemas,
-    }: { categories?: ToolCategory[]; includeSchemas: boolean },
+      toolNames,
+    }: ToolCatalogOptions & GenerateDescriptorOptions,
   ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
     const requestedTools = [...this.definedToolsByName.values()].filter(
-      ({ options }) =>
-        !isDefined(categories) || categories.includes(options.category),
+      ({ options: { name, category } }) =>
+        (!isDefined(categories) || categories.includes(category)) &&
+        (!isDefined(toolNames) || toolNames.has(name)),
     );
     const verdicts = await this.evaluateAccessPolicies({
       definedTools: requestedTools,

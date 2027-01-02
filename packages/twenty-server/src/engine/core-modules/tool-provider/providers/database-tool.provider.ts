@@ -102,6 +102,12 @@ export class DatabaseToolProvider implements ToolProvider {
     return true;
   }
 
+  canProvideTool(toolName: string): boolean {
+    return DATABASE_CRUD_TOOL_SPEC_ENTRIES.some(([operation]) =>
+      toolName.startsWith(`${operation}_`),
+    );
+  }
+
   async execute({
     descriptor: { name, executionRef },
     args,
@@ -406,6 +412,22 @@ export class DatabaseToolProvider implements ToolProvider {
         continue;
       }
 
+      const requestedTools = DATABASE_CRUD_TOOL_SPEC_ENTRIES.map(
+        ([operation, spec]) => ({
+          operation: operation as DatabaseCrudOperation,
+          spec,
+          name: buildDatabaseCrudToolName({
+            operation: operation as DatabaseCrudOperation,
+            nameSingular: flatObject.nameSingular,
+            namePlural: flatObject.namePlural,
+          }),
+        }),
+      ).filter(({ name }) => !isDefined(toolNames) || toolNames.has(name));
+
+      if (requestedTools.length === 0) {
+        continue;
+      }
+
       const isExplicitlyGranted = (action: RecordsPermissionAction) =>
         !requireExplicitObjectGrants || (explicitPermission?.[action] ?? false);
       const objectQuestion = { principals, objectMetadataId: flatObject.id };
@@ -453,19 +475,9 @@ export class DatabaseToolProvider implements ToolProvider {
         isSystem: flatObject.isSystem,
       };
       const snakePlural = camelToSnakeCase(flatObject.namePlural);
-      const availableTools = DATABASE_CRUD_TOOL_SPEC_ENTRIES.filter(
-        ([, spec]) => spec.isAvailable(objectAccess),
-      )
-        .map(([operation, spec]) => ({
-          operation: operation as DatabaseCrudOperation,
-          spec,
-          name: buildDatabaseCrudToolName({
-            operation: operation as DatabaseCrudOperation,
-            nameSingular: flatObject.nameSingular,
-            namePlural: flatObject.namePlural,
-          }),
-        }))
-        .filter(({ name }) => !isDefined(toolNames) || toolNames.has(name));
+      const availableTools = requestedTools.filter(({ spec }) =>
+        spec.isAvailable(objectAccess),
+      );
 
       if (availableTools.length === 0) {
         continue;

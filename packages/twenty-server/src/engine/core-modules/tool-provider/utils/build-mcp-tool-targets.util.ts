@@ -6,7 +6,7 @@ import { type FlatMcpServer } from 'src/engine/metadata-modules/flat-mcp-server/
 const MODEL_PROVIDER_TOOL_NAME_MAX_LENGTH = 64;
 const NAME_HASH_LENGTH = 8;
 const NAME_SEPARATOR = '__';
-const NAME_PREFIX = `mcp${NAME_SEPARATOR}`;
+export const MCP_TOOL_NAME_PREFIX = `mcp${NAME_SEPARATOR}`;
 
 // The server part ends at the first separator only if it holds none and does not end with "_".
 const canDelimitServerName = (mcpServerName: string): boolean =>
@@ -21,7 +21,7 @@ export const buildMcpToolName = ({
   mcpServer: Pick<FlatMcpServer, 'id' | 'name'>;
   toolName: string;
 }): string => {
-  const readableName = `${NAME_PREFIX}${mcpServer.name}${NAME_SEPARATOR}${toolName}`;
+  const readableName = `${MCP_TOOL_NAME_PREFIX}${mcpServer.name}${NAME_SEPARATOR}${toolName}`;
 
   if (
     canDelimitServerName(mcpServer.name) &&

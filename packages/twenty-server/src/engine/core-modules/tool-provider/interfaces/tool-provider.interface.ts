@@ -17,6 +17,9 @@ export interface ToolProvider {
 
   isAvailable(context: ToolContext): Promise<boolean>;
 
+  // Answers from the name alone, so a lookup by name loads nothing for the other providers
+  canProvideTool(toolName: string): boolean;
+
   generateDescriptors(
     context: ToolContext,
     options?: GenerateDescriptorOptions,

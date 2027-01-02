@@ -15,7 +15,10 @@ import {
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
-import { buildMcpToolTargets } from 'src/engine/core-modules/tool-provider/utils/build-mcp-tool-targets.util';
+import {
+  buildMcpToolTargets,
+  MCP_TOOL_NAME_PREFIX,
+} from 'src/engine/core-modules/tool-provider/utils/build-mcp-tool-targets.util';
 import { fromMcpToolTargetToToolIndexEntry } from 'src/engine/core-modules/tool-provider/utils/from-mcp-tool-target-to-tool-index-entry.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -42,6 +45,10 @@ export class McpToolProvider implements ToolProvider {
 
   async isAvailable(_context: ToolContext): Promise<boolean> {
     return true;
+  }
+
+  canProvideTool(toolName: string): boolean {
+    return toolName.startsWith(MCP_TOOL_NAME_PREFIX);
   }
 
   async generateDescriptors(

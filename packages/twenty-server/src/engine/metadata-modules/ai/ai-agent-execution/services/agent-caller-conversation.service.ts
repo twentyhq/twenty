@@ -285,7 +285,6 @@ export class AgentCallerConversationService {
     const inputSchemas = await this.toolRegistryService.resolveSchemas({
       toolNames: [toolName],
       context: toolContext,
-      precomputedCatalog: catalog,
     });
     const missingArgumentNames = findMissingRequiredToolArguments({
       inputSchema: inputSchemas.get(toolName),
