@@ -1,4 +1,4 @@
-import { captureException } from '@sentry/react';
+import { captureException } from '@/error-handler/utils/sentryReporter';
 import { useCallback } from 'react';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
