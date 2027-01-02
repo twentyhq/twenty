@@ -24,18 +24,13 @@ import {
 } from '~/generated-metadata/graphql';
 
 import { useMarkSessionActive } from '@/auth/hooks/useMarkSessionActive';
-import { currentUserState } from '@/auth/states/currentUserState';
-import { isCookieAuthActiveState } from '@/auth/states/isCookieAuthActiveState';
 import { isPendingServerSignOutState } from '@/auth/states/isPendingServerSignOutState';
 import { affiliatePartnerNameState } from '@/auth/states/affiliatePartnerNameState';
 import { billingCheckoutSessionState } from '@/auth/states/billingCheckoutSessionState';
-import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
-import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
-import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { returnToPathState } from '@/auth/states/returnToPathState';
 import { clearAllSessionLocalStorageKeys } from '@/auth/utils/clearAllSessionLocalStorageKeys';
 import { broadcastSignOutToOtherTabs } from '@/auth/utils/crossTabSignOut';
-import { clearSessionGeneration } from '@/auth/utils/clearSessionGeneration';
+import { resetSessionStates } from '@/auth/utils/resetSessionStates';
 import { isValidReturnToPath } from '@/auth/utils/isValidReturnToPath';
 import { serializeNonDefaultBillingCheckoutSession } from '@/auth/utils/serializeNonDefaultBillingCheckoutSession';
 import { isNonEmptyString } from '@sniptt/guards';
@@ -136,12 +131,7 @@ export const useAuth = () => {
     // The assign below is the only navigation: keep the redirect effect from racing it to the sign-in page.
     store.set(isAppEffectRedirectEnabledState.atom, false);
     sessionStorage.clear();
-    store.set(isCookieAuthActiveState.atom, false);
-    store.set(currentUserState.atom, null);
-    store.set(currentWorkspaceState.atom, null);
-    store.set(currentWorkspaceMemberState.atom, null);
-    store.set(currentUserWorkspaceState.atom, null);
-    clearSessionGeneration();
+    resetSessionStates(store);
     setLastAuthenticateWorkspaceDomain(null);
     await clearAllSessionLocalStorageKeys();
     window.location.assign(AppPath.SignInUp);
