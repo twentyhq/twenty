@@ -1,3 +1,4 @@
+import { areStaleMetadataEntitiesLoadingState } from '@/metadata-store/states/areStaleMetadataEntitiesLoadingState';
 import {
   metadataStoreState,
   type MetadataEntityStoreStatus,
@@ -28,9 +29,13 @@ jest.mock(
   () => ({ NavigationMenuTabContent: () => <div>Workspace</div> }),
 );
 
-const renderWithNavigationMenuItemsStatus = (
-  status: MetadataEntityStoreStatus,
-) => {
+const renderDrawer = ({
+  status,
+  isLoading,
+}: {
+  status: MetadataEntityStoreStatus;
+  isLoading: boolean;
+}) => {
   const store = createStore();
 
   store.set(metadataStoreState.atomFamily('navigationMenuItems'), {
@@ -38,6 +43,8 @@ const renderWithNavigationMenuItemsStatus = (
     draft: [],
     status,
   });
+
+  store.set(areStaleMetadataEntitiesLoadingState.atom, isLoading);
 
   render(
     <JotaiProvider store={store}>
@@ -48,16 +55,22 @@ const renderWithNavigationMenuItemsStatus = (
 
 describe('MainNavigationDrawerScrollableItems', () => {
   it('should not show the current object as opened outside the menu before the menu is loaded', () => {
-    renderWithNavigationMenuItemsStatus('empty');
+    renderDrawer({ status: 'empty', isLoading: true });
 
     expect(screen.queryByText('Opened')).not.toBeInTheDocument();
     expect(screen.queryByText('Workspace')).not.toBeInTheDocument();
   });
 
+  it('should show the opened object when the menu failed to load', async () => {
+    renderDrawer({ status: 'empty', isLoading: false });
+
+    expect(await screen.findByText('Opened')).toBeInTheDocument();
+  });
+
   it.each(['up-to-date', 'draft-pending'] as const)(
     'should show the menu when its items are %s',
     async (status) => {
-      renderWithNavigationMenuItemsStatus(status);
+      renderDrawer({ status, isLoading: true });
 
       expect(await screen.findByText('Workspace')).toBeInTheDocument();
       expect(screen.getByText('Opened')).toBeInTheDocument();

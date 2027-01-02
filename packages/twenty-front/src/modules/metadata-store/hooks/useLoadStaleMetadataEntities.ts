@@ -1,10 +1,12 @@
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import { type MetadataEntityKey } from '@/metadata-store/states/metadataStoreState';
+import { areStaleMetadataEntitiesLoadingState } from '@/metadata-store/states/areStaleMetadataEntitiesLoadingState';
 import { splitObjectMetadataGqlResponse } from '@/metadata-store/utils/splitObjectMetadataGqlResponse';
 import { splitPageLayoutWithRelated } from '@/metadata-store/utils/splitPageLayoutWithRelated';
 import { FIND_MANY_OBJECT_METADATA_ITEMS } from '@/object-metadata/graphql/queries';
 import { transformPageLayout } from '@/page-layout/utils/transformPageLayout';
 import { useApolloClient } from '@apollo/client/react';
+import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import {
@@ -36,6 +38,7 @@ const hasOverlap = (
 
 export const useLoadStaleMetadataEntities = () => {
   const client = useApolloClient();
+  const store = useStore();
   const { replaceDraft, applyChanges } = useUpdateMetadataStoreDraft();
 
   const loadStaleMetadataEntities = useCallback(
@@ -43,6 +46,8 @@ export const useLoadStaleMetadataEntities = () => {
       if (staleEntityKeys.length === 0) {
         return;
       }
+
+      store.set(areStaleMetadataEntitiesLoadingState.atom, true);
 
       const fetchPromises: Promise<void>[] = [];
 
@@ -178,6 +183,8 @@ export const useLoadStaleMetadataEntities = () => {
 
       const settledFetches = await Promise.allSettled(fetchPromises);
 
+      store.set(areStaleMetadataEntitiesLoadingState.atom, false);
+
       const firstRejectedFetch = settledFetches.find(
         (settledFetch) => settledFetch.status === 'rejected',
       );
@@ -186,7 +193,7 @@ export const useLoadStaleMetadataEntities = () => {
         throw firstRejectedFetch.reason;
       }
     },
-    [client, replaceDraft, applyChanges],
+    [client, store, replaceDraft, applyChanges],
   );
 
   return { loadStaleMetadataEntities };

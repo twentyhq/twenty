@@ -1,4 +1,5 @@
 import { GettingStartedOpenedSection } from '@/getting-started/components/GettingStartedOpenedSection';
+import { areStaleMetadataEntitiesLoadingState } from '@/metadata-store/states/areStaleMetadataEntitiesLoadingState';
 import { metadataStoreStatusFamilySelector } from '@/metadata-store/states/metadataStoreStatusFamilySelector';
 import { MainNavigationDrawerEmptyState } from '@/navigation/components/MainNavigationDrawerEmptyState';
 import { useMainNavigationDrawerEmptyState } from '@/navigation/hooks/useMainNavigationDrawerEmptyState';
@@ -6,6 +7,7 @@ import { NavigationDrawerOpenedSection } from '@/navigation-menu-item/display/se
 import { NAVIGATION_DRAWER_SECTIONS_GAP } from '@/ui/navigation/navigation-drawer/constants/NavigationDrawerSectionsGap';
 import { NavigationDrawerWorkspaceSectionSkeletonLoader } from '@/object-metadata/components/NavigationDrawerWorkspaceSectionSkeletonLoader';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 import { styled } from '@linaria/react';
 import { lazy, Suspense } from 'react';
@@ -33,10 +35,16 @@ export const MainNavigationDrawerScrollableItems = () => {
     metadataStoreStatusFamilySelector,
     'navigationMenuItems',
   );
+  const areStaleMetadataEntitiesLoading = useAtomStateValue(
+    areStaleMetadataEntitiesLoadingState,
+  );
   const isNavigationContentShown = !isDefined(emptyStateReason);
   const isEmptyStateShown = !isNavigationContentShown || isEditingEmptyTab;
 
-  if (navigationMenuItemsStatus === 'empty') {
+  if (
+    areStaleMetadataEntitiesLoading &&
+    navigationMenuItemsStatus === 'empty'
+  ) {
     return <NavigationDrawerWorkspaceSectionSkeletonLoader />;
   }
 

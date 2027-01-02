@@ -1,4 +1,5 @@
 import { useLoadStaleMetadataEntities } from '@/metadata-store/hooks/useLoadStaleMetadataEntities';
+import { areStaleMetadataEntitiesLoadingState } from '@/metadata-store/states/areStaleMetadataEntitiesLoadingState';
 import {
   metadataStoreState,
   type MetadataEntityKey,
@@ -82,11 +83,21 @@ const renderLoader = () => {
   const getUpToDateKeys = () =>
     LOADED_ENTITY_KEYS.filter((key) => getEntry(key).status === 'up-to-date');
 
-  const resolveQuery = (query: DocumentNode, data: unknown) =>
-    act(async () => pendingQueries.get(query)?.resolve(data));
+  const resolveQuery = ({
+    query,
+    data,
+  }: {
+    query: DocumentNode;
+    data: unknown;
+  }) => act(async () => pendingQueries.get(query)?.resolve(data));
 
-  const rejectQuery = (query: DocumentNode, error: Error) =>
-    act(async () => pendingQueries.get(query)?.reject(error));
+  const rejectQuery = ({
+    query,
+    error,
+  }: {
+    query: DocumentNode;
+    error: Error;
+  }) => act(async () => pendingQueries.get(query)?.reject(error));
 
   const startLoading = (staleEntityKeys: MetadataEntityKey[]) => {
     const settled = jest.fn();
@@ -114,20 +125,38 @@ const renderLoader = () => {
 const resolveEverythingButObjects = async ({
   resolveQuery,
 }: Pick<ReturnType<typeof renderLoader>, 'resolveQuery'>) => {
-  await resolveQuery(FindAllRecordPageLayoutsDocument, { getPageLayouts: [] });
-  await resolveQuery(FindAllRecordFormPageLayoutsDocument, {
-    getPageLayouts: [],
+  await resolveQuery({
+    query: FindAllRecordPageLayoutsDocument,
+    data: { getPageLayouts: [] },
   });
-  await resolveQuery(FindManyLogicFunctionsDocument, {
-    findManyLogicFunctions: [],
+  await resolveQuery({
+    query: FindAllRecordFormPageLayoutsDocument,
+    data: {
+      getPageLayouts: [],
+    },
   });
-  await resolveQuery(FindManyNavigationMenuItemsDocument, {
-    navigationMenuItems: [{ id: 'navigation-menu-item' }],
+  await resolveQuery({
+    query: FindManyLogicFunctionsDocument,
+    data: {
+      findManyLogicFunctions: [],
+    },
   });
-  await resolveQuery(FindManyCommandMenuItemsDocument, {
-    commandMenuItems: [],
+  await resolveQuery({
+    query: FindManyNavigationMenuItemsDocument,
+    data: {
+      navigationMenuItems: [{ id: 'navigation-menu-item' }],
+    },
   });
-  await resolveQuery(FindManyFrontComponentsDocument, { frontComponents: [] });
+  await resolveQuery({
+    query: FindManyCommandMenuItemsDocument,
+    data: {
+      commandMenuItems: [],
+    },
+  });
+  await resolveQuery({
+    query: FindManyFrontComponentsDocument,
+    data: { frontComponents: [] },
+  });
 };
 
 describe('useLoadStaleMetadataEntities', () => {
@@ -147,10 +176,10 @@ describe('useLoadStaleMetadataEntities', () => {
     const loader = renderLoader();
     const { settled } = loader.startLoading(LOADED_ENTITY_KEYS);
 
-    await loader.resolveQuery(
-      FIND_MANY_OBJECT_METADATA_ITEMS,
-      buildObjectsData([COMPANY_ID]),
-    );
+    await loader.resolveQuery({
+      query: FIND_MANY_OBJECT_METADATA_ITEMS,
+      data: buildObjectsData([COMPANY_ID]),
+    });
     await resolveEverythingButObjects(loader);
 
     expect(loader.getUpToDateKeys()).toEqual(LOADED_ENTITY_KEYS);
@@ -162,10 +191,10 @@ describe('useLoadStaleMetadataEntities', () => {
       renderLoader();
     const { settled } = startLoading(LOADED_ENTITY_KEYS);
 
-    await resolveQuery(
-      FIND_MANY_OBJECT_METADATA_ITEMS,
-      buildObjectsData([COMPANY_ID]),
-    );
+    await resolveQuery({
+      query: FIND_MANY_OBJECT_METADATA_ITEMS,
+      data: buildObjectsData([COMPANY_ID]),
+    });
 
     expect(getUpToDateKeys()).toEqual([
       'objectMetadataItems',
@@ -192,8 +221,11 @@ describe('useLoadStaleMetadataEntities', () => {
     }
 
     startLoading(['navigationMenuItems', 'commandMenuItems']);
-    await resolveQuery(FindManyNavigationMenuItemsDocument, {
-      navigationMenuItems: [{ id: 'navigation-menu-item' }],
+    await resolveQuery({
+      query: FindManyNavigationMenuItemsDocument,
+      data: {
+        navigationMenuItems: [{ id: 'navigation-menu-item' }],
+      },
     });
 
     expect(getEntry('navigationMenuItems')).toMatchObject({
@@ -223,10 +255,10 @@ describe('useLoadStaleMetadataEntities', () => {
         statusesAfterEachTick.push(store.get(objectsAtom).status),
       );
     });
-    await resolveQuery(
-      FIND_MANY_OBJECT_METADATA_ITEMS,
-      buildObjectsData([COMPANY_ID, ROCKET_ID]),
-    );
+    await resolveQuery({
+      query: FIND_MANY_OBJECT_METADATA_ITEMS,
+      data: buildObjectsData([COMPANY_ID, ROCKET_ID]),
+    });
 
     expect(new Set(statusesAfterEachTick)).toEqual(new Set(['up-to-date']));
   });
@@ -236,9 +268,12 @@ describe('useLoadStaleMetadataEntities', () => {
     const { settled } = loader.startLoading(LOADED_ENTITY_KEYS);
     const error = new Error('Objects query failed');
 
-    await loader.rejectQuery(FIND_MANY_OBJECT_METADATA_ITEMS, error);
+    await loader.rejectQuery({ query: FIND_MANY_OBJECT_METADATA_ITEMS, error });
 
     expect(settled).not.toHaveBeenCalled();
+    expect(loader.store.get(areStaleMetadataEntitiesLoadingState.atom)).toBe(
+      true,
+    );
 
     await resolveEverythingButObjects(loader);
 
@@ -253,20 +288,29 @@ describe('useLoadStaleMetadataEntities', () => {
       ),
     );
     expect(settled).toHaveBeenCalledWith('rejected', error);
+    expect(loader.store.get(areStaleMetadataEntitiesLoadingState.atom)).toBe(
+      false,
+    );
   });
 
   it('should wait for both page layout queries before applying page layouts', async () => {
     const { resolveQuery, getUpToDateKeys, startLoading } = renderLoader();
 
     startLoading(['pageLayouts']);
-    await resolveQuery(FindAllRecordPageLayoutsDocument, {
-      getPageLayouts: [],
+    await resolveQuery({
+      query: FindAllRecordPageLayoutsDocument,
+      data: {
+        getPageLayouts: [],
+      },
     });
 
     expect(getUpToDateKeys()).toEqual([]);
 
-    await resolveQuery(FindAllRecordFormPageLayoutsDocument, {
-      getPageLayouts: [],
+    await resolveQuery({
+      query: FindAllRecordFormPageLayoutsDocument,
+      data: {
+        getPageLayouts: [],
+      },
     });
 
     expect(getUpToDateKeys()).toEqual([
@@ -296,10 +340,10 @@ describe('useLoadStaleMetadataEntities', () => {
 
     expect(getEntry('navigationMenuItems').current).toEqual([]);
 
-    await loader.resolveQuery(
-      FIND_MANY_OBJECT_METADATA_ITEMS,
-      buildObjectsData([COMPANY_ID, ROCKET_ID]),
-    );
+    await loader.resolveQuery({
+      query: FIND_MANY_OBJECT_METADATA_ITEMS,
+      data: buildObjectsData([COMPANY_ID, ROCKET_ID]),
+    });
 
     expect(loader.getUpToDateKeys()).toEqual(LOADED_ENTITY_KEYS);
     expect(getEntry('views').current).toEqual([
