@@ -7,7 +7,7 @@ import {
   type TwentyPermissionFlagAccess,
 } from '@/application/roleAccessType';
 import { type TwentyPermissionFlag } from '@/application/twentyPermissionFlagType';
-import { getGrantingPermissionFlagType } from '@/application/utils/getGrantingPermissionFlagType';
+import { getGrantingPermissionFlagTypes } from '@/application/utils/getGrantingPermissionFlagTypes';
 import { TOOL_PERMISSION_FLAGS } from '@/constants/ToolPermissionFlags';
 import { TWENTY_PERMISSION_FLAG_BY_UNIVERSAL_IDENTIFIER } from '@/constants/TwentyPermissionFlagByUniversalIdentifier';
 import { TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER } from '@/constants/TwentyPermissionFlagUniversalIdentifier';
@@ -68,25 +68,23 @@ export const isTwentyPermissionFlagGrantedByRoleAccess = ({
   roleAccess: TwentyPermissionFlagAccess;
   permissionFlag: TwentyPermissionFlag;
 }): boolean => {
-  const permissionFlagType = getGrantingPermissionFlagType(permissionFlag);
   const isHeldByRole = (heldPermissionFlag: TwentyPermissionFlag) =>
     roleAccess.permissionFlagUniversalIdentifiers.includes(
       TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[heldPermissionFlag],
     );
 
-  if (!isDefined(permissionFlagType)) {
-    return isHeldByRole(permissionFlag);
-  }
-
   return (
     isHeldByRole(permissionFlag) ||
-    isHeldByRole(permissionFlagType) ||
-    isGrantedByRoleWideSwitch({
-      roleAccess,
-      permissionType: TOOL_PERMISSION_FLAGS.includes(permissionFlagType)
-        ? 'tool'
-        : 'settings',
-    })
+    getGrantingPermissionFlagTypes(permissionFlag).some(
+      (permissionFlagType) =>
+        isHeldByRole(permissionFlagType) ||
+        isGrantedByRoleWideSwitch({
+          roleAccess,
+          permissionType: TOOL_PERMISSION_FLAGS.includes(permissionFlagType)
+            ? 'tool'
+            : 'settings',
+        }),
+    )
   );
 };
 

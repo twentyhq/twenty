@@ -1,12 +1,11 @@
 import { msg } from '@lingui/core/macro';
 import {
-  getGrantingPermissionFlagType,
+  getGrantingPermissionFlagTypes,
   type ItemPermissionFlagType,
   type TwentyPermissionFlag,
 } from 'twenty-shared/application';
 import {
   ItemPermissionFlag,
-  PERMISSION_FLAG_TYPE_BY_ITEM_PERMISSION_FLAG,
   PermissionFlagType,
   TOOL_PERMISSION_FLAGS,
   TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
@@ -580,8 +579,7 @@ const ITEM_PERMISSION_FLAGS: StandardPermissionFlag[] = Object.values(
 ).flatMap((key) =>
   BROAD_PERMISSION_FLAGS.filter(
     (broadPermissionFlag) =>
-      broadPermissionFlag.key ===
-      PERMISSION_FLAG_TYPE_BY_ITEM_PERMISSION_FLAG[key],
+      broadPermissionFlag.key === getGrantingPermissionFlagTypes(key)[0],
   ).map((broadPermissionFlag) => ({
     ...broadPermissionFlag,
     key,
@@ -620,7 +618,7 @@ export const STANDARD_PERMISSION_FLAG_DEFINITIONS: StandardPermissionFlagDefinit
     ...ITEM_PERMISSION_FLAGS,
     ...STANDALONE_ITEM_PERMISSION_FLAGS,
   ].map((standardPermissionFlag, position) => {
-    const grantingPermissionFlagType = getGrantingPermissionFlagType(
+    const [grantingPermissionFlagType] = getGrantingPermissionFlagTypes(
       standardPermissionFlag.key,
     );
 

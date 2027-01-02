@@ -103,7 +103,7 @@ export { PAGE_LAYOUT_FILTER_FIELD_TYPES } from './PageLayoutFilterFieldTypes';
 export { PAGE_LAYOUT_FILTER_TYPES } from './PageLayoutFilterTypes';
 export { PARTNER_PATTERN } from './PartnerPattern';
 export { PermissionFlagType } from './PermissionFlagType';
-export { PERMISSION_FLAG_TYPE_BY_ITEM_PERMISSION_FLAG } from './PermissionFlagTypeByItemPermissionFlag';
+export { PERMISSION_FLAG_TYPES_BY_ITEM_PERMISSION_FLAG } from './PermissionFlagTypesByItemPermissionFlag';
 export { POLLED_MESSAGE_CHANNEL_TYPES } from './PolledMessageChannelTypes';
 export { QUERY_DEFAULT_LIMIT_RECORDS } from './QueryDefaultLimitRecords';
 export { QUERY_MAX_RECORDS } from './QueryMaxRecords';

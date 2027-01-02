@@ -370,7 +370,7 @@ export const mockedCommandMenuItems: CommandMenuItemFieldsFragment[] =
     "isPinned": false,
     "payload": null,
     "hotKeys": null,
-    "conditionalAvailabilityExpression": "pageType != \"SETTINGS_PAGE\" and not isLayoutCustomizationModeEnabled and permissionFlags.LAYOUTS",
+    "conditionalAvailabilityExpression": "pageType != \"SETTINGS_PAGE\" and not isLayoutCustomizationModeEnabled and (permissionFlags.NAVIGATION_UPDATE or permissionFlags.RECORD_LAYOUT_UPDATE)",
     "availabilityType": "GLOBAL",
     "availabilityObjectMetadataId": null,
     "pageLayoutId": null,

@@ -5,4 +5,5 @@ import { PermissionFlagType } from 'twenty-shared/constants';
 export const PERMISSION_FLAG_TYPES_MADE_OF_ACTIONS: PermissionFlagType[] = [
   PermissionFlagType.WORKFLOWS,
   PermissionFlagType.VIEWS,
+  PermissionFlagType.LAYOUTS,
 ];

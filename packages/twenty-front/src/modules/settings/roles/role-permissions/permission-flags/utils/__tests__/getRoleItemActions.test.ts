@@ -85,6 +85,28 @@ describe('getRoleItemActions', () => {
     ]);
   });
 
+  it.each([
+    ['DATA_MODEL', 'Data Model'],
+    ['LAYOUTS', undefined],
+  ] as const)(
+    'should grant record pages through %s, locked by %s',
+    (heldFlag, includedInLabel) => {
+      expect(
+        getActions('recordLayout', {
+          permissionFlagUniversalIdentifiers: [
+            TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[heldFlag],
+          ],
+        }),
+      ).toEqual([
+        {
+          itemPermissionFlag: 'recordLayout.update',
+          isGranted: true,
+          includedInLabel,
+        },
+      ]);
+    },
+  );
+
   it('should include every webhook action in the Developers flag', () => {
     const actions = getActions('webhook', {
       permissionFlagUniversalIdentifiers: [
