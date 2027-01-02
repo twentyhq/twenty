@@ -7,6 +7,7 @@ export enum BillingProductKey {
   BASE_PRODUCT = 'BASE_PRODUCT',
   RESOURCE_CREDIT = 'RESOURCE_CREDIT',
   APPLICATION = 'APPLICATION',
+  SUSPENDED_SEAT = 'SUSPENDED_SEAT',
 }
 
 registerEnumType(BillingProductKey, {

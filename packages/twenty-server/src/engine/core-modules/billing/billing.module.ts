@@ -44,6 +44,7 @@ import { BillingProductService } from 'src/engine/core-modules/billing/services/
 import { BillingSubscriptionItemService } from 'src/engine/core-modules/billing/services/billing-subscription-item.service';
 import { BillingSubscriptionUpdateService } from 'src/engine/core-modules/billing/services/billing-subscription-update.service';
 import { BillingSubscriptionService } from 'src/engine/core-modules/billing/services/billing-subscription.service';
+import { BillingSuspendedSeatPriceService } from 'src/engine/core-modules/billing/services/billing-suspended-seat-price.service';
 import { BillingUsageService } from 'src/engine/core-modules/billing/services/billing-usage.service';
 import { BillingService } from 'src/engine/core-modules/billing/services/billing.service';
 import { ResourceCreditService } from 'src/engine/core-modules/billing/services/resource-credit.service';
@@ -122,6 +123,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     BillingWorkspaceCreditAllowanceService,
     BillingTrialExtensionService,
     BillingApplicationProductService,
+    BillingSuspendedSeatPriceService,
     BillingApplicationSubscriptionService,
     BillingApplicationSyncService,
     BillingApplicationListener,

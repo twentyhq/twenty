@@ -17,8 +17,13 @@ const productKeyByPriceId = new Map([
 ]);
 
 const toUpdateNextPrices = {
-  baseProductPriceId: 'price_base_year',
-  seats: 7,
+  seatItems: [
+    {
+      productKey: BillingProductKey.FULL_SEAT as const,
+      stripePriceId: 'price_base_year',
+      quantity: 7,
+    },
+  ],
   resourceCreditPriceId: 'price_credit_year',
   applicationItems: [],
 };

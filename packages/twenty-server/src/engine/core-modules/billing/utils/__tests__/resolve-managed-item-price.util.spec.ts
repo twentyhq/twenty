@@ -4,8 +4,13 @@ import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing
 import { resolveManagedItemPrice } from 'src/engine/core-modules/billing/utils/resolve-managed-item-price.util';
 
 const toUpdatePrices = {
-  baseProductPriceId: 'price_base_year',
-  seats: 7,
+  seatItems: [
+    {
+      productKey: BillingProductKey.FULL_SEAT as const,
+      stripePriceId: 'price_base_year',
+      quantity: 7,
+    },
+  ],
   resourceCreditPriceId: 'price_credit_year',
   applicationItems: [],
 };
@@ -28,6 +33,25 @@ describe('resolveManagedItemPrice', () => {
         toUpdatePrices,
       }),
     ).toEqual({ price: 'price_credit_year', quantity: 1 });
+  });
+
+  it('prices suspended seats at their own price and quantity', () => {
+    expect(
+      resolveManagedItemPrice({
+        productKey: BillingProductKey.SUSPENDED_SEAT,
+        toUpdatePrices: {
+          ...toUpdatePrices,
+          seatItems: [
+            ...toUpdatePrices.seatItems,
+            {
+              productKey: BillingProductKey.SUSPENDED_SEAT as const,
+              stripePriceId: 'price_suspended_year',
+              quantity: 2,
+            },
+          ],
+        },
+      }),
+    ).toEqual({ price: 'price_suspended_year', quantity: 2 });
   });
 
   it('leaves an unresolved product key unmanaged', () => {

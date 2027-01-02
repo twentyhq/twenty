@@ -63,6 +63,15 @@ describe('isStripeValidProductMetadata', () => {
     expect(isStripeValidProductMetadata(metadata)).toBe(true);
   });
 
+  it('should return true for a suspended seat product of a plan', () => {
+    const metadata: Stripe.Metadata = {
+      planKey: BillingPlanKey.PRO,
+      productKey: BillingProductKey.SUSPENDED_SEAT,
+    };
+
+    expect(isStripeValidProductMetadata(metadata)).toBe(true);
+  });
+
   it('should return false for an application product with an unknown plan key', () => {
     const metadata: Stripe.Metadata = {
       planKey: 'invalid',

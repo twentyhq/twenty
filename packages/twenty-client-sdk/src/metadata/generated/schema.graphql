@@ -1364,6 +1364,7 @@ enum BillingProductKey {
   BASE_PRODUCT
   FULL_SEAT
   RESOURCE_CREDIT
+  SUSPENDED_SEAT
 }
 
 type BillingProductMetadata {

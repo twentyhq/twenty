@@ -4,8 +4,13 @@ import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing
 import { buildSubscriptionItemsUpdate } from 'src/engine/core-modules/billing/utils/build-subscription-items-update.util';
 
 const currentPrices = {
-  baseProductPriceId: 'price_base_month',
-  seats: 3,
+  seatItems: [
+    {
+      productKey: BillingProductKey.FULL_SEAT as const,
+      stripePriceId: 'price_base_month',
+      quantity: 3,
+    },
+  ],
   resourceCreditPriceId: 'price_credits_month_100',
   applicationItems: [
     {
@@ -18,8 +23,13 @@ const currentPrices = {
 
 const toUpdatePrices = {
   ...currentPrices,
-  baseProductPriceId: 'price_base_year',
-  seats: 7,
+  seatItems: [
+    {
+      productKey: BillingProductKey.FULL_SEAT as const,
+      stripePriceId: 'price_base_year',
+      quantity: 7,
+    },
+  ],
   resourceCreditPriceId: 'price_credits_year_1200',
 };
 
