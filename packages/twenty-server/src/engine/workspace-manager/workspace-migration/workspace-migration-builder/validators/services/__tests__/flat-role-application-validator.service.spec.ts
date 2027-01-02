@@ -122,14 +122,13 @@ describe('FlatRoleApplicationValidatorService', () => {
   const validator = new FlatRoleApplicationValidatorService();
 
   it('accepts a grant of an installed application on an existing role', () => {
-    const { errors } =
-      validator.validateFlatRoleApplicationCreation(buildCreationArgs());
+    const { errors } = validator.validateCreation(buildCreationArgs());
 
     expect(errors).toEqual([]);
   });
 
   it('rejects a grant on a role that does not exist', () => {
-    const { errors } = validator.validateFlatRoleApplicationCreation(
+    const { errors } = validator.validateCreation(
       buildCreationArgs({ flatRoles: [] }),
     );
 
@@ -139,7 +138,7 @@ describe('FlatRoleApplicationValidatorService', () => {
   });
 
   it('rejects a grant on a role that is not editable', () => {
-    const { errors } = validator.validateFlatRoleApplicationCreation(
+    const { errors } = validator.validateCreation(
       buildCreationArgs({ flatRoles: [{ ...FLAT_ROLE, isEditable: false }] }),
     );
 
@@ -149,7 +148,7 @@ describe('FlatRoleApplicationValidatorService', () => {
   });
 
   it('rejects a grant of an application that is not installed', () => {
-    const { errors } = validator.validateFlatRoleApplicationCreation(
+    const { errors } = validator.validateCreation(
       buildCreationArgs({ flatApplications: [] }),
     );
 
@@ -159,7 +158,7 @@ describe('FlatRoleApplicationValidatorService', () => {
   });
 
   it('rejects a grant of an uninstalled application', () => {
-    const { errors } = validator.validateFlatRoleApplicationCreation(
+    const { errors } = validator.validateCreation(
       buildCreationArgs({
         flatApplications: [
           {
@@ -185,7 +184,7 @@ describe('FlatRoleApplicationValidatorService', () => {
       flatApplications: [twentyStandardFlatApplication],
     });
 
-    const { errors } = validator.validateFlatRoleApplicationCreation({
+    const { errors } = validator.validateCreation({
       ...creationArgs,
       flatEntityToValidate: {
         ...creationArgs.flatEntityToValidate,
@@ -209,7 +208,7 @@ describe('FlatRoleApplicationValidatorService', () => {
       flatApplications: [workspaceCustomFlatApplication],
     });
     const validateCustomApplicationEntry = (canAccessApplication: boolean) =>
-      validator.validateFlatRoleApplicationCreation({
+      validator.validateCreation({
         ...creationArgs,
         flatEntityToValidate: {
           ...creationArgs.flatEntityToValidate,

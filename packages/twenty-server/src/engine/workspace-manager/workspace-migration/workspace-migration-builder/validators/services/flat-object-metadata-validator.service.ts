@@ -17,7 +17,7 @@ import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/
 
 @Injectable()
 export class FlatObjectMetadataValidatorService {
-  public validateFlatObjectMetadataUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     buildOptions,
@@ -107,7 +107,7 @@ export class FlatObjectMetadataValidatorService {
     return validationResult;
   }
 
-  public validateFlatObjectMetadataDeletion({
+  public validateDeletion({
     flatEntityToValidate: { universalIdentifier },
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatObjectMetadataMaps: optimisticFlatObjectMetadataMaps,
@@ -173,7 +173,7 @@ export class FlatObjectMetadataValidatorService {
     return validationResult;
   }
 
-  public validateFlatObjectMetadataCreation({
+  public validateCreation({
     flatEntityToValidate: flatObjectMetadataToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatObjectMetadataMaps: optimisticUniversalFlatObjectMetadataMaps,
@@ -227,5 +227,9 @@ export class FlatObjectMetadataValidatorService {
     );
 
     return objectValidationResult;
+  }
+
+  public getAdditionalCreateActionProperties() {
+    return { universalFlatFieldMetadatas: [] };
   }
 }

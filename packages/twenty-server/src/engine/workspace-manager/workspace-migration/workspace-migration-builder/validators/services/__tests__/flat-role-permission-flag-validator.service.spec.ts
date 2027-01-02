@@ -53,6 +53,7 @@ const buildCreationArgs = (permissionFlagUniversalIdentifier: string) => ({
     inboxChannelUniversalIdentifier: null,
     agentUniversalIdentifier: null,
     viewUniversalIdentifier: null,
+    pageLayoutUniversalIdentifier: null,
     applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
     createdAt: '2024-01-01T00:00:00.000Z',
     updatedAt: '2024-01-01T00:00:00.000Z',
@@ -64,6 +65,7 @@ const buildCreationArgs = (permissionFlagUniversalIdentifier: string) => ({
     flatAgentChatChannelMaps: { byUniversalIdentifier: {} },
     flatAgentMaps: { byUniversalIdentifier: {} },
     flatViewMaps: { byUniversalIdentifier: {} },
+    flatPageLayoutMaps: { byUniversalIdentifier: {} },
     flatRoleTargetMaps: { byUniversalIdentifier: {} },
     flatRoleMaps: {
       byUniversalIdentifier: { [ROLE_UNIVERSAL_IDENTIFIER]: FLAT_ROLE },
@@ -82,7 +84,7 @@ describe('FlatRolePermissionFlagValidatorService', () => {
   const validator = new FlatRolePermissionFlagValidatorService();
 
   it('names the missing standard permission flag when a workspace lacks it', () => {
-    const { errors } = validator.validateFlatRolePermissionFlagCreation(
+    const { errors } = validator.validateCreation(
       buildCreationArgs(SystemPermissionFlag.CREATE_CALENDAR_EVENT_TOOL),
     );
 
@@ -97,7 +99,7 @@ describe('FlatRolePermissionFlagValidatorService', () => {
   });
 
   it('names the missing permission flag by universal identifier when it is not a standard one', () => {
-    const { errors } = validator.validateFlatRolePermissionFlagCreation(
+    const { errors } = validator.validateCreation(
       buildCreationArgs(UNKNOWN_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER),
     );
 

@@ -3,7 +3,7 @@ import { TRIGGER_STEP_ID } from 'twenty-shared/workflow';
 
 import { type WorkflowStepPositionUpdateInput } from 'src/engine/core-modules/workflow/dtos/update-workflow-step-position-update.input';
 
-type WorkflowNodePosition = { x: number; y: number };
+type WorkflowNodePosition = { x: number; y: number } | null;
 
 export const applyWorkflowStepPositions = <
   TTrigger extends { position?: WorkflowNodePosition },

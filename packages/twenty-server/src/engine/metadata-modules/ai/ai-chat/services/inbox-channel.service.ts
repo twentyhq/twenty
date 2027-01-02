@@ -4,6 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { Any } from 'typeorm';
 
 import { PostgresAdvisoryLockService } from 'src/database/typeorm/postgres-advisory-lock.service';
+import { type UpdateInboxChannelInput } from 'src/engine/metadata-modules/ai/ai-chat/dtos/update-inbox-channel.input';
 import { InboxChannelEntity } from 'src/engine/metadata-modules/inbox-channel/entities/inbox-channel.entity';
 import { InboxChannelMetadataService } from 'src/engine/metadata-modules/inbox-channel/services/inbox-channel-metadata.service';
 import { type FlatInboxChannelWithRoleIds } from 'src/engine/metadata-modules/inbox-channel/types/flat-inbox-channel-with-role-ids.type';
@@ -11,6 +12,7 @@ import { type InboxChannelRoleDTO } from 'src/engine/metadata-modules/ai/ai-chat
 import { InboxChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-access.service';
 import { InboxThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-access.service';
 import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
+import { isPrincipalBaseAccessRole } from 'src/engine/permissions/principal-base-access-role/utils/is-principal-base-access-role.util';
 import { InboxThreadRuleSyncService } from 'src/engine/permissions/inbox-thread-access/services/inbox-thread-rule-sync.service';
 import { InboxSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-sharing.service';
 import { type AgentInboxCallerAuthContext } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-inbox-caller-auth-context.type';
@@ -34,14 +36,6 @@ import { WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-
-type ChannelChanges = {
-  name?: string;
-  icon?: string | null;
-  color?: string | null;
-  position?: number;
-  roleIds?: string[];
-};
 
 @Injectable()
 export class InboxChannelService {
@@ -119,13 +113,21 @@ export class InboxChannelService {
   }: {
     workspaceId: string;
     channelId: string;
-    changes: ChannelChanges;
+    changes: UpdateInboxChannelInput;
   }): Promise<FlatInboxChannelWithRoleIds> {
     const channel = await this.channelMetadataService.updateChannel({
       workspaceId,
       channelId,
       changes,
-      roleIds,
+      // A list of roles says nothing of the people the channel is shared with
+      getRoleIds: isDefined(roleIds)
+        ? (currentRoles) => [
+            ...roleIds,
+            ...currentRoles
+              .filter(isPrincipalBaseAccessRole)
+              .map(({ id }) => id),
+          ]
+        : undefined,
     });
 
     if (isDefined(roleIds)) {

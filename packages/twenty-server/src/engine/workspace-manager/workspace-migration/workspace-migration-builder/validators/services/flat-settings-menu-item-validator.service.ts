@@ -105,7 +105,7 @@ const isUsableSettingsMenuItemPosition = (position: number): boolean =>
 
 @Injectable()
 export class FlatSettingsMenuItemValidatorService {
-  public validateFlatSettingsMenuItemCreation({
+  public validateCreation({
     flatEntityToValidate: flatSettingsMenuItem,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatFrontComponentMaps,
@@ -212,7 +212,7 @@ export class FlatSettingsMenuItemValidatorService {
     return validationResult;
   }
 
-  public validateFlatSettingsMenuItemUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
@@ -339,7 +339,7 @@ export class FlatSettingsMenuItemValidatorService {
     return validationResult;
   }
 
-  public validateFlatSettingsMenuItemDeletion({
+  public validateDeletion({
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatSettingsMenuItemMaps: optimisticFlatSettingsMenuItemMaps,

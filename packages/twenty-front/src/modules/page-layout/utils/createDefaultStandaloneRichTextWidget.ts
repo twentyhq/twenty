@@ -14,7 +14,6 @@ type CreateDefaultStandaloneRichTextWidgetParams = {
   pageLayoutTabId: string;
   body: RichTextBody;
   position: PageLayoutWidgetGridPosition | PageLayoutWidgetVerticalListPosition;
-  objectMetadataId?: string | null;
   title?: string;
 };
 
@@ -23,7 +22,6 @@ export const createDefaultStandaloneRichTextWidget = ({
   pageLayoutTabId,
   body,
   position,
-  objectMetadataId,
   title = t`Untitled Rich Text`,
 }: CreateDefaultStandaloneRichTextWidgetParams): PageLayoutWidget =>
   buildDraftPageLayoutWidget({
@@ -36,5 +34,4 @@ export const createDefaultStandaloneRichTextWidget = ({
       body,
     },
     position,
-    objectMetadataId,
   });

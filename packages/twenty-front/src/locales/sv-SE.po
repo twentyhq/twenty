@@ -882,8 +882,7 @@ msgid "{count, plural, one {E.g. {example} for # decimal} other {E.g. {example} 
 msgstr "{count, plural, one {Exempel: {example} för # decimal} other {Exempel: {example} för # decimaler}}"
 
 #. js-lingui-id: pxt1Xf
-#: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
-#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
+#: src/modules/settings/applications/components/SettingsApplicationContentIncludesTable.tsx
 msgid "{count} on {objectLabel}"
 msgstr "{count} på {objectLabel}"
 
@@ -981,7 +980,6 @@ msgstr "{decimals, plural, one {Exempel: {example} för # decimal} other {Exempe
 
 #. js-lingui-id: MIIEDl
 #: src/modules/settings/admin-panel/health-status/hooks/useDeleteJobs.ts
-#: src/modules/settings/admin-panel/health-status/hooks/useDeleteJobs.ts
 msgid "{deletedCount, plural, one {Successfully deleted {deletedCount} job} other {Successfully deleted {deletedCount} jobs}}"
 msgstr "{deletedCount, plural, one {Framgångsrikt raderad {deletedCount} jobb} other {Framgångsrikt raderade {deletedCount} jobb}}"
 
@@ -1005,11 +1003,6 @@ msgstr "{earnedCredits, plural, one {{formattedEarnedCredits} kredit} other {{fo
 #: src/modules/ai-chat/messages/components/AiChatMessageReactions.tsx
 msgid "{emoji} by {reactorNames}"
 msgstr "{emoji} av {reactorNames}"
-
-#. js-lingui-id: 1u0J17
-#: src/modules/activities/emails/components/ChatThreadMessageReactions.tsx
-msgid "{emoji} by {reactors}"
-msgstr "{emoji} av {reactors}"
 
 #. js-lingui-id: nRKZKb
 #: src/modules/settings/admin-panel/utils/getWorkspacesUpgradeHealthText.ts
@@ -1129,7 +1122,7 @@ msgid "{headersCount} headers received"
 msgstr "{headersCount} HTTP-huvuden mottagna"
 
 #. js-lingui-id: UKiDo3
-#: src/modules/command-menu-item/display/components/CommandMenuItemSectionGroup.tsx
+#: src/modules/side-panel/components/SidePanelGroup.tsx
 msgid "{heading}: {contextLabel}"
 msgstr "{heading}: {contextLabel}"
 
@@ -1254,6 +1247,11 @@ msgstr "{label} (föråldrad)"
 #: src/modules/views/components/SoftDeleteFilterChip.tsx
 msgid "{label} filter"
 msgstr "{label}-filter"
+
+#. js-lingui-id: tCR7eZ
+#: src/modules/settings/members/components/MemberPermissionsTab.tsx
+msgid "{label} role"
+msgstr "{label}-roll"
 
 #. js-lingui-id: SJ7pLq
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
@@ -1526,7 +1524,6 @@ msgid "{retentionInHours, plural, one {# hour} other {# hours}}"
 msgstr "{retentionInHours, plural, one {# timme} other {# timmar}}"
 
 #. js-lingui-id: 5d0hY6
-#: src/modules/settings/admin-panel/health-status/hooks/useRetryJobs.ts
 #: src/modules/settings/admin-panel/health-status/hooks/useRetryJobs.ts
 msgid "{retriedCount, plural, one {Successfully retried {retriedCount} job} other {Successfully retried {retriedCount} jobs}}"
 msgstr "{retriedCount, plural, one {Framgångsrikt återsökt {retriedCount} jobb} other {Framgångsrikt återsökt {retriedCount} jobb}}"
@@ -2328,7 +2325,6 @@ msgstr "Avbryt"
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
 #: src/pages/settings/data-model/SettingsNewObject.tsx
-#: src/pages/settings/layout/components/SettingsLayoutDetailScaffold.tsx
 msgid "About"
 msgstr "Om"
 
@@ -2380,6 +2376,7 @@ msgstr "Accepterade och signerade PUB:er för den här arbetsytan, med deras mal
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissionsTable.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 msgid "Access"
@@ -3097,9 +3094,13 @@ msgstr "Lägg till personer eller en kanal"
 
 #. js-lingui-id: px+kkc
 #: src/modules/object-record/record-sharing/components/RecordSharingInvitation.tsx
-#: src/modules/object-record/record-sharing/components/RecordSharingInvitation.tsx
 msgid "Add people or everyone"
 msgstr "Lägg till personer eller alla"
+
+#. js-lingui-id: jsfM8s
+#: src/modules/object-record/record-sharing/components/RecordSharingInvitation.tsx
+msgid "Add people or roles"
+msgstr "Lägg till personer eller roller"
 
 #. js-lingui-id: 7RdLYg
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldInput.tsx
@@ -3602,7 +3603,7 @@ msgstr "agent"
 #: src/modules/ai-chat/messages/utils/getAiChatAgentAuthor.ts
 #: src/modules/getting-started/components/step-preview/GettingStartedStepPreviewAgentRun.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip.tsx
-#: src/modules/object-core/commands/hooks/useCoreAgentSectionContexts.tsx
+#: src/modules/object-core/commands/hooks/useCoreAgentsCommands.tsx
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypeLabels.ts
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentStepAgentField.tsx
@@ -3661,8 +3662,8 @@ msgstr "Agent-webbsökning"
 #: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemAutomationOptions.ts
 #: src/modules/object-core/agents/components/SidePanelShareAgentPage.tsx
 #: src/modules/object-core/agents/utils/getCoreAgentBreadcrumbLinks.ts
-#: src/modules/object-core/commands/hooks/useCoreAgentSectionContexts.tsx
-#: src/modules/object-core/commands/hooks/useCoreAgentSectionContexts.tsx
+#: src/modules/object-core/commands/hooks/useCoreAgentsCommands.tsx
+#: src/modules/object-core/commands/hooks/useCoreAgentsCommands.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
@@ -3984,7 +3985,6 @@ msgid "All apps"
 msgstr "Alla appar"
 
 #. js-lingui-id: QWgUv2
-#: src/modules/inbox/components/NavigationDrawerInboxChannelRolesSubmenu.tsx
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "All channels"
 msgstr "Alla kanaler"
@@ -4343,7 +4343,7 @@ msgid "Alt text"
 msgstr "Alt-text"
 
 #. js-lingui-id: 1t1TlJ
-#: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getFieldLockedReason.ts
 msgid "Always editable"
 msgstr "Alltid redigerbar"
 
@@ -4353,9 +4353,7 @@ msgid "Always up to date, but automations, webhooks and other formulas cannot re
 msgstr "Alltid uppdaterat, men automatiseringar, webhooks och andra formler kan inte läsa det. Sortering och filtrering efter det kan vara långsam på stora objekt"
 
 #. js-lingui-id: Lz58MZ
-#: src/modules/settings/roles/role-permissions/field-permissions/utils/getObjectFieldsSelectState.ts
-#: src/modules/settings/roles/role-permissions/field-permissions/utils/getReadOnlyFieldLockedReason.ts
-#: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getFieldLockedReason.ts
 msgid "Always visible"
 msgstr "Alltid synlig"
 
@@ -4377,7 +4375,6 @@ msgstr "Bärnsten"
 
 #. js-lingui-id: hehnjM
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
-#: src/modules/object-record/record-field/ui/form-types/components/FormCurrencyFieldInput.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantsTable.tsx
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
@@ -4437,31 +4434,11 @@ msgstr "Ett fel uppstod när bilden laddades upp."
 #. js-lingui-id: XyOToQ
 #: src/modules/auth/sign-in-up/hooks/useHandleResendEmailVerificationToken.ts
 #: src/modules/auth/sign-in-up/hooks/useHandleResetPassword.ts
-#: src/modules/command-menu-item/edit/hooks/useResetCommandMenuItemToDefault.ts
 #: src/modules/error-handler/utils/getToastOptionsFromError.tsx
-#: src/modules/logic-functions/hooks/usePersistLogicFunction.ts
-#: src/modules/logic-functions/hooks/usePersistLogicFunction.ts
-#: src/modules/logic-functions/hooks/usePersistLogicFunction.ts
-#: src/modules/navigation-menu-item/edit/reset-home/hooks/useResetNavigationMenuHomeToDefault.ts
-#: src/modules/object-metadata/hooks/useCreateOneFieldMetadataItem.ts
-#: src/modules/object-metadata/hooks/useCreateOneIndexMetadataItem.ts
-#: src/modules/object-metadata/hooks/useCreateOneObjectMetadataItem.ts
-#: src/modules/object-metadata/hooks/useDeleteOneFieldMetadataItem.ts
-#: src/modules/object-metadata/hooks/useDeleteOneIndexMetadataItem.ts
-#: src/modules/object-metadata/hooks/useDeleteOneObjectMetadataItem.ts
-#: src/modules/object-metadata/hooks/useUpdateOneFieldMetadataItem.ts
-#: src/modules/object-metadata/hooks/useUpdateOneObjectMetadataItem.ts
-#: src/modules/page-layout/hooks/useResetPageLayoutTabToDefault.ts
-#: src/modules/page-layout/hooks/useResetPageLayoutToDefault.ts
-#: src/modules/page-layout/hooks/useResetPageLayoutWidgetToDefault.ts
-#: src/modules/page-layout/hooks/useUpdatePageLayoutWidgets.ts
-#: src/modules/page-layout/hooks/useUpdatePageLayoutWithTabsAndWidgets.ts
-#: src/modules/related-record-paths/hooks/useRelatedRecordPathMutations.ts
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 #: src/modules/settings/applications/hooks/useConnectApplicationWithApiKey.ts
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
-#: src/modules/views/hooks/internal/usePerformViewApiUpdate.ts
-#: src/modules/views/hooks/internal/usePerformViewEntityApiPersistOperation.ts
 #: src/utils/get-error-message-from-apollo-error.util.ts
 #: src/utils/get-error-message-from-apollo-error.util.ts
 msgid "An error occurred."
@@ -4830,8 +4807,7 @@ msgid "Application Logs"
 msgstr "Applikationsloggar"
 
 #. js-lingui-id: Ko+Gd2
-#: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
-#: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationDetailLayout.tsx
 msgid "Application registration"
 msgstr "Applikationsregistrering"
 
@@ -4856,15 +4832,12 @@ msgid "application variable"
 msgstr "applikationsvariabel"
 
 #. js-lingui-id: fL7WXr
-#: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
+#: src/pages/settings/applications/components/SettingsApplicationContentItemPageLayout.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectWithApiKey.tsx
-#: src/pages/settings/applications/SettingsApplicationFrontComponentDetail.tsx
 #: src/pages/settings/applications/SettingsApplications.tsx
 #: src/pages/settings/applications/SettingsApplications.tsx
 #: src/pages/settings/applications/SettingsApplications.tsx
-#: src/pages/settings/applications/SettingsApplicationTimelineActivityTypeDetail.tsx
-#: src/pages/settings/layout/components/SettingsLayoutDetailScaffold.tsx
 msgid "Applications"
 msgstr "Applikationer"
 
@@ -4988,6 +4961,7 @@ msgstr "appar"
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
+#: src/modules/triggers/components/TriggerTypePicker.tsx
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
@@ -5276,6 +5250,11 @@ msgstr "Begär ändringar..."
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentConversationFields.tsx
 msgid "Ask for human input"
 msgstr "Be om mänsklig inmatning"
+
+#. js-lingui-id: J5BtaS
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Ask questions and update records from the tools you already use"
+msgstr "Ställ frågor och uppdatera poster från de verktyg du redan använder"
 
 #. js-lingui-id: mc9nK2
 #: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
@@ -5691,7 +5670,6 @@ msgstr "Skapa automatiskt kontakter för personer."
 
 #. js-lingui-id: RpExX0
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
 msgid "Automatically create People records when receiving or sending emails"
 msgstr "Skapa automatiskt personposter när du tar emot eller skickar e-post"
 
@@ -5729,7 +5707,7 @@ msgstr "Automatiseringar som körs vid utlösare"
 
 #. js-lingui-id: lXkUEV
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
-#: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
+#: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 msgid "Availability"
 msgstr "Tillgänglighet"
 
@@ -5737,7 +5715,6 @@ msgstr "Tillgänglighet"
 #: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
 #: src/modules/object-record/record-show/components/RecordIdentifierBarAvatarPicker.tsx
 #: src/modules/settings/profile/constants/SettingsProfilePage.ts
-#: src/modules/ui/field/display/components/internal/AvatarOrIcon/AvatarOrIcon.tsx
 #: src/modules/ui/field/display/utils/getAvatarButtonRender.tsx
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
 msgid "Avatar"
@@ -5790,6 +5767,7 @@ msgstr "B"
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathPicker.tsx
 #: src/modules/side-panel/components/SidePanelBackButton.tsx
 #: src/modules/spreadsheet-import/components/StepNavigationButton.tsx
+#: src/modules/workflow/workflow-diagram/components/WorkflowRunStepInPaneHeader.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowDropdownStepOutputItems.tsx
 #: src/modules/workflow/workflow-variables/components/WorkflowVariablesDropdownStepItems.tsx
 #: src/pages/onboarding/BookCall.tsx
@@ -6234,6 +6212,11 @@ msgstr "Fördelning mellan AI-modeller."
 msgid "Brief explanation of this output field"
 msgstr "Kort förklaring av detta utdatafält"
 
+#. js-lingui-id: qHt14A
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Bring your conversations with customers into Twenty"
+msgstr "Ta med dina kundkonversationer till Twenty"
+
 #. js-lingui-id: IjfaX/
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterFieldSelect.tsx
 msgid "Broken field reference. Select the field again to fix this condition."
@@ -6539,7 +6522,6 @@ msgstr "Kalendersynkronisering är inte tillgänglig eftersom tjänsten är nere
 #. js-lingui-id: alkXJ5
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownLayoutContent.tsx
-#: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableCalendarLayoutDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/WidgetViewLayoutSettingsRows.tsx
 msgid "Calendar view"
@@ -6622,6 +6604,11 @@ msgstr "Uppringningskod"
 msgid "Calls"
 msgstr "Samtal"
 
+#. js-lingui-id: x6cnfv
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Calls & meetings"
+msgstr "Samtal och möten"
+
 #. js-lingui-id: rT2cV+
 #: src/modules/media-access/components/MediaAccessSessionRow.tsx
 msgid "Camera"
@@ -6674,7 +6661,7 @@ msgid "Can use {applicationName}"
 msgstr "Kan använda {applicationName}"
 
 #. js-lingui-id: AnhtKd
-#: src/modules/settings/roles/role-permissions/field-permissions/utils/getReadOnlyFieldLockedReason.ts
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getFieldLockedReason.ts
 msgid "Can't be edited"
 msgstr "Kan inte redigeras"
 
@@ -6684,8 +6671,7 @@ msgid "Can't be edited on any record"
 msgstr "Kan inte redigeras på någon post"
 
 #. js-lingui-id: XccYlu
-#: src/modules/settings/roles/role-permissions/field-permissions/utils/getObjectFieldsSelectState.ts
-#: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
+#: src/modules/settings/roles/role-permissions/field-permissions/utils/getFieldLockedReason.ts
 msgid "Can't be seen"
 msgstr "Kan inte ses"
 
@@ -6693,6 +6679,11 @@ msgstr "Kan inte ses"
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState.ts
 msgid "Can't be seen on any record"
 msgstr "Kan inte ses på någon post"
+
+#. js-lingui-id: Zh2yqw
+#: src/modules/inbox/sharing/components/SidePanelShareInboxChannelPage.tsx
+msgid "Can't open channels yet: needs a role with AI access"
+msgstr "Kan inte öppna kanaler ännu: kräver en roll med AI-åtkomst"
 
 #. js-lingui-id: bJoZ8f
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
@@ -6770,7 +6761,7 @@ msgstr "Avbryt byte av kreditpaket?"
 
 #. js-lingui-id: HYLdMN
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
-#: src/modules/object-core/commands/hooks/useCoreAgentEditionCommands.ts
+#: src/modules/object-core/commands/hooks/useCoreAgentsCommands.tsx
 msgid "Cancel Edition"
 msgstr "Avbryt redigering"
 
@@ -7144,6 +7135,7 @@ msgstr "Kanalsynlighet för API-nycklar"
 
 #. js-lingui-id: lfFsZ4
 #: src/modules/inbox/components/NavigationDrawerInboxChannelsSection.tsx
+#: src/modules/inbox/sharing/components/SidePanelShareInboxChannelPage.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/settings/roles/role-permissions/inbox-channels/components/SettingsRolePermissionsInboxChannelsSection.tsx
 #: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
@@ -7643,8 +7635,7 @@ msgid "CLI config"
 msgstr "CLI-konfiguration"
 
 #. js-lingui-id: Gt8ndY
-#: src/modules/settings/usage/components/SettingsUsageAnalyticsSection.tsx
-#: src/pages/settings/ai/components/SettingsAiUsageTab.tsx
+#: src/modules/settings/usage/components/UsageByUserTableSection.tsx
 msgid "Click a user to see their daily breakdown."
 msgstr "Klicka på en användare för att se dennes dagliga uppdelning."
 
@@ -7922,7 +7913,7 @@ msgid "Collapse"
 msgstr "Kollapsa"
 
 #. js-lingui-id: 9prKyv
-#: src/modules/command-menu-item/display/components/CommandMenuItemCollapsibleSectionHeading.tsx
+#: src/modules/side-panel/components/SidePanelGroupCollapsibleHeading.tsx
 msgid "Collapse {heading}"
 msgstr "Fäll ihop {heading}"
 
@@ -8056,7 +8047,7 @@ msgstr "kommandomenyalternativ"
 
 #. js-lingui-id: h5/VA5
 #: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
-#: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
+#: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 msgid "Command menu item"
 msgstr "Kommandomenyalternativ"
 
@@ -8176,6 +8167,11 @@ msgstr "Klagomål"
 msgid "Complete setup"
 msgstr "Slutför konfigurationen"
 
+#. js-lingui-id: ZpGs+q
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Complete your records and search the web"
+msgstr "Komplettera dina uppgifter och sök på webben"
+
 #. js-lingui-id: 2PsTzL
 #: src/modules/workflow/workflow-diagram/utils/generateNodesAndEdgesForIteratorNode.ts
 #: src/modules/workflow/workflow-diagram/utils/generateNodesAndEdgesForIteratorNode.ts
@@ -8223,6 +8219,11 @@ msgstr "Komponentförhandsvisning"
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Component preview with sample data"
 msgstr "Förhandsvisning av komponent med exempeldata"
+
+#. js-lingui-id: RRa/CR
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
+msgid "Components"
+msgstr "Komponenter"
 
 #. js-lingui-id: rYRNgS
 #: src/modules/activities/emails/hooks/useComposeEmailRelatedRecordAction.ts
@@ -8284,7 +8285,7 @@ msgid "Condition (Optional)"
 msgstr "Villkor (valfritt)"
 
 #. js-lingui-id: PLbVix
-#: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
+#: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 msgid "Conditional availability"
 msgstr "Villkorad tillgänglighet"
 
@@ -8310,8 +8311,7 @@ msgstr "Konferenslänk"
 
 #. js-lingui-id: 14PdY0
 #: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
-#: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
-#: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationDetailLayout.tsx
 msgid "Config"
 msgstr ""
 
@@ -8333,7 +8333,7 @@ msgid "Configuration"
 msgstr "Konfiguration"
 
 #. js-lingui-id: ais8E1
-#: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
+#: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 msgid "Configuration of this command menu item"
 msgstr "Konfiguration av detta kommandomenyalternativ"
 
@@ -8428,7 +8428,6 @@ msgstr "Konfigurera den här widgeten för att visa fält"
 
 #. js-lingui-id: no/yG9
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
 msgid "Configure what emails should get synced"
 msgstr "Konfigurera vilka e-postmeddelanden som ska synkroniseras"
 
@@ -8563,11 +8562,6 @@ msgstr "Anslut ett nytt konto till din arbetsyta"
 msgid "Connect additional MCP clients using install links or client docs."
 msgstr "Anslut ytterligare MCP-klienter med installationslänkar eller klientdokumentation."
 
-#. js-lingui-id: vPCRNy
-#: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
-msgid "Connect AI assistants like Claude or Cursor to your workspace via the Model Context Protocol"
-msgstr "Anslut AI-assistenter som Claude eller Cursor till din arbetsyta via Model Context Protocol"
-
 #. js-lingui-id: Qfj2/j
 #: src/modules/activities/emails/components/EmptyInboxPlaceholder.tsx
 msgid "Connect an account"
@@ -8599,15 +8593,15 @@ msgstr "Anslut e-post, WhatsApp eller LinkedIn för att se dina konversationer m
 msgid "Connect Google, Microsoft or CalDAV and enable calendar sync before creating an event."
 msgstr "Anslut Google, Microsoft eller CalDAV och aktivera kalendersynkronisering innan du skapar en händelse."
 
-#. js-lingui-id: +RyxXW
-#: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
-msgid "Connect remote MCP servers so agents can use their tools"
-msgstr "Anslut fjärranslutna MCP-servrar så att agenter kan använda deras verktyg"
-
 #. js-lingui-id: u6ylxz
 #: src/pages/settings/developers/tabs/SettingsDevelopersCliTab.tsx
 msgid "Connect to this workspace"
 msgstr "Anslut till den här arbetsytan"
+
+#. js-lingui-id: OzfDF/
+#: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
+msgid "Connect tools like Linear or Notion so AI chat, agents and workflows can use them"
+msgstr "Anslut verktyg som Linear eller Notion så att AI-chatt, agenter och arbetsflöden kan använda dem"
 
 #. js-lingui-id: YLx3sC
 #: src/modules/settings/accounts/components/SettingsAccountsListEmptyStateCard.tsx
@@ -8741,7 +8735,6 @@ msgstr "Kontakta admin"
 #. js-lingui-id: Y2y0mC
 #: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
 msgid "Contact auto-creation"
 msgstr "Automatiskt kontaktskapande"
 
@@ -9478,15 +9471,12 @@ msgid "create"
 msgstr "skapa"
 
 #. js-lingui-id: hYgDIe
-#: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
+#: src/modules/object-core/components/CoreObjectIndexCommands.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemActions.ts
 #: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
 #: src/modules/views/view-picker/components/ViewPickerCreateButton.tsx
-#: src/modules/views/view-picker/components/ViewPickerEditButton.tsx
-#: src/pages/object-core/AgentCoreIndexPage.tsx
-#: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "Create"
 msgstr "Skapa"
 
@@ -9572,7 +9562,7 @@ msgid "Create a workspace"
 msgstr "Skapa arbetsyta"
 
 #. js-lingui-id: TgkHRS
-#: src/modules/object-core/commands/hooks/useCoreAgentsIndexCommands.ts
+#: src/modules/object-core/commands/hooks/useCoreAgentsCommands.tsx
 #: src/pages/object-core/AgentCoreIndexPage.tsx
 msgid "Create Agent"
 msgstr "Skapa agent"
@@ -9752,8 +9742,8 @@ msgstr "Skapa din arbetsyta"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceDataExportSection.tsx
 #: src/modules/webhooks/components/WebhookEventsForm.tsx
 #: src/pages/settings/admin-panel/SettingsAdminUserDetail.tsx
+#: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
-#: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
 msgid "Created"
 msgstr "Skapad"
@@ -10076,7 +10066,6 @@ msgstr "Valuta: {currencyCode}"
 #. js-lingui-id: Hp1l6f
 #: src/modules/settings/admin-panel/signing-keys/components/SettingsAdminSigningKeysTable.tsx
 #: src/modules/settings/billing/components/internal/ResourceCreditPackagePickerModal.tsx
-#: src/modules/settings/billing/components/internal/SubscriptionInfoRowContainer.tsx
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Current"
 msgstr "Nuvarande"
@@ -10326,6 +10315,11 @@ msgstr "Kund"
 msgid "Customer deals need an amount"
 msgstr "Kundaffärer behöver ett belopp"
 
+#. js-lingui-id: VCW39P
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Customer insights"
+msgstr "Kundinsikter"
+
 #. js-lingui-id: AdXh0n
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "customer_satisfaction"
@@ -10524,15 +10518,24 @@ msgstr "Widget för instrumentpanelen"
 msgid "Dashboard widget · Sample data"
 msgstr "Instrumentpanelwidget · Exempeldata"
 
+#. js-lingui-id: Tqv050
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
+msgid "Dashboards and pages"
+msgstr "Instrumentpaneler och sidor"
+
 #. js-lingui-id: HKH+W+
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
 #: src/modules/side-panel/pages/page-layout/constants/ChartSettingsHeadings.ts
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
-#: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
-#: src/modules/triggers/components/TriggerTypeList.tsx
+#: src/modules/triggers/components/TriggerTypePicker.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/utils/getActionHeaderTypeOrThrow.ts
 msgid "Data"
 msgstr "Data"
+
+#. js-lingui-id: 9C9Cor
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Data & enrichment"
+msgstr "Data och berikning"
 
 #. js-lingui-id: nxnCld
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
@@ -10665,7 +10668,6 @@ msgstr "Datum och tid"
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCalendarFieldsContent.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownLayoutContent.tsx
-#: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableCalendarFieldDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/WidgetViewLayoutSettingsRows.tsx
 #: src/modules/views/view-picker/components/ViewPickerContentCreateMode.tsx
@@ -10708,7 +10710,6 @@ msgstr "Datum Granularitet Y"
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownLayoutContent.tsx
 #: src/modules/object-record/record-calendar/components/RecordCalendarTopBar.tsx
 #: src/modules/settings/billing/constants/UsageLimitPeriodUnitLabels.ts
-#: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableCalendarLayoutDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/WidgetViewLayoutSettingsRows.tsx
 #: src/modules/side-panel/pages/page-layout/utils/getDateGranularityLabel.ts
@@ -10984,11 +10985,9 @@ msgstr "ta bort"
 #: src/modules/settings/security/components/sso/SettingsSecuritySsoRowDropdownMenu.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/SidePanelEmailBlockSettingsPage.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsSortsContent.tsx
-#: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
-#: src/modules/side-panel/pages/page-layout/components/SingleWidgetTabSettingsContent.tsx
+#: src/modules/side-panel/pages/page-layout/components/TabSettingsContent.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
-#: src/modules/views/view-picker/components/ViewPickerCreateButton.tsx
 #: src/modules/views/view-picker/components/ViewPickerEditButton.tsx
 #: src/modules/views/view-picker/components/ViewPickerOptionDropdown.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowStepFooter.tsx
@@ -11116,8 +11115,8 @@ msgstr "Ta bort agent"
 #. js-lingui-id: YMNj8z
 #: src/modules/object-core/agents/components/CoreAgentDeleteConfirmationModal.tsx
 #: src/modules/object-core/agents/components/CoreAgentDeleteConfirmationModal.tsx
-#: src/modules/object-core/commands/hooks/useCoreAgentPageCommands.ts
-#: src/modules/object-core/commands/hooks/useCoreAgentsSelectionCommands.ts
+#: src/modules/object-core/commands/hooks/useCoreAgentsCommands.tsx
+#: src/modules/object-core/commands/hooks/useCoreAgentsCommands.tsx
 msgid "Delete Agent"
 msgstr "Ta bort agent"
 
@@ -11132,7 +11131,7 @@ msgid "Delete agents"
 msgstr "Ta bort agenter"
 
 #. js-lingui-id: 76cXD3
-#: src/modules/object-core/commands/hooks/useCoreAgentsSelectionCommands.ts
+#: src/modules/object-core/commands/hooks/useCoreAgentsCommands.tsx
 msgid "Delete Agents"
 msgstr "Ta bort agenter"
 
@@ -11198,7 +11197,7 @@ msgstr "Ta bort funktion"
 
 #. js-lingui-id: FQsEIi
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
-#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
 msgid "Delete Function"
 msgstr "Ta bort funktion"
 
@@ -11213,7 +11212,7 @@ msgid "Delete functions"
 msgstr "Ta bort funktioner"
 
 #. js-lingui-id: 8Z2FZq
-#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
 msgid "Delete Functions"
 msgstr "Ta bort funktioner"
 
@@ -11417,7 +11416,7 @@ msgid "Delete workflow"
 msgstr "Ta bort arbetsflöde"
 
 #. js-lingui-id: D+Bgvi
-#: src/modules/object-core/commands/hooks/useCoreObjectsCommands.ts
+#: src/modules/object-core/commands/hooks/useCoreWorkflowsCommands.ts
 msgid "Delete Workflow"
 msgstr "Ta bort arbetsflöde"
 
@@ -11432,7 +11431,7 @@ msgid "Delete workflows"
 msgstr "Ta bort arbetsflöden"
 
 #. js-lingui-id: Z299hR
-#: src/modules/object-core/commands/hooks/useCoreObjectsCommands.ts
+#: src/modules/object-core/commands/hooks/useCoreWorkflowsCommands.ts
 msgid "Delete Workflows"
 msgstr "Ta bort arbetsflöden"
 
@@ -11470,6 +11469,7 @@ msgstr "Tog bort {successfulCount} av {totalCount} anslutningar. Kunde inte ta b
 
 #. js-lingui-id: +UxBoG
 #: src/modules/object-record/record-sharing/utils/getRecordShareLabel.ts
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 msgid "Deleted member"
 msgstr "Borttagen medlem"
 
@@ -11603,7 +11603,6 @@ msgstr "Beskrivning (valfritt)"
 
 #. js-lingui-id: C8lmDv
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
-#: src/pages/settings/layout/components/SettingsLayoutDetailScaffold.tsx
 msgid "Description provided by the application"
 msgstr "Beskrivning som tillhandahålls av applikationen"
 
@@ -11667,11 +11666,7 @@ msgstr "detaljer"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementsSection.tsx
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
-#: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
-#: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
-#: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
-#: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
-#: src/pages/settings/layout/components/SettingsLayoutDetailScaffold.tsx
+#: src/pages/settings/applications/components/SettingsApplicationDetailRowsSection.tsx
 msgid "Details"
 msgstr "Detaljer"
 
@@ -11927,9 +11922,8 @@ msgid "Display text on multiple lines"
 msgstr "Visa text på flera rader"
 
 #. js-lingui-id: vU/Hht
-#: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationDetailLayout.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstallStats.tsx
-#: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
 msgid "Distribution"
 msgstr "Distribution"
 
@@ -12023,7 +12017,7 @@ msgstr "Innehåller inte"
 
 #. js-lingui-id: EoKe5U
 #: src/modules/object-record/record-field/ui/meta-types/input/components/LinksFieldInput.tsx
-#: src/modules/object-record/record-form/components/RecordFormLinksFieldInput.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/hooks/useLinksItemConfig.tsx
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm.tsx
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailGroupSection.tsx
 #: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
@@ -12059,13 +12053,11 @@ msgstr "Skapa inte automatiskt kontakter."
 
 #. js-lingui-id: Emrbzc
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
 msgid "Don't create contacts from/to Gmail, Outlook emails"
 msgstr "Skapa inte kontakter från/till Gmail, Outlook e-post"
 
 #. js-lingui-id: hHW6h5
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
 msgid "Don't import emails from team@ support@ noreply@..."
 msgstr "Importera inte e-post från team@ support@ noreply@..."
 
@@ -12263,7 +12255,7 @@ msgstr "Släpp din CSV- eller Excel-fil från valfritt verktyg"
 
 #. js-lingui-id: euc6Ns
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorBlockHandleMenu.tsx
-#: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
+#: src/modules/side-panel/pages/page-layout/components/TabSettingsContent.tsx
 msgid "Duplicate"
 msgstr ""
 
@@ -12692,8 +12684,7 @@ msgstr "annars om"
 #: src/modules/auth/sign-in-up/components/internal/SignInUpEmailField.tsx
 #: src/modules/object-record/object-filter-dropdown/constants/ActorSourceFilterOptions.ts
 #: src/modules/object-record/record-field/ui/form-types/components/FormEmailsFieldInput.tsx
-#: src/modules/object-record/record-field/ui/meta-types/input/components/EmailsFieldInput.tsx
-#: src/modules/object-record/record-form/components/RecordFormEmailsFieldInput.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/hooks/useEmailsItemConfig.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
@@ -12775,8 +12766,7 @@ msgstr "E-postadress ändrad"
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
 #: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
 #: src/modules/object-record/record-field/ui/meta-types/display/components/EmailsFieldDisplay.tsx
-#: src/modules/object-record/record-field/ui/meta-types/input/components/EmailsFieldInput.tsx
-#: src/modules/object-record/record-form/components/RecordFormEmailsFieldInput.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/hooks/useEmailsItemConfig.tsx
 msgid "Email copied to clipboard"
 msgstr "E-post kopierad till urklipp"
 
@@ -12931,7 +12921,7 @@ msgid "Emails can't be sent from this address until the account is reconnected. 
 msgstr "E-post kan inte skickas från den här adressen förrän kontot har återanslutits. Välj en annan adress eller återanslut det."
 
 #. js-lingui-id: USBKh+
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
+#: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
 msgid "Emails from the blocklist will be ignored regardless of this setting."
 msgstr "E-post från blockeringslistan ignoreras oavsett denna inställning."
 
@@ -13525,8 +13515,7 @@ msgstr "Ange giltig JSON."
 #: src/modules/object-core/filters/components/CoreObjectFilterValueInput.tsx
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterDropdownTextInput.tsx
 #: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
-#: src/modules/object-record/record-field/ui/meta-types/input/components/ArrayFieldInput.tsx
-#: src/modules/object-record/record-form/components/RecordFormArrayFieldInput.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/hooks/useArrayItemConfig.tsx
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableDatabaseInput.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterValueInput.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterValueInput.tsx
@@ -13902,8 +13891,6 @@ msgstr "Händelse synlighet"
 #: src/modules/object-core/webhooks/constants/CoreWebhookFilterFields.ts
 #: src/modules/object-core/webhooks/constants/CoreWebhookTableColumns.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringIssuesTable.tsx
-#: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
-#: src/modules/triggers/components/TriggerTypeList.tsx
 msgid "Events"
 msgstr "Händelser"
 
@@ -14097,6 +14084,11 @@ msgstr "Alla med åtkomst till {objectLabelPlural}"
 msgid "Everything"
 msgstr "Allt"
 
+#. js-lingui-id: MYCnaz
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Everything else"
+msgstr "Allt annat"
+
 #. js-lingui-id: BnV3Mw
 #: src/modules/applications/utils/getCustomApplicationReadme.ts
 msgid ""
@@ -14148,13 +14140,11 @@ msgstr "t.ex.: {firstDefinedValue}"
 
 #. js-lingui-id: QQlMid
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
 msgid "Exclude group emails"
 msgstr "Exkludera gruppe-postadresser"
 
 #. js-lingui-id: +tk2yZ
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
 msgid "Exclude non-professional emails"
 msgstr "Exkludera icke-professionella e-postmeddelanden"
 
@@ -14234,7 +14224,7 @@ msgid "Expand"
 msgstr "Expandera"
 
 #. js-lingui-id: AgpQjB
-#: src/modules/command-menu-item/display/components/CommandMenuItemCollapsibleSectionHeading.tsx
+#: src/modules/side-panel/components/SidePanelGroupCollapsibleHeading.tsx
 msgid "Expand {heading}"
 msgstr "Expandera {heading}"
 
@@ -14437,6 +14427,11 @@ msgstr "Uttrycket är inte giltigt"
 #: src/modules/workflow/workflow-variables/utils/generate/computeStepOutputSchema.ts
 msgid "External Event ID"
 msgstr "Externt händelse-ID"
+
+#. js-lingui-id: hkRggJ
+#: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
+msgid "External MCP servers"
+msgstr "Externa MCP-servrar"
 
 #. js-lingui-id: ejIVcx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -15486,7 +15481,7 @@ msgid "Filter"
 msgstr "Filtrera"
 
 #. js-lingui-id: ndNAzG
-#: src/modules/object-core/commands/hooks/useCoreAgentsIndexCommands.ts
+#: src/modules/object-core/commands/hooks/useCoreAgentsCommands.tsx
 msgid "Filter agents"
 msgstr "Filtrera agenter"
 
@@ -15561,7 +15556,7 @@ msgid "Filter webhooks"
 msgstr "Filtrera webhooks"
 
 #. js-lingui-id: iTs6Ck
-#: src/modules/object-core/commands/hooks/useCoreObjectsCommands.ts
+#: src/modules/object-core/commands/hooks/useCoreWorkflowsCommands.ts
 msgid "Filter workflows"
 msgstr "Filtrera arbetsflöden"
 
@@ -16010,8 +16005,8 @@ msgstr "frontendkomponent"
 
 #. js-lingui-id: 7skoga
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationFrontComponentDetail.tsx
-#: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 msgid "Front component"
@@ -16104,7 +16099,7 @@ msgstr "Helt anpassningsbar"
 #: src/modules/log-console/constants/LogConsoleApplicationLogColumns.tsx
 #: src/modules/log-console/constants/LogConsoleApplicationLogFilterFields.tsx
 #: src/modules/log-console/constants/LogConsoleFunctionRunColumns.tsx
-#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
@@ -16157,7 +16152,7 @@ msgstr "Funktionssteg"
 #: src/modules/ai/permissions/components/AiPermissionsApplicationAccess.tsx
 #: src/modules/navigation-menu-item/display/native-page/constants/NativePageNavigationMenuItemConfigs.ts
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
-#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
 #: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionBreadcrumbLinks.ts
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
@@ -16190,9 +16185,8 @@ msgstr "Gemini CLI"
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
-#: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationDetailLayout.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
-#: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
 msgid "General"
 msgstr "Allmänt"
 
@@ -16357,6 +16351,11 @@ msgstr "GIN (fulltextsökning och JSONB)"
 msgid "GitHub authorization failed or was denied. Please connect your GitHub account again."
 msgstr "GitHub-auktoriseringen misslyckades eller nekades. Anslut ditt GitHub-konto igen."
 
+#. js-lingui-id: bjHHHH
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "Give read access"
+msgstr "Ge läsåtkomst"
+
 #. js-lingui-id: 6fEjwu
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Gives the AI"
@@ -16422,7 +16421,6 @@ msgstr "Gå till utkast"
 #: src/modules/object-record/record-index/components/RecordIndexEmptyState.tsx
 #: src/modules/views/view-picker/components/ViewPickerCreateButton.tsx
 #: src/modules/views/view-picker/components/ViewPickerCreateButton.tsx
-#: src/modules/views/view-picker/components/ViewPickerEditButton.tsx
 msgid "Go to Settings"
 msgstr "Gå till inställningar"
 
@@ -16582,7 +16580,6 @@ msgstr "Gruppera"
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownRecordGroupFieldsContent.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownRecordGroupsContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/__stories__/ChartSettings.navigation.stories.tsx
-#: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableGroupByDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/WidgetViewLayoutSettingsRows.tsx
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
@@ -16930,7 +16927,6 @@ msgstr "Dölj tom kategori"
 
 #. js-lingui-id: HS8BG/
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownRecordGroupsContent.tsx
-#: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/WidgetViewLayoutSettingsRows.tsx
 msgid "Hide empty groups"
 msgstr "Dölj tomma grupper"
@@ -17237,8 +17233,14 @@ msgstr "iCal UID"
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/validation-rules/constants/ValidationRuleFormDefinition.ts
 #: src/pages/settings/ai/constants/SettingsSkillFormDefinition.ts
-#: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
+#: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
+msgid "Icon"
+msgstr "Ikon"
+
+#. js-lingui-id: nddU4i
+#: src/modules/settings/data-model/constants/SettingsNonCompositeFieldTypeConfigs.ts
+msgctxt "Field type"
 msgid "Icon"
 msgstr "Ikon"
 
@@ -17497,7 +17499,6 @@ msgstr "Implementeringspartners"
 #. js-lingui-id: l3s5ri
 #: src/modules/object-record/object-filter-dropdown/constants/ActorSourceFilterOptions.ts
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
 msgid "Import"
 msgstr "Importera"
 
@@ -17517,7 +17518,7 @@ msgid "Import data"
 msgstr "Importera data"
 
 #. js-lingui-id: Iu+TFD
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
+#: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
 msgid "Import new emails from this account"
 msgstr "Importera nya e-postmeddelanden från detta konto"
 
@@ -17692,8 +17693,7 @@ msgstr "Ingår per plats"
 
 #. js-lingui-id: 11h9eK
 #: src/modules/settings/app-preferences/components/SettingsBuiltInAccountAppContentSection.tsx
-#: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
-#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
+#: src/modules/settings/applications/components/SettingsApplicationContentIncludesTable.tsx
 msgid "Includes"
 msgstr "Inkluderar"
 
@@ -17834,7 +17834,7 @@ msgstr "Ursprungliga värden"
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
-#: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
+#: src/modules/workflow/workflow-steps/components/WorkflowRunStepView.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsAiAgentDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowEditActionLogicFunction.tsx
@@ -18096,16 +18096,6 @@ msgstr "Ogiltig 2FA-information."
 #: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
 msgid "Invalid amount"
 msgstr "Ogiltigt belopp"
-
-#. js-lingui-id: 9TgH9p
-#: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
-msgid "Invalid auth bypass provider"
-msgstr "Ogiltig autentiseringsleverantör"
-
-#. js-lingui-id: NtFk/Z
-#: src/modules/settings/security/components/SettingsSecurityAuthProvidersOptionsList.tsx
-msgid "Invalid auth provider"
-msgstr "Ogiltig autentiseringsleverantör"
 
 #. js-lingui-id: O/7n0L
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetInvalidConfigDisplay.tsx
@@ -18572,6 +18562,16 @@ msgstr "objekt"
 msgid "Items"
 msgstr "Objekt"
 
+#. js-lingui-id: N6zfh2
+#: src/modules/settings/roles/role/components/SettingsRole.tsx
+msgid "Items people shared with this role, on top of the permissions above"
+msgstr "Objekt som personer har delat med denna roll, utöver behörigheterna ovan"
+
+#. js-lingui-id: qJ7vbm
+#: src/modules/settings/members/components/MemberPermissionsTab.tsx
+msgid "Items shared with {memberFirstName} or with their role"
+msgstr "Objekt som delas med {memberFirstName} eller med deras roll"
+
 #. js-lingui-id: +qz/bj
 #: src/modules/workflow/workflow-steps/workflow-actions/iterator-action/components/WorkflowEditActionIterator.tsx
 msgid "Items to iterate over"
@@ -18596,6 +18596,21 @@ msgstr "Dess chattar flyttas till {destinationChannelName}. Detta kan inte ångr
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionCode.tsx
 msgid "Its code could not be moved into the step, so it cannot be edited here."
 msgstr "Dess kod kunde inte flyttas till steget, så den kan inte redigeras här."
+
+#. js-lingui-id: BwpMGw
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "Its triggers on these records may not run until it can see them."
+msgstr "Dess utlösare för dessa poster kanske inte körs förrän den kan se dem."
+
+#. js-lingui-id: Ot74V3
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "Its triggers on these records may not run until you save."
+msgstr "Dess utlösare för dessa poster kanske inte körs förrän du sparar."
+
+#. js-lingui-id: rcT0SK
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "Its triggers on these records may not run. Giving access lets it see all {grantableObjectLabels}."
+msgstr "Dess utlösare för dessa poster kanske inte körs. Genom att ge åtkomst kan den se alla {grantableObjectLabels}."
 
 #. js-lingui-id: J6OYmT
 #: src/modules/ui/input/hooks/useColorLabels.ts
@@ -18669,8 +18684,6 @@ msgid "John Doe"
 msgstr "John Doe"
 
 #. js-lingui-id: C5FAaq
-#: src/modules/settings/accounts/components/SettingsAccountsConnectionForm.tsx
-#: src/modules/settings/accounts/components/SettingsAccountsConnectionForm.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsConnectionForm.tsx
 msgid "john.doe"
 msgstr "john.doe"
@@ -18841,7 +18854,7 @@ msgstr "Laboratorium"
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
-#: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
+#: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 msgid "Label"
 msgstr "Etikett"
@@ -19105,8 +19118,7 @@ msgid "Last refreshed"
 msgstr "Senast uppdaterad"
 
 #. js-lingui-id: WT1Ibn
-#: src/modules/object-core/agents/constants/CoreAgentTableColumns.tsx
-#: src/modules/object-core/workflows/constants/WorkflowCoreTableColumns.tsx
+#: src/modules/object-core/constants/CoreObjectRunColumns.tsx
 msgid "Last run"
 msgstr "Senaste körning"
 
@@ -19132,11 +19144,8 @@ msgid "Last synced {lastSynced}"
 msgstr "Senast synkroniserad {lastSynced}"
 
 #. js-lingui-id: o1zvNS
-#: src/modules/object-core/agents/constants/CoreAgentTableColumns.tsx
-#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTableColumns.tsx
-#: src/modules/object-core/webhooks/constants/CoreWebhookTableColumns.tsx
+#: src/modules/object-core/constants/CoreObjectUpdatedAtColumn.tsx
 #: src/modules/object-core/workflows/constants/CoreWorkflowFilterFields.ts
-#: src/modules/object-core/workflows/constants/WorkflowCoreTableColumns.tsx
 msgid "Last update"
 msgstr "Senaste uppdatering"
 
@@ -19218,9 +19227,7 @@ msgstr "layout"
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetLayoutDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldsSettings.tsx
-#: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableLayoutDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableLayoutSelectionSection.tsx
-#: src/modules/side-panel/pages/page-layout/components/record-table-settings/WidgetViewLayoutSettingsRows.tsx
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 msgid "Layout"
 msgstr "Layout"
@@ -19360,6 +19367,11 @@ msgstr "Låt {host} använda din mikrofon"
 #: src/modules/marketplace/utils/buildApplicationIframeMediaPermissionSummary.ts
 msgid "Let {host} use your microphone and camera"
 msgstr "Låt {host} använda din mikrofon och kamera"
+
+#. js-lingui-id: tBmrQ7
+#: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
+msgid "Let AI assistants like Claude or Cursor work with your workspace"
+msgstr "Låt AI-assistenter som Claude eller Cursor arbeta med din arbetsyta"
 
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -19916,11 +19928,6 @@ msgstr "Laddar poster"
 msgid "Loading retention configuration..."
 msgstr "Laddar kvarhållningskonfiguration..."
 
-#. js-lingui-id: zTAQ2r
-#: src/modules/inbox/components/NavigationDrawerInboxChannelRolesSubmenu.tsx
-msgid "Loading roles"
-msgstr "Laddar roller"
-
 #. js-lingui-id: WvgJbz
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordSkeleton.tsx
 msgid "Loading sharing settings"
@@ -20103,7 +20110,7 @@ msgstr "Logga ut"
 #. js-lingui-id: w/bY7R
 #: src/modules/logic-functions/components/LogicFunctionLogs.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobDetailsExpandable.tsx
-#: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
+#: src/modules/workflow/workflow-steps/components/WorkflowRunStepView.tsx
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 #: src/pages/settings/general/SettingsGeneral.tsx
 msgid "Logs"
@@ -20199,8 +20206,7 @@ msgstr "Underhållsläge"
 
 #. js-lingui-id: wckWOP
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
-#: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
-#: src/modules/side-panel/pages/page-layout/components/SingleWidgetTabSettingsContent.tsx
+#: src/modules/side-panel/pages/page-layout/components/TabSettingsContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/WidgetSettingsManageSection.tsx
 msgid "Manage"
 msgstr "Hantera"
@@ -20303,8 +20309,7 @@ msgstr "Hanterad åtkomst"
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
-#: src/modules/side-panel/pages/page-layout/hooks/useGraphGroupBySortOptionLabels.ts
-#: src/modules/side-panel/pages/page-layout/hooks/useGraphXSortOptionLabels.ts
+#: src/modules/side-panel/pages/page-layout/hooks/useGraphSortOptionLabels.ts
 msgid "Manual"
 msgstr "Manuell"
 
@@ -20462,11 +20467,6 @@ msgstr "MCP-klientkonfiguration"
 msgid "MCP server"
 msgstr "MCP-server"
 
-#. js-lingui-id: 8CWirf
-#: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
-msgid "MCP Server"
-msgstr "MCP Server"
-
 #. js-lingui-id: 8uHtaz
 #: src/modules/settings/mcp-servers/hooks/useCreateMcpServer.ts
 msgid "MCP server {label} created successfully"
@@ -20483,9 +20483,7 @@ msgid "MCP server deleted successfully"
 msgstr "MCP-servern har tagits bort"
 
 #. js-lingui-id: 8qgfac
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/mcp-servers/components/SettingsMcpServersSection.tsx
 msgid "MCP servers"
 msgstr "MCP-servrar"
 
@@ -20506,8 +20504,7 @@ msgstr "jag"
 
 #. js-lingui-id: upbzgm
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityRecordFilterFields.ts
-#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownActorSelect.tsx
-#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownRecordSelect.tsx
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownRelationSelect.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInput.tsx
 #: src/modules/object-record/record-filter/components/RelationFilterValueDropdownContent.tsx
 #: src/modules/object-record/record-filter/components/RelationFilterValueDropdownContent.tsx
@@ -20763,6 +20760,11 @@ msgstr "Message-ID-rubrik"
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Messages"
 msgstr "Meddelanden"
+
+#. js-lingui-id: I9tZpz
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Messaging channels"
+msgstr "Meddelandekanaler"
 
 #. js-lingui-id: MlyoA4
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -21058,7 +21060,6 @@ msgstr "månad"
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownLayoutContent.tsx
 #: src/modules/object-record/record-calendar/components/RecordCalendarTopBar.tsx
 #: src/modules/settings/billing/constants/UsageLimitPeriodUnitLabels.ts
-#: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableCalendarLayoutDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/WidgetViewLayoutSettingsRows.tsx
 #: src/modules/side-panel/pages/page-layout/utils/getDateGranularityLabel.ts
@@ -21438,6 +21439,7 @@ msgstr "N/A"
 #: src/modules/settings/roles/role-permissions/inbox-channels/components/SettingsRolePermissionsInboxChannelsSection.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
@@ -21992,7 +21994,6 @@ msgstr "Nyhetsbrev"
 #: src/modules/getting-started/components/GettingStartedStepCard.tsx
 #: src/modules/page-layout/widgets/graph/hooks/useGraphWidgetChartLabels.ts
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
-#: src/modules/settings/billing/components/internal/SubscriptionInfoRowContainer.tsx
 #: src/modules/settings/components/SettingsPaginationControls.tsx
 #: src/modules/ui/input/components/internal/date/components/DatePickerCalendar.tsx
 #: src/modules/ui/input/components/internal/date/components/DatePickerHeader.tsx
@@ -22096,7 +22097,7 @@ msgstr "Nionde"
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
-#: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
+#: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
 msgid "No"
@@ -22433,8 +22434,7 @@ msgid "No Date field"
 msgstr "Inget datum fält"
 
 #. js-lingui-id: lAfu/q
-#: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
-#: src/modules/side-panel/pages/page-layout/components/SingleWidgetTabSettingsContent.tsx
+#: src/modules/side-panel/pages/page-layout/components/TabSettingsContent.tsx
 msgid "No default configuration available for this tab"
 msgstr "Ingen standardkonfiguration finns tillgänglig för den här fliken"
 
@@ -22940,11 +22940,6 @@ msgstr "Inga resultat hittades"
 msgid "No role assigned to this member"
 msgstr "Ingen roll har tilldelats denna medlem"
 
-#. js-lingui-id: s7Snbr
-#: src/modules/inbox/components/NavigationDrawerInboxChannelRolesSubmenu.tsx
-msgid "No roles"
-msgstr "Inga roller"
-
 #. js-lingui-id: 9mcJ/7
 #: src/modules/settings/roles/components/SettingsRolesList.tsx
 msgid "No roles found"
@@ -23237,7 +23232,7 @@ msgid "No, read the guide"
 msgstr "Nej, läs guiden"
 
 #. js-lingui-id: Ah7JCB
-#: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
+#: src/modules/workflow/workflow-steps/components/WorkflowRunStepView.tsx
 msgid "Node"
 msgstr "Nod"
 
@@ -23262,7 +23257,6 @@ msgstr "Nodinställningar"
 #: src/modules/object-record/record-table/record-table-footer/components/RecordTableColumnAggregateFooterMenuContent.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsCalendarVisibilitySettingsCard.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsConnectionForm.tsx
-#: src/modules/settings/accounts/components/SettingsAccountsConnectionForm.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsMessageAutoCreationCard.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsMessageVisibilityCard.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
@@ -23272,10 +23266,6 @@ msgstr "Nodinställningar"
 #: src/modules/settings/experience/constants/InboxBadgeLevelLabels.ts
 #: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 #: src/modules/settings/security/components/SettingsSecurityEditableProfileFields.tsx
-#: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
-#: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
-#: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
-#: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartGroupByFieldSelectionDropdownContentBase.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableGroupByDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableGroupByDropdownContent.tsx
@@ -23429,11 +23419,11 @@ msgstr "Kördes inte: posten ändrades efter att {teammateDeciderName} godkände
 
 #. js-lingui-id: MTqQMG
 #: src/modules/settings/emailing-domains/utils/getVerificationRecordGroupStatusDisplay.ts
-#: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
-#: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
-#: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
-#: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
-#: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
+#: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
+#: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
+#: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
+#: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
+#: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
@@ -23641,9 +23631,8 @@ msgstr ""
 #. js-lingui-id: b/j06W
 #: src/modules/settings/applications/components/SettingsApplicationsTableApplicationRow.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationDetailLayout.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
-#: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
 msgid "OAuth"
 msgstr "OAuth"
@@ -23678,10 +23667,7 @@ msgstr "objekt"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/side-panel/components/SidePanelObjectFilterDropdownContent.tsx
 #: src/modules/webhooks/constants/WebhookMetadataOptions.ts
-#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateRecord.tsx
-#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionDeleteRecord.tsx
-#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionUpdateRecord.tsx
-#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionUpsertRecord.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRecordActionObjectSelect.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowEditActionFindRecords.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowFormFieldSettingsRecordPicker.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -23736,7 +23722,6 @@ msgstr "Unika fält för objektet"
 #. js-lingui-id: B3toQF
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
@@ -24278,12 +24263,6 @@ msgstr "Öppna Outlook"
 msgid "Open record"
 msgstr "Öppna posten"
 
-#. js-lingui-id: aL6QIz
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
-#: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
-msgid "Open records alongside the current page"
-msgstr "Öppna poster bredvid den aktuella sidan"
-
 #. js-lingui-id: EBIp8F
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
 #: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
@@ -24504,7 +24483,6 @@ msgstr "Valfri hemlighet som används för att beräkna HMAC-signaturen för web
 #: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableFilterDropdown.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
 #: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
@@ -24625,23 +24603,13 @@ msgstr "Ursprungligt meddelande är inte tillgängligt"
 #: src/modules/page-layout/widgets/fields/utils/buildDefaultFieldsWidgetGroups.ts
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsQuestion.tsx
 #: src/modules/settings/admin-panel/constants/BillingArrangementReasonLabels.ts
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+#: src/modules/settings/components/layout/SettingsPageLayout.tsx
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutDashboardWidgetTypeSelect.tsx
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
-#: src/pages/settings/admin-panel/SettingsAdmin.tsx
-#: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
-#: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationMonitoring.tsx
-#: src/pages/settings/admin-panel/SettingsAdminConfigVariableDetails.tsx
-#: src/pages/settings/admin-panel/SettingsAdminIndicatorHealthStatus.tsx
-#: src/pages/settings/admin-panel/SettingsAdminInferredVersion.tsx
-#: src/pages/settings/admin-panel/SettingsAdminInstanceStatus.tsx
-#: src/pages/settings/admin-panel/SettingsAdminQueueDetail.tsx
-#: src/pages/settings/admin-panel/SettingsAdminUserDetail.tsx
-#: src/pages/settings/admin-panel/SettingsAdminWorkspaceChatThread.tsx
-#: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
-#: src/pages/settings/admin-panel/SettingsAdminWorkspacesStatus.tsx
 #: src/pages/settings/community/SettingsCommunity.tsx
 msgid "Other"
 msgstr "Annat"
@@ -24698,8 +24666,7 @@ msgid "Other workspaces rely on this app's server route, which is served from th
 msgstr "Andra arbetsytor är beroende av den här appens serverrutt, som tillhandahålls från denna arbetsyta. Överför appägandet till en annan arbetsyta där den är installerad, eller avinstallera den från alla andra arbetsytor, innan du avinstallerar den här."
 
 #. js-lingui-id: NuKR0h
-#: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
-#: src/modules/triggers/components/TriggerTypeList.tsx
+#: src/modules/triggers/components/TriggerTypePicker.tsx
 msgid "Others"
 msgstr "Övrigt"
 
@@ -24744,8 +24711,8 @@ msgstr "Outlook"
 #: src/modules/logic-functions/components/LogicFunctionExecutionResult.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatToolCallPart.tsx
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
-#: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
 #: src/modules/workflow/components/WorkflowStepExecutionResult.tsx
+#: src/modules/workflow/workflow-steps/components/WorkflowRunStepView.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/AgentOutputSchemaBuilder.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsAiAgentDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
@@ -24809,10 +24776,11 @@ msgid "Own database schema"
 msgstr "Eget databasschema"
 
 #. js-lingui-id: LtI9AS
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordRecipient.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationDetailLayout.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
-#: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
 msgid "Owner"
 msgstr "Ägare"
 
@@ -24975,6 +24943,11 @@ msgstr "Betalda appar installerade i den här arbetsytan. Priser läggs till på
 msgid "paragraph"
 msgstr ""
 
+#. js-lingui-id: v8fxDX
+#: src/modules/inbox/sharing/constants/InboxChannelAccessLevels.ts
+msgid "Participant"
+msgstr "Deltagare"
+
 #. js-lingui-id: MZHPuB
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 #: src/modules/side-panel/hooks/useOpenAiChatParticipantsInSidePanel.ts
@@ -25103,7 +25076,7 @@ msgid "Pause {triggerLabel}"
 msgstr "Pausa {triggerLabel}"
 
 #. js-lingui-id: 03eLh4
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
+#: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
 msgid "Pause or resume importing emails from this account"
 msgstr "Pausa eller återuppta importen av e-postmeddelanden från detta konto"
 
@@ -25203,6 +25176,11 @@ msgstr "Personer du lägger till får denna post även om deras roll inte kan f�
 #: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
 msgid "People you add get this workflow even if their role can't access Workflows."
 msgstr "Personer du lägger till får detta arbetsflöde även om deras roll inte kan få åtkomst till Workflows."
+
+#. js-lingui-id: NDjKWe
+#: src/modules/inbox/sharing/components/SidePanelShareInboxChannelPage.tsx
+msgid "People you add read and reply in this channel. Access to all channels is set on each role."
+msgstr "Personer du lägger till kan läsa och svara i den här kanalen. Åtkomst till alla kanaler anges för varje roll."
 
 #. js-lingui-id: j1MFtm
 #: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
@@ -25383,8 +25361,7 @@ msgid "Personal usage"
 msgstr "Personlig användning"
 
 #. js-lingui-id: zmwvG2
-#: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldInput.tsx
-#: src/modules/object-record/record-form/components/RecordFormPhonesFieldInput.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/hooks/usePhonesItemConfig.tsx
 msgid "Phone"
 msgstr "Telefon"
 
@@ -25527,7 +25504,7 @@ msgstr "Rosa"
 #. js-lingui-id: kNiQp6
 #: src/modules/command-menu-item/edit/components/SidePanelCommandMenuItemEditPage.tsx
 #: src/modules/workflow/workflow-trigger/constants/ManualTriggerIsPinnedOptions.ts
-#: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
+#: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 msgid "Pinned"
 msgstr "Fäst"
 
@@ -25798,7 +25775,6 @@ msgstr "Förhindra användare från att tilldela samma värde till olika poster"
 #. js-lingui-id: rdUucN
 #: src/modules/activities/emails/components/EmailThreadMessageAttachments.tsx
 #: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
-#: src/modules/settings/components/SettingsPreviewCard.tsx
 #: src/pages/settings/ai/components/SettingsAiModelTiersPreview.tsx
 #: src/pages/settings/applications/SettingsApplicationFrontComponentDetail.tsx
 #: src/pages/settings/legal/SettingsLegalDpaNew.tsx
@@ -26059,6 +26035,11 @@ msgstr "Bearbetar..."
 msgid "Product news and tips, once a month"
 msgstr "Produktnyheter och tips, en gång i månaden"
 
+#. js-lingui-id: N42ane
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Productivity"
+msgstr "Produktivitet"
+
 #. js-lingui-id: N0/YTc
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "profession"
@@ -26079,6 +26060,11 @@ msgstr "Profil - Inställningar"
 #: src/modules/settings/security/components/SettingsSecurityEditableProfileFields.tsx
 msgid "Profile Picture"
 msgstr ""
+
+#. js-lingui-id: sxfzcw
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Projects, documents and everyday work"
+msgstr "Projekt, dokument och dagligt arbete"
 
 #. js-lingui-id: W9uQXX
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
@@ -26102,11 +26088,7 @@ msgid "Properties and relations added to objects"
 msgstr "Egenskaper och relationer som lagts till i objekt"
 
 #. js-lingui-id: 8B+pY5
-#: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
-#: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
-#: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
-#: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
-#: src/pages/settings/layout/components/SettingsLayoutDetailScaffold.tsx
+#: src/pages/settings/applications/components/SettingsApplicationDetailRowsSection.tsx
 msgid "Property"
 msgstr "Egenskap"
 
@@ -26129,7 +26111,6 @@ msgstr "Ange dina OIDC-leverantörsdetaljer"
 
 #. js-lingui-id: aemBRq
 #: src/modules/settings/ai/components/SettingsAiModelHoverCard.tsx
-#: src/modules/settings/ai/components/SettingsAiModelsTable.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 msgid "Provider"
@@ -26637,9 +26618,8 @@ msgid "Recent failed runs"
 msgstr "Senaste misslyckade körningarna"
 
 #. js-lingui-id: dF8kMd
-#: src/modules/object-core/agents/constants/CoreAgentTableColumns.tsx
 #: src/modules/object-core/components/cells/CoreObjectRecentRunsCell.tsx
-#: src/modules/object-core/workflows/constants/WorkflowCoreTableColumns.tsx
+#: src/modules/object-core/constants/CoreObjectRunColumns.tsx
 msgid "Recent runs"
 msgstr "Senaste körningar"
 
@@ -26671,7 +26651,6 @@ msgid "recipient@example.com"
 msgstr "recipient@example.com"
 
 #. js-lingui-id: yPrbsy
-#: src/modules/activities/emails/components/ChatThreadNewMessage.tsx
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
 #: src/modules/side-panel/pages/send-campaign/components/SendCampaignForm.tsx
 #: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
@@ -26913,6 +26892,11 @@ msgstr "Inspelning misslyckades"
 msgid "Recording Scheduled"
 msgstr "Inspelning schemalagd"
 
+#. js-lingui-id: eo6JZE
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Recordings, transcripts and summaries"
+msgstr "Inspelningar, transkriptioner och sammanfattningar"
+
 #. js-lingui-id: ECgtG5
 #: src/modules/object-record/record-filter/utils/computeRelationFilterDisplayValue.ts
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
@@ -27055,11 +27039,6 @@ msgstr "Region där inferensdata bearbetas (valfritt)"
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Register as development instance"
 msgstr "Registrera som utvecklingsinstans"
-
-#. js-lingui-id: SqH8YF
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Register external MCP servers in Developers settings and expose their tools to AI chat."
-msgstr "Registrera externa MCP-servrar i utvecklarinställningarna och gör deras verktyg tillgängliga för AI-chatten."
 
 #. js-lingui-id: ARGZDy
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -27258,7 +27237,6 @@ msgstr "Ta bort {fileName}"
 
 #. js-lingui-id: HND1q3
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
-#: src/modules/chat/components/ChatRecipientChip.tsx
 #: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 msgid "Remove {label}"
 msgstr "Ta bort {label}"
@@ -27772,8 +27750,7 @@ msgstr "Skicka om inbjudan"
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
-#: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
-#: src/modules/side-panel/pages/page-layout/components/SingleWidgetTabSettingsContent.tsx
+#: src/modules/side-panel/pages/page-layout/components/TabSettingsContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/WidgetSettingsManageSection.tsx
 #: src/modules/views/components/ViewBarDetails.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
@@ -27829,17 +27806,15 @@ msgstr "Återställ till {AGENT_CHAT_ASSISTANT_NAME}"
 #. js-lingui-id: L+rMC9
 #: src/modules/command-menu-item/edit/components/CommandMenuItemOptionsDropdown.tsx
 #: src/modules/layout-customization/components/LayoutCustomizationBarResetConfirmationModal.tsx
-#: src/modules/settings/data-model/fields/forms/address/components/SettingsDataModelFieldAddressForm.tsx
+#: src/modules/settings/data-model/fields/forms/address/components/MultiSelectAddressFields.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
 #: src/modules/settings/translations/components/MetadataTranslationsTableRow.tsx
 #: src/modules/settings/translations/components/MetadataTranslationsTableRow.tsx
-#: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
-#: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
-#: src/modules/side-panel/pages/page-layout/components/SingleWidgetTabSettingsContent.tsx
-#: src/modules/side-panel/pages/page-layout/components/SingleWidgetTabSettingsContent.tsx
+#: src/modules/side-panel/pages/page-layout/components/TabSettingsContent.tsx
+#: src/modules/side-panel/pages/page-layout/components/TabSettingsContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/WidgetSettingsManageSection.tsx
 #: src/modules/side-panel/pages/page-layout/components/WidgetSettingsManageSection.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
@@ -28233,7 +28208,6 @@ msgid "Role updated successfully"
 msgstr "Roll uppdaterad framgångsrikt"
 
 #. js-lingui-id: 5dJK4M
-#: src/modules/inbox/components/NavigationDrawerInboxChannelRolesSubmenu.tsx
 #: src/modules/object-record/record-sharing/utils/getRecordSharingRecipientGroups.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -28242,12 +28216,6 @@ msgstr "Roll uppdaterad framgångsrikt"
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
 msgid "Roles"
 msgstr "Roller"
-
-#. js-lingui-id: //zMaz
-#: src/modules/inbox/components/NavigationDrawerInboxChannelRolesSubmenu.tsx
-#: src/modules/inbox/components/NavigationDrawerInboxChannelRolesSubmenu.tsx
-msgid "Roles in this channel"
-msgstr "Roller i den här kanalen"
 
 #. js-lingui-id: lwoET+
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
@@ -28463,9 +28431,8 @@ msgstr "Körningar"
 
 #. js-lingui-id: 24xGtY
 #: src/modules/object-core/agents/components/CoreAgentOverviewTab.tsx
-#: src/modules/object-core/agents/constants/CoreAgentTableColumns.tsx
+#: src/modules/object-core/constants/CoreObjectRunColumns.tsx
 #: src/modules/object-core/workflows/components/CoreWorkflowOverviewTab.tsx
-#: src/modules/object-core/workflows/constants/WorkflowCoreTableColumns.tsx
 msgid "Runs · 14d"
 msgstr "Körningar · 14 d"
 
@@ -28615,7 +28582,7 @@ msgstr "Spara 25 % vid årlig fakturering"
 
 #. js-lingui-id: TXVA2l
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
-#: src/modules/object-core/commands/hooks/useCoreAgentEditionCommands.ts
+#: src/modules/object-core/commands/hooks/useCoreAgentsCommands.tsx
 msgid "Save Agent"
 msgstr "Spara agent"
 
@@ -28654,6 +28621,11 @@ msgstr "Spara inställningar"
 #: src/modules/settings/two-factor-authentication/components/TwoFactorAuthenticationBackupCodesDisplay.tsx
 msgid "Save these codes somewhere safe, like a password manager. Each code works once. You won't be able to see them again."
 msgstr "Spara dessa koder på en säker plats, till exempel i en lösenordshanterare. Varje kod fungerar en gång. Du kommer inte att kunna se dem igen."
+
+#. js-lingui-id: aSRUOj
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "Save to let this agent see {unsavedObjectLabels}"
+msgstr "Spara så att den här agenten kan se {unsavedObjectLabels}"
 
 #. js-lingui-id: kv9Dnn
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
@@ -29496,7 +29468,7 @@ msgid "See some {objectLabelPlural} · {throughRules}"
 msgstr "Visa vissa {objectLabelPlural} · {throughRules}"
 
 #. js-lingui-id: SXaufV
-#: src/modules/object-core/commands/hooks/useCoreAgentsSelectionCommands.ts
+#: src/modules/object-core/commands/hooks/useCoreAgentsCommands.tsx
 msgid "See Turns"
 msgstr "Se turer"
 
@@ -29750,10 +29722,7 @@ msgstr "Välj en händelse"
 #. js-lingui-id: hVPa4O
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/UnmatchColumn.tsx
 #: src/modules/triggers/components/TriggerRecordEventFields.tsx
-#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateRecord.tsx
-#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionDeleteRecord.tsx
-#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionUpdateRecord.tsx
-#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionUpsertRecord.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRecordActionObjectSelect.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowEditActionFindRecords.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowFormFieldSettingsRecordPicker.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -30413,20 +30382,20 @@ msgid "Shape, color, face"
 msgstr "Form, färg, ansikte"
 
 #. js-lingui-id: Z8lGw6
+#: src/modules/inbox/components/NavigationDrawerInboxChannelActionsDropdown.tsx
 #: src/modules/object-core/agents/hooks/useOpenShareAgentSidePanel.ts
 #: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
 #: src/modules/object-core/workflows/hooks/useOpenShareWorkflowSidePanel.ts
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
+#: src/modules/side-panel/hooks/useOpenShareItemSidePanel.ts
 #: src/modules/side-panel/hooks/useOpenShareRecordInSidePanel.ts
-#: src/modules/views/sharing/hooks/useOpenShareViewSidePanel.ts
 #: src/modules/views/view-picker/components/ViewPickerOptionDropdown.tsx
 msgid "Share"
 msgstr "Dela"
 
 #. js-lingui-id: +EbiPZ
-#: src/modules/object-core/commands/hooks/useCoreAgentPageCommands.ts
-#: src/modules/object-core/commands/hooks/useCoreAgentsSelectionCommands.ts
+#: src/modules/object-core/commands/hooks/useCoreAgentsCommands.tsx
 msgid "Share Agent"
 msgstr "Dela agent"
 
@@ -30489,10 +30458,20 @@ msgstr "Delad inkorg"
 msgid "Shared inbox emails"
 msgstr "Delade inkorgsmejl"
 
+#. js-lingui-id: 9WxqFZ
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
+msgid "Shared items"
+msgstr "Delade objekt"
+
 #. js-lingui-id: hkY6lZ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
 msgid "Shared record"
 msgstr "Delad post"
+
+#. js-lingui-id: jqnSi6
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
+msgid "Shared with"
+msgstr "Delat med"
 
 #. js-lingui-id: wxSZkW
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
@@ -30522,7 +30501,7 @@ msgid "Short"
 msgstr "Kort"
 
 #. js-lingui-id: 2rtIq8
-#: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
+#: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 msgid "Short label"
 msgstr "Kort etikett"
 
@@ -30736,9 +30715,6 @@ msgid "Side by side"
 msgstr "Sida vid sida"
 
 #. js-lingui-id: P7rcbf
-#: src/modules/navigation/constants/OpenRecordInOptions.ts
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
-#: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Side panel"
 msgstr "Sidopanel"
@@ -31163,7 +31139,6 @@ msgstr "Något gick fel när den här sidan laddades."
 
 #. js-lingui-id: yHwG3y
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCalendarViewContent.tsx
-#: src/modules/settings/components/SettingsCard.tsx
 #: src/modules/ui/navigation/navigation-drawer/components/NavigationDrawerItem.tsx
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
@@ -31450,7 +31425,7 @@ msgstr "Startades automatiskt"
 #. js-lingui-id: vk/ABw
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
 msgid "Started by the {eventName} event"
-msgstr ""
+msgstr "Startad av händelsen {eventName}"
 
 #. js-lingui-id: BWWnfa
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptSentence.tsx
@@ -32128,7 +32103,7 @@ msgid "Sync catalog"
 msgstr "Synkronisera katalogen"
 
 #. js-lingui-id: uhtQRu
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
+#: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
 msgid "Sync emails"
 msgstr "Synkronisera e-post"
 
@@ -32226,6 +32201,16 @@ msgstr "System"
 #: src/modules/settings/experience/components/SystemNotificationSettingsIllustration.tsx
 msgid "System › Notifications"
 msgstr "System › Aviseringar"
+
+#. js-lingui-id: EGUomm
+#: src/modules/triggers/components/TriggerAppEventFields.tsx
+msgid "System event"
+msgstr "Systemhändelse"
+
+#. js-lingui-id: rbz1fF
+#: src/modules/triggers/components/TriggerTypePicker.tsx
+msgid "System events"
+msgstr "Systemhändelser"
 
 #. js-lingui-id: bbR21S
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
@@ -32365,6 +32350,11 @@ msgstr "Ta ägarskap över en app du har publicerat på npm. Ange dess exakta pa
 msgid "Talk to our team"
 msgstr "Prata med vårt team"
 
+#. js-lingui-id: 0ccGts
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "Talk to Twenty"
+msgstr "Prata med Twenty"
+
 #. js-lingui-id: bcrHWv
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/applications/components/SettingsApplicationsTableApplicationRow.tsx
@@ -32474,8 +32464,7 @@ msgstr "Testa agent"
 
 #. js-lingui-id: AriIhI
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
-#: src/modules/object-core/commands/hooks/useCoreAgentPageCommands.ts
-#: src/modules/object-core/commands/hooks/useCoreAgentsSelectionCommands.ts
+#: src/modules/object-core/commands/hooks/useCoreAgentsCommands.tsx
 msgid "Test Agent"
 msgstr "Testa agent"
 
@@ -32492,7 +32481,6 @@ msgstr "Testa funktion"
 
 #. js-lingui-id: y92k37
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
-#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
 msgid "Test Function"
 msgstr "Testa funktion"
@@ -33275,6 +33263,11 @@ msgstr "Denna åtgärd kommer att ta bort denna mapp och navigationsmenyalternat
 msgid "This address is already taken"
 msgstr "Den här adressen är redan upptagen"
 
+#. js-lingui-id: eaUfsf
+#: src/modules/object-core/agents/components/CoreAgentTriggerReadAccessCallout.tsx
+msgid "This agent can't see {objectLabels}"
+msgstr "Den här agenten kan inte se {objectLabels}"
+
 #. js-lingui-id: 3/k/dA
 #: src/modules/object-core/agents/components/SidePanelCoreAgentPermissionsPage.tsx
 msgid "This agent comes from an app, so its permissions can't be changed here."
@@ -33846,8 +33839,7 @@ msgid "This will also hide these widgets, because their visibility rules use thi
 msgstr "Detta döljer även dessa widgetar, eftersom deras synlighetsregler använder detta fält: {pageLayoutWidgetTitles}."
 
 #. js-lingui-id: DF2voz
-#: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
-#: src/modules/side-panel/pages/page-layout/components/SingleWidgetTabSettingsContent.tsx
+#: src/modules/side-panel/pages/page-layout/components/TabSettingsContent.tsx
 msgid "This will cancel all modifications done on the tab and its widgets. Edit mode will be canceled and the page will refresh. This action cannot be undone."
 msgstr ""
 
@@ -34214,6 +34206,11 @@ msgstr "Verktyg från {name}"
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
 msgid "Tools have not been synced yet"
 msgstr "Verktygen har inte synkroniserats ännu"
+
+#. js-lingui-id: PMtAUv
+#: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
+msgid "Tools load when an account is connected"
+msgstr "Verktyg läses in när ett konto är anslutet"
 
 #. js-lingui-id: WWy8TN
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBoxSidesInput.tsx
@@ -34985,7 +34982,7 @@ msgid "Universal ID"
 msgstr "Universellt ID"
 
 #. js-lingui-id: sd9apq
-#: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
+#: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
@@ -35055,8 +35052,7 @@ msgstr "Okänd medlem"
 
 #. js-lingui-id: num3KD
 #: src/modules/mention/components/MentionRecordChip.tsx
-#: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
-#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
+#: src/modules/settings/applications/components/SettingsApplicationContentIncludesTable.tsx
 msgid "Unknown object"
 msgstr "Okänt objekt"
 
@@ -35320,7 +35316,7 @@ msgstr "Till {snoozedUntilDay}"
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
 #: src/modules/object-core/agents/components/CoreAgentNameCell.tsx
-#: src/modules/object-core/commands/hooks/useCoreAgentSectionContexts.tsx
+#: src/modules/object-core/commands/hooks/useCoreAgentsCommands.tsx
 #: src/modules/object-core/components/cells/CoreObjectNameCell.tsx
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
@@ -35330,6 +35326,7 @@ msgstr "Till {snoozedUntilDay}"
 #: src/modules/page-layout/hooks/usePageLayoutAddTabStrategy.ts
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
 #: src/modules/settings/data-model/fields/preview/hooks/usePreviewRecord.ts
+#: src/modules/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection.tsx
 #: src/modules/ui/field/display/components/GlobalFilePreviewModal.tsx
 #: src/modules/ui/field/display/utils/getChipLabel.tsx
 #: src/pages/object-core/WorkflowCoreShowPage.tsx
@@ -35534,8 +35531,8 @@ msgstr "uppdaterad"
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
 #: src/modules/webhooks/components/WebhookEventsForm.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
+#: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
-#: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
 msgid "Updated"
 msgstr "Uppdaterad"
@@ -35659,6 +35656,11 @@ msgstr "Uppgradera till {rowLevelPermissionsPlanLabel} för att lägga till beh�
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 msgid "Upgrade to {rowLevelPermissionsPlanLabel} to set record-level conditions."
 msgstr "Uppgradera till {rowLevelPermissionsPlanLabel} för att ange villkor på postnivå."
+
+#. js-lingui-id: llTojJ
+#: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordUpgradeCard.tsx
+msgid "Upgrade to {sharingPlanLabel} to add people or roles."
+msgstr "Uppgradera till {sharingPlanLabel} för att lägga till personer eller roller."
 
 #. js-lingui-id: +X4C45
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
@@ -35846,10 +35848,9 @@ msgstr "URI är obligatorisk"
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemLinkEditor.tsx
 #: src/modules/object-core/webhooks/constants/CoreWebhookFilterFields.ts
 #: src/modules/object-core/webhooks/constants/CoreWebhookTableColumns.tsx
-#: src/modules/object-record/record-field/ui/form-types/components/FormLinksFieldInput.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/LinksFieldEditInputs.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/LinksFieldInput.tsx
-#: src/modules/object-record/record-form/components/RecordFormLinksFieldInput.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/hooks/useLinksItemConfig.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm.tsx
@@ -36106,23 +36107,12 @@ msgstr "Användbart för pivot-/kopplingstabeller"
 #: src/modules/object-record/object-filter-dropdown/constants/ActorSourceFilterOptions.ts
 #: src/modules/settings/billing/constants/UsageLimitSpenderGroups.ts
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypeLabels.ts
+#: src/modules/settings/components/layout/SettingsPageLayout.tsx
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/pages/settings/accounts/SettingsAccountDetail.tsx
-#: src/pages/settings/accounts/SettingsAccounts.tsx
-#: src/pages/settings/accounts/SettingsAccountsConfigurationStepCalendar.tsx
-#: src/pages/settings/accounts/SettingsAccountsConfigurationStepEmail.tsx
-#: src/pages/settings/accounts/SettingsAccountsEditImapSmtpCaldavConnection.tsx
-#: src/pages/settings/accounts/SettingsAccountsNewImapSmtpCaldavConnection.tsx
-#: src/pages/settings/accounts/SettingsApplicationPreferences.tsx
 #: src/pages/settings/accounts/SettingsApplicationPreferencesDetail.tsx
-#: src/pages/settings/accounts/SettingsBuiltInAccountApp.tsx
-#: src/pages/settings/accounts/SettingsNewAccount.tsx
 #: src/pages/settings/ai/SettingsAiPrompts.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectWithApiKey.tsx
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
-#: src/pages/settings/profile/SettingsProfile.tsx
-#: src/pages/settings/profile/SettingsTwoFactorAuthenticationMethod.tsx
 msgid "User"
 msgstr "Användare"
 
@@ -36147,14 +36137,6 @@ msgstr "Användarinfo"
 #: src/pages/settings/ai/SettingsAiPrompts.tsx
 msgid "User Information"
 msgstr "Användarinformation"
-
-#. js-lingui-id: IjyOjp
-#: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
-#: src/modules/settings/security/components/SettingsSecurityAuthProvidersOptionsList.tsx
-#: src/modules/settings/security/components/SettingsSecurityAuthProvidersOptionsList.tsx
-#: src/modules/settings/security/components/SettingsSecurityEditableProfileFields.tsx
-msgid "User is not logged in"
-msgstr "Användaren är inte inloggad"
 
 #. js-lingui-id: 3XIgKU
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -36257,14 +36239,10 @@ msgstr "Giltighetstoken uppdaterades"
 #: src/modules/settings/applications/components/SettingsApplicationVariableInput.tsx
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableTable.tsx
-#: src/modules/side-panel/pages/page-layout/hooks/useGraphXSortOptionLabels.ts
+#: src/modules/side-panel/pages/page-layout/hooks/useGraphSortOptionLabels.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/KeyValuePairInput.tsx
-#: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
-#: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
-#: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
+#: src/pages/settings/applications/components/SettingsApplicationDetailRowsSection.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationConfigTab.tsx
-#: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
-#: src/pages/settings/layout/components/SettingsLayoutDetailScaffold.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Value"
 msgstr "Värde"
@@ -36624,7 +36602,6 @@ msgstr "Violett"
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationFieldEditor.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
-#: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
 #: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 #: src/modules/settings/unsubscribe-topics/components/SettingsWorkspaceUnsubscribeTopicSection.tsx
 #: src/modules/side-panel/hooks/useNavigationMenuItemVisibilitySidePanel.ts
@@ -37064,7 +37041,6 @@ msgstr "Webbplatser vars iframe-widgetar kan be medlemmar om åtkomst till deras
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownLayoutContent.tsx
 #: src/modules/object-record/record-calendar/components/RecordCalendarTopBar.tsx
 #: src/modules/settings/billing/constants/UsageLimitPeriodUnitLabels.ts
-#: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableCalendarLayoutDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/WidgetViewLayoutSettingsRows.tsx
 #: src/modules/side-panel/pages/page-layout/utils/getDateGranularityLabel.ts
@@ -37244,6 +37220,11 @@ msgstr "Vad det här fältet innehåller"
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "What this field is called and what it holds"
 msgstr "Vad det här fältet heter och vad det innehåller"
+
+#. js-lingui-id: Jfly16
+#: src/modules/settings/applications/constants/ApplicationCategorySections.ts
+msgid "What your customers pay, ask and do"
+msgstr "Vad dina kunder betalar, frågar och gör"
 
 #. js-lingui-id: RlSr4h
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
@@ -37515,7 +37496,7 @@ msgstr "arbetsflöde"
 
 #. js-lingui-id: bLt/0J
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip.tsx
-#: src/modules/object-core/commands/hooks/useCoreObjectsCommands.ts
+#: src/modules/object-core/commands/hooks/useCoreWorkflowsCommands.ts
 #: src/modules/object-record/object-filter-dropdown/constants/ActorSourceFilterOptions.ts
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypeLabels.ts
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypeTriggersSection.tsx
@@ -37566,7 +37547,7 @@ msgid "Workflow settings"
 msgstr "Inställningar för arbetsflöde"
 
 #. js-lingui-id: 1p/qH4
-#: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
+#: src/modules/workflow/workflow-steps/components/WorkflowRunStepView.tsx
 msgid "Workflow step results"
 msgstr "Resultat för arbetsflödessteg"
 
@@ -37594,7 +37575,7 @@ msgstr "Arbetsflödesversioner"
 #. js-lingui-id: woYYQq
 #: src/modules/navigation-menu-item/display/native-page/constants/NativePageNavigationMenuItemConfigs.ts
 #: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemAutomationOptions.ts
-#: src/modules/object-core/commands/hooks/useCoreObjectsCommands.ts
+#: src/modules/object-core/commands/hooks/useCoreWorkflowsCommands.ts
 #: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -37625,80 +37606,28 @@ msgstr "Arbetsflöden, funktioner, agenter och verktyg som agerar för ditt team
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
 #: src/modules/settings/ai/utils/getSettingsAiBreadcrumbLinks.ts
-#: src/modules/settings/applications/components/SettingsApplicationContentPageLayout.tsx
-#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/applications/utils/getApplicationBillingPriceUnitOptions.ts
-#: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
-#: src/modules/settings/billing/components/SettingsBillingPageLayout.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/UsageLimitSpenderGroups.ts
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypeLabels.ts
-#: src/modules/settings/domains/components/SettingPublicDomain.tsx
-#: src/modules/settings/domains/components/SettingsCustomDomain.tsx
-#: src/modules/settings/domains/components/SettingsSubdomain.tsx
+#: src/modules/settings/components/layout/SettingsPageLayout.tsx
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/modules/settings/mcp-servers/components/SettingsMcpServerFormLayout.tsx
-#: src/modules/settings/roles/role/components/SettingsRole.tsx
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/modules/views/view-picker/components/ViewPickerListContent.tsx
-#: src/pages/settings/accounts/SettingsAccountsNewEmailGroupChannel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceChatThread.tsx
-#: src/pages/settings/ai/components/SettingsAiOverview.tsx
-#: src/pages/settings/ai/SettingsAI.tsx
-#: src/pages/settings/ai/SettingsAiPrompts.tsx
 #: src/pages/settings/ai/SettingsAiUsageUserDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
-#: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
-#: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectWithApiKey.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
-#: src/pages/settings/applications/SettingsApplicationFrontComponentDetail.tsx
-#: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
 #: src/pages/settings/applications/SettingsApplicationRegistrationMonitoring.tsx
-#: src/pages/settings/applications/SettingsApplications.tsx
-#: src/pages/settings/applications/SettingsApplicationTimelineActivityTypeDetail.tsx
-#: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
-#: src/pages/settings/applications/SettingsBuiltInAccountAppDetails.tsx
-#: src/pages/settings/billing/SettingsBillingNewLimit.tsx
-#: src/pages/settings/billing/SettingsPartner.tsx
-#: src/pages/settings/billing/SettingsUsage.tsx
 #: src/pages/settings/billing/SettingsUsageUserDetail.tsx
-#: src/pages/settings/communications/SettingsWorkspaceBlocklist.tsx
-#: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
-#: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
-#: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
-#: src/pages/settings/communications/SettingsWorkspaceUnsubscribe.tsx
-#: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
-#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
-#: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
-#: src/pages/settings/data-model/SettingsEventTypeDetail.tsx
-#: src/pages/settings/data-model/SettingsNewObject.tsx
-#: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
-#: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
-#: src/pages/settings/data-model/SettingsObjectIndexes.tsx
-#: src/pages/settings/data-model/SettingsObjectOverview.tsx
-#: src/pages/settings/data-model/SettingsObjects.tsx
-#: src/pages/settings/data-model/SettingsObjectSearch.tsx
-#: src/pages/settings/data-model/SettingsObjectTranslations.tsx
-#: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
-#: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
 #: src/pages/settings/developers/playground/SettingsGraphQLPlayground.tsx
 #: src/pages/settings/developers/playground/SettingsRestPlayground.tsx
-#: src/pages/settings/developers/SettingsDevelopers.tsx
-#: src/pages/settings/enterprise/SettingsEnterprise.tsx
 #: src/pages/settings/general/SettingsGeneral.tsx
-#: src/pages/settings/layout/components/SettingsLayoutDetailScaffold.tsx
-#: src/pages/settings/layout/SettingsLayout.tsx
-#: src/pages/settings/legal/SettingsLegalDpa.tsx
-#: src/pages/settings/legal/SettingsLegalDpaNew.tsx
-#: src/pages/settings/members/SettingsWorkspaceMember.tsx
-#: src/pages/settings/members/SettingsWorkspaceMembers.tsx
-#: src/pages/settings/security/SettingsSecurityApprovedAccessDomain.tsx
-#: src/pages/settings/security/SettingsSecuritySsoIdentifyProvider.tsx
 msgid "Workspace"
 msgstr "Arbetsyta"
 
@@ -37787,6 +37716,11 @@ msgstr "Arbetsytans logotyp"
 #: src/modules/auth/sign-in-up/hooks/useSignUpInNewWorkspace.ts
 msgid "Workspace logo upload failed"
 msgstr "Uppladdning av arbetsytans logotyp misslyckades"
+
+#. js-lingui-id: zjV5Mb
+#: src/pages/settings/ai/components/SettingsAiMcpSection.tsx
+msgid "Workspace MCP server"
+msgstr "Arbetsytans MCP-server"
 
 #. js-lingui-id: CbGxon
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
@@ -38039,7 +37973,7 @@ msgstr "ja"
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
-#: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
+#: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
@@ -38127,12 +38061,12 @@ msgid "You cannot impersonate your own account"
 msgstr "Du kan inte logga in som ditt eget konto"
 
 #. js-lingui-id: E+JkV1
-#: src/modules/object-core/agents/components/CoreAgentsPermissionGate.tsx
+#: src/modules/object-core/components/CoreObjectPermissionGate.tsx
 msgid "You do not have permission to access agents."
 msgstr "Du har inte behörighet att komma åt agenter."
 
 #. js-lingui-id: 5jrJWQ
-#: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
+#: src/modules/object-core/components/CoreObjectPermissionGate.tsx
 msgid "You do not have permission to access functions."
 msgstr "Du har inte behörighet att komma åt funktioner."
 
@@ -38142,12 +38076,12 @@ msgid "You do not have permission to access the {objectName} object"
 msgstr "Du har inte behörighet att komma åt {objectName} objektet"
 
 #. js-lingui-id: tHfzLX
-#: src/modules/object-core/webhooks/components/CoreWebhooksPermissionGate.tsx
+#: src/modules/object-core/components/CoreObjectPermissionGate.tsx
 msgid "You do not have permission to access webhooks."
 msgstr "Du har inte behörighet att komma åt webhooks."
 
 #. js-lingui-id: wOO/5N
-#: src/modules/object-core/workflows/components/CoreWorkflowsPermissionGate.tsx
+#: src/modules/object-core/components/CoreObjectPermissionGate.tsx
 msgid "You do not have permission to access workflows."
 msgstr "Du har inte behörighet att komma åt arbetsflöden."
 

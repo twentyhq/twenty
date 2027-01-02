@@ -1,10 +1,10 @@
+import { SettingsFormTextInput } from '@/settings/components/SettingsFormTextInput';
 import { styled } from '@linaria/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { useLingui } from '@lingui/react/macro';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -73,19 +73,11 @@ export const SettingsApplicationRegistrationRedirectURIsInput = ({
     <form onSubmit={submit}>
       <StyledContainer>
         <StyledLinkContainer>
-          <Controller
+          <SettingsFormTextInput
             name="redirectUri"
             control={control}
-            render={({ field: { value, onChange }, fieldState: { error } }) => (
-              <SettingsTextInput
-                instanceId="settings-application-registration-redirect-uris-input"
-                placeholder={t`https://example.com/callback`}
-                value={value}
-                onChange={onChange}
-                error={error?.message}
-                fullWidth
-              />
-            )}
+            instanceId="settings-application-registration-redirect-uris-input"
+            placeholder={t`https://example.com/callback`}
           />
         </StyledLinkContainer>
         <Button type="submit">{t`Add URI`}</Button>

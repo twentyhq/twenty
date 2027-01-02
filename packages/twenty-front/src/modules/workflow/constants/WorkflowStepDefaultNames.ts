@@ -21,15 +21,14 @@ import { SEND_EMAIL_ACTION } from '@/workflow/workflow-steps/workflow-actions/co
 import { UPDATE_RECORD_ACTION } from '@/workflow/workflow-steps/workflow-actions/constants/actions/UpdateRecordAction';
 import { UPSERT_RECORD_ACTION } from '@/workflow/workflow-steps/workflow-actions/constants/actions/UpsertRecordAction';
 import { WAIT_FOR_EVENT_ACTION } from '@/workflow/workflow-steps/workflow-actions/constants/actions/WaitForEventAction';
-import { DatabaseTriggerDefaultLabel } from '@/workflow/workflow-trigger/constants/DatabaseTriggerDefaultLabel';
-import { CRON_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/CronTrigger';
-import { MANUAL_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/ManualTrigger';
-import { APP_EVENT_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/AppEventTrigger';
-import { WEBHOOK_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/WebhookTrigger';
+import { OTHER_TRIGGER_TYPES } from '@/workflow/workflow-trigger/constants/OtherTriggerTypes';
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import { WORKFLOW_AI_AGENT_GENERATE_STEP_DEFAULT_NAME } from 'twenty-shared/workflow';
+import {
+  WORKFLOW_AI_AGENT_GENERATE_STEP_DEFAULT_NAME,
+  WORKFLOW_TRIGGER_DEFAULT_NAMES,
+} from 'twenty-shared/workflow';
 
 export const WORKFLOW_STEP_DEFAULT_NAMES: Array<{
   type: WorkflowActionType | WorkflowTriggerType;
@@ -148,7 +147,7 @@ export const WORKFLOW_STEP_DEFAULT_NAMES: Array<{
   },
   {
     type: 'MANUAL',
-    name: MANUAL_TRIGGER.defaultLabel,
+    name: OTHER_TRIGGER_TYPES.MANUAL.defaultLabel,
     label: msg`Launch manually`,
   },
   {
@@ -158,47 +157,47 @@ export const WORKFLOW_STEP_DEFAULT_NAMES: Array<{
   },
   {
     type: 'CRON',
-    name: CRON_TRIGGER.defaultLabel,
+    name: OTHER_TRIGGER_TYPES.CRON.defaultLabel,
     label: msg`On a schedule`,
   },
   {
     type: 'WEBHOOK',
-    name: WEBHOOK_TRIGGER.defaultLabel,
+    name: OTHER_TRIGGER_TYPES.WEBHOOK.defaultLabel,
     label: msg`Webhook`,
   },
   {
     type: 'APP_EVENT',
-    name: APP_EVENT_TRIGGER.defaultLabel,
+    name: OTHER_TRIGGER_TYPES.APP_EVENT.defaultLabel,
     label: msg`Event`,
   },
   {
     type: 'DATABASE_EVENT',
-    name: DatabaseTriggerDefaultLabel.RECORD_IS_CREATED,
+    name: WORKFLOW_TRIGGER_DEFAULT_NAMES.DATABASE_EVENT.created,
     label: msg`Record is created`,
   },
   {
     type: 'DATABASE_EVENT',
-    name: DatabaseTriggerDefaultLabel.RECORD_IS_UPDATED,
+    name: WORKFLOW_TRIGGER_DEFAULT_NAMES.DATABASE_EVENT.updated,
     label: msg`Record is updated`,
   },
   {
     type: 'DATABASE_EVENT',
-    name: DatabaseTriggerDefaultLabel.RECORD_IS_DELETED,
+    name: WORKFLOW_TRIGGER_DEFAULT_NAMES.DATABASE_EVENT.deleted,
     label: msg`Record is deleted`,
   },
   {
     type: 'DATABASE_EVENT',
-    name: DatabaseTriggerDefaultLabel.RECORD_UPSERTED,
+    name: WORKFLOW_TRIGGER_DEFAULT_NAMES.DATABASE_EVENT.upserted,
     label: msg`Record is created or updated`,
   },
   {
     type: 'DATABASE_EVENT',
-    name: DatabaseTriggerDefaultLabel.RECORD_IS_DESTROYED,
+    name: WORKFLOW_TRIGGER_DEFAULT_NAMES.DATABASE_EVENT.destroyed,
     label: msg`Record is permanently deleted`,
   },
   {
     type: 'DATABASE_EVENT',
-    name: DatabaseTriggerDefaultLabel.RECORD_IS_RESTORED,
+    name: WORKFLOW_TRIGGER_DEFAULT_NAMES.DATABASE_EVENT.restored,
     label: msg`Record is restored`,
   },
 ]);

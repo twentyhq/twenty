@@ -1459,10 +1459,6 @@ export class WorkspaceService {
         workspaceId,
         softDelete,
       });
-      await this.coreEntityCacheService.invalidate(
-        'userWorkspaceEntity',
-        userWorkspaceOfRemovedWorkspaceMember.id,
-      );
     }
 
     const hasOtherUserWorkspaces = isDefined(

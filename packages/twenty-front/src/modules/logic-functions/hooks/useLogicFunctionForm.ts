@@ -4,10 +4,7 @@ import {
 } from '@/logic-functions/hooks/useLogicFunctionUpdateFormState';
 import { usePersistLogicFunction } from '@/logic-functions/hooks/usePersistLogicFunction';
 import { buildTriggerSettingsWithInputSchema } from '@/logic-functions/utils/buildTriggerSettingsWithInputSchema';
-import {
-  getInputSchemaFromSourceCode,
-  type InputJsonSchema,
-} from 'twenty-shared/logic-function';
+import { getInputSchemaFromSourceCode } from 'twenty-shared/logic-function';
 import { isString } from '@sniptt/guards';
 import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -15,20 +12,13 @@ import { useDebouncedCallback } from 'use-debounce';
 
 type UnsavedSourceHandlerCode = {
   sourceHandlerCode: string;
-  targetLogicFunctionId?: string;
+  logicFunctionId: string;
 };
 
 export const useLogicFunctionForm = ({
   logicFunctionId,
-  getTargetLogicFunctionId,
-  onSourceHandlerCodeSaved,
 }: {
   logicFunctionId: string;
-  getTargetLogicFunctionId?: () => Promise<string>;
-  onSourceHandlerCodeSaved?: (savedSourceHandlerCode: {
-    targetLogicFunctionId: string;
-    inferredJsonSchema: InputJsonSchema;
-  }) => Promise<void> | void;
 }) => {
   const { updateLogicFunction } = usePersistLogicFunction();
 
@@ -40,8 +30,7 @@ export const useLogicFunctionForm = ({
       logicFunctionId,
       shouldKeepSourceHandlerCode:
         isDefined(unsavedSourceHandlerCode) &&
-        (!isDefined(unsavedSourceHandlerCode.targetLogicFunctionId) ||
-          unsavedSourceHandlerCode.targetLogicFunctionId === logicFunctionId),
+        unsavedSourceHandlerCode.logicFunctionId === logicFunctionId,
     });
 
   const handleSave = useDebouncedCallback(
@@ -94,11 +83,6 @@ export const useLogicFunctionForm = ({
           ? undefined
           : currentUnsavedSourceHandlerCode,
       );
-
-      await onSourceHandlerCodeSaved?.({
-        targetLogicFunctionId,
-        inferredJsonSchema,
-      });
     },
     500,
   );
@@ -114,31 +98,15 @@ export const useLogicFunctionForm = ({
         key === 'sourceHandlerCode' && isString(value);
 
       if (isSourceHandlerCodeChange) {
-        setUnsavedSourceHandlerCode({ sourceHandlerCode: value });
-      }
-
-      const targetLogicFunctionId = isDefined(getTargetLogicFunctionId)
-        ? await getTargetLogicFunctionId()
-        : logicFunctionId;
-
-      if (!isSourceHandlerCodeChange) {
-        await handleSave({
-          targetLogicFunctionId,
-          update: { ...formValues, [key]: value },
+        setUnsavedSourceHandlerCode({
+          sourceHandlerCode: value,
+          logicFunctionId,
         });
-
-        return;
       }
-
-      setUnsavedSourceHandlerCode((currentUnsavedSourceHandlerCode) =>
-        currentUnsavedSourceHandlerCode?.sourceHandlerCode === value
-          ? { sourceHandlerCode: value, targetLogicFunctionId }
-          : currentUnsavedSourceHandlerCode,
-      );
 
       await handleSave({
-        targetLogicFunctionId,
-        update: { ...formValues, sourceHandlerCode: value },
+        targetLogicFunctionId: logicFunctionId,
+        update: { ...formValues, [key]: value },
         isSourceHandlerCodeChange,
       });
     };

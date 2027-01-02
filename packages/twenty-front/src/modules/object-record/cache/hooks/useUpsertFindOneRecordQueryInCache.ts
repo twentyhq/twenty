@@ -7,18 +7,15 @@ import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 export const useUpsertFindOneRecordQueryInCache = ({
   objectMetadataItem,
   recordGqlFields,
-  withSoftDeleted = false,
 }: {
   objectMetadataItem: EnrichedObjectMetadataItem;
   recordGqlFields: RecordGqlFields;
-  withSoftDeleted?: boolean;
 }) => {
   const apolloCoreClient = useApolloCoreClient();
 
   const { findOneRecordQuery } = useFindOneRecordQuery({
     objectNameSingular: objectMetadataItem.nameSingular,
     recordGqlFields,
-    withSoftDeleted,
   });
 
   const upsertFindOneRecordQueryInCache = <

@@ -477,14 +477,6 @@ const SettingsApplicationContent = lazy(() =>
   ),
 );
 
-const SettingsAvailableApplicationResources = lazy(() =>
-  import('~/pages/settings/applications/SettingsAvailableApplicationResources').then(
-    (module) => ({
-      default: module.SettingsAvailableApplicationResources,
-    }),
-  ),
-);
-
 const SettingsApplicationContentTypeDetail = lazy(() =>
   import('~/pages/settings/applications/SettingsApplicationContentTypeDetail').then(
     (module) => ({
@@ -1083,7 +1075,10 @@ const createSettingsRouteElements = ({
     <Route
       element={
         <SettingsProtectedRouteWrapper
-          settingsPermission={PermissionFlagType.LAYOUTS}
+          settingsPermission={[
+            PermissionFlagType.NAVIGATION_UPDATE,
+            PermissionFlagType.RECORD_LAYOUT_UPDATE,
+          ]}
         />
       }
     >
@@ -1317,7 +1312,6 @@ const createSettingsRouteElements = ({
       element={
         <SettingsProtectedRouteWrapper
           settingsPermission={PermissionFlagType.APPLICATIONS}
-          requiredFeatureFlag={FeatureFlagKey.IS_MCP_SERVERS_ENABLED}
         />
       }
     >
@@ -1379,7 +1373,7 @@ const createSettingsRouteElements = ({
       />
       <Route
         path={SettingsPath.AvailableApplicationResources}
-        element={<SettingsAvailableApplicationResources />}
+        element={<SettingsApplicationContent isSummary />}
       />
       <Route
         path={SettingsPath.AvailableApplicationContent}

@@ -117,7 +117,6 @@ msgid "{fieldName} and {fieldName}Id cannot be both provided."
 msgstr "{fieldName} et {fieldName}Id ne peuvent pas être fournis tous les deux."
 
 #. js-lingui-id: ZkHTHm
-#: src/engine/metadata-modules/index-metadata/utils/validate-can-create-unique-index.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 msgid "{fieldType} fields cannot be unique."
 msgstr "Les champs {fieldType} ne peuvent pas être uniques."
@@ -385,7 +384,7 @@ msgid "A field with this name already exists."
 msgstr "Un champ portant ce nom existe déjà."
 
 #. js-lingui-id: wsGP6b
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-binding-validator.service.ts
 msgid "A filter binding cannot be moved to another filter or widget"
 msgstr "Une liaison de filtre ne peut pas être déplacée vers un autre filtre ou widget"
 
@@ -2117,7 +2116,6 @@ msgstr "Application introuvable dans cet espace de travail."
 #. js-lingui-id: ltvmAF
 #: src/engine/core-modules/application/application.exception.ts
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-runner.exception.ts
@@ -3991,6 +3989,7 @@ msgid "Choose between {minimum} and {maximum} credits."
 msgstr "Choisissez entre {minimum} et {maximum} crédits."
 
 #. js-lingui-id: +eCqA7
+#: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
 msgstr "Choisissez une personne ou un rôle avec qui partager."
@@ -4883,17 +4882,35 @@ msgstr "Créer une campagne"
 msgid "Create File Upload"
 msgstr "Créer un téléversement de fichier"
 
+#. js-lingui-id: Al0FB2
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create front components"
+msgstr "Créer des composants frontaux"
+
 #. js-lingui-id: 9mkKqT
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create functions"
 msgstr "Créer des fonctions"
 
+#. js-lingui-id: H5C2R6
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create pages"
+msgstr "Créer des pages"
+
 #. js-lingui-id: XpC2Gp
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create private agents"
 msgstr "Créer des agents privés"
+
+#. js-lingui-id: TUyCsy
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create private pages"
+msgstr "Créer des pages privées"
 
 #. js-lingui-id: b0Usph
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -5230,6 +5247,18 @@ msgstr "Client"
 msgctxt "permissionFlag.description"
 msgid "Customize page layouts and UI structure"
 msgstr "Personnaliser la disposition des pages et la structure de l'interface utilisateur"
+
+#. js-lingui-id: HBkbxM
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Customize record pages and forms"
+msgstr "Personnaliser les pages et formulaires d'enregistrement"
+
+#. js-lingui-id: Y2zSwp
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Customize the workspace navigation"
+msgstr "Personnaliser la navigation de l'espace de travail"
 
 #. js-lingui-id: gmoxtb
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5681,11 +5710,23 @@ msgctxt "permissionFlag.label"
 msgid "Delete agents"
 msgstr "Supprimer les agents"
 
+#. js-lingui-id: cciNOB
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete front components"
+msgstr "Supprimer les composants frontaux"
+
 #. js-lingui-id: GncdyH
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete functions"
 msgstr "Supprimer les fonctions"
+
+#. js-lingui-id: 8r1vR4
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete pages"
+msgstr "Supprimer les pages"
 
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
@@ -6106,6 +6147,12 @@ msgctxt "permissionFlag.description"
 msgid "Edit data structure and fields"
 msgstr "Modifier la structure des données et les champs"
 
+#. js-lingui-id: 9T6C5F
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit front components"
+msgstr "Modifier les composants frontaux"
+
 #. js-lingui-id: RiarkX
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
@@ -6129,6 +6176,12 @@ msgstr "Modifier la mise en page"
 msgctxt "permissionFlag.description"
 msgid "Edit own profile information"
 msgstr "Modifier les informations de votre profil"
+
+#. js-lingui-id: DhGezF
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit pages"
+msgstr "Modifier les pages"
 
 #. js-lingui-id: YIPW8n
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -7436,7 +7489,7 @@ msgid "Files field is not supported for unique fields"
 msgstr "Le champ Files n'est pas pris en charge pour les champs uniques"
 
 #. js-lingui-id: dI5BVJ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-binding-validator.service.ts
 msgid "Filter binding not found"
 msgstr "Liaison de filtre introuvable"
 
@@ -8351,7 +8404,7 @@ msgid "Index related object not found"
 msgstr "Objet lié à l'index non trouvé"
 
 #. js-lingui-id: fY2zUQ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/index/workspace-migration-index-actions-builder.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 msgid "Index to delete not found"
 msgstr "Index à supprimer non trouvé"
@@ -10206,11 +10259,6 @@ msgstr "Gérer les workflows"
 msgid "Manage your apps in settings."
 msgstr "Gérez vos applications dans les paramètres."
 
-#. js-lingui-id: Ff72+G
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "Managing applications is required."
-msgstr "La gestion des applications est requise."
-
 #. js-lingui-id: paJTob
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -11905,6 +11953,12 @@ msgstr "Seul un filtre de sélection peut avoir un champ source"
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "Seul un administrateur du serveur peut gérer les codes de récupération de ce membre."
+
+#. js-lingui-id: CnI/Y8
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
+msgid "Only a standalone page can be private"
+msgstr "Seule une page autonome peut être privée"
 
 #. js-lingui-id: /XTwTq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
@@ -14795,6 +14849,12 @@ msgctxt "permissionFlag.label"
 msgid "See functions"
 msgstr "Voir les fonctions"
 
+#. js-lingui-id: J9U03L
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See pages"
+msgstr "Voir les pages"
+
 #. js-lingui-id: VGVS7x
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -15208,6 +15268,11 @@ msgstr "shareWith désigne un membre de l'espace de travail qui n'appartient pas
 #: src/engine/permissions/internal/record-share/utils/validate-share-with-arg-or-throw.util.ts
 msgid "shareWith names the same principal more than once"
 msgstr "shareWith désigne le même principal plusieurs fois"
+
+#. js-lingui-id: e6aEVY
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing-entitlement.service.ts
+msgid "Sharing requires the Organization plan."
+msgstr "Le partage nécessite le forfait Organisation."
 
 #. js-lingui-id: K9lEbt
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -17942,6 +18007,11 @@ msgstr "Ce modèle ne peut pas répondre à l'une des questions posées."
 msgid "This model cannot be used for this tier."
 msgstr "Ce modèle ne peut pas être utilisé pour ce niveau."
 
+#. js-lingui-id: buwoug
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This model is not included in a free trial without a credit card. Add a card or pick another model."
+msgstr "Ce modèle n'est pas inclus dans un essai gratuit sans carte de crédit. Ajoutez une carte ou choisissez un autre modèle."
+
 #. js-lingui-id: /XKGep
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 #: src/engine/metadata-modules/utils/exceptions/invalid-metadata.exception.ts
@@ -18037,6 +18107,11 @@ msgstr "Cette autorisation est désactivée pour le champ et ne peut pas être a
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-object-permission-grants-no-disabled-action.util.ts
 msgid "This permission is disabled on the object and cannot be granted"
 msgstr "Cette autorisation est désactivée sur l’objet et ne peut pas être accordée"
+
+#. js-lingui-id: gN3lwS
+#: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
+msgid "This person or role can't be added to a channel."
+msgstr "Cette personne ou ce rôle ne peut pas être ajouté à un canal."
 
 #. js-lingui-id: wJWFt2
 #: src/engine/core-modules/billing/billing.exception.ts
@@ -19539,9 +19614,6 @@ msgstr "Applications utilisateur"
 
 #. js-lingui-id: l9dlVi
 #: src/engine/core-modules/auth/services/auth.service.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
 #: src/engine/core-modules/auth/strategies/jwt.auth.strategy.ts
 #: src/engine/core-modules/auth/strategies/jwt.auth.strategy.ts
 #: src/engine/core-modules/user/services/user.service.ts
@@ -19603,7 +19675,6 @@ msgstr "L'utilisateur n'a pas été créé avec un e-mail/mot de passe"
 
 #. js-lingui-id: lUEEso
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
 #: src/engine/core-modules/user-workspace/user-workspace.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 msgid "User workspace not found."
@@ -21641,7 +21712,7 @@ msgid "You need the Applications permission to change what an app can access."
 msgstr "Vous avez besoin de l'autorisation Applications pour modifier ce à quoi une application peut accéder."
 
 #. js-lingui-id: 3LlswU
-#: src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util.ts
+#: src/engine/core-modules/user-workspace/member-suspended.exception.ts
 msgid "Your access to this workspace is suspended. Contact a workspace admin."
 msgstr "Votre accès à cet espace de travail est suspendu. Contactez un administrateur de l'espace de travail."
 
@@ -21714,6 +21785,11 @@ msgstr "Vos crédits achetés n'ont pas pu être ajoutés. Veuillez contacter l'
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Your records are in, organized around how you work."
 msgstr "Vos enregistrements sont importés et organisés selon votre façon de travailler."
+
+#. js-lingui-id: Ej8rkE
+#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+msgid "Your role cannot create components."
+msgstr "Votre rôle ne peut pas créer de composants."
 
 #. js-lingui-id: vAscP2
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts

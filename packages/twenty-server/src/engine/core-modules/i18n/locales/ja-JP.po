@@ -117,7 +117,6 @@ msgid "{fieldName} and {fieldName}Id cannot be both provided."
 msgstr "{fieldName} と {fieldName}Id の両方を提供することはできません。"
 
 #. js-lingui-id: ZkHTHm
-#: src/engine/metadata-modules/index-metadata/utils/validate-can-create-unique-index.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 msgid "{fieldType} fields cannot be unique."
 msgstr "{fieldType}型のフィールドは一意に設定できません。"
@@ -385,7 +384,7 @@ msgid "A field with this name already exists."
 msgstr "この名前のフィールドはすでに存在します。"
 
 #. js-lingui-id: wsGP6b
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-binding-validator.service.ts
 msgid "A filter binding cannot be moved to another filter or widget"
 msgstr "フィルターバインディングを別のフィルターまたはウィジェットに移動することはできません"
 
@@ -2117,7 +2116,6 @@ msgstr "このワークスペースでアプリが見つかりません。"
 #. js-lingui-id: ltvmAF
 #: src/engine/core-modules/application/application.exception.ts
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-runner.exception.ts
@@ -3991,6 +3989,7 @@ msgid "Choose between {minimum} and {maximum} credits."
 msgstr "{minimum}～{maximum}クレジットを選択してください。"
 
 #. js-lingui-id: +eCqA7
+#: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
 msgstr "共有するユーザーまたはロールを選択してください。"
@@ -4883,17 +4882,35 @@ msgstr "キャンペーンを作成"
 msgid "Create File Upload"
 msgstr "ファイルアップロードを作成"
 
+#. js-lingui-id: Al0FB2
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create front components"
+msgstr "フロントエンドコンポーネントを作成"
+
 #. js-lingui-id: 9mkKqT
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create functions"
 msgstr "関数を作成"
 
+#. js-lingui-id: H5C2R6
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create pages"
+msgstr "ページを作成"
+
 #. js-lingui-id: XpC2Gp
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create private agents"
 msgstr "プライベートエージェントを作成"
+
+#. js-lingui-id: TUyCsy
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create private pages"
+msgstr "非公開ページを作成"
 
 #. js-lingui-id: b0Usph
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -5230,6 +5247,18 @@ msgstr "顧客"
 msgctxt "permissionFlag.description"
 msgid "Customize page layouts and UI structure"
 msgstr "ページレイアウトとUI構造のカスタマイズ"
+
+#. js-lingui-id: HBkbxM
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Customize record pages and forms"
+msgstr "レコードページとフォームをカスタマイズ"
+
+#. js-lingui-id: Y2zSwp
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Customize the workspace navigation"
+msgstr "ワークスペースのナビゲーションをカスタマイズ"
 
 #. js-lingui-id: gmoxtb
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5681,11 +5710,23 @@ msgctxt "permissionFlag.label"
 msgid "Delete agents"
 msgstr "エージェントを削除する"
 
+#. js-lingui-id: cciNOB
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete front components"
+msgstr "フロントエンドコンポーネントを削除"
+
 #. js-lingui-id: GncdyH
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete functions"
 msgstr "関数を削除"
+
+#. js-lingui-id: 8r1vR4
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete pages"
+msgstr "ページを削除"
 
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
@@ -6106,6 +6147,12 @@ msgctxt "permissionFlag.description"
 msgid "Edit data structure and fields"
 msgstr "データ構造とフィールドを編集する"
 
+#. js-lingui-id: 9T6C5F
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit front components"
+msgstr "フロントエンドコンポーネントを編集"
+
 #. js-lingui-id: RiarkX
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
@@ -6129,6 +6176,12 @@ msgstr "レイアウトを編集"
 msgctxt "permissionFlag.description"
 msgid "Edit own profile information"
 msgstr "自分のプロフィール情報を編集する"
+
+#. js-lingui-id: DhGezF
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit pages"
+msgstr "ページを編集"
 
 #. js-lingui-id: YIPW8n
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -7436,7 +7489,7 @@ msgid "Files field is not supported for unique fields"
 msgstr "一意のフィールドでは Files フィールドはサポートされていません"
 
 #. js-lingui-id: dI5BVJ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-binding-validator.service.ts
 msgid "Filter binding not found"
 msgstr "フィルターバインディングが見つかりません"
 
@@ -8351,7 +8404,7 @@ msgid "Index related object not found"
 msgstr "インデックス関連オブジェクトが見つかりませんでした"
 
 #. js-lingui-id: fY2zUQ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/index/workspace-migration-index-actions-builder.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 msgid "Index to delete not found"
 msgstr "削除するインデックスが見つかりません"
@@ -10206,11 +10259,6 @@ msgstr "ワークフローを管理"
 msgid "Manage your apps in settings."
 msgstr "設定でアプリを管理します。"
 
-#. js-lingui-id: Ff72+G
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "Managing applications is required."
-msgstr "アプリケーションの管理が必要です。"
-
 #. js-lingui-id: paJTob
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -11905,6 +11953,12 @@ msgstr "ソースフィールドを持つことができるのは選択フィル
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "このメンバーのリカバリーコードを管理できるのはサーバー管理者のみです。"
+
+#. js-lingui-id: CnI/Y8
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
+msgid "Only a standalone page can be private"
+msgstr "独立したページのみ非公開にできます"
 
 #. js-lingui-id: /XTwTq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
@@ -14795,6 +14849,12 @@ msgctxt "permissionFlag.label"
 msgid "See functions"
 msgstr "関数を表示"
 
+#. js-lingui-id: J9U03L
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See pages"
+msgstr "ページを表示"
+
 #. js-lingui-id: VGVS7x
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -15208,6 +15268,11 @@ msgstr "shareWith はこのワークスペースに属していないワーク�
 #: src/engine/permissions/internal/record-share/utils/validate-share-with-arg-or-throw.util.ts
 msgid "shareWith names the same principal more than once"
 msgstr "shareWith は同じプリンシパルを複数回指定しています"
+
+#. js-lingui-id: e6aEVY
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing-entitlement.service.ts
+msgid "Sharing requires the Organization plan."
+msgstr "共有には組織プランが必要です。"
 
 #. js-lingui-id: K9lEbt
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -17942,6 +18007,11 @@ msgstr "このモデルは、質問のうち一つに回答できません。"
 msgid "This model cannot be used for this tier."
 msgstr "このモデルはこのティアでは使用できません。"
 
+#. js-lingui-id: buwoug
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This model is not included in a free trial without a credit card. Add a card or pick another model."
+msgstr "このモデルは、クレジットカードなしの無料トライアルには含まれていません。カードを追加するか、別のモデルを選択してください。"
+
 #. js-lingui-id: /XKGep
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 #: src/engine/metadata-modules/utils/exceptions/invalid-metadata.exception.ts
@@ -18037,6 +18107,11 @@ msgstr "この権限はフィールドで無効になっているため、付与
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-object-permission-grants-no-disabled-action.util.ts
 msgid "This permission is disabled on the object and cannot be granted"
 msgstr "この権限はオブジェクトで無効化されているため、付与できません"
+
+#. js-lingui-id: gN3lwS
+#: src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-sharing.service.ts
+msgid "This person or role can't be added to a channel."
+msgstr "この人物またはロールはチャンネルに追加できません。"
 
 #. js-lingui-id: wJWFt2
 #: src/engine/core-modules/billing/billing.exception.ts
@@ -19539,9 +19614,6 @@ msgstr "ユーザーアプリ"
 
 #. js-lingui-id: l9dlVi
 #: src/engine/core-modules/auth/services/auth.service.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
 #: src/engine/core-modules/auth/strategies/jwt.auth.strategy.ts
 #: src/engine/core-modules/auth/strategies/jwt.auth.strategy.ts
 #: src/engine/core-modules/user/services/user.service.ts
@@ -19603,7 +19675,6 @@ msgstr "ユーザーはメール/パスワードで作成されていません"
 
 #. js-lingui-id: lUEEso
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
 #: src/engine/core-modules/user-workspace/user-workspace.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 msgid "User workspace not found."
@@ -21641,7 +21712,7 @@ msgid "You need the Applications permission to change what an app can access."
 msgstr "アプリがアクセスできる内容を変更するには、アプリケーション権限が必要です。"
 
 #. js-lingui-id: 3LlswU
-#: src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util.ts
+#: src/engine/core-modules/user-workspace/member-suspended.exception.ts
 msgid "Your access to this workspace is suspended. Contact a workspace admin."
 msgstr "このワークスペースへのアクセスは一時停止されています。ワークスペース管理者にお問い合わせください。"
 
@@ -21714,6 +21785,11 @@ msgstr "購入したクレジットを追加できませんでした。サポー
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Your records are in, organized around how you work."
 msgstr "レコードが取り込まれ、働き方に合わせて整理されています。"
+
+#. js-lingui-id: Ej8rkE
+#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+msgid "Your role cannot create components."
+msgstr "あなたのロールではコンポーネントを作成できません。"
 
 #. js-lingui-id: vAscP2
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts

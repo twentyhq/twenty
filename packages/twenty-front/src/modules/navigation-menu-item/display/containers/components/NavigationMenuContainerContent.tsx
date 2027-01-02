@@ -1,6 +1,6 @@
 import { NavigationMenuItemType } from 'twenty-shared/types';
 
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { sortNavigationMenuContainerChildren } from '@/navigation-menu-item/common/utils/sortNavigationMenuContainerChildren';
 import { NavigationMenuContainerEditableItems } from '@/navigation-menu-item/display/containers/components/NavigationMenuContainerEditableItems';
 import { NavigationMenuSectionRenderer } from '@/navigation-menu-item/display/containers/components/NavigationMenuSectionRenderer';
@@ -46,8 +46,8 @@ export const NavigationMenuContainerContent = ({
 }: NavigationMenuContainerContentProps) => {
   const handleActiveObjectMetadataItemClick =
     useSelectActiveNavigationMenuItemInEditMode();
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
   const { topLevelItems, folderChildrenById } =
     useNavigationMenuContainerItems(containerId);
@@ -60,7 +60,7 @@ export const NavigationMenuContainerContent = ({
     sections,
   });
 
-  if (isLayoutCustomizationModeEnabled) {
+  if (isNavigationCustomizationEnabled) {
     return (
       <>
         <NavigationDrawerSection shouldNestedSectionsFillWidth>

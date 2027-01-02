@@ -763,7 +763,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
     renamedProperties: {
       objectMetadataUniversalIdentifier: 'objectUniversalIdentifier',
     },
-    workspaceLocalProperties: [],
+    workspaceLocalProperties: ['isPrivate'],
     knownGaps: PAGE_LAYOUT_KIND_GAPS,
   },
   {
@@ -904,6 +904,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
       inboxChannelUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
       agentUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
       viewUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
+      pageLayoutUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
     },
   },
   {

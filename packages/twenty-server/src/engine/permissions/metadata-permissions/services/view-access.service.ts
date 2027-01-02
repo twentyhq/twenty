@@ -1,17 +1,12 @@
 import { Injectable } from '@nestjs/common';
 
-import {
-  ItemPermissionFlag,
-  PermissionFlagType,
-} from 'twenty-shared/constants';
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined, isRecordTableWidgetViewType } from 'twenty-shared/utils';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
-import { ViewEntityLookupService } from 'src/engine/metadata-modules/view/services/view-entity-lookup.service';
 import { type ViewPermissionFlag } from 'src/engine/metadata-modules/view/types/view-permission-flag.type';
-import { type ViewChildEntityKind } from 'src/engine/metadata-modules/view/types/view-permissions.type';
 import { type ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
 import {
   ViewException,
@@ -29,7 +24,6 @@ import { type VisibilityCandidate } from 'src/engine/permissions/metadata-permis
 export class ViewAccessService {
   constructor(
     private readonly viewService: ViewService,
-    private readonly viewEntityLookupService: ViewEntityLookupService,
     private readonly settingPermissionsService: SettingPermissionsService,
     private readonly itemAccessService: ItemAccessService,
     private readonly metadataVisibilityService: MetadataVisibilityService,
@@ -52,19 +46,9 @@ export class ViewAccessService {
       return true;
     }
 
-    const view = await this.viewService.findById(
-      viewId,
-      authContext.workspace.id,
-    );
+    const view = await this.findViewVisibleToCaller({ viewId, authContext });
 
-    const isVisibleToCaller =
-      await this.metadataVisibilityService.buildIsVisibleToCaller({
-        workspaceId: authContext.workspace.id,
-        metadataName: 'view',
-        authContext,
-      });
-
-    if (!isDefined(view) || !isVisibleToCaller(view)) {
+    if (!isDefined(view)) {
       return true;
     }
 
@@ -93,7 +77,9 @@ export class ViewAccessService {
         });
 
     if (!hasPermission) {
-      this.throwCreatePermissionDenied();
+      this.throwPermissionDenied(
+        ViewExceptionMessageKey.VIEW_CREATE_PERMISSION_DENIED,
+      );
     }
 
     return true;
@@ -103,35 +89,25 @@ export class ViewAccessService {
     viewId,
     authContext,
     permissionFlag,
-    isLayoutsPermissionEnoughForWidgetView,
+    isPagePermissionEnoughForWidgetView,
     nextIsPrivate,
   }: {
     viewId: string;
     authContext: WorkspaceAuthContext | undefined;
     permissionFlag: ViewPermissionFlag;
     // A widget view is part of its page layout, as upsertViewWidget treats it
-    isLayoutsPermissionEnoughForWidgetView?: (
-      view: ViewDTO,
-    ) => Promise<boolean>;
+    isPagePermissionEnoughForWidgetView?: (view: ViewDTO) => Promise<boolean>;
     nextIsPrivate?: boolean;
   }): Promise<ViewDTO> {
     if (!isDefined(authContext)) {
-      this.throwModifyPermissionDenied();
+      this.throwPermissionDenied(
+        ViewExceptionMessageKey.VIEW_MODIFY_PERMISSION_DENIED,
+      );
     }
 
-    const view = await this.viewService.findById(
-      viewId,
-      authContext.workspace.id,
-    );
+    const view = await this.findViewVisibleToCaller({ viewId, authContext });
 
-    const isVisibleToCaller =
-      await this.metadataVisibilityService.buildIsVisibleToCaller({
-        workspaceId: authContext.workspace.id,
-        metadataName: 'view',
-        authContext,
-      });
-
-    if (!isDefined(view) || !isVisibleToCaller(view)) {
+    if (!isDefined(view)) {
       throw new ViewException(
         `View with id ${viewId} not found`,
         ViewExceptionCode.VIEW_NOT_FOUND,
@@ -139,13 +115,9 @@ export class ViewAccessService {
     }
 
     if (
-      isDefined(isLayoutsPermissionEnoughForWidgetView) &&
+      isDefined(isPagePermissionEnoughForWidgetView) &&
       isRecordTableWidgetViewType(view.type) &&
-      (await this.settingPermissionsService.hasPermissionFlag({
-        authContext,
-        permissionFlag: PermissionFlagType.LAYOUTS,
-      })) &&
-      (await isLayoutsPermissionEnoughForWidgetView(view))
+      (await isPagePermissionEnoughForWidgetView(view))
     ) {
       return view;
     }
@@ -160,35 +132,23 @@ export class ViewAccessService {
     return view;
   }
 
-  async findModifiableParentViewOrThrow({
-    kind,
-    entityId,
+  private async findViewVisibleToCaller({
+    viewId,
     authContext,
   }: {
-    kind: ViewChildEntityKind;
-    entityId: string;
-    authContext: WorkspaceAuthContext | undefined;
-  }): Promise<ViewDTO | null> {
-    if (!isDefined(authContext)) {
-      this.throwModifyPermissionDenied();
-    }
+    viewId: string;
+    authContext: WorkspaceAuthContext;
+  }): Promise<ViewDTO | undefined> {
+    const workspaceId = authContext.workspace.id;
+    const view = await this.viewService.findById(viewId, workspaceId);
+    const isVisibleToCaller =
+      await this.metadataVisibilityService.buildIsVisibleToCaller({
+        workspaceId,
+        metadataName: 'view',
+        authContext,
+      });
 
-    const viewId =
-      await this.viewEntityLookupService.findViewIdByEntityIdAndKind(
-        kind,
-        entityId,
-        authContext.workspace.id,
-      );
-
-    if (!isDefined(viewId)) {
-      return null;
-    }
-
-    return this.findModifiableViewOrThrow({
-      viewId,
-      authContext,
-      permissionFlag: ItemPermissionFlag.VIEW_UPDATE,
-    });
+    return isDefined(view) && isVisibleToCaller(view) ? view : undefined;
   }
 
   private async canOwnPrivateView(
@@ -234,34 +194,23 @@ export class ViewAccessService {
         })));
 
     if (!hasPermission) {
-      this.throwModifyPermissionDenied();
+      this.throwPermissionDenied(
+        ViewExceptionMessageKey.VIEW_MODIFY_PERMISSION_DENIED,
+      );
     }
   }
 
-  private throwCreatePermissionDenied(): never {
+  private throwPermissionDenied(
+    messageKey:
+      | ViewExceptionMessageKey.VIEW_CREATE_PERMISSION_DENIED
+      | ViewExceptionMessageKey.VIEW_MODIFY_PERMISSION_DENIED,
+  ): never {
     throw new ViewException(
-      generateViewExceptionMessage(
-        ViewExceptionMessageKey.VIEW_CREATE_PERMISSION_DENIED,
-      ),
-      ViewExceptionCode.VIEW_CREATE_PERMISSION_DENIED,
+      generateViewExceptionMessage(messageKey),
+      ViewExceptionCode[messageKey],
       {
-        userFriendlyMessage: generateViewUserFriendlyExceptionMessage(
-          ViewExceptionMessageKey.VIEW_CREATE_PERMISSION_DENIED,
-        ),
-      },
-    );
-  }
-
-  private throwModifyPermissionDenied(): never {
-    throw new ViewException(
-      generateViewExceptionMessage(
-        ViewExceptionMessageKey.VIEW_MODIFY_PERMISSION_DENIED,
-      ),
-      ViewExceptionCode.VIEW_MODIFY_PERMISSION_DENIED,
-      {
-        userFriendlyMessage: generateViewUserFriendlyExceptionMessage(
-          ViewExceptionMessageKey.VIEW_MODIFY_PERMISSION_DENIED,
-        ),
+        userFriendlyMessage:
+          generateViewUserFriendlyExceptionMessage(messageKey),
       },
     );
   }

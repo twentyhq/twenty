@@ -11,32 +11,15 @@ import { createEmptyOrchestratorActionsReport } from 'src/engine/workspace-manag
 import { buildUniversalFlatPageLayout } from 'src/engine/workspace-manager/workspace-migration/utils/__tests__/build-universal-flat-page-layout.test-util';
 import { buildUniversalFlatPageLayoutTab } from 'src/engine/workspace-manager/workspace-migration/utils/__tests__/build-universal-flat-page-layout-tab.test-util';
 import { computeOrderedMigrationActions } from 'src/engine/workspace-manager/workspace-migration/utils/compute-ordered-migration-actions.util';
-import {
-  type UniversalCreateFrontComponentAction,
-  type UniversalDeleteFrontComponentAction,
-} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/front-component/types/workspace-migration-front-component-action.type';
-import { type UniversalCreatePageLayoutTabAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-tab/types/workspace-migration-page-layout-tab-action.type';
-import {
-  type UniversalCreatePageLayoutAction,
-  type UniversalUpdatePageLayoutAction,
-} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout/types/workspace-migration-page-layout-action.type';
-import {
-  type UniversalDeleteSettingsMenuItemAction,
-  type UniversalUpdateSettingsMenuItemAction,
-} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/settings-menu-item/types/workspace-migration-settings-menu-item-action.type';
-import {
-  type UniversalCreateViewSortAction,
-  type UniversalDeleteViewSortAction,
-} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/view-sort/types/workspace-migration-view-sort-action.type';
-import {
-  type UniversalCreateWorkflowVersionAction,
-  type UniversalUpdateWorkflowVersionAction,
-} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/workflow-version/types/workspace-migration-workflow-version-action.type';
+import { type AllUniversalWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-action-common.type';
 
 describe('computeOrderedMigrationActions', () => {
   it('should remove a replaced view sort before creating its replacement', () => {
     const orchestratorActionsReport = createEmptyOrchestratorActionsReport();
-    const oldSortDeleteAction: UniversalDeleteViewSortAction = {
+    const oldSortDeleteAction: AllUniversalWorkspaceMigrationAction<
+      'delete',
+      'viewSort'
+    > = {
       type: 'delete',
       metadataName: 'viewSort',
       universalIdentifier: 'old-sort',
@@ -44,7 +27,10 @@ describe('computeOrderedMigrationActions', () => {
         universalIdentifier: 'old-sort',
       } as MetadataUniversalFlatEntity<'viewSort'>,
     };
-    const replacementSortCreateAction: UniversalCreateViewSortAction = {
+    const replacementSortCreateAction: AllUniversalWorkspaceMigrationAction<
+      'create',
+      'viewSort'
+    > = {
       type: 'create',
       metadataName: 'viewSort',
       flatEntities: [
@@ -76,7 +62,10 @@ describe('computeOrderedMigrationActions', () => {
   });
 
   it('should run pageLayout updates after pageLayoutTab creates so defaultTabToFocusOnMobileAndSidePanel can reference a tab created in the same migration', () => {
-    const pageLayoutUpdateAction: UniversalUpdatePageLayoutAction = {
+    const pageLayoutUpdateAction: AllUniversalWorkspaceMigrationAction<
+      'update',
+      'pageLayout'
+    > = {
       type: 'update',
       metadataName: 'pageLayout',
       universalIdentifier: 'layout',
@@ -84,7 +73,10 @@ describe('computeOrderedMigrationActions', () => {
         defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier: 'tab',
       },
     };
-    const pageLayoutTabCreateAction: UniversalCreatePageLayoutTabAction = {
+    const pageLayoutTabCreateAction: AllUniversalWorkspaceMigrationAction<
+      'create',
+      'pageLayoutTab'
+    > = {
       type: 'create',
       metadataName: 'pageLayoutTab',
       flatEntities: [
@@ -115,7 +107,10 @@ describe('computeOrderedMigrationActions', () => {
   // an item onto a new component while dropping the old one loses the row unless the
   // update lands first — the update would then match nothing and still report success.
   it('should repoint settings menu items and delete removed ones around the front component delete', () => {
-    const oldFrontComponentDeleteAction: UniversalDeleteFrontComponentAction = {
+    const oldFrontComponentDeleteAction: AllUniversalWorkspaceMigrationAction<
+      'delete',
+      'frontComponent'
+    > = {
       type: 'delete',
       metadataName: 'frontComponent',
       universalIdentifier: 'component-a',
@@ -123,7 +118,10 @@ describe('computeOrderedMigrationActions', () => {
         universalIdentifier: 'component-a',
       } as MetadataUniversalFlatEntity<'frontComponent'>,
     };
-    const newFrontComponentCreateAction: UniversalCreateFrontComponentAction = {
+    const newFrontComponentCreateAction: AllUniversalWorkspaceMigrationAction<
+      'create',
+      'frontComponent'
+    > = {
       type: 'create',
       metadataName: 'frontComponent',
       flatEntities: [
@@ -144,13 +142,19 @@ describe('computeOrderedMigrationActions', () => {
         },
       ],
     };
-    const retainedItemUpdateAction: UniversalUpdateSettingsMenuItemAction = {
+    const retainedItemUpdateAction: AllUniversalWorkspaceMigrationAction<
+      'update',
+      'settingsMenuItem'
+    > = {
       type: 'update',
       metadataName: 'settingsMenuItem',
       universalIdentifier: 'item-kept',
       update: { frontComponentUniversalIdentifier: 'component-b' },
     };
-    const droppedItemDeleteAction: UniversalDeleteSettingsMenuItemAction = {
+    const droppedItemDeleteAction: AllUniversalWorkspaceMigrationAction<
+      'delete',
+      'settingsMenuItem'
+    > = {
       type: 'delete',
       metadataName: 'settingsMenuItem',
       universalIdentifier: 'item-dropped',
@@ -194,13 +198,19 @@ describe('computeOrderedMigrationActions', () => {
   });
 
   it('should archive the active workflow version before creating the one that replaces it', () => {
-    const archiveAction: UniversalUpdateWorkflowVersionAction = {
+    const archiveAction: AllUniversalWorkspaceMigrationAction<
+      'update',
+      'workflowVersion'
+    > = {
       type: 'update',
       metadataName: 'workflowVersion',
       universalIdentifier: 'published-version',
       update: { status: WorkflowVersionStatus.ARCHIVED },
     };
-    const publishAction: UniversalCreateWorkflowVersionAction = {
+    const publishAction: AllUniversalWorkspaceMigrationAction<
+      'create',
+      'workflowVersion'
+    > = {
       type: 'create',
       metadataName: 'workflowVersion',
       flatEntities: [
@@ -233,7 +243,10 @@ describe('computeOrderedMigrationActions', () => {
   });
 
   it('should run pageLayout creates before pageLayoutTab creates', () => {
-    const pageLayoutCreateAction: UniversalCreatePageLayoutAction = {
+    const pageLayoutCreateAction: AllUniversalWorkspaceMigrationAction<
+      'create',
+      'pageLayout'
+    > = {
       type: 'create',
       metadataName: 'pageLayout',
       flatEntities: [
@@ -242,7 +255,10 @@ describe('computeOrderedMigrationActions', () => {
         }),
       ],
     };
-    const pageLayoutTabCreateAction: UniversalCreatePageLayoutTabAction = {
+    const pageLayoutTabCreateAction: AllUniversalWorkspaceMigrationAction<
+      'create',
+      'pageLayoutTab'
+    > = {
       type: 'create',
       metadataName: 'pageLayoutTab',
       flatEntities: [

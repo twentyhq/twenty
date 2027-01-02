@@ -6,6 +6,7 @@ import { useOpenRecordShowPage } from '@/object-record/record-index/hooks/useOpe
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
+import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { LinkChip } from '@/ui/navigation/link/components/LinkChip/LinkChip';
 import { type TriggerEventType } from '@/ui/navigation/types/TriggerEventType';
 import { type MouseEvent } from 'react';
@@ -22,7 +23,6 @@ type RecordChipProps = {
   maxWidth?: number;
   to?: string | undefined;
   size?: ChipSize;
-  isLabelHidden?: boolean;
   isIconHidden?: boolean;
   triggerEvent?: TriggerEventType;
   onClick?: (event: MouseEvent) => void;
@@ -37,7 +37,6 @@ export const RecordChip = ({
   to,
   size,
   forceDisableClick = false,
-  isLabelHidden = false,
   isIconHidden = false,
   triggerEvent = 'MOUSE_DOWN',
   onClick,
@@ -47,10 +46,11 @@ export const RecordChip = ({
     record,
   });
 
-  const { text: label, content } = getChipLabel(recordChipData.name);
+  const { content } = getChipLabel(recordChipData.name);
 
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
   const { openRecordShowPage } = useOpenRecordShowPage();
+  const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
 
   const openRecordIn = useResolveOpenRecordIn(objectNameSingular);
 
@@ -70,7 +70,7 @@ export const RecordChip = ({
           isIconHidden ? null : <RecordAvatar recordChipData={recordChipData} />
         }
       >
-        {isLabelHidden ? undefined : content}
+        {content}
       </Chip>
     );
   }
@@ -83,7 +83,7 @@ export const RecordChip = ({
       return onClick;
     }
 
-    if (openRecordIn === OpenRecordIn.SIDE_PANEL) {
+    if (isInSidePanel && openRecordIn === OpenRecordIn.SPLIT_VIEW) {
       return () =>
         openRecordInSidePanel({ recordId: record.id, objectNameSingular });
     }
@@ -99,7 +99,6 @@ export const RecordChip = ({
       size={size}
       maxWidth={maxWidth}
       weight={isBold ? 'medium' : 'regular'}
-      aria-label={isLabelHidden ? label : undefined}
       startElement={
         isIconHidden ? null : <RecordAvatar recordChipData={recordChipData} />
       }
@@ -109,7 +108,7 @@ export const RecordChip = ({
       onClick={getRecordChipClickHandler()}
       triggerEvent={triggerEvent}
     >
-      {isLabelHidden ? undefined : content}
+      {content}
     </LinkChip>
   );
 };

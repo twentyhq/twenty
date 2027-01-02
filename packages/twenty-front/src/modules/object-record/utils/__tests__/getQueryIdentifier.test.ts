@@ -26,18 +26,6 @@ describe('getQueryIdentifier', () => {
     expect(result).toContain('cursor-123');
   });
 
-  it('should include groupBy when present', () => {
-    const result = getQueryIdentifier({
-      objectNameSingular: 'task',
-      filter: {},
-      orderBy: [],
-      limit: 10,
-      groupBy: [{ status: 'Done' }],
-    });
-
-    expect(result).toContain('Done');
-  });
-
   it('should produce different identifiers for different filters', () => {
     const resultA = getQueryIdentifier({
       objectNameSingular: 'person',

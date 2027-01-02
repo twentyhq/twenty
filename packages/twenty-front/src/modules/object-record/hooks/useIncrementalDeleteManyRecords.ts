@@ -22,29 +22,21 @@ import { useCallback } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { sleep } from '~/utils/sleep';
 
-const DEFAULT_DELAY_BETWEEN_MUTATIONS_MS = 50;
+const DELAY_BETWEEN_MUTATIONS_MS = 50;
 
 type UseIncrementalDeleteManyRecordsParams<T> = Omit<
   UseFindManyRecordsParams<T>,
   'skip'
 > & {
   objectNameSingular: string;
-  pageSize?: number;
-  delayInMsBetweenMutations?: number;
-  skipOptimisticEffect?: boolean;
 };
 
 export const useIncrementalDeleteManyRecords = <T>({
   objectNameSingular,
   filter,
   orderBy,
-  pageSize = DEFAULT_QUERY_PAGE_SIZE,
-  delayInMsBetweenMutations = DEFAULT_DELAY_BETWEEN_MUTATIONS_MS,
-  skipOptimisticEffect = false,
 }: UseIncrementalDeleteManyRecordsParams<T>) => {
   const { upsertRecordsInStore } = useUpsertRecordsInStore();
-
-  const mutationPageSize = pageSize;
 
   const apolloCoreClient = useApolloCoreClient();
 
@@ -71,7 +63,7 @@ export const useIncrementalDeleteManyRecords = <T>({
       objectNameSingular,
       filter,
       orderBy,
-      limit: pageSize,
+      limit: DEFAULT_QUERY_PAGE_SIZE,
       recordGqlFields: { id: true },
     });
 
@@ -134,23 +126,54 @@ export const useIncrementalDeleteManyRecords = <T>({
     recordIdsToDelete: string[],
     abortSignal: AbortSignal,
   ) => {
-    const numberOfBatches = Math.ceil(
-      recordIdsToDelete.length / mutationPageSize,
-    );
+    const cachedRecords = recordIdsToDelete
+      .map((idToDelete) =>
+        getRecordFromCache(idToDelete, apolloCoreClient.cache),
+      )
+      .filter(isDefined);
 
-    for (let batchIndex = 0; batchIndex < numberOfBatches; batchIndex++) {
-      const batchedIdsToDelete = recordIdsToDelete.slice(
-        batchIndex * mutationPageSize,
-        (batchIndex + 1) * mutationPageSize,
-      );
+    const currentTimestamp = new Date().toISOString();
+    const { cachedRecordsNode, computedOptimisticRecordsNode } =
+      buildOptimisticRecordNodes(cachedRecords, currentTimestamp);
 
-      const cachedRecords = batchedIdsToDelete
-        .map((idToDelete) =>
-          getRecordFromCache(idToDelete, apolloCoreClient.cache),
-        )
-        .filter(isDefined);
+    triggerUpdateRecordOptimisticEffectByBatch({
+      cache: apolloCoreClient.cache,
+      objectMetadataItem,
+      currentRecords: cachedRecordsNode,
+      updatedRecords: computedOptimisticRecordsNode,
+      objectMetadataItems,
+      objectPermissionsByObjectMetadataId,
+      upsertRecordsInStore,
+    });
 
-      if (!skipOptimisticEffect) {
+    await apolloCoreClient
+      .mutate<Record<string, ObjectRecord[]>>({
+        mutation: deleteManyRecordsMutation,
+        variables: {
+          filter: { id: { in: recordIdsToDelete } },
+        },
+        context: {
+          fetchOptions: {
+            signal: abortSignal,
+          },
+        },
+      })
+      .catch((error: Error) => {
+        const recordGqlFields: RecordGqlFields = {
+          deletedAt: true,
+        };
+
+        cachedRecords.forEach((cachedRecord) => {
+          updateRecordFromCache({
+            objectMetadataItems,
+            objectMetadataItem,
+            cache: apolloCoreClient.cache,
+            record: { ...cachedRecord, deletedAt: null },
+            recordGqlFields,
+            objectPermissionsByObjectMetadataId,
+          });
+        });
+
         const currentTimestamp = new Date().toISOString();
         const { cachedRecordsNode, computedOptimisticRecordsNode } =
           buildOptimisticRecordNodes(cachedRecords, currentTimestamp);
@@ -158,67 +181,17 @@ export const useIncrementalDeleteManyRecords = <T>({
         triggerUpdateRecordOptimisticEffectByBatch({
           cache: apolloCoreClient.cache,
           objectMetadataItem,
-          currentRecords: cachedRecordsNode,
-          updatedRecords: computedOptimisticRecordsNode,
+          currentRecords: computedOptimisticRecordsNode,
+          updatedRecords: cachedRecordsNode,
           objectMetadataItems,
           objectPermissionsByObjectMetadataId,
           upsertRecordsInStore,
         });
-      }
 
-      await apolloCoreClient
-        .mutate<Record<string, ObjectRecord[]>>({
-          mutation: deleteManyRecordsMutation,
-          variables: {
-            filter: { id: { in: batchedIdsToDelete } },
-          },
-          context: {
-            fetchOptions: {
-              signal: abortSignal,
-            },
-          },
-        })
-        .catch((error: Error) => {
-          if (skipOptimisticEffect) {
-            throw error;
-          }
+        throw error;
+      });
 
-          const recordGqlFields: RecordGqlFields = {
-            deletedAt: true,
-          };
-
-          cachedRecords.forEach((cachedRecord) => {
-            updateRecordFromCache({
-              objectMetadataItems,
-              objectMetadataItem,
-              cache: apolloCoreClient.cache,
-              record: { ...cachedRecord, deletedAt: null },
-              recordGqlFields,
-              objectPermissionsByObjectMetadataId,
-            });
-          });
-
-          const currentTimestamp = new Date().toISOString();
-          const { cachedRecordsNode, computedOptimisticRecordsNode } =
-            buildOptimisticRecordNodes(cachedRecords, currentTimestamp);
-
-          triggerUpdateRecordOptimisticEffectByBatch({
-            cache: apolloCoreClient.cache,
-            objectMetadataItem,
-            currentRecords: computedOptimisticRecordsNode,
-            updatedRecords: cachedRecordsNode,
-            objectMetadataItems,
-            objectPermissionsByObjectMetadataId,
-            upsertRecordsInStore,
-          });
-
-          throw error;
-        });
-
-      if (delayInMsBetweenMutations > 0) {
-        await sleep(delayInMsBetweenMutations);
-      }
-    }
+    await sleep(DELAY_BETWEEN_MUTATIONS_MS);
   };
 
   const incrementalDeleteManyRecords = async () => {

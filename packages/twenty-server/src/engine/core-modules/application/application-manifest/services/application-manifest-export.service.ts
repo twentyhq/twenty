@@ -1,4 +1,5 @@
-import { ApplicationLogicFunctionExportService } from 'src/engine/core-modules/application/application-manifest/services/application-logic-function-export.service';
+import { ApplicationSourceService } from 'src/engine/core-modules/application/application-manifest/services/application-source.service';
+import { exportLogicFunctionSources } from 'src/engine/core-modules/application/application-manifest/utils/export-logic-function-sources.util';
 import { APPLICATION_EXPORT_FILE_BUDGET_BYTES } from 'src/engine/core-modules/application/application-manifest/constants/application-export-file-budget-bytes.constant';
 import { ApplicationPublicAssetExportService } from 'src/engine/core-modules/application/application-manifest/services/application-public-asset-export.service';
 import { Injectable } from '@nestjs/common';
@@ -60,7 +61,7 @@ export class ApplicationManifestExportService {
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly applicationPublicAssetExportService: ApplicationPublicAssetExportService,
-    private readonly applicationLogicFunctionExportService: ApplicationLogicFunctionExportService,
+    private readonly applicationSourceService: ApplicationSourceService,
     private readonly applicationFrontComponentExportService: ApplicationFrontComponentExportService,
     private readonly applicationDependencyFilesService: ApplicationDependencyFilesService,
     private readonly applicationTranslationCacheService: ApplicationTranslationCacheService,
@@ -233,7 +234,7 @@ export class ApplicationManifestExportService {
       logicFunctions: exportedLogicFunctions,
       files: logicFunctionFiles,
       coverage: logicFunctionsCoverage,
-    } = await this.applicationLogicFunctionExportService.exportLogicFunctions({
+    } = await exportLogicFunctionSources({
       workspaceId,
       applicationUniversalIdentifier,
       applicationAllFlatEntityMaps,
@@ -241,6 +242,7 @@ export class ApplicationManifestExportService {
       shouldIncludeLogicFunctionSources,
       fileBudget,
       exportedFiles: sourceFiles,
+      readSource: (request) => this.applicationSourceService.read(request),
     });
     sourceFiles.push(...logicFunctionFiles);
 

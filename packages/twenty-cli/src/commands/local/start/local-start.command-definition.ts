@@ -1,3 +1,4 @@
+import { LOCAL_TEST_OPTION } from '@/catalog/constants/local-test-option.constant';
 import { type LocalCommandDefinition } from '@/catalog/types/command-definition.type';
 
 export const LOCAL_START_COMMAND_DEFINITION: LocalCommandDefinition = {
@@ -9,10 +10,7 @@ export const LOCAL_START_COMMAND_DEFINITION: LocalCommandDefinition = {
       description:
         'HTTP port for a new instance (default: 2020, or 2021 with --test)',
     },
-    {
-      flags: '--test',
-      description: 'Use the separate local test instance',
-    },
+    LOCAL_TEST_OPTION,
   ],
   arguments: [
     {

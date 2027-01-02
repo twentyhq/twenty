@@ -96,37 +96,12 @@ export const PickColorsThenIcon: Story = {
       within(popup).getByRole('button', { name: 'Icon color' }),
     );
     await userEvent.click(await body.findByRole('option', { name: 'Blue' }));
-
-    await waitFor(() => {
-      expect(args.onSubmit).toHaveBeenLastCalledWith({
-        newValue: {
-          iconName: null,
-          iconColor: 'blue',
-          emoji: null,
-          backgroundColor: null,
-          files: null,
-        },
-        skipClose: true,
-      });
-    });
-
     await userEvent.click(
       within(popup).getByRole('button', { name: 'Background color' }),
     );
     await userEvent.click(await body.findByRole('option', { name: 'Sky' }));
 
-    await waitFor(() => {
-      expect(args.onSubmit).toHaveBeenLastCalledWith({
-        newValue: {
-          iconName: null,
-          iconColor: 'blue',
-          emoji: null,
-          backgroundColor: 'sky',
-          files: null,
-        },
-        skipClose: true,
-      });
-    });
+    expect(args.onSubmit).not.toHaveBeenCalled();
     expect(popup).toBeVisible();
 
     await userEvent.type(
@@ -149,6 +124,7 @@ export const PickColorsThenIcon: Story = {
       });
       expect(body.queryByRole('dialog')).not.toBeInTheDocument();
     });
+    expect(args.onSubmit).toHaveBeenCalledTimes(1);
     expect(
       within(canvasElement)
         .getByTestId('persisted-avatar')
@@ -360,7 +336,7 @@ export const Remove: Story = {
       expect(args.onSubmit).toHaveBeenLastCalledWith({
         newValue: {
           iconName: null,
-          iconColor: 'blue',
+          iconColor: null,
           emoji: null,
           backgroundColor: null,
           files: null,

@@ -1,6 +1,6 @@
 import { isCompositeSubFieldAvailableForField } from '@/object-metadata/utils/isCompositeSubFieldAvailableForField';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
-import { useApplyAdvancedFilterCompositeSubField } from '@/object-record/advanced-filter/hooks/useApplyAdvancedFilterCompositeSubField';
+import { useApplyAdvancedFilterField } from '@/object-record/advanced-filter/hooks/useApplyAdvancedFilterField';
 import { getCompositeSubFieldLabel } from '@/object-record/object-filter-dropdown/utils/getCompositeSubFieldLabel';
 import { isCompositeFilterableFieldType } from '@/object-record/object-filter-dropdown/utils/isCompositeFilterableFieldType';
 import { ICON_NAME_BY_SUB_FIELD } from '@/object-record/record-filter/constants/IconNameBySubField';
@@ -26,8 +26,7 @@ export const AdvancedFilterCompositeSubFieldSelectMenu = ({
 }: AdvancedFilterCompositeSubFieldSelectMenuProps) => {
   const { t } = useLingui();
   const { getIcon } = useIcons();
-  const { applyAdvancedFilterCompositeSubField } =
-    useApplyAdvancedFilterCompositeSubField();
+  const { applyAdvancedFilterField } = useApplyAdvancedFilterField();
 
   const filterType = getFilterTypeFromFieldType(fieldMetadataItem.type);
 
@@ -38,7 +37,7 @@ export const AdvancedFilterCompositeSubFieldSelectMenu = ({
   const handleSelectFilter = (
     subFieldName: CompositeFieldSubFieldName | null,
   ) => {
-    applyAdvancedFilterCompositeSubField({
+    applyAdvancedFilterField({
       sourceFieldMetadataItem: fieldMetadataItem,
       subFieldName,
       recordFilterId,

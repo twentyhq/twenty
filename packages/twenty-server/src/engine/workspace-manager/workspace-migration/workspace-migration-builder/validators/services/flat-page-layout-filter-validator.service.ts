@@ -17,7 +17,7 @@ import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/
 
 @Injectable()
 export class FlatPageLayoutFilterValidatorService {
-  public validateFlatPageLayoutFilterCreation({
+  public validateCreation({
     flatEntityToValidate: flatPageLayoutFilter,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatPageLayoutMaps,
@@ -89,7 +89,7 @@ export class FlatPageLayoutFilterValidatorService {
     return validationResult;
   }
 
-  public validateFlatPageLayoutFilterDeletion({
+  public validateDeletion({
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatPageLayoutFilterMaps: optimisticFlatPageLayoutFilterMaps,
@@ -125,7 +125,7 @@ export class FlatPageLayoutFilterValidatorService {
     return validationResult;
   }
 
-  public validateFlatPageLayoutFilterUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {

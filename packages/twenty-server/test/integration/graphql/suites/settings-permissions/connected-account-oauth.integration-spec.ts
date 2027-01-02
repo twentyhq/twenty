@@ -3,6 +3,7 @@ import { randomUUID } from 'crypto';
 import request from 'supertest';
 import { setupGoogleMock } from 'test/integration/google/mocks/setup-google-mock.util';
 import { buildAppleWorkspaceOrigin } from 'test/integration/graphql/utils/build-apple-workspace-origin.util';
+import { setUserWorkspaceSuspendedAt } from 'test/integration/graphql/utils/set-user-workspace-suspended-at.util';
 import { buildSignedInBrowserHeaders } from 'test/integration/metadata/suites/connection-provider/utils/build-signed-in-browser-headers.util';
 import { upsertPermissionFlags } from 'test/integration/metadata/suites/role-permission-flag/utils/upsert-permission-flags.util';
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
@@ -363,6 +364,34 @@ describe.each([
         'You do not have permission to connect accounts',
       );
       expect(await findConnectedAccount()).toBeNull();
+    });
+
+    it('rejects saving an account when the member is suspended during OAuth', async () => {
+      await setAccountPermission(true);
+
+      const authorization = await startAuthorizationOrThrow(
+        await generateMemberTransientToken(),
+      );
+
+      await setUserWorkspaceSuspendedAt({
+        userWorkspaceId,
+        suspendedAt: new Date(),
+      });
+
+      try {
+        const redirect = await completeAuthorization(authorization);
+
+        expect(redirect.hostname).toBe(appleWorkspaceHostname);
+        expect(redirect.searchParams.get('errorMessage')).toBe(
+          'User is suspended in this workspace',
+        );
+        expect(await findConnectedAccount()).toBeNull();
+      } finally {
+        await setUserWorkspaceSuspendedAt({
+          userWorkspaceId,
+          suspendedAt: null,
+        });
+      }
     });
 
     describe('when another member already connected the mailbox', () => {

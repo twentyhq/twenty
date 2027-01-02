@@ -1020,13 +1020,8 @@ export const SettingsEnterprise = ({
   return (
     <SettingsPageLayout
       title={t`Organization`}
-      links={[
-        {
-          children: <Trans>Workspace</Trans>,
-          href: getSettingsPath(SettingsPath.General),
-        },
-        { children: <Trans>Organization</Trans> },
-      ]}
+      section="workspace"
+      links={[{ children: <Trans>Organization</Trans> }]}
     >
       <SettingsPageContainer>{innerContent}</SettingsPageContainer>
     </SettingsPageLayout>

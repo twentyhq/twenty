@@ -1,4 +1,4 @@
-import { type BrowsingContextType } from 'src/engine/metadata-modules/ai/ai-agent/types/browsing-context.type';
+import { type BrowsingContext } from 'twenty-shared/ai';
 import { type InboxMemberMessageActor } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-member-message-actor.type';
 import { type InboxMemberMessage } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-member-message.type';
 import { type InboxMessageAddressing } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-message-addressing.type';
@@ -15,5 +15,5 @@ export type InboxMemberMessageSendArguments = {
     isInitiallyIncluded: boolean;
     isReplyRequested: boolean;
   };
-  execution: { modelId?: string; browsingContext: BrowsingContextType | null };
+  execution: { modelId?: string; browsingContext: BrowsingContext | null };
 };

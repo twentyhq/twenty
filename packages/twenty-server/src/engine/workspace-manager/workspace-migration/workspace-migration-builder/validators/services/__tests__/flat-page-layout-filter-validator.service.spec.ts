@@ -34,6 +34,8 @@ const buildUniversalFlatPageLayout = ({
   isSystemSideEffect: false,
   isFirstTabPinned: false,
   width: PageLayoutWidth.WIDE,
+  isPrivate: false,
+  createdByUserWorkspaceId: null,
   objectMetadataUniversalIdentifier: null,
   defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier: null,
   tabUniversalIdentifiers: [],
@@ -100,9 +102,7 @@ const buildCommonValidationArgs = () => {
 
 const buildCreationValidationArgs = (
   pageLayoutFilter: Partial<UniversalFlatPageLayoutFilter>,
-): Parameters<
-  FlatPageLayoutFilterValidatorService['validateFlatPageLayoutFilterCreation']
->[0] => {
+): Parameters<FlatPageLayoutFilterValidatorService['validateCreation']>[0] => {
   const commonValidationArgs = buildCommonValidationArgs();
 
   return {
@@ -116,7 +116,7 @@ const buildCreationValidationArgs = (
 };
 
 type PageLayoutFilterUpdateArgs = Parameters<
-  FlatPageLayoutFilterValidatorService['validateFlatPageLayoutFilterUpdate']
+  FlatPageLayoutFilterValidatorService['validateUpdate']
 >[0];
 
 const buildUpdateValidationArgs = (
@@ -136,7 +136,7 @@ describe('FlatPageLayoutFilterValidatorService creation validation', () => {
   ])(
     'accepts a date filter without a source field on a supported layout (%s)',
     (pageLayoutUniversalIdentifier) => {
-      const { errors } = validator.validateFlatPageLayoutFilterCreation(
+      const { errors } = validator.validateCreation(
         buildCreationValidationArgs({ pageLayoutUniversalIdentifier }),
       );
 
@@ -145,7 +145,7 @@ describe('FlatPageLayoutFilterValidatorService creation validation', () => {
   );
 
   it('rejects a filter on a record page layout', () => {
-    const { errors } = validator.validateFlatPageLayoutFilterCreation(
+    const { errors } = validator.validateCreation(
       buildCreationValidationArgs({
         pageLayoutUniversalIdentifier: RECORD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIER,
       }),
@@ -159,7 +159,7 @@ describe('FlatPageLayoutFilterValidatorService creation validation', () => {
   });
 
   it('rejects a filter on a page layout that does not exist', () => {
-    const { errors } = validator.validateFlatPageLayoutFilterCreation(
+    const { errors } = validator.validateCreation(
       buildCreationValidationArgs({ pageLayoutUniversalIdentifier: v4() }),
     );
 
@@ -168,7 +168,7 @@ describe('FlatPageLayoutFilterValidatorService creation validation', () => {
   });
 
   it('rejects an empty label', () => {
-    const { errors } = validator.validateFlatPageLayoutFilterCreation(
+    const { errors } = validator.validateCreation(
       buildCreationValidationArgs({ label: '' }),
     );
 
@@ -177,7 +177,7 @@ describe('FlatPageLayoutFilterValidatorService creation validation', () => {
   });
 
   it('rejects a source field on a date filter', () => {
-    const { errors } = validator.validateFlatPageLayoutFilterCreation(
+    const { errors } = validator.validateCreation(
       buildCreationValidationArgs({ fieldMetadataUniversalIdentifier: v4() }),
     );
 
@@ -188,7 +188,7 @@ describe('FlatPageLayoutFilterValidatorService creation validation', () => {
   });
 
   it('accepts a date range without a source field', () => {
-    const { errors } = validator.validateFlatPageLayoutFilterCreation(
+    const { errors } = validator.validateCreation(
       buildCreationValidationArgs({
         defaultValue: {
           operand: ViewFilterOperand.IS_BETWEEN,
@@ -201,7 +201,7 @@ describe('FlatPageLayoutFilterValidatorService creation validation', () => {
   });
 
   it('rejects a default operand that is incompatible with dates', () => {
-    const { errors } = validator.validateFlatPageLayoutFilterCreation(
+    const { errors } = validator.validateCreation(
       buildCreationValidationArgs({
         defaultValue: {
           operand: ViewFilterOperand.CONTAINS,
@@ -217,7 +217,7 @@ describe('FlatPageLayoutFilterValidatorService creation validation', () => {
   });
 
   it('rejects a default value that is not valid for its operand', () => {
-    const { errors } = validator.validateFlatPageLayoutFilterCreation(
+    const { errors } = validator.validateCreation(
       buildCreationValidationArgs({
         defaultValue: {
           operand: ViewFilterOperand.IS_AFTER,
@@ -237,7 +237,7 @@ describe('FlatPageLayoutFilterValidatorService deletion validation', () => {
   const validator = new FlatPageLayoutFilterValidatorService();
 
   it('accepts the deletion of an existing filter', () => {
-    const { errors } = validator.validateFlatPageLayoutFilterDeletion({
+    const { errors } = validator.validateDeletion({
       ...buildCreationValidationArgs({}),
       flatEntityToValidate: EXISTING_PAGE_LAYOUT_FILTER,
     });
@@ -246,7 +246,7 @@ describe('FlatPageLayoutFilterValidatorService deletion validation', () => {
   });
 
   it('rejects the deletion of a filter that does not exist', () => {
-    const { errors } = validator.validateFlatPageLayoutFilterDeletion(
+    const { errors } = validator.validateDeletion(
       buildCreationValidationArgs({}),
     );
 
@@ -261,7 +261,7 @@ describe('FlatPageLayoutFilterValidatorService update validation', () => {
   const validator = new FlatPageLayoutFilterValidatorService();
 
   it('accepts an update of the editable properties', () => {
-    const { errors } = validator.validateFlatPageLayoutFilterUpdate(
+    const { errors } = validator.validateUpdate(
       buildUpdateValidationArgs({
         label: 'Renamed',
         icon: 'IconFilter',
@@ -274,7 +274,7 @@ describe('FlatPageLayoutFilterValidatorService update validation', () => {
   });
 
   it('rejects adding a source field to a date filter', () => {
-    const { errors } = validator.validateFlatPageLayoutFilterUpdate(
+    const { errors } = validator.validateUpdate(
       buildUpdateValidationArgs({ fieldMetadataUniversalIdentifier: v4() }),
     );
 
@@ -288,7 +288,7 @@ describe('FlatPageLayoutFilterValidatorService update validation', () => {
   });
 
   it('rejects a change of the page layout', () => {
-    const { errors } = validator.validateFlatPageLayoutFilterUpdate(
+    const { errors } = validator.validateUpdate(
       buildUpdateValidationArgs({
         pageLayoutUniversalIdentifier:
           STANDALONE_PAGE_LAYOUT_UNIVERSAL_IDENTIFIER,
@@ -305,7 +305,7 @@ describe('FlatPageLayoutFilterValidatorService update validation', () => {
   });
 
   it('rejects an empty label', () => {
-    const { errors } = validator.validateFlatPageLayoutFilterUpdate(
+    const { errors } = validator.validateUpdate(
       buildUpdateValidationArgs({ label: '' }),
     );
 
@@ -314,7 +314,7 @@ describe('FlatPageLayoutFilterValidatorService update validation', () => {
   });
 
   it('rejects a default operand that is incompatible with dates', () => {
-    const { errors } = validator.validateFlatPageLayoutFilterUpdate(
+    const { errors } = validator.validateUpdate(
       buildUpdateValidationArgs({
         defaultValue: {
           operand: ViewFilterOperand.GREATER_THAN_OR_EQUAL,

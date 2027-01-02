@@ -1,3 +1,4 @@
+import { SettingsFormTextInput } from '@/settings/components/SettingsFormTextInput';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons/SaveAndCancelButtons';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
@@ -88,11 +89,8 @@ export const SettingsSecurityApprovedAccessDomain = () => {
             isSaveDisabled={form.formState.isSubmitting}
           />
         }
+        section="workspace"
         links={[
-          {
-            children: <Trans>Workspace</Trans>,
-            href: getSettingsPath(SettingsPath.General),
-          },
           {
             children: t(SETTINGS_MEMBERS_PAGE.label),
             href: getSettingsPath(SettingsPath.WorkspaceMembersPage),
@@ -106,24 +104,13 @@ export const SettingsSecurityApprovedAccessDomain = () => {
               title={t`Domain`}
               description={t`The name of your Domain`}
             />
-            <Controller
+            <SettingsFormTextInput
               name="domain"
               control={form.control}
-              render={({
-                field: { onChange, value },
-                fieldState: { error },
-              }) => (
-                <SettingsTextInput
-                  instanceId="approved-access-domain"
-                  autoFocus
-                  autoComplete="off"
-                  value={value}
-                  onChange={onChange}
-                  fullWidth
-                  placeholder="yourdomain.com"
-                  error={error?.message}
-                />
-              )}
+              instanceId="approved-access-domain"
+              autoFocus
+              autoComplete="off"
+              placeholder="yourdomain.com"
             />
           </Section.Root>
           <Section.Root>

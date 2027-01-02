@@ -12,6 +12,7 @@ import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/s
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import { getRecordFromRecordNode } from '@/object-record/cache/utils/getRecordFromRecordNode';
+import { isFieldValueEmpty } from '@/object-record/record-field/ui/utils/isFieldValueEmpty';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { SidePanelChangeRecordAvatarPage } from '@/side-panel/pages/change-record-avatar/components/SidePanelChangeRecordAvatarPage';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
@@ -304,20 +305,20 @@ const updatePersonAvatarHandler = graphql.mutation(
 const updatePersonIconHandler = graphql.mutation(
   'UpdateOnePerson',
   ({ variables }) => {
-    updatePersonAvatar(variables.input.mark);
+    const { mark } = variables.input;
+
+    updatePersonAvatar(mark);
 
     return HttpResponse.json({
       data: {
         updatePerson: {
           ...mockedPersonRecords[0],
-          mark: {
-            __typename: 'IconObject',
-            iconName: variables.input.mark.iconName,
-            iconColor: null,
-            emoji: null,
-            backgroundColor: null,
-            files: null,
-          },
+          mark: isFieldValueEmpty({
+            fieldDefinition: { type: FieldMetadataType.ICON },
+            fieldValue: mark,
+          })
+            ? null
+            : { __typename: 'IconObject', ...mark },
         },
       },
     });
@@ -494,6 +495,56 @@ export const PicksAnIconOnAnIconField: Story = {
         'true',
       ),
     );
+  },
+};
+
+export const HoldsColorsUntilAnIconIsPickedOnAnIconField: Story = {
+  args: { avatarFieldType: FieldMetadataType.ICON },
+  parameters: {
+    msw: {
+      handlers: [updatePersonIconHandler, ...graphqlMocks.handlers],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(await body.findByText('Change avatar'));
+
+    await userEvent.click(
+      await body.findByRole('button', { name: 'Icon color' }),
+    );
+    await userEvent.click(await body.findByRole('option', { name: 'Blue' }));
+    await userEvent.click(
+      body.getByRole('button', { name: 'Background color' }),
+    );
+    await userEvent.click(await body.findByRole('option', { name: 'Sky' }));
+
+    await userEvent.click(body.getByRole('button', { name: 'Icon color' }));
+    const heldIconColorOption = await body.findByRole('option', {
+      name: 'Blue',
+    });
+    expect(heldIconColorOption).toHaveAttribute('aria-selected', 'true');
+    await userEvent.click(heldIconColorOption);
+    expect(updatePersonAvatar).not.toHaveBeenCalled();
+
+    await userEvent.type(
+      await body.findByRole('searchbox', { name: 'Search icon' }),
+      'Rocket',
+    );
+    await userEvent.click(
+      await body.findByRole('button', { name: 'Icon Rocket' }),
+    );
+
+    await waitFor(() =>
+      expect(updatePersonAvatar).toHaveBeenCalledWith({
+        iconName: 'IconRocket',
+        iconColor: 'blue',
+        emoji: null,
+        backgroundColor: 'sky',
+        files: null,
+      }),
+    );
+    expect(updatePersonAvatar).toHaveBeenCalledTimes(1);
   },
 };
 

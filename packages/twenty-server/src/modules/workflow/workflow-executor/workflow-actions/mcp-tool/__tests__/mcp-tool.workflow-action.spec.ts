@@ -15,7 +15,7 @@ import { WorkflowExecutionContextService } from 'src/modules/workflow/workflow-e
 import { type WorkflowActionInput } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
 import { McpToolCallService } from 'src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-call.service';
 import { McpToolWorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/mcp-tool.workflow-action';
-import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
+import { type WorkflowMcpToolAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 const WORKSPACE_ID = 'workspace-id';
 
@@ -40,8 +40,10 @@ const MCP_SERVER = {
   ],
 };
 
-const buildInput = (toolName = 'search_docs'): WorkflowActionInput => {
-  const step: WorkflowAction = {
+const buildInput = (
+  toolName = 'search_docs',
+): WorkflowActionInput<WorkflowMcpToolAction> => {
+  const step: WorkflowMcpToolAction = {
     id: 'step-1',
     name: 'Search docs',
     type: WorkflowActionType.MCP_TOOL,
@@ -67,8 +69,8 @@ const buildInput = (toolName = 'search_docs'): WorkflowActionInput => {
   };
 
   return {
-    currentStepId: step.id,
-    steps: [step],
+    step: step,
+    steps: [],
     context: { trigger: { query: 'invoices' } },
     runInfo: { workspaceId: WORKSPACE_ID, workflowRunId: 'run-id' },
   };
@@ -174,11 +176,7 @@ describe('McpToolWorkflowAction', () => {
   it('refuses a tool input that does not resolve to an object', async () => {
     const { action, callTool } = await setup();
     const input = buildInput();
-    const [step] = input.steps;
-
-    if (step.type !== WorkflowActionType.MCP_TOOL) {
-      throw new Error('Expected an MCP tool step');
-    }
+    const { step } = input;
 
     step.settings.input.toolInput =
       '{{trigger.query}}' as unknown as typeof step.settings.input.toolInput;

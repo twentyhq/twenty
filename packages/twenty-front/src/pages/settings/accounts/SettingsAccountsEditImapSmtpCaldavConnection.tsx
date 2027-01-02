@@ -11,7 +11,6 @@ import { SettingsPath } from 'twenty-shared/types';
 
 import { Loader } from 'twenty-ui/primitives/feedback';
 
-import { getSettingsPath } from 'twenty-shared/utils';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 
 import { ACCOUNT_TYPES } from 'twenty-shared/constants';
@@ -68,14 +67,8 @@ export const SettingsAccountsEditImapSmtpCaldavConnection = () => {
     <FormProvider {...formMethods}>
       <SettingsPageLayout
         title={t`Edit Account`}
-        links={[
-          {
-            children: t`User`,
-            href: getSettingsPath(SettingsPath.ProfilePage),
-          },
-          accountsBreadcrumbLink,
-          { children: t`Edit Account` },
-        ]}
+        section="user"
+        links={[accountsBreadcrumbLink, { children: t`Edit Account` }]}
         actionButton={
           <SaveAndCancelButtons
             isSaveDisabled={!canSave}

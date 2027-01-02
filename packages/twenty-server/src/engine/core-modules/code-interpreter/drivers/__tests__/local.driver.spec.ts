@@ -88,3 +88,29 @@ describe('Local code interpreter output files', () => {
     );
   });
 });
+
+describe('Local code interpreter run duration', () => {
+  const driver = new LocalDriver({ timeoutMs: 500 });
+
+  beforeEach(() => {
+    jest.useRealTimers();
+  });
+
+  it.each([undefined, 'timed-out-session'])(
+    'reports the duration of code that times out, with session %s',
+    async (sessionId) => {
+      const onRunEnd = jest.fn();
+
+      const result = await driver.execute(
+        'import time\ntime.sleep(5)',
+        [],
+        { sessionId },
+        { onRunEnd },
+      );
+
+      expect(result.error).toBe('Process timed out');
+      expect(onRunEnd).toHaveBeenCalledTimes(1);
+      expect(onRunEnd.mock.calls[0][0]).toBeGreaterThanOrEqual(490);
+    },
+  );
+});

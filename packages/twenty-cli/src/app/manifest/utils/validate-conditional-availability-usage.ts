@@ -1,4 +1,4 @@
-import { CONDITIONAL_AVAILABILITY_VARIABLE_NAMES } from '@/app/manifest/utils/conditional-availability-variable-names';
+import { CONDITIONAL_AVAILABILITY_VARIABLE_NAMES } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import ts from 'typescript';
 

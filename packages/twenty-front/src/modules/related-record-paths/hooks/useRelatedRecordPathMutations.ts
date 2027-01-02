@@ -1,8 +1,5 @@
-import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { useMutation } from '@apollo/client/react';
-import { useLingui } from '@lingui/react/macro';
 import { CrudOperationType } from 'twenty-shared/types';
-import { useToast } from 'twenty-ui/components/feedback';
 
 import { useMetadataErrorHandler } from '@/metadata-error-handler/hooks/useMetadataErrorHandler';
 import {
@@ -18,8 +15,6 @@ const REFETCH_OPTIONS = {
 };
 
 export const useRelatedRecordPathMutations = () => {
-  const { t } = useLingui();
-  const { enqueueToast } = useToast();
   const { handleMetadataError } = useMetadataErrorHandler();
 
   const [createMutation, { loading: isCreating }] = useMutation(
@@ -38,15 +33,10 @@ export const useRelatedRecordPathMutations = () => {
     error: unknown;
     operationType: CrudOperationType;
   }) => {
-    if (CombinedGraphQLErrors.is(error)) {
-      handleMetadataError(error, {
-        primaryMetadataName: 'relatedRecordPath',
-        operationType,
-      });
-      return;
-    }
-
-    enqueueToast({ status: 'error', children: t`An error occurred.` });
+    handleMetadataError(error, {
+      primaryMetadataName: 'relatedRecordPath',
+      operationType,
+    });
   };
 
   const createRelatedRecordPath = async (

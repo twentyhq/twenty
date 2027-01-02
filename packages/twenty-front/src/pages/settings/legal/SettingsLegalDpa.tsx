@@ -47,10 +47,8 @@ export const SettingsLegalDpa = () => {
   return (
     <SettingsPageLayout
       title={t`Data Processing Agreement`}
-      links={[
-        { children: t`Workspace`, href: getSettingsPath(SettingsPath.General) },
-        { children: t`Legal` },
-      ]}
+      section="workspace"
+      links={[{ children: t`Legal` }]}
       actionButton={
         <NavigationButton
           to={getSettingsPath(SettingsPath.LegalDpaNew)}

@@ -5,4 +5,5 @@ export type FlatWorkspaceMemberMaps = {
   idByUserId: Partial<Record<string, string>>;
   idByUserWorkspaceId: Partial<Record<string, string>>;
   userWorkspaceIdByUserId: Partial<Record<string, string>>;
+  suspendedUserWorkspaceIds: string[];
 };

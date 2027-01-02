@@ -13,6 +13,7 @@ import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/wo
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
+import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
@@ -67,14 +68,19 @@ export class RoleService {
     private readonly rowLevelPermissionPredicateService: RowLevelPermissionPredicateService,
   ) {}
 
-  public async getWorkspaceRoles(workspaceId: string): Promise<RoleDTO[]> {
+  private async getFlatRoleMaps(
+    workspaceId: string,
+  ): Promise<FlatEntityMaps<FlatRole>> {
     const { flatRoleMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: ['flatRoleMaps'],
-        },
+        { workspaceId, flatMapsKeys: ['flatRoleMaps'] },
       );
+
+    return flatRoleMaps;
+  }
+
+  public async getWorkspaceRoles(workspaceId: string): Promise<RoleDTO[]> {
+    const flatRoleMaps = await this.getFlatRoleMaps(workspaceId);
 
     return this.findManyWithRelationsFromCache(
       Object.values(flatRoleMaps.byUniversalIdentifier)
@@ -129,25 +135,19 @@ export class RoleService {
         flatEntityMaps: flatObjectPermissionMaps,
       }).map(fromFlatObjectPermissionToObjectPermissionDto);
 
-      roleDto.fieldPermissions = findManyFlatEntityByIdInFlatEntityMaps({
+      const fieldPermissions = findManyFlatEntityByIdInFlatEntityMaps({
         flatEntityIds: flatRole.fieldPermissionIds,
         flatEntityMaps: flatFieldPermissionMaps,
-      })
-        .filter(
-          ({ rowLevelPermissionPredicateGroupId }) =>
-            !isDefined(rowLevelPermissionPredicateGroupId),
-        )
-        .map(fromFlatFieldPermissionToFieldPermissionDto);
+      }).map(fromFlatFieldPermissionToFieldPermissionDto);
 
-      roleDto.rowLevelPermissionFieldPermissions =
-        findManyFlatEntityByIdInFlatEntityMaps({
-          flatEntityIds: flatRole.fieldPermissionIds,
-          flatEntityMaps: flatFieldPermissionMaps,
-        })
-          .filter(({ rowLevelPermissionPredicateGroupId }) =>
-            isDefined(rowLevelPermissionPredicateGroupId),
-          )
-          .map(fromFlatFieldPermissionToFieldPermissionDto);
+      roleDto.fieldPermissions = fieldPermissions.filter(
+        ({ rowLevelPermissionPredicateGroupId }) =>
+          !isDefined(rowLevelPermissionPredicateGroupId),
+      );
+      roleDto.rowLevelPermissionFieldPermissions = fieldPermissions.filter(
+        ({ rowLevelPermissionPredicateGroupId }) =>
+          isDefined(rowLevelPermissionPredicateGroupId),
+      );
 
       return roleDto;
     });
@@ -157,13 +157,7 @@ export class RoleService {
     id: string,
     workspaceId: string,
   ): Promise<RoleDTO | null> {
-    const { flatRoleMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: ['flatRoleMaps'],
-        },
-      );
+    const flatRoleMaps = await this.getFlatRoleMaps(workspaceId);
 
     const flatRole = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: id,
@@ -219,31 +213,6 @@ export class RoleService {
     });
   }
 
-  public async getRoleByUniversalIdentifier({
-    universalIdentifier,
-    workspaceId,
-  }: {
-    universalIdentifier: string;
-    workspaceId: string;
-  }): Promise<RoleDTO | null> {
-    const { flatRoleMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: ['flatRoleMaps'],
-        },
-      );
-
-    const flatRoleEntity = findFlatEntityByUniversalIdentifier({
-      flatEntityMaps: flatRoleMaps,
-      universalIdentifier,
-    });
-
-    return isDefined(flatRoleEntity)
-      ? fromFlatRoleToRoleDto(flatRoleEntity)
-      : null;
-  }
-
   public async createRole({
     input,
     workspaceId,
@@ -283,18 +252,10 @@ export class RoleService {
       );
     }
 
-    const { flatRoleMaps: recomputedFlatRoleMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: ['flatRoleMaps'],
-        },
-      );
-
     return fromFlatRoleToRoleDto(
       findFlatEntityByIdInFlatEntityMapsOrThrow({
         flatEntityId: flatRoleToCreate.id,
-        flatEntityMaps: recomputedFlatRoleMaps,
+        flatEntityMaps: await this.getFlatRoleMaps(workspaceId),
       }),
     );
   }
@@ -306,10 +267,7 @@ export class RoleService {
     workspaceId: string;
     roleId: string;
   }): Promise<string | undefined> {
-    const { flatRoleMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        { workspaceId, flatMapsKeys: ['flatRoleMaps'] },
-      );
+    const flatRoleMaps = await this.getFlatRoleMaps(workspaceId);
 
     const flatRole = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: roleId,
@@ -322,23 +280,18 @@ export class RoleService {
   public async updateRole({
     input,
     workspaceId,
-    ownerFlatApplication,
     actingRoleIds,
     authContext,
   }: {
     input: UpdateRoleInput;
     workspaceId: string;
-    ownerFlatApplication?: FlatApplication;
     actingRoleIds?: string[];
     authContext?: WorkspaceAuthContext;
   }): Promise<RoleDTO> {
-    const resolvedOwnerFlatApplication =
-      ownerFlatApplication ??
-      (
-        await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
-          { workspaceId },
-        )
-      ).workspaceCustomFlatApplication;
+    const { workspaceCustomFlatApplication } =
+      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId },
+      );
 
     const { flatRoleMaps: existingFlatRoleMaps, flatRolePermissionFlagMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
@@ -381,7 +334,7 @@ export class RoleService {
           authContext,
           isSystemBuild: false,
           applicationUniversalIdentifier:
-            resolvedOwnerFlatApplication.universalIdentifier,
+            workspaceCustomFlatApplication.universalIdentifier,
         },
       );
 
@@ -392,18 +345,10 @@ export class RoleService {
       );
     }
 
-    const { flatRoleMaps: recomputedFlatRoleMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: ['flatRoleMaps'],
-        },
-      );
-
     return fromFlatRoleToRoleDto(
       findFlatEntityByIdInFlatEntityMapsOrThrow({
         flatEntityId: input.id,
-        flatEntityMaps: recomputedFlatRoleMaps,
+        flatEntityMaps: await this.getFlatRoleMaps(workspaceId),
       }),
     );
   }
@@ -520,16 +465,8 @@ export class RoleService {
       'rolesPermissions',
     ]);
 
-    const { flatRoleMaps: savedFlatRoleMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: ['flatRoleMaps'],
-        },
-      );
-
     const savedFlatRole = findFlatEntityByUniversalIdentifier({
-      flatEntityMaps: savedFlatRoleMaps,
+      flatEntityMaps: await this.getFlatRoleMaps(workspaceId),
       universalIdentifier: roleManifest.universalIdentifier,
     });
 
@@ -551,51 +488,16 @@ export class RoleService {
   public async deleteRole({
     roleId,
     workspaceId,
-    ownerFlatApplication,
     actingRoleIds,
   }: {
     roleId: string;
     workspaceId: string;
-    ownerFlatApplication?: FlatApplication;
     actingRoleIds?: string[];
   }): Promise<RoleDTO> {
-    const deletedRoles = await this.deleteManyRoles({
-      ids: [roleId],
-      workspaceId,
-      isSystemBuild: false,
-      ownerFlatApplication,
-      actingRoleIds,
-    });
-
-    const [deletedRole] = deletedRoles;
-
-    return deletedRole;
-  }
-
-  public async deleteManyRoles({
-    ids,
-    workspaceId,
-    isSystemBuild = false,
-    ownerFlatApplication,
-    actingRoleIds,
-  }: {
-    ids: string[];
-    workspaceId: string;
-    isSystemBuild?: boolean;
-    ownerFlatApplication?: FlatApplication;
-    actingRoleIds?: string[];
-  }): Promise<RoleDTO[]> {
-    if (ids.length === 0) {
-      return [];
-    }
-
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         { workspaceId },
       );
-
-    const resolvedOwnerFlatApplication =
-      ownerFlatApplication ?? workspaceCustomFlatApplication;
 
     const {
       flatRoleMaps,
@@ -635,35 +537,29 @@ export class RoleService {
       );
     }
 
-    const rolesToDelete = [];
+    const flatRoleToDelete = fromDeleteRoleInputToFlatRoleOrThrow({
+      flatRoleMaps,
+      roleId,
+    });
 
-    for (const roleId of ids) {
-      const flatRoleToDelete = fromDeleteRoleInputToFlatRoleOrThrow({
-        flatRoleMaps,
-        roleId,
-      });
+    validateRoleDeletionDoesNotLockOutActorOrThrow({
+      flatRole: flatRoleToDelete,
+      actingRoleIds,
+    });
 
-      validateRoleDeletionDoesNotLockOutActorOrThrow({
-        flatRole: flatRoleToDelete,
-        actingRoleIds,
-      });
-
-      if (defaultRoleId === roleId) {
-        throw new PermissionsException(
-          PermissionsExceptionMessage.DEFAULT_ROLE_CANNOT_BE_DELETED,
-          PermissionsExceptionCode.DEFAULT_ROLE_CANNOT_BE_DELETED,
-          {
-            userFriendlyMessage: msg`The default role cannot be deleted as it is required for the workspace to function properly.`,
-          },
-        );
-      }
-
-      rolesToDelete.push(flatRoleToDelete);
+    if (defaultRoleId === roleId) {
+      throw new PermissionsException(
+        PermissionsExceptionMessage.DEFAULT_ROLE_CANNOT_BE_DELETED,
+        PermissionsExceptionCode.DEFAULT_ROLE_CANNOT_BE_DELETED,
+        {
+          userFriendlyMessage: msg`The default role cannot be deleted as it is required for the workspace to function properly.`,
+        },
+      );
     }
 
     const { flatRoleTargetsToCreate, flatRoleTargetsToDelete } =
       await this.buildRoleTargetsRebindToDefaultRole({
-        roleIds: ids,
+        roleId,
         defaultRoleId,
         workspaceId,
         workspaceCustomFlatApplication,
@@ -680,7 +576,7 @@ export class RoleService {
           allFlatEntityOperationByMetadataName: {
             role: {
               flatEntityToCreate: [],
-              flatEntityToDelete: rolesToDelete,
+              flatEntityToDelete: [flatRoleToDelete],
               flatEntityToUpdate: [],
             },
             roleTarget: {
@@ -690,24 +586,24 @@ export class RoleService {
             },
           },
           workspaceId,
-          isSystemBuild,
+          isSystemBuild: false,
           applicationUniversalIdentifier:
-            resolvedOwnerFlatApplication.universalIdentifier,
+            workspaceCustomFlatApplication.universalIdentifier,
         },
       );
 
     if (validateAndBuildResult.status === 'fail') {
       throw new WorkspaceMigrationBuilderException(
         validateAndBuildResult,
-        `Multiple validation errors occurred while deleting role${ids.length > 1 ? 's' : ''}`,
+        'Multiple validation errors occurred while deleting role',
       );
     }
 
-    return rolesToDelete.map(fromFlatRoleToRoleDto);
+    return fromFlatRoleToRoleDto(flatRoleToDelete);
   }
 
   private async buildRoleTargetsRebindToDefaultRole({
-    roleIds,
+    roleId,
     defaultRoleId,
     workspaceId,
     workspaceCustomFlatApplication,
@@ -717,7 +613,7 @@ export class RoleService {
     flatWebhookMaps,
     flatWorkflowMaps,
   }: {
-    roleIds: string[];
+    roleId: string;
     defaultRoleId: string;
     workspaceId: string;
     workspaceCustomFlatApplication: FlatApplication;
@@ -732,20 +628,17 @@ export class RoleService {
     flatRoleTargetsToCreate: FlatRoleTarget[];
     flatRoleTargetsToDelete: FlatRoleTarget[];
   }> {
-    const activeApiKeys = await Promise.all(
-      roleIds.map((roleId) =>
-        this.apiKeyRoleService.getApiKeysAssignedToRole(roleId, workspaceId),
-      ),
+    const activeApiKeys = await this.apiKeyRoleService.getApiKeysAssignedToRole(
+      roleId,
+      workspaceId,
     );
-
-    const activeApiKeyIds = new Set(activeApiKeys.flat().map(({ id }) => id));
+    const activeApiKeyIds = new Set(activeApiKeys.map(({ id }) => id));
 
     const flatRoleTargetsToDelete = Object.values(
       flatRoleTargetMaps.byUniversalIdentifier,
-    ).filter(
-      (flatRoleTarget): flatRoleTarget is FlatRoleTarget =>
-        isDefined(flatRoleTarget) && roleIds.includes(flatRoleTarget.roleId),
-    );
+    )
+      .filter(isDefined)
+      .filter((flatRoleTarget) => flatRoleTarget.roleId === roleId);
 
     const flatRoleTargetsToCreate = flatRoleTargetsToDelete
       .filter(({ isSystemSideEffect }) => !isSystemSideEffect)

@@ -1,14 +1,17 @@
 import { type AgentManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
+import {
+  exportFlatEntities,
+  type ManifestConversion,
+} from 'src/engine/core-modules/application/application-manifest/utils/export-flat-entities.util';
+import { createExportCoverage } from 'src/engine/core-modules/application/application-manifest/utils/create-export-coverage.util';
 import { fromAgentManifestToUniversalFlatRoleTarget } from 'src/engine/core-modules/application/application-manifest/converters/from-agent-manifest-to-universal-flat-role-target.util';
 import { fromFlatAgentToAgentManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-agent-to-agent-manifest.util';
 import { type ApplicationExportCoverageEntry } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
-import { buildExportedCoverageEntry } from 'src/engine/core-modules/application/application-manifest/utils/build-exported-coverage-entry.util';
 import { getUnreproducedPropertiesReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unreproduced-properties-reason.util';
 import { getUnresolvableReferenceReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unresolvable-reference-reason.util';
 import { sortFlatEntitiesByUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/sort-flat-entities-by-universal-identifier.util';
-import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
 import { fromAgentManifestToUniversalFlatAgent } from 'src/engine/core-modules/application/utils/from-agent-manifest-to-universal-flat-agent.util';
 import { type FlatAgent } from 'src/engine/metadata-modules/flat-agent/types/flat-agent.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
@@ -26,8 +29,7 @@ export const reconstructAgentsManifest = ({
   agents: AgentManifest[];
   coverage: ApplicationExportCoverageEntry[];
 } => {
-  const agents: AgentManifest[] = [];
-  const coverage: ApplicationExportCoverageEntry[] = [];
+  const coverage = createExportCoverage();
   const flatRoleTargetsByAgentUniversalIdentifier = new Map<
     string,
     FlatRoleTarget[]
@@ -54,7 +56,7 @@ export const reconstructAgentsManifest = ({
   }: {
     flatAgent: FlatAgent;
     flatRoleTargets: FlatRoleTarget[];
-  }): { manifest: AgentManifest } | { reason: string } => {
+  }): ManifestConversion<AgentManifest> => {
     if (flatRoleTargets.length > 1) {
       return { reason: 'agent with more than one role' };
     }
@@ -125,38 +127,22 @@ export const reconstructAgentsManifest = ({
       : { manifest };
   };
 
-  const exportedAgentUniversalIdentifiers = new Set<string>();
-
-  for (const flatAgent of sortFlatEntitiesByUniversalIdentifier(
-    applicationAllFlatEntityMaps.flatAgentMaps,
-  )) {
-    const conversion = convertFlatAgent({
-      flatAgent,
-      flatRoleTargets:
-        flatRoleTargetsByAgentUniversalIdentifier.get(
-          flatAgent.universalIdentifier,
-        ) ?? [],
-    });
-
-    if ('reason' in conversion) {
-      coverage.push({
-        metadataName: 'agent',
-        universalIdentifier: flatAgent.universalIdentifier,
-        status: ApplicationExportCoverageStatus.UNSUPPORTED,
-        reason: conversion.reason,
-      });
-      continue;
-    }
-
-    exportedAgentUniversalIdentifiers.add(flatAgent.universalIdentifier);
-    coverage.push(
-      buildExportedCoverageEntry({
-        metadataName: 'agent',
-        flatEntity: flatAgent,
+  const { manifests: agents } = exportFlatEntities({
+    metadataName: 'agent',
+    flatEntityMaps: applicationAllFlatEntityMaps.flatAgentMaps,
+    coverage,
+    convert: (flatAgent) =>
+      convertFlatAgent({
+        flatAgent,
+        flatRoleTargets:
+          flatRoleTargetsByAgentUniversalIdentifier.get(
+            flatAgent.universalIdentifier,
+          ) ?? [],
       }),
-    );
-    agents.push(conversion.manifest);
-  }
+  });
+  const exportedAgentUniversalIdentifiers = new Set(
+    agents.map(({ universalIdentifier }) => universalIdentifier),
+  );
 
   for (const [
     agentUniversalIdentifier,
@@ -164,29 +150,23 @@ export const reconstructAgentsManifest = ({
   ] of flatRoleTargetsByAgentUniversalIdentifier) {
     for (const flatRoleTarget of flatRoleTargets) {
       if (exportedAgentUniversalIdentifiers.has(agentUniversalIdentifier)) {
-        coverage.push(
-          buildExportedCoverageEntry({
-            metadataName: 'roleTarget',
-            flatEntity: flatRoleTarget,
-          }),
-        );
+        coverage.addExported('roleTarget', flatRoleTarget);
         continue;
       }
 
-      coverage.push({
-        metadataName: 'roleTarget',
-        universalIdentifier: flatRoleTarget.universalIdentifier,
-        status: ApplicationExportCoverageStatus.UNSUPPORTED,
-        reason: isDefined(
+      coverage.addUnsupported(
+        'roleTarget',
+        flatRoleTarget,
+        isDefined(
           applicationAllFlatEntityMaps.flatAgentMaps.byUniversalIdentifier[
             agentUniversalIdentifier
           ],
         )
           ? 'role target of an agent that is not exported'
           : 'role target of an agent outside the application',
-      });
+      );
     }
   }
 
-  return { agents, coverage };
+  return { agents, coverage: coverage.entries };
 };

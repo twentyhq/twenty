@@ -1,6 +1,6 @@
 import { googleIdentityHandlers } from 'test/integration/google/mocks/google-identity-handlers.util';
 import { googleTokenHandlers } from 'test/integration/google/mocks/google-token-handlers.util';
-import { completeGoogleSignIn } from 'test/integration/graphql/utils/complete-google-sign-in.util';
+import { completeSocialSignIn } from 'test/integration/graphql/utils/complete-social-sign-in.util';
 import { deleteWorkspaceInvitationsByEmail } from 'test/integration/graphql/utils/seed-workspace-invitation.util';
 import { sendInvitations } from 'test/integration/graphql/suites/user-session/utils/send-invitations.util';
 import { deleteUserByEmail } from 'test/integration/saml-callback/utils/account-state-sql.util';
@@ -33,8 +33,9 @@ describe('Google sign-up with a plan picked before signing up', () => {
 
   it('keeps the plan when the user has no workspace yet', async () => {
     const location = new URL(
-      await completeGoogleSignIn({
-        billingCheckoutSessionState: BILLING_CHECKOUT_SESSION,
+      await completeSocialSignIn({
+        provider: 'google',
+        state: { billingCheckoutSessionState: BILLING_CHECKOUT_SESSION },
       }),
     );
 
@@ -52,9 +53,12 @@ describe('Google sign-up with a plan picked before signing up', () => {
     });
 
     const location = new URL(
-      await completeGoogleSignIn({
-        workspaceId: SEED_YCOMBINATOR_WORKSPACE_ID,
-        billingCheckoutSessionState: BILLING_CHECKOUT_SESSION,
+      await completeSocialSignIn({
+        provider: 'google',
+        state: {
+          workspaceId: SEED_YCOMBINATOR_WORKSPACE_ID,
+          billingCheckoutSessionState: BILLING_CHECKOUT_SESSION,
+        },
       }),
     );
 

@@ -1,10 +1,9 @@
 import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
 import { useIsLogged } from '@/auth/hooks/useIsLogged';
-import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { useHasAnyPermissionFlag } from '@/settings/roles/hooks/useHasAnyPermissionFlag';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { Trans } from '@lingui/react/macro';
-import { type ReactNode } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
@@ -14,18 +13,16 @@ import {
 } from '~/generated-metadata/graphql';
 
 type SettingsProtectedRouteWrapperProps = {
-  children?: ReactNode;
-  settingsPermission: PermissionFlagType;
+  settingsPermission: PermissionFlagType | PermissionFlagType[];
   requiredFeatureFlag?: FeatureFlagKey;
 };
 
 export const SettingsProtectedRouteWrapper = ({
-  children,
   settingsPermission,
   requiredFeatureFlag,
 }: SettingsProtectedRouteWrapperProps) => {
   const isLogged = useIsLogged();
-  const hasPermission = useHasPermissionFlag(settingsPermission);
+  const hasPermission = useHasAnyPermissionFlag([settingsPermission].flat());
   const requiredFeatureFlagEnabled = useIsFeatureEnabled(
     requiredFeatureFlag || null,
   );
@@ -48,5 +45,5 @@ export const SettingsProtectedRouteWrapper = ({
     return <Navigate to={getSettingsPath(SettingsPath.ProfilePage)} replace />;
   }
 
-  return children ?? <Outlet />;
+  return <Outlet />;
 };

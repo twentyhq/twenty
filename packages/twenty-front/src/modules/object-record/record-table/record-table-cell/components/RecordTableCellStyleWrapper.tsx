@@ -38,7 +38,6 @@ export const RecordTableCellStyleWrapper = ({
   widthClassName,
   ...divProps
 }: {
-  className?: string;
   children?: ReactNode;
   isSelected?: boolean;
   isDragging?: boolean;

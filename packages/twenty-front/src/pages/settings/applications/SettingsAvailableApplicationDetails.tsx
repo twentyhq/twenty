@@ -224,7 +224,7 @@ export const SettingsAvailableApplicationDetails = () => {
         author={detail.author ?? undefined}
         version={currentVersion ?? latestAvailableVersion ?? undefined}
         installCount={detail.installCount}
-        category={detail.category ?? undefined}
+        categories={detail.categories}
         developerLinks={{
           websiteUrl: detail.websiteUrl ?? undefined,
           termsUrl: detail.termsUrl ?? undefined,
@@ -263,11 +263,8 @@ export const SettingsAvailableApplicationDetails = () => {
   return (
     <CurrentApplicationContext.Provider value={application?.id ?? null}>
       <SettingsPageLayout
+        section="workspace"
         links={[
-          {
-            children: t`Workspace`,
-            href: getSettingsPath(SettingsPath.General),
-          },
           {
             children: t`Apps`,
             href: getSettingsPath(SettingsPath.Applications),

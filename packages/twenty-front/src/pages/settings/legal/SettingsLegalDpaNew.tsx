@@ -118,8 +118,8 @@ export const SettingsLegalDpaNew = () => {
   return (
     <SettingsPageLayout
       title={t`Generate DPA`}
+      section="workspace"
       links={[
-        { children: t`Workspace`, href: getSettingsPath(SettingsPath.General) },
         { children: t`Legal`, href: getSettingsPath(SettingsPath.LegalDpa) },
         { children: t`Generate` },
       ]}

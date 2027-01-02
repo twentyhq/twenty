@@ -1,7 +1,11 @@
 import { validateWorkflowAiAgentStep } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/validate-workflow-ai-agent-step.util';
-import { type WorkflowAiAgentActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/ai-agent/types/workflow-ai-agent-action-input.type';
+import { type WorkflowAiAgentAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
-const errorCodesFor = ({ input }: { input: WorkflowAiAgentActionInput }) =>
+const errorCodesFor = ({
+  input,
+}: {
+  input: WorkflowAiAgentAction['settings']['input'];
+}) =>
   validateWorkflowAiAgentStep({
     step: {
       id: 'step-1',

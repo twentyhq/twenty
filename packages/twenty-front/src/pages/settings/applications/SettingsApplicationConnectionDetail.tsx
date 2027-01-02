@@ -1,8 +1,11 @@
+import {
+  type SettingsApplicationDetailRow,
+  SettingsApplicationDetailRowsSection,
+} from '~/pages/settings/applications/components/SettingsApplicationDetailRowsSection';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { styled } from '@linaria/react';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath, isDefined } from 'twenty-shared/utils';
@@ -18,11 +21,6 @@ import { SettingsSectionSkeletonLoader } from '@/settings/components/SettingsSec
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
-import { Table } from '@/ui/layout/table/components/Table';
-import { TableCell } from '@/ui/layout/table/components/TableCell';
-import { TableHeader } from '@/ui/layout/table/components/TableHeader';
-import { TableRow } from '@/ui/layout/table/components/TableRow';
-import { TableSection } from '@/ui/layout/table/components/TableSection';
 import {
   ApplicationConnectedAccountsDocument,
   DeleteConnectedAccountDocument,
@@ -39,21 +37,10 @@ import { SettingsSyncFailedStatus } from '@/settings/applications/components/Set
 import { useStartAppConnection } from '@/settings/applications/hooks/useStartAppConnection';
 import { type FrontendApplicationConnectionProvider } from '~/pages/settings/applications/types/FrontendApplicationConnectionProvider';
 
-const DETAIL_GRID_TEMPLATE = '220px 1fr';
-
 const StyledActions = styled.div`
   display: flex;
   gap: ${themeCssVariables.spacing[2]};
   margin-top: ${themeCssVariables.spacing[3]};
-`;
-
-const StyledMonoText = styled.span`
-  color: ${themeCssVariables.font.color.primary};
-  font-family: ${themeCssVariables.code.font.family}, monospace;
-  font-size: ${themeCssVariables.font.size.sm};
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 `;
 
 const StyledScopeList = styled.div`
@@ -64,17 +51,7 @@ const StyledScopeList = styled.div`
 `;
 
 const formatDateTime = (isoString?: string | null): string => {
-  if (isoString === undefined || isoString === null) {
-    return '-';
-  }
-
-  const date = new Date(isoString);
-
-  if (Number.isNaN(date.getTime())) {
-    return isoString;
-  }
-
-  return date.toLocaleString();
+  return isDefined(isoString) ? new Date(isoString).toLocaleString() : '-';
 };
 
 export const SettingsApplicationConnectionDetail = () => {
@@ -187,27 +164,17 @@ export const SettingsApplicationConnectionDetail = () => {
   }: {
     connection: ApplicationConnectedAccount;
     provider: FrontendApplicationConnectionProvider;
-  }): {
-    key: string;
-    label: string;
-    value: ReactNode;
-    isMultiline?: boolean;
-  }[] => {
+  }): SettingsApplicationDetailRow[] => {
     const scopes = connection.scopes ?? [];
 
     return [
+      { label: t`Provider`, value: provider.displayName },
       {
-        key: 'provider',
-        label: t`Provider`,
-        value: provider.displayName,
-      },
-      {
-        key: 'handle',
         label: t`Handle`,
-        value: <StyledMonoText>{connection.handle}</StyledMonoText>,
+        value: connection.handle,
+        isMonospace: true,
       },
       {
-        key: 'status',
         label: t`Status`,
         value: connection.authFailedAt ? (
           <SettingsSyncFailedStatus />
@@ -216,7 +183,6 @@ export const SettingsApplicationConnectionDetail = () => {
         ),
       },
       {
-        key: 'scopes',
         label: t`Granted OAuth scopes`,
         isMultiline: true,
         value:
@@ -233,53 +199,39 @@ export const SettingsApplicationConnectionDetail = () => {
           ),
       },
       {
-        key: 'lastSignedInAt',
         label: t`Last signed in`,
         value: formatDateTime(connection.lastSignedInAt),
       },
       {
-        key: 'lastCredentialsRefreshedAt',
         label: t`Last refreshed`,
         value: formatDateTime(connection.lastCredentialsRefreshedAt),
       },
       {
-        key: 'authFailedAt',
         label: t`Auth failed at`,
         value: formatDateTime(connection.authFailedAt),
       },
       {
-        key: 'authFailedReason',
         label: t`Auth failure reason`,
         value: isNonEmptyString(connection.authFailedReason)
           ? connection.authFailedReason
           : '-',
       },
       {
-        key: 'createdAt',
         label: t`Created`,
         value: formatDateTime(connection.createdAt),
       },
       {
-        key: 'updatedAt',
         label: t`Updated`,
         value: formatDateTime(connection.updatedAt),
       },
     ];
   };
 
-  const detailRows =
-    connection !== undefined && provider !== undefined
-      ? getDetailRows({ connection, provider })
-      : [];
-
   return (
     <SettingsPageLayout
       title={connectionLabel}
+      section="workspace"
       links={[
-        {
-          children: t`Workspace`,
-          href: getSettingsPath(SettingsPath.General),
-        },
         {
           children: t`Applications`,
           href: getSettingsPath(SettingsPath.Applications),
@@ -325,42 +277,11 @@ export const SettingsApplicationConnectionDetail = () => {
                 >{t`Remove`}</Button>
               </StyledActions>
             </Section.Root>
-            <Section.Root>
-              <Section.Header
-                title={t`Details`}
-                description={t`OAuth credential metadata for this application connection`}
-              />
-              <Table>
-                <TableRow gridTemplateColumns={DETAIL_GRID_TEMPLATE}>
-                  <TableHeader>{t`Property`}</TableHeader>
-                  <TableHeader>{t`Value`}</TableHeader>
-                </TableRow>
-                <TableSection title={t`Connection`}>
-                  {detailRows.map((row) => (
-                    <TableRow
-                      key={row.key}
-                      gridTemplateColumns={DETAIL_GRID_TEMPLATE}
-                    >
-                      <TableCell color={themeCssVariables.font.color.secondary}>
-                        {row.label}
-                      </TableCell>
-                      <TableCell
-                        minWidth="0"
-                        overflow="hidden"
-                        height={row.isMultiline ? 'auto' : undefined}
-                        padding={
-                          row.isMultiline
-                            ? `${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[2]}`
-                            : undefined
-                        }
-                      >
-                        {row.value}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableSection>
-              </Table>
-            </Section.Root>
+            <SettingsApplicationDetailRowsSection
+              description={t`OAuth credential metadata for this application connection`}
+              tableSectionTitle={t`Connection`}
+              rows={getDetailRows({ connection, provider })}
+            />
             <SettingsApplicationConnectionMessageFolders
               connectedAccountId={connection.id}
             />

@@ -1,6 +1,4 @@
-import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { useMutation } from '@apollo/client/react';
-import { t } from '@lingui/core/macro';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { CrudOperationType } from 'twenty-shared/types';
@@ -10,7 +8,6 @@ import { commandMenuItemsDraftState } from '@/command-menu-item/edit/states/comm
 import { RESET_COMMAND_MENU_ITEM } from '@/command-menu-item/graphql/mutations/resetCommandMenuItem';
 import { useMetadataErrorHandler } from '@/metadata-error-handler/hooks/useMetadataErrorHandler';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
-import { useToast } from 'twenty-ui/components/feedback';
 import {
   type ResetCommandMenuItemMutation,
   type ResetCommandMenuItemMutationVariables,
@@ -24,7 +21,6 @@ export const useResetCommandMenuItemToDefault = () => {
   >(RESET_COMMAND_MENU_ITEM);
   const { updateInDraft, applyChanges } = useUpdateMetadataStoreDraft();
   const { handleMetadataError } = useMetadataErrorHandler();
-  const { enqueueToast } = useToast();
 
   const resetCommandMenuItemToDefault = useCallback(
     async (id: string) => {
@@ -51,14 +47,10 @@ export const useResetCommandMenuItemToDefault = () => {
           );
         }
       } catch (error) {
-        if (CombinedGraphQLErrors.is(error)) {
-          handleMetadataError(error, {
-            primaryMetadataName: 'commandMenuItem',
-            operationType: CrudOperationType.UPDATE,
-          });
-        } else {
-          enqueueToast({ status: 'error', children: t`An error occurred.` });
-        }
+        handleMetadataError(error, {
+          primaryMetadataName: 'commandMenuItem',
+          operationType: CrudOperationType.UPDATE,
+        });
       }
     },
     [
@@ -67,7 +59,6 @@ export const useResetCommandMenuItemToDefault = () => {
       applyChanges,
       store,
       handleMetadataError,
-      enqueueToast,
     ],
   );
 

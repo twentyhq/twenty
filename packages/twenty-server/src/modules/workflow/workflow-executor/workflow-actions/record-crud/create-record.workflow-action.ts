@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { isDefined, resolveInput } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/interfaces/workflow-action.interface';
 
@@ -8,19 +8,17 @@ import { CreateRecordService } from 'src/engine/core-modules/record-crud/service
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { WorkflowExecutionContextService } from 'src/modules/workflow/workflow-executor/services/workflow-execution-context.service';
 import { type WorkflowActionInput } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
+import { type WorkflowCreateRecordAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { type WorkflowActionOutput } from 'src/modules/workflow/workflow-executor/types/workflow-action-output.type';
+import { resolveRecordActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/utils/resolve-record-action-input.util';
 import { buildWorkflowActorMetadata } from 'src/modules/workflow/workflow-executor/utils/build-workflow-actor-metadata.util';
 import { filterValidFieldsInRecord } from 'src/modules/workflow/workflow-executor/utils/filter-valid-fields-in-record.util';
 import { formatWorkflowRecordRelationFields } from 'src/modules/workflow/workflow-executor/utils/format-workflow-record-relation-fields.util';
 import { JunctionRelationWriteService } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/services/junction-relation-write.service';
 import { extractJunctionRelationWritesOrThrow } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/utils/extract-junction-relation-writes-or-throw.util';
-import { findStepOrThrow } from 'src/modules/workflow/workflow-executor/utils/find-step-or-throw.util';
-import { convertStepObjectRecordTipTapToMarkdown } from 'src/modules/workflow/workflow-executor/utils/convert-step-object-record-tiptap-to-markdown.util';
-import { resolveRichTextMarkdownVariables } from 'src/modules/workflow/workflow-executor/utils/resolve-rich-text-markdown-variables.util';
-import { type WorkflowCreateRecordActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/types/workflow-record-crud-action-input.type';
 
 @Injectable()
-export class CreateRecordWorkflowAction implements WorkflowAction {
+export class CreateRecordWorkflowAction implements WorkflowAction<WorkflowCreateRecordAction> {
   constructor(
     private readonly createRecordService: CreateRecordService,
     private readonly workflowExecutionContextService: WorkflowExecutionContextService,
@@ -29,42 +27,23 @@ export class CreateRecordWorkflowAction implements WorkflowAction {
   ) {}
 
   async execute({
-    currentStepId,
-    steps,
+    step,
     context,
     runInfo,
-  }: WorkflowActionInput): Promise<WorkflowActionOutput> {
-    const step = findStepOrThrow({
-      steps,
-      stepId: currentStepId,
-    });
-
-    const { workspaceId } = runInfo;
-
-    const rawInput = step.settings.input as WorkflowCreateRecordActionInput;
+  }: WorkflowActionInput<WorkflowCreateRecordAction>): Promise<WorkflowActionOutput> {
+    const { input } = step.settings;
 
     const objectMetadataInfo =
       await this.workflowMetadataReadService.getObjectMetadataInfo(
-        rawInput.objectName,
-        workspaceId,
+        input.objectName,
+        runInfo.workspaceId,
       );
 
-    const inputWithRichText = {
-      ...rawInput,
-      objectRecord: resolveRichTextMarkdownVariables(
-        convertStepObjectRecordTipTapToMarkdown(
-          rawInput.objectRecord,
-          objectMetadataInfo,
-        ),
-        objectMetadataInfo,
-        context,
-      ),
-    };
-
-    const workflowActionInput = resolveInput(
-      inputWithRichText,
+    const workflowActionInput = resolveRecordActionInput({
+      input,
+      objectMetadataInfo,
       context,
-    ) as WorkflowCreateRecordActionInput;
+    });
 
     const { recordWithoutJunctionRelations, junctionRelationWrites } =
       extractJunctionRelationWritesOrThrow({

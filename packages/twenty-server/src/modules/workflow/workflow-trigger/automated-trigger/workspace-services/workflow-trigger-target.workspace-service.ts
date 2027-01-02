@@ -9,7 +9,9 @@ import { type WorkflowTriggerTarget } from 'src/engine/core-modules/trigger/type
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkflowRecordEventRelationEnricherWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/workspace-services/workflow-record-event-relation-enricher.workspace-service';
 import { buildWorkflowRecordEventJobIds } from 'src/modules/workflow/workflow-trigger/utils/build-workflow-record-event-job-ids.util';
-import { findDispatchableWorkflowTriggers } from 'src/modules/workflow/workflow-trigger/utils/find-dispatchable-workflow-triggers.util';
+import { findDispatchableTriggers } from 'src/engine/core-modules/trigger/utils/find-dispatchable-triggers.util';
+import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { WorkflowTriggerDispatchWorkspaceService } from 'src/modules/workflow/workflow-trigger/workspace-services/workflow-trigger-dispatch.workspace-service';
 
 type WorkflowTriggerTargetContract =
@@ -49,10 +51,32 @@ export class WorkflowTriggerTargetWorkspaceService implements WorkflowTriggerTar
       'coreWorkflowVersionsByCoreWorkflowId',
     ]);
 
-    return findDispatchableWorkflowTriggers({
+    return findDispatchableTriggers({
       flatTriggerMaps,
-      flatWorkflowMaps,
-      coreWorkflowVersionsByCoreWorkflowId,
+      findTarget: ({ workflowId }) => {
+        const flatWorkflow = findFlatEntityByIdInFlatEntityMaps({
+          flatEntityId: workflowId ?? undefined,
+          flatEntityMaps: flatWorkflowMaps,
+        });
+
+        if (!isDefined(flatWorkflow)) {
+          return undefined;
+        }
+
+        const activeFlatWorkflowVersion = coreWorkflowVersionsByCoreWorkflowId[
+          flatWorkflow.id
+        ]?.flatWorkflowVersionsInCreationOrder.find(
+          ({ status }) => status === WorkflowVersionStatus.ACTIVE,
+        );
+
+        return isDefined(activeFlatWorkflowVersion)
+          ? {
+              type: 'WORKFLOW' as const,
+              workflowId: flatWorkflow.id,
+              coreWorkflowVersionId: activeFlatWorkflowVersion.id,
+            }
+          : undefined;
+      },
     });
   };
 

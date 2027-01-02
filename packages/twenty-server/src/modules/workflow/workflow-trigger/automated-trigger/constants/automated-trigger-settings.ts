@@ -5,22 +5,11 @@ export type TriggerFilterSettings = {
   stepFilterGroups: StepFilterGroup[];
 };
 
-export type BaseDatabaseEventTriggerSettings = {
+export type DatabaseEventTriggerSettings = {
   eventName: string;
   filter?: TriggerFilterSettings;
-};
-
-export type DatabaseEventTriggerSettings =
-  | BaseDatabaseEventTriggerSettings
-  | UpdateEventTriggerSettings
-  | UpsertEventTriggerSettings;
-
-export type UpdateEventTriggerSettings = BaseDatabaseEventTriggerSettings & {
-  fields: string[];
-};
-
-export type UpsertEventTriggerSettings = BaseDatabaseEventTriggerSettings & {
-  fields: string[];
+  // Only read on the updated and upserted events
+  fields?: string[];
 };
 
 export type CronTriggerSettings = {

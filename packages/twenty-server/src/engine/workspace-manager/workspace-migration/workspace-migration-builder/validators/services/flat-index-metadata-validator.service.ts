@@ -19,10 +19,114 @@ import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/
 import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 import { CompositeFieldMetadataType } from 'src/engine/metadata-modules/field-metadata/types/composite-field-metadata-type.type';
 import { isCompositeFieldDefaultValueCompatibleWithUniqueIndex } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/utils/is-composite-field-default-value-compatible-with-unique-index.util';
+import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
+import { deleteUniversalFlatEntityFromUniversalFlatEntityMapsThroughMutationOrThrow } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/delete-universal-flat-entity-from-universal-flat-entity-maps-through-mutation-or-throw.util';
+import { FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
+import { validateFlatIndexIsEntitled } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util';
+import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 
 @Injectable()
 export class FlatIndexValidatorService {
-  public validateFlatIndexDeletion({
+  // Updates only go through validateIndexCreation: renames must keep indexes the plan no longer allows
+  public validateCreation(
+    args: UniversalFlatEntityValidationArgs<typeof ALL_METADATA_NAME.index>,
+  ): FailedFlatEntityValidation<'index', 'create'> {
+    const validationResult = this.validateIndexCreation(args);
+
+    const entitlementError = validateFlatIndexIsEntitled({
+      flatIndex: args.flatEntityToValidate,
+      billingEntitlements: args.additionalCacheDataMaps.billingEntitlements,
+      buildOptions: args.buildOptions,
+    });
+
+    if (isDefined(entitlementError)) {
+      validationResult.errors.push(entitlementError);
+    }
+
+    return validationResult;
+  }
+
+  // An index is updated by dropping it and creating it again
+  public validateUpdate(
+    args: FlatEntityUpdateValidationArgs<typeof ALL_METADATA_NAME.index>,
+  ): FailedFlatEntityValidation<'index', 'update'> {
+    const {
+      optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+      universalIdentifier,
+      flatEntityUpdate,
+    } = args;
+
+    const flatEntity = findFlatEntityByUniversalIdentifier({
+      universalIdentifier,
+      flatEntityMaps:
+        optimisticFlatEntityMapsAndRelatedFlatEntityMaps.flatIndexMaps,
+    });
+
+    if (!isDefined(flatEntity)) {
+      return {
+        metadataName: 'index',
+        type: 'update',
+        flatEntityMinimalInformation: { universalIdentifier },
+        errors: [
+          {
+            code: FlatEntityMapsExceptionCode.ENTITY_NOT_FOUND,
+            message: t`Index to delete not found`,
+          },
+        ],
+      };
+    }
+
+    const deletionValidationResult = this.validateDeletion({
+      ...args,
+      flatEntityToValidate: flatEntity,
+      remainingFlatEntityMapsToValidate: createEmptyFlatEntityMaps(),
+    });
+
+    if (deletionValidationResult.errors.length > 0) {
+      return { ...deletionValidationResult, type: 'update' };
+    }
+
+    const flatIndexMapsWithoutUpdatedIndex = structuredClone(
+      optimisticFlatEntityMapsAndRelatedFlatEntityMaps.flatIndexMaps,
+    );
+
+    deleteUniversalFlatEntityFromUniversalFlatEntityMapsThroughMutationOrThrow({
+      universalIdentifierToDelete: universalIdentifier,
+      universalFlatEntityMapsToMutate: flatIndexMapsWithoutUpdatedIndex,
+    });
+
+    return {
+      ...this.validateIndexCreation({
+        ...args,
+        flatEntityToValidate: { ...flatEntity, ...flatEntityUpdate },
+        optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
+          ...optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+          flatIndexMaps: flatIndexMapsWithoutUpdatedIndex,
+        },
+        remainingFlatEntityMapsToValidate: createEmptyFlatEntityMaps(),
+      }),
+      type: 'update',
+    };
+  }
+
+  public getAdditionalUpdateActionProperties({
+    optimisticFlatEntityMapsAndRelatedFlatEntityMaps: { flatIndexMaps },
+    universalIdentifier,
+    flatEntityUpdate,
+  }: FlatEntityUpdateValidationArgs<typeof ALL_METADATA_NAME.index>) {
+    return {
+      updatedUniversalFlatIndex: {
+        ...findFlatEntityByUniversalIdentifierOrThrow({
+          universalIdentifier,
+          flatEntityMaps: flatIndexMaps,
+        }),
+        ...flatEntityUpdate,
+      },
+      update: {},
+    };
+  }
+
+  public validateDeletion({
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatIndexMaps: optimisticFlatIndexMaps,
     },
@@ -53,7 +157,7 @@ export class FlatIndexValidatorService {
     return validationResult;
   }
 
-  public validateFlatIndexCreation({
+  private validateIndexCreation({
     flatEntityToValidate: flatIndexToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatIndexMaps: optimisticFlatIndexMaps,

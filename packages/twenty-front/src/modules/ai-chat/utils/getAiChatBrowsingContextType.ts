@@ -1,6 +1,6 @@
 import { ContextStorePageType } from 'twenty-shared/types';
 
-import { type BrowsingContext } from '@/ai-chat/types/BrowsingContext';
+import { type BrowsingContext } from 'twenty-shared/ai';
 import { ContextStoreViewType } from '@/context-store/types/ContextStoreViewType';
 
 export const getAiChatBrowsingContextType = ({

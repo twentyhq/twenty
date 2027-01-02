@@ -64,7 +64,6 @@ describe('useIncrementalDeleteManyRecords', () => {
     renderHook(() =>
       useIncrementalDeleteManyRecords({
         objectNameSingular: 'company',
-        delayInMsBetweenMutations: 0,
       }),
     );
 

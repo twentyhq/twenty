@@ -23,7 +23,6 @@ import { MOBILE_VIEWPORT, themeCssVariables } from 'twenty-ui/theme';
 
 export type NavigationDrawerProps = {
   children?: ReactNode;
-  className?: string;
   header?: ReactNode;
 };
 
@@ -89,7 +88,6 @@ const StyledContent = styled.div<{ isExpanded: boolean }>`
 
 export const NavigationDrawer = ({
   children,
-  className,
   header,
 }: NavigationDrawerProps) => {
   const { t } = useLingui();
@@ -151,7 +149,6 @@ export const NavigationDrawer = ({
     <>
       <NavigationDrawerWidthEffect />
       <StyledAnimatedContainer
-        className={className}
         data-click-outside-id={NAVIGATION_DRAWER_CLICK_OUTSIDE_ID}
         isExpanded={isExpanded}
         isResizing={isResizing}

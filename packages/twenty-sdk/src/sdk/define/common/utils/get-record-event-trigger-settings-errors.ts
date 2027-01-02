@@ -2,17 +2,13 @@ import { isBoolean, isNonEmptyString, isString } from '@sniptt/guards';
 import {
   type RecordEventTriggerManifestAction,
   type RecordEventTriggerManifestSettings,
+  TRIGGER_DATABASE_EVENT_ACTIONS,
 } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
 import { validate as uuidValidate } from 'uuid';
 
 const RECORD_EVENT_TRIGGER_ACTIONS: RecordEventTriggerManifestAction[] = [
-  'created',
-  'updated',
-  'deleted',
-  'destroyed',
-  'restored',
-  'upserted',
+  ...TRIGGER_DATABASE_EVENT_ACTIONS,
   '*',
 ];
 

@@ -258,11 +258,8 @@ export const SettingsDevelopersApiKeyDetail = () => {
       {isDefined(apiKey) && (
         <SettingsPageLayout
           title={apiKey.name || t`Unnamed API Key`}
+          section="workspace"
           links={[
-            {
-              children: t`Workspace`,
-              href: getSettingsPath(SettingsPath.General),
-            },
             {
               children: t(SETTINGS_DEVELOPERS_PAGE.label),
               href: getSettingsPath(

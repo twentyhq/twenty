@@ -39,7 +39,6 @@ type FormArrayFieldInputProps = {
   VariablePicker?: VariablePickerComponent;
   readonly?: boolean;
   placeholder?: string;
-  testId?: string;
   maxItemCount?: number;
 };
 
@@ -87,7 +86,6 @@ export const FormArrayFieldInput = ({
   VariablePicker,
   readonly,
   placeholder,
-  testId,
   maxItemCount,
 }: FormArrayFieldInputProps) => {
   const { t } = useLingui();
@@ -352,7 +350,7 @@ export const FormArrayFieldInput = ({
   };
 
   return (
-    <FormFieldInputContainer data-testid={testId}>
+    <FormFieldInputContainer>
       {label ? <Field.Label>{label}</Field.Label> : null}
 
       <FormFieldInputRowContainer onBlur={handleRowBlur}>

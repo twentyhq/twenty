@@ -8,12 +8,10 @@ import { useLingui } from '@lingui/react/macro';
 
 type UseComposeEmailRelatedRecordActionParams = {
   targetRecord: ActivityTargetableObject;
-  isPermissionGated?: boolean;
 };
 
 export const useComposeEmailRelatedRecordAction = ({
   targetRecord,
-  isPermissionGated = true,
 }: UseComposeEmailRelatedRecordActionParams): RelatedRecordActionBinding => {
   const { t } = useLingui();
   const { openComposer, loading } =
@@ -27,7 +25,7 @@ export const useComposeEmailRelatedRecordAction = ({
       id: 'compose-email',
       label: t`Compose email`,
       Icon: IconMail,
-      isVisible: !isPermissionGated || canComposeEmail,
+      isVisible: canComposeEmail,
       disabled: loading,
       execute: openComposer,
     },

@@ -7,7 +7,6 @@ import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/use
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 
 import { useApplyCurrentViewSortsToCurrentRecordSorts } from '@/views/hooks/useApplyCurrentViewSortsToCurrentRecordSorts';
-import { type ViewSortEssential } from '@/views/types/ViewSortEssential';
 import { type ViewWithRelations } from '@/views/types/ViewWithRelations';
 import { type View } from '@/views/types/View';
 import { type ViewSort } from '@/views/types/ViewSort';
@@ -51,7 +50,7 @@ describe('useApplyCurrentViewSortsToCurrentRecordSorts', () => {
   )!;
   const allCompaniesView: View = allCompaniesViewData;
 
-  const mockViewSortData: ViewSortEssential = {
+  const mockViewSortData = {
     id: 'sort-1',
     fieldMetadataId: mockFieldMetadataItem.id,
     direction: ViewSortDirection.ASC,

@@ -1,29 +1,12 @@
 import { Field, Int, ObjectType } from '@nestjs/graphql';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
+import { InboxTriageCountsDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-triage-counts.dto';
 
 @ObjectType('AgentChatChannelSummary')
-export class InboxChannelSummaryDTO {
+export class InboxChannelSummaryDTO extends InboxTriageCountsDTO {
   @Field(() => UUIDScalarType)
   channelId: string;
-
-  @Field(() => Int)
-  openCount: number;
-
-  @Field(() => Int)
-  needsInputCount: number;
-
-  @Field(() => Int)
-  mentionedCount: number;
-
-  @Field(() => Int)
-  assignedToMeCount: number;
-
-  @Field(() => Int)
-  assignedCount: number;
-
-  @Field(() => Int)
-  unassignedCount: number;
 
   @Field(() => Int)
   snoozedCount: number;

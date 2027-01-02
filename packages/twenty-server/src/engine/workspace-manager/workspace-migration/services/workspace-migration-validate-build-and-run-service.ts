@@ -19,7 +19,6 @@ import { AllFlatEntityOperationRecordByMetadataName } from 'src/engine/metadata-
 import { AllFlatEntityOperationByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import { getFlatEntityMapsExceptionContext } from 'src/engine/metadata-modules/flat-entity/utils/get-flat-entity-maps-exception-context.util';
 import { transpileFlatEntityOperationArrayToRecord } from 'src/engine/metadata-modules/flat-entity/utils/transpile-flat-entity-operation-array-to-record.util';
-import { type MetadataSideEffectWarning } from 'src/engine/metadata-modules/metadata-side-effect/types/metadata-side-effect-result.type';
 import { MetadataSideEffectEngineService } from 'src/engine/metadata-modules/metadata-side-effect/services/metadata-side-effect-engine.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { MetadataEventEmitter } from 'src/engine/subscriptions/metadata-event/metadata-event-emitter';
@@ -409,7 +408,6 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     let resolvedFlatEntityOperationRecordByMetadataName =
       allFlatEntityOperationRecordByMetadataName;
     let cascadeDeletionParentByUniversalIdentifier: Record<string, string> = {};
-    let sideEffectWarnings: MetadataSideEffectWarning[] = [];
 
     if (!skipSideEffectExpandEngine) {
       const sideEffectExpansionResult =
@@ -430,7 +428,6 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         sideEffectExpansionResult.allFlatEntityOperationRecordByMetadataName;
       cascadeDeletionParentByUniversalIdentifier =
         sideEffectExpansionResult.cascadeDeletionParentByUniversalIdentifier;
-      sideEffectWarnings = sideEffectExpansionResult.warnings;
 
       prepareExpandedOperations?.(
         resolvedFlatEntityOperationRecordByMetadataName,
@@ -461,19 +458,6 @@ export class WorkspaceMigrationValidateBuildAndRunService {
 
     if (result.status === 'fail') {
       return result;
-    }
-
-    if (dryRun !== true) {
-      for (const {
-        metadataName,
-        universalIdentifier,
-        message,
-      } of sideEffectWarnings) {
-        this.logger.warn(
-          `Workspace ${workspaceId}, ${metadataName} ${universalIdentifier}: ${message}`,
-          WorkspaceMigrationValidateBuildAndRunService.name,
-        );
-      }
     }
 
     return { ...result, cascadeDeletionParentByUniversalIdentifier };

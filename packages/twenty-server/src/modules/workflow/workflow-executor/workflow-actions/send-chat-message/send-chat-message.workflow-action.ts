@@ -13,16 +13,14 @@ import {
 import { WorkflowExecutionContextService } from 'src/modules/workflow/workflow-executor/services/workflow-execution-context.service';
 import { WorkflowRunInboxSenderWorkspaceService } from 'src/modules/workflow/workflow-executor/services/workflow-run-inbox-sender.workspace-service';
 import { type WorkflowActionInput } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
+import { type WorkflowSendChatMessageAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { type WorkflowActionOutput } from 'src/modules/workflow/workflow-executor/types/workflow-action-output.type';
 import { buildStepExecutionKey } from 'src/modules/workflow/workflow-executor/utils/build-step-execution-key.util';
-import { findStepOrThrow } from 'src/modules/workflow/workflow-executor/utils/find-step-or-throw.util';
 import { resolveConversationThreadKey } from 'src/modules/workflow/workflow-executor/utils/resolve-conversation-thread-key.util';
-import { isWorkflowSendChatMessageAction } from 'src/modules/workflow/workflow-executor/workflow-actions/send-chat-message/guards/is-workflow-send-chat-message-action.guard';
-import { type WorkflowSendChatMessageActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/send-chat-message/types/workflow-send-chat-message-action-input.type';
 import { WorkflowStepWaitWorkspaceService } from 'src/modules/workflow/workflow-wait/services/workflow-step-wait.workspace-service';
 
 @Injectable()
-export class SendChatMessageWorkflowAction implements WorkflowAction {
+export class SendChatMessageWorkflowAction implements WorkflowAction<WorkflowSendChatMessageAction> {
   constructor(
     private readonly agentCallerConversationService: AgentCallerConversationService,
     private readonly workflowRunInboxSenderService: WorkflowRunInboxSenderWorkspaceService,
@@ -31,20 +29,11 @@ export class SendChatMessageWorkflowAction implements WorkflowAction {
   ) {}
 
   async execute({
-    currentStepId,
+    step,
     steps,
     context,
     runInfo,
-  }: WorkflowActionInput): Promise<WorkflowActionOutput> {
-    const step = findStepOrThrow({ stepId: currentStepId, steps });
-
-    if (!isWorkflowSendChatMessageAction(step)) {
-      throw new WorkflowStepExecutorException(
-        'Step is not a send chat message action',
-        WorkflowStepExecutorExceptionCode.INVALID_STEP_TYPE,
-      );
-    }
-
+  }: WorkflowActionInput<WorkflowSendChatMessageAction>): Promise<WorkflowActionOutput> {
     const {
       workspaceMemberId,
       assigneeWorkspaceMemberId,
@@ -55,7 +44,7 @@ export class SendChatMessageWorkflowAction implements WorkflowAction {
     } = resolveInput(
       step.settings.input,
       context,
-    ) as WorkflowSendChatMessageActionInput;
+    ) as WorkflowSendChatMessageAction['settings']['input'];
 
     if (!isValidUuid(workspaceMemberId)) {
       throw new WorkflowStepExecutorException(
@@ -84,7 +73,7 @@ export class SendChatMessageWorkflowAction implements WorkflowAction {
     const sender =
       await this.workflowRunInboxSenderService.findRunSenderOrThrow(runInfo);
     const executionKey = buildStepExecutionKey({
-      stepId: currentStepId,
+      stepId: step.id,
       steps,
       context,
     });
@@ -112,7 +101,7 @@ export class SendChatMessageWorkflowAction implements WorkflowAction {
         title: isNonEmptyString(title) ? title : step.name,
         text,
       },
-      fallbackThreadKey: `${threadKey}:${runInfo.workflowRunId}:${currentStepId}`,
+      fallbackThreadKey: `${threadKey}:${runInfo.workflowRunId}:${step.id}`,
       awaitedToolCall: isDefined(toolCall)
         ? {
             ...toolCall,
@@ -124,7 +113,7 @@ export class SendChatMessageWorkflowAction implements WorkflowAction {
               this.workflowStepWaitWorkspaceService.arm({
                 workspaceId: runInfo.workspaceId,
                 workflowRunId: runInfo.workflowRunId,
-                stepId: currentStepId,
+                stepId: step.id,
                 wait: { type: 'ANSWER', ...postedCall },
               }),
           }

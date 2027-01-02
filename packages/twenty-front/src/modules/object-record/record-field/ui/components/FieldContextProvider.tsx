@@ -10,15 +10,10 @@ import {
 import { type ReactNode } from 'react';
 
 export const FieldContextProvider = ({
-  clearable,
   fieldMetadataName,
   fieldPosition,
-  isLabelIdentifier = false,
   objectNameSingular,
   objectRecordId,
-  customUseUpdateOneObjectHook,
-  overriddenIsFieldEmpty,
-  onMouseEnter,
   anchorId,
   showLabel = true,
   maxWidth,
@@ -27,15 +22,10 @@ export const FieldContextProvider = ({
   onCloseEditMode,
   children,
 }: {
-  clearable?: boolean;
   fieldMetadataName: string;
   fieldPosition: number;
-  isLabelIdentifier?: boolean;
   objectNameSingular: string;
   objectRecordId: string;
-  customUseUpdateOneObjectHook?: RecordUpdateHook;
-  overriddenIsFieldEmpty?: boolean;
-  onMouseEnter?: () => void;
   anchorId?: string;
   showLabel?: boolean;
   maxWidth?: number;
@@ -81,7 +71,7 @@ export const FieldContextProvider = ({
       key={objectRecordId + fieldMetadataItem.id}
       value={{
         recordId: objectRecordId,
-        isLabelIdentifier,
+        isLabelIdentifier: false,
         fieldDefinition: formatFieldMetadataItemAsColumnDefinition({
           field: fieldMetadataItem,
           showLabel,
@@ -89,12 +79,8 @@ export const FieldContextProvider = ({
           objectMetadataItem,
           labelWidth: 90,
         }),
-        useUpdateRecord:
-          customUseUpdateOneObjectHook ?? useUpdateOneObjectMutation,
-        clearable,
-        overriddenIsFieldEmpty,
+        useUpdateRecord: useUpdateOneObjectMutation,
         isRecordFieldReadOnly,
-        onMouseEnter,
         anchorId,
         maxWidth,
         isDisplayModeFixHeight,

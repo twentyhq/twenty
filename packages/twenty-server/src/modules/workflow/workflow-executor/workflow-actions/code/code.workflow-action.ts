@@ -15,17 +15,15 @@ import {
   WorkflowStepExecutorExceptionCode,
 } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import { type WorkflowActionInput } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
+import { type WorkflowCodeAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { type WorkflowExecutionContext } from 'src/modules/workflow/workflow-executor/types/workflow-execution-context.type';
 import { type WorkflowActionOutput } from 'src/modules/workflow/workflow-executor/types/workflow-action-output.type';
-import { findStepOrThrow } from 'src/modules/workflow/workflow-executor/utils/find-step-or-throw.util';
-import { isWorkflowCodeAction } from 'src/modules/workflow/workflow-executor/workflow-actions/code/guards/is-workflow-code-action.guard';
 import { CodeStepRunnerService } from 'src/modules/workflow/workflow-executor/workflow-actions/code/services/code-step-runner.service';
-import { type WorkflowCodeActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/code/types/workflow-code-action-input.type';
 import { buildCodeStepLog } from 'src/modules/workflow/workflow-executor/workflow-actions/code/utils/build-code-step-log.util';
 import { WorkflowRunStepLogWorkspaceService } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run-step-log.workspace-service';
 
 @Injectable()
-export class CodeWorkflowAction implements WorkflowAction {
+export class CodeWorkflowAction implements WorkflowAction<WorkflowCodeAction> {
   private readonly logger = new Logger(CodeWorkflowAction.name);
 
   constructor(
@@ -38,28 +36,15 @@ export class CodeWorkflowAction implements WorkflowAction {
   ) {}
 
   async execute({
-    currentStepId,
-    steps,
+    step,
     context,
     runInfo,
-  }: WorkflowActionInput): Promise<WorkflowActionOutput> {
-    const step = findStepOrThrow({
-      stepId: currentStepId,
-      steps,
-    });
-
-    if (!isWorkflowCodeAction(step)) {
-      throw new WorkflowStepExecutorException(
-        'Step is not a code action',
-        WorkflowStepExecutorExceptionCode.INVALID_STEP_TYPE,
-      );
-    }
-
+  }: WorkflowActionInput<WorkflowCodeAction>): Promise<WorkflowActionOutput> {
     // Inline code must stay verbatim: only the step input goes through the variable resolver
     const logicFunctionInput = resolveInput(
       step.settings.input.logicFunctionInput,
       context,
-    ) as WorkflowCodeActionInput['logicFunctionInput'];
+    ) as WorkflowCodeAction['settings']['input']['logicFunctionInput'];
 
     const { workspaceId } = runInfo;
 
@@ -77,7 +62,7 @@ export class CodeWorkflowAction implements WorkflowAction {
     await this.persistStepLog({
       workflowRunId: runInfo.workflowRunId,
       workspaceId,
-      stepId: currentStepId,
+      stepId: step.id,
       result,
     });
 

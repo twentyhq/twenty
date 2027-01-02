@@ -254,7 +254,7 @@ const validateTriggerIsActive = ({
 export class FlatTriggerValidatorService {
   constructor(private readonly twentyConfigService: TwentyConfigService) {}
 
-  public validateFlatTriggerCreation({
+  public validateCreation({
     finalFlatEntityMaps,
     flatEntityToValidate: flatTrigger,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: maps,
@@ -311,7 +311,7 @@ export class FlatTriggerValidatorService {
     return validationResult;
   }
 
-  public validateFlatTriggerDeletion({
+  public validateDeletion({
     flatEntityToValidate: { universalIdentifier },
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: { flatTriggerMaps },
   }: UniversalFlatEntityValidationArgs<
@@ -341,7 +341,7 @@ export class FlatTriggerValidatorService {
     return validationResult;
   }
 
-  public validateFlatTriggerUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     finalFlatEntityMaps,
@@ -413,5 +413,22 @@ export class FlatTriggerValidatorService {
     );
 
     return validationResult;
+  }
+
+  public getSourceUniversalIdentifiers({
+    logicFunctionUniversalIdentifier,
+    agentUniversalIdentifier,
+    workflowUniversalIdentifier,
+  }: Pick<
+    UniversalFlatTrigger,
+    | 'logicFunctionUniversalIdentifier'
+    | 'agentUniversalIdentifier'
+    | 'workflowUniversalIdentifier'
+  >): string[] {
+    return [
+      logicFunctionUniversalIdentifier,
+      agentUniversalIdentifier,
+      workflowUniversalIdentifier,
+    ].filter(isDefined);
   }
 }

@@ -1,4 +1,7 @@
-import { type StepFilter, type StepFilterGroup } from 'twenty-shared/types';
+import {
+  type StepFilterGroup,
+  type StepFilterWithPotentiallyDeprecatedOperand,
+} from 'twenty-shared/types';
 
 import { resolveStepFilters } from 'src/modules/workflow/workflow-executor/utils/resolve-step-filters.util';
 
@@ -9,7 +12,7 @@ export const evaluateStepFilters = ({
   stepFilterGroups,
   context,
 }: {
-  stepFilters: StepFilter[];
+  stepFilters: StepFilterWithPotentiallyDeprecatedOperand[];
   stepFilterGroups: StepFilterGroup[];
   context: Record<string, unknown>;
 }): boolean => {

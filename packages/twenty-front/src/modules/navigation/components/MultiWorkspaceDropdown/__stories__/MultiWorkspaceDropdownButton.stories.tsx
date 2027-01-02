@@ -264,7 +264,10 @@ export const MobileBoundary: Story = {
   globals: { viewport: { value: 'mobile1' } },
 };
 
-const HIDDEN_WORKSPACE_LABEL_STORY: Story = {
+export const CollapsedWorkspaceLabel: Story = {
+  beforeEach: () => {
+    jotaiStore.set(isNavigationDrawerExpandedState.atom, false);
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement.ownerDocument.body);
     const trigger = canvas.getByRole('button', { name: 'Twenty' });
@@ -277,17 +280,5 @@ const HIDDEN_WORKSPACE_LABEL_STORY: Story = {
       await canvas.findByRole('menu', { name: 'Twenty' }),
     ).toBeVisible();
     await userEvent.keyboard('{Escape}');
-  },
-};
-
-export const HiddenWorkspaceLabel: Story = {
-  ...HIDDEN_WORKSPACE_LABEL_STORY,
-  args: { shouldHideLabel: true },
-};
-
-export const CollapsedWorkspaceLabel: Story = {
-  ...HIDDEN_WORKSPACE_LABEL_STORY,
-  beforeEach: () => {
-    jotaiStore.set(isNavigationDrawerExpandedState.atom, false);
   },
 };

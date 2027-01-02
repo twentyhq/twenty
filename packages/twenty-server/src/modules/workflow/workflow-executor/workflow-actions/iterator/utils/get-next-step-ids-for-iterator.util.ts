@@ -5,7 +5,7 @@ import { type WorkflowIteratorResult } from 'src/modules/workflow/workflow-execu
 import { type WorkflowIteratorAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 type NextStepIds = {
-  nextStepIdsToExecute?: string[];
+  nextStepIdsToExecute?: string[] | null;
   nextStepIdsToSkip?: string[];
   nextStepIdsToFailSafely?: string[];
 };

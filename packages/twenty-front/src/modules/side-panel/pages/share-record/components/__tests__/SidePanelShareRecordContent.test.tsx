@@ -2,6 +2,7 @@ import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
+import userEvent from '@testing-library/user-event';
 import { type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import {
@@ -80,11 +81,17 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
 const renderSharing = ({
   sharingOverrides = {},
   isLoading = false,
+  canAddShares = true,
+  isUpgradeRequired = false,
   error,
+  getShareNote,
 }: {
   sharingOverrides?: Partial<RecordSharingFieldsFragment>;
   isLoading?: boolean;
+  canAddShares?: boolean;
+  isUpgradeRequired?: boolean;
   error?: Error;
+  getShareNote?: (share: { id: string }) => string | undefined;
 } = {}) =>
   render(
     <SidePanelShareRecordContent
@@ -96,13 +103,15 @@ const renderSharing = ({
       sharingState={{
         sharing: { ...sharing, ...sharingOverrides },
         setPrivate,
-        setShare,
+        setShare: canAddShares ? setShare : undefined,
+        isUpgradeRequired,
         removeShare,
         refetch,
         loading: isLoading,
         saving: false,
         error,
       }}
+      getShareNote={getShareNote}
     />,
     {
       wrapper: Wrapper,
@@ -200,27 +209,68 @@ describe('Share record side panel', () => {
     );
   });
 
-  it('explains what a grant does for a role without access', async () => {
+  it('only offers to remove shares when the plan does not include sharing', async () => {
+    const user = userEvent.setup();
+
+    renderSharing({
+      canAddShares: false,
+      isUpgradeRequired: true,
+      sharingOverrides: { shares: [buildShare({})] },
+    });
+
+    expect(
+      await screen.findByText(
+        'Upgrade to Organization to add people or roles.',
+      ),
+    ).toBeVisible();
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Restricted' })).toBeEnabled();
+
+    await user.click(
+      screen.getByRole('button', { name: 'Alice Smith Viewer' }),
+    );
+
+    expect(
+      await screen.findByRole('menuitemradio', { name: 'Editor' }),
+    ).toBeDisabled();
+
+    await user.click(screen.getByRole('menuitem', { name: 'Remove access' }));
+
+    expect(removeShare).toHaveBeenCalledWith({
+      principal: { workspaceMemberId: 'alice-member' },
+    });
+    expect(setShare).not.toHaveBeenCalled();
+  });
+
+  it('does not suggest an upgrade when shares can only be removed for another reason', async () => {
+    renderSharing({
+      canAddShares: false,
+      sharingOverrides: { shares: [buildShare({})] },
+    });
+
+    expect(
+      await screen.findByRole('button', { name: 'Alice Smith Viewer' }),
+    ).toBeEnabled();
+    expect(screen.queryByText(/^Upgrade to/)).toBeNull();
+    expect(screen.queryByRole('searchbox')).toBeNull();
+  });
+
+  it('shows the note of the share it belongs to', async () => {
     renderSharing({
       sharingOverrides: {
-        roles: [
-          {
-            id: 'member-role',
-            label: 'Member',
-            canRead: false,
-            canUpdate: false,
-            __typename: 'RecordSharingRoleDTO',
-          },
+        shares: [
+          buildShare({}),
+          buildShare({
+            id: 'role-grant',
+            principalType: RecordSharePrincipalType.ROLE,
+            principalId: 'sales-role',
+          }),
         ],
-        shares: [buildShare({ principalRoleId: 'member-role' })],
       },
+      getShareNote: ({ id }) =>
+        id === 'role-grant' ? 'Gets this record only' : undefined,
     });
-    await waitFor(() =>
-      expect(
-        screen.getByText(
-          "Gets this record only: their role can't access Companies",
-        ),
-      ).toBeVisible(),
-    );
+
+    expect(await screen.findAllByText('Gets this record only')).toHaveLength(1);
   });
 });

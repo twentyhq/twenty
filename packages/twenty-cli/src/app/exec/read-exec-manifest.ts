@@ -1,14 +1,11 @@
 import { isArray, isString } from '@sniptt/guards';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
-import { createToolingFailure } from '@/app/create-tooling-failure';
-import { formatToolingDiagnostic } from '@/app/format-tooling-diagnostic';
-import { parseToolingResult } from '@/app/parse-tooling-result';
+import { readWorkerDataOrThrow } from '@/app/read-worker-result';
 import { isExportedManifest } from '@/app/pull/is-exported-manifest';
 import { resolveAppProject } from '@/app/project/resolve-app-project';
 import { resolveSourceSdk } from '@/app/project/resolve-source-sdk';
 import { runAppWorker } from '@/app/run-app-worker';
-import { toWorkerOutputDiagnostics } from '@/app/to-worker-output-diagnostics';
 import { readStringOption } from '@/catalog/read-command-values';
 import { type CommandContext } from '@/catalog/types/command-context.type';
 
@@ -33,8 +30,10 @@ export const readExecManifest = async ({
     signal,
   });
   signal.throwIfAborted();
-  const result = parseToolingResult({
-    value: worker.result,
+  const { data, diagnostics } = readWorkerDataOrThrow({
+    worker,
+    context: { output, outputMode },
+    sdkVersion: sdk.version,
     parseData: (value) => {
       if (!isPlainObject(value) || !isExportedManifest(value.manifest)) {
         return;
@@ -84,25 +83,8 @@ export const readExecManifest = async ({
       };
     },
   });
-  const diagnostics = [
-    ...result.diagnostics,
-    ...toWorkerOutputDiagnostics(worker.output),
-  ];
 
-  if (outputMode === 'human') {
-    for (const diagnostic of diagnostics) {
-      output.progress({ message: formatToolingDiagnostic(diagnostic) });
-    }
-  }
-  if (!result.success) {
-    throw createToolingFailure({
-      error: result.error,
-      diagnostics,
-      sdkVersion: sdk.version,
-    });
-  }
-
-  return { ...result.data, diagnostics };
+  return { ...data, diagnostics };
 };
 
 export type ExecManifest = Awaited<ReturnType<typeof readExecManifest>>;

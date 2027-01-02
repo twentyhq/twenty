@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import { BillingService } from 'src/engine/core-modules/billing/services/billing.service';
 import { UsageLimitQuotaService } from 'src/engine/core-modules/usage-limit/services/usage-limit-quota.service';
 import { UsageQuotaAdmissionService } from 'src/engine/core-modules/usage-limit/services/usage-quota-admission.service';
 import { type QuotaDebitResult } from 'src/engine/core-modules/usage-limit/types/quota-debit-result.type';
@@ -37,7 +38,14 @@ export class AiBillingService {
     private readonly aiModelRegistryService: AiModelRegistryService,
     private readonly usageQuotaAdmissionService: UsageQuotaAdmissionService,
     private readonly usageLimitQuotaService: UsageLimitQuotaService,
+    private readonly billingService: BillingService,
   ) {}
+
+  async arePremiumModelsAllowed(workspaceId: string): Promise<boolean> {
+    return !(await this.billingService.isTrialingWithoutPaymentMethod(
+      workspaceId,
+    ));
+  }
 
   async assertAiExecutionAllowed({
     workspaceId,
@@ -108,20 +116,12 @@ export class AiBillingService {
     operationType: UsageOperationType;
     spenders: UsageSpenders;
   }): Promise<void> {
-    const costInDollars = this.calculateCost(modelId, billingInput);
-    const creditsUsedMicro = convertDollarsToCreditsMicro(costInDollars);
-
-    const totalTokens =
-      (billingInput.usage.inputTokens ?? 0) +
-      (billingInput.usage.outputTokens ?? 0);
-
     await this.usageLimitQuotaService.charge({
       workspaceId,
       events: [
-        this.buildAiTokenUsageEvent({
-          creditsUsedMicro,
-          totalTokens,
+        this.buildTurnUsageEvent({
           modelId,
+          billingInput,
           operationType,
           spenders,
         }),
@@ -142,20 +142,12 @@ export class AiBillingService {
     operationType: UsageOperationType;
     spenders: UsageSpenders;
   }): Promise<StepDebitResult> {
-    const costInDollars = this.calculateCost(modelId, billingInput);
-    const creditsUsedMicro = convertDollarsToCreditsMicro(costInDollars);
-
-    const totalTokens =
-      (billingInput.usage.inputTokens ?? 0) +
-      (billingInput.usage.outputTokens ?? 0);
-
     return this.toStepDebitResult(
       await this.usageLimitQuotaService.debitAheadOfRecord({
         workspaceId,
-        event: this.buildAiTokenUsageEvent({
-          creditsUsedMicro,
-          totalTokens,
+        event: this.buildTurnUsageEvent({
           modelId,
+          billingInput,
           operationType,
           spenders,
         }),
@@ -272,6 +264,30 @@ export class AiBillingService {
       stopReason: exhaustedKind === 'limit' ? null : exhaustedKind,
       ...userAllowanceDebit,
     };
+  }
+
+  private buildTurnUsageEvent({
+    modelId,
+    billingInput,
+    operationType,
+    spenders,
+  }: {
+    modelId: ModelId;
+    billingInput: BillingUsageInput;
+    operationType: UsageOperationType;
+    spenders: UsageSpenders;
+  }): RecordUsageInput {
+    const { inputTokens, outputTokens } = billingInput.usage;
+
+    return this.buildAiTokenUsageEvent({
+      creditsUsedMicro: convertDollarsToCreditsMicro(
+        this.calculateCost(modelId, billingInput),
+      ),
+      totalTokens: (inputTokens ?? 0) + (outputTokens ?? 0),
+      modelId,
+      operationType,
+      spenders,
+    });
   }
 
   private buildAiTokenUsageEvent({

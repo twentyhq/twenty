@@ -1,4 +1,4 @@
-import { type TriggerSchedule } from '@/triggers/types/TriggerSchedule';
+import { type TriggerSchedule } from 'twenty-shared/application';
 import { assertUnreachable } from 'twenty-shared/utils';
 
 const DEFAULT_CRON_PATTERN = '0 */1 * * *';

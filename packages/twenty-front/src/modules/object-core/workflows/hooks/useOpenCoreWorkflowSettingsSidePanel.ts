@@ -1,33 +1,20 @@
-import { useStore } from 'jotai';
-import { v4 } from 'uuid';
-
 import { useLingui } from '@lingui/react/macro';
 import { SidePanelPages } from 'twenty-shared/types';
 import { IconAdjustments } from 'twenty-ui/icon';
 
-import { useNavigateSidePanel } from '@/side-panel/hooks/useNavigateSidePanel';
-import { sidePanelWorkflowIdComponentState } from '@/side-panel/pages/workflow/states/sidePanelWorkflowIdComponentState';
+import { useOpenCoreWorkflowSidePanelPage } from '@/object-core/workflows/hooks/useOpenCoreWorkflowSidePanelPage';
 
 export const useOpenCoreWorkflowSettingsSidePanel = () => {
   const { t } = useLingui();
-  const store = useStore();
-  const { navigateSidePanel } = useNavigateSidePanel();
+  const { openCoreWorkflowSidePanelPage } = useOpenCoreWorkflowSidePanelPage();
 
-  const openCoreWorkflowSettingsSidePanel = (workflowId: string) => {
-    const pageId = v4();
-
-    store.set(
-      sidePanelWorkflowIdComponentState.atomFamily({ instanceId: pageId }),
+  const openCoreWorkflowSettingsSidePanel = (workflowId: string) =>
+    openCoreWorkflowSidePanelPage({
       workflowId,
-    );
-
-    navigateSidePanel({
       page: SidePanelPages.WorkflowSettings,
       pageTitle: t`Workflow settings`,
       pageIcon: IconAdjustments,
-      pageId,
     });
-  };
 
   return { openCoreWorkflowSettingsSidePanel };
 };

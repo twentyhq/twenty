@@ -1,10 +1,6 @@
 import { type ReactNode, useId } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import {
-  Dropdown,
-  type DropdownType,
-  ListItemButton,
-} from 'twenty-ui/components/navigation';
+import { Dropdown, ListItemButton } from 'twenty-ui/components/navigation';
 import { IconChevronRight, type IconComponent } from 'twenty-ui/icon';
 import { useTheme } from 'twenty-ui/theme';
 
@@ -20,7 +16,6 @@ type SidePanelShareRecordDropdownItemProps = {
   LeftComponent?: ReactNode;
   description?: string;
   disabled?: boolean;
-  type?: DropdownType;
   width?: number;
   children: ReactNode;
 };
@@ -31,7 +26,6 @@ export const SidePanelShareRecordDropdownItem = ({
   LeftComponent,
   description,
   disabled = false,
-  type = 'menu',
   width = GenericDropdownContentWidth.Narrow,
   children,
 }: SidePanelShareRecordDropdownItemProps) => {
@@ -39,7 +33,7 @@ export const SidePanelShareRecordDropdownItem = ({
   const dropdownId = useId();
 
   return (
-    <DropdownRoot dropdownId={dropdownId} type={type}>
+    <DropdownRoot dropdownId={dropdownId} type="menu">
       <Dropdown.Trigger
         render={
           <ListItemButton

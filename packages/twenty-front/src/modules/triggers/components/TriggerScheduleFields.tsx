@@ -1,3 +1,4 @@
+import { type TriggerSchedule } from 'twenty-shared/application';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString, isNumber } from '@sniptt/guards';
 import { useState } from 'react';
@@ -9,7 +10,6 @@ import { FormSelectFieldInput } from '@/object-record/record-field/ui/form-types
 import { FormTextFieldInput } from '@/object-record/record-field/ui/form-types/components/FormTextFieldInput';
 import { CronExpressionHelperLazy } from '@/triggers/components/CronExpressionHelperLazy';
 import { TRIGGER_SCHEDULE_TYPE_OPTIONS } from '@/triggers/constants/TriggerScheduleTypeOptions';
-import { type TriggerSchedule } from '@/triggers/types/TriggerSchedule';
 import { getDefaultTriggerSchedule } from '@/triggers/utils/getDefaultTriggerSchedule';
 import { getTriggerScheduleDescription } from '@/triggers/utils/getTriggerScheduleDescription';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';

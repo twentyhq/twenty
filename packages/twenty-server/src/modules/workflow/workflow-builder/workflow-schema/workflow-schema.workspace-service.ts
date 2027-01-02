@@ -55,8 +55,10 @@ import { generateFakeFormResponse } from 'src/modules/workflow/workflow-builder/
 import { generateFakeObjectRecord } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/generate-fake-object-record';
 import { generateFakeObjectRecordEvent } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/generate-fake-object-record-event';
 import { inferArrayItemSchema } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/infer-array-item-schema';
-import { type FormFieldMetadata } from 'src/modules/workflow/workflow-executor/workflow-actions/form/types/workflow-form-action-settings.type';
-import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
+import {
+  type WorkflowAction,
+  type WorkflowFormAction,
+} from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import {
   WorkflowTrigger,
   WorkflowTriggerType,
@@ -242,7 +244,7 @@ export class WorkflowSchemaWorkspaceService {
         : step;
     }
 
-    const BACKEND_ENRICHED_TYPES = [
+    const BACKEND_ENRICHED_TYPES: WorkflowAction['type'][] = [
       WorkflowActionType.ITERATOR,
       WorkflowActionType.AI_AGENT,
     ];
@@ -304,61 +306,44 @@ export class WorkflowSchemaWorkspaceService {
   }> {
     const [filledTrigger, filledSteps] = await Promise.all([
       isDefined(trigger)
-        ? this.fillTriggerOutputSchema({ trigger, workspaceId })
+        ? this.fillOutputSchema({
+            step: trigger,
+            isValid: workflowTriggerSchema.safeParse(trigger).success,
+            workspaceId,
+          })
         : trigger,
       Promise.all(
-        steps.map((step) => this.fillStepOutputSchema({ step, workspaceId })),
+        steps.map((step) =>
+          this.fillOutputSchema({
+            step,
+            isValid: workflowActionSchema.safeParse(step).success,
+            workspaceId,
+          }),
+        ),
       ),
     ]);
 
     return { trigger: filledTrigger, steps: filledSteps };
   }
 
-  private async fillTriggerOutputSchema({
-    trigger,
-    workspaceId,
-  }: {
-    trigger: WorkflowTrigger;
-    workspaceId: string;
-  }): Promise<WorkflowTrigger> {
-    const outputSchema = workflowTriggerSchema.safeParse(trigger).success
-      ? await this.computeNonPersistedOutputSchema({
-          step: trigger,
-          workspaceId,
-        })
-      : undefined;
-
-    if (!isDefined(outputSchema)) {
-      return trigger;
-    }
-
-    const result = { ...trigger };
-
-    result.settings = { ...result.settings, outputSchema };
-
-    return result;
-  }
-
-  private async fillStepOutputSchema({
+  private async fillOutputSchema<
+    TStep extends WorkflowTrigger | WorkflowAction,
+  >({
     step,
+    isValid,
     workspaceId,
   }: {
-    step: WorkflowAction;
+    step: TStep;
+    isValid: boolean;
     workspaceId: string;
-  }): Promise<WorkflowAction> {
-    const outputSchema = workflowActionSchema.safeParse(step).success
+  }): Promise<TStep> {
+    const outputSchema = isValid
       ? await this.computeNonPersistedOutputSchema({ step, workspaceId })
       : undefined;
 
-    if (!isDefined(outputSchema)) {
-      return step;
-    }
-
-    const result = { ...step };
-
-    result.settings = { ...result.settings, outputSchema };
-
-    return result;
+    return isDefined(outputSchema)
+      ? { ...step, settings: { ...step.settings, outputSchema } }
+      : step;
   }
 
   private async computeNonPersistedOutputSchema({
@@ -394,7 +379,7 @@ export class WorkflowSchemaWorkspaceService {
   }
 
   private getOutputSchemaWithExpectedFallback(settings: {
-    outputSchema?: OutputSchema;
+    outputSchema?: object;
     expectedOutputSchema?: object;
   }): BaseOutputSchemaV2 {
     const outputSchema = settings.outputSchema;
@@ -522,11 +507,6 @@ export class WorkflowSchemaWorkspaceService {
     objectType: string;
     workspaceId: string;
   }): Promise<OutputSchema> {
-    const recordOutputSchema = await this.computeRecordOutputSchema({
-      objectType,
-      workspaceId,
-    });
-
     const objectMetadataInfo =
       await this.workflowMetadataReadService.getObjectMetadataInfo(
         objectType,
@@ -538,7 +518,7 @@ export class WorkflowSchemaWorkspaceService {
       label: `First ${objectMetadataInfo.flatObjectMetadata.labelSingular ?? 'Record'}`,
       icon: 'IconAlpha',
       type: 'object',
-      value: recordOutputSchema,
+      value: generateFakeObjectRecord({ objectMetadataInfo }),
     };
 
     const all: Leaf = {
@@ -714,7 +694,7 @@ export class WorkflowSchemaWorkspaceService {
     formFieldMetadataItems,
     workspaceId,
   }: {
-    formFieldMetadataItems: FormFieldMetadata[];
+    formFieldMetadataItems: WorkflowFormAction['settings']['input'];
     workspaceId: string;
   }): Promise<OutputSchema> {
     const {
@@ -827,6 +807,27 @@ export class WorkflowSchemaWorkspaceService {
     return generateFakeArrayItem({ items });
   }
 
+  private async computeCurrentRecordOutputSchema({
+    objectType,
+    workspaceId,
+  }: {
+    objectType: string;
+    workspaceId: string;
+  }): Promise<Node> {
+    const objectMetadataInfo =
+      await this.workflowMetadataReadService.getObjectMetadataInfo(
+        objectType,
+        workspaceId,
+      );
+
+    return {
+      label: `Current Item (${objectMetadataInfo.flatObjectMetadata.labelSingular})`,
+      isLeaf: false,
+      type: 'object',
+      value: generateFakeObjectRecord({ objectMetadataInfo }),
+    };
+  }
+
   private async computeIteratorCurrentItemFromVariable({
     items,
     workspaceId,
@@ -836,19 +837,13 @@ export class WorkflowSchemaWorkspaceService {
     workspaceId: string;
     workflowVersionContent?: WorkflowVersionContent;
   }): Promise<Leaf | Node> {
-    if (!isDefined(workflowVersionContent)) {
-      return DEFAULT_ITERATOR_CURRENT_ITEM;
-    }
-
-    const workflowVersion = workflowVersionContent;
-
     const stepId = extractRawVariableNamePart({
       rawVariableName: items,
       part: 'stepId',
     });
 
     if (stepId === TRIGGER_STEP_ID) {
-      const trigger = workflowVersion.trigger;
+      const trigger = workflowVersionContent?.trigger;
 
       if (!isDefined(trigger)) {
         return DEFAULT_ITERATOR_CURRENT_ITEM;
@@ -857,24 +852,10 @@ export class WorkflowSchemaWorkspaceService {
       switch (trigger.type) {
         case WorkflowTriggerType.MANUAL: {
           if (trigger.settings.availability?.type === 'BULK_RECORDS') {
-            const objectMetadataInfo =
-              await this.workflowMetadataReadService.getObjectMetadataInfo(
-                trigger.settings.availability.objectNameSingular,
-                workspaceId,
-              );
-
-            return {
-              label:
-                'Current Item (' +
-                objectMetadataInfo.flatObjectMetadata.labelSingular +
-                ')',
-              isLeaf: false,
-              type: 'object',
-              value: await this.computeRecordOutputSchema({
-                objectType: trigger.settings.availability.objectNameSingular,
-                workspaceId,
-              }),
-            };
+            return this.computeCurrentRecordOutputSchema({
+              objectType: trigger.settings.availability.objectNameSingular,
+              workspaceId,
+            });
           }
 
           return DEFAULT_ITERATOR_CURRENT_ITEM;
@@ -898,7 +879,9 @@ export class WorkflowSchemaWorkspaceService {
       }
     }
 
-    const step = workflowVersion.steps?.find((step) => step.id === stepId);
+    const step = workflowVersionContent?.steps?.find(
+      (step) => step.id === stepId,
+    );
 
     if (!isDefined(step)) {
       return DEFAULT_ITERATOR_CURRENT_ITEM;
@@ -906,24 +889,10 @@ export class WorkflowSchemaWorkspaceService {
 
     switch (step.type) {
       case WorkflowActionType.FIND_RECORDS: {
-        const objectMetadataInfo =
-          await this.workflowMetadataReadService.getObjectMetadataInfo(
-            step.settings.input.objectName,
-            workspaceId,
-          );
-
-        return {
-          label:
-            'Current Item (' +
-            objectMetadataInfo.flatObjectMetadata.labelSingular +
-            ')',
-          isLeaf: false,
-          type: 'object',
-          value: await this.computeRecordOutputSchema({
-            objectType: step.settings.input.objectName,
-            workspaceId,
-          }),
-        };
+        return this.computeCurrentRecordOutputSchema({
+          objectType: step.settings.input.objectName,
+          workspaceId,
+        });
       }
       case WorkflowActionType.CODE:
       case WorkflowActionType.HTTP_REQUEST:

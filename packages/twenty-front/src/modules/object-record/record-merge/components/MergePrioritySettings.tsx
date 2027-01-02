@@ -19,7 +19,6 @@ type MergePrioritySettingsProps = {
   priorityRecordIndex: number;
   onPriorityRecordIndexChange: (index: number) => void;
   dropdownId: string;
-  disabled?: boolean;
 };
 
 export const MergePrioritySettings = ({
@@ -27,7 +26,6 @@ export const MergePrioritySettings = ({
   priorityRecordIndex,
   onPriorityRecordIndexChange,
   dropdownId,
-  disabled = false,
 }: MergePrioritySettingsProps) => {
   const { t } = useLingui();
   const priorityOptions = Array.from(
@@ -69,7 +67,6 @@ export const MergePrioritySettings = ({
           }
           onChange={onPriorityRecordIndexChange}
           label={t`Fields conflicts`}
-          disabled={disabled}
         />
       </Section.Root>
     </StyledSectionContainer>

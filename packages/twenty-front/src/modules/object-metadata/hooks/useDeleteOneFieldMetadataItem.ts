@@ -10,19 +10,14 @@ import { recordIndexGroupAggregateOperationComponentState } from '@/object-recor
 import { AggregateOperations } from '@/object-record/record-table/constants/AggregateOperations';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
-import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { CrudOperationType } from 'twenty-shared/types';
-import { useToast } from 'twenty-ui/components/feedback';
-import { useLingui } from '@lingui/react/macro';
 
 export const useDeleteOneFieldMetadataItem = () => {
-  const { t } = useLingui();
   const [deleteOneFieldMetadataItemMutation] = useMutation(
     DeleteOneFieldMetadataItemDocument,
   );
 
   const { handleMetadataError } = useMetadataErrorHandler();
-  const { enqueueToast } = useToast();
   const { removeFromDraft, applyChanges } = useUpdateMetadataStoreDraft();
 
   const setRecordIndexGroupAggregateOperation = useSetAtomComponentState(
@@ -77,14 +72,10 @@ export const useDeleteOneFieldMetadataItem = () => {
         response,
       };
     } catch (error) {
-      if (CombinedGraphQLErrors.is(error)) {
-        handleMetadataError(error, {
-          primaryMetadataName: 'fieldMetadata',
-          operationType: CrudOperationType.DELETE,
-        });
-      } else {
-        enqueueToast({ status: 'error', children: t`An error occurred.` });
-      }
+      handleMetadataError(error, {
+        primaryMetadataName: 'fieldMetadata',
+        operationType: CrudOperationType.DELETE,
+      });
 
       return {
         status: 'failed',

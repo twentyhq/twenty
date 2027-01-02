@@ -3,8 +3,7 @@ import {
   extractBody,
   extractRawBody,
   filterRequestHeaders,
-  normalizePathParameters,
-  normalizeQueryStringParameters,
+  normalizeRequestParameters,
 } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/route/utils/build-logic-function-event.util';
 
 describe('filterRequestHeaders', () => {
@@ -266,11 +265,11 @@ describe('extractBody', () => {
   });
 });
 
-describe('normalizeQueryStringParameters', () => {
+describe('normalizeRequestParameters', () => {
   it('should handle simple string parameters', () => {
     const query = { page: '1', limit: '10' };
 
-    const result = normalizeQueryStringParameters(query);
+    const result = normalizeRequestParameters(query);
 
     expect(result).toEqual({ page: '1', limit: '10' });
   });
@@ -278,7 +277,7 @@ describe('normalizeQueryStringParameters', () => {
   it('should join array parameters with commas', () => {
     const query = { ids: ['1', '2', '3'] };
 
-    const result = normalizeQueryStringParameters(query);
+    const result = normalizeRequestParameters(query);
 
     expect(result).toEqual({ ids: '1,2,3' });
   });
@@ -286,7 +285,7 @@ describe('normalizeQueryStringParameters', () => {
   it('should skip undefined parameters', () => {
     const query = { page: '1', missing: undefined };
 
-    const result = normalizeQueryStringParameters(query);
+    const result = normalizeRequestParameters(query);
 
     expect(result).toEqual({ page: '1' });
   });
@@ -294,7 +293,7 @@ describe('normalizeQueryStringParameters', () => {
   it('should handle empty query object', () => {
     const query = {};
 
-    const result = normalizeQueryStringParameters(query);
+    const result = normalizeRequestParameters(query);
 
     expect(result).toEqual({});
   });
@@ -302,7 +301,7 @@ describe('normalizeQueryStringParameters', () => {
   it('should stringify nested objects', () => {
     const query = { filter: { name: 'test' } };
 
-    const result = normalizeQueryStringParameters(query);
+    const result = normalizeRequestParameters(query);
 
     expect(result).toEqual({ filter: '{"name":"test"}' });
   });
@@ -310,17 +309,17 @@ describe('normalizeQueryStringParameters', () => {
   it('should filter non-string values from arrays and join with commas', () => {
     const query = { ids: ['1', { nested: 'value' }, '2'] };
 
-    const result = normalizeQueryStringParameters(query);
+    const result = normalizeRequestParameters(query);
 
     expect(result).toEqual({ ids: '1,2' });
   });
 });
 
-describe('normalizePathParameters', () => {
+describe('normalizeRequestParameters with path parameters', () => {
   it('should handle simple string parameters', () => {
     const pathParams = { id: '123', slug: 'test' };
 
-    const result = normalizePathParameters(pathParams);
+    const result = normalizeRequestParameters(pathParams);
 
     expect(result).toEqual({ id: '123', slug: 'test' });
   });
@@ -328,7 +327,7 @@ describe('normalizePathParameters', () => {
   it('should join array parameters with commas', () => {
     const pathParams = { ids: ['1', '2', '3'] };
 
-    const result = normalizePathParameters(pathParams);
+    const result = normalizeRequestParameters(pathParams);
 
     expect(result).toEqual({ ids: '1,2,3' });
   });
@@ -336,7 +335,7 @@ describe('normalizePathParameters', () => {
   it('should skip undefined parameters', () => {
     const pathParams = { id: '123', missing: undefined };
 
-    const result = normalizePathParameters(pathParams);
+    const result = normalizeRequestParameters(pathParams);
 
     expect(result).toEqual({ id: '123' });
   });
@@ -344,7 +343,7 @@ describe('normalizePathParameters', () => {
   it('should handle empty object', () => {
     const pathParams = {};
 
-    const result = normalizePathParameters(pathParams);
+    const result = normalizeRequestParameters(pathParams);
 
     expect(result).toEqual({});
   });

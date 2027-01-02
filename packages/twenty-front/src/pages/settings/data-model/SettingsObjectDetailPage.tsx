@@ -128,11 +128,8 @@ export const SettingsObjectDetailPage = () => {
     <SettingsPageLayout
       title={objectMetadataItem.labelPlural}
       icon={<ObjectMetadataIcon objectMetadataItem={objectMetadataItem} />}
+      section="workspace"
       links={[
-        {
-          children: t`Workspace`,
-          href: getSettingsPath(SettingsPath.General),
-        },
         {
           children: t`Objects`,
           href: getSettingsPath(SettingsPath.Objects),

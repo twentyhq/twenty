@@ -69,6 +69,8 @@ import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-e
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
 import { fromApplicationPermissionGrantToUniversalFlatRoleApplication } from 'src/engine/metadata-modules/flat-role-application/utils/from-application-permission-grant-to-universal-flat-role-application.util';
+import { type UniversalSyncableFlatEntity } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-entity-from.type';
+import { type UniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-entity-maps.type';
 import { addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/add-universal-flat-entity-to-universal-flat-entity-maps-through-mutation-or-throw.util';
 
 const CONNECTION_FLOW_HOOKS = new Set([
@@ -76,6 +78,33 @@ const CONNECTION_FLOW_HOOKS = new Set([
   'authorize',
   'callback',
 ]);
+
+type ConversionContext = {
+  applicationUniversalIdentifier: string;
+  now: string;
+};
+
+const addFlatEntity = <TFlatEntity extends UniversalSyncableFlatEntity>(
+  flatEntityMaps: UniversalFlatEntityMaps<TFlatEntity>,
+  flatEntity: TFlatEntity,
+) =>
+  addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
+    universalFlatEntity: flatEntity,
+    universalFlatEntityMapsToMutate: flatEntityMaps,
+  });
+
+const addFlatEntities = <
+  TFlatEntity extends UniversalSyncableFlatEntity,
+  TManifest,
+>(
+  flatEntityMaps: UniversalFlatEntityMaps<TFlatEntity>,
+  manifests: TManifest[] | undefined,
+  toFlatEntity: (manifest: TManifest) => TFlatEntity,
+) => {
+  for (const manifest of manifests ?? []) {
+    addFlatEntity(flatEntityMaps, toFlatEntity(manifest));
+  }
+};
 
 @Injectable()
 export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
@@ -91,26 +120,22 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
     existingAllFlatEntityMaps: AllFlatEntityMaps;
     now: string;
   }): AllFlatEntityMaps {
-    const allUniversalFlatEntityMaps = createEmptyAllFlatEntityMaps();
+    const flatEntityMaps = createEmptyAllFlatEntityMaps();
 
     const {
       universalIdentifier: applicationUniversalIdentifier,
       sourceType: applicationSourceType,
     } = ownerFlatApplication;
+    const conversionContext = { applicationUniversalIdentifier, now };
 
     for (const objectManifest of manifest.objects) {
       const flatObjectMetadata =
         fromObjectManifestToUniversalFlatObjectMetadata({
           objectManifest,
-          applicationUniversalIdentifier,
-          now,
+          ...conversionContext,
         });
 
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity: flatObjectMetadata,
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatObjectMetadataMaps,
-      });
+      addFlatEntity(flatEntityMaps.flatObjectMetadataMaps, flatObjectMetadata);
 
       for (const fieldManifest of objectManifest.fields) {
         const enrichedFieldManifest = {
@@ -121,8 +146,7 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
         const flatFieldMetadata = fromFieldManifestToUniversalFlatFieldMetadata(
           {
             fieldManifest: enrichedFieldManifest,
-            applicationUniversalIdentifier,
-            now,
+            ...conversionContext,
             objectLabelIdentifierFieldMetadataUniversalIdentifier:
               objectManifest.labelIdentifierFieldMetadataUniversalIdentifier,
             objectIsSearchable: flatObjectMetadata.isSearchable,
@@ -131,9 +155,8 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
 
         this.addFieldMetadataAndOptions({
           universalFlatFieldMetadata: flatFieldMetadata,
-          applicationUniversalIdentifier,
-          now,
-          allUniversalFlatEntityMaps,
+          conversionContext,
+          flatEntityMaps,
         });
       }
     }
@@ -141,16 +164,15 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
     for (const fieldManifest of manifest.fields) {
       const flatFieldMetadata = fromFieldManifestToUniversalFlatFieldMetadata({
         fieldManifest: fieldManifest,
-        applicationUniversalIdentifier,
-        now,
+        ...conversionContext,
         objectLabelIdentifierFieldMetadataUniversalIdentifier:
-          allUniversalFlatEntityMaps.flatObjectMetadataMaps
-            .byUniversalIdentifier[fieldManifest.objectUniversalIdentifier]
-            ?.labelIdentifierFieldMetadataUniversalIdentifier,
+          flatEntityMaps.flatObjectMetadataMaps.byUniversalIdentifier[
+            fieldManifest.objectUniversalIdentifier
+          ]?.labelIdentifierFieldMetadataUniversalIdentifier,
         objectIsSearchable:
-          allUniversalFlatEntityMaps.flatObjectMetadataMaps
-            .byUniversalIdentifier[fieldManifest.objectUniversalIdentifier]
-            ?.isSearchable,
+          flatEntityMaps.flatObjectMetadataMaps.byUniversalIdentifier[
+            fieldManifest.objectUniversalIdentifier
+          ]?.isSearchable,
         existingObjectApplicationUniversalIdentifier:
           existingAllFlatEntityMaps.flatObjectMetadataMaps
             .byUniversalIdentifier[fieldManifest.objectUniversalIdentifier]
@@ -159,9 +181,8 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
 
       this.addFieldMetadataAndOptions({
         universalFlatFieldMetadata: flatFieldMetadata,
-        applicationUniversalIdentifier,
-        now,
-        allUniversalFlatEntityMaps,
+        conversionContext,
+        flatEntityMaps,
       });
     }
 
@@ -172,7 +193,7 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
     >();
 
     for (const flatField of Object.values(
-      allUniversalFlatEntityMaps.flatFieldMetadataMaps.byUniversalIdentifier,
+      flatEntityMaps.flatFieldMetadataMaps.byUniversalIdentifier,
     )) {
       if (!isDefined(flatField)) {
         continue;
@@ -195,7 +216,7 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
 
     for (const indexManifest of manifest.indexes ?? []) {
       const flatObjectMetadata =
-        allUniversalFlatEntityMaps.flatObjectMetadataMaps.byUniversalIdentifier[
+        flatEntityMaps.flatObjectMetadataMaps.byUniversalIdentifier[
           indexManifest.objectUniversalIdentifier
         ];
 
@@ -221,20 +242,18 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
         nextCount,
       );
 
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity: fromIndexManifestToUniversalFlatIndex({
+      addFlatEntity(
+        flatEntityMaps.flatIndexMaps,
+        fromIndexManifestToUniversalFlatIndex({
           indexManifest,
           flatObjectMetadata,
           objectFlatFieldMetadatas:
             fieldsByObjectUniversalIdentifier.get(
               flatObjectMetadata.universalIdentifier,
             ) ?? [],
-          applicationUniversalIdentifier,
-          now,
+          ...conversionContext,
         }),
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatIndexMaps,
-      });
+      );
     }
 
     const connectionFlowLogicFunctionUniversalIdentifiers = new Set(
@@ -247,14 +266,11 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
 
     const databaseEventTriggerManifestLookup =
       buildDatabaseEventTriggerManifestLookup({
-        manifestFlatEntityMaps: allUniversalFlatEntityMaps,
+        manifestFlatEntityMaps: flatEntityMaps,
         existingFlatEntityMaps: existingAllFlatEntityMaps,
       });
 
-    const allFlatEntityMapsList = [
-      allUniversalFlatEntityMaps,
-      existingAllFlatEntityMaps,
-    ];
+    const allFlatEntityMapsList = [flatEntityMaps, existingAllFlatEntityMaps];
 
     const applicationEventUniversalIdentifiers = new Set(
       (manifest.events ?? []).map(
@@ -262,20 +278,18 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
       ),
     );
 
-    for (const logicFunctionManifest of manifest.logicFunctions) {
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity:
-          fromLogicFunctionManifestToUniversalFlatLogicFunction({
-            logicFunctionManifest,
-            applicationUniversalIdentifier,
-            applicationSourceType,
-            connectionFlowLogicFunctionUniversalIdentifiers,
-            now,
-          }),
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatLogicFunctionMaps,
-      });
-    }
+    addFlatEntities(
+      flatEntityMaps.flatLogicFunctionMaps,
+      manifest.logicFunctions,
+      (logicFunctionManifest) =>
+        fromLogicFunctionManifestToUniversalFlatLogicFunction({
+          logicFunctionManifest,
+          applicationUniversalIdentifier,
+          applicationSourceType,
+          connectionFlowLogicFunctionUniversalIdentifiers,
+          now,
+        }),
+    );
 
     for (const triggerManifest of listResolvableTriggerManifests({
       manifest,
@@ -293,11 +307,7 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
         });
 
       if (isDefined(universalFlatTrigger)) {
-        addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-          universalFlatEntity: universalFlatTrigger,
-          universalFlatEntityMapsToMutate:
-            allUniversalFlatEntityMaps.flatTriggerMaps,
-        });
+        addFlatEntity(flatEntityMaps.flatTriggerMaps, universalFlatTrigger);
       }
     }
 
@@ -311,105 +321,85 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
       ].filter(isDefined),
     );
 
-    for (const frontComponentManifest of manifest.frontComponents) {
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity:
-          fromFrontComponentManifestToUniversalFlatFrontComponent({
-            frontComponentManifest,
-            applicationUniversalIdentifier,
-            isSettingsFrontComponent:
-              settingsFrontComponentUniversalIdentifiers.has(
-                frontComponentManifest.universalIdentifier,
-              ),
-            now,
-          }),
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatFrontComponentMaps,
-      });
-    }
+    addFlatEntities(
+      flatEntityMaps.flatFrontComponentMaps,
+      manifest.frontComponents,
+      (frontComponentManifest) =>
+        fromFrontComponentManifestToUniversalFlatFrontComponent({
+          frontComponentManifest,
+          applicationUniversalIdentifier,
+          isSettingsFrontComponent:
+            settingsFrontComponentUniversalIdentifiers.has(
+              frontComponentManifest.universalIdentifier,
+            ),
+          now,
+        }),
+    );
 
-    for (const connectionProviderManifest of manifest.connectionProviders ??
-      []) {
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity:
-          fromConnectionProviderManifestToUniversalFlatConnectionProvider({
-            connectionProviderManifest,
-            applicationUniversalIdentifier,
-            now,
-          }),
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatConnectionProviderMaps,
-      });
-    }
+    addFlatEntities(
+      flatEntityMaps.flatConnectionProviderMaps,
+      manifest.connectionProviders,
+      (connectionProviderManifest) =>
+        fromConnectionProviderManifestToUniversalFlatConnectionProvider({
+          connectionProviderManifest,
+          ...conversionContext,
+        }),
+    );
 
-    for (const messagingProviderManifest of manifest.messagingProviders ?? []) {
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity:
-          fromMessagingProviderManifestToUniversalFlatMessagingProviderOrThrow({
-            messagingProviderManifest,
-            applicationUniversalIdentifier,
-            now,
-          }),
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatMessagingProviderMaps,
-      });
-    }
+    addFlatEntities(
+      flatEntityMaps.flatMessagingProviderMaps,
+      manifest.messagingProviders,
+      (messagingProviderManifest) =>
+        fromMessagingProviderManifestToUniversalFlatMessagingProviderOrThrow({
+          messagingProviderManifest,
+          ...conversionContext,
+        }),
+    );
 
-    for (const mcpServerManifest of manifest.mcpServers ?? []) {
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity: fromMcpServerManifestToUniversalFlatMcpServer({
+    addFlatEntities(
+      flatEntityMaps.flatMcpServerMaps,
+      manifest.mcpServers,
+      (mcpServerManifest) =>
+        fromMcpServerManifestToUniversalFlatMcpServer({
           mcpServerManifest,
-          applicationUniversalIdentifier,
-          now,
+          ...conversionContext,
         }),
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatMcpServerMaps,
-      });
-    }
+    );
 
-    for (const relatedRecordPathManifest of manifest.relatedRecordPaths ?? []) {
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity:
-          fromRelatedRecordPathManifestToUniversalFlatRelatedRecordPath({
-            relatedRecordPathManifest,
-            applicationUniversalIdentifier,
-            now,
-          }),
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatRelatedRecordPathMaps,
-      });
-    }
+    addFlatEntities(
+      flatEntityMaps.flatRelatedRecordPathMaps,
+      manifest.relatedRecordPaths,
+      (relatedRecordPathManifest) =>
+        fromRelatedRecordPathManifestToUniversalFlatRelatedRecordPath({
+          relatedRecordPathManifest,
+          ...conversionContext,
+        }),
+    );
 
-    for (const eventManifest of manifest.events ?? []) {
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity: fromEventManifestToUniversalFlatEventMetadata({
+    addFlatEntities(
+      flatEntityMaps.flatEventMetadataMaps,
+      manifest.events,
+      (eventManifest) =>
+        fromEventManifestToUniversalFlatEventMetadata({
           eventManifest,
-          applicationUniversalIdentifier,
-          now,
+          ...conversionContext,
         }),
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatEventMetadataMaps,
-      });
-    }
+    );
 
-    for (const permissionFlagManifest of manifest.permissionFlags ?? []) {
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity:
-          fromPermissionFlagManifestToUniversalFlatPermissionFlag({
-            permissionFlagManifest,
-            applicationUniversalIdentifier,
-            now,
-          }),
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatPermissionFlagMaps,
-      });
-    }
+    addFlatEntities(
+      flatEntityMaps.flatPermissionFlagMaps,
+      manifest.permissionFlags,
+      (permissionFlagManifest) =>
+        fromPermissionFlagManifestToUniversalFlatPermissionFlag({
+          permissionFlagManifest,
+          ...conversionContext,
+        }),
+    );
 
     // Standard objects are not in the manifest, so the workspace ones come first
     const objectDefaultsByUniversalIdentifier = {
       ...existingAllFlatEntityMaps.flatObjectMetadataMaps.byUniversalIdentifier,
-      ...allUniversalFlatEntityMaps.flatObjectMetadataMaps
-        .byUniversalIdentifier,
+      ...flatEntityMaps.flatObjectMetadataMaps.byUniversalIdentifier,
     };
 
     for (const role of manifest.roles) {
@@ -439,45 +429,32 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
       });
       const universalFlatRole = fromRoleManifestToUniversalFlatRole({
         roleManifest,
-        applicationUniversalIdentifier,
-        now,
+        ...conversionContext,
       });
 
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity: universalFlatRole,
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatRoleMaps,
-      });
+      addFlatEntity(flatEntityMaps.flatRoleMaps, universalFlatRole);
 
-      for (const permissionFlagUniversalIdentifier of roleManifest.permissionFlagUniversalIdentifiers ??
-        []) {
-        addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-          universalFlatEntity:
-            fromPermissionFlagToUniversalFlatRolePermissionFlag({
-              permissionFlagUniversalIdentifier,
-              roleUniversalIdentifier: roleManifest.universalIdentifier,
-              applicationUniversalIdentifier,
-              now,
-            }),
-          universalFlatEntityMapsToMutate:
-            allUniversalFlatEntityMaps.flatRolePermissionFlagMaps,
-        });
-      }
+      addFlatEntities(
+        flatEntityMaps.flatRolePermissionFlagMaps,
+        roleManifest.permissionFlagUniversalIdentifiers,
+        (permissionFlagUniversalIdentifier) =>
+          fromPermissionFlagToUniversalFlatRolePermissionFlag({
+            permissionFlagUniversalIdentifier,
+            roleUniversalIdentifier: roleManifest.universalIdentifier,
+            ...conversionContext,
+          }),
+      );
 
-      for (const applicationPermissionGrant of roleManifest.applicationPermissions ??
-        []) {
-        addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-          universalFlatEntity:
-            fromApplicationPermissionGrantToUniversalFlatRoleApplication({
-              applicationPermissionGrant,
-              roleUniversalIdentifier: roleManifest.universalIdentifier,
-              applicationUniversalIdentifier,
-              now,
-            }),
-          universalFlatEntityMapsToMutate:
-            allUniversalFlatEntityMaps.flatRoleApplicationMaps,
-        });
-      }
+      addFlatEntities(
+        flatEntityMaps.flatRoleApplicationMaps,
+        roleManifest.applicationPermissions,
+        (applicationPermissionGrant) =>
+          fromApplicationPermissionGrantToUniversalFlatRoleApplication({
+            applicationPermissionGrant,
+            roleUniversalIdentifier: roleManifest.universalIdentifier,
+            ...conversionContext,
+          }),
+      );
 
       const {
         objectPermissions,
@@ -487,48 +464,36 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
         predicates: linkedPredicates,
       } = fromRoleManifestToUniversalFlatRecordsPermissionsOrThrow({
         roleManifest,
-        applicationUniversalIdentifier,
-        now,
+        ...conversionContext,
       });
 
       for (const fieldPermission of fieldPermissions) {
-        addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-          universalFlatEntity: fieldPermission,
-          universalFlatEntityMapsToMutate:
-            allUniversalFlatEntityMaps.flatFieldPermissionMaps,
-        });
+        addFlatEntity(flatEntityMaps.flatFieldPermissionMaps, fieldPermission);
       }
 
       for (const objectPermission of objectPermissions) {
-        addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-          universalFlatEntity: objectPermission,
-          universalFlatEntityMapsToMutate:
-            allUniversalFlatEntityMaps.flatObjectPermissionMaps,
-        });
+        addFlatEntity(
+          flatEntityMaps.flatObjectPermissionMaps,
+          objectPermission,
+        );
       }
 
       for (const rule of rules) {
-        addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-          universalFlatEntity: rule,
-          universalFlatEntityMapsToMutate:
-            allUniversalFlatEntityMaps.flatRowLevelPermissionRuleMaps,
-        });
+        addFlatEntity(flatEntityMaps.flatRowLevelPermissionRuleMaps, rule);
       }
 
-      for (const linkedPredicateGroup of linkedPredicateGroups) {
-        addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-          universalFlatEntity: linkedPredicateGroup,
-          universalFlatEntityMapsToMutate:
-            allUniversalFlatEntityMaps.flatRowLevelPermissionPredicateGroupMaps,
-        });
+      for (const predicateGroup of linkedPredicateGroups) {
+        addFlatEntity(
+          flatEntityMaps.flatRowLevelPermissionPredicateGroupMaps,
+          predicateGroup,
+        );
       }
 
-      for (const linkedPredicate of linkedPredicates) {
-        addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-          universalFlatEntity: linkedPredicate,
-          universalFlatEntityMapsToMutate:
-            allUniversalFlatEntityMaps.flatRowLevelPermissionPredicateMaps,
-        });
+      for (const predicate of linkedPredicates) {
+        addFlatEntity(
+          flatEntityMaps.flatRowLevelPermissionPredicateMaps,
+          predicate,
+        );
       }
     }
 
@@ -552,17 +517,14 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
           .byUniversalIdentifier[inboxChannelManifest.universalIdentifier]
           ?.position;
 
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity:
-          fromInboxChannelManifestToUniversalFlatInboxChannel({
-            inboxChannelManifest,
-            position: existingPosition ?? nextInboxChannelPosition++,
-            applicationUniversalIdentifier,
-            now,
-          }),
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatAgentChatChannelMaps,
-      });
+      addFlatEntity(
+        flatEntityMaps.flatAgentChatChannelMaps,
+        fromInboxChannelManifestToUniversalFlatInboxChannel({
+          inboxChannelManifest,
+          position: existingPosition ?? nextInboxChannelPosition++,
+          ...conversionContext,
+        }),
+      );
 
       for (const roleUniversalIdentifier of inboxChannelManifest.roleUniversalIdentifiers ??
         []) {
@@ -574,82 +536,68 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
           );
         }
 
-        addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-          universalFlatEntity:
-            fromInboxChannelRoleToUniversalFlatInboxChannelRole({
-              inboxChannelUniversalIdentifier:
-                inboxChannelManifest.universalIdentifier,
-              roleUniversalIdentifier,
-              applicationUniversalIdentifier,
-              now,
-            }),
-          universalFlatEntityMapsToMutate:
-            allUniversalFlatEntityMaps.flatAgentChatChannelRoleMaps,
-        });
+        addFlatEntity(
+          flatEntityMaps.flatAgentChatChannelRoleMaps,
+          fromInboxChannelRoleToUniversalFlatInboxChannelRole({
+            inboxChannelUniversalIdentifier:
+              inboxChannelManifest.universalIdentifier,
+            roleUniversalIdentifier,
+            ...conversionContext,
+          }),
+        );
       }
     }
 
-    for (const skillManifest of manifest.skills ?? []) {
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity: fromSkillManifestToUniversalFlatSkill({
+    addFlatEntities(
+      flatEntityMaps.flatSkillMaps,
+      manifest.skills,
+      (skillManifest) =>
+        fromSkillManifestToUniversalFlatSkill({
           skillManifest,
-          applicationUniversalIdentifier,
-          now,
+          ...conversionContext,
         }),
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatSkillMaps,
-      });
-    }
+    );
 
     for (const agentManifest of manifest.agents ?? []) {
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity: fromAgentManifestToUniversalFlatAgent({
+      addFlatEntity(
+        flatEntityMaps.flatAgentMaps,
+        fromAgentManifestToUniversalFlatAgent({
           agentManifest,
-          applicationUniversalIdentifier,
-          now,
+          ...conversionContext,
         }),
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatAgentMaps,
-      });
+      );
 
       if (isDefined(agentManifest.roleUniversalIdentifier)) {
-        addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-          universalFlatEntity: fromAgentManifestToUniversalFlatRoleTarget({
+        addFlatEntity(
+          flatEntityMaps.flatRoleTargetMaps,
+          fromAgentManifestToUniversalFlatRoleTarget({
             agentUniversalIdentifier: agentManifest.universalIdentifier,
             roleUniversalIdentifier: agentManifest.roleUniversalIdentifier,
-            applicationUniversalIdentifier,
-            now,
+            ...conversionContext,
           }),
-          universalFlatEntityMapsToMutate:
-            allUniversalFlatEntityMaps.flatRoleTargetMaps,
-        });
+        );
       }
     }
 
     for (const viewManifest of manifest.views ?? []) {
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity: fromViewManifestToUniversalFlatView({
+      addFlatEntity(
+        flatEntityMaps.flatViewMaps,
+        fromViewManifestToUniversalFlatView({
           viewManifest,
-          applicationUniversalIdentifier,
-          now,
+          ...conversionContext,
         }),
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatViewMaps,
-      });
+      );
 
-      for (const viewFieldGroupManifest of viewManifest.fieldGroups ?? []) {
-        addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-          universalFlatEntity:
-            fromViewFieldGroupManifestToUniversalFlatViewFieldGroup({
-              viewFieldGroupManifest,
-              viewUniversalIdentifier: viewManifest.universalIdentifier,
-              applicationUniversalIdentifier,
-              now,
-            }),
-          universalFlatEntityMapsToMutate:
-            allUniversalFlatEntityMaps.flatViewFieldGroupMaps,
-        });
-      }
+      addFlatEntities(
+        flatEntityMaps.flatViewFieldGroupMaps,
+        viewManifest.fieldGroups,
+        (viewFieldGroupManifest) =>
+          fromViewFieldGroupManifestToUniversalFlatViewFieldGroup({
+            viewFieldGroupManifest,
+            viewUniversalIdentifier: viewManifest.universalIdentifier,
+            ...conversionContext,
+          }),
+      );
 
       const viewConditionalAvailabilityFields =
         listConditionalAvailabilityFields({
@@ -657,46 +605,39 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
           objectUniversalIdentifier: viewManifest.objectUniversalIdentifier,
         });
 
-      for (const viewFieldManifest of viewManifest.fields ?? []) {
-        addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-          universalFlatEntity: fromViewFieldManifestToUniversalFlatViewField({
+      addFlatEntities(
+        flatEntityMaps.flatViewFieldMaps,
+        viewManifest.fields,
+        (viewFieldManifest) =>
+          fromViewFieldManifestToUniversalFlatViewField({
             viewFieldManifest,
             viewUniversalIdentifier: viewManifest.universalIdentifier,
             conditionalAvailabilityFields: viewConditionalAvailabilityFields,
-            applicationUniversalIdentifier,
-            now,
+            ...conversionContext,
           }),
-          universalFlatEntityMapsToMutate:
-            allUniversalFlatEntityMaps.flatViewFieldMaps,
-        });
-      }
+      );
 
-      for (const viewFilterGroupManifest of viewManifest.filterGroups ?? []) {
-        addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-          universalFlatEntity:
-            fromViewFilterGroupManifestToUniversalFlatViewFilterGroup({
-              viewFilterGroupManifest,
-              viewUniversalIdentifier: viewManifest.universalIdentifier,
-              applicationUniversalIdentifier,
-              now,
-            }),
-          universalFlatEntityMapsToMutate:
-            allUniversalFlatEntityMaps.flatViewFilterGroupMaps,
-        });
-      }
+      addFlatEntities(
+        flatEntityMaps.flatViewFilterGroupMaps,
+        viewManifest.filterGroups,
+        (viewFilterGroupManifest) =>
+          fromViewFilterGroupManifestToUniversalFlatViewFilterGroup({
+            viewFilterGroupManifest,
+            viewUniversalIdentifier: viewManifest.universalIdentifier,
+            ...conversionContext,
+          }),
+      );
 
-      for (const viewFilterManifest of viewManifest.filters ?? []) {
-        addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-          universalFlatEntity: fromViewFilterManifestToUniversalFlatViewFilter({
+      addFlatEntities(
+        flatEntityMaps.flatViewFilterMaps,
+        viewManifest.filters,
+        (viewFilterManifest) =>
+          fromViewFilterManifestToUniversalFlatViewFilter({
             viewFilterManifest,
             viewUniversalIdentifier: viewManifest.universalIdentifier,
-            applicationUniversalIdentifier,
-            now,
+            ...conversionContext,
           }),
-          universalFlatEntityMapsToMutate:
-            allUniversalFlatEntityMaps.flatViewFilterMaps,
-        });
-      }
+      );
 
       // Deactivating an option deletes its groups, so a sync must not bring its column back.
       const inactiveOptionValues = findInactiveFieldMetadataOptionValues({
@@ -705,7 +646,7 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
         existingFlatFieldMetadataOptionMaps:
           existingAllFlatEntityMaps.flatFieldMetadataOptionMaps,
         incomingFlatFieldMetadataOptionMaps:
-          allUniversalFlatEntityMaps.flatFieldMetadataOptionMaps,
+          flatEntityMaps.flatFieldMetadataOptionMaps,
       });
 
       for (const viewGroupManifest of viewManifest.groups ?? []) {
@@ -713,35 +654,33 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
           continue;
         }
 
-        addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-          universalFlatEntity: fromViewGroupManifestToUniversalFlatViewGroup({
+        addFlatEntity(
+          flatEntityMaps.flatViewGroupMaps,
+          fromViewGroupManifestToUniversalFlatViewGroup({
             viewGroupManifest,
             viewUniversalIdentifier: viewManifest.universalIdentifier,
-            applicationUniversalIdentifier,
-            now,
+            ...conversionContext,
           }),
-          universalFlatEntityMapsToMutate:
-            allUniversalFlatEntityMaps.flatViewGroupMaps,
-        });
+        );
       }
 
-      for (const viewSortManifest of viewManifest.sorts ?? []) {
-        addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-          universalFlatEntity: fromViewSortManifestToUniversalFlatViewSort({
+      addFlatEntities(
+        flatEntityMaps.flatViewSortMaps,
+        viewManifest.sorts,
+        (viewSortManifest) =>
+          fromViewSortManifestToUniversalFlatViewSort({
             viewSortManifest,
             viewUniversalIdentifier: viewManifest.universalIdentifier,
-            applicationUniversalIdentifier,
-            now,
+            ...conversionContext,
           }),
-          universalFlatEntityMapsToMutate:
-            allUniversalFlatEntityMaps.flatViewSortMaps,
-        });
-      }
+      );
     }
 
-    for (const standaloneViewFieldManifest of manifest.viewFields ?? []) {
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity: fromViewFieldManifestToUniversalFlatViewField({
+    addFlatEntities(
+      flatEntityMaps.flatViewFieldMaps,
+      manifest.viewFields,
+      (standaloneViewFieldManifest) =>
+        fromViewFieldManifestToUniversalFlatViewField({
           viewFieldManifest: standaloneViewFieldManifest,
           viewUniversalIdentifier:
             standaloneViewFieldManifest.viewUniversalIdentifier,
@@ -757,38 +696,28 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
                 allFlatEntityMapsList,
               }),
           }),
-          applicationUniversalIdentifier,
-          now,
+          ...conversionContext,
         }),
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatViewFieldMaps,
-      });
-    }
+    );
 
-    for (const navigationMenuItemManifest of manifest.navigationMenuItems ??
-      []) {
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity:
-          fromNavigationMenuItemManifestToUniversalFlatNavigationMenuItem({
-            navigationMenuItemManifest,
-            applicationUniversalIdentifier,
-            now,
-          }),
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatNavigationMenuItemMaps,
-      });
-    }
+    addFlatEntities(
+      flatEntityMaps.flatNavigationMenuItemMaps,
+      manifest.navigationMenuItems,
+      (navigationMenuItemManifest) =>
+        fromNavigationMenuItemManifestToUniversalFlatNavigationMenuItem({
+          navigationMenuItemManifest,
+          ...conversionContext,
+        }),
+    );
 
     for (const pageLayoutManifest of manifest.pageLayouts ?? []) {
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity: fromPageLayoutManifestToUniversalFlatPageLayout({
+      addFlatEntity(
+        flatEntityMaps.flatPageLayoutMaps,
+        fromPageLayoutManifestToUniversalFlatPageLayout({
           pageLayoutManifest,
-          applicationUniversalIdentifier,
-          now,
+          ...conversionContext,
         }),
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatPageLayoutMaps,
-      });
+      );
 
       for (const pageLayoutTabManifest of pageLayoutManifest.tabs ?? []) {
         this.addPageLayoutTab({
@@ -800,9 +729,8 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
             objectUniversalIdentifier:
               pageLayoutManifest.objectUniversalIdentifier,
           }),
-          applicationUniversalIdentifier,
-          now,
-          allUniversalFlatEntityMaps,
+          conversionContext,
+          flatEntityMaps,
         });
       }
     }
@@ -837,9 +765,8 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
               allFlatEntityMapsList,
             }),
         }),
-        applicationUniversalIdentifier,
-        now,
-        allUniversalFlatEntityMaps,
+        conversionContext,
+        flatEntityMaps,
       });
     }
 
@@ -852,30 +779,27 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
         );
       }
 
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity:
-          fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget({
-            pageLayoutWidgetManifest,
-            pageLayoutTabUniversalIdentifier:
-              pageLayoutWidgetManifest.pageLayoutTabUniversalIdentifier,
-            conditionalAvailabilityFields: listConditionalAvailabilityFields({
-              lookup: databaseEventTriggerManifestLookup,
-              objectUniversalIdentifier:
-                findConditionalAvailabilityObjectUniversalIdentifier({
-                  parent: {
-                    type: 'pageLayoutTab',
-                    universalIdentifier:
-                      pageLayoutWidgetManifest.pageLayoutTabUniversalIdentifier,
-                  },
-                  allFlatEntityMapsList,
-                }),
-            }),
-            applicationUniversalIdentifier,
-            now,
+      addFlatEntity(
+        flatEntityMaps.flatPageLayoutWidgetMaps,
+        fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget({
+          pageLayoutWidgetManifest,
+          pageLayoutTabUniversalIdentifier:
+            pageLayoutWidgetManifest.pageLayoutTabUniversalIdentifier,
+          conditionalAvailabilityFields: listConditionalAvailabilityFields({
+            lookup: databaseEventTriggerManifestLookup,
+            objectUniversalIdentifier:
+              findConditionalAvailabilityObjectUniversalIdentifier({
+                parent: {
+                  type: 'pageLayoutTab',
+                  universalIdentifier:
+                    pageLayoutWidgetManifest.pageLayoutTabUniversalIdentifier,
+                },
+                allFlatEntityMapsList,
+              }),
           }),
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatPageLayoutWidgetMaps,
-      });
+          ...conversionContext,
+        }),
+      );
     }
 
     for (const [key, applicationVariableManifest] of Object.entries(
@@ -894,27 +818,23 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
             )
           : null;
 
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity:
-          fromApplicationVariableManifestToUniversalFlatApplicationVariable({
-            key,
-            universalIdentifier:
-              applicationVariableManifest.universalIdentifier,
-            defaultValue,
-            description: applicationVariableManifest.description,
-            label: applicationVariableManifest.label,
-            isSecret,
-            isDeprecated: applicationVariableManifest.isDeprecated,
-            isRequired: applicationVariableManifest.isRequired,
-            type,
-            options: applicationVariableManifest.options,
-            scope: applicationVariableManifest.scope,
-            applicationUniversalIdentifier,
-            now,
-          }),
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatApplicationVariableMaps,
-      });
+      addFlatEntity(
+        flatEntityMaps.flatApplicationVariableMaps,
+        fromApplicationVariableManifestToUniversalFlatApplicationVariable({
+          key,
+          universalIdentifier: applicationVariableManifest.universalIdentifier,
+          defaultValue,
+          description: applicationVariableManifest.description,
+          label: applicationVariableManifest.label,
+          isSecret,
+          isDeprecated: applicationVariableManifest.isDeprecated,
+          isRequired: applicationVariableManifest.isRequired,
+          type,
+          options: applicationVariableManifest.options,
+          scope: applicationVariableManifest.scope,
+          ...conversionContext,
+        }),
+      );
     }
 
     for (const commandMenuItemManifest of manifest.commandMenuItems ?? []) {
@@ -926,88 +846,73 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
         );
       }
 
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity:
-          fromCommandMenuItemManifestToUniversalFlatCommandMenuItem({
-            commandMenuItemManifest,
-            applicationUniversalIdentifier,
-            now,
-          }),
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatCommandMenuItemMaps,
-      });
+      addFlatEntity(
+        flatEntityMaps.flatCommandMenuItemMaps,
+        fromCommandMenuItemManifestToUniversalFlatCommandMenuItem({
+          commandMenuItemManifest,
+          ...conversionContext,
+        }),
+      );
     }
 
-    for (const timelineActivityTypeManifest of manifest.timelineActivityTypes ??
-      []) {
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity:
-          fromTimelineActivityTypeManifestToUniversalFlatTimelineActivityType({
-            timelineActivityTypeManifest,
-            applicationUniversalIdentifier,
-            now,
-          }),
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatTimelineActivityTypeMaps,
-      });
-    }
+    addFlatEntities(
+      flatEntityMaps.flatTimelineActivityTypeMaps,
+      manifest.timelineActivityTypes,
+      (timelineActivityTypeManifest) =>
+        fromTimelineActivityTypeManifestToUniversalFlatTimelineActivityType({
+          timelineActivityTypeManifest,
+          ...conversionContext,
+        }),
+    );
 
     const settingsMenuItemManifests = [
       ...(manifest.settingsMenuItems ?? []),
       ...getLegacySettingsMenuItemManifests(manifest),
     ];
 
-    for (const settingsMenuItemManifest of settingsMenuItemManifests) {
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity:
-          fromSettingsMenuItemManifestToUniversalFlatSettingsMenuItem({
-            settingsMenuItemManifest,
-            applicationUniversalIdentifier,
-            now,
-          }),
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatSettingsMenuItemMaps,
-      });
-    }
+    addFlatEntities(
+      flatEntityMaps.flatSettingsMenuItemMaps,
+      settingsMenuItemManifests,
+      (settingsMenuItemManifest) =>
+        fromSettingsMenuItemManifestToUniversalFlatSettingsMenuItem({
+          settingsMenuItemManifest,
+          ...conversionContext,
+        }),
+    );
 
     setFormulaFieldTreesThroughMutation({
       existingFlatFieldMetadataMaps:
         existingAllFlatEntityMaps.flatFieldMetadataMaps,
       universalFlatFieldMetadataMapsToMutate:
-        allUniversalFlatEntityMaps.flatFieldMetadataMaps,
+        flatEntityMaps.flatFieldMetadataMaps,
     });
 
-    return allUniversalFlatEntityMaps;
+    return flatEntityMaps;
   }
 
   private addFieldMetadataAndOptions({
     universalFlatFieldMetadata,
-    applicationUniversalIdentifier,
-    now,
-    allUniversalFlatEntityMaps,
+    conversionContext,
+    flatEntityMaps,
   }: {
     universalFlatFieldMetadata: UniversalFlatFieldMetadata;
-    applicationUniversalIdentifier: string;
-    now: string;
-    allUniversalFlatEntityMaps: AllFlatEntityMaps;
+    conversionContext: ConversionContext;
+    flatEntityMaps: AllFlatEntityMaps;
   }): void {
-    addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-      universalFlatEntity: universalFlatFieldMetadata,
-      universalFlatEntityMapsToMutate:
-        allUniversalFlatEntityMaps.flatFieldMetadataMaps,
-    });
+    addFlatEntity(
+      flatEntityMaps.flatFieldMetadataMaps,
+      universalFlatFieldMetadata,
+    );
 
     for (const universalFlatFieldMetadataOption of buildUniversalFlatFieldMetadataOptionsForField(
       {
         universalFlatFieldMetadata,
-        applicationUniversalIdentifier,
-        now,
+        ...conversionContext,
       },
     )) {
       if (
         isDefined(
-          allUniversalFlatEntityMaps.flatFieldMetadataOptionMaps
-            .byUniversalIdentifier[
+          flatEntityMaps.flatFieldMetadataOptionMaps.byUniversalIdentifier[
             universalFlatFieldMetadataOption.universalIdentifier
           ],
         )
@@ -1018,11 +923,10 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
         );
       }
 
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity: universalFlatFieldMetadataOption,
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatFieldMetadataOptionMaps,
-      });
+      addFlatEntity(
+        flatEntityMaps.flatFieldMetadataOptionMaps,
+        universalFlatFieldMetadataOption,
+      );
     }
   }
 
@@ -1031,17 +935,15 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
     pageLayoutUniversalIdentifier,
     pageLayoutType,
     conditionalAvailabilityFields,
-    applicationUniversalIdentifier,
-    now,
-    allUniversalFlatEntityMaps,
+    conversionContext,
+    flatEntityMaps,
   }: {
     pageLayoutTabManifest: PageLayoutTabManifest;
     pageLayoutUniversalIdentifier: string;
     pageLayoutType: PageLayoutManifest['type'] | undefined;
     conditionalAvailabilityFields: ExpressionFieldDescriptor[] | undefined;
-    applicationUniversalIdentifier: string;
-    now: string;
-    allUniversalFlatEntityMaps: AllFlatEntityMaps;
+    conversionContext: ConversionContext;
+    flatEntityMaps: AllFlatEntityMaps;
   }): void {
     const result = normalizePageLayoutTabManifest({
       pageLayoutTabManifest,
@@ -1057,32 +959,26 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
 
     const { pageLayoutTab } = result;
 
-    addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-      universalFlatEntity:
-        fromPageLayoutTabManifestToUniversalFlatPageLayoutTab({
-          pageLayoutTabManifest: pageLayoutTab,
-          pageLayoutUniversalIdentifier,
-          conditionalAvailabilityFields,
-          applicationUniversalIdentifier,
-          now,
-        }),
-      universalFlatEntityMapsToMutate:
-        allUniversalFlatEntityMaps.flatPageLayoutTabMaps,
-    });
+    addFlatEntity(
+      flatEntityMaps.flatPageLayoutTabMaps,
+      fromPageLayoutTabManifestToUniversalFlatPageLayoutTab({
+        pageLayoutTabManifest: pageLayoutTab,
+        pageLayoutUniversalIdentifier,
+        conditionalAvailabilityFields,
+        ...conversionContext,
+      }),
+    );
 
-    for (const pageLayoutWidgetManifest of pageLayoutTab.widgets) {
-      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-        universalFlatEntity:
-          fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget({
-            pageLayoutWidgetManifest,
-            pageLayoutTabUniversalIdentifier: pageLayoutTab.universalIdentifier,
-            conditionalAvailabilityFields,
-            applicationUniversalIdentifier,
-            now,
-          }),
-        universalFlatEntityMapsToMutate:
-          allUniversalFlatEntityMaps.flatPageLayoutWidgetMaps,
-      });
-    }
+    addFlatEntities(
+      flatEntityMaps.flatPageLayoutWidgetMaps,
+      pageLayoutTab.widgets,
+      (pageLayoutWidgetManifest) =>
+        fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget({
+          pageLayoutWidgetManifest,
+          pageLayoutTabUniversalIdentifier: pageLayoutTab.universalIdentifier,
+          conditionalAvailabilityFields,
+          ...conversionContext,
+        }),
+    );
   }
 }

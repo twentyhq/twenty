@@ -1,3 +1,4 @@
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
 import { type WorkflowIfElseAction } from '@/workflow/types/Workflow';
 import { WorkflowStepFooter } from '@/workflow/workflow-steps/components/WorkflowStepFooter';
 import { WorkflowEditActionFilterBodyEffect } from '@/workflow/workflow-steps/filters/components/WorkflowEditActionFilterBodyEffect';
@@ -5,17 +6,8 @@ import { StepFilterGroupsComponentInstanceContext } from '@/workflow/workflow-st
 import { StepFiltersComponentInstanceContext } from '@/workflow/workflow-steps/filters/states/context/StepFiltersComponentInstanceContext';
 import { WorkflowEditActionIfElseBody } from '@/workflow/workflow-steps/workflow-actions/if-else-action/components/WorkflowEditActionIfElseBody';
 
-type WorkflowEditActionIfElseProps = {
-  action: WorkflowIfElseAction;
-  actionOptions:
-    | {
-        readonly: true;
-      }
-    | {
-        readonly?: false;
-        onActionUpdate: (action: WorkflowIfElseAction) => void;
-      };
-};
+type WorkflowEditActionIfElseProps =
+  WorkflowActionEditorProps<WorkflowIfElseAction>;
 
 export const WorkflowEditActionIfElse = ({
   action,

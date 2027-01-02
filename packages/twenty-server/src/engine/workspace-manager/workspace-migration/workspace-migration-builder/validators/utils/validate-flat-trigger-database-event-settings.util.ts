@@ -2,6 +2,7 @@ import { msg, t } from '@lingui/core/macro';
 import { isBoolean, isNull, isUndefined } from '@sniptt/guards';
 import {
   TRIGGER_DATABASE_EVENT_ACTIONS,
+  TRIGGER_DATABASE_EVENT_ACTIONS_WITH_WATCHED_FIELDS,
   type UniversalTriggerSettings,
 } from 'twenty-shared/application';
 import { parseStoredExpressionTree } from 'twenty-shared/expression';
@@ -16,11 +17,6 @@ import { type FlatEntityValidationError } from 'src/engine/workspace-manager/wor
 
 type DatabaseEventSettingsValidationError =
   FlatEntityValidationError<TriggerExceptionCode>;
-
-const ACTIONS_WITH_UPDATED_FIELDS: ReadonlySet<string> = new Set([
-  'updated',
-  'upserted',
-]);
 
 const validateWatchedFields = ({
   watchedFieldMetadataUniversalIdentifiers,
@@ -52,7 +48,10 @@ const validateWatchedFields = ({
   const errors: DatabaseEventSettingsValidationError[] = [];
 
   // Every action (absent) includes updates, so it may watch fields too
-  if (isDefined(action) && !ACTIONS_WITH_UPDATED_FIELDS.has(action)) {
+  if (
+    isDefined(action) &&
+    !TRIGGER_DATABASE_EVENT_ACTIONS_WITH_WATCHED_FIELDS.includes(action)
+  ) {
     errors.push({
       code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
       message: t`Watched fields only apply to "updated" and "upserted" database event triggers`,

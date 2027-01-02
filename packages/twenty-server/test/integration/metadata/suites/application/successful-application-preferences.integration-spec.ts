@@ -103,10 +103,6 @@ describe('My application preferences should succeed', () => {
       sourcePath: 'application-preferences',
     });
 
-    // setupApplicationForSync leaves fake timers installed, under which the
-    // multipart upload never resolves.
-    jest.useRealTimers();
-
     await uploadBuiltFrontComponentFile({
       applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
       componentName: 'UserSettings',

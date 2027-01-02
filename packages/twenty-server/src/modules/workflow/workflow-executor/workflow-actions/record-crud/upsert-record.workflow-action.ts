@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { isDefined, resolveInput } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/interfaces/workflow-action.interface';
 
@@ -12,18 +12,15 @@ import {
 } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import { WorkflowExecutionContextService } from 'src/modules/workflow/workflow-executor/services/workflow-execution-context.service';
 import { type WorkflowActionInput } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
+import { type WorkflowUpsertRecordAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { type WorkflowActionOutput } from 'src/modules/workflow/workflow-executor/types/workflow-action-output.type';
+import { resolveRecordActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/utils/resolve-record-action-input.util';
 import { buildWorkflowActorMetadata } from 'src/modules/workflow/workflow-executor/utils/build-workflow-actor-metadata.util';
 import { filterValidFieldsInRecord } from 'src/modules/workflow/workflow-executor/utils/filter-valid-fields-in-record.util';
 import { formatWorkflowRecordRelationFields } from 'src/modules/workflow/workflow-executor/utils/format-workflow-record-relation-fields.util';
-import { findStepOrThrow } from 'src/modules/workflow/workflow-executor/utils/find-step-or-throw.util';
-import { convertStepObjectRecordTipTapToMarkdown } from 'src/modules/workflow/workflow-executor/utils/convert-step-object-record-tiptap-to-markdown.util';
-import { resolveRichTextMarkdownVariables } from 'src/modules/workflow/workflow-executor/utils/resolve-rich-text-markdown-variables.util';
-import { isWorkflowUpsertRecordAction } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/guards/is-workflow-upsert-record-action.guard';
-import { type WorkflowUpsertRecordActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/types/workflow-record-crud-action-input.type';
 
 @Injectable()
-export class UpsertRecordWorkflowAction implements WorkflowAction {
+export class UpsertRecordWorkflowAction implements WorkflowAction<WorkflowUpsertRecordAction> {
   constructor(
     private readonly upsertRecordService: UpsertRecordService,
     private readonly workflowExecutionContextService: WorkflowExecutionContextService,
@@ -31,49 +28,23 @@ export class UpsertRecordWorkflowAction implements WorkflowAction {
   ) {}
 
   async execute({
-    currentStepId,
-    steps,
+    step,
     context,
     runInfo,
-  }: WorkflowActionInput): Promise<WorkflowActionOutput> {
-    const step = findStepOrThrow({
-      steps,
-      stepId: currentStepId,
-    });
-
-    if (!isWorkflowUpsertRecordAction(step)) {
-      throw new WorkflowStepExecutorException(
-        'Step is not an upsert record action',
-        WorkflowStepExecutorExceptionCode.INVALID_STEP_TYPE,
-      );
-    }
-
-    const { workspaceId } = runInfo;
-
-    const rawInput = step.settings.input as WorkflowUpsertRecordActionInput;
+  }: WorkflowActionInput<WorkflowUpsertRecordAction>): Promise<WorkflowActionOutput> {
+    const { input } = step.settings;
 
     const objectMetadataInfo =
       await this.workflowMetadataReadService.getObjectMetadataInfo(
-        rawInput.objectName,
-        workspaceId,
+        input.objectName,
+        runInfo.workspaceId,
       );
 
-    const inputWithRichText = {
-      ...rawInput,
-      objectRecord: resolveRichTextMarkdownVariables(
-        convertStepObjectRecordTipTapToMarkdown(
-          rawInput.objectRecord,
-          objectMetadataInfo,
-        ),
-        objectMetadataInfo,
-        context,
-      ),
-    };
-
-    const workflowActionInput = resolveInput(
-      inputWithRichText,
+    const workflowActionInput = resolveRecordActionInput({
+      input,
+      objectMetadataInfo,
       context,
-    ) as WorkflowUpsertRecordActionInput;
+    });
 
     if (!isDefined(workflowActionInput.objectName)) {
       throw new WorkflowStepExecutorException(

@@ -1,12 +1,11 @@
-import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
+import { isNonEmptyString } from '@sniptt/guards';
+import { SettingsApplicationContentItemPageLayout } from '~/pages/settings/applications/components/SettingsApplicationContentItemPageLayout';
+import { SettingsApplicationDetailRowsSection } from '~/pages/settings/applications/components/SettingsApplicationDetailRowsSection';
 import { SettingsSectionSkeletonLoader } from '@/settings/components/SettingsSectionSkeletonLoader';
-import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { useQuery } from '@apollo/client/react';
 import { useParams } from 'react-router-dom';
-import { SettingsPath } from 'twenty-shared/types';
-import { getSettingsPath, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { FindOneApplicationDocument } from '~/generated-metadata/graphql';
-import { SettingsApplicationCommandMenuItemSettingsTab } from '~/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab';
 import { useLingui } from '@lingui/react/macro';
 
 export const SettingsApplicationCommandMenuItemDetail = () => {
@@ -32,51 +31,69 @@ export const SettingsApplicationCommandMenuItemDetail = () => {
       )
     : undefined;
 
-  const applicationContentHref = getSettingsPath(
-    SettingsPath.ApplicationDetail,
-    { applicationId },
-    undefined,
-    'content',
-  );
-  const breadcrumbLinks = [
-    {
-      children: t`Workspace`,
-      href: getSettingsPath(SettingsPath.General),
-    },
-    {
-      children: t`Applications`,
-      href: getSettingsPath(SettingsPath.Applications),
-    },
-    { children: application?.name ?? '', href: applicationContentHref },
-    { children: t`Command menu items`, href: applicationContentHref },
-    { children: commandMenuItem?.label ?? '' },
-  ];
-
   return (
-    <SettingsPageLayout
+    <SettingsApplicationContentItemPageLayout
+      applicationId={applicationId}
+      applicationName={application?.name}
+      categoryLabel={t`Command menu items`}
       title={commandMenuItem?.label ?? t`Command menu item`}
-      links={breadcrumbLinks}
+      itemName={commandMenuItem?.label}
     >
-      <SettingsPageContainer>
-        {loading || !isDefined(commandMenuItem) ? (
-          <SettingsSectionSkeletonLoader />
-        ) : (
-          <SettingsApplicationCommandMenuItemSettingsTab
-            label={commandMenuItem.label}
-            shortLabel={commandMenuItem.shortLabel}
-            icon={commandMenuItem.icon}
-            isPinned={commandMenuItem.isPinned}
-            availabilityType={commandMenuItem.availabilityType}
-            conditionalAvailabilityExpression={
-              commandMenuItem.conditionalAvailabilityExpression
-            }
-            frontComponentName={frontComponent?.name}
-            universalIdentifier={commandMenuItem.universalIdentifier}
-            createdAt={commandMenuItem.createdAt}
-            updatedAt={commandMenuItem.updatedAt}
-          />
-        )}
-      </SettingsPageContainer>
-    </SettingsPageLayout>
+      {loading || !isDefined(commandMenuItem) ? (
+        <SettingsSectionSkeletonLoader />
+      ) : (
+        <SettingsApplicationDetailRowsSection
+          description={t`Configuration of this command menu item`}
+          tableSectionTitle={t`Command menu item`}
+          rows={[
+            { label: t`Label`, value: commandMenuItem.label },
+            {
+              label: t`Short label`,
+              value: commandMenuItem.shortLabel ?? t`Not set`,
+            },
+            {
+              label: t`Icon`,
+              value: commandMenuItem.icon || t`Not set`,
+              isMonospace: isNonEmptyString(commandMenuItem.icon),
+            },
+            {
+              label: t`Pinned`,
+              value: commandMenuItem.isPinned ? t`Yes` : t`No`,
+            },
+            {
+              label: t`Availability`,
+              value: commandMenuItem.availabilityType,
+              isMonospace: true,
+            },
+            {
+              label: t`Conditional availability`,
+              value:
+                commandMenuItem.conditionalAvailabilityExpression || t`Not set`,
+              isMonospace: isNonEmptyString(
+                commandMenuItem.conditionalAvailabilityExpression,
+              ),
+            },
+            {
+              label: t`Front component`,
+              value: frontComponent?.name || t`Not set`,
+              isMonospace: isNonEmptyString(frontComponent?.name),
+            },
+            {
+              label: t`Universal identifier`,
+              value: commandMenuItem.universalIdentifier ?? t`Not set`,
+              isMonospace: true,
+            },
+            {
+              label: t`Created`,
+              value: new Date(commandMenuItem.createdAt).toLocaleString(),
+            },
+            {
+              label: t`Updated`,
+              value: new Date(commandMenuItem.updatedAt).toLocaleString(),
+            },
+          ]}
+        />
+      )}
+    </SettingsApplicationContentItemPageLayout>
   );
 };

@@ -1,6 +1,5 @@
 import { HeadlessConfirmationModalEngineCommandEffect } from '@/command-menu-item/engine-command/components/HeadlessConfirmationModalEngineCommandEffect';
 import { useHeadlessCommandContextApi } from '@/command-menu-item/engine-command/hooks/useHeadlessCommandContextApi';
-import { DEFAULT_QUERY_PAGE_SIZE } from '@/object-record/constants/DefaultQueryPageSize';
 import { useIncrementalDestroyManyRecords } from '@/object-record/hooks/useIncrementalDestroyManyRecords';
 import { useRemoveSelectedRecordsFromRecordBoard } from '@/object-record/record-board/hooks/useRemoveSelectedRecordsFromRecordBoard';
 import { PLACEHOLDER_RECORD_INDEX_ID } from '@/object-record/record-index/constants/PlaceholderRecordIndexId';
@@ -66,8 +65,6 @@ export const DestroyRecordsCommand = () => {
   const { incrementalDestroyManyRecords } = useIncrementalDestroyManyRecords({
     objectNameSingular: objectMetadataItem.nameSingular,
     filter: combinedFilter,
-    pageSize: DEFAULT_QUERY_PAGE_SIZE,
-    delayInMsBetweenMutations: 50,
   });
 
   const handleExecute = async () => {

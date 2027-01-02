@@ -12,6 +12,16 @@ import { type MessageChannelEntity } from 'src/engine/metadata-modules/message-c
 import { type BaseAccessRolePrincipal } from 'src/engine/permissions/internal/principal-base-access-role/types/principal-base-access-role.type';
 import { getPrincipalBaseAccessRoleUniversalIdentifier } from 'src/engine/permissions/principal-base-access-role/utils/get-principal-base-access-role-universal-identifier.util';
 
+export type ChannelVisibilityRulesDeclaration = {
+  objectUniversalIdentifier: string;
+  associationRelationFieldUniversalIdentifier: string;
+  channelIdFieldUniversalIdentifier: string;
+  unreadableFieldUniversalIdentifiersByVisibility: Partial<
+    Record<MessageChannelVisibility, string[]>
+  >;
+  canUpdateRecords: boolean;
+};
+
 export const buildChannelVisibilityObjectRecordsPermissions = ({
   principal,
   channels,
@@ -20,7 +30,8 @@ export const buildChannelVisibilityObjectRecordsPermissions = ({
   channelIdFieldUniversalIdentifier,
   unreadableFieldUniversalIdentifiersByVisibility,
   canUpdateRecords,
-}: {
+  isExistingField,
+}: ChannelVisibilityRulesDeclaration & {
   principal: BaseAccessRolePrincipal;
   channels: (Pick<
     MessageChannelEntity | CalendarChannelEntity,
@@ -28,13 +39,7 @@ export const buildChannelVisibilityObjectRecordsPermissions = ({
   > & {
     connectedAccount: Pick<ConnectedAccountEntity, 'userWorkspaceId'> | null;
   })[];
-  objectUniversalIdentifier: string;
-  associationRelationFieldUniversalIdentifier: string;
-  channelIdFieldUniversalIdentifier: string;
-  unreadableFieldUniversalIdentifiersByVisibility: Partial<
-    Record<MessageChannelVisibility, string[]>
-  >;
-  canUpdateRecords: boolean;
+  isExistingField: (fieldUniversalIdentifier: string) => boolean;
 }): ObjectRecordsPermissionsManifest => {
   const roleUniversalIdentifier = getPrincipalBaseAccessRoleUniversalIdentifier(
     { principal },
@@ -72,8 +77,9 @@ export const buildChannelVisibilityObjectRecordsPermissions = ({
           {
             universalIdentifier: buildUniversalIdentifier('rule'),
             canReadRecords: true,
-            unreadableFields:
-              unreadableFieldUniversalIdentifiersByVisibility[visibility] ?? [],
+            unreadableFields: (
+              unreadableFieldUniversalIdentifiersByVisibility[visibility] ?? []
+            ).filter(isExistingField),
             canUpdateRecords,
             predicateGroups: [
               {

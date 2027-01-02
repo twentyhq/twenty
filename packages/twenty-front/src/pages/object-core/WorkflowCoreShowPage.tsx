@@ -1,5 +1,6 @@
 import { CoreWorkflowEditor } from '@/object-core/workflows/components/CoreWorkflowEditor';
-import { CoreWorkflowsPermissionGate } from '@/object-core/workflows/components/CoreWorkflowsPermissionGate';
+import { CoreObjectPermissionGate } from '@/object-core/components/CoreObjectPermissionGate';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { CoreObjectIdentifierBar } from '@/object-core/components/CoreObjectIdentifierBar';
 import { useRenameCoreWorkflow } from '@/object-core/workflows/hooks/useRenameCoreWorkflow';
 import { styled } from '@linaria/react';
@@ -224,7 +225,7 @@ const CoreWorkflowShowContent = ({
 export const WorkflowCoreShowPage = () => {
   const { coreWorkflowId } = useParams<{ coreWorkflowId: string }>();
   return (
-    <CoreWorkflowsPermissionGate>
+    <CoreObjectPermissionGate permissionFlag={PermissionFlagType.WORKFLOW_READ}>
       {isDefined(coreWorkflowId) ? (
         <CoreWorkflowShowContent
           key={coreWorkflowId}
@@ -233,6 +234,6 @@ export const WorkflowCoreShowPage = () => {
       ) : (
         <WorkspaceRouteUnavailable />
       )}
-    </CoreWorkflowsPermissionGate>
+    </CoreObjectPermissionGate>
   );
 };

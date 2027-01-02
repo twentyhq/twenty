@@ -36,7 +36,7 @@ const getNormalizedRoles = (manifest: Manifest): RoleManifest[] =>
 
 const toCandidates = <T extends { universalIdentifier?: string }>(
   entities: T[] | undefined,
-  getLabel: (entity: T) => string | undefined,
+  getLabel?: (entity: T) => string | undefined,
 ): ManifestEntityCandidate[] =>
   (entities ?? [])
     .filter((entity): entity is T & { universalIdentifier: string } =>
@@ -44,7 +44,7 @@ const toCandidates = <T extends { universalIdentifier?: string }>(
     )
     .map((entity) => ({
       universalIdentifier: entity.universalIdentifier,
-      label: getLabel(entity),
+      label: getLabel?.(entity),
     }));
 
 export const MANIFEST_ENTITY_REGISTRY: Record<
@@ -203,16 +203,13 @@ export const MANIFEST_ENTITY_REGISTRY: Record<
   },
   index: {
     entityKind: 'index',
-    getCandidates: (manifest) =>
-      toCandidates(manifest.indexes, () => undefined),
+    getCandidates: (manifest) => toCandidates(manifest.indexes),
   },
   viewField: {
     entityKind: 'view field',
     getCandidates: (manifest) => [
-      ...toCandidates(manifest.viewFields, () => undefined),
-      ...(manifest.views ?? []).flatMap((view) =>
-        toCandidates(view.fields, () => undefined),
-      ),
+      ...toCandidates(manifest.viewFields),
+      ...(manifest.views ?? []).flatMap((view) => toCandidates(view.fields)),
     ],
   },
   viewFieldGroup: {
@@ -225,30 +222,22 @@ export const MANIFEST_ENTITY_REGISTRY: Record<
   viewGroup: {
     entityKind: 'view group',
     getCandidates: (manifest) =>
-      (manifest.views ?? []).flatMap((view) =>
-        toCandidates(view.groups, () => undefined),
-      ),
+      (manifest.views ?? []).flatMap((view) => toCandidates(view.groups)),
   },
   viewSort: {
     entityKind: 'view sort',
     getCandidates: (manifest) =>
-      (manifest.views ?? []).flatMap((view) =>
-        toCandidates(view.sorts, () => undefined),
-      ),
+      (manifest.views ?? []).flatMap((view) => toCandidates(view.sorts)),
   },
   viewFilter: {
     entityKind: 'view filter',
     getCandidates: (manifest) =>
-      (manifest.views ?? []).flatMap((view) =>
-        toCandidates(view.filters, () => undefined),
-      ),
+      (manifest.views ?? []).flatMap((view) => toCandidates(view.filters)),
   },
   viewFilterGroup: {
     entityKind: 'view filter group',
     getCandidates: (manifest) =>
-      (manifest.views ?? []).flatMap((view) =>
-        toCandidates(view.filterGroups, () => undefined),
-      ),
+      (manifest.views ?? []).flatMap((view) => toCandidates(view.filterGroups)),
   },
   objectPermission: {
     entityKind: 'object permission',
@@ -256,7 +245,6 @@ export const MANIFEST_ENTITY_REGISTRY: Record<
       getNormalizedRoles(manifest).flatMap((role) =>
         toCandidates(
           getRecordsPermissionsFromRoleManifest({ role }).objectPermissions,
-          () => undefined,
         ),
       ),
   },
@@ -266,7 +254,6 @@ export const MANIFEST_ENTITY_REGISTRY: Record<
       getNormalizedRoles(manifest).flatMap((role) =>
         toCandidates(
           getRecordsPermissionsFromRoleManifest({ role }).fieldPermissions,
-          () => undefined,
         ),
       ),
   },
@@ -276,7 +263,6 @@ export const MANIFEST_ENTITY_REGISTRY: Record<
       getNormalizedRoles(manifest).flatMap((role) =>
         toCandidates(
           getRowLevelPermissionPredicatesFromRoleManifest({ role }).predicates,
-          () => undefined,
         ),
       ),
   },
@@ -287,7 +273,6 @@ export const MANIFEST_ENTITY_REGISTRY: Record<
         toCandidates(
           getRowLevelPermissionPredicatesFromRoleManifest({ role })
             .predicateGroups,
-          () => undefined,
         ),
       ),
   },
@@ -324,7 +309,6 @@ export const MANIFEST_ENTITY_REGISTRY: Record<
         [...manifest.logicFunctions, ...manifest.agents].flatMap<{
           universalIdentifier: string;
         }>(({ triggers }) => triggers ?? []),
-        () => undefined,
       ),
   },
   mcpServer: {
@@ -355,7 +339,6 @@ export const MANIFEST_ENTITY_REGISTRY: Record<
         toCandidates(
           getRecordsPermissionsFromRoleManifest({ role })
             .rowLevelPermissionRules,
-          () => undefined,
         ),
       ),
   },
@@ -365,8 +348,7 @@ export const MANIFEST_ENTITY_REGISTRY: Record<
   },
   relatedRecordPath: {
     entityKind: 'related record path',
-    getCandidates: (manifest) =>
-      toCandidates(manifest.relatedRecordPaths, () => undefined),
+    getCandidates: (manifest) => toCandidates(manifest.relatedRecordPaths),
   },
   validationRule: {
     entityKind: 'validation rule',

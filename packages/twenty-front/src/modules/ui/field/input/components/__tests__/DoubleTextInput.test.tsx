@@ -12,7 +12,6 @@ it('replaces the full label and URL when clicking into either field', async () =
       secondValue="https://eurosport.fr"
       firstValuePlaceholder="Link label"
       secondValuePlaceholder="URL"
-      selectOnFocus
       onEnter={jest.fn()}
       onEscape={jest.fn()}
       onClickOutside={jest.fn()}

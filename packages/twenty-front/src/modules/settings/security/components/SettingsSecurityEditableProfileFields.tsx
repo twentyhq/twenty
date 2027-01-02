@@ -1,17 +1,15 @@
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { SettingsOptionCardContentSelect } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSelect';
 import { EDITABLE_PROFILE_FIELDS_DROPDOWN_ID } from '@/settings/security/constants/EditableProfileFields';
 import { MultiSelectControl } from '@/ui/input/components/MultiSelectControl';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
-import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
-import { useMutation } from '@apollo/client/react';
+import { useUpdateCurrentWorkspace } from '@/settings/workspace/hooks/useUpdateCurrentWorkspace';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
-import { useToast } from 'twenty-ui/components/feedback';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import {
   IconId,
@@ -22,7 +20,6 @@ import {
   IconUserCircle,
   type IconComponent,
 } from 'twenty-ui/icon';
-import { UpdateWorkspaceDocument } from '~/generated-metadata/graphql';
 
 type ProfileFieldOption = {
   value: string;
@@ -30,20 +27,11 @@ type ProfileFieldOption = {
   Icon: IconComponent;
 };
 
-type SettingsSecurityEditableProfileFieldsProps = {
-  divider?: boolean;
-};
-
-export const SettingsSecurityEditableProfileFields = ({
-  divider,
-}: SettingsSecurityEditableProfileFieldsProps) => {
+export const SettingsSecurityEditableProfileFields = () => {
   const { t } = useLingui();
-  const { enqueueToast } = useToast();
 
-  const [currentWorkspace, setCurrentWorkspace] = useAtomState(
-    currentWorkspaceState,
-  );
-  const [updateWorkspace] = useMutation(UpdateWorkspaceDocument);
+  const currentWorkspace = useAtomStateValue(currentWorkspaceState);
+  const { updateCurrentWorkspace } = useUpdateCurrentWorkspace();
 
   const profileFieldOptions: ProfileFieldOption[] = [
     { value: 'email', label: t`Email`, Icon: IconMail },
@@ -77,37 +65,15 @@ export const SettingsSecurityEditableProfileFields = ({
   };
 
   const toggleField = (field: string) => {
-    if (!currentWorkspace?.id) {
-      enqueueToast({ status: 'error', children: t`User is not logged in` });
-      return;
-    }
-
-    const previousFields = currentWorkspace.editableProfileFields ?? [];
-
-    const nextFields = previousFields.includes(field)
-      ? previousFields.filter((value) => value !== field)
-      : [...previousFields, field];
+    const nextFields = selectedFields.includes(field)
+      ? selectedFields.filter((value) => value !== field)
+      : [...selectedFields, field];
 
     const normalizedFields = profileFieldOptions
       .map((option) => option.value)
       .filter((value) => nextFields.includes(value));
 
-    setCurrentWorkspace((prev) =>
-      prev ? { ...prev, editableProfileFields: normalizedFields } : prev,
-    );
-
-    updateWorkspace({
-      variables: {
-        input: {
-          editableProfileFields: normalizedFields,
-        },
-      },
-    }).catch((err) => {
-      setCurrentWorkspace((prev) =>
-        prev ? { ...prev, editableProfileFields: previousFields } : prev,
-      );
-      enqueueToast(getToastOptionsFromError({ error: err }));
-    });
+    void updateCurrentWorkspace({ editableProfileFields: normalizedFields });
   };
 
   return (
@@ -115,7 +81,7 @@ export const SettingsSecurityEditableProfileFields = ({
       Icon={IconId}
       title={t`Editable Profile Fields`}
       description={t`Fields members with the Edit Profile permission can change`}
-      divider={divider}
+      divider
     >
       <DropdownRoot
         dropdownId={EDITABLE_PROFILE_FIELDS_DROPDOWN_ID}

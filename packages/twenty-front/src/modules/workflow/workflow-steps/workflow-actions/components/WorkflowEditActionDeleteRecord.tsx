@@ -1,61 +1,34 @@
+import { WorkflowRecordActionObjectSelect } from '@/workflow/workflow-steps/workflow-actions/components/WorkflowRecordActionObjectSelect';
+import { useDebouncedActionSettingsSave } from '@/workflow/workflow-steps/workflow-actions/hooks/useDebouncedActionSettingsSave';
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
-import { useObjectMetadataSelectHelpers } from '@/object-metadata/hooks/useObjectMetadataSelectHelpers';
 import { FormSingleRecordPicker } from '@/object-record/record-field/ui/form-types/components/FormSingleRecordPicker';
-import { Select } from '@/ui/input/components/Select';
 import { type WorkflowDeleteRecordAction } from '@/workflow/types/Workflow';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
-import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { WorkflowStepBody } from '@/workflow/workflow-steps/components/WorkflowStepBody';
 import { WorkflowStepFooter } from '@/workflow/workflow-steps/components/WorkflowStepFooter';
 import { WorkflowVariablePicker } from '@/workflow/workflow-variables/components/WorkflowVariablePicker';
 import { isDefined } from 'twenty-shared/utils';
-import { canObjectBeManagedByAutomation } from 'twenty-shared/workflow';
 import { Separator } from 'twenty-ui/primitives/layout';
-import { type SelectOption } from 'twenty-ui/primitives/input';
 import { type JsonValue } from 'type-fest';
-import { useDebouncedCallback } from 'use-debounce';
 import { useLingui } from '@lingui/react/macro';
-
-type WorkflowEditActionDeleteRecordProps = {
-  action: WorkflowDeleteRecordAction;
-  actionOptions:
-    | {
-        readonly: true;
-      }
-    | {
-        readonly?: false;
-        onActionUpdate: (action: WorkflowDeleteRecordAction) => void;
-      };
-};
 
 type DeleteRecordFormData = {
   objectNameSingular: string;
   objectRecordId: string;
 };
 
+type WorkflowEditActionDeleteRecordProps =
+  WorkflowActionEditorProps<WorkflowDeleteRecordAction>;
+
 export const WorkflowEditActionDeleteRecord = ({
   action,
   actionOptions,
 }: WorkflowEditActionDeleteRecordProps) => {
   const { t } = useLingui();
-  const { getSelectIconPropsFromObjectMetadataItem } =
-    useObjectMetadataSelectHelpers();
   const { activeNonSystemObjectMetadataItems } =
     useFilteredObjectMetadataItems();
-
-  const availableMetadata: Array<SelectOption<string>> =
-    activeNonSystemObjectMetadataItems
-      .filter((objectMetadataItem) =>
-        canObjectBeManagedByAutomation({
-          nameSingular: objectMetadataItem.nameSingular,
-        }),
-      )
-      .map((item) => ({
-        label: item.labelPlural,
-        value: item.nameSingular,
-        ...getSelectIconPropsFromObjectMetadataItem(item),
-      }));
 
   const [formData, setFormData] = useState<DeleteRecordFormData>({
     objectNameSingular: action.settings.input.objectName,
@@ -63,79 +36,49 @@ export const WorkflowEditActionDeleteRecord = ({
   });
   const isFormDisabled = actionOptions.readonly;
 
+  const saveSettings = useDebouncedActionSettingsSave({
+    action,
+    actionOptions,
+  });
+
+  const updateFormData = (newFormData: DeleteRecordFormData) => {
+    setFormData(newFormData);
+
+    saveSettings({
+      input: {
+        objectName: newFormData.objectNameSingular,
+        objectRecordId: newFormData.objectRecordId ?? '',
+      },
+    });
+  };
+
   const handleFieldChange = (
     fieldName: keyof DeleteRecordFormData,
     updatedValue: JsonValue,
   ) => {
-    const newFormData: DeleteRecordFormData = {
+    updateFormData({
       ...formData,
       [fieldName]: updatedValue,
-    };
-
-    setFormData(newFormData);
-
-    saveAction(newFormData);
+    });
   };
 
   const objectNameSingular = activeNonSystemObjectMetadataItems.find(
     (item) => item.nameSingular === formData.objectNameSingular,
   )?.nameSingular;
 
-  const saveAction = useDebouncedCallback(
-    async (formData: DeleteRecordFormData) => {
-      if (actionOptions.readonly) {
-        return;
-      }
-
-      const {
-        objectNameSingular: updatedObjectName,
-        objectRecordId: updatedObjectRecordId,
-      } = formData;
-
-      actionOptions.onActionUpdate({
-        ...action,
-        settings: {
-          ...action.settings,
-          input: {
-            objectName: updatedObjectName,
-            objectRecordId: updatedObjectRecordId ?? '',
-          },
-        },
-      });
-    },
-    1_000,
-  );
-
-  useEffect(() => {
-    return () => {
-      saveAction.flush();
-    };
-  }, [saveAction]);
-
   return (
     <>
       <WorkflowStepBody>
-        <Select
+        <WorkflowRecordActionObjectSelect
           dropdownId="workflow-edit-action-record-delete-object-name"
-          label={t`Object`}
-          fullWidth
           disabled={isFormDisabled}
           value={formData.objectNameSingular}
-          emptyOption={{ label: t`Select an option`, value: '' }}
-          options={availableMetadata}
           onChange={(objectNameSingular) => {
-            const newFormData: DeleteRecordFormData = {
+            updateFormData({
               objectNameSingular,
               objectRecordId: '',
-            };
-
-            setFormData(newFormData);
-
-            saveAction(newFormData);
+            });
           }}
-          withSearchInput
-          dropdownSideOffset={4}
-          dropdownWidth={GenericDropdownContentWidth.ExtraLarge}
         />
 
         <Separator />

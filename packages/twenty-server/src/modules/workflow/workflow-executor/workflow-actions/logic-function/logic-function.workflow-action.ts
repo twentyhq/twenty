@@ -14,13 +14,11 @@ import {
   WorkflowStepExecutorExceptionCode,
 } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import { type WorkflowActionInput } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
+import { type WorkflowLogicFunctionAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { type WorkflowActionOutput } from 'src/modules/workflow/workflow-executor/types/workflow-action-output.type';
-import { findStepOrThrow } from 'src/modules/workflow/workflow-executor/utils/find-step-or-throw.util';
-import { isWorkflowLogicFunctionAction } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/guards/is-workflow-logic-function-action.guard';
-import { WorkflowLogicFunctionActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/types/workflow-logic-function-action-input.type';
 
 @Injectable()
-export class LogicFunctionWorkflowAction implements WorkflowAction {
+export class LogicFunctionWorkflowAction implements WorkflowAction<WorkflowLogicFunctionAction> {
   constructor(
     private readonly logicFunctionExecutorService: LogicFunctionExecutorService,
     private readonly workflowExecutionContextService: WorkflowExecutionContextService,
@@ -29,27 +27,14 @@ export class LogicFunctionWorkflowAction implements WorkflowAction {
   ) {}
 
   async execute({
-    currentStepId,
-    steps,
+    step,
     context,
     runInfo,
-  }: WorkflowActionInput): Promise<WorkflowActionOutput> {
-    const step = findStepOrThrow({
-      stepId: currentStepId,
-      steps,
-    });
-
-    if (!isWorkflowLogicFunctionAction(step)) {
-      throw new WorkflowStepExecutorException(
-        'Step is not a logic function action',
-        WorkflowStepExecutorExceptionCode.INVALID_STEP_TYPE,
-      );
-    }
-
+  }: WorkflowActionInput<WorkflowLogicFunctionAction>): Promise<WorkflowActionOutput> {
     const workflowActionInput = resolveInput(
       step.settings.input,
       context,
-    ) as WorkflowLogicFunctionActionInput;
+    ) as WorkflowLogicFunctionAction['settings']['input'];
 
     const { workspaceId } = runInfo;
 

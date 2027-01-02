@@ -31,7 +31,7 @@ const SettingsRoleAssignmentWrapper = (
     setSettingsPersistedRole(role);
   }
 
-  return <SettingsRoleAssignment roleId={args.roleId} />;
+  return <SettingsRoleAssignment roleId={args.roleId} isCreateMode={false} />;
 };
 
 const meta: Meta<typeof SettingsRoleAssignmentWrapper> = {

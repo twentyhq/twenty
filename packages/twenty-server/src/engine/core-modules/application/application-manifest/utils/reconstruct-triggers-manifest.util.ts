@@ -7,12 +7,12 @@ import {
 } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
+import { createExportCoverage } from 'src/engine/core-modules/application/application-manifest/utils/create-export-coverage.util';
 import { fromFlatTriggerToAgentTriggerManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-trigger-to-agent-trigger-manifest.util';
 import { fromFlatTriggerToLogicFunctionTriggerManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-trigger-to-logic-function-trigger-manifest.util';
 import { fromResolvableTriggerManifestToUniversalFlatTrigger } from 'src/engine/core-modules/application/application-manifest/converters/from-resolvable-trigger-manifest-to-universal-flat-trigger.util';
 import { type ApplicationExportCoverageEntry } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
 import { buildDatabaseEventTriggerManifestLookup } from 'src/engine/core-modules/application/application-manifest/utils/build-database-event-trigger-manifest-lookup.util';
-import { buildExportedCoverageEntry } from 'src/engine/core-modules/application/application-manifest/utils/build-exported-coverage-entry.util';
 import { canManifestExpressFlatEntity } from 'src/engine/core-modules/application/application-manifest/utils/can-manifest-express-flat-entity.util';
 import { getUnreproducedPropertiesReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unreproduced-properties-reason.util';
 import { getUnresolvableReferenceReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unresolvable-reference-reason.util';
@@ -20,7 +20,6 @@ import { isLogicFunctionSingleSettingTrigger } from 'src/engine/core-modules/app
 import { listResolvableTriggerManifests } from 'src/engine/core-modules/application/application-manifest/utils/list-resolvable-trigger-manifests.util';
 import { sortFlatEntitiesByUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/sort-flat-entities-by-universal-identifier.util';
 import { ApplicationException } from 'src/engine/core-modules/application/application.exception';
-import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
 
@@ -55,7 +54,7 @@ export const reconstructTriggersManifest = ({
     string,
     AgentTriggerManifest[]
   >();
-  const coverage: ApplicationExportCoverageEntry[] = [];
+  const coverage = createExportCoverage();
   const exportedLogicFunctionUniversalIdentifiers = new Set(
     exportedLogicFunctions.map(
       ({ universalIdentifier }) => universalIdentifier,
@@ -211,21 +210,11 @@ export const reconstructTriggersManifest = ({
       });
 
     if (isDefined(reason)) {
-      coverage.push({
-        metadataName: 'trigger',
-        universalIdentifier: flatTrigger.universalIdentifier,
-        status: ApplicationExportCoverageStatus.UNSUPPORTED,
-        reason,
-      });
+      coverage.addUnsupported('trigger', flatTrigger, reason);
       continue;
     }
 
-    coverage.push(
-      buildExportedCoverageEntry({
-        metadataName: 'trigger',
-        flatEntity: flatTrigger,
-      }),
-    );
+    coverage.addExported('trigger', flatTrigger);
 
     if (
       isDefined(logicFunctionUniversalIdentifier) &&
@@ -268,6 +257,6 @@ export const reconstructTriggersManifest = ({
 
       return isDefined(triggers) ? { ...agent, triggers } : agent;
     }),
-    coverage,
+    coverage: coverage.entries,
   };
 };

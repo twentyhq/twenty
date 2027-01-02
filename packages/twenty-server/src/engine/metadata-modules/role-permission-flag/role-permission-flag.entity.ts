@@ -14,6 +14,7 @@ import {
 } from 'typeorm';
 
 import { ADD_AGENT_ID_TO_ROLE_PERMISSION_FLAG_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-78/add-agent-id-to-role-permission-flag-upgrade-command-name.constant';
+import { ADD_PAGE_LAYOUT_ID_TO_ROLE_PERMISSION_FLAG_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-78/add-page-layout-id-to-role-permission-flag-upgrade-command-name.constant';
 import { ADD_VIEW_ID_TO_ROLE_PERMISSION_FLAG_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-78/add-view-id-to-role-permission-flag-upgrade-command-name.constant';
 import { ADD_SCOPE_TO_ROLE_PERMISSION_FLAG_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-76/add-scope-to-role-permission-flag-upgrade-command-name.constant';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
@@ -22,6 +23,7 @@ import { WasRenamedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/
 import { WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import { AgentEntity } from 'src/engine/metadata-modules/ai/ai-agent/entities/agent.entity';
 import { InboxChannelEntity } from 'src/engine/metadata-modules/inbox-channel/entities/inbox-channel.entity';
+import { PageLayoutEntity } from 'src/engine/metadata-modules/page-layout/entities/page-layout.entity';
 import { PermissionFlagEntity } from 'src/engine/metadata-modules/permission-flag/permission-flag.entity';
 import { ROLE_PERMISSION_FLAG_SCOPES } from 'src/engine/metadata-modules/role-permission-flag/constants/role-permission-flag-scopes.constant';
 import { type RolePermissionFlagScope } from 'src/engine/metadata-modules/role-permission-flag/types/role-permission-flag-scope.type';
@@ -62,13 +64,19 @@ import { SyncableEntity } from 'src/engine/workspace-manager/types/syncable-enti
   'roleId',
   'viewId',
 ])
+@Unique('IDX_ROLE_PERMISSION_FLAG_PAGE_LAYOUT_UNIQUE', [
+  'permissionFlagId',
+  'roleId',
+  'pageLayoutId',
+])
 @Index('IDX_ROLE_PERMISSION_FLAG_WORKFLOW_ID', ['workflowId'])
 @Index('IDX_ROLE_PERMISSION_FLAG_INBOX_CHANNEL_ID', ['inboxChannelId'])
 @Index('IDX_ROLE_PERMISSION_FLAG_AGENT_ID', ['agentId'])
 @Index('IDX_ROLE_PERMISSION_FLAG_VIEW_ID', ['viewId'])
+@Index('IDX_ROLE_PERMISSION_FLAG_PAGE_LAYOUT_ID', ['pageLayoutId'])
 @Check(
   'CHK_role_permission_flag_scope_item',
-  `(("workflowId" IS NOT NULL)::int + ("inboxChannelId" IS NOT NULL)::int + ("agentId" IS NOT NULL)::int + ("viewId" IS NOT NULL)::int) = (CASE WHEN "scope" = 'ALL_ITEMS' THEN 0 ELSE 1 END)`,
+  `(("workflowId" IS NOT NULL)::int + ("inboxChannelId" IS NOT NULL)::int + ("agentId" IS NOT NULL)::int + ("viewId" IS NOT NULL)::int + ("pageLayoutId" IS NOT NULL)::int) = (CASE WHEN "scope" = 'ALL_ITEMS' THEN 0 ELSE 1 END)`,
 )
 @Index('IDX_ROLE_PERMISSION_FLAG_ROLE_ID', ['roleId'])
 @Index('IDX_ROLE_PERMISSION_FLAG_PERMISSION_FLAG_ID', ['permissionFlagId'])
@@ -173,6 +181,20 @@ export class RolePermissionFlagEntity extends SyncableEntity {
     foreignKeyConstraintName: 'FK_ROLE_PERMISSION_FLAG_VIEW_ID',
   })
   view: Relation<ViewEntity> | null;
+
+  @WasIntroducedInUpgrade({
+    upgradeCommandName:
+      ADD_PAGE_LAYOUT_ID_TO_ROLE_PERMISSION_FLAG_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ nullable: true, type: 'uuid' })
+  pageLayoutId: string | null;
+
+  @ManyToOne(() => PageLayoutEntity, { onDelete: 'CASCADE', nullable: true })
+  @JoinColumn({
+    name: 'pageLayoutId',
+    foreignKeyConstraintName: 'FK_ROLE_PERMISSION_FLAG_PAGE_LAYOUT_ID',
+  })
+  pageLayout: Relation<PageLayoutEntity> | null;
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;

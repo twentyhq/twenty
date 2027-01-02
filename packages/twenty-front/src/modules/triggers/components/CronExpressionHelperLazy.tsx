@@ -1,4 +1,4 @@
-import { type TriggerSchedule } from '@/triggers/types/TriggerSchedule';
+import { type TriggerSchedule } from 'twenty-shared/application';
 import { Suspense, lazy } from 'react';
 
 const CronExpressionHelperComponent = lazy(() =>

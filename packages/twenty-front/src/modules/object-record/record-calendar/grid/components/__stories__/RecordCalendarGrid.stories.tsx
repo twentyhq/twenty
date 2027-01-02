@@ -130,19 +130,7 @@ const meta: Meta<typeof RecordCalendarGrid> = {
                   <RecordCalendarContextProvider
                     value={{
                       viewBarInstanceId: instanceId,
-                      objectNameSingular: StandardObjectNameSingular.Company,
-                      visibleRecordFields: [],
                       objectMetadataItem: companyObjectMetadataItem,
-                      objectPermissions: {
-                        canCreateAllRecords: true,
-                        canReadAllRecords: true,
-                        canUpdateAllRecords: true,
-                        canSoftDeleteAllRecords: true,
-                        canDestroyAllRecords: true,
-                        unreadableFields: [],
-                        uneditableFields: [],
-                        rowLevelRecordsPermissions: null,
-                      },
                     }}
                   >
                     <Story />

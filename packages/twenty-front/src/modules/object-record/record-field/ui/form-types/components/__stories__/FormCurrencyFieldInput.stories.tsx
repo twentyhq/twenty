@@ -92,7 +92,6 @@ export const Disabled: Story = {
 export const WithSubFieldPlaceholders: Story = {
   args: {
     label: 'Amount',
-    amountUnit: 'units',
     subFieldPlaceholders: { amountMicros: '2000' },
   },
   play: async ({ canvasElement }) => {

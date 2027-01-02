@@ -34,6 +34,13 @@ export const PERMISSION_FLAGS_BY_METADATA_SHARE_ACCESS_LEVEL: Record<
       ItemPermissionFlag.AGENT_UPDATE,
     ],
   },
+  [ShareableMetadataName.PAGE_LAYOUT]: {
+    [MetadataShareAccessLevel.VIEWER]: [ItemPermissionFlag.PAGE_READ],
+    [MetadataShareAccessLevel.EDITOR]: [
+      ItemPermissionFlag.PAGE_READ,
+      ItemPermissionFlag.PAGE_UPDATE,
+    ],
+  },
   [ShareableMetadataName.VIEW]: {
     [MetadataShareAccessLevel.VIEWER]: [ItemPermissionFlag.VIEW_READ],
     [MetadataShareAccessLevel.EDITOR]: [

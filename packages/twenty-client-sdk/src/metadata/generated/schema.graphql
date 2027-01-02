@@ -82,6 +82,24 @@ type AgentChatChannelRole {
   label: String!
 }
 
+type AgentChatChannelShare {
+  hasAiAccess: Boolean!
+  id: ID!
+  principalId: UUID!
+  principalType: RecordSharePrincipalType!
+  rowCause: RecordShareRowCause!
+}
+
+type AgentChatChannelSharing {
+  roles: [AgentChatChannelSharingRole!]!
+  shares: [AgentChatChannelShare!]!
+}
+
+type AgentChatChannelSharingRole {
+  id: UUID!
+  label: String!
+}
+
 type AgentChatChannelSummary {
   assignedCount: Int!
   assignedToMeCount: Int!
@@ -2088,6 +2106,7 @@ input CreateOneObjectInput {
 }
 
 input CreatePageLayoutInput {
+  isPrivate: Boolean
   name: String!
   objectMetadataId: UUID
   type: PageLayoutType = RECORD_PAGE
@@ -2812,7 +2831,6 @@ enum FeatureFlagKey {
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED
   IS_INTERNAL_IMPORT_COLUMN_ENABLED
   IS_MCP_APPS_ENABLED
-  IS_MCP_SERVERS_ENABLED
   IS_METADATA_SHARING_ENABLED
   IS_PRIVATE_RECORDS_ENABLED
   IS_RECORD_GROUP_TABS_ENABLED
@@ -3570,7 +3588,8 @@ input MarkAppChannelThreadAsReadInput {
 
 type MarketplaceApp {
   author: String!
-  category: String!
+  categories: [String!]!
+  category: String! @deprecated(reason: "Use categories instead")
   connectUrl: String
   description: String!
   hasMcpServers: Boolean!
@@ -3586,7 +3605,8 @@ type MarketplaceAppDetail {
   author: String
   billingPrices: [ApplicationBillingPrice!]!
   billsCredits: Boolean!
-  category: String
+  categories: [String!]!
+  category: String @deprecated(reason: "Use categories instead")
   connectUrl: String
   content: ApplicationContent
   defaultRole: RoleManifest
@@ -4125,6 +4145,7 @@ type Mutation {
   purchaseCreditOneTimeTopUp(creditAmount: Int!, idempotencyKey: UUID!): BillingCreditOneTimeTopUp!
   refreshEnterpriseValidityToken: Boolean!
   releaseEnterpriseServerBinding: EnterpriseLicenseInfoDTO!
+  removeAgentChatChannelShare(channelId: UUID!, principal: RecordSharePrincipalInput!): AgentChatChannelSharing!
   removeAgentChatMessageReaction(emoji: String!, messageId: UUID!): [AgentMessageReactionSummary!]!
   removeMetadataShare(metadata: ShareableMetadataInput!, principal: RecordSharePrincipalInput!): MetadataSharingDTO!
   removeQueryFromEventStream(input: RemoveQueryFromEventStreamInput!): Boolean!
@@ -4166,6 +4187,7 @@ type Mutation {
   sendMessageCampaign(input: SendMessageCampaignInput!): SendMessageCampaignOutputDTO!
   sendMessageCampaignTest(input: SendMessageCampaignTestInput!): SendEmailViaDomainOutput!
   sendQueuedChatMessagesNow(threadId: UUID!): Boolean!
+  setAgentChatChannelShare(channelId: UUID!, principal: RecordSharePrincipalInput!): AgentChatChannelSharing!
   setAppKeyValue(input: SetAppKeyValueInput!): AppKeyValue!
   setApplicationPrimaryPublicDomain(applicationId: String!, publicDomainId: String!): PublicDomain!
   setBillingPartnerCode(partnerCode: String!): BillingPartnerCode!
@@ -4585,11 +4607,13 @@ type PageInfo {
 type PageLayout {
   applicationId: UUID!
   createdAt: DateTime!
+  createdByUserWorkspaceId: UUID
   defaultTabToFocusOnMobileAndSidePanelId: UUID
   deletedAt: DateTime
   filters: [PageLayoutFilter!]!
   id: UUID!
   isFirstTabPinned: Boolean!
+  isPrivate: Boolean!
   isSystemSideEffect: Boolean!
   name: String!
   objectMetadataId: UUID
@@ -4766,6 +4790,9 @@ enum PermissionFlagType {
   DATA_MODEL
   DOWNLOAD_FILE
   EXPORT_CSV
+  FRONT_COMPONENT_CREATE
+  FRONT_COMPONENT_DELETE
+  FRONT_COMPONENT_UPDATE
   HTTP_REQUEST_TOOL
   IMPERSONATE
   IMPORT_CSV
@@ -4777,8 +4804,15 @@ enum PermissionFlagType {
   LOGIC_FUNCTION_RUN
   LOGIC_FUNCTION_UPDATE
   MARKETPLACE_APPS
+  NAVIGATION_UPDATE
+  PAGE_CREATE
+  PAGE_CREATE_PRIVATE
+  PAGE_DELETE
+  PAGE_READ
+  PAGE_UPDATE
   PROFILE_INFORMATION
   READ_PRIVATE_CHANNELS
+  RECORD_LAYOUT_UPDATE
   ROLES
   SECURITY
   SEND_EMAIL_TOOL
@@ -4943,7 +4977,8 @@ type PublicWorkspaceDataSummary {
 
 type Query {
   accessGroupPropagationProgress: AccessGroupPropagationProgress!
-  agentChatChannelRoles: [AgentChatChannelRole!]!
+  agentChatChannelRoles: [AgentChatChannelRole!]! @deprecated(reason: "Use agentChatChannelSharing instead")
+  agentChatChannelSharing(channelId: UUID!): AgentChatChannelSharing!
   agentChatChannelSummaries: [AgentChatChannelSummary!]!
   agentChatChannelThreadIds(after: String, assignment: AgentChatChannelAssignmentFilter, channelId: UUID!, filter: AgentChatChannelThreadFilter, first: Int, status: AgentChatChannelThreadStatus): AgentChatChannelThreadIds!
   agentChatChannels: [AgentChatChannel!]!
@@ -5124,6 +5159,7 @@ type Query {
   recordSharing(target: RecordTargetInput!): RecordSharingDTO!
   relatedRecordPaths: [RelatedRecordPath!]!
   rolesBypassingChannelVisibility: RolesBypassingChannelVisibility!
+  sharedItems(principal: RecordSharePrincipalInput!): [SharedItemDTO!]!
   skill(id: UUID!): Skill
   skills: [Skill!]!
   timelineActivityTypes: [TimelineActivityType!]!
@@ -5769,8 +5805,20 @@ input ShareableMetadataInput {
 
 enum ShareableMetadataName {
   AGENT
+  PAGE_LAYOUT
   VIEW
   WORKFLOW
+}
+
+type SharedItemDTO {
+  accessLevel: MetadataShareAccessLevel!
+  id: ID!
+  label: String
+  metadataId: UUID!
+  metadataName: ShareableMetadataName!
+  ownerWorkspaceMemberId: UUID
+  principalId: UUID!
+  principalType: RecordSharePrincipalType!
 }
 
 type SignUp {
@@ -6418,6 +6466,7 @@ input UpdatePageLayoutFilterInput {
 }
 
 input UpdatePageLayoutInput {
+  isPrivate: Boolean
   name: String
   objectMetadataId: UUID
   type: PageLayoutType

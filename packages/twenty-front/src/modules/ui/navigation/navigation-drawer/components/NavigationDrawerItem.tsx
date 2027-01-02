@@ -235,7 +235,6 @@ export const NavigationDrawerItem = ({
   active,
   modifier,
   subItemState,
-  subItemIndentation = 'default',
   rightOptions,
   alwaysShowRightOptions = false,
   isDragging,
@@ -365,10 +364,7 @@ export const NavigationDrawerItem = ({
           <StyledItemElementsContainer>
             {showBreadcrumb && (
               <NavigationDrawerAnimatedCollapseWrapper>
-                <NavigationDrawerItemBreadcrumb
-                  state={subItemState}
-                  isCompact={subItemIndentation === 'compact'}
-                />
+                <NavigationDrawerItemBreadcrumb state={subItemState} />
               </NavigationDrawerAnimatedCollapseWrapper>
             )}
 

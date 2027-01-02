@@ -26,6 +26,7 @@ export { getSharedDependenciesEntrySource } from './get-shared-dependencies-entr
 export { getSharedDependenciesShimSource } from './get-shared-dependencies-shim-source';
 export { getSharedDependenciesTypeReferencesPath } from './get-shared-dependencies-type-references-path';
 export { createJsxRuntimeRemoteWrapperPlugin } from './jsx-runtime-remote-wrapper-plugin';
+export { jsxTransformToRemoteDomWorkerFormatPlugin } from './jsx-transform-to-remote-dom-worker-format-plugin';
 export { normalizeFrontComponentSharedDependencies } from './normalize-front-component-shared-dependencies';
 export { parseFrontComponentSharedDependencies } from './parse-front-component-shared-dependencies';
 export type { SharedDependenciesBuildContext } from './shared-dependencies-build-context.type';

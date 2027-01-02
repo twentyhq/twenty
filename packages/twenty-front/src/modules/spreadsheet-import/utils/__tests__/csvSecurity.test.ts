@@ -3,7 +3,6 @@ import {
   CSV_INJECTION_PREVENTION_ZWJ,
 } from 'twenty-shared/constants';
 import { cleanZWJFromImportedValue } from '@/spreadsheet-import/utils/cleanZWJFromImportedValue';
-import { containsCSVProtectionZWJ } from '@/spreadsheet-import/utils/containsCSVProtectionZWJ';
 import { sanitizeValueForCSVExport } from 'twenty-shared/utils';
 
 describe('csvSecurity', () => {
@@ -138,30 +137,6 @@ describe('csvSecurity', () => {
     });
   });
 
-  describe('containsCSVProtectionZWJ', () => {
-    it('should detect ZWJ in sanitized values', () => {
-      const sanitized = `${CSV_INJECTION_PREVENTION_ZWJ}=FORMULA()`;
-      expect(containsCSVProtectionZWJ(sanitized)).toBe(true);
-    });
-
-    it('should detect ZWJ anywhere in the string', () => {
-      const text = `Some text ${CSV_INJECTION_PREVENTION_ZWJ} with ZWJ in middle`;
-      expect(containsCSVProtectionZWJ(text)).toBe(true);
-    });
-
-    it('should return false for strings without ZWJ', () => {
-      expect(containsCSVProtectionZWJ('Normal text')).toBe(false);
-      expect(containsCSVProtectionZWJ('=FORMULA()')).toBe(false);
-      expect(containsCSVProtectionZWJ('')).toBe(false);
-    });
-
-    it('should handle non-string values gracefully', () => {
-      expect(containsCSVProtectionZWJ(123 as any)).toBe(false);
-      expect(containsCSVProtectionZWJ(null as any)).toBe(false);
-      expect(containsCSVProtectionZWJ(undefined as any)).toBe(false);
-    });
-  });
-
   describe('roundtrip compatibility', () => {
     it('should preserve data through export/import cycle', () => {
       const originalValues = [
@@ -207,7 +182,6 @@ describe('csvSecurity', () => {
       japaneseTexts.forEach((text) => {
         const sanitized = sanitizeValueForCSVExport(text);
         expect(sanitized).toBe(text);
-        expect(containsCSVProtectionZWJ(sanitized)).toBe(false);
       });
     });
 
@@ -223,7 +197,6 @@ describe('csvSecurity', () => {
       chineseTexts.forEach((text) => {
         const sanitized = sanitizeValueForCSVExport(text);
         expect(sanitized).toBe(text);
-        expect(containsCSVProtectionZWJ(sanitized)).toBe(false);
       });
     });
 
@@ -239,7 +212,6 @@ describe('csvSecurity', () => {
       koreanTexts.forEach((text) => {
         const sanitized = sanitizeValueForCSVExport(text);
         expect(sanitized).toBe(text);
-        expect(containsCSVProtectionZWJ(sanitized)).toBe(false);
       });
     });
 
@@ -254,7 +226,6 @@ describe('csvSecurity', () => {
       arabicTexts.forEach((text) => {
         const sanitized = sanitizeValueForCSVExport(text);
         expect(sanitized).toBe(text);
-        expect(containsCSVProtectionZWJ(sanitized)).toBe(false);
       });
     });
 
@@ -271,7 +242,6 @@ describe('csvSecurity', () => {
       europeanTexts.forEach((text) => {
         const sanitized = sanitizeValueForCSVExport(text);
         expect(sanitized).toBe(text);
-        expect(containsCSVProtectionZWJ(sanitized)).toBe(false);
       });
     });
 
@@ -289,7 +259,6 @@ describe('csvSecurity', () => {
         const restored = cleanZWJFromImportedValue(sanitized);
 
         expect(sanitized).toBe(CSV_INJECTION_PREVENTION_ZWJ + text);
-        expect(containsCSVProtectionZWJ(sanitized)).toBe(true);
 
         expect(restored).toBe(text);
       });
@@ -308,10 +277,6 @@ describe('csvSecurity', () => {
       unicodeTexts.forEach((text) => {
         const sanitized = sanitizeValueForCSVExport(text);
         expect(sanitized).toBe(text);
-
-        if (!text.includes('\u200D')) {
-          expect(containsCSVProtectionZWJ(sanitized)).toBe(false);
-        }
       });
     });
   });

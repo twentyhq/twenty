@@ -232,11 +232,8 @@ export const SettingPublicDomain = () => {
   return (
     <SettingsPageLayout
       title={t`Custom Domain`}
+      section="workspace"
       links={[
-        {
-          children: <Trans>Workspace</Trans>,
-          href: getSettingsPath(SettingsPath.General),
-        },
         {
           children: <Trans>Apps</Trans>,
           href: getSettingsPath(SettingsPath.Applications),

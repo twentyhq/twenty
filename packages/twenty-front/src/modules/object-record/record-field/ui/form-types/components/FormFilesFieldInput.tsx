@@ -13,10 +13,8 @@ import { useLingui } from '@lingui/react/macro';
 
 type FormFilesFieldInputProps = {
   label?: string;
-  error?: string;
   defaultValue: string | null | undefined | unknown;
   onChange: (value: string | null) => void;
-  onBlur?: () => void;
   readonly?: boolean;
   VariablePicker?: VariablePickerComponent;
   placeholder?: string;
@@ -24,11 +22,9 @@ type FormFilesFieldInputProps = {
 
 export const FormFilesFieldInput = ({
   label,
-  error,
   defaultValue,
   placeholder,
   onChange,
-  onBlur,
   readonly,
   VariablePicker,
 }: FormFilesFieldInputProps) => {
@@ -85,7 +81,6 @@ export const FormFilesFieldInput = ({
           formFieldInputInstanceId={instanceId}
           hasRightElement={isDefined(VariablePicker) && !readonly}
           multiline
-          onBlur={onBlur}
         >
           <TextVariableEditor editor={editor} multiline readonly={readonly} />
         </FormFieldInputInnerContainer>
@@ -98,7 +93,6 @@ export const FormFilesFieldInput = ({
           />
         )}
       </FormFieldInputRowContainer>
-      {error && <Field.Error match>{error}</Field.Error>}
     </FormFieldInputContainer>
   );
 };

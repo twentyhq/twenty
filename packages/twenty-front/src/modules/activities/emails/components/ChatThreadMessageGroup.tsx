@@ -2,7 +2,6 @@ import { styled } from '@linaria/react';
 
 import { ChatThreadMessage } from '@/activities/emails/components/ChatThreadMessage';
 import { type ChatMessageGroup } from '@/activities/emails/types/ChatMessageGroup';
-import { type ChatMessageReaction } from '@/activities/emails/types/ChatMessageReaction';
 import { CHAT_GROUPED_MESSAGE_GAP } from '@/chat/constants/ChatGroupedMessageGap';
 import { CHAT_MESSAGE_LIST_GAP } from '@/chat/constants/ChatMessageListGap';
 import { CHAT_RUN_GAP } from '@/chat/constants/ChatRunGap';
@@ -19,15 +18,11 @@ const StyledGroup = styled.div<{ isFollowedByRun: boolean }>`
 type ChatThreadMessageGroupProps = {
   group: ChatMessageGroup;
   isFollowedByRun?: boolean;
-  reactionsByMessageId?: Record<string, ChatMessageReaction[]>;
-  onReactionToggle?: (messageId: string, emoji: string) => void;
 };
 
 export const ChatThreadMessageGroup = ({
   group,
   isFollowedByRun = false,
-  reactionsByMessageId,
-  onReactionToggle,
 }: ChatThreadMessageGroupProps) => (
   <StyledGroup isFollowedByRun={isFollowedByRun}>
     {group.messages.map((message, index) => (
@@ -42,8 +37,6 @@ export const ChatThreadMessageGroup = ({
           sentAt: message.receivedAt,
           nextSentAt: group.messages[index + 1]?.receivedAt,
         })}
-        reactions={reactionsByMessageId?.[message.id] ?? []}
-        onReactionToggle={onReactionToggle}
       />
     ))}
   </StyledGroup>

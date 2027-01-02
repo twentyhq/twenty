@@ -7,9 +7,9 @@ import { sseEventStreamIdState } from '@/sse-db-event/states/sseEventStreamIdSta
 import { sseEventStreamReadyState } from '@/sse-db-event/states/sseEventStreamReadyState';
 import { createSerialTaskQueuesByKey } from '@/sse-db-event/utils/createSerialTaskQueuesByKey';
 import { isCurrentEventStream } from '@/sse-db-event/utils/isCurrentEventStream';
-import { isGracefullyHandledEventStreamError } from '@/sse-db-event/utils/isGracefullyHandledEventStreamError';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { captureException } from '@sentry/react';
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
+import { captureException } from '@/error-handler/utils/sentryReporter';
 import { useMutation } from '@apollo/client/react';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useStore } from 'jotai';
@@ -21,7 +21,6 @@ import {
   type AddQuerySubscriptionInput,
   type RemoveQueryFromEventStreamInput,
 } from '~/generated-metadata/graphql';
-import { getGraphqlErrorExtensionsFromError } from '~/utils/get-graphql-error-extensions-from-error.util';
 
 export const SSEQuerySubscribeEffect = () => {
   const store = useStore();
@@ -43,14 +42,7 @@ export const SSEQuerySubscribeEffect = () => {
 
   const handleError = useCallback(
     (error: unknown) => {
-      const extensions = getGraphqlErrorExtensionsFromError(error);
-
-      if (
-        !isGracefullyHandledEventStreamError({
-          subCode: extensions?.subCode,
-          code: extensions?.code,
-        })
-      ) {
+      if (!CombinedGraphQLErrors.is(error)) {
         captureException(
           new Error(
             doNotTranslate(

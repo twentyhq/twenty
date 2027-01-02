@@ -1,7 +1,6 @@
 import { findFieldMetadataItemByFieldMetadataId } from '@/object-metadata/utils/findFieldMetadataItemByFieldMetadataId';
 import { CHART_NUMBER_FORMAT_DEFAULT } from '@/page-layout/widgets/graph/constants/ChartNumberFormatDefault';
-import { useGraphGroupBySortOptionLabels } from '@/side-panel/pages/page-layout/hooks/useGraphGroupBySortOptionLabels';
-import { useGraphXSortOptionLabels } from '@/side-panel/pages/page-layout/hooks/useGraphXSortOptionLabels';
+import { useGraphSortOptionLabels } from '@/side-panel/pages/page-layout/hooks/useGraphSortOptionLabels';
 import { type ChartConfiguration } from '@/side-panel/pages/page-layout/types/ChartConfiguration';
 import { CHART_CONFIGURATION_SETTING_IDS } from '@/side-panel/pages/page-layout/types/ChartConfigurationSettingIds';
 import { getChartAxisNameDisplayOptions } from '@/side-panel/pages/page-layout/utils/getChartAxisNameDisplayOptions';
@@ -16,7 +15,7 @@ import { plural } from '@lingui/core/macro';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { type CompositeFieldSubFieldName } from 'twenty-shared/types';
 import { capitalize, isDefined } from 'twenty-shared/utils';
-import { type GraphOrderBy } from '~/generated-metadata/graphql';
+import { GraphOrderBy } from '~/generated-metadata/graphql';
 import { useLingui } from '@lingui/react/macro';
 
 export const useChartSettingsValues = ({
@@ -35,11 +34,7 @@ export const useChartSettingsValues = ({
     (objectMetadataItem) => objectMetadataItem.id === objectMetadataId,
   );
 
-  const { getXSortOptionLabel } = useGraphXSortOptionLabels({
-    objectMetadataId,
-  });
-
-  const { getGroupBySortOptionLabel } = useGraphGroupBySortOptionLabels({
+  const { getSortOptionLabel } = useGraphSortOptionLabels({
     objectMetadataId,
   });
 
@@ -116,10 +111,10 @@ export const useChartSettingsValues = ({
 
   const xAxisOrderByLabel =
     isDefined(xAxisOrderBy) && isDefined(groupByFieldXId)
-      ? getXSortOptionLabel({
+      ? getSortOptionLabel({
           graphOrderBy: xAxisOrderBy,
-          groupByFieldMetadataIdX: groupByFieldXId,
-          groupBySubFieldNameX: groupBySubFieldNameX,
+          groupByFieldMetadataId: groupByFieldXId,
+          groupBySubFieldName: groupBySubFieldNameX,
           aggregateFieldMetadataId: configuration.aggregateFieldMetadataId,
           aggregateOperation: configuration.aggregateOperation ?? undefined,
         })
@@ -137,10 +132,10 @@ export const useChartSettingsValues = ({
     pieChartSortByLabel =
       isDefined(configuration.orderBy) &&
       isDefined(configuration.groupByFieldMetadataId)
-        ? getXSortOptionLabel({
+        ? getSortOptionLabel({
             graphOrderBy: configuration.orderBy,
-            groupByFieldMetadataIdX: configuration.groupByFieldMetadataId,
-            groupBySubFieldNameX: configuration.groupBySubFieldName as
+            groupByFieldMetadataId: configuration.groupByFieldMetadataId,
+            groupBySubFieldName: configuration.groupBySubFieldName as
               | CompositeFieldSubFieldName
               | undefined,
             aggregateFieldMetadataId: configuration.aggregateFieldMetadataId,
@@ -153,8 +148,11 @@ export const useChartSettingsValues = ({
   const finalGroupBySubFieldNameY = groupBySubFieldNameY;
 
   const groupByOrderByLabel =
-    isDefined(groupByOrderBy) && isDefined(finalGroupByFieldYId)
-      ? getGroupBySortOptionLabel({
+    isDefined(groupByOrderBy) &&
+    groupByOrderBy !== GraphOrderBy.VALUE_ASC &&
+    groupByOrderBy !== GraphOrderBy.VALUE_DESC &&
+    isDefined(finalGroupByFieldYId)
+      ? getSortOptionLabel({
           graphOrderBy: groupByOrderBy,
           groupByFieldMetadataId: finalGroupByFieldYId,
           groupBySubFieldName: finalGroupBySubFieldNameY,

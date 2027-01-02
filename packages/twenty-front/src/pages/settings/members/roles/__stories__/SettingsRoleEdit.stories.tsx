@@ -2,6 +2,7 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { delay, HttpResponse } from 'msw';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { SETTINGS_ROLE_ITEM_TYPES } from '@/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes';
 import {
   PageDecorator,
   type PageDecoratorArgs,
@@ -85,7 +86,9 @@ export const WorkflowActions: Story = {
 
     // The draft is seeded from the saved role after the first render
     await waitFor(() =>
-      expect(canvas.getAllByText('No access')).toHaveLength(5),
+      expect(canvas.getAllByText('No access')).toHaveLength(
+        SETTINGS_ROLE_ITEM_TYPES.length,
+      ),
     );
 
     const [workflowsSelect] = canvas.getAllByText('No access');

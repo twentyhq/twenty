@@ -31,26 +31,19 @@ const syncDevelopmentApplication = async (operations: BillableOperations) => {
 };
 
 const publishAndInstallApplication = async (operations: BillableOperations) => {
-  // setupApplicationForSync leaves fake timers on, which stall a file upload
-  jest.useRealTimers();
-
-  try {
-    await uploadAppTarball({
-      tarballBuffer: await createAppTarball({
-        'manifest.json': JSON.stringify(buildManifest(operations)),
-        'package.json': JSON.stringify({
-          name: 'test-development-billing-operation-amounts',
-          version: '1.1.0',
-        }),
+  await uploadAppTarball({
+    tarballBuffer: await createAppTarball({
+      'manifest.json': JSON.stringify(buildManifest(operations)),
+      'package.json': JSON.stringify({
+        name: 'test-development-billing-operation-amounts',
+        version: '1.1.0',
       }),
-      universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
-    });
-    await installApplication({
-      input: { universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER },
-    });
-  } finally {
-    jest.useFakeTimers();
-  }
+    }),
+    universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
+  });
+  await installApplication({
+    input: { universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER },
+  });
 };
 
 const setRegistrationOperationAmounts = async (

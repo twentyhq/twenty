@@ -119,7 +119,6 @@ export const SettingsAiUsageTab = () => {
       />
       <UsageByUserTableSection
         title={t`AI Usage by User`}
-        description={t`Click a user to see their daily breakdown.`}
         operationTypes={AI_OPERATION_TYPES}
         getDetailPath={(userWorkspaceId) =>
           getSettingsPath(SettingsPath.AiUsageUserDetail, {

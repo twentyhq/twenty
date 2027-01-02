@@ -33,12 +33,10 @@ import {
 
 export const useRecordIndexGroupsAggregatesGroupBy = ({
   objectMetadataItem,
-  skip,
   groupByFieldMetadataItem,
   recordIndexGroupAggregateFieldMetadataItem,
   recordIndexGroupAggregateOperation,
 }: {
-  skip?: boolean;
   objectMetadataItem: EnrichedObjectMetadataItem;
   groupByFieldMetadataItem: FieldMetadataItem;
   recordIndexGroupAggregateFieldMetadataItem: Nullable<FieldMetadataItem>;
@@ -131,7 +129,6 @@ export const useRecordIndexGroupsAggregatesGroupBy = ({
     skip:
       !isDefined(objectMetadataItem) ||
       !hasReadPermission ||
-      skip ||
       !isDefined(recordAggregateGqlField),
     variables: {
       filter: combineFilters([

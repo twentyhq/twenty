@@ -1,8 +1,8 @@
 import { type WorkflowRunStepLog } from 'twenty-shared/workflow';
 
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { type WorkflowHttpRequestActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/http-request/types/workflow-http-request-action-input.type';
 import { truncateStringToUtf8ByteBudget } from 'src/utils/truncate-string-to-utf8-byte-budget.util';
+import { type WorkflowHttpRequestAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 const MAX_BODY_BYTES = 32_000;
 const REDACTION_SENTINEL = '[redacted]';
@@ -232,7 +232,7 @@ export const buildHttpRequestStepLog = ({
   output,
   durationMs,
 }: {
-  input: WorkflowHttpRequestActionInput;
+  input: WorkflowHttpRequestAction['settings']['input'];
   output: ToolOutput;
   durationMs: number;
 }): WorkflowRunStepLog => {

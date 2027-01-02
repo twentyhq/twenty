@@ -1,8 +1,8 @@
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { type WorkflowHttpRequestActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/http-request/types/workflow-http-request-action-input.type';
 import { buildHttpRequestStepLog } from 'src/modules/workflow/workflow-executor/workflow-actions/http-request/utils/build-http-request-step-log.util';
+import { type WorkflowHttpRequestAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
-const baseInput: WorkflowHttpRequestActionInput = {
+const baseInput: WorkflowHttpRequestAction['settings']['input'] = {
   url: 'https://api.example.com/widgets',
   method: 'POST',
   headers: {
@@ -244,7 +244,7 @@ describe('buildHttpRequestStepLog', () => {
           password: 'hunter2',
           credentials: { client_secret: 'oauth-secret', clientId: 'public' },
           tokens: [{ access_token: 'aaa', issuedAt: 1 }],
-        } as unknown as WorkflowHttpRequestActionInput['body'],
+        } as unknown as WorkflowHttpRequestAction['settings']['input']['body'],
       },
       output: baseOutput,
       durationMs: 1,

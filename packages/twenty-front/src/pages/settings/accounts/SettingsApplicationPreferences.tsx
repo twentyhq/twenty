@@ -36,11 +36,8 @@ export const SettingsApplicationPreferences = () => {
     return (
       <SettingsPageLayout
         title={t(SETTINGS_APP_PREFERENCES_PAGE.label)}
+        section="user"
         links={[
-          {
-            children: t`User`,
-            href: getSettingsPath(SettingsPath.ProfilePage),
-          },
           {
             children: t(SETTINGS_APP_PREFERENCES_PAGE.label),
             href: getSettingsPath(SettingsPath.AppPreferences),

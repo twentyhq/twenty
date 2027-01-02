@@ -42,15 +42,10 @@ export class GetRecordSharingTool extends BaseTool<
     input,
     context,
   }: ToolExecuteArgs<typeof getRecordSharingInputSchema>): Promise<ToolOutput> {
-    const { flatObjectMetadataMaps } =
-      await this.workspaceCacheService.getOrRecompute(context.workspaceId, [
-        'flatObjectMetadataMaps',
-      ]);
-
     return runRecordSharingTool({
       context,
       objectName: input.objectName,
-      flatObjectMetadataMaps,
+      workspaceCacheService: this.workspaceCacheService,
       failureMessage: 'Failed to read record sharing',
       run: async ({ objectMetadataId, authContext }) => ({
         success: true,

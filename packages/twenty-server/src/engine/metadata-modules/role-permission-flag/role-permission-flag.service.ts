@@ -6,6 +6,8 @@ import { isDefined } from 'twenty-shared/utils';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatRolePermissionFlag } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag.type';
 import { fromCreateRolePermissionFlagInputToFlatRolePermissionFlagToCreate } from 'src/engine/metadata-modules/flat-role-permission-flag/utils/from-create-role-permission-flag-input-to-flat-role-permission-flag-to-create.util';
 import { isRolePermissionFlagOnOneItem } from 'src/engine/metadata-modules/role-permission-flag/utils/is-role-permission-flag-on-one-item.util';
@@ -83,10 +85,10 @@ export class RolePermissionFlagService {
         },
       );
 
-    const roleUniversalId = flatRoleMaps.universalIdentifierById[input.roleId];
-    const role = isDefined(roleUniversalId)
-      ? flatRoleMaps.byUniversalIdentifier[roleUniversalId]
-      : undefined;
+    const role = findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: input.roleId,
+      flatEntityMaps: flatRoleMaps,
+    });
 
     if (!isDefined(role)) {
       throw new PermissionsException(
@@ -98,7 +100,6 @@ export class RolePermissionFlagService {
       );
     }
 
-    const roleUniversalIdentifier = role.universalIdentifier;
     const permissionFlags = input.permissionFlagUniversalIdentifiers.map(
       (permissionFlagUniversalIdentifier) =>
         flatPermissionFlagMaps.byUniversalIdentifier[
@@ -113,19 +114,16 @@ export class RolePermissionFlagService {
       ),
     );
 
-    const currentRolePermissionFlagsForRole = Object.values(
-      flatRolePermissionFlagMaps.byUniversalIdentifier,
-    ).filter(
-      (pf): pf is FlatRolePermissionFlag =>
-        isDefined(pf) &&
-        !isRolePermissionFlagOnOneItem(pf) &&
-        pf.roleUniversalIdentifier === roleUniversalIdentifier,
-    );
+    const currentRolePermissionFlags = this.findRoleWidePermissionFlags({
+      flatRolePermissionFlagMaps,
+      roleId: role.id,
+    });
 
     const inputSet = new Set(input.permissionFlagUniversalIdentifiers);
     const existingSet = new Set(
-      currentRolePermissionFlagsForRole.map(
-        (pf) => pf.permissionFlagUniversalIdentifier,
+      currentRolePermissionFlags.map(
+        (rolePermissionFlag) =>
+          rolePermissionFlag.permissionFlagUniversalIdentifier,
       ),
     );
 
@@ -152,14 +150,13 @@ export class RolePermissionFlagService {
         }),
       );
 
-    const flatEntityToDelete = currentRolePermissionFlagsForRole.filter(
-      (pf) => !inputSet.has(pf.permissionFlagUniversalIdentifier),
+    const flatEntityToDelete = currentRolePermissionFlags.filter(
+      (rolePermissionFlag) =>
+        !inputSet.has(rolePermissionFlag.permissionFlagUniversalIdentifier),
     );
 
     if (flatEntityToCreate.length === 0 && flatEntityToDelete.length === 0) {
-      return currentRolePermissionFlagsForRole.filter((pf) =>
-        inputSet.has(pf.permissionFlagUniversalIdentifier),
-      );
+      return currentRolePermissionFlags;
     }
 
     const buildAndRunResult =
@@ -195,16 +192,26 @@ export class RolePermissionFlagService {
         },
       );
 
-    const resultFlags = Object.values(
-      freshFlatRolePermissionFlagMaps.byUniversalIdentifier,
-    ).filter(
-      (pf): pf is FlatRolePermissionFlag =>
-        isDefined(pf) &&
-        !isRolePermissionFlagOnOneItem(pf) &&
-        pf.roleUniversalIdentifier === roleUniversalIdentifier,
-    );
+    return this.findRoleWidePermissionFlags({
+      flatRolePermissionFlagMaps: freshFlatRolePermissionFlagMaps,
+      roleId: role.id,
+    });
+  }
 
-    return resultFlags;
+  private findRoleWidePermissionFlags({
+    flatRolePermissionFlagMaps,
+    roleId,
+  }: {
+    flatRolePermissionFlagMaps: FlatEntityMaps<FlatRolePermissionFlag>;
+    roleId: string;
+  }): FlatRolePermissionFlag[] {
+    return Object.values(flatRolePermissionFlagMaps.byUniversalIdentifier)
+      .filter(isDefined)
+      .filter(
+        (rolePermissionFlag) =>
+          !isRolePermissionFlagOnOneItem(rolePermissionFlag) &&
+          rolePermissionFlag.roleId === roleId,
+      );
   }
 
   private validatePermissionFlagsExistOrThrow(

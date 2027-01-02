@@ -10,7 +10,7 @@ import {
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type InboxAttentionSummary } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-attention-summary.type';
+import { type InboxAttentionDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-attention.dto';
 import { type InboxAttentionThread } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-attention-thread.type';
 
 type InboxAttentionThreadLevel = InboxAttentionThread & {
@@ -33,7 +33,7 @@ export const buildInboxAttentionSummary = ({
   threads: InboxAttentionThread[];
   preferences: InboxAttentionPreferences;
   accessibleChannelIds: string[];
-}): InboxAttentionSummary => {
+}): Omit<InboxAttentionDTO, 'triageCounts'> => {
   const threadLevels = threads.flatMap((thread) => {
     const { level } = computeInboxThreadAttention({
       facts: thread.facts,

@@ -52,6 +52,7 @@ const findReadableChannelIds = (principal: BaseAccessRolePrincipal) =>
         [MessageChannelVisibility.METADATA]: ['subject'],
       },
       canUpdateRecords: false,
+      isExistingField: () => true,
     }).rowLevelRecordsPermissions ?? []
   ).map(({ unreadableFields, predicateGroups }) => ({
     unreadableFields,
@@ -112,9 +113,30 @@ describe('buildChannelVisibilityObjectRecordsPermissions', () => {
         channelIdFieldUniversalIdentifier: 'channelId',
         unreadableFieldUniversalIdentifiersByVisibility: {},
         canUpdateRecords: true,
+        isExistingField: () => true,
       }).rowLevelRecordsPermissions?.map(
         ({ canUpdateRecords }) => canUpdateRecords,
       ),
     ).toEqual([true, true, true]);
+  });
+
+  it('should only hide fields that exist in the workspace', () => {
+    expect(
+      buildChannelVisibilityObjectRecordsPermissions({
+        principal: { type: 'userWorkspace', userWorkspaceId: 'alice' },
+        channels: [channels[0]],
+        objectUniversalIdentifier: 'message',
+        associationRelationFieldUniversalIdentifier: 'associations',
+        channelIdFieldUniversalIdentifier: 'channelId',
+        unreadableFieldUniversalIdentifiersByVisibility: {
+          [MessageChannelVisibility.METADATA]: ['subject', 'missing'],
+        },
+        canUpdateRecords: false,
+        isExistingField: (fieldUniversalIdentifier) =>
+          fieldUniversalIdentifier !== 'missing',
+      }).rowLevelRecordsPermissions?.map(
+        ({ unreadableFields }) => unreadableFields,
+      ),
+    ).toEqual([['subject']]);
   });
 });

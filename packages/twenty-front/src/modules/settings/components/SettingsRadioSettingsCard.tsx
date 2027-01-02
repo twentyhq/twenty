@@ -13,7 +13,6 @@ type SettingsRadioSettingsCardProps<Option extends { value: string }> = {
   onChange: (nextValue: Option['value']) => void;
   options: Option[];
   value: Option['value'];
-  disabled?: boolean;
 };
 
 const StyledOptionHeader = styled.label`
@@ -61,7 +60,6 @@ export const SettingsRadioSettingsCard = <
   onChange,
   options,
   value,
-  disabled = false,
 }: SettingsRadioSettingsCardProps<Option>) => {
   const groupId = useId();
   const { i18n } = useLingui();
@@ -71,7 +69,6 @@ export const SettingsRadioSettingsCard = <
       name={name}
       value={value}
       onValueChange={onChange}
-      disabled={disabled}
       onKeyDown={(event) => {
         if (
           !(event.target instanceof HTMLElement) ||
@@ -93,7 +90,6 @@ export const SettingsRadioSettingsCard = <
             <Fragment key={option.value}>
               <Card.Content divider={hasDivider && !hasExpandedContent}>
                 <Card.Action
-                  disabled={disabled}
                   render={
                     <label
                       htmlFor={radioId}

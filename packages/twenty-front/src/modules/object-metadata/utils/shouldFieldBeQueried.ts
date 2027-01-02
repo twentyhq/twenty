@@ -1,5 +1,4 @@
 import { type RecordGqlFields } from 'twenty-shared/types';
-import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 
 import { getRelationIdFieldNames } from '@/object-metadata/utils/getRelationIdFieldNames';
 import { isFieldMorphRelation } from '@/object-record/record-field/ui/types/guards/isFieldMorphRelation';
@@ -17,7 +16,6 @@ export const shouldFieldBeQueried = ({
     FieldMetadataItem,
     'name' | 'type' | 'settings' | 'morphRelations'
   >;
-  objectRecord?: ObjectRecord;
   recordGqlFields?: RecordGqlFields;
 }): any => {
   const isJoinColumn: boolean =

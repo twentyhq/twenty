@@ -1,12 +1,10 @@
-import { Trans, useLingui } from '@lingui/react/macro';
+import { useLingui } from '@lingui/react/macro';
 
 import { type MessageChannel } from '@/accounts/types/MessageChannel';
 import { SettingsAccountsMessageChannelDetails } from '@/settings/accounts/components/SettingsAccountsMessageChannelDetails';
 import { useAccountsSettingsBreadcrumbLink } from '@/settings/app-preferences/hooks/useAccountsSettingsBreadcrumbLink';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
-import { SettingsPath } from 'twenty-shared/types';
-import { getSettingsPath } from 'twenty-shared/utils';
 import { IconChevronRight, IconPlus } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 
@@ -31,11 +29,8 @@ export const SettingsAccountsConfigurationStepEmail = ({
   return (
     <SettingsPageLayout
       title={t`1. Email`}
+      section="user"
       links={[
-        {
-          children: <Trans>User</Trans>,
-          href: getSettingsPath(SettingsPath.ProfilePage),
-        },
         accountsBreadcrumbLink,
         {
           children: t`1. Email`,

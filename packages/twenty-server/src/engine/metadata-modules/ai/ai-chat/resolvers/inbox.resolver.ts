@@ -16,7 +16,7 @@ import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
-import { type BrowsingContextType } from 'src/engine/metadata-modules/ai/ai-agent/types/browsing-context.type';
+import { type BrowsingContext } from 'twenty-shared/ai';
 import { InboxThreadDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-thread.dto';
 import { FileAttachmentInput } from 'src/engine/metadata-modules/ai/ai-chat/dtos/file-attachment.input';
 import { AiSystemPromptPreviewDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/ai-system-prompt-preview.dto';
@@ -124,7 +124,7 @@ export class InboxResolver {
     @Args('text') text: string,
     @Args('messageId', { type: () => UUIDScalarType }) messageId: string,
     @Args('browsingContext', { type: () => GraphQLJSON, nullable: true })
-    browsingContext: BrowsingContextType | null,
+    browsingContext: BrowsingContext | null,
     @Args('modelId', { type: () => String, nullable: true })
     modelId: string | undefined,
     @Args('fileAttachments', {

@@ -1,7 +1,6 @@
 /* @license Enterprise */
 
 import { msg } from '@lingui/core/macro';
-import { EVERYONE_PRINCIPAL_ID } from 'twenty-shared/constants';
 import { RecordSharePrincipalType } from 'twenty-shared/types';
 import { isDefined, isValidUuid } from 'twenty-shared/utils';
 
@@ -13,49 +12,24 @@ import {
 } from 'src/engine/permissions/record-share/record-share.exception';
 import { type RecordShareInput } from 'src/engine/permissions/internal/record-share/types/record-share-input.type';
 import { type ShareWithInput } from 'src/engine/permissions/record-share/types/share-with-input.type';
-
-const buildSingleTargetException = () =>
-  new RecordShareException(
-    'Each shareWith entry must target exactly one of workspaceMemberId, roleId or everyone',
-    RecordShareExceptionCode.INVALID_SHARE_WITH,
-    {
-      userFriendlyMessage: msg`Each shareWith entry must target exactly one of workspaceMemberId, roleId or everyone`,
-    },
-  );
+import { findSingleRecordSharePrincipal } from 'src/engine/permissions/internal/record-share/utils/find-single-record-share-principal.util';
 
 export const resolveShareWithPrincipalOrThrow = (
   shareWithEntry: ShareWithInput | null,
 ): Pick<RecordShareInput, 'principalId' | 'principalType' | 'accessLevel'> => {
-  if (!isDefined(shareWithEntry)) {
-    throw buildSingleTargetException();
+  const principal = isDefined(shareWithEntry)
+    ? findSingleRecordSharePrincipal(shareWithEntry)
+    : undefined;
+
+  if (!isDefined(shareWithEntry) || !isDefined(principal)) {
+    throw new RecordShareException(
+      'Each shareWith entry must target exactly one of workspaceMemberId, roleId or everyone',
+      RecordShareExceptionCode.INVALID_SHARE_WITH,
+      {
+        userFriendlyMessage: msg`Each shareWith entry must target exactly one of workspaceMemberId, roleId or everyone`,
+      },
+    );
   }
-
-  const principals = [
-    isDefined(shareWithEntry.workspaceMemberId)
-      ? {
-          principalId: shareWithEntry.workspaceMemberId,
-          principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
-        }
-      : undefined,
-    isDefined(shareWithEntry.roleId)
-      ? {
-          principalId: shareWithEntry.roleId,
-          principalType: RecordSharePrincipalType.ROLE,
-        }
-      : undefined,
-    shareWithEntry.everyone
-      ? {
-          principalId: EVERYONE_PRINCIPAL_ID,
-          principalType: RecordSharePrincipalType.EVERYONE,
-        }
-      : undefined,
-  ].filter(isDefined);
-
-  if (principals.length !== 1) {
-    throw buildSingleTargetException();
-  }
-
-  const [principal] = principals;
 
   if (
     principal.principalType !== RecordSharePrincipalType.EVERYONE &&

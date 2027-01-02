@@ -1,57 +1,35 @@
-import { useMutation } from '@apollo/client/react';
-import { useState } from 'react';
+import { useMutation, useQuery } from '@apollo/client/react';
 import { useToast } from 'twenty-ui/components/feedback';
 import {
+  FindManyTimelineActivityTypesDocument,
   ResetTimelineActivityTypeDocument,
   UpdateTimelineActivityTypeIsActiveDocument,
 } from '~/generated-metadata/graphql';
-import { useInstalledTimelineActivityTypes } from '~/pages/settings/applications/hooks/useInstalledTimelineActivityTypes';
 import { useLingui } from '@lingui/react/macro';
 
-export const useApplicationTimelineActivityTypes = ({
-  isInstalledApplication,
-}: {
-  isInstalledApplication: boolean;
-}) => {
+export const useApplicationTimelineActivityTypes = (applicationId: string) => {
   const { t } = useLingui();
   const { enqueueToast } = useToast();
-  const [mutatingTimelineActivityTypeIds, setMutatingTimelineActivityTypeIds] =
-    useState<ReadonlySet<string>>(new Set());
-  const { installedTimelineActivityTypes, loading } =
-    useInstalledTimelineActivityTypes({ isInstalledApplication });
+  const { data, loading } = useQuery(FindManyTimelineActivityTypesDocument);
 
-  const [updateTimelineActivityType] = useMutation(
+  const [updateTimelineActivityType, { loading: isUpdating }] = useMutation(
     UpdateTimelineActivityTypeIsActiveDocument,
   );
-  const [resetTimelineActivityType] = useMutation(
+  const [resetTimelineActivityType, { loading: isResetting }] = useMutation(
     ResetTimelineActivityTypeDocument,
   );
 
   const runTimelineActivityTypeMutation = async ({
     errorMessage,
-    id,
     mutation,
   }: {
     errorMessage: string;
-    id: string;
     mutation: () => Promise<unknown>;
   }) => {
-    setMutatingTimelineActivityTypeIds((currentIds) =>
-      new Set(currentIds).add(id),
-    );
-
     try {
       await mutation();
     } catch {
       enqueueToast({ status: 'error', children: errorMessage });
-    } finally {
-      setMutatingTimelineActivityTypeIds((currentIds) => {
-        const nextIds = new Set(currentIds);
-
-        nextIds.delete(id);
-
-        return nextIds;
-      });
     }
   };
 
@@ -64,7 +42,6 @@ export const useApplicationTimelineActivityTypes = ({
   }) =>
     runTimelineActivityTypeMutation({
       errorMessage: t`Failed to update the timeline activity type.`,
-      id,
       mutation: () =>
         updateTimelineActivityType({
           variables: { input: { id, isActive } },
@@ -81,7 +58,6 @@ export const useApplicationTimelineActivityTypes = ({
   const resetTimelineActivityTypeToDefault = (id: string) => {
     return runTimelineActivityTypeMutation({
       errorMessage: t`Failed to reset the timeline activity type.`,
-      id,
       mutation: () =>
         resetTimelineActivityType({
           variables: { id },
@@ -90,9 +66,12 @@ export const useApplicationTimelineActivityTypes = ({
   };
 
   return {
-    installedTimelineActivityTypes,
+    timelineActivityTypes: (data?.timelineActivityTypes ?? []).filter(
+      (timelineActivityType) =>
+        timelineActivityType.applicationId === applicationId,
+    ),
     loading,
-    mutatingTimelineActivityTypeIds,
+    isMutating: isUpdating || isResetting,
     resetTimelineActivityTypeToDefault,
     setTimelineActivityTypeIsActive,
   };

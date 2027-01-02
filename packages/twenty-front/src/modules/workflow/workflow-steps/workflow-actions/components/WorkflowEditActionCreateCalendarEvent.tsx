@@ -1,3 +1,4 @@
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
 import { getMissingCreateCalendarEventScopes } from '@/accounts/utils/hasMissingCreateCalendarEventScopes';
 import { isCalendarCreationEnabledForAccount } from '@/activities/calendar/utils/isCalendarCreationEnabledForAccount';
 import { FormBooleanFieldSwitchInput } from '@/object-record/record-field/ui/form-types/components/FormBooleanFieldSwitchInput';
@@ -17,7 +18,6 @@ import { WorkflowStepBody } from '@/workflow/workflow-steps/components/WorkflowS
 import { WorkflowStepFooter } from '@/workflow/workflow-steps/components/WorkflowStepFooter';
 import { useCalendarEventForm } from '@/workflow/workflow-steps/workflow-actions/hooks/useCalendarEventForm';
 import { WorkflowVariablePicker } from '@/workflow/workflow-variables/components/WorkflowVariablePicker';
-import { useEffect } from 'react';
 import { SettingsPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { Callout } from 'twenty-ui/components/feedback';
@@ -27,29 +27,17 @@ import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 import { useLingui } from '@lingui/react/macro';
 
-type WorkflowEditActionCreateCalendarEventProps = {
-  action: WorkflowCreateCalendarEventAction;
-  actionOptions:
-    | {
-        readonly: true;
-      }
-    | {
-        readonly?: false;
-        onActionUpdate: (action: WorkflowCreateCalendarEventAction) => void;
-      };
-};
+type WorkflowEditActionCreateCalendarEventProps =
+  WorkflowActionEditorProps<WorkflowCreateCalendarEventAction>;
 
 export const WorkflowEditActionCreateCalendarEvent = ({
   action,
   actionOptions,
 }: WorkflowEditActionCreateCalendarEventProps) => {
   const { t } = useLingui();
-  const { formData, handleFieldChange, saveAction } = useCalendarEventForm({
+  const { formData, handleFieldChange } = useCalendarEventForm({
     action,
-    onActionUpdate: actionOptions.readonly
-      ? undefined
-      : actionOptions.onActionUpdate,
-    readonly: actionOptions.readonly ?? false,
+    actionOptions,
   });
 
   const navigate = useNavigateSettings();
@@ -92,12 +80,6 @@ export const WorkflowEditActionCreateCalendarEvent = ({
       loginHint: missingScopes.loginHint,
     });
   };
-
-  useEffect(() => {
-    return () => {
-      saveAction.flush();
-    };
-  }, [saveAction]);
 
   if (loading) {
     return null;

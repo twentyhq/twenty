@@ -41,6 +41,7 @@ export class AiRestApiExceptionFilter implements ExceptionFilter {
         );
       case AiExceptionCode.TOOL_CALL_RESOLUTION_FORBIDDEN:
       case AiExceptionCode.MODEL_NOT_ALLOWED_BY_DATA_POLICY:
+      case AiExceptionCode.PREMIUM_MODEL_REQUIRES_PAYMENT_METHOD:
         return this.httpExceptionHandlerService.handleError(
           exception,
           response,

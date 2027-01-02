@@ -1,14 +1,7 @@
-import { Field, InputType } from '@nestjs/graphql';
-
-import {
-  CONNECTION_PROVIDER_SCOPES,
-  type ConnectionProviderScope,
-} from 'twenty-shared/application';
+import { Field, InputType, PickType } from '@nestjs/graphql';
 
 import { Type } from 'class-transformer';
 import {
-  IsBoolean,
-  IsIn,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -16,11 +9,14 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import { ConnectionProviderScopeEnum } from 'src/engine/core-modules/application/connection-provider/dtos/connection-provider-scope.enum';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
+import { CreateMcpServerInput } from 'src/engine/metadata-modules/mcp-server/dtos/create-mcp-server.input';
 
 @InputType()
-export class UpdateMcpServerInputUpdates {
+export class UpdateMcpServerInputUpdates extends PickType(
+  CreateMcpServerInput,
+  ['connectionProviderId', 'isActive', 'signInScope'],
+) {
   @IsOptional()
   @IsString()
   @Field({ nullable: true })
@@ -35,21 +31,6 @@ export class UpdateMcpServerInputUpdates {
   @IsString()
   @Field({ nullable: true })
   url?: string;
-
-  @IsOptional()
-  @IsUUID()
-  @Field(() => UUIDScalarType, { nullable: true })
-  connectionProviderId?: string | null;
-
-  @IsOptional()
-  @IsBoolean()
-  @Field({ nullable: true })
-  isActive?: boolean;
-
-  @IsOptional()
-  @IsIn(CONNECTION_PROVIDER_SCOPES)
-  @Field(() => ConnectionProviderScopeEnum, { nullable: true })
-  signInScope?: ConnectionProviderScope;
 }
 
 @InputType()

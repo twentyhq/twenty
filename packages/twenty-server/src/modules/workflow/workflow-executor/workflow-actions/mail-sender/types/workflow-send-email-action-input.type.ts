@@ -1,12 +1,8 @@
 import { type EmailAttachment } from 'twenty-shared/types';
-import { type EmailRecipients } from 'twenty-shared/workflow';
 
-export type WorkflowSendEmailActionInput = {
-  connectedAccountId: string;
-  fromHandle?: string;
-  recipients: EmailRecipients;
-  subject?: string;
-  body?: string;
-  files?: EmailAttachment[];
-  inReplyTo?: string;
-};
+import { type WorkflowSendEmailAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
+
+export type WorkflowSendEmailActionInput = Omit<
+  WorkflowSendEmailAction['settings']['input'],
+  'files'
+> & { files?: EmailAttachment[] };

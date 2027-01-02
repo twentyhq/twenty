@@ -5,15 +5,16 @@ import {
   IconDotsVertical,
   IconEdit,
   IconColorSwatch,
+  IconShare,
   IconTrash,
 } from 'twenty-ui/icon';
 
-import { NavigationDrawerInboxChannelRolesSubmenu } from '@/inbox/components/NavigationDrawerInboxChannelRolesSubmenu';
+import { useOpenShareItemSidePanel } from '@/side-panel/hooks/useOpenShareItemSidePanel';
+import { SidePanelPages } from 'twenty-shared/types';
 import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMetadataItemCustom';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { type AiChatChannel } from '@/ai-chat/threads/types/AiChatChannel';
-import { type UpdateAgentChatChannelInput } from '~/generated-metadata/graphql';
 
 type NavigationDrawerInboxChannelActionsDropdownProps = {
   channel: AiChatChannel;
@@ -21,7 +22,6 @@ type NavigationDrawerInboxChannelActionsDropdownProps = {
   dropdownId: string;
   onRename: () => void;
   onChangeAppearance: () => void;
-  onUpdate: (input: UpdateAgentChatChannelInput) => void;
   onDelete: (destinationChannelId: string | null) => void;
 };
 
@@ -31,10 +31,12 @@ export const NavigationDrawerInboxChannelActionsDropdown = ({
   dropdownId,
   onRename,
   onChangeAppearance,
-  onUpdate,
   onDelete,
 }: NavigationDrawerInboxChannelActionsDropdownProps) => {
   const { t } = useLingui();
+  const { openShareItemSidePanel } = useOpenShareItemSidePanel(
+    SidePanelPages.ShareInboxChannel,
+  );
   const getIsMetadataItemCustom = useGetIsMetadataItemCustom();
 
   return (
@@ -57,10 +59,12 @@ export const NavigationDrawerInboxChannelActionsDropdown = ({
           >
             {t`Icon and color`}
           </Dropdown.ActionItem>
-          <NavigationDrawerInboxChannelRolesSubmenu
-            roleIds={channel.roleIds}
-            onChange={(roleIds) => onUpdate({ roleIds })}
-          />
+          <Dropdown.ActionItem
+            startIcon={<IconShare />}
+            onClick={() => openShareItemSidePanel(channel.id)}
+          >
+            {t`Share`}
+          </Dropdown.ActionItem>
           {getIsMetadataItemCustom(channel) &&
             (destinationChannels.length === 0 ? (
               <Dropdown.ActionItem

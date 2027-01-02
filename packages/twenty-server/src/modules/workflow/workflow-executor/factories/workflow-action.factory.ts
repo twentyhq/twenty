@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
+import { isDefined } from 'twenty-shared/utils';
+
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/interfaces/workflow-action.interface';
 
 import {
@@ -29,89 +31,79 @@ import { PickRecordWorkflowAction } from 'src/modules/workflow/workflow-executor
 import { UpdateRecordWorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/update-record.workflow-action';
 import { WaitForEventWorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/wait-for-event/wait-for-event.workflow-action';
 import { UpsertRecordWorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/upsert-record.workflow-action';
-import { WorkflowActionType } from 'twenty-shared/workflow';
+import { type WorkflowAction as WorkflowStep } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 @Injectable()
 export class WorkflowActionFactory {
-  constructor(
-    private readonly codeWorkflowAction: CodeWorkflowAction,
-    private readonly logicFunctionWorkflowAction: LogicFunctionWorkflowAction,
-    private readonly mcpToolWorkflowAction: McpToolWorkflowAction,
-    private readonly createRecordWorkflowAction: CreateRecordWorkflowAction,
-    private readonly upsertRecordWorkflowAction: UpsertRecordWorkflowAction,
-    private readonly updateRecordWorkflowAction: UpdateRecordWorkflowAction,
-    private readonly deleteRecordWorkflowAction: DeleteRecordWorkflowAction,
-    private readonly findRecordsWorkflowAction: FindRecordsWorkflowAction,
-    private readonly pickRecordWorkflowAction: PickRecordWorkflowAction,
-    private readonly formWorkflowAction: FormWorkflowAction,
-    private readonly filterWorkflowAction: FilterWorkflowAction,
-    private readonly ifElseWorkflowAction: IfElseWorkflowAction,
-    private readonly iteratorWorkflowAction: IteratorWorkflowAction,
-    private readonly httpRequestWorkflowAction: HttpRequestWorkflowAction,
-    private readonly sendEmailWorkflowAction: SendEmailWorkflowAction,
-    private readonly draftEmailWorkflowAction: DraftEmailWorkflowAction,
-    private readonly sendChatMessageWorkflowAction: SendChatMessageWorkflowAction,
-    private readonly createCalendarEventWorkflowAction: CreateCalendarEventWorkflowAction,
-    private readonly aiAgentWorkflowAction: AiAgentWorkflowAction,
-    private readonly classifyWorkflowAction: ClassifyWorkflowAction,
-    private readonly emptyWorkflowAction: EmptyWorkflowAction,
-    private readonly delayWorkflowAction: DelayWorkflowAction,
-    private readonly waitForEventWorkflowAction: WaitForEventWorkflowAction,
-  ) {}
+  private readonly workflowActionByStepType: {
+    [TType in WorkflowStep['type']]: WorkflowAction<
+      Extract<WorkflowStep, { type: TType }>
+    >;
+  };
 
-  get(stepType: WorkflowActionType): WorkflowAction {
-    switch (stepType) {
-      case WorkflowActionType.CODE:
-        return this.codeWorkflowAction;
-      case WorkflowActionType.LOGIC_FUNCTION:
-        return this.logicFunctionWorkflowAction;
-      case WorkflowActionType.MCP_TOOL:
-        return this.mcpToolWorkflowAction;
-      case WorkflowActionType.SEND_EMAIL:
-        return this.sendEmailWorkflowAction;
-      case WorkflowActionType.DRAFT_EMAIL:
-        return this.draftEmailWorkflowAction;
-      case WorkflowActionType.SEND_CHAT_MESSAGE:
-        return this.sendChatMessageWorkflowAction;
-      case WorkflowActionType.CREATE_CALENDAR_EVENT:
-        return this.createCalendarEventWorkflowAction;
-      case WorkflowActionType.CREATE_RECORD:
-        return this.createRecordWorkflowAction;
-      case WorkflowActionType.UPSERT_RECORD:
-        return this.upsertRecordWorkflowAction;
-      case WorkflowActionType.UPDATE_RECORD:
-        return this.updateRecordWorkflowAction;
-      case WorkflowActionType.DELETE_RECORD:
-        return this.deleteRecordWorkflowAction;
-      case WorkflowActionType.FIND_RECORDS:
-        return this.findRecordsWorkflowAction;
-      case WorkflowActionType.PICK_RECORD:
-        return this.pickRecordWorkflowAction;
-      case WorkflowActionType.FORM:
-        return this.formWorkflowAction;
-      case WorkflowActionType.FILTER:
-        return this.filterWorkflowAction;
-      case WorkflowActionType.IF_ELSE:
-        return this.ifElseWorkflowAction;
-      case WorkflowActionType.ITERATOR:
-        return this.iteratorWorkflowAction;
-      case WorkflowActionType.HTTP_REQUEST:
-        return this.httpRequestWorkflowAction;
-      case WorkflowActionType.AI_AGENT:
-        return this.aiAgentWorkflowAction;
-      case WorkflowActionType.CLASSIFY:
-        return this.classifyWorkflowAction;
-      case WorkflowActionType.EMPTY:
-        return this.emptyWorkflowAction;
-      case WorkflowActionType.DELAY:
-        return this.delayWorkflowAction;
-      case WorkflowActionType.WAIT_FOR_EVENT:
-        return this.waitForEventWorkflowAction;
-      default:
-        throw new WorkflowStepExecutorException(
-          `Workflow step executor not found for step type '${stepType}'`,
-          WorkflowStepExecutorExceptionCode.INVALID_STEP_TYPE,
-        );
+  constructor(
+    codeWorkflowAction: CodeWorkflowAction,
+    logicFunctionWorkflowAction: LogicFunctionWorkflowAction,
+    mcpToolWorkflowAction: McpToolWorkflowAction,
+    createRecordWorkflowAction: CreateRecordWorkflowAction,
+    upsertRecordWorkflowAction: UpsertRecordWorkflowAction,
+    updateRecordWorkflowAction: UpdateRecordWorkflowAction,
+    deleteRecordWorkflowAction: DeleteRecordWorkflowAction,
+    findRecordsWorkflowAction: FindRecordsWorkflowAction,
+    pickRecordWorkflowAction: PickRecordWorkflowAction,
+    formWorkflowAction: FormWorkflowAction,
+    filterWorkflowAction: FilterWorkflowAction,
+    ifElseWorkflowAction: IfElseWorkflowAction,
+    iteratorWorkflowAction: IteratorWorkflowAction,
+    httpRequestWorkflowAction: HttpRequestWorkflowAction,
+    sendEmailWorkflowAction: SendEmailWorkflowAction,
+    draftEmailWorkflowAction: DraftEmailWorkflowAction,
+    sendChatMessageWorkflowAction: SendChatMessageWorkflowAction,
+    createCalendarEventWorkflowAction: CreateCalendarEventWorkflowAction,
+    aiAgentWorkflowAction: AiAgentWorkflowAction,
+    classifyWorkflowAction: ClassifyWorkflowAction,
+    emptyWorkflowAction: EmptyWorkflowAction,
+    delayWorkflowAction: DelayWorkflowAction,
+    waitForEventWorkflowAction: WaitForEventWorkflowAction,
+  ) {
+    this.workflowActionByStepType = {
+      CODE: codeWorkflowAction,
+      LOGIC_FUNCTION: logicFunctionWorkflowAction,
+      MCP_TOOL: mcpToolWorkflowAction,
+      SEND_EMAIL: sendEmailWorkflowAction,
+      DRAFT_EMAIL: draftEmailWorkflowAction,
+      SEND_CHAT_MESSAGE: sendChatMessageWorkflowAction,
+      CREATE_CALENDAR_EVENT: createCalendarEventWorkflowAction,
+      CREATE_RECORD: createRecordWorkflowAction,
+      UPSERT_RECORD: upsertRecordWorkflowAction,
+      UPDATE_RECORD: updateRecordWorkflowAction,
+      DELETE_RECORD: deleteRecordWorkflowAction,
+      FIND_RECORDS: findRecordsWorkflowAction,
+      PICK_RECORD: pickRecordWorkflowAction,
+      FORM: formWorkflowAction,
+      FILTER: filterWorkflowAction,
+      IF_ELSE: ifElseWorkflowAction,
+      ITERATOR: iteratorWorkflowAction,
+      HTTP_REQUEST: httpRequestWorkflowAction,
+      AI_AGENT: aiAgentWorkflowAction,
+      CLASSIFY: classifyWorkflowAction,
+      EMPTY: emptyWorkflowAction,
+      DELAY: delayWorkflowAction,
+      WAIT_FOR_EVENT: waitForEventWorkflowAction,
+    };
+  }
+
+  get(stepType: WorkflowStep['type']): WorkflowAction {
+    const workflowAction: WorkflowAction | undefined =
+      this.workflowActionByStepType[stepType];
+
+    if (!isDefined(workflowAction)) {
+      throw new WorkflowStepExecutorException(
+        `Workflow step executor not found for step type '${stepType}'`,
+        WorkflowStepExecutorExceptionCode.INVALID_STEP_TYPE,
+      );
     }
+
+    return workflowAction;
   }
 }

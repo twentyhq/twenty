@@ -1,3 +1,4 @@
+import { SettingsFormTextInput } from '@/settings/components/SettingsFormTextInput';
 import { useMutation } from '@apollo/client/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { styled } from '@linaria/react';
@@ -24,7 +25,6 @@ import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLay
 import { SETTINGS_DEVELOPERS_PAGE } from '@/settings/developers/constants/SettingsDevelopersPage';
 import { SETTINGS_DEVELOPERS_TABS } from '@/settings/developers/constants/SettingsDevelopersTabs';
 import { Select } from '@/ui/input/components/Select';
-import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import {
@@ -148,11 +148,8 @@ export const SettingsApplicationRegistrationPriceForm = ({
     <>
       <SettingsPageLayout
         title={title}
+        section="workspace"
         links={[
-          {
-            children: t`Workspace`,
-            href: getSettingsPath(SettingsPath.General),
-          },
           {
             children: t(SETTINGS_DEVELOPERS_PAGE.label),
             href: getSettingsPath(
@@ -190,24 +187,12 @@ export const SettingsApplicationRegistrationPriceForm = ({
               description={t`What a workspace sees and pays for when it installs the application`}
             />
             <StyledPriceFields>
-              <Controller
+              <SettingsFormTextInput
                 name="label"
                 control={control}
-                render={({
-                  field: { value, onChange, onBlur },
-                  fieldState: { error },
-                }) => (
-                  <SettingsTextInput
-                    instanceId="application-registration-price-label"
-                    label={t`Label`}
-                    placeholder={t`Per member`}
-                    value={value}
-                    onChange={onChange}
-                    onBlur={onBlur}
-                    error={error?.message}
-                    fullWidth
-                  />
-                )}
+                instanceId="application-registration-price-label"
+                label={t`Label`}
+                placeholder={t`Per member`}
               />
               <Controller
                 name="per"
@@ -238,47 +223,21 @@ export const SettingsApplicationRegistrationPriceForm = ({
               description={t`Monthly amount for new installations, and the units a workspace is not billed for`}
             />
             <StyledPriceFields>
-              <Controller
+              <SettingsFormTextInput
                 name="amount"
                 control={control}
-                render={({
-                  field: { value, onChange, onBlur },
-                  fieldState: { error },
-                }) => (
-                  <SettingsTextInput
-                    instanceId="application-registration-price-amount"
-                    label={t`Amount`}
-                    leftAdornment="$"
-                    placeholder="10"
-                    value={value}
-                    onChange={onChange}
-                    onBlur={onBlur}
-                    error={error?.message}
-                    fullWidth
-                  />
-                )}
+                instanceId="application-registration-price-amount"
+                label={t`Amount`}
+                leftAdornment="$"
+                placeholder="10"
               />
               {isDefined(billedPer) && (
-                <Controller
+                <SettingsFormTextInput
                   name="freeQuantity"
                   control={control}
-                  render={({
-                    field: { value, onChange, onBlur },
-                    fieldState: { error },
-                  }) => (
-                    <SettingsTextInput
-                      instanceId="application-registration-price-free-quantity"
-                      label={getApplicationBillingPriceFreeQuantityLabel(
-                        billedPer,
-                      )}
-                      placeholder="0"
-                      value={value}
-                      onChange={onChange}
-                      onBlur={onBlur}
-                      error={error?.message}
-                      fullWidth
-                    />
-                  )}
+                  instanceId="application-registration-price-free-quantity"
+                  label={getApplicationBillingPriceFreeQuantityLabel(billedPer)}
+                  placeholder="0"
                 />
               )}
             </StyledPriceFields>

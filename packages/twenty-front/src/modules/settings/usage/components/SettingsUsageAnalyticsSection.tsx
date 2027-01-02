@@ -87,7 +87,6 @@ export const SettingsUsageAnalyticsSection = () => {
       />
       <UsageByUserTableSection
         title={t`Usage by User`}
-        description={t`Click a user to see their daily breakdown.`}
         getDetailPath={(userWorkspaceId) =>
           getSettingsPath(SettingsPath.UsageUserDetail, {
             userWorkspaceId,

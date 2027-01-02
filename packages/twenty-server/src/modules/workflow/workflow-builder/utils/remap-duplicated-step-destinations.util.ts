@@ -6,7 +6,7 @@ import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/work
 import { type WorkflowTrigger } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 
 const remapIds = (
-  stepIds: string[] | undefined,
+  stepIds: string[] | null | undefined,
   clonedStepIdBySourceStepId: Map<string, string>,
 ): string[] =>
   (stepIds ?? []).map(

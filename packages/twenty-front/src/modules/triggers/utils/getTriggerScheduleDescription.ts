@@ -1,8 +1,10 @@
+import {
+  type TriggerSchedule,
+  convertScheduleToCronExpression,
+} from 'twenty-shared/application';
 import { type Locale } from 'date-fns';
 
-import { type TriggerSchedule } from '@/triggers/types/TriggerSchedule';
 import { describeCronExpression } from '~/utils/cron-to-human/describeCronExpression';
-import { convertScheduleToCronExpression } from '@/triggers/utils/convertScheduleToCronExpression';
 import { t } from '@lingui/core/macro';
 
 export const getTriggerScheduleDescription = (

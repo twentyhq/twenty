@@ -29,23 +29,11 @@ const ORDERED_LAST_STANDARD_OBJECTS: string[] = [
 type NavigationDrawerSectionForObjectMetadataItemsProps = {
   sectionTitle: string;
   objectMetadataItems: EnrichedObjectMetadataItem[];
-  rightIcon?: React.ReactNode;
-  selectedObjectMetadataItemId?: string | null;
-  onObjectMetadataItemClick?: (
-    objectMetadataItem: EnrichedObjectMetadataItem,
-  ) => void;
-  onActiveObjectMetadataItemClick?: (
-    objectMetadataItem: EnrichedObjectMetadataItem,
-  ) => void;
 };
 
 export const NavigationDrawerSectionForObjectMetadataItems = ({
   sectionTitle,
   objectMetadataItems,
-  rightIcon,
-  selectedObjectMetadataItemId = null,
-  onObjectMetadataItemClick,
-  onActiveObjectMetadataItemClick,
 }: NavigationDrawerSectionForObjectMetadataItemsProps) => {
   const navigationSectionId = 'ObjectsWorkspace';
   const { toggleNavigationSection } = useNavigationSection(navigationSectionId);
@@ -121,7 +109,6 @@ export const NavigationDrawerSectionForObjectMetadataItems = ({
           <NavigationDrawerSectionTitle
             label={sectionTitle}
             onClick={() => toggleNavigationSection()}
-            rightIcon={rightIcon}
             isOpen={isNavigationSectionOpen}
           />
         </NavigationDrawerAnimatedCollapseWrapper>
@@ -131,19 +118,6 @@ export const NavigationDrawerSectionForObjectMetadataItems = ({
               <NavigationDrawerItemForObjectMetadataItem
                 key={`navigation-drawer-item-${objectMetadataItem.id}`}
                 objectMetadataItem={objectMetadataItem}
-                isSelectedInEditMode={
-                  selectedObjectMetadataItemId === objectMetadataItem.id
-                }
-                onEditModeClick={
-                  onObjectMetadataItemClick
-                    ? () => onObjectMetadataItemClick(objectMetadataItem)
-                    : undefined
-                }
-                onActiveItemClickWhenNotInEditMode={
-                  onActiveObjectMetadataItemClick
-                    ? () => onActiveObjectMetadataItemClick(objectMetadataItem)
-                    : undefined
-                }
               />
             ),
           )}

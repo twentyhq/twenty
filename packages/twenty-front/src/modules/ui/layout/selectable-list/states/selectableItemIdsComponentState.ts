@@ -2,9 +2,9 @@ import { SelectableListComponentInstanceContext } from '@/ui/layout/selectable-l
 import { createAtomComponentState } from '@/ui/utilities/state/jotai/utils/createAtomComponentState';
 
 export const selectableItemIdsComponentState = createAtomComponentState<
-  string[][]
+  string[]
 >({
   key: 'selectableItemIdsComponentState',
-  defaultValue: [[]],
+  defaultValue: [],
   componentInstanceContext: SelectableListComponentInstanceContext,
 });

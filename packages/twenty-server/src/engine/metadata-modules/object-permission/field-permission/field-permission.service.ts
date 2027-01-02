@@ -6,7 +6,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { UserInputError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
-import { RelationType } from 'src/engine/metadata-modules/field-metadata/interfaces/relation-type.interface';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -15,8 +14,10 @@ import { type FlatFieldPermissionMaps } from 'src/engine/metadata-modules/flat-f
 import { type FlatFieldPermission } from 'src/engine/metadata-modules/flat-field-permission/types/flat-field-permission.type';
 import { fromCreateFieldPermissionInputToUniversalFlatFieldPermission } from 'src/engine/metadata-modules/flat-field-permission/utils/from-create-field-permission-input-to-universal-flat-field-permission.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
-import { type UpsertFieldPermissionsInput } from 'src/engine/metadata-modules/object-permission/dtos/upsert-field-permissions.input';
+import {
+  type FieldPermissionInput,
+  type UpsertFieldPermissionsInput,
+} from 'src/engine/metadata-modules/object-permission/dtos/upsert-field-permissions.input';
 import { filterFieldPermissionsOfInput } from 'src/engine/metadata-modules/object-permission/utils/filter-field-permissions-of-input.util';
 import { isFieldRestrictableOnRowLevelPermissionRule } from 'src/engine/metadata-modules/object-permission/utils/is-field-restrictable-on-row-level-permission-rule.util';
 import {
@@ -32,45 +33,39 @@ import { type UniversalFlatFieldPermission } from 'src/engine/workspace-manager/
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
 type DesiredFieldPermission = {
-  objectMetadataId: string;
-  fieldMetadataId: string;
-  rowLevelPermissionPredicateGroupId: string | null;
-  canReadFieldValue?: boolean | null;
-  canUpdateFieldValue?: boolean | null;
+  fieldPermissionInput: FieldPermissionInput;
+  isMirrored: boolean;
 };
 
 const keyFrom = ({
   objectMetadataId,
   fieldMetadataId,
   rowLevelPermissionPredicateGroupId,
-}: Pick<DesiredFieldPermission, 'objectMetadataId' | 'fieldMetadataId'> &
-  Partial<
-    Pick<DesiredFieldPermission, 'rowLevelPermissionPredicateGroupId'>
-  >) =>
+}: Pick<
+  FieldPermissionInput,
+  'objectMetadataId' | 'fieldMetadataId' | 'rowLevelPermissionPredicateGroupId'
+>) =>
   `${objectMetadataId}:${fieldMetadataId}:${rowLevelPermissionPredicateGroupId ?? ''}`;
 
-const toUniversalFlatFieldPermissionToDelete = (
-  fieldPermission: FlatFieldPermission,
-): UniversalFlatFieldPermission => ({
-  universalIdentifier: fieldPermission.universalIdentifier,
-  applicationUniversalIdentifier:
-    fieldPermission.applicationUniversalIdentifier,
-  roleUniversalIdentifier: fieldPermission.roleUniversalIdentifier,
-  objectMetadataUniversalIdentifier:
-    fieldPermission.objectMetadataUniversalIdentifier,
-  fieldMetadataUniversalIdentifier:
-    fieldPermission.fieldMetadataUniversalIdentifier,
-  rowLevelPermissionPredicateGroupUniversalIdentifier:
-    fieldPermission.rowLevelPermissionPredicateGroupUniversalIdentifier,
-  rowLevelPermissionRuleUniversalIdentifier:
-    fieldPermission.rowLevelPermissionRuleUniversalIdentifier,
-  sourceFieldMetadataUniversalIdentifier:
-    fieldPermission.sourceFieldMetadataUniversalIdentifier,
-  canReadFieldValue: fieldPermission.canReadFieldValue ?? undefined,
-  canUpdateFieldValue: fieldPermission.canUpdateFieldValue ?? undefined,
-  createdAt: fieldPermission.createdAt,
-  updatedAt: fieldPermission.updatedAt,
-});
+const isCleared = ({
+  canReadFieldValue,
+  canUpdateFieldValue,
+}: Pick<
+  FieldPermissionInput,
+  'canReadFieldValue' | 'canUpdateFieldValue'
+>): boolean => !isDefined(canReadFieldValue) && !isDefined(canUpdateFieldValue);
+
+// Leaving out both values clears the restriction, leaving out one of them keeps it as it is
+const normalizeClearedValues = (
+  fieldPermissionInput: FieldPermissionInput,
+): FieldPermissionInput =>
+  isCleared(fieldPermissionInput)
+    ? {
+        ...fieldPermissionInput,
+        canReadFieldValue: null,
+        canUpdateFieldValue: null,
+      }
+    : fieldPermissionInput;
 
 @Injectable()
 export class FieldPermissionService {
@@ -88,54 +83,40 @@ export class FieldPermissionService {
     workspaceId: string;
     input: UpsertFieldPermissionsInput;
   }): Promise<FlatFieldPermission[]> {
-    const [flatMapsForRoleObjectField, flatFieldPermissionMapsResult] =
-      await Promise.all([
-        this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-          {
-            workspaceId,
-            flatMapsKeys: [
-              'flatRoleMaps',
-              'flatObjectMetadataMaps',
-              'flatFieldMetadataMaps',
-              'flatRowLevelPermissionPredicateGroupMaps',
-            ],
-          },
-        ),
-        this.workspaceCacheService.getOrRecompute(workspaceId, [
-          'flatFieldPermissionMaps',
-        ]),
-      ]);
-    const flatRoleMaps = flatMapsForRoleObjectField.flatRoleMaps;
-    const flatObjectMetadataMaps =
-      flatMapsForRoleObjectField.flatObjectMetadataMaps;
-    const flatFieldMetadataMaps =
-      flatMapsForRoleObjectField.flatFieldMetadataMaps;
-    const flatRowLevelPermissionPredicateGroupMaps =
-      flatMapsForRoleObjectField.flatRowLevelPermissionPredicateGroupMaps;
-    const flatFieldPermissionMapsResolved: FlatFieldPermissionMaps =
-      flatFieldPermissionMapsResult.flatFieldPermissionMaps;
-
-    const { rolesPermissions } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+    const [
+      {
+        flatRoleMaps,
+        flatObjectMetadataMaps,
+        flatFieldMetadataMaps,
+        flatRowLevelPermissionPredicateGroupMaps,
+      },
+      { flatFieldPermissionMaps, rolesPermissions },
+    ] = await Promise.all([
+      this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        {
+          workspaceId,
+          flatMapsKeys: [
+            'flatRoleMaps',
+            'flatObjectMetadataMaps',
+            'flatFieldMetadataMaps',
+            'flatRowLevelPermissionPredicateGroupMaps',
+          ],
+        },
+      ),
+      this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatFieldPermissionMaps',
         'rolesPermissions',
-      ]);
+      ]),
+    ]);
 
-    const roleUniversalIdentifier =
-      flatRoleMaps.universalIdentifierById[input.roleId];
-    const flatRole: FlatRole | undefined = isDefined(roleUniversalIdentifier)
-      ? (flatRoleMaps.byUniversalIdentifier[roleUniversalIdentifier] as
-          | FlatRole
-          | undefined)
-      : undefined;
-
-    const currentFieldPermissionsForRole = Object.values(
-      flatFieldPermissionMapsResolved.byUniversalIdentifier,
-    ).filter(
-      (fp): fp is FlatFieldPermission =>
-        isDefined(fp) && fp.roleUniversalIdentifier === roleUniversalIdentifier,
-    );
-
-    const desiredMap = new Map<string, DesiredFieldPermission>();
+    const flatRole = findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: input.roleId,
+      flatEntityMaps: flatRoleMaps,
+    });
+    const currentFieldPermissions = this.findFieldPermissionsOfRole({
+      flatFieldPermissionMaps,
+      roleId: input.roleId,
+    });
 
     for (const fieldPermission of input.fieldPermissions) {
       this.validateFieldPermission({
@@ -147,36 +128,18 @@ export class FieldPermissionService {
         rolesPermissions,
         flatRole,
       });
-
-      const bothNull =
-        (fieldPermission.canReadFieldValue === null ||
-          fieldPermission.canReadFieldValue === undefined) &&
-        (fieldPermission.canUpdateFieldValue === null ||
-          fieldPermission.canUpdateFieldValue === undefined);
-
-      if (bothNull) {
-        continue;
-      }
-
-      desiredMap.set(keyFrom(fieldPermission), {
-        objectMetadataId: fieldPermission.objectMetadataId,
-        fieldMetadataId: fieldPermission.fieldMetadataId,
-        rowLevelPermissionPredicateGroupId:
-          fieldPermission.rowLevelPermissionPredicateGroupId ?? null,
-        canReadFieldValue: fieldPermission.canReadFieldValue,
-        canUpdateFieldValue: fieldPermission.canUpdateFieldValue,
-      });
     }
 
-    const mirroredFieldKeys = this.addRelatedFieldPermissionsToDesired({
-      desiredMap,
-      inputFieldPermissions: input.fieldPermissions,
-      flatFieldMetadataMaps,
-    });
-
-    const inputFieldKeys = new Set(
-      input.fieldPermissions.map((fp) => keyFrom(fp)),
-    );
+    const desiredFieldPermissions = [
+      ...input.fieldPermissions.map((fieldPermissionInput) => ({
+        fieldPermissionInput: normalizeClearedValues(fieldPermissionInput),
+        isMirrored: false,
+      })),
+      ...this.buildMirroredFieldPermissions({
+        inputFieldPermissions: input.fieldPermissions,
+        flatFieldMetadataMaps,
+      }),
+    ];
 
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -189,103 +152,71 @@ export class FieldPermissionService {
     const flatEntityToUpdate: UniversalFlatFieldPermission[] = [];
     const flatEntityToDelete: UniversalFlatFieldPermission[] = [];
 
-    const currentByKey = new Map(
-      currentFieldPermissionsForRole.map((fp) => [keyFrom(fp), fp]),
+    const desiredByKey = new Map(
+      desiredFieldPermissions.map((desired) => [
+        keyFrom(desired.fieldPermissionInput),
+        desired,
+      ]),
     );
 
-    for (const [key, desired] of desiredMap) {
-      const current = currentByKey.get(key);
+    const currentByKey = new Map(
+      currentFieldPermissions.map((fieldPermission) => [
+        keyFrom(fieldPermission),
+        fieldPermission,
+      ]),
+    );
+
+    for (const { fieldPermissionInput, isMirrored } of desiredByKey.values()) {
+      const current = currentByKey.get(keyFrom(fieldPermissionInput));
 
       if (!isDefined(current)) {
-        const canReadFieldValue = desired.canReadFieldValue ?? null;
-        const canUpdateFieldValue = desired.canUpdateFieldValue ?? null;
-
-        if (!isDefined(canReadFieldValue) && !isDefined(canUpdateFieldValue)) {
-          continue;
+        if (!isCleared(fieldPermissionInput)) {
+          flatEntityToCreate.push(
+            fromCreateFieldPermissionInputToUniversalFlatFieldPermission({
+              fieldPermissionInput,
+              roleId: input.roleId,
+              flatApplication: workspaceCustomFlatApplication,
+              flatRoleMaps,
+              flatObjectMetadataMaps,
+              flatFieldMetadataMaps,
+              flatRowLevelPermissionPredicateGroupMaps,
+            }),
+          );
         }
 
-        flatEntityToCreate.push(
-          fromCreateFieldPermissionInputToUniversalFlatFieldPermission({
-            fieldPermissionInput: {
-              objectMetadataId: desired.objectMetadataId,
-              fieldMetadataId: desired.fieldMetadataId,
-              rowLevelPermissionPredicateGroupId:
-                desired.rowLevelPermissionPredicateGroupId,
-              canReadFieldValue,
-              canUpdateFieldValue,
-            },
-            roleId: input.roleId,
-            flatApplication: workspaceCustomFlatApplication,
-            flatRoleMaps,
-            flatObjectMetadataMaps,
-            flatFieldMetadataMaps,
-            flatRowLevelPermissionPredicateGroupMaps,
-          }),
-        );
-      } else {
-        const effectiveCanRead =
-          desired.canReadFieldValue !== undefined
-            ? desired.canReadFieldValue
-            : current.canReadFieldValue;
-        const effectiveCanUpdate =
-          desired.canUpdateFieldValue !== undefined
-            ? desired.canUpdateFieldValue
-            : current.canUpdateFieldValue;
-
-        if (!isDefined(effectiveCanRead) && !isDefined(effectiveCanUpdate)) {
-          // The mirror pass only owns rows it could have written itself; another application's row is left alone
-          const isForeignMirroredRow =
-            mirroredFieldKeys.has(key) &&
-            !inputFieldKeys.has(key) &&
-            current.applicationUniversalIdentifier !==
-              workspaceCustomFlatApplication.universalIdentifier;
-
-          if (!isForeignMirroredRow) {
-            flatEntityToDelete.push(
-              toUniversalFlatFieldPermissionToDelete(current),
-            );
-          }
-
-          continue;
-        }
-
-        const changed =
-          effectiveCanRead !== current.canReadFieldValue ||
-          effectiveCanUpdate !== current.canUpdateFieldValue;
-
-        if (changed) {
-          const now = new Date().toISOString();
-          flatEntityToUpdate.push({
-            universalIdentifier: current.universalIdentifier,
-            applicationUniversalIdentifier:
-              current.applicationUniversalIdentifier,
-            roleUniversalIdentifier: current.roleUniversalIdentifier,
-            objectMetadataUniversalIdentifier:
-              current.objectMetadataUniversalIdentifier,
-            fieldMetadataUniversalIdentifier:
-              current.fieldMetadataUniversalIdentifier,
-            rowLevelPermissionPredicateGroupUniversalIdentifier:
-              current.rowLevelPermissionPredicateGroupUniversalIdentifier,
-            rowLevelPermissionRuleUniversalIdentifier:
-              current.rowLevelPermissionRuleUniversalIdentifier,
-            sourceFieldMetadataUniversalIdentifier:
-              current.sourceFieldMetadataUniversalIdentifier,
-            canReadFieldValue: effectiveCanRead,
-            canUpdateFieldValue: effectiveCanUpdate,
-            createdAt: current.createdAt,
-            updatedAt: now,
-          });
-        }
+        continue;
       }
-    }
 
-    for (const current of currentFieldPermissionsForRole) {
-      const key = keyFrom(current);
+      const values = {
+        canReadFieldValue:
+          fieldPermissionInput.canReadFieldValue !== undefined
+            ? fieldPermissionInput.canReadFieldValue
+            : current.canReadFieldValue,
+        canUpdateFieldValue:
+          fieldPermissionInput.canUpdateFieldValue !== undefined
+            ? fieldPermissionInput.canUpdateFieldValue
+            : current.canUpdateFieldValue,
+      };
 
-      if (inputFieldKeys.has(key) && !desiredMap.has(key)) {
-        flatEntityToDelete.push(
-          toUniversalFlatFieldPermissionToDelete(current),
-        );
+      if (isCleared(values)) {
+        // The mirror pass only owns rows it could have written itself; another application's row is left alone
+        const isForeignMirroredRow =
+          isMirrored &&
+          current.applicationUniversalIdentifier !==
+            workspaceCustomFlatApplication.universalIdentifier;
+
+        if (!isForeignMirroredRow) {
+          flatEntityToDelete.push(current);
+        }
+      } else if (
+        values.canReadFieldValue !== current.canReadFieldValue ||
+        values.canUpdateFieldValue !== current.canUpdateFieldValue
+      ) {
+        flatEntityToUpdate.push({
+          ...current,
+          ...values,
+          updatedAt: new Date().toISOString(),
+        });
       }
     }
 
@@ -295,7 +226,7 @@ export class FieldPermissionService {
       flatEntityToDelete.length === 0
     ) {
       return filterFieldPermissionsOfInput({
-        fieldPermissions: currentFieldPermissionsForRole,
+        fieldPermissions: currentFieldPermissions,
         input,
       });
     }
@@ -314,9 +245,7 @@ export class FieldPermissionService {
           isSystemBuild: false,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
-        } as Parameters<
-          WorkspaceMigrationValidateBuildAndRunService['validateBuildAndRunWorkspaceMigration']
-        >[0],
+        },
       );
 
     if (buildAndRunResult.status === 'fail') {
@@ -335,17 +264,25 @@ export class FieldPermissionService {
         'flatFieldPermissionMaps',
       ]);
 
-    const resultFieldPermissions = Object.values(
-      freshFlatFieldPermissionMaps.byUniversalIdentifier,
-    ).filter(
-      (fp): fp is FlatFieldPermission =>
-        isDefined(fp) && fp.roleUniversalIdentifier === roleUniversalIdentifier,
-    );
-
     return filterFieldPermissionsOfInput({
-      fieldPermissions: resultFieldPermissions,
+      fieldPermissions: this.findFieldPermissionsOfRole({
+        flatFieldPermissionMaps: freshFlatFieldPermissionMaps,
+        roleId: input.roleId,
+      }),
       input,
     });
+  }
+
+  private findFieldPermissionsOfRole({
+    flatFieldPermissionMaps,
+    roleId,
+  }: {
+    flatFieldPermissionMaps: FlatFieldPermissionMaps;
+    roleId: string;
+  }): FlatFieldPermission[] {
+    return Object.values(flatFieldPermissionMaps.byUniversalIdentifier)
+      .filter(isDefined)
+      .filter((fieldPermission) => fieldPermission.roleId === roleId);
   }
 
   private validateFieldPermission({
@@ -357,12 +294,12 @@ export class FieldPermissionService {
     rolesPermissions,
     flatRole,
   }: {
-    allFieldPermissions: UpsertFieldPermissionsInput['fieldPermissions'];
-    fieldPermission: UpsertFieldPermissionsInput['fieldPermissions'][0];
+    allFieldPermissions: FieldPermissionInput[];
+    fieldPermission: FieldPermissionInput;
     flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
     flatRowLevelPermissionPredicateGroupMaps: FlatRowLevelPermissionPredicateGroupMaps;
-    rolesPermissions: Record<string, RoleRecordsPermissions> | undefined;
+    rolesPermissions: Record<string, RoleRecordsPermissions>;
     flatRole: { id: string } | undefined;
   }) {
     const duplicateFieldPermissions = allFieldPermissions.filter(
@@ -438,9 +375,7 @@ export class FieldPermissionService {
     }
 
     const rolePermissionOnObject = isDefined(flatRole)
-      ? rolesPermissions?.[flatRole.id]?.objects[
-          fieldPermission.objectMetadataId
-        ]
+      ? rolesPermissions[flatRole.id]?.objects[fieldPermission.objectMetadataId]
       : undefined;
 
     if (isDefined(flatRole) && !isDefined(rolePermissionOnObject)) {
@@ -501,26 +436,24 @@ export class FieldPermissionService {
     }
   }
 
-  private addRelatedFieldPermissionsToDesired({
-    desiredMap,
+  private buildMirroredFieldPermissions({
     inputFieldPermissions,
     flatFieldMetadataMaps,
   }: {
-    desiredMap: Map<string, DesiredFieldPermission>;
-    inputFieldPermissions: UpsertFieldPermissionsInput['fieldPermissions'];
+    inputFieldPermissions: FieldPermissionInput[];
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
-  }): Set<string> {
-    const inputKeys = new Set(
-      inputFieldPermissions.map((inputFieldPermission) =>
+  }): DesiredFieldPermission[] {
+    const inputByKey = new Map(
+      inputFieldPermissions.map((inputFieldPermission) => [
         keyFrom(inputFieldPermission),
-      ),
+        inputFieldPermission,
+      ]),
     );
-    const mirroredKeys = new Set<string>();
 
-    for (const fieldPermission of inputFieldPermissions) {
+    return inputFieldPermissions.flatMap((fieldPermission) => {
       // An RLS rule filters one object, so it has no meaning on the other side of a relation
       if (isDefined(fieldPermission.rowLevelPermissionPredicateGroupId)) {
-        continue;
+        return [];
       }
 
       const flatFieldMetadata = findFlatEntityByIdInFlatEntityMaps({
@@ -529,76 +462,40 @@ export class FieldPermissionService {
       });
 
       if (
-        !isDefined(flatFieldMetadata) ||
-        flatFieldMetadata.type !== FieldMetadataType.RELATION
+        flatFieldMetadata?.type !== FieldMetadataType.RELATION ||
+        !isDefined(flatFieldMetadata.relationTargetObjectMetadataId) ||
+        !isDefined(flatFieldMetadata.relationTargetFieldMetadataId)
       ) {
-        continue;
+        return [];
       }
 
-      const relationType = (
-        flatFieldMetadata.settings as { relationType?: string } | undefined
-      )?.relationType;
+      const mirroredFieldPermission = {
+        ...normalizeClearedValues(fieldPermission),
+        objectMetadataId: flatFieldMetadata.relationTargetObjectMetadataId,
+        fieldMetadataId: flatFieldMetadata.relationTargetFieldMetadataId,
+      };
+      const targetInInput = inputByKey.get(keyFrom(mirroredFieldPermission));
+
+      if (!isDefined(targetInInput)) {
+        return [
+          { fieldPermissionInput: mirroredFieldPermission, isMirrored: true },
+        ];
+      }
+
       if (
-        relationType !== RelationType.ONE_TO_MANY &&
-        relationType !== RelationType.MANY_TO_ONE
+        fieldPermission.canReadFieldValue !== targetInInput.canReadFieldValue ||
+        fieldPermission.canUpdateFieldValue !==
+          targetInInput.canUpdateFieldValue
       ) {
-        continue;
-      }
-
-      const targetObjectId =
-        flatFieldMetadata.relationTargetObjectMetadataId ?? undefined;
-      const targetFieldId =
-        flatFieldMetadata.relationTargetFieldMetadataId ?? undefined;
-
-      if (!targetObjectId || !targetFieldId) {
-        continue;
-      }
-
-      const targetKey = keyFrom({
-        objectMetadataId: targetObjectId,
-        fieldMetadataId: targetFieldId,
-      });
-      if (inputKeys.has(targetKey)) {
-        const targetInInput = inputFieldPermissions.find(
-          (inputFieldPermission) => keyFrom(inputFieldPermission) === targetKey,
+        throw new UserInputError(
+          'Conflicting field permissions found for relation target field',
+          {
+            userFriendlyMessage: msg`Contradicting field permissions have been detected on a relation field.`,
+          },
         );
-        if (isDefined(targetInInput)) {
-          const hasConflict =
-            fieldPermission.canReadFieldValue !==
-              targetInInput.canReadFieldValue ||
-            fieldPermission.canUpdateFieldValue !==
-              targetInInput.canUpdateFieldValue;
-          if (hasConflict) {
-            throw new UserInputError(
-              'Conflicting field permissions found for relation target field',
-              {
-                userFriendlyMessage: msg`Contradicting field permissions have been detected on a relation field.`,
-              },
-            );
-          }
-        }
-        continue;
       }
 
-      // The bothNull gate drops a cleared source row from desiredMap, so the mirror must be cleared explicitly or it orphans
-      const sourceIsCleared =
-        !isDefined(fieldPermission.canReadFieldValue) &&
-        !isDefined(fieldPermission.canUpdateFieldValue);
-
-      desiredMap.set(targetKey, {
-        objectMetadataId: targetObjectId,
-        fieldMetadataId: targetFieldId,
-        rowLevelPermissionPredicateGroupId: null,
-        canReadFieldValue: sourceIsCleared
-          ? null
-          : fieldPermission.canReadFieldValue,
-        canUpdateFieldValue: sourceIsCleared
-          ? null
-          : fieldPermission.canUpdateFieldValue,
-      });
-      mirroredKeys.add(targetKey);
-    }
-
-    return mirroredKeys;
+      return [];
+    });
   }
 }

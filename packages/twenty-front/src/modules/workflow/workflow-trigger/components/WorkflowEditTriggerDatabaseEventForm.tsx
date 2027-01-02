@@ -1,3 +1,4 @@
+import { type WorkflowTriggerEditorProps } from '@/workflow/workflow-trigger/types/WorkflowTriggerEditorProps';
 import { TriggerRecordEventFields } from '@/triggers/components/TriggerRecordEventFields';
 import { type WorkflowDatabaseEventTrigger } from '@/workflow/types/Workflow';
 import { splitWorkflowTriggerEventName } from '@/workflow/utils/splitWorkflowTriggerEventName';
@@ -7,18 +8,8 @@ import { WorkflowStepFilterBuilder } from '@/workflow/workflow-steps/filters/com
 import { type FilterSettings } from '@/workflow/workflow-steps/filters/types/FilterSettings';
 import { TRIGGER_STEP_ID } from 'twenty-shared/workflow';
 
-type WorkflowEditTriggerDatabaseEventFormProps = {
-  trigger: WorkflowDatabaseEventTrigger;
-  triggerOptions:
-    | {
-        readonly: true;
-        onTriggerUpdate?: undefined;
-      }
-    | {
-        readonly?: false;
-        onTriggerUpdate: (trigger: WorkflowDatabaseEventTrigger) => void;
-      };
-};
+type WorkflowEditTriggerDatabaseEventFormProps =
+  WorkflowTriggerEditorProps<WorkflowDatabaseEventTrigger>;
 
 export const WorkflowEditTriggerDatabaseEventForm = ({
   trigger,

@@ -4,14 +4,13 @@ import {
 } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
+import { createExportCoverage } from 'src/engine/core-modules/application/application-manifest/utils/create-export-coverage.util';
 import { WORKFLOW_CHANGED_IN_BUILDER_REASON } from 'src/engine/core-modules/application/application-manifest/constants/workflow-changed-in-builder-reason.constant';
 import { fromFlatWorkflowToWorkflowManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-workflow-to-workflow-manifest.util';
 import { type ApplicationExportCoverageEntry } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
 import { type ConnectedAccountForWorkflowStepResolution } from 'src/engine/metadata-modules/connected-account/types/connected-account-for-workflow-step-resolution.type';
-import { buildExportedCoverageEntry } from 'src/engine/core-modules/application/application-manifest/utils/build-exported-coverage-entry.util';
 import { buildWorkflowManifestExportReferences } from 'src/engine/core-modules/application/application-manifest/utils/build-workflow-manifest-export-references.util';
 import { sortFlatEntitiesByUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/sort-flat-entities-by-universal-identifier.util';
-import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
 import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -105,7 +104,7 @@ export const reconstructWorkflowsManifest = ({
   coverage: ApplicationExportCoverageEntry[];
 } => {
   const workflows: WorkflowManifest[] = [];
-  const coverage: ApplicationExportCoverageEntry[] = [];
+  const coverage = createExportCoverage();
   const references = {
     ...buildWorkflowManifestExportReferences({
       applicationAllFlatEntityMaps,
@@ -156,35 +155,28 @@ export const reconstructWorkflowsManifest = ({
     const { universalIdentifier } = flatWorkflow;
 
     if (flatWorkflow.isSystem) {
-      coverage.push({
-        metadataName: 'workflow',
-        universalIdentifier,
-        status: ApplicationExportCoverageStatus.EXCLUDED,
-        reason: 'system workflow',
-      });
+      coverage.addExcluded(
+        'workflow',
+        { universalIdentifier },
+        'system workflow',
+      );
       continue;
     }
 
     const conversion = convertFlatWorkflow(flatWorkflow);
 
     if ('reason' in conversion) {
-      coverage.push({
-        metadataName: 'workflow',
-        universalIdentifier,
-        status: ApplicationExportCoverageStatus.UNSUPPORTED,
-        reason: conversion.reason,
-      });
+      coverage.addUnsupported(
+        'workflow',
+        { universalIdentifier },
+        conversion.reason,
+      );
       continue;
     }
 
-    coverage.push(
-      buildExportedCoverageEntry({
-        metadataName: 'workflow',
-        flatEntity: flatWorkflow,
-      }),
-    );
+    coverage.addExported('workflow', flatWorkflow);
     workflows.push(conversion.manifest);
   }
 
-  return { workflows, coverage };
+  return { workflows, coverage: coverage.entries };
 };

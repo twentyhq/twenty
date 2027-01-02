@@ -18,7 +18,7 @@ import { validateFlatRoleTargetTargetsOnlyOneEntity } from 'src/engine/workspace
 
 @Injectable()
 export class FlatRoleTargetValidatorService {
-  validateFlatRoleTargetCreation({
+  validateCreation({
     flatEntityToValidate: flatRoleTargetToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatRoleTargetMaps: optimisticFlatRoleTargetMaps,
@@ -111,7 +111,7 @@ export class FlatRoleTargetValidatorService {
     return validationResult;
   }
 
-  validateFlatRoleTargetDeletion({
+  validateDeletion({
     flatEntityToValidate: flatRoleTargetToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatRoleTargetMaps: optimisticFlatRoleTargetMaps,
@@ -145,7 +145,7 @@ export class FlatRoleTargetValidatorService {
     return validationResult;
   }
 
-  validateFlatRoleTargetUpdate({
+  validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {

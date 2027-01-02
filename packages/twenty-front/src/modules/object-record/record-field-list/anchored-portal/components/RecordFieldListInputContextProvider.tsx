@@ -1,58 +1,38 @@
-import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
-import { formatFieldMetadataItemAsFieldDefinition } from '@/object-metadata/utils/formatFieldMetadataItemAsFieldDefinition';
 import { recordFieldListCellEditModePositionComponentState } from '@/object-record/record-field-list/states/recordFieldListCellEditModePositionComponentState';
 import { FieldInputEventContextProvider } from '@/object-record/record-field/ui/components/FieldInputEventContextProvider';
+import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
 import { useOpenFieldInputEditMode } from '@/object-record/record-field/ui/hooks/useOpenFieldInputEditMode';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
-import { useCallback } from 'react';
+import { type ReactNode, useContext } from 'react';
 
 type RecordFieldListInputContextProviderProps = {
-  children: React.ReactNode;
-  recordId: string;
-  fieldMetadataItem: FieldMetadataItem;
-  objectMetadataItem: EnrichedObjectMetadataItem;
+  children: ReactNode;
   instanceIdPrefix: string;
+  shouldRemoveFocusOnClose: boolean;
 };
 
 export const RecordFieldListInputContextProvider = ({
   children,
-  recordId,
-  fieldMetadataItem,
-  objectMetadataItem,
   instanceIdPrefix,
+  shouldRemoveFocusOnClose,
 }: RecordFieldListInputContextProviderProps) => {
+  const { recordId, fieldDefinition } = useContext(FieldContext);
   const { closeFieldInput } = useOpenFieldInputEditMode();
 
   const setRecordFieldListCellEditModePosition = useSetAtomComponentState(
     recordFieldListCellEditModePositionComponentState,
   );
 
-  const fieldDefinition = formatFieldMetadataItemAsFieldDefinition({
-    field: fieldMetadataItem,
-    objectMetadataItem,
-  });
-
-  const closeInlineCellAndResetEditModePosition = useCallback(() => {
+  const handleClose = () => {
     setRecordFieldListCellEditModePosition(null);
 
-    closeFieldInput({
-      fieldDefinition,
-      recordId,
-      prefix: instanceIdPrefix,
-    });
-  }, [
-    setRecordFieldListCellEditModePosition,
-    closeFieldInput,
-    fieldDefinition,
-    recordId,
-    instanceIdPrefix,
-  ]);
+    if (shouldRemoveFocusOnClose) {
+      closeFieldInput({ fieldDefinition, recordId, prefix: instanceIdPrefix });
+    }
+  };
 
   return (
-    <FieldInputEventContextProvider
-      onClose={closeInlineCellAndResetEditModePosition}
-    >
+    <FieldInputEventContextProvider onClose={handleClose}>
       {children}
     </FieldInputEventContextProvider>
   );

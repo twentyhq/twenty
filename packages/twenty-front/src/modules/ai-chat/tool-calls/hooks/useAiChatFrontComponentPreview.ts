@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { captureException } from '@sentry/react';
+import { captureException } from '@/error-handler/utils/sentryReporter';
 import { useCallback, useState } from 'react';
 import { type FrontComponentSelectedObjectMetadata } from 'twenty-sdk/front-component';
 import { SESSION_COOKIE_OPT_IN_HEADER_NAME } from 'twenty-shared/constants';

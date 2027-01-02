@@ -1,13 +1,11 @@
-import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
+import { SettingsApplicationContentItemPageLayout } from '~/pages/settings/applications/components/SettingsApplicationContentItemPageLayout';
 import { SettingsSectionSkeletonLoader } from '@/settings/components/SettingsSectionSkeletonLoader';
-import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsTabBar } from '@/settings/components/layout/SettingsTabBar';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useQuery } from '@apollo/client/react';
 import { useParams } from 'react-router-dom';
-import { SettingsPath } from 'twenty-shared/types';
-import { getSettingsPath, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { IconEye, IconSettings } from 'twenty-ui/icon';
 import { FindOneApplicationDocument } from '~/generated-metadata/graphql';
 import { SettingsApplicationFrontComponentPreviewTab } from '~/pages/settings/applications/tabs/SettingsApplicationFrontComponentPreviewTab';
@@ -44,26 +42,6 @@ export const SettingsApplicationFrontComponentDetail = () => {
     { id: 'settings', title: t`Settings`, Icon: IconSettings },
   ];
 
-  const applicationContentHref = getSettingsPath(
-    SettingsPath.ApplicationDetail,
-    { applicationId },
-    undefined,
-    'content',
-  );
-  const breadcrumbLinks = [
-    {
-      children: t`Workspace`,
-      href: getSettingsPath(SettingsPath.General),
-    },
-    {
-      children: t`Applications`,
-      href: getSettingsPath(SettingsPath.Applications),
-    },
-    { children: application?.name ?? '', href: applicationContentHref },
-    { children: t`Front components`, href: applicationContentHref },
-    { children: frontComponent?.name ?? '' },
-  ];
-
   const renderActiveTabContent = () => {
     if (!isDefined(frontComponent)) {
       return <SettingsSectionSkeletonLoader />;
@@ -82,14 +60,7 @@ export const SettingsApplicationFrontComponentDetail = () => {
       case 'settings':
         return (
           <SettingsApplicationFrontComponentSettingsTab
-            description={frontComponent.description}
-            componentName={frontComponent.componentName}
-            universalIdentifier={frontComponent.universalIdentifier}
-            builtComponentChecksum={frontComponent.builtComponentChecksum}
-            isHeadless={frontComponent.isHeadless}
-            usesSdkClient={frontComponent.usesSdkClient}
-            createdAt={frontComponent.createdAt}
-            updatedAt={frontComponent.updatedAt}
+            frontComponent={frontComponent}
           />
         );
       default:
@@ -98,9 +69,12 @@ export const SettingsApplicationFrontComponentDetail = () => {
   };
 
   return (
-    <SettingsPageLayout
+    <SettingsApplicationContentItemPageLayout
+      applicationId={applicationId}
+      applicationName={application?.name}
+      categoryLabel={t`Front components`}
       title={frontComponent?.name ?? t`Front component`}
-      links={breadcrumbLinks}
+      itemName={frontComponent?.name}
       secondaryBar={
         <SettingsTabBar
           aria-label={t`Front component details`}
@@ -109,9 +83,7 @@ export const SettingsApplicationFrontComponentDetail = () => {
         />
       }
     >
-      <SettingsPageContainer>
-        {loading ? <SettingsSectionSkeletonLoader /> : renderActiveTabContent()}
-      </SettingsPageContainer>
-    </SettingsPageLayout>
+      {loading ? <SettingsSectionSkeletonLoader /> : renderActiveTabContent()}
+    </SettingsApplicationContentItemPageLayout>
   );
 };

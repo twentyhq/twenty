@@ -15,9 +15,11 @@ import {
   WorkflowVersionValidationExceptionCode,
 } from 'src/modules/workflow/workflow-builder/workflow-validation/exceptions/workflow-version-validation.exception';
 import { createMockIfElseStep } from 'src/modules/workflow/workflow-executor/utils/create-mock-workflow-steps.util';
-import { type WorkflowAiAgentActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/ai-agent/types/workflow-ai-agent-action-input.type';
-import { type WorkflowCodeActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/code/types/workflow-code-action-input.type';
-import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
+import {
+  type WorkflowAction,
+  type WorkflowCodeAction,
+  type WorkflowAiAgentAction,
+} from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { SaveWorkflowTool } from 'src/modules/workflow/workflow-tools/tools/save-workflow.tool';
 import { buildWorkflowToolExecutor } from 'src/modules/workflow/workflow-tools/tools/__tests__/utils/build-workflow-tool-executor.util';
 import {
@@ -72,14 +74,16 @@ const sendEmailStep: WorkflowAction = {
   },
 };
 
-const buildCodeStep = (input: WorkflowCodeActionInput): WorkflowAction => ({
+const buildCodeStep = (
+  input: WorkflowCodeAction['settings']['input'],
+): WorkflowAction => ({
   ...baseStep,
   type: WorkflowActionType.CODE,
   settings: { ...baseSettings, input },
 });
 
 const buildAiAgentStep = (
-  input: WorkflowAiAgentActionInput = {},
+  input: WorkflowAiAgentAction['settings']['input'] = {},
 ): WorkflowAction => ({
   ...baseStep,
   type: WorkflowActionType.AI_AGENT,

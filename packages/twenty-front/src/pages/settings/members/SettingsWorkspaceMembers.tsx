@@ -1,6 +1,4 @@
-import { Trans, useLingui } from '@lingui/react/macro';
-import { SettingsPath } from 'twenty-shared/types';
-import { getSettingsPath } from 'twenty-shared/utils';
+import { useLingui } from '@lingui/react/macro';
 import { Section } from 'twenty-ui/components/layout';
 import { IconSparkle2 } from 'twenty-ui/icon';
 
@@ -61,13 +59,8 @@ export const SettingsWorkspaceMembers = () => {
           componentInstanceId={SETTINGS_MEMBERS_TABS.COMPONENT_INSTANCE_ID}
         />
       }
-      links={[
-        {
-          children: <Trans>Workspace</Trans>,
-          href: getSettingsPath(SettingsPath.General),
-        },
-        { children: pageLabel },
-      ]}
+      section="workspace"
+      links={[{ children: pageLabel }]}
     >
       <SettingsPageContainer>
         <Section.Root>

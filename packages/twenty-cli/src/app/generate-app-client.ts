@@ -1,10 +1,8 @@
 import { isNonEmptyString } from '@sniptt/guards';
 
-import { createToolingFailure } from '@/app/create-tooling-failure';
-import { formatToolingDiagnostic } from '@/app/format-tooling-diagnostic';
-import { parseNullData, parseToolingResult } from '@/app/parse-tooling-result';
+import { readWorkerDataOrThrow } from '@/app/read-worker-result';
+import { parseNullData } from '@/app/parse-tooling-result';
 import { runAppWorker } from '@/app/run-app-worker';
-import { toWorkerOutputDiagnostics } from '@/app/to-worker-output-diagnostics';
 import { type ProjectSdk } from '@/app/project/types/project-sdk.type';
 import { type TargetCommandContext } from '@/catalog/types/target-command-context.type';
 import { CliError } from '@/output/cli-error';
@@ -50,33 +48,17 @@ export const generateAppClientFromSchema = async ({
 }) => {
   output.progress({ message: 'Generating the typed API client…' });
 
-  const workerRun = await runAppWorker({
+  const worker = await runAppWorker({
     request: { type: 'generateSourceClient', appPath, schema },
     signal,
   });
-  const result = parseToolingResult({
-    value: workerRun.result,
+  const { diagnostics } = readWorkerDataOrThrow({
+    worker,
+    context: { output, outputMode },
+    sdkVersion: sdk.version,
+    operation: 'generateClient',
     parseData: parseNullData,
   });
-  const diagnostics = [
-    ...result.diagnostics,
-    ...toWorkerOutputDiagnostics(workerRun.output),
-  ];
-
-  if (outputMode === 'human') {
-    for (const diagnostic of diagnostics) {
-      output.progress({ message: formatToolingDiagnostic(diagnostic) });
-    }
-  }
-
-  if (!result.success) {
-    throw createToolingFailure({
-      error: result.error,
-      diagnostics,
-      sdkVersion: sdk.version,
-      operation: 'generateClient',
-    });
-  }
 
   signal.throwIfAborted();
 

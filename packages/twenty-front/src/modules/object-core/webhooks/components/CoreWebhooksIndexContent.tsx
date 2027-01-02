@@ -1,36 +1,24 @@
 import { useLingui } from '@lingui/react/macro';
-import { AppPath, SidePanelPages } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
-import { IconWebhook, IconPlus } from 'twenty-ui/icon';
+import { AppPath } from 'twenty-shared/types';
+import { IconWebhook } from 'twenty-ui/icon';
 
-import { CommandMenuItemContainerType } from '@/command-menu-item/types/CommandMenuItemContainerType';
-import { getCommandMenuIdFromRecordIndexId } from '@/command-menu-item/utils/getCommandMenuIdFromRecordIndexId';
-import { CommandMenuButton } from '@/command-menu/components/CommandMenuButton';
-import { CoreObjectPinnedCommandMenuItems } from '@/object-core/commands/components/CoreObjectPinnedCommandMenuItems';
-import { CORE_WEBHOOKS_CREATE_COMMAND_ID } from '@/object-core/commands/constants/CoreWebhooksCreateCommandId';
-import { CoreObjectIndexPageLayout } from '@/object-core/components/CoreObjectIndexPageLayout';
-import { CoreObjectTable } from '@/object-core/components/CoreObjectTable';
-import { CoreObjectTableAddNewRow } from '@/object-core/components/CoreObjectTableAddNewRow';
-import { CoreObjectFilterButton } from '@/object-core/filters/components/CoreObjectFilterButton';
-import { hasAppliedCoreObjectFilters } from '@/object-core/filters/utils/hasAppliedCoreObjectFilters';
+import { CORE_OBJECT_COMMAND_IDS } from '@/object-core/commands/constants/CoreObjectCommandIds';
+import { CoreObjectIndexCommands } from '@/object-core/components/CoreObjectIndexCommands';
+import { CoreObjectIndexContent } from '@/object-core/components/CoreObjectIndexContent';
 import { useCoreObjectsSelection } from '@/object-core/hooks/useCoreObjectsSelection';
-import { CORE_WEBHOOK_FILTER_FIELDS } from '@/object-core/webhooks/constants/CoreWebhookFilterFields';
-import { CORE_WEBHOOKS_DEFAULT_FILTER_SETTINGS } from '@/object-core/webhooks/constants/CoreWebhooksDefaultFilterSettings';
+import { useListenToCoreObjectEvents } from '@/object-core/hooks/useListenToCoreObjectEvents';
+import { CORE_WEBHOOK_FILTERS } from '@/object-core/webhooks/constants/CoreWebhookFilters';
 import { CORE_WEBHOOK_TABLE_COLUMNS } from '@/object-core/webhooks/constants/CoreWebhookTableColumns';
+import { useCoreWebhookPermissions } from '@/object-core/webhooks/hooks/useCoreWebhookPermissions';
 import {
-  CORE_WEBHOOKS_INITIAL_SORT,
   CORE_WEBHOOKS_TABLE_ID,
   useCoreWebhooks,
 } from '@/object-core/webhooks/hooks/useCoreWebhooks';
-import { useCoreWebhookPermissions } from '@/object-core/webhooks/hooks/useCoreWebhookPermissions';
-import { useListenToCoreWebhookEvents } from '@/object-core/webhooks/hooks/useListenToCoreWebhookEvents';
 import { useOpenNewCoreWebhookPage } from '@/object-core/webhooks/hooks/useOpenNewCoreWebhookPage';
 import { coreWebhooksFilterSettingsState } from '@/object-core/webhooks/states/coreWebhooksFilterSettingsState';
 import { coreWebhooksSelectionState } from '@/object-core/webhooks/states/coreWebhooksSelectionState';
 import { getCoreWebhookLink } from '@/object-core/webhooks/utils/getCoreWebhookLink';
-import { SidePanelToggleButton } from '@/side-panel/components/SidePanelToggleButton';
 import { useWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/useWorkspaceSurfaceScopedComponentInstanceId';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 export const CoreWebhooksIndexContent = () => {
   const { t } = useLingui();
@@ -41,96 +29,56 @@ export const CoreWebhooksIndexContent = () => {
   const { coreWebhooks, refetchCoreWebhooks, isInitialLoading, error } =
     useCoreWebhooks({ tableId });
 
-  useListenToCoreWebhookEvents({ refetch: refetchCoreWebhooks });
-
-  const hasError = isDefined(error);
+  useListenToCoreObjectEvents({
+    metadataName: 'webhook',
+    refetch: refetchCoreWebhooks,
+  });
 
   const { openNewCoreWebhookPage } = useOpenNewCoreWebhookPage();
   const { canCreate, canDelete } = useCoreWebhookPermissions();
 
-  const { selectedRowIds, selectedRowCount, toggleRow, selectRows } =
-    useCoreObjectsSelection({
-      items: coreWebhooks,
-      selectionState: coreWebhooksSelectionState,
-      filterSettingsState: coreWebhooksFilterSettingsState,
-    });
-
-  const coreWebhooksFilterSettings = useAtomStateValue(
-    coreWebhooksFilterSettingsState,
-  );
-
-  const hasAppliedFilters = hasAppliedCoreObjectFilters({
-    filterSettings: coreWebhooksFilterSettings,
-    defaultFilterSettings: CORE_WEBHOOKS_DEFAULT_FILTER_SETTINGS,
-    filterFields: CORE_WEBHOOK_FILTER_FIELDS,
+  const selection = useCoreObjectsSelection({
+    items: coreWebhooks,
+    selectionState: coreWebhooksSelectionState,
+    filterSettingsState: coreWebhooksFilterSettingsState,
   });
 
   return (
-    <CoreObjectIndexPageLayout
+    <CoreObjectIndexContent
+      tableId={tableId}
       labelPlural={t`Webhooks`}
       icon={<IconWebhook size={16} />}
-      numberOfSelectedRecords={selectedRowCount}
-      actionButton={
-        <>
-          {canCreate && selectedRowCount === 0 && (
-            <CommandMenuButton
-              command={{
-                key: CORE_WEBHOOKS_CREATE_COMMAND_ID,
-                label: t`Create Webhook`,
-                shortLabel: t`Create`,
-                Icon: IconPlus,
-              }}
-              to={AppPath.WebhookNewPage}
-              isPrimaryAction
-            />
-          )}
-          <CoreObjectPinnedCommandMenuItems
-            commandMenuInstanceId={getCommandMenuIdFromRecordIndexId(tableId)}
-            containerType={CommandMenuItemContainerType.IndexPageHeader}
-          />
-          <CoreObjectFilterButton
-            isFilterActive={hasAppliedFilters}
-            filtersPage={SidePanelPages.WebhookCoreFilters}
-          />
-          <SidePanelToggleButton />
-        </>
+      commands={
+        <CoreObjectIndexCommands
+          tableId={tableId}
+          createCommandId={CORE_OBJECT_COMMAND_IDS.WEBHOOKS_CREATE}
+          createCommandLabel={t`Create Webhook`}
+          isCreateCommandVisible={canCreate && selection.selectedRowCount === 0}
+          createPath={AppPath.WebhookNewPage}
+        />
+      }
+      columns={CORE_WEBHOOK_TABLE_COLUMNS}
+      items={coreWebhooks}
+      getItemLink={getCoreWebhookLink}
+      selection={selection}
+      isItemSelectable={() => canDelete}
+      filters={CORE_WEBHOOK_FILTERS}
+      emptyState={{
+        title: t`Add your first Webhook`,
+        subTitle: t`Send a request to your endpoint each time something changes in your workspace.`,
+        buttonTitle: t`Add a Webhook`,
+      }}
+      noMatchState={{
+        title: t`No Webhooks found`,
+        subTitle: t`No Webhooks match your filters. Try removing some of them.`,
+      }}
+      creation={
+        canCreate
+          ? { label: t`New Webhook`, onCreate: openNewCoreWebhookPage }
+          : undefined
       }
       isInitialLoading={isInitialLoading}
-      hasError={hasError}
-      isEmpty={!isInitialLoading && !hasError && coreWebhooks.length === 0}
-      emptyState={{
-        hasAppliedFilters,
-        title: hasAppliedFilters
-          ? t`No Webhooks found`
-          : t`Add your first Webhook`,
-        subTitle: hasAppliedFilters
-          ? t`No Webhooks match your filters. Try removing some of them.`
-          : t`Send a request to your endpoint each time something changes in your workspace.`,
-        buttonTitle: t`Add a Webhook`,
-        onButtonClick: canCreate ? openNewCoreWebhookPage : undefined,
-      }}
-    >
-      <CoreObjectTable
-        tableId={tableId}
-        columns={CORE_WEBHOOK_TABLE_COLUMNS}
-        items={coreWebhooks}
-        getItemKey={({ id }) => id}
-        getItemLink={getCoreWebhookLink}
-        initialSort={CORE_WEBHOOKS_INITIAL_SORT}
-        selection={{
-          selectedRowIds,
-          onToggleRow: toggleRow,
-          onToggleAllRows: selectRows,
-          isItemSelectable: () => canDelete,
-        }}
-      />
-      {canCreate && (
-        <CoreObjectTableAddNewRow
-          label={t`New Webhook`}
-          onClick={openNewCoreWebhookPage}
-          hasCheckboxColumn
-        />
-      )}
-    </CoreObjectIndexPageLayout>
+      error={error}
+    />
   );
 };

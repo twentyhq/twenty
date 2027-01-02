@@ -11,6 +11,7 @@ import { ApplicationRegistrationModule } from 'src/engine/core-modules/applicati
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { ConnectionProviderCustomController } from 'src/engine/core-modules/application/connection-provider/connection-provider-custom.controller';
 import { ConnectionProviderFlowRedirectService } from 'src/engine/core-modules/application/connection-provider/connection-provider-flow-redirect.service';
+import { ConnectionSignInHookModule } from 'src/engine/core-modules/application/connection-provider/connection-sign-in-hook.module';
 import { ConnectionProviderOAuthController } from 'src/engine/core-modules/application/connection-provider/connection-provider-oauth.controller';
 import { ConnectionProviderModule } from 'src/engine/core-modules/application/connection-provider/connection-provider.module';
 import { ApplicationConnectionsModule } from 'src/engine/core-modules/application/connection-provider/connections/application-connections.module';
@@ -28,6 +29,8 @@ import { CreateMessageChannelService } from 'src/engine/core-modules/auth/servic
 import { CreateSsoConnectedAccountService } from 'src/engine/core-modules/auth/services/create-sso-connected-account.service';
 import { GoogleApiScopesService } from 'src/engine/core-modules/auth/services/google-apis-scopes';
 import { GoogleApisServiceAvailabilityService } from 'src/engine/core-modules/auth/services/google-apis-service-availability.service';
+import { ConnectMailboxAccountService } from 'src/engine/core-modules/auth/services/connect-mailbox-account.service';
+import { MailboxOAuthCallbackService } from 'src/engine/core-modules/auth/services/mailbox-oauth-callback.service';
 import { GoogleAPIsService } from 'src/engine/core-modules/auth/services/google-apis.service';
 import { MicrosoftAPIsService } from 'src/engine/core-modules/auth/services/microsoft-apis.service';
 import { PasswordSignInThrottlerService } from 'src/engine/core-modules/auth/services/password-sign-in-throttler.service';
@@ -126,6 +129,7 @@ import { AuthService } from './services/auth.service';
     OAuthClientAccessModule,
     ApplicationModule,
     ConnectionProviderModule,
+    ConnectionSignInHookModule,
     ApplicationConnectionsModule,
     WorkspaceCacheModule,
     SecureHttpClientModule,
@@ -154,6 +158,8 @@ import { AuthService } from './services/auth.service';
     AuthService,
     SamlAuthStrategy,
     AuthResolver,
+    ConnectMailboxAccountService,
+    MailboxOAuthCallbackService,
     GoogleAPIsService,
     GoogleApiScopesService,
     GoogleApisServiceAvailabilityService,

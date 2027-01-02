@@ -6,7 +6,6 @@ import { WidgetHeaderCountEffect } from '@/page-layout/widgets/components/Widget
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 
 type TaskGroupsProps = {
-  filterDropdownId?: string;
   targetableObject: ActivityTargetableObject;
 };
 

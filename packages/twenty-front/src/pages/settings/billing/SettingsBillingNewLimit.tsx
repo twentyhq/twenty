@@ -72,11 +72,8 @@ export const SettingsBillingNewLimit = () => {
   return (
     <SettingsPageLayout
       title={t`New limit`}
+      section="workspace"
       links={[
-        {
-          children: <Trans>Workspace</Trans>,
-          href: getSettingsPath(SettingsPath.General),
-        },
         {
           children: t(SETTINGS_BILLING_PAGE.label),
           href: getSettingsPath(SettingsPath.Billing),

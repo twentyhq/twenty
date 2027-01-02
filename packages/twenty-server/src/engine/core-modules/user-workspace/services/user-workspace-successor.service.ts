@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { isDefined } from 'twenty-shared/utils';
-import { Not, Repository } from 'typeorm';
+import { IsNull, Not, Repository } from 'typeorm';
 
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
@@ -33,6 +33,7 @@ export class UserWorkspaceSuccessorService {
       where: {
         workspaceId: removedUserWorkspace.workspaceId,
         id: Not(removedUserWorkspace.id),
+        suspendedAt: IsNull(),
       },
       order: { createdAt: 'ASC' },
     });

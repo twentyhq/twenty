@@ -4,8 +4,11 @@ import { useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
-import { FindOneAgentDocument } from '~/generated-metadata/graphql';
-import { CoreAgentsPermissionGate } from '@/object-core/agents/components/CoreAgentsPermissionGate';
+import {
+  FindOneAgentDocument,
+  PermissionFlagType,
+} from '~/generated-metadata/graphql';
+import { CoreObjectPermissionGate } from '@/object-core/components/CoreObjectPermissionGate';
 import { CoreAgentFormContent } from '@/object-core/agents/components/CoreAgentFormContent';
 import { useCoreAgentRunInsights } from '@/object-core/agents/hooks/useCoreAgentRunInsights';
 import { useListenToCoreAgentEvents } from '@/object-core/agents/hooks/useListenToCoreAgentEvents';
@@ -64,7 +67,7 @@ const AgentCoreShowContent = () => {
 };
 
 export const AgentCoreShowPage = () => (
-  <CoreAgentsPermissionGate>
+  <CoreObjectPermissionGate permissionFlag={PermissionFlagType.AGENT_READ}>
     <AgentCoreShowContent />
-  </CoreAgentsPermissionGate>
+  </CoreObjectPermissionGate>
 );

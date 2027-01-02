@@ -5,7 +5,9 @@ import { Section } from 'twenty-ui/components/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { SettingsMcpServerLabelField } from '@/settings/mcp-servers/components/SettingsMcpServerLabelField';
-import { SettingsMcpServerTextField } from '@/settings/mcp-servers/components/SettingsMcpServerTextField';
+import { SettingsFormTextInput } from '@/settings/components/SettingsFormTextInput';
+import { type McpServerFormValues } from '@/settings/mcp-servers/validation-schemas/mcpServerFormSchema';
+import { useFormContext } from 'react-hook-form';
 import { type McpServer } from '~/generated-metadata/graphql';
 
 const StyledInputsContainer = styled.div`
@@ -22,6 +24,7 @@ export const SettingsMcpServerFormFields = ({
   mcpServer,
 }: SettingsMcpServerFormFieldsProps) => {
   const { t } = useLingui();
+  const { control } = useFormContext<McpServerFormValues>();
 
   const isNewMcpServer = !isDefined(mcpServer);
   const instanceIdPrefix = mcpServer?.id ?? 'new-mcp-server';
@@ -38,7 +41,8 @@ export const SettingsMcpServerFormFields = ({
             instanceId={`${instanceIdPrefix}-label`}
             isNameSyncedWithLabel={isNewMcpServer}
           />
-          <SettingsMcpServerTextField
+          <SettingsFormTextInput
+            control={control}
             name="name"
             instanceId={`${instanceIdPrefix}-name`}
             label={t`Name`}
@@ -54,7 +58,8 @@ export const SettingsMcpServerFormFields = ({
           description={t`Where the server lives`}
         />
         <StyledInputsContainer>
-          <SettingsMcpServerTextField
+          <SettingsFormTextInput
+            control={control}
             name="url"
             instanceId={`${instanceIdPrefix}-url`}
             label={t`URL`}

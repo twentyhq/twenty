@@ -1,4 +1,7 @@
-import { type ViewFilterOperand } from 'twenty-shared/types';
+import {
+  type ViewFilterOperand,
+  type ViewFilterOperandDeprecated,
+} from 'twenty-shared/types';
 import { isVariableReference, resolveInput } from 'twenty-shared/utils';
 import { STEP_FILTER_EMPTINESS_OPERAND_BY_OPERAND } from 'twenty-shared/workflow';
 
@@ -8,9 +11,12 @@ export const resolveFilterValueAndOperand = ({
   context,
 }: {
   value: unknown;
-  operand: ViewFilterOperand;
+  operand: ViewFilterOperand | ViewFilterOperandDeprecated;
   context: Record<string, unknown>;
-}): { value: unknown; operand: ViewFilterOperand } => {
+}): {
+  value: unknown;
+  operand: ViewFilterOperand | ViewFilterOperandDeprecated;
+} => {
   const resolvedValue = resolveInput(value, context);
 
   if (!isVariableReference(value) || resolvedValue !== null) {
@@ -19,6 +25,8 @@ export const resolveFilterValueAndOperand = ({
 
   return {
     value: resolvedValue,
-    operand: STEP_FILTER_EMPTINESS_OPERAND_BY_OPERAND[operand] ?? operand,
+    operand:
+      STEP_FILTER_EMPTINESS_OPERAND_BY_OPERAND[operand as ViewFilterOperand] ??
+      operand,
   };
 };

@@ -1,4 +1,4 @@
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
 import { useNavigateSidePanel } from '@/side-panel/hooks/useNavigateSidePanel';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
@@ -17,8 +17,8 @@ export const CommandMenuItemEditButton = () => {
   const { navigateSidePanel } = useNavigateSidePanel();
   const { closeSidePanelMenu } = useSidePanelMenu();
 
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
+  const isNavigationCustomizationEnabled = useAtomStateValue(
+    isNavigationCustomizationEnabledSelector,
   );
   const isSidePanelOpened = useAtomStateValue(isSidePanelOpenedState);
   const sidePanelPage = useAtomStateValue(sidePanelPageInfoSelector).page;
@@ -26,7 +26,7 @@ export const CommandMenuItemEditButton = () => {
   const isCommandMenuEditPageActive =
     isSidePanelOpened && sidePanelPage === SidePanelPages.CommandMenuEdit;
 
-  if (!isLayoutCustomizationModeEnabled) {
+  if (!isNavigationCustomizationEnabled) {
     return null;
   }
 

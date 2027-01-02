@@ -14,11 +14,7 @@ import {
   MessageQueueExceptionCode,
 } from 'src/engine/core-modules/message-queue/message-queue.exception';
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
-import {
-  type DispatchableAppEventTrigger,
-  type DispatchableCronTrigger,
-  type DispatchableDatabaseEventTrigger,
-} from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
+import { type DispatchableTrigger } from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
 import { type WorkflowTriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
 import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { CoreWorkflowTriggerService } from 'src/engine/core-modules/workflow/services/core-workflow-trigger.service';
@@ -64,7 +60,7 @@ const buildDatabaseEventTrigger = ({
 }: {
   workflowId?: string;
   applicationId?: string;
-} = {}): DispatchableDatabaseEventTrigger<WorkflowTriggerTarget> => ({
+} = {}): DispatchableTrigger<WorkflowTriggerTarget, 'DATABASE_EVENT'> => ({
   universalIdentifier: `${workflowId}-trigger`,
   applicationId,
   target: buildTarget(workflowId),
@@ -74,7 +70,7 @@ const buildDatabaseEventTrigger = ({
 
 const buildCronTrigger = (
   workflowId = 'workflow-id',
-): DispatchableCronTrigger<WorkflowTriggerTarget> => ({
+): DispatchableTrigger<WorkflowTriggerTarget, 'CRON'> => ({
   universalIdentifier: `${workflowId}-trigger`,
   applicationId: STANDARD_APPLICATION_ID,
   target: buildTarget(workflowId),
@@ -90,7 +86,7 @@ const buildAppEventTrigger = ({
   workflowId?: string;
   applicationId?: string;
   connectedAccountId?: string;
-} = {}): DispatchableAppEventTrigger<WorkflowTriggerTarget> => ({
+} = {}): DispatchableTrigger<WorkflowTriggerTarget, 'APP_EVENT'> => ({
   universalIdentifier: `${workflowId}-trigger`,
   applicationId,
   target: buildTarget(workflowId),
@@ -213,53 +209,82 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
   });
 
   describe('findTriggers', () => {
-    it('should return the trigger rows of the workflows with an active version', async () => {
+    const ACTIVE_VERSION = {
+      id: 'workflow-id-version-id',
+      status: WorkflowVersionStatus.ACTIVE,
+    };
+
+    const findTriggers = ({
+      workflowId = 'workflow-id',
+      workflowIds = ['workflow-id'],
+      workflowVersions = [ACTIVE_VERSION],
+    }: {
+      workflowId?: string | null;
+      workflowIds?: string[];
+      workflowVersions?: { id: string; status: WorkflowVersionStatus }[];
+    }) => {
       getOrRecompute.mockResolvedValue({
         flatTriggerMaps: {
           byUniversalIdentifier: {
-            'trigger-universal-identifier': {
-              universalIdentifier: 'trigger-universal-identifier',
+            'workflow-id-trigger': {
+              universalIdentifier: 'workflow-id-trigger',
               applicationId: STANDARD_APPLICATION_ID,
               type: 'CRON',
               settings: { pattern: '* * * * *' },
               isActive: true,
-              workflowId: 'workflow-id',
+              workflowId,
             },
           },
         },
         flatWorkflowMaps: {
-          byUniversalIdentifier: {
-            'workflow-universal-identifier': { id: 'workflow-id' },
-          },
-          universalIdentifierById: {
-            'workflow-id': 'workflow-universal-identifier',
-          },
+          byUniversalIdentifier: Object.fromEntries(
+            workflowIds.map((id) => [id, { id }]),
+          ),
+          universalIdentifierById: Object.fromEntries(
+            workflowIds.map((id) => [id, id]),
+          ),
         },
         coreWorkflowVersionsByCoreWorkflowId: {
           'workflow-id': {
-            flatWorkflowVersionsInCreationOrder: [
-              {
-                id: 'workflow-id-version-id',
-                coreWorkflowId: 'workflow-id',
-                status: WorkflowVersionStatus.ACTIVE,
-              },
-            ],
+            flatWorkflowVersionsInCreationOrder: workflowVersions,
             statuses: [],
           },
         },
       });
 
-      await expect(service.findTriggers(WORKSPACE_ID)).resolves.toEqual([
+      return service.findTriggers(WORKSPACE_ID);
+    };
+
+    it('should target the workflow of a row with its active version', async () => {
+      await expect(
+        findTriggers({
+          workflowVersions: [
+            {
+              id: 'archived-version-id',
+              status: WorkflowVersionStatus.ARCHIVED,
+            },
+            ACTIVE_VERSION,
+            { id: 'draft-version-id', status: WorkflowVersionStatus.DRAFT },
+          ],
+        }),
+      ).resolves.toMatchObject([buildCronTrigger()]);
+    });
+
+    it.each([
+      ['targets a logic function', { workflowId: null }],
+      ['has lost its workflow', { workflowIds: [] }],
+      ['has a workflow without a version', { workflowVersions: [] }],
+      [
+        'has a workflow without an active version',
         {
-          ...buildCronTrigger(),
-          universalIdentifier: 'trigger-universal-identifier',
+          workflowVersions: [
+            { id: 'old-version', status: WorkflowVersionStatus.DEACTIVATED },
+            { id: 'draft-version', status: WorkflowVersionStatus.DRAFT },
+          ],
         },
-      ]);
-      expect(getOrRecompute).toHaveBeenCalledWith(WORKSPACE_ID, [
-        'flatTriggerMaps',
-        'flatWorkflowMaps',
-        'coreWorkflowVersionsByCoreWorkflowId',
-      ]);
+      ],
+    ])('should not dispatch a row that %s', async (_caseName, args) => {
+      await expect(findTriggers(args)).resolves.toEqual([]);
     });
   });
 

@@ -306,11 +306,8 @@ export const SettingsAdminAiProviderDetail = () => {
 
   return (
     <SettingsPageLayout
+      section="admin"
       links={[
-        {
-          children: t`Other`,
-          href: getSettingsPath(SettingsPath.AdminPanel),
-        },
         {
           children: t`Admin Panel - AI`,
           href: AI_ADMIN_PATH,
@@ -361,7 +358,6 @@ export const SettingsAdminAiProviderDetail = () => {
                 !model.isAvailable || model.isDeprecated === true
               }
               onToggle={handleModelToggle}
-              showProviderColumn={false}
               onToggleAll={async (shouldCheckAll) => {
                 const modelIds = filteredModels
                   .filter(
@@ -393,7 +389,6 @@ export const SettingsAdminAiProviderDetail = () => {
                   await refetchClientConfig();
                 }
               }}
-              anchorPrefix="provider-model-row"
               onRemove={isCustomProvider ? handleModelRemoveClick : undefined}
             />
           )}

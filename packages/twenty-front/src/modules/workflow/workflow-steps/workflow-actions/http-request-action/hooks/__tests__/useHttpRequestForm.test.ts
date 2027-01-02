@@ -38,8 +38,7 @@ describe('useHttpRequestForm', () => {
     const { result } = renderHook(() =>
       useHttpRequestForm({
         action: mockAction,
-        onActionUpdate: mockOnActionUpdate,
-        readonly: false,
+        actionOptions: { onActionUpdate: mockOnActionUpdate },
       }),
     );
 
@@ -66,8 +65,7 @@ describe('useHttpRequestForm', () => {
     const { result } = renderHook(() =>
       useHttpRequestForm({
         action: postAction,
-        onActionUpdate: mockOnActionUpdate,
-        readonly: false,
+        actionOptions: { onActionUpdate: mockOnActionUpdate },
       }),
     );
 
@@ -94,8 +92,7 @@ describe('useHttpRequestForm', () => {
     const { result } = renderHook(() =>
       useHttpRequestForm({
         action: mockAction,
-        onActionUpdate: mockOnActionUpdate,
-        readonly: true,
+        actionOptions: { readonly: true },
       }),
     );
 

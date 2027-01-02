@@ -18,13 +18,12 @@ import { SettingsSecurityIframeOrigins } from '@/settings/security/components/Se
 import { SettingsSsoIdentitiesProvidersListCard } from '@/settings/security/components/sso/SettingsSsoIdentitiesProvidersListCard';
 import { ssoIdentitiesProvidersState } from '@/settings/security/states/ssoIdentitiesProvidersState';
 import { ImpersonationSwitch } from '@/settings/workspace/components/ImpersonationSwitch';
+import { useUpdateCurrentWorkspace } from '@/settings/workspace/hooks/useUpdateCurrentWorkspace';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import { useMutation } from '@apollo/client/react';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { useToast } from 'twenty-ui/components/feedback';
 import { Section } from 'twenty-ui/components/layout';
 import { IconClockHour8, IconHistory, IconTrash } from 'twenty-ui/icon';
 import { Card } from 'twenty-ui/primitives/surfaces';
@@ -32,13 +31,9 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { useDebouncedCallback } from 'use-debounce';
 import { EVENT_LOG_RETENTION } from 'twenty-shared/constants';
 import { FeatureFlagKey } from 'twenty-shared/types';
-import {
-  BillingEntitlementKey,
-  UpdateWorkspaceDocument,
-} from '~/generated-metadata/graphql';
+import { BillingEntitlementKey } from '~/generated-metadata/graphql';
 import { OrganizationAdornment } from '@/settings/enterprise/components/OrganizationAdornment';
 
-import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
 import { SETTINGS_GENERAL_PAGE } from '@/settings/workspace/constants/SettingsGeneralPage';
 import { SETTINGS_GENERAL_SECTION_IDS } from '@/settings/workspace/constants/SettingsGeneralSectionIds';
@@ -65,7 +60,6 @@ const SECURITY_SECTIONS =
 
 export const SettingsSecuritySettings = () => {
   const { t } = useLingui();
-  const { enqueueToast } = useToast();
   const ssoPlanLabel = useBillingEntitlementPlanLabel(
     BillingEntitlementKey.SSO,
   );
@@ -82,35 +76,12 @@ export const SettingsSecuritySettings = () => {
   const [currentWorkspace, setCurrentWorkspace] = useAtomState(
     currentWorkspaceState,
   );
-  const [updateWorkspace] = useMutation(UpdateWorkspaceDocument);
-
-  const saveTrashRetention = useDebouncedCallback(async (value: number) => {
-    try {
-      await updateWorkspace({
-        variables: {
-          input: {
-            trashRetentionDays: value,
-          },
-        },
-      });
-    } catch (err) {
-      enqueueToast(getToastOptionsFromError({ error: err }));
-    }
-  }, 500);
-
-  const saveEventLogRetention = useDebouncedCallback(async (value: number) => {
-    try {
-      await updateWorkspace({
-        variables: {
-          input: {
-            eventLogRetentionDays: value,
-          },
-        },
-      });
-    } catch (err) {
-      enqueueToast(getToastOptionsFromError({ error: err }));
-    }
-  }, 500);
+  const { updateCurrentWorkspace } = useUpdateCurrentWorkspace();
+  const saveTrashRetention = useDebouncedCallback(updateCurrentWorkspace, 500);
+  const saveEventLogRetention = useDebouncedCallback(
+    updateCurrentWorkspace,
+    500,
+  );
 
   const handleTrashRetentionDaysChange = (value: number) => {
     if (!currentWorkspace) {
@@ -126,7 +97,7 @@ export const SettingsSecuritySettings = () => {
       trashRetentionDays: value,
     });
 
-    saveTrashRetention(value);
+    saveTrashRetention({ trashRetentionDays: value });
   };
 
   const handleEventLogRetentionDaysChange = (value: number) => {
@@ -143,7 +114,7 @@ export const SettingsSecuritySettings = () => {
       eventLogRetentionDays: value,
     });
 
-    saveEventLogRetention(value);
+    saveEventLogRetention({ eventLogRetentionDays: value });
   };
 
   const roles = useSettingsAllRoles();
@@ -313,9 +284,9 @@ export const SettingsSecuritySettings = () => {
               description={t`Other security settings`}
             />
             <Card.Root>
-              <SettingsRoleDefaultRole roles={roles} divider />
-              <SettingsSecurityEditableProfileFields divider />
-              <SettingsSecurityApplicationInstallPolicy divider />
+              <SettingsRoleDefaultRole roles={roles} />
+              <SettingsSecurityEditableProfileFields />
+              <SettingsSecurityApplicationInstallPolicy />
               <SettingsOptionCardContentCounter
                 Icon={IconTrash}
                 title={t`Erasure of soft-deleted records`}

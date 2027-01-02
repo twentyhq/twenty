@@ -136,11 +136,11 @@ export class RecordAccessGroupRepository {
       query: {
         sql: `SELECT "source"."id" FROM ${sourceTable} AS "source"
           WHERE "source".${escapeIdentifier(sourceColumnName)} = ANY(:joinValuesBefore)
-            OR "source".${escapeIdentifier(sourceColumnName)} IN (
+            OR "source".${escapeIdentifier(sourceColumnName)} = ANY(ARRAY(
               SELECT "target".${escapeIdentifier(targetColumnName)}
               FROM ${targetTable} AS "target"
               WHERE "target"."id" = ANY(:recordIds)
-            )`,
+            ))`,
         parameters: {
           recordIds,
           joinValuesBefore: recordsBefore
@@ -243,11 +243,11 @@ export class RecordAccessGroupRepository {
             `${buildTableExpression(targetFlatObjectMetadata)} AS "target"`,
           ].join(', ')}
           WHERE (${writtenJoinColumn} = ANY(:joinValuesBefore_${followingQueryIndex})
-            OR ${writtenJoinColumn} IN (
+            OR ${writtenJoinColumn} = ANY(ARRAY(
               SELECT "written".${escapeIdentifier(writtenHop.sourceColumnName)}
               FROM ${buildTableExpression(writtenHop.flatObjectMetadata)} AS "written"
               WHERE "written"."id" = ANY(:recordIds_${followingQueryIndex})
-            ))
+            )))
             ${joinConditions.map((joinCondition) => `AND ${joinCondition}`).join(' ')}`;
       },
     );

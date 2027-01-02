@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import compact from 'lodash.compact';
 import {
   agentHumanReviewSchema,
   type AgentHumanReview,
@@ -23,6 +24,7 @@ import { FlatAgentWithRoleId } from 'src/engine/metadata-modules/flat-agent/type
 import { buildPermissionFlagDeniedException } from 'src/engine/guards/utils/build-permission-flag-denied-exception.util';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { resolveEffectiveAgent } from 'src/engine/metadata-modules/flat-agent/utils/resolve-effective-agent.util';
+import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
@@ -176,37 +178,17 @@ export class AgentService {
       authContext,
     });
 
-    const validateAndBuildResult =
-      await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
-        {
-          allFlatEntityOperationByMetadataName: {
-            agent: {
-              flatEntityToCreate: [flatAgentToCreate],
-              flatEntityToDelete: [],
-              flatEntityToUpdate: [],
-            },
-            roleTarget: {
-              flatEntityToCreate: isDefined(flatRoleTargetToCreate)
-                ? [flatRoleTargetToCreate]
-                : [],
-              flatEntityToDelete: [],
-              flatEntityToUpdate: [],
-            },
-          },
-          workspaceId,
-          isSystemBuild: false,
-          authContext,
-          applicationUniversalIdentifier:
-            workspaceCustomFlatApplication.universalIdentifier,
-        },
-      );
-
-    if (validateAndBuildResult.status === 'fail') {
-      throw new WorkspaceMigrationBuilderException(
-        validateAndBuildResult,
-        'Multiple validation errors occurred while creating agent',
-      );
-    }
+    await this.runMigrationOrThrow({
+      operationByMetadataName: {
+        agent: { flatEntityToCreate: [flatAgentToCreate] },
+        roleTarget: { flatEntityToCreate: compact([flatRoleTargetToCreate]) },
+      },
+      workspaceId,
+      authContext,
+      applicationUniversalIdentifier:
+        workspaceCustomFlatApplication.universalIdentifier,
+      errorMessage: 'Multiple validation errors occurred while creating agent',
+    });
 
     const { flatAgentMaps: recomputedFlatAgentMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
@@ -296,41 +278,21 @@ export class AgentService {
       authContext,
     });
 
-    const validateAndBuildResult =
-      await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
-        {
-          allFlatEntityOperationByMetadataName: {
-            agent: {
-              flatEntityToCreate: [],
-              flatEntityToDelete: [],
-              flatEntityToUpdate: [flatAgentToUpdate],
-            },
-            roleTarget: {
-              flatEntityToCreate: isDefined(flatRoleTargetToCreate)
-                ? [flatRoleTargetToCreate]
-                : [],
-              flatEntityToDelete: isDefined(flatRoleTargetToDelete)
-                ? [flatRoleTargetToDelete]
-                : [],
-              flatEntityToUpdate: isDefined(flatRoleTargetToUpdate)
-                ? [flatRoleTargetToUpdate]
-                : [],
-            },
-          },
-          workspaceId,
-          isSystemBuild: false,
-          authContext,
-          applicationUniversalIdentifier:
-            workspaceCustomFlatApplication.universalIdentifier,
+    await this.runMigrationOrThrow({
+      operationByMetadataName: {
+        agent: { flatEntityToUpdate: [flatAgentToUpdate] },
+        roleTarget: {
+          flatEntityToCreate: compact([flatRoleTargetToCreate]),
+          flatEntityToDelete: compact([flatRoleTargetToDelete]),
+          flatEntityToUpdate: compact([flatRoleTargetToUpdate]),
         },
-      );
-
-    if (validateAndBuildResult.status === 'fail') {
-      throw new WorkspaceMigrationBuilderException(
-        validateAndBuildResult,
-        'Multiple validation errors occurred while updating agent',
-      );
-    }
+      },
+      workspaceId,
+      authContext,
+      applicationUniversalIdentifier:
+        workspaceCustomFlatApplication.universalIdentifier,
+      errorMessage: 'Multiple validation errors occurred while updating agent',
+    });
 
     const { flatAgentMaps: recomputedFlatAgentMaps, roleIdsByTarget } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
@@ -444,45 +406,75 @@ export class AgentService {
       }),
     );
 
+    await this.runMigrationOrThrow({
+      operationByMetadataName: {
+        agent: { flatEntityToDelete: agentsToDelete },
+        roleTarget: { flatEntityToDelete: roleTargetsToDelete },
+        navigationMenuItem: { flatEntityToDelete: navigationMenuItemsToDelete },
+      },
+      workspaceId,
+      isSystemBuild,
+      authContext,
+      applicationUniversalIdentifier:
+        workspaceCustomFlatApplication.universalIdentifier,
+      errorMessage: `Multiple validation errors occurred while deleting agent${ids.length > 1 ? 's' : ''}`,
+    });
+
+    return agentsToDelete.map((agent) => ({
+      ...resolveEffectiveAgent(agent),
+      roleId: roleIdsByTarget.agentId[agent.id]?.[0] ?? null,
+    }));
+  }
+
+  private async runMigrationOrThrow({
+    operationByMetadataName: { agent, roleTarget, navigationMenuItem },
+    errorMessage,
+    ...migrationArgs
+  }: {
+    operationByMetadataName: {
+      agent: Partial<FlatEntityToCreateDeleteUpdate<'agent'>>;
+      roleTarget: Partial<FlatEntityToCreateDeleteUpdate<'roleTarget'>>;
+      navigationMenuItem?: Partial<
+        FlatEntityToCreateDeleteUpdate<'navigationMenuItem'>
+      >;
+    };
+    workspaceId: string;
+    isSystemBuild?: boolean;
+    authContext: WorkspaceAuthContext | undefined;
+    applicationUniversalIdentifier: string;
+    errorMessage: string;
+  }): Promise<void> {
+    const emptyOperation = {
+      flatEntityToCreate: [],
+      flatEntityToDelete: [],
+      flatEntityToUpdate: [],
+    };
+
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
         {
+          ...migrationArgs,
           allFlatEntityOperationByMetadataName: {
-            agent: {
-              flatEntityToCreate: [],
-              flatEntityToDelete: agentsToDelete,
-              flatEntityToUpdate: [],
-            },
-            roleTarget: {
-              flatEntityToCreate: [],
-              flatEntityToDelete: roleTargetsToDelete,
-              flatEntityToUpdate: [],
-            },
-            navigationMenuItem: {
-              flatEntityToCreate: [],
-              flatEntityToDelete: navigationMenuItemsToDelete,
-              flatEntityToUpdate: [],
-            },
+            agent: { ...emptyOperation, ...agent },
+            roleTarget: { ...emptyOperation, ...roleTarget },
+            ...(isDefined(navigationMenuItem)
+              ? {
+                  navigationMenuItem: {
+                    ...emptyOperation,
+                    ...navigationMenuItem,
+                  },
+                }
+              : {}),
           },
-          workspaceId,
-          isSystemBuild,
-          authContext,
-          applicationUniversalIdentifier:
-            workspaceCustomFlatApplication.universalIdentifier,
         },
       );
 
     if (validateAndBuildResult.status === 'fail') {
       throw new WorkspaceMigrationBuilderException(
         validateAndBuildResult,
-        `Multiple validation errors occurred while deleting agent${ids.length > 1 ? 's' : ''}`,
+        errorMessage,
       );
     }
-
-    return agentsToDelete.map((agent) => ({
-      ...resolveEffectiveAgent(agent),
-      roleId: roleIdsByTarget.agentId[agent.id]?.[0] ?? null,
-    }));
   }
 
   private async assertCanAssignRoleOrThrow({

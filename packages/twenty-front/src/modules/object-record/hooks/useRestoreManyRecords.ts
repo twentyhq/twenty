@@ -1,11 +1,9 @@
-import { type RecordGqlFields } from 'twenty-shared/types';
 import { triggerUpdateRecordOptimisticEffect } from '@/apollo/optimistic-effect/utils/triggerUpdateRecordOptimisticEffect';
 import { apiConfigState } from '@/client-config/states/apiConfigState';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { useGetRecordFromCache } from '@/object-record/cache/hooks/useGetRecordFromCache';
-import { getObjectTypename } from '@/object-record/cache/utils/getObjectTypename';
 import { getRecordNodeFromRecord } from '@/object-record/cache/utils/getRecordNodeFromRecord';
 import { updateRecordFromCache } from '@/object-record/cache/utils/updateRecordFromCache';
 import { DEFAULT_MUTATION_BATCH_SIZE } from '@/object-record/constants/DefaultMutationBatchSize';
@@ -16,18 +14,14 @@ import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { dispatchObjectRecordOperationBrowserEvent } from '@/browser-event/utils/dispatchObjectRecordOperationBrowserEvent';
 import { getRestoreManyRecordsMutationResponseField } from '@/object-record/utils/getRestoreManyRecordsMutationResponseField';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { capitalize, isDefined } from 'twenty-shared/utils';
-import { sleep } from '~/utils/sleep';
+import { isDefined } from 'twenty-shared/utils';
 
 type useRestoreManyRecordProps = {
   objectNameSingular: string;
-  refetchFindManyQuery?: boolean;
 };
 
 type RestoreManyRecordsProps = {
   idsToRestore: string[];
-  skipOptimisticEffect?: boolean;
-  delayInMsBetweenRequests?: number;
 };
 
 export const useRestoreManyRecords = ({
@@ -60,10 +54,47 @@ export const useRestoreManyRecords = ({
     objectMetadataItem.namePlural,
   );
 
+  const applyOptimisticEffect = (
+    currentRecord: ObjectRecord,
+    updatedRecord: ObjectRecord,
+  ) => {
+    const [currentRecordNode, updatedRecordNode] = [
+      currentRecord,
+      updatedRecord,
+    ].map((record) =>
+      getRecordNodeFromRecord<ObjectRecord>({
+        record,
+        objectMetadataItem,
+        objectMetadataItems,
+        computeReferences: true,
+      }),
+    );
+
+    if (!isDefined(currentRecordNode) || !isDefined(updatedRecordNode)) {
+      return;
+    }
+
+    updateRecordFromCache({
+      objectMetadataItems,
+      objectMetadataItem,
+      cache: apolloCoreClient.cache,
+      record: updatedRecord,
+      recordGqlFields: { deletedAt: true },
+      objectPermissionsByObjectMetadataId,
+    });
+    triggerUpdateRecordOptimisticEffect({
+      cache: apolloCoreClient.cache,
+      objectMetadataItem,
+      currentRecord: currentRecordNode,
+      updatedRecord: updatedRecordNode,
+      objectMetadataItems,
+      objectPermissionsByObjectMetadataId,
+      upsertRecordsInStore,
+    });
+  };
+
   const restoreManyRecords = async ({
     idsToRestore,
-    delayInMsBetweenRequests,
-    skipOptimisticEffect = false,
   }: RestoreManyRecordsProps) => {
     const numberOfBatches = Math.ceil(idsToRestore.length / mutationPageSize);
 
@@ -81,55 +112,12 @@ export const useRestoreManyRecords = ({
         )
         .filter(isDefined);
 
-      if (!skipOptimisticEffect) {
-        cachedRecords.forEach((cachedRecord) => {
-          const cachedRecordWithConnection =
-            getRecordNodeFromRecord<ObjectRecord>({
-              record: cachedRecord,
-              objectMetadataItem,
-              objectMetadataItems,
-              computeReferences: true,
-            });
-          const computedOptimisticRecord = {
-            ...cachedRecord,
-            deletedAt: null,
-            __typename: getObjectTypename(objectMetadataItem.nameSingular),
-          };
-          const optimisticRecordWithConnection =
-            getRecordNodeFromRecord<ObjectRecord>({
-              record: computedOptimisticRecord,
-              objectMetadataItem,
-              objectMetadataItems,
-              computeReferences: true,
-            });
-
-          if (
-            isDefined(optimisticRecordWithConnection) &&
-            isDefined(cachedRecordWithConnection)
-          ) {
-            const recordGqlFields: RecordGqlFields = {
-              deletedAt: true,
-            };
-            updateRecordFromCache({
-              objectMetadataItems,
-              objectMetadataItem,
-              cache: apolloCoreClient.cache,
-              record: computedOptimisticRecord,
-              recordGqlFields,
-              objectPermissionsByObjectMetadataId,
-            });
-            triggerUpdateRecordOptimisticEffect({
-              cache: apolloCoreClient.cache,
-              objectMetadataItem,
-              currentRecord: cachedRecordWithConnection,
-              updatedRecord: optimisticRecordWithConnection,
-              objectMetadataItems,
-              objectPermissionsByObjectMetadataId,
-              upsertRecordsInStore,
-            });
-          }
-        });
-      }
+      cachedRecords.forEach((cachedRecord) =>
+        applyOptimisticEffect(cachedRecord, {
+          ...cachedRecord,
+          deletedAt: null,
+        }),
+      );
 
       const restoredRecordsResponse = await apolloCoreClient
         .mutate({
@@ -139,58 +127,12 @@ export const useRestoreManyRecords = ({
           },
         })
         .catch((error: Error) => {
-          if (skipOptimisticEffect) {
-            throw error;
-          }
-          cachedRecords.forEach((cachedRecord) => {
-            const cachedRecordWithConnection =
-              getRecordNodeFromRecord<ObjectRecord>({
-                record: cachedRecord,
-                objectMetadataItem,
-                objectMetadataItems,
-                computeReferences: true,
-              });
-
-            const computedOptimisticRecord = {
-              ...cachedRecord,
-              ...{ id: cachedRecord.id, deletedAt: null },
-              ...{ __typename: capitalize(objectMetadataItem.nameSingular) },
-            };
-            const optimisticRecordWithConnection =
-              getRecordNodeFromRecord<ObjectRecord>({
-                record: computedOptimisticRecord,
-                objectMetadataItem,
-                objectMetadataItems,
-                computeReferences: true,
-              });
-
-            if (
-              isDefined(optimisticRecordWithConnection) &&
-              isDefined(cachedRecordWithConnection)
-            ) {
-              const recordGqlFields: RecordGqlFields = {
-                deletedAt: true,
-              };
-              updateRecordFromCache({
-                objectMetadataItems,
-                objectMetadataItem,
-                cache: apolloCoreClient.cache,
-                record: cachedRecord,
-                recordGqlFields,
-                objectPermissionsByObjectMetadataId,
-              });
-
-              triggerUpdateRecordOptimisticEffect({
-                cache: apolloCoreClient.cache,
-                objectMetadataItem,
-                currentRecord: optimisticRecordWithConnection,
-                updatedRecord: cachedRecordWithConnection,
-                objectMetadataItems,
-                objectPermissionsByObjectMetadataId,
-                upsertRecordsInStore,
-              });
-            }
-          });
+          cachedRecords.forEach((cachedRecord) =>
+            applyOptimisticEffect(
+              { ...cachedRecord, deletedAt: null },
+              cachedRecord,
+            ),
+          );
 
           throw error;
         });
@@ -209,10 +151,6 @@ export const useRestoreManyRecords = ({
           restoredRecords: restoredRecordsForThisBatch,
         },
       });
-
-      if (isDefined(delayInMsBetweenRequests)) {
-        await sleep(delayInMsBetweenRequests);
-      }
     }
 
     return restoredRecords;

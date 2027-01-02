@@ -6,8 +6,8 @@ import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules
 import { ViewExceptionCode } from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { type OrchestratorFailureReport } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 import { type AllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/all-universal-flat-entity-maps.type';
-import { type UniversalDeleteViewFieldAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/view-field/types/workspace-migration-view-field-action.type';
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
+import { type AllUniversalWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-action-common.type';
 
 export const validateViewFieldLabelIdentifierCrossEntity = ({
   optimisticUniversalFlatMaps,
@@ -17,7 +17,10 @@ export const validateViewFieldLabelIdentifierCrossEntity = ({
     AllUniversalFlatEntityMaps,
     'flatObjectMetadataMaps' | 'flatViewMaps' | 'flatViewFieldMaps'
   >;
-  deletedViewFieldActions: UniversalDeleteViewFieldAction[];
+  deletedViewFieldActions: AllUniversalWorkspaceMigrationAction<
+    'delete',
+    'viewField'
+  >[];
 }): Pick<OrchestratorFailureReport, 'viewField'> => {
   const validationErrors: Pick<OrchestratorFailureReport, 'viewField'> = {
     viewField: [],

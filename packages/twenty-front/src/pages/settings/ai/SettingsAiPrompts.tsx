@@ -96,11 +96,8 @@ export const SettingsAiPrompts = () => {
 
   return (
     <SettingsPageLayout
+      section="workspace"
       links={[
-        {
-          children: t`Workspace`,
-          href: getSettingsPath(SettingsPath.General),
-        },
         {
           children: t(SETTINGS_AI_PAGE.label),
           href: getSettingsPath(SettingsPath.AI),

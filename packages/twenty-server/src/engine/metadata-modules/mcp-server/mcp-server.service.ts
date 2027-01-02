@@ -125,6 +125,14 @@ export class McpServerService {
         'Multiple validation errors occurred while creating MCP server',
     });
 
+    // No account can be connected to a new sign-in yet: the tools load after the first one
+    if (isDefined(signInFlatConnectionProvider)) {
+      return this.findByIdOrThrow({
+        id: flatMcpServerToCreate.id,
+        workspaceId,
+      });
+    }
+
     return this.syncTools({
       id: flatMcpServerToCreate.id,
       workspaceId,

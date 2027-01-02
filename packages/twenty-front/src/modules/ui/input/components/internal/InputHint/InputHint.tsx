@@ -19,15 +19,12 @@ const styles = {
 
 type InputHintProps = {
   children?: React.ReactNode;
-  className?: string;
   danger?: boolean;
 };
 
 /**
  * @deprecated Inside `Field.Root` (from `twenty-ui/primitives/input`), use `Field.Description` for hints or `Field.Error` for errors (replaces `danger`).
  */
-export const InputHint = ({ children, className, danger }: InputHintProps) => (
-  <div className={clsx(styles.hint, danger && styles.danger, className)}>
-    {children}
-  </div>
+export const InputHint = ({ children, danger }: InputHintProps) => (
+  <div className={clsx(styles.hint, danger && styles.danger)}>{children}</div>
 );

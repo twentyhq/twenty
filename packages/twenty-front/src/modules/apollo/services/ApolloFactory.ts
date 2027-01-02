@@ -13,6 +13,7 @@ import UploadHttpLink from 'apollo-upload-client/UploadHttpLink.mjs';
 import { type CurrentWorkspaceMember } from '@/auth/states/currentWorkspaceMemberState';
 import { type CurrentWorkspace } from '@/auth/states/currentWorkspaceState';
 import { getSessionGeneration } from '@/auth/utils/getSessionGeneration';
+import { captureException } from '@/error-handler/utils/sentryReporter';
 import { logDebug } from '~/utils/logDebug';
 
 import { REST_API_BASE_URL } from '@/apollo/constants/RestApiBaseUrl';
@@ -155,46 +156,36 @@ export class ApolloFactory implements ApolloManager {
             }, Path: ${graphQLError.path}`,
           );
         }
-        import('@sentry/react')
-          .then(({ captureException, withScope }) => {
-            withScope((scope) => {
-              const error = new Error(graphQLError.message);
 
-              error.name = graphQLError.message;
+        const error = new Error(graphQLError.message);
+        error.name = graphQLError.message;
 
-              const fingerPrint: string[] = [];
-              if (isDefined(graphQLError.extensions)) {
-                scope.setExtra('extensions', graphQLError.extensions);
-                if (isDefined(graphQLError.extensions.subCode)) {
-                  fingerPrint.push(graphQLError.extensions.subCode as string);
-                }
-              }
+        captureException(error, (scope) => {
+          const fingerPrint: string[] = [];
+          if (isDefined(graphQLError.extensions)) {
+            scope.setExtra('extensions', graphQLError.extensions);
+            if (isDefined(graphQLError.extensions.subCode)) {
+              fingerPrint.push(graphQLError.extensions.subCode as string);
+            }
+          }
 
-              if (isDefined(operation.operationName)) {
-                scope.setExtra('operation', operation.operationName);
-                const genericOperationName = getGenericOperationName(
-                  operation.operationName,
-                );
-
-                if (isDefined(genericOperationName)) {
-                  fingerPrint.push(genericOperationName);
-                }
-              }
-
-              if (!isEmpty(fingerPrint)) {
-                scope.setFingerprint(fingerPrint);
-              }
-
-              captureException(error); // Sentry expects a JS error
-            });
-          })
-          .catch((sentryError) => {
-            // oxlint-disable-next-line no-console
-            console.error(
-              'Failed to capture GraphQL error with Sentry:',
-              sentryError,
+          if (isDefined(operation.operationName)) {
+            scope.setExtra('operation', operation.operationName);
+            const genericOperationName = getGenericOperationName(
+              operation.operationName,
             );
-          });
+
+            if (isDefined(genericOperationName)) {
+              fingerPrint.push(genericOperationName);
+            }
+          }
+
+          if (!isEmpty(fingerPrint)) {
+            scope.setFingerprint(fingerPrint);
+          }
+
+          return scope;
+        });
       };
 
       const supersededSessionRetryLink = new ErrorLink(

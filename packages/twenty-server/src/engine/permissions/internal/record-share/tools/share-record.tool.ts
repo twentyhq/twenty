@@ -60,15 +60,10 @@ export class ShareRecordTool extends BaseTool<typeof shareRecordInputSchema> {
     input,
     context,
   }: ToolExecuteArgs<typeof shareRecordInputSchema>): Promise<ToolOutput> {
-    const { flatObjectMetadataMaps } =
-      await this.workspaceCacheService.getOrRecompute(context.workspaceId, [
-        'flatObjectMetadataMaps',
-      ]);
-
     return runRecordSharingTool({
       context,
       objectName: input.objectName,
-      flatObjectMetadataMaps,
+      workspaceCacheService: this.workspaceCacheService,
       failureMessage: 'Failed to share record',
       run: async ({ objectMetadataId, authContext }) => ({
         success: true,

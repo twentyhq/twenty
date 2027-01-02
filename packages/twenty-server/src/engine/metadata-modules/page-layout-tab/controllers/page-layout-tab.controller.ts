@@ -1,3 +1,5 @@
+import { CustomPermissionGuard } from 'src/engine/guards/custom-permission.guard';
+import { PageLayoutAccessService } from 'src/engine/metadata-modules/page-layout-access/services/page-layout-access.service';
 import {
   Body,
   Controller,
@@ -50,6 +52,7 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 )
 export class PageLayoutTabController {
   constructor(
+    private readonly pageLayoutAccessService: PageLayoutAccessService,
     private readonly pageLayoutTabService: PageLayoutTabService,
     private readonly applicationTranslationCatalogService: ApplicationTranslationCatalogService,
   ) {}
@@ -116,11 +119,19 @@ export class PageLayoutTabController {
   }
 
   @Post()
-  @UseGuards(AccessPolicyGuard(PAGE_LAYOUT_TAB_WRITE_ACCESS_POLICY))
+  @UseGuards(
+    AccessPolicyGuard(PAGE_LAYOUT_TAB_WRITE_ACCESS_POLICY),
+    CustomPermissionGuard,
+  )
   async create(
     @Body() input: CreatePageLayoutTabInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<PageLayoutTabDTO> {
+    await this.pageLayoutAccessService.assertCanUpdateOrThrow({
+      workspaceId: workspace.id,
+      pageLayoutIds: [input.pageLayoutId],
+    });
+
     return this.pageLayoutTabService.create({
       createPageLayoutTabInput: input,
       workspaceId: workspace.id,
@@ -128,12 +139,20 @@ export class PageLayoutTabController {
   }
 
   @Patch(':id')
-  @UseGuards(AccessPolicyGuard(PAGE_LAYOUT_TAB_WRITE_ACCESS_POLICY))
+  @UseGuards(
+    AccessPolicyGuard(PAGE_LAYOUT_TAB_WRITE_ACCESS_POLICY),
+    CustomPermissionGuard,
+  )
   async update(
     @Param('id') id: string,
     @Body() input: UpdatePageLayoutTabInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<PageLayoutTabDTO> {
+    await this.pageLayoutAccessService.assertCanUpdateOrThrow({
+      workspaceId: workspace.id,
+      pageLayoutTabIds: [id],
+    });
+
     return this.pageLayoutTabService.update({
       id,
       workspaceId: workspace.id,
@@ -142,11 +161,19 @@ export class PageLayoutTabController {
   }
 
   @Delete(':id')
-  @UseGuards(AccessPolicyGuard(PAGE_LAYOUT_TAB_WRITE_ACCESS_POLICY))
+  @UseGuards(
+    AccessPolicyGuard(PAGE_LAYOUT_TAB_WRITE_ACCESS_POLICY),
+    CustomPermissionGuard,
+  )
   async destroy(
     @Param('id') id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<boolean> {
+    await this.pageLayoutAccessService.assertCanUpdateOrThrow({
+      workspaceId: workspace.id,
+      pageLayoutTabIds: [id],
+    });
+
     return this.pageLayoutTabService.destroy({
       id,
       workspaceId: workspace.id,

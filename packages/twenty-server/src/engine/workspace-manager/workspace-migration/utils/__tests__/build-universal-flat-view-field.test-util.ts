@@ -1,10 +1,13 @@
-import { type UniversalCreateViewFieldAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/view-field/types/workspace-migration-view-field-action.type';
+import { type AllUniversalWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-action-common.type';
 
 export const buildUniversalFlatViewField = ({
   universalIdentifier,
 }: {
   universalIdentifier: string;
-}): UniversalCreateViewFieldAction['flatEntities'][number] => ({
+}): AllUniversalWorkspaceMigrationAction<
+  'create',
+  'viewField'
+>['flatEntities'][number] => ({
   universalIdentifier,
   applicationUniversalIdentifier: 'application',
   fieldMetadataUniversalIdentifier: 'field',

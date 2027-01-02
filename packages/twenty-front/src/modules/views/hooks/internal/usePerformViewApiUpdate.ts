@@ -7,13 +7,10 @@ import { type FlatView } from '@/metadata-store/types/FlatView';
 import { type FlatViewGroup } from '@/metadata-store/types/FlatViewGroup';
 import { type MetadataRequestResult } from '@/object-metadata/types/MetadataRequestResult';
 import { computeViewGroupsReplacementForView } from '@/views/utils/computeViewGroupsReplacementForView';
-import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { useMutation } from '@apollo/client/react';
-import { t } from '@lingui/core/macro';
 import { useStore } from 'jotai';
 import { CrudOperationType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { useToast } from 'twenty-ui/components/feedback';
 import {
   type UpdateViewMutation,
   type UpdateViewMutationVariables,
@@ -27,7 +24,6 @@ export const usePerformViewApiUpdate = () => {
     useUpdateMetadataStoreDraft();
 
   const { handleMetadataError } = useMetadataErrorHandler();
-  const { enqueueToast } = useToast();
 
   const store = useStore();
 
@@ -107,14 +103,10 @@ export const usePerformViewApiUpdate = () => {
       } catch (error) {
         store.set(viewsStoreAtom, previousViewsEntry);
 
-        if (CombinedGraphQLErrors.is(error)) {
-          handleMetadataError(error, {
-            primaryMetadataName: 'view',
-            operationType: CrudOperationType.UPDATE,
-          });
-        } else {
-          enqueueToast({ status: 'error', children: t`An error occurred.` });
-        }
+        handleMetadataError(error, {
+          primaryMetadataName: 'view',
+          operationType: CrudOperationType.UPDATE,
+        });
 
         return {
           status: 'failed',
@@ -125,7 +117,6 @@ export const usePerformViewApiUpdate = () => {
     [
       updateViewMutation,
       handleMetadataError,
-      enqueueToast,
       updateInDraft,
       applyChanges,
       syncViewGroupsFromMutationResult,

@@ -6,6 +6,7 @@ import {
 } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
+import { createExportCoverage } from 'src/engine/core-modules/application/application-manifest/utils/create-export-coverage.util';
 import { fromFlatPageLayoutTabToPageLayoutTabManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-page-layout-tab-to-page-layout-tab-manifest.util';
 import { fromFlatPageLayoutTabToStandalonePageLayoutTabManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-page-layout-tab-to-standalone-page-layout-tab-manifest.util';
 import { fromFlatPageLayoutToPageLayoutManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-page-layout-to-page-layout-manifest.util';
@@ -13,7 +14,6 @@ import { fromFlatPageLayoutWidgetToPageLayoutWidgetManifest } from 'src/engine/c
 import { fromFlatPageLayoutWidgetToStandalonePageLayoutWidgetManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-page-layout-widget-to-standalone-page-layout-widget-manifest.util';
 import { type ApplicationExportCoverageEntry } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
 import { type ParentStatus } from 'src/engine/core-modules/application/application-manifest/types/export-classification.type';
-import { buildExportedCoverageEntry } from 'src/engine/core-modules/application/application-manifest/utils/build-exported-coverage-entry.util';
 import { sortFlatEntitiesByUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/sort-flat-entities-by-universal-identifier.util';
 import {
   createChildDecider,
@@ -24,7 +24,6 @@ import { getVerticalListFlatPageLayoutWidgetsInOrder } from 'src/engine/core-mod
 import { getUnsupportedPageLayoutReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unsupported-page-layout-reason.util';
 import { getUnsupportedPageLayoutWidgetReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unsupported-page-layout-widget-reason.util';
 import { listConditionalAvailabilityFields } from 'src/engine/core-modules/application/application-manifest/utils/list-conditional-availability-fields.util';
-import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatPageLayoutTab } from 'src/engine/metadata-modules/flat-page-layout-tab/types/flat-page-layout-tab.type';
 import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget.type';
@@ -70,7 +69,7 @@ export const reconstructPageLayoutsManifest = ({
           allFlatEntityMapsList: [allFlatEntityMaps],
         }),
     });
-  const coverage: ApplicationExportCoverageEntry[] = [];
+  const coverage = createExportCoverage();
   const pageLayoutStatusByUniversalIdentifier = new Map<string, ParentStatus>();
   const exportedFlatPageLayouts: FlatPageLayout[] = [];
 
@@ -78,11 +77,7 @@ export const reconstructPageLayoutsManifest = ({
     applicationAllFlatEntityMaps.flatPageLayoutMaps,
   )) {
     if (flatPageLayout.isSystemSideEffect) {
-      coverage.push({
-        metadataName: 'pageLayout',
-        universalIdentifier: flatPageLayout.universalIdentifier,
-        status: ApplicationExportCoverageStatus.ENGINE_DERIVED,
-      });
+      coverage.addEngineDerived('pageLayout', flatPageLayout);
       pageLayoutStatusByUniversalIdentifier.set(
         flatPageLayout.universalIdentifier,
         'engineDerived',
@@ -98,12 +93,7 @@ export const reconstructPageLayoutsManifest = ({
     });
 
     if (isDefined(unsupportedReason)) {
-      coverage.push({
-        metadataName: 'pageLayout',
-        universalIdentifier: flatPageLayout.universalIdentifier,
-        status: ApplicationExportCoverageStatus.UNSUPPORTED,
-        reason: unsupportedReason,
-      });
+      coverage.addUnsupported('pageLayout', flatPageLayout, unsupportedReason);
       pageLayoutStatusByUniversalIdentifier.set(
         flatPageLayout.universalIdentifier,
         'unsupported',
@@ -288,12 +278,7 @@ export const reconstructPageLayoutsManifest = ({
   }
 
   const pageLayouts = exportedFlatPageLayouts.map((flatPageLayout) => {
-    coverage.push(
-      buildExportedCoverageEntry({
-        metadataName: 'pageLayout',
-        flatEntity: flatPageLayout,
-      }),
-    );
+    coverage.addExported('pageLayout', flatPageLayout);
 
     return fromFlatPageLayoutToPageLayoutManifest({
       flatPageLayout,
@@ -315,5 +300,10 @@ export const reconstructPageLayoutsManifest = ({
     }),
   );
 
-  return { pageLayouts, pageLayoutTabs, pageLayoutWidgets, coverage };
+  return {
+    pageLayouts,
+    pageLayoutTabs,
+    pageLayoutWidgets,
+    coverage: coverage.entries,
+  };
 };

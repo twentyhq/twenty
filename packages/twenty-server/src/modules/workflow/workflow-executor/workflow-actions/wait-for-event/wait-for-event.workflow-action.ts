@@ -10,36 +10,21 @@ import {
   WorkflowStepExecutorExceptionCode,
 } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import { type WorkflowActionInput } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
+import { type WorkflowWaitForEventAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { type WorkflowActionOutput } from 'src/modules/workflow/workflow-executor/types/workflow-action-output.type';
 import { computeWorkflowDurationInMs } from 'src/modules/workflow/workflow-executor/utils/compute-workflow-duration-in-ms.util';
-import { findStepOrThrow } from 'src/modules/workflow/workflow-executor/utils/find-step-or-throw.util';
 import { WAIT_FOR_EVENT_NAME_PATTERN } from 'src/modules/workflow/workflow-executor/workflow-actions/wait-for-event/constants/wait-for-event-name-pattern.constant';
-import { isWorkflowWaitForEventAction } from 'src/modules/workflow/workflow-executor/workflow-actions/wait-for-event/guards/is-workflow-wait-for-event-action.guard';
-import { type WorkflowWaitForEventActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/wait-for-event/types/workflow-wait-for-event-action-input.type';
 
 @Injectable()
-export class WaitForEventWorkflowAction implements WorkflowAction {
+export class WaitForEventWorkflowAction implements WorkflowAction<WorkflowWaitForEventAction> {
   async execute({
-    currentStepId,
-    steps,
+    step,
     context,
-  }: WorkflowActionInput): Promise<WorkflowActionOutput> {
-    const step = findStepOrThrow({
-      stepId: currentStepId,
-      steps,
-    });
-
-    if (!isWorkflowWaitForEventAction(step)) {
-      throw new WorkflowStepExecutorException(
-        'Step is not a wait for event action',
-        WorkflowStepExecutorExceptionCode.INVALID_STEP_TYPE,
-      );
-    }
-
+  }: WorkflowActionInput<WorkflowWaitForEventAction>): Promise<WorkflowActionOutput> {
     const { eventName, recordId, updatedFields, timeout } = resolveInput(
       step.settings.input,
       context,
-    ) as WorkflowWaitForEventActionInput;
+    ) as WorkflowWaitForEventAction['settings']['input'];
 
     // a record set in the step that resolves to nothing would otherwise widen the wait to every record
     if (

@@ -41,7 +41,7 @@ const validateStandardAgentDeletion = (
       optimisticFlatEntityMapsAndRelatedFlatEntityMaps.flatAgentMaps,
   });
 
-  return new FlatAgentValidatorService().validateFlatAgentDeletion({
+  return new FlatAgentValidatorService().validateDeletion({
     additionalCacheDataMaps: {
       featureFlagsMap: buildFeatureFlagsMap(),
       billingEntitlements: {},

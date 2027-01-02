@@ -23,7 +23,6 @@ import {
   WorkflowActionType,
   getDefaultMcpToolInputFromJsonSchema,
   getFunctionInputFromInputSchema,
-  type StepIfElseBranch,
   workflowMcpToolActionSettingsSchema,
 } from 'twenty-shared/workflow';
 import { v4 } from 'uuid';
@@ -32,7 +31,6 @@ import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules
 import { getLogicFunctionSeedSourceCodeOrThrow } from 'src/engine/core-modules/logic-function/logic-function-resource/utils/get-logic-function-seed-source-code-or-throw.util';
 import { FindRecordsService } from 'src/engine/core-modules/record-crud/services/find-records.service';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
-import { type WorkflowStepPositionInput } from 'src/engine/core-modules/workflow/dtos/update-workflow-step-position.input';
 import { CoreWorkflowTriggerService } from 'src/engine/core-modules/workflow/services/core-workflow-trigger.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -51,7 +49,6 @@ import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspa
 import { type OutputSchema } from 'src/modules/workflow/workflow-builder/workflow-schema/types/output-schema.type';
 import { WorkflowAiAgentStepAgentService } from 'src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service';
 import { type WorkflowExecutionContext } from 'src/modules/workflow/workflow-executor/types/workflow-execution-context.type';
-import { type BaseWorkflowActionSettings } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action-settings.type';
 import {
   type WorkflowAction,
   type WorkflowEmptyAction,
@@ -60,7 +57,7 @@ import {
 // A duplicate has no edge to be placed from, so a manual layout keeps it next to its source
 const DUPLICATED_STEP_POSITION_OFFSET = 50;
 
-const BASE_STEP_DEFINITION: BaseWorkflowActionSettings = {
+const BASE_STEP_DEFINITION = {
   outputSchema: {},
   errorHandlingOptions: {
     continueOnFailure: {
@@ -71,6 +68,27 @@ const BASE_STEP_DEFINITION: BaseWorkflowActionSettings = {
     },
   },
 };
+
+type StepDefinition<TAction extends WorkflowAction = WorkflowAction> =
+  TAction extends WorkflowAction
+    ? Pick<TAction, 'name' | 'type'> &
+        Partial<Pick<TAction, 'valid'>> &
+        Pick<TAction['settings'], 'input'> &
+        Partial<Pick<TAction['settings'], 'outputSchema'>> & {
+          expectedOutputSchema?: Record<string, never>;
+        }
+    : never;
+
+const buildEmptyStep = ({
+  nextStepIds,
+}: Pick<WorkflowEmptyAction, 'nextStepIds'> = {}): WorkflowEmptyAction => ({
+  id: v4(),
+  name: 'Add an Action',
+  type: WorkflowActionType.EMPTY,
+  valid: true,
+  nextStepIds,
+  settings: { ...BASE_STEP_DEFINITION, input: {} },
+});
 
 @Injectable()
 export class WorkflowVersionStepOperationsWorkspaceService {
@@ -87,10 +105,15 @@ export class WorkflowVersionStepOperationsWorkspaceService {
     private readonly workflowAiAgentStepAgentService: WorkflowAiAgentStepAgentService,
   ) {}
 
-  private async findFirstActiveObjectMetadata(workspaceId: string) {
-    return this.objectMetadataRepository.findOne(workspaceId, {
-      where: { isActive: true, isSystem: false },
-    });
+  private async findDefaultObjectName(
+    workspaceId: string,
+  ): Promise<string | undefined> {
+    const objectMetadata = await this.objectMetadataRepository.findOne(
+      workspaceId,
+      { where: { isActive: true, isSystem: false } },
+    );
+
+    return objectMetadata?.nameSingular;
   }
 
   async runStepCreationSideEffectsAndBuildStep({
@@ -100,24 +123,59 @@ export class WorkflowVersionStepOperationsWorkspaceService {
     id,
     defaultSettings,
   }: {
-    type: WorkflowActionType;
+    type: WorkflowAction['type'];
     workspaceId: string;
-    position?: WorkflowStepPositionInput;
+    position?: WorkflowAction['position'];
     id?: string;
     defaultSettings?: Record<string, unknown>;
   }): Promise<{
     builtStep: WorkflowAction;
     additionalCreatedSteps?: WorkflowAction[];
   }> {
-    const baseStep = {
-      id: id || v4(),
-      position,
-      valid: false,
-      nextStepIds: [],
-    };
-
     await this.assertActionTypeEnabled({ type, workspaceId });
 
+    const stepId = id || v4();
+
+    const {
+      name,
+      type: stepType,
+      valid = false,
+      additionalCreatedSteps,
+      ...settings
+    } = await this.buildStepDefinition({
+      type,
+      stepId,
+      workspaceId,
+      defaultSettings,
+    });
+
+    return {
+      builtStep: {
+        id: stepId,
+        position,
+        valid,
+        nextStepIds: [],
+        name,
+        type: stepType,
+        settings: { ...BASE_STEP_DEFINITION, ...settings },
+      } as WorkflowAction,
+      additionalCreatedSteps,
+    };
+  }
+
+  private async buildStepDefinition({
+    type,
+    stepId,
+    workspaceId,
+    defaultSettings,
+  }: {
+    type: WorkflowAction['type'];
+    stepId: string;
+    workspaceId: string;
+    defaultSettings?: Record<string, unknown>;
+  }): Promise<
+    StepDefinition & { additionalCreatedSteps?: WorkflowEmptyAction[] }
+  > {
     switch (type) {
       case WorkflowActionType.CODE: {
         const defaultInput = defaultSettings?.input as
@@ -125,30 +183,23 @@ export class WorkflowVersionStepOperationsWorkspaceService {
           | undefined;
 
         return {
-          builtStep: {
-            ...baseStep,
-            name: 'Code - Logic Function',
-            type: WorkflowActionType.CODE,
-            settings: {
-              ...BASE_STEP_DEFINITION,
-              outputSchema: {},
-              expectedOutputSchema: {},
-              input: isString(defaultInput?.code)
-                ? {
-                    code: defaultInput.code,
-                    logicFunctionInput: defaultInput.logicFunctionInput ?? {},
-                  }
-                : {
-                    code: await getLogicFunctionSeedSourceCodeOrThrow(),
-                    logicFunctionInput:
-                      defaultInput?.logicFunctionInput ??
-                      getFunctionInputFromInputSchema(
-                        SEED_WORKFLOW_ACTION_TRIGGER_SETTINGS.inputSchema ?? [],
-                      )[0] ??
-                      {},
-                  },
-            },
-          },
+          name: 'Code - Logic Function',
+          type: WorkflowActionType.CODE,
+          expectedOutputSchema: {},
+          input: isString(defaultInput?.code)
+            ? {
+                code: defaultInput.code,
+                logicFunctionInput: defaultInput.logicFunctionInput ?? {},
+              }
+            : {
+                code: await getLogicFunctionSeedSourceCodeOrThrow(),
+                logicFunctionInput:
+                  defaultInput?.logicFunctionInput ??
+                  getFunctionInputFromInputSchema(
+                    SEED_WORKFLOW_ACTION_TRIGGER_SETTINGS.inputSchema ?? [],
+                  )[0] ??
+                  {},
+              },
         };
       }
       case WorkflowActionType.LOGIC_FUNCTION: {
@@ -186,31 +237,23 @@ export class WorkflowVersionStepOperationsWorkspaceService {
           ) ?? {};
 
         return {
-          builtStep: {
-            ...baseStep,
-            name:
-              flatLogicFunction.workflowActionTriggerSettings?.label ??
-              flatLogicFunction.name,
-            type: WorkflowActionType.LOGIC_FUNCTION,
-            settings: {
-              ...BASE_STEP_DEFINITION,
-              outputSchema: initialOutputSchema,
-              expectedOutputSchema: {},
-              input: {
-                logicFunctionId,
-                logicFunctionInput:
-                  defaultInput?.logicFunctionInput ??
-                  (isDefined(
-                    flatLogicFunction.workflowActionTriggerSettings
-                      ?.inputSchema,
-                  )
-                    ? (getFunctionInputFromInputSchema(
-                        flatLogicFunction.workflowActionTriggerSettings
-                          .inputSchema,
-                      )[0] ?? {})
-                    : {}),
-              },
-            },
+          name:
+            flatLogicFunction.workflowActionTriggerSettings?.label ??
+            flatLogicFunction.name,
+          type: WorkflowActionType.LOGIC_FUNCTION,
+          outputSchema: initialOutputSchema,
+          expectedOutputSchema: {},
+          input: {
+            logicFunctionId,
+            logicFunctionInput:
+              defaultInput?.logicFunctionInput ??
+              (isDefined(
+                flatLogicFunction.workflowActionTriggerSettings?.inputSchema,
+              )
+                ? (getFunctionInputFromInputSchema(
+                    flatLogicFunction.workflowActionTriggerSettings.inputSchema,
+                  )[0] ?? {})
+                : {}),
           },
         };
       }
@@ -248,274 +291,159 @@ export class WorkflowVersionStepOperationsWorkspaceService {
         }
 
         return {
-          builtStep: {
-            ...baseStep,
-            name: tool.annotations?.title ?? tool.name,
-            type: WorkflowActionType.MCP_TOOL,
-            settings: {
-              ...BASE_STEP_DEFINITION,
-              outputSchema: {},
-              expectedOutputSchema: {},
-              input: {
-                mcpServerId,
-                toolName,
-                toolInput:
-                  toolInput ??
-                  getDefaultMcpToolInputFromJsonSchema(tool.inputSchema),
-              },
-            },
+          name: tool.annotations?.title ?? tool.name,
+          type: WorkflowActionType.MCP_TOOL,
+          expectedOutputSchema: {},
+          input: {
+            mcpServerId,
+            toolName,
+            toolInput:
+              toolInput ??
+              getDefaultMcpToolInputFromJsonSchema(tool.inputSchema),
           },
         };
       }
-      case WorkflowActionType.SEND_EMAIL: {
+      case WorkflowActionType.SEND_EMAIL:
+      case WorkflowActionType.DRAFT_EMAIL: {
         return {
-          builtStep: {
-            ...baseStep,
-            name: 'Send Email',
-            type: WorkflowActionType.SEND_EMAIL,
-            settings: {
-              ...BASE_STEP_DEFINITION,
-              input: {
-                connectedAccountId: '',
-                recipients: {
-                  to: '',
-                  cc: '',
-                  bcc: '',
-                },
-                subject: '',
-                body: JSON.stringify(EMPTY_EMAIL_DOCUMENT),
-              },
+          name:
+            type === WorkflowActionType.SEND_EMAIL
+              ? 'Send Email'
+              : 'Draft Email',
+          type,
+          input: {
+            connectedAccountId: '',
+            recipients: {
+              to: '',
+              cc: '',
+              bcc: '',
             },
+            subject: '',
+            body: JSON.stringify(EMPTY_EMAIL_DOCUMENT),
           },
         };
       }
       case WorkflowActionType.SEND_CHAT_MESSAGE: {
         return {
-          builtStep: {
-            ...baseStep,
-            name: 'Send to Inbox',
-            type: WorkflowActionType.SEND_CHAT_MESSAGE,
-            settings: {
-              ...BASE_STEP_DEFINITION,
-              input: {
-                workspaceMemberId: '',
-                title: '',
-                text: '',
-              },
-            },
+          name: 'Send to Inbox',
+          type: WorkflowActionType.SEND_CHAT_MESSAGE,
+          input: {
+            workspaceMemberId: '',
+            title: '',
+            text: '',
           },
         };
       }
       case WorkflowActionType.CREATE_CALENDAR_EVENT: {
         return {
-          builtStep: {
-            ...baseStep,
-            name: 'Create Calendar Event',
-            type: WorkflowActionType.CREATE_CALENDAR_EVENT,
-            settings: {
-              ...BASE_STEP_DEFINITION,
-              input: {
-                connectedAccountId: '',
-                title: '',
-                description: '',
-                location: '',
-                startsAt: '',
-                endsAt: '',
-                isFullDay: false,
-                timeZone: '',
-                attendees: '',
-                sendInvitations: false,
-                addConferencing: false,
-              },
-            },
-          },
-        };
-      }
-      case WorkflowActionType.DRAFT_EMAIL: {
-        return {
-          builtStep: {
-            ...baseStep,
-            name: 'Draft Email',
-            type: WorkflowActionType.DRAFT_EMAIL,
-            settings: {
-              ...BASE_STEP_DEFINITION,
-              input: {
-                connectedAccountId: '',
-                recipients: {
-                  to: '',
-                  cc: '',
-                  bcc: '',
-                },
-                subject: '',
-                body: JSON.stringify(EMPTY_EMAIL_DOCUMENT),
-              },
-            },
+          name: 'Create Calendar Event',
+          type: WorkflowActionType.CREATE_CALENDAR_EVENT,
+          input: {
+            connectedAccountId: '',
+            title: '',
+            description: '',
+            location: '',
+            startsAt: '',
+            endsAt: '',
+            isFullDay: false,
+            timeZone: '',
+            attendees: '',
+            sendInvitations: false,
+            addConferencing: false,
           },
         };
       }
       case WorkflowActionType.CREATE_RECORD: {
-        const activeObjectMetadataItem =
-          await this.findFirstActiveObjectMetadata(workspaceId);
-
         return {
-          builtStep: {
-            ...baseStep,
-            name: 'Create Record',
-            type: WorkflowActionType.CREATE_RECORD,
-            settings: {
-              ...BASE_STEP_DEFINITION,
-              input: {
-                objectName: activeObjectMetadataItem?.nameSingular || '',
-                objectRecord: {},
-              },
-            },
+          name: 'Create Record',
+          type: WorkflowActionType.CREATE_RECORD,
+          input: {
+            objectName: (await this.findDefaultObjectName(workspaceId)) ?? '',
+            objectRecord: {},
           },
         };
       }
       case WorkflowActionType.UPDATE_RECORD: {
-        const activeObjectMetadataItem =
-          await this.findFirstActiveObjectMetadata(workspaceId);
-
         return {
-          builtStep: {
-            ...baseStep,
-            name: 'Update Record',
-            type: WorkflowActionType.UPDATE_RECORD,
-            settings: {
-              ...BASE_STEP_DEFINITION,
-              input: {
-                objectName: activeObjectMetadataItem?.nameSingular || '',
-                objectRecord: {},
-                objectRecordId: '',
-                fieldsToUpdate: [],
-              },
-            },
+          name: 'Update Record',
+          type: WorkflowActionType.UPDATE_RECORD,
+          input: {
+            objectName: (await this.findDefaultObjectName(workspaceId)) ?? '',
+            objectRecord: {},
+            objectRecordId: '',
+            fieldsToUpdate: [],
           },
         };
       }
       case WorkflowActionType.DELETE_RECORD: {
-        const activeObjectMetadataItem =
-          await this.findFirstActiveObjectMetadata(workspaceId);
-
         return {
-          builtStep: {
-            ...baseStep,
-            name: 'Delete Record',
-            type: WorkflowActionType.DELETE_RECORD,
-            settings: {
-              ...BASE_STEP_DEFINITION,
-              input: {
-                objectName: activeObjectMetadataItem?.nameSingular || '',
-                objectRecordId: '',
-              },
-            },
+          name: 'Delete Record',
+          type: WorkflowActionType.DELETE_RECORD,
+          input: {
+            objectName: (await this.findDefaultObjectName(workspaceId)) ?? '',
+            objectRecordId: '',
           },
         };
       }
       case WorkflowActionType.UPSERT_RECORD: {
-        const activeObjectMetadataItem =
-          await this.findFirstActiveObjectMetadata(workspaceId);
-
         return {
-          builtStep: {
-            ...baseStep,
-            name: 'Create or Update Record',
-            type: WorkflowActionType.UPSERT_RECORD,
-            settings: {
-              ...BASE_STEP_DEFINITION,
-              input: {
-                objectName: activeObjectMetadataItem?.nameSingular || '',
-                objectRecord: {},
-              },
-            },
+          name: 'Create or Update Record',
+          type: WorkflowActionType.UPSERT_RECORD,
+          input: {
+            objectName: (await this.findDefaultObjectName(workspaceId)) ?? '',
+            objectRecord: {},
           },
         };
       }
       case WorkflowActionType.FIND_RECORDS: {
-        const activeObjectMetadataItem =
-          await this.findFirstActiveObjectMetadata(workspaceId);
-
         return {
-          builtStep: {
-            ...baseStep,
-            name: 'Search Records',
-            type: WorkflowActionType.FIND_RECORDS,
-            settings: {
-              ...BASE_STEP_DEFINITION,
-              input: {
-                objectName: activeObjectMetadataItem?.nameSingular || '',
-                limit: 1,
-                offset: 0,
-              },
-            },
+          name: 'Search Records',
+          type: WorkflowActionType.FIND_RECORDS,
+          input: {
+            objectName: (await this.findDefaultObjectName(workspaceId)) ?? '',
+            limit: 1,
+            offset: 0,
           },
         };
       }
       case WorkflowActionType.PICK_RECORD: {
-        const activeObjectMetadataItem =
-          await this.findFirstActiveObjectMetadata(workspaceId);
-
         return {
-          builtStep: {
-            ...baseStep,
-            name: 'Pick Record',
-            type: WorkflowActionType.PICK_RECORD,
-            settings: {
-              ...BASE_STEP_DEFINITION,
-              input: {
-                objectName: activeObjectMetadataItem?.nameSingular || '',
-                strategy: 'RANDOM',
-                recordIds: [],
-              },
-            },
+          name: 'Pick Record',
+          type: WorkflowActionType.PICK_RECORD,
+          input: {
+            objectName: (await this.findDefaultObjectName(workspaceId)) ?? '',
+            strategy: 'RANDOM',
+            recordIds: [],
           },
         };
       }
       case WorkflowActionType.FORM: {
         return {
-          builtStep: {
-            ...baseStep,
-            name: 'Form',
-            type: WorkflowActionType.FORM,
-            settings: {
-              ...BASE_STEP_DEFINITION,
-              input: [],
-            },
-          },
+          name: 'Form',
+          type: WorkflowActionType.FORM,
+          input: [],
         };
       }
       case WorkflowActionType.FILTER: {
         return {
-          builtStep: {
-            ...baseStep,
-            name: 'Filter',
-            type: WorkflowActionType.FILTER,
-            settings: {
-              ...BASE_STEP_DEFINITION,
-              input: {
-                stepFilterGroups: [],
-                stepFilters: [],
-              },
-            },
+          name: 'Filter',
+          type: WorkflowActionType.FILTER,
+          input: {
+            stepFilterGroups: [],
+            stepFilters: [],
           },
         };
       }
       case WorkflowActionType.HTTP_REQUEST: {
         return {
-          builtStep: {
-            ...baseStep,
-            name: 'HTTP Request',
-            type: WorkflowActionType.HTTP_REQUEST,
-            settings: {
-              ...BASE_STEP_DEFINITION,
-              expectedOutputSchema: {},
-              input: {
-                url: '',
-                method: 'GET',
-                headers: {},
-                body: {},
-              },
-            },
+          name: 'HTTP Request',
+          type: WorkflowActionType.HTTP_REQUEST,
+          expectedOutputSchema: {},
+          input: {
+            url: '',
+            method: 'GET',
+            headers: {},
+            body: {},
           },
         };
       }
@@ -537,179 +465,132 @@ export class WorkflowVersionStepOperationsWorkspaceService {
             );
 
           return {
-            builtStep: {
-              ...baseStep,
-              name: agent.label,
-              type: WorkflowActionType.AI_AGENT,
-              settings: {
-                ...BASE_STEP_DEFINITION,
-                input: {
-                  agentId: agent.id,
-                  prompt: defaultPrompt,
-                },
-              },
+            name: agent.label,
+            type: WorkflowActionType.AI_AGENT,
+            input: {
+              agentId: agent.id,
+              prompt: defaultPrompt,
             },
           };
         }
 
         return {
-          builtStep: {
-            ...baseStep,
-            name: WORKFLOW_AI_AGENT_GENERATE_STEP_DEFAULT_NAME,
-            type: WorkflowActionType.AI_AGENT,
-            settings: {
-              ...BASE_STEP_DEFINITION,
-              input: {
-                instructions: '',
-                prompt: defaultPrompt,
-              },
-            },
+          name: WORKFLOW_AI_AGENT_GENERATE_STEP_DEFAULT_NAME,
+          type: WorkflowActionType.AI_AGENT,
+          input: {
+            instructions: '',
+            prompt: defaultPrompt,
           },
         };
       }
       case WorkflowActionType.CLASSIFY: {
         return {
-          builtStep: {
-            ...baseStep,
-            name: 'Classify',
-            type: WorkflowActionType.CLASSIFY,
-            settings: {
-              ...BASE_STEP_DEFINITION,
-              input: {
-                state: '',
-                questions: [
+          name: 'Classify',
+          type: WorkflowActionType.CLASSIFY,
+          input: {
+            state: '',
+            questions: [
+              {
+                id: v4(),
+                name: '',
+                type: 'choice',
+                instructions: '',
+                criteria: [
                   {
                     id: v4(),
-                    name: '',
-                    type: 'choice',
-                    instructions: '',
-                    criteria: [
-                      {
-                        id: v4(),
-                        name: 'Lawyer',
-                        description: 'Advises clients on legal matters',
-                      },
-                    ],
+                    name: 'Lawyer',
+                    description: 'Advises clients on legal matters',
                   },
                 ],
               },
-            },
+            ],
           },
         };
       }
       case WorkflowActionType.ITERATOR: {
-        const emptyNodeStep = this.buildEmptyNodeForIteratorStep({
-          iteratorStepId: baseStep.id,
-        });
+        const emptyNodeStep = buildEmptyStep({ nextStepIds: [stepId] });
 
         return {
-          builtStep: {
-            ...baseStep,
-            name: 'Iterator',
-            type: WorkflowActionType.ITERATOR,
-            settings: {
-              ...BASE_STEP_DEFINITION,
-              input: {
-                items: [],
-                initialLoopStepIds: [emptyNodeStep.id],
-                shouldContinueOnIterationFailure: true,
-              },
-            },
+          name: 'Iterator',
+          type: WorkflowActionType.ITERATOR,
+          input: {
+            items: [],
+            initialLoopStepIds: [emptyNodeStep.id],
+            shouldContinueOnIterationFailure: true,
           },
           additionalCreatedSteps: [emptyNodeStep],
         };
       }
       case WorkflowActionType.IF_ELSE: {
-        const { ifEmptyNode, elseEmptyNode, ifFilterGroupId, branches } =
-          this.buildEmptyNodesForIfElseStep();
-
-        const initialFilterId = v4();
+        const ifEmptyNode = buildEmptyStep();
+        const elseEmptyNode = buildEmptyStep();
+        const ifFilterGroupId = v4();
 
         return {
-          builtStep: {
-            ...baseStep,
-            name: 'If/Else',
-            type: WorkflowActionType.IF_ELSE,
-            settings: {
-              ...BASE_STEP_DEFINITION,
-              input: {
-                stepFilterGroups: [
-                  {
-                    id: ifFilterGroupId,
-                    logicalOperator: StepLogicalOperator.AND,
-                  },
-                ],
-                stepFilters: [
-                  {
-                    id: initialFilterId,
-                    type: 'unknown',
-                    stepOutputKey: '',
-                    operand: ViewFilterOperand.IS,
-                    value: '',
-                    stepFilterGroupId: ifFilterGroupId,
-                    positionInStepFilterGroup: 0,
-                  },
-                ],
-                branches,
+          name: 'If/Else',
+          type: WorkflowActionType.IF_ELSE,
+          input: {
+            stepFilterGroups: [
+              {
+                id: ifFilterGroupId,
+                logicalOperator: StepLogicalOperator.AND,
               },
-            },
+            ],
+            stepFilters: [
+              {
+                id: v4(),
+                type: 'unknown',
+                stepOutputKey: '',
+                operand: ViewFilterOperand.IS,
+                value: '',
+                stepFilterGroupId: ifFilterGroupId,
+                positionInStepFilterGroup: 0,
+              },
+            ],
+            branches: [
+              {
+                id: v4(),
+                filterGroupId: ifFilterGroupId,
+                nextStepIds: [ifEmptyNode.id],
+              },
+              { id: v4(), nextStepIds: [elseEmptyNode.id] },
+            ],
           },
           additionalCreatedSteps: [ifEmptyNode, elseEmptyNode],
         };
       }
       case WorkflowActionType.DELAY: {
         return {
-          builtStep: {
-            ...baseStep,
-            name: 'Delay',
-            type: WorkflowActionType.DELAY,
-            settings: {
-              ...BASE_STEP_DEFINITION,
-              input: {
-                delayType: 'DURATION',
-                duration: {
-                  days: 0,
-                  hours: 0,
-                  minutes: 0,
-                  seconds: 0,
-                },
-              },
+          name: 'Delay',
+          type: WorkflowActionType.DELAY,
+          input: {
+            delayType: 'DURATION',
+            duration: {
+              days: 0,
+              hours: 0,
+              minutes: 0,
+              seconds: 0,
             },
           },
         };
       }
       case WorkflowActionType.WAIT_FOR_EVENT: {
-        const activeObjectMetadataItem =
-          await this.findFirstActiveObjectMetadata(workspaceId);
-
         return {
-          builtStep: {
-            ...baseStep,
-            name: 'Wait for Event',
-            type: WorkflowActionType.WAIT_FOR_EVENT,
-            settings: {
-              ...BASE_STEP_DEFINITION,
-              input: {
-                eventName: `${activeObjectMetadataItem?.nameSingular ?? 'company'}.updated`,
-                recordId: null,
-                timeout: null,
-              },
-            },
+          name: 'Wait for Event',
+          type: WorkflowActionType.WAIT_FOR_EVENT,
+          input: {
+            eventName: `${(await this.findDefaultObjectName(workspaceId)) ?? 'company'}.updated`,
+            recordId: null,
+            timeout: null,
           },
         };
       }
       case WorkflowActionType.EMPTY: {
         return {
-          builtStep: {
-            ...baseStep,
-            name: 'Add an Action',
-            type: WorkflowActionType.EMPTY,
-            valid: true,
-            settings: {
-              ...BASE_STEP_DEFINITION,
-              input: {},
-            },
-          },
+          name: 'Add an Action',
+          type: WorkflowActionType.EMPTY,
+          valid: true,
+          input: {},
         };
       }
       default:
@@ -724,7 +605,7 @@ export class WorkflowVersionStepOperationsWorkspaceService {
     type,
     workspaceId,
   }: {
-    type: WorkflowActionType;
+    type: WorkflowAction['type'];
     workspaceId: string;
   }) {
     const featureFlag = WORKFLOW_ACTION_FEATURE_FLAGS[type];
@@ -903,76 +784,6 @@ export class WorkflowVersionStepOperationsWorkspaceService {
             y: step.position.y + DUPLICATED_STEP_POSITION_OFFSET,
           }
         : undefined,
-    };
-  }
-
-  buildEmptyNodeForIteratorStep({
-    iteratorStepId,
-  }: {
-    iteratorStepId: string;
-  }): WorkflowAction {
-    const emptyNodeStep: WorkflowEmptyAction = {
-      id: v4(),
-      name: 'Add an Action',
-      type: WorkflowActionType.EMPTY,
-      valid: true,
-      nextStepIds: [iteratorStepId],
-      settings: {
-        ...BASE_STEP_DEFINITION,
-        input: {},
-      },
-    };
-
-    return emptyNodeStep;
-  }
-
-  buildEmptyNodesForIfElseStep(): {
-    ifEmptyNode: WorkflowAction;
-    elseEmptyNode: WorkflowAction;
-    ifFilterGroupId: string;
-    branches: StepIfElseBranch[];
-  } {
-    const ifEmptyNode: WorkflowEmptyAction = {
-      id: v4(),
-      name: 'Add an Action',
-      type: WorkflowActionType.EMPTY,
-      valid: true,
-      settings: {
-        ...BASE_STEP_DEFINITION,
-        input: {},
-      },
-    };
-
-    const elseEmptyNode: WorkflowEmptyAction = {
-      id: v4(),
-      name: 'Add an Action',
-      type: WorkflowActionType.EMPTY,
-      valid: true,
-      settings: {
-        ...BASE_STEP_DEFINITION,
-        input: {},
-      },
-    };
-
-    const ifFilterGroupId = v4();
-
-    const branches: StepIfElseBranch[] = [
-      {
-        id: v4(),
-        filterGroupId: ifFilterGroupId,
-        nextStepIds: [ifEmptyNode.id],
-      },
-      {
-        id: v4(),
-        nextStepIds: [elseEmptyNode.id],
-      },
-    ];
-
-    return {
-      ifEmptyNode,
-      elseEmptyNode,
-      ifFilterGroupId,
-      branches,
     };
   }
 }

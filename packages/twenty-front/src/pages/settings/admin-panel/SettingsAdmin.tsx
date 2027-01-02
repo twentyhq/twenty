@@ -9,8 +9,6 @@ import { SettingsTabBar } from '@/settings/components/layout/SettingsTabBar';
 import { useSettingsActiveTabId } from '@/settings/components/layout/useSettingsActiveTabId';
 import { useLingui } from '@lingui/react/macro';
 import { Navigate, useLocation } from 'react-router-dom';
-import { SettingsPath } from 'twenty-shared/types';
-import { getSettingsPath } from 'twenty-shared/utils';
 
 export const SettingsAdmin = () => {
   const { t } = useLingui();
@@ -40,13 +38,8 @@ export const SettingsAdmin = () => {
           componentInstanceId={SETTINGS_ADMIN_TABS_ID}
         />
       }
-      links={[
-        {
-          children: t`Other`,
-          href: getSettingsPath(SettingsPath.AdminPanel),
-        },
-        { children: pageLabel },
-      ]}
+      section="admin"
+      links={[{ children: pageLabel }]}
     >
       <SettingsPageContainer>
         <SettingsAdminTabContent activeTabId={activeTabId} />

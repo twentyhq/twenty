@@ -7,6 +7,7 @@ import { RecordSharingPermissionsEffect } from '@/object-record/record-sharing/c
 import { RecordSharingRefreshEffect } from '@/object-record/record-sharing/components/RecordSharingRefreshEffect';
 import { RECORD_SHARE_ACCESS_LEVELS } from '@/object-record/record-sharing/constants/RecordShareAccessLevels';
 import { useRecordSharing } from '@/object-record/record-sharing/hooks/useRecordSharing';
+import { getRecordShareRoleAccessNote } from '@/object-record/record-sharing/utils/getRecordShareRoleAccessNote';
 import { getRecordSharingReadOnlyDescription } from '@/object-record/record-sharing/utils/getRecordSharingReadOnlyDescription';
 import { SidePanelShareRecordContent } from '@/side-panel/pages/share-record/components/SidePanelShareRecordContent';
 import { shareRecordTargetComponentState } from '@/side-panel/pages/share-record/states/shareRecordTargetComponentState';
@@ -54,6 +55,13 @@ const SidePanelShareRecordPageContent = ({
           ).href
         }
         sharingState={sharingState}
+        getShareNote={(share) =>
+          getRecordShareRoleAccessNote({
+            share,
+            roles: sharingState.sharing?.roles ?? [],
+            objectLabelPlural: labelPlural,
+          })
+        }
       />
     </>
   );

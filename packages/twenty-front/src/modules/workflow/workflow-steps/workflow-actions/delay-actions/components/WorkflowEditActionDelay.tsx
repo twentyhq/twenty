@@ -1,3 +1,4 @@
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
 import { FormDateTimeFieldInput } from '@/object-record/record-field/ui/form-types/components/FormDateTimeFieldInput';
 import { FormNumberFieldInput } from '@/object-record/record-field/ui/form-types/components/FormNumberFieldInput';
 import { Select } from '@/ui/input/components/Select';
@@ -12,17 +13,8 @@ import { Separator } from 'twenty-ui/primitives/layout';
 import { type SelectOption } from 'twenty-ui/primitives/input';
 import { useLingui } from '@lingui/react/macro';
 
-type WorkflowEditActionDelayProps = {
-  action: WorkflowDelayAction;
-  actionOptions:
-    | {
-        readonly: true;
-      }
-    | {
-        readonly?: false;
-        onActionUpdate: (action: WorkflowDelayAction) => void;
-      };
-};
+type WorkflowEditActionDelayProps =
+  WorkflowActionEditorProps<WorkflowDelayAction>;
 
 export const WorkflowEditActionDelay = ({
   action,

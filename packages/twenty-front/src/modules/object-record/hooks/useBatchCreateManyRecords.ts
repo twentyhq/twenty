@@ -17,12 +17,14 @@ export const useBatchCreateManyRecords = <
 >({
   objectNameSingular,
   recordGqlFields,
-  shouldMatchRootQueryFilter,
   skipPostOptimisticEffect = false,
   mutationBatchSize = DEFAULT_MUTATION_BATCH_SIZE,
   setBatchedRecordsCount,
   abortController,
-}: useCreateManyRecordsProps & {
+}: Omit<
+  useCreateManyRecordsProps,
+  'shouldMatchRootQueryFilter' | 'shouldRefetchAggregateQueries'
+> & {
   mutationBatchSize?: number;
   setBatchedRecordsCount?: (count: number) => void;
   abortController?: AbortController;
@@ -32,7 +34,6 @@ export const useBatchCreateManyRecords = <
     objectNameSingular,
     recordGqlFields,
     skipPostOptimisticEffect: skipPostOptimisticEffect,
-    shouldMatchRootQueryFilter,
     shouldRefetchAggregateQueries: false,
   });
 

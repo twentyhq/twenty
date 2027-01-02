@@ -7,24 +7,23 @@ import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/type
 import { NotFoundError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
-import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { getObjectMetadataIdByName } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-object-metadata-id-by-name.util';
 import {
   RecordShareException,
   RecordShareExceptionCode,
 } from 'src/engine/permissions/record-share/record-share.exception';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 export const runRecordSharingTool = async ({
   context,
   objectName,
-  flatObjectMetadataMaps,
+  workspaceCacheService,
   failureMessage,
   run,
 }: {
   context: ToolContext;
   objectName: string;
-  flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
+  workspaceCacheService: WorkspaceCacheService;
   failureMessage: string;
   run: (args: {
     objectMetadataId: string;
@@ -41,6 +40,10 @@ export const runRecordSharingTool = async ({
     };
   }
 
+  const { flatObjectMetadataMaps } = await workspaceCacheService.getOrRecompute(
+    context.workspaceId,
+    ['flatObjectMetadataMaps'],
+  );
   const objectMetadataId = getObjectMetadataIdByName({
     flatObjectMetadataMaps,
     objectName,

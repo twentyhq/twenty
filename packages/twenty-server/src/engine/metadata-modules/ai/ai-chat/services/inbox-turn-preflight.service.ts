@@ -95,12 +95,22 @@ export class InboxTurnPreflightService {
       );
     }
 
+    const chatModelId = getChatModelId({
+      requestedModelId: modelId,
+      workspace,
+    });
+
     this.aiModelRegistryService.validateModelAvailabilityOrThrow({
-      modelId: getChatModelId({ requestedModelId: modelId, workspace }),
+      modelId: chatModelId,
       aiDataPolicy:
         await this.workspaceAiDataPolicyService.getEffectiveAiDataPolicy(
           workspace,
         ),
+    });
+    this.aiModelRegistryService.assertPremiumModelAllowedOrThrow({
+      modelId: chatModelId,
+      arePremiumModelsAllowed:
+        await this.aiBillingService.arePremiumModelsAllowed(workspace.id),
     });
   }
 

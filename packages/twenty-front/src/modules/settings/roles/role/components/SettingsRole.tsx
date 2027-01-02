@@ -9,6 +9,7 @@ import { useIsRoleInboxChannelAccessDirty } from '@/settings/roles/role-permissi
 import { useResetRoleInboxChannelAccess } from '@/settings/roles/role-permissions/inbox-channels/hooks/useResetRoleInboxChannelAccess';
 import { useSaveRoleInboxChannelAccess } from '@/settings/roles/role-permissions/inbox-channels/hooks/useSaveRoleInboxChannelAccess';
 import { SettingsRolePermissions } from '@/settings/roles/role-permissions/components/SettingsRolePermissions';
+import { SettingsSharedItemsSection } from '@/settings/roles/role-permissions/shared-items/components/SettingsSharedItemsSection';
 import { SettingsRoleSettings } from '@/settings/roles/role-settings/components/SettingsRoleSettings';
 import { SettingsRoleFormAi } from '@/settings/roles/role/components/SettingsRoleFormAi';
 import { SettingsRoleLabelContainer } from '@/settings/roles/role/components/SettingsRoleLabelContainer';
@@ -158,11 +159,8 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
           componentInstanceId={tabsComponentInstanceId}
         />
       }
+      section="workspace"
       links={[
-        {
-          children: t`Workspace`,
-          href: getSettingsPath(SettingsPath.General),
-        },
         {
           children: t(SETTINGS_MEMBERS_PAGE.label),
           href: getSettingsPath(SettingsPath.WorkspaceMembersPage),
@@ -200,11 +198,19 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
           <SettingsRoleAssignment roleId={roleId} isCreateMode={isCreateMode} />
         )}
         {activeTabId === SETTINGS_ROLE_DETAIL_TABS.TABS_IDS.PERMISSIONS && (
-          <SettingsRolePermissions
-            roleId={roleId}
-            areRecordPermissionsEditable={areRecordPermissionsEditable}
-            arePermissionFlagsEditable={isRoleEditable}
-          />
+          <>
+            <SettingsRolePermissions
+              roleId={roleId}
+              areRecordPermissionsEditable={areRecordPermissionsEditable}
+              arePermissionFlagsEditable={isRoleEditable}
+            />
+            {!isCreateMode && (
+              <SettingsSharedItemsSection
+                principal={{ roleId }}
+                description={t`Items people shared with this role, on top of the permissions above`}
+              />
+            )}
+          </>
         )}
         {activeTabId === SETTINGS_ROLE_DETAIL_TABS.TABS_IDS.SETTINGS && (
           <SettingsRoleSettings

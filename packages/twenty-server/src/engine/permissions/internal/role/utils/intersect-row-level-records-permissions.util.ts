@@ -2,16 +2,22 @@ import {
   type ObjectRecordsPermissions,
   type RowLevelRecordsPermissions,
 } from 'twenty-shared/types';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import {
+  canAccessThroughAllRecordsPermission,
+  canRlsRuleAccessOperation,
+  isDefined,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
 
-type RoleGrant = Pick<
-  RowLevelRecordsPermissions,
-  | 'canCreateRecords'
-  | 'canReadRecords'
-  | 'canUpdateRecords'
-  | 'canSoftDeleteRecords'
-  | 'canDestroyRecords'
-> & { rule?: RowLevelRecordsPermissions };
+import {
+  buildRowLevelRuleOperations,
+  type RowLevelRuleOperations,
+} from 'src/engine/permissions/internal/role/utils/build-row-level-rule-operations.util';
+
+type RoleGrant = {
+  operations: RowLevelRuleOperations;
+  rule?: RowLevelRecordsPermissions;
+};
 
 const listRoleGrants = (
   objectRecordsPermissions: ObjectRecordsPermissions | undefined,
@@ -20,36 +26,26 @@ const listRoleGrants = (
     return [];
   }
 
-  const {
-    canCreateAllRecords,
-    canReadAllRecords,
-    canUpdateAllRecords,
-    canSoftDeleteAllRecords,
-    canDestroyAllRecords,
-    rowLevelRecordsPermissions,
-  } = objectRecordsPermissions;
-
   return [
     {
-      canCreateRecords: canCreateAllRecords,
-      canReadRecords: canReadAllRecords,
-      canUpdateRecords: canUpdateAllRecords,
-      canSoftDeleteRecords: canSoftDeleteAllRecords,
-      canDestroyRecords: canDestroyAllRecords,
+      operations: buildRowLevelRuleOperations((operationType) =>
+        canAccessThroughAllRecordsPermission({
+          objectRecordsPermissions,
+          operationType,
+        }),
+      ),
     },
     // A rule without predicates matches nothing, so it must not merge into one that does
-    ...(rowLevelRecordsPermissions ?? [])
+    ...(objectRecordsPermissions.rowLevelRecordsPermissions ?? [])
       .filter(({ predicates }) => isNonEmptyArray(predicates))
-      .map((rule) => ({ ...rule, rule })),
+      .map((rule) => ({
+        operations: buildRowLevelRuleOperations((operationType) =>
+          canRlsRuleAccessOperation({ rule, operationType }),
+        ),
+        rule,
+      })),
   ];
 };
-
-const isGrantingSomeOperation = (grant: RoleGrant): boolean =>
-  grant.canCreateRecords ||
-  grant.canReadRecords ||
-  grant.canUpdateRecords ||
-  grant.canSoftDeleteRecords ||
-  grant.canDestroyRecords;
 
 // Predicates and groups at the root of a rule are ANDed, so joining two rules matches the records of both
 const intersectRules = ({
@@ -84,12 +80,11 @@ const intersectGrants = ({
   grant: RoleGrant;
   otherGrant: RoleGrant;
 }): RoleGrant => ({
-  canCreateRecords: grant.canCreateRecords && otherGrant.canCreateRecords,
-  canReadRecords: grant.canReadRecords && otherGrant.canReadRecords,
-  canUpdateRecords: grant.canUpdateRecords && otherGrant.canUpdateRecords,
-  canSoftDeleteRecords:
-    grant.canSoftDeleteRecords && otherGrant.canSoftDeleteRecords,
-  canDestroyRecords: grant.canDestroyRecords && otherGrant.canDestroyRecords,
+  operations: buildRowLevelRuleOperations(
+    (operationType) =>
+      canRlsRuleAccessOperation({ rule: grant.operations, operationType }) &&
+      canRlsRuleAccessOperation({ rule: otherGrant.operations, operationType }),
+  ),
   rule: intersectRules({ rule: grant.rule, otherRule: otherGrant.rule }),
 });
 
@@ -106,8 +101,8 @@ export const intersectRowLevelRecordsPermissions = (
             intersectGrants({ grant, otherGrant }),
           ),
         )
-        .filter(isGrantingSomeOperation),
+        .filter(({ operations }) => Object.values(operations).some(Boolean)),
     )
-    .flatMap(({ rule, ...operations }) =>
+    .flatMap(({ rule, operations }) =>
       isDefined(rule) ? [{ ...rule, ...operations }] : [],
     );

@@ -2,7 +2,10 @@ import { TIPTAP_DOCUMENT_SCHEMA_VERSION } from 'twenty-shared/utils';
 import { WorkflowActionType } from 'twenty-shared/workflow';
 
 import { ensureWorkflowStepsTipTapSchemaVersion } from 'src/engine/core-modules/workflow/utils/ensure-workflow-steps-tiptap-schema-version.util';
-import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
+import {
+  type WorkflowAction,
+  type WorkflowCreateRecordAction,
+} from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 const recordStep = (
   objectRecord: Record<string, unknown>,
@@ -52,12 +55,8 @@ describe('ensureWorkflowStepsTipTapSchemaVersion', () => {
           },
         }),
       ]) ?? [];
-    const objectRecord = (
-      step as Extract<
-        WorkflowAction,
-        { type: WorkflowActionType.CREATE_RECORD }
-      >
-    ).settings.input.objectRecord;
+    const objectRecord = (step as WorkflowCreateRecordAction).settings.input
+      .objectRecord;
 
     expect(objectRecord.title).toBe('Meeting');
     expect(JSON.parse(objectRecord.bodyV2.tiptap)).toEqual(

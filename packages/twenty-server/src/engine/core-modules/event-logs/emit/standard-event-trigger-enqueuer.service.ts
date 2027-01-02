@@ -13,7 +13,7 @@ import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queu
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { DISPATCH_STANDARD_EVENT_TRIGGERS_JOB_NAME } from 'src/engine/core-modules/trigger/constants/dispatch-standard-event-triggers-job-name.constant';
 import { type DispatchStandardEventTriggersJobData } from 'src/engine/core-modules/trigger/types/dispatch-standard-event-triggers-job-data.type';
-import { isTriggerOfType } from 'src/engine/core-modules/trigger/utils/is-trigger-of-type.util';
+import { isFlatTriggerOfType } from 'src/engine/metadata-modules/flat-trigger/utils/is-flat-trigger-of-type.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()
@@ -60,7 +60,7 @@ export class StandardEventTriggerEnqueuerService {
       .some(
         (flatTrigger) =>
           flatTrigger.isActive &&
-          isTriggerOfType(flatTrigger, 'APP_EVENT') &&
+          isFlatTriggerOfType(flatTrigger, 'APP_EVENT') &&
           flatTrigger.settings.eventUniversalIdentifier === universalIdentifier,
       );
     const flatEventMetadata =

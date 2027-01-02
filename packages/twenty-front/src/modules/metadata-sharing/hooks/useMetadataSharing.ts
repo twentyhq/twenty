@@ -3,12 +3,15 @@ import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
+import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { buildMetadataSharing } from '@/metadata-sharing/utils/buildMetadataSharing';
 import { buildReadOnlySharing } from '@/metadata-sharing/utils/buildReadOnlySharing';
 import { type SharingState } from '@/object-record/record-sharing/types/SharingState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { checkIfBillingEntitlementIsEnabledOnWorkspace } from '@/workspace/utils/checkIfBillingEntitlementIsEnabledOnWorkspace';
 import {
+  BillingEntitlementKey,
   GetMetadataSharingDocument,
   type MetadataShareAccessLevel,
   type MetadataSharingFieldsFragment,
@@ -28,6 +31,11 @@ export const useMetadataSharing = ({
 }): Omit<SharingState<MetadataShareAccessLevel>, 'setPrivate'> => {
   const { enqueueToast } = useToast();
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
+  const currentWorkspace = useAtomStateValue(currentWorkspaceState);
+  const hasSharingEntitlement = checkIfBillingEntitlementIsEnabledOnWorkspace(
+    BillingEntitlementKey.RECORD_SHARING,
+    currentWorkspace,
+  );
   const { data, loading, error, refetch, updateQuery } = useQuery(
     GetMetadataSharingDocument,
     {
@@ -72,6 +80,19 @@ export const useMetadataSharing = ({
     }
   };
 
+  const setShare: SharingState<MetadataShareAccessLevel>['setShare'] = ({
+    principal,
+    accessLevel,
+  }) =>
+    changeSharing(
+      async () =>
+        (
+          await setShareMutation({
+            variables: { metadata, principal, accessLevel },
+          })
+        ).data?.setMetadataShare,
+    );
+
   return {
     sharing: canManageSharing
       ? buildSharing(data?.metadataSharing)
@@ -79,15 +100,8 @@ export const useMetadataSharing = ({
     loading,
     error,
     saving: savingShare || removingShare,
-    setShare: ({ principal, accessLevel }) =>
-      changeSharing(
-        async () =>
-          (
-            await setShareMutation({
-              variables: { metadata, principal, accessLevel },
-            })
-          ).data?.setMetadataShare,
-      ),
+    isUpgradeRequired: !hasSharingEntitlement,
+    setShare: hasSharingEntitlement ? setShare : undefined,
     removeShare: ({ principal }) =>
       changeSharing(
         async () =>

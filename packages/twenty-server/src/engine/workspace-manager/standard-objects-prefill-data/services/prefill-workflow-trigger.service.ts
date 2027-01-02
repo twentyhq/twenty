@@ -65,13 +65,6 @@ export class PrefillWorkflowTriggerService {
         continue;
       }
 
-      for (const { universalIdentifier, message } of sideEffects.warnings ??
-        []) {
-        this.logger.warn(
-          `Workspace ${workspaceId}, workflow version ${universalIdentifier}: ${message}`,
-        );
-      }
-
       if (sideEffects.status !== 'success') {
         continue;
       }

@@ -18,6 +18,7 @@ import {
   type FieldLocation,
   toFileBaseName,
 } from '@/app/pull/pull-file-base-name';
+import { ENTITY_KEY_BY_KIND } from '@/app/pull/entity-key-by-kind.constant';
 import { stripGraphqlTypename } from '@/app/pull/strip-graphql-typename';
 import { kebabCase } from '@/app/pull/kebab-case';
 import {
@@ -32,7 +33,7 @@ import { buildPullNavigationMenuItemFileName } from '@/app/pull/build-pull-navig
 import { getObjectNameForPullFile } from '@/app/pull/get-object-name-for-pull-file';
 import { getPageLayoutNameForPullFile } from '@/app/pull/get-page-layout-name-for-pull-file';
 import { getNavigationFolderNameForPullFile } from '@/app/pull/get-navigation-folder-name-for-pull-file';
-import { isDefined } from 'twenty-shared/utils';
+import { capitalize, isDefined } from 'twenty-shared/utils';
 import { type ScannedSourceFile } from '@/app/source/scan-project-source-files';
 
 export const PULL_ENTITY_KINDS = [
@@ -78,6 +79,52 @@ export type SkippedPullEntity = {
   reason: string;
 };
 
+const ENUM_BINDINGS_BY_KIND: Partial<Record<PullEntityKind, EnumBinding[]>> = {
+  object: OBJECT_ENUM_BINDINGS,
+  field: FIELD_ENUM_BINDINGS,
+  index: INDEX_ENUM_BINDINGS,
+  view: VIEW_ENUM_BINDINGS,
+  viewField: VIEW_FIELD_ENUM_BINDINGS,
+  pageLayout: PAGE_LAYOUT_ENUM_BINDINGS,
+  pageLayoutTab: PAGE_LAYOUT_TAB_ENUM_BINDINGS,
+  navigationMenuItem: NAVIGATION_MENU_ITEM_ENUM_BINDINGS,
+  pageLayoutWidget: PAGE_LAYOUT_WIDGET_ENUM_BINDINGS,
+  workflow: WORKFLOW_ENUM_BINDINGS,
+};
+
+const buildPullEntity = ({
+  kind,
+  universalIdentifier,
+  config,
+  fileNameSegments = [],
+  fileBaseName = toFileBaseName({
+    segments: fileNameSegments,
+    universalIdentifier,
+  }),
+  parentName = null,
+  definer = `define${capitalize(kind)}`,
+  enumBindings = ENUM_BINDINGS_BY_KIND[kind] ?? [],
+}: {
+  kind: Exclude<PullEntityKind, 'application'>;
+  universalIdentifier: string;
+  config: unknown;
+  fileNameSegments?: string[];
+  fileBaseName?: string;
+  parentName?: string | null;
+  definer?: string;
+  enumBindings?: EnumBinding[];
+}): PullEntity => ({
+  kind,
+  universalIdentifier,
+  definer,
+  config,
+  enumBindings,
+  defaultFolder: `src/${kebabCase(ENTITY_KEY_BY_KIND[kind])}`,
+  fileSuffix: `.${kebabCase(kind)}.ts`,
+  fileBaseName,
+  parentName,
+});
+
 export const buildPullEntities = ({
   manifest,
   sourceFileByUniversalIdentifier = new Map(),
@@ -89,31 +136,38 @@ export const buildPullEntities = ({
 }): { entities: PullEntity[]; skipped: SkippedPullEntity[] } => {
   const applicationUniversalIdentifier =
     manifest.application.universalIdentifier;
-  const entities: PullEntity[] = [];
+  const entities: PullEntity[] = [
+    {
+      kind: 'application',
+      universalIdentifier: applicationUniversalIdentifier,
+      definer: 'defineApplication',
+      config: fromApplicationManifestToApplicationConfig(manifest),
+      enumBindings: [],
+      defaultFolder: 'src',
+      fileSuffix: '.config.ts',
+      fileBaseName: 'application',
+      parentName: null,
+    },
+  ];
   const skipped: SkippedPullEntity[] = [];
-
-  entities.push({
-    kind: 'application',
-    universalIdentifier: applicationUniversalIdentifier,
-    definer: 'defineApplication',
-    config: fromApplicationManifestToApplicationConfig(manifest),
-    enumBindings: [],
-    defaultFolder: 'src',
-    fileSuffix: '.config.ts',
-    fileBaseName: 'application',
-    parentName: null,
-  });
+  const addEntity = (entity: Parameters<typeof buildPullEntity>[0]) =>
+    entities.push(buildPullEntity(entity));
+  const getObjectName = (objectUniversalIdentifier: string | undefined) =>
+    isDefined(objectUniversalIdentifier)
+      ? getObjectNameForPullFile({ objectUniversalIdentifier, manifest })
+      : null;
 
   const writtenObjectUniversalIdentifiers = new Set<string>();
   const fieldLocationByUniversalIdentifier = new Map<string, FieldLocation>();
   const standaloneFields = [...(manifest.fields ?? [])];
 
-  for (const objectManifest of manifest.objects ?? []) {
+  for (const object of manifest.objects ?? []) {
+    const { universalIdentifier, nameSingular } = object;
     const inlineFields = [];
 
-    for (const field of objectManifest.fields ?? []) {
+    for (const field of object.fields ?? []) {
       fieldLocationByUniversalIdentifier.set(field.universalIdentifier, {
-        objectName: objectManifest.nameSingular,
+        objectName: nameSingular,
         fieldName: field.name,
       });
       if (
@@ -123,85 +177,65 @@ export const buildPullEntities = ({
       ) {
         standaloneFields.push({
           ...field,
-          objectUniversalIdentifier: objectManifest.universalIdentifier,
+          objectUniversalIdentifier: universalIdentifier,
         });
       } else {
         inlineFields.push(field);
       }
     }
 
-    writtenObjectUniversalIdentifiers.add(objectManifest.universalIdentifier);
+    writtenObjectUniversalIdentifiers.add(universalIdentifier);
 
-    entities.push({
+    addEntity({
       kind: 'object',
-      universalIdentifier: objectManifest.universalIdentifier,
-      definer: 'defineObject',
-      config: { ...objectManifest, fields: inlineFields },
-      enumBindings: OBJECT_ENUM_BINDINGS,
-      defaultFolder: 'src/objects',
-      fileSuffix: '.object.ts',
-      fileBaseName: kebabCase(objectManifest.nameSingular),
-      parentName: null,
+      universalIdentifier,
+      config: { ...object, fields: inlineFields },
+      fileBaseName: kebabCase(nameSingular),
     });
   }
 
-  for (const fieldManifest of standaloneFields) {
-    const objectName = getObjectNameForPullFile({
-      objectUniversalIdentifier: fieldManifest.objectUniversalIdentifier,
-      manifest,
-    });
+  for (const field of standaloneFields) {
+    const { universalIdentifier, name: fieldName } = field;
+    const objectName = getObjectName(field.objectUniversalIdentifier);
 
-    fieldLocationByUniversalIdentifier.set(fieldManifest.universalIdentifier, {
+    fieldLocationByUniversalIdentifier.set(universalIdentifier, {
       objectName,
-      fieldName: fieldManifest.name,
+      fieldName,
     });
 
-    entities.push({
+    addEntity({
       kind: 'field',
-      universalIdentifier: fieldManifest.universalIdentifier,
-      definer: 'defineField',
-      config: fieldManifest,
-      enumBindings: FIELD_ENUM_BINDINGS,
-      defaultFolder: 'src/fields',
-      fileSuffix: '.field.ts',
+      universalIdentifier,
+      config: field,
       fileBaseName: buildPullFieldFileName({
         objectName,
-        fieldName: fieldManifest.name,
-        fieldUniversalIdentifier: fieldManifest.universalIdentifier,
+        fieldName,
+        fieldUniversalIdentifier: universalIdentifier,
       }),
       parentName: objectName,
     });
   }
 
-  for (const indexManifest of manifest.indexes ?? []) {
-    if (
-      !writtenObjectUniversalIdentifiers.has(
-        indexManifest.objectUniversalIdentifier,
-      )
-    ) {
+  for (const index of manifest.indexes ?? []) {
+    const { universalIdentifier, objectUniversalIdentifier } = index;
+
+    if (!writtenObjectUniversalIdentifiers.has(objectUniversalIdentifier)) {
       skipped.push({
         kind: 'index',
-        universalIdentifier: indexManifest.universalIdentifier,
+        universalIdentifier,
         reason: 'its object is not part of the written source',
       });
       continue;
     }
 
-    const objectName = getObjectNameForPullFile({
-      objectUniversalIdentifier: indexManifest.objectUniversalIdentifier,
-      manifest,
-    });
+    const objectName = getObjectName(objectUniversalIdentifier);
 
-    entities.push({
+    addEntity({
       kind: 'index',
-      universalIdentifier: indexManifest.universalIdentifier,
-      definer: 'defineIndex',
-      config: indexManifest,
-      enumBindings: INDEX_ENUM_BINDINGS,
-      defaultFolder: 'src/indexes',
-      fileSuffix: '.index.ts',
+      universalIdentifier,
+      config: index,
       fileBaseName: buildIndexFileBaseName({
-        indexManifest,
+        indexManifest: index,
         objectName,
         fieldLocationByUniversalIdentifier,
       }),
@@ -209,46 +243,27 @@ export const buildPullEntities = ({
     });
   }
 
-  for (const validationRuleManifest of manifest.validationRules ?? []) {
-    entities.push({
+  for (const validationRule of manifest.validationRules ?? []) {
+    addEntity({
       kind: 'validationRule',
-      universalIdentifier: validationRuleManifest.universalIdentifier,
-      definer: 'defineValidationRule',
-      config: validationRuleManifest,
-      enumBindings: [],
-      defaultFolder: 'src/validation-rules',
-      fileSuffix: '.validation-rule.ts',
-      fileBaseName: toFileBaseName({
-        segments: [validationRuleManifest.name],
-        universalIdentifier: validationRuleManifest.universalIdentifier,
-      }),
-      parentName: getObjectNameForPullFile({
-        objectUniversalIdentifier:
-          validationRuleManifest.objectUniversalIdentifier,
-        manifest,
-      }),
+      universalIdentifier: validationRule.universalIdentifier,
+      config: validationRule,
+      fileNameSegments: [validationRule.name],
+      parentName: getObjectName(validationRule.objectUniversalIdentifier),
     });
   }
 
-  for (const permissionFlagManifest of manifest.permissionFlags ?? []) {
-    entities.push({
+  for (const permissionFlag of manifest.permissionFlags ?? []) {
+    addEntity({
       kind: 'permissionFlag',
-      universalIdentifier: permissionFlagManifest.universalIdentifier,
-      definer: 'definePermissionFlag',
-      config: permissionFlagManifest,
-      enumBindings: [],
-      defaultFolder: 'src/permission-flags',
-      fileSuffix: '.permission-flag.ts',
-      fileBaseName: toFileBaseName({
-        segments: [permissionFlagManifest.key],
-        universalIdentifier: permissionFlagManifest.universalIdentifier,
-      }),
-      parentName: null,
+      universalIdentifier: permissionFlag.universalIdentifier,
+      config: permissionFlag,
+      fileNameSegments: [permissionFlag.key],
     });
   }
 
   for (const roleManifest of manifest.roles ?? []) {
-    entities.push({
+    addEntity({
       kind: 'role',
       universalIdentifier: roleManifest.universalIdentifier,
       definer:
@@ -261,100 +276,60 @@ export const buildPullEntities = ({
         applicationUniversalIdentifier,
       }),
       enumBindings: buildRoleEnumBindings(systemPermissionFlag),
-      defaultFolder: 'src/roles',
-      fileSuffix: '.role.ts',
-      fileBaseName: toFileBaseName({
-        segments: [roleManifest.label],
-        universalIdentifier: roleManifest.universalIdentifier,
-      }),
-      parentName: null,
+      fileNameSegments: [roleManifest.label],
     });
   }
 
-  for (const viewManifest of manifest.views ?? []) {
-    entities.push({
+  for (const view of manifest.views ?? []) {
+    addEntity({
       kind: 'view',
-      universalIdentifier: viewManifest.universalIdentifier,
-      definer: 'defineView',
-      config: viewManifest,
-      enumBindings: VIEW_ENUM_BINDINGS,
-      defaultFolder: 'src/views',
-      fileSuffix: '.view.ts',
-      fileBaseName: toFileBaseName({
-        segments: [viewManifest.name],
-        universalIdentifier: viewManifest.universalIdentifier,
-      }),
-      parentName: getObjectNameForPullFile({
-        objectUniversalIdentifier: viewManifest.objectUniversalIdentifier,
-        manifest,
-      }),
+      universalIdentifier: view.universalIdentifier,
+      config: view,
+      fileNameSegments: [view.name],
+      parentName: getObjectName(view.objectUniversalIdentifier),
     });
   }
 
   for (const viewFieldManifest of manifest.viewFields ?? []) {
-    entities.push({
+    addEntity({
       kind: 'viewField',
       universalIdentifier: viewFieldManifest.universalIdentifier,
-      definer: 'defineViewField',
       config: viewFieldManifest,
-      enumBindings: VIEW_FIELD_ENUM_BINDINGS,
-      defaultFolder: 'src/view-fields',
-      fileSuffix: '.view-field.ts',
       fileBaseName: buildViewFieldFileBaseName({
         viewFieldManifest,
         fieldLocationByUniversalIdentifier,
       }),
-      parentName: null,
     });
   }
 
-  for (const pageLayoutManifest of manifest.pageLayouts ?? []) {
-    entities.push({
+  for (const pageLayout of manifest.pageLayouts ?? []) {
+    addEntity({
       kind: 'pageLayout',
-      universalIdentifier: pageLayoutManifest.universalIdentifier,
-      definer: 'definePageLayout',
-      config: stripGraphqlTypename(pageLayoutManifest),
-      enumBindings: PAGE_LAYOUT_ENUM_BINDINGS,
-      defaultFolder: 'src/page-layouts',
-      fileSuffix: '.page-layout.ts',
-      fileBaseName: toFileBaseName({
-        segments: [pageLayoutManifest.name],
-        universalIdentifier: pageLayoutManifest.universalIdentifier,
-      }),
-      parentName: isDefined(pageLayoutManifest.objectUniversalIdentifier)
-        ? getObjectNameForPullFile({
-            objectUniversalIdentifier:
-              pageLayoutManifest.objectUniversalIdentifier,
-            manifest,
-          })
-        : null,
+      universalIdentifier: pageLayout.universalIdentifier,
+      config: stripGraphqlTypename(pageLayout),
+      fileNameSegments: [pageLayout.name],
+      parentName: getObjectName(pageLayout.objectUniversalIdentifier),
     });
   }
 
-  for (const pageLayoutTabManifest of manifest.pageLayoutTabs ?? []) {
-    const { pageLayoutUniversalIdentifier } = pageLayoutTabManifest;
+  for (const pageLayoutTab of manifest.pageLayoutTabs ?? []) {
+    const { universalIdentifier, pageLayoutUniversalIdentifier } =
+      pageLayoutTab;
 
     if (!isDefined(pageLayoutUniversalIdentifier)) {
       skipped.push({
         kind: 'pageLayoutTab',
-        universalIdentifier: pageLayoutTabManifest.universalIdentifier,
+        universalIdentifier,
         reason: 'it does not name the page layout it belongs to',
       });
       continue;
     }
 
-    entities.push({
+    addEntity({
       kind: 'pageLayoutTab',
-      universalIdentifier: pageLayoutTabManifest.universalIdentifier,
-      definer: 'definePageLayoutTab',
-      config: stripGraphqlTypename(pageLayoutTabManifest),
-      enumBindings: PAGE_LAYOUT_TAB_ENUM_BINDINGS,
-      defaultFolder: 'src/page-layout-tabs',
-      fileSuffix: '.page-layout-tab.ts',
-      fileBaseName: toFileBaseName({
-        segments: [pageLayoutTabManifest.title],
-        universalIdentifier: pageLayoutTabManifest.universalIdentifier,
-      }),
+      universalIdentifier,
+      config: stripGraphqlTypename(pageLayoutTab),
+      fileNameSegments: [pageLayoutTab.title],
       parentName: getPageLayoutNameForPullFile({
         pageLayoutUniversalIdentifier,
         manifest,
@@ -363,18 +338,14 @@ export const buildPullEntities = ({
   }
 
   for (const navigationMenuItemManifest of manifest.navigationMenuItems ?? []) {
-    const parentUniversalIdentifier = normalizeNavigationMenuItemManifest(
+    const { parentUniversalIdentifier } = normalizeNavigationMenuItemManifest(
       navigationMenuItemManifest,
-    ).parentUniversalIdentifier;
+    );
 
-    entities.push({
+    addEntity({
       kind: 'navigationMenuItem',
       universalIdentifier: navigationMenuItemManifest.universalIdentifier,
-      definer: 'defineNavigationMenuItem',
       config: navigationMenuItemManifest,
-      enumBindings: NAVIGATION_MENU_ITEM_ENUM_BINDINGS,
-      defaultFolder: 'src/navigation-menu-items',
-      fileSuffix: '.navigation-menu-item.ts',
       fileBaseName: buildPullNavigationMenuItemFileName({
         navigationMenuItemManifest,
         manifest,
@@ -388,110 +359,31 @@ export const buildPullEntities = ({
     });
   }
 
-  for (const pageLayoutWidgetManifest of manifest.pageLayoutWidgets ?? []) {
-    const { objectUniversalIdentifier } = pageLayoutWidgetManifest;
-
-    entities.push({
+  for (const pageLayoutWidget of manifest.pageLayoutWidgets ?? []) {
+    addEntity({
       kind: 'pageLayoutWidget',
-      universalIdentifier: pageLayoutWidgetManifest.universalIdentifier,
-      definer: 'definePageLayoutWidget',
-      config: stripGraphqlTypename(pageLayoutWidgetManifest),
-      enumBindings: PAGE_LAYOUT_WIDGET_ENUM_BINDINGS,
-      defaultFolder: 'src/page-layout-widgets',
-      fileSuffix: '.page-layout-widget.ts',
-      fileBaseName: toFileBaseName({
-        segments: [pageLayoutWidgetManifest.title],
-        universalIdentifier: pageLayoutWidgetManifest.universalIdentifier,
-      }),
-      parentName: isDefined(objectUniversalIdentifier)
-        ? getObjectNameForPullFile({ objectUniversalIdentifier, manifest })
-        : null,
+      universalIdentifier: pageLayoutWidget.universalIdentifier,
+      config: stripGraphqlTypename(pageLayoutWidget),
+      fileNameSegments: [pageLayoutWidget.title],
+      parentName: getObjectName(pageLayoutWidget.objectUniversalIdentifier),
     });
   }
 
-  for (const workflowManifest of manifest.workflows ?? []) {
-    entities.push({
-      kind: 'workflow',
-      universalIdentifier: workflowManifest.universalIdentifier,
-      definer: 'defineWorkflow',
-      config: workflowManifest,
-      enumBindings: WORKFLOW_ENUM_BINDINGS,
-      defaultFolder: 'src/workflows',
-      fileSuffix: '.workflow.ts',
-      fileBaseName: toFileBaseName({
-        segments: [workflowManifest.name],
-        universalIdentifier: workflowManifest.universalIdentifier,
-      }),
-      parentName: null,
-    });
-  }
-
-  for (const skillManifest of manifest.skills ?? []) {
-    entities.push({
-      kind: 'skill',
-      universalIdentifier: skillManifest.universalIdentifier,
-      definer: 'defineSkill',
-      config: skillManifest,
-      enumBindings: [],
-      defaultFolder: 'src/skills',
-      fileSuffix: '.skill.ts',
-      fileBaseName: toFileBaseName({
-        segments: [skillManifest.name],
-        universalIdentifier: skillManifest.universalIdentifier,
-      }),
-      parentName: null,
-    });
-  }
-
-  for (const relatedRecordPathManifest of manifest.relatedRecordPaths ?? []) {
-    entities.push({
-      kind: 'relatedRecordPath',
-      universalIdentifier: relatedRecordPathManifest.universalIdentifier,
-      definer: 'defineRelatedRecordPath',
-      config: relatedRecordPathManifest,
-      enumBindings: [],
-      defaultFolder: 'src/related-record-paths',
-      fileSuffix: '.related-record-path.ts',
-      fileBaseName: toFileBaseName({
-        segments: [],
-        universalIdentifier: relatedRecordPathManifest.universalIdentifier,
-      }),
-      parentName: null,
-    });
-  }
-
-  for (const inboxChannelManifest of manifest.inboxChannels ?? []) {
-    entities.push({
-      kind: 'inboxChannel',
-      universalIdentifier: inboxChannelManifest.universalIdentifier,
-      definer: 'defineInboxChannel',
-      config: inboxChannelManifest,
-      enumBindings: [],
-      defaultFolder: 'src/inbox-channels',
-      fileSuffix: '.inbox-channel.ts',
-      fileBaseName: toFileBaseName({
-        segments: [inboxChannelManifest.name],
-        universalIdentifier: inboxChannelManifest.universalIdentifier,
-      }),
-      parentName: null,
-    });
-  }
-
-  for (const agentManifest of manifest.agents ?? []) {
-    entities.push({
-      kind: 'agent',
-      universalIdentifier: agentManifest.universalIdentifier,
-      definer: 'defineAgent',
-      config: agentManifest,
-      enumBindings: [],
-      defaultFolder: 'src/agents',
-      fileSuffix: '.agent.ts',
-      fileBaseName: toFileBaseName({
-        segments: [agentManifest.name],
-        universalIdentifier: agentManifest.universalIdentifier,
-      }),
-      parentName: null,
-    });
+  for (const { kind, definitions } of [
+    { kind: 'workflow', definitions: manifest.workflows },
+    { kind: 'skill', definitions: manifest.skills },
+    { kind: 'relatedRecordPath', definitions: manifest.relatedRecordPaths },
+    { kind: 'inboxChannel', definitions: manifest.inboxChannels },
+    { kind: 'agent', definitions: manifest.agents },
+  ] as const) {
+    for (const definition of definitions ?? []) {
+      addEntity({
+        kind,
+        universalIdentifier: definition.universalIdentifier,
+        config: definition,
+        fileNameSegments: 'name' in definition ? [definition.name] : [],
+      });
+    }
   }
 
   return { entities, skipped };

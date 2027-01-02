@@ -1,14 +1,22 @@
 import { Injectable } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
+import {
+  DISABLEABLE_OBJECT_PERMISSION_ACTIONS,
+  type ObjectPermissionAction,
+} from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatObjectPermission } from 'src/engine/metadata-modules/flat-object-permission/types/flat-object-permission.type';
-import { fromCreateObjectPermissionInputToUniversalFlatObjectPermission } from 'src/engine/metadata-modules/flat-object-permission/utils/from-create-object-permission-input-to-universal-flat-object-permission.util';
+import {
+  buildUniversalFlatObjectPermission,
+  type ObjectPermissionGrants,
+} from 'src/engine/metadata-modules/flat-object-permission/utils/build-universal-flat-object-permission.util';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import {
   type ObjectPermissionInput,
@@ -22,6 +30,30 @@ import {
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 import { type UniversalFlatObjectPermission } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-object-permission.type';
+
+const resolveObjectPermissionGrants = ({
+  desired,
+  current,
+}: {
+  desired: ObjectPermissionInput;
+  current: FlatObjectPermission | undefined;
+}): ObjectPermissionGrants => {
+  // null resets a permission to the role default, undefined leaves it as it is
+  const resolveGrant = (action: ObjectPermissionAction) =>
+    desired[action] !== undefined ? desired[action] : current?.[action];
+
+  return {
+    canReadObjectRecords: resolveGrant('canReadObjectRecords'),
+    // creating follows updating until the input can tell them apart
+    canCreateObjectRecords:
+      desired.canUpdateObjectRecords !== undefined
+        ? desired.canUpdateObjectRecords
+        : current?.canCreateObjectRecords,
+    canUpdateObjectRecords: resolveGrant('canUpdateObjectRecords'),
+    canSoftDeleteObjectRecords: resolveGrant('canSoftDeleteObjectRecords'),
+    canDestroyObjectRecords: resolveGrant('canDestroyObjectRecords'),
+  };
+};
 
 @Injectable()
 export class ObjectPermissionService {
@@ -52,11 +84,10 @@ export class ObjectPermissionService {
         },
       );
 
-    const roleUniversalIdentifier =
-      flatRoleMaps.universalIdentifierById[input.roleId];
-    const flatRole = isDefined(roleUniversalIdentifier)
-      ? flatRoleMaps.byUniversalIdentifier[roleUniversalIdentifier]
-      : undefined;
+    const flatRole = findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: input.roleId,
+      flatEntityMaps: flatRoleMaps,
+    });
 
     if (!isDefined(flatRole)) {
       throw new PermissionsException(
@@ -68,33 +99,47 @@ export class ObjectPermissionService {
       );
     }
 
-    const currentObjectPermissionsForRole = Object.values(
-      flatObjectPermissionMaps.byUniversalIdentifier,
-    ).filter(
-      (op): op is FlatObjectPermission =>
-        isDefined(op) && op.roleUniversalIdentifier === roleUniversalIdentifier,
-    );
-
-    this.validateObjectPermissionsReadAndWriteConsistencyOrThrow({
-      objectPermissions: input.objectPermissions,
+    const currentObjectPermissions = this.findObjectPermissionsOfRole({
+      flatObjectPermissionMaps,
       flatRole,
-      currentObjectPermissionsForRole,
+    });
+    const desiredObjectPermissions = input.objectPermissions.map((desired) => {
+      const current = currentObjectPermissions.find(
+        ({ objectMetadataId }) => objectMetadataId === desired.objectMetadataId,
+      );
+
+      return {
+        objectMetadataId: desired.objectMetadataId,
+        current,
+        grants: resolveObjectPermissionGrants({ desired, current }),
+      };
     });
 
-    const flatApplication =
-      await this.getFlatApplicationForWorkspace(workspaceId);
+    for (const { grants } of desiredObjectPermissions) {
+      this.validateReadAndWriteConsistencyOrThrow({ grants, flatRole });
+    }
 
-    const desiredByObjectMetadataId = new Map(
-      input.objectPermissions.map((op) => [op.objectMetadataId, op]),
-    );
+    const { workspaceCustomFlatApplication } =
+      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId },
+      );
+    const now = new Date().toISOString();
+    const flatEntityToCreate: (UniversalFlatObjectPermission & {
+      id: string;
+    })[] = [];
+    const flatEntityToUpdate: UniversalFlatObjectPermission[] = [];
 
-    for (const desired of input.objectPermissions) {
-      const objectMetadata = findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: desired.objectMetadataId,
+    for (const {
+      objectMetadataId,
+      current,
+      grants,
+    } of desiredObjectPermissions) {
+      const flatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId: objectMetadataId,
         flatEntityMaps: flatObjectMetadataMaps,
       });
 
-      if (!isDefined(objectMetadata)) {
+      if (!isDefined(flatObjectMetadata)) {
         throw new PermissionsException(
           'Object metadata id not found',
           PermissionsExceptionCode.OBJECT_METADATA_NOT_FOUND,
@@ -103,117 +148,45 @@ export class ObjectPermissionService {
           },
         );
       }
-    }
-
-    const flatEntityToCreate: (UniversalFlatObjectPermission & {
-      id: string;
-    })[] = [];
-    const flatEntityToUpdate: UniversalFlatObjectPermission[] = [];
-    const flatEntityToDelete: UniversalFlatObjectPermission[] = [];
-
-    const currentByObjectMetadataId = new Map(
-      currentObjectPermissionsForRole.map((op) => [op.objectMetadataId, op]),
-    );
-
-    for (const desired of input.objectPermissions) {
-      const current = currentByObjectMetadataId.get(desired.objectMetadataId);
 
       if (!isDefined(current)) {
         flatEntityToCreate.push(
-          fromCreateObjectPermissionInputToUniversalFlatObjectPermission({
-            createObjectPermissionInput: {
-              roleId: input.roleId,
-              objectMetadataId: desired.objectMetadataId,
-              canReadObjectRecords: desired.canReadObjectRecords,
-              canUpdateObjectRecords: desired.canUpdateObjectRecords,
-              canSoftDeleteObjectRecords: desired.canSoftDeleteObjectRecords,
-              canDestroyObjectRecords: desired.canDestroyObjectRecords,
-            },
-            flatApplication,
-            flatRoleMaps,
-            flatObjectMetadataMaps,
+          buildUniversalFlatObjectPermission({
+            applicationUniversalIdentifier:
+              workspaceCustomFlatApplication.universalIdentifier,
+            roleUniversalIdentifier: flatRole.universalIdentifier,
+            objectMetadataUniversalIdentifier:
+              flatObjectMetadata.universalIdentifier,
+            grants,
+            now,
           }),
         );
-      } else {
-        const effectiveCanRead =
-          desired.canReadObjectRecords !== undefined
-            ? desired.canReadObjectRecords
-            : current.canReadObjectRecords;
-        const effectiveCanUpdate =
-          desired.canUpdateObjectRecords !== undefined
-            ? desired.canUpdateObjectRecords
-            : current.canUpdateObjectRecords;
-        const effectiveCanSoftDelete =
-          desired.canSoftDeleteObjectRecords !== undefined
-            ? desired.canSoftDeleteObjectRecords
-            : current.canSoftDeleteObjectRecords;
-        const effectiveCanDestroy =
-          desired.canDestroyObjectRecords !== undefined
-            ? desired.canDestroyObjectRecords
-            : current.canDestroyObjectRecords;
-
-        const effectiveCanCreate =
-          desired.canUpdateObjectRecords !== undefined
-            ? desired.canUpdateObjectRecords
-            : current.canCreateObjectRecords;
-
-        const canChanged =
-          effectiveCanRead !== current.canReadObjectRecords ||
-          effectiveCanCreate !== current.canCreateObjectRecords ||
-          effectiveCanUpdate !== current.canUpdateObjectRecords ||
-          effectiveCanSoftDelete !== current.canSoftDeleteObjectRecords ||
-          effectiveCanDestroy !== current.canDestroyObjectRecords;
-
-        if (canChanged) {
-          const now = new Date().toISOString();
-          flatEntityToUpdate.push({
-            universalIdentifier: current.universalIdentifier,
-            applicationUniversalIdentifier:
-              current.applicationUniversalIdentifier,
-            roleUniversalIdentifier: current.roleUniversalIdentifier,
-            objectMetadataUniversalIdentifier:
-              current.objectMetadataUniversalIdentifier,
-            canReadObjectRecords: effectiveCanRead,
-            canCreateObjectRecords: effectiveCanCreate,
-            canUpdateObjectRecords: effectiveCanUpdate,
-            canSoftDeleteObjectRecords: effectiveCanSoftDelete,
-            canDestroyObjectRecords: effectiveCanDestroy,
-            createdAt: current.createdAt,
-            updatedAt: now,
-          });
-        }
+      } else if (
+        DISABLEABLE_OBJECT_PERMISSION_ACTIONS.some(
+          (action) => grants[action] !== current[action],
+        )
+      ) {
+        flatEntityToUpdate.push({ ...current, ...grants, updatedAt: now });
       }
     }
 
-    for (const current of currentObjectPermissionsForRole) {
-      if (!desiredByObjectMetadataId.has(current.objectMetadataId)) {
-        flatEntityToDelete.push({
-          universalIdentifier: current.universalIdentifier,
-          applicationUniversalIdentifier:
-            current.applicationUniversalIdentifier,
-          roleUniversalIdentifier: current.roleUniversalIdentifier,
-          objectMetadataUniversalIdentifier:
-            current.objectMetadataUniversalIdentifier,
-          canReadObjectRecords: current.canReadObjectRecords,
-          canCreateObjectRecords: current.canCreateObjectRecords,
-          canUpdateObjectRecords: current.canUpdateObjectRecords,
-          canSoftDeleteObjectRecords: current.canSoftDeleteObjectRecords,
-          canDestroyObjectRecords: current.canDestroyObjectRecords,
-          createdAt: current.createdAt,
-          updatedAt: current.updatedAt,
-        });
-      }
-    }
+    const desiredObjectMetadataIds = new Set(
+      input.objectPermissions.map(({ objectMetadataId }) => objectMetadataId),
+    );
+    const isDesired = ({
+      objectMetadataId,
+    }: Pick<FlatObjectPermission, 'objectMetadataId'>) =>
+      desiredObjectMetadataIds.has(objectMetadataId);
+    const flatEntityToDelete = currentObjectPermissions.filter(
+      (current) => !isDesired(current),
+    );
 
     if (
       flatEntityToCreate.length === 0 &&
       flatEntityToUpdate.length === 0 &&
       flatEntityToDelete.length === 0
     ) {
-      const unchanged = currentObjectPermissionsForRole.filter((op) =>
-        desiredByObjectMetadataId.has(op.objectMetadataId),
-      );
-      return unchanged;
+      return currentObjectPermissions.filter(isDesired);
     }
 
     const buildAndRunResult =
@@ -229,7 +202,8 @@ export class ObjectPermissionService {
           workspaceId,
           authContext,
           isSystemBuild: false,
-          applicationUniversalIdentifier: flatApplication.universalIdentifier,
+          applicationUniversalIdentifier:
+            workspaceCustomFlatApplication.universalIdentifier,
         },
       );
 
@@ -248,29 +222,32 @@ export class ObjectPermissionService {
         },
       );
 
-    const resultObjectPermissions = Object.values(
-      freshFlatObjectPermissionMaps.byUniversalIdentifier,
-    ).filter(
-      (op): op is FlatObjectPermission =>
-        isDefined(op) && op.roleUniversalIdentifier === roleUniversalIdentifier,
-    );
-
-    const desiredObjectMetadataIds = new Set(
-      input.objectPermissions.map((op) => op.objectMetadataId),
-    );
-    const filtered = resultObjectPermissions.filter((op) =>
-      desiredObjectMetadataIds.has(op.objectMetadataId),
-    );
-
-    return filtered;
+    return this.findObjectPermissionsOfRole({
+      flatObjectPermissionMaps: freshFlatObjectPermissionMaps,
+      flatRole,
+    }).filter(isDesired);
   }
 
-  private validateObjectPermissionsReadAndWriteConsistencyOrThrow({
-    objectPermissions: newObjectPermissions,
+  private findObjectPermissionsOfRole({
+    flatObjectPermissionMaps,
     flatRole,
-    currentObjectPermissionsForRole,
   }: {
-    objectPermissions: ObjectPermissionInput[];
+    flatObjectPermissionMaps: FlatEntityMaps<FlatObjectPermission>;
+    flatRole: Pick<FlatRole, 'universalIdentifier'>;
+  }): FlatObjectPermission[] {
+    return Object.values(flatObjectPermissionMaps.byUniversalIdentifier)
+      .filter(isDefined)
+      .filter(
+        ({ roleUniversalIdentifier }) =>
+          roleUniversalIdentifier === flatRole.universalIdentifier,
+      );
+  }
+
+  private validateReadAndWriteConsistencyOrThrow({
+    grants,
+    flatRole,
+  }: {
+    grants: ObjectPermissionGrants;
     flatRole: Pick<
       FlatRole,
       | 'canReadAllObjectRecords'
@@ -278,67 +255,23 @@ export class ObjectPermissionService {
       | 'canSoftDeleteAllObjectRecords'
       | 'canDestroyAllObjectRecords'
     >;
-    currentObjectPermissionsForRole: FlatObjectPermission[];
   }): void {
-    for (const newObjectPermission of newObjectPermissions) {
-      const existingObjectRecordPermission =
-        currentObjectPermissionsForRole.find(
-          (objectPermission) =>
-            objectPermission.objectMetadataId ===
-            newObjectPermission.objectMetadataId,
-        );
+    const canRead =
+      grants.canReadObjectRecords ?? flatRole.canReadAllObjectRecords;
+    const canWrite =
+      (grants.canUpdateObjectRecords ?? flatRole.canUpdateAllObjectRecords) ||
+      (grants.canSoftDeleteObjectRecords ??
+        flatRole.canSoftDeleteAllObjectRecords) ||
+      (grants.canDestroyObjectRecords ?? flatRole.canDestroyAllObjectRecords);
 
-      const resolvedCanRead =
-        newObjectPermission.canReadObjectRecords !== undefined
-          ? newObjectPermission.canReadObjectRecords
-          : existingObjectRecordPermission?.canReadObjectRecords;
-      const hasReadPermissionAfterUpdate =
-        resolvedCanRead ?? flatRole.canReadAllObjectRecords;
-
-      if (!hasReadPermissionAfterUpdate) {
-        const resolvedCanUpdate =
-          newObjectPermission.canUpdateObjectRecords !== undefined
-            ? newObjectPermission.canUpdateObjectRecords
-            : existingObjectRecordPermission?.canUpdateObjectRecords;
-        const hasUpdatePermissionAfterUpdate =
-          resolvedCanUpdate ?? flatRole.canUpdateAllObjectRecords;
-
-        const resolvedCanSoftDelete =
-          newObjectPermission.canSoftDeleteObjectRecords !== undefined
-            ? newObjectPermission.canSoftDeleteObjectRecords
-            : existingObjectRecordPermission?.canSoftDeleteObjectRecords;
-        const hasSoftDeletePermissionAfterUpdate =
-          resolvedCanSoftDelete ?? flatRole.canSoftDeleteAllObjectRecords;
-
-        const resolvedCanDestroy =
-          newObjectPermission.canDestroyObjectRecords !== undefined
-            ? newObjectPermission.canDestroyObjectRecords
-            : existingObjectRecordPermission?.canDestroyObjectRecords;
-        const hasDestroyPermissionAfterUpdate =
-          resolvedCanDestroy ?? flatRole.canDestroyAllObjectRecords;
-
-        if (
-          hasUpdatePermissionAfterUpdate ||
-          hasSoftDeletePermissionAfterUpdate ||
-          hasDestroyPermissionAfterUpdate
-        ) {
-          throw new PermissionsException(
-            PermissionsExceptionMessage.CANNOT_GIVE_WRITING_PERMISSION_ON_NON_READABLE_OBJECT,
-            PermissionsExceptionCode.CANNOT_GIVE_WRITING_PERMISSION_ON_NON_READABLE_OBJECT,
-            {
-              userFriendlyMessage: msg`You cannot grant edit permissions without also granting read permissions. Please enable read access first.`,
-            },
-          );
-        }
-      }
-    }
-  }
-
-  private async getFlatApplicationForWorkspace(workspaceId: string) {
-    const { workspaceCustomFlatApplication } =
-      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
-        { workspaceId },
+    if (!canRead && canWrite) {
+      throw new PermissionsException(
+        PermissionsExceptionMessage.CANNOT_GIVE_WRITING_PERMISSION_ON_NON_READABLE_OBJECT,
+        PermissionsExceptionCode.CANNOT_GIVE_WRITING_PERMISSION_ON_NON_READABLE_OBJECT,
+        {
+          userFriendlyMessage: msg`You cannot grant edit permissions without also granting read permissions. Please enable read access first.`,
+        },
       );
-    return workspaceCustomFlatApplication;
+    }
   }
 }

@@ -16,7 +16,6 @@ import {
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
 import { type OutputSchema } from 'src/modules/workflow/workflow-builder/workflow-schema/types/output-schema.type';
-import { type UpdateEventTriggerSettings } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/automated-trigger-settings';
 import {
   type WorkflowAppEventTrigger,
   type WorkflowCronTrigger,
@@ -176,8 +175,7 @@ const fromDatabaseEventTriggerManifestOrThrow = ({
   const { settings } = trigger;
   const { base, outputSchema } = fromTriggerManifestBase({ trigger });
 
-  const databaseEventSettings: WorkflowDatabaseEventTrigger['settings'] &
-    Partial<UpdateEventTriggerSettings> = {
+  const databaseEventSettings: WorkflowDatabaseEventTrigger['settings'] = {
     eventName: computeEventName(
       resolvers.objectName(settings.objectUniversalIdentifier),
       settings.action,

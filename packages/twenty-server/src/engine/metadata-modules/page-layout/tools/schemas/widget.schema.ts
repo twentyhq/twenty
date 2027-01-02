@@ -635,26 +635,6 @@ const richTextConfigSchema = z.object({
     ),
 });
 
-export const graphConfigurationSchema = z.discriminatedUnion(
-  'configurationType',
-  [
-    aggregateChartConfigSchema,
-    barChartConfigSchema,
-    lineChartConfigSchema,
-    pieChartConfigSchema,
-  ],
-);
-
-export const graphConfigurationSchemaWithoutDefaults = z.discriminatedUnion(
-  'configurationType',
-  [
-    aggregateChartConfigSchemaWithoutDefaults,
-    barChartConfigSchemaWithoutDefaults,
-    lineChartConfigSchemaWithoutDefaults,
-    pieChartConfigSchemaWithoutDefaults,
-  ],
-);
-
 export const widgetConfigurationSchema = z
   .discriminatedUnion('configurationType', [
     aggregateChartConfigSchema,

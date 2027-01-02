@@ -1,4 +1,7 @@
-import { WorkflowActionType } from 'twenty-shared/workflow';
+import {
+  type WorkflowDelayAction,
+  WorkflowActionType,
+} from 'twenty-shared/workflow';
 
 import { WorkflowStepExecutorExceptionCode } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import { DelayWorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/delay/delay.workflow-action';
@@ -7,23 +10,21 @@ const NOW = new Date('2026-10-04T10:00:00.000Z');
 
 const executeWithInput = (input: Record<string, unknown>) =>
   new DelayWorkflowAction().execute({
-    currentStepId: 'step-id',
-    steps: [
-      {
-        id: 'step-id',
-        name: 'Delay',
-        type: WorkflowActionType.DELAY,
-        valid: true,
-        settings: {
-          input,
-          outputSchema: {},
-          errorHandlingOptions: {
-            continueOnFailure: { value: false },
-            retryOnFailure: { value: false },
-          },
+    step: {
+      id: 'step-id',
+      name: 'Delay',
+      type: WorkflowActionType.DELAY,
+      valid: true,
+      settings: {
+        input: input as WorkflowDelayAction['settings']['input'],
+        outputSchema: {},
+        errorHandlingOptions: {
+          continueOnFailure: { value: false },
+          retryOnFailure: { value: 0 },
         },
       },
-    ] as never,
+    },
+    steps: [] as never,
     context: { trigger: { object: { waitHours: 'soon' } } },
     runInfo: { workflowRunId: 'run-id', workspaceId: 'workspace-id' },
   });

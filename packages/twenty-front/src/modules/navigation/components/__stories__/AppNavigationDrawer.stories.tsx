@@ -10,10 +10,7 @@ import { IconsProviderDecorator } from '~/testing/decorators/IconsProviderDecora
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 
-import {
-  AppNavigationDrawer,
-  type AppNavigationDrawerProps,
-} from '@/navigation/components/AppNavigationDrawer';
+import { AppNavigationDrawer } from '@/navigation/components/AppNavigationDrawer';
 import { AppPath } from 'twenty-shared/types';
 
 const MobileNavigationDrawerStateSetterEffect = ({
@@ -44,7 +41,7 @@ const MobileNavigationDrawerStateSetterEffect = ({
   return null;
 };
 
-type StoryArgs = AppNavigationDrawerProps & {
+type StoryArgs = {
   mobileNavigationDrawer?: 'main' | 'settings';
   routePath: string;
 };

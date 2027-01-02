@@ -1,13 +1,14 @@
+import { useDebouncedActionSettingsSave } from '@/workflow/workflow-steps/workflow-actions/hooks/useDebouncedActionSettingsSave';
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
 import { InputHint } from '@/ui/input/components/internal/InputHint/InputHint';
 import { styled } from '@linaria/react';
 import { i18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { type SelectOption } from 'twenty-ui/primitives/input';
 import { Separator } from 'twenty-ui/primitives/layout';
-import { useDebouncedCallback } from 'use-debounce';
 
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { isManyToOneRelationField } from '@/object-metadata/utils/isManyToOneRelationField';
@@ -24,18 +25,6 @@ const StyledObjectSelectContainer = styled.div`
 `;
 
 const defaultSelectedOptionMessage = msg`Select an option`;
-
-type WorkflowEditActionPickRecordProps = {
-  action: WorkflowPickRecordAction;
-  actionOptions:
-    | {
-        readonly: true;
-      }
-    | {
-        readonly?: false;
-        onActionUpdate: (action: WorkflowPickRecordAction) => void;
-      };
-};
 
 type PickRecordStrategy =
   WorkflowPickRecordAction['settings']['input']['strategy'];
@@ -54,6 +43,9 @@ type PickRecordFormData = {
   recordIds: string[];
   loadBalance: PickRecordLoadBalance;
 };
+
+type WorkflowEditActionPickRecordProps =
+  WorkflowActionEditorProps<WorkflowPickRecordAction>;
 
 export const WorkflowEditActionPickRecord = ({
   action,
@@ -112,53 +104,40 @@ export const WorkflowEditActionPickRecord = ({
   const loadBalancePoolObjectLabel =
     selectedObjectMetadataItem?.labelSingular ?? t`the selected object`;
 
-  const saveAction = useDebouncedCallback(
-    async (updatedFormData: PickRecordFormData) => {
-      if (actionOptions.readonly === true) {
-        return;
-      }
+  const saveSettings = useDebouncedActionSettingsSave({
+    action,
+    actionOptions,
+  });
 
-      actionOptions.onActionUpdate({
-        ...action,
-        settings: {
-          ...action.settings,
-          input: {
-            objectName: updatedFormData.objectNameSingular,
-            strategy: updatedFormData.strategy,
-            recordIds: updatedFormData.recordIds,
-            loadBalance:
-              updatedFormData.strategy === 'LOAD_BALANCED'
-                ? (updatedFormData.loadBalance ?? EMPTY_LOAD_BALANCE)
-                : undefined,
-          },
-        },
-      });
-    },
-    1_000,
-  );
+  const updateFormData = (newFormData: PickRecordFormData) => {
+    setFormData(newFormData);
 
-  useEffect(() => {
-    return () => {
-      saveAction.flush();
-    };
-  }, [saveAction]);
+    saveSettings({
+      input: {
+        objectName: newFormData.objectNameSingular,
+        strategy: newFormData.strategy,
+        recordIds: newFormData.recordIds,
+        loadBalance:
+          newFormData.strategy === 'LOAD_BALANCED'
+            ? (newFormData.loadBalance ?? EMPTY_LOAD_BALANCE)
+            : undefined,
+      },
+    });
+  };
 
   const handleObjectChange = (value: string) => {
     if (actionOptions.readonly === true) {
       return;
     }
 
-    const newFormData: PickRecordFormData = {
+    updateFormData({
       ...formData,
       objectNameSingular: value,
       recordIds: [],
       loadBalance: isDefined(formData.loadBalance)
         ? { ...formData.loadBalance, fieldName: '' }
         : undefined,
-    };
-
-    setFormData(newFormData);
-    saveAction(newFormData);
+    });
   };
 
   const handleStrategyChange = (strategy: PickRecordStrategy) => {
@@ -166,13 +145,10 @@ export const WorkflowEditActionPickRecord = ({
       return;
     }
 
-    const newFormData: PickRecordFormData = {
+    updateFormData({
       ...formData,
       strategy,
-    };
-
-    setFormData(newFormData);
-    saveAction(newFormData);
+    });
   };
 
   const handleRecordIdsChange = (recordIds: string[]) => {
@@ -180,13 +156,10 @@ export const WorkflowEditActionPickRecord = ({
       return;
     }
 
-    const newFormData: PickRecordFormData = {
+    updateFormData({
       ...formData,
       recordIds,
-    };
-
-    setFormData(newFormData);
-    saveAction(newFormData);
+    });
   };
 
   const handleLoadBalanceObjectChange = (objectNameSingular: string) => {
@@ -194,13 +167,10 @@ export const WorkflowEditActionPickRecord = ({
       return;
     }
 
-    const newFormData: PickRecordFormData = {
+    updateFormData({
       ...formData,
       loadBalance: { objectNameSingular, fieldName: '' },
-    };
-
-    setFormData(newFormData);
-    saveAction(newFormData);
+    });
   };
 
   const handleLoadBalanceFieldChange = (fieldName: string) => {
@@ -208,13 +178,10 @@ export const WorkflowEditActionPickRecord = ({
       return;
     }
 
-    const newFormData: PickRecordFormData = {
+    updateFormData({
       ...formData,
       loadBalance: { ...formData.loadBalance, fieldName },
-    };
-
-    setFormData(newFormData);
-    saveAction(newFormData);
+    });
   };
 
   return (

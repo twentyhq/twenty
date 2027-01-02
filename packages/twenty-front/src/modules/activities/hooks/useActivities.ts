@@ -17,7 +17,6 @@ export const useActivities = ({
   objectNameSingular,
   targetableObjects,
   activityTargetsOrderByVariables,
-  skip,
   limit,
 }: {
   objectNameSingular:
@@ -25,7 +24,6 @@ export const useActivities = ({
     | StandardObjectNameSingular.Task;
   targetableObjects: ActivityTargetableObject[];
   activityTargetsOrderByVariables: RecordGqlOperationOrderBy;
-  skip?: boolean;
   limit: number;
 }) => {
   const store = useStore();
@@ -57,7 +55,6 @@ export const useActivities = ({
   } = useActivityTargetsForTargetableObjects({
     objectNameSingular,
     targetableObjects,
-    skip: skip,
     activityTargetsOrderByVariables,
     onCompleted: updateActivitiesInStore,
     limit,

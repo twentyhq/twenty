@@ -14,12 +14,13 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { WorkflowAiAgentStepAgentService } from 'src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service';
 import { WorkflowVersionStepOperationsWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-version-step/workflow-version-step-operations.workspace-service';
-import { type WorkflowCodeActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/code/types/workflow-code-action-input.type';
 import { type WorkflowCodeAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 const WORKSPACE_ID = 'workspace-id';
 
-const buildCodeStep = (input: WorkflowCodeActionInput): WorkflowCodeAction => ({
+const buildCodeStep = (
+  input: WorkflowCodeAction['settings']['input'],
+): WorkflowCodeAction => ({
   id: 'code-step-id',
   name: 'Code',
   type: WorkflowActionType.CODE,

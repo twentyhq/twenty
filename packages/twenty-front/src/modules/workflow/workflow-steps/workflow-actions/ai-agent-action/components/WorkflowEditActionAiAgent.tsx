@@ -1,3 +1,4 @@
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
 import { agentResponseSchemaToOutputSchema } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/agentResponseSchemaToOutputSchema';
 import { TabListRoot } from '@/ui/layout/tab-list/components/TabListRoot';
 import { WorkflowStepTabPanel } from '@/workflow/workflow-steps/components/WorkflowStepTabPanel';
@@ -27,16 +28,6 @@ import { useDebouncedCallback } from 'use-debounce';
 import { FindOneAgentDocument } from '~/generated-metadata/graphql';
 import { SidePanelSkeletonLoader } from '~/loading/components/SidePanelSkeletonLoader';
 
-type WorkflowEditActionAiAgentProps = {
-  action: WorkflowAiAgentAction;
-  actionOptions:
-    | { readonly: true }
-    | {
-        readonly?: false;
-        onActionUpdate: (action: WorkflowAiAgentAction) => void;
-      };
-};
-
 const StyledTabListContainer = styled.div`
   background-color: ${themeCssVariables.background.secondary};
   padding-left: ${themeCssVariables.spacing[2]};
@@ -53,6 +44,9 @@ const StyledMissingAgentState = styled.div`
   padding: ${themeCssVariables.spacing[8]} ${themeCssVariables.spacing[3]};
   text-align: center;
 `;
+
+type WorkflowEditActionAiAgentProps =
+  WorkflowActionEditorProps<WorkflowAiAgentAction>;
 
 export const WorkflowEditActionAiAgent = ({
   action,

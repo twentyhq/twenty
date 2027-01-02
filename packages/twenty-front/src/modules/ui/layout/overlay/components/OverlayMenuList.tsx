@@ -40,7 +40,6 @@ type OverlayMenuListProps = {
   children?: ReactNode;
   header?: ReactNode;
   footer?: ReactNode;
-  width?: number;
   ref?: Ref<HTMLDivElement>;
 };
 
@@ -48,10 +47,9 @@ export const OverlayMenuList = ({
   children,
   header,
   footer,
-  width = GenericDropdownContentWidth.Medium,
   ref,
 }: OverlayMenuListProps) => (
-  <StyledContainer ref={ref} widthInPixels={width}>
+  <StyledContainer ref={ref} widthInPixels={GenericDropdownContentWidth.Medium}>
     {header}
     {isDefined(children) && (
       <StyledScrollableContainer>

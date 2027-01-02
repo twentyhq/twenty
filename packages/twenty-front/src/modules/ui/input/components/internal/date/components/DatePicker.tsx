@@ -28,11 +28,7 @@ type DatePickerProps = {
     relativeDateFilter: RelativeDateFilter | null,
   ) => void;
   clearable?: boolean;
-  onEnter?: (date: string | null) => void;
-  onEscape?: (date: string | null) => void;
-  keyboardEventsDisabled?: boolean;
   onClear?: () => void;
-  hideCalendar?: boolean;
 };
 
 export const DatePicker = ({

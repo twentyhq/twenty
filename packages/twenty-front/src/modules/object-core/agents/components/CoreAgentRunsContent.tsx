@@ -19,18 +19,16 @@ import { CoreAgentRunConversation } from '@/object-core/agents/components/CoreAg
 import { CoreAgentRunRow } from '@/object-core/agents/components/CoreAgentRunRow';
 import { useCanTestCoreAgent } from '@/object-core/agents/hooks/useCanTestCoreAgent';
 import { useOpenCoreAgentTestSidePanel } from '@/object-core/agents/hooks/useOpenCoreAgentTestSidePanel';
+import { CoreObjectRunsEmptyState } from '@/object-core/components/CoreObjectRunsEmptyState';
+import { CoreObjectTableHeaderRow } from '@/object-core/components/CoreObjectTableHeaderRow';
 import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
 import { CORE_AGENT_RUNS_GRID_TEMPLATE_COLUMNS } from '@/object-core/agents/constants/CoreAgentRunsGridTemplateColumns';
 import { type CoreAgentRun } from '@/object-core/agents/types/CoreAgentRun';
 import { groupCoreAgentRunsByConversation } from '@/object-core/agents/utils/groupCoreAgentRunsByConversation';
-import { AnimatedPlaceholder } from '@/ui/feedback/empty-state/components/AnimatedPlaceholder/AnimatedPlaceholder';
 import { EmptyState } from '@/ui/feedback/empty-state/components/EmptyState';
 import { TableSkeletonRows } from '@/ui/layout/table/components/TableSkeletonRows';
 import { Table } from '@/ui/layout/table/components/Table';
 import { CORE_AGENT_RUNS_POLL_INTERVAL_IN_MS } from '@/object-core/agents/constants/CoreAgentRunsPollIntervalInMs';
-import { TableHeader } from '@/ui/layout/table/components/TableHeader';
-import { TableHeaderText } from '@/ui/layout/table/components/TableHeaderText';
-import { TableRow } from '@/ui/layout/table/components/TableRow';
 import { GetAgentRunsDocument } from '~/generated-metadata/graphql';
 import { useLingui } from '@lingui/react/macro';
 
@@ -79,36 +77,18 @@ export const CoreAgentRunsContent = ({ agent }: CoreAgentRunsContentProps) => {
   const runs = data?.agentRuns ?? [];
 
   const header = (
-    <TableRow gridTemplateColumns={CORE_AGENT_RUNS_GRID_TEMPLATE_COLUMNS}>
-      <TableHeader>
-        <IconStatusChange size={14} />
-        <TableHeaderText>{t`Status`}</TableHeaderText>
-      </TableHeader>
-      <TableHeader>
-        <IconCalendarTime size={14} />
-        <TableHeaderText>{t`Started`}</TableHeaderText>
-      </TableHeader>
-      <TableHeader>
-        <IconBolt size={14} />
-        <TableHeaderText>{t`Source`}</TableHeaderText>
-      </TableHeader>
-      <TableHeader>
-        <IconTextSize size={14} />
-        <TableHeaderText>{t`Input`}</TableHeaderText>
-      </TableHeader>
-      <TableHeader align="right">
-        <IconSum size={14} />
-        <TableHeaderText>{t`Tokens`}</TableHeaderText>
-      </TableHeader>
-      <TableHeader align="right">
-        <IconCoins size={14} />
-        <TableHeaderText>{t`Credits`}</TableHeaderText>
-      </TableHeader>
-      <TableHeader align="right">
-        <IconTimeDuration30 size={14} />
-        <TableHeaderText>{t`Duration`}</TableHeaderText>
-      </TableHeader>
-    </TableRow>
+    <CoreObjectTableHeaderRow
+      gridTemplateColumns={CORE_AGENT_RUNS_GRID_TEMPLATE_COLUMNS}
+      columns={[
+        { label: t`Status`, Icon: IconStatusChange },
+        { label: t`Started`, Icon: IconCalendarTime },
+        { label: t`Source`, Icon: IconBolt },
+        { label: t`Input`, Icon: IconTextSize },
+        { label: t`Tokens`, Icon: IconSum, align: 'right' },
+        { label: t`Credits`, Icon: IconCoins, align: 'right' },
+        { label: t`Duration`, Icon: IconTimeDuration30, align: 'right' },
+      ]}
+    />
   );
 
   if (loading && runs.length === 0) {
@@ -126,15 +106,11 @@ export const CoreAgentRunsContent = ({ agent }: CoreAgentRunsContentProps) => {
   if (isDefined(error) && runs.length === 0) {
     return (
       <StyledEmptyStateContainer>
-        <EmptyState.Root>
-          <AnimatedPlaceholder type="errorIndex" />
-          <EmptyState.Content>
-            <EmptyState.Title>{t`Could not load turns`}</EmptyState.Title>
-            <EmptyState.Description>
-              {t`Try again in a moment`}
-            </EmptyState.Description>
-          </EmptyState.Content>
-        </EmptyState.Root>
+        <CoreObjectRunsEmptyState
+          placeholderType="errorIndex"
+          title={t`Could not load turns`}
+          description={t`Try again in a moment`}
+        />
       </StyledEmptyStateContainer>
     );
   }
@@ -142,24 +118,22 @@ export const CoreAgentRunsContent = ({ agent }: CoreAgentRunsContentProps) => {
   if (runs.length === 0) {
     return (
       <StyledEmptyStateContainer>
-        <EmptyState.Root>
-          <AnimatedPlaceholder type="emptyTimeline" />
-          <EmptyState.Content>
-            <EmptyState.Title>{t`No turns yet`}</EmptyState.Title>
-            <EmptyState.Description>
-              {t`Turns appear here once you test this agent, or a workflow or an app uses it`}
-            </EmptyState.Description>
-          </EmptyState.Content>
-          {canTest && (
-            <EmptyState.Actions>
-              <Button
-                startIcon={<IconPlayerPlay />}
-                onClick={() => openCoreAgentTestSidePanel(agent.id)}
-                variant="outline"
-              >{t`Test agent`}</Button>
-            </EmptyState.Actions>
-          )}
-        </EmptyState.Root>
+        <CoreObjectRunsEmptyState
+          placeholderType="emptyTimeline"
+          title={t`No turns yet`}
+          description={t`Turns appear here once you test this agent, or a workflow or an app uses it`}
+          action={
+            canTest && (
+              <EmptyState.Actions>
+                <Button
+                  startIcon={<IconPlayerPlay />}
+                  onClick={() => openCoreAgentTestSidePanel(agent.id)}
+                  variant="outline"
+                >{t`Test agent`}</Button>
+              </EmptyState.Actions>
+            )
+          }
+        />
       </StyledEmptyStateContainer>
     );
   }

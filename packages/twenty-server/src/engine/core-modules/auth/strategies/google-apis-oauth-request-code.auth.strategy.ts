@@ -9,11 +9,6 @@ import {
 import { GoogleAPIsOauthCommonStrategy } from 'src/engine/core-modules/auth/strategies/google-apis-oauth-common.auth.strategy';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 
-export type GoogleApiScopeConfig = {
-  isCalendarEnabled?: boolean;
-  isMessagingAliasFetchingEnabled?: boolean;
-};
-
 @Injectable()
 export class GoogleAPIsOauthRequestCodeStrategy extends GoogleAPIsOauthCommonStrategy {
   constructor(twentyConfigService: TwentyConfigService) {

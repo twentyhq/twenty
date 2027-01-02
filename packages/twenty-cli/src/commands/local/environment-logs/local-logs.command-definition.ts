@@ -1,3 +1,4 @@
+import { LOCAL_TEST_OPTION } from '@/catalog/constants/local-test-option.constant';
 import { type LocalCommandDefinition } from '@/catalog/types/command-definition.type';
 
 export const LOCAL_LOGS_COMMAND_DEFINITION: LocalCommandDefinition = {
@@ -12,10 +13,7 @@ export const LOCAL_LOGS_COMMAND_DEFINITION: LocalCommandDefinition = {
       flags: '--no-follow',
       description: 'Print recent logs and exit',
     },
-    {
-      flags: '--test',
-      description: 'Use the separate local test instance',
-    },
+    LOCAL_TEST_OPTION,
   ],
   examples: ['twenty local logs', 'twenty local logs --test --no-follow'],
   outputModes: ['human', 'ndjson'],

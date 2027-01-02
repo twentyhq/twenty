@@ -1,13 +1,12 @@
 import { stop } from 'esbuild';
 
-import { getToolingErrorContext } from '@/app/get-tooling-error-context';
+import { createFailedToolingResult } from '@/app/create-failed-tooling-result';
 import { resolveSourceSdk } from '@/app/project/resolve-source-sdk';
 import { buildSnapshot, releaseSnapshot } from '@/app/snapshots/build-snapshot';
 import {
   type ToolingBuild,
   type ToolingResult,
 } from '@/app/types/tooling-result.type';
-import { CliError } from '@/output/cli-error';
 
 export const buildSourceSnapshot = async ({
   appPath,
@@ -22,19 +21,11 @@ export const buildSourceSnapshot = async ({
 
     return await buildSnapshot({ appPath, signal });
   } catch (error) {
-    return {
-      success: false,
-      error: {
-        code: signal.aborted
-          ? 'CANCELLED'
-          : error instanceof CliError
-            ? error.code
-            : 'BUILD_FAILED',
-        message: error instanceof Error ? error.message : String(error),
-        ...getToolingErrorContext(error),
-      },
-      diagnostics: [],
-    };
+    return createFailedToolingResult({
+      error,
+      fallbackCode: 'BUILD_FAILED',
+      isCancelled: signal.aborted,
+    });
   } finally {
     await stop();
   }
