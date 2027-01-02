@@ -117,6 +117,15 @@ export const useTriggerEventStreamCreation = () => {
           store.set(lastSseEventReceivedTimestampState.atom, Date.now());
 
           if (isDefined(value?.errors) && Array.isArray(value.errors)) {
+            if (
+              !isCurrentEventStream({
+                store,
+                eventStreamId: newSseEventStreamId,
+              })
+            ) {
+              return;
+            }
+
             const extensions = getGraphqlErrorExtensionsFromError(
               value.errors[0],
             );

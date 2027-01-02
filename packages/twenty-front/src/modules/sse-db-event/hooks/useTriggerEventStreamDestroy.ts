@@ -64,8 +64,9 @@ export const useTriggerEventStreamDestroy = () => {
       store.set(activeQueryListenersState.atom, []);
       store.set(sseEventStreamReadyState.atom, false);
       store.set(disposeFunctionForEventStreamState.atom, null);
-      store.set(shouldDestroyEventStreamState.atom, false);
     }
+
+    store.set(shouldDestroyEventStreamState.atom, false);
 
     setIsDestroyingEventStream(false);
   }, [setIsDestroyingEventStream, store]);

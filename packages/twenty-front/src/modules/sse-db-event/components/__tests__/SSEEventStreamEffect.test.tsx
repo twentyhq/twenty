@@ -13,6 +13,7 @@ import { returnToPathState } from '@/auth/states/returnToPathState';
 import { rotateSessionGeneration } from '@/auth/utils/rotateSessionGeneration';
 import { SSEEventStreamEffect } from '@/sse-db-event/components/SSEEventStreamEffect';
 import { SSE_EVENT_STREAM_MIN_STABLE_LIFETIME_IN_MS } from '@/sse-db-event/constants/SseEventStreamMinStableLifetimeInMs';
+import { shouldDestroyEventStreamState } from '@/sse-db-event/states/shouldDestroyEventStreamState';
 import { sseClientState } from '@/sse-db-event/states/sseClientState';
 import { mockedUserData } from '~/testing/mock-data/users';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
@@ -36,7 +37,10 @@ const FORBIDDEN_ERROR = new GraphQLError('Forbidden', {
   extensions: { code: 'FORBIDDEN' },
 });
 
-type EventStreamSink = Parameters<Client['subscribe']>[1];
+type EventStreamSink = {
+  next: (result: { data?: null; errors?: GraphQLError[] }) => void;
+  complete: () => void;
+};
 type Respond = (sink: EventStreamSink) => void;
 
 const respondWithError =
@@ -56,10 +60,10 @@ const setup = ({ respond }: { respond?: Respond }) => {
 
   const sseClient: Client = {
     subscribe: (_request, sink) => {
-      sinks.push(sink as EventStreamSink);
+      sinks.push(sink);
 
       if (isDefined(respond)) {
-        setTimeout(() => respond(sink as EventStreamSink), 10);
+        setTimeout(() => respond(sink), 10);
       }
 
       return () => {};
@@ -154,7 +158,7 @@ describe('SSEEventStreamEffect', () => {
     [
       'completes right after its first event',
       (sink) => {
-        sink.next({ data: { onEventSubscription: null } });
+        sink.next({ data: null });
         sink.complete();
       },
     ],
@@ -175,5 +179,44 @@ describe('SSEEventStreamEffect', () => {
     await act(async () => sinks[0].complete());
 
     expect(sinks).toHaveLength(2);
+  });
+
+  it('should recreate the stream when the shared client reconnects during the delay', async () => {
+    const { store, sinks } = setup({});
+
+    await act(async () => sinks[0].complete());
+    await act(async () => store.set(shouldDestroyEventStreamState.atom, true));
+    await advance(1_000);
+
+    expect(sinks).toHaveLength(2);
+    expect(store.get(shouldDestroyEventStreamState.atom)).toBe(false);
+  });
+
+  it('should ignore an error from a stream that was already replaced', async () => {
+    const { store, sinks } = setup({});
+
+    await act(async () => sinks[0].complete());
+    await advance(1_000);
+    await act(async () => sinks[0].next({ errors: [UNAUTHENTICATED_ERROR] }));
+    await advance(5_000);
+
+    expect(store.get(isCookieAuthActiveState.atom)).toBe(true);
+    expect(sinks).toHaveLength(2);
+  });
+
+  it('should not carry the delay over to the next session', async () => {
+    const { store, sinks } = setup({});
+
+    for (const delayInMs of [1_000, 2_000, 4_000, 8_000]) {
+      await act(async () => sinks[sinks.length - 1].complete());
+      await advance(delayInMs);
+    }
+    await act(async () => sinks[sinks.length - 1].complete());
+    const streamCount = sinks.length;
+
+    await act(async () => store.set(isCookieAuthActiveState.atom, false));
+    await act(async () => store.set(isCookieAuthActiveState.atom, true));
+
+    expect(sinks).toHaveLength(streamCount + 1);
   });
 });

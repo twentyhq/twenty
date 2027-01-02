@@ -1,3 +1,4 @@
+import { INITIAL_EVENT_STREAM_BACKOFF } from '@/sse-db-event/constants/InitialEventStreamBackoff';
 import { createAtomState } from '@/ui/utilities/state/jotai/utils/createAtomState';
 
 type EventStreamBackoff = {
@@ -7,8 +8,5 @@ type EventStreamBackoff = {
 
 export const eventStreamBackoffState = createAtomState<EventStreamBackoff>({
   key: 'eventStreamBackoffState',
-  defaultValue: {
-    consecutiveShortLivedStreamCount: 0,
-    nextCreationAllowedAt: 0,
-  },
+  defaultValue: INITIAL_EVENT_STREAM_BACKOFF,
 });

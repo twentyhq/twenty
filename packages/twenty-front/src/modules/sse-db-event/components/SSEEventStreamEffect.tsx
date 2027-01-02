@@ -2,6 +2,7 @@ import { useIsLogged } from '@/auth/hooks/useIsLogged';
 import { currentUserState } from '@/auth/states/currentUserState';
 import { isMinimalMetadataReadyState } from '@/metadata-store/states/isMinimalMetadataReadyState';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
+import { INITIAL_EVENT_STREAM_BACKOFF } from '@/sse-db-event/constants/InitialEventStreamBackoff';
 import { useTriggerEventStreamCreation } from '@/sse-db-event/hooks/useTriggerEventStreamCreation';
 import { useTriggerEventStreamDestroy } from '@/sse-db-event/hooks/useTriggerEventStreamDestroy';
 import { eventStreamBackoffState } from '@/sse-db-event/states/eventStreamBackoffState';
@@ -53,14 +54,16 @@ export const SSEEventStreamEffect = () => {
       isNonEmptyArray(objectMetadataItems);
 
     const willDestroyEventStream =
-      isSseClientAvailable &&
-      isNonEmptyString(sseEventStreamId) &&
-      shouldDestroyEventStream;
+      isSseClientAvailable && shouldDestroyEventStream;
 
     if (willDestroyEventStream) {
       triggerEventStreamDestroy();
 
       return;
+    }
+
+    if (!isLogged) {
+      store.set(eventStreamBackoffState.atom, INITIAL_EVENT_STREAM_BACKOFF);
     }
 
     if (!willCreateEventStream) {
