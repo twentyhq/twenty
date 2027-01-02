@@ -117,7 +117,6 @@ msgid "{fieldName} and {fieldName}Id cannot be both provided."
 msgstr "{fieldName} i {fieldName}Id ne mogu oboje biti navedeni."
 
 #. js-lingui-id: ZkHTHm
-#: src/engine/metadata-modules/index-metadata/utils/validate-can-create-unique-index.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 msgid "{fieldType} fields cannot be unique."
 msgstr "Polja tipa {fieldType} ne mogu biti jedinstvena."
@@ -385,7 +384,7 @@ msgid "A field with this name already exists."
 msgstr "Polje sa ovim imenom već postoji."
 
 #. js-lingui-id: wsGP6b
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-binding-validator.service.ts
 msgid "A filter binding cannot be moved to another filter or widget"
 msgstr "Povezivanje filtera ne može se premestiti u drugi filter ili vidžet"
 
@@ -2117,7 +2116,6 @@ msgstr "Aplikacija nije pronađena u ovom radnom prostoru."
 #. js-lingui-id: ltvmAF
 #: src/engine/core-modules/application/application.exception.ts
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-runner.exception.ts
@@ -7491,7 +7489,7 @@ msgid "Files field is not supported for unique fields"
 msgstr "Polje Files nije podržano za jedinstvena polja"
 
 #. js-lingui-id: dI5BVJ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-binding-validator.service.ts
 msgid "Filter binding not found"
 msgstr "Povezivanje filtera nije pronađeno"
 
@@ -8406,7 +8404,7 @@ msgid "Index related object not found"
 msgstr "Objekat povezan sa indeksom nije pronađen"
 
 #. js-lingui-id: fY2zUQ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/index/workspace-migration-index-actions-builder.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 msgid "Index to delete not found"
 msgstr "Indeks za brisanje nije pronađen"
@@ -19616,9 +19614,6 @@ msgstr "Korisničke aplikacije"
 
 #. js-lingui-id: l9dlVi
 #: src/engine/core-modules/auth/services/auth.service.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
 #: src/engine/core-modules/auth/strategies/jwt.auth.strategy.ts
 #: src/engine/core-modules/auth/strategies/jwt.auth.strategy.ts
 #: src/engine/core-modules/user/services/user.service.ts
@@ -19680,7 +19675,6 @@ msgstr "Korisnik nije kreiran putem e-pošte/lozinke"
 
 #. js-lingui-id: lUEEso
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
 #: src/engine/core-modules/user-workspace/user-workspace.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 msgid "User workspace not found."

@@ -51,17 +51,6 @@ export const FormDateFieldInput = ({
   readonly,
   variant = 'default',
 }: FormDateFieldInputProps) => {
-  const draft = useFormDateFieldDraft<string>({
-    defaultValue,
-    initialStaticValue: defaultValue ?? null,
-    onChange,
-    formatDraftDate: (date) => date,
-    formatPersistedDate: (date) => date,
-    listenerIdPrefix: 'FormDateFieldInputBase',
-    pickerClickOutsideId: FORM_DATE_FIELD_PICKER_CLICK_OUTSIDE_ID,
-  });
-  const { instanceId, draftValue } = draft;
-
   const { userTimezone } = useUserTimezone();
 
   const isVariable = Boolean(isStandaloneVariableString(defaultValue));
@@ -80,8 +69,18 @@ export const FormDateFieldInput = ({
             .toString()
         : Temporal.PlainDate.from(defaultValue).toString();
 
-  const plainDateValue =
-    draftValue.type === 'static' ? draftValue.value : plainDateValueFromProps;
+  const draft = useFormDateFieldDraft<string>({
+    defaultValue,
+    initialStaticValue: plainDateValueFromProps,
+    onChange,
+    formatDraftDate: (date) => date,
+    formatPersistedDate: (date) => date,
+    listenerIdPrefix: 'FormDateFieldInputBase',
+    pickerClickOutsideId: FORM_DATE_FIELD_PICKER_CLICK_OUTSIDE_ID,
+  });
+  const { instanceId, draftValue } = draft;
+
+  const plainDateValue = draftValue.type === 'static' ? draftValue.value : null;
 
   return (
     <FormDateFieldInputLayout
