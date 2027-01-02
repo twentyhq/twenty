@@ -2961,6 +2961,7 @@ export interface Mutation {
     openDirectMessage: Scalars['UUID']
     prepareGettingStartedWorkflow: GettingStartedWorkflow
     purchaseCreditOneTimeTopUp: BillingCreditOneTimeTopUp
+    reactivateWorkspaceMember: UserWorkspace
     refreshEnterpriseValidityToken: Scalars['Boolean']
     releaseEnterpriseServerBinding: EnterpriseLicenseInfoDTO
     removeAgentChatChannelShare: AgentChatChannelSharing
@@ -3031,6 +3032,7 @@ export interface Mutation {
     stopAgentChatStream: Scalars['Boolean']
     stopGenerate: Scalars['Boolean']
     stopImpersonation: StopImpersonation
+    suspendWorkspaceMember: UserWorkspace
     switchBillingPlan: BillingUpdate
     switchSubscriptionInterval: BillingUpdate
     syncAppMessageFolders: MessageFolder[]
@@ -4720,6 +4722,7 @@ export interface UserWorkspace {
     locale: Scalars['String']
     objectRecordsPermissions?: ObjectRecordsPermissions[]
     permissionFlags?: PermissionFlagType[]
+    suspendedAt?: Scalars['DateTime']
     twoFactorAuthenticationMethodSummary?: TwoFactorAuthenticationMethodSummary[]
     updatedAt: Scalars['DateTime']
     user: User
@@ -8505,6 +8508,7 @@ export interface MutationGenqlSelection{
     openDirectMessage?: { __args: {workspaceMemberId: Scalars['UUID']} }
     prepareGettingStartedWorkflow?: (GettingStartedWorkflowGenqlSelection & { __args: {stepActionKey: GettingStartedStepActionKey} })
     purchaseCreditOneTimeTopUp?: (BillingCreditOneTimeTopUpGenqlSelection & { __args: {creditAmount: Scalars['Int'], idempotencyKey: Scalars['UUID']} })
+    reactivateWorkspaceMember?: (UserWorkspaceGenqlSelection & { __args: {workspaceMemberId: Scalars['UUID']} })
     refreshEnterpriseValidityToken?: boolean | number
     releaseEnterpriseServerBinding?: EnterpriseLicenseInfoDTOGenqlSelection
     removeAgentChatChannelShare?: (AgentChatChannelSharingGenqlSelection & { __args: {channelId: Scalars['UUID'], principal: RecordSharePrincipalInput} })
@@ -8575,6 +8579,7 @@ export interface MutationGenqlSelection{
     stopAgentChatStream?: { __args: {threadId: Scalars['UUID']} }
     stopGenerate?: { __args: {input: StopGenerateInput} }
     stopImpersonation?: StopImpersonationGenqlSelection
+    suspendWorkspaceMember?: (UserWorkspaceGenqlSelection & { __args: {workspaceMemberId: Scalars['UUID']} })
     switchBillingPlan?: (BillingUpdateGenqlSelection & { __args?: {plan?: (BillingPlanKey | null)} })
     switchSubscriptionInterval?: BillingUpdateGenqlSelection
     syncAppMessageFolders?: (MessageFolderGenqlSelection & { __args: {input: SyncAppMessageFoldersInput} })
@@ -10706,6 +10711,7 @@ export interface UserWorkspaceGenqlSelection{
     locale?: boolean | number
     objectRecordsPermissions?: ObjectRecordsPermissionsGenqlSelection
     permissionFlags?: boolean | number
+    suspendedAt?: boolean | number
     twoFactorAuthenticationMethodSummary?: TwoFactorAuthenticationMethodSummaryGenqlSelection
     updatedAt?: boolean | number
     user?: UserGenqlSelection

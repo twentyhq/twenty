@@ -14,6 +14,8 @@ export enum PermissionsExceptionCode {
   ROLE_NOT_FOUND = 'ROLE_NOT_FOUND',
   CANNOT_UNASSIGN_LAST_ADMIN = 'CANNOT_UNASSIGN_LAST_ADMIN',
   CANNOT_DELETE_LAST_ADMIN_USER = 'CANNOT_DELETE_LAST_ADMIN_USER',
+  CANNOT_SUSPEND_LAST_ADMIN = 'CANNOT_SUSPEND_LAST_ADMIN',
+  CANNOT_SUSPEND_SELF = 'CANNOT_SUSPEND_SELF',
   CANNOT_DELETE_LAST_SERVER_ADMIN = 'CANNOT_DELETE_LAST_SERVER_ADMIN',
   UNKNOWN_OPERATION_NAME = 'UNKNOWN_OPERATION_NAME_PERMISSIONS',
   CANNOT_UPDATE_SELF_ROLE = 'CANNOT_UPDATE_SELF_ROLE',
@@ -75,6 +77,10 @@ const getPermissionsExceptionUserFriendlyMessage = (
       return msg`Cannot remove the last admin from the workspace.`;
     case PermissionsExceptionCode.CANNOT_DELETE_LAST_ADMIN_USER:
       return msg`Cannot delete the last admin user.`;
+    case PermissionsExceptionCode.CANNOT_SUSPEND_LAST_ADMIN:
+      return msg`You cannot suspend the last active admin. Make someone else an admin first.`;
+    case PermissionsExceptionCode.CANNOT_SUSPEND_SELF:
+      return msg`You cannot suspend yourself. Ask another admin to do it.`;
     case PermissionsExceptionCode.CANNOT_DELETE_LAST_SERVER_ADMIN:
       return msg`Cannot remove the last server admin. Grant server admin access to another user in the Admin Panel first.`;
     case PermissionsExceptionCode.UNKNOWN_OPERATION_NAME:
@@ -173,9 +179,12 @@ export class PermissionsException extends CustomException<PermissionsExceptionCo
 export enum PermissionsExceptionMessage {
   PERMISSION_DENIED = 'Entity performing the request does not have permission',
   USER_WORKSPACE_NOT_FOUND = 'User workspace not found',
+  WORKSPACE_MEMBER_NOT_FOUND = 'Workspace member not found',
   ROLE_NOT_FOUND = 'Role not found',
   CANNOT_UNASSIGN_LAST_ADMIN = 'Cannot unassign admin role from last admin of the workspace',
   CANNOT_DELETE_LAST_ADMIN_USER = 'Cannot delete account: user is the unique admin of a workspace',
+  CANNOT_SUSPEND_LAST_ADMIN = 'Cannot suspend the last active admin of a workspace',
+  CANNOT_SUSPEND_SELF = 'Cannot suspend yourself',
   NO_ADMIN_TO_TAKE_OVER_REMOVED_MEMBER = 'No admin is left to take over the removed member',
   CANNOT_DELETE_LAST_SERVER_ADMIN = 'Cannot remove the last server admin',
   UNKNOWN_OPERATION_NAME = 'Unknown operation name, cannot determine required permission',

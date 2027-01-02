@@ -10,6 +10,7 @@ import { OnboardingModule } from 'src/engine/core-modules/onboarding/onboarding.
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { UserWorkspaceModule } from 'src/engine/core-modules/user-workspace/user-workspace.module';
 import { UserWorkspaceSuccessorTransferModule } from 'src/engine/core-modules/user-workspace/user-workspace-successor-transfer.module';
+import { UserWorkspaceSuspensionModule } from 'src/engine/core-modules/user-workspace/user-workspace-suspension.module';
 import { GlobalWorkspaceMemberListener } from 'src/engine/core-modules/user/services/global-workspace-member.listener';
 import { UserEntityCacheProviderService } from 'src/engine/core-modules/user/services/user-entity-cache-provider.service';
 import { WorkspaceFlatWorkspaceMemberMapCacheService } from 'src/engine/core-modules/user/services/workspace-flat-workspace-member-map-cache.service';
@@ -37,6 +38,7 @@ import { UserService } from './services/user.service';
     UserVarsModule,
     UserWorkspaceModule,
     UserWorkspaceSuccessorTransferModule,
+    UserWorkspaceSuspensionModule,
     RoleAssignmentModule,
     AgentHistoryModule,
     PermissionsModule,

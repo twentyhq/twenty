@@ -647,6 +647,28 @@ export class ConnectedAccountMetadataService {
     return this.repository.findOneOrFail({ where: { id, workspaceId } });
   }
 
+  async disconnectUserScopedAccounts({
+    userWorkspaceId,
+    workspaceId,
+  }: {
+    userWorkspaceId: string;
+    workspaceId: string;
+  }): Promise<void> {
+    const connectedAccounts = await this.repository.find({
+      where: {
+        userWorkspaceId,
+        workspaceId,
+        scope: 'USER',
+        archivedAt: IsNull(),
+      },
+      select: { id: true },
+    });
+
+    for (const { id } of connectedAccounts) {
+      await this.disconnect({ id, workspaceId });
+    }
+  }
+
   async deleteManyByConnectionProviderIds({
     connectionProviderIds,
     workspaceId,

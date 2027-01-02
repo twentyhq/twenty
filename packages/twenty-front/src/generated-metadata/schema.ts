@@ -4362,6 +4362,7 @@ export type Mutation = {
   openDirectMessage: Scalars['UUID']['output'];
   prepareGettingStartedWorkflow: GettingStartedWorkflow;
   purchaseCreditOneTimeTopUp: BillingCreditOneTimeTopUp;
+  reactivateWorkspaceMember: UserWorkspace;
   refreshEnterpriseValidityToken: Scalars['Boolean']['output'];
   releaseEnterpriseServerBinding: EnterpriseLicenseInfoDto;
   removeAgentChatChannelShare: AgentChatChannelSharing;
@@ -4432,6 +4433,7 @@ export type Mutation = {
   stopAgentChatStream: Scalars['Boolean']['output'];
   stopGenerate: Scalars['Boolean']['output'];
   stopImpersonation: StopImpersonation;
+  suspendWorkspaceMember: UserWorkspace;
   switchBillingPlan: BillingUpdate;
   switchSubscriptionInterval: BillingUpdate;
   syncAppMessageFolders: Array<MessageFolder>;
@@ -5415,6 +5417,11 @@ export type MutationPurchaseCreditOneTimeTopUpArgs = {
 };
 
 
+export type MutationReactivateWorkspaceMemberArgs = {
+  workspaceMemberId: Scalars['UUID']['input'];
+};
+
+
 export type MutationRemoveAgentChatChannelShareArgs = {
   channelId: Scalars['UUID']['input'];
   principal: RecordSharePrincipalInput;
@@ -5759,6 +5766,11 @@ export type MutationStopAgentChatStreamArgs = {
 
 export type MutationStopGenerateArgs = {
   input: StopGenerateInput;
+};
+
+
+export type MutationSuspendWorkspaceMemberArgs = {
+  workspaceMemberId: Scalars['UUID']['input'];
 };
 
 
@@ -9845,6 +9857,7 @@ export type UserWorkspace = {
   locale: Scalars['String']['output'];
   objectRecordsPermissions?: Maybe<Array<ObjectRecordsPermissions>>;
   permissionFlags?: Maybe<Array<PermissionFlagType>>;
+  suspendedAt?: Maybe<Scalars['DateTime']['output']>;
   twoFactorAuthenticationMethodSummary?: Maybe<Array<TwoFactorAuthenticationMethodSummary>>;
   updatedAt: Scalars['DateTime']['output'];
   user: User;
