@@ -23,7 +23,7 @@ export default defineConfig(() => {
       emptyOutDir: false,
       outDir: 'dist',
       lib: { entry: entries, name: 'twenty-client-sdk' },
-      rollupOptions: {
+      rolldownOptions: {
         external: isExternal,
         output: [
           {

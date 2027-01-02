@@ -46,7 +46,7 @@ export default defineConfig(() => {
         },
         name: 'twenty-sdk',
       },
-      rollupOptions: {
+      rolldownOptions: {
         external: (id: string) => {
           if (/^node:/.test(id)) {
             return true;

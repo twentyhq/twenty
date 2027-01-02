@@ -67,9 +67,6 @@ export default defineConfig({
     outDir: './dist',
     ssr: true,
     reportCompressedSize: false,
-    commonjsOptions: {
-      transformMixedEsModules: true,
-    },
     lib: {
       entry: {
         index: 'src/index.ts',
@@ -84,7 +81,7 @@ export default defineConfig({
       name: 'twenty-emails',
       formats: ['es', 'cjs'],
     },
-    rollupOptions: {
+    rolldownOptions: {
       external: EXTERNAL_DEPENDENCIES,
     },
   },

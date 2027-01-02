@@ -35,7 +35,7 @@ export default defineConfig(() => {
       emptyOutDir: false,
       outDir: 'lib',
       lib: { entry: 'src/index.ts', name: 'twenty-zapier' },
-      rollupOptions: {
+      rolldownOptions: {
         external: (id: string) => {
           if (/^node:/.test(id)) {
             return true;

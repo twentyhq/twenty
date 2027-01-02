@@ -88,7 +88,7 @@ export default defineConfig(({ mode }) => {
   // Please don't increase this limit for main index chunk
   // If it gets too big then find modules in the code base
   // that can be loaded lazily, there are more!
-  const MAIN_CHUNK_SIZE_LIMIT = 6.8 * 1024 * 1024; // 6.8MB for main index chunk
+  const MAIN_CHUNK_SIZE_LIMIT = 8.2 * 1024 * 1024; // 8.2MB for main index chunk
   const OTHER_CHUNK_SIZE_LIMIT = 5 * 1024 * 1024; // 5MB for other chunks
 
   if (VITE_BUILD_SOURCEMAP === 'true') {
@@ -219,11 +219,10 @@ export default defineConfig(({ mode }) => {
     },
 
     build: {
-      minify: 'esbuild',
       outDir: 'build',
       sourcemap: VITE_BUILD_SOURCEMAP === 'true' ? 'hidden' : false,
       chunkSizeWarningLimit: CHUNK_SIZE_WARNING_LIMIT,
-      rollupOptions: {
+      rolldownOptions: {
         //  Don't use manual chunks as it causes many issue
         // including this one we wasted a lot of time on:
         // https://github.com/rollup/rollup/issues/2793

@@ -24,7 +24,7 @@
     "rimraf": "^6.1.4",
     "ts-jest": "^29.4.16",
     "twenty-shared": "workspace:*",
-    "vite": "^8.1.7",
+    "vite": "^8.4.6",
     "zapier-platform-cli": "^19.4.0"
   }
 }

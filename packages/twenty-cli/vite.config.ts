@@ -45,7 +45,7 @@ export default defineConfig({
       },
       formats: ['cjs'],
     },
-    rollupOptions: {
+    rolldownOptions: {
       external: (id: string) =>
         NODE_BUILTIN_MODULES.has(id) ||
         ['chokidar', 'esbuild', 'typescript', 'tinyglobby'].includes(id),

@@ -55,10 +55,10 @@ export const buildTestAppWorker = async (
       },
       build: {
         ...loaded.config.build,
-        rollupOptions: {
-          ...loaded.config.build?.rollupOptions,
+        rolldownOptions: {
+          ...loaded.config.build?.rolldownOptions,
           external: (id, importer, isResolved) => {
-            const external = loaded.config.build?.rollupOptions?.external;
+            const external = loaded.config.build?.rolldownOptions?.external;
 
             return (
               Object.values(aliases).includes(id) ||
