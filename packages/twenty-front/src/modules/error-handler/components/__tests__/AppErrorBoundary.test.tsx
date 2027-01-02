@@ -1,9 +1,13 @@
 import { render, screen, waitFor } from '@testing-library/react';
 
 import { AppErrorBoundary } from '@/error-handler/components/AppErrorBoundary';
+import { initializeSentry } from '@/error-handler/utils/sentryReporter';
 import { STALE_CHUNK_RELOAD_TIMESTAMP_KEY } from '@/error-handler/constants/StaleChunkReloadTimestampKey';
 
 jest.mock('@sentry/react', () => ({
+  init: jest.fn(),
+  browserTracingIntegration: jest.fn(),
+  globalHandlersIntegration: jest.fn(),
   captureException: jest.fn(),
   flush: jest.fn().mockResolvedValue(true),
 }));
@@ -40,6 +44,10 @@ const renderWithBoundary = (error: Error) =>
 
 describe('AppErrorBoundary', () => {
   let consoleErrorSpy: jest.SpyInstance;
+
+  beforeAll(async () => {
+    await initializeSentry({ dsn: 'https://key@sentry.test/1' });
+  });
 
   beforeEach(() => {
     window.sessionStorage.clear();

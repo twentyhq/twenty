@@ -2,6 +2,7 @@ import ReactDOM from 'react-dom/client';
 
 import { App } from '@/app/components/App';
 import '@/app/utils/setupMonacoEnvironment';
+import { holdUncaughtErrorsUntilSentryIsReady } from '@/error-handler/utils/sentryReporter';
 import { hydrateMetadataStore } from '@/metadata-store/storage/metadataStoreStorage';
 import '@fontsource/dm-mono/400.css';
 import '@fontsource/dm-mono/500.css';
@@ -17,6 +18,8 @@ import './index.css';
 import { christmasLoadStyles } from '@/christmas/utils/christmasLoadStyles';
 // Salesfarce: remove with the theme
 import { salesfarceLoadStyles } from '@/salesfarce/utils/salesfarceLoadStyles';
+
+holdUncaughtErrorsUntilSentryIsReady();
 
 const renderApp = () => {
   const root = ReactDOM.createRoot(
