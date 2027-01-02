@@ -17,6 +17,17 @@ const isValueMatching = ({
     return Array.isArray(condition.in) && condition.in.includes(value);
   }
 
+  if ('ilike' in condition) {
+    return (
+      String(value).toLowerCase() ===
+      String(condition.ilike).replace(/\\(.)/g, '$1').toLowerCase()
+    );
+  }
+
+  if ('like' in condition) {
+    return JSON.stringify(value) === condition.like;
+  }
+
   if ('is' in condition) {
     return isDefined(value) === (condition.is === 'NOT_NULL');
   }

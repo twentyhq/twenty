@@ -10,6 +10,10 @@ syncs, the limits and self-hosting.
 - The caller is matched by phone number, including the calling code, and your
   teammate by email. The call shows on the person, their company and the
   opportunities they're the point of contact for.
+- When nobody has the number, it is added to the only person with the first and
+  last name Aircall has for the caller and no phone. If two people without a
+  phone share that name, neither gets it. You can turn this off with **People
+  matching** in the app's **Sync** tab.
 - By default, only people you call are added as contacts, with the name Aircall
   has for them. You can include incoming calls, or turn this off, with **Contact
   auto-creation** in the app's **Sync** tab. A hidden number never adds anyone,

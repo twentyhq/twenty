@@ -5,7 +5,6 @@ import { isDefined } from 'twenty-sdk/utils';
 import { AircallCallSyncError } from 'src/logic-functions/types/aircall-call-sync-error';
 import { type AircallCall } from 'src/logic-functions/types/aircall-call.type';
 import { type MatchedPerson } from 'src/logic-functions/types/matched-person.type';
-import { buildFullName } from 'src/logic-functions/utils/build-full-name.util';
 import { buildPhoneHandle } from 'src/logic-functions/utils/build-phone-handle.util';
 import { buildRecordsWithDeletedFilter } from 'src/logic-functions/utils/build-records-with-deleted-filter.util';
 import { computeAircallRecordId } from 'src/logic-functions/utils/compute-aircall-record-id.util';
@@ -15,6 +14,7 @@ import {
 } from 'src/logic-functions/utils/get-person-phone-digits.util';
 import { getPhoneDigits } from 'src/logic-functions/utils/get-phone-digits.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
+import { toMatchedPerson } from 'src/logic-functions/utils/to-matched-person.util';
 
 const CALLING_CODE_MAX_DIGITS = 3;
 const PEOPLE_PER_PAGE = 200;
@@ -44,16 +44,6 @@ const PERSON_NODE_SELECTION = {
     additionalPhones: { number: true, callingCode: true },
   },
 };
-
-const toMatchedPerson = ({
-  id,
-  name,
-  companyId,
-}: Pick<PersonNode, 'id' | 'name' | 'companyId'>): MatchedPerson => ({
-  id,
-  name: buildFullName([name?.firstName ?? null, name?.lastName ?? null]),
-  companyId: companyId ?? null,
-});
 
 export class AircallPersonMatchingService {
   private readonly coreApiClient = new CoreApiClient();

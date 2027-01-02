@@ -4,20 +4,28 @@ import 'twenty-ui/theme-light.css';
 
 import styled from '@emotion/styled';
 import { useState } from 'react';
-import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 import { enqueueSnackbar, t, useColorScheme } from 'twenty-sdk/front-component';
 import { InlineBanner } from 'twenty-ui/components/feedback';
-import { THEME_DARK, THEME_LIGHT, ThemeProvider } from 'twenty-ui/theme';
+import {
+  THEME_DARK,
+  THEME_LIGHT,
+  ThemeProvider,
+  themeCssVariables,
+} from 'twenty-ui/theme';
 
-import { AIRCALL_CONTACT_CREATION_POLICY_VARIABLE_KEY } from 'src/constants/aircall-contact-creation-policy.constant';
 import { AircallContactAutoCreationSection } from 'src/front-components/components/AircallContactAutoCreationSection';
+import { AircallPeopleMatchingSection } from 'src/front-components/components/AircallPeopleMatchingSection';
 import { OnMountEffect } from 'src/front-components/components/OnMountEffect';
 import { createSettingsSaveQueue } from 'src/front-components/utils/create-settings-save-queue.util';
-import { fetchAircallContactCreationPolicyOrThrow } from 'src/front-components/utils/fetch-aircall-contact-creation-policy-or-throw.util';
-import { type AircallContactCreationPolicy } from 'src/types/aircall-contact-creation-policy.type';
+import { fetchAircallSettingsOrThrow } from 'src/front-components/utils/fetch-aircall-settings-or-throw.util';
+import { updateAircallSettingsOrThrow } from 'src/front-components/utils/update-aircall-settings-or-throw.util';
+import { type AircallSettings as AircallSettingsValues } from 'src/types/aircall-settings.type';
 
 const StyledContainer = styled.div`
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: ${() => themeCssVariables.spacing[8]};
   width: 100%;
 
   button svg {
@@ -28,48 +36,39 @@ const StyledContainer = styled.div`
 type AircallSettingsState =
   | { step: 'loading' }
   | { step: 'unavailable' }
-  | { step: 'ready'; contactCreationPolicy: AircallContactCreationPolicy };
+  | { step: 'ready'; settings: AircallSettingsValues };
 
 export const AircallSettings = () => {
   const colorScheme = useColorScheme();
   const [state, setState] = useState<AircallSettingsState>({ step: 'loading' });
   const [settingsSaveQueue] = useState(() =>
-    createSettingsSaveQueue<AircallContactCreationPolicy>(),
+    createSettingsSaveQueue<AircallSettingsValues>(),
   );
 
   const loadSettings = async () => {
     try {
-      const contactCreationPolicy =
-        await fetchAircallContactCreationPolicyOrThrow();
+      const settings = await fetchAircallSettingsOrThrow();
 
       if (!settingsSaveQueue.hasPendingSave()) {
-        setState({ step: 'ready', contactCreationPolicy });
+        setState({ step: 'ready', settings });
       }
     } catch {
       setState({ step: 'unavailable' });
     }
   };
 
-  const handleContactCreationPolicyChange = async (
-    contactCreationPolicy: AircallContactCreationPolicy,
+  const handleSettingsChange = async (
+    update: Partial<AircallSettingsValues>,
   ) => {
-    setState({ step: 'ready', contactCreationPolicy });
+    setState((current) =>
+      current.step === 'ready'
+        ? { step: 'ready', settings: { ...current.settings, ...update } }
+        : current,
+    );
 
     await settingsSaveQueue.enqueue({
-      save: async () => {
-        await new MetadataApiClient().mutation({
-          updateOneApplicationVariable: {
-            __args: {
-              key: AIRCALL_CONTACT_CREATION_POLICY_VARIABLE_KEY,
-              value: contactCreationPolicy,
-            },
-          },
-        });
-
-        return fetchAircallContactCreationPolicyOrThrow();
-      },
-      onSaved: (savedPolicy) =>
-        setState({ step: 'ready', contactCreationPolicy: savedPolicy }),
+      save: () => updateAircallSettingsOrThrow(update),
+      onSaved: (settings) => setState({ step: 'ready', settings }),
       onFailed: async (hasPendingSave) => {
         enqueueSnackbar({
           message: t('Could not save Aircall settings. Try again.'),
@@ -104,10 +103,20 @@ export const AircallSettings = () => {
           </InlineBanner>
         )}
         {state.step === 'ready' && (
-          <AircallContactAutoCreationSection
-            policy={state.contactCreationPolicy}
-            onChange={handleContactCreationPolicyChange}
-          />
+          <>
+            <AircallContactAutoCreationSection
+              policy={state.settings.contactCreationPolicy}
+              onChange={(contactCreationPolicy) =>
+                handleSettingsChange({ contactCreationPolicy })
+              }
+            />
+            <AircallPeopleMatchingSection
+              isNameMatchingEnabled={state.settings.isNameMatchingEnabled}
+              onChange={(isNameMatchingEnabled) =>
+                handleSettingsChange({ isNameMatchingEnabled })
+              }
+            />
+          </>
         )}
       </StyledContainer>
     </ThemeProvider>

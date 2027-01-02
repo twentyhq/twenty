@@ -56,7 +56,13 @@ type FakeQuery = {
   callTargets?: { __args: { filter: { id: { in: string[] } } } };
   opportunities?: { __args: { filter: { pointOfContactId: { eq: string } } } };
   people?: {
-    __args: { filter: { id: { in: string[] } } | { or: FakePersonFilter[] } };
+    __args: {
+      filter:
+        | { id: { in: string[] } }
+        | { and: FakeFilter[] }
+        | { or: FakePersonFilter[] };
+      first: number;
+    };
   };
   workspaceMembers?: {
     __args: { filter: { userEmail: { ilike: string } } };
@@ -77,6 +83,12 @@ type FakeMutation = {
   updateCalls?: FakeUpdate;
   updateCallParticipants?: FakeUpdate;
   updateCallRecordings?: FakeUpdate;
+  updatePeople?: {
+    __args: {
+      filter: FakeFilter;
+      data: { phones: { primaryPhoneNumber: string } };
+    };
+  };
   updateCallRecording?: { __args: { id: string; data: object } };
   createCallTargets?: { __args: { data: FakeRecord[] } };
 };
@@ -90,6 +102,17 @@ const people: FakePerson[] = [];
 const workspaceMembers: FakeWorkspaceMember[] = [];
 const failures: Error[] = [];
 const personCreationFailures: Error[] = [];
+const personUpdateFailures: Error[] = [];
+const personUpdateLostResponses: Error[] = [];
+
+const toStoredPhones = ({
+  primaryPhoneNumber,
+}: {
+  primaryPhoneNumber: string;
+}) => ({
+  primaryPhoneNumber: primaryPhoneNumber.replace('+', ''),
+  primaryPhoneCallingCode: '',
+});
 
 const throwNextFailure = () => {
   const failure = failures.shift();
@@ -178,6 +201,8 @@ export const fakeCoreApi = {
   workspaceMembers,
   failures,
   personCreationFailures,
+  personUpdateFailures,
+  personUpdateLostResponses,
   reset: () => {
     calls.clear();
     callParticipants.clear();
@@ -188,6 +213,8 @@ export const fakeCoreApi = {
     workspaceMembers.length = 0;
     failures.length = 0;
     personCreationFailures.length = 0;
+    personUpdateFailures.length = 0;
+    personUpdateLostResponses.length = 0;
   },
   module: {
     CoreApiClient: class {
@@ -292,6 +319,23 @@ export const fakeCoreApi = {
             };
           }
 
+          if ('and' in peopleFilter) {
+            return {
+              people: toConnection(
+                people
+                  .filter(
+                    (person) =>
+                      !isDefined(person.deletedAt) &&
+                      isFakeRecordMatching({
+                        record: person,
+                        filter: peopleFilter,
+                      }),
+                  )
+                  .slice(0, query.people.__args.first),
+              ),
+            };
+          }
+
           const filters = peopleFilter.or;
 
           return {
@@ -332,8 +376,34 @@ export const fakeCoreApi = {
         updateCallRecording,
         updateCallRecordings,
         updateCalls,
+        updatePeople,
       }: FakeMutation) => {
         throwNextFailure();
+
+        if (isDefined(updatePeople)) {
+          const { filter, data } = updatePeople.__args;
+          const failure = personUpdateFailures.shift();
+
+          if (isDefined(failure)) {
+            throw failure;
+          }
+
+          const updatedPeople = people.filter((person) =>
+            isFakeRecordMatching({ record: person, filter }),
+          );
+
+          updatedPeople.forEach((person) => {
+            person.phones = toStoredPhones(data.phones);
+          });
+
+          const lostResponse = personUpdateLostResponses.shift();
+
+          if (isDefined(lostResponse)) {
+            throw lostResponse;
+          }
+
+          return { updatePeople: updatedPeople.map(({ id }) => ({ id })) };
+        }
 
         if (isDefined(createPerson)) {
           const { phones, ...person } = createPerson.__args.data;
@@ -349,10 +419,7 @@ export const fakeCoreApi = {
 
           people.push({
             ...person,
-            phones: {
-              primaryPhoneNumber: phones.primaryPhoneNumber.replace('+', ''),
-              primaryPhoneCallingCode: '',
-            },
+            phones: toStoredPhones(phones),
           });
         }
 

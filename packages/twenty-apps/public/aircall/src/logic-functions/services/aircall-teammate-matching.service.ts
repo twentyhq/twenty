@@ -3,9 +3,7 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { AircallCallSyncError } from 'src/logic-functions/types/aircall-call-sync-error';
-
-const escapeLikePattern = (value: string): string =>
-  value.replace(/[\\%_]/g, '\\$&');
+import { escapeLikePattern } from 'src/logic-functions/utils/escape-like-pattern.util';
 
 export class AircallTeammateMatchingService {
   private readonly coreApiClient = new CoreApiClient();
