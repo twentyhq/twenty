@@ -1,3 +1,7 @@
+import {
+  explainQueryPlanNodesWithSeqScansDisabled,
+  type QueryPlanNode,
+} from 'test/integration/utils/explain-query-plan-nodes-with-seq-scans-disabled.util';
 import { isDefined } from 'twenty-shared/utils';
 import { type DataSource, type EntityManager } from 'typeorm';
 
@@ -17,24 +21,11 @@ const TENANT_SCALED_CATALOG_RELATIONS = new Set([
 const CATALOG_READ_REGEX =
   /^\s*(SELECT|WITH)\b[\s\S]*(\binformation_schema\s*\.|\bpg_(attrdef|attribute|class|constraint|depend|index|statistic|stats|trigger|type)\b)/i;
 
-type PlanNode = {
-  'Node Type': string;
-  'Relation Name'?: string;
-  'Index Name'?: string;
-  'Index Cond'?: string;
-  Plans?: PlanNode[];
-};
-
 type IndexShape = { tableName: string; leadingColumnName: string };
 
 export type CapturedQuery = { query: string; parameters?: unknown[] };
 
 export type UnindexedCatalogScan = { query: string; relations: string[] };
-
-const flattenPlan = (node: PlanNode): PlanNode[] => [
-  node,
-  ...(node.Plans ?? []).flatMap(flattenPlan),
-];
 
 const findIndexShape = async (
   manager: EntityManager,
@@ -54,13 +45,16 @@ const findIndexShape = async (
 
 // An index condition on a later column only (relnamespace on pg_class's
 // (relname, relnamespace) index) still reads the whole index.
-const findUnindexedTenantScans = async (
-  manager: EntityManager,
-  plan: PlanNode,
-): Promise<string[]> => {
+const findUnindexedTenantScans = async ({
+  manager,
+  planNodes,
+}: {
+  manager: EntityManager;
+  planNodes: QueryPlanNode[];
+}): Promise<string[]> => {
   const relations: string[] = [];
 
-  for (const node of flattenPlan(plan)) {
+  for (const node of planNodes) {
     const relationName = node['Relation Name'];
     const indexName = node['Index Name'];
 
@@ -109,16 +103,13 @@ export const findUnindexedCatalogScans = async ({
       continue;
     }
 
-    const relations = await dataSource.transaction(async (manager) => {
-      await manager.query('SET LOCAL enable_seqscan = off');
-
-      const [explainRow]: { 'QUERY PLAN': { Plan: PlanNode }[] }[] =
-        await manager.query(`EXPLAIN (FORMAT JSON) ${query}`, parameters);
-
-      return findUnindexedTenantScans(
-        manager,
-        explainRow['QUERY PLAN'][0].Plan,
-      );
+    const relations = await findUnindexedTenantScans({
+      manager: dataSource.manager,
+      planNodes: await explainQueryPlanNodesWithSeqScansDisabled({
+        dataSource,
+        query,
+        parameters,
+      }),
     });
 
     if (relations.length > 0) {
