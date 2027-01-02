@@ -1,3 +1,4 @@
+import { setupI18n } from '@lingui/core';
 import request from 'supertest';
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
@@ -103,10 +104,17 @@ const findStoredField = async (objectName: string, fieldName: string) => {
   return field;
 };
 
-const translateToFrench = (source: string, property: string) =>
-  (frenchMessages as Record<string, string[] | undefined>)[
-    generateMessageId(source, `fieldMetadata.${property}`)
-  ]?.join('') ?? source;
+const frenchI18n = setupI18n({
+  locale: 'fr-FR',
+  messages: { 'fr-FR': frenchMessages },
+});
+
+const translateToFrench = (source: string, property: string) => {
+  const messageId = generateMessageId(source, `fieldMetadata.${property}`);
+  const translation = frenchI18n._(messageId);
+
+  return translation === messageId ? source : translation;
+};
 
 const toFrenchField = ({ label, description, icon }: PresentedField) => ({
   label: translateToFrench(label, 'label'),

@@ -5,7 +5,7 @@ import { type ApplicationBilling } from 'twenty-shared/application';
 import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { type APP_LOCALES } from 'twenty-shared/translations';
 import { FieldMetadataType } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type IndexMetadataInterface } from 'src/engine/metadata-modules/index-metadata/interfaces/index-metadata.interface';
 
@@ -526,6 +526,10 @@ export class DataloaderService {
     locale: keyof typeof APP_LOCALES | undefined;
     workspaceId: string;
   }): Promise<(relation: RelationDTO) => RelationDTO> {
+    if (!isNonEmptyArray(relations)) {
+      return (relation) => relation;
+    }
+
     const getI18nContext =
       await this.applicationTranslationCatalogService.getI18nContextByApplicationId(
         {
@@ -542,14 +546,14 @@ export class DataloaderService {
 
     return (relation) => ({
       ...relation,
-      sourceFieldMetadata: translateFieldMetadataDto(
-        relation.sourceFieldMetadata,
-        getI18nContext(relation.sourceFieldMetadata.applicationId),
-      ),
-      targetFieldMetadata: translateFieldMetadataDto(
-        relation.targetFieldMetadata,
-        getI18nContext(relation.targetFieldMetadata.applicationId),
-      ),
+      sourceFieldMetadata: translateFieldMetadataDto({
+        fieldMetadataDto: relation.sourceFieldMetadata,
+        i18nContext: getI18nContext(relation.sourceFieldMetadata.applicationId),
+      }),
+      targetFieldMetadata: translateFieldMetadataDto({
+        fieldMetadataDto: relation.targetFieldMetadata,
+        i18nContext: getI18nContext(relation.targetFieldMetadata.applicationId),
+      }),
     });
   }
 
@@ -699,16 +703,16 @@ export class DataloaderService {
                 !isMorphRelationTargetFlatFieldMetadata(flatFieldMetadata),
             )
             .map((flatFieldMetadata) =>
-              translateFieldMetadataDto(
-                fromFlatFieldMetadataToFieldMetadataDto({
+              translateFieldMetadataDto({
+                fieldMetadataDto: fromFlatFieldMetadataToFieldMetadataDto({
                   ...flatFieldMetadata,
                   options: resolveFlatFieldMetadataOptions({
                     flatFieldMetadata,
                     flatFieldMetadataOptionMaps,
                   }),
                 }),
-                getI18nContext(flatFieldMetadata.applicationId),
-              ),
+                i18nContext: getI18nContext(flatFieldMetadata.applicationId),
+              }),
             ),
         );
       },

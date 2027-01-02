@@ -107,16 +107,16 @@ export class FieldMetadataConnectionLoaderFactory {
         ...connection,
         edges: connection.edges.map((edge) => ({
           ...edge,
-          node: translateFieldMetadataDto(
-            fromFlatFieldMetadataToFieldMetadataDto({
+          node: translateFieldMetadataDto({
+            fieldMetadataDto: fromFlatFieldMetadataToFieldMetadataDto({
               ...edge.node,
               options: resolveFlatFieldMetadataOptions({
                 flatFieldMetadata: edge.node,
                 flatFieldMetadataOptionMaps,
               }),
             }),
-            getI18nContext(edge.node.applicationId),
-          ),
+            i18nContext: getI18nContext(edge.node.applicationId),
+          }),
         })),
       }));
     });

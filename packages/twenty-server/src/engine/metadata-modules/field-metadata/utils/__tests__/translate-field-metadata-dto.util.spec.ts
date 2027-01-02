@@ -6,12 +6,10 @@ const WORKSPACE_CUSTOM = '20202020-aaaa-4aaa-8aaa-000000000001';
 const OWNER = '20202020-bbbb-4bbb-8bbb-000000000002';
 
 const fieldMetadataDto = {
-  name: 'company',
   label: 'Company',
   description: undefined,
   icon: undefined,
-  isActive: true,
-} as FieldMetadataDTO;
+};
 
 const i18nContext: EffectiveEntityI18nContext = {
   locale: 'fr-FR',
@@ -23,7 +21,9 @@ const i18nContext: EffectiveEntityI18nContext = {
 
 describe('translateFieldMetadataDto', () => {
   it('translates the label and returns empty strings for a missing description and icon', () => {
-    expect(translateFieldMetadataDto(fieldMetadataDto, i18nContext)).toEqual({
+    expect(
+      translateFieldMetadataDto({ fieldMetadataDto, i18nContext }),
+    ).toEqual({
       ...fieldMetadataDto,
       label: 'Entreprise',
       description: '',
@@ -33,10 +33,14 @@ describe('translateFieldMetadataDto', () => {
 
   it('prefers the workspace icon override over the one of the owner application', () => {
     const resolveIcon = (overrides: FieldMetadataDTO['overrides']) =>
-      translateFieldMetadataDto(
-        { ...fieldMetadataDto, icon: 'IconBuilding', overrides },
+      translateFieldMetadataDto({
+        fieldMetadataDto: {
+          ...fieldMetadataDto,
+          icon: 'IconBuilding',
+          overrides,
+        },
         i18nContext,
-      ).icon;
+      }).icon;
 
     expect(resolveIcon(undefined)).toBe('IconBuilding');
     expect(resolveIcon({ [OWNER]: { icon: 'IconHome' } })).toBe('IconHome');
@@ -50,14 +54,14 @@ describe('translateFieldMetadataDto', () => {
 
   it('keeps the icon override of an application field that has no catalog', () => {
     expect(
-      translateFieldMetadataDto(
-        {
+      translateFieldMetadataDto({
+        fieldMetadataDto: {
           ...fieldMetadataDto,
           icon: 'IconBuilding',
           overrides: { [WORKSPACE_CUSTOM]: { icon: 'IconStar' } },
         },
-        { ...i18nContext, isStandardApp: false },
-      ).icon,
+        i18nContext: { ...i18nContext, isStandardApp: false },
+      }).icon,
     ).toBe('IconStar');
   });
 });

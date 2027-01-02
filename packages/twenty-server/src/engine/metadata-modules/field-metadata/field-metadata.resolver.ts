@@ -121,13 +121,13 @@ export class FieldMetadataResolver {
       ...connection,
       edges: connection.edges.map((edge) => ({
         ...edge,
-        node: translateFieldMetadataDto(
-          fromFieldMetadataEntityToFieldMetadataDto(
+        node: translateFieldMetadataDto({
+          fieldMetadataDto: fromFieldMetadataEntityToFieldMetadataDto(
             edge.node,
             derivedFieldMetadataIds,
           ),
-          getI18nContext(edge.node.applicationId),
-        ),
+          i18nContext: getI18nContext(edge.node.applicationId),
+        }),
       })),
     };
   }
@@ -157,13 +157,13 @@ export class FieldMetadataResolver {
     const derivedFieldMetadataIds =
       await this.derivedFieldMetadataIdsService.getForWorkspace(workspaceId);
 
-    return this.translate(
-      fromFieldMetadataEntityToFieldMetadataDto(
+    return this.translate({
+      fieldMetadataDto: fromFieldMetadataEntityToFieldMetadataDto(
         fieldMetadata,
         derivedFieldMetadataIds,
       ),
-      context.req.locale,
-    );
+      locale: context.req.locale,
+    });
   }
 
   @ResolveField(() => ObjectMetadataDTO, { nullable: true })
@@ -204,10 +204,11 @@ export class FieldMetadataResolver {
         workspaceId,
       });
 
-      return await this.translate(
-        fromFlatFieldMetadataToFieldMetadataDto(flatFieldMetadata),
-        context.req.locale,
-      );
+      return await this.translate({
+        fieldMetadataDto:
+          fromFlatFieldMetadataToFieldMetadataDto(flatFieldMetadata),
+        locale: context.req.locale,
+      });
     } catch (error) {
       return fieldMetadataGraphqlApiExceptionHandler(error);
     }
@@ -226,10 +227,11 @@ export class FieldMetadataResolver {
         workspaceId,
       });
 
-      return await this.translate(
-        fromFlatFieldMetadataToFieldMetadataDto(flatFieldMetadata),
-        context.req.locale,
-      );
+      return await this.translate({
+        fieldMetadataDto:
+          fromFlatFieldMetadataToFieldMetadataDto(flatFieldMetadata),
+        locale: context.req.locale,
+      });
     } catch (error) {
       fieldMetadataGraphqlApiExceptionHandler(error);
     }
@@ -252,10 +254,11 @@ export class FieldMetadataResolver {
         workspaceId,
       });
 
-      return await this.translate(
-        fromFlatFieldMetadataToFieldMetadataDto(flatFieldMetadata),
-        context.req.locale,
-      );
+      return await this.translate({
+        fieldMetadataDto:
+          fromFlatFieldMetadataToFieldMetadataDto(flatFieldMetadata),
+        locale: context.req.locale,
+      });
     } catch (error) {
       fieldMetadataGraphqlApiExceptionHandler(error);
     }
@@ -307,19 +310,22 @@ export class FieldMetadataResolver {
     }
   }
 
-  private async translate(
-    fieldMetadataDto: FieldMetadataDTO,
-    locale: I18nContext['req']['locale'],
-  ): Promise<FieldMetadataDTO> {
+  private async translate({
+    fieldMetadataDto,
+    locale,
+  }: {
+    fieldMetadataDto: FieldMetadataDTO;
+    locale: I18nContext['req']['locale'];
+  }): Promise<FieldMetadataDTO> {
     const { applicationId, workspaceId } = fieldMetadataDto;
     const getI18nContext =
       await this.applicationTranslationCatalogService.getI18nContextByApplicationId(
         { applicationIds: [applicationId], locale, workspaceId },
       );
 
-    return translateFieldMetadataDto(
+    return translateFieldMetadataDto({
       fieldMetadataDto,
-      getI18nContext(applicationId),
-    );
+      i18nContext: getI18nContext(applicationId),
+    });
   }
 }
