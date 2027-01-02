@@ -1,5 +1,6 @@
 import { useApolloClient } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { captureException } from '@/error-handler/utils/sentryReporter';
 import { useStore } from 'jotai';
 import { useCallback, useState } from 'react';
@@ -70,7 +71,9 @@ export const useAddParticipantsToAiChatThread = () => {
           return false;
         }
 
-        captureException(error);
+        if (!CombinedGraphQLErrors.is(error)) {
+          captureException(error);
+        }
       } finally {
         setIsAdding(false);
       }

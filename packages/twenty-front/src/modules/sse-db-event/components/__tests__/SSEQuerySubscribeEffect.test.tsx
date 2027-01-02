@@ -1,8 +1,10 @@
+import { CombinedGraphQLErrors, ServerError } from '@apollo/client/errors';
 import { act, render } from '@testing-library/react';
 import { type DocumentNode } from 'graphql';
 import { createStore, Provider } from 'jotai';
 
 import { SSEQuerySubscribeEffect } from '@/sse-db-event/components/SSEQuerySubscribeEffect';
+import { shouldDestroyEventStreamState } from '@/sse-db-event/states/shouldDestroyEventStreamState';
 import { activeQueryListenersState } from '@/sse-db-event/states/activeQueryListenersState';
 import { requiredQueryListenersState } from '@/sse-db-event/states/requiredQueryListenersState';
 import { sseEventStreamIdState } from '@/sse-db-event/states/sseEventStreamIdState';
@@ -13,7 +15,14 @@ type MockSentMutation = {
   eventStreamId: string;
   queryId: string;
   resolve: () => void;
+  reject: (error: Error) => void;
 };
+
+const mockCaptureException = jest.fn();
+
+jest.mock('@/error-handler/utils/sentryReporter', () => ({
+  captureException: (error: Error) => mockCaptureException(error),
+}));
 
 const mockSentMutations: MockSentMutation[] = [];
 
@@ -24,11 +33,12 @@ const mockSendMutation =
   }: {
     variables: { input: { eventStreamId: string; queryId: string } };
   }) =>
-    new Promise((resolve) => {
+    new Promise((resolve, reject) => {
       mockSentMutations.push({
         operationName,
         eventStreamId: variables.input.eventStreamId,
         queryId: variables.input.queryId,
+        reject,
         resolve: () =>
           resolve({
             data: {
@@ -99,7 +109,47 @@ const setup = ({
 describe('SSEQuerySubscribeEffect', () => {
   beforeEach(() => {
     mockSentMutations.length = 0;
+    mockCaptureException.mockClear();
   });
+
+  it.each([
+    {
+      description: 'leave GraphQL errors to the Apollo error link',
+      error: new CombinedGraphQLErrors({
+        data: null,
+        errors: [{ message: 'Not found' }],
+      }),
+      expectedCaptureCount: 0,
+    },
+    {
+      description: 'report HTTP errors',
+      error: new ServerError('Bad gateway', {
+        response: { status: 502 } as Response,
+        bodyText: '',
+      }),
+      expectedCaptureCount: 1,
+    },
+    {
+      description: 'report failed requests',
+      error: new TypeError('Failed to fetch'),
+      expectedCaptureCount: 1,
+    },
+  ])(
+    'should $description and restart the stream when a registration fails',
+    async ({ error, expectedCaptureCount }) => {
+      const { store } = setup();
+
+      await flushAfter(() =>
+        store.set(requiredQueryListenersState.atom, [
+          buildQueryListener('record-table'),
+        ]),
+      );
+      await flushAfter(() => mockSentMutations[0].reject(error));
+
+      expect(mockCaptureException).toHaveBeenCalledTimes(expectedCaptureCount);
+      expect(store.get(shouldDestroyEventStreamState.atom)).toBe(true);
+    },
+  );
 
   it('should register a listener as soon as the previous registration settles', async () => {
     const { store } = setup();

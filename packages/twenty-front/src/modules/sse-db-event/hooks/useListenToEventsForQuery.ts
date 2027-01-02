@@ -2,6 +2,7 @@ import { useListenToBrowserEvent } from '@/browser-event/hooks/useListenToBrowse
 import { SSE_CLIENT_RECONNECTED_EVENT_NAME } from '@/sse-db-event/constants/SseClientReconnectedEventName';
 import { SSE_RESYNC_DEBOUNCE_TIME_IN_MS } from '@/sse-db-event/constants/SseResyncDebounceTimeInMs';
 import { useChangeQueryListenState } from '@/sse-db-event/hooks/useChangeQueryListenState';
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { captureException } from '@/error-handler/utils/sentryReporter';
 import { useCallback, useEffect } from 'react';
 import {
@@ -45,6 +46,10 @@ export const useListenToEventsForQuery = ({
     }
 
     const captureResyncError = (error: unknown) => {
+      if (CombinedGraphQLErrors.is(error)) {
+        return;
+      }
+
       captureException(
         new Error(
           doNotTranslate(
