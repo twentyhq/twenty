@@ -7,7 +7,7 @@ import {
   PROVISIONED_WORKSPACE_ACTIVATION_STATUSES,
   WorkspaceActivationStatus,
 } from 'twenty-shared/workspace';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { DataSource, MoreThanOrEqual, Raw, Repository } from 'typeorm';
 
 import { CommandShutdownService } from 'src/database/commands/command-runners/command-shutdown.service';
@@ -28,6 +28,7 @@ export type WorkspaceIteratorShard = {
 
 export type WorkspaceIteratorArgs = {
   workspaceIds?: string[];
+  exceptWorkspaceIds?: Set<string>;
   activationStatuses?: WorkspaceActivationStatus[];
   startFromWorkspaceId?: string;
   workspaceCountLimit?: number;
@@ -96,9 +97,24 @@ export class WorkspaceIteratorService {
       interrupted: false,
     };
 
-    const workspaceIdsToProcess = isDefined(options.workspaceIds)
+    const candidateWorkspaceIds = isDefined(options.workspaceIds)
       ? options.workspaceIds
       : await this.fetchWorkspaceIds(options);
+    const isExcepted = (workspaceId: string) =>
+      options.exceptWorkspaceIds?.has(workspaceId) ?? false;
+    const exceptedWorkspaceIds = candidateWorkspaceIds.filter(isExcepted);
+    const workspaceIdsToProcess = candidateWorkspaceIds.filter(
+      (workspaceId) => !isExcepted(workspaceId),
+    );
+
+    if (isNonEmptyArray(exceptedWorkspaceIds)) {
+      this.logger.log(
+        `Leaving out ${exceptedWorkspaceIds.length} workspace(s) listed as exceptions`,
+      );
+      report.skipped.push(
+        ...exceptedWorkspaceIds.map((workspaceId) => ({ workspaceId })),
+      );
+    }
 
     if (options.dryRun) {
       this.logger.log(chalk.yellow('Dry run mode: No changes will be applied'));
