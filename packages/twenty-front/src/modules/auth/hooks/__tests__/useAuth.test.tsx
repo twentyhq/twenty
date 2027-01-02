@@ -311,6 +311,8 @@ describe('useAuth', () => {
       id: 'user-id',
     } as CurrentUser);
 
+    getDefaultStore().set(hasAuthenticatedOnboardedUserState.atom, true);
+
     const { result } = renderHooks();
 
     await act(async () => {
@@ -321,6 +323,9 @@ describe('useAuth', () => {
     expect(localStorage.getItem('metadataStoreState__views')).toBeNull();
     expect(getDefaultStore().get(currentWorkspaceState.atom)).toBeNull();
     expect(getDefaultStore().get(currentUserState.atom)).toBeNull();
+    expect(getDefaultStore().get(hasAuthenticatedOnboardedUserState.atom)).toBe(
+      false,
+    );
   });
 
   it('should leave the page on sign-out only once the cached metadata is cleared', async () => {

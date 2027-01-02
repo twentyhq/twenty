@@ -8,6 +8,7 @@ import { currentUserState } from '@/auth/states/currentUserState';
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
+import { hasAuthenticatedOnboardedUserState } from '@/auth/states/hasAuthenticatedOnboardedUserState';
 import { isCookieAuthActiveState } from '@/auth/states/isCookieAuthActiveState';
 import { returnToPathState } from '@/auth/states/returnToPathState';
 import { clearSessionGeneration } from '@/auth/utils/clearSessionGeneration';
@@ -35,6 +36,9 @@ export const useApolloFactory = (options: Partial<Options> = {}) => {
   const appVersion = useAtomStateValue(appVersionState);
   const [currentWorkspaceMember, setCurrentWorkspaceMember] = useAtomState(
     currentWorkspaceMemberState,
+  );
+  const setHasAuthenticatedOnboardedUser = useSetAtomState(
+    hasAuthenticatedOnboardedUserState,
   );
   const setCurrentUser = useSetAtomState(currentUserState);
   const setCurrentUserWorkspace = useSetAtomState(currentUserWorkspaceState);
@@ -70,6 +74,7 @@ export const useApolloFactory = (options: Partial<Options> = {}) => {
       onUnauthenticatedError: () => {
         clearSessionGeneration();
         setIsCookieAuthActive(false);
+        setHasAuthenticatedOnboardedUser(false);
         setCurrentUser(null);
         setCurrentWorkspaceMember(null);
         setCurrentWorkspace(null);

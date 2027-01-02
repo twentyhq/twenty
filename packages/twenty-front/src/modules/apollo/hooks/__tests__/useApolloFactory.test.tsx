@@ -1,4 +1,5 @@
 import { useApolloFactory } from '@/apollo/hooks/useApolloFactory';
+import { hasAuthenticatedOnboardedUserState } from '@/auth/states/hasAuthenticatedOnboardedUserState';
 import { clearSessionGeneration } from '@/auth/utils/clearSessionGeneration';
 import { getSessionGeneration } from '@/auth/utils/getSessionGeneration';
 import { rotateSessionGeneration } from '@/auth/utils/rotateSessionGeneration';
@@ -6,6 +7,7 @@ import { gql } from '@apollo/client';
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { act, renderHook } from '@testing-library/react';
 import fetchMock, { enableFetchMocks } from 'jest-fetch-mock';
+import { getDefaultStore } from 'jotai';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { ToastProvider } from 'twenty-ui/components/feedback';
 
@@ -52,7 +54,9 @@ describe('useApolloFactory', () => {
   });
 
   it('should navigate to /welcome on unauthenticated error', async () => {
-    expect.assertions(6);
+    expect.assertions(7);
+
+    getDefaultStore().set(hasAuthenticatedOnboardedUserState.atom, true);
 
     rotateSessionGeneration();
 
@@ -109,6 +113,9 @@ describe('useApolloFactory', () => {
 
     expect(mutationError).toBeInstanceOf(CombinedGraphQLErrors);
     expect(getSessionGeneration()).toBeNull();
+    expect(getDefaultStore().get(hasAuthenticatedOnboardedUserState.atom)).toBe(
+      false,
+    );
     expect(mockNavigate).toHaveBeenCalled();
     expect(mockNavigate).toHaveBeenCalledWith('/welcome');
   });

@@ -139,6 +139,7 @@ export const useAuth = () => {
     store.set(isAppEffectRedirectEnabledState.atom, false);
     sessionStorage.clear();
     store.set(isCookieAuthActiveState.atom, false);
+    store.set(hasAuthenticatedOnboardedUserState.atom, false);
     store.set(currentUserState.atom, null);
     store.set(currentWorkspaceState.atom, null);
     store.set(currentWorkspaceMemberState.atom, null);
