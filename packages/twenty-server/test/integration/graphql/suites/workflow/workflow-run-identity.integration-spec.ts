@@ -14,6 +14,9 @@ import {
 import { generateMemberAccessToken } from 'test/integration/graphql/suites/workflow/utils/generate-member-access-token.util';
 import { runWorkflowThroughMcp } from 'test/integration/graphql/suites/workflow/utils/run-workflow-through-mcp.util';
 import { waitForWorkflowCompletion } from 'test/integration/graphql/suites/workflow/utils/workflow-run-test.util';
+import { createApiKey } from 'test/integration/graphql/utils/create-api-key.util';
+import { createOneOperation } from 'test/integration/graphql/utils/create-one-operation.util';
+import { revokeApiKey } from 'test/integration/graphql/utils/revoke-api-key.util';
 import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/create-one-agent.util';
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
 import { findApplicationIdByUniversalIdentifier } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-grant-role.util';
@@ -39,6 +42,7 @@ import {
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
+import { type ApplicationTokenService } from 'src/engine/core-modules/auth/token/services/application-token.service';
 import { type RunIdentity } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
 import { findFlatRoleTargetFromForeignKey } from 'src/engine/metadata-modules/flat-role-target/utils/find-flat-role-target-from-foreign-key.util';
 import { type RoleTargetService } from 'src/engine/metadata-modules/role-target/services/role-target.service';
@@ -465,6 +469,62 @@ describe('identity of a workflow run (integration)', () => {
 
     expect((await runThroughWebhook(coreWorkflowId))?.status).toBe('FAILED');
     expect(await countCompanies(companyName)).toBe(0);
+  });
+
+  it('stops the tokens of a run once the API key it acts as is revoked', async () => {
+    const { body } = await createApiKey({
+      name: 'Run identity key',
+      expiresAt: '2999-01-01T00:00:00.000Z',
+      roleId: (await findOneRoleByLabel({ label: 'Admin' })).id,
+      accessToken: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    });
+    const apiKeyId = body.data.createApiKey.id;
+    const { coreWorkflowId, companyName } = await createCodeWorkflow({
+      tokenName: DEFAULT_APP_ACCESS_TOKEN_NAME,
+      trigger: WEBHOOK_TRIGGER,
+    });
+
+    await setWorkflowRunAs({
+      coreWorkflowId,
+      runAs: { authority: { type: 'apiKey', apiKeyId }, limits: [] },
+    });
+
+    const generateTokenSpy = jest.spyOn(
+      getAppProviderByClassName<ApplicationTokenService>(
+        'ApplicationTokenService',
+      ),
+      'generateApplicationAccessToken',
+    );
+
+    try {
+      await runThroughWebhook(coreWorkflowId);
+
+      expect(await countCompanies(companyName)).toBe(1);
+
+      const { token } = await generateTokenSpy.mock.results[0].value;
+      const createCompany = () =>
+        createOneOperation({
+          objectMetadataSingularName: 'company',
+          input: { name: companyName },
+          token,
+        });
+
+      expect((await createCompany()).errors).toBeUndefined();
+
+      await revokeApiKey({
+        apiKeyId,
+        accessToken: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+      });
+
+      expect((await createCompany()).errors).toBeDefined();
+      expect(await countCompanies(companyName)).toBe(2);
+    } finally {
+      generateTokenSpy.mockRestore();
+      await global.testDataSource.query(
+        `DELETE FROM core."apiKey" WHERE id = $1`,
+        [apiKeyId],
+      );
+    }
   });
 
   it('runs with the role of the workflow, and with the default role once that role is deleted', async () => {

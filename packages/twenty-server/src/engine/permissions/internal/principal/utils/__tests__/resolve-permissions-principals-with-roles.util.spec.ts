@@ -8,10 +8,19 @@ import {
 import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { getPermissionsPrincipalsLimitingRoleIds } from 'src/engine/permissions/principal/utils/get-permissions-principals-limiting-role-ids.util';
 
+const ACTIVE_API_KEY = {
+  revokedAt: null,
+  expiresAt: '2999-01-01T00:00:00.000Z',
+};
+
 const roleMaps: PermissionsPrincipalsRoleMaps = {
   roleIdsByTarget: {
     ...createEmptyRoleIdsByTarget(),
-    apiKeyId: { 'api-key-id': ['main-role'] },
+    apiKeyId: {
+      'api-key-id': ['main-role'],
+      'revoked-api-key': ['main-role'],
+      'expired-api-key': ['main-role'],
+    },
     workflowId: { 'workflow-with-role': ['workflow-role'] },
     agentId: {
       'step-agent': ['step-agent-role'],
@@ -56,6 +65,18 @@ const roleMaps: PermissionsPrincipalsRoleMaps = {
         sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
         deletedAt: new Date('2026-01-01T00:00:00.000Z'),
       },
+    },
+  },
+  apiKeyMap: {
+    'api-key-id': ACTIVE_API_KEY,
+    'api-key-without-role': ACTIVE_API_KEY,
+    'revoked-api-key': {
+      ...ACTIVE_API_KEY,
+      revokedAt: '2026-01-01T00:00:00.000Z',
+    },
+    'expired-api-key': {
+      ...ACTIVE_API_KEY,
+      expiresAt: '2026-01-01T00:00:00.000Z',
     },
   },
   workspaceCustomApplicationId: 'custom-application-id',
@@ -103,11 +124,18 @@ describe('resolvePermissionsPrincipalsWithRoles with limits', () => {
   it.each<AccessLimit>([
     { type: 'agent', agentId: 'agent-without-role' },
     { type: 'application', applicationId: 'uninstalled-oauth-client' },
-    { type: 'apiKey', apiKeyId: 'revoked-api-key' },
+    { type: 'apiKey', apiKeyId: 'api-key-without-role' },
     { type: 'workflow', workflowId: 'workflow-without-role' },
   ])('denies everything once an inherited $type has no role', (limit) => {
     expect(resolve([limit])).toBeUndefined();
   });
+
+  it.each(['revoked-api-key', 'expired-api-key', 'deleted-api-key'])(
+    'denies everything once the key it inherits is gone (%s)',
+    (apiKeyId) => {
+      expect(resolve([{ type: 'apiKey', apiKeyId }])).toBeUndefined();
+    },
+  );
 
   it('adds no limit for an OAuth client that has no role yet', () => {
     const principals = resolve([

@@ -42,6 +42,9 @@ const buildRoleMaps = (
     agentId: agentRoleIds,
   },
   flatApplicationMaps: { byId: { [APPLICATION.id]: APPLICATION } },
+  apiKeyMap: {
+    'api-key-id': { revokedAt: null, expiresAt: '2999-01-01T00:00:00.000Z' },
+  },
   workspaceCustomApplicationId: 'custom-application-id',
 });
 

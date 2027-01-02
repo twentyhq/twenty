@@ -50,6 +50,7 @@ const buildRoleMaps = (
   roleIdsByTarget: createEmptyRoleIdsByTarget(),
   workspaceCustomApplicationId: 'workspace-custom-application-id',
   flatApplicationMaps,
+  apiKeyMap: {},
 });
 
 const buildRoleRecordsPermissions = (
