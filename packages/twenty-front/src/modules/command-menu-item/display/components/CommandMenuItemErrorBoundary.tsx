@@ -1,4 +1,5 @@
 import { CommandComponentInstanceContext } from '@/command-menu-item/engine-command/states/contexts/CommandComponentInstanceContext';
+import { captureException } from '@/error-handler/utils/sentryReporter';
 import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
 import { type ReactNode } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -21,21 +22,15 @@ export const CommandMenuItemErrorBoundary = ({
     CommandComponentInstanceContext,
   );
 
-  const handleError = async (error: Error) => {
+  const handleError = (error: Error) => {
     enqueueToast({ status: 'error', children: error.message });
 
     if (shouldReportToSentry) {
-      try {
-        const { captureException } = await import('@sentry/react');
-        captureException(error, (scope) => {
-          scope.setTag('component', 'CommandMenuItem');
+      captureException(error, (scope) => {
+        scope.setTag('component', 'CommandMenuItem');
 
-          return scope;
-        });
-      } catch {
-        // oxlint-disable-next-line no-console
-        console.error('Failed to capture exception with Sentry:', error);
-      }
+        return scope;
+      });
     }
 
     onError?.();

@@ -2,6 +2,7 @@ import { useCallback, useEffect } from 'react';
 
 import { checkIfItsAViteStaleChunkLazyLoadingError } from '@/error-handler/utils/checkIfItsAViteStaleChunkLazyLoadingError';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
+import { captureException } from '@/error-handler/utils/sentryReporter';
 import { isMonacoCancellationError } from '@/error-handler/utils/isMonacoCancellationError';
 import {
   CombinedGraphQLErrors,
@@ -34,7 +35,7 @@ export const PromiseRejectionEffect = () => {
   const { enqueueToast } = useToast();
 
   const handlePromiseRejection = useCallback(
-    async (event: PromiseRejectionEvent) => {
+    (event: PromiseRejectionEvent) => {
       const error = event.reason;
 
       if (error instanceof Error && isMonacoCancellationError(error)) {
@@ -60,20 +61,14 @@ export const PromiseRejectionEffect = () => {
         enqueueToast(getToastOptionsFromError({ error }));
       }
 
-      try {
-        const { captureException } = await import('@sentry/react');
-        captureException(error, (scope) => {
-          scope.setExtras({ mechanism: 'onUnhandle' });
+      captureException(error, (scope) => {
+        scope.setExtras({ mechanism: 'onUnhandle' });
 
-          const fingerprint = hasErrorCode(error) ? error.code : error.message;
-          scope.setFingerprint([fingerprint]);
-          error.name = error.message;
-          return scope;
-        });
-      } catch (sentryError) {
-        // oxlint-disable-next-line no-console
-        console.error('Failed to capture exception with Sentry:', sentryError);
-      }
+        const fingerprint = hasErrorCode(error) ? error.code : error.message;
+        scope.setFingerprint([fingerprint]);
+        error.name = error.message;
+        return scope;
+      });
     },
     [enqueueToast],
   );

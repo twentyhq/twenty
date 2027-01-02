@@ -49,8 +49,6 @@ import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-bu
 import { type WorkspaceRepository } from 'src/engine/twenty-orm/repository/workspace-repository';
 import { isFieldMetadataEntityOfType } from 'src/engine/utils/is-field-metadata-of-type.util';
 
-const EMPTY_RELATION_SENTINEL_RECORD_ID =
-  '00000000-0000-0000-0000-000000000000';
 const NESTED_RELATION_QUERY_MAX_CONCURRENCY = 4;
 
 type ProcessNestedRelationsArgs<T extends ObjectRecord = ObjectRecord> = {
@@ -555,16 +553,19 @@ export class ProcessNestedRelationsHelper {
       return { relationResults: [], valuesByParentRecordId };
     }
 
-    const recordIdsToHydrate =
-      allowedRelationRecordIds.length > 0
-        ? allowedRelationRecordIds
-        : [EMPTY_RELATION_SENTINEL_RECORD_ID];
-
     const hydrationQueryBuilder = referenceQueryBuilder
       .setFindOptions(findOptionsWithJoinColumn)
-      .where(`"${targetObjectNameSingular}"."id" IN (:...recordIdsToHydrate)`, {
-        recordIdsToHydrate,
-      });
+      .where(
+        `"${targetObjectNameSingular}"."id" IN (:...allowedRelationRecordIds)`,
+        { allowedRelationRecordIds },
+      );
+
+    // Selecting a forbidden field must fail even when there is no record to read
+    if (allowedRelationRecordIds.length === 0) {
+      await hydrationQueryBuilder.applyRowLevelPermissions();
+
+      return { relationResults: [], valuesByParentRecordId };
+    }
 
     // The id query may have kept soft-deleted records the filter asked for
     if (isDefined(relationSelection.filter)) {

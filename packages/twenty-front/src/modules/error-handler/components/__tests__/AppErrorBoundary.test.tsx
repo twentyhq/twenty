@@ -1,9 +1,13 @@
 import { render, screen, waitFor } from '@testing-library/react';
 
 import { AppErrorBoundary } from '@/error-handler/components/AppErrorBoundary';
+import { initializeSentry } from '@/error-handler/utils/sentryReporter';
 import { STALE_CHUNK_RELOAD_TIMESTAMP_KEY } from '@/error-handler/constants/StaleChunkReloadTimestampKey';
 
 jest.mock('@sentry/react', () => ({
+  init: jest.fn(),
+  browserTracingIntegration: jest.fn(),
+  globalHandlersIntegration: jest.fn(),
   captureException: jest.fn(),
   flush: jest.fn().mockResolvedValue(true),
 }));
@@ -40,6 +44,10 @@ const renderWithBoundary = (error: Error) =>
 
 describe('AppErrorBoundary', () => {
   let consoleErrorSpy: jest.SpyInstance;
+
+  beforeAll(async () => {
+    await initializeSentry({ dsn: 'https://key@sentry.test/1' });
+  });
 
   beforeEach(() => {
     window.sessionStorage.clear();
@@ -84,6 +92,16 @@ describe('AppErrorBoundary', () => {
     await jest.advanceTimersByTimeAsync(2_000);
 
     expect(reloadWindow).toHaveBeenCalledTimes(1);
+  });
+
+  it('should still reload when the Sentry flush fails', async () => {
+    flush.mockRejectedValueOnce(new Error('Flush failed'));
+
+    renderWithBoundary(new Error(STALE_CHUNK_ERROR_MESSAGE));
+
+    await waitFor(() => {
+      expect(reloadWindow).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('should not reload on a stale chunk error within the reload cooldown', async () => {
