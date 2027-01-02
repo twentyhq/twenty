@@ -9,10 +9,10 @@ import { useIcons } from 'twenty-ui/icon/provider';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { EventRelationFieldDiffValues } from '@/activities/timeline-activities/rows/main-object/components/EventRelationFieldDiffValues';
-import { LogConsoleRecordChangeFieldValue } from '@/log-console/components/LogConsoleRecordChangeFieldValue';
+import { EventFieldDiffValueOrEmpty } from '@/activities/timeline-activities/rows/main-object/components/EventFieldDiffValueOrEmpty';
 import { LOG_CONSOLE_RECORD_ACTIONS } from '@/log-console/constants/LogConsoleRecordActions';
 import { getLogConsoleRecordChangeFieldDiffs } from '@/log-console/utils/getLogConsoleRecordChangeFieldDiffs';
-import { isLogConsoleFieldValueEmpty } from '@/log-console/utils/isLogConsoleFieldValueEmpty';
+import { isFieldDiffValueEmpty } from '@/activities/timeline-activities/utils/isFieldDiffValueEmpty';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { DetailFieldRow } from '@/ui/layout/details/components/DetailFieldRow';
 import { DetailFieldsCard } from '@/ui/layout/details/components/DetailFieldsCard';
@@ -88,13 +88,13 @@ export const LogConsoleRecordChangeFields = ({
             const hasPreviousValue =
               shouldShowPreviousValues &&
               !isDefined(action.valuesSnapshot) &&
-              !isLogConsoleFieldValueEmpty({
+              !isFieldDiffValueEmpty({
                 fieldMetadataItem,
                 value: before,
               });
 
             const newValue = (
-              <LogConsoleRecordChangeFieldValue
+              <EventFieldDiffValueOrEmpty
                 value={value}
                 recordStoreId={recordStoreId}
                 objectMetadataItem={objectMetadataItem}
@@ -122,7 +122,7 @@ export const LogConsoleRecordChangeFields = ({
 
               return (
                 <StyledPreviousAndNewValues>
-                  <LogConsoleRecordChangeFieldValue
+                  <EventFieldDiffValueOrEmpty
                     value={before}
                     recordStoreId={`${recordStoreId}-before`}
                     objectMetadataItem={objectMetadataItem}

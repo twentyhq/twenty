@@ -62,7 +62,7 @@ export const EventRowMainObjectUpdated = ({
   return (
     <StyledEventRow>
       <StyledEventRowContainer>
-        <StyledEventRowContent>
+        <StyledEventRowContent shouldWrap={diffEntries.length === 1}>
           <EventRowItem>{authorFullName}</EventRowItem>
           <EventRowItem variant="action">
             {eventTypeLabel ?? t`updated`}
@@ -73,6 +73,7 @@ export const EventRowMainObjectUpdated = ({
               diffKey={diffEntries[0][0]}
               fieldDiff={diffEntries[0][1]}
               eventId={event.id}
+              shouldShowPreviousValue
             />
           )}
           {diffEntries.length > 1 && (
@@ -95,6 +96,7 @@ export const EventRowMainObjectUpdated = ({
               diffKey={diffKey}
               fieldDiff={diffValue}
               eventId={event.id}
+              shouldShowPreviousValue
             />
           ))}
         </EventCard>

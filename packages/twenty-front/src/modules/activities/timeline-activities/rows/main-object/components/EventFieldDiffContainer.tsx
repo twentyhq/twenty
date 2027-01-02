@@ -10,6 +10,7 @@ type EventFieldDiffContainerProps = {
   diffKey: string;
   fieldDiff: { before: unknown; after: unknown };
   eventId: string;
+  shouldShowPreviousValue?: boolean;
 };
 
 export const EventFieldDiffContainer = ({
@@ -17,6 +18,7 @@ export const EventFieldDiffContainer = ({
   diffKey,
   fieldDiff,
   eventId,
+  shouldShowPreviousValue = false,
 }: EventFieldDiffContainerProps) => {
   const fieldMetadataItem = findFieldMetadataItemByDiffKey(
     mainObjectMetadataItem.fields,
@@ -44,6 +46,7 @@ export const EventFieldDiffContainer = ({
         fieldMetadataItem={fieldMetadataItem}
         mainObjectMetadataItem={mainObjectMetadataItem}
         diffArtificialRecordStoreId={diffArtificialRecordStoreId}
+        shouldShowPreviousValue={shouldShowPreviousValue}
       />
     </ErrorBoundary>
   );

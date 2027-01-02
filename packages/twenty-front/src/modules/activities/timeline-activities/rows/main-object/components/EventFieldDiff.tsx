@@ -1,13 +1,12 @@
 import { styled } from '@linaria/react';
 
 import { EventFieldDiffLabel } from '@/activities/timeline-activities/rows/main-object/components/EventFieldDiffLabel';
-import { EventFieldDiffValue } from '@/activities/timeline-activities/rows/main-object/components/EventFieldDiffValue';
-import { EventFieldDiffValueEffect } from '@/activities/timeline-activities/rows/main-object/components/EventFieldDiffValueEffect';
+import { EventFieldDiffValueOrEmpty } from '@/activities/timeline-activities/rows/main-object/components/EventFieldDiffValueOrEmpty';
 import { EventRelationFieldDiffValues } from '@/activities/timeline-activities/rows/main-object/components/EventRelationFieldDiffValues';
+import { isFieldDiffValueEmpty } from '@/activities/timeline-activities/utils/isFieldDiffValueEmpty';
 import { isRelationFieldChangeValue } from '@/activities/timeline-activities/utils/relationFieldChangeValue';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { Trans } from '@lingui/react/macro';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { doNotTranslate } from 'twenty-shared/i18n';
@@ -17,6 +16,7 @@ type EventFieldDiffProps = {
   mainObjectMetadataItem: EnrichedObjectMetadataItem;
   fieldMetadataItem: FieldMetadataItem | undefined;
   diffArtificialRecordStoreId: string;
+  shouldShowPreviousValue: boolean;
 };
 
 const StyledEventFieldDiffContainer = styled.div`
@@ -31,10 +31,6 @@ const StyledEventFieldDiffContainer = styled.div`
   white-space: nowrap;
 `;
 
-const StyledEmptyValue = styled.div`
-  color: ${themeCssVariables.font.color.tertiary};
-`;
-
 const StyledArrowContainer = styled.span`
   color: ${themeCssVariables.font.color.secondary};
 `;
@@ -44,6 +40,7 @@ export const EventFieldDiff = ({
   mainObjectMetadataItem,
   fieldMetadataItem,
   diffArtificialRecordStoreId,
+  shouldShowPreviousValue,
 }: EventFieldDiffProps) => {
   if (!fieldMetadataItem) {
     throw new Error(doNotTranslate('fieldMetadataItem is required'));
@@ -58,52 +55,47 @@ export const EventFieldDiff = ({
     return (
       <StyledEventFieldDiffContainer>
         <EventFieldDiffLabel fieldMetadataItem={fieldMetadataItem} />
-        <StyledArrowContainer>→</StyledArrowContainer>
+        {!shouldShowPreviousValue && (
+          <StyledArrowContainer>→</StyledArrowContainer>
+        )}
         <EventRelationFieldDiffValues
           fieldDiff={fieldDiff}
           fieldMetadataItem={fieldMetadataItem}
+          shouldShowPreviousValue={shouldShowPreviousValue}
         />
       </StyledEventFieldDiffContainer>
     );
   }
 
-  const diffRecord = fieldDiff.after as Record<string, unknown> | undefined;
+  // Actor changes are noise, and relation diffs reaching here have no record to display.
+  const isPreviousValueSupported =
+    fieldMetadataItem.type !== FieldMetadataType.ACTOR &&
+    fieldMetadataItem.type !== FieldMetadataType.RELATION &&
+    fieldMetadataItem.type !== FieldMetadataType.MORPH_RELATION;
 
-  const isValueEmpty = (value: unknown): boolean =>
-    value === null || value === undefined || value === '';
-
-  const isObjectEmpty = (objectValue: Record<string, unknown>): boolean =>
-    Object.values(objectValue).every(isValueEmpty);
-
-  const isUpdatedToEmpty =
-    isValueEmpty(diffRecord) ||
-    (typeof diffRecord === 'object' &&
-      diffRecord !== null &&
-      isObjectEmpty(diffRecord));
+  const hasPreviousValue =
+    shouldShowPreviousValue &&
+    isPreviousValueSupported &&
+    !isFieldDiffValueEmpty({ fieldMetadataItem, value: fieldDiff.before });
 
   return (
     <StyledEventFieldDiffContainer>
       <EventFieldDiffLabel fieldMetadataItem={fieldMetadataItem} />
-      <StyledArrowContainer>→</StyledArrowContainer>
-      {isUpdatedToEmpty ? (
-        <StyledEmptyValue>
-          <Trans>Empty</Trans>
-        </StyledEmptyValue>
-      ) : (
-        <>
-          <EventFieldDiffValueEffect
-            diffArtificialRecordStoreId={diffArtificialRecordStoreId}
-            mainObjectMetadataItem={mainObjectMetadataItem}
-            fieldMetadataItem={fieldMetadataItem}
-            diffRecord={diffRecord}
-          />
-          <EventFieldDiffValue
-            diffArtificialRecordStoreId={diffArtificialRecordStoreId}
-            mainObjectMetadataItem={mainObjectMetadataItem}
-            fieldMetadataItem={fieldMetadataItem}
-          />
-        </>
+      {hasPreviousValue && (
+        <EventFieldDiffValueOrEmpty
+          value={fieldDiff.before}
+          recordStoreId={`${diffArtificialRecordStoreId}-before`}
+          objectMetadataItem={mainObjectMetadataItem}
+          fieldMetadataItem={fieldMetadataItem}
+        />
       )}
+      <StyledArrowContainer>→</StyledArrowContainer>
+      <EventFieldDiffValueOrEmpty
+        value={fieldDiff.after}
+        recordStoreId={diffArtificialRecordStoreId}
+        objectMetadataItem={mainObjectMetadataItem}
+        fieldMetadataItem={fieldMetadataItem}
+      />
     </StyledEventFieldDiffContainer>
   );
 };

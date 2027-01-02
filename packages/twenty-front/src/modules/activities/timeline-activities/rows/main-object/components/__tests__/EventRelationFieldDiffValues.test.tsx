@@ -148,6 +148,47 @@ describe('EventRelationFieldDiffValues', () => {
     expect(screen.queryByText('Empty')).not.toBeInTheDocument();
   });
 
+  describe('when the previous value is shown', () => {
+    it('renders the before and after record names', () => {
+      renderWithI18n(
+        <EventRelationFieldDiffValues
+          fieldDiff={{ before: { id: 'before-id' }, after: { id: 'after-id' } }}
+          fieldMetadataItem={relationFieldMetadataItem}
+          shouldShowPreviousValue
+        />,
+      );
+
+      expect(screen.getByText('Tim A')).toBeInTheDocument();
+      expect(screen.getByText('Tim Apple')).toBeInTheDocument();
+    });
+
+    it('renders the before record name and "Empty" when a relation is cleared', () => {
+      renderWithI18n(
+        <EventRelationFieldDiffValues
+          fieldDiff={{ before: { id: 'before-id' }, after: { id: null } }}
+          fieldMetadataItem={relationFieldMetadataItem}
+          shouldShowPreviousValue
+        />,
+      );
+
+      expect(screen.getByText('Tim A')).toBeInTheDocument();
+      expect(screen.getByText('Empty')).toBeInTheDocument();
+    });
+
+    it('renders only the after record name when there was no previous record', () => {
+      renderWithI18n(
+        <EventRelationFieldDiffValues
+          fieldDiff={{ before: { id: null }, after: { id: 'after-id' } }}
+          fieldMetadataItem={relationFieldMetadataItem}
+          shouldShowPreviousValue
+        />,
+      );
+
+      expect(screen.getByText('Tim Apple')).toBeInTheDocument();
+      expect(screen.queryByText('Empty')).not.toBeInTheDocument();
+    });
+  });
+
   // Hovering the value reveals a tooltip with the full before -> after change,
   // even though only the after value is shown inline.
   describe('before -> after tooltip on hover', () => {
