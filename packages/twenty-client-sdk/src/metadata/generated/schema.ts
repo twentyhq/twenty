@@ -1203,7 +1203,7 @@ export interface BillingProduct {
 
 
 /** The different billing products available */
-export type BillingProductKey = 'APPLICATION' | 'BASE_PRODUCT' | 'FULL_SEAT' | 'RESOURCE_CREDIT'
+export type BillingProductKey = 'APPLICATION' | 'FULL_SEAT' | 'RESOURCE_CREDIT'
 
 export interface BillingProductMetadata {
     isLegacy?: Scalars['String']
@@ -14869,7 +14869,6 @@ export const enumBillingPlanKey = {
 
 export const enumBillingProductKey = {
    APPLICATION: 'APPLICATION' as const,
-   BASE_PRODUCT: 'BASE_PRODUCT' as const,
    FULL_SEAT: 'FULL_SEAT' as const,
    RESOURCE_CREDIT: 'RESOURCE_CREDIT' as const
 }

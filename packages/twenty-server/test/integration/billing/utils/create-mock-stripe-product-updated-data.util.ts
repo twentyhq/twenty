@@ -17,7 +17,7 @@ export const createMockStripeProductUpdatedData = (
     marketing_features: [],
     metadata: {
       planKey: 'base',
-      productKey: BillingProductKey.BASE_PRODUCT,
+      productKey: BillingProductKey.FULL_SEAT,
     },
     name: 'kjnnjkjknkjnjkn',
     package_dimensions: null,

@@ -15,7 +15,7 @@ const PRICE_UNIVERSAL_IDENTIFIER = 'b7e41d08-2a93-4f5c-8d16-0c9e3b5a7f21';
 const buildProduct = (applicationMetadata: Record<string, string> = {}) => ({
   stripeProductId: 'prod_base',
   metadata: {
-    productKey: BillingProductKey.BASE_PRODUCT,
+    productKey: BillingProductKey.FULL_SEAT,
     workspaceCreditsPerSeat: '1000',
     ...applicationMetadata,
   },

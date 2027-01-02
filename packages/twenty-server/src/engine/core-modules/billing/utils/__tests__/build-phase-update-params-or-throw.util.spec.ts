@@ -8,7 +8,7 @@ const CREDIT_PRICE_ID = 'price_credit_month';
 const ADD_ON_PRICE_ID = 'price_add_on_month';
 
 const productKeyByPriceId = new Map([
-  [BASE_PRICE_ID, BillingProductKey.BASE_PRODUCT],
+  [BASE_PRICE_ID, BillingProductKey.FULL_SEAT],
   [CREDIT_PRICE_ID, BillingProductKey.RESOURCE_CREDIT],
 ]);
 
@@ -151,7 +151,7 @@ describe('buildPhaseUpdateParamsOrThrow', () => {
           { price: CREDIT_PRICE_ID, quantity: 1 },
         ]),
         productKeyByPriceId: new Map([
-          [BASE_PRICE_ID, BillingProductKey.BASE_PRODUCT],
+          [BASE_PRICE_ID, BillingProductKey.FULL_SEAT],
         ]),
         toUpdatePrices,
         startDate: NEW_START,

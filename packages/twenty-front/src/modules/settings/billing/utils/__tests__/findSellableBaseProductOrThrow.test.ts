@@ -5,7 +5,7 @@ const buildProduct = (
   name: string,
   {
     isLegacy,
-    productKey = BillingProductKey.BASE_PRODUCT,
+    productKey = BillingProductKey.FULL_SEAT,
   }: {
     isLegacy?: string;
     productKey?: BillingProductKey;

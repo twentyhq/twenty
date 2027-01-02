@@ -6,7 +6,6 @@ import { isFullSeatProductKey } from 'src/engine/core-modules/billing/utils/is-f
 describe('isFullSeatProductKey', () => {
   it.each([
     { productKey: BillingProductKey.FULL_SEAT, expected: true },
-    { productKey: BillingProductKey.BASE_PRODUCT, expected: true },
     { productKey: BillingProductKey.RESOURCE_CREDIT, expected: false },
     { productKey: BillingProductKey.APPLICATION, expected: false },
     { productKey: undefined, expected: false },

@@ -18,7 +18,7 @@ export const mockBillingPlans = {
           metadata: {
             __typename: 'BillingProductMetadata',
             isLegacy: null,
-            productKey: 'BASE_PRODUCT',
+            productKey: 'FULL_SEAT',
             planKey: 'PRO',
           },
           prices: [
@@ -59,7 +59,7 @@ export const mockBillingPlans = {
           metadata: {
             __typename: 'BillingProductMetadata',
             isLegacy: null,
-            productKey: 'BASE_PRODUCT',
+            productKey: 'FULL_SEAT',
             planKey: 'ENTERPRISE',
           },
           prices: [

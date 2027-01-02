@@ -1361,7 +1361,6 @@ type BillingProduct {
 """The different billing products available"""
 enum BillingProductKey {
   APPLICATION
-  BASE_PRODUCT
   FULL_SEAT
   RESOURCE_CREDIT
 }

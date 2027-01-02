@@ -8,20 +8,17 @@ const buildItem = (productKey: BillingProductKey) => ({
 });
 
 describe('getSubscriptionPlanProduct', () => {
-  it.each([BillingProductKey.FULL_SEAT, BillingProductKey.BASE_PRODUCT])(
-    'returns the product of the full seat item on the %s key',
-    (productKey) => {
-      const fullSeatItem = buildItem(productKey);
+  it('returns the product of the full seat item', () => {
+    const fullSeatItem = buildItem(BillingProductKey.FULL_SEAT);
 
-      expect(
-        getSubscriptionPlanProduct([
-          buildItem(BillingProductKey.RESOURCE_CREDIT),
-          buildItem(BillingProductKey.APPLICATION),
-          fullSeatItem,
-        ]),
-      ).toBe(fullSeatItem.billingProduct);
-    },
-  );
+    expect(
+      getSubscriptionPlanProduct([
+        buildItem(BillingProductKey.RESOURCE_CREDIT),
+        buildItem(BillingProductKey.APPLICATION),
+        fullSeatItem,
+      ]),
+    ).toBe(fullSeatItem.billingProduct);
+  });
 
   it('returns undefined when no item is a full seat', () => {
     expect(

@@ -10,22 +10,22 @@ const subscriptionItem = (
 ) => ({ billingProduct: { metadata: { productKey, planKey } } });
 
 describe('getSubscriptionPlanKey', () => {
-  it.each([BillingProductKey.FULL_SEAT, BillingProductKey.BASE_PRODUCT])(
-    'reads the plan from the full seat item on the %s key',
-    (productKey) => {
-      expect(
-        getSubscriptionPlanKey({
-          billingSubscriptionItems: [
-            subscriptionItem(
-              BillingProductKey.RESOURCE_CREDIT,
-              BillingPlanKey.PRO,
-            ),
-            subscriptionItem(productKey, BillingPlanKey.ENTERPRISE),
-          ],
-        }),
-      ).toBe(BillingPlanKey.ENTERPRISE);
-    },
-  );
+  it('reads the plan from the full seat item', () => {
+    expect(
+      getSubscriptionPlanKey({
+        billingSubscriptionItems: [
+          subscriptionItem(
+            BillingProductKey.RESOURCE_CREDIT,
+            BillingPlanKey.PRO,
+          ),
+          subscriptionItem(
+            BillingProductKey.FULL_SEAT,
+            BillingPlanKey.ENTERPRISE,
+          ),
+        ],
+      }),
+    ).toBe(BillingPlanKey.ENTERPRISE);
+  });
 
   it('ignores metadata.plan left behind by a scheduled switch', () => {
     expect(
@@ -33,7 +33,7 @@ describe('getSubscriptionPlanKey', () => {
         metadata: { plan: BillingPlanKey.PRO },
         billingSubscriptionItems: [
           subscriptionItem(
-            BillingProductKey.BASE_PRODUCT,
+            BillingProductKey.FULL_SEAT,
             BillingPlanKey.ENTERPRISE,
           ),
         ],

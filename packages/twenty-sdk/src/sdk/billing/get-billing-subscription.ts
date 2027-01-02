@@ -3,7 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 const BILLING_SUBSCRIPTION_TIMEOUT_MS = 5_000;
 
-const FULL_SEAT_PRODUCT_KEYS: string[] = ['FULL_SEAT', 'BASE_PRODUCT'];
+const FULL_SEAT_PRODUCT_KEY = 'FULL_SEAT';
 
 export type BillingSubscriptionSummary = {
   planKey: string | null;
@@ -39,8 +39,9 @@ export const getBillingSubscription =
     }
 
     const fullSeatSubscriptionItem =
-      subscription.billingSubscriptionItems?.find(({ billingProduct }) =>
-        FULL_SEAT_PRODUCT_KEYS.includes(billingProduct.metadata.productKey),
+      subscription.billingSubscriptionItems?.find(
+        ({ billingProduct }) =>
+          billingProduct.metadata.productKey === FULL_SEAT_PRODUCT_KEY,
       );
 
     return {

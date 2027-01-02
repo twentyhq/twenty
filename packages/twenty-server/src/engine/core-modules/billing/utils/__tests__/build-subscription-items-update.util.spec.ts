@@ -25,7 +25,7 @@ const toUpdatePrices = {
 
 const baseItem = {
   stripeSubscriptionItemId: 'si_base',
-  billingProduct: { metadata: { productKey: BillingProductKey.BASE_PRODUCT } },
+  billingProduct: { metadata: { productKey: BillingProductKey.FULL_SEAT } },
 };
 
 const creditItem = {
