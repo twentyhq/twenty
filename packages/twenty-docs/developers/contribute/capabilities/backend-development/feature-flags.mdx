@@ -54,6 +54,8 @@ Flags are stored per workspace in the `core.featureFlag` table. You can turn the
   npx nx run twenty-server:command -- feature-flag:update -w <workspace-id> -f IS_FEATURENAME_ENABLED --value true
   ```
 
+  Without `-w` it runs on every workspace. Add `--except-workspace-ids-file <path>` to leave out the workspaces listed in a file, one id per line.
+
 - **SQL**: insert or update the row in `core.featureFlag`.
 
 | id       | key                      | workspaceId   | value  |
