@@ -40,9 +40,9 @@ import { CursorPagingInput } from 'src/engine/metadata-modules/pagination/dtos/c
 import { type CursorConnection } from 'src/engine/metadata-modules/pagination/dtos/cursor-connection-type.factory';
 import { applyMetadataFilterToQueryBuilder } from 'src/engine/metadata-modules/pagination/utils/apply-metadata-filter-to-query-builder.util';
 import { findManyWithCursorPagination } from 'src/engine/metadata-modules/pagination/utils/find-many-with-cursor-pagination.util';
+import { translateFieldMetadataDto } from 'src/engine/metadata-modules/field-metadata/utils/translate-field-metadata-dto.util';
 import { fieldMetadataGraphqlApiExceptionHandler } from 'src/engine/metadata-modules/field-metadata/utils/field-metadata-graphql-api-exception-handler.util';
 import { fromFlatFieldMetadataToFieldMetadataDto } from 'src/engine/metadata-modules/flat-field-metadata/utils/from-flat-field-metadata-to-field-metadata-dto.util';
-import { resolveEffectiveEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-entity-property.util';
 import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 import { ApplicationTranslationCatalogService } from 'src/engine/metadata-modules/application-translation-catalog/services/application-translation-catalog.service';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
@@ -52,12 +52,6 @@ import { FIELD_METADATA_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/f
 import { FIELD_METADATA_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/field-metadata/constants/field-metadata-write-access-policy.constant';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
-
-// structural type so ResolverValidationPipe skips FieldMetadataDTO decorators on loaded parents
-type FieldMetadataStandardOverrideParent = Pick<
-  FieldMetadataDTO,
-  'label' | 'description' | 'icon' | 'overrides' | 'applicationId'
->;
 
 @UsePipes(ResolverValidationPipe)
 @MetadataResolver(() => FieldMetadataDTO)
@@ -91,6 +85,7 @@ export class FieldMetadataResolver {
       description: 'Specify to filter the records returned.',
     })
     filter: FieldFilterInput,
+    @Context() context: I18nContext,
   ): Promise<CursorConnection<FieldMetadataDTO>> {
     const queryBuilder = this.fieldMetadataRepository
       .createQueryBuilder('fieldMetadata')
@@ -111,14 +106,28 @@ export class FieldMetadataResolver {
     const derivedFieldMetadataIds =
       await this.derivedFieldMetadataIdsService.getForWorkspace(workspaceId);
 
+    const getI18nContext =
+      await this.applicationTranslationCatalogService.getI18nContextByApplicationId(
+        {
+          applicationIds: connection.edges.map(
+            ({ node }) => node.applicationId,
+          ),
+          locale: context.req.locale,
+          workspaceId,
+        },
+      );
+
     return {
       ...connection,
       edges: connection.edges.map((edge) => ({
         ...edge,
-        node: fromFieldMetadataEntityToFieldMetadataDto(
-          edge.node,
-          derivedFieldMetadataIds,
-        ),
+        node: translateFieldMetadataDto({
+          fieldMetadataDto: fromFieldMetadataEntityToFieldMetadataDto(
+            edge.node,
+            derivedFieldMetadataIds,
+          ),
+          i18nContext: getI18nContext(edge.node.applicationId),
+        }),
       })),
     };
   }
@@ -132,6 +141,7 @@ export class FieldMetadataResolver {
     })
     id: string,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @Context() context: I18nContext,
   ): Promise<FieldMetadataDTO> {
     const fieldMetadata = await this.fieldMetadataRepository.findOne(
       workspaceId,
@@ -147,10 +157,13 @@ export class FieldMetadataResolver {
     const derivedFieldMetadataIds =
       await this.derivedFieldMetadataIdsService.getForWorkspace(workspaceId);
 
-    return fromFieldMetadataEntityToFieldMetadataDto(
-      fieldMetadata,
-      derivedFieldMetadataIds,
-    );
+    return this.translate({
+      fieldMetadataDto: fromFieldMetadataEntityToFieldMetadataDto(
+        fieldMetadata,
+        derivedFieldMetadataIds,
+      ),
+      locale: context.req.locale,
+    });
   }
 
   @ResolveField(() => ObjectMetadataDTO, { nullable: true })
@@ -178,79 +191,12 @@ export class FieldMetadataResolver {
     return !(fieldMetadata.isUIEditable ?? true);
   }
 
-  private async resolveStandardOverride(
-    fieldMetadata: FieldMetadataStandardOverrideParent,
-    labelKey: 'label' | 'description' | 'icon',
-    context: { loaders: IDataloaders } & I18nContext,
-    workspaceId: string,
-  ): Promise<string> {
-    return resolveEffectiveEntityProperty({
-      metadataName: 'fieldMetadata',
-      baseValue: fieldMetadata[labelKey],
-      overrides: fieldMetadata.overrides,
-      property: labelKey,
-      i18nContext:
-        await this.applicationTranslationCatalogService.buildEffectiveEntityI18nContext(
-          {
-            applicationId: fieldMetadata.applicationId ?? undefined,
-            loaders: context.loaders,
-            locale: context.req.locale,
-            workspaceId,
-          },
-        ),
-    });
-  }
-
-  @ResolveField(() => String)
-  @UseGuards(NoPermissionGuard)
-  async label(
-    @Parent() fieldMetadata: FieldMetadataStandardOverrideParent,
-    @Context() context: { loaders: IDataloaders } & I18nContext,
-    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
-  ): Promise<string> {
-    return this.resolveStandardOverride(
-      fieldMetadata,
-      'label',
-      context,
-      workspaceId,
-    );
-  }
-
-  @ResolveField(() => String, { nullable: true })
-  @UseGuards(NoPermissionGuard)
-  async description(
-    @Parent() fieldMetadata: FieldMetadataStandardOverrideParent,
-    @Context() context: { loaders: IDataloaders } & I18nContext,
-    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
-  ): Promise<string> {
-    return this.resolveStandardOverride(
-      fieldMetadata,
-      'description',
-      context,
-      workspaceId,
-    );
-  }
-
-  @ResolveField(() => String, { nullable: true })
-  @UseGuards(NoPermissionGuard)
-  async icon(
-    @Parent() fieldMetadata: FieldMetadataStandardOverrideParent,
-    @Context() context: { loaders: IDataloaders } & I18nContext,
-    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
-  ): Promise<string> {
-    return this.resolveStandardOverride(
-      fieldMetadata,
-      'icon',
-      context,
-      workspaceId,
-    );
-  }
-
   @UseGuards(AccessPolicyGuard(FIELD_METADATA_WRITE_ACCESS_POLICY))
   @Mutation(() => FieldMetadataDTO)
   async createOneField(
     @Args('input') input: CreateOneFieldMetadataInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @Context() context: I18nContext,
   ) {
     try {
       const flatFieldMetadata = await this.fieldMetadataService.createOneField({
@@ -258,7 +204,11 @@ export class FieldMetadataResolver {
         workspaceId,
       });
 
-      return fromFlatFieldMetadataToFieldMetadataDto(flatFieldMetadata);
+      return await this.translate({
+        fieldMetadataDto:
+          fromFlatFieldMetadataToFieldMetadataDto(flatFieldMetadata),
+        locale: context.req.locale,
+      });
     } catch (error) {
       return fieldMetadataGraphqlApiExceptionHandler(error);
     }
@@ -269,6 +219,7 @@ export class FieldMetadataResolver {
   async updateOneField(
     @Args('input') input: UpdateOneFieldMetadataInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @Context() context: I18nContext,
   ) {
     try {
       const flatFieldMetadata = await this.fieldMetadataService.updateOneField({
@@ -276,7 +227,11 @@ export class FieldMetadataResolver {
         workspaceId,
       });
 
-      return fromFlatFieldMetadataToFieldMetadataDto(flatFieldMetadata);
+      return await this.translate({
+        fieldMetadataDto:
+          fromFlatFieldMetadataToFieldMetadataDto(flatFieldMetadata),
+        locale: context.req.locale,
+      });
     } catch (error) {
       fieldMetadataGraphqlApiExceptionHandler(error);
     }
@@ -287,6 +242,7 @@ export class FieldMetadataResolver {
   async deleteOneField(
     @Args('input') deleteOneFieldInput: DeleteOneFieldInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @Context() context: I18nContext,
   ) {
     if (!isDefined(workspaceId)) {
       throw new ForbiddenError('Could not retrieve workspace ID');
@@ -298,7 +254,11 @@ export class FieldMetadataResolver {
         workspaceId,
       });
 
-      return fromFlatFieldMetadataToFieldMetadataDto(flatFieldMetadata);
+      return await this.translate({
+        fieldMetadataDto:
+          fromFlatFieldMetadataToFieldMetadataDto(flatFieldMetadata),
+        locale: context.req.locale,
+      });
     } catch (error) {
       fieldMetadataGraphqlApiExceptionHandler(error);
     }
@@ -313,13 +273,14 @@ export class FieldMetadataResolver {
       id: fieldMetadataId,
       objectMetadataId,
     }: Pick<FieldMetadataDTO, 'id' | 'objectMetadataId'>,
-    @Context() context: { loaders: IDataloaders },
+    @Context() context: { loaders: IDataloaders } & I18nContext,
   ): Promise<RelationDTO | null> {
     try {
       return await context.loaders.relationLoader.load({
         fieldMetadataId,
         objectMetadataId,
         workspaceId: workspace.id,
+        locale: context.req.locale,
       });
     } catch (error) {
       return fieldMetadataGraphqlApiExceptionHandler(error);
@@ -335,16 +296,36 @@ export class FieldMetadataResolver {
       id: fieldMetadataId,
       objectMetadataId,
     }: Pick<FieldMetadataDTO, 'id' | 'objectMetadataId'>,
-    @Context() context: { loaders: IDataloaders },
+    @Context() context: { loaders: IDataloaders } & I18nContext,
   ): Promise<RelationDTO[] | null> {
     try {
       return await context.loaders.morphRelationLoader.load({
         fieldMetadataId,
         objectMetadataId,
         workspaceId: workspace.id,
+        locale: context.req.locale,
       });
     } catch (error) {
       return fieldMetadataGraphqlApiExceptionHandler(error);
     }
+  }
+
+  private async translate({
+    fieldMetadataDto,
+    locale,
+  }: {
+    fieldMetadataDto: FieldMetadataDTO;
+    locale: I18nContext['req']['locale'];
+  }): Promise<FieldMetadataDTO> {
+    const { applicationId, workspaceId } = fieldMetadataDto;
+    const getI18nContext =
+      await this.applicationTranslationCatalogService.getI18nContextByApplicationId(
+        { applicationIds: [applicationId], locale, workspaceId },
+      );
+
+    return translateFieldMetadataDto({
+      fieldMetadataDto,
+      i18nContext: getI18nContext(applicationId),
+    });
   }
 }

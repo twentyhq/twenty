@@ -5,7 +5,7 @@ import { type ApplicationBilling } from 'twenty-shared/application';
 import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { type APP_LOCALES } from 'twenty-shared/translations';
 import { FieldMetadataType } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type IndexMetadataInterface } from 'src/engine/metadata-modules/index-metadata/interfaces/index-metadata.interface';
 
@@ -18,6 +18,7 @@ import { type IDataloaders } from 'src/engine/dataloaders/dataloader.interface';
 import { FieldMetadataConnectionLoaderFactory } from 'src/engine/dataloaders/factories/field-metadata-connection-loader.factory';
 import { IndexMetadataConnectionLoaderFactory } from 'src/engine/dataloaders/factories/index-metadata-connection-loader.factory';
 import { type FieldMetadataDTO } from 'src/engine/metadata-modules/field-metadata/dtos/field-metadata.dto';
+import { translateFieldMetadataDto } from 'src/engine/metadata-modules/field-metadata/utils/translate-field-metadata-dto.util';
 import { RelationDTO } from 'src/engine/metadata-modules/field-metadata/dtos/relation.dto';
 import { fromFlatCommandMenuItemToCommandMenuItemDto } from 'src/engine/metadata-modules/flat-command-menu-item/utils/from-flat-command-menu-item-to-command-menu-item-dto.util';
 import { type SyncableFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-from.type';
@@ -56,7 +57,6 @@ import { ObjectMetadataDTO } from 'src/engine/metadata-modules/object-metadata/d
 import { type ObjectMetadataEntity } from 'src/engine/metadata-modules/object-metadata/object-metadata.entity';
 import { type SearchFieldMetadataDTO } from 'src/engine/metadata-modules/search-field-metadata/dtos/search-field-metadata.dto';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
-import { resolveEffectiveTranslatedFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-translated-flat-entity.util';
 import { ItemAccessService } from 'src/engine/permissions/metadata-permissions/services/item-access.service';
 import { type VisibilityCandidate } from 'src/engine/permissions/metadata-permissions/types/visibility-candidate.type';
 import { isPrivatableEntityOwnedByCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-owned-by-caller.util';
@@ -80,12 +80,14 @@ export type RelationLoaderPayload = {
   workspaceId: string;
   fieldMetadataId: string;
   objectMetadataId: string;
+  locale?: keyof typeof APP_LOCALES;
 };
 
 export type MorphRelationLoaderPayload = {
   workspaceId: string;
   fieldMetadataId: string;
   objectMetadataId: string;
+  locale?: keyof typeof APP_LOCALES;
 };
 
 export type FieldMetadataLoaderPayload = {
@@ -424,7 +426,7 @@ export class DataloaderService {
   private createRelationLoader() {
     return new DataLoader<RelationLoaderPayload, RelationDTO | null>(
       async (dataLoaderParams: RelationLoaderPayload[]) => {
-        const workspaceId = dataLoaderParams[0].workspaceId;
+        const { workspaceId, locale } = dataLoaderParams[0];
         const { flatFieldMetadataMaps, flatObjectMetadataMaps } =
           await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
             {
@@ -433,7 +435,7 @@ export class DataloaderService {
             },
           );
 
-        return dataLoaderParams.map(({ fieldMetadataId }) => {
+        const relations = dataLoaderParams.map(({ fieldMetadataId }) => {
           const sourceFlatFieldMetadata =
             findFlatEntityByIdInFlatEntityMapsOrThrow({
               flatEntityId: fieldMetadataId,
@@ -455,6 +457,15 @@ export class DataloaderService {
             flatObjectMetadataMaps,
           });
         });
+        const translateRelation = await this.getRelationTranslator({
+          relations: relations.filter(isDefined),
+          locale,
+          workspaceId,
+        });
+
+        return relations.map((relation) =>
+          isDefined(relation) ? translateRelation(relation) : null,
+        );
       },
     );
   }
@@ -462,7 +473,7 @@ export class DataloaderService {
   private createMorphRelationLoader() {
     return new DataLoader<MorphRelationLoaderPayload, RelationDTO[] | null>(
       async (dataLoaderParams: MorphRelationLoaderPayload[]) => {
-        const workspaceId = dataLoaderParams[0].workspaceId;
+        const { workspaceId, locale } = dataLoaderParams[0];
         const { flatFieldMetadataMaps, flatObjectMetadataMaps } =
           await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
             {
@@ -471,7 +482,7 @@ export class DataloaderService {
             },
           );
 
-        return dataLoaderParams.map(({ fieldMetadataId }) => {
+        const morphRelations = dataLoaderParams.map(({ fieldMetadataId }) => {
           const morphFlatFieldMetadata =
             findFlatEntityByIdInFlatEntityMapsOrThrow({
               flatEntityId: fieldMetadataId,
@@ -493,8 +504,57 @@ export class DataloaderService {
             flatObjectMetadataMaps,
           });
         });
+        const translateRelation = await this.getRelationTranslator({
+          relations: morphRelations.filter(isDefined).flat(),
+          locale,
+          workspaceId,
+        });
+
+        return morphRelations.map(
+          (relations) => relations?.map(translateRelation) ?? null,
+        );
       },
     );
+  }
+
+  private async getRelationTranslator({
+    relations,
+    locale,
+    workspaceId,
+  }: {
+    relations: RelationDTO[];
+    locale: keyof typeof APP_LOCALES | undefined;
+    workspaceId: string;
+  }): Promise<(relation: RelationDTO) => RelationDTO> {
+    if (!isNonEmptyArray(relations)) {
+      return (relation) => relation;
+    }
+
+    const getI18nContext =
+      await this.applicationTranslationCatalogService.getI18nContextByApplicationId(
+        {
+          applicationIds: relations.flatMap(
+            ({ sourceFieldMetadata, targetFieldMetadata }) => [
+              sourceFieldMetadata.applicationId,
+              targetFieldMetadata.applicationId,
+            ],
+          ),
+          locale,
+          workspaceId,
+        },
+      );
+
+    return (relation) => ({
+      ...relation,
+      sourceFieldMetadata: translateFieldMetadataDto({
+        fieldMetadataDto: relation.sourceFieldMetadata,
+        i18nContext: getI18nContext(relation.sourceFieldMetadata.applicationId),
+      }),
+      targetFieldMetadata: translateFieldMetadataDto({
+        fieldMetadataDto: relation.targetFieldMetadata,
+        i18nContext: getI18nContext(relation.targetFieldMetadata.applicationId),
+      }),
+    });
   }
 
   private createIndexMetadataLoader() {
@@ -636,35 +696,25 @@ export class DataloaderService {
             },
           );
 
-        const fieldMetadataCollection = objectFlatFieldMetadatasList.map(
-          (objectFlatFieldMetadatas) => {
-            const overriddenFieldMetadataEntities =
-              objectFlatFieldMetadatas.map((flatFieldMetadata) =>
-                resolveEffectiveTranslatedFlatEntity({
-                  metadataName: 'fieldMetadata',
-                  flatEntity: flatFieldMetadata,
-                  i18nContext: getI18nContext(flatFieldMetadata.applicationId),
-                }),
-              );
-
-            return overriddenFieldMetadataEntities
-              .filter(
-                (flatFieldMetadata) =>
-                  !isMorphRelationTargetFlatFieldMetadata(flatFieldMetadata),
-              )
-              .map((flatFieldMetadata) =>
-                fromFlatFieldMetadataToFieldMetadataDto({
+        return objectFlatFieldMetadatasList.map((objectFlatFieldMetadatas) =>
+          objectFlatFieldMetadatas
+            .filter(
+              (flatFieldMetadata) =>
+                !isMorphRelationTargetFlatFieldMetadata(flatFieldMetadata),
+            )
+            .map((flatFieldMetadata) =>
+              translateFieldMetadataDto({
+                fieldMetadataDto: fromFlatFieldMetadataToFieldMetadataDto({
                   ...flatFieldMetadata,
                   options: resolveFlatFieldMetadataOptions({
                     flatFieldMetadata,
                     flatFieldMetadataOptionMaps,
                   }),
                 }),
-              );
-          },
+                i18nContext: getI18nContext(flatFieldMetadata.applicationId),
+              }),
+            ),
         );
-
-        return fieldMetadataCollection;
       },
     );
   }

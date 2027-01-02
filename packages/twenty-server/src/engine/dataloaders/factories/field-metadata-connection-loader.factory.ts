@@ -9,6 +9,7 @@ import {
   type FieldFilterInput,
 } from 'src/engine/metadata-modules/field-metadata/dtos/field-filter.input';
 import { type FieldMetadataDTO } from 'src/engine/metadata-modules/field-metadata/dtos/field-metadata.dto';
+import { translateFieldMetadataDto } from 'src/engine/metadata-modules/field-metadata/utils/translate-field-metadata-dto.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findManyFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
@@ -20,7 +21,6 @@ import { type CursorConnection } from 'src/engine/metadata-modules/pagination/dt
 import { type CursorPagingInput } from 'src/engine/metadata-modules/pagination/dtos/cursor-paging.input';
 import { applyMetadataFilterToItems } from 'src/engine/metadata-modules/pagination/utils/apply-metadata-filter-to-items.util';
 import { findManyItemsWithCursorPagination } from 'src/engine/metadata-modules/pagination/utils/find-many-items-with-cursor-pagination.util';
-import { resolveEffectiveTranslatedFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-translated-flat-entity.util';
 
 export type FieldMetadataConnectionLoaderPayload = {
   workspaceId: string;
@@ -107,16 +107,15 @@ export class FieldMetadataConnectionLoaderFactory {
         ...connection,
         edges: connection.edges.map((edge) => ({
           ...edge,
-          node: fromFlatFieldMetadataToFieldMetadataDto({
-            ...resolveEffectiveTranslatedFlatEntity({
-              metadataName: 'fieldMetadata',
-              flatEntity: edge.node,
-              i18nContext: getI18nContext(edge.node.applicationId),
+          node: translateFieldMetadataDto({
+            fieldMetadataDto: fromFlatFieldMetadataToFieldMetadataDto({
+              ...edge.node,
+              options: resolveFlatFieldMetadataOptions({
+                flatFieldMetadata: edge.node,
+                flatFieldMetadataOptionMaps,
+              }),
             }),
-            options: resolveFlatFieldMetadataOptions({
-              flatFieldMetadata: edge.node,
-              flatFieldMetadataOptionMaps,
-            }),
+            i18nContext: getI18nContext(edge.node.applicationId),
           }),
         })),
       }));
