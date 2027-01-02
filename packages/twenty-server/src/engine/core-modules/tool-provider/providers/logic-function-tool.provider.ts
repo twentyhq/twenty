@@ -83,6 +83,7 @@ export class LogicFunctionToolProvider implements ToolProvider {
     options?: GenerateDescriptorOptions,
   ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
     const includeSchemas = options?.includeSchemas ?? true;
+    const toolNames = options?.toolNames;
     const { authContext } = context;
 
     if (!isDefined(authContext)) {
@@ -128,7 +129,9 @@ export class LogicFunctionToolProvider implements ToolProvider {
           (fn): fn is FlatLogicFunction =>
             isDefined(fn) &&
             isDefined(fn.toolTriggerSettings) &&
-            fn.deletedAt === null,
+            fn.deletedAt === null &&
+            (!isDefined(toolNames) ||
+              toolNames.has(buildLogicFunctionToolName(fn.name))),
         ),
       });
 

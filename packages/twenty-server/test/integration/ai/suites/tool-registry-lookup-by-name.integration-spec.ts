@@ -60,6 +60,10 @@ describe('looking tools up by name', () => {
     readOnlyAgentId = agentData.createOneAgent.id;
   });
 
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   afterAll(async () => {
     await deleteOneAgent({
       expectToFail: false,
@@ -154,7 +158,6 @@ describe('looking tools up by name', () => {
 
     for (const workspaceToolListing of workspaceToolListings) {
       expect(workspaceToolListing).not.toHaveBeenCalled();
-      workspaceToolListing.mockRestore();
     }
   });
 });

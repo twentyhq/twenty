@@ -281,7 +281,9 @@ export class AgentCallerConversationService {
       application,
     } satisfies ToolContext;
 
-    const catalog = await this.toolRegistryService.getCatalog(toolContext);
+    const catalog = await this.toolRegistryService.getCatalog(toolContext, {
+      toolNames: new Set([toolName]),
+    });
     const inputSchemas = await this.toolRegistryService.resolveSchemas({
       toolNames: [toolName],
       context: toolContext,
