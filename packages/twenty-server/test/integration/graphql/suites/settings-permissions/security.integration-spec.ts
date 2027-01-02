@@ -8,6 +8,7 @@ import {
 } from 'test/integration/graphql/utils/upload-core-picture-with-direct-upload.util';
 import { makeMetadataApiRequestWithFileUpload } from 'test/integration/metadata/suites/utils/make-metadata-api-request-with-file-upload.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
+import { mockConfigVariables } from 'test/integration/utils/mock-config-variables.util';
 
 import { ErrorCode } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { PermissionsExceptionMessage } from 'src/engine/permissions/permissions.exception';
@@ -58,6 +59,8 @@ describe('Security permissions', () => {
   };
 
   beforeAll(async () => {
+    mockConfigVariables({ AUTH_MICROSOFT_ENABLED: true });
+
     const query = gql`
       query getWorkspace {
         currentWorkspace {
@@ -103,6 +106,7 @@ describe('Security permissions', () => {
     for (const origin of originalWorkspaceState.allowedEmbeddingOrigins ?? []) {
       await editOrigin('add', origin);
     }
+    jest.restoreAllMocks();
   });
 
   describe('security permissions', () => {

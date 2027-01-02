@@ -31,9 +31,6 @@ describe('workspace permissions', () => {
       query getWorkspace {
         currentWorkspace {
           displayName
-          isGoogleAuthEnabled
-          isMicrosoftAuthEnabled
-          isPasswordAuthEnabled
           logo
           isPublicInviteLinkEnabled
           subdomain
@@ -53,9 +50,6 @@ describe('workspace permissions', () => {
           displayName: "${originalWorkspaceState.displayName}",
           subdomain: "${originalWorkspaceState.subdomain}",
           logo: "${originalWorkspaceState.logo}",
-          isGoogleAuthEnabled: ${originalWorkspaceState.isGoogleAuthEnabled},
-          isMicrosoftAuthEnabled: ${originalWorkspaceState.isMicrosoftAuthEnabled},
-          isPasswordAuthEnabled: ${originalWorkspaceState.isPasswordAuthEnabled}
           isPublicInviteLinkEnabled: ${originalWorkspaceState.isPublicInviteLinkEnabled}
         }) {
           id
