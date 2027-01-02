@@ -1,3 +1,4 @@
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { captureException } from '@/error-handler/utils/sentryReporter';
 import { useCallback } from 'react';
 import { doNotTranslate } from 'twenty-shared/i18n';
@@ -64,6 +65,10 @@ export const InboxThreadListReloadEffect = () => {
       try {
         await reloadLoadedRecords();
       } catch (error) {
+        if (CombinedGraphQLErrors.is(error)) {
+          return;
+        }
+
         captureException(
           new Error(doNotTranslate('Failed to reload inbox thread list'), {
             cause: error,
