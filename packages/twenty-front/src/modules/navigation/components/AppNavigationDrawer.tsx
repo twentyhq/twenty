@@ -43,13 +43,7 @@ const StyledGettingStartedCardContainer = styled.div`
   }
 `;
 
-export type AppNavigationDrawerProps = {
-  className?: string;
-};
-
-export const AppNavigationDrawer = ({
-  className,
-}: AppNavigationDrawerProps) => {
+export const AppNavigationDrawer = () => {
   const isMobile = useIsMobile();
   const isExpanded = useNavigationDrawerExpanded();
   const isSettingsDrawer = useIsSettingsDrawer();
@@ -60,7 +54,7 @@ export const AppNavigationDrawer = ({
   }
 
   return (
-    <NavigationDrawer className={className} header={<NavigationDrawerHeader />}>
+    <NavigationDrawer header={<NavigationDrawerHeader />}>
       <MainNavigationDrawerContextMenu>
         {/* Mobile switches modes from the bottom navigation bar instead. */}
         {!isMobile && (

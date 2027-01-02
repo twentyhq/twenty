@@ -15,7 +15,6 @@ import { formatDisplayList } from '~/utils/format/formatDisplayList';
 const MAX_VISIBLE_OBJECTS = 3;
 
 export type SettingsDataModelObjectPreviewProps = {
-  className?: string;
   objectMetadataItems: Pick<
     EnrichedObjectMetadataItem,
     | 'icon'

@@ -16,19 +16,15 @@ import { useTheme } from 'twenty-ui/theme';
 
 type MultiWorkspaceDropdownClickableComponentProps = {
   disabled?: boolean;
-  shouldHideLabel?: boolean;
 };
 
 export const MultiWorkspaceDropdownClickableComponent = ({
   disabled,
-  shouldHideLabel = false,
 }: MultiWorkspaceDropdownClickableComponentProps) => {
   const theme = useTheme();
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
 
   const isNavigationDrawerExpanded = useIsNavigationDrawerContentExpanded();
-  const isWorkspaceLabelVisible =
-    !shouldHideLabel && isNavigationDrawerExpanded;
   return (
     <StyledContainer
       data-testid="workspace-dropdown"
@@ -37,7 +33,7 @@ export const MultiWorkspaceDropdownClickableComponent = ({
     >
       <Avatar
         imageProps={{
-          alt: isWorkspaceLabelVisible
+          alt: isNavigationDrawerExpanded
             ? ''
             : (currentWorkspace?.displayName ?? ''),
         }}
@@ -47,21 +43,17 @@ export const MultiWorkspaceDropdownClickableComponent = ({
           currentWorkspace?.logo ?? DEFAULT_WORKSPACE_LOGO,
         )}
       />
-      {!shouldHideLabel && (
-        <>
-          <StyledLabelWrapper aria-hidden={!isWorkspaceLabelVisible}>
-            <NavigationDrawerAnimatedCollapseWrapper>
-              <StyledLabel>{currentWorkspace?.displayName ?? ''}</StyledLabel>
-            </NavigationDrawerAnimatedCollapseWrapper>
-          </StyledLabelWrapper>
-          <NavigationDrawerAnimatedCollapseWrapper>
-            <StyledIconChevronDown
-              size={theme.icon.size.md}
-              stroke={theme.icon.stroke.sm}
-            />
-          </NavigationDrawerAnimatedCollapseWrapper>
-        </>
-      )}
+      <StyledLabelWrapper aria-hidden={!isNavigationDrawerExpanded}>
+        <NavigationDrawerAnimatedCollapseWrapper>
+          <StyledLabel>{currentWorkspace?.displayName ?? ''}</StyledLabel>
+        </NavigationDrawerAnimatedCollapseWrapper>
+      </StyledLabelWrapper>
+      <NavigationDrawerAnimatedCollapseWrapper>
+        <StyledIconChevronDown
+          size={theme.icon.size.md}
+          stroke={theme.icon.stroke.sm}
+        />
+      </NavigationDrawerAnimatedCollapseWrapper>
     </StyledContainer>
   );
 };

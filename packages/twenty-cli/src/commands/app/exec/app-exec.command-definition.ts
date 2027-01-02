@@ -1,14 +1,11 @@
+import { APP_PATH_OPTION } from '@/catalog/constants/app-path-option.constant';
 import { type TargetCommandDefinition } from '@/catalog/types/command-definition.type';
 
 export const APP_EXEC_COMMAND_DEFINITION: TargetCommandDefinition = {
   path: ['app', 'exec'],
   description: 'Execute a deployed app logic function as the signed-in user',
   options: [
-    {
-      flags: '--path <directory>',
-      description:
-        'App directory (default: the app containing the current folder)',
-    },
+    APP_PATH_OPTION,
     { flags: '--name <name>', description: 'Exact deployed function name' },
     {
       flags: '--universal-identifier <id>',

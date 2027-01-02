@@ -1,9 +1,8 @@
-import gql from 'graphql-tag';
-
+import { generateManyRecordsByFilterMutation } from '@/object-record/utils/generateManyRecordsByFilterMutation';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { EMPTY_MUTATION } from '@/object-record/constants/EmptyMutation';
 import { getDestroyManyRecordsMutationResponseField } from '@/object-record/utils/getDestroyManyRecordsMutationResponseField';
-import { capitalize, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
 export const useDestroyManyRecordsMutation = ({
   objectNameSingular,
@@ -18,21 +17,13 @@ export const useDestroyManyRecordsMutation = ({
     return { destroyManyRecordsMutation: EMPTY_MUTATION };
   }
 
-  const capitalizedObjectName = capitalize(objectMetadataItem.namePlural);
-
-  const mutationResponseField = getDestroyManyRecordsMutationResponseField(
-    objectMetadataItem.namePlural,
-  );
-
-  const destroyManyRecordsMutation = gql`
-    mutation DestroyMany${capitalizedObjectName}($filter: ${capitalize(
-      objectMetadataItem.nameSingular,
-    )}FilterInput!)  {
-      ${mutationResponseField}(filter: $filter) {
-        id
-      }
-    }
-  `;
+  const destroyManyRecordsMutation = generateManyRecordsByFilterMutation({
+    objectMetadataItem,
+    operationName: 'DestroyMany',
+    mutationResponseField: getDestroyManyRecordsMutationResponseField(
+      objectMetadataItem.namePlural,
+    ),
+  });
 
   return {
     destroyManyRecordsMutation,

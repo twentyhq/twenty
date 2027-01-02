@@ -1,7 +1,4 @@
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
-import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
-import { useDeleteOneRecord } from '@/object-record/hooks/useDeleteOneRecord';
-import { useObjectPermissionsForObject } from '@/object-record/hooks/useObjectPermissionsForObject';
 import { useUpdateOneRecord } from '@/object-record/hooks/useUpdateOneRecord';
 import { RecordBoard } from '@/object-record/record-board/components/RecordBoard';
 import { RecordBoardBodyEscapeHotkeyEffect } from '@/object-record/record-board/components/RecordBoardBodyEscapeHotkeyEffect';
@@ -17,7 +14,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 type RecordBoardContainerProps = {
   recordBoardId: string;
-  viewBarId: string;
   objectNameSingular: string;
 };
 
@@ -29,20 +25,11 @@ export const RecordBoardContainer = ({
     objectNameSingular,
   });
 
-  const objectPermissions = useObjectPermissionsForObject(
-    objectMetadataItem.id,
-  );
-
   const recordIndexGroupFieldMetadataItem = useAtomComponentStateValue(
     recordIndexGroupFieldMetadataItemComponentState,
   );
 
-  const { deleteOneRecord } = useDeleteOneRecord({ objectNameSingular });
   const { updateOneRecord: updateOneRecordHook } = useUpdateOneRecord();
-  const { createOneRecord } = useCreateOneRecord({
-    objectNameSingular,
-    shouldMatchRootQueryFilter: true,
-  });
 
   const updateOneRecord = (args: {
     idToUpdate: string;
@@ -62,11 +49,8 @@ export const RecordBoardContainer = ({
       value={{
         objectMetadataItem,
         selectFieldMetadataItem: recordIndexGroupFieldMetadataItem,
-        createOneRecord,
         updateOneRecord,
-        deleteOneRecord,
         recordBoardId,
-        objectPermissions,
       }}
     >
       <RecordBoardComponentInstanceContext.Provider

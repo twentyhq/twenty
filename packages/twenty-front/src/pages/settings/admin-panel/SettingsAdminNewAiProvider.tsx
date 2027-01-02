@@ -1,3 +1,4 @@
+import { SettingsAdminAiFormTextInput } from '~/pages/settings/admin-panel/components/SettingsAdminAiFormTextInput';
 import { AI_ADMIN_PATH } from '@/settings/admin-panel/ai/constants/AiAdminPath';
 import { AI_PROVIDER_SOURCE } from '@/settings/admin-panel/ai/constants/AiProviderSource';
 import { getDataResidencyOptions } from '@/settings/admin-panel/ai/constants/DataResidencyOptions';
@@ -15,7 +16,6 @@ import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { Select } from '@/ui/input/components/Select';
-import { TextInput } from '@/ui/input/components/TextInput';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { plural } from '@lingui/core/macro';
@@ -383,25 +383,12 @@ export const SettingsAdminNewAiProvider = () => {
                   title={t`Label`}
                   description={t`A display name for this provider`}
                 />
-                <Controller
+                <SettingsAdminAiFormTextInput
                   name="label"
                   control={form.control}
-                  render={({
-                    field: { onChange, value },
-                    fieldState: { error },
-                  }) => (
-                    <TextInput
-                      value={value}
-                      onChange={onChange}
-                      placeholder={
-                        isCustomMode
-                          ? t`e.g. My OpenAI Proxy`
-                          : t`e.g. OpenAI EU`
-                      }
-                      fullWidth
-                      error={error?.message}
-                    />
-                  )}
+                  placeholder={
+                    isCustomMode ? t`e.g. My OpenAI Proxy` : t`e.g. OpenAI EU`
+                  }
                 />
               </Section.Root>
 
@@ -411,22 +398,11 @@ export const SettingsAdminNewAiProvider = () => {
                     title={t`API Key`}
                     description={t`Your provider API key for authentication`}
                   />
-                  <Controller
+                  <SettingsAdminAiFormTextInput
                     name="apiKey"
                     control={form.control}
-                    render={({
-                      field: { onChange, value },
-                      fieldState: { error },
-                    }) => (
-                      <TextInput
-                        value={value}
-                        onChange={onChange}
-                        placeholder={t`sk-...`}
-                        fullWidth
-                        type="password"
-                        error={error?.message}
-                      />
-                    )}
+                    placeholder={t`sk-...`}
+                    type="password"
                   />
                 </Section.Root>
               )}
@@ -437,21 +413,10 @@ export const SettingsAdminNewAiProvider = () => {
                     title={t`Base URL`}
                     description={t`The API endpoint for your OpenAI-compatible provider`}
                   />
-                  <Controller
+                  <SettingsAdminAiFormTextInput
                     name="baseUrl"
                     control={form.control}
-                    render={({
-                      field: { onChange, value },
-                      fieldState: { error },
-                    }) => (
-                      <TextInput
-                        value={value}
-                        onChange={onChange}
-                        placeholder={t`https://api.example.com/v1`}
-                        fullWidth
-                        error={error?.message}
-                      />
-                    )}
+                    placeholder={t`https://api.example.com/v1`}
                   />
                 </Section.Root>
               )}
@@ -486,21 +451,10 @@ export const SettingsAdminNewAiProvider = () => {
                       title={t`Region`}
                       description={t`The AWS region for Bedrock`}
                     />
-                    <Controller
+                    <SettingsAdminAiFormTextInput
                       name="region"
                       control={form.control}
-                      render={({
-                        field: { onChange, value },
-                        fieldState: { error },
-                      }) => (
-                        <TextInput
-                          value={value}
-                          onChange={onChange}
-                          placeholder={t`us-east-1`}
-                          fullWidth
-                          error={error?.message}
-                        />
-                      )}
+                      placeholder={t`us-east-1`}
                     />
                   </Section.Root>
 
@@ -509,21 +463,10 @@ export const SettingsAdminNewAiProvider = () => {
                       title={t`API Key`}
                       description={t`Optional — a Bedrock API key, used instead of an access key pair or the IAM role`}
                     />
-                    <Controller
+                    <SettingsAdminAiFormTextInput
                       name="apiKey"
                       control={form.control}
-                      render={({
-                        field: { onChange, value },
-                        fieldState: { error },
-                      }) => (
-                        <TextInput
-                          value={value}
-                          onChange={onChange}
-                          fullWidth
-                          type="password"
-                          error={error?.message}
-                        />
-                      )}
+                      type="password"
                     />
                   </Section.Root>
 
@@ -532,21 +475,10 @@ export const SettingsAdminNewAiProvider = () => {
                       title={t`Access Key ID`}
                       description={t`Optional — uses IAM role if empty`}
                     />
-                    <Controller
+                    <SettingsAdminAiFormTextInput
                       name="accessKeyId"
                       control={form.control}
-                      render={({
-                        field: { onChange, value },
-                        fieldState: { error },
-                      }) => (
-                        <TextInput
-                          value={value}
-                          onChange={onChange}
-                          placeholder={t`AKIA...`}
-                          fullWidth
-                          error={error?.message}
-                        />
-                      )}
+                      placeholder={t`AKIA...`}
                     />
                   </Section.Root>
 
@@ -555,21 +487,10 @@ export const SettingsAdminNewAiProvider = () => {
                       title={t`Secret Access Key`}
                       description={t`Optional — uses IAM role if empty`}
                     />
-                    <Controller
+                    <SettingsAdminAiFormTextInput
                       name="secretAccessKey"
                       control={form.control}
-                      render={({
-                        field: { onChange, value },
-                        fieldState: { error },
-                      }) => (
-                        <TextInput
-                          value={value}
-                          onChange={onChange}
-                          fullWidth
-                          type="password"
-                          error={error?.message}
-                        />
-                      )}
+                      type="password"
                     />
                   </Section.Root>
                 </>

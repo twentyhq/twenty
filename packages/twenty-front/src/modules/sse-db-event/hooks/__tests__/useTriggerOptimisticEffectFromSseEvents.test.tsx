@@ -37,19 +37,10 @@ jest.mock(
 );
 
 jest.mock(
-  '@/sse-db-event/hooks/useTriggerOptimisticEffectFromSseDeleteEvents',
+  '@/sse-db-event/hooks/useTriggerOptimisticEffectFromSseSoftDeleteEvents',
   () => ({
-    useTriggerOptimisticEffectFromSseDeleteEvents: () => ({
-      triggerOptimisticEffectFromSseDeleteEvents: jest.fn(),
-    }),
-  }),
-);
-
-jest.mock(
-  '@/sse-db-event/hooks/useTriggerOptimisticEffectFromSseRestoreEvents',
-  () => ({
-    useTriggerOptimisticEffectFromSseRestoreEvents: () => ({
-      triggerOptimisticEffectFromSseRestoreEvents: jest.fn(),
+    useTriggerOptimisticEffectFromSseSoftDeleteEvents: () => ({
+      triggerOptimisticEffectFromSseSoftDeleteEvents: jest.fn(),
     }),
   }),
 );

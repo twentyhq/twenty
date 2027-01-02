@@ -115,7 +115,7 @@ export class FlatValidationRuleValidatorService {
     return errors;
   }
 
-  public validateFlatValidationRuleCreation({
+  public validateCreation({
     flatEntityToValidate: universalFlatValidationRule,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
   }: UniversalFlatEntityValidationArgs<
@@ -139,7 +139,7 @@ export class FlatValidationRuleValidatorService {
     return validationResult;
   }
 
-  public validateFlatValidationRuleDeletion({
+  public validateDeletion({
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatValidationRuleMaps: optimisticFlatValidationRuleMaps,
@@ -171,7 +171,7 @@ export class FlatValidationRuleValidatorService {
     return validationResult;
   }
 
-  public validateFlatValidationRuleUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,

@@ -10,18 +10,15 @@ const StyledRecordTableTd = styled.div<{
   borderColor: string;
   isDragging?: boolean;
   fontColor: string;
-  hasRightBorder?: boolean;
-  hasBottomBorder?: boolean;
   zIndex: number;
 }>`
   background: ${({ backgroundColor, isDragging }) =>
     isDragging ? 'transparent' : backgroundColor};
 
   border-bottom: 1px solid
-    ${({ borderColor, hasBottomBorder, isDragging }) =>
-      hasBottomBorder && !isDragging ? borderColor : 'transparent'};
-  border-right: ${({ borderColor, hasRightBorder }) =>
-    hasRightBorder ? `1px solid ${borderColor}` : 'none'};
+    ${({ borderColor, isDragging }) =>
+      isDragging ? 'transparent' : borderColor};
+  border-right: 1px solid ${({ borderColor }) => borderColor};
 
   color: ${({ fontColor }) => fontColor};
 
@@ -36,14 +33,10 @@ export const RecordTableCellFirstRowFirstColumn = ({
   children,
   isSelected,
   isDragging,
-  hasRightBorder = true,
-  hasBottomBorder = true,
 }: {
   children?: ReactNode;
   isSelected?: boolean;
   isDragging?: boolean;
-  hasRightBorder?: boolean;
-  hasBottomBorder?: boolean;
 }) => {
   const theme = useTheme();
 
@@ -63,8 +56,6 @@ export const RecordTableCellFirstRowFirstColumn = ({
       backgroundColor={tdBackgroundColor}
       borderColor={borderColor}
       fontColor={fontColor}
-      hasRightBorder={hasRightBorder}
-      hasBottomBorder={hasBottomBorder}
       zIndex={zIndex}
       className={cx(
         'table-cell-0-0',

@@ -12,7 +12,6 @@ type UseMessageSuppressionsParams = {
   searchTerm?: string;
   reason?: MessageSuppressionReason;
   unsubscribeTopicId?: string;
-  skip?: boolean;
 };
 
 export const useMessageSuppressions = ({
@@ -20,7 +19,6 @@ export const useMessageSuppressions = ({
   searchTerm,
   reason,
   unsubscribeTopicId,
-  skip,
 }: UseMessageSuppressionsParams) => {
   const { data, loading } = useQuery(MessageSuppressionsDocument, {
     variables: {
@@ -32,7 +30,6 @@ export const useMessageSuppressions = ({
         ...(reason ? { reason } : {}),
       },
     },
-    skip,
   });
 
   return {

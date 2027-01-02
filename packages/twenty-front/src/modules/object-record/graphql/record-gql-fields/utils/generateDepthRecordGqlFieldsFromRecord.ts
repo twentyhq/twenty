@@ -5,10 +5,12 @@ import {
 } from '@/object-record/graphql/record-gql-fields/utils/generateDepthRecordGqlFieldsFromObject';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 
-type ComputeDepthRecordGqlFieldsFromRecordArgs =
-  GenerateDepthRecordGqlFields & {
-    record: Partial<ObjectRecord>;
-  };
+type ComputeDepthRecordGqlFieldsFromRecordArgs = Omit<
+  GenerateDepthRecordGqlFields,
+  'shouldOnlyLoadRelationIdentifiers'
+> & {
+  record: Partial<ObjectRecord>;
+};
 export const generateDepthRecordGqlFieldsFromRecord = ({
   objectMetadataItem,
   objectMetadataItems,

@@ -44,7 +44,6 @@ type DropdownInternalContainerProps = {
   };
   onHotkeyTriggered?: () => void;
   dropdownComponents: React.ReactNode;
-  parentDropdownId?: string;
   excludedClickOutsideIds?: string[];
   isDropdownInModal?: boolean;
 };

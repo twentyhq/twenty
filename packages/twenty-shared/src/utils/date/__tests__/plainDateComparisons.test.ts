@@ -1,7 +1,6 @@
 import { Temporal } from 'temporal-polyfill';
 
 import { isPlainDateAfter } from '@/utils/date/isPlainDateAfter';
-import { isPlainDateBefore } from '@/utils/date/isPlainDateBefore';
 import { isPlainDateBeforeOrEqual } from '@/utils/date/isPlainDateBeforeOrEqual';
 import { isPlainDateInSameMonth } from '@/utils/date/isPlainDateInSameMonth';
 import { isPlainDateInWeekend } from '@/utils/date/isPlainDateInWeekend';
@@ -27,22 +26,6 @@ describe('isPlainDateAfter', () => {
     const b = Temporal.PlainDate.from('2024-03-15');
 
     expect(isPlainDateAfter(a, b)).toBe(false);
-  });
-});
-
-describe('isPlainDateBefore', () => {
-  it('should return true when first date is before second', () => {
-    const a = Temporal.PlainDate.from('2024-03-10');
-    const b = Temporal.PlainDate.from('2024-03-15');
-
-    expect(isPlainDateBefore(a, b)).toBe(true);
-  });
-
-  it('should return false when first date is after second', () => {
-    const a = Temporal.PlainDate.from('2024-03-15');
-    const b = Temporal.PlainDate.from('2024-03-10');
-
-    expect(isPlainDateBefore(a, b)).toBe(false);
   });
 });
 

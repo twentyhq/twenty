@@ -35,9 +35,6 @@ type DateTimePickerProps = {
     relativeDateFilter: RelativeDateFilter | null,
   ) => void;
   clearable?: boolean;
-  onEnter?: (date: Temporal.ZonedDateTime | null) => void;
-  onEscape?: (date: Temporal.ZonedDateTime | null) => void;
-  keyboardEventsDisabled?: boolean;
   onClear?: () => void;
   timeZone?: string;
 };

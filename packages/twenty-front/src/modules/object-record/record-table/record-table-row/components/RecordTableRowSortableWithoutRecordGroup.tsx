@@ -8,14 +8,12 @@ import { useAtomComponentFamilySelectorValue } from '@/ui/utilities/state/jotai/
 
 type RecordTableRowSortableWithoutRecordGroupProps = {
   recordId: string;
-  isDragDisabled?: boolean;
   rowElementRef: RefObject<HTMLDivElement | null>;
   handleElementRef: RefObject<Element | null>;
 };
 
 export const RecordTableRowSortableWithoutRecordGroup = ({
   recordId,
-  isDragDisabled,
   rowElementRef,
   handleElementRef,
 }: RecordTableRowSortableWithoutRecordGroupProps) => {
@@ -33,7 +31,6 @@ export const RecordTableRowSortableWithoutRecordGroup = ({
       recordId={recordId}
       index={recordTableRowIndexOfRecord}
       droppableId={NO_RECORD_GROUP_FAMILY_KEY}
-      isDragDisabled={isDragDisabled}
       rowElementRef={rowElementRef}
       handleElementRef={handleElementRef}
     />

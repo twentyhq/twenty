@@ -117,7 +117,6 @@ msgid "{fieldName} and {fieldName}Id cannot be both provided."
 msgstr "{fieldName} i {fieldName}Id no poden ser proporcionats tots dos."
 
 #. js-lingui-id: ZkHTHm
-#: src/engine/metadata-modules/index-metadata/utils/validate-can-create-unique-index.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 msgid "{fieldType} fields cannot be unique."
 msgstr "Els camps de {fieldType} no poden ser únics."
@@ -385,7 +384,7 @@ msgid "A field with this name already exists."
 msgstr "Ja existeix un camp amb aquest nom."
 
 #. js-lingui-id: wsGP6b
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-binding-validator.service.ts
 msgid "A filter binding cannot be moved to another filter or widget"
 msgstr "No es pot moure una vinculació de filtre a un altre filtre o giny"
 
@@ -2117,7 +2116,6 @@ msgstr "Aplicació no trobada en aquest espai de treball."
 #. js-lingui-id: ltvmAF
 #: src/engine/core-modules/application/application.exception.ts
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-runner.exception.ts
@@ -7491,7 +7489,7 @@ msgid "Files field is not supported for unique fields"
 msgstr "El camp Files no és compatible com a camp únic."
 
 #. js-lingui-id: dI5BVJ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-binding-validator.service.ts
 msgid "Filter binding not found"
 msgstr "No s'ha trobat la vinculació de filtre"
 
@@ -8406,7 +8404,7 @@ msgid "Index related object not found"
 msgstr "Objecte relacionat amb l'índex no trobat"
 
 #. js-lingui-id: fY2zUQ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/index/workspace-migration-index-actions-builder.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 msgid "Index to delete not found"
 msgstr "Índex per eliminar no trobat"
@@ -18012,7 +18010,7 @@ msgstr "Aquest model no es pot utilitzar per a aquest nivell."
 #. js-lingui-id: buwoug
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This model is not included in a free trial without a credit card. Add a card or pick another model."
-msgstr ""
+msgstr "Aquest model no està inclòs en una prova gratuïta sense targeta de crèdit. Afegeix una targeta o tria un altre model."
 
 #. js-lingui-id: /XKGep
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
@@ -19616,9 +19614,6 @@ msgstr "Aplicacions d'usuari"
 
 #. js-lingui-id: l9dlVi
 #: src/engine/core-modules/auth/services/auth.service.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
 #: src/engine/core-modules/auth/strategies/jwt.auth.strategy.ts
 #: src/engine/core-modules/auth/strategies/jwt.auth.strategy.ts
 #: src/engine/core-modules/user/services/user.service.ts
@@ -19680,7 +19675,6 @@ msgstr "L'usuari no va ser creat amb correu electrònic/contrasenya"
 
 #. js-lingui-id: lUEEso
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
 #: src/engine/core-modules/user-workspace/user-workspace.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 msgid "User workspace not found."
@@ -21718,7 +21712,7 @@ msgid "You need the Applications permission to change what an app can access."
 msgstr "Necessiteu el permís d'Aplicacions per canviar a què pot accedir una aplicació."
 
 #. js-lingui-id: 3LlswU
-#: src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util.ts
+#: src/engine/core-modules/user-workspace/member-suspended.exception.ts
 msgid "Your access to this workspace is suspended. Contact a workspace admin."
 msgstr "El vostre accés a aquest espai de treball està suspès. Contacteu amb un administrador de l'espai de treball."
 

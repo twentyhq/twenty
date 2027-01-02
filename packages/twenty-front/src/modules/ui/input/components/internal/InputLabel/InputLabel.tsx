@@ -1,5 +1,4 @@
 import { css } from '@linaria/core';
-import { clsx } from 'clsx';
 
 const styles = {
   label: css`
@@ -15,19 +14,11 @@ const styles = {
 
 type InputLabelProps = {
   children?: React.ReactNode;
-  className?: string;
-  htmlFor?: string;
 };
 
 /**
  * @deprecated Compose `Field.Label` inside `Field.Root` (from `twenty-ui/primitives/input`) instead.
  */
-export const InputLabel = ({
-  children,
-  className,
-  htmlFor,
-}: InputLabelProps) => (
-  <label className={clsx(styles.label, className)} htmlFor={htmlFor}>
-    {children}
-  </label>
+export const InputLabel = ({ children }: InputLabelProps) => (
+  <label className={styles.label}>{children}</label>
 );

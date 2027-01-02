@@ -7,35 +7,18 @@ import { useLingui } from '@lingui/react/macro';
 const StyledChip = styled.div<{
   deletable: boolean;
   danger: boolean;
-  selected: boolean;
 }>`
   align-items: center;
-  background-color: ${({ danger, selected }) =>
-    selected
-      ? danger
-        ? themeCssVariables.color.red
-        : themeCssVariables.accent.accent9
-      : danger
-        ? themeCssVariables.color.red3
-        : themeCssVariables.accent.accent3};
-  border-color: ${({ danger, selected }) =>
-    selected
-      ? danger
-        ? themeCssVariables.color.red
-        : themeCssVariables.accent.accent9
-      : danger
-        ? themeCssVariables.color.red5
-        : themeCssVariables.accent.accent5};
+  background-color: ${({ danger }) =>
+    danger ? themeCssVariables.color.red3 : themeCssVariables.accent.accent3};
+  border-color: ${({ danger }) =>
+    danger ? themeCssVariables.color.red5 : themeCssVariables.accent.accent5};
   border-radius: ${themeCssVariables.border.radius.smRound};
   border-style: solid;
   border-width: 1px;
   box-sizing: border-box;
-  color: ${({ danger, selected }) =>
-    selected
-      ? themeCssVariables.font.color.onAccent
-      : danger
-        ? themeCssVariables.color.red
-        : themeCssVariables.accent.accent9};
+  color: ${({ danger }) =>
+    danger ? themeCssVariables.color.red : themeCssVariables.accent.accent9};
   column-gap: ${themeCssVariables.spacing[1]};
   corner-shape: round;
   cursor: ${({ deletable }) => (deletable ? 'pointer' : 'default')};
@@ -50,20 +33,6 @@ const StyledChip = styled.div<{
 
   user-select: none;
   white-space: nowrap;
-
-  @keyframes base-chip-flash {
-    0%,
-    100% {
-      filter: none;
-    }
-    50% {
-      filter: brightness(0.85);
-    }
-  }
-
-  &[data-flashing='true'] {
-    animation: base-chip-flash 300ms ease-in-out 2;
-  }
 `;
 
 const StyledLabel = styled.span<{ maxWidth?: number }>`
@@ -95,29 +64,21 @@ const StyledDelete = styled.button`
 `;
 
 type BaseChipProps = {
-  chipId?: string;
   label: string;
   title?: string;
   onRemove?: (event: MouseEvent) => void;
   removeAriaLabel?: string;
   danger?: boolean;
-  selected?: boolean;
-  isFlashing?: boolean;
-  onDoubleClick?: () => void;
   maxWidth?: number;
   leftIcon?: ReactNode;
 };
 
 export const BaseChip = ({
-  chipId,
   label,
   title,
   onRemove,
   removeAriaLabel,
   danger = false,
-  selected = false,
-  isFlashing = false,
-  onDoubleClick,
   maxWidth,
   leftIcon,
 }: BaseChipProps) => {
@@ -126,15 +87,7 @@ export const BaseChip = ({
   const isDeletable = onRemove !== undefined;
 
   return (
-    <StyledChip
-      id={chipId}
-      deletable={isDeletable}
-      danger={danger}
-      selected={selected}
-      data-selected={selected}
-      data-flashing={isFlashing}
-      onDoubleClick={onDoubleClick}
-    >
+    <StyledChip deletable={isDeletable} danger={danger}>
       {leftIcon}
       <StyledLabel title={title ?? label} maxWidth={maxWidth}>
         {label}

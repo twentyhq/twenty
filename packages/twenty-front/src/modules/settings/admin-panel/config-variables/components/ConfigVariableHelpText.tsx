@@ -6,7 +6,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { themeCssVariables } from 'twenty-ui/theme';
 import { ConfigSource, type ConfigVariable } from '~/generated-admin/graphql';
 
-const StyledHelpText = styled.div<{ color?: string }>`
+const StyledHelpText = styled.div`
   color: ${themeCssVariables.font.color.tertiary};
   font-size: ${themeCssVariables.font.size.sm};
   line-height: 1.5;
@@ -15,7 +15,6 @@ const StyledHelpText = styled.div<{ color?: string }>`
 type ConfigVariableHelpTextProps = {
   variable: ConfigVariable;
   hasValueChanged: boolean;
-  color?: string;
 };
 
 export const ConfigVariableHelpText = ({

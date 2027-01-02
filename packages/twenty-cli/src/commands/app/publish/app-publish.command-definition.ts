@@ -1,3 +1,4 @@
+import { APP_PATH_OPTION } from '@/catalog/constants/app-path-option.constant';
 import { type LocalCommandDefinition } from '@/catalog/types/command-definition.type';
 
 export const APP_PUBLISH_COMMAND_DEFINITION: LocalCommandDefinition = {
@@ -9,11 +10,7 @@ export const APP_PUBLISH_COMMAND_DEFINITION: LocalCommandDefinition = {
       description:
         'Publish to a Twenty server registry using --remote or the active target',
     },
-    {
-      flags: '--path <directory>',
-      description:
-        'App directory (default: the app containing the current folder)',
-    },
+    APP_PATH_OPTION,
     {
       flags: '--tag <tag>',
       description: 'npm dist-tag, for example beta or next',

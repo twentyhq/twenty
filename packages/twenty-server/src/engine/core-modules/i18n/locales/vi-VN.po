@@ -117,7 +117,6 @@ msgid "{fieldName} and {fieldName}Id cannot be both provided."
 msgstr "{fieldName} và {fieldName}Id không thể được cung cấp đồng thời."
 
 #. js-lingui-id: ZkHTHm
-#: src/engine/metadata-modules/index-metadata/utils/validate-can-create-unique-index.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 msgid "{fieldType} fields cannot be unique."
 msgstr "Các trường {fieldType} không thể là duy nhất."
@@ -385,7 +384,7 @@ msgid "A field with this name already exists."
 msgstr "Một trường có tên này đã tồn tại."
 
 #. js-lingui-id: wsGP6b
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-binding-validator.service.ts
 msgid "A filter binding cannot be moved to another filter or widget"
 msgstr "Không thể chuyển liên kết bộ lọc sang bộ lọc hoặc tiện ích khác"
 
@@ -2117,7 +2116,6 @@ msgstr "Không tìm thấy ứng dụng trong không gian làm việc này."
 #. js-lingui-id: ltvmAF
 #: src/engine/core-modules/application/application.exception.ts
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-runner.exception.ts
@@ -7491,7 +7489,7 @@ msgid "Files field is not supported for unique fields"
 msgstr "Trường Files không được hỗ trợ cho các trường duy nhất"
 
 #. js-lingui-id: dI5BVJ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-binding-validator.service.ts
 msgid "Filter binding not found"
 msgstr "Không tìm thấy liên kết bộ lọc"
 
@@ -8406,7 +8404,7 @@ msgid "Index related object not found"
 msgstr "Không tìm thấy đối tượng liên quan đến chỉ mục"
 
 #. js-lingui-id: fY2zUQ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/index/workspace-migration-index-actions-builder.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
 msgid "Index to delete not found"
 msgstr "Không tìm thấy chỉ mục để xóa"
@@ -18012,7 +18010,7 @@ msgstr "Không thể sử dụng mô hình này cho gói này."
 #. js-lingui-id: buwoug
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This model is not included in a free trial without a credit card. Add a card or pick another model."
-msgstr ""
+msgstr "Mô hình này không được bao gồm trong bản dùng thử miễn phí không cần thẻ tín dụng. Hãy thêm thẻ hoặc chọn một mô hình khác."
 
 #. js-lingui-id: /XKGep
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
@@ -19616,9 +19614,6 @@ msgstr "Ứng dụng người dùng"
 
 #. js-lingui-id: l9dlVi
 #: src/engine/core-modules/auth/services/auth.service.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
 #: src/engine/core-modules/auth/strategies/jwt.auth.strategy.ts
 #: src/engine/core-modules/auth/strategies/jwt.auth.strategy.ts
 #: src/engine/core-modules/user/services/user.service.ts
@@ -19680,7 +19675,6 @@ msgstr "Người dùng chưa được tạo với email/mật khẩu"
 
 #. js-lingui-id: lUEEso
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
 #: src/engine/core-modules/user-workspace/user-workspace.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 msgid "User workspace not found."
@@ -21718,7 +21712,7 @@ msgid "You need the Applications permission to change what an app can access."
 msgstr "Bạn cần quyền Ứng dụng để thay đổi những gì một ứng dụng có thể truy cập."
 
 #. js-lingui-id: 3LlswU
-#: src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util.ts
+#: src/engine/core-modules/user-workspace/member-suspended.exception.ts
 msgid "Your access to this workspace is suspended. Contact a workspace admin."
 msgstr "Quyền truy cập của bạn vào không gian làm việc này đã bị đình chỉ. Hãy liên hệ với quản trị viên không gian làm việc."
 

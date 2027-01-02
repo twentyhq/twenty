@@ -51,11 +51,9 @@ const isValueEmpty = (value: unknown) =>
 export const isFieldValueEmpty = ({
   fieldDefinition,
   fieldValue,
-  selectOptionValues,
 }: {
   fieldDefinition: Pick<FieldDefinition<FieldMetadata>, 'type'>;
   fieldValue: unknown;
-  selectOptionValues?: string[];
 }) => {
   if (
     isFieldUuid(fieldDefinition) ||
@@ -72,10 +70,7 @@ export const isFieldValueEmpty = ({
   }
 
   if (isFieldSelect(fieldDefinition)) {
-    return (
-      !isFieldSelectValue(fieldValue, selectOptionValues) ||
-      !isDefined(fieldValue)
-    );
+    return !isFieldSelectValue(fieldValue) || !isDefined(fieldValue);
   }
 
   if (isFieldRelation(fieldDefinition)) {
@@ -108,7 +103,7 @@ export const isFieldValueEmpty = ({
   if (isFieldMultiSelect(fieldDefinition) || isFieldArray(fieldDefinition)) {
     return (
       !isFieldArrayValue(fieldValue) ||
-      !isFieldMultiSelectValue(fieldValue, selectOptionValues) ||
+      !isFieldMultiSelectValue(fieldValue) ||
       !isDefined(fieldValue) ||
       !isNonEmptyArray(fieldValue)
     );

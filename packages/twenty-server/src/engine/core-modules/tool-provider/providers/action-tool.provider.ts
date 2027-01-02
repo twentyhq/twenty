@@ -49,11 +49,18 @@ import { buildInvalidToolArgumentsOutput } from 'src/engine/core-modules/tool/ut
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { SaveCampaignTool } from 'src/modules/emailing/tools/save-campaign-tool';
 
+type ActionTool = {
+  tool: Tool;
+  permissionFlag?: PermissionFlagType;
+  approval?: ToolApproval;
+  isDestructive?: boolean;
+};
+
 @Injectable()
 export class ActionToolProvider implements ToolProvider {
   readonly category = ToolCategory.ACTION;
 
-  private readonly toolMap: Map<string, Tool>;
+  private readonly actionTools: Map<string, ActionTool>;
 
   constructor(
     private readonly httpTool: HttpTool,
@@ -73,23 +80,76 @@ export class ActionToolProvider implements ToolProvider {
     private readonly settingPermissionsService: SettingPermissionsService,
     private readonly i18nService: I18nService,
   ) {
-    this.toolMap = new Map<string, Tool>([
-      ['http_request', this.httpTool],
-      ['send_email', this.sendEmailTool],
-      ['draft_email', this.draftEmailTool],
-      ['list_connected_accounts', this.listConnectedAccountsTool],
-      ['create_calendar_event', this.createCalendarEventTool],
-      ['search_help_center', this.searchHelpCenterTool],
-      ['create_file_upload', this.createFileUploadTool],
-      ['complete_file_upload', this.completeFileUploadTool],
-      ['code_interpreter', this.codeInterpreterTool],
-      ['extract_json_paths', this.extractJsonPathsTool],
-      ['search_output', this.searchOutputTool],
-      ['save_campaign', this.saveCampaignTool],
-      ['read_file', this.readFileTool],
+    this.actionTools = new Map<string, ActionTool>([
+      [
+        'http_request',
+        {
+          tool: this.httpTool,
+          permissionFlag: PermissionFlagType.HTTP_REQUEST_TOOL,
+          isDestructive: true,
+        },
+      ],
+      [
+        'send_email',
+        {
+          tool: this.sendEmailTool,
+          permissionFlag: PermissionFlagType.SEND_EMAIL_TOOL,
+          approval: EMAIL_TOOL_APPROVALS.send_email,
+          isDestructive: true,
+        },
+      ],
+      [
+        'draft_email',
+        {
+          tool: this.draftEmailTool,
+          permissionFlag: PermissionFlagType.SEND_EMAIL_TOOL,
+          approval: EMAIL_TOOL_APPROVALS.draft_email,
+        },
+      ],
+      [
+        'list_connected_accounts',
+        {
+          tool: this.listConnectedAccountsTool,
+          permissionFlag: PermissionFlagType.SEND_EMAIL_TOOL,
+        },
+      ],
+      [
+        'create_calendar_event',
+        {
+          tool: this.createCalendarEventTool,
+          permissionFlag: PermissionFlagType.CREATE_CALENDAR_EVENT_TOOL,
+          isDestructive: true,
+        },
+      ],
+      [
+        'create_file_upload',
+        {
+          tool: this.createFileUploadTool,
+          permissionFlag: PermissionFlagType.UPLOAD_FILE,
+        },
+      ],
+      [
+        'complete_file_upload',
+        {
+          tool: this.completeFileUploadTool,
+          permissionFlag: PermissionFlagType.UPLOAD_FILE,
+        },
+      ],
+      ['read_file', { tool: this.readFileTool }],
+      ['search_help_center', { tool: this.searchHelpCenterTool }],
+      ['extract_json_paths', { tool: this.extractJsonPathsTool }],
+      ['search_output', { tool: this.searchOutputTool }],
+      ['save_campaign', { tool: this.saveCampaignTool, isDestructive: true }],
+      [
+        'code_interpreter',
+        {
+          tool: this.codeInterpreterTool,
+          permissionFlag: PermissionFlagType.CODE_INTERPRETER_TOOL,
+        },
+      ],
     ]);
 
-    for (const [toolName, tool] of this.toolMap) {
+    for (const [toolName, { tool }] of this.actionTools) {
       assertStrictToolInputSchemaOrThrow({
         toolName,
         inputSchema: tool.inputSchema,
@@ -106,167 +166,55 @@ export class ActionToolProvider implements ToolProvider {
     options?: GenerateDescriptorOptions,
   ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
     const includeSchemas = options?.includeSchemas ?? true;
-    const descriptors: (ToolIndexEntry | ToolDescriptor)[] = [];
+    const actionTools = [...this.actionTools].filter(
+      ([toolName]) =>
+        toolName !== 'code_interpreter' ||
+        this.codeInterpreterService.isEnabled(),
+    );
+    const grantedPermissionFlags = await this.getGrantedPermissionFlags({
+      permissionFlags: actionTools
+        .map(([, { permissionFlag }]) => permissionFlag)
+        .filter(isDefined),
+      context,
+    });
 
-    const hasHttpPermission =
-      await this.settingPermissionsService.hasPermissionFlag({
-        authContext: context.authContext,
-        permissionFlag: PermissionFlagType.HTTP_REQUEST_TOOL,
-      });
-
-    if (hasHttpPermission) {
-      descriptors.push(
-        this.buildDescriptor(
-          'http_request',
-          this.httpTool,
+    return actionTools
+      .filter(
+        ([, { permissionFlag }]) =>
+          !isDefined(permissionFlag) ||
+          grantedPermissionFlags.has(permissionFlag),
+      )
+      .map(([toolName, actionTool]) =>
+        this.buildDescriptor({
+          toolName,
+          actionTool,
           includeSchemas,
-          context.locale,
-          { isDestructive: true },
-        ),
+          locale: context.locale,
+        }),
       );
+  }
+
+  private async getGrantedPermissionFlags({
+    permissionFlags,
+    context,
+  }: {
+    permissionFlags: PermissionFlagType[];
+    context: ToolContext;
+  }): Promise<Set<PermissionFlagType>> {
+    const grantedPermissionFlags = new Set<PermissionFlagType>();
+
+    for (const permissionFlag of new Set(permissionFlags)) {
+      if (
+        await this.settingPermissionsService.hasPermissionFlag({
+          authContext: context.authContext,
+          permissionFlag,
+        })
+      ) {
+        grantedPermissionFlags.add(permissionFlag);
+      }
     }
 
-    const hasEmailPermission =
-      await this.settingPermissionsService.hasPermissionFlag({
-        authContext: context.authContext,
-        permissionFlag: PermissionFlagType.SEND_EMAIL_TOOL,
-      });
-
-    if (hasEmailPermission) {
-      descriptors.push(
-        this.buildDescriptor(
-          'send_email',
-          this.sendEmailTool,
-          includeSchemas,
-          context.locale,
-          { approval: EMAIL_TOOL_APPROVALS.send_email, isDestructive: true },
-        ),
-      );
-      descriptors.push(
-        this.buildDescriptor(
-          'draft_email',
-          this.draftEmailTool,
-          includeSchemas,
-          context.locale,
-          { approval: EMAIL_TOOL_APPROVALS.draft_email },
-        ),
-      );
-      descriptors.push(
-        this.buildDescriptor(
-          'list_connected_accounts',
-          this.listConnectedAccountsTool,
-          includeSchemas,
-          context.locale,
-        ),
-      );
-    }
-
-    const hasCreateCalendarEventPermission =
-      await this.settingPermissionsService.hasPermissionFlag({
-        authContext: context.authContext,
-        permissionFlag: PermissionFlagType.CREATE_CALENDAR_EVENT_TOOL,
-      });
-
-    if (hasCreateCalendarEventPermission) {
-      descriptors.push(
-        this.buildDescriptor(
-          'create_calendar_event',
-          this.createCalendarEventTool,
-          includeSchemas,
-          context.locale,
-          { isDestructive: true },
-        ),
-      );
-    }
-
-    const hasUploadFilePermission =
-      await this.settingPermissionsService.hasPermissionFlag({
-        authContext: context.authContext,
-        permissionFlag: PermissionFlagType.UPLOAD_FILE,
-      });
-
-    if (hasUploadFilePermission) {
-      descriptors.push(
-        this.buildDescriptor(
-          'create_file_upload',
-          this.createFileUploadTool,
-          includeSchemas,
-          context.locale,
-        ),
-      );
-      descriptors.push(
-        this.buildDescriptor(
-          'complete_file_upload',
-          this.completeFileUploadTool,
-          includeSchemas,
-          context.locale,
-        ),
-      );
-    }
-
-    descriptors.push(
-      this.buildDescriptor(
-        'read_file',
-        this.readFileTool,
-        includeSchemas,
-        context.locale,
-      ),
-    );
-
-    descriptors.push(
-      this.buildDescriptor(
-        'search_help_center',
-        this.searchHelpCenterTool,
-        includeSchemas,
-        context.locale,
-      ),
-    );
-
-    descriptors.push(
-      this.buildDescriptor(
-        'extract_json_paths',
-        this.extractJsonPathsTool,
-        includeSchemas,
-      ),
-    );
-
-    descriptors.push(
-      this.buildDescriptor(
-        'search_output',
-        this.searchOutputTool,
-        includeSchemas,
-      ),
-    );
-
-    descriptors.push(
-      this.buildDescriptor(
-        'save_campaign',
-        this.saveCampaignTool,
-        includeSchemas,
-        context.locale,
-        { isDestructive: true },
-      ),
-    );
-
-    const hasCodeInterpreterPermission =
-      this.codeInterpreterService.isEnabled() &&
-      (await this.settingPermissionsService.hasPermissionFlag({
-        authContext: context.authContext,
-        permissionFlag: PermissionFlagType.CODE_INTERPRETER_TOOL,
-      }));
-
-    if (hasCodeInterpreterPermission) {
-      descriptors.push(
-        this.buildDescriptor(
-          'code_interpreter',
-          this.codeInterpreterTool,
-          includeSchemas,
-          context.locale,
-        ),
-      );
-    }
-
-    return descriptors;
+    return grantedPermissionFlags;
   }
 
   async execute({
@@ -274,7 +222,7 @@ export class ActionToolProvider implements ToolProvider {
     args,
     context,
   }: ToolProviderExecuteArgs): Promise<ToolOutput> {
-    const tool = this.toolMap.get(toolName);
+    const tool = this.actionTools.get(toolName)?.tool;
 
     if (!tool) {
       throw new Error(
@@ -310,31 +258,32 @@ export class ActionToolProvider implements ToolProvider {
     });
   }
 
-  private buildDescriptor(
-    toolId: string,
-    tool: Tool,
-    includeSchemas: boolean,
-    locale?: ToolContext['locale'],
-    {
-      approval,
-      isDestructive,
-    }: { approval?: ToolApproval; isDestructive?: boolean } = {},
-  ): ToolIndexEntry | ToolDescriptor {
+  private buildDescriptor({
+    toolName,
+    actionTool: { tool, approval, isDestructive },
+    includeSchemas,
+    locale,
+  }: {
+    toolName: string;
+    actionTool: ActionTool;
+    includeSchemas: boolean;
+    locale: ToolContext['locale'];
+  }): ToolIndexEntry | ToolDescriptor {
     const labels: ActionToolLabel | undefined =
-      ACTION_TOOL_LABELS[toolId as ActionToolId];
+      ACTION_TOOL_LABELS[toolName as ActionToolId];
 
     return {
-      name: toolId,
+      name: toolName,
       label: isDefined(labels)
         ? translateToolLabel(labels.label, this.i18nService, locale)
-        : humanizeToolName(toolId),
+        : humanizeToolName(toolName),
       description: tool.description,
       category: ToolCategory.ACTION,
       icon: labels?.icon ?? 'IconPlayerPlay',
       ...(includeSchemas && {
         inputSchema: toToolJsonSchema(tool.inputSchema as z.ZodType),
       }),
-      executionRef: { kind: 'static', toolId },
+      executionRef: { kind: 'static', toolId: toolName },
       ...(isDefined(approval) && { approval }),
       ...(tool.isReadOnly && { isReadOnly: true }),
       ...(tool.isOpenWorld && { isOpenWorld: true }),

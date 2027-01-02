@@ -22,7 +22,7 @@ import { StyledSettingsSelectGroup } from '@/settings/components/SettingsOptions
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
 import { SettingsPrivacyAffectedByAiDataPolicy } from '@/settings/privacy/components/SettingsPrivacyAffectedByAiDataPolicy';
 import { useAvailableAiDataPolicyOptions } from '@/settings/privacy/hooks/useAvailableAiDataPolicyOptions';
-import { useUpdateWorkspaceAiDataPolicyField } from '@/settings/privacy/hooks/useUpdateWorkspaceAiDataPolicyField';
+import { useUpdateCurrentWorkspace } from '@/settings/workspace/hooks/useUpdateCurrentWorkspace';
 import { Select } from '@/ui/input/components/Select';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
@@ -43,8 +43,7 @@ export const SettingsPrivacyAiDataProcessing = () => {
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const aiModels = useAtomStateValue(aiModelsState);
   const workspaceAiModels = useAtomStateValue(workspaceAiModelsSelector);
-  const { updateWorkspaceAiDataPolicyField } =
-    useUpdateWorkspaceAiDataPolicyField();
+  const { updateCurrentWorkspace } = useUpdateCurrentWorkspace();
 
   const aiDataPolicy = getWorkspaceAiDataPolicy(currentWorkspace);
   const { dataResidencyRegions, isZeroDataRetentionAvailable } =
@@ -93,9 +92,12 @@ export const SettingsPrivacyAiDataProcessing = () => {
                     WORLDWIDE_OPTION_VALUE
                   }
                   onChange={(value) =>
-                    updateWorkspaceAiDataPolicyField({
-                      field: 'requiredDataResidencyRegion',
-                      value: value === WORLDWIDE_OPTION_VALUE ? null : value,
+                    updateCurrentWorkspace({
+                      aiDataPolicy: {
+                        ...aiDataPolicy,
+                        requiredDataResidencyRegion:
+                          value === WORLDWIDE_OPTION_VALUE ? null : value,
+                      },
                     })
                   }
                   options={dataResidencyRegionOptions}
@@ -109,10 +111,12 @@ export const SettingsPrivacyAiDataProcessing = () => {
                 title={t`Zero data retention`}
                 description={t`Only use providers that keep no copy of your prompts and responses`}
                 checked={aiDataPolicy.isZeroDataRetentionRequired}
-                onChange={(checked) =>
-                  updateWorkspaceAiDataPolicyField({
-                    field: 'isZeroDataRetentionRequired',
-                    value: checked,
+                onChange={(isZeroDataRetentionRequired) =>
+                  updateCurrentWorkspace({
+                    aiDataPolicy: {
+                      ...aiDataPolicy,
+                      isZeroDataRetentionRequired,
+                    },
                   })
                 }
               />

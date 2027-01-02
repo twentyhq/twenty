@@ -180,7 +180,7 @@ export class FlatNavigationMenuItemValidatorService {
     return errors;
   }
 
-  public validateFlatNavigationMenuItemCreation({
+  public validateCreation({
     flatEntityToValidate: flatNavigationMenuItem,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatNavigationMenuItemMaps: optimisticFlatNavigationMenuItemMaps,
@@ -282,7 +282,7 @@ export class FlatNavigationMenuItemValidatorService {
     return validationResult;
   }
 
-  public validateFlatNavigationMenuItemDeletion({
+  public validateDeletion({
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatNavigationMenuItemMaps: optimisticFlatNavigationMenuItemMaps,
@@ -316,7 +316,7 @@ export class FlatNavigationMenuItemValidatorService {
     return validationResult;
   }
 
-  public validateFlatNavigationMenuItemUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {

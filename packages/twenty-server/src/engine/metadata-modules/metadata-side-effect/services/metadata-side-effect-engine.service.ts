@@ -17,10 +17,7 @@ import {
   METADATA_SIDE_EFFECT_OPERATIONS,
   type MetadataSideEffectOperation,
 } from 'src/engine/metadata-modules/metadata-side-effect/types/metadata-side-effect-operation.type';
-import {
-  type MetadataSideEffectFailure,
-  type MetadataSideEffectWarning,
-} from 'src/engine/metadata-modules/metadata-side-effect/types/metadata-side-effect-result.type';
+import { type MetadataSideEffectFailure } from 'src/engine/metadata-modules/metadata-side-effect/types/metadata-side-effect-result.type';
 import { type SystemSideEffectUniversalIdentifierCollision } from 'src/engine/metadata-modules/metadata-side-effect/types/system-side-effect-universal-identifier-collision.type';
 import { mapSystemSideEffectCollisionToFailure } from 'src/engine/metadata-modules/metadata-side-effect/utils/map-system-side-effect-collision-to-failure.util';
 import { EMPTY_ORCHESTRATOR_FAILURE_REPORT } from 'src/engine/workspace-manager/workspace-migration/constant/empty-orchestrator-failure-report.constant';
@@ -101,8 +98,6 @@ export class MetadataSideEffectEngineService {
     const systemSideEffectUniversalIdentifierCollisions: SystemSideEffectUniversalIdentifierCollision[] =
       [];
     const sideEffectFailures: MetadataSideEffectFailure[] = [];
-    // Several entities of one migration can lead a handler to the same warning
-    const warningByKey = new Map<string, MetadataSideEffectWarning>();
     const cascadeDeletionParentByUniversalIdentifier: Record<string, string> =
       {};
 
@@ -144,13 +139,6 @@ export class MetadataSideEffectEngineService {
           if (sideEffectResult.status === 'fail') {
             sideEffectFailures.push(sideEffectResult);
             continue;
-          }
-
-          for (const warning of sideEffectResult.warnings ?? []) {
-            warningByKey.set(
-              `${warning.metadataName}:${warning.universalIdentifier}:${warning.message}`,
-              warning,
-            );
           }
 
           if (sideEffectResult.status === 'noop') {
@@ -199,7 +187,6 @@ export class MetadataSideEffectEngineService {
       allFlatEntityOperationRecordByMetadataName:
         expandedMatrix as unknown as AllFlatEntityOperationRecordByMetadataName,
       cascadeDeletionParentByUniversalIdentifier,
-      warnings: [...warningByKey.values()],
     };
   }
 

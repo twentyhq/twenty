@@ -62,10 +62,8 @@ const StyledScrollableContent = styled.div`
 
 export const SettingsObjectTable = ({
   objectMetadataItems,
-  withSearchBar = true,
 }: {
   objectMetadataItems: EnrichedObjectMetadataItem[];
-  withSearchBar?: boolean;
 }) => {
   const theme = useTheme();
   const { t } = useLingui();
@@ -151,46 +149,42 @@ export const SettingsObjectTable = ({
 
   return (
     <>
-      {withSearchBar && (
-        <StyledSearchInputContainer>
-          <SearchInput
-            placeholder={t`Search for an object...`}
-            value={searchTerm}
-            onValueChange={setSearchTerm}
-            actions={
-              <DropdownRoot
-                dropdownId="settings-objects-filter-dropdown"
-                type="panel"
+      <StyledSearchInputContainer>
+        <SearchInput
+          placeholder={t`Search for an object...`}
+          value={searchTerm}
+          onValueChange={setSearchTerm}
+          actions={
+            <DropdownRoot
+              dropdownId="settings-objects-filter-dropdown"
+              type="panel"
+            >
+              <SettingsSearchFilterTrigger />
+              <DropdownContent
+                side="bottom"
+                align="end"
+                sideOffset={8}
+                alignOffset={0}
               >
-                <SettingsSearchFilterTrigger />
-                <DropdownContent
-                  side="bottom"
-                  align="end"
-                  sideOffset={8}
-                  alignOffset={0}
-                >
-                  <Dropdown.Section>
-                    <SettingsRow
-                      startElement={<IconArchive />}
-                      onCheckedChange={() =>
-                        setShowDeactivated(!showDeactivated)
-                      }
-                      checked={showDeactivated}
-                    >{t`Deactivated`}</SettingsRow>
-                    <SettingsRow
-                      startElement={<IconSettings />}
-                      onCheckedChange={() =>
-                        setShowSystemObjects(!showSystemObjects)
-                      }
-                      checked={showSystemObjects}
-                    >{t`System objects`}</SettingsRow>
-                  </Dropdown.Section>
-                </DropdownContent>
-              </DropdownRoot>
-            }
-          />
-        </StyledSearchInputContainer>
-      )}
+                <Dropdown.Section>
+                  <SettingsRow
+                    startElement={<IconArchive />}
+                    onCheckedChange={() => setShowDeactivated(!showDeactivated)}
+                    checked={showDeactivated}
+                  >{t`Deactivated`}</SettingsRow>
+                  <SettingsRow
+                    startElement={<IconSettings />}
+                    onCheckedChange={() =>
+                      setShowSystemObjects(!showSystemObjects)
+                    }
+                    checked={showSystemObjects}
+                  >{t`System objects`}</SettingsRow>
+                </Dropdown.Section>
+              </DropdownContent>
+            </DropdownRoot>
+          }
+        />
+      </StyledSearchInputContainer>
 
       <StyledScrollWrapper>
         <StyledScrollableContent>

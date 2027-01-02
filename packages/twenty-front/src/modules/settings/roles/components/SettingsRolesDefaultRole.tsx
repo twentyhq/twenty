@@ -18,12 +18,10 @@ import { useLingui } from '@lingui/react/macro';
 
 type SettingsRoleDefaultRoleProps = {
   roles: RoleWithPartialMembers[];
-  divider?: boolean;
 };
 
 export const SettingsRoleDefaultRole = ({
   roles,
-  divider,
 }: SettingsRoleDefaultRoleProps) => {
   const { t } = useLingui();
   const [updateWorkspace] = useMutation(UpdateWorkspaceDocument);
@@ -78,7 +76,7 @@ export const SettingsRoleDefaultRole = ({
       Icon={IconUserPin}
       title={t`Default Role`}
       description={t`For members who join without a role or lose theirs`}
-      divider={divider}
+      divider
     >
       <Select<string>
         selectSizeVariant="small"

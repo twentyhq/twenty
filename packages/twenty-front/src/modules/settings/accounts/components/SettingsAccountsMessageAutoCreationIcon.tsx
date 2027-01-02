@@ -4,7 +4,6 @@ import { IconArrowDown, IconArrowUp } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 type SettingsAccountsMessageAutoCreationIconProps = {
-  className?: string;
   isSentActive?: boolean;
   isReceivedActive?: boolean;
 };
@@ -39,14 +38,13 @@ const StyledDirectionSkeleton = styled.div<{ isActive?: boolean }>`
 `;
 
 export const SettingsAccountsMessageAutoCreationIcon = ({
-  className,
   isSentActive,
   isReceivedActive,
 }: SettingsAccountsMessageAutoCreationIconProps) => {
   const theme = useTheme();
 
   return (
-    <StyledIconContainer className={className}>
+    <StyledIconContainer>
       <StyledDirectionSkeleton isActive={isSentActive}>
         <IconArrowUp size={theme.icon.size.sm} stroke={theme.icon.stroke.md} />
       </StyledDirectionSkeleton>

@@ -98,8 +98,8 @@ const buildAction = async () => {
 
 const runStep = (action: LogicFunctionWorkflowAction) =>
   action.execute({
-    currentStepId: STEP.id,
-    steps: [STEP],
+    step: STEP,
+    steps: [],
     context: { trigger: { domain: 'acme.com' } },
     runInfo: { workflowRunId: 'workflow-run-id', workspaceId: 'workspace-id' },
   });

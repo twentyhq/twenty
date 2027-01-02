@@ -1,7 +1,7 @@
 import { isValidUniversalIdentifier } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
-import { formatToolingDiagnostic } from '@/app/format-tooling-diagnostic';
+import { reportToolingDiagnostics } from '@/app/report-tooling-diagnostics';
 import { resolveAppProject } from '@/app/project/resolve-app-project';
 import { readAppIdentity } from '@/app/read-app-identity';
 import { readStringOption } from '@/catalog/read-command-values';
@@ -33,7 +33,7 @@ export const readApplicationIdentifier = async ({
     return universalIdentifier.toLowerCase();
   }
 
-  const { options, output, outputMode, signal } = context;
+  const { options, output, signal } = context;
   const project = await resolveAppProject({
     explicitPath: readStringOption(options, 'path'),
     workingDirectory: process.cwd(),
@@ -52,11 +52,7 @@ export const readApplicationIdentifier = async ({
     });
   }
 
-  if (outputMode === 'human') {
-    for (const diagnostic of identity.diagnostics) {
-      output.progress({ message: formatToolingDiagnostic(diagnostic) });
-    }
-  }
+  reportToolingDiagnostics({ diagnostics: identity.diagnostics, context });
 
   onIdentityRead();
 

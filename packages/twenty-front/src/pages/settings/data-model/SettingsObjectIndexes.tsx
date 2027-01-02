@@ -28,11 +28,8 @@ export const SettingsObjectIndexes = () => {
   return (
     <SettingsPageLayout
       title={t`Indexes`}
+      section="workspace"
       links={[
-        {
-          children: t`Workspace`,
-          href: getSettingsPath(SettingsPath.General),
-        },
         {
           children: t`Objects`,
           href: getSettingsPath(SettingsPath.Objects),

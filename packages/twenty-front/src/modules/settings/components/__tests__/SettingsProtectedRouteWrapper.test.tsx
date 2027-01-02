@@ -65,15 +65,17 @@ const renderProtectedRoute = ({
             <CurrentPathname />
             <Routes>
               <Route
-                path="/settings/roles"
                 element={
                   <SettingsProtectedRouteWrapper
                     settingsPermission={settingsPermission}
-                  >
-                    <span>Protected settings</span>
-                  </SettingsProtectedRouteWrapper>
+                  />
                 }
-              />
+              >
+                <Route
+                  path="/settings/roles"
+                  element={<span>Protected settings</span>}
+                />
+              </Route>
               <Route path="/settings/profile" element={<span>Profile</span>} />
             </Routes>
           </MemoryRouter>

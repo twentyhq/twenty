@@ -82,11 +82,8 @@ export const SettingsNewObject = () => {
     <FormProvider {...formConfig}>
       <SettingsPageLayout
         title={t`New Object`}
+        section="workspace"
         links={[
-          {
-            children: t`Workspace`,
-            href: getSettingsPath(SettingsPath.General),
-          },
           {
             children: t`Objects`,
             href: getSettingsPath(SettingsPath.Objects),

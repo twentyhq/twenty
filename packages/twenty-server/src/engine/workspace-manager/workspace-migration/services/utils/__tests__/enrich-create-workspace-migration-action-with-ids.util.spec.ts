@@ -6,12 +6,12 @@ import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field
 import { buildUniversalFlatPageLayoutTab } from 'src/engine/workspace-manager/workspace-migration/utils/__tests__/build-universal-flat-page-layout-tab.test-util';
 import { enrichCreateWorkspaceMigrationActionsWithIds } from 'src/engine/workspace-manager/workspace-migration/services/utils/enrich-create-workspace-migration-action-with-ids.util';
 import { type UniversalCreateFieldAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/field/types/workspace-migration-field-action.type';
-import { type UniversalCreatePageLayoutTabAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-tab/types/workspace-migration-page-layout-tab-action.type';
 import { type WorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration.type';
+import { type AllUniversalWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-action-common.type';
 
 type SpecMigrationAction =
   | UniversalCreateFieldAction
-  | UniversalCreatePageLayoutTabAction;
+  | AllUniversalWorkspaceMigrationAction<'create', 'pageLayoutTab'>;
 
 const buildCreateFieldAction = ({
   fieldUniversalIdentifier,
@@ -54,7 +54,7 @@ const buildCreatePageLayoutTabAction = ({
 }: {
   tabUniversalIdentifier: string;
   pageLayoutUniversalIdentifier: string;
-}): UniversalCreatePageLayoutTabAction => ({
+}): AllUniversalWorkspaceMigrationAction<'create', 'pageLayoutTab'> => ({
   type: 'create',
   metadataName: 'pageLayoutTab',
   flatEntities: [
@@ -197,7 +197,10 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
     });
 
     const [enrichedAction] =
-      workspaceMigration.actions as UniversalCreatePageLayoutTabAction[];
+      workspaceMigration.actions as AllUniversalWorkspaceMigrationAction<
+        'create',
+        'pageLayoutTab'
+      >[];
 
     expect(enrichedAction.createdEntityIdByUniversalIdentifier).toEqual({
       tab: expect.any(String),
@@ -218,7 +221,10 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
     });
 
     const [enrichedAction] =
-      workspaceMigration.actions as UniversalCreatePageLayoutTabAction[];
+      workspaceMigration.actions as AllUniversalWorkspaceMigrationAction<
+        'create',
+        'pageLayoutTab'
+      >[];
 
     expect(enrichedAction.createdEntityIdByUniversalIdentifier?.tab).toBe(
       'external-tab-id',

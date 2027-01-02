@@ -1,27 +1,13 @@
-import { fieldMetadataItemByIdMapSelector } from '@/object-metadata/states/fieldMetadataItemByIdMapSelector';
-import { useDashboardWidgetRecordFilters } from '@/page-layout/dashboard-filters/hooks/useDashboardWidgetRecordFilters';
-import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
-import { PageLayoutWidgetErrorDisplay } from '@/page-layout/widgets/components/PageLayoutWidgetErrorDisplay';
-import { WidgetSkeletonLoader } from '@/page-layout/widgets/components/WidgetSkeletonLoader';
-import { GraphWidgetChartHasTooManyGroupsEffect } from '@/page-layout/widgets/graph/components/GraphWidgetChartHasTooManyGroupsEffect';
+import { useGraphChartCommonProps } from '@/page-layout/widgets/graph/hooks/useGraphChartCommonProps';
+import { GraphWidgetChartContainer } from '@/page-layout/widgets/graph/components/GraphWidgetChartContainer';
+import { assertGraphWidgetOfTypeOrThrow } from '@/page-layout/widgets/graph/utils/assertGraphWidgetOfTypeOrThrow';
+import { getDisplayedAxisLabels } from '@/page-layout/widgets/graph/utils/getDisplayedAxisLabels';
 import { LINE_CHART_CONSTANTS } from '@/page-layout/widgets/graph/graph-widget-line-chart/constants/LineChartConstants';
 import { useGraphLineChartWidgetData } from '@/page-layout/widgets/graph/graph-widget-line-chart/hooks/useGraphLineChartWidgetData';
-import { assertLineChartWidgetOrThrow } from '@/page-layout/widgets/graph/utils/assertLineChartWidget';
-import { buildChartDrilldownQueryParams } from '@/page-layout/widgets/graph/utils/buildChartDrilldownQueryParams';
 import { generateChartAggregateFilterKey } from '@/page-layout/widgets/graph/utils/generateChartAggregateFilterKey';
-import { getChartValueFormatOptions } from '@/page-layout/widgets/graph/utils/getChartValueFormatOptions';
-import { isFilteredViewRedirectionSupported } from '@/page-layout/widgets/graph/utils/isFilteredViewRedirectionSupported';
 import { useCurrentWidget } from '@/page-layout/widgets/hooks/useCurrentWidget';
-import { useUserFirstDayOfTheWeek } from '@/ui/input/components/internal/date/hooks/useUserFirstDayOfTheWeek';
-import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { indexViewIdFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/indexViewIdFromObjectMetadataItemFamilySelector';
-import { lazy, Suspense } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { AppPath } from 'twenty-shared/types';
-import { getAppPath, isDefined } from 'twenty-shared/utils';
-import { AxisNameDisplay } from '~/generated-metadata/graphql';
+import { lazy } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
 const GraphWidgetLineChart = lazy(() =>
   import('@/page-layout/widgets/graph/graph-widget-line-chart/components/GraphWidgetLineChart').then(
@@ -34,12 +20,9 @@ const GraphWidgetLineChart = lazy(() =>
 export const GraphWidgetLineChartRenderer = () => {
   const widget = useCurrentWidget();
 
-  assertLineChartWidgetOrThrow(widget);
+  assertGraphWidgetOfTypeOrThrow(widget, 'LineChartConfiguration');
 
-  const { userTimezone } = useUserTimezone();
-  const fieldMetadataItemByIdMap = useAtomStateValue(
-    fieldMetadataItemByIdMapSelector,
-  );
+  const { configuration } = widget;
 
   const {
     series,
@@ -56,23 +39,14 @@ export const GraphWidgetLineChartRenderer = () => {
   } = useGraphLineChartWidgetData({
     widgetId: widget.id,
     objectMetadataItemId: widget.objectMetadataId,
-    configuration: widget.configuration,
+    configuration,
   });
 
-  const dashboardRecordFilters = useDashboardWidgetRecordFilters({
+  const { commonChartProps } = useGraphChartCommonProps({
     widgetId: widget.id,
-    objectMetadataId: objectMetadataItem.id,
-  });
-
-  const navigate = useNavigate();
-  const configuration = widget.configuration;
-  const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
-
-  const chartValueFormatOptions = getChartValueFormatOptions({
-    aggregateOperation: configuration.aggregateOperation,
-    aggregateFieldMetadataId: configuration.aggregateFieldMetadataId,
-    fieldMetadataItems: objectMetadataItem.fields,
-    numberFormat: configuration.numberFormat,
+    objectMetadataItem,
+    configuration,
+    formattedToRawLookup,
   });
 
   const hasGroupByOnSecondaryAxis = isDefined(
@@ -85,18 +59,11 @@ export const GraphWidgetLineChartRenderer = () => {
       ? 'stacked'
       : undefined;
 
-  const axisNameDisplay = configuration.axisNameDisplay;
-
-  const showXAxis =
-    axisNameDisplay === AxisNameDisplay.X ||
-    axisNameDisplay === AxisNameDisplay.BOTH;
-
-  const showYAxis =
-    axisNameDisplay === AxisNameDisplay.Y ||
-    axisNameDisplay === AxisNameDisplay.BOTH;
-
-  const displayXAxisLabel = showXAxis ? xAxisLabel : undefined;
-  const displayYAxisLabel = showYAxis ? yAxisLabel : undefined;
+  const displayedAxisLabels = getDisplayedAxisLabels({
+    axisNameDisplay: configuration.axisNameDisplay,
+    xAxisLabel,
+    yAxisLabel,
+  });
 
   const chartFilterKey = generateChartAggregateFilterKey(
     configuration.rangeMin,
@@ -104,81 +71,33 @@ export const GraphWidgetLineChartRenderer = () => {
     configuration.omitNullValues,
   );
 
-  const indexViewId = useAtomFamilySelectorValue(
-    indexViewIdFromObjectMetadataItemFamilySelector,
-    { objectMetadataItemId: objectMetadataItem.id },
-  );
-
-  const { userFirstDayOfTheWeek } = useUserFirstDayOfTheWeek();
-
-  const primaryGroupByField = objectMetadataItem.fields.find(
-    (field) => field.id === configuration.primaryAxisGroupByFieldMetadataId,
-  );
-  const canRedirectToFilteredView =
-    isFilteredViewRedirectionSupported(primaryGroupByField);
-
-  const handleCategoryClick = (category: string) => {
-    const rawValue = formattedToRawLookup.get(category) ?? null;
-
-    const queryParams = buildChartDrilldownQueryParams({
-      objectMetadataItem,
-      fieldMetadataItemByIdMap,
-      configuration,
-      dashboardRecordFilters,
-      clickedData: {
-        primaryBucketRawValue: rawValue,
-      },
-      viewId: indexViewId,
-      timezone: userTimezone,
-      firstDayOfTheWeek: userFirstDayOfTheWeek,
-    });
-
-    const url = getAppPath(
-      AppPath.RecordIndexPage,
-      { objectNamePlural: objectMetadataItem.namePlural },
-      Object.fromEntries(queryParams),
-    );
-
-    navigate(url);
-  };
-
-  if (loading) {
-    return <WidgetSkeletonLoader />;
-  }
-
-  if (isDefined(error)) {
-    return <PageLayoutWidgetErrorDisplay widgetId={widget.id} error={error} />;
-  }
-
   return (
-    <Suspense fallback={<WidgetSkeletonLoader />}>
-      <GraphWidgetChartHasTooManyGroupsEffect
-        hasTooManyGroups={hasTooManyGroups}
-      />
+    <GraphWidgetChartContainer
+      widgetId={widget.id}
+      loading={loading}
+      error={error}
+      hasTooManyGroups={hasTooManyGroups}
+    >
       <GraphWidgetLineChart
         key={chartFilterKey}
         id={widget.id}
+        isLegendInteractive={commonChartProps.isLegendInteractive}
+        decimals={commonChartProps.decimals}
+        displayType={commonChartProps.displayType}
+        tooltipDisplayType="number"
+        onCategoryClick={commonChartProps.onCategoryClick}
+        xAxisLabel={displayedAxisLabels.xAxisLabel}
+        yAxisLabel={displayedAxisLabels.yAxisLabel}
         data={series}
-        xAxisLabel={displayXAxisLabel}
-        yAxisLabel={displayYAxisLabel}
         enablePointLabel={showDataLabels}
         showLegend={showLegend}
-        isLegendInteractive={!isPageLayoutInEditMode}
         rangeMin={configuration.rangeMin ?? undefined}
         rangeMax={configuration.rangeMax ?? undefined}
         omitNullValues={configuration.omitNullValues ?? false}
         groupMode={groupMode}
         colorMode={colorMode}
-        decimals={chartValueFormatOptions.decimals}
-        displayType={chartValueFormatOptions.displayType}
         axisDisplayType="shortNumber"
-        tooltipDisplayType="number"
-        onCategoryClick={
-          isPageLayoutInEditMode || !canRedirectToFilteredView
-            ? undefined
-            : handleCategoryClick
-        }
       />
-    </Suspense>
+    </GraphWidgetChartContainer>
   );
 };

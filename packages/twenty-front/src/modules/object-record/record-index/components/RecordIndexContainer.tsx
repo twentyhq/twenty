@@ -64,7 +64,6 @@ export const RecordIndexContainer = () => {
             <StyledContainerWithPadding>
               <RecordBoardContainer
                 recordBoardId={recordIndexId}
-                viewBarId={recordIndexId}
                 objectNameSingular={objectNameSingular}
               />
             </StyledContainerWithPadding>

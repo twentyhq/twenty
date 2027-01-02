@@ -15,7 +15,6 @@ type GetOrCreateSessionSandboxArgs = {
   sessionId: string;
   actorKey?: string;
   timeoutMs: number;
-  idleTimeoutMs: number;
 };
 
 const listSandboxesForSession = async (
@@ -100,14 +99,11 @@ export const getOrCreateSessionSandbox = async ({
   template,
   sessionId,
   timeoutMs,
-  idleTimeoutMs,
   actorKey,
 }: GetOrCreateSessionSandboxArgs): Promise<{
   sandbox: Sandbox;
   isReused: boolean;
 }> => {
-  const aliveTimeoutMs = Math.max(timeoutMs, idleTimeoutMs);
-
   const sessionSandboxes = await listSandboxesForSession(
     sandboxApi,
     apiKey,
@@ -126,7 +122,7 @@ export const getOrCreateSessionSandbox = async ({
       sandboxApi,
       apiKey,
       sandboxId,
-      aliveTimeoutMs,
+      timeoutMs,
     );
 
     if (isDefined(sandbox)) {
@@ -151,7 +147,7 @@ export const getOrCreateSessionSandbox = async ({
     apiKey,
     template,
     sessionId,
-    aliveTimeoutMs,
+    timeoutMs,
     actorKey,
   );
 

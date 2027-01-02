@@ -4,12 +4,10 @@ import { Chip } from 'twenty-ui/primitives/data-display';
 
 import { LogConsoleMemberAvatar } from '@/log-console/components/LogConsoleMemberAvatar';
 import { useLogConsoleMember } from '@/log-console/hooks/useLogConsoleMember';
-import { type FieldActorValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 
 type LogConsoleMemberChipProps = {
   userId?: string | null;
   userWorkspaceId?: string | null;
-  actor?: Partial<FieldActorValue>;
   isImpersonator?: boolean;
 };
 

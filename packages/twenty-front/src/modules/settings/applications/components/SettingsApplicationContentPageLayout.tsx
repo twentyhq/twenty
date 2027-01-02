@@ -43,11 +43,8 @@ export const SettingsApplicationContentPageLayout = ({
 
   return (
     <SettingsPageLayout
+      section="workspace"
       links={[
-        {
-          children: t`Workspace`,
-          href: getSettingsPath(SettingsPath.General),
-        },
         {
           children: t`Apps`,
           href: getSettingsPath(SettingsPath.Applications),

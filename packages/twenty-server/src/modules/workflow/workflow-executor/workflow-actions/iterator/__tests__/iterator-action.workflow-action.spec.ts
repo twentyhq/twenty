@@ -4,9 +4,10 @@ import { StepStatus, WorkflowActionType } from 'twenty-shared/workflow';
 
 import { WorkflowStepExecutorException } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import { IteratorWorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/iterator/iterator.workflow-action';
-import { type WorkflowIteratorActionSettings } from 'src/modules/workflow/workflow-executor/workflow-actions/iterator/types/workflow-iterator-action-settings.type';
-import { type WorkflowActionSettings } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action-settings.type';
-import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
+import {
+  type WorkflowAction,
+  type WorkflowIteratorAction,
+} from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { WorkflowRunWorkspaceService } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run.workspace-service';
 
 describe('IteratorWorkflowAction', () => {
@@ -18,7 +19,7 @@ describe('IteratorWorkflowAction', () => {
   const mockIteratorStepId = 'iterator-step-1';
   const mockInitialLoopStepIds = ['step-1', 'step-2'];
 
-  const baseSettings: WorkflowActionSettings = {
+  const baseSettings: WorkflowAction['settings'] = {
     outputSchema: {},
     errorHandlingOptions: {
       retryOnFailure: { value: 0 },
@@ -30,7 +31,7 @@ describe('IteratorWorkflowAction', () => {
     },
   };
 
-  const iteratorSettings: WorkflowIteratorActionSettings = {
+  const iteratorSettings: WorkflowIteratorAction['settings'] = {
     ...baseSettings,
     input: {
       items: [],
@@ -38,15 +39,7 @@ describe('IteratorWorkflowAction', () => {
     },
   };
 
-  const createEmptyAction = (): WorkflowAction => ({
-    id: mockIteratorStepId,
-    type: WorkflowActionType.EMPTY,
-    name: 'Empty Step',
-    valid: true,
-    settings: baseSettings,
-  });
-
-  const createIteratorAction = (items: any): WorkflowAction => ({
+  const createIteratorAction = (items: any): WorkflowIteratorAction => ({
     id: mockIteratorStepId,
     type: WorkflowActionType.ITERATOR,
     name: 'Iterator Step',
@@ -80,26 +73,10 @@ describe('IteratorWorkflowAction', () => {
   });
 
   describe('execute', () => {
-    it('should throw error if step is not an iterator action', async () => {
-      const input = {
-        currentStepId: mockIteratorStepId,
-        steps: [createEmptyAction()],
-        context: {},
-        runInfo: {
-          workflowRunId: mockWorkflowRunId,
-          workspaceId: mockWorkspaceId,
-        },
-      };
-
-      await expect(service.execute(input)).rejects.toThrow(
-        WorkflowStepExecutorException,
-      );
-    });
-
     it('should throw error if items is not an array', async () => {
       const input = {
-        currentStepId: mockIteratorStepId,
-        steps: [createIteratorAction('not-an-array')],
+        step: createIteratorAction('not-an-array'),
+        steps: [],
         context: {},
         runInfo: {
           workflowRunId: mockWorkflowRunId,
@@ -112,8 +89,8 @@ describe('IteratorWorkflowAction', () => {
 
     it('should return early if no items to process', async () => {
       const input = {
-        currentStepId: mockIteratorStepId,
-        steps: [createIteratorAction([])],
+        step: createIteratorAction([]),
+        steps: [],
         context: {},
         runInfo: {
           workflowRunId: mockWorkflowRunId,
@@ -135,8 +112,8 @@ describe('IteratorWorkflowAction', () => {
     it('should process first item correctly', async () => {
       const items = ['item1', 'item2'];
       const input = {
-        currentStepId: mockIteratorStepId,
-        steps: [createIteratorAction(items)],
+        step: createIteratorAction(items),
+        steps: [],
         context: {},
         runInfo: {
           workflowRunId: mockWorkflowRunId,
@@ -165,8 +142,8 @@ describe('IteratorWorkflowAction', () => {
     it('should process next item and reset loop steps', async () => {
       const items = ['item1', 'item2'];
       const input = {
-        currentStepId: mockIteratorStepId,
-        steps: [createIteratorAction(items)],
+        step: createIteratorAction(items),
+        steps: [],
         context: {},
         runInfo: {
           workflowRunId: mockWorkflowRunId,
@@ -216,8 +193,8 @@ describe('IteratorWorkflowAction', () => {
     it('should complete iteration when all items are processed', async () => {
       const items = ['item1'];
       const input = {
-        currentStepId: mockIteratorStepId,
-        steps: [createIteratorAction(items)],
+        step: createIteratorAction(items),
+        steps: [],
         context: {},
         runInfo: {
           workflowRunId: mockWorkflowRunId,
@@ -259,8 +236,8 @@ describe('IteratorWorkflowAction', () => {
     it('should throw error when max iterations is reached', async () => {
       const items = Array(10001).fill('item');
       const input = {
-        currentStepId: mockIteratorStepId,
-        steps: [createIteratorAction(items)],
+        step: createIteratorAction(items),
+        steps: [],
         context: {},
         runInfo: {
           workflowRunId: mockWorkflowRunId,
@@ -291,8 +268,8 @@ describe('IteratorWorkflowAction', () => {
     it('should handle JSON string input for items', async () => {
       const items = JSON.stringify(['item1', 'item2']);
       const input = {
-        currentStepId: mockIteratorStepId,
-        steps: [createIteratorAction(items)],
+        step: createIteratorAction(items),
+        steps: [],
         context: {},
         runInfo: {
           workflowRunId: mockWorkflowRunId,

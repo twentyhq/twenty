@@ -14,17 +14,15 @@ const skeletonLineContainerClassName = css`
 type TableSkeletonRowsProps = {
   gridTemplateColumns: string;
   columnCount: number;
-  rowCount?: number;
 };
 
 // mirrors RecordTableCellLoading; columnCount below the grid's column count leaves trailing icon columns empty
 export const TableSkeletonRows = ({
   gridTemplateColumns,
   columnCount,
-  rowCount = 3,
 }: TableSkeletonRowsProps) => (
   <>
-    {Array.from({ length: rowCount }, (_, rowIndex) => (
+    {Array.from({ length: 3 }, (_, rowIndex) => (
       <TableRow key={rowIndex} gridTemplateColumns={gridTemplateColumns}>
         {Array.from({ length: columnCount }, (_, columnIndex) => (
           <TableCell key={columnIndex}>

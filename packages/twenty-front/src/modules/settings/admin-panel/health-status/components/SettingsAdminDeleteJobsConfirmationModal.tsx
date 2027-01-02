@@ -6,14 +6,12 @@ type SettingsAdminDeleteJobsConfirmationModalProps = {
   modalInstanceId: string;
   jobCount: number;
   onConfirm: () => void;
-  onClose?: () => void;
 };
 
 export const SettingsAdminDeleteJobsConfirmationModal = ({
   modalInstanceId,
   jobCount,
   onConfirm,
-  onClose,
 }: SettingsAdminDeleteJobsConfirmationModalProps) => {
   const { t } = useLingui();
   const title = plural(jobCount, {
@@ -32,7 +30,6 @@ export const SettingsAdminDeleteJobsConfirmationModal = ({
       title={title}
       subtitle={subtitle}
       onConfirmClick={onConfirm}
-      onClose={onClose}
       confirmButtonText={t`Delete`}
       confirmButtonColor="danger"
     />

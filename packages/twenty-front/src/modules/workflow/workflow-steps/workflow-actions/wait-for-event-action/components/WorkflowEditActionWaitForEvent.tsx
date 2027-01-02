@@ -1,3 +1,4 @@
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { FormNumberFieldInput } from '@/object-record/record-field/ui/form-types/components/FormNumberFieldInput';
 import { FormSingleRecordPicker } from '@/object-record/record-field/ui/form-types/components/FormSingleRecordPicker';
@@ -24,17 +25,8 @@ type WaitForEventTimeout = NonNullable<WaitForEventInput['timeout']>;
 
 type WaitForEventType = 'created' | 'updated' | 'deleted';
 
-type WorkflowEditActionWaitForEventProps = {
-  action: WorkflowWaitForEventAction;
-  actionOptions:
-    | {
-        readonly: true;
-      }
-    | {
-        readonly?: false;
-        onActionUpdate: (action: WorkflowWaitForEventAction) => void;
-      };
-};
+type WorkflowEditActionWaitForEventProps =
+  WorkflowActionEditorProps<WorkflowWaitForEventAction>;
 
 export const WorkflowEditActionWaitForEvent = ({
   action,

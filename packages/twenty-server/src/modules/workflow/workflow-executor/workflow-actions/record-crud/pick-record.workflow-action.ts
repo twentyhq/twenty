@@ -11,20 +11,10 @@ import { CacheStorageService } from 'src/engine/core-modules/cache-storage/servi
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { FindRecordsService } from 'src/engine/core-modules/record-crud/services/find-records.service';
 import { GroupByRecordsService } from 'src/engine/core-modules/record-crud/services/group-by-records.service';
-import {
-  WorkflowStepExecutorException,
-  WorkflowStepExecutorExceptionCode,
-} from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import { WorkflowExecutionContextService } from 'src/modules/workflow/workflow-executor/services/workflow-execution-context.service';
 import { type WorkflowActionInput } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
+import { type WorkflowPickRecordAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { type WorkflowActionOutput } from 'src/modules/workflow/workflow-executor/types/workflow-action-output.type';
-import { findStepOrThrow } from 'src/modules/workflow/workflow-executor/utils/find-step-or-throw.util';
-import { isWorkflowPickRecordAction } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/guards/is-workflow-pick-record-action.guard';
-import {
-  type WorkflowPickRecordActionInput,
-  type WorkflowPickRecordLoadBalance,
-  type WorkflowPickRecordStrategy,
-} from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/types/workflow-pick-record-action-input.type';
 
 const ROUND_ROBIN_CURSOR_TTL_MS = 1000 * 60 * 60 * 24 * 90;
 
@@ -33,7 +23,7 @@ type PickRecordExecutionContext = Awaited<
 >;
 
 @Injectable()
-export class PickRecordWorkflowAction implements WorkflowAction {
+export class PickRecordWorkflowAction implements WorkflowAction<WorkflowPickRecordAction> {
   constructor(
     private readonly findRecordsService: FindRecordsService,
     private readonly groupByRecordsService: GroupByRecordsService,
@@ -43,27 +33,14 @@ export class PickRecordWorkflowAction implements WorkflowAction {
   ) {}
 
   async execute({
-    currentStepId,
-    steps,
+    step,
     context,
     runInfo,
-  }: WorkflowActionInput): Promise<WorkflowActionOutput> {
-    const step = findStepOrThrow({
-      steps,
-      stepId: currentStepId,
-    });
-
-    if (!isWorkflowPickRecordAction(step)) {
-      throw new WorkflowStepExecutorException(
-        'Step is not a pick record action',
-        WorkflowStepExecutorExceptionCode.INVALID_STEP_TYPE,
-      );
-    }
-
+  }: WorkflowActionInput<WorkflowPickRecordAction>): Promise<WorkflowActionOutput> {
     const { objectName, strategy, recordIds, loadBalance } = resolveInput(
       step.settings.input,
       context,
-    ) as WorkflowPickRecordActionInput;
+    ) as WorkflowPickRecordAction['settings']['input'];
 
     if (!isNonEmptyString(objectName) || !Array.isArray(recordIds)) {
       return { error: 'Pick record action received invalid input' };
@@ -125,7 +102,7 @@ export class PickRecordWorkflowAction implements WorkflowAction {
       strategy,
       candidateCount: orderedRecords.length,
       workspaceId: runInfo.workspaceId,
-      stepId: currentStepId,
+      stepId: step.id,
     });
 
     return { result: orderedRecords[pickedIndex] };
@@ -137,7 +114,9 @@ export class PickRecordWorkflowAction implements WorkflowAction {
     executionContext,
   }: {
     orderedRecords: ObjectRecord[];
-    loadBalance: WorkflowPickRecordLoadBalance;
+    loadBalance: NonNullable<
+      WorkflowPickRecordAction['settings']['input']['loadBalance']
+    >;
     executionContext: PickRecordExecutionContext;
   }): Promise<{ index: number } | { error: string }> {
     const candidateIds = orderedRecords.map((record) => String(record.id));
@@ -189,7 +168,7 @@ export class PickRecordWorkflowAction implements WorkflowAction {
     workspaceId,
     stepId,
   }: {
-    strategy: WorkflowPickRecordStrategy;
+    strategy: WorkflowPickRecordAction['settings']['input']['strategy'];
     candidateCount: number;
     workspaceId: string;
     stepId: string;

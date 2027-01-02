@@ -26,11 +26,8 @@ export const SettingsMcpServerFormLayout = ({
   return (
     <SettingsPageLayout
       title={title}
+      section="workspace"
       links={[
-        {
-          children: t`Workspace`,
-          href: getSettingsPath(SettingsPath.General),
-        },
         {
           children: t(SETTINGS_APPLICATIONS_PAGE.label),
           href: getSettingsPath(

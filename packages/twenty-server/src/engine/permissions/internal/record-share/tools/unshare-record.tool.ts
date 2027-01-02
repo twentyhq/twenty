@@ -51,15 +51,10 @@ export class UnshareRecordTool extends BaseTool<
     input,
     context,
   }: ToolExecuteArgs<typeof unshareRecordInputSchema>): Promise<ToolOutput> {
-    const { flatObjectMetadataMaps } =
-      await this.workspaceCacheService.getOrRecompute(context.workspaceId, [
-        'flatObjectMetadataMaps',
-      ]);
-
     return runRecordSharingTool({
       context,
       objectName: input.objectName,
-      flatObjectMetadataMaps,
+      workspaceCacheService: this.workspaceCacheService,
       failureMessage: 'Failed to unshare record',
       run: async ({ objectMetadataId, authContext }) => ({
         success: true,

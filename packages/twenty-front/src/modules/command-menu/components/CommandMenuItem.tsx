@@ -41,7 +41,6 @@ export const CommandMenuItem = ({
   LeftComponent,
   RightComponent,
   hasSubMenu = false,
-  isSubMenuOpened = false,
   disabled = false,
   'aria-controls': ariaControls,
 }: CommandMenuItemProps) => {
@@ -62,7 +61,7 @@ export const CommandMenuItem = ({
   const hasTrailingSubmenuIndicator =
     hasTrailingActionContent && hasSubMenu && !hasAction;
   const submenuIndicator = hasSubMenu ? (
-    <ListItemSubmenuIndicator isOpen={isSubMenuOpened} disabled={disabled} />
+    <ListItemSubmenuIndicator isOpen={false} disabled={disabled} />
   ) : undefined;
   const descriptionPlacement =
     contextualTextPosition === 'right' ? ('end' as const) : ('inline' as const);
@@ -96,7 +95,7 @@ export const CommandMenuItem = ({
       {...itemProps}
       ref={nativeItemRef}
       focusableWhenDisabled
-      aria-expanded={hasSubMenu ? isSubMenuOpened : undefined}
+      aria-expanded={hasSubMenu ? false : undefined}
       aria-controls={ariaControls}
       aria-haspopup={hasSubMenu ? true : undefined}
       onClick={hasAction ? () => onItemClick({ onClick, to }) : undefined}

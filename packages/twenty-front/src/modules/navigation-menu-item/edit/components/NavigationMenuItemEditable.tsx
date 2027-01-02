@@ -66,12 +66,10 @@ const StyledVisibilityRuleIndicator = styled.div`
 type NavigationMenuItemEditableProps = {
   item: NavigationMenuItem;
   children: ReactNode;
-  rightOptions?: ReactNode;
 };
 export const NavigationMenuItemEditable = ({
   item,
   children,
-  rightOptions,
 }: NavigationMenuItemEditableProps) => {
   const isNavigationCustomizationEnabled = useAtomStateValue(
     isNavigationCustomizationEnabledSelector,
@@ -228,10 +226,7 @@ export const NavigationMenuItemEditable = ({
             </StyledVisibilityRuleIndicator>
           )}
         {canOrganize && isExpanded && (
-          <NavigationMenuItemRowActions
-            rightOptions={rightOptions}
-            onOpenActions={() => open('actions')}
-          />
+          <NavigationMenuItemRowActions onOpenActions={() => open('actions')} />
         )}
       </StyledRow>
     </NavigationMenuItemTypeTooltip>

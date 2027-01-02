@@ -18,12 +18,10 @@ const StyledToken = styled.span<{
 
 type ValidationRuleExpressionTextProps = {
   expression: string;
-  className?: string;
 };
 
 export const ValidationRuleExpressionText = ({
   expression,
-  className,
 }: ValidationRuleExpressionTextProps) => {
   const highlights = computeValidationRuleExpressionHighlights({ expression });
 
@@ -45,7 +43,7 @@ export const ValidationRuleExpressionText = ({
   );
 
   return (
-    <StyledExpression className={className}>
+    <StyledExpression>
       {parts.nodes}
       {expression.slice(parts.offset)}
     </StyledExpression>

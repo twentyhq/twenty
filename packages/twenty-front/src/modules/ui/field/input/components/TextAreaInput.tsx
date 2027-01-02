@@ -10,8 +10,6 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 export type TextAreaInputProps = {
   instanceId: string;
-  disabled?: boolean;
-  className?: string;
   placeholder?: string;
   autoFocus?: boolean;
   value: string;
@@ -21,8 +19,6 @@ export type TextAreaInputProps = {
   onShiftTab?: (newText: string) => void;
   onClickOutside: (event: MouseEvent | TouchEvent, inputValue: string) => void;
   onChange?: (newText: string) => void;
-  maxRows?: number;
-  copyButton?: boolean;
 };
 
 const StyledTextAreaContainer = styled.div`
@@ -66,8 +62,6 @@ const StyledLightIconButtonContainer = styled.div`
 
 export const TextAreaInput = ({
   instanceId,
-  disabled,
-  className,
   placeholder,
   autoFocus,
   value,
@@ -77,8 +71,6 @@ export const TextAreaInput = ({
   onShiftTab,
   onClickOutside,
   onChange,
-  maxRows,
-  copyButton = true,
 }: TextAreaInputProps) => {
   const [internalText, setInternalText] = useState(value);
   const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
@@ -118,20 +110,15 @@ export const TextAreaInput = ({
       <StyledTextAreaContainer>
         <TextareaAutosize
           placeholder={placeholder}
-          disabled={disabled}
-          className={className}
           ref={wrapperRef}
           onChange={handleChange}
           autoFocus={autoFocus}
           value={internalText}
-          maxRows={maxRows}
         />
       </StyledTextAreaContainer>
-      {copyButton && (
-        <StyledLightIconButtonContainer ref={copyRef}>
-          <LightCopyIconButton copyText={internalText} />
-        </StyledLightIconButtonContainer>
-      )}
+      <StyledLightIconButtonContainer ref={copyRef}>
+        <LightCopyIconButton copyText={internalText} />
+      </StyledLightIconButtonContainer>
     </>
   );
 };

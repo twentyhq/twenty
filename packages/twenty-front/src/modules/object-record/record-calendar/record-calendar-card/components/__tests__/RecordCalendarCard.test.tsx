@@ -31,12 +31,16 @@ jest.mock('@/ui/layout/dropdown/hooks/useOpenDropdown', () => ({
   useOpenDropdown: () => ({ openDropdown: jest.fn() }),
 }));
 jest.mock(
-  '@/object-record/record-calendar/record-calendar-card/anchored-portal/components/RecordCalendarCardCellHoveredPortal',
-  () => ({ RecordCalendarCardCellHoveredPortal: () => null }),
+  '@/object-record/record-calendar/contexts/RecordCalendarContext',
+  () => ({
+    useRecordCalendarContextOrThrow: () => ({ objectMetadataItem: {} }),
+  }),
 );
 jest.mock(
-  '@/object-record/record-calendar/record-calendar-card/anchored-portal/components/RecordCalendarCardCellEditModePortal',
-  () => ({ RecordCalendarCardCellEditModePortal: () => null }),
+  '@/object-record/record-card/components/RecordCardCellPortals',
+  () => ({
+    RecordCardCellPortals: () => null,
+  }),
 );
 jest.mock(
   '@/object-record/record-calendar/record-calendar-card/components/RecordCalendarCardHeader',
@@ -44,12 +48,9 @@ jest.mock(
     RecordCalendarCardHeader: () => <div data-testid="card-header" />,
   }),
 );
-jest.mock(
-  '@/object-record/record-calendar/record-calendar-card/components/RecordCalendarCardBody',
-  () => ({
-    RecordCalendarCardBody: () => <div data-testid="card-body" />,
-  }),
-);
+jest.mock('@/object-record/record-card/components/RecordCardBody', () => ({
+  RecordCardBody: () => <div data-testid="card-body" />,
+}));
 jest.mock('@/object-record/record-card/components/RecordCard', () => ({
   RecordCard: ({
     children,

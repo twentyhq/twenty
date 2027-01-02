@@ -6,11 +6,11 @@ import {
   mockObjectIdByNameSingular,
 } from 'src/engine/core-modules/__mocks__/mockObjectMetadataItemsWithFieldMaps';
 import { generateFakeFormResponse } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/generate-fake-form-response';
-import { type FormFieldMetadata } from 'src/modules/workflow/workflow-executor/workflow-actions/form/types/workflow-form-action-settings.type';
+import { type WorkflowFormAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 describe('generateFakeFormResponse', () => {
   it('should generate fake responses for a form schema', async () => {
-    const formFieldMetadataItems: FormFieldMetadata[] = [
+    const formFieldMetadataItems: WorkflowFormAction['settings']['input'] = [
       {
         id: '96939213-49ac-4dee-949d-56e6c7be98e6',
         name: 'name',

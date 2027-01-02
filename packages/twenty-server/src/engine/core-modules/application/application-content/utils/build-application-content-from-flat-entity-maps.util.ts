@@ -12,33 +12,6 @@ import { type SyncableFlatEntity } from 'src/engine/metadata-modules/flat-entity
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntitiesByApplicationId } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entities-by-application-id.util';
 
-export type ApplicationContentFlatEntityMaps = Pick<
-  AllFlatEntityMaps,
-  | 'flatObjectMetadataMaps'
-  | 'flatFieldMetadataMaps'
-  | 'flatIndexMaps'
-  | 'flatViewMaps'
-  | 'flatViewFieldMaps'
-  | 'flatPageLayoutMaps'
-  | 'flatPageLayoutTabMaps'
-  | 'flatPageLayoutWidgetMaps'
-  | 'flatNavigationMenuItemMaps'
-  | 'flatCommandMenuItemMaps'
-  | 'flatFrontComponentMaps'
-  | 'flatWorkflowMaps'
-  | 'flatWorkflowVersionMaps'
-  | 'flatLogicFunctionMaps'
-  | 'flatTriggerMaps'
-  | 'flatAgentMaps'
-  | 'flatSkillMaps'
-  | 'flatRoleMaps'
-  | 'flatRoleTargetMaps'
-  | 'flatPermissionFlagMaps'
-  | 'flatRolePermissionFlagMaps'
-  | 'flatConnectionProviderMaps'
-  | 'flatMcpServerMaps'
->;
-
 export const APPLICATION_CONTENT_FLAT_ENTITY_MAPS_KEYS = [
   'flatObjectMetadataMaps',
   'flatFieldMetadataMaps',
@@ -63,7 +36,12 @@ export const APPLICATION_CONTENT_FLAT_ENTITY_MAPS_KEYS = [
   'flatRolePermissionFlagMaps',
   'flatConnectionProviderMaps',
   'flatMcpServerMaps',
-] as const satisfies (keyof ApplicationContentFlatEntityMaps)[];
+] as const satisfies (keyof AllFlatEntityMaps)[];
+
+export type ApplicationContentFlatEntityMaps = Pick<
+  AllFlatEntityMaps,
+  (typeof APPLICATION_CONTENT_FLAT_ENTITY_MAPS_KEYS)[number]
+>;
 
 // Workspace caches load soft-deleted rows too
 const isSoftDeletedFlatEntity = (flatEntity: object) =>

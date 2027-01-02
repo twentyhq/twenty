@@ -7,26 +7,19 @@ import { isDefined } from 'twenty-shared/utils';
 type UseMouseDownNavigationProps = {
   to?: string;
   onClick?: (event: MouseEvent<HTMLElement>) => void;
-  disabled?: boolean;
   onBeforeNavigation?: () => void;
   triggerEvent?: TriggerEventType;
-  stopPropagation?: boolean;
 };
 
 export const useMouseDownNavigation = ({
   to,
   onClick,
-  disabled = false,
   onBeforeNavigation,
   triggerEvent = 'MOUSE_DOWN',
 }: UseMouseDownNavigationProps) => {
   const navigate = useNavigate();
 
   const handleClick = (event: MouseEvent<HTMLElement>) => {
-    if (disabled) {
-      return;
-    }
-
     if (isNavigationModifierPressed(event)) {
       onBeforeNavigation?.();
       if (isDefined(onClick) && !isDefined(to)) {
@@ -50,7 +43,7 @@ export const useMouseDownNavigation = ({
   };
 
   const handleMouseDown = (event: MouseEvent<HTMLElement>) => {
-    if (disabled || triggerEvent === 'CLICK') {
+    if (triggerEvent === 'CLICK') {
       return;
     }
 

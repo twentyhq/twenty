@@ -159,11 +159,8 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
           componentInstanceId={tabsComponentInstanceId}
         />
       }
+      section="workspace"
       links={[
-        {
-          children: t`Workspace`,
-          href: getSettingsPath(SettingsPath.General),
-        },
         {
           children: t(SETTINGS_MEMBERS_PAGE.label),
           href: getSettingsPath(SettingsPath.WorkspaceMembersPage),

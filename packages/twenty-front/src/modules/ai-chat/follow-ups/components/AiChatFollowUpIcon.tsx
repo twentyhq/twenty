@@ -2,7 +2,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { IconClock, IconRepeat } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 
-import { APP_EVENT_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/AppEventTrigger';
+import { OTHER_TRIGGER_TYPES } from '@/workflow/workflow-trigger/constants/OtherTriggerTypes';
 import { getRecordEventLabelAndIcon } from '@/workflow/workflow-trigger/utils/getRecordEventLabelAndIcon';
 import { type ChatFollowUp } from '~/generated-metadata/graphql';
 
@@ -25,7 +25,7 @@ export const AiChatFollowUpIcon = ({
   }
 
   if (isDefined(appEventLabel)) {
-    const Icon = getIcon(APP_EVENT_TRIGGER.icon);
+    const Icon = getIcon(OTHER_TRIGGER_TYPES.APP_EVENT.icon);
 
     return <Icon size={16} />;
   }

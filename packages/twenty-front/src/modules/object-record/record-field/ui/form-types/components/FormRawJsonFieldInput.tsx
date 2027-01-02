@@ -21,7 +21,6 @@ type FormRawJsonFieldInputProps = {
   readonly?: boolean;
   VariablePicker?: VariablePickerComponent;
   placeholder?: string;
-  className?: string;
   fullHeight?: boolean;
 };
 
@@ -38,7 +37,6 @@ export const FormRawJsonFieldInput = ({
   onBlur,
   readonly,
   VariablePicker,
-  className,
   fullHeight = false,
 }: FormRawJsonFieldInputProps) => {
   const { t } = useLingui();
@@ -80,7 +78,7 @@ export const FormRawJsonFieldInput = ({
 
   return (
     <FormFieldInputContainer
-      className={cx(className, fullHeight && fullHeightContainerClassName)}
+      className={cx(fullHeight && fullHeightContainerClassName)}
     >
       {label ? <Field.Label>{label}</Field.Label> : null}
 

@@ -46,7 +46,7 @@ describe('createDefaultStandaloneRichTextWidget', () => {
   });
 
   it('should use provided objectMetadataId or default to null', () => {
-    const withObjectId = createDefaultStandaloneRichTextWidget({
+    const widget = createDefaultStandaloneRichTextWidget({
       id: 'w1',
       pageLayoutTabId: 't1',
       body: { tiptap: '' },
@@ -57,26 +57,11 @@ describe('createDefaultStandaloneRichTextWidget', () => {
         rowSpan: 1,
         columnSpan: 1,
       },
-      objectMetadataId: 'object-1',
       title: 'Dashboard guidance',
     });
 
-    const withoutObjectId = createDefaultStandaloneRichTextWidget({
-      id: 'w2',
-      pageLayoutTabId: 't1',
-      body: { tiptap: '' },
-      position: {
-        layoutMode: PageLayoutTabLayoutMode.GRID,
-        row: 0,
-        column: 0,
-        rowSpan: 1,
-        columnSpan: 1,
-      },
-    });
-
-    expect(withObjectId.objectMetadataId).toBe('object-1');
-    expect(withObjectId.title).toBe('Dashboard guidance');
-    expect(withoutObjectId.objectMetadataId).toBeNull();
+    expect(widget.title).toBe('Dashboard guidance');
+    expect(widget.objectMetadataId).toBeNull();
   });
 
   it('should create a Note with a vertical list position for record pages', () => {

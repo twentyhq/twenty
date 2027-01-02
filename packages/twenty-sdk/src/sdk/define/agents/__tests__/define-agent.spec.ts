@@ -235,7 +235,7 @@ describe('defineAgent', () => {
     expect(result.success).toBe(false);
     expect(result.errors).toEqual(
       expect.arrayContaining([
-        `Agent 'sales-assistant' trigger action '*' must be one of: created, updated, deleted, destroyed, restored, upserted`,
+        `Agent 'sales-assistant' trigger action '*' must be one of: created, updated, upserted, deleted, destroyed, restored`,
         `Agent 'sales-assistant' trigger needs an objectUniversalIdentifier to watch fields or check a condition`,
       ]),
     );

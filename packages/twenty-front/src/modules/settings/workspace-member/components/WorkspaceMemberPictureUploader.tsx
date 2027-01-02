@@ -17,14 +17,12 @@ type WorkspaceMemberPictureUploaderProps = {
   workspaceMemberId: string;
   avatarUrl?: string | null;
   onAvatarUpdated?: (url: string | null) => void;
-  disabled?: boolean;
 };
 
 export const WorkspaceMemberPictureUploader = ({
   workspaceMemberId,
   avatarUrl,
   onAvatarUpdated,
-  disabled = false,
 }: WorkspaceMemberPictureUploaderProps) => {
   const { t } = useLingui();
   const { enqueueToast } = useToast();
@@ -48,7 +46,7 @@ export const WorkspaceMemberPictureUploader = ({
     useCanEditProfileField('profilePicture');
 
   const isEditingSelf = currentWorkspaceMember?.id === workspaceMemberId;
-  const canEdit = isEditingSelf ? canEditProfilePicture : !disabled;
+  const canEdit = !isEditingSelf || canEditProfilePicture;
 
   const handleUpload = async (file: File) => {
     if (!isDefined(file) || !canEdit) {

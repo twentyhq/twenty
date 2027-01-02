@@ -1,9 +1,9 @@
-import { type RecordOutputSchemaV2 } from '@/workflow/workflow-variables/types/RecordOutputSchemaV2';
 import { type StepOutputSchemaV2 } from '@/workflow/workflow-variables/types/StepOutputSchemaV2';
 import { filterOutputSchema } from '@/workflow/workflow-variables/utils/filterOutputSchema';
 import { getVariableTemplateFromPath } from '@/workflow/workflow-variables/utils/getVariableTemplateFromPath';
 import { searchWorkflowVariables } from '@/workflow/workflow-variables/utils/searchWorkflowVariables';
 import { FieldMetadataType } from 'twenty-shared/types';
+import { type RecordOutputSchemaV2 } from 'twenty-shared/workflow';
 
 const COMPANY_SCHEMA: RecordOutputSchemaV2 = {
   _outputSchemaType: 'RECORD',

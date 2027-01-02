@@ -95,11 +95,8 @@ export const SettingsBillingLimitEditForm = ({
   return (
     <SettingsPageLayout
       title={t`Edit limit`}
+      section="workspace"
       links={[
-        {
-          children: <Trans>Workspace</Trans>,
-          href: getSettingsPath(SettingsPath.General),
-        },
         {
           children: t(SETTINGS_BILLING_PAGE.label),
           href: getSettingsPath(SettingsPath.Billing),

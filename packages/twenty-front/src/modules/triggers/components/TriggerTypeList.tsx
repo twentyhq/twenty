@@ -1,3 +1,4 @@
+import { convertScheduleToCronExpression } from 'twenty-shared/application';
 import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
@@ -16,7 +17,6 @@ import { buildDefaultAppEventTriggerSettings } from '@/triggers/utils/buildDefau
 import { buildDefaultCronTriggerSettings } from '@/triggers/utils/buildDefaultCronTriggerSettings';
 import { buildDefaultRecordEventTriggerSettings } from '@/triggers/utils/buildDefaultRecordEventTriggerSettings';
 import { buildDefaultRouteTriggerSettings } from '@/triggers/utils/buildDefaultRouteTriggerSettings';
-import { convertScheduleToCronExpression } from '@/triggers/utils/convertScheduleToCronExpression';
 import { getDefaultTriggerObjectMetadataId } from '@/triggers/utils/getDefaultTriggerObjectMetadataId';
 import { getDefaultTriggerSchedule } from '@/triggers/utils/getDefaultTriggerSchedule';
 import { getTriggerTargetDefinition } from '@/triggers/utils/getTriggerTargetDefinition';

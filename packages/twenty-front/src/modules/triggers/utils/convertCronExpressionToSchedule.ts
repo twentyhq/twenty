@@ -1,6 +1,5 @@
+import { type TriggerSchedule } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
-
-import { type TriggerSchedule } from '@/triggers/types/TriggerSchedule';
 
 const DAYS_PATTERN = /^(\d+) (\d+) \*\/(\d+) \* \*$/;
 const HOURS_PATTERN = /^(\d+) \*\/(\d+) \* \* \*$/;

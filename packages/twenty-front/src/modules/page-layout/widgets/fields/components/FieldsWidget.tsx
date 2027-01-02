@@ -2,8 +2,7 @@ import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadata
 import { RecordFieldListComponentInstanceContext } from '@/object-record/record-field-list/states/contexts/RecordFieldListComponentInstanceContext';
 import { FieldDescriptionTooltipProvider } from '@/object-record/record-field/ui/components/FieldDescriptionTooltipProvider';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
-import { FieldsWidgetCellEditModePortal } from '@/page-layout/widgets/fields/components/FieldsWidgetCellEditModePortal';
-import { FieldsWidgetCellHoveredPortal } from '@/page-layout/widgets/fields/components/FieldsWidgetCellHoveredPortal';
+import { RecordFieldListCellPortals } from '@/object-record/record-field-list/anchored-portal/components/RecordFieldListCellPortals';
 import { FieldsWidgetFieldList } from '@/page-layout/widgets/fields/components/FieldsWidgetFieldList';
 import { FieldsWidgetGroupContainer } from '@/page-layout/widgets/fields/components/FieldsWidgetGroupContainer';
 import { useFieldsWidgetGroupsForDisplay } from '@/page-layout/widgets/fields/hooks/useFieldsWidgetGroupsForDisplay';
@@ -172,15 +171,12 @@ export const FieldsWidget = ({ widget }: FieldsWidgetProps) => {
             </FieldsWidgetGroupContainer>
           )}
 
-          <FieldsWidgetCellHoveredPortal
+          <RecordFieldListCellPortals
             objectMetadataItem={objectMetadataItem}
             recordId={targetRecord.id}
-            flattenedFieldMetadataItems={flattenedFieldMetadataItems}
-          />
-          <FieldsWidgetCellEditModePortal
-            objectMetadataItem={objectMetadataItem}
-            recordId={targetRecord.id}
-            flattenedFieldMetadataItems={flattenedFieldMetadataItems}
+            instanceIdPrefix={instanceId}
+            fieldMetadataItems={flattenedFieldMetadataItems}
+            shouldRemoveFocusOnClose
           />
         </RecordFieldListComponentInstanceContext.Provider>
       </StyledWidgetScrollContainer>

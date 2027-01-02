@@ -2,7 +2,7 @@ import { gettingStartedBookCallSlotsByDayState } from '@/getting-started/states/
 import { fetchCalSlotsOrThrow } from '@/getting-started/utils/fetchCalSlotsOrThrow';
 import { getCalEventTypeReference } from '@/getting-started/utils/getCalEventTypeReference';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
-import { captureException } from '@sentry/react';
+import { captureException } from '@/error-handler/utils/sentryReporter';
 import { useEffect } from 'react';
 import { Temporal } from 'temporal-polyfill';
 import { isDefined } from 'twenty-shared/utils';

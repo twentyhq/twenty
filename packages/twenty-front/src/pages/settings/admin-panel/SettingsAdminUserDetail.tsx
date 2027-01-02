@@ -166,11 +166,8 @@ export const SettingsAdminUserDetail = () => {
             shape="circle"
           />
         }
+        section="admin"
         links={[
-          {
-            children: t`Other`,
-            href: getSettingsPath(SettingsPath.AdminPanel),
-          },
           {
             children: t`Admin Panel - General`,
             href: getSettingsPath(SettingsPath.AdminPanel),

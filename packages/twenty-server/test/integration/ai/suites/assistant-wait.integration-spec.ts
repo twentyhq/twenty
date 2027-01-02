@@ -21,7 +21,7 @@ import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { type FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type PendingWakeUpService } from 'src/engine/core-modules/pending-wake-up/services/pending-wake-up.service';
-import { type BrowsingContextType } from 'src/engine/metadata-modules/ai/ai-agent/types/browsing-context.type';
+import { type BrowsingContext } from 'twenty-shared/ai';
 import { type AgentRunnerService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-runner.service';
 import { type AiModelRegistryService } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-registry.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
@@ -67,7 +67,7 @@ const sendChatMessage = async ({
 }: {
   threadId: string;
   text: string;
-  browsingContext?: BrowsingContextType;
+  browsingContext?: BrowsingContext;
 }) => {
   const response = await makeMetadataApiRequest({
     query: gql`

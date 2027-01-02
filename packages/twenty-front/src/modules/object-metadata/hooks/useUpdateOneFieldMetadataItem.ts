@@ -10,22 +10,17 @@ import { type FlatFieldMetadataItem } from '@/metadata-store/types/FlatFieldMeta
 import { lastFieldMetadataItemUpdateState } from '@/object-metadata/states/lastFieldMetadataItemUpdateState';
 import { type MetadataRequestResult } from '@/object-metadata/types/MetadataRequestResult';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
-import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { CrudOperationType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { useToast } from 'twenty-ui/components/feedback';
 import { v4 as uuidv4 } from 'uuid';
-import { useLingui } from '@lingui/react/macro';
 
 export const useUpdateOneFieldMetadataItem = () => {
-  const { t } = useLingui();
   const [updateOneFieldMetadataItemMutation] = useMutation(
     UpdateOneFieldMetadataItemDocument,
   );
 
   const { handleMetadataError } = useMetadataErrorHandler();
 
-  const { enqueueToast } = useToast();
   const { updateInDraft, applyChanges } = useUpdateMetadataStoreDraft();
 
   const setLastFieldMetadataItemUpdate = useSetAtomState(
@@ -92,14 +87,10 @@ export const useUpdateOneFieldMetadataItem = () => {
         response,
       };
     } catch (error) {
-      if (CombinedGraphQLErrors.is(error)) {
-        handleMetadataError(error, {
-          primaryMetadataName: 'fieldMetadata',
-          operationType: CrudOperationType.UPDATE,
-        });
-      } else {
-        enqueueToast({ status: 'error', children: t`An error occurred.` });
-      }
+      handleMetadataError(error, {
+        primaryMetadataName: 'fieldMetadata',
+        operationType: CrudOperationType.UPDATE,
+      });
 
       return {
         status: 'failed',

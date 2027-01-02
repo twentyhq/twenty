@@ -1,3 +1,4 @@
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
 import { useFindManyMcpServers } from '@/mcp-servers/hooks/useFindManyMcpServers';
 import { useWorkflowVersionIdOrThrow } from '@/workflow/hooks/useWorkflowVersionIdOrThrow';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
@@ -66,17 +67,8 @@ const StyledTabListContainer = styled.div`
   padding-left: ${themeCssVariables.spacing[2]};
 `;
 
-type WorkflowEditActionMcpToolProps = {
-  action: WorkflowMcpToolAction;
-  actionOptions:
-    | {
-        readonly: true;
-      }
-    | {
-        readonly?: false;
-        onActionUpdate: (action: WorkflowMcpToolAction) => void;
-      };
-};
+type WorkflowEditActionMcpToolProps =
+  WorkflowActionEditorProps<WorkflowMcpToolAction>;
 
 export const WorkflowEditActionMcpTool = ({
   action,
@@ -87,10 +79,7 @@ export const WorkflowEditActionMcpTool = ({
   const { mcpServers, loading, error } = useFindManyMcpServers();
   const { settings, updateSettings, flushPendingSave } = useMcpToolStepForm({
     action,
-    readonly: actionOptions.readonly,
-    onActionUpdate: actionOptions.readonly
-      ? undefined
-      : actionOptions.onActionUpdate,
+    actionOptions,
   });
 
   const activeTabId = useAtomComponentStateValue(

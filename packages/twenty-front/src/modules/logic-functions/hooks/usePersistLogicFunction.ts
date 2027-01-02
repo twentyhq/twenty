@@ -6,11 +6,8 @@ import { UPDATE_ONE_LOGIC_FUNCTION } from '@/logic-functions/graphql/mutations/u
 import { FIND_MANY_LOGIC_FUNCTIONS } from '@/logic-functions/graphql/queries/findManyLogicFunctions';
 import { useMetadataErrorHandler } from '@/metadata-error-handler/hooks/useMetadataErrorHandler';
 import { type MetadataRequestResult } from '@/object-metadata/types/MetadataRequestResult';
-import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { useMutation } from '@apollo/client/react';
-import { t } from '@lingui/core/macro';
 import { CrudOperationType } from 'twenty-shared/types';
-import { useToast } from 'twenty-ui/components/feedback';
 import {
   type CreateOneLogicFunctionMutation,
   type CreateOneLogicFunctionMutationVariables,
@@ -23,7 +20,6 @@ import { getOperationName } from '~/utils/getOperationName';
 
 export const usePersistLogicFunction = () => {
   const { handleMetadataError } = useMetadataErrorHandler();
-  const { enqueueToast } = useToast();
 
   const [createLogicFunctionMutation] = useMutation<
     CreateOneLogicFunctionMutation,
@@ -60,14 +56,10 @@ export const usePersistLogicFunction = () => {
           response: result,
         };
       } catch (error) {
-        if (CombinedGraphQLErrors.is(error)) {
-          handleMetadataError(error, {
-            primaryMetadataName: 'logicFunction',
-            operationType: CrudOperationType.CREATE,
-          });
-        } else {
-          enqueueToast({ status: 'error', children: t`An error occurred.` });
-        }
+        handleMetadataError(error, {
+          primaryMetadataName: 'logicFunction',
+          operationType: CrudOperationType.CREATE,
+        });
 
         return {
           status: 'failed',
@@ -75,7 +67,7 @@ export const usePersistLogicFunction = () => {
         };
       }
     },
-    [createLogicFunctionMutation, handleMetadataError, enqueueToast],
+    [createLogicFunctionMutation, handleMetadataError],
   );
 
   const updateLogicFunction = useCallback(
@@ -96,14 +88,10 @@ export const usePersistLogicFunction = () => {
           response: result,
         };
       } catch (error) {
-        if (CombinedGraphQLErrors.is(error)) {
-          handleMetadataError(error, {
-            primaryMetadataName: 'logicFunction',
-            operationType: CrudOperationType.UPDATE,
-          });
-        } else {
-          enqueueToast({ status: 'error', children: t`An error occurred.` });
-        }
+        handleMetadataError(error, {
+          primaryMetadataName: 'logicFunction',
+          operationType: CrudOperationType.UPDATE,
+        });
 
         return {
           status: 'failed',
@@ -111,7 +99,7 @@ export const usePersistLogicFunction = () => {
         };
       }
     },
-    [updateLogicFunctionSourceMutation, handleMetadataError, enqueueToast],
+    [updateLogicFunctionSourceMutation, handleMetadataError],
   );
 
   const deleteLogicFunction = useCallback(
@@ -130,14 +118,10 @@ export const usePersistLogicFunction = () => {
           response: result,
         };
       } catch (error) {
-        if (CombinedGraphQLErrors.is(error)) {
-          handleMetadataError(error, {
-            primaryMetadataName: 'logicFunction',
-            operationType: CrudOperationType.DELETE,
-          });
-        } else {
-          enqueueToast({ status: 'error', children: t`An error occurred.` });
-        }
+        handleMetadataError(error, {
+          primaryMetadataName: 'logicFunction',
+          operationType: CrudOperationType.DELETE,
+        });
 
         return {
           status: 'failed',
@@ -145,7 +129,7 @@ export const usePersistLogicFunction = () => {
         };
       }
     },
-    [deleteLogicFunctionMutation, handleMetadataError, enqueueToast],
+    [deleteLogicFunctionMutation, handleMetadataError],
   );
 
   return {

@@ -38,17 +38,12 @@ export const validateOperationIsPermittedOrThrow = ({
 }: ValidateOperationIsPermittedOrThrowArgs) => {
   const objectMetadataIdForEntity = objectIdByNameSingular[entityName];
 
-  if (!isNonEmptyString(objectMetadataIdForEntity)) {
-    throw new PermissionsException(
-      PermissionsExceptionMessage.PERMISSION_DENIED,
-      PermissionsExceptionCode.PERMISSION_DENIED,
-    );
-  }
-
-  const objectMetadata = findFlatEntityByIdInFlatEntityMaps({
-    flatEntityId: objectMetadataIdForEntity,
-    flatEntityMaps: flatObjectMetadataMaps,
-  });
+  const objectMetadata = isNonEmptyString(objectMetadataIdForEntity)
+    ? findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId: objectMetadataIdForEntity,
+        flatEntityMaps: flatObjectMetadataMaps,
+      })
+    : undefined;
 
   if (!isDefined(objectMetadata)) {
     throw new PermissionsException(
@@ -65,72 +60,52 @@ export const validateOperationIsPermittedOrThrow = ({
   const permissionsForEntity =
     recordsPermissions.objects[objectMetadataIdForEntity];
 
-  const unreadableFields = permissionsForEntity?.unreadableFields ?? [];
-  const uneditableFields = permissionsForEntity?.uneditableFields ?? [];
+  const validateReadOrThrow = () =>
+    validateFieldPermissionOrThrow({
+      action: 'read',
+      deniedFieldMetadataIds: permissionsForEntity?.unreadableFields ?? [],
+      columns: selectedColumns,
+      columnNameToFieldMetadataIdMap,
+      entityName,
+      flatFieldMetadataMaps,
+    });
+  const validateWriteOrThrow = (columns: string[]) =>
+    validateFieldPermissionOrThrow({
+      action: 'write',
+      deniedFieldMetadataIds: permissionsForEntity?.uneditableFields ?? [],
+      columns,
+      columnNameToFieldMetadataIdMap,
+      entityName,
+      flatFieldMetadataMaps,
+    });
 
   switch (operationType) {
     case 'read':
     case 'destroy':
     case 'softDelete':
-      validateReadFieldPermissionOrThrow({
-        unreadableFields,
-        selectedColumns,
-        columnNameToFieldMetadataIdMap,
-        entityName,
-        flatFieldMetadataMaps,
-      });
+      validateReadOrThrow();
       break;
-    case 'create':
-      validateReadFieldPermissionOrThrow({
-        unreadableFields,
-        selectedColumns,
-        columnNameToFieldMetadataIdMap,
-        entityName,
-        flatFieldMetadataMaps,
-      });
+    case 'create': {
+      validateReadOrThrow();
 
-      if (updatedColumns.length > 0) {
-        const rlsFieldMetadataIds = new Set(
-          (permissionsForEntity?.rowLevelRecordsPermissions ?? []).flatMap(
-            ({ predicates }) =>
-              predicates.map((predicate) => predicate.fieldMetadataId),
-          ),
-        );
+      const rlsFieldMetadataIds = new Set(
+        (permissionsForEntity?.rowLevelRecordsPermissions ?? []).flatMap(
+          ({ predicates }) =>
+            predicates.map((predicate) => predicate.fieldMetadataId),
+        ),
+      );
 
-        const updatedColumnsWithoutRlsFields = updatedColumns.filter(
+      validateWriteOrThrow(
+        updatedColumns.filter(
           (column) =>
             !rlsFieldMetadataIds.has(columnNameToFieldMetadataIdMap[column]),
-        );
-
-        if (updatedColumnsWithoutRlsFields.length > 0) {
-          validateUpdateFieldPermissionOrThrow({
-            uneditableFields,
-            updatedColumns: updatedColumnsWithoutRlsFields,
-            columnNameToFieldMetadataIdMap,
-            entityName,
-            flatFieldMetadataMaps,
-          });
-        }
-      }
+        ),
+      );
       break;
+    }
     case 'update':
-      validateReadFieldPermissionOrThrow({
-        unreadableFields,
-        selectedColumns,
-        columnNameToFieldMetadataIdMap,
-        entityName,
-        flatFieldMetadataMaps,
-      });
-
-      if (updatedColumns.length > 0) {
-        validateUpdateFieldPermissionOrThrow({
-          uneditableFields,
-          updatedColumns,
-          columnNameToFieldMetadataIdMap,
-          entityName,
-          flatFieldMetadataMaps,
-        });
-      }
+      validateReadOrThrow();
+      validateWriteOrThrow(updatedColumns);
       break;
     default:
       throw new PermissionsException(
@@ -162,24 +137,26 @@ const buildFieldPermissionDeniedMessage = ({
   return `${PermissionsExceptionMessage.PERMISSION_DENIED}: no permission to ${action} field "${fieldName}" on "${entityName}"`;
 };
 
-const validateReadFieldPermissionOrThrow = ({
-  unreadableFields,
-  selectedColumns,
+const validateFieldPermissionOrThrow = ({
+  action,
+  deniedFieldMetadataIds,
+  columns,
   columnNameToFieldMetadataIdMap,
   entityName,
   flatFieldMetadataMaps,
 }: {
-  unreadableFields: string[];
-  selectedColumns: string[];
+  action: 'read' | 'write';
+  deniedFieldMetadataIds: string[];
+  columns: string[];
   columnNameToFieldMetadataIdMap: Record<string, string>;
   entityName: string;
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
 }) => {
-  if (unreadableFields.length === 0) {
+  if (deniedFieldMetadataIds.length === 0) {
     return;
   }
 
-  for (const column of selectedColumns) {
+  for (const column of columns) {
     const fieldMetadataId = columnNameToFieldMetadataIdMap[column];
 
     if (!fieldMetadataId) {
@@ -188,51 +165,10 @@ const validateReadFieldPermissionOrThrow = ({
       );
     }
 
-    if (unreadableFields.includes(fieldMetadataId)) {
+    if (deniedFieldMetadataIds.includes(fieldMetadataId)) {
       throw new PermissionsException(
         buildFieldPermissionDeniedMessage({
-          action: 'read',
-          column,
-          fieldMetadataId,
-          entityName,
-          flatFieldMetadataMaps,
-        }),
-        PermissionsExceptionCode.PERMISSION_DENIED,
-      );
-    }
-  }
-};
-
-const validateUpdateFieldPermissionOrThrow = ({
-  uneditableFields,
-  updatedColumns,
-  columnNameToFieldMetadataIdMap,
-  entityName,
-  flatFieldMetadataMaps,
-}: {
-  uneditableFields: string[];
-  updatedColumns: string[];
-  columnNameToFieldMetadataIdMap: Record<string, string>;
-  entityName: string;
-  flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
-}) => {
-  if (uneditableFields.length === 0) {
-    return;
-  }
-
-  for (const column of updatedColumns) {
-    const fieldMetadataId = columnNameToFieldMetadataIdMap[column];
-
-    if (!fieldMetadataId) {
-      throw new InternalServerError(
-        `Field metadata id not found for column name ${column}`,
-      );
-    }
-
-    if (uneditableFields.includes(fieldMetadataId)) {
-      throw new PermissionsException(
-        buildFieldPermissionDeniedMessage({
-          action: 'write',
+          action,
           column,
           fieldMetadataId,
           entityName,

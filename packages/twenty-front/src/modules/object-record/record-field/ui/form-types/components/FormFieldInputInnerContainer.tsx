@@ -13,7 +13,6 @@ type FormFieldInputInnerContainerProps = {
   hasRightElement: boolean;
   hoverable?: boolean;
   multiline?: boolean;
-  readonly?: boolean;
   preventFocusStackUpdate?: boolean;
   enableGlobalEscapeHotkeysConflictingWithKeyboard?: boolean;
   formFieldInputInstanceId: string;
@@ -100,7 +99,6 @@ export const FormFieldInputInnerContainer = forwardRef(
       hasRightElement,
       hoverable,
       multiline,
-      readonly,
       preventFocusStackUpdate = false,
       enableGlobalEscapeHotkeysConflictingWithKeyboard = true,
       onClick,
@@ -164,7 +162,6 @@ export const FormFieldInputInnerContainer = forwardRef(
         hasRightElement={hasRightElement}
         hoverable={hoverable}
         multiline={multiline}
-        readonly={readonly}
         $variant={variant}
         isFocused={isFocused || hasFocusedElement}
         onFocus={handleFocus}

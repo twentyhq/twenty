@@ -1,6 +1,5 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { type ReactNode } from 'react';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { IconDotsVertical } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -16,12 +15,10 @@ const StyledActions = styled.div`
 `;
 
 type NavigationMenuItemRowActionsProps = {
-  rightOptions?: ReactNode;
   onOpenActions: () => void;
 };
 
 export const NavigationMenuItemRowActions = ({
-  rightOptions,
   onOpenActions,
 }: NavigationMenuItemRowActionsProps) => {
   const { t } = useLingui();
@@ -31,7 +28,6 @@ export const NavigationMenuItemRowActions = ({
       data-navigation-actions
       onMouseDown={(event) => event.stopPropagation()}
     >
-      {rightOptions}
       <LightIconButton
         size="sm"
         emphasis="subtle"

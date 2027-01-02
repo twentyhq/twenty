@@ -3,10 +3,8 @@ import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import Linkify from 'linkify-react';
 
-import { ChatThreadMessageReactions } from '@/activities/emails/components/ChatThreadMessageReactions';
 import { ChatThreadMessageSenderHeader } from '@/activities/emails/components/ChatThreadMessageSenderHeader';
 import { EmailThreadNotShared } from '@/activities/emails/components/EmailThreadNotShared';
-import { type ChatMessageReaction } from '@/activities/emails/types/ChatMessageReaction';
 import { type EmailThreadMessageWithSender } from '@/activities/emails/types/EmailThreadMessageWithSender';
 import { ChatMessageAttachments } from '@/chat/components/ChatMessageAttachments';
 import { ChatMessageBubbleContent } from '@/chat/components/ChatMessageBubbleContent';
@@ -15,7 +13,6 @@ import { ChatMessageFloatingActions } from '@/chat/components/ChatMessageFloatin
 import { ChatMessageReceipt } from '@/chat/components/ChatMessageReceipt';
 import { ChatMessageTime } from '@/chat/components/ChatMessageTime';
 import { StyledChatMessageBubble } from '@/chat/components/StyledChatMessageBubble';
-import { StyledChatMessageFooter } from '@/chat/components/StyledChatMessageFooter';
 import { StyledChatMessageRow } from '@/chat/components/StyledChatMessageRow';
 import { StyledChatMessageStandaloneMeta } from '@/chat/components/StyledChatMessageStandaloneMeta';
 import { CHAT_GROUPED_MESSAGE_GAP } from '@/chat/constants/ChatGroupedMessageGap';
@@ -54,8 +51,6 @@ type ChatThreadMessageProps = {
   isGroupedWithPrevious: boolean;
   isGroupedWithNext: boolean;
   isTimeSharedWithNext: boolean;
-  reactions: ChatMessageReaction[];
-  onReactionToggle?: (messageId: string, emoji: string) => void;
 };
 
 export const ChatThreadMessage = ({
@@ -65,8 +60,6 @@ export const ChatThreadMessage = ({
   isGroupedWithPrevious,
   isGroupedWithNext,
   isTimeSharedWithNext,
-  reactions,
-  onReactionToggle,
 }: ChatThreadMessageProps) => {
   const senderHeader = hasSenderHeader && isDefined(message.sender) && (
     <ChatThreadMessageSenderHeader sender={message.sender} />
@@ -108,7 +101,6 @@ export const ChatThreadMessage = ({
     (attachment) => attachment.file ?? [],
   );
   const hasText = isNonEmptyString(message.text);
-  const hasReactions = isNonEmptyArray(reactions);
   const hasBubble = hasText || !isNonEmptyArray(files);
 
   return (
@@ -116,7 +108,7 @@ export const ChatThreadMessage = ({
       isRightAligned={isOutgoing}
       isGroupedWithPrevious={isGroupedWithPrevious}
       isGroupedWithNext={isGroupedWithNext}
-      hasFooter={hasReactions || (!hasBubble && hasMeta)}
+      hasFooter={!hasBubble && hasMeta}
       data-hover-card={hasText ? '' : undefined}
       tabIndex={hasText && isTouchDevice ? -1 : undefined}
     >
@@ -144,18 +136,6 @@ export const ChatThreadMessage = ({
         <StyledChatMessageStandaloneMeta isRightAligned={isOutgoing}>
           {meta}
         </StyledChatMessageStandaloneMeta>
-      )}
-      {hasReactions && (
-        <StyledChatMessageFooter isCompact isRightAligned={isOutgoing}>
-          <ChatThreadMessageReactions
-            reactions={reactions}
-            onReactionToggle={
-              isDefined(onReactionToggle)
-                ? (emoji) => onReactionToggle(message.id, emoji)
-                : undefined
-            }
-          />
-        </StyledChatMessageFooter>
       )}
       {hasText && (
         <ChatMessageFloatingActions isRightAligned={isOutgoing}>

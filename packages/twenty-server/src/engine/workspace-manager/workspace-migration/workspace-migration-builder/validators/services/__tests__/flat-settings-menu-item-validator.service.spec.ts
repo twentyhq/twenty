@@ -113,7 +113,7 @@ describe('FlatSettingsMenuItemValidatorService slug validation', () => {
       otherSettingsMenuItems?: UniversalFlatSettingsMenuItem[];
       queuedCreations?: UniversalFlatSettingsMenuItem[];
     }) =>
-      validator.validateFlatSettingsMenuItemCreation({
+      validator.validateCreation({
         ...buildCommonValidationArgs(otherSettingsMenuItems),
         flatEntityToValidate: settingsMenuItem,
         finalFlatEntityMaps: buildSettingsMenuItemMaps([
@@ -236,7 +236,7 @@ describe('FlatSettingsMenuItemValidatorService slug validation', () => {
       flatEntityUpdate: FlatEntityUpdateValidationArgs<'settingsMenuItem'>['flatEntityUpdate'];
       otherSettingsMenuItems?: UniversalFlatSettingsMenuItem[];
     }) =>
-      validator.validateFlatSettingsMenuItemUpdate({
+      validator.validateUpdate({
         ...buildCommonValidationArgs([
           settingsMenuItem,
           ...otherSettingsMenuItems,

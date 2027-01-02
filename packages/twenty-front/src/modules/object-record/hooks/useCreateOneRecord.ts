@@ -34,7 +34,6 @@ import { useLingui } from '@lingui/react/macro';
 type useCreateOneRecordProps = {
   objectNameSingular: string;
   recordGqlFields?: RecordGqlFields;
-  skipPostOptimisticEffect?: boolean;
   shouldMatchRootQueryFilter?: boolean;
 };
 
@@ -43,7 +42,6 @@ export const useCreateOneRecord = <
 >({
   objectNameSingular,
   recordGqlFields,
-  skipPostOptimisticEffect = false,
   shouldMatchRootQueryFilter,
 }: useCreateOneRecordProps) => {
   const { t } = useLingui();
@@ -120,7 +118,7 @@ export const useCreateOneRecord = <
         computeReferences: false,
       });
 
-      if (!skipPostOptimisticEffect && optimisticRecordNode !== null) {
+      if (optimisticRecordNode !== null) {
         triggerCreateRecordsOptimisticEffect({
           cache: apolloCoreClient.cache,
           objectMetadataItem,
@@ -144,7 +142,7 @@ export const useCreateOneRecord = <
         },
         update: (cache, { data }) => {
           const record = data?.[mutationResponseField];
-          if (!skipPostOptimisticEffect && isDefined(record)) {
+          if (isDefined(record)) {
             triggerCreateRecordsOptimisticEffect({
               cache,
               objectMetadataItem,

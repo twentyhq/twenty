@@ -7,7 +7,6 @@ import { TableBody } from './TableBody';
 
 type TableSectionProps = {
   children: ReactNode;
-  isInitiallyExpanded?: boolean;
   title: string;
 };
 
@@ -36,13 +35,9 @@ const StyledSectionContentContainer = styled.div`
   border-bottom: 1px solid ${themeCssVariables.border.color.light};
 `;
 
-export const TableSection = ({
-  children,
-  isInitiallyExpanded = true,
-  title,
-}: TableSectionProps) => {
+export const TableSection = ({ children, title }: TableSectionProps) => {
   const theme = useTheme();
-  const [isExpanded, setIsExpanded] = useState(isInitiallyExpanded);
+  const [isExpanded, setIsExpanded] = useState(true);
 
   const handleToggleSection = () =>
     setIsExpanded((previousIsExpanded) => !previousIsExpanded);

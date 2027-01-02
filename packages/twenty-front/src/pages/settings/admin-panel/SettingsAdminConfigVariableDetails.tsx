@@ -98,11 +98,8 @@ export const SettingsAdminConfigVariableDetails = () => {
 
   return (
     <SettingsPageLayout
+      section="admin"
       links={[
-        {
-          children: t`Other`,
-          href: getSettingsPath(SettingsPath.AdminPanel),
-        },
         {
           children: t`Admin Panel - Config`,
           href: getSettingsPath(

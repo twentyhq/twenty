@@ -20,7 +20,6 @@ import { useLingui } from '@lingui/react/macro';
 
 type CalendarEventRowProps = {
   calendarEvent: TimelineCalendarEvent;
-  className?: string;
 };
 
 const StyledContainer = styled.div<{ showTitle?: boolean }>`
@@ -71,10 +70,7 @@ const StyledTitle = styled.div<{ active: boolean; canceled: boolean }>`
   width: ${themeCssVariables.spacing[10]};
 `;
 
-export const CalendarEventRow = ({
-  calendarEvent,
-  className,
-}: CalendarEventRowProps) => {
+export const CalendarEventRow = ({ calendarEvent }: CalendarEventRowProps) => {
   const { t } = useLingui();
   const theme = useTheme();
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
@@ -99,7 +95,6 @@ export const CalendarEventRow = ({
 
   return (
     <StyledContainer
-      className={className}
       showTitle={showTitle}
       onClick={
         showTitle

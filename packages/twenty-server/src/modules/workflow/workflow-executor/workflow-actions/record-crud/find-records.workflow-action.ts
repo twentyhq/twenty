@@ -21,10 +21,8 @@ import {
 } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import { WorkflowExecutionContextService } from 'src/modules/workflow/workflow-executor/services/workflow-execution-context.service';
 import { type WorkflowActionInput } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
+import { type WorkflowFindRecordsAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { type WorkflowActionOutput } from 'src/modules/workflow/workflow-executor/types/workflow-action-output.type';
-import { findStepOrThrow } from 'src/modules/workflow/workflow-executor/utils/find-step-or-throw.util';
-import { isWorkflowFindRecordsAction } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/guards/is-workflow-find-records-action.guard';
-import { type WorkflowFindRecordsActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/types/workflow-record-crud-action-input.type';
 import { computeRecordGqlOperationOrderByFromFlatMaps } from 'src/engine/utils/compute-record-gql-operation-order-by-from-flat-maps.util';
 import { resolveLimitInput } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/utils/resolve-limit-input.util';
 import { resolveOffsetInput } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/utils/resolve-offset-input.util';
@@ -32,7 +30,7 @@ import { findRecordFilterWithMissingField } from 'src/modules/workflow/workflow-
 import { resolveRecordFilters } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/utils/resolve-record-filters.util';
 
 @Injectable()
-export class FindRecordsWorkflowAction implements WorkflowAction {
+export class FindRecordsWorkflowAction implements WorkflowAction<WorkflowFindRecordsAction> {
   constructor(
     private readonly findRecordsService: FindRecordsService,
     private readonly workflowExecutionContextService: WorkflowExecutionContextService,
@@ -40,23 +38,10 @@ export class FindRecordsWorkflowAction implements WorkflowAction {
   ) {}
 
   async execute({
-    currentStepId,
-    steps,
+    step,
     context,
     runInfo,
-  }: WorkflowActionInput): Promise<WorkflowActionOutput> {
-    const step = findStepOrThrow({
-      steps,
-      stepId: currentStepId,
-    });
-
-    if (!isWorkflowFindRecordsAction(step)) {
-      throw new WorkflowStepExecutorException(
-        'Step is not a find records action',
-        WorkflowStepExecutorExceptionCode.INVALID_STEP_TYPE,
-      );
-    }
-
+  }: WorkflowActionInput<WorkflowFindRecordsAction>): Promise<WorkflowActionOutput> {
     const recordFilters = resolveRecordFilters({
       unresolvedRecordFilters: step.settings.input.filter?.recordFilters,
       context,
@@ -65,7 +50,7 @@ export class FindRecordsWorkflowAction implements WorkflowAction {
     const workflowActionInput = resolveInput(
       step.settings.input,
       context,
-    ) as WorkflowFindRecordsActionInput;
+    ) as WorkflowFindRecordsAction['settings']['input'];
 
     const { workspaceId } = runInfo;
 

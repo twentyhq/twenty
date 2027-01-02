@@ -1,3 +1,4 @@
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
 import { InputLabel } from '@/ui/input/components/internal/InputLabel/InputLabel';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
@@ -35,17 +36,8 @@ const StyledContainer = styled.div`
   gap: ${themeCssVariables.spacing[4]};
 `;
 
-type WorkflowEditActionIfElseBodyProps = {
-  action: WorkflowIfElseAction;
-  actionOptions:
-    | {
-        readonly: true;
-      }
-    | {
-        readonly?: false;
-        onActionUpdate: (action: WorkflowIfElseAction) => void;
-      };
-};
+type WorkflowEditActionIfElseBodyProps =
+  WorkflowActionEditorProps<WorkflowIfElseAction>;
 
 export const WorkflowEditActionIfElseBody = ({
   action,

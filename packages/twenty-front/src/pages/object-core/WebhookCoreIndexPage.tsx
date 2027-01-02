@@ -1,8 +1,9 @@
 import { CoreWebhooksIndexContent } from '@/object-core/webhooks/components/CoreWebhooksIndexContent';
-import { CoreWebhooksPermissionGate } from '@/object-core/webhooks/components/CoreWebhooksPermissionGate';
+import { CoreObjectPermissionGate } from '@/object-core/components/CoreObjectPermissionGate';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 export const WebhookCoreIndexPage = () => (
-  <CoreWebhooksPermissionGate>
+  <CoreObjectPermissionGate permissionFlag={PermissionFlagType.WEBHOOK_READ}>
     <CoreWebhooksIndexContent />
-  </CoreWebhooksPermissionGate>
+  </CoreObjectPermissionGate>
 );

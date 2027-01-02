@@ -1,10 +1,9 @@
 import { stop } from 'esbuild';
 
-import { getToolingErrorContext } from '@/app/get-tooling-error-context';
+import { createFailedToolingResult } from '@/app/create-failed-tooling-result';
 import { readApplicationIdentity } from '@/app/source/read-application-identity';
 import { type AppSourceIdentity } from '@/app/source/types/app-source-identity.type';
 import { type ToolingResult } from '@/app/types/tooling-result.type';
-import { CliError } from '@/output/cli-error';
 
 export const readSourceIdentity = async ({
   appPath,
@@ -20,19 +19,11 @@ export const readSourceIdentity = async ({
       diagnostics: [],
     };
   } catch (error) {
-    return {
-      success: false,
-      error: {
-        code: signal.aborted
-          ? 'CANCELLED'
-          : error instanceof CliError
-            ? error.code
-            : 'IDENTITY_READ_FAILED',
-        message: error instanceof Error ? error.message : String(error),
-        ...getToolingErrorContext(error),
-      },
-      diagnostics: [],
-    };
+    return createFailedToolingResult({
+      error,
+      fallbackCode: 'IDENTITY_READ_FAILED',
+      isCancelled: signal.aborted,
+    });
   } finally {
     await stop();
   }

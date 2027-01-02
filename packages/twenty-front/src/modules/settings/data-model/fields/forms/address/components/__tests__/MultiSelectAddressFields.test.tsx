@@ -1,3 +1,4 @@
+import { type SelectValue } from '@/ui/input/components/internal/select/types';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { render, screen, waitFor } from '@testing-library/react';
@@ -20,18 +21,14 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
 );
 
 const AddressFieldsPicker = () => {
-  const [values, setValues] = useState(['street']);
+  const [values, setValues] = useState<SelectValue[]>(['street']);
 
   return (
     <MultiSelectAddressFields
-      dropdownId="address-fields-test"
       options={ADDRESS_FIELD_OPTIONS}
       values={values}
       onChange={setValues}
-      callToActionButton={{
-        text: 'Reset to default',
-        onClick: () => setValues(['street', 'city', 'country']),
-      }}
+      onReset={() => setValues(['street', 'city', 'country'])}
     />
   );
 };

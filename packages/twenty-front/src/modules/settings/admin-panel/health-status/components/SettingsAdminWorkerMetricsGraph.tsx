@@ -215,7 +215,6 @@ export const SettingsAdminWorkerMetricsGraph = ({
                     : String(value),
             }))}
           gridAutoColumns="1fr 1fr"
-          labelAlign="left"
           valueAlign="right"
         />
       )}

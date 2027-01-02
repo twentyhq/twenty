@@ -7,6 +7,8 @@ import {
   type LegacyCompliantRoleManifest,
 } from 'twenty-shared/application';
 
+import { forEachNestedChild } from 'src/engine/core-modules/application/application-manifest/utils/for-each-nested-child.util';
+import { createExportCoverage } from 'src/engine/core-modules/application/application-manifest/utils/create-export-coverage.util';
 import { fromFlatFieldPermissionToFieldRestriction } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-field-permission-to-field-restriction.util';
 import { fromFlatObjectPermissionToObjectRecordsPermissionsManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-object-permission-to-object-records-permissions-manifest.util';
 import { fromFlatPermissionFlagToPermissionFlagManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-permission-flag-to-permission-flag-manifest.util';
@@ -21,7 +23,6 @@ import {
   buildObjectRecordsPermissionsManifests,
   type FieldRestriction,
 } from 'src/engine/core-modules/application/application-manifest/utils/build-object-records-permissions-manifests.util';
-import { buildExportedCoverageEntry } from 'src/engine/core-modules/application/application-manifest/utils/build-exported-coverage-entry.util';
 import { compareByCodePoint } from 'src/engine/core-modules/application/application-manifest/utils/compare-by-code-point.util';
 import { createChildDecider } from 'src/engine/core-modules/application/application-manifest/utils/create-child-decider.util';
 import { getUnresolvableReferenceReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unresolvable-reference-reason.util';
@@ -65,17 +66,12 @@ export const reconstructRolesManifest = ({
   roles: LegacyCompliantRoleManifest[];
   coverage: ApplicationExportCoverageEntry[];
 } => {
-  const coverage: ApplicationExportCoverageEntry[] = [];
+  const coverage = createExportCoverage();
 
   const permissionFlags = sortFlatEntitiesByUniversalIdentifier(
     applicationAllFlatEntityMaps.flatPermissionFlagMaps,
   ).map((flatPermissionFlag) => {
-    coverage.push(
-      buildExportedCoverageEntry({
-        metadataName: 'permissionFlag',
-        flatEntity: flatPermissionFlag,
-      }),
-    );
+    coverage.addExported('permissionFlag', flatPermissionFlag);
 
     return fromFlatPermissionFlagToPermissionFlagManifest({
       flatPermissionFlag,
@@ -149,20 +145,17 @@ export const reconstructRolesManifest = ({
         resolvableFieldUniversalIdentifiers,
     });
 
-  for (const flatObjectPermission of sortFlatEntitiesByUniversalIdentifier(
-    applicationAllFlatEntityMaps.flatObjectPermissionMaps,
-  )) {
-    if (
-      decideRoleChild({
+  forEachNestedChild({
+    decideChild: decideRoleChild,
+    metadataName: 'objectPermission',
+    flatEntityMaps: applicationAllFlatEntityMaps.flatObjectPermissionMaps,
+    getUnsupportedReason: (flatObjectPermission) =>
+      getUnresolvableObjectReason({
         metadataName: 'objectPermission',
-        flatEntity: flatObjectPermission,
-        unsupportedReason: getUnresolvableObjectReason({
-          metadataName: 'objectPermission',
-          objectMetadataUniversalIdentifier:
-            flatObjectPermission.objectMetadataUniversalIdentifier,
-        }),
-      }) === 'nested'
-    ) {
+        objectMetadataUniversalIdentifier:
+          flatObjectPermission.objectMetadataUniversalIdentifier,
+      }),
+    onNested: (flatObjectPermission) => {
       childrenOf(
         flatObjectPermission.roleUniversalIdentifier,
       )?.objectPermissions.push(
@@ -170,8 +163,8 @@ export const reconstructRolesManifest = ({
           flatObjectPermission,
         }),
       );
-    }
-  }
+    },
+  });
 
   for (const flatFieldPermission of sortFlatEntitiesByUniversalIdentifier(
     applicationAllFlatEntityMaps.flatFieldPermissionMaps,
@@ -241,15 +234,11 @@ export const reconstructRolesManifest = ({
     }
   }
 
-  for (const flatRoleApplication of sortFlatEntitiesByUniversalIdentifier(
-    applicationAllFlatEntityMaps.flatRoleApplicationMaps,
-  )) {
-    if (
-      decideRoleChild({
-        metadataName: 'roleApplication',
-        flatEntity: flatRoleApplication,
-      }) === 'nested'
-    ) {
+  forEachNestedChild({
+    decideChild: decideRoleChild,
+    metadataName: 'roleApplication',
+    flatEntityMaps: applicationAllFlatEntityMaps.flatRoleApplicationMaps,
+    onNested: (flatRoleApplication) => {
       childrenOf(
         flatRoleApplication.roleUniversalIdentifier,
       )?.applicationPermissions.push(
@@ -257,8 +246,8 @@ export const reconstructRolesManifest = ({
           flatRoleApplication,
         }),
       );
-    }
-  }
+    },
+  });
 
   const {
     rowLevelPermissionsByRoleUniversalIdentifier,
@@ -271,15 +260,10 @@ export const reconstructRolesManifest = ({
     parentRoleStatusByUniversalIdentifier,
   });
 
-  coverage.push(...rowLevelPermissionCoverage);
+  coverage.entries.push(...rowLevelPermissionCoverage);
 
   const roles = flatRoles.map((flatRole) => {
-    coverage.push(
-      buildExportedCoverageEntry({
-        metadataName: 'role',
-        flatEntity: flatRole,
-      }),
-    );
+    coverage.addExported('role', flatRole);
 
     const children = childrenOf(flatRole.universalIdentifier);
     const rowLevelPermissions =
@@ -310,5 +294,5 @@ export const reconstructRolesManifest = ({
     });
   });
 
-  return { permissionFlags, roles, coverage };
+  return { permissionFlags, roles, coverage: coverage.entries };
 };

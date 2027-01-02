@@ -4,8 +4,8 @@ import { isDefined } from 'twenty-shared/utils';
 import { PermissionFlagExceptionCode } from 'src/engine/metadata-modules/permission-flag/permission-flag.exception';
 import { type OrchestratorFailureReport } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 import { type AllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/all-universal-flat-entity-maps.type';
-import { type UniversalDeletePermissionFlagAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/permission-flag/types/workspace-migration-permission-flag-action.type';
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
+import { type AllUniversalWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-action-common.type';
 
 export const validatePermissionFlagNotInUseCrossEntity = ({
   optimisticUniversalFlatMaps,
@@ -15,7 +15,10 @@ export const validatePermissionFlagNotInUseCrossEntity = ({
     AllUniversalFlatEntityMaps,
     'flatRolePermissionFlagMaps'
   >;
-  deletedPermissionFlagActions: UniversalDeletePermissionFlagAction[];
+  deletedPermissionFlagActions: AllUniversalWorkspaceMigrationAction<
+    'delete',
+    'permissionFlag'
+  >[];
 }): Pick<OrchestratorFailureReport, 'permissionFlag'> => {
   const validationErrors: Pick<OrchestratorFailureReport, 'permissionFlag'> = {
     permissionFlag: [],

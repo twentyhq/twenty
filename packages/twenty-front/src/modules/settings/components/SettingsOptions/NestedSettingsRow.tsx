@@ -5,7 +5,6 @@ import { themeCssVariables } from 'twenty-ui/theme';
 type NestedSettingsRowProps = {
   children: ReactNode;
   isLast?: boolean;
-  guideOffset?: string;
 };
 
 const StyledNestedRow = styled.div`
@@ -14,10 +13,7 @@ const StyledNestedRow = styled.div`
   position: relative;
 `;
 
-const StyledGuide = styled.div<{
-  isLast: boolean;
-  guideOffset: string;
-}>`
+const StyledGuide = styled.div<{ isLast: boolean }>`
   bottom: 0;
   left: 0;
   pointer-events: none;
@@ -42,7 +38,7 @@ const StyledGuide = styled.div<{
     border-left: 1px solid ${themeCssVariables.border.color.strong};
     box-sizing: border-box;
     content: '';
-    height: ${({ guideOffset }) => guideOffset};
+    height: 50%;
     left: 0;
     position: absolute;
     top: 0;
@@ -54,10 +50,9 @@ const StyledGuide = styled.div<{
 export const NestedSettingsRow = ({
   children,
   isLast = false,
-  guideOffset = '50%',
 }: NestedSettingsRowProps) => (
   <StyledNestedRow>
-    <StyledGuide aria-hidden="true" isLast={isLast} guideOffset={guideOffset} />
+    <StyledGuide aria-hidden="true" isLast={isLast} />
     {children}
   </StyledNestedRow>
 );

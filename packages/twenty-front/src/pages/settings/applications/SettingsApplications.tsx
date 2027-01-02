@@ -101,13 +101,8 @@ export const SettingsApplications = () => {
           componentInstanceId={SETTINGS_APPLICATIONS_TABS.COMPONENT_INSTANCE_ID}
         />
       }
-      links={[
-        {
-          children: t`Workspace`,
-          href: getSettingsPath(SettingsPath.General),
-        },
-        { children: t`Applications` },
-      ]}
+      section="workspace"
+      links={[{ children: t`Applications` }]}
     >
       <SettingsPageContainer>
         <Section.Root>

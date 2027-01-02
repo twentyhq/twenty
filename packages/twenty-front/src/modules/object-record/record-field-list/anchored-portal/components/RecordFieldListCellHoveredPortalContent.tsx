@@ -1,4 +1,3 @@
-import { RecordFieldListComponentInstanceContext } from '@/object-record/record-field-list/states/contexts/RecordFieldListComponentInstanceContext';
 import { recordFieldListCellEditModePositionComponentState } from '@/object-record/record-field-list/states/recordFieldListCellEditModePositionComponentState';
 import { recordFieldListHoverPositionComponentState } from '@/object-record/record-field-list/states/recordFieldListHoverPositionComponentState';
 import { FieldDisplay } from '@/object-record/record-field/ui/components/FieldDisplay';
@@ -10,25 +9,30 @@ import { RecordInlineCellDisplayMode } from '@/object-record/record-inline-cell/
 import { RecordInlineCellHoveredPortalContent } from '@/object-record/record-inline-cell/components/RecordInlineCellHoveredPortalContent';
 import { useInlineCell } from '@/object-record/record-inline-cell/hooks/useInlineCell';
 import { getRecordFieldInputInstanceId } from '@/object-record/utils/getRecordFieldInputId';
-import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
 import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useContext } from 'react';
 
-export const RecordFieldListCellHoveredPortalContent = () => {
-  const instanceId = useAvailableComponentInstanceIdOrThrow(
-    RecordFieldListComponentInstanceContext,
-  );
+type RecordFieldListCellHoveredPortalContentProps = {
+  instanceIdPrefix: string;
+  isReadOnly: boolean;
+};
 
+export const RecordFieldListCellHoveredPortalContent = ({
+  instanceIdPrefix,
+  isReadOnly,
+}: RecordFieldListCellHoveredPortalContentProps) => {
   const { editModeContentOnly, isCentered } = useRecordInlineCellContext();
 
-  const { isRecordFieldReadOnly, recordId, fieldDefinition } =
-    useContext(FieldContext);
+  const fieldContext = useContext(FieldContext);
+  const { recordId, fieldDefinition } = fieldContext;
+  const isRecordFieldReadOnly =
+    fieldContext.isRecordFieldReadOnly || isReadOnly;
   const { openInlineCell } = useInlineCell(
     getRecordFieldInputInstanceId({
       recordId,
       fieldName: fieldDefinition.metadata.fieldName,
-      prefix: instanceId,
+      prefix: instanceIdPrefix,
     }),
   );
 
@@ -51,7 +55,7 @@ export const RecordFieldListCellHoveredPortalContent = () => {
       openFieldInput({
         fieldDefinition,
         recordId,
-        prefix: instanceId,
+        prefix: instanceIdPrefix,
         onFileUploadClose: () => setRecordFieldListCellEditModePosition(null),
       });
     }

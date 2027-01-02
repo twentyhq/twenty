@@ -1,3 +1,4 @@
+import { type TriggerSchedule } from 'twenty-shared/application';
 import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import {
   type BulkRecordsAvailability,
@@ -6,7 +7,10 @@ import {
 } from 'twenty-shared/workflow';
 
 import { type OutputSchema } from 'src/modules/workflow/workflow-builder/workflow-schema/types/output-schema.type';
-import { type TriggerFilterSettings } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/automated-trigger-settings';
+import {
+  type DatabaseEventTriggerSettings,
+  type TriggerFilterSettings,
+} from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/automated-trigger-settings';
 
 export enum WorkflowTriggerType {
   DATABASE_EVENT = 'DATABASE_EVENT',
@@ -34,9 +38,7 @@ type BaseTrigger = {
 
 export type WorkflowDatabaseEventTrigger = BaseTrigger & {
   type: WorkflowTriggerType.DATABASE_EVENT;
-  settings: BaseWorkflowTriggerSettings & {
-    eventName: string;
-  };
+  settings: BaseWorkflowTriggerSettings & DatabaseEventTriggerSettings;
 };
 
 export type WorkflowManualTrigger = BaseTrigger & {
@@ -55,25 +57,7 @@ export type WorkflowManualTrigger = BaseTrigger & {
 
 export type WorkflowCronTrigger = BaseTrigger & {
   type: WorkflowTriggerType.CRON;
-  settings: BaseWorkflowTriggerSettings &
-    (
-      | {
-          type: 'DAYS';
-          schedule: { day: number; hour: number; minute: number };
-        }
-      | {
-          type: 'HOURS';
-          schedule: { hour: number; minute: number };
-        }
-      | {
-          type: 'MINUTES';
-          schedule: { minute: number };
-        }
-      | {
-          type: 'CUSTOM';
-          pattern: string;
-        }
-    );
+  settings: BaseWorkflowTriggerSettings & TriggerSchedule;
 };
 
 export type WorkflowWebhookTrigger = BaseTrigger & {

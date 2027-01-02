@@ -13,7 +13,7 @@ import { type UniversalFlatEntityValidationArgs } from 'src/engine/workspace-man
 
 @Injectable()
 export class FlatWorkflowValidatorService {
-  public validateFlatWorkflowCreation({
+  public validateCreation({
     flatEntityToValidate: flatWorkflow,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatWorkflowMaps: optimisticFlatWorkflowMaps,
@@ -46,7 +46,7 @@ export class FlatWorkflowValidatorService {
     return validationResult;
   }
 
-  public validateFlatWorkflowDeletion({
+  public validateDeletion({
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatWorkflowMaps: optimisticFlatWorkflowMaps,
@@ -79,7 +79,7 @@ export class FlatWorkflowValidatorService {
     return validationResult;
   }
 
-  public validateFlatWorkflowUpdate({
+  public validateUpdate({
     universalIdentifier,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatWorkflowMaps: optimisticFlatWorkflowMaps,

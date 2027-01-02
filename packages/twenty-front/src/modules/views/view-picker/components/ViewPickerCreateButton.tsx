@@ -1,10 +1,8 @@
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { ViewType } from '@/views/types/ViewType';
 import { useCreateViewFromCurrentState } from '@/views/view-picker/hooks/useCreateViewFromCurrentState';
-import { useDestroyViewFromCurrentState } from '@/views/view-picker/hooks/useDestroyViewFromCurrentState';
 import { useGetAvailableFieldsForCalendar } from '@/views/view-picker/hooks/useGetAvailableFieldsForCalendar';
 import { useGetAvailableFieldsToGroupRecordsBy } from '@/views/view-picker/hooks/useGetAvailableFieldsToGroupRecordsBy';
-import { useViewPickerMode } from '@/views/view-picker/hooks/useViewPickerMode';
 import { viewPickerCalendarFieldMetadataIdComponentState } from '@/views/view-picker/states/viewPickerCalendarFieldMetadataIdComponentState';
 import { viewPickerIsPersistingComponentState } from '@/views/view-picker/states/viewPickerIsPersistingComponentState';
 import { viewPickerMainGroupByFieldMetadataIdComponentState } from '@/views/view-picker/states/viewPickerMainGroupByFieldMetadataIdComponentState';
@@ -19,7 +17,6 @@ export const ViewPickerCreateButton = () => {
   const { availableFieldsForCalendar, navigateToDateFieldSettings } =
     useGetAvailableFieldsForCalendar();
 
-  const { viewPickerMode } = useViewPickerMode();
   const viewPickerType = useAtomComponentStateValue(
     viewPickerTypeComponentState,
   );
@@ -34,24 +31,6 @@ export const ViewPickerCreateButton = () => {
   );
 
   const { createViewFromCurrentState } = useCreateViewFromCurrentState();
-  const { destroyViewFromCurrentState } = useDestroyViewFromCurrentState();
-
-  const handleCreateButtonClick = () => {
-    createViewFromCurrentState();
-  };
-
-  if (viewPickerMode === 'edit') {
-    return (
-      <Button
-        onClick={destroyViewFromCurrentState}
-        fullWidth
-        size="sm"
-        disabled={viewPickerIsPersisting}
-        variant="outline"
-        color="danger"
-      >{t`Delete`}</Button>
-    );
-  }
 
   if (
     viewPickerType === ViewType.KANBAN &&
@@ -89,14 +68,12 @@ export const ViewPickerCreateButton = () => {
   ) {
     return (
       <Button
-        onClick={handleCreateButtonClick}
+        onClick={createViewFromCurrentState}
         aria-label={t`Create new view`}
         fullWidth
         size="sm"
         disabled={
           viewPickerIsPersisting ||
-          (viewPickerType === ViewType.KANBAN &&
-            viewPickerMainGroupByFieldMetadataId === '') ||
           (viewPickerType === ViewType.CALENDAR &&
             viewPickerCalendarFieldMetadataId === '')
         }

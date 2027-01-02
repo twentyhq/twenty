@@ -9,7 +9,7 @@ import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 import { CommandMenuButton } from '@/command-menu/components/CommandMenuButton';
 import { CommandMenuItemContainerType } from '@/command-menu-item/types/CommandMenuItemContainerType';
 import { CoreObjectPinnedCommandMenuItems } from '@/object-core/commands/components/CoreObjectPinnedCommandMenuItems';
-import { CORE_LOGIC_FUNCTION_TEST_COMMAND_ID } from '@/object-core/commands/constants/CoreLogicFunctionTestCommandId';
+import { CORE_OBJECT_COMMAND_IDS } from '@/object-core/commands/constants/CoreObjectCommandIds';
 import { CoreObjectIdentifierBar } from '@/object-core/components/CoreObjectIdentifierBar';
 import { CoreObjectShowPageTabList } from '@/object-core/components/CoreObjectShowPageTabList';
 import { CoreLogicFunctionDeleteConfirmationDialog } from '@/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog';
@@ -105,7 +105,7 @@ export const CoreLogicFunctionContent = ({
                 {canTest && (
                   <CommandMenuButton
                     command={{
-                      key: CORE_LOGIC_FUNCTION_TEST_COMMAND_ID,
+                      key: CORE_OBJECT_COMMAND_IDS.LOGIC_FUNCTION_TEST,
                       label: t`Test Function`,
                       shortLabel: t`Test`,
                       Icon: IconPlayerPlay,

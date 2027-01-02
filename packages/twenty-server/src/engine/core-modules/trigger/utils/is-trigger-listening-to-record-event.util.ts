@@ -6,7 +6,7 @@ import {
 import { isDefined } from 'twenty-shared/utils';
 
 import { type RecordEventToMatch } from 'src/engine/core-modules/trigger/types/record-event-to-match.type';
-import { isTriggerOfType } from 'src/engine/core-modules/trigger/utils/is-trigger-of-type.util';
+import { isFlatTriggerOfType } from 'src/engine/metadata-modules/flat-trigger/utils/is-flat-trigger-of-type.util';
 
 export const isTriggerListeningToRecordEvent = ({
   trigger,
@@ -15,7 +15,7 @@ export const isTriggerListeningToRecordEvent = ({
   trigger: { type: TriggerType; settings: TriggerSettings };
   recordEvent: RecordEventToMatch;
 }): boolean => {
-  if (!isTriggerOfType(trigger, 'DATABASE_EVENT')) {
+  if (!isFlatTriggerOfType(trigger, 'DATABASE_EVENT')) {
     return false;
   }
 

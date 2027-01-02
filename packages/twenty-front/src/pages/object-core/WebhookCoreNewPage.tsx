@@ -1,9 +1,10 @@
 import { CoreWebhookContent } from '@/object-core/webhooks/components/CoreWebhookContent';
-import { CoreWebhooksPermissionGate } from '@/object-core/webhooks/components/CoreWebhooksPermissionGate';
+import { CoreObjectPermissionGate } from '@/object-core/components/CoreObjectPermissionGate';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { WebhookFormMode } from '@/webhooks/constants/WebhookFormMode';
 
 export const WebhookCoreNewPage = () => (
-  <CoreWebhooksPermissionGate>
+  <CoreObjectPermissionGate permissionFlag={PermissionFlagType.WEBHOOK_READ}>
     <CoreWebhookContent mode={WebhookFormMode.Create} />
-  </CoreWebhooksPermissionGate>
+  </CoreObjectPermissionGate>
 );

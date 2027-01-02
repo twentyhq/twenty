@@ -4,7 +4,6 @@ import { HeadlessEngineCommandWrapperEffect } from '@/command-menu-item/engine-c
 import { useHeadlessCommandContextApi } from '@/command-menu-item/engine-command/hooks/useHeadlessCommandContextApi';
 import { useRemoveNavigationMenuItemByTargetRecordId } from '@/navigation-menu-item/common/hooks/useRemoveNavigationMenuItemByTargetRecordId';
 import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
-import { DEFAULT_QUERY_PAGE_SIZE } from '@/object-record/constants/DefaultQueryPageSize';
 import { useIncrementalDeleteManyRecords } from '@/object-record/hooks/useIncrementalDeleteManyRecords';
 import { useRemoveSelectedRecordsFromRecordBoard } from '@/object-record/record-board/hooks/useRemoveSelectedRecordsFromRecordBoard';
 import { PLACEHOLDER_RECORD_INDEX_ID } from '@/object-record/record-index/constants/PlaceholderRecordIndexId';
@@ -41,8 +40,6 @@ const DeleteWorkspaceRecordsCommand = () => {
   const { incrementalDeleteManyRecords } = useIncrementalDeleteManyRecords({
     objectNameSingular: objectMetadataItem.nameSingular,
     filter: graphqlFilter ?? noMatchFilter,
-    pageSize: DEFAULT_QUERY_PAGE_SIZE,
-    delayInMsBetweenMutations: 50,
   });
 
   const { navigationMenuItems, workspaceNavigationMenuItems } =

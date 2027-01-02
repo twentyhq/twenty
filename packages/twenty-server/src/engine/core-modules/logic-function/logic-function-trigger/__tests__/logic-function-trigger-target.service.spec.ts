@@ -19,11 +19,7 @@ import {
   ThrottlerException,
   ThrottlerExceptionCode,
 } from 'src/engine/core-modules/throttler/throttler.exception';
-import {
-  type DispatchableAppEventTrigger,
-  type DispatchableCronTrigger,
-  type DispatchableDatabaseEventTrigger,
-} from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
+import { type DispatchableTrigger } from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
 import { type TriggerRecordEventMatch } from 'src/engine/core-modules/trigger/types/trigger-target-service.type';
 import { type LogicFunctionTriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
@@ -98,19 +94,21 @@ const buildMatch = ({
   retryLimit?: number | null;
   eventCount?: number;
 }): TriggerRecordEventMatch<LogicFunctionTriggerTarget> => {
-  const trigger: DispatchableDatabaseEventTrigger<LogicFunctionTriggerTarget> =
-    {
-      ...buildTriggerBase({ logicFunctionId, application, retryLimit }),
-      type: 'DATABASE_EVENT',
-      settings: { objectMetadataId: 'company-id', action: 'updated' },
-    };
+  const trigger: DispatchableTrigger<
+    LogicFunctionTriggerTarget,
+    'DATABASE_EVENT'
+  > = {
+    ...buildTriggerBase({ logicFunctionId, application, retryLimit }),
+    type: 'DATABASE_EVENT',
+    settings: { objectMetadataId: 'company-id', action: 'updated' },
+  };
 
   return { trigger, application, events: buildEvents(eventCount) };
 };
 
 const buildCronTrigger = (
   retryLimit?: number | null,
-): DispatchableCronTrigger<LogicFunctionTriggerTarget> => ({
+): DispatchableTrigger<LogicFunctionTriggerTarget, 'CRON'> => ({
   ...buildTriggerBase({
     logicFunctionId: 'function-1',
     application: FIRST_APPLICATION,
@@ -128,7 +126,7 @@ const buildAppEventTrigger = ({
   logicFunctionId: string;
   application?: FlatApplication;
   retryLimit?: number | null;
-}): DispatchableAppEventTrigger<LogicFunctionTriggerTarget> => ({
+}): DispatchableTrigger<LogicFunctionTriggerTarget, 'APP_EVENT'> => ({
   ...buildTriggerBase({ logicFunctionId, application, retryLimit }),
   type: 'APP_EVENT',
   settings: { eventUniversalIdentifier: EVENT_UNIVERSAL_IDENTIFIER },
@@ -161,6 +159,7 @@ describe('LogicFunctionTriggerTargetService', () => {
   let messageQueueService: { bulkAdd: jest.Mock };
   let throttler: { throttleOrThrow: jest.Mock };
   let recorder: { record: jest.Mock };
+  let getOrRecompute: jest.Mock;
   let service: LogicFunctionTriggerTargetService;
 
   const getEnqueuedJobIds = () =>
@@ -172,6 +171,7 @@ describe('LogicFunctionTriggerTargetService', () => {
     messageQueueService = { bulkAdd: jest.fn().mockResolvedValue(undefined) };
     throttler = { throttleOrThrow: jest.fn().mockResolvedValue(undefined) };
     recorder = { record: jest.fn() };
+    getOrRecompute = jest.fn();
 
     const module = await Test.createTestingModule({
       providers: [
@@ -182,7 +182,7 @@ describe('LogicFunctionTriggerTargetService', () => {
         },
         {
           provide: WorkspaceCacheService,
-          useValue: { getOrRecompute: jest.fn() },
+          useValue: { getOrRecompute },
         },
         {
           provide: ApplicationJobEnqueueThrottlerService,
@@ -208,6 +208,53 @@ describe('LogicFunctionTriggerTargetService', () => {
           }),
         ),
       ).toBe(false);
+    });
+  });
+
+  describe('findTriggers', () => {
+    const findTriggers = ({
+      logicFunctionId = 'function-1',
+      deletedAt = null,
+    }: {
+      logicFunctionId?: string | null;
+      deletedAt?: string | null;
+    }) => {
+      getOrRecompute.mockResolvedValue({
+        flatTriggerMaps: {
+          byUniversalIdentifier: {
+            'function-1-trigger': {
+              universalIdentifier: 'function-1-trigger',
+              applicationId: FIRST_APPLICATION.id,
+              type: 'CRON',
+              settings: { pattern: '0 9 * * 1' },
+              isActive: true,
+              logicFunctionId,
+            },
+          },
+        },
+        flatLogicFunctionMaps: {
+          byUniversalIdentifier: {
+            function: { id: 'function-1', retryLimit: 5, deletedAt },
+          },
+          universalIdentifierById: { 'function-1': 'function' },
+        },
+      });
+
+      return service.findTriggers(WORKSPACE_ID);
+    };
+
+    it('should target the logic function of a row with its retry limit', async () => {
+      await expect(findTriggers({})).resolves.toMatchObject([
+        buildCronTrigger(5),
+      ]);
+    });
+
+    it.each([
+      ['targets an agent', { logicFunctionId: null }],
+      ['targets an unknown logic function', { logicFunctionId: 'unknown' }],
+      ['targets a deleted logic function', { deletedAt: '2026-01-01' }],
+    ])('should leave out a row that %s', async (_caseName, args) => {
+      await expect(findTriggers(args)).resolves.toEqual([]);
     });
   });
 

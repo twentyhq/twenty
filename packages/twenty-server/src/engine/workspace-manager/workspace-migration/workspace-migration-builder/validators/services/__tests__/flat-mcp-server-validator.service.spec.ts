@@ -133,7 +133,7 @@ describe('FlatMcpServerValidatorService', () => {
 
   describe('creation', () => {
     const validate = (mcpServer: UniversalFlatMcpServer) =>
-      validator.validateFlatMcpServerCreation({
+      validator.validateCreation({
         ...buildValidationArgs([]),
         flatEntityToValidate: mcpServer,
       });
@@ -177,7 +177,7 @@ describe('FlatMcpServerValidatorService', () => {
       const { remainingFlatEntityMapsToValidate: _unused, ...args } =
         buildValidationArgs([existing]);
 
-      return validator.validateFlatMcpServerUpdate({
+      return validator.validateUpdate({
         ...args,
         finalFlatEntityMaps:
           args.optimisticFlatEntityMapsAndRelatedFlatEntityMaps

@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 import chunk from 'lodash.chunk';
+import { isDefined } from 'twenty-shared/utils';
 
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
@@ -12,7 +13,9 @@ import { AGENT_TRIGGER_RUN_LIMITS } from 'src/engine/metadata-modules/ai/ai-agen
 import { RunAgentTriggerJob } from 'src/engine/metadata-modules/ai/ai-agent-trigger/jobs/run-agent-trigger.job';
 import { AgentTriggerThrottlerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-throttler.service';
 import { type RunAgentTriggerJobData } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/run-agent-trigger-job-data.type';
-import { findDispatchableAgentTriggers } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/find-dispatchable-agent-triggers.util';
+import { findDispatchableTriggers } from 'src/engine/core-modules/trigger/utils/find-dispatchable-triggers.util';
+import { resolveEffectiveAgent } from 'src/engine/metadata-modules/flat-agent/utils/resolve-effective-agent.util';
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { isDatabaseEventCausedByAgent } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/is-database-event-caused-by-agent.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -47,7 +50,25 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
         'flatAgentMaps',
       ]);
 
-    return findDispatchableAgentTriggers({ flatTriggerMaps, flatAgentMaps });
+    return findDispatchableTriggers({
+      flatTriggerMaps,
+      findTarget: ({ agentId }) => {
+        const flatAgent = findFlatEntityByIdInFlatEntityMaps({
+          flatEntityId: agentId ?? undefined,
+          flatEntityMaps: flatAgentMaps,
+        });
+
+        if (!isDefined(flatAgent)) {
+          return undefined;
+        }
+
+        const { id, isActive, deletedAt } = resolveEffectiveAgent(flatAgent);
+
+        return isActive && !isDefined(deletedAt)
+          ? { type: 'AGENT' as const, agentId: id }
+          : undefined;
+      },
+    });
   };
 
   // Masking can drop the actor fields, so the agent's own writes are skipped before permissions apply

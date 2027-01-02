@@ -124,7 +124,7 @@ const getNameAlreadyExistsError = (
 
 @Injectable()
 export class FlatEventMetadataValidatorService {
-  public validateFlatEventMetadataCreation({
+  public validateCreation({
     flatEntityToValidate: flatEventMetadata,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatEventMetadataMaps: optimisticFlatEventMetadataMaps,
@@ -168,7 +168,7 @@ export class FlatEventMetadataValidatorService {
     return validationResult;
   }
 
-  public validateFlatEventMetadataDeletion({
+  public validateDeletion({
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatEventMetadataMaps: optimisticFlatEventMetadataMaps,
@@ -203,7 +203,7 @@ export class FlatEventMetadataValidatorService {
     return validationResult;
   }
 
-  public validateFlatEventMetadataUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {

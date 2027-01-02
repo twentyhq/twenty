@@ -9,7 +9,6 @@
 
 export type { AgentManifest } from './agentManifestType';
 export type {
-  AgentTriggerType,
   AgentTriggerConversationScope,
   AgentTriggerConversation,
   AgentDatabaseEventTrigger,
@@ -98,7 +97,6 @@ export type { ConnectionProviderType } from './connectionProviderType';
 export { AGENT_TRIGGER_CONVERSATION_SCOPES } from './constants/AgentTriggerConversationScopes';
 export { AGENT_TRIGGER_EVENT_NAME_PATTERN } from './constants/AgentTriggerEventNamePattern';
 export { AGENT_TRIGGER_LIMITS } from './constants/AgentTriggerLimits';
-export { AGENT_TRIGGER_TYPES } from './constants/AgentTriggerTypes';
 export { APPLICATION_SOURCE_FILE_EXTENSIONS } from './constants/application-source-file-extensions';
 export { APPLICATION_BILLING_PRICE_CURRENCIES } from './constants/ApplicationBillingPriceCurrencies';
 export { APPLICATION_BILLING_PRICE_PERIODS } from './constants/ApplicationBillingPricePeriods';
@@ -107,6 +105,7 @@ export { APPLICATION_BILLING_PRICE_UNITS } from './constants/ApplicationBillingP
 export { APPLICATION_FILE_UPLOAD_BATCH_SIZE } from './constants/ApplicationFileUploadBatchSize';
 export { APPLICATION_PACKAGE_YARN_LOCK_PATH } from './constants/ApplicationPackageYarnLockPath';
 export { ASSETS_DIR } from './constants/AssetDirectory';
+export { CONDITIONAL_AVAILABILITY_VARIABLE_NAMES } from './constants/ConditionalAvailabilityVariableNames';
 export { CONNECTION_PROVIDER_SCOPES } from './constants/ConnectionProviderScopes';
 export { CONVERSATION_TRIGGER_LIMITS } from './constants/ConversationTriggerLimits';
 export { DEFAULT_CONNECTION_PROVIDER_SCOPE } from './constants/DefaultConnectionProviderScope';
@@ -147,10 +146,12 @@ export { SETTINGS_MENU_ITEM_SLUG_MAX_LENGTH } from './constants/SettingsMenuItem
 export { SETTINGS_VARIABLES_TAB_ID } from './constants/SettingsVariablesTabId';
 export { SYSTEM_FIELD_NAMES } from './constants/SystemFieldNames';
 export { TRIGGER_DATABASE_EVENT_ACTIONS } from './constants/TriggerDatabaseEventActions';
+export { TRIGGER_DATABASE_EVENT_ACTIONS_WITH_WATCHED_FIELDS } from './constants/TriggerDatabaseEventActionsWithWatchedFields';
 export { TRIGGER_TYPES } from './constants/TriggerTypes';
 export { TWENTY_PUBLIC_APP_UNIVERSAL_IDENTIFIERS } from './constants/TwentyPublicAppUniversalIdentifiers';
 export { TWENTY_STANDARD_APPLICATION_NAME } from './constants/TwentyStandardApplicationName';
 export { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from './constants/TwentyStandardApplicationUniversalIdentifier';
+export { convertScheduleToCronExpression } from './convertScheduleToCronExpression';
 export type {
   AuthorizeConnectionPayload,
   AuthorizeConnectionResult,
@@ -433,6 +434,7 @@ export type {
   TriggerManifestDefinition,
   LogicFunctionTriggerManifest,
 } from './triggerManifestType';
+export type { TriggerSchedule } from './triggerScheduleType';
 export type {
   TriggerType,
   TriggerDatabaseEventAction,

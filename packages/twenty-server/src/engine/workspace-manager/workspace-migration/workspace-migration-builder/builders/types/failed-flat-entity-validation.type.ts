@@ -15,6 +15,8 @@ export type FailedFlatEntityValidation<
   TMetadataName extends AllMetadataName,
   TActionType extends WorkspaceMigrationActionType,
 > = {
+  // Part of the validation error returned by the API when an entity validator rejects the change
+  status?: 'fail';
   type: TActionType;
   metadataName: TMetadataName;
   errors: FlatEntityValidationError[];

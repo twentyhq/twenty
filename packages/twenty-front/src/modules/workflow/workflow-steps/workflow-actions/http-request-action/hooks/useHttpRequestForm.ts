@@ -1,23 +1,17 @@
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
+import { useDebouncedActionSettingsSave } from '@/workflow/workflow-steps/workflow-actions/hooks/useDebouncedActionSettingsSave';
 import { type WorkflowHttpRequestAction } from '@/workflow/types/Workflow';
 import { isMethodWithBody } from '@/workflow/workflow-steps/workflow-actions/http-request-action/utils/isMethodWithBody';
 import { useState } from 'react';
-import { useDebouncedCallback } from 'use-debounce';
 import {
   type HttpRequestBody,
   type HttpRequestFormData,
 } from '@/workflow/workflow-steps/workflow-actions/http-request-action/constants/HttpRequest';
 
-export type UseHttpRequestFormParams = {
-  action: WorkflowHttpRequestAction;
-  onActionUpdate?: (action: WorkflowHttpRequestAction) => void;
-  readonly: boolean;
-};
-
 export const useHttpRequestForm = ({
   action,
-  onActionUpdate,
-  readonly,
-}: UseHttpRequestFormParams) => {
+  actionOptions,
+}: WorkflowActionEditorProps<WorkflowHttpRequestAction>) => {
   const [formData, setFormData] = useState<HttpRequestFormData>({
     url: action.settings.input.url,
     method: action.settings.input.method,
@@ -25,24 +19,11 @@ export const useHttpRequestForm = ({
     body: action.settings.input.body,
   });
 
-  const saveAction = useDebouncedCallback((formData: HttpRequestFormData) => {
-    if (readonly) {
-      return;
-    }
-
-    onActionUpdate?.({
-      ...action,
-      settings: {
-        ...action.settings,
-        input: {
-          url: formData.url,
-          method: formData.method,
-          headers: formData.headers,
-          body: formData.body,
-        },
-      },
-    });
-  }, 500);
+  const saveSettings = useDebouncedActionSettingsSave({
+    action,
+    actionOptions,
+    delay: 500,
+  });
 
   const handleFieldChange = (
     field: keyof HttpRequestFormData,
@@ -62,11 +43,10 @@ export const useHttpRequestForm = ({
       newFormData = { ...newFormData, body: undefined };
     }
     setFormData(newFormData);
-    saveAction(newFormData);
+    saveSettings({ input: newFormData });
   };
   return {
     formData,
     handleFieldChange,
-    saveAction,
   };
 };

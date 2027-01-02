@@ -1,7 +1,11 @@
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
-import { type WorkflowVersion } from '@/workflow/types/Workflow';
+import {
+  type WorkflowStep,
+  type WorkflowTrigger,
+  type WorkflowVersion,
+} from '@/workflow/types/Workflow';
 import { getStepOutputSchemaFamilyStateKey } from '@/workflow/utils/getStepOutputSchemaFamilyStateKey';
 import { getWorkflowStepDisplayName } from '@/workflow/utils/getWorkflowStepDisplayName';
 import { getActionIcon } from '@/workflow/workflow-steps/workflow-actions/utils/getActionIcon';
@@ -44,43 +48,36 @@ export const useStepsOutputSchema = () => {
         store.get(stepsOutputSchemaLocaleFamilyState.atomFamily(stepKey)) ===
         locale;
 
-      workflowVersion.steps?.forEach((step) => {
+      const storeOutputSchemaIfStale = ({
+        step,
+        ...displayedStep
+      }: Omit<StepOutputSchemaV2, 'type' | 'outputSchema'> & {
+        step: WorkflowStep | WorkflowTrigger;
+      }): StepOutputSchemaV2 | undefined => {
         const stepKey = getStepOutputSchemaFamilyStateKey(
           workflowVersion.id,
-          step.id,
+          displayedStep.id,
         );
 
         const shouldRecompute = store.get(
           shouldRecomputeOutputSchemaFamilyState.atomFamily(stepKey),
         );
 
-        const shouldComputeOnFrontend = !isOutputSchemaPersisted(step.type);
-
         if (!shouldRecompute && isComputedInLocale(stepKey)) {
-          return;
+          return undefined;
         }
 
-        const outputSchema = shouldComputeOnFrontend
-          ? computeStepOutputSchema({
-              step,
-              objectMetadataItems,
-            })
-          : resolvePersistedStepOutputSchema({
+        const outputSchema = isOutputSchemaPersisted(step.type)
+          ? resolvePersistedStepOutputSchema({
               stepType: step.type,
               settings: step.settings,
-            });
+            })
+          : computeStepOutputSchema({ step, objectMetadataItems });
 
         const stepOutputSchema: StepOutputSchemaV2 = {
-          id: step.id,
-          name: getWorkflowStepDisplayName({
-            name: step.name,
-            type: step.type,
-          }),
+          ...displayedStep,
           type: step.type,
-          icon: getActionIcon(step.type),
           outputSchema: (outputSchema ?? {}) as OutputSchemaV2,
-          objectName: (step.settings?.input as { objectName?: string })
-            ?.objectName,
         };
 
         store.set(
@@ -96,92 +93,68 @@ export const useStepsOutputSchema = () => {
           false,
         );
 
-        if (step.type === 'ITERATOR') {
-          void client
-            .mutate({
-              mutation: ComputeStepOutputSchemaDocument,
-              variables: {
-                input: { coreWorkflowVersionId: workflowVersion.id, step },
-              },
-            })
-            .then(({ data }) => {
-              const outputSchema = data?.computeStepOutputSchema;
-              const schemaState =
-                stepsOutputSchemaFamilyState.atomFamily(stepKey);
-              if (
-                store.get(schemaState) === stepOutputSchema &&
-                isBaseOutputSchemaV2(outputSchema)
-              ) {
-                store.set(schemaState, {
-                  ...stepOutputSchema,
-                  outputSchema: translatePersistedOutputSchemaLabels({
-                    stepType: step.type,
-                    outputSchema,
-                  }),
-                });
-              }
-            })
-            .catch((error: Error) => {
-              enqueueToast(getToastOptionsFromError({ error }));
-            });
+        return stepOutputSchema;
+      };
+
+      workflowVersion.steps?.forEach((step) => {
+        const stepOutputSchema = storeOutputSchemaIfStale({
+          step,
+          id: step.id,
+          name: getWorkflowStepDisplayName({
+            name: step.name,
+            type: step.type,
+          }),
+          icon: getActionIcon(step.type),
+          objectName: (step.settings?.input as { objectName?: string })
+            ?.objectName,
+        });
+
+        if (step.type !== 'ITERATOR' || !isDefined(stepOutputSchema)) {
+          return;
         }
+
+        void client
+          .mutate({
+            mutation: ComputeStepOutputSchemaDocument,
+            variables: {
+              input: { coreWorkflowVersionId: workflowVersion.id, step },
+            },
+          })
+          .then(({ data }) => {
+            const outputSchema = data?.computeStepOutputSchema;
+            const schemaState = stepsOutputSchemaFamilyState.atomFamily(
+              getStepOutputSchemaFamilyStateKey(workflowVersion.id, step.id),
+            );
+            if (
+              store.get(schemaState) === stepOutputSchema &&
+              isBaseOutputSchemaV2(outputSchema)
+            ) {
+              store.set(schemaState, {
+                ...stepOutputSchema,
+                outputSchema: translatePersistedOutputSchemaLabels({
+                  stepType: step.type,
+                  outputSchema,
+                }),
+              });
+            }
+          })
+          .catch((error: Error) => {
+            enqueueToast(getToastOptionsFromError({ error }));
+          });
       });
 
       const trigger = workflowVersion.trigger;
 
       if (isDefined(trigger)) {
-        const triggerKey = getStepOutputSchemaFamilyStateKey(
-          workflowVersion.id,
-          TRIGGER_STEP_ID,
-        );
-
-        const shouldRecompute = store.get(
-          shouldRecomputeOutputSchemaFamilyState.atomFamily(triggerKey),
-        );
-
-        const shouldComputeOnFrontend = !isOutputSchemaPersisted(trigger.type);
-
-        if (!shouldRecompute && isComputedInLocale(triggerKey)) {
-          return;
-        }
-
-        const triggerIconKey = getTriggerIcon(trigger);
-
-        const outputSchema = shouldComputeOnFrontend
-          ? computeStepOutputSchema({
-              step: trigger,
-              objectMetadataItems,
-            })
-          : resolvePersistedStepOutputSchema({
-              stepType: trigger.type,
-              settings: trigger.settings,
-            });
-
-        const triggerOutputSchema: StepOutputSchemaV2 = {
+        storeOutputSchemaIfStale({
+          step: trigger,
           id: TRIGGER_STEP_ID,
           name: getWorkflowStepDisplayName({
-            name: isDefined(trigger.name)
-              ? trigger.name
-              : getTriggerDefaultLabel(trigger),
+            name: trigger.name ?? getTriggerDefaultLabel(trigger),
             type: trigger.type,
           }),
-          type: trigger.type,
-          icon: triggerIconKey,
-          outputSchema: (outputSchema ?? {}) as OutputSchemaV2,
-        };
-
-        store.set(
-          stepsOutputSchemaFamilyState.atomFamily(triggerKey),
-          triggerOutputSchema,
-        );
-        store.set(
-          stepsOutputSchemaLocaleFamilyState.atomFamily(triggerKey),
-          locale,
-        );
-        store.set(
-          shouldRecomputeOutputSchemaFamilyState.atomFamily(triggerKey),
-          false,
-        );
+          icon: getTriggerIcon(trigger),
+        });
       }
     },
     [store, client, enqueueToast, i18n.locale],

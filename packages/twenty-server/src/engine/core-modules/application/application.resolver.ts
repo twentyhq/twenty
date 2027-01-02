@@ -256,26 +256,16 @@ export class ApplicationResolver {
   @UseGuards(NoPermissionGuard)
   async agents(
     @Parent() application: Pick<ApplicationDTO, 'id'>,
-    @AuthWorkspace()
-    { id: workspaceId, workspaceCustomApplicationId }: WorkspaceEntity,
+    @AuthWorkspace() workspace: WorkspaceEntity,
     @Context() context: { loaders: IDataloaders },
     @AuthApplication({ allowUndefined: true })
     callingApplication: FlatApplication | undefined,
   ) {
-    if (
-      !isApplicationInCallingApplicationScope({
-        callingApplication,
-        applicationId: application.id,
-        operation: 'read',
-        workspaceCustomApplicationId,
-      })
-    ) {
-      return [];
-    }
-
-    return context.loaders.agentsByApplicationIdLoader.load({
-      workspaceId,
-      applicationId: application.id,
+    return this.loadIfReadable({
+      application,
+      workspace,
+      callingApplication,
+      loader: context.loaders.agentsByApplicationIdLoader,
     });
   }
 
@@ -283,26 +273,16 @@ export class ApplicationResolver {
   @UseGuards(NoPermissionGuard)
   frontComponents(
     @Parent() application: Pick<ApplicationDTO, 'id'>,
-    @AuthWorkspace()
-    { id: workspaceId, workspaceCustomApplicationId }: WorkspaceEntity,
+    @AuthWorkspace() workspace: WorkspaceEntity,
     @Context() context: { loaders: IDataloaders },
     @AuthApplication({ allowUndefined: true })
     callingApplication: FlatApplication | undefined,
   ) {
-    if (
-      !isApplicationInCallingApplicationScope({
-        callingApplication,
-        applicationId: application.id,
-        operation: 'read',
-        workspaceCustomApplicationId,
-      })
-    ) {
-      return [];
-    }
-
-    return context.loaders.frontComponentsByApplicationIdLoader.load({
-      workspaceId,
-      applicationId: application.id,
+    return this.loadIfReadable({
+      application,
+      workspace,
+      callingApplication,
+      loader: context.loaders.frontComponentsByApplicationIdLoader,
     });
   }
 
@@ -310,26 +290,16 @@ export class ApplicationResolver {
   @UseGuards(NoPermissionGuard)
   commandMenuItems(
     @Parent() application: Pick<ApplicationDTO, 'id'>,
-    @AuthWorkspace()
-    { id: workspaceId, workspaceCustomApplicationId }: WorkspaceEntity,
+    @AuthWorkspace() workspace: WorkspaceEntity,
     @Context() context: { loaders: IDataloaders },
     @AuthApplication({ allowUndefined: true })
     callingApplication: FlatApplication | undefined,
   ) {
-    if (
-      !isApplicationInCallingApplicationScope({
-        callingApplication,
-        applicationId: application.id,
-        operation: 'read',
-        workspaceCustomApplicationId,
-      })
-    ) {
-      return [];
-    }
-
-    return context.loaders.commandMenuItemsByApplicationIdLoader.load({
-      workspaceId,
-      applicationId: application.id,
+    return this.loadIfReadable({
+      application,
+      workspace,
+      callingApplication,
+      loader: context.loaders.commandMenuItemsByApplicationIdLoader,
     });
   }
 
@@ -337,26 +307,16 @@ export class ApplicationResolver {
   @UseGuards(NoPermissionGuard)
   settingsMenuItems(
     @Parent() application: Pick<ApplicationDTO, 'id'>,
-    @AuthWorkspace()
-    { id: workspaceId, workspaceCustomApplicationId }: WorkspaceEntity,
+    @AuthWorkspace() workspace: WorkspaceEntity,
     @Context() context: { loaders: IDataloaders },
     @AuthApplication({ allowUndefined: true })
     callingApplication: FlatApplication | undefined,
   ) {
-    if (
-      !isApplicationInCallingApplicationScope({
-        callingApplication,
-        applicationId: application.id,
-        operation: 'read',
-        workspaceCustomApplicationId,
-      })
-    ) {
-      return [];
-    }
-
-    return context.loaders.settingsMenuItemsByApplicationIdLoader.load({
-      workspaceId,
-      applicationId: application.id,
+    return this.loadIfReadable({
+      application,
+      workspace,
+      callingApplication,
+      loader: context.loaders.settingsMenuItemsByApplicationIdLoader,
     });
   }
 
@@ -364,26 +324,16 @@ export class ApplicationResolver {
   @UseGuards(NoPermissionGuard)
   logicFunctions(
     @Parent() application: Pick<ApplicationDTO, 'id'>,
-    @AuthWorkspace()
-    { id: workspaceId, workspaceCustomApplicationId }: WorkspaceEntity,
+    @AuthWorkspace() workspace: WorkspaceEntity,
     @Context() context: { loaders: IDataloaders },
     @AuthApplication({ allowUndefined: true })
     callingApplication: FlatApplication | undefined,
   ) {
-    if (
-      !isApplicationInCallingApplicationScope({
-        callingApplication,
-        applicationId: application.id,
-        operation: 'read',
-        workspaceCustomApplicationId,
-      })
-    ) {
-      return [];
-    }
-
-    return context.loaders.logicFunctionsByApplicationIdLoader.load({
-      workspaceId,
-      applicationId: application.id,
+    return this.loadIfReadable({
+      application,
+      workspace,
+      callingApplication,
+      loader: context.loaders.logicFunctionsByApplicationIdLoader,
     });
   }
 
@@ -391,26 +341,16 @@ export class ApplicationResolver {
   @UseGuards(NoPermissionGuard)
   objects(
     @Parent() application: Pick<ApplicationDTO, 'id'>,
-    @AuthWorkspace()
-    { id: workspaceId, workspaceCustomApplicationId }: WorkspaceEntity,
+    @AuthWorkspace() workspace: WorkspaceEntity,
     @Context() context: { loaders: IDataloaders },
     @AuthApplication({ allowUndefined: true })
     callingApplication: FlatApplication | undefined,
   ) {
-    if (
-      !isApplicationInCallingApplicationScope({
-        callingApplication,
-        applicationId: application.id,
-        operation: 'read',
-        workspaceCustomApplicationId,
-      })
-    ) {
-      return [];
-    }
-
-    return context.loaders.objectMetadataByApplicationIdLoader.load({
-      workspaceId,
-      applicationId: application.id,
+    return this.loadIfReadable({
+      application,
+      workspace,
+      callingApplication,
+      loader: context.loaders.objectMetadataByApplicationIdLoader,
     });
   }
 
@@ -473,5 +413,34 @@ export class ApplicationResolver {
       workspaceId: workspace.id,
       applicationId: application.id,
     });
+  }
+
+  private async loadIfReadable<TEntity>({
+    application,
+    workspace,
+    callingApplication,
+    loader,
+  }: {
+    application: Pick<ApplicationDTO, 'id'>;
+    workspace: WorkspaceEntity;
+    callingApplication: FlatApplication | undefined;
+    loader: {
+      load: (key: {
+        workspaceId: string;
+        applicationId: string;
+      }) => Promise<TEntity[]>;
+    };
+  }): Promise<TEntity[]> {
+    return isApplicationInCallingApplicationScope({
+      callingApplication,
+      applicationId: application.id,
+      operation: 'read',
+      workspaceCustomApplicationId: workspace.workspaceCustomApplicationId,
+    })
+      ? loader.load({
+          workspaceId: workspace.id,
+          applicationId: application.id,
+        })
+      : [];
   }
 }

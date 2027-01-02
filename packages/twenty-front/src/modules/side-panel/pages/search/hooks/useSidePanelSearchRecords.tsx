@@ -15,14 +15,12 @@ import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsF
 import { useToast } from 'twenty-ui/components/feedback';
 
 type UseSidePanelSearchRecordsParams = {
-  shouldSkip?: boolean;
   shouldSkipEmptySearch?: boolean;
   shouldIgnoreObjectFilter?: boolean;
   limit?: number;
 };
 
 export const useSidePanelSearchRecords = ({
-  shouldSkip = false,
   shouldSkipEmptySearch = false,
   shouldIgnoreObjectFilter = false,
   limit,
@@ -51,8 +49,7 @@ export const useSidePanelSearchRecords = ({
     (!isNonEmptyString(trimmedSidePanelSearch) ||
       !isNonEmptyString(deferredSidePanelSearch));
 
-  const isSearchSkipped =
-    shouldSkip || hasNoSearchableObject || isSkippedEmptySearch;
+  const isSearchSkipped = hasNoSearchableObject || isSkippedEmptySearch;
 
   const {
     loading,

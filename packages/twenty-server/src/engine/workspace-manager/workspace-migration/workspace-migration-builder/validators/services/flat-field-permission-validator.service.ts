@@ -21,7 +21,7 @@ import { isSameRowLevelPermissionPredicateGroup } from 'src/engine/workspace-man
 
 @Injectable()
 export class FlatFieldPermissionValidatorService {
-  validateFlatFieldPermissionCreation({
+  validateCreation({
     flatEntityToValidate: flatFieldPermissionToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatFieldPermissionMaps: optimisticFlatFieldPermissionMaps,
@@ -176,7 +176,7 @@ export class FlatFieldPermissionValidatorService {
     return validationResult;
   }
 
-  validateFlatFieldPermissionUpdate({
+  validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
@@ -354,7 +354,7 @@ export class FlatFieldPermissionValidatorService {
     return validationResult;
   }
 
-  validateFlatFieldPermissionDeletion({
+  validateDeletion({
     flatEntityToValidate: { universalIdentifier },
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatFieldPermissionMaps: optimisticFlatFieldPermissionMaps,

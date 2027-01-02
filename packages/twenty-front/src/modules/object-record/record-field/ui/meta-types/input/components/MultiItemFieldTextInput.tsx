@@ -29,8 +29,6 @@ type MultiItemFieldTextInputProps = {
   spacing?: MultiItemFieldInputSpacing;
   onEnter?: () => void;
   onEscape?: () => void;
-  onTab?: () => void;
-  onShiftTab?: () => void;
   shouldPreventTabNavigation?: boolean;
   onFocus?: (event: FocusEvent<HTMLInputElement>) => void;
   onBlur?: (event: FocusEvent<HTMLInputElement>) => void;
@@ -46,8 +44,6 @@ export const MultiItemFieldTextInput = ({
   spacing = 'default',
   onEnter,
   onEscape,
-  onTab,
-  onShiftTab,
   shouldPreventTabNavigation,
   onFocus,
   onBlur,
@@ -68,8 +64,6 @@ export const MultiItemFieldTextInput = ({
       onKeyDown={getMultiItemInputKeyDownHandler({
         onEnter,
         onEscape,
-        onTab,
-        onShiftTab,
         shouldPreventTabNavigation,
       })}
     />

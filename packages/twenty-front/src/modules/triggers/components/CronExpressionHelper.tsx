@@ -1,9 +1,11 @@
+import {
+  type TriggerSchedule,
+  convertScheduleToCronExpression,
+} from 'twenty-shared/application';
 import { useDateTimeFormat } from '@/localization/hooks/useDateTimeFormat';
 import { InputHint } from '@/ui/input/components/internal/InputHint/InputHint';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { type TriggerSchedule } from '@/triggers/types/TriggerSchedule';
 import { calculateNextExecutionsForMinuteInterval } from '~/utils/cron-to-human/utils/calculateNextExecutionsForMinuteInterval';
-import { convertScheduleToCronExpression } from '@/triggers/utils/convertScheduleToCronExpression';
 import { normalizeCronExpression } from '~/utils/cron-to-human/utils/normalizeCronExpression';
 import { getTriggerScheduleDescription } from '@/triggers/utils/getTriggerScheduleDescription';
 import { styled } from '@linaria/react';

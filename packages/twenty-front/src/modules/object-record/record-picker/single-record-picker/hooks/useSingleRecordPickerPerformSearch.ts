@@ -21,13 +21,11 @@ import { doNotTranslate } from 'twenty-shared/i18n';
 
 export const useSingleRecordPickerPerformSearch = ({
   selectedIds,
-  limit,
   excludedRecordIds = [],
   objectNameSingulars,
   searchFilter,
 }: {
   selectedIds: string[];
-  limit?: number;
   excludedRecordIds?: string[];
   objectNameSingulars: string[];
   searchFilter?: string;
@@ -104,7 +102,7 @@ export const useSingleRecordPickerPerformSearch = ({
   } = useObjectRecordSearchRecords({
     objectNameSingulars: readableObjectNameSingulars,
     filter: notFilter,
-    limit: limit ?? DEFAULT_SEARCH_REQUEST_LIMIT,
+    limit: DEFAULT_SEARCH_REQUEST_LIMIT,
     searchInput: searchFilter,
     fetchPolicy: 'cache-and-network',
   });

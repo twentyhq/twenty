@@ -135,11 +135,8 @@ export const SettingsDevelopersApiKeysNew = () => {
   return (
     <SettingsPageLayout
       title={t`New key`}
+      section="workspace"
       links={[
-        {
-          children: t`Workspace`,
-          href: getSettingsPath(SettingsPath.General),
-        },
         {
           children: t(SETTINGS_DEVELOPERS_PAGE.label),
           href: getSettingsPath(

@@ -10,6 +10,7 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { buildFailedToolOutput } from 'src/engine/core-modules/tool/utils/build-failed-tool-output.util';
 import { INBOX_CHANNEL_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-chat/constants/inbox-channel-access-policy.constant';
 import { InboxChannelService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel.service';
 import { toInboxChannelToolResult } from 'src/engine/metadata-modules/ai/ai-chat/utils/to-inbox-channel-tool-result.util';
@@ -91,13 +92,10 @@ export class ListInboxChannelsTool extends BaseTool<
         },
       };
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-
-      return {
-        success: false,
-        message: `Failed to list inbox channels: ${message}`,
-        error: message,
-      };
+      return buildFailedToolOutput({
+        failureMessage: 'Failed to list inbox channels',
+        error,
+      });
     }
   }
 }

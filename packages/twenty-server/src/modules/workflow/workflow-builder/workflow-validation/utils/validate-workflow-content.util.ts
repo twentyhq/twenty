@@ -12,7 +12,6 @@ import {
 
 import { WORKFLOW_STEP_VALIDATION_BY_TYPE } from 'src/modules/workflow/workflow-builder/workflow-validation/constants/workflow-step-validation-by-type.constant';
 import { WORKFLOW_TRIGGER_RULES_BY_TYPE } from 'src/modules/workflow/workflow-builder/workflow-validation/constants/workflow-trigger-rules-by-type.constant';
-import { IS_WORKFLOW_TRIGGER_ROW_REQUIRED_FOR_ACTIVATION } from 'src/engine/metadata-modules/flat-trigger/constants/is-workflow-trigger-row-required-for-activation.constant';
 import { type WorkflowSettingDeclaration } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-setting-declaration.type';
 import { type WorkflowStepRule } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-step-rule.type';
 import { type WorkflowTriggerRule } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-trigger-rule.type';
@@ -70,11 +69,7 @@ const getTriggerIssues = ({
       isWorkflowValidationIssueBlockingActivation(issue),
   );
 
-  if (
-    !IS_WORKFLOW_TRIGGER_ROW_REQUIRED_FOR_ACTIVATION ||
-    isTriggerRefused ||
-    !workflowTriggerSchema.safeParse(trigger).success
-  ) {
+  if (isTriggerRefused || !workflowTriggerSchema.safeParse(trigger).success) {
     return triggerRuleIssues;
   }
 

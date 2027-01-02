@@ -13,11 +13,13 @@ import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-ac
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { WorkflowExecutionContextService } from 'src/modules/workflow/workflow-executor/services/workflow-execution-context.service';
 import { DraftEmailWorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/mail-sender/draft-email.workflow-action';
-import { type WorkflowActionSettings } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action-settings.type';
-import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
+import {
+  type WorkflowAction,
+  type WorkflowDraftEmailAction,
+} from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { WorkflowRunStepLogWorkspaceService } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run-step-log.workspace-service';
 
-const baseSettings: WorkflowActionSettings = {
+const baseSettings: WorkflowAction['settings'] = {
   outputSchema: {},
   errorHandlingOptions: {
     retryOnFailure: { value: 0 },
@@ -26,14 +28,16 @@ const baseSettings: WorkflowActionSettings = {
   input: {},
 };
 
-const buildDraftEmailStep = (input: Record<string, unknown>): WorkflowAction =>
+const buildDraftEmailStep = (
+  input: Record<string, unknown>,
+): WorkflowDraftEmailAction =>
   ({
     id: 'step-1',
     type: WorkflowActionType.DRAFT_EMAIL,
     name: 'Draft Email',
     valid: true,
     settings: { ...baseSettings, input },
-  }) as WorkflowAction;
+  }) as WorkflowDraftEmailAction;
 
 const WORKSPACE_MEMBER_ID = '20202020-2222-4222-8222-222222222222';
 const USER_WORKSPACE_ID = '20202020-3333-4333-8333-333333333333';
@@ -107,21 +111,19 @@ describe('DraftEmailWorkflowAction', () => {
 
   it('runs the draft email tool and resolves variables in the body', async () => {
     await action.execute({
-      currentStepId: 'step-1',
-      steps: [
-        buildDraftEmailStep({
-          connectedAccountId: 'account-1',
-          recipients: { to: 'test@example.com' },
-          subject: 'Draft Test',
-          body: JSON.stringify({
-            type: 'doc',
-            attrs: { schemaVersion: EMAIL_DOCUMENT_SCHEMA_VERSION },
-            content: [
-              { type: 'htmlDocument', attrs: { html: '{{trigger.name}}' } },
-            ],
-          }),
+      step: buildDraftEmailStep({
+        connectedAccountId: 'account-1',
+        recipients: { to: 'test@example.com' },
+        subject: 'Draft Test',
+        body: JSON.stringify({
+          type: 'doc',
+          attrs: { schemaVersion: EMAIL_DOCUMENT_SCHEMA_VERSION },
+          content: [
+            { type: 'htmlDocument', attrs: { html: '{{trigger.name}}' } },
+          ],
         }),
-      ],
+      }),
+      steps: [],
       context: { trigger: { name: 'John' } },
       runInfo: { workspaceId: 'workspace-1', workflowRunId: 'run-1' },
     });
@@ -140,15 +142,13 @@ describe('DraftEmailWorkflowAction', () => {
 
   it('drafts an empty document when the stored body is still blank', async () => {
     await action.execute({
-      currentStepId: 'step-1',
-      steps: [
-        buildDraftEmailStep({
-          connectedAccountId: 'account-1',
-          recipients: { to: 'test@example.com' },
-          subject: 'Draft Test',
-          body: '  \n ',
-        }),
-      ],
+      step: buildDraftEmailStep({
+        connectedAccountId: 'account-1',
+        recipients: { to: 'test@example.com' },
+        subject: 'Draft Test',
+        body: '  \n ',
+      }),
+      steps: [],
       context: {},
       runInfo: { workspaceId: 'workspace-1', workflowRunId: 'run-1' },
     });
@@ -161,14 +161,12 @@ describe('DraftEmailWorkflowAction', () => {
 
   it('persists a step log tagged with the DRAFT mode', async () => {
     await action.execute({
-      currentStepId: 'step-1',
-      steps: [
-        buildDraftEmailStep({
-          connectedAccountId: 'account-1',
-          recipients: { to: 'test@example.com' },
-          subject: 'Draft Test',
-        }),
-      ],
+      step: buildDraftEmailStep({
+        connectedAccountId: 'account-1',
+        recipients: { to: 'test@example.com' },
+        subject: 'Draft Test',
+      }),
+      steps: [],
       context: {},
       runInfo: { workspaceId: 'workspace-1', workflowRunId: 'run-1' },
     });
@@ -196,21 +194,19 @@ describe('DraftEmailWorkflowAction', () => {
     });
 
     await action.execute({
-      currentStepId: 'step-1',
-      steps: [
-        buildDraftEmailStep({
-          connectedAccountId: 'account-1',
-          recipients: { to: 'test@example.com' },
-          subject: 'Draft Test',
-          body: JSON.stringify({
-            type: 'doc',
-            attrs: { schemaVersion: EMAIL_DOCUMENT_SCHEMA_VERSION },
-            content: [
-              { type: 'htmlDocument', attrs: { html: 'Hi {{trigger.name}}' } },
-            ],
-          }),
+      step: buildDraftEmailStep({
+        connectedAccountId: 'account-1',
+        recipients: { to: 'test@example.com' },
+        subject: 'Draft Test',
+        body: JSON.stringify({
+          type: 'doc',
+          attrs: { schemaVersion: EMAIL_DOCUMENT_SCHEMA_VERSION },
+          content: [
+            { type: 'htmlDocument', attrs: { html: 'Hi {{trigger.name}}' } },
+          ],
         }),
-      ],
+      }),
+      steps: [],
       context: { trigger: { name: 'John' } },
       runInfo: { workspaceId: 'workspace-1', workflowRunId: 'run-1' },
     });
@@ -224,14 +220,12 @@ describe('DraftEmailWorkflowAction', () => {
   describe('sender resolution', () => {
     const executeWithSender = (connectedAccountId: string) =>
       action.execute({
-        currentStepId: 'step-1',
-        steps: [
-          buildDraftEmailStep({
-            connectedAccountId,
-            recipients: { to: 'test@example.com' },
-            subject: 'Draft Test',
-          }),
-        ],
+        step: buildDraftEmailStep({
+          connectedAccountId,
+          recipients: { to: 'test@example.com' },
+          subject: 'Draft Test',
+        }),
+        steps: [],
         context: {},
         runInfo: { workspaceId: 'workspace-1', workflowRunId: 'run-1' },
       });
@@ -285,14 +279,12 @@ describe('DraftEmailWorkflowAction', () => {
 
   it('drafts in the account picked in the step without holding the run to its own mailboxes', async () => {
     await action.execute({
-      currentStepId: 'step-1',
-      steps: [
-        buildDraftEmailStep({
-          connectedAccountId: 'account-1',
-          recipients: { to: 'test@example.com' },
-          subject: 'Draft Test',
-        }),
-      ],
+      step: buildDraftEmailStep({
+        connectedAccountId: 'account-1',
+        recipients: { to: 'test@example.com' },
+        subject: 'Draft Test',
+      }),
+      steps: [],
       context: {},
       runInfo: { workspaceId: 'workspace-1', workflowRunId: 'run-1' },
     });
@@ -302,27 +294,5 @@ describe('DraftEmailWorkflowAction', () => {
       expect.any(Object),
     );
     expect(mockDraftEmailTool.execute).not.toHaveBeenCalled();
-  });
-
-  it('throws when the current step is not a draft-email action', async () => {
-    await expect(
-      action.execute({
-        currentStepId: 'step-1',
-        steps: [
-          {
-            ...buildDraftEmailStep({
-              connectedAccountId: 'account-1',
-              recipients: { to: 'test@example.com' },
-              subject: 'Wrong type',
-            }),
-            type: WorkflowActionType.SEND_EMAIL,
-          } as WorkflowAction,
-        ],
-        context: {},
-        runInfo: { workspaceId: 'workspace-1', workflowRunId: 'run-1' },
-      }),
-    ).rejects.toThrow('Step is not a draft-email action');
-
-    expect(mockDraftEmailTool.executeWorkflowStep).not.toHaveBeenCalled();
   });
 });

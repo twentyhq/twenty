@@ -1,15 +1,10 @@
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
-import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
+import { useUpdateCurrentWorkspace } from '@/settings/workspace/hooks/useUpdateCurrentWorkspace';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
-import { useMutation } from '@apollo/client/react';
 import { IconLifebuoy } from 'twenty-ui/icon';
-import { UpdateWorkspaceDocument } from '~/generated-metadata/graphql';
 
-import { useToast } from 'twenty-ui/components/feedback';
-import { doNotTranslate } from 'twenty-shared/i18n';
-import { isDefined } from 'twenty-shared/utils';
 import { useLingui } from '@lingui/react/macro';
 
 type ImpersonationSwitchProps = {
@@ -18,35 +13,9 @@ type ImpersonationSwitchProps = {
 
 export const ImpersonationSwitch = ({ divider }: ImpersonationSwitchProps) => {
   const { t } = useLingui();
-  const { enqueueToast } = useToast();
 
-  const [currentWorkspace, setCurrentWorkspace] = useAtomState(
-    currentWorkspaceState,
-  );
-
-  const [updateWorkspace] = useMutation(UpdateWorkspaceDocument);
-
-  const handleChange = async (value: boolean) => {
-    try {
-      if (!currentWorkspace?.id) {
-        throw new Error(doNotTranslate('User is not logged in'));
-      }
-      await updateWorkspace({
-        variables: {
-          input: {
-            allowImpersonation: value,
-          },
-        },
-      });
-      setCurrentWorkspace((workspace) =>
-        isDefined(workspace)
-          ? { ...workspace, allowImpersonation: value }
-          : workspace,
-      );
-    } catch (err: unknown) {
-      enqueueToast(getToastOptionsFromError({ error: err }));
-    }
-  };
+  const currentWorkspace = useAtomStateValue(currentWorkspaceState);
+  const { updateCurrentWorkspace } = useUpdateCurrentWorkspace();
 
   return (
     <SettingsOptionCardContentSwitch
@@ -54,7 +23,9 @@ export const ImpersonationSwitch = ({ divider }: ImpersonationSwitchProps) => {
       title={t`Allow Support Team Access`}
       description={t`Grant access to your workspace so we can troubleshoot problems.`}
       checked={currentWorkspace?.allowImpersonation ?? false}
-      onChange={handleChange}
+      onChange={(checked) =>
+        updateCurrentWorkspace({ allowImpersonation: checked })
+      }
       divider={divider}
     />
   );

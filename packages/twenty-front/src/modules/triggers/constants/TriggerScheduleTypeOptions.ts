@@ -1,3 +1,4 @@
+import { type TriggerSchedule } from 'twenty-shared/application';
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import {
@@ -7,8 +8,6 @@ import {
   IconTimeDuration60,
   IconBrandDaysCounter,
 } from 'twenty-ui/icon';
-
-import { type TriggerSchedule } from '@/triggers/types/TriggerSchedule';
 
 export const TRIGGER_SCHEDULE_TYPE_OPTIONS: Array<{
   label: MessageDescriptor;

@@ -1,5 +1,4 @@
 import { SettingsMorphRelationMultiSelect } from '@/settings/components/SettingsMorphRelationMultiSelect';
-import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { type ComponentProps, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
@@ -73,19 +72,12 @@ type Story = StoryObj<typeof SettingsMorphRelationMultiSelect>;
 
 export const Default: Story = {
   args: {
-    dropdownId: 'test-dropdown',
     disabled: false,
-    selectSizeVariant: 'default',
-    dropdownWidth: GenericDropdownContentWidth.Medium,
-    dropdownWidthAuto: true,
-    fullWidth: true,
     label: 'Select objects',
     selectedObjectMetadataIds: [
       '4a45f524-b8cb-40e8-8450-28e402b442cf',
       '6f3b9df6-57c0-4fe0-b8af-1a5ed20d76bd',
     ],
-    withSearchInput: true,
-    hasRightElement: false,
     onChange: fn(),
   },
 };
@@ -95,7 +87,6 @@ export const SearchAndToggleStayOpen: Story = {
     ...Default.args,
     selectedObjectMetadataIds: [],
     onChange: fn(),
-    onBlur: fn(),
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -107,7 +98,6 @@ export const SearchAndToggleStayOpen: Story = {
     const search = within(popup).getByRole('searchbox', { name: 'Search' });
 
     await waitFor(() => expect(search).toHaveFocus());
-    expect(args.onBlur).not.toHaveBeenCalled();
     expect(
       within(within(popup).getByRole('group', { name: 'Advanced' })).getByRole(
         'option',

@@ -1,9 +1,8 @@
-import gql from 'graphql-tag';
-
+import { generateManyRecordsByFilterMutation } from '@/object-record/utils/generateManyRecordsByFilterMutation';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { EMPTY_MUTATION } from '@/object-record/constants/EmptyMutation';
 import { getRestoreManyRecordsMutationResponseField } from '@/object-record/utils/getRestoreManyRecordsMutationResponseField';
-import { capitalize, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
 export const useRestoreManyRecordsMutation = ({
   objectNameSingular,
@@ -18,21 +17,13 @@ export const useRestoreManyRecordsMutation = ({
     return { restoreManyRecordsMutation: EMPTY_MUTATION };
   }
 
-  const capitalizedObjectName = capitalize(objectMetadataItem.namePlural);
-
-  const mutationResponseField = getRestoreManyRecordsMutationResponseField(
-    objectMetadataItem.namePlural,
-  );
-
-  const restoreManyRecordsMutation = gql`
-    mutation RestoreMany${capitalizedObjectName}($filter: ${capitalize(
-      objectMetadataItem.nameSingular,
-    )}FilterInput!)  {
-      ${mutationResponseField}(filter: $filter) {
-        id
-      }
-    }
-  `;
+  const restoreManyRecordsMutation = generateManyRecordsByFilterMutation({
+    objectMetadataItem,
+    operationName: 'RestoreMany',
+    mutationResponseField: getRestoreManyRecordsMutationResponseField(
+      objectMetadataItem.namePlural,
+    ),
+  });
 
   return {
     restoreManyRecordsMutation,

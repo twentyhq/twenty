@@ -315,11 +315,8 @@ export const SettingsAdminWorkspaceDetail = () => {
             size="md"
           />
         }
+        section="admin"
         links={[
-          {
-            children: t`Other`,
-            href: getSettingsPath(SettingsPath.AdminPanel),
-          },
           {
             children: t`Admin Panel - AI`,
             href: AI_ADMIN_PATH,

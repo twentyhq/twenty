@@ -80,33 +80,13 @@ export class OAuthService {
       );
     }
 
-    const clientValidation = await this.validateClient(clientId);
+    const applicationRegistration = await this.authenticateClient({
+      clientId,
+      clientSecret,
+    });
 
-    if ('error' in clientValidation) {
-      return clientValidation;
-    }
-
-    const applicationRegistration = clientValidation;
-
-    if (
-      isConfidentialApplicationOAuthClient(applicationRegistration) &&
-      !isNonEmptyString(clientSecret)
-    ) {
-      return this.errorResponse(
-        'invalid_client',
-        'Client authentication required for confidential clients',
-      );
-    }
-
-    if (clientSecret) {
-      const secretError = await this.validateClientSecret(
-        applicationRegistration,
-        clientSecret,
-      );
-
-      if (secretError) {
-        return secretError;
-      }
+    if ('error' in applicationRegistration) {
+      return applicationRegistration;
     }
 
     const hashedAuthorizationCode = crypto
@@ -398,33 +378,13 @@ export class OAuthService {
   }): Promise<OAuthTokenResponse | OAuthErrorResponse> {
     const { refreshToken, clientId, clientSecret } = params;
 
-    const clientValidation = await this.validateClient(clientId);
+    const applicationRegistration = await this.authenticateClient({
+      clientId,
+      clientSecret,
+    });
 
-    if ('error' in clientValidation) {
-      return clientValidation;
-    }
-
-    const applicationRegistration = clientValidation;
-
-    if (
-      isConfidentialApplicationOAuthClient(applicationRegistration) &&
-      !isNonEmptyString(clientSecret)
-    ) {
-      return this.errorResponse(
-        'invalid_client',
-        'Client authentication required for confidential clients',
-      );
-    }
-
-    if (clientSecret) {
-      const secretError = await this.validateClientSecret(
-        applicationRegistration,
-        clientSecret,
-      );
-
-      if (secretError) {
-        return secretError;
-      }
+    if ('error' in applicationRegistration) {
+      return applicationRegistration;
     }
 
     try {
@@ -571,29 +531,14 @@ export class OAuthService {
   }): Promise<Record<string, unknown>> {
     const { token, clientId, clientSecret } = params;
 
-    const clientValidation = await this.validateClient(clientId);
-
-    if ('error' in clientValidation) {
-      return { active: false };
-    }
-
     // RFC 7662 §2.1: a confidential client must authenticate to introspect; without its secret we disclose nothing.
-    if (
-      isConfidentialApplicationOAuthClient(clientValidation) &&
-      !isNonEmptyString(clientSecret)
-    ) {
+    const applicationRegistration = await this.authenticateClient({
+      clientId,
+      clientSecret,
+    });
+
+    if ('error' in applicationRegistration) {
       return { active: false };
-    }
-
-    if (clientSecret) {
-      const secretError = await this.validateClientSecret(
-        clientValidation,
-        clientSecret,
-      );
-
-      if (secretError) {
-        return { active: false };
-      }
     }
 
     try {
@@ -605,43 +550,16 @@ export class OAuthService {
         return { active: false };
       }
 
-      const application = await this.applicationRepository.findOne(
-        decoded.workspaceId,
-        {
-          where: { id: decoded.applicationId },
-        },
-      );
+      const description = await this.describeToken({
+        token: decoded,
+        findGrant: () => this.findRefreshTokenGrant(decoded),
+        applicationRegistration,
+        clientId,
+      });
 
-      if (
-        !application ||
-        application.applicationRegistrationId !== clientValidation.id
-      ) {
-        return { active: false };
-      }
-
-      const grant = await this.findRefreshTokenGrant(decoded);
-
-      if (
-        !isDefined(grant) ||
-        !(await this.canTokenBearerUseApplication({
-          token: decoded,
-          application,
-        }))
-      ) {
-        return { active: false };
-      }
-
-      return {
-        active: true,
-        sub: decoded.sub,
-        client_id: clientId,
-        token_type: 'Bearer',
-        scope: (grant.scopes ?? clientValidation.oAuthScopes).join(' '),
-        aud: decoded.workspaceId,
-        iss: this.twentyConfigService.get('SERVER_URL'),
-        exp: decoded.exp,
-        iat: decoded.iat,
-      };
+      return description.active
+        ? { ...description, exp: decoded.exp, iat: decoded.iat }
+        : description;
     } catch {
       try {
         const payload =
@@ -649,48 +567,102 @@ export class OAuthService {
             token,
           );
 
-        const application = await this.applicationRepository.findOne(
-          payload.workspaceId,
-          {
-            where: { id: payload.applicationId },
-          },
-        );
-
-        if (
-          !application ||
-          application.applicationRegistrationId !== clientValidation.id
-        ) {
-          return { active: false };
-        }
-
-        const grant =
-          await this.applicationAuthorizationService.findAccessTokenGrant(
-            payload,
-          );
-
-        if (
-          !isDefined(grant) ||
-          !(await this.canTokenBearerUseApplication({
-            token: payload,
-            application,
-          }))
-        ) {
-          return { active: false };
-        }
-
-        return {
-          active: true,
-          sub: payload.sub,
-          client_id: clientId,
-          token_type: 'Bearer',
-          scope: (grant.scopes ?? clientValidation.oAuthScopes).join(' '),
-          aud: payload.workspaceId,
-          iss: this.twentyConfigService.get('SERVER_URL'),
-        };
+        return await this.describeToken({
+          token: payload,
+          findGrant: () =>
+            this.applicationAuthorizationService.findAccessTokenGrant(payload),
+          applicationRegistration,
+          clientId,
+        });
       } catch {
         return { active: false };
       }
     }
+  }
+
+  private async describeToken({
+    token,
+    findGrant,
+    applicationRegistration,
+    clientId,
+  }: {
+    token: Pick<
+      ApplicationRefreshTokenJwtPayload,
+      'sub' | 'workspaceId' | 'applicationId' | 'userWorkspaceId'
+    >;
+    findGrant: () => Promise<ApplicationTokenGrant | null>;
+    applicationRegistration: ApplicationRegistrationEntity;
+    clientId: string;
+  }) {
+    const application = await this.applicationRepository.findOne(
+      token.workspaceId,
+      { where: { id: token.applicationId } },
+    );
+
+    if (
+      !application ||
+      application.applicationRegistrationId !== applicationRegistration.id
+    ) {
+      return { active: false };
+    }
+
+    const grant = await findGrant();
+
+    if (
+      !isDefined(grant) ||
+      !(await this.canTokenBearerUseApplication({ token, application }))
+    ) {
+      return { active: false };
+    }
+
+    return {
+      active: true,
+      sub: token.sub,
+      client_id: clientId,
+      token_type: 'Bearer',
+      scope: (grant.scopes ?? applicationRegistration.oAuthScopes).join(' '),
+      aud: token.workspaceId,
+      iss: this.twentyConfigService.get('SERVER_URL'),
+    };
+  }
+
+  private async authenticateClient({
+    clientId,
+    clientSecret,
+  }: {
+    clientId: string;
+    clientSecret?: string;
+  }): Promise<ApplicationRegistrationEntity | OAuthErrorResponse> {
+    const clientValidation = await this.validateClient(clientId);
+
+    if ('error' in clientValidation) {
+      return clientValidation;
+    }
+
+    const applicationRegistration = clientValidation;
+
+    if (
+      isConfidentialApplicationOAuthClient(applicationRegistration) &&
+      !isNonEmptyString(clientSecret)
+    ) {
+      return this.errorResponse(
+        'invalid_client',
+        'Client authentication required for confidential clients',
+      );
+    }
+
+    if (clientSecret) {
+      const secretError = await this.validateClientSecret(
+        applicationRegistration,
+        clientSecret,
+      );
+
+      if (secretError) {
+        return secretError;
+      }
+    }
+
+    return applicationRegistration;
   }
 
   private async validateClient(

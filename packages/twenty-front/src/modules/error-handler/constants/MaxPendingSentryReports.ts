@@ -1,0 +1,1 @@
+export const MAX_PENDING_SENTRY_REPORTS = 50;

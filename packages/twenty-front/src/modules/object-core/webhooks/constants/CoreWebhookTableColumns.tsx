@@ -1,19 +1,12 @@
 import { msg } from '@lingui/core/macro';
-import {
-  IconBolt,
-  IconCalendarTime,
-  IconLink,
-  IconTextSize,
-  IconWebhook,
-} from 'twenty-ui/icon';
+import { IconBolt, IconLink, IconTextSize, IconWebhook } from 'twenty-ui/icon';
 
 import { CoreObjectNameCell } from '@/object-core/components/cells/CoreObjectNameCell';
+import { CORE_OBJECT_UPDATED_AT_COLUMN } from '@/object-core/constants/CoreObjectUpdatedAtColumn';
 import { type CoreObjectTableColumn } from '@/object-core/types/CoreObjectTableColumn';
 import { CoreWebhookEventsCell } from '@/object-core/webhooks/components/CoreWebhookEventsCell';
 import { CoreWebhookTextCell } from '@/object-core/webhooks/components/CoreWebhookTextCell';
 import { type CoreWebhookTableRow } from '@/object-core/webhooks/types/CoreWebhookTableRow';
-import { FieldDateDisplayFormat } from '@/object-record/record-field/ui/types/FieldMetadata';
-import { DateTimeDisplay } from '@/ui/field/display/components/DateTimeDisplay';
 
 export const CORE_WEBHOOK_TABLE_COLUMNS: CoreObjectTableColumn<CoreWebhookTableRow>[] =
   [
@@ -54,18 +47,5 @@ export const CORE_WEBHOOK_TABLE_COLUMNS: CoreObjectTableColumn<CoreWebhookTableR
         <CoreWebhookTextCell text={webhook.description ?? ''} />
       ),
     },
-    {
-      fieldName: 'updatedAt',
-      fieldLabel: msg`Last update`,
-      FieldIcon: IconCalendarTime,
-      fieldType: 'string',
-      align: 'left',
-      gridTrack: '150px',
-      renderCell: (webhook) => (
-        <DateTimeDisplay
-          value={webhook.updatedAt}
-          dateFieldSettings={{ displayFormat: FieldDateDisplayFormat.RELATIVE }}
-        />
-      ),
-    },
+    CORE_OBJECT_UPDATED_AT_COLUMN,
   ];

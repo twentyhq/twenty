@@ -1,5 +1,5 @@
 import { COMMAND_MENU_DEFAULT_ICON } from '@/workflow/workflow-trigger/constants/CommandMenuDefaultIcon';
-import { DatabaseTriggerDefaultLabel } from '@/workflow/workflow-trigger/constants/DatabaseTriggerDefaultLabel';
+import { WORKFLOW_TRIGGER_DEFAULT_NAMES } from 'twenty-shared/workflow';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
 import { getTriggerDefaultDefinition } from '@/workflow/workflow-trigger/utils/getTriggerDefaultDefinition';
 
@@ -7,7 +7,7 @@ describe('getTriggerDefaultDefinition', () => {
   it('throws if the activeNonSystemObjectMetadataItems list is empty', () => {
     expect(() => {
       getTriggerDefaultDefinition({
-        defaultLabel: DatabaseTriggerDefaultLabel.RECORD_IS_CREATED,
+        defaultLabel: WORKFLOW_TRIGGER_DEFAULT_NAMES.DATABASE_EVENT.created,
         type: 'DATABASE_EVENT',
         activeNonSystemObjectMetadataItems: [],
       });
@@ -17,7 +17,7 @@ describe('getTriggerDefaultDefinition', () => {
   it('returns a valid configuration for DATABASE_EVENT trigger type creation', () => {
     expect(
       getTriggerDefaultDefinition({
-        defaultLabel: DatabaseTriggerDefaultLabel.RECORD_IS_CREATED,
+        defaultLabel: WORKFLOW_TRIGGER_DEFAULT_NAMES.DATABASE_EVENT.created,
         type: 'DATABASE_EVENT',
         activeNonSystemObjectMetadataItems:
           getTestEnrichedObjectMetadataItemsMock(),
@@ -35,7 +35,7 @@ describe('getTriggerDefaultDefinition', () => {
   it('returns a valid configuration for DATABASE_EVENT trigger type update', () => {
     expect(
       getTriggerDefaultDefinition({
-        defaultLabel: DatabaseTriggerDefaultLabel.RECORD_IS_UPDATED,
+        defaultLabel: WORKFLOW_TRIGGER_DEFAULT_NAMES.DATABASE_EVENT.updated,
         type: 'DATABASE_EVENT',
         activeNonSystemObjectMetadataItems:
           getTestEnrichedObjectMetadataItemsMock(),
@@ -53,7 +53,7 @@ describe('getTriggerDefaultDefinition', () => {
   it('returns a valid configuration for DATABASE_EVENT trigger type deletion', () => {
     expect(
       getTriggerDefaultDefinition({
-        defaultLabel: DatabaseTriggerDefaultLabel.RECORD_IS_DELETED,
+        defaultLabel: WORKFLOW_TRIGGER_DEFAULT_NAMES.DATABASE_EVENT.deleted,
         type: 'DATABASE_EVENT',
         activeNonSystemObjectMetadataItems:
           getTestEnrichedObjectMetadataItemsMock(),
@@ -133,7 +133,7 @@ describe('getTriggerDefaultDefinition', () => {
   it('throws when providing an unknown trigger type', () => {
     expect(() => {
       getTriggerDefaultDefinition({
-        defaultLabel: DatabaseTriggerDefaultLabel.RECORD_IS_CREATED,
+        defaultLabel: WORKFLOW_TRIGGER_DEFAULT_NAMES.DATABASE_EVENT.created,
         type: 'unknown' as any,
         activeNonSystemObjectMetadataItems:
           getTestEnrichedObjectMetadataItemsMock(),

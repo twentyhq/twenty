@@ -159,7 +159,7 @@ export class FlatViewFilterGroupValidatorService {
     ];
   }
 
-  validateFlatViewFilterGroupCreation({
+  validateCreation({
     flatEntityToValidate: flatViewFilterGroupToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatViewFilterGroupMaps,
@@ -268,7 +268,7 @@ export class FlatViewFilterGroupValidatorService {
     return validationResult;
   }
 
-  validateFlatViewFilterGroupDeletion({
+  validateDeletion({
     flatEntityToValidate: flatViewFilterGroupToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatViewFilterGroupMaps: optimisticFlatViewFilterGroupMaps,
@@ -300,7 +300,7 @@ export class FlatViewFilterGroupValidatorService {
     return validationResult;
   }
 
-  validateFlatViewFilterGroupUpdate({
+  validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {

@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-import { getToolingErrorContext } from '@/app/get-tooling-error-context';
+import { createFailedToolingResult } from '@/app/create-failed-tooling-result';
 import { AppPathError } from '@/app/pull/app-path-error';
 import { CliError } from '@/output/cli-error';
 import { extractApplicationTranslations } from '@/app/translations/extract-application-translations';
@@ -40,14 +40,10 @@ export const extractSourceTranslations = async ({
       throw error;
     }
 
-    return {
-      success: false as const,
-      error: {
-        code: error instanceof CliError ? error.code : 'APP_PATH_UNAVAILABLE',
-        message: error.message,
-        ...getToolingErrorContext(error),
-      },
+    return createFailedToolingResult({
+      error,
+      fallbackCode: 'APP_PATH_UNAVAILABLE',
       diagnostics: result.diagnostics,
-    };
+    });
   }
 };

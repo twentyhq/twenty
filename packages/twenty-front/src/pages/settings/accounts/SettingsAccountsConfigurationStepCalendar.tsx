@@ -1,4 +1,4 @@
-import { Trans, useLingui } from '@lingui/react/macro';
+import { useLingui } from '@lingui/react/macro';
 
 import { type CalendarChannel } from '@/accounts/types/CalendarChannel';
 import { type MessageChannel } from '@/accounts/types/MessageChannel';
@@ -6,8 +6,7 @@ import { SettingsAccountsCalendarChannelDetails } from '@/settings/accounts/comp
 import { useAccountsSettingsBreadcrumbLink } from '@/settings/app-preferences/hooks/useAccountsSettingsBreadcrumbLink';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
-import { SettingsPath } from 'twenty-shared/types';
-import { getSettingsPath, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { IconDeviceFloppy } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 
@@ -33,11 +32,8 @@ export const SettingsAccountsConfigurationStepCalendar = ({
   return (
     <SettingsPageLayout
       title={stepTitle}
+      section="user"
       links={[
-        {
-          children: <Trans>User</Trans>,
-          href: getSettingsPath(SettingsPath.ProfilePage),
-        },
         accountsBreadcrumbLink,
         {
           children: stepTitle,

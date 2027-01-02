@@ -32,9 +32,15 @@ import { validateUpdatedPageLayoutConditionalAvailability } from 'src/engine/wor
 
 @Injectable()
 export class FlatViewFieldValidatorService {
+  public validateCreation(
+    args: UniversalFlatEntityValidationArgs<typeof ALL_METADATA_NAME.viewField>,
+  ) {
+    return this.validateFlatViewFieldCreation(args);
+  }
+
   constructor() {}
 
-  public validateFlatViewFieldUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
@@ -235,7 +241,7 @@ export class FlatViewFieldValidatorService {
     return validationResult;
   }
 
-  public validateFlatViewFieldDeletion({
+  public validateDeletion({
     flatEntityToValidate: { universalIdentifier },
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatViewFieldMaps: optimisticFlatViewFieldMaps,

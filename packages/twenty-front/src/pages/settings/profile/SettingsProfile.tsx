@@ -16,7 +16,7 @@ import { useCanChangePassword } from '@/settings/profile/hooks/useCanChangePassw
 import { useCurrentUserWorkspaceTwoFactorAuthentication } from '@/settings/two-factor-authentication/hooks/useCurrentUserWorkspaceTwoFactorAuthentication';
 import { WorkspaceMemberPictureUploader } from '@/settings/workspace-member/components/WorkspaceMemberPictureUploader';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { Trans, useLingui } from '@lingui/react/macro';
+import { useLingui } from '@lingui/react/macro';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
@@ -48,13 +48,8 @@ export const SettingsProfile = () => {
   return (
     <SettingsPageLayout
       title={pageLabel}
-      links={[
-        {
-          children: <Trans>User</Trans>,
-          href: getSettingsPath(SettingsPath.ProfilePage),
-        },
-        { children: pageLabel },
-      ]}
+      section="user"
+      links={[{ children: pageLabel }]}
     >
       <SettingsPageContainer>
         <SettingsSectionAnchor sectionId={SETTINGS_PROFILE_SECTION_IDS.PICTURE}>

@@ -7,14 +7,6 @@ import {
 import { FileFolder } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import type { EntityFilePaths } from '@/app/manifest/types/entity-file-paths.type';
-
-export type ManifestBuildResult = {
-  manifest: Manifest | null;
-  filePaths: EntityFilePaths;
-  error?: string;
-};
-
 export type UpdateManifestChecksumParams = {
   outputDir?: string;
   frontComponentSourcePaths?: Map<string, string[]>;

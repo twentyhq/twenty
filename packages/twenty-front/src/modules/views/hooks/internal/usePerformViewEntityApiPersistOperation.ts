@@ -3,12 +3,9 @@ import { useCallback } from 'react';
 import { useMetadataErrorHandler } from '@/metadata-error-handler/hooks/useMetadataErrorHandler';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import { type MetadataRequestResult } from '@/object-metadata/types/MetadataRequestResult';
-import { CombinedGraphQLErrors } from '@apollo/client/errors';
-import { t } from '@lingui/core/macro';
 import { type AllMetadataName } from 'twenty-shared/metadata';
 import { type CrudOperationType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { useToast } from 'twenty-ui/components/feedback';
 
 type MetadataStoreDraftUtils = Pick<
   ReturnType<typeof useUpdateMetadataStoreDraft>,
@@ -41,20 +38,15 @@ export const usePerformViewEntityApiPersistOperation = (
     useUpdateMetadataStoreDraft();
 
   const { handleMetadataError } = useMetadataErrorHandler();
-  const { enqueueToast } = useToast();
 
   const handlePersistError = useCallback(
     (error: unknown, operationType: CrudOperationType) => {
-      if (CombinedGraphQLErrors.is(error)) {
-        handleMetadataError(error, {
-          primaryMetadataName: metadataName,
-          operationType,
-        });
-      } else {
-        enqueueToast({ status: 'error', children: t`An error occurred.` });
-      }
+      handleMetadataError(error, {
+        primaryMetadataName: metadataName,
+        operationType,
+      });
     },
-    [handleMetadataError, enqueueToast, metadataName],
+    [handleMetadataError, metadataName],
   );
 
   const performViewEntityApiPersistOperation = useCallback(

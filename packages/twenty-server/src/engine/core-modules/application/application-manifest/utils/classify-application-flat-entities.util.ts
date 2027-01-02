@@ -2,7 +2,7 @@ import {
   ALL_METADATA_NAME,
   type AllMetadataName,
 } from 'twenty-shared/metadata';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, typedObjectEntries } from 'twenty-shared/utils';
 
 import { type ApplicationExportCoverageEntry } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
 import { type PrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/types/private-universal-identifiers-by-metadata-name.type';
@@ -12,7 +12,6 @@ import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/applica
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type MetadataFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity.type';
-import { type MetadataFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity-maps.type';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { isSystemSideEffectFlatEntity } from 'src/engine/metadata-modules/flat-entity/utils/is-system-side-effect-flat-entity.util';
 
@@ -26,10 +25,6 @@ type ClassificationContext = {
   applicationAllFlatEntityMaps: AllFlatEntityMaps;
   allFlatEntityMaps: AllFlatEntityMaps;
 };
-
-type ContainedFlatEntityScan = (
-  context: ClassificationContext,
-) => ApplicationExportCoverageEntry[];
 
 const getFlatEntities = ({
   allFlatEntityMaps,
@@ -162,42 +157,105 @@ const classifyContainedFlatEntity = ({
       };
 };
 
-const buildContainedFlatEntityScan =
-  <TMetadataName extends AllMetadataName>({
-    metadataName,
-    selectFlatEntityMaps,
-    containerMetadataName,
-    containerUniversalForeignKey,
-  }: {
-    metadataName: TMetadataName;
-    selectFlatEntityMaps: (
-      allFlatEntityMaps: AllFlatEntityMaps,
-    ) => MetadataFlatEntityMaps<TMetadataName>;
-    containerMetadataName: AllMetadataName;
-    containerUniversalForeignKey: keyof MetadataFlatEntity<TMetadataName> &
-      string;
-  }): ContainedFlatEntityScan =>
-  ({
+type Container = { metadataName: AllMetadataName; foreignKey: string };
+
+const CONTAINER_BY_METADATA_NAME: Partial<Record<AllMetadataName, Container>> =
+  {
+    validationRule: {
+      metadataName: 'objectMetadata',
+      foreignKey: 'objectMetadataUniversalIdentifier',
+    },
+    fieldMetadata: {
+      metadataName: 'objectMetadata',
+      foreignKey: 'objectMetadataUniversalIdentifier',
+    },
+    index: {
+      metadataName: 'objectMetadata',
+      foreignKey: 'objectMetadataUniversalIdentifier',
+    },
+    view: {
+      metadataName: 'objectMetadata',
+      foreignKey: 'objectMetadataUniversalIdentifier',
+    },
+    pageLayout: {
+      metadataName: 'objectMetadata',
+      foreignKey: 'objectMetadataUniversalIdentifier',
+    },
+    viewField: { metadataName: 'view', foreignKey: 'viewUniversalIdentifier' },
+    viewFieldGroup: {
+      metadataName: 'view',
+      foreignKey: 'viewUniversalIdentifier',
+    },
+    viewFilter: { metadataName: 'view', foreignKey: 'viewUniversalIdentifier' },
+    viewFilterGroup: {
+      metadataName: 'view',
+      foreignKey: 'viewUniversalIdentifier',
+    },
+    viewGroup: { metadataName: 'view', foreignKey: 'viewUniversalIdentifier' },
+    viewSort: { metadataName: 'view', foreignKey: 'viewUniversalIdentifier' },
+    pageLayoutTab: {
+      metadataName: 'pageLayout',
+      foreignKey: 'pageLayoutUniversalIdentifier',
+    },
+    pageLayoutWidget: {
+      metadataName: 'pageLayoutTab',
+      foreignKey: 'pageLayoutTabUniversalIdentifier',
+    },
+    roleTarget: { metadataName: 'role', foreignKey: 'roleUniversalIdentifier' },
+    rolePermissionFlag: {
+      metadataName: 'role',
+      foreignKey: 'roleUniversalIdentifier',
+    },
+    roleApplication: {
+      metadataName: 'role',
+      foreignKey: 'roleUniversalIdentifier',
+    },
+    objectPermission: {
+      metadataName: 'role',
+      foreignKey: 'roleUniversalIdentifier',
+    },
+    fieldPermission: {
+      metadataName: 'role',
+      foreignKey: 'roleUniversalIdentifier',
+    },
+    rowLevelPermissionPredicate: {
+      metadataName: 'role',
+      foreignKey: 'roleUniversalIdentifier',
+    },
+    rowLevelPermissionPredicateGroup: {
+      metadataName: 'role',
+      foreignKey: 'roleUniversalIdentifier',
+    },
+  };
+
+const scanContainedFlatEntities = ({
+  metadataName,
+  container,
+  context: {
     flatApplication,
     applicationAllFlatEntityMaps,
     allFlatEntityMaps,
     privateUniversalIdentifiersByMetadataName,
-  }) => {
-    const shouldIncludeFlatEntity = buildFilterExcludingPrivateMetadata({
-      metadataName,
-      privateUniversalIdentifiersByMetadataName,
-    });
-    const containerByUniversalIdentifier =
-      applicationAllFlatEntityMaps[
-        getMetadataFlatEntityMapsKey(containerMetadataName)
-      ].byUniversalIdentifier;
-    const entries: ApplicationExportCoverageEntry[] = [];
+  },
+}: {
+  metadataName: AllMetadataName;
+  container: Container;
+  context: ClassificationContext;
+}): ApplicationExportCoverageEntry[] => {
+  const shouldIncludeFlatEntity = buildFilterExcludingPrivateMetadata({
+    metadataName,
+    privateUniversalIdentifiersByMetadataName,
+  });
+  const containerByUniversalIdentifier =
+    applicationAllFlatEntityMaps[
+      getMetadataFlatEntityMapsKey(container.metadataName)
+    ].byUniversalIdentifier;
 
-    for (const flatEntity of Object.values(
-      selectFlatEntityMaps(allFlatEntityMaps).byUniversalIdentifier,
-    ).filter(isDefined)) {
-      const containerUniversalIdentifier =
-        flatEntity[containerUniversalForeignKey];
+  return getFlatEntities({ allFlatEntityMaps, metadataName }).flatMap(
+    (flatEntity) => {
+      const {
+        [container.foreignKey]: containerUniversalIdentifier,
+      }: Record<string, unknown> = flatEntity;
 
       if (
         flatEntity.applicationId === flatApplication.id ||
@@ -209,7 +267,7 @@ const buildContainedFlatEntityScan =
         ) ||
         shouldIncludeFlatEntity?.(flatEntity) === false
       ) {
-        continue;
+        return [];
       }
 
       const classification = classifyContainedFlatEntity({
@@ -217,161 +275,18 @@ const buildContainedFlatEntityScan =
         flatEntity,
       });
 
-      if (!isDefined(classification)) {
-        continue;
-      }
-
-      entries.push({
-        metadataName,
-        universalIdentifier: flatEntity.universalIdentifier,
-        ...classification,
-      });
-    }
-
-    return entries;
-  };
-
-const CONTAINED_FLAT_ENTITY_SCANS: ContainedFlatEntityScan[] = [
-  buildContainedFlatEntityScan({
-    metadataName: 'validationRule',
-    selectFlatEntityMaps: (allFlatEntityMaps) =>
-      allFlatEntityMaps.flatValidationRuleMaps,
-    containerMetadataName: 'objectMetadata',
-    containerUniversalForeignKey: 'objectMetadataUniversalIdentifier',
-  }),
-  buildContainedFlatEntityScan({
-    metadataName: 'fieldMetadata',
-    selectFlatEntityMaps: (allFlatEntityMaps) =>
-      allFlatEntityMaps.flatFieldMetadataMaps,
-    containerMetadataName: 'objectMetadata',
-    containerUniversalForeignKey: 'objectMetadataUniversalIdentifier',
-  }),
-  buildContainedFlatEntityScan({
-    metadataName: 'index',
-    selectFlatEntityMaps: (allFlatEntityMaps) =>
-      allFlatEntityMaps.flatIndexMaps,
-    containerMetadataName: 'objectMetadata',
-    containerUniversalForeignKey: 'objectMetadataUniversalIdentifier',
-  }),
-  buildContainedFlatEntityScan({
-    metadataName: 'view',
-    selectFlatEntityMaps: (allFlatEntityMaps) => allFlatEntityMaps.flatViewMaps,
-    containerMetadataName: 'objectMetadata',
-    containerUniversalForeignKey: 'objectMetadataUniversalIdentifier',
-  }),
-  buildContainedFlatEntityScan({
-    metadataName: 'pageLayout',
-    selectFlatEntityMaps: (allFlatEntityMaps) =>
-      allFlatEntityMaps.flatPageLayoutMaps,
-    containerMetadataName: 'objectMetadata',
-    containerUniversalForeignKey: 'objectMetadataUniversalIdentifier',
-  }),
-  buildContainedFlatEntityScan({
-    metadataName: 'viewField',
-    selectFlatEntityMaps: (allFlatEntityMaps) =>
-      allFlatEntityMaps.flatViewFieldMaps,
-    containerMetadataName: 'view',
-    containerUniversalForeignKey: 'viewUniversalIdentifier',
-  }),
-  buildContainedFlatEntityScan({
-    metadataName: 'viewFieldGroup',
-    selectFlatEntityMaps: (allFlatEntityMaps) =>
-      allFlatEntityMaps.flatViewFieldGroupMaps,
-    containerMetadataName: 'view',
-    containerUniversalForeignKey: 'viewUniversalIdentifier',
-  }),
-  buildContainedFlatEntityScan({
-    metadataName: 'viewFilter',
-    selectFlatEntityMaps: (allFlatEntityMaps) =>
-      allFlatEntityMaps.flatViewFilterMaps,
-    containerMetadataName: 'view',
-    containerUniversalForeignKey: 'viewUniversalIdentifier',
-  }),
-  buildContainedFlatEntityScan({
-    metadataName: 'viewFilterGroup',
-    selectFlatEntityMaps: (allFlatEntityMaps) =>
-      allFlatEntityMaps.flatViewFilterGroupMaps,
-    containerMetadataName: 'view',
-    containerUniversalForeignKey: 'viewUniversalIdentifier',
-  }),
-  buildContainedFlatEntityScan({
-    metadataName: 'viewGroup',
-    selectFlatEntityMaps: (allFlatEntityMaps) =>
-      allFlatEntityMaps.flatViewGroupMaps,
-    containerMetadataName: 'view',
-    containerUniversalForeignKey: 'viewUniversalIdentifier',
-  }),
-  buildContainedFlatEntityScan({
-    metadataName: 'viewSort',
-    selectFlatEntityMaps: (allFlatEntityMaps) =>
-      allFlatEntityMaps.flatViewSortMaps,
-    containerMetadataName: 'view',
-    containerUniversalForeignKey: 'viewUniversalIdentifier',
-  }),
-  buildContainedFlatEntityScan({
-    metadataName: 'pageLayoutTab',
-    selectFlatEntityMaps: (allFlatEntityMaps) =>
-      allFlatEntityMaps.flatPageLayoutTabMaps,
-    containerMetadataName: 'pageLayout',
-    containerUniversalForeignKey: 'pageLayoutUniversalIdentifier',
-  }),
-  buildContainedFlatEntityScan({
-    metadataName: 'pageLayoutWidget',
-    selectFlatEntityMaps: (allFlatEntityMaps) =>
-      allFlatEntityMaps.flatPageLayoutWidgetMaps,
-    containerMetadataName: 'pageLayoutTab',
-    containerUniversalForeignKey: 'pageLayoutTabUniversalIdentifier',
-  }),
-  buildContainedFlatEntityScan({
-    metadataName: 'roleTarget',
-    selectFlatEntityMaps: (allFlatEntityMaps) =>
-      allFlatEntityMaps.flatRoleTargetMaps,
-    containerMetadataName: 'role',
-    containerUniversalForeignKey: 'roleUniversalIdentifier',
-  }),
-  buildContainedFlatEntityScan({
-    metadataName: 'rolePermissionFlag',
-    selectFlatEntityMaps: (allFlatEntityMaps) =>
-      allFlatEntityMaps.flatRolePermissionFlagMaps,
-    containerMetadataName: 'role',
-    containerUniversalForeignKey: 'roleUniversalIdentifier',
-  }),
-  buildContainedFlatEntityScan({
-    metadataName: 'roleApplication',
-    selectFlatEntityMaps: (allFlatEntityMaps) =>
-      allFlatEntityMaps.flatRoleApplicationMaps,
-    containerMetadataName: 'role',
-    containerUniversalForeignKey: 'roleUniversalIdentifier',
-  }),
-  buildContainedFlatEntityScan({
-    metadataName: 'objectPermission',
-    selectFlatEntityMaps: (allFlatEntityMaps) =>
-      allFlatEntityMaps.flatObjectPermissionMaps,
-    containerMetadataName: 'role',
-    containerUniversalForeignKey: 'roleUniversalIdentifier',
-  }),
-  buildContainedFlatEntityScan({
-    metadataName: 'fieldPermission',
-    selectFlatEntityMaps: (allFlatEntityMaps) =>
-      allFlatEntityMaps.flatFieldPermissionMaps,
-    containerMetadataName: 'role',
-    containerUniversalForeignKey: 'roleUniversalIdentifier',
-  }),
-  buildContainedFlatEntityScan({
-    metadataName: 'rowLevelPermissionPredicate',
-    selectFlatEntityMaps: (allFlatEntityMaps) =>
-      allFlatEntityMaps.flatRowLevelPermissionPredicateMaps,
-    containerMetadataName: 'role',
-    containerUniversalForeignKey: 'roleUniversalIdentifier',
-  }),
-  buildContainedFlatEntityScan({
-    metadataName: 'rowLevelPermissionPredicateGroup',
-    selectFlatEntityMaps: (allFlatEntityMaps) =>
-      allFlatEntityMaps.flatRowLevelPermissionPredicateGroupMaps,
-    containerMetadataName: 'role',
-    containerUniversalForeignKey: 'roleUniversalIdentifier',
-  }),
-];
+      return isDefined(classification)
+        ? [
+            {
+              metadataName,
+              universalIdentifier: flatEntity.universalIdentifier,
+              ...classification,
+            },
+          ]
+        : [];
+    },
+  );
+};
 
 const compareCoverageEntries = (
   left: ApplicationExportCoverageEntry,
@@ -426,6 +341,11 @@ export const classifyApplicationFlatEntities = ({
 
   return [
     ...coverage,
-    ...CONTAINED_FLAT_ENTITY_SCANS.flatMap((scan) => scan(context)),
+    ...typedObjectEntries(CONTAINER_BY_METADATA_NAME).flatMap(
+      ([metadataName, container]) =>
+        isDefined(container)
+          ? scanContainedFlatEntities({ metadataName, container, context })
+          : [],
+    ),
   ].sort(compareCoverageEntries);
 };

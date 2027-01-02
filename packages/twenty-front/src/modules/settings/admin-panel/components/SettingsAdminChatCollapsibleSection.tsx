@@ -8,7 +8,6 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 type SettingsAdminChatCollapsibleSectionProps = {
   label: string;
-  defaultExpanded?: boolean;
   children: ReactNode;
 };
 
@@ -25,10 +24,9 @@ const StyledChevron = styled.span`
 
 export const SettingsAdminChatCollapsibleSection = ({
   label,
-  defaultExpanded = false,
   children,
 }: SettingsAdminChatCollapsibleSectionProps) => {
-  const [isExpanded, setIsExpanded] = useState(defaultExpanded);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   return (
     <Collapsible.Root

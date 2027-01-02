@@ -1,3 +1,4 @@
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
 import { type ConnectedAccount } from '@/accounts/types/ConnectedAccount';
 import { buildConnectedAccountSenderOptions } from '@/accounts/utils/buildConnectedAccountSenderOptions';
 import { filterConnectedAccountsAbleToPerformEmailOperation } from '@/accounts/utils/filterConnectedAccountsAbleToPerformEmailOperation';
@@ -31,7 +32,7 @@ import { WorkflowVariablePicker } from '@/workflow/workflow-variables/components
 import { useQuery } from '@apollo/client/react';
 import { isNonEmptyString } from '@sniptt/guards';
 import uniqBy from 'lodash.uniqby';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { EMAIL_SENDING_PROVIDERS } from 'twenty-shared/constants';
 import {
   ConnectedAccountProvider,
@@ -50,17 +51,8 @@ import { useLingui } from '@lingui/react/macro';
 
 const SENDER_PROVIDERS = new Set(EMAIL_SENDING_PROVIDERS);
 
-type WorkflowEditActionEmailBaseProps = {
-  action: WorkflowEmailAction;
-  actionOptions:
-    | {
-        readonly: true;
-      }
-    | {
-        readonly?: false;
-        onActionUpdate: (action: WorkflowEmailAction) => void;
-      };
-};
+type WorkflowEditActionEmailBaseProps =
+  WorkflowActionEditorProps<WorkflowEmailAction>;
 
 export const WorkflowEditActionEmailBase = ({
   action,
@@ -81,14 +73,10 @@ export const WorkflowEditActionEmailBase = ({
 
   const redirectUrl = `/object/workflow/${workflowVisualizerWorkflowId}`;
 
-  const { formData, handleFieldChange, handleFieldsChange, saveAction } =
-    useEmailForm({
-      action,
-      onActionUpdate: actionOptions.readonly
-        ? undefined
-        : actionOptions.onActionUpdate,
-      readonly: actionOptions.readonly ?? false,
-    });
+  const { formData, handleFieldChange, handleFieldsChange } = useEmailForm({
+    action,
+    actionOptions,
+  });
 
   const [visibleAdvancedFields, setVisibleAdvancedFields] = useState<{
     cc: boolean;
@@ -265,12 +253,6 @@ export const WorkflowEditActionEmailBase = ({
       fromHandle: senderValue,
     });
   };
-
-  useEffect(() => {
-    return () => {
-      saveAction.flush();
-    };
-  }, [saveAction]);
 
   return (
     !loading && (

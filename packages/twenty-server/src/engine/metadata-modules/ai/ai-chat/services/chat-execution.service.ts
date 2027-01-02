@@ -9,6 +9,7 @@ import {
   type ExtendedUIMessage,
   REACT_TO_MESSAGE_TOOL_NAME,
   RUN_AGENT_TOOL_NAME,
+  type BrowsingContext,
 } from 'twenty-shared/ai';
 import { type APP_LOCALES } from 'twenty-shared/translations';
 import { AppPath, FeatureFlagKey } from 'twenty-shared/types';
@@ -33,7 +34,6 @@ import {
   AgentTurnService,
 } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-turn.service';
 import { replaceUnsupportedFileParts } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/replace-unsupported-file-parts.util';
-import { type BrowsingContextType } from 'src/engine/metadata-modules/ai/ai-agent/types/browsing-context.type';
 import { INBOX_KEEPALIVE_INTERVAL_MS } from 'src/engine/metadata-modules/ai/ai-chat/constants/inbox-keepalive-interval-ms.constant';
 import { AI_CHAT_INSTRUCTION_SECTIONS } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-instruction-sections.constant';
 import { AI_CHAT_STREAM_FUNCTION_ID } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-stream-function-id.constant';
@@ -88,7 +88,7 @@ export type ChatExecutionOptions = {
   streamId: string;
   turnId: string;
   messages: ExtendedUIMessage[];
-  browsingContext: BrowsingContextType | null;
+  browsingContext: BrowsingContext | null;
   waitTools: ToolSet;
   onCodeExecutionUpdate: CodeExecutionStreamEmitter;
   onCompaction: () => void;
@@ -112,7 +112,7 @@ type ChatExecutionProfile = Pick<
   assistantDisplayName: string | undefined;
   instructionSections: SystemPromptSection[];
   workspaceInstructions: string | undefined;
-  browsingContext: BrowsingContextType | null;
+  browsingContext: BrowsingContext | null;
   loadSkillContext: () => Promise<
     Pick<
       Parameters<typeof buildFullSystemPrompt>[0],
@@ -370,7 +370,7 @@ export class ChatExecutionService {
     >;
     userWorkspaceId: string;
     messages: ExtendedUIMessage[];
-    browsingContext: BrowsingContextType | null;
+    browsingContext: BrowsingContext | null;
     toolContext: ToolContext;
     authContext: UserWorkspaceAuthContext;
   }): Promise<ChatExecutionProfile> {
@@ -534,7 +534,7 @@ export class ChatExecutionService {
     workspace: WorkspaceEntity;
     messages: ExtendedUIMessage[];
     modelConfig: AiModelConfig;
-    browsingContext: BrowsingContextType | null;
+    browsingContext: BrowsingContext | null;
     workspaceMemberId: string;
     timezone: string | null;
     hasFileTools: boolean;
@@ -610,7 +610,7 @@ export class ChatExecutionService {
 
   private buildContextFromBrowsingContext(
     workspace: WorkspaceEntity,
-    browsingContext: BrowsingContextType,
+    browsingContext: BrowsingContext,
   ): string {
     switch (browsingContext.type) {
       case 'recordPage':

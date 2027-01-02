@@ -5,7 +5,6 @@ import { isDefined } from 'twenty-shared/utils';
 import { useRunInboxChannelMutation } from '@/inbox/hooks/useRunInboxChannelMutation';
 import { type InboxChannelAccessLevel } from '@/inbox/sharing/types/InboxChannelAccessLevel';
 import { buildInboxChannelSharing } from '@/inbox/sharing/utils/buildInboxChannelSharing';
-import { getShareIdsWithoutAiAccess } from '@/inbox/sharing/utils/getShareIdsWithoutAiAccess';
 import { type SharingState } from '@/object-record/record-sharing/types/SharingState';
 import {
   GetInboxChannelSharingDocument,
@@ -71,9 +70,9 @@ export const useInboxChannelSharing = (channelId: string) => {
     refetch,
   };
 
-  const shareIdsWithoutAiAccess = getShareIdsWithoutAiAccess(
-    channelSharing?.shares ?? [],
-  );
+  const shareIdsWithoutAiAccess = (channelSharing?.shares ?? [])
+    .filter(({ hasAiAccess }) => !hasAiAccess)
+    .map(({ id }) => id);
 
   return { sharingState, shareIdsWithoutAiAccess };
 };

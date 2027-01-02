@@ -9,7 +9,8 @@ import {
   IconTrash,
 } from 'twenty-ui/icon';
 
-import { useOpenShareInboxChannelSidePanel } from '@/inbox/sharing/hooks/useOpenShareInboxChannelSidePanel';
+import { useOpenShareItemSidePanel } from '@/side-panel/hooks/useOpenShareItemSidePanel';
+import { SidePanelPages } from 'twenty-shared/types';
 import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMetadataItemCustom';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
@@ -33,8 +34,9 @@ export const NavigationDrawerInboxChannelActionsDropdown = ({
   onDelete,
 }: NavigationDrawerInboxChannelActionsDropdownProps) => {
   const { t } = useLingui();
-  const { openShareInboxChannelSidePanel } =
-    useOpenShareInboxChannelSidePanel();
+  const { openShareItemSidePanel } = useOpenShareItemSidePanel(
+    SidePanelPages.ShareInboxChannel,
+  );
   const getIsMetadataItemCustom = useGetIsMetadataItemCustom();
 
   return (
@@ -59,7 +61,7 @@ export const NavigationDrawerInboxChannelActionsDropdown = ({
           </Dropdown.ActionItem>
           <Dropdown.ActionItem
             startIcon={<IconShare />}
-            onClick={() => openShareInboxChannelSidePanel(channel.id)}
+            onClick={() => openShareItemSidePanel(channel.id)}
           >
             {t`Share`}
           </Dropdown.ActionItem>

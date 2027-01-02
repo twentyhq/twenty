@@ -10,6 +10,7 @@ import { type FileResponse } from 'src/engine/core-modules/file/types/file-respo
 import { getContentDisposition } from 'src/engine/core-modules/file/utils/get-content-disposition.util';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatFrontComponent } from 'src/engine/metadata-modules/flat-front-component/types/flat-front-component.type';
@@ -37,13 +38,8 @@ export class FrontComponentService {
   ) {}
 
   async findAll(workspaceId: string): Promise<FrontComponentDTO[]> {
-    const { flatFrontComponentMaps } =
-      await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: ['flatFrontComponentMaps'],
-        },
-      );
+    const flatFrontComponentMaps =
+      await this.getFlatFrontComponentMaps(workspaceId);
 
     return Object.values(flatFrontComponentMaps.byUniversalIdentifier)
       .filter(isDefined)
@@ -55,13 +51,8 @@ export class FrontComponentService {
     id: string,
     workspaceId: string,
   ): Promise<FrontComponentDTO | null> {
-    const { flatFrontComponentMaps } =
-      await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: ['flatFrontComponentMaps'],
-        },
-      );
+    const flatFrontComponentMaps =
+      await this.getFlatFrontComponentMaps(workspaceId);
 
     const flatFrontComponent = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: id,
@@ -86,11 +77,7 @@ export class FrontComponentService {
   }): Promise<FlatFrontComponent> {
     const resolvedOwnerFlatApplication =
       ownerFlatApplication ??
-      (
-        await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
-          { workspaceId },
-        )
-      ).workspaceCustomFlatApplication;
+      (await this.findWorkspaceCustomFlatApplication(workspaceId));
 
     const flatFrontComponentToCreate =
       fromCreateFrontComponentInputToFlatFrontComponentToCreate({
@@ -99,46 +86,19 @@ export class FrontComponentService {
         flatApplication: resolvedOwnerFlatApplication,
       });
 
-    const validateAndBuildResult =
-      await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
-        {
-          allFlatEntityOperationByMetadataName: {
-            frontComponent: {
-              flatEntityToCreate: [flatFrontComponentToCreate],
-              flatEntityToDelete: [],
-              flatEntityToUpdate: [],
-            },
-          },
-          workspaceId,
-          isSystemBuild: false,
-          applicationUniversalIdentifier:
-            resolvedOwnerFlatApplication.universalIdentifier,
-        },
-      );
-
-    if (validateAndBuildResult.status === 'fail') {
-      throw new WorkspaceMigrationBuilderException(
-        validateAndBuildResult,
+    await this.runMigrationOrThrow({
+      operation: { flatEntityToCreate: [flatFrontComponentToCreate] },
+      workspaceId,
+      applicationUniversalIdentifier:
+        resolvedOwnerFlatApplication.universalIdentifier,
+      errorMessage:
         'Multiple validation errors occurred while creating front component',
-      );
-    }
+    });
 
-    const { flatFrontComponentMaps: recomputedFlatFrontComponentMaps } =
-      await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: ['flatFrontComponentMaps'],
-        },
-      );
-
-    const createdFlatFrontComponent = findFlatEntityByIdInFlatEntityMapsOrThrow(
-      {
-        flatEntityId: flatFrontComponentToCreate.id,
-        flatEntityMaps: recomputedFlatFrontComponentMaps,
-      },
-    );
-
-    return createdFlatFrontComponent;
+    return findFlatEntityByIdInFlatEntityMapsOrThrow({
+      flatEntityId: flatFrontComponentToCreate.id,
+      flatEntityMaps: await this.getFlatFrontComponentMaps(workspaceId),
+    });
   }
 
   async updateOne({
@@ -154,19 +114,10 @@ export class FrontComponentService {
   }): Promise<FlatFrontComponent> {
     const resolvedOwnerFlatApplication =
       ownerFlatApplication ??
-      (
-        await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
-          { workspaceId },
-        )
-      ).workspaceCustomFlatApplication;
+      (await this.findWorkspaceCustomFlatApplication(workspaceId));
 
-    const { flatFrontComponentMaps: existingFlatFrontComponentMaps } =
-      await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: ['flatFrontComponentMaps'],
-        },
-      );
+    const existingFlatFrontComponentMaps =
+      await this.getFlatFrontComponentMaps(workspaceId);
 
     const flatFrontComponentToUpdate =
       fromUpdateFrontComponentInputToFlatFrontComponentToUpdateOrThrow({
@@ -174,46 +125,19 @@ export class FrontComponentService {
         updateFrontComponentInput: { id, update },
       });
 
-    const validateAndBuildResult =
-      await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
-        {
-          allFlatEntityOperationByMetadataName: {
-            frontComponent: {
-              flatEntityToCreate: [],
-              flatEntityToDelete: [],
-              flatEntityToUpdate: [flatFrontComponentToUpdate],
-            },
-          },
-          workspaceId,
-          isSystemBuild: false,
-          applicationUniversalIdentifier:
-            resolvedOwnerFlatApplication.universalIdentifier,
-        },
-      );
-
-    if (validateAndBuildResult.status === 'fail') {
-      throw new WorkspaceMigrationBuilderException(
-        validateAndBuildResult,
+    await this.runMigrationOrThrow({
+      operation: { flatEntityToUpdate: [flatFrontComponentToUpdate] },
+      workspaceId,
+      applicationUniversalIdentifier:
+        resolvedOwnerFlatApplication.universalIdentifier,
+      errorMessage:
         'Multiple validation errors occurred while updating front component',
-      );
-    }
+    });
 
-    const { flatFrontComponentMaps: recomputedFlatFrontComponentMaps } =
-      await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: ['flatFrontComponentMaps'],
-        },
-      );
-
-    const updatedFlatFrontComponent = findFlatEntityByIdInFlatEntityMapsOrThrow(
-      {
-        flatEntityId: id,
-        flatEntityMaps: recomputedFlatFrontComponentMaps,
-      },
-    );
-
-    return updatedFlatFrontComponent;
+    return findFlatEntityByIdInFlatEntityMapsOrThrow({
+      flatEntityId: id,
+      flatEntityMaps: await this.getFlatFrontComponentMaps(workspaceId),
+    });
   }
 
   async destroyOne({
@@ -229,19 +153,10 @@ export class FrontComponentService {
   }): Promise<FlatFrontComponent> {
     const resolvedOwnerFlatApplication =
       ownerFlatApplication ??
-      (
-        await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
-          { workspaceId },
-        )
-      ).workspaceCustomFlatApplication;
+      (await this.findWorkspaceCustomFlatApplication(workspaceId));
 
-    const { flatFrontComponentMaps: existingFlatFrontComponentMaps } =
-      await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: ['flatFrontComponentMaps'],
-        },
-      );
+    const existingFlatFrontComponentMaps =
+      await this.getFlatFrontComponentMaps(workspaceId);
 
     const existingFlatFrontComponent = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: id,
@@ -255,29 +170,15 @@ export class FrontComponentService {
       );
     }
 
-    const validateAndBuildResult =
-      await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
-        {
-          allFlatEntityOperationByMetadataName: {
-            frontComponent: {
-              flatEntityToCreate: [],
-              flatEntityToDelete: [existingFlatFrontComponent],
-              flatEntityToUpdate: [],
-            },
-          },
-          workspaceId,
-          isSystemBuild,
-          applicationUniversalIdentifier:
-            resolvedOwnerFlatApplication.universalIdentifier,
-        },
-      );
-
-    if (validateAndBuildResult.status === 'fail') {
-      throw new WorkspaceMigrationBuilderException(
-        validateAndBuildResult,
+    await this.runMigrationOrThrow({
+      operation: { flatEntityToDelete: [existingFlatFrontComponent] },
+      workspaceId,
+      isSystemBuild,
+      applicationUniversalIdentifier:
+        resolvedOwnerFlatApplication.universalIdentifier,
+      errorMessage:
         'Multiple validation errors occurred while destroying front component',
-      );
-    }
+    });
 
     return existingFlatFrontComponent;
   }
@@ -340,5 +241,69 @@ export class FrontComponentService {
     const stream = await this.fileStorageService.readFile(resourceIdentifier);
 
     return { type: 'stream', stream, mimeType };
+  }
+
+  private async getFlatFrontComponentMaps(
+    workspaceId: string,
+  ): Promise<FlatEntityMaps<FlatFrontComponent>> {
+    const { flatFrontComponentMaps } =
+      await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        { workspaceId, flatMapsKeys: ['flatFrontComponentMaps'] },
+      );
+
+    return flatFrontComponentMaps;
+  }
+
+  private async findWorkspaceCustomFlatApplication(
+    workspaceId: string,
+  ): Promise<FlatApplication> {
+    const { workspaceCustomFlatApplication } =
+      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId },
+      );
+
+    return workspaceCustomFlatApplication;
+  }
+
+  private async runMigrationOrThrow({
+    operation,
+    workspaceId,
+    isSystemBuild = false,
+    applicationUniversalIdentifier,
+    errorMessage,
+  }: {
+    operation: {
+      flatEntityToCreate?: FlatFrontComponent[];
+      flatEntityToDelete?: FlatFrontComponent[];
+      flatEntityToUpdate?: FlatFrontComponent[];
+    };
+    workspaceId: string;
+    isSystemBuild?: boolean;
+    applicationUniversalIdentifier: string;
+    errorMessage: string;
+  }): Promise<void> {
+    const validateAndBuildResult =
+      await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
+        {
+          allFlatEntityOperationByMetadataName: {
+            frontComponent: {
+              flatEntityToCreate: [],
+              flatEntityToDelete: [],
+              flatEntityToUpdate: [],
+              ...operation,
+            },
+          },
+          workspaceId,
+          isSystemBuild,
+          applicationUniversalIdentifier,
+        },
+      );
+
+    if (validateAndBuildResult.status === 'fail') {
+      throw new WorkspaceMigrationBuilderException(
+        validateAndBuildResult,
+        errorMessage,
+      );
+    }
   }
 }

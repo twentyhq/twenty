@@ -24,14 +24,6 @@ const EMPTY_RESULT: VariableSearchResult = {
   variablePathLabel: undefined,
 };
 
-const RECORD_STEP_TYPES = [
-  'CREATE_RECORD',
-  'UPDATE_RECORD',
-  'DELETE_RECORD',
-  'UPSERT_RECORD',
-  'PICK_RECORD',
-];
-
 const isRecordOutputSchemaV2 = (
   schema: unknown,
 ): schema is RecordOutputSchemaV2 =>
@@ -39,13 +31,12 @@ const isRecordOutputSchemaV2 = (
   '_outputSchemaType' in schema &&
   schema._outputSchemaType === 'RECORD';
 
-const isBaseOutputSchemaV2Shape = (schema: unknown): boolean => {
-  if (!isDefined(schema) || !isObject(schema) || Array.isArray(schema)) {
-    return false;
-  }
-
-  return !(isObject(schema) && '_outputSchemaType' in schema);
-};
+const isBaseOutputSchemaV2Shape = (
+  schema: unknown,
+): schema is BaseOutputSchemaV2 =>
+  isObject(schema) &&
+  !Array.isArray(schema) &&
+  !('_outputSchemaType' in schema);
 
 const stripBrackets = (rawVariableName: string): string =>
   rawVariableName.replace(
@@ -148,22 +139,28 @@ const buildRecordVariableResult = (
   };
 };
 
-export const searchRecordOutputSchema = ({
-  stepName,
-  recordOutputSchema,
-  path,
-  selectedField,
-  isFullRecord,
-  stepNameLabel,
-}: {
+type SearchSchemaParams<TSchema> = {
+  schema: TSchema;
+  segments: string[];
   stepName: string;
-  recordOutputSchema: RecordOutputSchemaV2;
-  path: string[];
-  selectedField: string;
   isFullRecord: boolean;
   stepNameLabel?: string;
-}): VariableSearchResult => {
-  const navigationResult = navigateToTargetField(recordOutputSchema, path);
+};
+
+const searchRecordOutputSchema = ({
+  schema,
+  segments,
+  stepName,
+  isFullRecord,
+  stepNameLabel,
+}: SearchSchemaParams<RecordOutputSchemaV2>): VariableSearchResult => {
+  const selectedField = segments[segments.length - 1];
+
+  if (!isDefined(selectedField)) {
+    return EMPTY_RESULT;
+  }
+
+  const navigationResult = navigateToTargetField(schema, segments.slice(0, -1));
 
   if (!navigationResult) {
     return EMPTY_RESULT;
@@ -205,17 +202,23 @@ const navigateBaseToTargetField = (
 };
 
 const searchBaseOutputSchema = ({
+  schema,
+  segments,
   stepName,
-  baseOutputSchema,
-  path,
-  selectedField,
-}: {
-  stepName: string;
-  baseOutputSchema: BaseOutputSchemaV2;
-  path: string[];
-  selectedField: string;
-}): VariableSearchResult => {
-  const navigationResult = navigateBaseToTargetField(baseOutputSchema, path);
+}: Pick<
+  SearchSchemaParams<BaseOutputSchemaV2>,
+  'schema' | 'segments' | 'stepName'
+>): VariableSearchResult => {
+  const selectedField = segments[segments.length - 1];
+
+  if (!isDefined(selectedField)) {
+    return EMPTY_RESULT;
+  }
+
+  const navigationResult = navigateBaseToTargetField(
+    schema,
+    segments.slice(0, -1),
+  );
 
   if (!navigationResult) {
     return EMPTY_RESULT;
@@ -244,208 +247,74 @@ const searchBaseOutputSchema = ({
   };
 };
 
-const searchThroughRecordOutputSchema = ({
-  stepName,
-  recordOutputSchema,
-  rawVariableName,
-  isFullRecord,
-}: {
-  stepName: string;
-  recordOutputSchema: RecordOutputSchemaV2;
-  rawVariableName: string;
-  isFullRecord: boolean;
-}): VariableSearchResult => {
-  if (!isDefined(recordOutputSchema)) {
-    return EMPTY_RESULT;
-  }
-
-  const parts = parseVariablePath(stripBrackets(rawVariableName));
-  const stepId = parts[0];
-  const fieldName = parts[parts.length - 1];
-  const pathSegments = parts.slice(1, -1);
-
-  if (!isDefined(stepId) || !isDefined(fieldName)) {
-    return EMPTY_RESULT;
-  }
-
-  return searchRecordOutputSchema({
-    stepName,
-    recordOutputSchema,
-    selectedField: fieldName,
-    path: pathSegments,
-    isFullRecord,
+const searchRecordEventOutputSchema = ({
+  segments,
+  ...params
+}: SearchSchemaParams<RecordOutputSchemaV2>): VariableSearchResult =>
+  // Event schemas key their fields by a dotted prefix, e.g. "properties.after.name"
+  searchRecordOutputSchema({
+    ...params,
+    segments: [segments.slice(0, 3).join('.'), ...segments.slice(3)],
   });
-};
 
-const searchThroughRecordEventOutputSchema = ({
+const searchFindRecordsOutputSchema = ({
+  schema,
+  segments: [searchResultKey, ...remainingSegments],
   stepName,
-  recordOutputSchema,
-  rawVariableName,
-  isFullRecord,
-}: {
-  stepName: string;
-  recordOutputSchema: RecordOutputSchemaV2;
-  rawVariableName: string;
-  isFullRecord: boolean;
-}): VariableSearchResult => {
-  if (!isDefined(recordOutputSchema)) {
-    return EMPTY_RESULT;
-  }
-
-  const parts = parseVariablePath(stripBrackets(rawVariableName));
-  const stepId = parts[0];
-  const firstFieldWithEventPrefix = parts.slice(1, 4).join('.');
-  const remainingParts = parts.slice(4);
-  const partsWithoutStepId = [firstFieldWithEventPrefix, ...remainingParts];
-  const fieldName = partsWithoutStepId[partsWithoutStepId.length - 1];
-  const pathSegments = partsWithoutStepId.slice(0, -1);
-
-  if (!isDefined(stepId) || !isDefined(fieldName)) {
-    return EMPTY_RESULT;
-  }
-
-  return searchRecordOutputSchema({
-    stepName,
-    recordOutputSchema,
-    selectedField: fieldName,
-    path: pathSegments,
-    isFullRecord,
-  });
-};
-
-const searchThroughBaseOutputSchema = ({
-  stepName,
-  baseOutputSchema,
-  rawVariableName,
-}: {
-  stepName: string;
-  baseOutputSchema: BaseOutputSchemaV2;
-  rawVariableName: string;
-}): VariableSearchResult => {
-  if (!isDefined(baseOutputSchema)) {
-    return EMPTY_RESULT;
-  }
-
-  const parts = parseVariablePath(stripBrackets(rawVariableName));
-  const stepId = parts[0];
-  const targetFieldName = parts[parts.length - 1];
-  const pathSegments = parts.slice(1, -1);
-
-  if (!isDefined(stepId) || !isDefined(targetFieldName)) {
-    return EMPTY_RESULT;
-  }
-
-  return searchBaseOutputSchema({
-    stepName,
-    baseOutputSchema,
-    path: pathSegments,
-    selectedField: targetFieldName,
-  });
-};
-
-const searchThroughFindRecordsOutputSchema = ({
-  stepName,
-  findRecordsOutputSchema,
-  rawVariableName,
   isFullRecord,
   stepNameLabel,
-}: {
-  stepName: string;
-  findRecordsOutputSchema: FindRecordsOutputSchema;
-  rawVariableName: string;
-  isFullRecord: boolean;
-  stepNameLabel?: string;
-}): VariableSearchResult => {
-  if (!isDefined(findRecordsOutputSchema)) {
-    return EMPTY_RESULT;
-  }
+}: SearchSchemaParams<FindRecordsOutputSchema>): VariableSearchResult => {
+  const buildPathLabel = (label: string) =>
+    stepNameLabel
+      ? `${stepName} > ${label} (${stepNameLabel})`
+      : `${stepName} > ${label}`;
 
-  const parts = parseVariablePath(stripBrackets(rawVariableName));
-  const stepId = parts[0];
-  const searchResultKey = parts[1] as 'first' | 'all' | 'totalCount';
-  const remainingParts = parts.slice(2);
+  switch (searchResultKey) {
+    case 'first':
+      return isDefined(schema.first?.value)
+        ? searchRecordOutputSchema({
+            schema: schema.first.value,
+            segments: remainingSegments,
+            stepName: `${stepName} > ${schema.first.label ?? 'First'}`,
+            isFullRecord,
+            stepNameLabel,
+          })
+        : EMPTY_RESULT;
+    case 'totalCount': {
+      const label = schema.totalCount?.label ?? 'Total Count';
 
-  if (!isDefined(stepId) || !isDefined(searchResultKey)) {
-    return EMPTY_RESULT;
-  }
-
-  if (searchResultKey === 'first') {
-    const recordSchema = findRecordsOutputSchema.first?.value;
-    const fieldName = remainingParts[remainingParts.length - 1];
-    const pathSegments = remainingParts.slice(0, -1);
-
-    if (!isDefined(recordSchema) || !isDefined(fieldName)) {
-      return EMPTY_RESULT;
+      return {
+        variableLabel: label,
+        variablePathLabel: buildPathLabel(label),
+        variableType: FieldMetadataType.NUMBER,
+      };
     }
+    case 'all': {
+      const label = schema.all?.label ?? 'All Records';
 
-    return searchRecordOutputSchema({
-      stepName: `${stepName} > ${findRecordsOutputSchema.first?.label ?? 'First'}`,
-      recordOutputSchema: recordSchema,
-      selectedField: fieldName,
-      path: pathSegments,
-      isFullRecord,
-      stepNameLabel,
-    });
+      return {
+        variableLabel: label,
+        variablePathLabel: buildPathLabel(label),
+        variableType: FieldMetadataType.ARRAY,
+        objectMetadataId: schema.all?.objectMetadataId,
+      };
+    }
+    default:
+      return EMPTY_RESULT;
   }
-
-  if (searchResultKey === 'totalCount') {
-    const label = findRecordsOutputSchema.totalCount?.label ?? 'Total Count';
-    const basePath = `${stepName} > ${label}`;
-
-    return {
-      variableLabel: label,
-      variablePathLabel: stepNameLabel
-        ? `${basePath} (${stepNameLabel})`
-        : basePath,
-      variableType: FieldMetadataType.NUMBER,
-    };
-  }
-
-  if (searchResultKey === 'all') {
-    const allField = findRecordsOutputSchema.all;
-    const label = allField?.label ?? 'All Records';
-    const basePath = `${stepName} > ${label}`;
-
-    return {
-      variableLabel: label,
-      variablePathLabel: stepNameLabel
-        ? `${basePath} (${stepNameLabel})`
-        : basePath,
-      variableType: FieldMetadataType.ARRAY,
-      objectMetadataId: allField?.objectMetadataId,
-    };
-  }
-
-  return EMPTY_RESULT;
 };
 
-const searchThroughFormOutputSchema = ({
+const searchFormOutputSchema = ({
+  schema,
+  segments: [fieldName, ...remainingSegments],
   stepName,
-  formOutputSchema,
-  rawVariableName,
   isFullRecord,
-}: {
-  stepName: string;
-  formOutputSchema: FormOutputSchema;
-  rawVariableName: string;
-  isFullRecord: boolean;
-}): VariableSearchResult => {
-  if (!isDefined(formOutputSchema)) {
+}: SearchSchemaParams<FormOutputSchema>): VariableSearchResult => {
+  if (!isDefined(fieldName)) {
     return EMPTY_RESULT;
   }
 
-  const parts = parseVariablePath(stripBrackets(rawVariableName));
-  const stepId = parts[0];
-  const fieldName = parts[1];
-  const remainingParts = parts.slice(2);
-  const recordFieldName = remainingParts[remainingParts.length - 1];
-  const pathSegments = remainingParts.slice(0, -1);
-
-  if (!isDefined(stepId) || !isDefined(fieldName)) {
-    return EMPTY_RESULT;
-  }
-
-  const formField = formOutputSchema[fieldName];
+  const formField = schema[fieldName];
 
   if (!isDefined(formField)) {
     return EMPTY_RESULT;
@@ -461,35 +330,27 @@ const searchThroughFormOutputSchema = ({
     };
   }
 
-  if (!formField.isLeaf && isDefined(recordFieldName)) {
-    return searchRecordOutputSchema({
-      stepName: `${stepName} > ${formField.label}`,
-      recordOutputSchema: formField.value,
-      selectedField: recordFieldName,
-      path: pathSegments,
-      isFullRecord,
-    });
-  }
-
-  return EMPTY_RESULT;
+  return searchRecordOutputSchema({
+    schema: formField.value,
+    segments: remainingSegments,
+    stepName: `${stepName} > ${formField.label}`,
+    isFullRecord,
+  });
 };
 
-const searchThroughCodeOutputSchema = ({
+const searchCodeOutputSchema = ({
+  schema,
+  segments,
   stepName,
-  codeOutputSchema,
-  rawVariableName,
-}: {
-  stepName: string;
-  codeOutputSchema: unknown;
-  rawVariableName: string;
-}): VariableSearchResult => {
-  if (!isBaseOutputSchemaV2(codeOutputSchema)) {
+}: Pick<
+  SearchSchemaParams<unknown>,
+  'schema' | 'segments' | 'stepName'
+>): VariableSearchResult => {
+  if (!isBaseOutputSchemaV2(schema)) {
     return EMPTY_RESULT;
   }
 
-  const parts = parseVariablePath(stripBrackets(rawVariableName));
-
-  if (parts.length === 1 && isFlattenedArrayOutputSchema(codeOutputSchema)) {
+  if (segments.length === 0 && isFlattenedArrayOutputSchema(schema)) {
     return {
       variableLabel: stepName,
       variablePathLabel: stepName,
@@ -497,172 +358,105 @@ const searchThroughCodeOutputSchema = ({
     };
   }
 
-  return searchThroughBaseOutputSchema({
-    stepName,
-    baseOutputSchema: codeOutputSchema,
-    rawVariableName,
-  });
+  return searchBaseOutputSchema({ schema, segments, stepName });
 };
 
-const searchThroughIteratorOutputSchema = ({
+const searchIteratorOutputSchema = ({
+  schema: { currentItem },
+  segments: [iteratorResultKey, ...remainingSegments],
   stepName,
-  iteratorOutputSchema,
-  rawVariableName,
   isFullRecord,
-}: {
-  stepName: string;
-  iteratorOutputSchema: IteratorOutputSchema;
-  rawVariableName: string;
-  isFullRecord: boolean;
-}): VariableSearchResult => {
-  if (!isDefined(iteratorOutputSchema)) {
-    return EMPTY_RESULT;
-  }
+}: SearchSchemaParams<IteratorOutputSchema>): VariableSearchResult => {
+  switch (iteratorResultKey) {
+    case 'currentItemIndex':
+      return {
+        variableLabel: 'Current Item Index',
+        variablePathLabel: `${stepName} > Current Item Index`,
+        variableType: FieldMetadataType.NUMBER,
+      };
+    case 'hasProcessedAllItems':
+      return {
+        variableLabel: 'Has Processed All Items',
+        variablePathLabel: `${stepName} > Has Processed All Items`,
+        variableType: FieldMetadataType.BOOLEAN,
+      };
+    case 'currentItem': {
+      const currentItemSchema = currentItem?.value;
 
-  const parts = parseVariablePath(stripBrackets(rawVariableName));
-  const stepId = parts[0];
-  const iteratorResultKey = parts[1] as
-    | 'currentItem'
-    | 'currentItemIndex'
-    | 'hasProcessedAllItems';
-  const remainingParts = parts.slice(2);
+      if (!isDefined(currentItemSchema)) {
+        return EMPTY_RESULT;
+      }
 
-  if (!isDefined(stepId) || !isDefined(iteratorResultKey)) {
-    return EMPTY_RESULT;
-  }
+      if (remainingSegments.length > 0) {
+        if (isRecordOutputSchemaV2(currentItemSchema)) {
+          return searchRecordOutputSchema({
+            schema: currentItemSchema,
+            segments: remainingSegments,
+            stepName: `${stepName} > Current Item`,
+            isFullRecord,
+          });
+        }
 
-  if (iteratorResultKey === 'currentItemIndex') {
-    return {
-      variableLabel: 'Current Item Index',
-      variablePathLabel: `${stepName} > Current Item Index`,
-      variableType: FieldMetadataType.NUMBER,
-    };
-  }
+        if (isBaseOutputSchemaV2Shape(currentItemSchema)) {
+          return searchBaseOutputSchema({
+            schema: currentItemSchema,
+            segments: remainingSegments,
+            stepName,
+          });
+        }
+      }
 
-  if (iteratorResultKey === 'hasProcessedAllItems') {
-    return {
-      variableLabel: 'Has Processed All Items',
-      variablePathLabel: `${stepName} > Has Processed All Items`,
-      variableType: FieldMetadataType.BOOLEAN,
-    };
-  }
-
-  if (iteratorResultKey === 'currentItem') {
-    const schema = iteratorOutputSchema.currentItem?.value;
-
-    if (!isDefined(schema)) {
+      return {
+        variableLabel: currentItem.label,
+        variablePathLabel: `${stepName} > ${currentItem.label}`,
+        variableType: currentItem.isLeaf ? currentItem.type : 'unknown',
+      };
+    }
+    default:
       return EMPTY_RESULT;
-    }
-
-    const fieldName = remainingParts[remainingParts.length - 1];
-    const pathSegments = remainingParts.slice(0, -1);
-
-    if (isRecordOutputSchemaV2(schema) && isDefined(fieldName)) {
-      return searchRecordOutputSchema({
-        stepName: `${stepName} > Current Item`,
-        recordOutputSchema: schema,
-        path: pathSegments,
-        selectedField: fieldName,
-        isFullRecord,
-      });
-    }
-
-    if (isBaseOutputSchemaV2Shape(schema) && isDefined(fieldName)) {
-      return searchBaseOutputSchema({
-        stepName,
-        baseOutputSchema: schema as BaseOutputSchemaV2,
-        path: pathSegments,
-        selectedField: fieldName,
-      });
-    }
-
-    const currentItem = iteratorOutputSchema.currentItem;
-
-    return {
-      variableLabel: currentItem.label,
-      variablePathLabel: `${stepName} > ${currentItem.label}`,
-      variableType: currentItem.isLeaf ? currentItem.type : 'unknown',
-    };
   }
-
-  return EMPTY_RESULT;
 };
 
-const searchThroughManualTriggerOutputSchema = ({
+const searchManualTriggerOutputSchema = ({
+  schema: { payload, metadata },
+  segments: [nodeKey, ...remainingSegments],
   stepName,
-  manualTriggerOutputSchema,
-  rawVariableName,
   isFullRecord,
-}: {
-  stepName: string;
-  manualTriggerOutputSchema: ManualTriggerOutputSchema;
-  rawVariableName: string;
-  isFullRecord: boolean;
-}): VariableSearchResult => {
-  if (!isDefined(manualTriggerOutputSchema)) {
-    return EMPTY_RESULT;
-  }
-
-  const parts = parseVariablePath(stripBrackets(rawVariableName));
-  const stepId = parts[0];
-  const nodeKey = parts[1];
-  const remainingParts = parts.slice(2);
-  const fieldName = remainingParts[remainingParts.length - 1];
-  const pathSegments = remainingParts.slice(0, -1);
-
-  if (!isDefined(stepId) || !isDefined(nodeKey) || !isDefined(fieldName)) {
-    return EMPTY_RESULT;
-  }
-
-  if (nodeKey === 'payload') {
-    const { payload } = manualTriggerOutputSchema;
-
-    if (!isDefined(payload)) {
-      return EMPTY_RESULT;
-    }
-
-    const payloadStepName = `${stepName} > ${payload.label}`;
-
-    // Single-record triggers nest a record schema, bulk triggers a plain map.
-    if (isRecordOutputSchemaV2(payload.value)) {
-      return searchRecordOutputSchema({
-        stepName: payloadStepName,
-        recordOutputSchema: payload.value,
-        selectedField: fieldName,
-        path: pathSegments,
-        isFullRecord,
-      });
-    }
-
+}: SearchSchemaParams<ManualTriggerOutputSchema>): VariableSearchResult => {
+  if (nodeKey === 'metadata' && remainingSegments.length > 0) {
     return searchBaseOutputSchema({
-      stepName: payloadStepName,
-      baseOutputSchema: payload.value,
-      path: pathSegments,
-      selectedField: fieldName,
-    });
-  }
-
-  if (nodeKey === 'metadata') {
-    const { metadata } = manualTriggerOutputSchema;
-
-    return searchBaseOutputSchema({
+      schema: metadata.value,
+      segments: remainingSegments,
       stepName: `${stepName} > ${metadata.label}`,
-      baseOutputSchema: metadata.value,
-      path: pathSegments,
-      selectedField: fieldName,
     });
   }
 
-  return EMPTY_RESULT;
+  if (nodeKey !== 'payload' || !isDefined(payload)) {
+    return EMPTY_RESULT;
+  }
+
+  const payloadStepName = `${stepName} > ${payload.label}`;
+
+  // Single-record triggers nest a record schema, bulk triggers a plain map.
+  return isRecordOutputSchemaV2(payload.value)
+    ? searchRecordOutputSchema({
+        schema: payload.value,
+        segments: remainingSegments,
+        stepName: payloadStepName,
+        isFullRecord,
+      })
+    : searchBaseOutputSchema({
+        schema: payload.value,
+        segments: remainingSegments,
+        stepName: payloadStepName,
+      });
 };
 
 export const searchVariableInOutputSchema = ({
   schema,
   stepType,
-  stepName,
   rawVariableName,
-  isFullRecord,
-  stepNameLabel,
+  ...params
 }: {
   schema: unknown;
   stepType: string;
@@ -671,72 +465,64 @@ export const searchVariableInOutputSchema = ({
   isFullRecord: boolean;
   stepNameLabel?: string;
 }): VariableSearchResult => {
-  if (RECORD_STEP_TYPES.includes(stepType)) {
-    return searchThroughRecordOutputSchema({
-      stepName,
-      recordOutputSchema: schema as RecordOutputSchemaV2,
-      rawVariableName,
-      isFullRecord,
-    });
+  const [stepId, ...segments] = parseVariablePath(
+    stripBrackets(rawVariableName),
+  );
+
+  if (!isDefined(schema) || !isDefined(stepId)) {
+    return EMPTY_RESULT;
   }
 
-  if (stepType === 'MANUAL') {
-    return searchThroughManualTriggerOutputSchema({
-      stepName,
-      manualTriggerOutputSchema: schema as ManualTriggerOutputSchema,
-      rawVariableName,
-      isFullRecord,
-    });
+  switch (stepType) {
+    case 'CREATE_RECORD':
+    case 'UPDATE_RECORD':
+    case 'DELETE_RECORD':
+    case 'UPSERT_RECORD':
+    case 'PICK_RECORD':
+      return searchRecordOutputSchema({
+        schema: schema as RecordOutputSchemaV2,
+        segments,
+        stepName: params.stepName,
+        isFullRecord: params.isFullRecord,
+      });
+    case 'DATABASE_EVENT':
+      return searchRecordEventOutputSchema({
+        schema: schema as RecordOutputSchemaV2,
+        segments,
+        stepName: params.stepName,
+        isFullRecord: params.isFullRecord,
+      });
+    case 'MANUAL':
+      return searchManualTriggerOutputSchema({
+        schema: schema as ManualTriggerOutputSchema,
+        segments,
+        ...params,
+      });
+    case 'FIND_RECORDS':
+      return searchFindRecordsOutputSchema({
+        schema: schema as FindRecordsOutputSchema,
+        segments,
+        ...params,
+      });
+    case 'FORM':
+      return searchFormOutputSchema({
+        schema: schema as FormOutputSchema,
+        segments,
+        ...params,
+      });
+    case 'CODE':
+      return searchCodeOutputSchema({ schema, segments, ...params });
+    case 'ITERATOR':
+      return searchIteratorOutputSchema({
+        schema: schema as IteratorOutputSchema,
+        segments,
+        ...params,
+      });
+    default:
+      return searchBaseOutputSchema({
+        schema: schema as BaseOutputSchemaV2,
+        segments,
+        ...params,
+      });
   }
-
-  if (stepType === 'DATABASE_EVENT') {
-    return searchThroughRecordEventOutputSchema({
-      stepName,
-      recordOutputSchema: schema as RecordOutputSchemaV2,
-      rawVariableName,
-      isFullRecord,
-    });
-  }
-
-  if (stepType === 'FIND_RECORDS') {
-    return searchThroughFindRecordsOutputSchema({
-      stepName,
-      findRecordsOutputSchema: schema as FindRecordsOutputSchema,
-      rawVariableName,
-      isFullRecord,
-      stepNameLabel,
-    });
-  }
-
-  if (stepType === 'FORM') {
-    return searchThroughFormOutputSchema({
-      stepName,
-      formOutputSchema: schema as FormOutputSchema,
-      rawVariableName,
-      isFullRecord,
-    });
-  }
-
-  if (stepType === 'CODE') {
-    return searchThroughCodeOutputSchema({
-      stepName,
-      codeOutputSchema: schema,
-      rawVariableName,
-    });
-  }
-
-  if (stepType === 'ITERATOR') {
-    return searchThroughIteratorOutputSchema({
-      stepName,
-      iteratorOutputSchema: schema as IteratorOutputSchema,
-      rawVariableName,
-      isFullRecord,
-    });
-  }
-
-  return searchThroughBaseOutputSchema({
-    stepName,
-    baseOutputSchema: schema as BaseOutputSchemaV2,
-    rawVariableName,
-  });
 };

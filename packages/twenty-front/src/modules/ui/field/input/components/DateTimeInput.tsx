@@ -21,7 +21,6 @@ type DateTimeInputProps = {
   onChange?: (newDateTime: Nullable<Temporal.Instant>) => void;
   onClear?: () => void;
   onSubmit?: (newDateTime: Nullable<Temporal.Instant>) => void;
-  hideHeaderInput?: boolean;
 };
 
 export const DateTimeInput = ({
@@ -34,7 +33,6 @@ export const DateTimeInput = ({
   onChange,
   onClear,
   onSubmit,
-  hideHeaderInput,
 }: DateTimeInputProps) => {
   const store = useStore();
 
@@ -96,10 +94,7 @@ export const DateTimeInput = ({
         onChange={handleChange}
         onClose={handleClose}
         clearable={clearable ?? false}
-        onEnter={handleEnter}
-        onEscape={handleEscape}
         onClear={handleClear}
-        hideHeaderInput={hideHeaderInput}
       />
     </div>
   );

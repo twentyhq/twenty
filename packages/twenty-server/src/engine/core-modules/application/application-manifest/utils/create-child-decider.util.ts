@@ -1,15 +1,13 @@
 import { isDefined } from 'twenty-shared/utils';
 
-import { type ApplicationExportCoverageEntry } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
+import { type ExportCoverage } from 'src/engine/core-modules/application/application-manifest/utils/create-export-coverage.util';
 import {
   type ChildMetadataName,
   type ParentMetadataName,
   type ParentStatus,
 } from 'src/engine/core-modules/application/application-manifest/types/export-classification.type';
-import { buildExportedCoverageEntry } from 'src/engine/core-modules/application/application-manifest/utils/build-exported-coverage-entry.util';
 import { getParentReason } from 'src/engine/core-modules/application/application-manifest/utils/get-parent-reason.util';
 import { type WorkspaceLocalStateProperties } from 'src/engine/core-modules/application/application-manifest/utils/get-workspace-local-state-reason.util';
-import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
 
 export type FlatChild = {
   universalIdentifier: string;
@@ -24,7 +22,7 @@ export const createChildDecider =
     parentStatusByUniversalIdentifier,
     getParentUniversalIdentifier,
   }: {
-    coverage: ApplicationExportCoverageEntry[];
+    coverage: ExportCoverage;
     parentMetadataName: ParentMetadataName;
     parentStatusByUniversalIdentifier: ReadonlyMap<string, ParentStatus>;
     getParentUniversalIdentifier: (flatEntity: TFlatChild) => string;
@@ -43,11 +41,7 @@ export const createChildDecider =
     canStandAlone?: boolean;
   }): ChildDecision | undefined => {
     if (isEngineDerived) {
-      coverage.push({
-        metadataName,
-        universalIdentifier: flatEntity.universalIdentifier,
-        status: ApplicationExportCoverageStatus.ENGINE_DERIVED,
-      });
+      coverage.addEngineDerived(metadataName, flatEntity);
 
       return undefined;
     }
@@ -61,32 +55,26 @@ export const createChildDecider =
       parentStatus !== 'exported' &&
       (parentStatus === 'unsupported' || !canStandAlone)
     ) {
-      coverage.push({
+      coverage.addUnsupported(
         metadataName,
-        universalIdentifier: flatEntity.universalIdentifier,
-        status: ApplicationExportCoverageStatus.UNSUPPORTED,
-        reason: getParentReason({
+        flatEntity,
+        getParentReason({
           metadataName,
           parentMetadataName,
           parentStatus,
         }),
-      });
+      );
 
       return undefined;
     }
 
     if (isDefined(unsupportedReason)) {
-      coverage.push({
-        metadataName,
-        universalIdentifier: flatEntity.universalIdentifier,
-        status: ApplicationExportCoverageStatus.UNSUPPORTED,
-        reason: unsupportedReason,
-      });
+      coverage.addUnsupported(metadataName, flatEntity, unsupportedReason);
 
       return undefined;
     }
 
-    coverage.push(buildExportedCoverageEntry({ metadataName, flatEntity }));
+    coverage.addExported(metadataName, flatEntity);
 
     return parentStatus === 'exported' ? 'nested' : 'standalone';
   };

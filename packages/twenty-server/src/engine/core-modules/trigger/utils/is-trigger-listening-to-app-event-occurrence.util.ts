@@ -4,7 +4,7 @@ import {
 } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
-import { isTriggerOfType } from 'src/engine/core-modules/trigger/utils/is-trigger-of-type.util';
+import { isFlatTriggerOfType } from 'src/engine/metadata-modules/flat-trigger/utils/is-flat-trigger-of-type.util';
 
 export type AppEventOccurrenceToMatch = {
   eventUniversalIdentifier: string;
@@ -30,7 +30,7 @@ export const isTriggerListeningToAppEventOccurrence = ({
   occurrence: AppEventOccurrenceToMatch;
   canListenToOtherApplications: boolean;
 }): boolean => {
-  if (!isTriggerOfType(trigger, 'APP_EVENT')) {
+  if (!isFlatTriggerOfType(trigger, 'APP_EVENT')) {
     return false;
   }
 

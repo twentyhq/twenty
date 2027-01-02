@@ -8,6 +8,7 @@ import {
 import {
   AGENT_TRIGGER_EVENT_NAME_PATTERN,
   AGENT_TRIGGER_LIMITS,
+  MAX_TRIGGERS_PER_TARGET,
   type AgentTriggerManifest,
   type AgentManifest,
   isAppEventTriggerManifestSettings,
@@ -190,9 +191,9 @@ export const defineAgent: DefineEntity<AgentManifest> = (config) => {
 
   const triggers = config.triggers ?? [];
 
-  if (triggers.length > AGENT_TRIGGER_LIMITS.MAX_TRIGGERS_PER_AGENT) {
+  if (triggers.length > MAX_TRIGGERS_PER_TARGET) {
     errors.push(
-      `Agent '${config.name}' cannot have more than ${AGENT_TRIGGER_LIMITS.MAX_TRIGGERS_PER_AGENT} triggers`,
+      `Agent '${config.name}' cannot have more than ${MAX_TRIGGERS_PER_TARGET} triggers`,
     );
   }
 

@@ -1,5 +1,5 @@
 import { type WorkflowTrigger } from '@/workflow/types/Workflow';
-import { DatabaseTriggerDefaultLabel } from '@/workflow/workflow-trigger/constants/DatabaseTriggerDefaultLabel';
+import { WORKFLOW_TRIGGER_DEFAULT_NAMES } from 'twenty-shared/workflow';
 import { getTriggerDefaultLabel } from '@/workflow/workflow-trigger/utils/getTriggerDefaultLabel';
 
 describe('getTriggerDefaultLabel', () => {
@@ -16,7 +16,9 @@ describe('getTriggerDefaultLabel', () => {
 
       const result = getTriggerDefaultLabel(trigger);
 
-      expect(result).toBe(DatabaseTriggerDefaultLabel.RECORD_IS_CREATED);
+      expect(result).toBe(
+        WORKFLOW_TRIGGER_DEFAULT_NAMES.DATABASE_EVENT.created,
+      );
     });
 
     it('returns "Record is updated" for updated event', () => {
@@ -31,7 +33,9 @@ describe('getTriggerDefaultLabel', () => {
 
       const result = getTriggerDefaultLabel(trigger);
 
-      expect(result).toBe(DatabaseTriggerDefaultLabel.RECORD_IS_UPDATED);
+      expect(result).toBe(
+        WORKFLOW_TRIGGER_DEFAULT_NAMES.DATABASE_EVENT.updated,
+      );
     });
 
     it('returns "Record is deleted" for deleted event', () => {
@@ -46,7 +50,9 @@ describe('getTriggerDefaultLabel', () => {
 
       const result = getTriggerDefaultLabel(trigger);
 
-      expect(result).toBe(DatabaseTriggerDefaultLabel.RECORD_IS_DELETED);
+      expect(result).toBe(
+        WORKFLOW_TRIGGER_DEFAULT_NAMES.DATABASE_EVENT.deleted,
+      );
     });
 
     it('works with different object types', () => {
@@ -61,7 +67,9 @@ describe('getTriggerDefaultLabel', () => {
 
       const result = getTriggerDefaultLabel(trigger);
 
-      expect(result).toBe(DatabaseTriggerDefaultLabel.RECORD_IS_CREATED);
+      expect(result).toBe(
+        WORKFLOW_TRIGGER_DEFAULT_NAMES.DATABASE_EVENT.created,
+      );
     });
 
     it('throws error for unknown database event', () => {

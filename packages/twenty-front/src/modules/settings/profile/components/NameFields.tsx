@@ -20,11 +20,7 @@ const StyledComboInputContainer = styled.div`
   gap: ${themeCssVariables.spacing[4]};
 `;
 
-type NameFieldsProps = {
-  autoSave?: boolean;
-};
-
-export const NameFields = ({ autoSave = true }: NameFieldsProps) => {
+export const NameFields = () => {
   const { t } = useLingui();
   const currentUser = useAtomStateValue(currentUserState);
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
@@ -47,17 +43,10 @@ export const NameFields = ({ autoSave = true }: NameFieldsProps) => {
         throw new Error(doNotTranslate('User is not logged in'));
       }
 
-      if (autoSave) {
-        await updateWorkspaceMemberSettings({
-          workspaceMemberId: currentWorkspaceMember.id,
-          update: {
-            name: {
-              firstName: firstName,
-              lastName: lastName,
-            },
-          },
-        });
-      }
+      await updateWorkspaceMemberSettings({
+        workspaceMemberId: currentWorkspaceMember.id,
+        update: { name: { firstName, lastName } },
+      });
     } catch (error) {
       logError(error);
     }
@@ -87,7 +76,6 @@ export const NameFields = ({ autoSave = true }: NameFieldsProps) => {
     lastName,
     currentUser,
     debouncedUpdate,
-    autoSave,
     currentWorkspaceMember,
     canEditFirstName,
     canEditLastName,

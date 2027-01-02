@@ -124,11 +124,8 @@ export const SettingsTwoFactorAuthenticationMethod = () => {
     <FormProvider {...verificationForm.formConfig}>
       <SettingsPageLayout
         title={t`Two Factor Authentication`}
+        section="user"
         links={[
-          {
-            children: <Trans>User</Trans>,
-            href: getSettingsPath(SettingsPath.ProfilePage),
-          },
           {
             children: t(SETTINGS_PROFILE_PAGE.label),
             href: getSettingsPath(SettingsPath.ProfilePage),

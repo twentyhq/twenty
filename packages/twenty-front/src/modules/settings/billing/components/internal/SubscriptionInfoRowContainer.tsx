@@ -2,13 +2,11 @@ import { type IconComponent } from 'twenty-ui/icon';
 import React from 'react';
 import { styled } from '@linaria/react';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
-import { useLingui } from '@lingui/react/macro';
 
 type SubscriptionInfoRowContainerProps = {
   Icon: IconComponent;
   label: string;
   currentValue: React.ReactNode;
-  nextValue?: React.ReactNode;
 };
 
 const StyledContainer = styled.div`
@@ -32,30 +30,10 @@ const StyledLabelContainer = styled.div`
   white-space: nowrap;
 `;
 
-const StyledHeaderText = styled.div`
-  color: ${themeCssVariables.font.color.tertiary};
-  font-size: ${themeCssVariables.font.size.sm};
-`;
-
-export const SubscriptionInfoHeaderRow = ({ show }: { show: boolean }) => {
-  const { t } = useLingui();
-  if (!show) {
-    return null;
-  }
-  return (
-    <StyledContainer>
-      <div />
-      <StyledHeaderText>{t`Current`}</StyledHeaderText>
-      <StyledHeaderText>{t`Next`}</StyledHeaderText>
-    </StyledContainer>
-  );
-};
-
 export const SubscriptionInfoRowContainer = ({
   Icon,
   label,
   currentValue,
-  nextValue,
 }: SubscriptionInfoRowContainerProps) => {
   const theme = useTheme();
 
@@ -66,7 +44,7 @@ export const SubscriptionInfoRowContainer = ({
         <StyledLabelContainer>{label}</StyledLabelContainer>
       </StyledIconLabelContainer>
       {currentValue}
-      <div>{nextValue ?? ''}</div>
+      <div />
     </StyledContainer>
   );
 };

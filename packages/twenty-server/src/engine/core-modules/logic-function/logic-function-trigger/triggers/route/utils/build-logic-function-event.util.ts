@@ -89,31 +89,27 @@ export const extractBody = (request: Pick<Request, 'body'>): object | null => {
     return request.body;
   }
 
-  if (isString(request.body)) {
-    try {
-      return JSON.parse(request.body);
-    } catch {
-      return { raw: request.body };
-    }
+  const textBody = Buffer.isBuffer(request.body)
+    ? request.body.toString('utf-8')
+    : request.body;
+
+  if (!isString(textBody)) {
+    return { raw: String(textBody) };
   }
 
-  if (Buffer.isBuffer(request.body)) {
-    try {
-      return JSON.parse(request.body.toString('utf-8'));
-    } catch {
-      return { raw: request.body.toString('utf-8') };
-    }
+  try {
+    return JSON.parse(textBody);
+  } catch {
+    return { raw: textBody };
   }
-
-  return { raw: String(request.body) };
 };
 
-export const normalizeQueryStringParameters = (
-  query: Record<string, unknown>,
+export const normalizeRequestParameters = (
+  parameters: Record<string, unknown>,
 ): Record<string, string | undefined> => {
   const normalized: Record<string, string | undefined> = {};
 
-  for (const [key, value] of Object.entries(query)) {
+  for (const [key, value] of Object.entries(parameters)) {
     if (value === undefined) {
       continue;
     }
@@ -128,26 +124,6 @@ export const normalizeQueryStringParameters = (
       normalized[key] = value;
     } else if (typeof value === 'object') {
       normalized[key] = JSON.stringify(value);
-    }
-  }
-
-  return normalized;
-};
-
-export const normalizePathParameters = (
-  pathParams: Record<string, string | string[] | undefined>,
-): Record<string, string | undefined> => {
-  const normalized: Record<string, string | undefined> = {};
-
-  for (const [key, value] of Object.entries(pathParams)) {
-    if (value === undefined) {
-      continue;
-    }
-
-    if (Array.isArray(value)) {
-      normalized[key] = value.join(',');
-    } else {
-      normalized[key] = value;
     }
   }
 
@@ -184,8 +160,8 @@ export const buildLogicFunctionEvent = ({
       forwardableCredentialHeaderName,
       identityAssertionHeaderName,
     }),
-    queryStringParameters: normalizeQueryStringParameters(request.query),
-    pathParameters: normalizePathParameters(pathParameters),
+    queryStringParameters: normalizeRequestParameters(request.query),
+    pathParameters: normalizeRequestParameters(pathParameters),
     body: extractBody(request),
     ...(isDefined(rawBody) ? { rawBody } : {}),
     isBase64Encoded: false,

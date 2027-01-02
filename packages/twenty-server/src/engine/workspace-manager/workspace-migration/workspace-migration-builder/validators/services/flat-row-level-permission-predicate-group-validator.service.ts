@@ -18,7 +18,7 @@ import { getRoleNotEditableErrors } from 'src/engine/workspace-manager/workspace
 
 @Injectable()
 export class FlatRowLevelPermissionPredicateGroupValidatorService {
-  validateFlatRowLevelPermissionPredicateGroupCreation({
+  validateCreation({
     flatEntityToValidate: flatPredicateGroupToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
     buildOptions,
@@ -128,7 +128,7 @@ export class FlatRowLevelPermissionPredicateGroupValidatorService {
     return validationResult;
   }
 
-  validateFlatRowLevelPermissionPredicateGroupDeletion({
+  validateDeletion({
     flatEntityToValidate: flatPredicateGroupToDelete,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
   }: UniversalFlatEntityValidationArgs<
@@ -163,7 +163,7 @@ export class FlatRowLevelPermissionPredicateGroupValidatorService {
     return validationResult;
   }
 
-  validateFlatRowLevelPermissionPredicateGroupUpdate({
+  validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,

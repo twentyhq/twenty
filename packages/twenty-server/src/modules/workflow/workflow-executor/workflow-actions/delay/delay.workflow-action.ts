@@ -9,35 +9,20 @@ import {
   WorkflowStepExecutorExceptionCode,
 } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import { type WorkflowActionInput } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
+import { type WorkflowDelayAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { type WorkflowActionOutput } from 'src/modules/workflow/workflow-executor/types/workflow-action-output.type';
 import { computeWorkflowDurationInMs } from 'src/modules/workflow/workflow-executor/utils/compute-workflow-duration-in-ms.util';
-import { findStepOrThrow } from 'src/modules/workflow/workflow-executor/utils/find-step-or-throw.util';
-import { isWorkflowDelayAction } from 'src/modules/workflow/workflow-executor/workflow-actions/delay/guards/is-workflow-delay-action.guard';
-import { WorkflowDelayActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/delay/types/workflow-delay-action-input.type';
 
 @Injectable()
-export class DelayWorkflowAction implements WorkflowAction {
+export class DelayWorkflowAction implements WorkflowAction<WorkflowDelayAction> {
   async execute({
-    currentStepId,
-    steps,
+    step,
     context,
-  }: WorkflowActionInput): Promise<WorkflowActionOutput> {
-    const step = findStepOrThrow({
-      stepId: currentStepId,
-      steps,
-    });
-
-    if (!isWorkflowDelayAction(step)) {
-      throw new WorkflowStepExecutorException(
-        'Step is not a delay action',
-        WorkflowStepExecutorExceptionCode.INVALID_STEP_TYPE,
-      );
-    }
-
+  }: WorkflowActionInput<WorkflowDelayAction>): Promise<WorkflowActionOutput> {
     const workflowActionInput = resolveInput(
       step.settings.input,
       context,
-    ) as WorkflowDelayActionInput;
+    ) as WorkflowDelayAction['settings']['input'];
 
     let delayInMs: number;
 

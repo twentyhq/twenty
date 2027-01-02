@@ -31,7 +31,7 @@ import {
 import { findDefaultNullEquivalentValue } from 'src/modules/workflow/workflow-executor/workflow-actions/filter/utils/find-default-null-equivalent-value.util';
 import { parseAndEvaluateRelativeDateFilter } from 'src/modules/workflow/workflow-executor/workflow-actions/filter/utils/parse-and-evaluate-relative-date-filter.util';
 
-type ResolvedFilterWithPotentiallyDeprecatedOperand = Omit<
+export type ResolvedFilterWithPotentiallyDeprecatedOperand = Omit<
   StepFilter,
   'value' | 'stepOutputKey' | 'operand'
 > & {
@@ -40,12 +40,7 @@ type ResolvedFilterWithPotentiallyDeprecatedOperand = Omit<
   operand: ViewFilterOperand | ViewFilterOperandDeprecated;
 };
 
-type ResolvedFilter = Omit<
-  StepFilter,
-  'value' | 'stepOutputKey' | 'operand'
-> & {
-  rightOperand: unknown;
-  leftOperand: unknown;
+type ResolvedFilter = ResolvedFilterWithPotentiallyDeprecatedOperand & {
   operand: ViewFilterOperand;
 };
 
@@ -104,7 +99,10 @@ function evaluateFilter(
 type FilterGroupEvaluationContext = {
   groupById: Map<string, StepFilterGroup>;
   childGroupsByParentId: Map<string, StepFilterGroup[]>;
-  filtersByGroupId: Map<string, ResolvedFilter[]>;
+  filtersByGroupId: Map<
+    string,
+    ResolvedFilterWithPotentiallyDeprecatedOperand[]
+  >;
   resultByGroupId: Map<string, boolean>;
   groupIdsInEvaluation: Set<string>;
 };
@@ -125,7 +123,7 @@ const appendToMapEntry = <TItem>(
 
 const buildFilterGroupEvaluationContext = (
   filterGroups: StepFilterGroup[],
-  filters: ResolvedFilter[],
+  filters: ResolvedFilterWithPotentiallyDeprecatedOperand[],
 ): FilterGroupEvaluationContext => {
   const context: FilterGroupEvaluationContext = {
     groupById: new Map(),
@@ -727,7 +725,7 @@ export function evaluateFilterConditions({
   filters = [],
 }: {
   filterGroups?: StepFilterGroup[];
-  filters?: ResolvedFilter[];
+  filters?: ResolvedFilterWithPotentiallyDeprecatedOperand[];
 }): boolean {
   if (filterGroups.length === 0 && filters.length === 0) {
     return true;

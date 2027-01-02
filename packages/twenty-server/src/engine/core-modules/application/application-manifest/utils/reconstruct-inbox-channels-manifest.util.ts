@@ -3,11 +3,10 @@ import {
   type InboxChannelManifest,
 } from 'twenty-shared/application';
 
+import { createExportCoverage } from 'src/engine/core-modules/application/application-manifest/utils/create-export-coverage.util';
 import { fromFlatInboxChannelToInboxChannelManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-inbox-channel-to-inbox-channel-manifest.util';
 import { type ApplicationExportCoverageEntry } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
-import { buildExportedCoverageEntry } from 'src/engine/core-modules/application/application-manifest/utils/build-exported-coverage-entry.util';
 import { sortFlatEntitiesByUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/sort-flat-entities-by-universal-identifier.util';
-import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 
 // The sync never reads name, icon and color back, so the export takes them as they stand
@@ -25,7 +24,7 @@ export const reconstructInboxChannelsManifest = ({
   coverage: ApplicationExportCoverageEntry[];
 } => {
   const inboxChannels: InboxChannelManifest[] = [];
-  const coverage: ApplicationExportCoverageEntry[] = [];
+  const coverage = createExportCoverage();
   const flatInboxChannelRoles = sortFlatEntitiesByUniversalIdentifier(
     applicationAllFlatEntityMaps.flatAgentChatChannelRoleMaps,
   );
@@ -58,33 +57,21 @@ export const reconstructInboxChannelsManifest = ({
           });
 
       if (!isReproducible) {
-        coverage.push({
-          metadataName: 'agentChatChannelRole',
-          universalIdentifier: flatInboxChannelRole.universalIdentifier,
-          status: ApplicationExportCoverageStatus.UNSUPPORTED,
-          reason:
-            'inbox channel access a definition cannot express: it targets a role the application does not export, or was not created from a definition',
-        });
+        coverage.addUnsupported(
+          'agentChatChannelRole',
+          flatInboxChannelRole,
+          'inbox channel access a definition cannot express: it targets a role the application does not export, or was not created from a definition',
+        );
         continue;
       }
 
       roleUniversalIdentifiers.push(
         flatInboxChannelRole.roleUniversalIdentifier,
       );
-      coverage.push(
-        buildExportedCoverageEntry({
-          metadataName: 'agentChatChannelRole',
-          flatEntity: flatInboxChannelRole,
-        }),
-      );
+      coverage.addExported('agentChatChannelRole', flatInboxChannelRole);
     }
 
-    coverage.push(
-      buildExportedCoverageEntry({
-        metadataName: 'agentChatChannel',
-        flatEntity: flatInboxChannel,
-      }),
-    );
+    coverage.addExported('agentChatChannel', flatInboxChannel);
     inboxChannels.push(
       fromFlatInboxChannelToInboxChannelManifest({
         flatInboxChannel,
@@ -93,5 +80,5 @@ export const reconstructInboxChannelsManifest = ({
     );
   }
 
-  return { inboxChannels, coverage };
+  return { inboxChannels, coverage: coverage.entries };
 };

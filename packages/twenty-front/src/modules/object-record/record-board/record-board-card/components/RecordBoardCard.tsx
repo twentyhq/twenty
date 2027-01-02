@@ -6,15 +6,18 @@ import { isRecordSelectedComponentFamilyState } from '@/object-record/record-sel
 
 import { useActiveRecordBoardCard } from '@/object-record/record-board/hooks/useActiveRecordBoardCard';
 import { useFocusedRecordBoardCard } from '@/object-record/record-board/hooks/useFocusedRecordBoardCard';
-import { RecordBoardCardCellEditModePortal } from '@/object-record/record-board/record-board-card/anchored-portal/components/RecordBoardCardCellEditModePortal';
-import { RecordBoardCardCellHoveredPortal } from '@/object-record/record-board/record-board-card/anchored-portal/components/RecordBoardCardCellHoveredPortal';
-import { RecordBoardCardBody } from '@/object-record/record-board/record-board-card/components/RecordBoardCardBody';
+import { RecordBoardContext } from '@/object-record/record-board/contexts/RecordBoardContext';
 import { RecordBoardCardHeader } from '@/object-record/record-board/record-board-card/components/RecordBoardCardHeader';
 import { RECORD_BOARD_CARD_CLICK_OUTSIDE_ID } from '@/object-record/record-board/record-board-card/constants/RecordBoardCardClickOutsideId';
-import { RecordBoardCardComponentInstanceContext } from '@/object-record/record-board/record-board-card/states/contexts/RecordBoardCardComponentInstanceContext';
+import { RECORD_BOARD_CARD_INPUT_ID_PREFIX } from '@/object-record/record-board/record-board-card/constants/RecordBoardCardInputIdPrefix';
+import { isRecordBoardCellsNonEditableComponentState } from '@/object-record/record-board/states/isRecordBoardCellsNonEditableComponentState';
+import { RecordFieldListComponentInstanceContext } from '@/object-record/record-field-list/states/contexts/RecordFieldListComponentInstanceContext';
+import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { recordBoardCardIsExpandedComponentState } from '@/object-record/record-board/record-board-card/states/recordBoardCardIsExpandedComponentState';
 import { RecordBoardComponentInstanceContext } from '@/object-record/record-board/states/contexts/RecordBoardComponentInstanceContext';
 import { RecordCard } from '@/object-record/record-card/components/RecordCard';
+import { RecordCardBody } from '@/object-record/record-card/components/RecordCardBody';
+import { RecordCardCellPortals } from '@/object-record/record-card/components/RecordCardCellPortals';
 import { RecordDragMultiDragStack } from '@/object-record/record-drag/components/RecordDragMultiDragStack';
 import { isRecordIdSecondaryDragMultipleComponentFamilyState } from '@/object-record/record-drag/states/isRecordIdSecondaryDragMultipleComponentFamilyState';
 import { useOpenRecordFromIndexView } from '@/object-record/record-index/hooks/useOpenRecordFromIndexView';
@@ -41,8 +44,19 @@ const StyledBoardCardWrapper = styled.div`
 `;
 
 export const RecordBoardCard = () => {
-  const { recordId, rowIndex, columnIndex, isDragOverlay, isMultiDragOverlay } =
-    useContext(RecordBoardCardContext);
+  const { objectMetadataItem } = useContext(RecordBoardContext);
+  const {
+    recordId,
+    isRecordReadOnly,
+    rowIndex,
+    columnIndex,
+    isDragOverlay,
+    isMultiDragOverlay,
+  } = useContext(RecordBoardCardContext);
+
+  const isRecordBoardCellsNonEditable = useAtomComponentStateValue(
+    isRecordBoardCellsNonEditableComponentState,
+  );
 
   const recordBoardId = useAvailableComponentInstanceIdOrThrow(
     RecordBoardComponentInstanceContext,
@@ -103,7 +117,7 @@ export const RecordBoardCard = () => {
   }, 800);
 
   return (
-    <RecordBoardCardComponentInstanceContext.Provider
+    <RecordFieldListComponentInstanceContext.Provider
       value={{
         instanceId: `record-board-card-${recordId}`,
       }}
@@ -127,18 +141,26 @@ export const RecordBoardCard = () => {
               open={recordBoardCardIsExpanded || !isCompactModeActive}
             >
               <Collapsible.Panel>
-                <RecordBoardCardBody />
+                <RecordCardBody
+                  objectMetadataItem={objectMetadataItem}
+                  recordId={recordId}
+                  instanceIdPrefix={RECORD_BOARD_CARD_INPUT_ID_PREFIX}
+                  isRecordReadOnly={isRecordReadOnly}
+                  isDragOverlay={isDragOverlay}
+                />
               </Collapsible.Panel>
             </Collapsible.Root>
           </RecordCard>
         </StyledCardContainer>
         {!isDragOverlay && (
-          <>
-            <RecordBoardCardCellHoveredPortal />
-            <RecordBoardCardCellEditModePortal />
-          </>
+          <RecordCardCellPortals
+            objectMetadataItem={objectMetadataItem}
+            recordId={recordId}
+            instanceIdPrefix={RECORD_BOARD_CARD_INPUT_ID_PREFIX}
+            isReadOnly={isRecordBoardCellsNonEditable}
+          />
         )}
       </StyledBoardCardWrapper>
-    </RecordBoardCardComponentInstanceContext.Provider>
+    </RecordFieldListComponentInstanceContext.Provider>
   );
 };

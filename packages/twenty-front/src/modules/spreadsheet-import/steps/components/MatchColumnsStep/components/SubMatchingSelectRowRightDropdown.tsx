@@ -27,9 +27,6 @@ type SubMatchingSelectRowRightDropdownProps = {
     | SpreadsheetMatchedSelectOptionsColumn;
   onSubChange: (val: string, index: number, option: string) => void;
   placeholder: string;
-  selectedOption?:
-    | SpreadsheetMatchedOptions
-    | Partial<SpreadsheetMatchedOptions>;
 };
 
 export const SubMatchingSelectRowRightDropdown = ({

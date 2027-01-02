@@ -14,7 +14,7 @@ import { validateApplicationWorkflowVersion } from 'src/engine/workspace-manager
 
 @Injectable()
 export class FlatWorkflowVersionValidatorService {
-  public validateFlatWorkflowVersionCreation({
+  public validateCreation({
     flatEntityToValidate: flatWorkflowVersion,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatWorkflowVersionMaps: optimisticFlatWorkflowVersionMaps,
@@ -50,7 +50,7 @@ export class FlatWorkflowVersionValidatorService {
     return validationResult;
   }
 
-  public validateFlatWorkflowVersionDeletion({
+  public validateDeletion({
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatWorkflowVersionMaps: optimisticFlatWorkflowVersionMaps,
@@ -82,7 +82,7 @@ export class FlatWorkflowVersionValidatorService {
     return validationResult;
   }
 
-  public validateFlatWorkflowVersionUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {

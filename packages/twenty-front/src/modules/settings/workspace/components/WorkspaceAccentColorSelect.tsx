@@ -11,7 +11,7 @@ import { ColorSample } from 'twenty-ui/primitives/data-display';
 import { type ThemeColor, themeCssVariables } from 'twenty-ui/theme';
 
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { useOptimisticWorkspaceUpdate } from '@/settings/workspace/hooks/useOptimisticWorkspaceUpdate';
+import { useUpdateCurrentWorkspace } from '@/settings/workspace/hooks/useUpdateCurrentWorkspace';
 import { SelectControl } from '@/ui/input/components/SelectControl';
 import { ThemeColorPickerMenu } from '@/ui/input/components/ThemeColorPickerMenu';
 import { useColorLabels } from '@/ui/input/hooks/useColorLabels';
@@ -35,7 +35,7 @@ export const WorkspaceAccentColorSelect = () => {
   const { t } = useLingui();
   const colorLabels = useColorLabels();
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
-  const { updateWorkspaceOptimistically } = useOptimisticWorkspaceUpdate();
+  const { updateCurrentWorkspace } = useUpdateCurrentWorkspace();
   const { isTriggerFocused, handleTriggerFocus, handleTriggerBlur } =
     useSelectTriggerFocus();
 
@@ -48,7 +48,7 @@ export const WorkspaceAccentColorSelect = () => {
       return;
     }
 
-    void updateWorkspaceOptimistically({ accentColor: color });
+    void updateCurrentWorkspace({ accentColor: color });
   };
 
   return (

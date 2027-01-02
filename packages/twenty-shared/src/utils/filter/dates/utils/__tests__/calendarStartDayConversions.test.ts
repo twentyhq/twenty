@@ -2,7 +2,6 @@ import { CalendarStartDay } from '@/constants';
 import { FirstDayOfTheWeek } from '@/types';
 import { convertCalendarStartDayNonIsoNumberToFirstDayOfTheWeek } from '@/utils/filter/dates/utils/convertCalendarStartDayNonIsoNumberToFirstDayOfTheWeek';
 import { convertFirstDayOfTheWeekToCalendarStartDayNumber } from '@/utils/filter/dates/utils/convertFirstDayOfTheWeekToCalendarStartDayNumber';
-import { getFirstDayOfTheWeekAsANumberForDateFNS } from '@/utils/filter/dates/utils/getFirstDayOfTheWeekAsANumberForDateFNS';
 
 describe('convertCalendarStartDayNonIsoNumberToFirstDayOfTheWeek', () => {
   it('should convert MONDAY', () => {
@@ -65,25 +64,5 @@ describe('convertFirstDayOfTheWeekToCalendarStartDayNumber', () => {
         FirstDayOfTheWeek.SUNDAY,
       ),
     ).toBe(CalendarStartDay.SUNDAY);
-  });
-});
-
-describe('getFirstDayOfTheWeekAsANumberForDateFNS', () => {
-  it('should return 1 for MONDAY', () => {
-    expect(
-      getFirstDayOfTheWeekAsANumberForDateFNS(FirstDayOfTheWeek.MONDAY),
-    ).toBe(1);
-  });
-
-  it('should return 6 for SATURDAY', () => {
-    expect(
-      getFirstDayOfTheWeekAsANumberForDateFNS(FirstDayOfTheWeek.SATURDAY),
-    ).toBe(6);
-  });
-
-  it('should return 0 for SUNDAY', () => {
-    expect(
-      getFirstDayOfTheWeekAsANumberForDateFNS(FirstDayOfTheWeek.SUNDAY),
-    ).toBe(0);
   });
 });

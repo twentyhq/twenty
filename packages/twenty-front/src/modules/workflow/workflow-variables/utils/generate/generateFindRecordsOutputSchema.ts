@@ -1,7 +1,7 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { type FindRecordsOutputSchema } from '@/workflow/workflow-variables/types/FindRecordsOutputSchema';
 import { generateRecordOutputSchema } from '@/workflow/workflow-variables/utils/generate/generateRecordOutputSchema';
 import { t } from '@lingui/core/macro';
+import { type FindRecordsOutputSchema } from 'twenty-shared/workflow';
 
 export const generateFindRecordsOutputSchema = (
   objectMetadataItem: EnrichedObjectMetadataItem,

@@ -24,7 +24,6 @@ import { stripSimpleQuotesFromString } from '~/utils/string/stripSimpleQuotesFro
 
 type SettingsDataModelFieldPhonesFormProps = {
   disabled?: boolean;
-  defaultCountryCode?: string;
   existingFieldMetadataId: string;
 };
 

@@ -39,12 +39,10 @@ const StyledListItem = styled.div<{
 
 type RecordDetailRecordsListItemContainerProps = {
   children: React.ReactNode;
-  className?: string;
 };
 
 export const RecordDetailRecordsListItemContainer = ({
   children,
-  className,
 }: RecordDetailRecordsListItemContainerProps) => {
   const layoutRenderingContext = useLayoutRenderingContext();
 
@@ -52,10 +50,7 @@ export const RecordDetailRecordsListItemContainer = ({
     layoutRenderingContext?.layoutType === PageLayoutType.RECORD_PAGE;
 
   return (
-    <StyledListItem
-      className={className}
-      noHorizontalPadding={isInRecordPageLayout}
-    >
+    <StyledListItem noHorizontalPadding={isInRecordPageLayout}>
       {children}
     </StyledListItem>
   );

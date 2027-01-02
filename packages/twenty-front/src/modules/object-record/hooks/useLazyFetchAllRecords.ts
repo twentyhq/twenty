@@ -5,24 +5,19 @@ import { useLazyFindManyRecords } from '@/object-record/hooks/useLazyFindManyRec
 import { type ObjectRecordQueryProgress } from '@/object-record/types/ObjectRecordQueryProgress';
 import { useCallback, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { sleep } from '~/utils/sleep';
+
+const MAXIMUM_REQUESTS = 100;
 
 type UseLazyFetchAllRecordIdsParams<T> = Omit<
   UseFindManyRecordsParams<T>,
   'skip'
-> & {
-  pageSize?: number;
-  delayMs?: number;
-  maximumRequests?: number;
-};
+>;
 
 export const useLazyFetchAllRecords = <T>({
   objectNameSingular,
   filter,
   orderBy,
   limit = DEFAULT_QUERY_PAGE_SIZE,
-  delayMs = 0,
-  maximumRequests = 100,
   recordGqlFields,
   fetchPolicy,
 }: UseLazyFetchAllRecordIdsParams<T>) => {
@@ -80,7 +75,7 @@ export const useLazyFetchAllRecords = <T>({
 
       for (
         let pageIndex = 0;
-        pageIndex < Math.min(maximumRequests, remainingPages);
+        pageIndex < Math.min(MAXIMUM_REQUESTS, remainingPages);
         pageIndex++
       ) {
         if (lastCursor === null) {
@@ -89,10 +84,6 @@ export const useLazyFetchAllRecords = <T>({
 
         if (!isDefined(fetchMoreRecordsLazy)) {
           break;
-        }
-
-        if (delayMs > 0) {
-          await sleep(delayMs);
         }
 
         const rawResult = await fetchMoreRecordsLazy(limit);
@@ -130,12 +121,10 @@ export const useLazyFetchAllRecords = <T>({
       });
     }
   }, [
-    delayMs,
     fetchMoreRecordsLazy,
     findManyRecordsLazy,
     objectMetadataItem.namePlural,
     limit,
-    maximumRequests,
   ]);
 
   return {

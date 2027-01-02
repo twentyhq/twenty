@@ -10,8 +10,7 @@ import {
   WORKSPACE_LOCK_OPTIONS,
 } from 'src/engine/core-modules/workspace/constants/workspace-lock.constant';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { CalendarChannelRuleSyncService } from 'src/engine/permissions/internal/channel-visibility/services/calendar-channel-rule-sync.service';
-import { MessageChannelRuleSyncService } from 'src/engine/permissions/internal/channel-visibility/services/message-channel-rule-sync.service';
+import { ChannelRuleSyncService } from 'src/engine/permissions/internal/channel-visibility/services/channel-rule-sync.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()
@@ -20,8 +19,7 @@ export class ChannelVisibilityRuleSyncService {
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly messageChannelRuleSyncService: MessageChannelRuleSyncService,
-    private readonly calendarChannelRuleSyncService: CalendarChannelRuleSyncService,
+    private readonly channelRuleSyncService: ChannelRuleSyncService,
     private readonly cacheLockService: CacheLockService,
   ) {}
 
@@ -42,8 +40,8 @@ export class ChannelVisibilityRuleSyncService {
       return;
     }
 
-    await this.messageChannelRuleSyncService.syncRules(workspaceId);
-    await this.calendarChannelRuleSyncService.syncRules(workspaceId);
+    await this.channelRuleSyncService.syncMessageChannelRules(workspaceId);
+    await this.channelRuleSyncService.syncCalendarChannelRules(workspaceId);
     await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
       'rolesPermissions',
     ]);

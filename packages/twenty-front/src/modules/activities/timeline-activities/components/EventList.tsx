@@ -1,6 +1,5 @@
 import { EmptyState } from '@/ui/feedback/empty-state/components/EmptyState';
 import { styled } from '@linaria/react';
-import { type ReactElement } from 'react';
 
 import { EventsGroup } from '@/activities/timeline-activities/components/EventsGroup';
 import { useTimelineActivityTypeFilter } from '@/activities/timeline-activities/hooks/useTimelineActivityTypeFilter';
@@ -19,7 +18,6 @@ type EventListProps = {
   targetableObject: ActivityTargetableObject;
   title: string;
   events: TimelineActivity[];
-  button?: ReactElement | false;
 };
 
 const StyledTimelineContainer = styled.div`

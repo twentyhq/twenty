@@ -26,22 +26,19 @@ import {
 } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import { WorkflowExecutionContextService } from 'src/modules/workflow/workflow-executor/services/workflow-execution-context.service';
 import { type WorkflowActionInput } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
+import { type WorkflowAiAgentAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { type WorkflowActionOutput } from 'src/modules/workflow/workflow-executor/types/workflow-action-output.type';
 import { buildWorkflowStepCaller } from 'src/modules/workflow/workflow-executor/utils/build-workflow-step-caller.util';
 import { buildStepExecutionKey } from 'src/modules/workflow/workflow-executor/utils/build-step-execution-key.util';
-import { findStepOrThrow } from 'src/modules/workflow/workflow-executor/utils/find-step-or-throw.util';
 import { resolveConversationThreadKey } from 'src/modules/workflow/workflow-executor/utils/resolve-conversation-thread-key.util';
 import { WorkflowAgentConversationWorkspaceService } from 'src/modules/workflow/workflow-executor/workflow-actions/ai-agent/services/workflow-agent-conversation.workspace-service';
-import { type WorkflowAiAgentActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/ai-agent/types/workflow-ai-agent-action-input.type';
 import { buildWorkflowAgentRunSpec } from 'src/modules/workflow/workflow-executor/workflow-actions/ai-agent/utils/build-workflow-agent-run-spec.util';
 import { WorkflowRunStepLogWorkspaceService } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run-step-log.workspace-service';
-
-import { isWorkflowAiAgentAction } from 'src/modules/workflow/workflow-executor/workflow-actions/ai-agent/guards/is-workflow-ai-agent-action.guard';
 
 // Starts the step's agent and hands it to the engine, which runs it on its own, continues it when it
 // pauses and calls the step back with its outcome
 @Injectable()
-export class AiAgentWorkflowAction implements WorkflowAction {
+export class AiAgentWorkflowAction implements WorkflowAction<WorkflowAiAgentAction> {
   constructor(
     private readonly agentRunnerService: AgentRunnerService,
     private readonly workflowExecutionContextService: WorkflowExecutionContextService,
@@ -51,23 +48,11 @@ export class AiAgentWorkflowAction implements WorkflowAction {
   ) {}
 
   async execute({
-    currentStepId,
+    step,
     steps,
     context,
     runInfo,
-  }: WorkflowActionInput): Promise<WorkflowActionOutput> {
-    const step = findStepOrThrow({
-      stepId: currentStepId,
-      steps,
-    });
-
-    if (!isWorkflowAiAgentAction(step)) {
-      throw new WorkflowStepExecutorException(
-        'Step is not an Agent action',
-        WorkflowStepExecutorExceptionCode.INVALID_STEP_TYPE,
-      );
-    }
-
+  }: WorkflowActionInput<WorkflowAiAgentAction>): Promise<WorkflowActionOutput> {
     const { prompt } = step.settings.input;
     const workspaceId = runInfo.workspaceId;
     const {
@@ -79,7 +64,10 @@ export class AiAgentWorkflowAction implements WorkflowAction {
         conversation: step.settings.input.conversation,
       },
       context,
-    ) as Pick<WorkflowAiAgentActionInput, 'workspaceMemberId' | 'conversation'>;
+    ) as Pick<
+      WorkflowAiAgentAction['settings']['input'],
+      'workspaceMemberId' | 'conversation'
+    >;
 
     // a variable can resolve to any value, so anything but a member id or nothing is refused
     if (
@@ -147,7 +135,7 @@ export class AiAgentWorkflowAction implements WorkflowAction {
     const conversation = !isGenerateStep
       ? await this.workflowAgentConversationService.openConversation({
           runInfo,
-          stepId: currentStepId,
+          stepId: step.id,
           title: step.name,
           recipientWorkspaceMemberId: isNonEmptyString(
             recipientWorkspaceMemberId,
@@ -159,7 +147,7 @@ export class AiAgentWorkflowAction implements WorkflowAction {
             defaultScope: 'STEP',
             workflowRunId: runInfo.workflowRunId,
             stepExecutionKey: buildStepExecutionKey({
-              stepId: currentStepId,
+              stepId: step.id,
               steps,
               context,
             }),
@@ -171,7 +159,7 @@ export class AiAgentWorkflowAction implements WorkflowAction {
     await this.workflowRunStepLogService.setAiAgentStepLog({
       workflowRunId: runInfo.workflowRunId,
       workspaceId,
-      stepId: currentStepId,
+      stepId: step.id,
       summary: buildStartedAgentRunSummary(persona.modelId),
       threadId: conversation?.threadId ?? null,
     });
@@ -181,7 +169,7 @@ export class AiAgentWorkflowAction implements WorkflowAction {
       conversation,
       caller: buildWorkflowStepCaller({
         workflowRunId: runInfo.workflowRunId,
-        stepId: currentStepId,
+        stepId: step.id,
       }),
       spec,
       prompt: isDefined(resolvedPrompt)

@@ -84,7 +84,7 @@ describe('FlatRolePermissionFlagValidatorService', () => {
   const validator = new FlatRolePermissionFlagValidatorService();
 
   it('names the missing standard permission flag when a workspace lacks it', () => {
-    const { errors } = validator.validateFlatRolePermissionFlagCreation(
+    const { errors } = validator.validateCreation(
       buildCreationArgs(SystemPermissionFlag.CREATE_CALENDAR_EVENT_TOOL),
     );
 
@@ -99,7 +99,7 @@ describe('FlatRolePermissionFlagValidatorService', () => {
   });
 
   it('names the missing permission flag by universal identifier when it is not a standard one', () => {
-    const { errors } = validator.validateFlatRolePermissionFlagCreation(
+    const { errors } = validator.validateCreation(
       buildCreationArgs(UNKNOWN_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER),
     );
 

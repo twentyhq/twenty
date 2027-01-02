@@ -1,3 +1,4 @@
+import { SettingsAdminAiFormTextInput } from '~/pages/settings/admin-panel/components/SettingsAdminAiFormTextInput';
 import { ADD_MODEL_TO_PROVIDER } from '@/settings/admin-panel/ai/graphql/mutations/addModelToProvider';
 import { GET_ADMIN_AI_MODELS } from '@/settings/admin-panel/ai/graphql/queries/getAdminAiModels';
 import { GET_AI_PROVIDERS } from '@/settings/admin-panel/ai/graphql/queries/getAiProviders';
@@ -10,7 +11,6 @@ import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { Select } from '@/ui/input/components/Select';
-import { TextInput } from '@/ui/input/components/TextInput';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { styled } from '@linaria/react';
 import { t } from '@lingui/core/macro';
@@ -399,21 +399,10 @@ export const SettingsAdminNewAiModel = () => {
                 )}
               />
             ) : (
-              <Controller
+              <SettingsAdminAiFormTextInput
                 name="name"
                 control={form.control}
-                render={({
-                  field: { onChange, value },
-                  fieldState: { error },
-                }) => (
-                  <TextInput
-                    value={value}
-                    onChange={onChange}
-                    placeholder={t`e.g. gpt-4o`}
-                    fullWidth
-                    error={error?.message}
-                  />
-                )}
+                placeholder={t`e.g. gpt-4o`}
               />
             )}
           </Section.Root>
@@ -423,21 +412,10 @@ export const SettingsAdminNewAiModel = () => {
               title={t`Label`}
               description={t`Display name for the model`}
             />
-            <Controller
+            <SettingsAdminAiFormTextInput
               name="label"
               control={form.control}
-              render={({
-                field: { onChange, value },
-                fieldState: { error },
-              }) => (
-                <TextInput
-                  value={value}
-                  onChange={onChange}
-                  placeholder={t`e.g. GPT-4o`}
-                  fullWidth
-                  error={error?.message}
-                />
-              )}
+              placeholder={t`e.g. GPT-4o`}
             />
           </Section.Root>
 
@@ -447,31 +425,17 @@ export const SettingsAdminNewAiModel = () => {
               description={t`Cost per million tokens (USD)`}
             />
             <StyledComboInputContainer>
-              <Controller
+              <SettingsAdminAiFormTextInput
                 name="inputCostPerMillionTokens"
                 control={form.control}
-                render={({ field: { onChange, value } }) => (
-                  <TextInput
-                    label={t`Input`}
-                    value={value}
-                    onChange={onChange}
-                    placeholder={t`e.g. 2.50`}
-                    fullWidth
-                  />
-                )}
+                label={t`Input`}
+                placeholder={t`e.g. 2.50`}
               />
-              <Controller
+              <SettingsAdminAiFormTextInput
                 name="outputCostPerMillionTokens"
                 control={form.control}
-                render={({ field: { onChange, value } }) => (
-                  <TextInput
-                    label={t`Output`}
-                    value={value}
-                    onChange={onChange}
-                    placeholder={t`e.g. 10.00`}
-                    fullWidth
-                  />
-                )}
+                label={t`Output`}
+                placeholder={t`e.g. 10.00`}
               />
             </StyledComboInputContainer>
           </Section.Root>
@@ -482,31 +446,17 @@ export const SettingsAdminNewAiModel = () => {
               description={t`Cost per million tokens for cached input (USD)`}
             />
             <StyledComboInputContainer>
-              <Controller
+              <SettingsAdminAiFormTextInput
                 name="cachedInputCostPerMillionTokens"
                 control={form.control}
-                render={({ field: { onChange, value } }) => (
-                  <TextInput
-                    label={t`Cache read`}
-                    value={value}
-                    onChange={onChange}
-                    placeholder={t`e.g. 1.25`}
-                    fullWidth
-                  />
-                )}
+                label={t`Cache read`}
+                placeholder={t`e.g. 1.25`}
               />
-              <Controller
+              <SettingsAdminAiFormTextInput
                 name="cacheCreationCostPerMillionTokens"
                 control={form.control}
-                render={({ field: { onChange, value } }) => (
-                  <TextInput
-                    label={t`Cache write`}
-                    value={value}
-                    onChange={onChange}
-                    placeholder={t`e.g. 3.75`}
-                    fullWidth
-                  />
-                )}
+                label={t`Cache write`}
+                placeholder={t`e.g. 3.75`}
               />
             </StyledComboInputContainer>
           </Section.Root>
@@ -517,39 +467,17 @@ export const SettingsAdminNewAiModel = () => {
               description={t`Token limits for context and output`}
             />
             <StyledComboInputContainer>
-              <Controller
+              <SettingsAdminAiFormTextInput
                 name="contextWindowTokens"
                 control={form.control}
-                render={({
-                  field: { onChange, value },
-                  fieldState: { error },
-                }) => (
-                  <TextInput
-                    label={t`Context window`}
-                    value={value}
-                    onChange={onChange}
-                    placeholder={t`e.g. 128000`}
-                    fullWidth
-                    error={error?.message}
-                  />
-                )}
+                label={t`Context window`}
+                placeholder={t`e.g. 128000`}
               />
-              <Controller
+              <SettingsAdminAiFormTextInput
                 name="maxOutputTokens"
                 control={form.control}
-                render={({
-                  field: { onChange, value },
-                  fieldState: { error },
-                }) => (
-                  <TextInput
-                    label={t`Max output`}
-                    value={value}
-                    onChange={onChange}
-                    placeholder={t`e.g. 16384`}
-                    fullWidth
-                    error={error?.message}
-                  />
-                )}
+                label={t`Max output`}
+                placeholder={t`e.g. 16384`}
               />
             </StyledComboInputContainer>
           </Section.Root>

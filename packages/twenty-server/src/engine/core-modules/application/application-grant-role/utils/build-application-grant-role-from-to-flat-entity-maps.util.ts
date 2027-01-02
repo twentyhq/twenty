@@ -6,6 +6,7 @@ import {
 import { isDefined } from 'twenty-shared/utils';
 import { v4, v5 } from 'uuid';
 
+import { APPLICATION_GRANT_ROLE_METADATA_NAMES } from 'src/engine/core-modules/application/application-grant-role/constants/application-grant-role-metadata-names.constant';
 import { type ApplicationGrantRoleFlatEntityMaps } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-flat-entity-maps.type';
 import { type ApplicationGrantRoleMetadataName } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-metadata-name.type';
 import { computeApplicationGrantRoleLabel } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-label.util';
@@ -13,6 +14,8 @@ import { type FlatApplication } from 'src/engine/core-modules/application/types/
 import { type MetadataToFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/types/metadata-to-flat-entity-maps-key.type';
 import { getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/get-sub-universal-flat-entity-by-universal-identifiers-maps-or-throw.util';
 import { fromApplicationPermissionGrantToUniversalFlatRoleApplication } from 'src/engine/metadata-modules/flat-role-application/utils/from-application-permission-grant-to-universal-flat-role-application.util';
+import { buildFromToFlatEntityMapsOfMetadataNames } from 'src/engine/metadata-modules/role/utils/build-from-to-flat-entity-maps-of-metadata-names.util';
+import { toUniversalFlatEntityMaps } from 'src/engine/metadata-modules/role/utils/to-universal-flat-entity-maps.util';
 import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
@@ -49,87 +52,59 @@ type BuildApplicationGrantRoleFromToFlatEntityMapsArgs = {
   now: string;
 };
 
-const toUniversalFlatEntityMaps = <
-  TUniversalFlatEntity extends { universalIdentifier: string },
->(
-  universalFlatEntities: TUniversalFlatEntity[],
-) => ({
-  byUniversalIdentifier: Object.fromEntries(
-    universalFlatEntities.map((universalFlatEntity) => [
-      universalFlatEntity.universalIdentifier,
-      universalFlatEntity,
-    ]),
-  ),
-});
-
-const findRolePermissionUniversalFlatEntityMaps = ({
-  flatRole,
-  flatEntityMaps,
-}: {
-  flatRole: FlatRole;
-  flatEntityMaps: ApplicationGrantRoleFlatEntityMaps;
-}): RolePermissionUniversalFlatEntityMaps => ({
-  flatObjectPermissionMaps:
-    getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
-      universalFlatEntityMaps: flatEntityMaps.flatObjectPermissionMaps,
-      universalIdentifiers: flatRole.objectPermissionUniversalIdentifiers,
-    }),
-  flatFieldPermissionMaps:
-    getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
-      universalFlatEntityMaps: flatEntityMaps.flatFieldPermissionMaps,
-      universalIdentifiers: flatRole.fieldPermissionUniversalIdentifiers,
-    }),
-  flatRolePermissionFlagMaps:
-    getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
-      universalFlatEntityMaps: flatEntityMaps.flatRolePermissionFlagMaps,
-      universalIdentifiers: flatRole.rolePermissionFlagUniversalIdentifiers,
-    }),
-  flatRoleApplicationMaps:
-    getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
-      universalFlatEntityMaps: flatEntityMaps.flatRoleApplicationMaps,
-      universalIdentifiers: flatRole.roleApplicationUniversalIdentifiers,
-    }),
-  flatRowLevelPermissionPredicateGroupMaps:
-    getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
-      universalFlatEntityMaps:
-        flatEntityMaps.flatRowLevelPermissionPredicateGroupMaps,
-      universalIdentifiers:
-        flatRole.rowLevelPermissionPredicateGroupUniversalIdentifiers,
-    }),
-  flatRowLevelPermissionPredicateMaps:
-    getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
-      universalFlatEntityMaps:
-        flatEntityMaps.flatRowLevelPermissionPredicateMaps,
-      universalIdentifiers:
-        flatRole.rowLevelPermissionPredicateUniversalIdentifiers,
-    }),
-});
-
 const findExistingGrantRoleUniversalFlatEntityMaps = ({
   existingGrantRole,
   flatEntityMaps,
-}: BuildApplicationGrantRoleFromToFlatEntityMapsArgs): ApplicationGrantRoleUniversalFlatEntityMaps =>
-  isDefined(existingGrantRole)
-    ? {
-        flatRoleMaps: toUniversalFlatEntityMaps([existingGrantRole.flatRole]),
-        flatRoleTargetMaps: toUniversalFlatEntityMaps([
-          existingGrantRole.flatRoleTarget,
-        ]),
-        ...findRolePermissionUniversalFlatEntityMaps({
-          flatRole: existingGrantRole.flatRole,
-          flatEntityMaps,
-        }),
-      }
-    : {
-        flatRoleMaps: toUniversalFlatEntityMaps([]),
-        flatRoleTargetMaps: toUniversalFlatEntityMaps([]),
-        flatObjectPermissionMaps: toUniversalFlatEntityMaps([]),
-        flatFieldPermissionMaps: toUniversalFlatEntityMaps([]),
-        flatRolePermissionFlagMaps: toUniversalFlatEntityMaps([]),
-        flatRoleApplicationMaps: toUniversalFlatEntityMaps([]),
-        flatRowLevelPermissionPredicateGroupMaps: toUniversalFlatEntityMaps([]),
-        flatRowLevelPermissionPredicateMaps: toUniversalFlatEntityMaps([]),
-      };
+}: BuildApplicationGrantRoleFromToFlatEntityMapsArgs): ApplicationGrantRoleUniversalFlatEntityMaps => {
+  const flatRole = existingGrantRole?.flatRole;
+
+  return {
+    flatRoleMaps: toUniversalFlatEntityMaps(
+      isDefined(flatRole) ? [flatRole] : [],
+    ),
+    flatRoleTargetMaps: toUniversalFlatEntityMaps(
+      isDefined(existingGrantRole) ? [existingGrantRole.flatRoleTarget] : [],
+    ),
+    flatObjectPermissionMaps:
+      getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
+        universalFlatEntityMaps: flatEntityMaps.flatObjectPermissionMaps,
+        universalIdentifiers:
+          flatRole?.objectPermissionUniversalIdentifiers ?? [],
+      }),
+    flatFieldPermissionMaps:
+      getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
+        universalFlatEntityMaps: flatEntityMaps.flatFieldPermissionMaps,
+        universalIdentifiers:
+          flatRole?.fieldPermissionUniversalIdentifiers ?? [],
+      }),
+    flatRolePermissionFlagMaps:
+      getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
+        universalFlatEntityMaps: flatEntityMaps.flatRolePermissionFlagMaps,
+        universalIdentifiers:
+          flatRole?.rolePermissionFlagUniversalIdentifiers ?? [],
+      }),
+    flatRoleApplicationMaps:
+      getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
+        universalFlatEntityMaps: flatEntityMaps.flatRoleApplicationMaps,
+        universalIdentifiers:
+          flatRole?.roleApplicationUniversalIdentifiers ?? [],
+      }),
+    flatRowLevelPermissionPredicateGroupMaps:
+      getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
+        universalFlatEntityMaps:
+          flatEntityMaps.flatRowLevelPermissionPredicateGroupMaps,
+        universalIdentifiers:
+          flatRole?.rowLevelPermissionPredicateGroupUniversalIdentifiers ?? [],
+      }),
+    flatRowLevelPermissionPredicateMaps:
+      getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
+        universalFlatEntityMaps:
+          flatEntityMaps.flatRowLevelPermissionPredicateMaps,
+        universalIdentifiers:
+          flatRole?.rowLevelPermissionPredicateUniversalIdentifiers ?? [],
+      }),
+  };
+};
 
 type GrantRoleOwner = {
   applicationUniversalIdentifier: string;
@@ -330,12 +305,11 @@ const findInboxChannelRoleUniversalFlatEntityMaps = ({
     | undefined;
   flatAgentChatChannelRoleMaps: AllFlatEntityMaps['flatAgentChatChannelRoleMaps'];
 }) =>
-  isDefined(flatRole)
-    ? getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
-        universalFlatEntityMaps: flatAgentChatChannelRoleMaps,
-        universalIdentifiers: flatRole.agentChatChannelRoleUniversalIdentifiers,
-      })
-    : toUniversalFlatEntityMaps([]);
+  getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
+    universalFlatEntityMaps: flatAgentChatChannelRoleMaps,
+    universalIdentifiers:
+      flatRole?.agentChatChannelRoleUniversalIdentifiers ?? [],
+  });
 
 const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
   targetFlatApplication,
@@ -487,35 +461,11 @@ export const buildApplicationGrantRoleFromToFlatEntityMaps = (
   const to = buildDesiredGrantRoleUniversalFlatEntityMaps(args);
 
   return {
-    flatRoleMaps: { from: from.flatRoleMaps, to: to.flatRoleMaps },
-    flatRoleTargetMaps: {
-      from: from.flatRoleTargetMaps,
-      to: to.flatRoleTargetMaps,
-    },
-    flatObjectPermissionMaps: {
-      from: from.flatObjectPermissionMaps,
-      to: to.flatObjectPermissionMaps,
-    },
-    flatFieldPermissionMaps: {
-      from: from.flatFieldPermissionMaps,
-      to: to.flatFieldPermissionMaps,
-    },
-    flatRolePermissionFlagMaps: {
-      from: from.flatRolePermissionFlagMaps,
-      to: to.flatRolePermissionFlagMaps,
-    },
-    flatRoleApplicationMaps: {
-      from: from.flatRoleApplicationMaps,
-      to: to.flatRoleApplicationMaps,
-    },
-    flatRowLevelPermissionPredicateGroupMaps: {
-      from: from.flatRowLevelPermissionPredicateGroupMaps,
-      to: to.flatRowLevelPermissionPredicateGroupMaps,
-    },
-    flatRowLevelPermissionPredicateMaps: {
-      from: from.flatRowLevelPermissionPredicateMaps,
-      to: to.flatRowLevelPermissionPredicateMaps,
-    },
+    ...buildFromToFlatEntityMapsOfMetadataNames({
+      metadataNames: APPLICATION_GRANT_ROLE_METADATA_NAMES,
+      from,
+      to,
+    }),
     ...(isDefined(args.flatAgentChatChannelRoleMaps) &&
     isDefined(to.flatAgentChatChannelRoleMaps)
       ? {

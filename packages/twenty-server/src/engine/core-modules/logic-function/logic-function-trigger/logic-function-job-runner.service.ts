@@ -15,8 +15,12 @@ import {
 } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { isLogicFunctionRetryScheduled } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/is-logic-function-retry-scheduled.util';
 import { LOGIC_FUNCTION_APPLICATION_RETRY_LIMIT } from 'src/engine/core-modules/logic-function/logic-function-trigger/constants/logic-function-application-retry-limit.constant';
-import { type LogicFunctionJobFailureHandlerJob } from 'src/engine/core-modules/logic-function/logic-function-trigger/types/logic-function-job-failure-handler-job.type';
+import { LOGIC_FUNCTION_JOB_FAILURE_HANDLER_QUEUE_OPTIONS } from 'src/engine/core-modules/logic-function/logic-function-trigger/constants/logic-function-job-failure-handler-queue-options.constant';
+import { LOGIC_FUNCTION_TRIGGER_JOB_NAME } from 'src/engine/core-modules/logic-function/logic-function-trigger/constants/logic-function-trigger-job-name.constant';
 import { buildLogicFunctionJobFailureHandlerJob } from 'src/engine/core-modules/logic-function/logic-function-trigger/utils/build-logic-function-job-failure-handler-job.util';
+import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
+import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
+import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { LogicFunctionEntity } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
@@ -40,10 +44,6 @@ export type LogicFunctionJobPayload = {
   jobFailureHandlerName?: string;
 };
 
-type EnqueueJobFailureHandler = (
-  jobFailureHandlerJob: LogicFunctionJobFailureHandlerJob,
-) => Promise<unknown>;
-
 @Injectable()
 export class LogicFunctionJobRunnerService {
   private readonly logger = new Logger(LogicFunctionJobRunnerService.name);
@@ -53,6 +53,8 @@ export class LogicFunctionJobRunnerService {
     @InjectWorkspaceScopedRepository(LogicFunctionEntity)
     private readonly logicFunctionRepository: WorkspaceScopedRepository<LogicFunctionEntity>,
     private readonly workspaceCacheService: WorkspaceCacheService,
+    @InjectMessageQueue(MessageQueue.logicFunctionQueue)
+    private readonly messageQueueService: MessageQueueService,
   ) {}
 
   async run({
@@ -61,14 +63,12 @@ export class LogicFunctionJobRunnerService {
     retryLimit,
     attemptsMade,
     persistRetryCount,
-    enqueueJobFailureHandler,
   }: {
     logicFunctionPayload: LogicFunctionJobPayload;
     jobId: string;
     retryLimit: number;
     attemptsMade: number;
     persistRetryCount: (applicationRetryCount: number) => Promise<void>;
-    enqueueJobFailureHandler: EnqueueJobFailureHandler;
   }): Promise<void> {
     try {
       const retryCount = logicFunctionPayload.applicationRetryCount ?? 0;
@@ -107,7 +107,6 @@ export class LogicFunctionJobRunnerService {
             type: executionError.errorType,
             message: executionError.errorMessage,
           },
-          enqueueJobFailureHandler,
         });
 
         return;
@@ -177,13 +176,11 @@ export class LogicFunctionJobRunnerService {
     queueJobId,
     attemptsMade,
     error,
-    enqueueJobFailureHandler,
   }: {
     logicFunctionPayload: LogicFunctionJobPayload;
     queueJobId: string;
     attemptsMade: number;
     error: LogicFunctionJobFailure['error'];
-    enqueueJobFailureHandler: EnqueueJobFailureHandler;
   }): Promise<void> {
     // A failing onJobFailure run is final, otherwise a broken handler would loop.
     if (isDefined(logicFunctionPayload.jobFailureHandlerName)) {
@@ -210,16 +207,21 @@ export class LogicFunctionJobRunnerService {
         return;
       }
 
-      await enqueueJobFailureHandler(
-        buildLogicFunctionJobFailureHandlerJob({
-          failedLogicFunctionPayload: logicFunctionPayload,
-          jobFailureHandlerName: failedFlatLogicFunction.jobFailureHandlerName,
-          applicationUniversalIdentifier:
-            failedFlatLogicFunction.applicationUniversalIdentifier,
-          queueJobId,
-          attemptsMade,
-          error,
-        }),
+      await this.messageQueueService.bulkAdd<LogicFunctionJobPayload>(
+        LOGIC_FUNCTION_TRIGGER_JOB_NAME,
+        [
+          buildLogicFunctionJobFailureHandlerJob({
+            failedLogicFunctionPayload: logicFunctionPayload,
+            jobFailureHandlerName:
+              failedFlatLogicFunction.jobFailureHandlerName,
+            applicationUniversalIdentifier:
+              failedFlatLogicFunction.applicationUniversalIdentifier,
+            queueJobId,
+            attemptsMade,
+            error,
+          }),
+        ],
+        LOGIC_FUNCTION_JOB_FAILURE_HANDLER_QUEUE_OPTIONS,
       );
     } catch (enqueueError) {
       this.logger.error(
