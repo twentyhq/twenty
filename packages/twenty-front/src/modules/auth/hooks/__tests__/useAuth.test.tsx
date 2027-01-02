@@ -23,6 +23,7 @@ import {
   type CurrentWorkspace,
   currentWorkspaceState,
 } from '@/auth/states/currentWorkspaceState';
+import { hasAuthenticatedOnboardedUserState } from '@/auth/states/hasAuthenticatedOnboardedUserState';
 import { returnToPathState } from '@/auth/states/returnToPathState';
 import {
   SignInUpStep,
@@ -37,6 +38,7 @@ import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { ToastProvider } from 'twenty-ui/components/feedback';
 import {
   BillingPlanKey,
+  OnboardingStatus,
   SubscriptionInterval,
 } from '~/generated-metadata/graphql';
 
@@ -165,6 +167,48 @@ describe('useAuth', () => {
     expect(mocks.getAuthTokensFromLoginToken.result).toHaveBeenCalled();
     expect(mocks.getCurrentUser.result).toHaveBeenCalled();
   });
+
+  it.each([
+    [OnboardingStatus.COMPLETED, true],
+    [OnboardingStatus.PROFILE_CREATION, false],
+  ])(
+    'should report whether the user authenticated with onboarding status %s is onboarded',
+    async (onboardingStatus, isOnboarded) => {
+      const { result } = renderHook(() => useAuth(), {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <MockedProvider
+            mocks={[
+              mocks.getAuthTokensFromLoginToken,
+              {
+                request: mocks.getCurrentUser.request,
+                result: {
+                  data: {
+                    currentUser: {
+                      __typename: 'User',
+                      id: 'user-id',
+                      onboardingStatus,
+                    },
+                  },
+                },
+              },
+            ]}
+          >
+            <MemoryRouter>
+              <ToastProvider>{children}</ToastProvider>
+            </MemoryRouter>
+          </MockedProvider>
+        ),
+      });
+
+      await act(async () => {
+        await result.current.getAuthTokensFromLoginToken(token);
+      });
+
+      expect(
+        getDefaultStore().get(hasAuthenticatedOnboardedUserState.atom),
+      ).toBe(isOnboarded);
+    },
+  );
 
   it('should handle credential sign-in', async () => {
     const { result } = renderHooks();

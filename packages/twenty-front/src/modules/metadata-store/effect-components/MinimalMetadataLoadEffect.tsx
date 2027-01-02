@@ -2,6 +2,7 @@ import { useIsLogged } from '@/auth/hooks/useIsLogged';
 import { useIsOnAuthOrOnboardingPage } from '@/auth/hooks/useIsOnAuthOrOnboardingPage';
 import { currentUserState } from '@/auth/states/currentUserState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
+import { hasAuthenticatedOnboardedUserState } from '@/auth/states/hasAuthenticatedOnboardedUserState';
 import { isCurrentUserLoadedState } from '@/auth/states/isCurrentUserLoadedState';
 import { useLoadMinimalMetadata } from '@/metadata-store/hooks/useLoadMinimalMetadata';
 import { useLoadStaleMetadataEntities } from '@/metadata-store/hooks/useLoadStaleMetadataEntities';
@@ -19,6 +20,9 @@ export const MinimalMetadataLoadEffect = () => {
   const isCurrentUserLoaded = useAtomStateValue(isCurrentUserLoadedState);
   const currentUser = useAtomStateValue(currentUserState);
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
+  const hasAuthenticatedOnboardedUser = useAtomStateValue(
+    hasAuthenticatedOnboardedUserState,
+  );
   const metadataLoadedVersion = useAtomStateValue(metadataLoadedVersionState);
   const [lastLoadedVersion, setLastLoadedVersion] = useState<number>(-1);
   const setMinimalMetadataLoadedVersion = useSetAtomState(
@@ -34,7 +38,9 @@ export const MinimalMetadataLoadEffect = () => {
 
   const isProvisionedWorkspace = isWorkspaceProvisioned(currentWorkspace);
   const shouldLoadRealMetadata =
-    isLogged && isProvisionedWorkspace && !isOnAuthOrOnboardingPage;
+    isLogged &&
+    isProvisionedWorkspace &&
+    (!isOnAuthOrOnboardingPage || hasAuthenticatedOnboardedUser);
 
   useEffect(() => {
     if (!isCurrentUserLoaded && !isDefined(currentUser)) {
