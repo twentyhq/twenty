@@ -62,14 +62,12 @@ export const useOpenMorphRelationManyToOneFieldInput = () => {
         prefix,
       });
 
-      if (isDefined(fieldValue)) {
-        store.set(
-          singleRecordPickerSelectedIdComponentState.atomFamily({
-            instanceId: recordPickerInstanceId,
-          }),
-          fieldValue.id,
-        );
-      }
+      store.set(
+        singleRecordPickerSelectedIdComponentState.atomFamily({
+          instanceId: recordPickerInstanceId,
+        }),
+        fieldValue?.id,
+      );
 
       openSingleRecordPicker(recordPickerInstanceId);
 

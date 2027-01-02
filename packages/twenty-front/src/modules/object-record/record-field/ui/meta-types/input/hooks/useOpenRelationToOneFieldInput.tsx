@@ -10,7 +10,6 @@ import { usePushFocusItemToFocusStack } from '@/ui/utilities/focus/hooks/usePush
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { isDefined } from 'twenty-shared/utils';
 
 export const useOpenRelationToOneFieldInput = () => {
   const store = useStore();
@@ -36,14 +35,12 @@ export const useOpenRelationToOneFieldInput = () => {
         recordStoreFamilySelector.selectorFamily({ recordId, fieldName }),
       ) as FieldRelationValue<FieldRelationToOneValue>;
 
-      if (isDefined(fieldValue)) {
-        store.set(
-          singleRecordPickerSelectedIdComponentState.atomFamily({
-            instanceId: recordPickerInstanceId,
-          }),
-          fieldValue.id,
-        );
-      }
+      store.set(
+        singleRecordPickerSelectedIdComponentState.atomFamily({
+          instanceId: recordPickerInstanceId,
+        }),
+        fieldValue?.id,
+      );
 
       openSingleRecordPicker(recordPickerInstanceId);
 
