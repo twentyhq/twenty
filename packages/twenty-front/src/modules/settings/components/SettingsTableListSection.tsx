@@ -4,7 +4,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { styled } from '@linaria/react';
 
-import { SettingsSectionSkeletonLoader } from '@/settings/components/SettingsSectionSkeletonLoader';
 import { Table } from '@/ui/layout/table/components/Table';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
 import { TableHeader } from '@/ui/layout/table/components/TableHeader';
@@ -55,12 +54,10 @@ export type SettingsTableListSectionColumn<Item> = {
 type SettingsTableListSectionProps<Item extends { id: string }> = {
   title: string;
   description: string;
-  headerAdornment?: ReactNode;
   toolbar?: ReactNode;
   items: Item[];
   columns: SettingsTableListSectionColumn<Item>[];
   gridAutoColumns: string;
-  isLoading?: boolean;
   showRowChevron?: boolean;
   onRowClick?: (item: Item) => void;
   getRowLink?: (item: Item) => string;
@@ -74,12 +71,10 @@ export const SettingsTableListSection = <
 >({
   title,
   description,
-  headerAdornment,
   toolbar,
   items,
   columns,
   gridAutoColumns,
-  isLoading = false,
   showRowChevron = false,
   onRowClick,
   getRowLink,
@@ -93,14 +88,9 @@ export const SettingsTableListSection = <
 
   return (
     <Section.Root>
-      <Section.Header
-        title={title}
-        description={description}
-        actions={headerAdornment}
-      />
-      {isDefined(toolbar) && toolbar}
-      {isLoading && <SettingsSectionSkeletonLoader />}
-      {!isLoading && items.length > 0 && (
+      <Section.Header title={title} description={description} />
+      {toolbar}
+      {items.length > 0 && (
         <Table>
           <TableRow gridAutoColumns={resolvedGridAutoColumns}>
             {columns.map((column) => (

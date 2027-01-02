@@ -1,3 +1,4 @@
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
 import { TabListRoot } from '@/ui/layout/tab-list/components/TabListRoot';
 import { WorkflowStepTabPanel } from '@/workflow/workflow-steps/components/WorkflowStepTabPanel';
 import { FormRawJsonFieldInput } from '@/object-record/record-field/ui/form-types/components/FormRawJsonFieldInput';
@@ -17,7 +18,6 @@ import { isMethodWithBody } from '@/workflow/workflow-steps/workflow-actions/htt
 import { WorkflowVariablePicker } from '@/workflow/workflow-variables/components/WorkflowVariablePicker';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { useEffect } from 'react';
 import { IconPlayerPlay, IconSettings } from 'twenty-ui/icon';
 import { HTTP_METHODS } from '@/workflow/workflow-steps/workflow-actions/http-request-action/constants/HttpRequest';
 import { WORKFLOW_HTTP_REQUEST_TAB_LIST_COMPONENT_ID } from '@/workflow/workflow-steps/workflow-actions/http-request-action/constants/WorkflowHttpRequestTabListComponentId';
@@ -30,13 +30,6 @@ import { HttpRequestExecutionResult } from './HttpRequestExecutionResult';
 import { HttpRequestTestVariableInput } from './HttpRequestTestVariableInput';
 import { KeyValuePairInput } from './KeyValuePairInput';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
-type WorkflowEditActionHttpRequestProps = {
-  action: WorkflowHttpRequestAction;
-  actionOptions: {
-    readonly?: boolean;
-    onActionUpdate?: (action: WorkflowHttpRequestAction) => void;
-  };
-};
 
 const StyledTabListContainer = styled.div`
   background-color: ${themeCssVariables.background.secondary};
@@ -60,6 +53,9 @@ const StyledConfigurationTabContent = styled.div`
   height: 100%;
 `;
 
+type WorkflowEditActionHttpRequestProps =
+  WorkflowActionEditorProps<WorkflowHttpRequestAction>;
+
 export const WorkflowEditActionHttpRequest = ({
   action,
   actionOptions,
@@ -74,10 +70,9 @@ export const WorkflowEditActionHttpRequest = ({
     WORKFLOW_HTTP_REQUEST_TAB_LIST_COMPONENT_ID,
   );
 
-  const { formData, handleFieldChange, saveAction } = useHttpRequestForm({
+  const { formData, handleFieldChange } = useHttpRequestForm({
     action,
-    onActionUpdate: actionOptions.onActionUpdate,
-    readonly: actionOptions.readonly ?? false,
+    actionOptions,
   });
   const { outputSchema, handleOutputSchemaChange, error } =
     useHttpRequestOutputSchema({
@@ -103,8 +98,6 @@ export const WorkflowEditActionHttpRequest = ({
     },
     { id: WorkflowHttpRequestTabId.TEST, title: t`Test`, Icon: IconPlayerPlay },
   ];
-
-  useEffect(() => () => saveAction.flush(), [saveAction]);
 
   return (
     <TabListRoot

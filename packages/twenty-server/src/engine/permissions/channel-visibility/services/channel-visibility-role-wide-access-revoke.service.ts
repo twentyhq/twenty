@@ -1,21 +1,22 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-import { getObjectPermissionUniversalIdentifier } from 'twenty-shared/application';
+import { buildRecordsPermissions } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import {
   RowLevelPermissionPredicateGroupLogicalOperator,
   RowLevelPermissionPredicateOperand,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { v7 } from 'uuid';
 
 import { fromRoleManifestToUniversalFlatRecordsPermissionsOrThrow } from 'src/engine/core-modules/application/application-manifest/converters/from-role-manifest-to-universal-flat-records-permissions.util';
-import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { buildUniversalFlatObjectPermission } from 'src/engine/metadata-modules/flat-object-permission/utils/build-universal-flat-object-permission.util';
 import { CHANNEL_RECORD_RULE_UNIVERSAL_IDENTIFIER_SEEDS } from 'src/engine/permissions/channel-visibility/constants/channel-record-rule-universal-identifier-seeds.constant';
 import { getChannelRecordRuleUniversalIdentifier } from 'src/engine/permissions/channel-visibility/utils/get-channel-record-rule-universal-identifier.util';
 import { ChannelVisibilityRuleSyncSchedulerService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync-scheduler.service';
+import { findUserRolesObjectPermissions } from 'src/engine/permissions/internal/role-wide-access/utils/find-user-roles-object-permissions.util';
+import { hasObjectPermissionGrants } from 'src/engine/permissions/internal/role-wide-access/utils/has-object-permission-grants.util';
+import { runRoleWideAccessMigrationOrThrow } from 'src/engine/permissions/internal/role-wide-access/utils/run-role-wide-access-migration-or-throw.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 import { type UniversalFlatObjectPermission } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-object-permission.type';
 import { type UniversalFlatRowLevelPermissionPredicateGroup } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-row-level-permission-predicate-group.type';
@@ -66,7 +67,6 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
   );
 
   constructor(
-    private readonly applicationService: ApplicationService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly channelVisibilityRuleSyncSchedulerService: ChannelVisibilityRuleSyncSchedulerService,
@@ -120,22 +120,10 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
     const userRoles = Object.values(flatRoleMaps.byUniversalIdentifier)
       .filter(isDefined)
       .filter(({ canBeAssignedToUsers }) => canBeAssignedToUsers);
-    const channelObjectUniversalIdentifiers =
-      CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS.filter((objectUniversalIdentifier) =>
-        isDefined(
-          flatObjectMetadataMaps.byUniversalIdentifier[
-            objectUniversalIdentifier
-          ],
-        ),
-      );
     const existingObjectPermissions = Object.values(
       flatObjectPermissionMaps.byUniversalIdentifier,
     ).filter(isDefined);
 
-    const { twentyStandardFlatApplication } =
-      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
-        { workspaceId },
-      );
     const now = new Date().toISOString();
 
     const operationsByApplicationUniversalIdentifier = new Map<
@@ -149,12 +137,7 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
       }
     >();
 
-    for (const {
-      id: roleId,
-      label,
-      universalIdentifier: roleUniversalIdentifier,
-      applicationUniversalIdentifier,
-    } of userRoles) {
+    const getOperations = (applicationUniversalIdentifier: string) => {
       const operations = operationsByApplicationUniversalIdentifier.get(
         applicationUniversalIdentifier,
       ) ?? {
@@ -170,60 +153,54 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
         operations,
       );
 
-      for (const objectMetadataUniversalIdentifier of channelObjectUniversalIdentifiers) {
-        const existingObjectPermission = existingObjectPermissions.find(
-          (objectPermission) =>
-            objectPermission.roleUniversalIdentifier ===
-              roleUniversalIdentifier &&
-            objectPermission.objectMetadataUniversalIdentifier ===
-              objectMetadataUniversalIdentifier,
-        );
+      return operations;
+    };
 
-        if (!isDefined(existingObjectPermission)) {
-          operations.flatEntityToCreate.push({
-            id: v7(),
-            universalIdentifier: getObjectPermissionUniversalIdentifier({
-              applicationUniversalIdentifier,
-              roleUniversalIdentifier,
-              objectUniversalIdentifier: objectMetadataUniversalIdentifier,
-            }),
+    for (const {
+      flatRole: {
+        universalIdentifier: roleUniversalIdentifier,
+        applicationUniversalIdentifier,
+      },
+      objectMetadataUniversalIdentifier,
+      objectPermission,
+    } of findUserRolesObjectPermissions({
+      objectUniversalIdentifiers: CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS,
+      flatRoleMaps,
+      flatObjectPermissionMaps,
+      flatObjectMetadataMaps,
+    })) {
+      const operations = getOperations(applicationUniversalIdentifier);
+
+      if (!isDefined(objectPermission)) {
+        operations.flatEntityToCreate.push(
+          buildUniversalFlatObjectPermission({
             applicationUniversalIdentifier,
             roleUniversalIdentifier,
             objectMetadataUniversalIdentifier,
-            ...NO_RECORDS_PERMISSIONS,
-            createdAt: now,
-            updatedAt: now,
-          });
-
-          continue;
-        }
-
-        const isAlreadyRevoked =
-          isDefined(existingObjectPermission.canReadObjectRecords) &&
-          !existingObjectPermission.canReadObjectRecords &&
-          isDefined(existingObjectPermission.canCreateObjectRecords) &&
-          !existingObjectPermission.canCreateObjectRecords &&
-          isDefined(existingObjectPermission.canUpdateObjectRecords) &&
-          !existingObjectPermission.canUpdateObjectRecords &&
-          isDefined(existingObjectPermission.canSoftDeleteObjectRecords) &&
-          !existingObjectPermission.canSoftDeleteObjectRecords &&
-          isDefined(existingObjectPermission.canDestroyObjectRecords) &&
-          !existingObjectPermission.canDestroyObjectRecords;
-
-        if (!isAlreadyRevoked) {
-          operations.flatEntityToUpdate.push({
-            universalIdentifier: existingObjectPermission.universalIdentifier,
-            applicationUniversalIdentifier:
-              existingObjectPermission.applicationUniversalIdentifier,
-            roleUniversalIdentifier,
-            objectMetadataUniversalIdentifier,
-            ...NO_RECORDS_PERMISSIONS,
-            createdAt: existingObjectPermission.createdAt,
-            updatedAt: now,
-          });
-        }
+            grants: NO_RECORDS_PERMISSIONS,
+            now,
+          }),
+        );
+      } else if (
+        !hasObjectPermissionGrants({
+          objectPermission,
+          grants: NO_RECORDS_PERMISSIONS,
+        })
+      ) {
+        operations.flatEntityToUpdate.push({
+          ...objectPermission,
+          ...NO_RECORDS_PERMISSIONS,
+          updatedAt: now,
+        });
       }
+    }
 
+    for (const {
+      id: roleId,
+      label,
+      universalIdentifier: roleUniversalIdentifier,
+      applicationUniversalIdentifier,
+    } of userRoles) {
       for (const {
         objectUniversalIdentifier,
         channelRecordFieldUniversalIdentifier,
@@ -289,11 +266,7 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
                 objects: [
                   {
                     objectUniversalIdentifier,
-                    canReadAllRecords: false,
-                    canCreateAllRecords: false,
-                    canUpdateAllRecords: false,
-                    canSoftDeleteAllRecords: false,
-                    canDestroyAllRecords: false,
+                    ...buildRecordsPermissions(() => false),
                     rowLevelRecordsPermissions: [
                       {
                         universalIdentifier: buildUniversalIdentifier('rule'),
@@ -334,6 +307,8 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
             now,
           });
 
+        const operations = getOperations(applicationUniversalIdentifier);
+
         operations.flatEntityToCreate.push(...objectPermissions);
         operations.rulesToCreate.push(...rules);
         operations.predicateGroupsToCreate.push(...predicateGroups);
@@ -363,9 +338,10 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
         continue;
       }
 
-      const migrationArgs = {
+      await runRoleWideAccessMigrationOrThrow({
+        workspaceMigrationValidateBuildAndRunService:
+          this.workspaceMigrationValidateBuildAndRunService,
         workspaceId,
-        isSystemBuild: true,
         applicationUniversalIdentifier,
         allFlatEntityOperationByMetadataName: {
           objectPermission: {
@@ -389,20 +365,8 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
             flatEntityToDelete: [],
           },
         },
-      };
-      const result = await this.validateBuildAndRunMigration({
-        migrationArgs,
-        isTwentyStandardApplication:
-          applicationUniversalIdentifier ===
-          twentyStandardFlatApplication.universalIdentifier,
+        failureMessage: 'Failed to revoke role wide access to channel objects',
       });
-
-      if (result.status === 'fail') {
-        throw new WorkspaceMigrationBuilderException(
-          result,
-          `Failed to revoke role wide access to channel objects for workspace ${workspaceId}`,
-        );
-      }
     }
 
     if (!isDryRun) {
@@ -410,25 +374,5 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
         workspaceId,
       );
     }
-  }
-
-  private async validateBuildAndRunMigration({
-    migrationArgs,
-    isTwentyStandardApplication,
-  }: {
-    migrationArgs: Parameters<
-      WorkspaceMigrationValidateBuildAndRunService['validateBuildAndRunWorkspaceMigration']
-    >[0];
-    isTwentyStandardApplication: boolean;
-  }) {
-    if (isTwentyStandardApplication) {
-      return this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunLegacyWorkspaceMigration(
-        migrationArgs,
-      );
-    }
-
-    return this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
-      migrationArgs,
-    );
   }
 }

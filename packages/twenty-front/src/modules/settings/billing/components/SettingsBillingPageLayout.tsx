@@ -1,5 +1,5 @@
 import { ToastOnQueryErrorEffect } from '@/apollo/components/ToastOnQueryErrorEffect';
-import { Trans, useLingui } from '@lingui/react/macro';
+import { useLingui } from '@lingui/react/macro';
 import { type ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { SettingsPath } from 'twenty-shared/types';
@@ -57,13 +57,8 @@ export const SettingsBillingPageLayout = ({
       />
       <SettingsPageLayout
         title={pageLabel}
-        links={[
-          {
-            children: <Trans>Workspace</Trans>,
-            href: getSettingsPath(SettingsPath.General),
-          },
-          { children: pageLabel },
-        ]}
+        section="workspace"
+        links={[{ children: pageLabel }]}
         secondaryBar={<SettingsBillingTabBar />}
         actionButton={actionButton}
       >

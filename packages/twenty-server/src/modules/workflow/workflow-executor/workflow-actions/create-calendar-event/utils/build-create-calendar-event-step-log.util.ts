@@ -1,14 +1,14 @@
 import { type WorkflowRunStepLog } from 'twenty-shared/workflow';
 
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { type WorkflowCreateCalendarEventActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/create-calendar-event/types/workflow-create-calendar-event-action-input.type';
+import { type WorkflowCreateCalendarEventAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 export const buildCreateCalendarEventStepLog = ({
   input,
   output,
   durationMs,
 }: {
-  input: WorkflowCreateCalendarEventActionInput;
+  input: WorkflowCreateCalendarEventAction['settings']['input'];
   output: ToolOutput;
   durationMs: number;
 }): WorkflowRunStepLog => {

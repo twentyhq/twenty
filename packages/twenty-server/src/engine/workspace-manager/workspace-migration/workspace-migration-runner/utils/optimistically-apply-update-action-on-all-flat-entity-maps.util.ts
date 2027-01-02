@@ -1,5 +1,3 @@
-import { assertUnreachable } from 'twenty-shared/utils';
-
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type MetadataFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity.type';
 import { addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-and-related-entity-maps-through-mutation-or-throw.util';
@@ -39,53 +37,7 @@ export const optimisticallyApplyUpdateActionOnAllFlatEntityMaps = ({
 
       return allFlatEntityMaps;
     }
-    case 'fieldMetadata':
-    case 'objectMetadata':
-    case 'view':
-    case 'viewField':
-    case 'viewGroup':
-    case 'viewFieldGroup':
-    case 'viewSort':
-    case 'rowLevelPermissionPredicate':
-    case 'rowLevelPermissionPredicateGroup':
-    case 'rowLevelPermissionRule':
-    case 'viewFilterGroup':
-    case 'logicFunction':
-    case 'viewFilter':
-    case 'role':
-    case 'roleTarget':
-    case 'agent':
-    case 'skill':
-    case 'pageLayout':
-    case 'pageLayoutWidget':
-    case 'pageLayoutTab':
-    case 'pageLayoutFilter':
-    case 'pageLayoutFilterBinding':
-    case 'commandMenuItem':
-    case 'frontComponent':
-    case 'navigationMenuItem':
-    case 'rolePermissionFlag':
-    case 'roleApplication':
-    case 'permissionFlag':
-    case 'objectPermission':
-    case 'fieldPermission':
-    case 'webhook':
-    case 'mcpServer':
-    case 'applicationVariable':
-    case 'workflow':
-    case 'workflowVersion':
-    case 'connectionProvider':
-    case 'messagingProvider':
-    case 'eventMetadata':
-    case 'trigger':
-    case 'timelineActivityType':
-    case 'agentChatChannel':
-    case 'agentChatChannelRole':
-    case 'settingsMenuItem':
-    case 'fieldMetadataOption':
-    case 'relatedRecordPath':
-    case 'validationRule':
-    case 'searchFieldMetadata': {
+    default: {
       const flatEntityMapsKey = getMetadataFlatEntityMapsKey(
         flatAction.metadataName,
       );
@@ -107,9 +59,6 @@ export const optimisticallyApplyUpdateActionOnAllFlatEntityMaps = ({
       });
 
       return allFlatEntityMaps;
-    }
-    default: {
-      assertUnreachable(flatAction);
     }
   }
 };

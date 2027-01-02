@@ -11,43 +11,34 @@ import {
   WorkflowStepExecutorExceptionCode,
 } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import { type WorkflowActionInput } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
+import {
+  type WorkflowAction,
+  type WorkflowIteratorAction,
+} from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { type WorkflowActionOutput } from 'src/modules/workflow/workflow-executor/types/workflow-action-output.type';
 import { buildStepInfosReset } from 'src/modules/workflow/workflow-executor/utils/build-step-infos-reset.util';
-import { findStepOrThrow } from 'src/modules/workflow/workflow-executor/utils/find-step-or-throw.util';
-import { isWorkflowIteratorAction } from 'src/modules/workflow/workflow-executor/workflow-actions/iterator/guards/is-workflow-iterator-action.guard';
-import { type WorkflowIteratorActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/iterator/types/workflow-iterator-action-settings.type';
 import { WorkflowIteratorResult } from 'src/modules/workflow/workflow-executor/workflow-actions/iterator/types/workflow-iterator-result.type';
 import { getAllStepIdsInLoop } from 'src/modules/workflow/workflow-executor/workflow-actions/iterator/utils/get-all-step-ids-in-loop.util';
-import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { WorkflowRunWorkspaceService } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run.workspace-service';
 
 const MAX_ITERATIONS = 10000;
 
 @Injectable()
-export class IteratorWorkflowAction implements WorkflowActionInterface {
+export class IteratorWorkflowAction implements WorkflowActionInterface<WorkflowIteratorAction> {
   constructor(
     private readonly workflowRunWorkspaceService: WorkflowRunWorkspaceService,
   ) {}
 
-  async execute(input: WorkflowActionInput): Promise<WorkflowActionOutput> {
-    const { currentStepId: iteratorStepId, steps, context, runInfo } = input;
-
-    const step = findStepOrThrow({
-      stepId: iteratorStepId,
-      steps,
-    });
-
-    if (!isWorkflowIteratorAction(step)) {
-      throw new WorkflowStepExecutorException(
-        'Step is not an iterator action',
-        WorkflowStepExecutorExceptionCode.INVALID_STEP_TYPE,
-      );
-    }
-
+  async execute({
+    step,
+    steps,
+    context,
+    runInfo,
+  }: WorkflowActionInput<WorkflowIteratorAction>): Promise<WorkflowActionOutput> {
     const iteratorInput = resolveInput(
       step.settings.input,
       context,
-    ) as WorkflowIteratorActionInput;
+    ) as WorkflowIteratorAction['settings']['input'];
 
     const { items, initialLoopStepIds } = iteratorInput;
 
@@ -81,7 +72,7 @@ export class IteratorWorkflowAction implements WorkflowActionInterface {
       });
 
     const stepInfos = workflowRun.state.stepInfos;
-    const existingIteratorStepResult = stepInfos[iteratorStepId]
+    const existingIteratorStepResult = stepInfos[step.id]
       ?.result as WorkflowIteratorResult;
 
     const currentItemIndex = isDefined(existingIteratorStepResult)
@@ -108,7 +99,7 @@ export class IteratorWorkflowAction implements WorkflowActionInterface {
 
     if (currentItemIndex > 0) {
       await this.resetStepsInLoop({
-        iteratorStepId,
+        iteratorStepId: step.id,
         initialLoopStepIds,
         hasProcessedAllItems,
         workflowRunId: runInfo.workflowRunId,

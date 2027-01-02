@@ -14,7 +14,7 @@ import { getObjectNavigationMenuItemSecondaryLabel } from '@/navigation-menu-ite
 import { getNavigationMenuItemComputedLink } from '@/navigation-menu-item/display/utils/getNavigationMenuItemComputedLink';
 import { getNavigationMenuItemLabel } from '@/navigation-menu-item/display/utils/getNavigationMenuItemLabel';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
-import { NavigationDrawerSubItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerSubItem';
+import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
 import { getNavigationSubItemLeftAdornment } from '@/ui/navigation/navigation-drawer/utils/getNavigationSubItemLeftAdornment';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
@@ -121,7 +121,8 @@ export const NavigationMenuItemFolderSubItem = ({
         <NavigationMenuTabFirstItemOpenEffect onOpen={handleClick} />
       )}
       <NavigationMenuItemEditable item={navigationMenuItem}>
-        <NavigationDrawerSubItem
+        <NavigationDrawerItem
+          indentationLevel={2}
           secondaryLabel={secondaryLabel}
           label={label}
           Icon={() => (

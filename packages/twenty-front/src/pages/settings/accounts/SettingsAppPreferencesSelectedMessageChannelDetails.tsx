@@ -1,5 +1,5 @@
 import { type MessageChannel } from '@/accounts/types/MessageChannel';
-import { SettingsAppPreferencesMessageChannelDetails } from '@/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails';
+import { SettingsAccountsMessageChannelDetails } from '@/settings/accounts/components/SettingsAccountsMessageChannelDetails';
 import { settingsAccountsSelectedMessageChannelState } from '@/settings/accounts/states/settingsAccountsSelectedMessageChannelState';
 import { SettingsSectionSkeletonLoader } from '@/settings/components/SettingsSectionSkeletonLoader';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -22,8 +22,9 @@ export const SettingsAppPreferencesSelectedMessageChannelDetails = ({
         messageChannel={messageChannel}
       />
       {settingsAccountsSelectedMessageChannel?.id === messageChannel.id ? (
-        <SettingsAppPreferencesMessageChannelDetails
+        <SettingsAccountsMessageChannelDetails
           messageChannel={messageChannel}
+          shouldShowSyncSetting
         />
       ) : (
         <SettingsSectionSkeletonLoader />

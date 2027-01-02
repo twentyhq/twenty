@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   access,
@@ -56,9 +55,6 @@ export const emptyDir = async (dirPath: string): Promise<void> => {
     ),
   );
 };
-
-export const pathExistsSync = (filePath: string): boolean =>
-  existsSync(filePath);
 
 export const writeJson = async (
   filePath: string,

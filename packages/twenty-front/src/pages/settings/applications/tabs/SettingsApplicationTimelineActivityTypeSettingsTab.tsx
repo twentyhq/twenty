@@ -1,37 +1,19 @@
+import { SettingsApplicationDetailRowsSection } from '~/pages/settings/applications/components/SettingsApplicationDetailRowsSection';
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
-import { Table } from '@/ui/layout/table/components/Table';
-import { TableCell } from '@/ui/layout/table/components/TableCell';
-import { TableHeader } from '@/ui/layout/table/components/TableHeader';
-import { TableRow } from '@/ui/layout/table/components/TableRow';
-import { TableSection } from '@/ui/layout/table/components/TableSection';
-import { styled } from '@linaria/react';
-import { type ReactNode } from 'react';
 import { Section } from 'twenty-ui/components/layout';
 import { Button } from 'twenty-ui/primitives/input';
 import { IconRestore, IconTimelineEvent } from 'twenty-ui/icon';
 import { Card } from 'twenty-ui/primitives/surfaces';
-import { themeCssVariables } from 'twenty-ui/theme';
-import { type SettingsApplicationTimelineActivityType } from '~/pages/settings/applications/types/SettingsApplicationTimelineActivityType';
+import { type FindManyTimelineActivityTypesQuery } from '~/generated-metadata/graphql';
 import { useLingui } from '@lingui/react/macro';
 
 type SettingsApplicationTimelineActivityTypeSettingsTabProps = {
-  timelineActivityType: SettingsApplicationTimelineActivityType;
+  timelineActivityType: FindManyTimelineActivityTypesQuery['timelineActivityTypes'][number];
   canReset: boolean;
   disabled: boolean;
   onIsActiveChange: (isActive: boolean) => void;
   onReset: () => void;
 };
-
-const StyledMonoText = styled.span`
-  color: ${themeCssVariables.font.color.primary};
-  font-family: ${themeCssVariables.code.font.family}, monospace;
-  font-size: ${themeCssVariables.font.size.sm};
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-`;
-
-const GRID_TEMPLATE = '220px 1fr';
 
 export const SettingsApplicationTimelineActivityTypeSettingsTab = ({
   timelineActivityType,
@@ -41,77 +23,43 @@ export const SettingsApplicationTimelineActivityTypeSettingsTab = ({
   onReset,
 }: SettingsApplicationTimelineActivityTypeSettingsTabProps) => {
   const { t } = useLingui();
-  const detailRows: { key: string; label: string; value: ReactNode }[] = [
-    {
-      key: 'label',
-      label: t`Label`,
-      value: timelineActivityType.label,
-    },
-    {
-      key: 'name',
-      label: t`Name`,
-      value: <StyledMonoText>{timelineActivityType.name}</StyledMonoText>,
-    },
-    {
-      key: 'event',
-      label: t`Event`,
-      value: timelineActivityType.action ?? t`Not set`,
-    },
-    {
-      key: 'objectUniversalIdentifier',
-      label: t`Object`,
-      value: (
-        <StyledMonoText>
-          {timelineActivityType.objectUniversalIdentifier ?? t`Not set`}
-        </StyledMonoText>
-      ),
-    },
-    {
-      key: 'frontComponentUniversalIdentifier',
-      label: t`Front component`,
-      value: (
-        <StyledMonoText>
-          {timelineActivityType.frontComponentUniversalIdentifier ?? t`Not set`}
-        </StyledMonoText>
-      ),
-    },
-    {
-      key: 'universalIdentifier',
-      label: t`Universal identifier`,
-      value: (
-        <StyledMonoText>
-          {timelineActivityType.universalIdentifier}
-        </StyledMonoText>
-      ),
-    },
-  ];
-
   return (
     <>
-      <Section.Root>
-        <Section.Header
-          title={t`Details`}
-          description={t`Configuration of this timeline activity type`}
-        />
-        <Table>
-          <TableRow gridTemplateColumns={GRID_TEMPLATE}>
-            <TableHeader>{t`Property`}</TableHeader>
-            <TableHeader>{t`Value`}</TableHeader>
-          </TableRow>
-          <TableSection title={t`Timeline activity type`}>
-            {detailRows.map((row) => (
-              <TableRow key={row.key} gridTemplateColumns={GRID_TEMPLATE}>
-                <TableCell color={themeCssVariables.font.color.secondary}>
-                  {row.label}
-                </TableCell>
-                <TableCell minWidth="0" overflow="hidden">
-                  {row.value}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableSection>
-        </Table>
-      </Section.Root>
+      <SettingsApplicationDetailRowsSection
+        description={t`Configuration of this timeline activity type`}
+        tableSectionTitle={t`Timeline activity type`}
+        rows={[
+          { label: t`Label`, value: timelineActivityType.label },
+          {
+            label: t`Name`,
+            value: timelineActivityType.name,
+            isMonospace: true,
+          },
+          {
+            label: t`Event`,
+            value: timelineActivityType.emit?.on ?? t`Not set`,
+          },
+          {
+            label: t`Object`,
+            value:
+              timelineActivityType.emit?.objectUniversalIdentifier ??
+              t`Not set`,
+            isMonospace: true,
+          },
+          {
+            label: t`Front component`,
+            value:
+              timelineActivityType.frontComponentUniversalIdentifier ??
+              t`Not set`,
+            isMonospace: true,
+          },
+          {
+            label: t`Universal identifier`,
+            value: timelineActivityType.universalIdentifier,
+            isMonospace: true,
+          },
+        ]}
+      />
       <Section.Root>
         <Section.Header
           title={t`Activity visibility`}

@@ -1,5 +1,3 @@
-import { assertUnreachable } from 'twenty-shared/utils';
-
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-and-related-entity-maps-through-mutation-or-throw.util';
 import { type AllFlatWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-action-common.type';
@@ -14,17 +12,6 @@ export const optimisticallyApplyCreateActionOnAllFlatEntityMaps = ({
   allFlatEntityMaps,
 }: OptimisticallyApplyCreateActionOnAllFlatEntityMapsArgs): AllFlatEntityMaps => {
   switch (flatAction.metadataName) {
-    case 'fieldMetadata': {
-      flatAction.flatEntities.forEach((flatEntity) =>
-        addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow({
-          flatEntity,
-          flatEntityAndRelatedMapsToMutate: allFlatEntityMaps,
-          metadataName: flatAction.metadataName,
-        }),
-      );
-
-      return allFlatEntityMaps;
-    }
     case 'objectMetadata': {
       addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow({
         flatEntity: flatAction.flatEntities[0],
@@ -42,76 +29,19 @@ export const optimisticallyApplyCreateActionOnAllFlatEntityMaps = ({
 
       return allFlatEntityMaps;
     }
-    case 'searchFieldMetadata': {
+    default: {
       flatAction.flatEntities.forEach((flatEntity) =>
         addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow({
           flatEntity,
           flatEntityAndRelatedMapsToMutate: allFlatEntityMaps,
           metadataName: flatAction.metadataName,
           // searchFieldMetadata is created before its parent object and fields
-          skipMissingRelatedEntities: true,
+          skipMissingRelatedEntities:
+            flatAction.metadataName === 'searchFieldMetadata',
         }),
       );
 
       return allFlatEntityMaps;
-    }
-    case 'view':
-    case 'viewField':
-    case 'viewGroup':
-    case 'viewFieldGroup':
-    case 'viewSort':
-    case 'rowLevelPermissionPredicate':
-    case 'rowLevelPermissionPredicateGroup':
-    case 'rowLevelPermissionRule':
-    case 'viewFilterGroup':
-    case 'index':
-    case 'logicFunction':
-    case 'viewFilter':
-    case 'role':
-    case 'roleTarget':
-    case 'agent':
-    case 'skill':
-    case 'pageLayout':
-    case 'pageLayoutWidget':
-    case 'pageLayoutTab':
-    case 'pageLayoutFilter':
-    case 'pageLayoutFilterBinding':
-    case 'commandMenuItem':
-    case 'frontComponent':
-    case 'navigationMenuItem':
-    case 'rolePermissionFlag':
-    case 'roleApplication':
-    case 'permissionFlag':
-    case 'objectPermission':
-    case 'fieldPermission':
-    case 'webhook':
-    case 'mcpServer':
-    case 'applicationVariable':
-    case 'workflow':
-    case 'workflowVersion':
-    case 'connectionProvider':
-    case 'messagingProvider':
-    case 'eventMetadata':
-    case 'trigger':
-    case 'timelineActivityType':
-    case 'agentChatChannel':
-    case 'agentChatChannelRole':
-    case 'settingsMenuItem':
-    case 'fieldMetadataOption':
-    case 'relatedRecordPath':
-    case 'validationRule': {
-      flatAction.flatEntities.forEach((flatEntity) =>
-        addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow({
-          flatEntity,
-          flatEntityAndRelatedMapsToMutate: allFlatEntityMaps,
-          metadataName: flatAction.metadataName,
-        }),
-      );
-
-      return allFlatEntityMaps;
-    }
-    default: {
-      assertUnreachable(flatAction);
     }
   }
 };

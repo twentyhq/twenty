@@ -49,7 +49,6 @@ import type { EditModeProps } from '@/object-metadata/components/EditModeProps';
 
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
-import { NavigationDrawerSubItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerSubItem';
 import { getNavigationSubItemLeftAdornment } from '@/ui/navigation/navigation-drawer/utils/getNavigationSubItemLeftAdornment';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
@@ -428,7 +427,8 @@ export const NavigationMenuItemFolderDnd = ({
                       section={section}
                       position={navigationMenuItems.length}
                     >
-                      <NavigationDrawerSubItem
+                      <NavigationDrawerItem
+                        indentationLevel={2}
                         label={t`Add item`}
                         Icon={IconPlus}
                         triggerEvent="CLICK"

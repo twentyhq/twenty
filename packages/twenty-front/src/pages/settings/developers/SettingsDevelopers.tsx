@@ -78,13 +78,8 @@ export const SettingsDevelopers = () => {
           componentInstanceId={SETTINGS_DEVELOPERS_TABS.COMPONENT_INSTANCE_ID}
         />
       }
-      links={[
-        {
-          children: t`Workspace`,
-          href: getSettingsPath(SettingsPath.General),
-        },
-        { children: pageLabel },
-      ]}
+      section="workspace"
+      links={[{ children: pageLabel }]}
     >
       <SettingsDevelopersClaimErrorTabEffect
         tabListId={SETTINGS_DEVELOPERS_TABS.COMPONENT_INSTANCE_ID}

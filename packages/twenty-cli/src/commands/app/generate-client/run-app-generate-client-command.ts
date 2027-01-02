@@ -1,7 +1,7 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { reportToolingDiagnostics } from '@/app/report-tooling-diagnostics';
 import { createAppNotInstalledError } from '@/app/create-app-not-installed-error';
-import { formatToolingDiagnostic } from '@/app/format-tooling-diagnostic';
 import { generateAppClient } from '@/app/generate-app-client';
 import { getClientGenerationSkipReason } from '@/app/get-client-generation-skip-reason';
 import { getClientSdkPackagePath } from '@/app/get-client-sdk-package-path';
@@ -20,7 +20,7 @@ import { colorText, formatSuccessLine } from '@/output/style';
 export const runAppGenerateClientCommand: CommandRun<
   TargetCommandContext
 > = async (context) => {
-  const { options, output, outputMode, signal, target } = context;
+  const { options, signal, target } = context;
   const startedAt = performance.now();
   const workingDirectory = process.cwd();
   const project = await resolveAppProject({
@@ -53,11 +53,7 @@ export const runAppGenerateClientCommand: CommandRun<
   const universalIdentifier =
     identity.application.universalIdentifier.toLowerCase();
 
-  if (outputMode === 'human') {
-    for (const diagnostic of identity.diagnostics) {
-      output.progress({ message: formatToolingDiagnostic(diagnostic) });
-    }
-  }
+  reportToolingDiagnostics({ diagnostics: identity.diagnostics, context });
 
   const sdk = await resolveSourceSdk({ appPath: project.path });
   const generationDiagnostics = await generateAppClient({

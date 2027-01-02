@@ -17,7 +17,7 @@ import { validateApplicationVariableScope } from 'src/engine/workspace-manager/w
 
 @Injectable()
 export class FlatApplicationVariableValidatorService {
-  public validateFlatApplicationVariableCreation({
+  public validateCreation({
     flatEntityToValidate: flatApplicationVariable,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatApplicationVariableMaps: optimisticFlatApplicationVariableMaps,
@@ -80,7 +80,7 @@ export class FlatApplicationVariableValidatorService {
     return validationResult;
   }
 
-  public validateFlatApplicationVariableDeletion({
+  public validateDeletion({
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatApplicationVariableMaps: optimisticFlatApplicationVariableMaps,
@@ -113,7 +113,7 @@ export class FlatApplicationVariableValidatorService {
     return validationResult;
   }
 
-  public validateFlatApplicationVariableUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {

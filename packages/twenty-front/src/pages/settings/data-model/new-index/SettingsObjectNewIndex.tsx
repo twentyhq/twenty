@@ -149,11 +149,8 @@ export const SettingsObjectNewIndex = () => {
     >
       <SettingsPageLayout
         title={t`New Index`}
+        section="workspace"
         links={[
-          {
-            children: t`Workspace`,
-            href: getSettingsPath(SettingsPath.General),
-          },
           {
             children: t`Objects`,
             href: getSettingsPath(SettingsPath.Objects),

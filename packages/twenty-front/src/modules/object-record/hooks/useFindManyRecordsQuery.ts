@@ -13,13 +13,11 @@ import {
 export const useFindManyRecordsQuery = ({
   objectNameSingular,
   recordGqlFields,
-  computeReferences,
   cursorDirection = 'after',
   shouldIncludeTotalCount,
 }: {
   objectNameSingular: string;
   recordGqlFields?: RecordGqlFields;
-  computeReferences?: boolean;
   cursorDirection?: QueryCursorDirection;
   shouldIncludeTotalCount?: boolean;
 }) => {
@@ -37,7 +35,6 @@ export const useFindManyRecordsQuery = ({
         objectMetadataItem,
         objectMetadataItems,
         recordGqlFields,
-        computeReferences,
         cursorDirection,
         shouldIncludeTotalCount,
         objectPermissionsByObjectMetadataId,
@@ -46,7 +43,6 @@ export const useFindManyRecordsQuery = ({
       objectMetadataItem,
       objectMetadataItems,
       recordGqlFields,
-      computeReferences,
       cursorDirection,
       shouldIncludeTotalCount,
       objectPermissionsByObjectMetadataId,

@@ -1,4 +1,3 @@
-import { type RecordGqlFields } from 'twenty-shared/types';
 import { triggerUpdateRecordOptimisticEffectByBatch } from '@/apollo/optimistic-effect/utils/triggerUpdateRecordOptimisticEffectByBatch';
 import { dispatchObjectRecordOperationBrowserEvent } from '@/browser-event/utils/dispatchObjectRecordOperationBrowserEvent';
 import { apiConfigState } from '@/client-config/states/apiConfigState';
@@ -7,11 +6,9 @@ import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { useGetRecordFromCache } from '@/object-record/cache/hooks/useGetRecordFromCache';
-import { getObjectTypename } from '@/object-record/cache/utils/getObjectTypename';
 import { getRecordNodeFromRecord } from '@/object-record/cache/utils/getRecordNodeFromRecord';
 import { updateRecordFromCache } from '@/object-record/cache/utils/updateRecordFromCache';
 import { DEFAULT_MUTATION_BATCH_SIZE } from '@/object-record/constants/DefaultMutationBatchSize';
-import { type RecordGqlNode } from '@/object-record/graphql/types/RecordGqlNode';
 import { useDeleteManyRecordsMutation } from '@/object-record/hooks/useDeleteManyRecordsMutation';
 import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
 import { useRefetchAggregateQueries } from '@/object-record/hooks/useRefetchAggregateQueries';
@@ -20,17 +17,13 @@ import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { getDeleteManyRecordsMutationResponseField } from '@/object-record/utils/getDeleteManyRecordsMutationResponseField';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isDefined } from 'twenty-shared/utils';
-import { sleep } from '~/utils/sleep';
 
 type useDeleteManyRecordProps = {
   objectNameSingular: string;
-  refetchFindManyQuery?: boolean;
 };
 
 export type DeleteManyRecordsProps = {
   recordIdsToDelete: string[];
-  skipOptimisticEffect?: boolean;
-  delayInMsBetweenRequests?: number;
 };
 
 export const useDeleteManyRecords = ({
@@ -67,10 +60,53 @@ export const useDeleteManyRecords = ({
     objectMetadataItem.namePlural,
   );
 
+  const applyOptimisticEffect = ({
+    currentRecords,
+    updatedRecords,
+  }: {
+    currentRecords: ObjectRecord[];
+    updatedRecords: ObjectRecord[];
+  }) => {
+    const [currentRecordNodes, updatedRecordNodes] = [
+      currentRecords,
+      updatedRecords,
+    ].map((records) =>
+      records
+        .map((record) =>
+          getRecordNodeFromRecord<ObjectRecord>({
+            record,
+            objectMetadataItem,
+            objectMetadataItems,
+            computeReferences: false,
+          }),
+        )
+        .filter(isDefined),
+    );
+
+    updatedRecords.forEach((record) =>
+      updateRecordFromCache({
+        objectMetadataItems,
+        objectMetadataItem,
+        cache: apolloCoreClient.cache,
+        record: { ...record, deletedAt: record.deletedAt ?? null },
+        recordGqlFields: { deletedAt: true },
+        objectPermissionsByObjectMetadataId,
+      }),
+    );
+
+    triggerUpdateRecordOptimisticEffectByBatch({
+      cache: apolloCoreClient.cache,
+      objectMetadataItem,
+      currentRecords: currentRecordNodes,
+      updatedRecords: updatedRecordNodes,
+      objectMetadataItems,
+      objectPermissionsByObjectMetadataId,
+      upsertRecordsInStore,
+    });
+  };
+
   const deleteManyRecords = async ({
     recordIdsToDelete,
-    delayInMsBetweenRequests,
-    skipOptimisticEffect = false,
   }: DeleteManyRecordsProps) => {
     const numberOfBatches = Math.ceil(
       recordIdsToDelete.length / mutationPageSize,
@@ -89,58 +125,15 @@ export const useDeleteManyRecords = ({
         )
         .filter(isDefined);
       const currentTimestamp = new Date().toISOString();
-      if (!skipOptimisticEffect) {
-        const cachedRecordsNode: RecordGqlNode[] = [];
-        const computedOptimisticRecordsNode: RecordGqlNode[] = [];
+      const optimisticRecords = cachedRecords.map((cachedRecord) => ({
+        ...cachedRecord,
+        deletedAt: currentTimestamp,
+      }));
 
-        const recordGqlFields: RecordGqlFields = {
-          deletedAt: true,
-        };
-        cachedRecords.forEach((cachedRecord) => {
-          const cachedRecordNode = getRecordNodeFromRecord<ObjectRecord>({
-            record: cachedRecord,
-            objectMetadataItem,
-            objectMetadataItems,
-            computeReferences: false,
-          });
-
-          const computedOptimisticRecord = {
-            ...cachedRecord,
-            deletedAt: currentTimestamp,
-            __typename: getObjectTypename(objectMetadataItem.nameSingular),
-          };
-          const optimisticRecordNode = getRecordNodeFromRecord<ObjectRecord>({
-            record: computedOptimisticRecord,
-            objectMetadataItem,
-            objectMetadataItems,
-            computeReferences: false,
-          });
-
-          if (isDefined(optimisticRecordNode) && isDefined(cachedRecordNode)) {
-            updateRecordFromCache({
-              objectMetadataItems,
-              objectMetadataItem,
-              cache: apolloCoreClient.cache,
-              record: computedOptimisticRecord,
-              recordGqlFields,
-              objectPermissionsByObjectMetadataId,
-            });
-
-            computedOptimisticRecordsNode.push(optimisticRecordNode);
-            cachedRecordsNode.push(cachedRecordNode);
-          }
-        });
-
-        triggerUpdateRecordOptimisticEffectByBatch({
-          cache: apolloCoreClient.cache,
-          objectMetadataItem,
-          currentRecords: cachedRecordsNode,
-          updatedRecords: computedOptimisticRecordsNode,
-          objectMetadataItems,
-          objectPermissionsByObjectMetadataId,
-          upsertRecordsInStore,
-        });
-      }
+      applyOptimisticEffect({
+        currentRecords: cachedRecords,
+        updatedRecords: optimisticRecords,
+      });
 
       const deletedRecordsResponse = await apolloCoreClient
         .mutate<Record<string, ObjectRecord[]>>({
@@ -150,67 +143,9 @@ export const useDeleteManyRecords = ({
           },
         })
         .catch((error: Error) => {
-          if (skipOptimisticEffect) {
-            throw error;
-          }
-
-          const cachedRecordsNode: RecordGqlNode[] = [];
-          const computedOptimisticRecordsNode: RecordGqlNode[] = [];
-
-          const recordGqlFields: RecordGqlFields = {
-            deletedAt: true,
-          };
-          cachedRecords.forEach((cachedRecord) => {
-            updateRecordFromCache({
-              objectMetadataItems,
-              objectMetadataItem,
-              cache: apolloCoreClient.cache,
-              record: { ...cachedRecord, deletedAt: null },
-              recordGqlFields,
-              objectPermissionsByObjectMetadataId,
-            });
-
-            const cachedRecordWithConnection =
-              getRecordNodeFromRecord<ObjectRecord>({
-                record: cachedRecord,
-                objectMetadataItem,
-                objectMetadataItems,
-                computeReferences: false,
-              });
-
-            const computedOptimisticRecord = {
-              ...cachedRecord,
-              deletedAt: currentTimestamp,
-              __typename: getObjectTypename(objectMetadataItem.nameSingular),
-            };
-
-            const optimisticRecordWithConnection =
-              getRecordNodeFromRecord<ObjectRecord>({
-                record: computedOptimisticRecord,
-                objectMetadataItem,
-                objectMetadataItems,
-                computeReferences: false,
-              });
-
-            if (
-              isDefined(optimisticRecordWithConnection) &&
-              isDefined(cachedRecordWithConnection)
-            ) {
-              cachedRecordsNode.push(cachedRecordWithConnection);
-              computedOptimisticRecordsNode.push(
-                optimisticRecordWithConnection,
-              );
-            }
-          });
-
-          triggerUpdateRecordOptimisticEffectByBatch({
-            cache: apolloCoreClient.cache,
-            objectMetadataItem,
-            currentRecords: computedOptimisticRecordsNode,
-            updatedRecords: cachedRecordsNode,
-            objectMetadataItems,
-            objectPermissionsByObjectMetadataId,
-            upsertRecordsInStore,
+          applyOptimisticEffect({
+            currentRecords: optimisticRecords,
+            updatedRecords: cachedRecords,
           });
 
           throw error;
@@ -219,11 +154,8 @@ export const useDeleteManyRecords = ({
       const deletedRecordsForThisBatch =
         deletedRecordsResponse.data?.[mutationResponseField] ?? [];
       deletedRecords.push(...deletedRecordsForThisBatch);
-
-      if (isDefined(delayInMsBetweenRequests)) {
-        await sleep(delayInMsBetweenRequests);
-      }
     }
+
     await refetchAggregateQueries({
       objectMetadataNamePlural: objectMetadataItem.namePlural,
     });

@@ -1,7 +1,6 @@
 import { objectMetadataItemsWithFieldsSelector } from '@/object-metadata/states/objectMetadataItemsWithFieldsSelector';
 import { useTriggerOptimisticEffectFromSseCreateEvents } from '@/sse-db-event/hooks/useTriggerOptimisticEffectFromSseCreateEvents';
-import { useTriggerOptimisticEffectFromSseDeleteEvents } from '@/sse-db-event/hooks/useTriggerOptimisticEffectFromSseDeleteEvents';
-import { useTriggerOptimisticEffectFromSseRestoreEvents } from '@/sse-db-event/hooks/useTriggerOptimisticEffectFromSseRestoreEvents';
+import { useTriggerOptimisticEffectFromSseSoftDeleteEvents } from '@/sse-db-event/hooks/useTriggerOptimisticEffectFromSseSoftDeleteEvents';
 import { useTriggerOptimisticEffectFromSseUpdateEvents } from '@/sse-db-event/hooks/useTriggerOptimisticEffectFromSseUpdateEvents';
 import { groupObjectRecordSseEventsByEventType } from '@/sse-db-event/utils/groupObjectRecordSseEventsByEventType';
 import { groupObjectRecordSseEventsByObjectMetadataItemNameSingular } from '@/sse-db-event/utils/groupObjectRecordSseEventsByObjectMetadataItemNameSingular';
@@ -22,11 +21,19 @@ export const useTriggerOptimisticEffectFromSseEvents = () => {
   const { triggerOptimisticEffectFromSseCreateEvents } =
     useTriggerOptimisticEffectFromSseCreateEvents();
 
-  const { triggerOptimisticEffectFromSseDeleteEvents } =
-    useTriggerOptimisticEffectFromSseDeleteEvents();
+  const {
+    triggerOptimisticEffectFromSseSoftDeleteEvents:
+      triggerOptimisticEffectFromSseDeleteEvents,
+  } = useTriggerOptimisticEffectFromSseSoftDeleteEvents(
+    DatabaseEventAction.DELETED,
+  );
 
-  const { triggerOptimisticEffectFromSseRestoreEvents } =
-    useTriggerOptimisticEffectFromSseRestoreEvents();
+  const {
+    triggerOptimisticEffectFromSseSoftDeleteEvents:
+      triggerOptimisticEffectFromSseRestoreEvents,
+  } = useTriggerOptimisticEffectFromSseSoftDeleteEvents(
+    DatabaseEventAction.RESTORED,
+  );
 
   const triggerOptimisticEffectFromSseEvents = useCallback(
     ({ objectRecordEvents }: { objectRecordEvents: ObjectRecordEvent[] }) => {

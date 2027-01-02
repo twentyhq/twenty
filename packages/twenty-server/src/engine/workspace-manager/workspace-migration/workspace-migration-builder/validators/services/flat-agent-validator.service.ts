@@ -23,7 +23,7 @@ import { validateAgentResponseFormat } from 'src/engine/workspace-manager/worksp
 
 @Injectable()
 export class FlatAgentValidatorService {
-  public validateFlatAgentCreation({
+  public validateCreation({
     flatEntityToValidate: flatAgent,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatAgentMaps: optimisticFlatAgentMaps,
@@ -73,7 +73,7 @@ export class FlatAgentValidatorService {
     return validationResult;
   }
 
-  public validateFlatAgentDeletion({
+  public validateDeletion({
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatAgentMaps: optimisticFlatAgentMaps,
@@ -124,7 +124,7 @@ export class FlatAgentValidatorService {
     return validationResult;
   }
 
-  public validateFlatAgentUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {

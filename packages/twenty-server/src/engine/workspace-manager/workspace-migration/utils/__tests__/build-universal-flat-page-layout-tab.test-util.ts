@@ -1,6 +1,5 @@
 import { PageLayoutTabLayoutMode } from 'twenty-shared/types';
-
-import { type UniversalCreatePageLayoutTabAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-tab/types/workspace-migration-page-layout-tab-action.type';
+import { type AllUniversalWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-action-common.type';
 
 export const buildUniversalFlatPageLayoutTab = ({
   universalIdentifier,
@@ -8,7 +7,10 @@ export const buildUniversalFlatPageLayoutTab = ({
 }: {
   universalIdentifier: string;
   pageLayoutUniversalIdentifier: string;
-}): UniversalCreatePageLayoutTabAction['flatEntities'][number] => ({
+}): AllUniversalWorkspaceMigrationAction<
+  'create',
+  'pageLayoutTab'
+>['flatEntities'][number] => ({
   universalIdentifier,
   pageLayoutUniversalIdentifier,
   applicationUniversalIdentifier: 'application',

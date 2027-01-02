@@ -56,20 +56,16 @@ export const StyledLabel = styled.div`
   white-space: nowrap;
 `;
 
-const StyledIconChevronDownContainer = styled.div<{ disabled?: boolean }>`
+const StyledIconChevronDownContainer = styled.div`
   align-items: center;
-  color: ${({ disabled }) =>
-    disabled
-      ? themeCssVariables.font.color.extraLight
-      : themeCssVariables.font.color.tertiary};
+  color: ${themeCssVariables.font.color.tertiary};
   display: flex;
 `;
 
-export const StyledIconChevronDown = ({
-  disabled,
-  ...props
-}: { disabled?: boolean } & React.ComponentProps<typeof IconChevronDown>) => (
-  <StyledIconChevronDownContainer disabled={disabled}>
+export const StyledIconChevronDown = (
+  props: React.ComponentProps<typeof IconChevronDown>,
+) => (
+  <StyledIconChevronDownContainer>
     {/* oxlint-disable-next-line react/jsx-props-no-spreading */}
     <IconChevronDown {...props} />
   </StyledIconChevronDownContainer>

@@ -1,7 +1,6 @@
 /* @license Enterprise */
 
 import { msg } from '@lingui/core/macro';
-import { RecordSharePrincipalType } from 'twenty-shared/types';
 import { isDefined, isValidUuid } from 'twenty-shared/utils';
 
 import {
@@ -9,6 +8,7 @@ import {
   RecordShareExceptionCode,
 } from 'src/engine/permissions/record-share/record-share.exception';
 import { type RecordShareInput } from 'src/engine/permissions/internal/record-share/types/record-share-input.type';
+import { findSingleRecordSharePrincipal } from 'src/engine/permissions/internal/record-share/utils/find-single-record-share-principal.util';
 
 export const resolveRecordSharePrincipalOrThrow = ({
   workspaceMemberId,
@@ -17,19 +17,12 @@ export const resolveRecordSharePrincipalOrThrow = ({
   workspaceMemberId?: string | null;
   roleId?: string | null;
 }): Pick<RecordShareInput, 'principalId' | 'principalType'> => {
-  const principals = [
-    isDefined(workspaceMemberId)
-      ? {
-          principalId: workspaceMemberId,
-          principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
-        }
-      : undefined,
-    isDefined(roleId)
-      ? { principalId: roleId, principalType: RecordSharePrincipalType.ROLE }
-      : undefined,
-  ].filter(isDefined);
+  const principal = findSingleRecordSharePrincipal({
+    workspaceMemberId,
+    roleId,
+  });
 
-  if (principals.length !== 1) {
+  if (!isDefined(principal)) {
     throw new RecordShareException(
       'A record share principal must name exactly one of workspaceMemberId or roleId',
       RecordShareExceptionCode.INVALID_SHARE_WITH,
@@ -38,8 +31,6 @@ export const resolveRecordSharePrincipalOrThrow = ({
       },
     );
   }
-
-  const [principal] = principals;
 
   if (!isValidUuid(principal.principalId)) {
     throw new RecordShareException(

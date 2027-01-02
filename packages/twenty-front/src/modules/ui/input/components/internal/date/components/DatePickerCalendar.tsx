@@ -17,9 +17,7 @@ type DatePickerCalendarProps = {
   viewedDate?: string | null;
   readOnly?: boolean;
   isGridHidden?: boolean;
-  today?: string;
   weekStart?: DatePickerProps['weekStart'];
-  onViewedMonthChange?: (month: string) => void;
   renderHeader?: DatePickerProps['renderHeader'];
   loadingFallback?: DatePickerProps['loadingFallback'];
 };
@@ -32,16 +30,14 @@ export const DatePickerCalendar = ({
   viewedDate,
   readOnly,
   isGridHidden,
-  today,
   weekStart,
-  onViewedMonthChange,
   renderHeader,
   loadingFallback,
 }: DatePickerCalendarProps) => {
   const { t } = useLingui();
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
   const userLocale = currentWorkspaceMember?.locale ?? SOURCE_LOCALE;
-  const currentToday = today ?? Temporal.Now.plainDateISO().toString();
+  const currentToday = Temporal.Now.plainDateISO().toString();
   const referenceDate =
     viewedDate ?? highlightedRange?.start ?? value ?? currentToday;
   const referenceKey = isDefined(highlightedRange)
@@ -64,7 +60,6 @@ export const DatePickerCalendar = ({
       viewedMonth={calendarState.viewedMonth}
       onViewedMonthChange={(month) => {
         setCalendarState({ referenceKey, viewedMonth: month });
-        onViewedMonthChange?.(month);
       }}
       weekStart={
         weekStart ??

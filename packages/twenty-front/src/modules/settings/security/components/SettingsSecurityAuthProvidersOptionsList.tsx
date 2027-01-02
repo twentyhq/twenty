@@ -2,17 +2,14 @@ import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { authProvidersState } from '@/client-config/states/authProvidersState';
 import { isMultiWorkspaceEnabledState } from '@/client-config/states/isMultiWorkspaceEnabledState';
 import { useReadDefaultDomainFromConfiguration } from '@/domain-manager/hooks/useReadDefaultDomainFromConfiguration';
-import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { SettingsOptionCardContentSelect } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSelect';
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
 import { ssoIdentitiesProvidersState } from '@/settings/security/states/ssoIdentitiesProvidersState';
 import { Select } from '@/ui/input/components/Select';
-import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
-import { useMutation } from '@apollo/client/react';
+import { useUpdateCurrentWorkspace } from '@/settings/workspace/hooks/useUpdateCurrentWorkspace';
+import { type CurrentWorkspaceUpdate } from '@/settings/workspace/types/CurrentWorkspaceUpdate';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { ConnectedAccountProvider } from 'twenty-shared/types';
-import { capitalize } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 import {
   IconGoogle,
@@ -23,11 +20,7 @@ import {
 } from 'twenty-ui/icon';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { themeCssVariables } from 'twenty-ui/theme';
-import {
-  type AuthProviders,
-  UpdateWorkspaceDocument,
-  WorkspaceDiscoverability,
-} from '~/generated-metadata/graphql';
+import { WorkspaceDiscoverability } from '~/generated-metadata/graphql';
 
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { TwoFactorAuthenticationSwitch } from './TwoFactorAuthenticationSwitch';
@@ -49,91 +42,34 @@ export const SettingsSecurityAuthProvidersOptionsList = () => {
   );
   const { defaultDomain } = useReadDefaultDomainFromConfiguration();
 
-  const [currentWorkspace, setCurrentWorkspace] = useAtomState(
-    currentWorkspaceState,
-  );
+  const currentWorkspace = useAtomStateValue(currentWorkspaceState);
+  const { updateCurrentWorkspace } = useUpdateCurrentWorkspace();
 
-  const [updateWorkspace] = useMutation(UpdateWorkspaceDocument);
+  const enabledAuthMethodsCount = [
+    currentWorkspace?.isGoogleAuthEnabled,
+    currentWorkspace?.isMicrosoftAuthEnabled,
+    currentWorkspace?.isPasswordAuthEnabled,
+    ssoIdentitiesProviders.length > 0,
+  ].filter((isAuthEnabled) => isAuthEnabled).length;
 
-  const isValidAuthProvider = (
-    key: string,
-  ): key is Exclude<keyof typeof currentWorkspace, '__typename'> => {
-    if (!currentWorkspace) {
-      return false;
-    }
-    return Reflect.has(currentWorkspace, key);
-  };
-
-  const toggleAuthMethod = async (
-    authProvider: keyof Omit<AuthProviders, '__typename' | 'magicLink' | 'sso'>,
+  const handleAuthMethodChange = (
+    update: Pick<
+      CurrentWorkspaceUpdate,
+      'isGoogleAuthEnabled' | 'isMicrosoftAuthEnabled' | 'isPasswordAuthEnabled'
+    >,
   ) => {
-    if (!currentWorkspace?.id) {
-      throw new Error(t`User is not logged in`);
-    }
+    const isDisabling = Object.values(update).includes(false);
 
-    const key = `is${capitalize(authProvider)}AuthEnabled`;
-
-    if (!isValidAuthProvider(key)) {
-      throw new Error(t`Invalid auth provider`);
-    }
-
-    const allAuthProvidersEnabled = [
-      currentWorkspace.isGoogleAuthEnabled,
-      currentWorkspace.isMicrosoftAuthEnabled,
-      currentWorkspace.isPasswordAuthEnabled,
-      (ssoIdentitiesProviders?.length ?? 0) > 0,
-    ];
-
-    if (
-      currentWorkspace[key] === true &&
-      allAuthProvidersEnabled.filter((isAuthEnabled) => isAuthEnabled).length <=
-        1
-    ) {
-      return enqueueToast({
+    if (isDisabling && enabledAuthMethodsCount <= 1) {
+      enqueueToast({
         status: 'error',
         children: t`At least one authentication method must be enabled`,
       });
+
+      return;
     }
 
-    setCurrentWorkspace({
-      ...currentWorkspace,
-      [key]: !currentWorkspace[key],
-    });
-
-    updateWorkspace({
-      variables: {
-        input: {
-          [key]: !currentWorkspace[key],
-        },
-      },
-    }).catch((err) => {
-      setCurrentWorkspace({
-        ...currentWorkspace,
-        [key]: !currentWorkspace[key],
-      });
-      enqueueToast(getToastOptionsFromError({ error: err }));
-    });
-  };
-
-  const handleChange = async (value: boolean) => {
-    try {
-      if (!currentWorkspace?.id) {
-        throw new Error(t`User is not logged in`);
-      }
-      await updateWorkspace({
-        variables: {
-          input: {
-            isPublicInviteLinkEnabled: value,
-          },
-        },
-      });
-      setCurrentWorkspace({
-        ...currentWorkspace,
-        isPublicInviteLinkEnabled: value,
-      });
-    } catch (err) {
-      enqueueToast(getToastOptionsFromError({ error: err }));
-    }
+    void updateCurrentWorkspace(update);
   };
 
   const discoverabilityOptions = [
@@ -163,38 +99,6 @@ export const SettingsSecurityAuthProvidersOptionsList = () => {
     }
   };
 
-  const handleDiscoverabilityChange = (value: WorkspaceDiscoverability) => {
-    if (!currentWorkspace) {
-      return;
-    }
-
-    const previousValue = currentWorkspace.workspaceDiscoverability;
-
-    setCurrentWorkspace((currentWorkspaceValue) =>
-      currentWorkspaceValue
-        ? { ...currentWorkspaceValue, workspaceDiscoverability: value }
-        : currentWorkspaceValue,
-    );
-
-    updateWorkspace({
-      variables: {
-        input: {
-          workspaceDiscoverability: value,
-        },
-      },
-    }).catch((err) => {
-      setCurrentWorkspace((currentWorkspaceValue) =>
-        currentWorkspaceValue
-          ? {
-              ...currentWorkspaceValue,
-              workspaceDiscoverability: previousValue,
-            }
-          : currentWorkspaceValue,
-      );
-      enqueueToast(getToastOptionsFromError({ error: err }));
-    });
-  };
-
   return (
     <StyledSettingsSecurityOptionsList>
       {currentWorkspace && (
@@ -207,8 +111,8 @@ export const SettingsSecurityAuthProvidersOptionsList = () => {
                 description={t`Allow logins through Google's single sign-on functionality.`}
                 checked={currentWorkspace.isGoogleAuthEnabled}
                 divider
-                onChange={() =>
-                  toggleAuthMethod(ConnectedAccountProvider.GOOGLE)
+                onChange={(isGoogleAuthEnabled) =>
+                  handleAuthMethodChange({ isGoogleAuthEnabled })
                 }
               />
             )}
@@ -219,8 +123,8 @@ export const SettingsSecurityAuthProvidersOptionsList = () => {
                 description={t`Allow logins through Microsoft's single sign-on functionality.`}
                 checked={currentWorkspace.isMicrosoftAuthEnabled}
                 divider
-                onChange={() =>
-                  toggleAuthMethod(ConnectedAccountProvider.MICROSOFT)
+                onChange={(isMicrosoftAuthEnabled) =>
+                  handleAuthMethodChange({ isMicrosoftAuthEnabled })
                 }
               />
             )}
@@ -230,7 +134,9 @@ export const SettingsSecurityAuthProvidersOptionsList = () => {
                 title={t`Password`}
                 description={t`Allow users to sign in with an email and password.`}
                 checked={currentWorkspace.isPasswordAuthEnabled}
-                onChange={() => toggleAuthMethod('password')}
+                onChange={(isPasswordAuthEnabled) =>
+                  handleAuthMethodChange({ isPasswordAuthEnabled })
+                }
               />
             )}
           </Card.Root>
@@ -241,8 +147,8 @@ export const SettingsSecurityAuthProvidersOptionsList = () => {
               description={t`Allow the invitation of new users by sharing an invite link.`}
               checked={currentWorkspace.isPublicInviteLinkEnabled}
               divider
-              onChange={() =>
-                handleChange(!currentWorkspace.isPublicInviteLinkEnabled)
+              onChange={(isPublicInviteLinkEnabled) =>
+                updateCurrentWorkspace({ isPublicInviteLinkEnabled })
               }
             />
             {isMultiWorkspaceEnabled && (
@@ -258,7 +164,9 @@ export const SettingsSecurityAuthProvidersOptionsList = () => {
                   dropdownId="workspace-discoverability-select"
                   dropdownWidth={220}
                   value={currentWorkspace.workspaceDiscoverability}
-                  onChange={handleDiscoverabilityChange}
+                  onChange={(workspaceDiscoverability) =>
+                    updateCurrentWorkspace({ workspaceDiscoverability })
+                  }
                   options={discoverabilityOptions}
                   selectSizeVariant="small"
                   withSearchInput={false}

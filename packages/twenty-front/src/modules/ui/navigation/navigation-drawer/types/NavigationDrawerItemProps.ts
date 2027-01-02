@@ -12,7 +12,6 @@ export type NavigationDrawerItemProps = {
   accessibleSecondaryLabel?: string;
   indentationLevel?: NavigationDrawerItemIndentationLevel;
   subItemState?: NavigationDrawerSubItemState;
-  subItemIndentation?: 'default' | 'compact';
   to?: string;
   onClick?: () => void;
   Icon?:

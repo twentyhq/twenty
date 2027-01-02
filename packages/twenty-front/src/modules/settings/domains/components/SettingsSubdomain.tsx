@@ -43,11 +43,8 @@ export const SettingsSubdomain = () => {
     <>
       <SettingsPageLayout
         title={t`Subdomain`}
+        section="workspace"
         links={[
-          {
-            children: <Trans>Workspace</Trans>,
-            href: getSettingsPath(SettingsPath.General),
-          },
           {
             children: t(SETTINGS_GENERAL_PAGE.label),
             href: getSettingsPath(SettingsPath.General),

@@ -24,10 +24,6 @@ export type DeletedCreatedUpdatedMatrix<T extends AllMetadataName> = {
   notVisibleToCallerFlatEntityMaps: MetadataUniversalFlatEntityMaps<T>;
 };
 
-export type UniversalIdentifierItem = {
-  universalIdentifier: string;
-};
-
 type FlatEntityDeletedCreatedUpdatedMatrixDispatcherArgs<
   T extends AllMetadataName,
 > = FromTo<MetadataUniversalFlatEntity<T>[]> & {

@@ -1,10 +1,7 @@
-import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { useMutation } from '@apollo/client/react';
-import { t } from '@lingui/core/macro';
 import { useStore } from 'jotai';
 import { CrudOperationType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { useToast } from 'twenty-ui/components/feedback';
 
 import { objectColorsDraftState } from '@/layout-customization/states/objectColorsDraftState';
 import { isNavigationCustomizationEnabledSelector } from '@/layout-customization/states/isNavigationCustomizationEnabledSelector';
@@ -23,7 +20,6 @@ export const useResetNavigationMenuHomeToDefault = () => {
   );
   const { replaceDraft, applyChanges } = useUpdateMetadataStoreDraft();
   const { handleMetadataError } = useMetadataErrorHandler();
-  const { enqueueToast } = useToast();
   const store = useStore();
 
   const resetNavigationMenuHomeToDefault = async () => {
@@ -89,14 +85,10 @@ export const useResetNavigationMenuHomeToDefault = () => {
         stopFollowingStore,
       );
     } catch (error) {
-      if (CombinedGraphQLErrors.is(error)) {
-        handleMetadataError(error, {
-          primaryMetadataName: 'navigationMenuItem',
-          operationType: CrudOperationType.UPDATE,
-        });
-      } else {
-        enqueueToast({ status: 'error', children: t`An error occurred.` });
-      }
+      handleMetadataError(error, {
+        primaryMetadataName: 'navigationMenuItem',
+        operationType: CrudOperationType.UPDATE,
+      });
     } finally {
       store.set(isLayoutCustomizationSavingState.atom, false);
     }

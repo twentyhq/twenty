@@ -1,10 +1,11 @@
+import { useDebouncedActionSettingsSave } from '@/workflow/workflow-steps/workflow-actions/hooks/useDebouncedActionSettingsSave';
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
 import { useLingui } from '@lingui/react/macro';
 import { isNumber } from '@sniptt/guards';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { Separator } from 'twenty-ui/primitives/layout';
-import { useDebouncedCallback } from 'use-debounce';
 
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
@@ -27,18 +28,6 @@ import { type FindRecordsActionFilter } from '@/workflow/workflow-steps/workflow
 import { WorkflowVariablePicker } from '@/workflow/workflow-variables/components/WorkflowVariablePicker';
 import { isStandaloneVariableString } from 'twenty-shared/workflow';
 
-type WorkflowEditActionFindRecordsProps = {
-  action: WorkflowFindRecordsAction;
-  actionOptions:
-    | {
-        readonly: true;
-      }
-    | {
-        readonly?: false;
-        onActionUpdate: (action: WorkflowFindRecordsAction) => void;
-      };
-};
-
 type FindRecordsFormData = {
   objectNameSingular: string;
   filter?: FindRecordsActionFilter;
@@ -46,6 +35,9 @@ type FindRecordsFormData = {
   limit?: number | string;
   offset?: number | string;
 };
+
+type WorkflowEditActionFindRecordsProps =
+  WorkflowActionEditorProps<WorkflowFindRecordsAction>;
 
 export const WorkflowEditActionFindRecords = ({
   action,
@@ -98,58 +90,39 @@ export const WorkflowEditActionFindRecords = ({
     instanceId,
   );
 
-  const saveAction = useDebouncedCallback(
-    async (formData: FindRecordsFormData) => {
-      if (actionOptions.readonly === true) {
-        return;
-      }
+  const saveSettings = useDebouncedActionSettingsSave({
+    action,
+    actionOptions,
+  });
 
-      const {
-        objectNameSingular: updatedObjectName,
-        limit: updatedLimit,
-        offset: updatedOffset,
-        filter: updatedFilter,
-        orderBy: updatedOrderBy,
-      } = formData;
+  const updateFormData = (newFormData: FindRecordsFormData) => {
+    setFormData(newFormData);
 
-      actionOptions.onActionUpdate({
-        ...action,
-        settings: {
-          ...action.settings,
-          input: {
-            objectName: updatedObjectName,
-            limit: updatedLimit ?? 1,
-            offset: isNumber(updatedOffset)
-              ? Math.max(0, Math.floor(updatedOffset))
-              : (updatedOffset ?? 0),
-            filter: updatedFilter,
-            orderBy: updatedOrderBy,
-          },
-        },
-      });
-    },
-    1_000,
-  );
+    const { objectNameSingular, limit, offset, filter, orderBy } = newFormData;
 
-  useEffect(() => {
-    return () => {
-      saveAction.flush();
-    };
-  }, [saveAction]);
+    saveSettings({
+      input: {
+        objectName: objectNameSingular,
+        limit: limit ?? 1,
+        offset: isNumber(offset)
+          ? Math.max(0, Math.floor(offset))
+          : (offset ?? 0),
+        filter,
+        orderBy,
+      },
+    });
+  };
 
   const handleOptionClick = (value: string) => {
     if (actionOptions.readonly === true) {
       return;
     }
 
-    const newFormData: FindRecordsFormData = {
+    updateFormData({
       objectNameSingular: value,
       limit: formData.limit,
       offset: formData.offset,
-    };
-
-    setFormData(newFormData);
-    saveAction(newFormData);
+    });
   };
 
   return (
@@ -202,14 +175,10 @@ export const WorkflowEditActionFindRecords = ({
                         return;
                       }
 
-                      const newFormData: FindRecordsFormData = {
+                      updateFormData({
                         ...formData,
                         filter,
-                      };
-
-                      setFormData(newFormData);
-
-                      saveAction(newFormData);
+                      });
                     }}
                     readonly={isFormDisabled}
                   />
@@ -234,14 +203,10 @@ export const WorkflowEditActionFindRecords = ({
                     return;
                   }
 
-                  const newFormData: FindRecordsFormData = {
+                  updateFormData({
                     ...formData,
                     orderBy: { recordSorts: sorts },
-                  };
-
-                  setFormData(newFormData);
-
-                  saveAction(newFormData);
+                  });
                 }}
                 readonly={isFormDisabled}
               />
@@ -265,13 +230,10 @@ export const WorkflowEditActionFindRecords = ({
             if (isStandaloneVariableString(limit)) {
               setLimitError(undefined);
 
-              const newFormData: FindRecordsFormData = {
+              updateFormData({
                 ...formData,
                 limit,
-              };
-
-              setFormData(newFormData);
-              saveAction(newFormData);
+              });
               return;
             }
 
@@ -290,14 +252,10 @@ export const WorkflowEditActionFindRecords = ({
                 : undefined,
             );
 
-            const newFormData: FindRecordsFormData = {
+            updateFormData({
               ...formData,
               limit: cappedLimit,
-            };
-
-            setFormData(newFormData);
-
-            saveAction(newFormData);
+            });
           }}
         />
 
@@ -317,13 +275,10 @@ export const WorkflowEditActionFindRecords = ({
             if (isStandaloneVariableString(offset)) {
               setOffsetError(undefined);
 
-              const newFormData: FindRecordsFormData = {
+              updateFormData({
                 ...formData,
                 offset,
-              };
-
-              setFormData(newFormData);
-              saveAction(newFormData);
+              });
               return;
             }
 
@@ -336,14 +291,10 @@ export const WorkflowEditActionFindRecords = ({
 
             setOffsetError(undefined);
 
-            const newFormData: FindRecordsFormData = {
+            updateFormData({
               ...formData,
               offset: normalizedOffset,
-            };
-
-            setFormData(newFormData);
-
-            saveAction(newFormData);
+            });
           }}
         />
       </WorkflowStepBody>

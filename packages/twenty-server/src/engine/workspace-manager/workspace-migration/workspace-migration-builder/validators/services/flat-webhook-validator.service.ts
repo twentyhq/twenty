@@ -24,7 +24,7 @@ export class FlatWebhookValidatorService {
     }
   }
 
-  public validateFlatWebhookCreation({
+  public validateCreation({
     flatEntityToValidate: flatWebhook,
   }: UniversalFlatEntityValidationArgs<
     typeof ALL_METADATA_NAME.webhook
@@ -57,7 +57,7 @@ export class FlatWebhookValidatorService {
     return validationResult;
   }
 
-  public validateFlatWebhookDeletion({
+  public validateDeletion({
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatWebhookMaps: optimisticFlatWebhookMaps,
@@ -90,7 +90,7 @@ export class FlatWebhookValidatorService {
     return validationResult;
   }
 
-  public validateFlatWebhookUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {

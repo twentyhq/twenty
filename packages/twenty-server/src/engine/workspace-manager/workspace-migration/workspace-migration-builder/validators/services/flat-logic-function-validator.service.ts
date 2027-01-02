@@ -25,7 +25,7 @@ import { validateLogicFunctionServerRouteApplication } from 'src/engine/workspac
 export class FlatLogicFunctionValidatorService {
   constructor(private readonly twentyConfigService: TwentyConfigService) {}
 
-  public validateFlatLogicFunctionUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
@@ -153,7 +153,7 @@ export class FlatLogicFunctionValidatorService {
     return validationResult;
   }
 
-  public validateFlatLogicFunctionDeletion({
+  public validateDeletion({
     flatEntityToValidate: { universalIdentifier },
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatLogicFunctionMaps: optimisticFlatLogicFunctionMaps,
@@ -185,7 +185,7 @@ export class FlatLogicFunctionValidatorService {
     return validationResult;
   }
 
-  public validateFlatLogicFunctionCreation({
+  public validateCreation({
     flatEntityToValidate: flatLogicFunctionToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatLogicFunctionMaps: optimisticFlatLogicFunctionMaps,

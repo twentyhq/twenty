@@ -1,6 +1,7 @@
+import { sortWidgetsWithViewportFillingLast } from 'twenty-shared/utils';
+
 import { makeWidget } from '@/page-layout/testing/pageLayoutDraftFixtures';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
-import { sortWidgetsWithViewportFillingLast } from '@/page-layout/utils/sortWidgetsWithViewportFillingLast';
 import {
   PageLayoutTabLayoutMode,
   PageLayoutWidgetVerticalListHeightBehavior,

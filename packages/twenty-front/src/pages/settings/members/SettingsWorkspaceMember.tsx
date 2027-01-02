@@ -198,11 +198,8 @@ export const SettingsWorkspaceMember = () => {
       ) : (
         <SettingsPageLayout
           title={`${member.name.firstName} ${member.name.lastName}`}
+          section="workspace"
           links={[
-            {
-              children: t`Workspace`,
-              href: getSettingsPath(SettingsPath.General),
-            },
             {
               children: t(SETTINGS_MEMBERS_PAGE.label),
               href: getSettingsPath(SettingsPath.WorkspaceMembersPage),

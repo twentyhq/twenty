@@ -2,13 +2,7 @@ import { type EventOccurrence } from 'twenty-shared/application';
 import { type ObjectRecordEvent } from 'twenty-shared/database-events';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import {
-  type DispatchableAppEventTrigger,
-  type DispatchableCronTrigger,
-  type DispatchableDatabaseEventTrigger,
-  type DispatchableOnceTrigger,
-  type DispatchableTrigger,
-} from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
+import { type DispatchableTrigger } from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
 import { type TriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
 import { type WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
 
@@ -18,7 +12,7 @@ export type TriggerWithApplication<TTrigger> = {
 };
 
 export type TriggerRecordEventMatch<TTarget extends TriggerTarget> =
-  TriggerWithApplication<DispatchableDatabaseEventTrigger<TTarget>> & {
+  TriggerWithApplication<DispatchableTrigger<TTarget, 'DATABASE_EVENT'>> & {
     events: ObjectRecordEvent[];
   };
 
@@ -47,12 +41,12 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
   prepareRecordEventBatch?: (args: {
     workspaceEventBatch: WorkspaceEventBatch<ObjectRecordEvent>;
     triggers: TriggerWithApplication<
-      DispatchableDatabaseEventTrigger<TTarget>
+      DispatchableTrigger<TTarget, 'DATABASE_EVENT'>
     >[];
   }) => Promise<
     (
       trigger: TriggerWithApplication<
-        DispatchableDatabaseEventTrigger<TTarget>
+        DispatchableTrigger<TTarget, 'DATABASE_EVENT'>
       >,
     ) => ObjectRecordEvent[]
   >;
@@ -65,7 +59,7 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
   }) => Promise<void>;
 
   enqueueCronRun: (
-    args: TriggerWithApplication<DispatchableCronTrigger<TTarget>> & {
+    args: TriggerWithApplication<DispatchableTrigger<TTarget, 'CRON'>> & {
       workspaceId: string;
       firedAt: Date;
     },
@@ -73,7 +67,7 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
 
   // The run removes the trigger, which is due on every tick until then
   enqueueOnceRun?: (
-    args: TriggerWithApplication<DispatchableOnceTrigger<TTarget>> & {
+    args: TriggerWithApplication<DispatchableTrigger<TTarget, 'ONCE'>> & {
       workspaceId: string;
       firedAt: Date;
     },
@@ -83,7 +77,7 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
 
   // False when skipped, for a retry to try again. Throws when refused, so the emitter can report it
   enqueueAppEventRun: (
-    args: TriggerWithApplication<DispatchableAppEventTrigger<TTarget>> & {
+    args: TriggerWithApplication<DispatchableTrigger<TTarget, 'APP_EVENT'>> & {
       workspaceId: string;
       occurrence: EventOccurrence;
       runId: string;

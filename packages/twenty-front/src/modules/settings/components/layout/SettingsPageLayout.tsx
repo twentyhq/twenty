@@ -9,7 +9,9 @@ import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';
 import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { type BreadcrumbProps } from '@/ui/navigation/bread-crumb/types/BreadcrumbProps';
 import { useId, type JSX, type ReactNode } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import { SettingsPath } from 'twenty-shared/types';
+import { getSettingsPath, isDefined } from 'twenty-shared/utils';
+import { useLingui } from '@lingui/react/macro';
 
 const StyledFloatingContentAnchor = styled.div`
   display: flex;
@@ -19,7 +21,10 @@ const StyledFloatingContentAnchor = styled.div`
   position: relative;
 `;
 
+type SettingsPageSection = 'user' | 'workspace' | 'admin';
+
 type SettingsPageLayoutProps = {
+  section?: SettingsPageSection;
   links: BreadcrumbProps['links'];
   title?: ReactNode;
   pageTitle?: string;
@@ -33,6 +38,7 @@ type SettingsPageLayoutProps = {
 };
 
 export const SettingsPageLayout = ({
+  section,
   links,
   title,
   pageTitle,
@@ -44,7 +50,23 @@ export const SettingsPageLayout = ({
   tag,
   titleColor,
 }: SettingsPageLayoutProps) => {
+  const { t } = useLingui();
   const titleInstanceId = useId();
+  const sectionLinks: Record<SettingsPageSection, BreadcrumbProps['links'][0]> =
+    {
+      user: {
+        children: t`User`,
+        href: getSettingsPath(SettingsPath.ProfilePage),
+      },
+      workspace: {
+        children: t`Workspace`,
+        href: getSettingsPath(SettingsPath.General),
+      },
+      admin: {
+        children: t`Other`,
+        href: getSettingsPath(SettingsPath.AdminPanel),
+      },
+    };
   const workspaceSurface = useWorkspaceSurface();
   const shouldShowHeaderCommands = workspaceSurface.type === 'main';
 
@@ -79,7 +101,9 @@ export const SettingsPageLayout = ({
       <PageCardLayout
         header={
           <PageCardHeader
-            links={links}
+            links={
+              isDefined(section) ? [sectionLinks[section], ...links] : links
+            }
             title={formattedTitle}
             icon={icon}
             tag={tag}

@@ -1,7 +1,6 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type WorkflowManualTriggerSettings } from '@/workflow/types/Workflow';
 import { COMMAND_MENU_DEFAULT_ICON } from '@/workflow/workflow-trigger/constants/CommandMenuDefaultIcon';
-import { assertUnreachable } from 'twenty-shared/utils';
 
 export const getManualTriggerDefaultSettings = ({
   availabilityType,
@@ -17,47 +16,25 @@ export const getManualTriggerDefaultSettings = ({
   icon?: string;
   isPinned?: boolean;
 }): WorkflowManualTriggerSettings => {
-  switch (availabilityType) {
-    case 'GLOBAL': {
-      return {
-        objectType: undefined,
-        availability: {
-          type: 'GLOBAL',
-          locations: undefined,
-        },
-        outputSchema: {},
-        icon: icon || COMMAND_MENU_DEFAULT_ICON,
-        isPinned: isPinned || false,
-      };
-    }
-    case 'SINGLE_RECORD': {
-      return {
-        objectType: activeNonSystemObjectMetadataItems[0].nameSingular,
-        availability: {
-          type: 'SINGLE_RECORD',
-          objectNameSingular:
-            activeNonSystemObjectMetadataItems[0].nameSingular,
-        },
-        outputSchema: {},
-        icon: icon || COMMAND_MENU_DEFAULT_ICON,
-        isPinned: isPinned || false,
-      };
-    }
-    case 'BULK_RECORDS': {
-      return {
-        objectType: activeNonSystemObjectMetadataItems[0].nameSingular,
-        availability: {
-          type: 'BULK_RECORDS',
-          objectNameSingular:
-            activeNonSystemObjectMetadataItems[0].nameSingular,
-        },
-        outputSchema: {},
-        icon: icon || COMMAND_MENU_DEFAULT_ICON,
-        isPinned: isPinned || false,
-      };
-    }
-    default: {
-      return assertUnreachable(availabilityType);
-    }
+  const commonSettings = {
+    outputSchema: {},
+    icon: icon || COMMAND_MENU_DEFAULT_ICON,
+    isPinned: isPinned || false,
+  };
+
+  if (availabilityType === 'GLOBAL') {
+    return {
+      ...commonSettings,
+      objectType: undefined,
+      availability: { type: 'GLOBAL', locations: undefined },
+    };
   }
+
+  const objectNameSingular = activeNonSystemObjectMetadataItems[0].nameSingular;
+
+  return {
+    ...commonSettings,
+    objectType: objectNameSingular,
+    availability: { type: availabilityType, objectNameSingular },
+  };
 };

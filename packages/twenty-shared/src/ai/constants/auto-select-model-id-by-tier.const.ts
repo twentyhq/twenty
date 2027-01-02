@@ -9,6 +9,3 @@ export const AUTO_SELECT_MODEL_ID_BY_TIER = {
   smart: 'default-smart-model',
   extraSmart: 'default-extra-smart-model',
 } as const satisfies Record<AiModelTier, string>;
-
-export type AutoSelectModelId =
-  (typeof AUTO_SELECT_MODEL_ID_BY_TIER)[AiModelTier];

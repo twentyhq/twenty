@@ -2,8 +2,6 @@ import { isNonEmptyString } from '@sniptt/guards';
 import {
   getWorkflowTriggerUniversalIdentifier,
   TRIGGER_DATABASE_EVENT_ACTIONS,
-  type TriggerAppEventSettings,
-  type TriggerRouteSettings,
 } from 'twenty-shared/application';
 import {
   type ExpressionNode,
@@ -36,10 +34,9 @@ import {
   type WorkflowTriggerRowSettingsDerivation,
 } from 'src/engine/metadata-modules/flat-trigger/types/workflow-trigger-derivation.type';
 import { isWorkflowAutomatedTrigger } from 'src/engine/metadata-modules/flat-trigger/utils/is-workflow-automated-trigger.util';
-import {
-  deriveUniversalTriggerSettings,
-  type LegacyTriggerSettings,
-} from 'src/engine/metadata-modules/flat-trigger/utils/derive-universal-trigger-settings.util';
+import { deriveUniversalTriggerDatabaseEventSettings } from 'src/engine/metadata-modules/flat-trigger/utils/derive-universal-trigger-database-event-settings.util';
+import { isTriggerDatabaseEventSettingsResolved } from 'src/engine/metadata-modules/flat-trigger/utils/is-trigger-database-event-settings-resolved.util';
+import { validateFlatTriggerCronSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util';
 import { type UniversalFlatWorkflowVersion } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-workflow-version.type';
 import { type UniversalFlatWorkflow } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-workflow.type';
 import {
@@ -50,7 +47,6 @@ import {
   type WorkflowAppEventTrigger,
   type WorkflowCronTrigger,
   WorkflowTriggerType,
-  type WorkflowWebhookTrigger,
 } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 import { computeCronPatternFromSchedule } from 'src/modules/workflow/workflow-trigger/utils/compute-cron-pattern-from-schedule';
 
@@ -58,15 +54,9 @@ type ConditionTreeConversion =
   | { conditionTree?: ExpressionNode }
   | { failure: WorkflowTriggerDerivationFailure };
 
-type AutomatedTriggerSettingsDerivation =
-  | {
-      legacyTrigger: LegacyTriggerSettings;
-      appEventSettings?: Pick<
-        TriggerAppEventSettings,
-        'connectedAccountId' | 'conditionTree'
-      >;
-    }
-  | { failure: WorkflowTriggerDerivationFailure };
+const UNRESOLVED_SETTINGS: WorkflowTriggerRowSettingsDerivation = {
+  failure: { reason: 'UNRESOLVED_SETTINGS' },
+};
 
 const NOTHING_TO_DERIVE: WorkflowTriggerDerivation = {
   universalFlatTriggers: [],
@@ -134,14 +124,15 @@ const convertFilterToConditionTree = ({
 
 const deriveCronTriggerSettings = (
   trigger: WorkflowCronTrigger,
-): AutomatedTriggerSettingsDerivation => {
+): WorkflowTriggerRowSettingsDerivation => {
   try {
-    return {
-      legacyTrigger: {
-        type: 'CRON',
-        settings: { pattern: computeCronPatternFromSchedule(trigger) },
-      },
+    const universalSettings = {
+      pattern: computeCronPatternFromSchedule(trigger),
     };
+
+    return validateFlatTriggerCronSettings({ universalSettings }).length === 0
+      ? { type: 'CRON', universalSettings }
+      : UNRESOLVED_SETTINGS;
     // A stored schedule may miss what its type reads, which throws before the pattern is checked
   } catch {
     return { failure: { reason: 'INVALID_CRON_SCHEDULE' } };
@@ -154,8 +145,8 @@ const deriveDatabaseEventTriggerSettings = ({
 }: {
   settings: DatabaseEventTriggerSettings;
   lookup: FlatTriggerDerivationLookup;
-}): AutomatedTriggerSettingsDerivation => {
-  const { eventName, filter } = settings;
+}): WorkflowTriggerRowSettingsDerivation => {
+  const { eventName, filter, fields } = settings;
   const [objectNameSingular, actionName] = isNonEmptyString(eventName)
     ? eventName.split('.')
     : [];
@@ -167,58 +158,54 @@ const deriveDatabaseEventTriggerSettings = ({
       lookup,
       objectNameSingular: objectNameSingular ?? '',
     });
-  const hasFilter = isDefined(filter) && isNonEmptyArray(filter.stepFilters);
-  const legacyTrigger: LegacyTriggerSettings = {
-    type: 'DATABASE_EVENT',
-    settings: {
-      eventName,
-      ...('fields' in settings && { updatedFields: settings.fields }),
-    },
-  };
+  const isListeningToOneObjectAndAction =
+    isDefined(action) && isDefined(objectUniversalIdentifier);
 
   // A filter reads the record as one action leaves it, so a wildcard has no single reading of it
   if (
-    hasFilter &&
-    (!isDefined(action) || !isDefined(objectUniversalIdentifier))
+    !isListeningToOneObjectAndAction &&
+    isNonEmptyArray(filter?.stepFilters)
   ) {
     return { failure: { reason: 'FILTER_WITHOUT_ONE_OBJECT_AND_ACTION' } };
   }
 
-  if (!isDefined(action) || !isDefined(objectUniversalIdentifier)) {
-    return { legacyTrigger };
-  }
-
-  const conversion = convertFilterToConditionTree({
-    filter,
-    fields: listDatabaseEventTriggerManifestConditionFields({
-      lookup,
-      objectUniversalIdentifier,
-    }),
-    event: { kind: 'RECORD_EVENT', action },
-  });
+  const conversion = isListeningToOneObjectAndAction
+    ? convertFilterToConditionTree({
+        filter,
+        fields: listDatabaseEventTriggerManifestConditionFields({
+          lookup,
+          objectUniversalIdentifier,
+        }),
+        event: { kind: 'RECORD_EVENT', action },
+      })
+    : {};
 
   if ('failure' in conversion) {
     return conversion;
   }
 
-  return {
-    legacyTrigger: {
-      type: 'DATABASE_EVENT',
-      settings: {
-        ...legacyTrigger.settings,
-        ...(isDefined(conversion.conditionTree) && {
-          conditionTree: conversion.conditionTree,
-        }),
-      },
+  const universalSettings = deriveUniversalTriggerDatabaseEventSettings({
+    settings: {
+      eventName,
+      updatedFields: fields,
+      conditionTree: conversion.conditionTree,
     },
-  };
+    lookup,
+  });
+
+  return isDefined(universalSettings) &&
+    isTriggerDatabaseEventSettingsResolved(universalSettings)
+    ? { type: 'DATABASE_EVENT', universalSettings }
+    : UNRESOLVED_SETTINGS;
 };
 
 const deriveAppEventTriggerSettings = ({
-  eventUniversalIdentifier,
-  connectedAccountId,
-  filter,
-}: WorkflowAppEventTrigger['settings']): AutomatedTriggerSettingsDerivation => {
+  settings: { eventUniversalIdentifier, connectedAccountId, filter },
+  lookup,
+}: {
+  settings: WorkflowAppEventTrigger['settings'];
+  lookup: FlatTriggerDerivationLookup;
+}): WorkflowTriggerRowSettingsDerivation => {
   if (isDefined(connectedAccountId) && !isValidUuid(connectedAccountId)) {
     return { failure: { reason: 'INVALID_CONNECTED_ACCOUNT' } };
   }
@@ -233,30 +220,33 @@ const deriveAppEventTriggerSettings = ({
     return conversion;
   }
 
-  return {
-    legacyTrigger: {
-      type: 'APP_EVENT',
-      settings: { eventUniversalIdentifier },
-    },
-    appEventSettings: {
-      ...(isDefined(connectedAccountId) && { connectedAccountId }),
-      ...(isDefined(conversion.conditionTree) && {
-        conditionTree: conversion.conditionTree,
-      }),
-    },
-  };
+  const { conditionTree } = conversion;
+  const isEventDefined = lookup.eventMaps.some(({ byUniversalIdentifier }) =>
+    isDefined(byUniversalIdentifier[eventUniversalIdentifier]),
+  );
+
+  return isEventDefined
+    ? {
+        type: 'APP_EVENT',
+        universalSettings: {
+          eventUniversalIdentifier,
+          ...(isDefined(connectedAccountId) && { connectedAccountId }),
+          ...(isDefined(conditionTree) && { conditionTree }),
+        },
+      }
+    : UNRESOLVED_SETTINGS;
 };
 
-const deriveAutomatedTriggerSettings = ({
+export const deriveWorkflowTriggerRowSettings = ({
   trigger,
   lookup,
 }: {
   trigger: WorkflowAutomatedTrigger;
   lookup: FlatTriggerDerivationLookup;
-}): AutomatedTriggerSettingsDerivation => {
+}): WorkflowTriggerRowSettingsDerivation => {
   // Stored triggers are not checked against their type when read
   if (!isPlainObject(trigger.settings)) {
-    return { failure: { reason: 'UNRESOLVED_SETTINGS' } };
+    return UNRESOLVED_SETTINGS;
   }
 
   switch (trigger.type) {
@@ -268,71 +258,21 @@ const deriveAutomatedTriggerSettings = ({
         lookup,
       });
     case WorkflowTriggerType.APP_EVENT:
-      return deriveAppEventTriggerSettings(trigger.settings);
+      return deriveAppEventTriggerSettings({
+        settings: trigger.settings,
+        lookup,
+      });
   }
-};
-
-export const deriveWorkflowTriggerRowSettings = ({
-  trigger,
-  applicationUniversalIdentifier,
-  lookup,
-}: {
-  trigger: WorkflowAutomatedTrigger;
-  applicationUniversalIdentifier: string;
-  lookup: FlatTriggerDerivationLookup;
-}): WorkflowTriggerRowSettingsDerivation => {
-  const derivedSettings = deriveAutomatedTriggerSettings({ trigger, lookup });
-
-  if ('failure' in derivedSettings) {
-    return derivedSettings;
-  }
-
-  const { legacyTrigger, appEventSettings } = derivedSettings;
-  const universalSettings = deriveUniversalTriggerSettings({
-    legacyTrigger,
-    applicationUniversalIdentifier,
-    canListenToOtherApplications: true,
-    lookup,
-  });
-
-  if (!isDefined(universalSettings)) {
-    return { failure: { reason: 'UNRESOLVED_SETTINGS' } };
-  }
-
-  return {
-    type: legacyTrigger.type,
-    universalSettings: { ...universalSettings, ...appEventSettings },
-  };
 };
 
 // A webhook is called at the address of its workflow, which serves both methods to anyone, whatever the trigger states
-const WORKFLOW_WEBHOOK_ROUTE_SETTINGS: TriggerRouteSettings = {
-  httpMethods: [HTTPMethod.GET, HTTPMethod.POST],
-  isAuthRequired: false,
-};
-
-const deriveWorkflowVersionTriggerRowSettings = ({
-  trigger,
-  applicationUniversalIdentifier,
-  lookup,
-}: {
-  trigger: WorkflowAutomatedTrigger | WorkflowWebhookTrigger;
-  applicationUniversalIdentifier: string;
-  lookup: FlatTriggerDerivationLookup;
-}): WorkflowTriggerRowSettingsDerivation => {
-  if (trigger.type === WorkflowTriggerType.WEBHOOK) {
-    return {
-      type: 'ROUTE',
-      universalSettings: WORKFLOW_WEBHOOK_ROUTE_SETTINGS,
-    };
-  }
-
-  return deriveWorkflowTriggerRowSettings({
-    trigger,
-    applicationUniversalIdentifier,
-    lookup,
-  });
-};
+const WORKFLOW_WEBHOOK_ROW_SETTINGS = {
+  type: 'ROUTE',
+  universalSettings: {
+    httpMethods: [HTTPMethod.GET, HTTPMethod.POST],
+    isAuthRequired: false,
+  },
+} satisfies WorkflowTriggerRowSettingsDerivation;
 
 export const deriveUniversalFlatTriggersFromWorkflowVersion = ({
   universalFlatWorkflow: {
@@ -387,11 +327,10 @@ export const deriveUniversalFlatTriggersFromWorkflowVersion = ({
     };
   }
 
-  const rowSettings = deriveWorkflowVersionTriggerRowSettings({
-    trigger,
-    applicationUniversalIdentifier,
-    lookup,
-  });
+  const rowSettings =
+    trigger.type === WorkflowTriggerType.WEBHOOK
+      ? WORKFLOW_WEBHOOK_ROW_SETTINGS
+      : deriveWorkflowTriggerRowSettings({ trigger, lookup });
 
   if ('failure' in rowSettings) {
     return { universalFlatTriggers: [], failure: rowSettings.failure };

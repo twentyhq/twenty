@@ -4,10 +4,9 @@ import { buildUniversalFlatPageLayout } from 'src/engine/workspace-manager/works
 import { buildUniversalFlatPageLayoutTab } from 'src/engine/workspace-manager/workspace-migration/utils/__tests__/build-universal-flat-page-layout-tab.test-util';
 import { enrichCreateWorkspaceMigrationActionsWithIds } from 'src/engine/workspace-manager/workspace-migration/services/utils/enrich-create-workspace-migration-action-with-ids.util';
 import { resolveUniversalRelationIdentifiersToIds } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/resolve-universal-relation-identifiers-to-ids.util';
-import { type UniversalCreatePageLayoutTabAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-tab/types/workspace-migration-page-layout-tab-action.type';
-import { type UniversalCreatePageLayoutAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout/types/workspace-migration-page-layout-action.type';
 import { type WorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration.type';
 import { buildPreallocatedIdByUniversalIdentifierFromActions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/build-preallocated-id-by-universal-identifier-from-actions.util';
+import { type AllUniversalWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-action-common.type';
 
 const buildCreatePageLayoutAction = ({
   pageLayoutUniversalIdentifier,
@@ -15,7 +14,7 @@ const buildCreatePageLayoutAction = ({
 }: {
   pageLayoutUniversalIdentifier: string;
   defaultTabUniversalIdentifier?: string;
-}): UniversalCreatePageLayoutAction => ({
+}): AllUniversalWorkspaceMigrationAction<'create', 'pageLayout'> => ({
   type: 'create',
   metadataName: 'pageLayout',
   flatEntities: [
@@ -32,7 +31,7 @@ const buildCreatePageLayoutTabAction = ({
 }: {
   tabUniversalIdentifier: string;
   pageLayoutUniversalIdentifier: string;
-}): UniversalCreatePageLayoutTabAction => ({
+}): AllUniversalWorkspaceMigrationAction<'create', 'pageLayoutTab'> => ({
   type: 'create',
   metadataName: 'pageLayoutTab',
   flatEntities: [
@@ -45,8 +44,8 @@ const buildCreatePageLayoutTabAction = ({
 
 const buildWorkspaceMigration = (
   actions: (
-    | UniversalCreatePageLayoutAction
-    | UniversalCreatePageLayoutTabAction
+    | AllUniversalWorkspaceMigrationAction<'create', 'pageLayout'>
+    | AllUniversalWorkspaceMigrationAction<'create', 'pageLayoutTab'>
   )[],
 ): WorkspaceMigration => ({
   applicationUniversalIdentifier: 'app',
@@ -78,8 +77,8 @@ describe('buildPreallocatedIdByUniversalIdentifierFromActions', () => {
 
     const [enrichedPageLayoutAction, enrichedPageLayoutTabAction] =
       workspaceMigration.actions as [
-        UniversalCreatePageLayoutAction,
-        UniversalCreatePageLayoutTabAction,
+        AllUniversalWorkspaceMigrationAction<'create', 'pageLayout'>,
+        AllUniversalWorkspaceMigrationAction<'create', 'pageLayoutTab'>,
       ];
 
     expect(
@@ -111,8 +110,8 @@ describe('buildPreallocatedIdByUniversalIdentifierFromActions', () => {
 
     const [enrichedPageLayoutAction, enrichedPageLayoutTabAction] =
       workspaceMigration.actions as [
-        UniversalCreatePageLayoutAction,
-        UniversalCreatePageLayoutTabAction,
+        AllUniversalWorkspaceMigrationAction<'create', 'pageLayout'>,
+        AllUniversalWorkspaceMigrationAction<'create', 'pageLayoutTab'>,
       ];
 
     const { defaultTabToFocusOnMobileAndSidePanelId } =

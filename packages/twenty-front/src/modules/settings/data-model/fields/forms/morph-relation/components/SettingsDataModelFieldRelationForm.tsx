@@ -159,11 +159,8 @@ export const SettingsDataModelFieldRelationForm = ({
       render={({ field: { onChange, value } }) => (
         <SettingsMorphRelationMultiSelect
           label={destinationLabel}
-          dropdownId="object-destination-select"
-          fullWidth
           disabled={disableRelationEdition}
           selectedObjectMetadataIds={value}
-          withSearchInput={true}
           onChange={onChange}
           error={
             isSelfInDestinationForMorphRelation

@@ -7,7 +7,7 @@ export const getNextStepIdsForStepTypeChange = ({
 }: {
   existingStep: WorkflowAction;
   builtStep: WorkflowAction;
-}): string[] | undefined => {
+}): WorkflowAction['nextStepIds'] => {
   if (isWorkflowIfElseAction(builtStep)) {
     return [];
   }

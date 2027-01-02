@@ -441,11 +441,8 @@ export const SettingsObjectFieldEdit = () => {
       <FormProvider {...formConfig}>
         <SettingsPageLayout
           title={fieldMetadataItem?.label}
+          section="workspace"
           links={[
-            {
-              children: t`Workspace`,
-              href: getSettingsPath(SettingsPath.General),
-            },
             {
               children: t`Objects`,
               href: getSettingsPath(SettingsPath.Objects),

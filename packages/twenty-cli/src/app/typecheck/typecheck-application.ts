@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 import { isDefined } from 'twenty-shared/utils';
 import type ts from 'typescript';
 
-import { getToolingErrorContext } from '@/app/get-tooling-error-context';
+import { createFailedToolingResult } from '@/app/create-failed-tooling-result';
 import {
   type ToolingDiagnostic,
   type ToolingResult,
@@ -14,7 +14,6 @@ import {
   recordWatchFile,
   recordWatchProbe,
 } from '@/app/dev/collect-watch-inputs';
-import { CliError } from '@/output/cli-error';
 
 const toDiagnostic = ({
   diagnostic,
@@ -145,18 +144,10 @@ export const typecheckApplication = async ({
         }
       : { success: true, data: null, diagnostics };
   } catch (error) {
-    return {
-      success: false,
-      error: {
-        code: signal?.aborted
-          ? 'CANCELLED'
-          : error instanceof CliError
-            ? error.code
-            : 'TYPECHECK_FAILED',
-        message: error instanceof Error ? error.message : String(error),
-        ...getToolingErrorContext(error),
-      },
-      diagnostics: [],
-    };
+    return createFailedToolingResult({
+      error,
+      fallbackCode: 'TYPECHECK_FAILED',
+      isCancelled: signal?.aborted,
+    });
   }
 };

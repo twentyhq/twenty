@@ -9,8 +9,8 @@ import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 
 const selectableListComponentInstanceId = 'testId';
-const testArr = [['1'], ['2'], ['3']];
-const emptyArr = [[]];
+const testArr = ['1', '2', '3'];
+const emptyArr: string[] = [];
 
 describe('useSelectableList', () => {
   it('Should setSelectableItemIds', async () => {

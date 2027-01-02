@@ -41,28 +41,26 @@ const validateWorkspaceUpdate = (
       optimisticFlatEntityMapsAndRelatedFlatEntityMaps.flatPageLayoutTabMaps,
   });
 
-  return new FlatPageLayoutTabValidatorService().validateFlatPageLayoutTabUpdate(
-    {
-      additionalCacheDataMaps: {
-        featureFlagsMap: buildFeatureFlagsMap(),
-        billingEntitlements: {},
-      },
-      optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
-      finalFlatEntityMaps:
-        optimisticFlatEntityMapsAndRelatedFlatEntityMaps.flatPageLayoutTabMaps,
-      workspaceId: v4(),
-      buildOptions: {
-        isSystemBuild: false,
-        applicationUniversalIdentifier:
-          WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
-        workspaceCustomApplicationUniversalIdentifier:
-          WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
-        flatApplicationMaps: { byId: {}, idByUniversalIdentifier: {} },
-      },
-      flatEntityUpdate,
-      universalIdentifier: standardTab.universalIdentifier,
+  return new FlatPageLayoutTabValidatorService().validateUpdate({
+    additionalCacheDataMaps: {
+      featureFlagsMap: buildFeatureFlagsMap(),
+      billingEntitlements: {},
     },
-  );
+    optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+    finalFlatEntityMaps:
+      optimisticFlatEntityMapsAndRelatedFlatEntityMaps.flatPageLayoutTabMaps,
+    workspaceId: v4(),
+    buildOptions: {
+      isSystemBuild: false,
+      applicationUniversalIdentifier:
+        WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
+      workspaceCustomApplicationUniversalIdentifier:
+        WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
+      flatApplicationMaps: { byId: {}, idByUniversalIdentifier: {} },
+    },
+    flatEntityUpdate,
+    universalIdentifier: standardTab.universalIdentifier,
+  });
 };
 
 const errorCodes = (result: { errors: { code: string }[] }) =>

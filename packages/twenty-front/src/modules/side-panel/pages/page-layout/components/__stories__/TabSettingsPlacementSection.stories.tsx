@@ -9,8 +9,7 @@ import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { SIDE_PANEL_FOCUS_ID } from '@/side-panel/constants/SidePanelFocusId';
 import { SIDE_PANEL_SELECTABLE_LIST_ID } from '@/side-panel/constants/SidePanelSelectableListId';
 import { PageLayoutSidePanelTargetProvider } from '@/side-panel/pages/page-layout/components/PageLayoutSidePanelTargetProvider';
-import { RegularTabSettingsContent } from '@/side-panel/pages/page-layout/components/RegularTabSettingsContent';
-import { SingleWidgetTabSettingsContent } from '@/side-panel/pages/page-layout/components/SingleWidgetTabSettingsContent';
+import { TabSettingsContent } from '@/side-panel/pages/page-layout/components/TabSettingsContent';
 import { WidgetSettingsManageSection } from '@/side-panel/pages/page-layout/components/WidgetSettingsManageSection';
 import { WidgetSettingsPlacementSection } from '@/side-panel/pages/page-layout/components/WidgetSettingsPlacementSection';
 import { WIDGET_SETTINGS_SELECTABLE_ITEM_IDS } from '@/side-panel/pages/page-layout/constants/settings/WidgetSettingsSelectableItemIds';
@@ -33,9 +32,9 @@ const WIDGET_SETTINGS_STORY_SOURCE_TAB_ID = 'source-tab';
 const WIDGET_SETTINGS_STORY_DESTINATION_TAB_ID = 'destination-tab';
 const WIDGET_SETTINGS_STORY_SIDE_PANEL_ID = 'placement-side-panel';
 
-const meta: Meta<typeof RegularTabSettingsContent> = {
+const meta: Meta<typeof TabSettingsContent> = {
   title: 'Modules/SidePanel/PageLayout/TabSettingsPlacementSection',
-  component: RegularTabSettingsContent,
+  component: TabSettingsContent,
   decorators: [
     ComponentDecorator,
     MemoryRouterDecorator,
@@ -111,7 +110,7 @@ const meta: Meta<typeof RegularTabSettingsContent> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof RegularTabSettingsContent>;
+type Story = StoryObj<typeof TabSettingsContent>;
 
 export const Regular: Story = {
   play: async ({ canvasElement, args }) => {
@@ -154,7 +153,7 @@ export const Pinned: Story = {
 };
 
 export const SingleWidget: Story = {
-  render: (args) => <SingleWidgetTabSettingsContent {...args} />,
+  render: (args) => <TabSettingsContent {...args} onDuplicate={undefined} />,
   play: Regular.play,
 };
 

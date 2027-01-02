@@ -33,7 +33,7 @@ type TimelineActivityTypeValidationResult = FailedFlatEntityValidation<
 
 @Injectable()
 export class FlatTimelineActivityTypeValidatorService {
-  public validateFlatTimelineActivityTypeCreation({
+  public validateCreation({
     flatEntityToValidate: flatTimelineActivityType,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: validationMaps,
   }: UniversalFlatEntityValidationArgs<
@@ -56,7 +56,7 @@ export class FlatTimelineActivityTypeValidatorService {
     return validationResult;
   }
 
-  public validateFlatTimelineActivityTypeDeletion({
+  public validateDeletion({
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatTimelineActivityTypeMaps: optimisticFlatTimelineActivityTypeMaps,
@@ -89,7 +89,7 @@ export class FlatTimelineActivityTypeValidatorService {
     return validationResult;
   }
 
-  public validateFlatTimelineActivityTypeUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,

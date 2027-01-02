@@ -11,8 +11,5 @@ export type AvatarOrIconProps = Pick<
 > & {
   shape?: Nullable<AvatarShape>;
   Icon?: IconComponent;
-  IconColor?: string;
   IconBackgroundColor?: string;
-  isIconInverted?: boolean;
-  onClick?: () => void;
 };

@@ -9,8 +9,6 @@ import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLay
 import { SettingsTabBar } from '@/settings/components/layout/SettingsTabBar';
 import { useSettingsActiveTabId } from '@/settings/components/layout/useSettingsActiveTabId';
 import { useLingui } from '@lingui/react/macro';
-import { SettingsPath } from 'twenty-shared/types';
-import { getSettingsPath } from 'twenty-shared/utils';
 
 export const SettingsAccounts = () => {
   const { t } = useLingui();
@@ -29,13 +27,8 @@ export const SettingsAccounts = () => {
   return (
     <SettingsPageLayout
       title={pageTitle}
-      links={[
-        {
-          children: t`User`,
-          href: getSettingsPath(SettingsPath.ProfilePage),
-        },
-        { children: pageTitle },
-      ]}
+      section="user"
+      links={[{ children: pageTitle }]}
       secondaryBar={
         <SettingsTabBar
           aria-label={pageTitle}

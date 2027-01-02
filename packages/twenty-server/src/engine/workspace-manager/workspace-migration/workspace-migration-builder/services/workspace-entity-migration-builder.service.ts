@@ -1,5 +1,3 @@
-import { Inject } from '@nestjs/common';
-
 import { msg } from '@lingui/core/macro';
 import {
   isValidUniversalIdentifier,
@@ -42,15 +40,20 @@ import { flatEntityDeletedCreatedUpdatedMatrixDispatcher } from 'src/engine/work
 import { getMetadataEmptyWorkspaceMigrationActionRecord } from 'src/engine/workspace-manager/workspace-migration/utils/get-metadata-empty-workspace-migration-action-record.util';
 import { shouldInferDeletionFromMissingEntities } from 'src/engine/workspace-manager/workspace-migration/utils/should-infer-deletion-from-missing-entities.util';
 import { topologicallySortUniversalFlatEntitiesForSelfReferentialFks } from 'src/engine/workspace-manager/workspace-migration/utils/topologically-sort-universal-flat-entities-for-self-referential-fks.util';
-import { type WorkspaceMigrationActionType } from 'src/engine/metadata-modules/flat-entity/types/metadata-workspace-migration-action.type';
-import { FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
+import {
+  type MetadataUniversalWorkspaceMigrationAction,
+  type WorkspaceMigrationActionType,
+} from 'src/engine/metadata-modules/flat-entity/types/metadata-workspace-migration-action.type';
+import {
+  type FailedFlatEntityValidation,
+  type FlatEntityValidationError,
+} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 import { FailedFlatEntityValidateAndBuild } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/failed-flat-entity-validate-and-build.type';
 import { SuccessfulFlatEntityValidateAndBuild } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/successful-flat-entity-validate-and-build.type';
 import { type FlatEntityCreationValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-creation-validation-args.type';
 import { FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
-import { UniversalFlatEntityValidationReturnType } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-result.type';
-import { AllUniversalWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-action-common.type';
+import { type FlatEntityValidator } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/flat-entity-validator.type';
 import { type WorkspaceMigrationValidationBuildOptions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-builder-options.type';
 
 export type ValidateAndBuildArgs<T extends AllMetadataName> = {
@@ -65,19 +68,27 @@ export type ValidateAndBuildReturnType<T extends AllMetadataName> = Promise<
   SuccessfulFlatEntityValidateAndBuild<T> | FailedFlatEntityValidateAndBuild<T>
 >;
 
-export abstract class WorkspaceEntityMigrationBuilderService<
-  T extends AllMetadataName,
-> {
-  @Inject(LoggerService)
-  protected readonly logger: LoggerService;
+export class WorkspaceEntityMigrationBuilder<T extends AllMetadataName> {
+  private readonly metadataName: T;
+  private readonly validator: FlatEntityValidator<T>;
+  private readonly logger: LoggerService;
+  private readonly metricsService: MetricsService;
 
-  @Inject(MetricsService)
-  protected readonly metricsService: MetricsService;
-
-  private metadataName: T;
-
-  constructor(metadataName: T) {
+  constructor({
+    metadataName,
+    validator,
+    logger,
+    metricsService,
+  }: {
+    metadataName: T;
+    validator: FlatEntityValidator<T>;
+    logger: LoggerService;
+    metricsService: MetricsService;
+  }) {
     this.metadataName = metadataName;
+    this.validator = validator;
+    this.logger = logger;
+    this.metricsService = metricsService;
   }
 
   public async validateAndBuild({
@@ -194,7 +205,7 @@ export abstract class WorkspaceEntityMigrationBuilderService<
         continue;
       }
 
-      const validationResult = await this.validateFlatEntityDeletion({
+      const validationResult = await this.validator.validateDeletion({
         flatEntityToValidate: universalFlatEntityToDelete,
         workspaceId,
         remainingFlatEntityMapsToValidate: remainingFlatEntityMapsToDelete,
@@ -203,8 +214,8 @@ export abstract class WorkspaceEntityMigrationBuilderService<
         additionalCacheDataMaps,
       });
 
-      if (validationResult.status === 'fail') {
-        allValidationResult.push(validationResult);
+      if (validationResult.errors.length > 0) {
+        allValidationResult.push({ ...validationResult, status: 'fail' });
         continue;
       }
 
@@ -223,15 +234,14 @@ export abstract class WorkspaceEntityMigrationBuilderService<
           universalFlatEntity: universalFlatEntityToDelete,
         });
 
-      actionsResult.delete.push(
-        ...(Array.isArray(validationResult.action)
-          ? validationResult.action
-          : [validationResult.action]
-        ).map((action) => ({
-          ...action,
-          flatEntity: universalFlatEntityToDeletePayload,
-        })),
-      );
+      const deleteAction = {
+        type: 'delete',
+        metadataName: this.metadataName,
+        universalIdentifier: universalFlatEntityToDelete.universalIdentifier,
+        flatEntity: universalFlatEntityToDeletePayload,
+      } as MetadataUniversalWorkspaceMigrationAction<T, 'delete'>;
+
+      actionsResult.delete.push(deleteAction);
     }
 
     this.logger.perfTimeEnd(
@@ -330,8 +340,8 @@ export abstract class WorkspaceEntityMigrationBuilderService<
         buildOptions,
       });
 
-      if (validationResult.status === 'fail') {
-        allValidationResult.push(validationResult);
+      if (validationResult.errors.length > 0) {
+        allValidationResult.push({ ...validationResult, status: 'fail' });
         continue;
       }
 
@@ -344,21 +354,19 @@ export abstract class WorkspaceEntityMigrationBuilderService<
         },
       );
 
-      const formattedNewCreateAction: AllUniversalWorkspaceMigrationAction<
-        'create',
-        typeof this.metadataName
-      > = {
-        ...validationResult.action,
-        flatEntities: validationResult.action.flatEntities.map(
-          (universalFlatEntity) =>
-            deleteUniversalFlatEntityForeignKeyAggregators({
-              metadataName: this.metadataName,
-              universalFlatEntity: universalFlatEntity as MetadataFlatEntity<T>,
-            }),
-        ),
-      };
+      const createAction = {
+        type: 'create',
+        metadataName: this.metadataName,
+        flatEntities: [
+          deleteUniversalFlatEntityForeignKeyAggregators({
+            metadataName: this.metadataName,
+            universalFlatEntity: universalFlatEntityToCreate,
+          }),
+        ],
+        ...this.validator.getAdditionalCreateActionProperties?.(),
+      } as MetadataUniversalWorkspaceMigrationAction<T, 'create'>;
 
-      actionsResult.create.push(formattedNewCreateAction);
+      actionsResult.create.push(createAction);
     }
 
     this.logger.perfTimeEnd(
@@ -420,7 +428,7 @@ export abstract class WorkspaceEntityMigrationBuilderService<
         continue;
       }
 
-      const validationResult = await this.validateFlatEntityUpdate({
+      const updateValidationArgs: FlatEntityUpdateValidationArgs<T> = {
         finalFlatEntityMaps,
         flatEntityUpdate: flatEntityUpdate.update,
         optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
@@ -428,7 +436,9 @@ export abstract class WorkspaceEntityMigrationBuilderService<
         buildOptions,
         additionalCacheDataMaps,
         universalIdentifier: flatEntityToUpdateUniversalIdentifier,
-      });
+      };
+      const validationResult =
+        await this.validator.validateUpdate(updateValidationArgs);
       const centralizedUpdateErrors = [
         ...this.validateNoNonUpdatablePropertyDivergence(
           flatEntityUpdate.nonUpdatablePropertyDivergences,
@@ -446,9 +456,10 @@ export abstract class WorkspaceEntityMigrationBuilderService<
           : []),
       ];
 
-      if (validationResult.status === 'fail') {
+      if (validationResult.errors.length > 0) {
         allValidationResult.push({
           ...validationResult,
+          status: 'fail',
           errors: [...validationResult.errors, ...centralizedUpdateErrors],
         });
         continue;
@@ -497,6 +508,18 @@ export abstract class WorkspaceEntityMigrationBuilderService<
         ]),
       ) as UniversalFlatEntityDiff<T>;
 
+      const updateAction = {
+        type: 'update',
+        metadataName: this.metadataName,
+        universalIdentifier: flatEntityToUpdateUniversalIdentifier,
+        update: flatEntityUpdate.update,
+        ...this.validator.getAdditionalUpdateActionProperties?.(
+          updateValidationArgs,
+        ),
+        flatEntity: updatedFlatEntity,
+        diff,
+      } as MetadataUniversalWorkspaceMigrationAction<T, 'update'>;
+
       replaceUniversalFlatEntityInUniversalFlatEntityMapsThroughMutationOrThrow(
         {
           universalFlatEntity: updatedFlatEntity,
@@ -505,16 +528,7 @@ export abstract class WorkspaceEntityMigrationBuilderService<
         },
       );
 
-      actionsResult.update.push(
-        ...(Array.isArray(validationResult.action)
-          ? validationResult.action
-          : [validationResult.action]
-        ).map((action) => ({
-          ...action,
-          flatEntity: updatedFlatEntity,
-          diff,
-        })),
-      );
+      actionsResult.update.push(updateAction);
     }
 
     this.logger.perfTimeEnd(
@@ -559,12 +573,6 @@ export abstract class WorkspaceEntityMigrationBuilderService<
     };
   }
 
-  protected getSourceUniversalIdentifiers(
-    _universalFlatEntity: MetadataUniversalFlatEntity<T>,
-  ): string[] {
-    return [];
-  }
-
   private isDerivedFromFailedFlatEntity({
     universalFlatEntity,
     failedUniversalIdentifiers,
@@ -572,9 +580,12 @@ export abstract class WorkspaceEntityMigrationBuilderService<
     universalFlatEntity: MetadataUniversalFlatEntity<T>;
     failedUniversalIdentifiers: ReadonlySet<string>;
   }): boolean {
-    return this.getSourceUniversalIdentifiers(universalFlatEntity).some(
-      (sourceUniversalIdentifier) =>
-        failedUniversalIdentifiers.has(sourceUniversalIdentifier),
+    return (
+      this.validator
+        .getSourceUniversalIdentifiers?.(universalFlatEntity)
+        .some((sourceUniversalIdentifier) =>
+          failedUniversalIdentifiers.has(sourceUniversalIdentifier),
+        ) ?? false
     );
   }
 
@@ -748,7 +759,7 @@ export abstract class WorkspaceEntityMigrationBuilderService<
 
   private async innerValidateFlatEntityCreation(
     args: FlatEntityCreationValidationArgs<T>,
-  ): Promise<UniversalFlatEntityValidationReturnType<T, 'create'>> {
+  ): Promise<FailedFlatEntityValidation<T, 'create'>> {
     const uuidValidationResult = this.validateUniversalIdentifier(args);
     const perTypeExistenceResult =
       this.validateUniversalIdentifierNotAlreadyInCurrentMetadataMaps({
@@ -771,45 +782,22 @@ export abstract class WorkspaceEntityMigrationBuilderService<
       ...privacyErrors,
     ];
 
-    const result = await this.validateFlatEntityCreation(args);
+    const validationResult = await this.validator.validateCreation(args);
 
-    if (result.status === 'fail') {
+    if (validationResult.errors.length > 0) {
       return {
-        ...result,
-        errors: [...result.errors, ...centralizedErrors],
+        ...validationResult,
+        errors: [...validationResult.errors, ...centralizedErrors],
       };
     }
 
-    if (result.status === 'success' && centralizedErrors.length > 0) {
-      return {
-        status: 'fail',
-        flatEntityMinimalInformation: {
-          universalIdentifier: args.flatEntityToValidate.universalIdentifier,
-        } as Partial<MetadataFlatEntity<T>>,
-        errors: centralizedErrors,
-        metadataName: this.metadataName,
-        type: 'create',
-      };
-    }
-
-    return result;
+    return {
+      flatEntityMinimalInformation: {
+        universalIdentifier: args.flatEntityToValidate.universalIdentifier,
+      } as Partial<MetadataFlatEntity<T>>,
+      errors: centralizedErrors,
+      metadataName: this.metadataName,
+      type: 'create',
+    };
   }
-
-  protected abstract validateFlatEntityCreation(
-    args: FlatEntityCreationValidationArgs<T>,
-  ):
-    | UniversalFlatEntityValidationReturnType<T, 'create'>
-    | Promise<UniversalFlatEntityValidationReturnType<T, 'create'>>;
-
-  protected abstract validateFlatEntityDeletion(
-    args: UniversalFlatEntityValidationArgs<T>,
-  ):
-    | UniversalFlatEntityValidationReturnType<T, 'delete'>
-    | Promise<UniversalFlatEntityValidationReturnType<T, 'delete'>>;
-
-  protected abstract validateFlatEntityUpdate(
-    args: FlatEntityUpdateValidationArgs<T>,
-  ):
-    | UniversalFlatEntityValidationReturnType<T, 'update'>
-    | Promise<UniversalFlatEntityValidationReturnType<T, 'update'>>;
 }

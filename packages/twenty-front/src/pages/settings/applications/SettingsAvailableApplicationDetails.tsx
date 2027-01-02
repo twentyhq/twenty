@@ -263,11 +263,8 @@ export const SettingsAvailableApplicationDetails = () => {
   return (
     <CurrentApplicationContext.Provider value={application?.id ?? null}>
       <SettingsPageLayout
+        section="workspace"
         links={[
-          {
-            children: t`Workspace`,
-            href: getSettingsPath(SettingsPath.General),
-          },
           {
             children: t`Apps`,
             href: getSettingsPath(SettingsPath.Applications),

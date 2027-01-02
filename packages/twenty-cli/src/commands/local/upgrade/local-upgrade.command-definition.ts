@@ -1,14 +1,10 @@
+import { LOCAL_TEST_OPTION } from '@/catalog/constants/local-test-option.constant';
 import { type LocalCommandDefinition } from '@/catalog/types/command-definition.type';
 
 export const LOCAL_UPGRADE_COMMAND_DEFINITION: LocalCommandDefinition = {
   path: ['local', 'upgrade'],
   description: 'Upgrade the local environment, preserving its data volumes',
-  options: [
-    {
-      flags: '--test',
-      description: 'Use the separate local test instance',
-    },
-  ],
+  options: [LOCAL_TEST_OPTION],
   arguments: [
     {
       name: 'version',

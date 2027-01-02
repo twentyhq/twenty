@@ -4,7 +4,6 @@ import { MessageFolderImportPolicy } from 'twenty-shared/types';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 type SettingsAccountsMessageFolderIconProps = {
-  className?: string;
   value?: MessageFolderImportPolicy;
 };
 
@@ -64,14 +63,13 @@ const StyledFolderLabel = styled.div<{ isDisabled?: boolean }>`
 `;
 
 export const SettingsAccountsMessageFolderIcon = ({
-  className,
   value,
 }: SettingsAccountsMessageFolderIconProps) => {
   const isSelectedFolders =
     value === MessageFolderImportPolicy.SELECTED_FOLDERS;
 
   return (
-    <StyledCardMedia className={className}>
+    <StyledCardMedia>
       <StyledCardMediaContent>
         <StyledFolderRow>
           <StyledFolderIcon isDisabled={isSelectedFolders} />

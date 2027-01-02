@@ -1,6 +1,5 @@
 import { FormCurrencyAmountFieldInput } from '@/object-record/record-field/ui/form-types/components/FormCurrencyAmountFieldInput';
 import { FormCurrencyFieldInput } from '@/object-record/record-field/ui/form-types/components/FormCurrencyFieldInput';
-import { type FormFieldCurrencyInputSettings } from '@/object-record/record-field/ui/form-types/types/FormFieldCurrencyInputSettings';
 import { type FormFieldCurrencyValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
@@ -23,12 +22,8 @@ jest.mock(
 
 const renderCurrencyInput = ({
   amountMicros,
-  readonly = false,
-  amountUnit,
 }: {
   amountMicros: FormFieldCurrencyValue['amountMicros'];
-  readonly?: boolean;
-  amountUnit?: FormFieldCurrencyInputSettings['amountUnit'];
 }) => {
   const onChange = jest.fn();
   const store = createStore();
@@ -40,8 +35,6 @@ const renderCurrencyInput = ({
     return (
       <FormCurrencyFieldInput
         defaultValue={value}
-        amountUnit={amountUnit}
-        readonly={readonly}
         onChange={(newValue) => {
           setValue(newValue);
           onChange(newValue);
@@ -59,6 +52,38 @@ const renderCurrencyInput = ({
   return { onChange };
 };
 
+const renderAmountInput = ({
+  amountMicros,
+  readonly = false,
+}: {
+  amountMicros: FormFieldCurrencyValue['amountMicros'];
+  readonly?: boolean;
+}) => {
+  const onChange = jest.fn();
+  const AmountForm = () => {
+    const [value, setValue] = useState(amountMicros);
+
+    return (
+      <FormCurrencyAmountFieldInput
+        defaultValue={value ?? ''}
+        readonly={readonly}
+        onChange={(newValue) => {
+          setValue(newValue);
+          onChange(newValue);
+        }}
+      />
+    );
+  };
+  render(
+    <I18nProvider i18n={i18n}>
+      <Provider store={createStore()}>
+        <AmountForm />
+      </Provider>
+    </I18nProvider>,
+  );
+  return { onChange };
+};
+
 it.each([
   [24_000_000_000, '24000'],
   [3_210_000, '3.21'],
@@ -67,13 +92,8 @@ it.each([
   [null, ''],
   ['', ''],
 ])('displays stored micros %s as amount %s', (storedValue, displayedValue) => {
-  const { onChange } = renderCurrencyInput({
-    amountMicros: storedValue,
-    amountUnit: 'units',
-  });
+  const { onChange } = renderAmountInput({ amountMicros: storedValue });
   expect(screen.getByRole('textbox')).toHaveValue(displayedValue);
-  expect(screen.getByText('Amount')).toBeInTheDocument();
-  expect(screen.queryByText('Amount Micros')).not.toBeInTheDocument();
   expect(onChange).not.toHaveBeenCalled();
 });
 
@@ -85,62 +105,21 @@ it.each([
   ['0.000249', 249],
 ])('stores entered amount %s as %s micros', async (amount, amountMicros) => {
   const user = userEvent.setup();
-  const { onChange } = renderCurrencyInput({
-    amountMicros: null,
-    amountUnit: 'units',
-  });
+  const { onChange } = renderAmountInput({ amountMicros: null });
   await user.type(screen.getByRole('textbox'), amount);
-  expect(onChange).toHaveBeenLastCalledWith({
-    currencyCode: CurrencyCode.USD,
-    amountMicros,
-  });
+  expect(onChange).toHaveBeenLastCalledWith(amountMicros);
   expect(screen.getByRole('textbox')).toHaveValue(amount);
 });
 
 it('clears the amount to null', async () => {
   const user = userEvent.setup();
-  const { onChange } = renderCurrencyInput({
-    amountMicros: 3_210_000,
-    amountUnit: 'units',
-  });
+  const { onChange } = renderAmountInput({ amountMicros: 3_210_000 });
   await user.clear(screen.getByRole('textbox'));
-  expect(onChange).toHaveBeenLastCalledWith({
-    currencyCode: CurrencyCode.USD,
-    amountMicros: null,
-  });
-});
-
-it('preserves the stored amount when switching currency', async () => {
-  const user = userEvent.setup();
-  const { onChange } = renderCurrencyInput({
-    amountMicros: 3_210_000,
-    amountUnit: 'units',
-  });
-  await user.click(screen.getByText(/\(USD\)/));
-  await user.click(await screen.findByText(/\(EUR\)/));
-  expect(onChange).toHaveBeenLastCalledWith({
-    currencyCode: CurrencyCode.EUR,
-    amountMicros: 3_210_000,
-  });
-  expect(screen.getByRole('textbox')).toHaveValue('3.21');
-});
-
-it('preserves workflow variable references', () => {
-  const reference = '{{step.amount.amountMicros}}';
-  const { onChange } = renderCurrencyInput({
-    amountMicros: reference,
-    amountUnit: 'units',
-  });
-  expect(screen.getByText(reference)).toBeInTheDocument();
-  expect(onChange).not.toHaveBeenCalled();
+  expect(onChange).toHaveBeenLastCalledWith(null);
 });
 
 it('displays read-only amounts in currency units', () => {
-  renderCurrencyInput({
-    amountMicros: 44_000_000,
-    readonly: true,
-    amountUnit: 'units',
-  });
+  renderAmountInput({ amountMicros: 44_000_000, readonly: true });
   expect(screen.getByRole('textbox')).toHaveValue('44');
   expect(screen.getByRole('textbox')).toBeDisabled();
 });
@@ -164,7 +143,26 @@ it('passes selected workflow variables through without converting them', async (
   expect(onChange).toHaveBeenCalledWith(reference);
 });
 
-it('keeps raw micros by default for workflow currency forms', async () => {
+it('preserves the stored amount when switching currency', async () => {
+  const user = userEvent.setup();
+  const { onChange } = renderCurrencyInput({ amountMicros: 3_210_000 });
+  await user.click(screen.getByText(/\(USD\)/));
+  await user.click(await screen.findByText(/\(EUR\)/));
+  expect(onChange).toHaveBeenLastCalledWith({
+    currencyCode: CurrencyCode.EUR,
+    amountMicros: 3_210_000,
+  });
+  expect(screen.getByRole('textbox')).toHaveValue('3210000');
+});
+
+it('preserves workflow variable references', () => {
+  const reference = '{{step.amount.amountMicros}}';
+  const { onChange } = renderCurrencyInput({ amountMicros: reference });
+  expect(screen.getByText(reference)).toBeInTheDocument();
+  expect(onChange).not.toHaveBeenCalled();
+});
+
+it('edits raw micros in workflow currency forms', async () => {
   const user = userEvent.setup();
   const { onChange } = renderCurrencyInput({ amountMicros: 3_210_000 });
   const input = screen.getByRole('textbox');

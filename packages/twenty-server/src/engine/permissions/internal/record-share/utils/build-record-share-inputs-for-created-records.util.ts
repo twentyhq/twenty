@@ -14,13 +14,7 @@ import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-a
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type RecordShareInput } from 'src/engine/permissions/internal/record-share/types/record-share-input.type';
 import { type ShareWithInput } from 'src/engine/permissions/record-share/types/share-with-input.type';
-import { buildApplicationCreatorRecordShare } from 'src/engine/permissions/internal/record-share/utils/build-application-creator-record-share.util';
 import { resolveShareWithPrincipalOrThrow } from 'src/engine/permissions/internal/record-share/utils/resolve-share-with-principal-or-throw.util';
-
-type RecordShareInputForRecord = Omit<
-  RecordShareInput,
-  'recordId' | 'objectMetadataId'
->;
 
 const resolveShareWithRowOrigin = ({
   authContext,
@@ -66,65 +60,6 @@ const resolveCreatorRoleId = ({
   return undefined;
 };
 
-const buildCreatorRows = ({
-  authContext,
-  roleIdsByTarget,
-  applicationRoleId,
-  recordId,
-  shareWithPrincipals,
-}: {
-  authContext: WorkspaceAuthContext;
-  roleIdsByTarget: Pick<RoleIdsByTarget, 'apiKeyId'>;
-  applicationRoleId: string | undefined;
-  recordId: string;
-  shareWithPrincipals: Pick<RecordShareInput, 'principalId'>[];
-}): RecordShareInputForRecord[] => {
-  if (isUserAuthContext(authContext)) {
-    return [
-      {
-        principalId: authContext.workspaceMemberId,
-        principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
-        accessLevel: RecordShareAccessLevel.FULL,
-        rowCause: RecordShareRowCause.OWNER,
-        sourceId: recordId,
-      },
-    ];
-  }
-
-  const creatorRoleId = resolveCreatorRoleId({
-    authContext,
-    roleIdsByTarget,
-    applicationRoleId,
-  });
-
-  if (
-    !isDefined(creatorRoleId) ||
-    shareWithPrincipals.some(
-      (shareWithPrincipal) => shareWithPrincipal.principalId === creatorRoleId,
-    )
-  ) {
-    return [];
-  }
-
-  if (isApplicationAuthContext(authContext)) {
-    return [
-      buildApplicationCreatorRecordShare({
-        applicationRoleId: creatorRoleId,
-        applicationId: authContext.application.id,
-      }),
-    ];
-  }
-
-  return [
-    {
-      principalId: creatorRoleId,
-      principalType: RecordSharePrincipalType.ROLE,
-      accessLevel: RecordShareAccessLevel.FULL,
-      ...resolveShareWithRowOrigin({ authContext, recordId }),
-    },
-  ];
-};
-
 export const buildRecordShareInputsForCreatedRecords = ({
   recordIds,
   objectMetadataId,
@@ -157,26 +92,27 @@ export const buildRecordShareInputsForCreatedRecords = ({
     );
 
   // An application or API key has no createdBy member to keep its private records through
-  const shouldWriteCreatorRows = isPrivate && !isUserAuthContext(authContext);
+  const creatorPrincipals =
+    isPrivate &&
+    isDefined(creatorRoleId) &&
+    !shareWithPrincipals.some(
+      ({ principalId }) => principalId === creatorRoleId,
+    )
+      ? [
+          {
+            principalId: creatorRoleId,
+            principalType: RecordSharePrincipalType.ROLE,
+            accessLevel: RecordShareAccessLevel.FULL,
+          },
+        ]
+      : [];
 
-  return [
-    ...recordIds.flatMap((recordId) => [
-      ...(shouldWriteCreatorRows
-        ? buildCreatorRows({
-            authContext,
-            roleIdsByTarget,
-            applicationRoleId,
-            recordId,
-            shareWithPrincipals,
-          })
-        : []
-      ).map((creatorRow) => ({ recordId, objectMetadataId, ...creatorRow })),
-      ...shareWithPrincipals.map((shareWithPrincipal) => ({
-        recordId,
-        objectMetadataId,
-        ...shareWithPrincipal,
-        ...resolveShareWithRowOrigin({ authContext, recordId }),
-      })),
-    ]),
-  ];
+  return recordIds.flatMap((recordId) =>
+    [...creatorPrincipals, ...shareWithPrincipals].map((principal) => ({
+      recordId,
+      objectMetadataId,
+      ...principal,
+      ...resolveShareWithRowOrigin({ authContext, recordId }),
+    })),
+  );
 };

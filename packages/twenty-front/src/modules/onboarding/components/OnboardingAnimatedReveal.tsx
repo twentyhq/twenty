@@ -13,13 +13,11 @@ const StyledAnimatedReveal = motion.create(StyledAnimatedRevealBase);
 type OnboardingAnimatedRevealProps = {
   isVisible: boolean;
   children: ReactNode;
-  className?: string;
 };
 
 export const OnboardingAnimatedReveal = ({
   isVisible,
   children,
-  className,
 }: OnboardingAnimatedRevealProps) => {
   const transition = useOnboardingMotionTransition();
 
@@ -27,7 +25,6 @@ export const OnboardingAnimatedReveal = ({
     <AnimatePresence initial={false}>
       {isVisible && (
         <StyledAnimatedReveal
-          className={className}
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: 'auto' }}
           exit={{ opacity: 0, height: 0 }}

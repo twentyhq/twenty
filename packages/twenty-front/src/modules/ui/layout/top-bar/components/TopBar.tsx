@@ -3,11 +3,9 @@ import { type ReactNode } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 type TopBarProps = {
-  className?: string;
   leftComponent?: ReactNode;
   rightComponent?: ReactNode;
   bottomComponent?: ReactNode;
-  displayBottomBorder?: boolean;
 };
 
 const StyledContainer = styled.div`
@@ -47,12 +45,11 @@ const StyledRightSection = styled.div`
 `;
 
 export const TopBar = ({
-  className,
   leftComponent,
   rightComponent,
   bottomComponent,
 }: TopBarProps) => (
-  <StyledContainer className={className}>
+  <StyledContainer>
     <StyledTopBar>
       <StyledLeftSection>{leftComponent}</StyledLeftSection>
       <StyledRightSection>{rightComponent}</StyledRightSection>

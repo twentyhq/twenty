@@ -31,7 +31,6 @@ import { computeOptionValueFromLabel } from '@/object-metadata/utils/computeOpti
 import { useLingui } from '@lingui/react/macro';
 
 type SettingsDataModelFieldSelectFormOptionRowProps = {
-  className?: string;
   isDefault?: boolean;
   isApiValueVisible: boolean;
   onChange: (value: FieldMetadataItemOption) => void;
@@ -67,7 +66,6 @@ const StyledIconGripVerticalContainer = styled.span<{ isHidden: boolean }>`
 `;
 
 export const SettingsDataModelFieldSelectFormOptionRow = ({
-  className,
   isDefault = false,
   isApiValueVisible,
   onChange,
@@ -126,7 +124,7 @@ export const SettingsDataModelFieldSelectFormOptionRow = ({
   });
 
   return (
-    <StyledRow className={className}>
+    <StyledRow>
       <SettingsDataModelFieldSelectFormOptionColumns
         isApiValueVisible={isApiValueVisible}
         leading={

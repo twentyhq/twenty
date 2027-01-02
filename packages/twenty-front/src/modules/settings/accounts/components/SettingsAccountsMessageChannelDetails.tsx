@@ -1,3 +1,4 @@
+import { SettingsAccountsChannelSyncSection } from '@/settings/accounts/components/SettingsAccountsChannelSyncSection';
 import { useMutation } from '@apollo/client/react';
 import { styled } from '@linaria/react';
 import {
@@ -32,12 +33,14 @@ type SettingsAccountsMessageChannelDetailsProps = {
     | 'messageFolderImportPolicy'
     | 'type'
   >;
+  shouldShowSyncSetting?: boolean;
 };
 
 type MessageChannelUpdateInput = Partial<{
   visibility: MessageChannelVisibility;
   contactAutoCreationPolicy: MessageChannelContactAutoCreationPolicy;
   excludeGroupEmails: boolean;
+  isSyncEnabled: boolean;
   excludeNonProfessionalEmails: boolean;
   messageFolderImportPolicy: MessageFolderImportPolicy;
 }>;
@@ -50,6 +53,7 @@ const StyledDetailsContainer = styled.div`
 
 export const SettingsAccountsMessageChannelDetails = ({
   messageChannel,
+  shouldShowSyncSetting = false,
 }: SettingsAccountsMessageChannelDetailsProps) => {
   const { t } = useLingui();
   const isGroupMailbox = messageChannel.type === MessageChannelType.EMAIL_GROUP;
@@ -65,43 +69,36 @@ export const SettingsAccountsMessageChannelDetails = ({
     });
   };
 
-  const handleVisibilityChange = (value: MessageChannelVisibility) => {
-    updateChannel({ visibility: value });
-  };
-
-  const handleContactAutoCreationChange = (
-    value: MessageChannelContactAutoCreationPolicy,
-  ) => {
-    updateChannel({ contactAutoCreationPolicy: value });
-  };
-
-  const handleIsGroupEmailExcludedToggle = (value: boolean) => {
-    updateChannel({ excludeGroupEmails: value });
-  };
-
-  const handleIsNonProfessionalEmailExcludedToggle = (value: boolean) => {
-    updateChannel({ excludeNonProfessionalEmails: value });
-  };
-
-  const handleMessageFolderImportPolicyChange = (
-    value: MessageFolderImportPolicy,
-  ) => {
-    updateChannel({ messageFolderImportPolicy: value });
-  };
-
   const supportsFolderImportPolicy =
     messageChannel.type === MessageChannelType.EMAIL;
 
   return (
     <StyledDetailsContainer>
+      {shouldShowSyncSetting && (
+        <SettingsAccountsChannelSyncSection
+          sectionDescription={t`Pause or resume importing emails from this account`}
+          switchTitle={t`Sync emails`}
+          switchDescription={t`Import new emails from this account`}
+          isSyncEnabled={messageChannel.isSyncEnabled}
+          onIsSyncEnabledChange={(isSyncEnabled) =>
+            updateChannel({ isSyncEnabled })
+          }
+        />
+      )}
       {supportsFolderImportPolicy && (
         <Section.Root>
           <Section.Header
             title={t`Import`}
-            description={t`Emails from the blocklist will be ignored. Manage blocklist on the "Accounts" setting page.`}
+            description={
+              shouldShowSyncSetting
+                ? t`Emails from the blocklist will be ignored regardless of this setting.`
+                : t`Emails from the blocklist will be ignored. Manage blocklist on the "Accounts" setting page.`
+            }
           />
           <SettingsAccountsMessageFolderCard
-            onChange={handleMessageFolderImportPolicyChange}
+            onChange={(messageFolderImportPolicy) =>
+              updateChannel({ messageFolderImportPolicy })
+            }
             value={messageChannel.messageFolderImportPolicy}
           />
         </Section.Root>
@@ -114,7 +111,7 @@ export const SettingsAccountsMessageChannelDetails = ({
           />
           <SettingsAccountsMessageVisibilityCard
             value={messageChannel.visibility}
-            onChange={handleVisibilityChange}
+            onChange={(visibility) => updateChannel({ visibility })}
           />
         </Section.Root>
       )}
@@ -125,7 +122,9 @@ export const SettingsAccountsMessageChannelDetails = ({
         />
         <SettingsAccountsMessageAutoCreationCard
           value={messageChannel.contactAutoCreationPolicy}
-          onChange={handleContactAutoCreationChange}
+          onChange={(contactAutoCreationPolicy) =>
+            updateChannel({ contactAutoCreationPolicy })
+          }
         />
       </Section.Root>
       <Section.Root>
@@ -141,9 +140,9 @@ export const SettingsAccountsMessageChannelDetails = ({
             divider
             checked={messageChannel.excludeGroupEmails}
             onChange={() =>
-              handleIsGroupEmailExcludedToggle(
-                !messageChannel.excludeGroupEmails,
-              )
+              updateChannel({
+                excludeGroupEmails: !messageChannel.excludeGroupEmails,
+              })
             }
           />
           <SettingsOptionCardContentSwitch
@@ -151,11 +150,12 @@ export const SettingsAccountsMessageChannelDetails = ({
             title={t`Exclude non-professional emails`}
             description={t`Don't create contacts from/to Gmail, Outlook emails`}
             checked={messageChannel.excludeNonProfessionalEmails}
-            onChange={() => {
-              handleIsNonProfessionalEmailExcludedToggle(
-                !messageChannel.excludeNonProfessionalEmails,
-              );
-            }}
+            onChange={() =>
+              updateChannel({
+                excludeNonProfessionalEmails:
+                  !messageChannel.excludeNonProfessionalEmails,
+              })
+            }
           />
         </Card.Root>
       </Section.Root>

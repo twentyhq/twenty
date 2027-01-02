@@ -7,6 +7,7 @@ import {
 import { FieldActorSource } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { StepStatus, WorkflowActionType } from 'twenty-shared/workflow';
+import { type QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 import { v5 } from 'uuid';
 
 import {
@@ -451,7 +452,7 @@ export class DevSeederWorkflowPendingInputWorkspaceService {
       ),
       applicationId,
       triggers: [trigger],
-      steps: [step],
+      steps: [step] as QueryDeepPartialEntity<WorkflowAction>[],
       status: WorkflowVersionStatus.ACTIVE,
       coreWorkflowId,
     });

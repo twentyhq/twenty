@@ -14,7 +14,7 @@ import { type UniversalFlatEntityValidationArgs } from 'src/engine/workspace-man
 
 @Injectable()
 export class FlatInboxChannelRoleValidatorService {
-  public validateFlatInboxChannelRoleCreation({
+  public validateCreation({
     flatEntityToValidate: flatInboxChannelRole,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatAgentChatChannelRoleMaps,
@@ -85,7 +85,7 @@ export class FlatInboxChannelRoleValidatorService {
     return validationResult;
   }
 
-  public validateFlatInboxChannelRoleUpdate({
+  public validateUpdate({
     universalIdentifier,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatAgentChatChannelRoleMaps,
@@ -115,7 +115,7 @@ export class FlatInboxChannelRoleValidatorService {
     return validationResult;
   }
 
-  public validateFlatInboxChannelRoleDeletion({
+  public validateDeletion({
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatAgentChatChannelRoleMaps,

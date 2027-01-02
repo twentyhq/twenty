@@ -1,9 +1,10 @@
+import { SettingsFormTextInput } from '@/settings/components/SettingsFormTextInput';
 import { useMutation } from '@apollo/client/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { Fragment } from 'react';
-import { Controller, useFieldArray, useForm } from 'react-hook-form';
+import { useFieldArray, useForm } from 'react-hook-form';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
@@ -17,7 +18,6 @@ import { type ApplicationRegistrationOperationAmountFormValues } from '@/setting
 import { buildApplicationBillingOperationAmountInputs } from '@/settings/applications/utils/buildApplicationBillingOperationAmountInputs';
 import { buildApplicationRegistrationOperationAmountFormValues } from '@/settings/applications/utils/buildApplicationRegistrationOperationAmountFormValues';
 import { getApplicationRegistrationOperationAmountsFormSchema } from '@/settings/applications/validation-schemas/applicationRegistrationOperationAmountsFormSchema';
-import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import {
   type ApplicationBillingOperationAmount,
   ApplicationBillingOperationAmountStatus,
@@ -145,24 +145,13 @@ export const SettingsApplicationRegistrationOperationAmountsSection = ({
             const isDeclared =
               field.status === ApplicationBillingOperationAmountStatus.DECLARED;
             const creditsInput = (
-              <Controller
+              <SettingsFormTextInput
                 name={`operations.${index}.credits`}
                 control={control}
-                render={({
-                  field: { value, onChange },
-                  fieldState: { error },
-                }) => (
-                  <SettingsTextInput
-                    instanceId={`application-registration-operation-credits-${field.id}`}
-                    label={isDeclared ? field.label : t`Credits`}
-                    placeholder="0.05"
-                    value={value}
-                    onChange={onChange}
-                    error={error?.message}
-                    disabled={loading}
-                    fullWidth
-                  />
-                )}
+                instanceId={`application-registration-operation-credits-${field.id}`}
+                label={isDeclared ? field.label : t`Credits`}
+                placeholder="0.05"
+                disabled={loading}
               />
             );
 
@@ -180,29 +169,18 @@ export const SettingsApplicationRegistrationOperationAmountsSection = ({
             return (
               <Fragment key={field.id}>
                 <StyledUndeclaredOperationName>
-                  <Controller
+                  <SettingsFormTextInput
                     name={`operations.${index}.operation`}
                     control={control}
-                    render={({
-                      field: { value, onChange },
-                      fieldState: { error },
-                    }) => (
-                      <SettingsTextInput
-                        instanceId={`application-registration-undeclared-operation-${field.id}`}
-                        label={
-                          field.status ===
-                          ApplicationBillingOperationAmountStatus.RETIRED
-                            ? t`Retired operation`
-                            : t`Pending operation`
-                        }
-                        placeholder={doNotTranslate('enrichCompany')}
-                        value={value}
-                        onChange={onChange}
-                        error={error?.message}
-                        disabled={loading}
-                        fullWidth
-                      />
-                    )}
+                    instanceId={`application-registration-undeclared-operation-${field.id}`}
+                    label={
+                      field.status ===
+                      ApplicationBillingOperationAmountStatus.RETIRED
+                        ? t`Retired operation`
+                        : t`Pending operation`
+                    }
+                    placeholder={doNotTranslate('enrichCompany')}
+                    disabled={loading}
                   />
                 </StyledUndeclaredOperationName>
                 {creditsInput}

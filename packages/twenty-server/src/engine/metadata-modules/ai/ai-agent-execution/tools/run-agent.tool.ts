@@ -11,6 +11,7 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { buildFailedToolOutput } from 'src/engine/core-modules/tool/utils/build-failed-tool-output.util';
 import { AGENT_RUN_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/agent-run-access-policy.constant';
 import { AgentRunService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run.service';
 import { AgentService } from 'src/engine/metadata-modules/ai/ai-agent/agent.service';
@@ -127,13 +128,10 @@ export class RunAgentTool extends BaseTool<typeof runAgentInputSchema> {
         },
       };
     } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
-
-      return {
-        success: false,
-        message: `Failed to run agent: ${reason}`,
-        error: reason,
-      };
+      return buildFailedToolOutput({
+        failureMessage: 'Failed to run agent',
+        error,
+      });
     }
   }
 }

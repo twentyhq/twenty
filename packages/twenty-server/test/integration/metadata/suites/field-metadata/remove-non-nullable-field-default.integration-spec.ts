@@ -62,7 +62,7 @@ describe('Removing a non-nullable field default', () => {
     };
     maps.flatObjectMetadataMaps = flatObjectMetadataMaps;
 
-    return validator.validateFlatFieldMetadataUpdate({
+    return validator.validateUpdate({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       universalIdentifier,
       flatEntityUpdate: isAlreadyRequired

@@ -13,7 +13,7 @@ import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/
 
 @Injectable()
 export class FlatViewFieldGroupValidatorService {
-  public validateFlatViewFieldGroupCreation({
+  public validateCreation({
     flatEntityToValidate: flatViewFieldGroupToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatViewFieldGroupMaps: optimisticFlatViewFieldGroupMaps,
@@ -61,7 +61,7 @@ export class FlatViewFieldGroupValidatorService {
     return validationResult;
   }
 
-  public validateFlatViewFieldGroupDeletion({
+  public validateDeletion({
     flatEntityToValidate: { universalIdentifier },
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatViewFieldGroupMaps: optimisticFlatViewFieldGroupMaps,
@@ -93,7 +93,7 @@ export class FlatViewFieldGroupValidatorService {
     return validationResult;
   }
 
-  public validateFlatViewFieldGroupUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {

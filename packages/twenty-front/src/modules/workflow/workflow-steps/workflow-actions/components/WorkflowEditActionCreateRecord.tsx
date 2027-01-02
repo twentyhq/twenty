@@ -1,196 +1,30 @@
-import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
-import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
-import { useObjectMetadataSelectHelpers } from '@/object-metadata/hooks/useObjectMetadataSelectHelpers';
-import { formatFieldMetadataItemAsFieldDefinition } from '@/object-metadata/utils/formatFieldMetadataItemAsFieldDefinition';
-import { Select } from '@/ui/input/components/Select';
-import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
-import { useViewOrDefaultView } from '@/views/hooks/useViewOrDefaultView';
+import { ObjectViewsLoadEffect } from '@/views/components/ObjectViewsLoadEffect';
 import { type WorkflowCreateRecordAction } from '@/workflow/types/Workflow';
 import { WorkflowStepBody } from '@/workflow/workflow-steps/components/WorkflowStepBody';
 import { WorkflowStepFooter } from '@/workflow/workflow-steps/components/WorkflowStepFooter';
 import { WorkflowRecordActionFieldInput } from '@/workflow/workflow-steps/workflow-actions/components/WorkflowRecordActionFieldInput';
-import {
-  buildUpdatedRecordActionFormData,
-  type RecordActionFormData,
-} from '@/workflow/workflow-steps/workflow-actions/utils/buildUpdatedRecordActionFormData';
+import { WorkflowRecordActionObjectSelect } from '@/workflow/workflow-steps/workflow-actions/components/WorkflowRecordActionObjectSelect';
+import { useRecordActionForm } from '@/workflow/workflow-steps/workflow-actions/hooks/useRecordActionForm';
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
 import { getRecordActionFormFieldValue } from '@/workflow/workflow-steps/workflow-actions/utils/getRecordActionFormFieldValue';
-import { shouldDisplayFormField } from '@/workflow/workflow-steps/workflow-actions/utils/shouldDisplayFormField';
-import { useEffect, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { canObjectBeManagedByAutomation } from 'twenty-shared/workflow';
 import { Separator } from 'twenty-ui/primitives/layout';
-import { type SelectOption } from 'twenty-ui/primitives/input';
-import { type JsonValue } from 'type-fest';
-import { useDebouncedCallback } from 'use-debounce';
-import { useLingui } from '@lingui/react/macro';
-import { ObjectViewsLoadEffect } from '@/views/components/ObjectViewsLoadEffect';
 
-type CreateRecordFormData = RecordActionFormData;
-
-type WorkflowEditActionCreateRecordProps = {
-  action: WorkflowCreateRecordAction;
-  actionOptions:
-    | {
-        readonly: true;
-      }
-    | {
-        readonly?: false;
-        onActionUpdate: (action: WorkflowCreateRecordAction) => void;
-      };
-};
-
-const sortByViewFieldPosition = (
-  a: { viewFieldPosition?: number },
-  b: { viewFieldPosition?: number },
-) => {
-  if (isDefined(a.viewFieldPosition) && isDefined(b.viewFieldPosition)) {
-    return a.viewFieldPosition - b.viewFieldPosition;
-  }
-
-  if (isDefined(a.viewFieldPosition)) {
-    return -1;
-  }
-
-  if (isDefined(b.viewFieldPosition)) {
-    return 1;
-  }
-
-  return 0;
-};
+type WorkflowEditActionCreateRecordProps =
+  WorkflowActionEditorProps<WorkflowCreateRecordAction>;
 
 export const WorkflowEditActionCreateRecord = ({
   action,
   actionOptions,
 }: WorkflowEditActionCreateRecordProps) => {
-  const { t } = useLingui();
-  const { getSelectIconPropsFromObjectMetadataItem } =
-    useObjectMetadataSelectHelpers();
-  const { activeNonSystemObjectMetadataItems } =
-    useFilteredObjectMetadataItems();
-
-  const availableMetadata: Array<SelectOption<string>> =
-    activeNonSystemObjectMetadataItems
-      .filter((objectMetadataItem) =>
-        canObjectBeManagedByAutomation({
-          nameSingular: objectMetadataItem.nameSingular,
-        }),
-      )
-      .map((item) => ({
-        label: item.labelPlural,
-        value: item.nameSingular,
-        ...getSelectIconPropsFromObjectMetadataItem(item),
-      }));
-
-  const [formData, setFormData] = useState<CreateRecordFormData>({
-    objectName: action.settings.input.objectName,
-    ...action.settings.input.objectRecord,
-  });
-
-  const isFormDisabled = actionOptions.readonly ?? false;
-
-  const objectNameSingular = formData.objectName;
-
-  const { objectMetadataItems } = useObjectMetadataItems();
-
-  const objectMetadataItem = objectMetadataItems.find(
-    (item) => item.nameSingular === objectNameSingular,
-  );
-
-  const { view: indexView } = useViewOrDefaultView({
-    objectMetadataItemId: objectMetadataItem?.id ?? '',
-  });
-
-  const viewFields = indexView?.viewFields ?? [];
-
-  const inlineFieldMetadataItems = objectMetadataItem?.fields
-    .filter((fieldMetadataItem) =>
-      shouldDisplayFormField({
-        fieldMetadataItem,
-        actionType: 'CREATE_RECORD',
-      }),
-    )
-    .map((fieldMetadataItem) => {
-      const viewField = viewFields.find(
-        (viewField) => viewField.fieldMetadataId === fieldMetadataItem.id,
-      );
-      return {
-        ...fieldMetadataItem,
-        viewFieldPosition: viewField?.position,
-      };
-    })
-    .sort(sortByViewFieldPosition);
-
-  const inlineFieldDefinitions = isDefined(objectMetadataItem)
-    ? inlineFieldMetadataItems?.map((fieldMetadataItem) =>
-        formatFieldMetadataItemAsFieldDefinition({
-          field: fieldMetadataItem,
-          objectMetadataItem,
-          showLabel: true,
-          labelWidth: 90,
-        }),
-      )
-    : [];
-
-  const handleFieldChange = (
-    fieldName: keyof CreateRecordFormData,
-    updatedValue: JsonValue,
-  ) => {
-    const fieldDefinition = inlineFieldDefinitions?.find(
-      (definition) => definition.metadata.fieldName === fieldName,
-    );
-
-    if (!isDefined(fieldDefinition)) {
-      return;
-    }
-
-    const newFormData = buildUpdatedRecordActionFormData({
-      formData,
-      fieldName,
-      fieldDefinition,
-      updatedValue,
-    });
-
-    setFormData(newFormData);
-
-    saveAction(newFormData);
-  };
-
-  const handleFieldClear = (fieldName: keyof CreateRecordFormData) => {
-    const newFormData: CreateRecordFormData = { ...formData };
-    delete newFormData[fieldName];
-
-    setFormData(newFormData);
-
-    saveAction(newFormData);
-  };
-
-  const saveAction = useDebouncedCallback(
-    async (formData: CreateRecordFormData) => {
-      if (actionOptions.readonly) {
-        return;
-      }
-
-      const { objectName: updatedObjectName, ...updatedOtherFields } = formData;
-
-      actionOptions.onActionUpdate({
-        ...action,
-        settings: {
-          ...action.settings,
-          input: {
-            objectName: updatedObjectName,
-            objectRecord: updatedOtherFields,
-          },
-        },
-      });
-    },
-    1_000,
-  );
-
-  useEffect(() => {
-    return () => {
-      saveAction.flush();
-    };
-  }, [saveAction]);
+  const {
+    formData,
+    objectMetadataItem,
+    fieldDefinitions,
+    handleObjectChange,
+    handleFieldChange,
+    handleFieldClear,
+  } = useRecordActionForm({ action, actionOptions });
 
   return (
     <>
@@ -198,48 +32,29 @@ export const WorkflowEditActionCreateRecord = ({
         <ObjectViewsLoadEffect objectMetadataId={objectMetadataItem.id} />
       )}
       <WorkflowStepBody>
-        <Select
+        <WorkflowRecordActionObjectSelect
           dropdownId="workflow-create-record-object-name"
-          label={t`Object`}
-          fullWidth
-          disabled={isFormDisabled}
+          disabled={actionOptions.readonly}
           value={formData.objectName}
-          emptyOption={{ label: t`Select an option`, value: '' }}
-          options={availableMetadata}
-          onChange={(updatedObjectName) => {
-            const newFormData: CreateRecordFormData = {
-              objectName: updatedObjectName,
-            };
-
-            setFormData(newFormData);
-
-            saveAction(newFormData);
-          }}
-          withSearchInput
-          dropdownSideOffset={4}
-          dropdownWidth={GenericDropdownContentWidth.ExtraLarge}
+          onChange={handleObjectChange}
         />
 
         <Separator />
 
-        {inlineFieldDefinitions?.map((fieldDefinition) => {
-          const currentValue = getRecordActionFormFieldValue({
-            formData,
-            fieldDefinition,
-          });
+        {fieldDefinitions.map((fieldDefinition) => {
+          const { fieldName } = fieldDefinition.metadata;
 
           return (
             <WorkflowRecordActionFieldInput
-              key={fieldDefinition.metadata.fieldName}
-              defaultValue={currentValue}
+              key={fieldName}
+              defaultValue={getRecordActionFormFieldValue({
+                formData,
+                fieldDefinition,
+              })}
               field={fieldDefinition}
-              onChange={(value) => {
-                handleFieldChange(fieldDefinition.metadata.fieldName, value);
-              }}
-              onClear={() => {
-                handleFieldClear(fieldDefinition.metadata.fieldName);
-              }}
-              readonly={isFormDisabled}
+              onChange={(value) => handleFieldChange(fieldName, value)}
+              onClear={() => handleFieldClear(fieldName)}
+              readonly={actionOptions.readonly}
             />
           );
         })}

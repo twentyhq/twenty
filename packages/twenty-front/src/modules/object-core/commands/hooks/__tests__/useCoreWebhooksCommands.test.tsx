@@ -1,3 +1,4 @@
+import { MockedProvider } from '@apollo/client/testing/react';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { renderHook } from '@testing-library/react';
@@ -5,12 +6,11 @@ import { createStore, Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
+import { ToastProvider } from 'twenty-ui/components/feedback';
 
-import { CORE_WEBHOOK_DELETE_CURRENT_COMMAND_ID } from '@/object-core/commands/constants/CoreWebhookDeleteCurrentCommandId';
-import { CORE_WEBHOOKS_CREATE_COMMAND_ID } from '@/object-core/commands/constants/CoreWebhooksCreateCommandId';
-import { CORE_WEBHOOKS_DELETE_COMMAND_ID } from '@/object-core/commands/constants/CoreWebhooksDeleteCommandId';
-import { CORE_WEBHOOKS_FILTERS_COMMAND_ID } from '@/object-core/commands/constants/CoreWebhooksFiltersCommandId';
+import { CORE_OBJECT_COMMAND_IDS } from '@/object-core/commands/constants/CoreObjectCommandIds';
 import { useCoreWebhooksCommands } from '@/object-core/commands/hooks/useCoreWebhooksCommands';
+import { type CoreObjectCommandConfig } from '@/object-core/commands/types/CoreObjectCommandConfig';
 import { coreWebhooksFilterSettingsState } from '@/object-core/webhooks/states/coreWebhooksFilterSettingsState';
 import { coreWebhooksSelectionState } from '@/object-core/webhooks/states/coreWebhooksSelectionState';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
@@ -25,6 +25,9 @@ jest.mock('@/settings/roles/hooks/useHasPermissionFlag', () => ({
   useHasPermissionFlag: (permissionFlag: PermissionFlagType) =>
     mockHasPermission(permissionFlag),
 }));
+
+const getAvailableCommandIds = (commands: CoreObjectCommandConfig[]) =>
+  commands.filter(({ isAvailable }) => isAvailable).map(({ id }) => id);
 
 const renderCommandsAt = ({
   pathname,
@@ -41,15 +44,29 @@ const renderCommandsAt = ({
   });
 
   const Wrapper = ({ children }: { children: ReactNode }) => (
-    <JotaiProvider store={store}>
-      <I18nProvider i18n={i18n}>
-        <MemoryRouter initialEntries={[pathname]}>{children}</MemoryRouter>
-      </I18nProvider>
-    </JotaiProvider>
+    <MockedProvider mocks={[]}>
+      <JotaiProvider store={store}>
+        <ToastProvider>
+          <I18nProvider i18n={i18n}>
+            <MemoryRouter initialEntries={[pathname]}>{children}</MemoryRouter>
+          </I18nProvider>
+        </ToastProvider>
+      </JotaiProvider>
+    </MockedProvider>
   );
 
-  return renderHook(() => useCoreWebhooksCommands(), { wrapper: Wrapper })
-    .result.current;
+  const { objectCommands, selectionCommands } = renderHook(
+    () => useCoreWebhooksCommands(),
+    { wrapper: Wrapper },
+  ).result.current;
+
+  return {
+    objectCommandIds: getAvailableCommandIds(objectCommands),
+    selectionCommandIds: getAvailableCommandIds(selectionCommands),
+    deleteSelectionLabel: selectionCommands.find(
+      ({ id }) => id === CORE_OBJECT_COMMAND_IDS.WEBHOOKS_DELETE,
+    )?.label,
+  };
 };
 
 describe('useCoreWebhooksCommands', () => {
@@ -60,11 +77,11 @@ describe('useCoreWebhooksCommands', () => {
   it('offers creation and filters on the webhooks list', () => {
     const commands = renderCommandsAt({ pathname: '/outgoing-webhooks' });
 
-    expect(commands.coreWebhooksIndexCommandIds).toEqual([
-      CORE_WEBHOOKS_CREATE_COMMAND_ID,
-      CORE_WEBHOOKS_FILTERS_COMMAND_ID,
+    expect(commands.objectCommandIds).toEqual([
+      CORE_OBJECT_COMMAND_IDS.WEBHOOKS_CREATE,
+      CORE_OBJECT_COMMAND_IDS.WEBHOOKS_FILTERS,
     ]);
-    expect(commands.coreWebhooksSelectionCommandIds).toEqual([]);
+    expect(commands.selectionCommandIds).toEqual([]);
   });
 
   it('offers deletion of the selected webhooks', () => {
@@ -73,17 +90,17 @@ describe('useCoreWebhooksCommands', () => {
       selectedRowIds: ['one', 'two'],
     });
 
-    expect(commands.coreWebhooksSelectionCommandIds).toEqual([
-      CORE_WEBHOOKS_DELETE_COMMAND_ID,
+    expect(commands.selectionCommandIds).toEqual([
+      CORE_OBJECT_COMMAND_IDS.WEBHOOKS_DELETE,
     ]);
-    expect(commands.deleteSelectionCommandLabel).toBe('Delete Webhooks');
+    expect(commands.deleteSelectionLabel).toBe('Delete Webhooks');
   });
 
   it('offers deletion of the open webhook', () => {
     expect(
       renderCommandsAt({ pathname: '/outgoing-webhook/one' })
-        .coreWebhooksSelectionCommandIds,
-    ).toEqual([CORE_WEBHOOK_DELETE_CURRENT_COMMAND_ID]);
+        .selectionCommandIds,
+    ).toEqual([CORE_OBJECT_COMMAND_IDS.WEBHOOK_DELETE_CURRENT]);
   });
 
   it('does not offer creation to a member who cannot assign roles', () => {
@@ -93,9 +110,8 @@ describe('useCoreWebhooksCommands', () => {
     );
 
     expect(
-      renderCommandsAt({ pathname: '/outgoing-webhooks' })
-        .coreWebhooksIndexCommandIds,
-    ).toEqual([CORE_WEBHOOKS_FILTERS_COMMAND_ID]);
+      renderCommandsAt({ pathname: '/outgoing-webhooks' }).objectCommandIds,
+    ).toEqual([CORE_OBJECT_COMMAND_IDS.WEBHOOKS_FILTERS]);
   });
 
   it('only offers filters to a member who can only see webhooks', () => {
@@ -105,12 +121,11 @@ describe('useCoreWebhooksCommands', () => {
     );
 
     expect(
-      renderCommandsAt({ pathname: '/outgoing-webhooks' })
-        .coreWebhooksIndexCommandIds,
-    ).toEqual([CORE_WEBHOOKS_FILTERS_COMMAND_ID]);
+      renderCommandsAt({ pathname: '/outgoing-webhooks' }).objectCommandIds,
+    ).toEqual([CORE_OBJECT_COMMAND_IDS.WEBHOOKS_FILTERS]);
     expect(
       renderCommandsAt({ pathname: '/outgoing-webhook/one' })
-        .coreWebhooksSelectionCommandIds,
+        .selectionCommandIds,
     ).toEqual([]);
   });
 
@@ -118,12 +133,11 @@ describe('useCoreWebhooksCommands', () => {
     mockHasPermission.mockReturnValue(false);
 
     expect(
-      renderCommandsAt({ pathname: '/outgoing-webhooks' })
-        .coreWebhooksIndexCommandIds,
+      renderCommandsAt({ pathname: '/outgoing-webhooks' }).objectCommandIds,
     ).toEqual([]);
     expect(
       renderCommandsAt({ pathname: '/outgoing-webhook/one' })
-        .coreWebhooksSelectionCommandIds,
+        .selectionCommandIds,
     ).toEqual([]);
   });
 });

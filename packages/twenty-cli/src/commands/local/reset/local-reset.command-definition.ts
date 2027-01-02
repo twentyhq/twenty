@@ -1,3 +1,4 @@
+import { LOCAL_TEST_OPTION } from '@/catalog/constants/local-test-option.constant';
 import { type LocalCommandDefinition } from '@/catalog/types/command-definition.type';
 
 export const LOCAL_RESET_COMMAND_DEFINITION: LocalCommandDefinition = {
@@ -8,10 +9,7 @@ export const LOCAL_RESET_COMMAND_DEFINITION: LocalCommandDefinition = {
       flags: '--yes',
       description: 'Delete the local environment and its data without asking',
     },
-    {
-      flags: '--test',
-      description: 'Use the separate local test instance',
-    },
+    LOCAL_TEST_OPTION,
   ],
   examples: ['twenty local reset', 'twenty local reset --test --yes'],
   outputModes: ['human', 'json'],

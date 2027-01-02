@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
-import { type WorkflowActionType } from 'twenty-shared/workflow';
+import { type WorkflowAction } from 'twenty-shared/workflow';
 
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { APPLICATION_WORKFLOW_STEP_PERMISSION_FLAGS } from 'src/modules/workflow/workflow-executor/constants/application-workflow-step-permission-flags.constant';
@@ -23,7 +23,7 @@ export class ApplicationWorkflowStepPermissionService {
   }: {
     workspaceId: string;
     runApplicationId: string;
-    stepType: WorkflowActionType;
+    stepType: WorkflowAction['type'];
   }): Promise<void> {
     const permissionFlag = APPLICATION_WORKFLOW_STEP_PERMISSION_FLAGS[stepType];
 

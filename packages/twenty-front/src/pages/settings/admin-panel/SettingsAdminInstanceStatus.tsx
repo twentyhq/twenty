@@ -97,11 +97,8 @@ export const SettingsAdminInstanceStatus = () => {
 
   return (
     <SettingsPageLayout
+      section="admin"
       links={[
-        {
-          children: t`Other`,
-          href: getSettingsPath(SettingsPath.AdminPanel),
-        },
         {
           children: t`Admin Panel - Health`,
           href: getSettingsPath(SettingsPath.AdminPanelHealthStatus),

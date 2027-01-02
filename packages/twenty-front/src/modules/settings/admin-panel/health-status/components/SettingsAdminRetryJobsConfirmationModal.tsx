@@ -6,14 +6,12 @@ type SettingsAdminRetryJobsConfirmationModalProps = {
   modalInstanceId: string;
   jobCount: number;
   onConfirm: () => void;
-  onClose?: () => void;
 };
 
 export const SettingsAdminRetryJobsConfirmationModal = ({
   modalInstanceId,
   jobCount,
   onConfirm,
-  onClose,
 }: SettingsAdminRetryJobsConfirmationModalProps) => {
   const { t } = useLingui();
   const title = plural(jobCount, {
@@ -32,7 +30,6 @@ export const SettingsAdminRetryJobsConfirmationModal = ({
       title={title}
       subtitle={subtitle}
       onConfirmClick={onConfirm}
-      onClose={onClose}
       confirmButtonText={t`Retry`}
       confirmButtonColor="accent"
     />

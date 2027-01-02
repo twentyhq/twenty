@@ -7,17 +7,17 @@ import {
 } from '@/object-core/components/CoreObjectTableRow';
 import { CoreObjectTableCheckboxCell } from '@/object-core/components/CoreObjectTableCheckboxCell';
 import { CORE_OBJECT_TABLE_CHECKBOX_COLUMN_GRID_TRACK } from '@/object-core/constants/CoreObjectTableCheckboxColumnGridTrack';
+import { CORE_OBJECTS_INITIAL_SORT } from '@/object-core/constants/CoreObjectsInitialSort';
 import { type CoreObjectTableColumn } from '@/object-core/types/CoreObjectTableColumn';
 import { type CoreObjectTableSelection } from '@/object-core/types/CoreObjectTableSelection';
 import { getCoreObjectTableSelectionStatus } from '@/object-core/utils/getCoreObjectTableSelectionStatus';
+import { isSortableCoreObjectTableColumn } from '@/object-core/utils/isSortableCoreObjectTableColumn';
 import { SortableTableHeader } from '@/ui/layout/table/components/SortableTableHeader';
 import { Table } from '@/ui/layout/table/components/Table';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
 import { TableHeader } from '@/ui/layout/table/components/TableHeader';
 import { TableHeaderText } from '@/ui/layout/table/components/TableHeaderText';
 import { TableRow } from '@/ui/layout/table/components/TableRow';
-import { type TableFieldMetadata } from '@/ui/layout/table/types/TableFieldMetadata';
-import { type TableMetadata } from '@/ui/layout/table/types/TableMetadata';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 
 type CoreObjectTableProps<TItem> = {
@@ -26,14 +26,8 @@ type CoreObjectTableProps<TItem> = {
   items: TItem[];
   getItemKey: (item: TItem) => string;
   getItemLink?: (item: TItem) => string | undefined;
-  initialSort?: TableMetadata<TItem>['initialSort'];
   selection?: CoreObjectTableSelection<TItem>;
 };
-
-const isSortableColumn = <TItem,>(
-  column: CoreObjectTableColumn<TItem>,
-): column is CoreObjectTableColumn<TItem> & TableFieldMetadata<TItem> =>
-  isDefined(column.fieldType);
 
 export const CoreObjectTable = <TItem,>({
   tableId,
@@ -41,7 +35,6 @@ export const CoreObjectTable = <TItem,>({
   items,
   getItemKey,
   getItemLink,
-  initialSort,
   selection,
 }: CoreObjectTableProps<TItem>) => {
   const { t } = useLingui();
@@ -84,14 +77,14 @@ export const CoreObjectTable = <TItem,>({
           </TableHeader>
         )}
         {columns.map((column) =>
-          isSortableColumn(column) ? (
+          isSortableCoreObjectTableColumn(column) ? (
             <SortableTableHeader
               key={column.fieldName}
               tableId={tableId}
               fieldName={column.fieldName}
               label={t(column.fieldLabel)}
               align={column.align}
-              initialSort={initialSort}
+              initialSort={CORE_OBJECTS_INITIAL_SORT}
               Icon={column.FieldIcon}
             />
           ) : (

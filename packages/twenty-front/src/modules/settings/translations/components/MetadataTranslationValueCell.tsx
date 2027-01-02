@@ -22,13 +22,11 @@ const StyledValue = styled.div<{ isInherited: boolean }>`
 type MetadataTranslationValueCellProps = {
   row: MetadataTranslationRow;
   onSave: (value: string | null) => Promise<void>;
-  disabled?: boolean;
 };
 
 export const MetadataTranslationValueCell = ({
   row,
   onSave,
-  disabled = false,
 }: MetadataTranslationValueCellProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [draftValue, setDraftValue] = useState('');
@@ -40,9 +38,6 @@ export const MetadataTranslationValueCell = ({
       <StyledValue
         isInherited={isInherited}
         onClick={() => {
-          if (disabled) {
-            return;
-          }
           setDraftValue(isInherited ? '' : row.value);
           setIsEditing(true);
         }}

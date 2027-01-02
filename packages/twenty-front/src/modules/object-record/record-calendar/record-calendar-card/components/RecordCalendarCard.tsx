@@ -1,10 +1,11 @@
-import { RecordCalendarCardCellEditModePortal } from '@/object-record/record-calendar/record-calendar-card/anchored-portal/components/RecordCalendarCardCellEditModePortal';
-import { RecordCalendarCardCellHoveredPortal } from '@/object-record/record-calendar/record-calendar-card/anchored-portal/components/RecordCalendarCardCellHoveredPortal';
-import { RecordCalendarCardBody } from '@/object-record/record-calendar/record-calendar-card/components/RecordCalendarCardBody';
+import { useRecordCalendarContextOrThrow } from '@/object-record/record-calendar/contexts/RecordCalendarContext';
 import { RecordCalendarCardHeader } from '@/object-record/record-calendar/record-calendar-card/components/RecordCalendarCardHeader';
 import { RECORD_CALENDAR_CARD_CLICK_OUTSIDE_ID } from '@/object-record/record-calendar/record-calendar-card/constants/RecordCalendarCardClickOutsideId';
-import { RecordCalendarCardComponentInstanceContext } from '@/object-record/record-calendar/record-calendar-card/states/contexts/RecordCalendarCardComponentInstanceContext';
+import { getRecordCalendarCardInstanceIdPrefix } from '@/object-record/record-calendar/record-calendar-card/utils/getRecordCalendarCardInstanceIdPrefix';
+import { RecordFieldListComponentInstanceContext } from '@/object-record/record-field-list/states/contexts/RecordFieldListComponentInstanceContext';
 import { RecordCard } from '@/object-record/record-card/components/RecordCard';
+import { RecordCardBody } from '@/object-record/record-card/components/RecordCardBody';
+import { RecordCardCellPortals } from '@/object-record/record-card/components/RecordCardCellPortals';
 import { RecordDragMultiDragStack } from '@/object-record/record-drag/components/RecordDragMultiDragStack';
 import { isDraggingRecordComponentState } from '@/object-record/record-drag/states/isDraggingRecordComponentState';
 import { draggedRecordIdsComponentState } from '@/object-record/record-drag/states/draggedRecordIdsComponentState';
@@ -46,6 +47,9 @@ export const RecordCalendarCard = ({
   calendarDay,
   isDragOverlay = false,
 }: RecordCalendarCardProps) => {
+  const { objectMetadataItem } = useRecordCalendarContextOrThrow();
+  const instanceIdPrefix = getRecordCalendarCardInstanceIdPrefix(calendarDay);
+
   const { currentView } = useGetCurrentViewOnly();
 
   const isCompactModeActive = currentView?.isCompact ?? false;
@@ -82,7 +86,7 @@ export const RecordCalendarCard = ({
   };
 
   return (
-    <RecordCalendarCardComponentInstanceContext.Provider
+    <RecordFieldListComponentInstanceContext.Provider
       value={{
         instanceId: `${recordId}-${calendarDay}`,
       }}
@@ -102,10 +106,12 @@ export const RecordCalendarCard = ({
               <RecordCalendarCardHeader recordId={recordId} />
               <Collapsible.Root open={!isCompactModeActive}>
                 <Collapsible.Panel>
-                  <RecordCalendarCardBody
+                  <RecordCardBody
+                    objectMetadataItem={objectMetadataItem}
                     recordId={recordId}
-                    calendarDay={calendarDay}
+                    instanceIdPrefix={instanceIdPrefix}
                     isRecordReadOnly={false}
+                    padding={`0 ${themeCssVariables.spacing[1]} ${themeCssVariables.spacing[1]}`}
                   />
                 </Collapsible.Panel>
               </Collapsible.Root>
@@ -113,18 +119,13 @@ export const RecordCalendarCard = ({
           </StyledCardContainer>
         </StyledRecordCardContainer>
         {!isDragOverlay && (
-          <>
-            <RecordCalendarCardCellHoveredPortal
-              recordId={recordId}
-              calendarDay={calendarDay}
-            />
-            <RecordCalendarCardCellEditModePortal
-              recordId={recordId}
-              calendarDay={calendarDay}
-            />
-          </>
+          <RecordCardCellPortals
+            objectMetadataItem={objectMetadataItem}
+            recordId={recordId}
+            instanceIdPrefix={instanceIdPrefix}
+          />
         )}
       </StyledContainer>
-    </RecordCalendarCardComponentInstanceContext.Provider>
+    </RecordFieldListComponentInstanceContext.Provider>
   );
 };

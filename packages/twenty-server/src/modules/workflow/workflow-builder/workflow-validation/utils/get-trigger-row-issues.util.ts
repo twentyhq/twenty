@@ -22,12 +22,8 @@ export const getTriggerRowIssues = ({
   WorkflowValidationContext,
   'flatObjectMetadataMaps' | 'flatFieldMetadataMaps' | 'application'
 >): WorkflowValidationIssue[] => {
-  const applicationUniversalIdentifier =
-    application?.applicationUniversalIdentifier;
-
   if (
-    !isDefined(application) ||
-    !isDefined(applicationUniversalIdentifier) ||
+    !isDefined(application?.applicationUniversalIdentifier) ||
     !isWorkflowAutomatedTrigger(trigger)
   ) {
     return [];
@@ -35,7 +31,6 @@ export const getTriggerRowIssues = ({
 
   const derivation = deriveWorkflowTriggerRowSettings({
     trigger,
-    applicationUniversalIdentifier,
     lookup: {
       objectMaps: [flatObjectMetadataMaps],
       fieldMaps: [flatFieldMetadataMaps],

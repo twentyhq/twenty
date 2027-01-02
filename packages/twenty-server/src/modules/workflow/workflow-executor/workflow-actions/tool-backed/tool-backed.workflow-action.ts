@@ -13,8 +13,6 @@ import {
   type WorkflowRunInfo,
 } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
 import { type WorkflowActionOutput } from 'src/modules/workflow/workflow-executor/types/workflow-action-output.type';
-import { findStepOrThrow } from 'src/modules/workflow/workflow-executor/utils/find-step-or-throw.util';
-import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { WorkflowRunStepLogWorkspaceService } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run-step-log.workspace-service';
 
 type BuildStepLogArgs<TInput> = {
@@ -36,8 +34,6 @@ export abstract class ToolBackedWorkflowAction<
   }
 
   protected abstract getTool(): Tool;
-
-  protected abstract assertStep(step: WorkflowAction): void;
 
   protected async preprocessInput(
     rawInput: TInput,
@@ -83,15 +79,10 @@ export abstract class ToolBackedWorkflowAction<
   }
 
   async execute({
-    currentStepId,
-    steps,
+    step,
     context,
     runInfo,
   }: WorkflowActionInput): Promise<WorkflowActionOutput> {
-    const step = findStepOrThrow({ stepId: currentStepId, steps });
-
-    this.assertStep(step);
-
     const rawInput = step.settings.input as TInput;
     const preprocessed = await this.preprocessInput(rawInput, context);
     const resolvedInput = await this.postprocessInput(
@@ -102,14 +93,14 @@ export abstract class ToolBackedWorkflowAction<
     const startedAt = Date.now();
     const toolOutput = await this.executeTool(
       await this.toToolInput(resolvedInput),
-      await this.buildToolExecutionContext(runInfo, currentStepId),
+      await this.buildToolExecutionContext(runInfo, step.id),
     );
     const durationMs = Date.now() - startedAt;
 
     await this.persistStepLog({
       workflowRunId: runInfo.workflowRunId,
       workspaceId: runInfo.workspaceId,
-      stepId: currentStepId,
+      stepId: step.id,
       input: resolvedInput,
       output: toolOutput,
       durationMs,

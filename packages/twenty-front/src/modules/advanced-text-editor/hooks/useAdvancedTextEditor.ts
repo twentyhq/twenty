@@ -22,7 +22,6 @@ type UseAdvancedTextEditorProps = {
   onImageUploadError?: UploadErrorHandler;
   onFileUpload?: (file: File) => Promise<UploadedFile>;
   onFileUploadError?: UploadErrorHandler;
-  content?: Content;
   editorProps?: EditorOptions['editorProps'];
   autofocus?: EditorOptions['autofocus'];
 };
@@ -40,7 +39,6 @@ export const useAdvancedTextEditor = (
     onImageUploadError,
     onFileUpload,
     onFileUploadError,
-    content,
     editorProps,
     autofocus = false,
   }: UseAdvancedTextEditorProps,
@@ -71,10 +69,6 @@ export const useAdvancedTextEditor = (
   );
 
   const getEditorContent = (): Content | undefined => {
-    if (isDefined(content)) {
-      return content;
-    }
-
     if (!isDefined(defaultValue)) {
       return undefined;
     }

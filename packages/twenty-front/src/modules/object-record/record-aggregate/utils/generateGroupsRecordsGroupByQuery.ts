@@ -13,13 +13,11 @@ export const generateGroupsRecordsGroupByQuery = ({
   objectMetadataItems,
   objectMetadataItem,
   recordGqlFields,
-  computeReferences,
   objectPermissionsByObjectMetadataId,
 }: {
   objectMetadataItems: EnrichedObjectMetadataItem[];
   objectMetadataItem: EnrichedObjectMetadataItem;
   recordGqlFields: RecordGqlFields;
-  computeReferences?: boolean;
   objectPermissionsByObjectMetadataId: Record<string, ObjectRecordsPermissions>;
 }) => {
   const capitalizedSingular = capitalize(objectMetadataItem.nameSingular);
@@ -47,7 +45,6 @@ export const generateGroupsRecordsGroupByQuery = ({
             objectMetadataItems,
             objectMetadataItem,
             recordGqlFields,
-            computeReferences,
             objectPermissionsByObjectMetadataId,
           })}
         }

@@ -1,6 +1,5 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { isDefined } from 'twenty-shared/utils';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -9,7 +8,6 @@ type SettingsPaginationControlsProps = {
   pageCount: number;
   onPageChange: (page: number) => void;
   isLoading?: boolean;
-  hasNextPage?: boolean;
 };
 
 const StyledContainer = styled.div`
@@ -25,13 +23,8 @@ export const SettingsPaginationControls = ({
   pageCount,
   onPageChange,
   isLoading = false,
-  hasNextPage,
 }: SettingsPaginationControlsProps) => {
   const { t } = useLingui();
-
-  const isNextDisabled = isDefined(hasNextPage)
-    ? !hasNextPage
-    : page + 1 >= pageCount;
 
   return (
     <StyledContainer>
@@ -44,7 +37,7 @@ export const SettingsPaginationControls = ({
       <div>{t`Page ${page + 1} of ${pageCount}`}</div>
       <Button
         size="sm"
-        disabled={isNextDisabled || isLoading}
+        disabled={page + 1 >= pageCount || isLoading}
         onClick={() => onPageChange(page + 1)}
         variant="outline"
       >{t`Next`}</Button>

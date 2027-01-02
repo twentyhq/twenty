@@ -38,11 +38,8 @@ export const SettingsEventTypeDetail = () => {
   return (
     <SettingsPageLayout
       title={eventType.label}
+      section="workspace"
       links={[
-        {
-          children: t`Workspace`,
-          href: getSettingsPath(SettingsPath.General),
-        },
         {
           children: t(SETTINGS_DATA_MODEL_PAGE.label),
           href: getSettingsPath(SettingsPath.Objects),

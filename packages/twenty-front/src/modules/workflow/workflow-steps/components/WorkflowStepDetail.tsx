@@ -1,6 +1,8 @@
 import {
   type WorkflowAction,
+  type WorkflowActionType,
   type WorkflowTrigger,
+  type WorkflowTriggerType,
 } from '@/workflow/types/Workflow';
 import { getStepDefinitionOrThrow } from '@/workflow/utils/getStepDefinitionOrThrow';
 import { WorkflowEditActionAiAgent } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowEditActionAiAgent';
@@ -30,25 +32,76 @@ import { WorkflowEditTriggerCronForm } from '@/workflow/workflow-trigger/compone
 import { WorkflowEditTriggerDatabaseEventForm } from '@/workflow/workflow-trigger/components/WorkflowEditTriggerDatabaseEventForm';
 import { WorkflowEditTriggerManual } from '@/workflow/workflow-trigger/components/WorkflowEditTriggerManual';
 import { WorkflowEditTriggerWebhookForm } from '@/workflow/workflow-trigger/components/WorkflowEditTriggerWebhookForm';
-import { assertUnreachable, isDefined } from 'twenty-shared/utils';
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
+import { type WorkflowTriggerEditorProps } from '@/workflow/workflow-trigger/types/WorkflowTriggerEditorProps';
+import { type ComponentType } from 'react';
+import { isDefined } from 'twenty-shared/utils';
+
+type WorkflowTriggerOptions =
+  WorkflowTriggerEditorProps<WorkflowTrigger>['triggerOptions'];
+
+type WorkflowActionOptions =
+  WorkflowActionEditorProps<WorkflowAction>['actionOptions'];
 
 type WorkflowStepDetailProps = {
   stepId: string;
   trigger: WorkflowTrigger | null;
   steps: Array<WorkflowAction> | null;
-} & (
-  | {
-      readonly: true;
-      onTriggerUpdate?: undefined;
-      onActionUpdate?: undefined;
-    }
-  | {
-      stepId: string;
-      readonly?: false;
-      onTriggerUpdate: (trigger: WorkflowTrigger) => void;
-      onActionUpdate: (action: WorkflowAction) => void;
-    }
-);
+} & WorkflowTriggerOptions &
+  WorkflowActionOptions;
+
+type TriggerEditorProps<TTrigger extends WorkflowTrigger> = {
+  trigger: TTrigger;
+  triggerOptions: WorkflowTriggerOptions;
+};
+
+type ActionEditorProps<TAction extends WorkflowAction> = {
+  action: TAction;
+  actionOptions: WorkflowActionOptions;
+  triggerType: WorkflowTriggerType | undefined;
+};
+
+const TRIGGER_EDITORS: {
+  [TType in WorkflowTriggerType]: ComponentType<
+    TriggerEditorProps<Extract<WorkflowTrigger, { type: TType }>>
+  >;
+} = {
+  DATABASE_EVENT: WorkflowEditTriggerDatabaseEventForm,
+  MANUAL: WorkflowEditTriggerManual,
+  WEBHOOK: WorkflowEditTriggerWebhookForm,
+  CRON: WorkflowEditTriggerCronForm,
+  APP_EVENT: WorkflowEditTriggerAppEventForm,
+};
+
+const ACTION_EDITORS: {
+  [TType in WorkflowActionType]: ComponentType<
+    ActionEditorProps<Extract<WorkflowAction, { type: TType }>>
+  >;
+} = {
+  CODE: WorkflowActionCode,
+  LOGIC_FUNCTION: WorkflowEditActionLogicFunction,
+  MCP_TOOL: WorkflowEditActionMcpTool,
+  SEND_EMAIL: WorkflowEditActionEmailBase,
+  DRAFT_EMAIL: WorkflowEditActionEmailBase,
+  SEND_CHAT_MESSAGE: WorkflowEditActionSendChatMessage,
+  CREATE_CALENDAR_EVENT: WorkflowEditActionCreateCalendarEvent,
+  CREATE_RECORD: WorkflowEditActionCreateRecord,
+  UPDATE_RECORD: WorkflowEditActionUpdateRecord,
+  DELETE_RECORD: WorkflowEditActionDeleteRecord,
+  FIND_RECORDS: WorkflowEditActionFindRecords,
+  UPSERT_RECORD: WorkflowEditActionUpsertRecord,
+  PICK_RECORD: WorkflowEditActionPickRecord,
+  FORM: WorkflowEditActionFormBuilder,
+  HTTP_REQUEST: WorkflowEditActionHttpRequest,
+  AI_AGENT: WorkflowEditActionAiAgent,
+  CLASSIFY: WorkflowEditActionClassify,
+  FILTER: WorkflowEditActionFilter,
+  IF_ELSE: WorkflowEditActionIfElse,
+  ITERATOR: WorkflowEditActionIterator,
+  EMPTY: WorkflowEditActionEmpty,
+  DELAY: WorkflowEditActionDelay,
+  WAIT_FOR_EVENT: WorkflowEditActionWaitForEvent,
+};
 
 export const WorkflowStepDetail = ({
   stepId,
@@ -66,270 +119,30 @@ export const WorkflowStepDetail = ({
     return null;
   }
 
-  switch (stepDefinition.type) {
-    case 'trigger': {
-      switch (stepDefinition.definition.type) {
-        case 'DATABASE_EVENT': {
-          return (
-            <WorkflowEditTriggerDatabaseEventForm
-              key={stepId}
-              trigger={stepDefinition.definition}
-              triggerOptions={props}
-            />
-          );
-        }
-        case 'MANUAL': {
-          return (
-            <WorkflowEditTriggerManual
-              key={stepId}
-              trigger={stepDefinition.definition}
-              triggerOptions={props}
-            />
-          );
-        }
-        case 'WEBHOOK': {
-          return (
-            <WorkflowEditTriggerWebhookForm
-              key={stepId}
-              trigger={stepDefinition.definition}
-              triggerOptions={props}
-            />
-          );
-        }
-        case 'CRON': {
-          return (
-            <WorkflowEditTriggerCronForm
-              key={stepId}
-              trigger={stepDefinition.definition}
-              triggerOptions={props}
-            />
-          );
-        }
-        case 'APP_EVENT': {
-          return (
-            <WorkflowEditTriggerAppEventForm
-              key={stepId}
-              trigger={stepDefinition.definition}
-              triggerOptions={props}
-            />
-          );
-        }
-        default:
-          return assertUnreachable(
-            stepDefinition.definition,
-            `Expected the step to have an handler; ${JSON.stringify(stepDefinition)}`,
-          );
-      }
-    }
-    case 'action': {
-      switch (stepDefinition.definition.type) {
-        case 'CODE': {
-          return (
-            <WorkflowActionCode
-              key={stepId}
-              action={stepDefinition.definition}
-              actionOptions={props}
-            />
-          );
-        }
-        case 'LOGIC_FUNCTION': {
-          return (
-            <WorkflowEditActionLogicFunction
-              key={stepId}
-              action={stepDefinition.definition}
-              actionOptions={props}
-            />
-          );
-        }
-        case 'MCP_TOOL': {
-          return (
-            <WorkflowEditActionMcpTool
-              key={stepId}
-              action={stepDefinition.definition}
-              actionOptions={props}
-            />
-          );
-        }
-        case 'SEND_EMAIL':
-        case 'DRAFT_EMAIL': {
-          return (
-            <WorkflowEditActionEmailBase
-              key={stepId}
-              action={stepDefinition.definition}
-              actionOptions={props}
-            />
-          );
-        }
-        case 'SEND_CHAT_MESSAGE': {
-          return (
-            <WorkflowEditActionSendChatMessage
-              key={stepId}
-              action={stepDefinition.definition}
-              actionOptions={props}
-            />
-          );
-        }
-        case 'CREATE_CALENDAR_EVENT': {
-          return (
-            <WorkflowEditActionCreateCalendarEvent
-              key={stepId}
-              action={stepDefinition.definition}
-              actionOptions={props}
-            />
-          );
-        }
-        case 'CREATE_RECORD': {
-          return (
-            <WorkflowEditActionCreateRecord
-              key={stepId}
-              action={stepDefinition.definition}
-              actionOptions={props}
-            />
-          );
-        }
+  if (stepDefinition.type === 'trigger') {
+    const TriggerEditor = TRIGGER_EDITORS[
+      stepDefinition.definition.type
+    ] as ComponentType<TriggerEditorProps<WorkflowTrigger>>;
 
-        case 'UPDATE_RECORD': {
-          return (
-            <WorkflowEditActionUpdateRecord
-              key={stepId}
-              action={stepDefinition.definition}
-              actionOptions={props}
-            />
-          );
-        }
-
-        case 'DELETE_RECORD': {
-          return (
-            <WorkflowEditActionDeleteRecord
-              key={stepId}
-              action={stepDefinition.definition}
-              actionOptions={props}
-            />
-          );
-        }
-
-        case 'FIND_RECORDS': {
-          return (
-            <WorkflowEditActionFindRecords
-              key={stepId}
-              action={stepDefinition.definition}
-              actionOptions={props}
-            />
-          );
-        }
-
-        case 'UPSERT_RECORD': {
-          return (
-            <WorkflowEditActionUpsertRecord
-              key={stepId}
-              action={stepDefinition.definition}
-              actionOptions={props}
-            />
-          );
-        }
-
-        case 'PICK_RECORD': {
-          return (
-            <WorkflowEditActionPickRecord
-              key={stepId}
-              action={stepDefinition.definition}
-              actionOptions={props}
-            />
-          );
-        }
-
-        case 'FORM': {
-          return (
-            <WorkflowEditActionFormBuilder
-              triggerType={trigger?.type}
-              key={stepId}
-              action={stepDefinition.definition}
-              actionOptions={props}
-            />
-          );
-        }
-
-        case 'HTTP_REQUEST': {
-          return (
-            <WorkflowEditActionHttpRequest
-              key={stepId}
-              action={stepDefinition.definition}
-              actionOptions={props}
-            />
-          );
-        }
-        case 'AI_AGENT': {
-          return (
-            <WorkflowEditActionAiAgent
-              key={stepId}
-              action={stepDefinition.definition}
-              actionOptions={props}
-            />
-          );
-        }
-        case 'CLASSIFY': {
-          return (
-            <WorkflowEditActionClassify
-              key={stepId}
-              action={stepDefinition.definition}
-              actionOptions={props}
-            />
-          );
-        }
-        case 'FILTER': {
-          return (
-            <WorkflowEditActionFilter
-              key={stepId}
-              action={stepDefinition.definition}
-              actionOptions={props}
-            />
-          );
-        }
-        case 'IF_ELSE': {
-          return (
-            <WorkflowEditActionIfElse
-              key={stepId}
-              action={stepDefinition.definition}
-              actionOptions={props}
-            />
-          );
-        }
-        case 'ITERATOR': {
-          return (
-            <WorkflowEditActionIterator
-              key={stepId}
-              action={stepDefinition.definition}
-              actionOptions={props}
-            />
-          );
-        }
-        case 'EMPTY': {
-          return <WorkflowEditActionEmpty key={stepId} actionOptions={props} />;
-        }
-        case 'DELAY': {
-          return (
-            <WorkflowEditActionDelay
-              key={stepId}
-              action={stepDefinition.definition}
-              actionOptions={props}
-            />
-          );
-        }
-        case 'WAIT_FOR_EVENT': {
-          return (
-            <WorkflowEditActionWaitForEvent
-              key={stepId}
-              action={stepDefinition.definition}
-              actionOptions={props}
-            />
-          );
-        }
-        default:
-          return assertUnreachable(
-            stepDefinition.definition,
-            `Expected the step to have an handler; ${JSON.stringify(stepDefinition)}`,
-          );
-      }
-    }
+    return (
+      <TriggerEditor
+        key={stepId}
+        trigger={stepDefinition.definition}
+        triggerOptions={props}
+      />
+    );
   }
+
+  const ActionEditor = ACTION_EDITORS[
+    stepDefinition.definition.type
+  ] as ComponentType<ActionEditorProps<WorkflowAction>>;
+
+  return (
+    <ActionEditor
+      key={stepId}
+      action={stepDefinition.definition}
+      actionOptions={props}
+      triggerType={trigger?.type}
+    />
+  );
 };

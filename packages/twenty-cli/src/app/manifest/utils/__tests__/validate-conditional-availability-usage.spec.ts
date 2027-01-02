@@ -1,5 +1,3 @@
-import { CONDITIONAL_AVAILABILITY_VARIABLE_NAMES as SDK_VARIABLE_NAMES } from '../../../../../../twenty-sdk/src/sdk/define/conditional-availability/conditional-availability-variable-names';
-import { CONDITIONAL_AVAILABILITY_VARIABLE_NAMES } from '@/app/manifest/utils/conditional-availability-variable-names';
 import { describe, expect, it } from 'vitest';
 
 import { validateConditionalAvailabilityUsage } from '@/app/manifest/utils/validate-conditional-availability-usage';
@@ -10,9 +8,6 @@ const validate = (
 ) => validateConditionalAvailabilityUsage(source, filename);
 
 describe('validateConditionalAvailabilityUsage', () => {
-  it('recognizes every placeholder exported by the SDK', () => {
-    expect(CONDITIONAL_AVAILABILITY_VARIABLE_NAMES).toEqual(SDK_VARIABLE_NAMES);
-  });
   it.each([
     "import { objectMetadataItem } from 'twenty-sdk/define'; export const Component = () => null;",
     "import { objectMetadataItem } from 'twenty-sdk/define'; export type Metadata = typeof objectMetadataItem;",

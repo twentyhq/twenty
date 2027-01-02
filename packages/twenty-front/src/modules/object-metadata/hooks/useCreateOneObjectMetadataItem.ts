@@ -14,21 +14,16 @@ import { type FlatObjectMetadataItem } from '@/metadata-store/types/FlatObjectMe
 import { type MetadataRequestResult } from '@/object-metadata/types/MetadataRequestResult';
 import { useLoadCurrentUser } from '@/users/hooks/useLoadCurrentUser';
 import { useLoadObjectViews } from '@/views/hooks/useLoadObjectViews';
-import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { CrudOperationType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { useToast } from 'twenty-ui/components/feedback';
-import { useLingui } from '@lingui/react/macro';
 
 export const useCreateOneObjectMetadataItem = () => {
-  const { t } = useLingui();
   const [createOneObjectMetadataItemMutation] = useMutation(
     CreateOneObjectMetadataItemDocument,
   );
 
   const client = useApolloClient();
   const { handleMetadataError } = useMetadataErrorHandler();
-  const { enqueueToast } = useToast();
   const { addToDraft, replaceDraft, applyChanges } =
     useUpdateMetadataStoreDraft();
   const { invalidateMetadataStore } = useInvalidateMetadataStore();
@@ -110,14 +105,10 @@ export const useCreateOneObjectMetadataItem = () => {
         response: createdObjectMetadata,
       };
     } catch (error) {
-      if (CombinedGraphQLErrors.is(error)) {
-        handleMetadataError(error, {
-          primaryMetadataName: 'objectMetadata',
-          operationType: CrudOperationType.CREATE,
-        });
-      } else {
-        enqueueToast({ status: 'error', children: t`An error occurred.` });
-      }
+      handleMetadataError(error, {
+        primaryMetadataName: 'objectMetadata',
+        operationType: CrudOperationType.CREATE,
+      });
 
       return {
         status: 'failed',

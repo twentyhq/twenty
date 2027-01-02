@@ -1,44 +1,28 @@
 import { SelectControl } from '@/ui/input/components/SelectControl';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { type SelectValue } from '@/ui/input/components/internal/select/types';
-import { type SelectSizeVariant } from '@/ui/input/types/SelectSizeVariant';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { isNonEmptyString } from '@sniptt/guards';
-import { type MouseEvent, useState } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import { useState } from 'react';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import { type IconComponent } from 'twenty-ui/icon';
 import { Tag } from 'twenty-ui/primitives/data-display';
 import { type SelectOption } from 'twenty-ui/primitives/input';
+import { IconRefresh } from 'twenty-ui/icon';
 import { useLingui } from '@lingui/react/macro';
 
-type CallToActionButton = {
-  text: string;
-  onClick: (event: MouseEvent<HTMLElement>) => void;
-  Icon?: IconComponent;
-};
-
 type MultiSelectAddressFieldsProps<TValue extends SelectValue> = {
-  dropdownId: string;
-  disabled?: boolean;
-  selectSizeVariant?: SelectSizeVariant;
-  dropdownWidth?: number;
-  onChange?: (values: TValue[]) => void;
+  onChange: (values: TValue[]) => void;
+  onReset: () => void;
   options: SelectOption<TValue>[];
   values: TValue[];
-  callToActionButton?: CallToActionButton;
 };
 
 export const MultiSelectAddressFields = <TValue extends SelectValue>({
-  dropdownId,
-  disabled = false,
-  selectSizeVariant,
-  dropdownWidth,
   onChange,
+  onReset,
   options,
   values,
-  callToActionButton,
 }: MultiSelectAddressFieldsProps<TValue>) => {
   const { t } = useLingui();
   const [searchInputValue, setSearchInputValue] = useState('');
@@ -53,12 +37,12 @@ export const MultiSelectAddressFields = <TValue extends SelectValue>({
       ? values.filter((selectedValue) => selectedValue !== value)
       : [...values, value];
 
-    onChange?.(nextValues);
+    onChange(nextValues);
   };
 
   return (
     <DropdownRoot
-      dropdownId={dropdownId}
+      dropdownId="addressSubFieldsId"
       type="picker"
       multiple
       onOpenChange={(open) => {
@@ -70,7 +54,6 @@ export const MultiSelectAddressFields = <TValue extends SelectValue>({
       <Dropdown.Trigger
         render={<div />}
         nativeButton={false}
-        disabled={disabled}
         aria-label={t`Select address fields`}
       >
         <SelectControl
@@ -81,12 +64,10 @@ export const MultiSelectAddressFields = <TValue extends SelectValue>({
                 : values.length.toString(),
             value: values.length,
           }}
-          selectSizeVariant={selectSizeVariant}
-          isDisabled={disabled}
+          selectSizeVariant="small"
         />
       </Dropdown.Trigger>
       <DropdownContent
-        width={dropdownWidth}
         sideOffset={0}
         align="end"
         aria-label={t`Select address fields`}
@@ -110,20 +91,16 @@ export const MultiSelectAddressFields = <TValue extends SelectValue>({
             </Dropdown.OptionItem>
           ))}
         </Dropdown.Section>
-        {isDefined(callToActionButton) && (
-          <>
-            <Dropdown.Separator />
-            <Dropdown.Section>
-              <Dropdown.ActionItem
-                onClick={callToActionButton.onClick}
-                startIcon={<SelectOptionIcon Icon={callToActionButton.Icon} />}
-                disabled={values.length === options.length}
-              >
-                {callToActionButton.text}
-              </Dropdown.ActionItem>
-            </Dropdown.Section>
-          </>
-        )}
+        <Dropdown.Separator />
+        <Dropdown.Section>
+          <Dropdown.ActionItem
+            onClick={onReset}
+            startIcon={<SelectOptionIcon Icon={IconRefresh} />}
+            disabled={values.length === options.length}
+          >
+            {t`Reset to default`}
+          </Dropdown.ActionItem>
+        </Dropdown.Section>
       </DropdownContent>
     </DropdownRoot>
   );

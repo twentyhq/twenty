@@ -9,15 +9,11 @@ import { useUpdateManyRecords } from '@/object-record/hooks/useUpdateManyRecords
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { getUpdatedFieldsFromRecordInput } from '@/object-record/utils/getUpdatedFieldsFromRecordInput';
 
-const DEFAULT_DELAY_BETWEEN_MUTATIONS_MS = 50;
-
 type UseIncrementalUpdateManyRecordsParams<T> = Omit<
   UseFindManyRecordsParams<T>,
   'skip'
 > & {
   objectNameSingular: string;
-  pageSize?: number;
-  delayInMsBetweenMutations?: number;
 };
 
 export const useIncrementalUpdateManyRecords = <
@@ -27,8 +23,6 @@ export const useIncrementalUpdateManyRecords = <
   objectNameSingular,
   filter,
   orderBy,
-  pageSize = DEFAULT_QUERY_PAGE_SIZE,
-  delayInMsBetweenMutations = DEFAULT_DELAY_BETWEEN_MUTATIONS_MS,
 }: UseIncrementalUpdateManyRecordsParams<T>) => {
   const { objectMetadataItem } = useObjectMetadataItem({
     objectNameSingular,
@@ -54,7 +48,7 @@ export const useIncrementalUpdateManyRecords = <
     objectNameSingular,
     filter,
     orderBy,
-    limit: pageSize,
+    limit: DEFAULT_QUERY_PAGE_SIZE,
     recordGqlFields: { id: true },
   });
 
@@ -70,10 +64,6 @@ export const useIncrementalUpdateManyRecords = <
           await updateManyRecords({
             recordIdsToUpdate: recordIds,
             updateOneRecordInput: fieldsToUpdate,
-            delayInMsBetweenRequests: delayInMsBetweenMutations,
-            skipRegisterObjectOperation: true,
-            skipRefetchAggregateQueries: true,
-            skipOptimisticEffect: true,
             abortSignal,
           });
 

@@ -10,7 +10,6 @@ import { isDefined } from 'twenty-shared/utils';
 import { type IconComponent, type TablerIconsProps } from 'twenty-ui/icon';
 
 type NavigationDrawerInputProps = {
-  className?: string;
   Icon?: IconComponent | ((props: TablerIconsProps) => JSX.Element);
   placeholder?: string;
   value: string;
@@ -23,7 +22,6 @@ type NavigationDrawerInputProps = {
 const NAVIGATION_DRAWER_INPUT_FOCUS_ID = 'navigation-drawer-input';
 
 export const NavigationDrawerInput = ({
-  className,
   placeholder,
   Icon,
   value,
@@ -96,7 +94,6 @@ export const NavigationDrawerInput = ({
 
   return (
     <TextInput
-      className={className}
       LeftIcon={Icon}
       ref={inputRef}
       value={value}

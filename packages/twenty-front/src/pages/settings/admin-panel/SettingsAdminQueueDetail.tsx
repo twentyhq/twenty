@@ -55,11 +55,8 @@ export const SettingsAdminQueueDetail = () => {
   return (
     <SettingsPageLayout
       title={t`Queue: ${queueName}`}
+      section="admin"
       links={[
-        {
-          children: t`Other`,
-          href: getSettingsPath(SettingsPath.AdminPanel),
-        },
         {
           children: t`Admin Panel - Health`,
           href: getSettingsPath(SettingsPath.AdminPanelHealthStatus),

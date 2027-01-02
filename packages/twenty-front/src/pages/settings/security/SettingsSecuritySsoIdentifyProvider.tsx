@@ -69,11 +69,8 @@ export const SettingsSecuritySsoIdentifyProvider = () => {
               isSaveDisabled={form.formState.isSubmitting}
             />
           }
+          section="workspace"
           links={[
-            {
-              children: <Trans>Workspace</Trans>,
-              href: getSettingsPath(SettingsPath.General),
-            },
             {
               children: <Trans>Security</Trans>,
               href: getSettingsPath(SettingsPath.Security),

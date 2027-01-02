@@ -16,7 +16,6 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 export const useActivityTargetsForTargetableObjects = ({
   objectNameSingular,
   targetableObjects,
-  skip,
   onCompleted,
   activityTargetsOrderByVariables,
   limit,
@@ -28,7 +27,6 @@ export const useActivityTargetsForTargetableObjects = ({
     ActivityTargetableObject,
     'id' | 'targetObjectNameSingular'
   >[];
-  skip?: boolean;
   onCompleted?: (
     activityTargets: ActivityTarget[],
     activityRelationFieldName: string,
@@ -65,7 +63,6 @@ export const useActivityTargetsForTargetableObjects = ({
     fetchMoreRecords: fetchMoreActivityTargets,
     hasNextPage,
   } = useFindManyRecords<ActivityTarget>({
-    skip,
     objectNameSingular:
       FIND_ACTIVITY_TARGETS_OPERATION_SIGNATURE.objectNameSingular,
     filter: activityTargetsFilter,

@@ -6,8 +6,6 @@ import { isDefined } from 'twenty-shared/utils';
 type MultiItemInputKeyHandlers = {
   onEnter?: () => void;
   onEscape?: () => void;
-  onTab?: () => void;
-  onShiftTab?: () => void;
   shouldPreventTabNavigation?: boolean;
 };
 
@@ -15,8 +13,6 @@ export const getMultiItemInputKeyDownHandler =
   ({
     onEnter,
     onEscape,
-    onTab,
-    onShiftTab,
     shouldPreventTabNavigation,
   }: MultiItemInputKeyHandlers) =>
   (event: KeyboardEvent<HTMLInputElement>) => {
@@ -30,17 +26,20 @@ export const getMultiItemInputKeyDownHandler =
       return;
     }
 
-    if (event.key === Key.Tab && shouldPreventTabNavigation) {
-      event.preventDefault();
+    if (event.key === Key.Tab) {
+      if (shouldPreventTabNavigation) {
+        event.preventDefault();
+      }
+
+      return;
     }
 
-    const handlersByKey: Partial<Record<string, () => void>> = {
-      [Key.Enter]: onEnter,
-      [Key.Escape]: onEscape,
-      [Key.Tab]: event.shiftKey ? onShiftTab : onTab,
-    };
-
-    const handler = handlersByKey[event.key];
+    const handler =
+      event.key === Key.Enter
+        ? onEnter
+        : event.key === Key.Escape
+          ? onEscape
+          : undefined;
 
     if (!isDefined(handler)) {
       return;

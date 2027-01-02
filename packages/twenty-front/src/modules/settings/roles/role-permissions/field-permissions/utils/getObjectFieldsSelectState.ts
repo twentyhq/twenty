@@ -1,57 +1,13 @@
 import { type MessageDescriptor } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type SettingsRoleFieldsSelectMode } from '@/settings/roles/role-permissions/field-permissions/types/SettingsRoleFieldsSelectMode';
 import { type SettingsRoleFieldsSelectState } from '@/settings/roles/role-permissions/field-permissions/types/SettingsRoleFieldsSelectState';
-import { getReadOnlyFieldLockedReason } from '@/settings/roles/role-permissions/field-permissions/utils/getReadOnlyFieldLockedReason';
+import { getFieldLockedReason } from '@/settings/roles/role-permissions/field-permissions/utils/getFieldLockedReason';
 import { getUserFacingFieldMetadataItemsSortedByLabel } from '@/settings/roles/role-permissions/field-permissions/utils/getUserFacingFieldMetadataItemsSortedByLabel';
 import { isFieldAllowed } from '@/settings/roles/role-permissions/field-permissions/utils/isFieldAllowed';
 import { type FieldRestrictionsManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
-
-const getLockedReason = ({
-  field,
-  fieldRestrictions,
-  mode,
-  isAlwaysVisibleLabelIdentifier,
-}: {
-  field: Pick<
-    FieldMetadataItem,
-    'id' | 'isUIEditable' | 'name' | 'isSystem' | 'universalIdentifier'
-  >;
-  fieldRestrictions: FieldRestrictionsManifest | undefined;
-  mode: SettingsRoleFieldsSelectMode;
-  isAlwaysVisibleLabelIdentifier: boolean;
-}): MessageDescriptor | undefined => {
-  const readOnlyFieldLockedReason = getReadOnlyFieldLockedReason({
-    field,
-    fieldRestrictions,
-    mode,
-  });
-
-  if (isDefined(readOnlyFieldLockedReason)) {
-    return readOnlyFieldLockedReason;
-  }
-
-  if (isAlwaysVisibleLabelIdentifier) {
-    return msg`Always visible`;
-  }
-
-  if (
-    mode === 'update' &&
-    !isFieldAllowed({
-      fieldRestrictions,
-      fieldUniversalIdentifier: field.universalIdentifier,
-      mode: 'read',
-    })
-  ) {
-    return msg`Can't be seen`;
-  }
-
-  return undefined;
-};
 
 export const getObjectFieldsSelectState = ({
   objectMetadataItem,
@@ -86,11 +42,11 @@ export const getObjectFieldsSelectState = ({
       allowedFieldIds.push(field.id);
     }
 
-    const lockedReason = getLockedReason({
+    const lockedReason = getFieldLockedReason({
       field,
       fieldRestrictions,
       mode,
-      isAlwaysVisibleLabelIdentifier,
+      isAlwaysAllowed: isAlwaysVisibleLabelIdentifier,
     });
 
     if (isDefined(lockedReason)) {

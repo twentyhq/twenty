@@ -3,9 +3,6 @@ import {
   WorkflowActionType,
 } from 'twenty-shared/workflow';
 
-import { type WorkflowCodeActionSettings } from 'src/modules/workflow/workflow-executor/workflow-actions/code/types/workflow-code-action-settings.type';
-import { type WorkflowIfElseActionSettings } from 'src/modules/workflow/workflow-executor/workflow-actions/if-else/types/workflow-if-else-action-settings.type';
-import { type WorkflowIteratorActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/iterator/types/workflow-iterator-action-settings.type';
 import {
   type WorkflowCodeAction,
   type WorkflowIfElseAction,
@@ -32,7 +29,7 @@ export const createMockCodeStep = (
       continueOnFailure: { value: continueOnFailure },
       retryOnFailure: { value: retryOnFailure },
     },
-  } as WorkflowCodeActionSettings,
+  } as WorkflowCodeAction['settings'],
 });
 
 export const createMockIteratorStep = (
@@ -50,7 +47,7 @@ export const createMockIteratorStep = (
     input: {
       initialLoopStepIds,
       shouldContinueOnIterationFailure,
-    } as WorkflowIteratorActionInput,
+    } as WorkflowIteratorAction['settings']['input'],
     outputSchema: {},
     errorHandlingOptions: {
       continueOnFailure: { value: false },
@@ -81,5 +78,5 @@ export const createMockIfElseStep = (
       continueOnFailure: { value: continueOnFailure },
       retryOnFailure: { value: 0 },
     },
-  } as WorkflowIfElseActionSettings,
+  } as WorkflowIfElseAction['settings'],
 });

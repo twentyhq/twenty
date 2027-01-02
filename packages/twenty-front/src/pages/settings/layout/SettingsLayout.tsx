@@ -7,8 +7,7 @@ import { SettingsLayoutItemsStats } from '@/settings/layout/components/SettingsL
 import { SETTINGS_LAYOUT_PAGE } from '@/settings/layout/constants/SettingsLayoutPage';
 import { useLingui } from '@lingui/react/macro';
 import { useNavigate } from 'react-router-dom';
-import { AppPath, SettingsPath } from 'twenty-shared/types';
-import { getSettingsPath } from 'twenty-shared/utils';
+import { AppPath } from 'twenty-shared/types';
 import { Section } from 'twenty-ui/components/layout';
 import { IconLayoutDashboard, IconPencil, IconSparkle2 } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
@@ -42,13 +41,8 @@ export const SettingsLayout = () => {
   return (
     <SettingsPageLayout
       title={pageLabel}
-      links={[
-        {
-          children: t`Workspace`,
-          href: getSettingsPath(SettingsPath.General),
-        },
-        { children: pageLabel },
-      ]}
+      section="workspace"
+      links={[{ children: pageLabel }]}
     >
       <SettingsPageContainer>
         <Section.Root>

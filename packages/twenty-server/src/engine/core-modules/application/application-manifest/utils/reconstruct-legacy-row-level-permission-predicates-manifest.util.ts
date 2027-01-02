@@ -6,6 +6,7 @@ import {
 } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
+import { createExportCoverage } from 'src/engine/core-modules/application/application-manifest/utils/create-export-coverage.util';
 import { fromFlatRowLevelPermissionPredicateGroupToLegacyRowLevelPermissionPredicateGroupManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-row-level-permission-predicate-group-to-legacy-row-level-permission-predicate-group-manifest.util';
 import { fromFlatRowLevelPermissionPredicateToLegacyRowLevelPermissionPredicateManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-row-level-permission-predicate-to-legacy-row-level-permission-predicate-manifest.util';
 import { fromFlatRowLevelPermissionRuleToRowLevelPermissionRuleManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-row-level-permission-rule-to-row-level-permission-rule-manifest.util';
@@ -14,7 +15,6 @@ import {
   type ChildMetadataName,
   type ParentStatus,
 } from 'src/engine/core-modules/application/application-manifest/types/export-classification.type';
-import { buildExportedCoverageEntry } from 'src/engine/core-modules/application/application-manifest/utils/build-exported-coverage-entry.util';
 import { computeExportedRowLevelPermissionPredicateGroupUniversalIdentifiers } from 'src/engine/core-modules/application/application-manifest/utils/compute-exported-row-level-permission-predicate-group-universal-identifiers.util';
 import { createChildDecider } from 'src/engine/core-modules/application/application-manifest/utils/create-child-decider.util';
 import { MANIFEST_ENTITY_REGISTRY } from 'src/engine/core-modules/application/application-manifest/utils/find-manifest-entity-descriptor-by-universal-identifier.util';
@@ -76,7 +76,7 @@ export const reconstructLegacyRowLevelPermissionPredicatesManifest = ({
   >;
   coverage: ApplicationExportCoverageEntry[];
 } => {
-  const coverage: ApplicationExportCoverageEntry[] = [];
+  const coverage = createExportCoverage();
   const {
     flatRowLevelPermissionRuleMaps,
     flatRowLevelPermissionPredicateGroupMaps,
@@ -309,12 +309,7 @@ export const reconstructLegacyRowLevelPermissionPredicatesManifest = ({
       continue;
     }
 
-    coverage.push(
-      buildExportedCoverageEntry({
-        metadataName: 'rowLevelPermissionRule',
-        flatEntity: flatRowLevelPermissionRule,
-      }),
-    );
+    coverage.addExported('rowLevelPermissionRule', flatRowLevelPermissionRule);
     appendByRole({
       manifestsByRoleUniversalIdentifier: flatRulesByRoleUniversalIdentifier,
       roleUniversalIdentifier:
@@ -348,5 +343,8 @@ export const reconstructLegacyRowLevelPermissionPredicatesManifest = ({
     ]),
   );
 
-  return { rowLevelPermissionsByRoleUniversalIdentifier, coverage };
+  return {
+    rowLevelPermissionsByRoleUniversalIdentifier,
+    coverage: coverage.entries,
+  };
 };

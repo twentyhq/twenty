@@ -1,3 +1,4 @@
+import { type WorkflowTriggerEditorProps } from '@/workflow/workflow-trigger/types/WorkflowTriggerEditorProps';
 import { TriggerAppEventFields } from '@/triggers/components/TriggerAppEventFields';
 import { type WorkflowAppEventTrigger } from '@/workflow/types/Workflow';
 import { WorkflowStepBody } from '@/workflow/workflow-steps/components/WorkflowStepBody';
@@ -8,18 +9,8 @@ import { useBuildAppEventWorkflowTrigger } from '@/workflow/workflow-trigger/hoo
 import { isNonEmptyString } from '@sniptt/guards';
 import { TRIGGER_STEP_ID } from 'twenty-shared/workflow';
 
-type WorkflowEditTriggerAppEventFormProps = {
-  trigger: WorkflowAppEventTrigger;
-  triggerOptions:
-    | {
-        readonly: true;
-        onTriggerUpdate?: undefined;
-      }
-    | {
-        readonly?: false;
-        onTriggerUpdate: (trigger: WorkflowAppEventTrigger) => void;
-      };
-};
+type WorkflowEditTriggerAppEventFormProps =
+  WorkflowTriggerEditorProps<WorkflowAppEventTrigger>;
 
 export const WorkflowEditTriggerAppEventForm = ({
   trigger,

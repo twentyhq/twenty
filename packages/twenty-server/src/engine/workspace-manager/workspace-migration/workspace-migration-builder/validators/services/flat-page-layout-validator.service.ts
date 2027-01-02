@@ -22,7 +22,7 @@ const PAGE_LAYOUT_EXCEPTION_CODE = {
 
 @Injectable()
 export class FlatPageLayoutValidatorService {
-  public validateFlatPageLayoutCreation({
+  public validateCreation({
     flatEntityToValidate: flatPageLayout,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatObjectMetadataMaps,
@@ -60,7 +60,7 @@ export class FlatPageLayoutValidatorService {
     return validationResult;
   }
 
-  public validateFlatPageLayoutDeletion({
+  public validateDeletion({
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatPageLayoutMaps: optimisticFlatPageLayoutMaps,
@@ -95,7 +95,7 @@ export class FlatPageLayoutValidatorService {
     return validationResult;
   }
 
-  public validateFlatPageLayoutUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {

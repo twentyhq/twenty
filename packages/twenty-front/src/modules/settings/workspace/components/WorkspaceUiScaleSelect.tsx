@@ -7,14 +7,14 @@ import {
 
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useUiScaleSelectOptions } from '@/settings/hooks/useUiScaleSelectOptions';
-import { useOptimisticWorkspaceUpdate } from '@/settings/workspace/hooks/useOptimisticWorkspaceUpdate';
+import { useUpdateCurrentWorkspace } from '@/settings/workspace/hooks/useUpdateCurrentWorkspace';
 import { Select } from '@/ui/input/components/Select';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 export const WorkspaceUiScaleSelect = () => {
   const { t } = useLingui();
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
-  const { updateWorkspaceOptimistically } = useOptimisticWorkspaceUpdate();
+  const { updateCurrentWorkspace } = useUpdateCurrentWorkspace();
 
   const uiScale = isWorkspaceUiScale(currentWorkspace?.uiScale)
     ? currentWorkspace.uiScale
@@ -27,7 +27,7 @@ export const WorkspaceUiScaleSelect = () => {
       return;
     }
 
-    void updateWorkspaceOptimistically({ uiScale: scale });
+    void updateCurrentWorkspace({ uiScale: scale });
   };
 
   return (

@@ -87,10 +87,6 @@ describe('useIncrementalUpdateManyRecords', () => {
     expect(mockUpdateManyRecords).toHaveBeenCalledWith({
       recordIdsToUpdate: ['1', '2'],
       updateOneRecordInput: { name: 'New Name' },
-      delayInMsBetweenRequests: 50,
-      skipRegisterObjectOperation: true,
-      skipRefetchAggregateQueries: true,
-      skipOptimisticEffect: true,
       abortSignal: expect.any(AbortSignal),
     });
     expect(mockUpdateProgress).toHaveBeenCalledWith(2, 2);

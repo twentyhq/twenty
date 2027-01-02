@@ -1,3 +1,4 @@
+import { SettingsApplicationContentSummarySection } from '@/settings/applications/components/SettingsApplicationContentSummarySection';
 import { isDefined } from 'twenty-shared/utils';
 
 import { ToastOnQueryErrorEffect } from '@/apollo/components/ToastOnQueryErrorEffect';
@@ -6,7 +7,13 @@ import { SettingsApplicationContentOverview } from '@/settings/applications/comp
 import { SettingsApplicationContentPageLayout } from '@/settings/applications/components/SettingsApplicationContentPageLayout';
 import { useApplicationContentRoute } from '@/settings/applications/hooks/useApplicationContentRoute';
 
-export const SettingsApplicationContent = () => {
+type SettingsApplicationContentProps = {
+  isSummary?: boolean;
+};
+
+export const SettingsApplicationContent = ({
+  isSummary = false,
+}: SettingsApplicationContentProps) => {
   const {
     displayName,
     logoUrl,
@@ -37,12 +44,19 @@ export const SettingsApplicationContent = () => {
       isLoading={isLoading}
     >
       <ToastOnQueryErrorEffect error={error} />
-      {isDefined(content) && (
-        <SettingsApplicationContentOverview
-          content={content}
-          location={location}
-        />
-      )}
+      {isDefined(content) &&
+        (isSummary ? (
+          <SettingsApplicationContentSummarySection
+            applicationName={displayName}
+            content={content}
+            location={location}
+          />
+        ) : (
+          <SettingsApplicationContentOverview
+            content={content}
+            location={location}
+          />
+        ))}
     </SettingsApplicationContentPageLayout>
   );
 };

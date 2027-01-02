@@ -25,7 +25,7 @@ import { validateFlatViewSortRelationTarget } from 'src/engine/workspace-manager
 export class FlatViewSortValidatorService {
   constructor() {}
 
-  validateFlatViewSortCreation({
+  validateCreation({
     flatEntityToValidate: flatViewSortToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatViewSortMaps: optimisticFlatViewSortMaps,
@@ -119,7 +119,7 @@ export class FlatViewSortValidatorService {
     return validationResult;
   }
 
-  public validateFlatViewSortUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
@@ -202,7 +202,7 @@ export class FlatViewSortValidatorService {
     return validationResult;
   }
 
-  public validateFlatViewSortDeletion({
+  public validateDeletion({
     flatEntityToValidate: { universalIdentifier },
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatViewSortMaps: optimisticFlatViewSortMaps,

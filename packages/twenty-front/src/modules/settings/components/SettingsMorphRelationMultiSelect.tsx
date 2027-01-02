@@ -1,47 +1,32 @@
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { styled } from '@linaria/react';
 import { plural } from '@lingui/core/macro';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { useObjectMetadataSelectHelpers } from '@/object-metadata/hooks/useObjectMetadataSelectHelpers';
 import { isAdvancedRelationTargetObjectMetadata } from '@/object-metadata/utils/isAdvancedRelationTargetObjectMetadata';
 import { isObjectMetadataEligibleAsRelationTarget } from '@/object-metadata/utils/isObjectMetadataEligibleAsRelationTarget';
 import { MultiSelectControl } from '@/ui/input/components/MultiSelectControl';
-import { isFocusMovingWithinSelect } from '@/ui/input/components/internal/select/utils/isFocusMovingWithinSelect';
-import { type SelectCallToActionButton } from '@/ui/input/types/SelectCallToActionButton';
-import { type SelectSizeVariant } from '@/ui/input/types/SelectSizeVariant';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
-import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconBox } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
 
 type SettingsMorphRelationMultiSelectProps = {
-  className?: string;
   disabled?: boolean;
-  selectSizeVariant?: SelectSizeVariant;
-  dropdownId: string;
-  dropdownWidth?: number;
-  dropdownWidthAuto?: boolean;
-  fullWidth?: boolean;
-  label?: string;
-  description?: string;
+  label: string;
   onChange: (value: string[]) => void;
-  onBlur?: () => void;
   selectedObjectMetadataIds: string[];
-  withSearchInput?: boolean;
-  callToActionButton?: SelectCallToActionButton;
-  hasRightElement?: boolean;
   error?: string;
 };
 
-const StyledContainer = styled.div<{ fullWidth?: boolean }>`
-  width: ${({ fullWidth }) => (fullWidth ? '100%' : 'auto')};
+const StyledContainer = styled.div`
+  width: 100%;
 `;
 
 const StyledLabel = styled.span`
@@ -52,12 +37,6 @@ const StyledLabel = styled.span`
   margin-bottom: ${themeCssVariables.spacing[1]};
 `;
 
-const StyledDescription = styled.span`
-  color: ${themeCssVariables.font.color.light};
-  font-size: ${themeCssVariables.font.size.sm};
-  line-height: ${themeCssVariables.text.lineHeight.lg};
-`;
-
 const StyledError = styled.span`
   color: ${themeCssVariables.color.red};
   display: block;
@@ -66,26 +45,13 @@ const StyledError = styled.span`
 `;
 
 export const SettingsMorphRelationMultiSelect = ({
-  className,
-  disabled: disabledFromProps,
-  selectSizeVariant,
-  dropdownId,
-  dropdownWidth = GenericDropdownContentWidth.Medium,
-  dropdownWidthAuto = false,
-  fullWidth,
+  disabled,
   label,
-  description,
   onChange,
-  onBlur,
   selectedObjectMetadataIds,
-  withSearchInput,
-  callToActionButton,
-  hasRightElement,
   error,
 }: SettingsMorphRelationMultiSelectProps) => {
   const { t } = useLingui();
-  const dropdownContentRef = useRef<HTMLDivElement>(null);
-
   const [searchInputValue, setSearchInputValue] = useState('');
 
   const { getSelectIconPropsFromObjectMetadataItem } =
@@ -122,9 +88,7 @@ export const SettingsMorphRelationMultiSelect = ({
     ({ isAdvanced }) => isAdvanced,
   );
 
-  const isDisabled =
-    disabledFromProps ||
-    (options.length <= 1 && !isDefined(callToActionButton));
+  const isDisabled = disabled || options.length <= 1;
 
   const handleOpenChange = (open: boolean) => {
     if (!open) {
@@ -160,34 +124,17 @@ export const SettingsMorphRelationMultiSelect = ({
             })
       }
       isDisabled={isDisabled}
-      selectSizeVariant={selectSizeVariant}
-      hasRightElement={hasRightElement}
     />
   );
 
   return (
-    <StyledContainer
-      className={className}
-      fullWidth={fullWidth}
-      onBlur={(event) => {
-        if (
-          isFocusMovingWithinSelect({
-            event,
-            dropdownContent: dropdownContentRef.current,
-          })
-        ) {
-          return;
-        }
-
-        onBlur?.();
-      }}
-    >
-      {isNonEmptyString(label) && <StyledLabel>{label}</StyledLabel>}
+    <StyledContainer>
+      <StyledLabel>{label}</StyledLabel>
       {isDisabled ? (
         selectControl
       ) : (
         <DropdownRoot
-          dropdownId={dropdownId}
+          dropdownId="object-destination-select"
           type="picker"
           onOpenChange={handleOpenChange}
         >
@@ -195,31 +142,23 @@ export const SettingsMorphRelationMultiSelect = ({
             {selectControl}
           </Dropdown.Trigger>
           <DropdownContent
-            ref={dropdownContentRef}
-            width={dropdownWidthAuto ? 'var(--anchor-width)' : dropdownWidth}
+            width={GenericDropdownContentWidth.Medium}
             align="start"
-            aria-label={isNonEmptyString(label) ? label : undefined}
+            aria-label={label}
           >
-            {withSearchInput && (
-              <Dropdown.Search
-                value={searchInputValue}
-                onValueChange={setSearchInputValue}
-                placeholder={t`Search`}
-                aria-label={t`Search`}
-              />
-            )}
-            {withSearchInput && isNonEmptyArray(matchingOptions) && (
-              <Dropdown.Separator />
-            )}
+            <Dropdown.Search
+              value={searchInputValue}
+              onValueChange={setSearchInputValue}
+              placeholder={t`Search`}
+              aria-label={t`Search`}
+            />
+            {isNonEmptyArray(matchingOptions) && <Dropdown.Separator />}
             {isNonEmptyArray(matchingOptions) && (
               <Dropdown.SelectionGroup
-                aria-label={isNonEmptyString(label) ? label : t`Objects`}
+                aria-label={label}
                 multiple
                 value={selectedObjectMetadataIds}
-                onValueChange={(nextSelectedObjectMetadataIds) => {
-                  onChange(nextSelectedObjectMetadataIds);
-                  onBlur?.();
-                }}
+                onValueChange={onChange}
               >
                 <Dropdown.Section scrollable>
                   {isNonEmptyArray(regularOptions) && (
@@ -237,26 +176,8 @@ export const SettingsMorphRelationMultiSelect = ({
                 </Dropdown.Section>
               </Dropdown.SelectionGroup>
             )}
-            {isDefined(callToActionButton) &&
-              isNonEmptyArray(matchingOptions) && <Dropdown.Separator />}
-            {isDefined(callToActionButton) && (
-              <Dropdown.Section>
-                <Dropdown.ActionItem
-                  onClick={callToActionButton.onClick}
-                  closeOnClick={false}
-                  startIcon={
-                    <SelectOptionIcon Icon={callToActionButton.Icon} />
-                  }
-                >
-                  {callToActionButton.text}
-                </Dropdown.ActionItem>
-              </Dropdown.Section>
-            )}
           </DropdownContent>
         </DropdownRoot>
-      )}
-      {isNonEmptyString(description) && (
-        <StyledDescription>{description}</StyledDescription>
       )}
       {isNonEmptyString(error) && <StyledError>{error}</StyledError>}
     </StyledContainer>

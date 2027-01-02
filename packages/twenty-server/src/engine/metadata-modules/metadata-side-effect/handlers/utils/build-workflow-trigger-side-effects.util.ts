@@ -3,7 +3,6 @@ import { fastDeepEqual, isDefined } from 'twenty-shared/utils';
 import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type AllFlatEntityOperationRecordByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-operation-record-by-metadata-name.type';
-import { IS_WORKFLOW_TRIGGER_ROW_REQUIRED_FOR_ACTIVATION } from 'src/engine/metadata-modules/flat-trigger/constants/is-workflow-trigger-row-required-for-activation.constant';
 import { deriveUniversalFlatTriggersFromWorkflowVersion } from 'src/engine/metadata-modules/flat-trigger/utils/derive-universal-flat-triggers-from-workflow-version.util';
 import { describeWorkflowTriggerDerivationFailure } from 'src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util';
 import { findFlatTriggersOfTarget } from 'src/engine/metadata-modules/flat-trigger/utils/find-flat-triggers-of-target.util';
@@ -119,42 +118,20 @@ export const buildWorkflowTriggerSideEffects = ({
     return { status: 'noop' };
   }
 
-  const problems = describeWorkflowTriggerDerivationFailure({
-    failure,
-    trigger,
-  });
-
-  if (IS_WORKFLOW_TRIGGER_ROW_REQUIRED_FOR_ACTIVATION) {
-    return {
-      status: 'fail',
-      type: isDefined(storedActiveFlatWorkflowVersion) ? 'update' : 'create',
-      metadataName: 'workflowVersion',
-      flatEntityMinimalInformation: {
-        universalIdentifier:
-          activeUniversalFlatWorkflowVersion.universalIdentifier,
-      },
-      errors: problems.map(({ message, userFriendlyMessage }) => ({
+  return {
+    status: 'fail',
+    type: isDefined(storedActiveFlatWorkflowVersion) ? 'update' : 'create',
+    metadataName: 'workflowVersion',
+    flatEntityMinimalInformation: {
+      universalIdentifier:
+        activeUniversalFlatWorkflowVersion.universalIdentifier,
+    },
+    errors: describeWorkflowTriggerDerivationFailure({ failure, trigger }).map(
+      ({ message, userFriendlyMessage }) => ({
         code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
         message,
         userFriendlyMessage,
-      })),
-    };
-  }
-
-  return {
-    ...buildTriggerCompanionSideEffects({
-      derivedFlatTriggers: [],
-      existingFlatTriggers,
-    }),
-    warnings: [
-      {
-        metadataName: 'workflowVersion',
-        universalIdentifier:
-          activeUniversalFlatWorkflowVersion.universalIdentifier,
-        message: `Trigger of workflow ${workflowUniversalIdentifier} is not published as a row (${failure.reason}): ${problems
-          .map(({ message }) => message)
-          .join(' ')}`,
-      },
-    ],
+      }),
+    ),
   };
 };

@@ -5,7 +5,6 @@ import { themeCssVariables } from 'twenty-ui/theme';
 type VisibilityElementState = 'active' | 'inactive';
 
 type SettingsAccountsVisibilityIconProps = {
-  className?: string;
   metadata?: VisibilityElementState;
   subject?: VisibilityElementState;
   body?: VisibilityElementState;
@@ -56,12 +55,11 @@ const StyledBodySkeleton = styled.div<{ isActive?: boolean }>`
 `;
 
 export const SettingsAccountsVisibilityIcon = ({
-  className,
   metadata,
   subject,
   body,
 }: SettingsAccountsVisibilityIconProps) => (
-  <StyledCardMedia className={className}>
+  <StyledCardMedia>
     {!!metadata && <StyledMetadataSkeleton isActive={metadata === 'active'} />}
     {!!subject && <StyledSubjectSkeleton isActive={subject === 'active'} />}
     {!!body && <StyledBodySkeleton isActive={body === 'active'} />}

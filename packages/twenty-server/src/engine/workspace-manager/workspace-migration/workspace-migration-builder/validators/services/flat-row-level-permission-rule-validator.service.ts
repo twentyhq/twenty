@@ -26,7 +26,7 @@ type RuleRelatedFlatEntityMaps = UniversalFlatEntityValidationArgs<
 import { getMarketplaceApplicationRoleRestrictionErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-marketplace-application-role-restriction-errors.util';
 @Injectable()
 export class FlatRowLevelPermissionRuleValidatorService {
-  validateFlatRowLevelPermissionRuleCreation({
+  validateCreation({
     flatEntityToValidate: flatRuleToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
     buildOptions,
@@ -70,7 +70,7 @@ export class FlatRowLevelPermissionRuleValidatorService {
     return validationResult;
   }
 
-  validateFlatRowLevelPermissionRuleDeletion({
+  validateDeletion({
     flatEntityToValidate: flatRuleToDelete,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
   }: UniversalFlatEntityValidationArgs<
@@ -101,7 +101,7 @@ export class FlatRowLevelPermissionRuleValidatorService {
     return validationResult;
   }
 
-  validateFlatRowLevelPermissionRuleUpdate({
+  validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,

@@ -21,7 +21,7 @@ const PAGE_LAYOUT_TAB_EXCEPTION_CODE = {
 
 @Injectable()
 export class FlatPageLayoutTabValidatorService {
-  public validateFlatPageLayoutTabCreation({
+  public validateCreation({
     flatEntityToValidate: flatPageLayoutTab,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
   }: UniversalFlatEntityValidationArgs<
@@ -64,7 +64,7 @@ export class FlatPageLayoutTabValidatorService {
     return validationResult;
   }
 
-  public validateFlatPageLayoutTabDeletion({
+  public validateDeletion({
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatPageLayoutTabMaps: optimisticFlatPageLayoutTabMaps,
@@ -99,7 +99,7 @@ export class FlatPageLayoutTabValidatorService {
     return validationResult;
   }
 
-  public validateFlatPageLayoutTabUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,

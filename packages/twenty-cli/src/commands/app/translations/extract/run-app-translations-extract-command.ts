@@ -1,13 +1,10 @@
 import { isArray, isNumber, isString } from '@sniptt/guards';
 import { isPlainObject } from 'twenty-shared/utils';
 
-import { createToolingFailure } from '@/app/create-tooling-failure';
-import { formatToolingDiagnostic } from '@/app/format-tooling-diagnostic';
-import { parseToolingResult } from '@/app/parse-tooling-result';
+import { readWorkerDataOrThrow } from '@/app/read-worker-result';
 import { resolveAppProject } from '@/app/project/resolve-app-project';
 import { resolveSourceSdk } from '@/app/project/resolve-source-sdk';
 import { runAppWorker } from '@/app/run-app-worker';
-import { toWorkerOutputDiagnostics } from '@/app/to-worker-output-diagnostics';
 import { parseExtractionLocale } from '@/app/translations/parse-extraction-locale';
 import { readStringOption } from '@/catalog/read-command-values';
 import { type CommandRun } from '@/catalog/types/command-run.type';
@@ -29,8 +26,10 @@ export const runAppTranslationsExtractCommand: CommandRun = async (context) => {
     request: { type: 'extractTranslations', appPath: project.path, locale },
     signal,
   });
-  const result = parseToolingResult({
-    value: worker.result,
+  const { data, diagnostics } = readWorkerDataOrThrow({
+    worker,
+    context: { output, outputMode },
+    sdkVersion: sdk.version,
     parseData: (value) => {
       if (
         !isPlainObject(value) ||
@@ -48,31 +47,14 @@ export const runAppTranslationsExtractCommand: CommandRun = async (context) => {
       };
     },
   });
-  const diagnostics = [
-    ...result.diagnostics,
-    ...toWorkerOutputDiagnostics(worker.output),
-  ];
-
-  if (outputMode === 'human') {
-    for (const diagnostic of diagnostics) {
-      output.progress({ message: formatToolingDiagnostic(diagnostic) });
-    }
-  }
-  if (!result.success) {
-    throw createToolingFailure({
-      error: result.error,
-      diagnostics,
-      sdkVersion: sdk.version,
-    });
-  }
 
   return {
-    data: { app: project, ...result.data, diagnostics },
+    data: { app: project, ...data, diagnostics },
     human: [
       formatSuccessLine(
-        `Extracted ${result.data.sourceCount} ${result.data.sourceCount === 1 ? 'string' : 'strings'} to locales/`,
+        `Extracted ${data.sourceCount} ${data.sourceCount === 1 ? 'string' : 'strings'} to locales/`,
       ),
-      `Updated: ${result.data.updatedLocaleFiles.join(', ')}`,
+      `Updated: ${data.updatedLocaleFiles.join(', ')}`,
     ].join('\n'),
   };
 };

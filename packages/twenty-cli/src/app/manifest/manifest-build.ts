@@ -6,6 +6,8 @@ import { type EntityFilePaths } from '@/app/manifest/types/entity-file-paths.typ
 import {
   extractDefineEntity,
   DEFINE_ENTITY_KEYS,
+  type ManifestEntityKey,
+  type TargetFunction,
 } from '@/app/source/extract-define-entity';
 import {
   bundleDefinitions,
@@ -21,65 +23,69 @@ import { validateViewFilterOperands } from '@/app/manifest/utils/validate-view-f
 import { getEngineVersionRange } from '@/app/manifest/get-engine-version-range';
 import { type ApplicationConfig } from '@/app/manifest/types/application-config.type';
 import { type LogicFunctionConfig } from '@/app/manifest/types/logic-function-config.type';
-import { type CommandMenuItemConfig } from '@/app/manifest/types/command-menu-item-config.type';
 import { type FrontComponentConfig } from '@/app/manifest/types/front-component-config.type';
-import { type IndexConfig } from '@/app/manifest/types/index-config.type';
 import { type PostInstallLogicFunctionConfig } from '@/app/manifest/types/post-install-logic-function-config.type';
 import { type PreInstallLogicFunctionConfig } from '@/app/manifest/types/pre-install-logic-function-config.type';
 import { type ObjectConfig } from '@/app/manifest/types/object-config.type';
-import { type PageLayoutConfig } from '@/app/manifest/types/page-layout-config.type';
-import { type PageLayoutTabConfig } from '@/app/manifest/types/page-layout-tab-config.type';
 import { type RoleConfig } from '@/app/manifest/types/role-config.type';
-import { type TimelineActivityTypeConfig } from '@/app/manifest/types/timeline-activity-type-config.type';
-import { type SettingsMenuItemConfig } from '@/app/manifest/types/settings-menu-item-config.type';
-import { type ViewConfig } from '@/app/manifest/types/view-config.type';
 import { readFile } from 'node:fs/promises';
 import { basename, extname, join, relative } from 'path';
 import { glob } from 'tinyglobby';
 import {
-  type AgentManifest,
   type ApplicationManifest,
-  type AssetManifest,
   ASSETS_DIR,
-  type CommandMenuItemManifest,
   type ConnectionProviderManifest,
   type McpServerManifest,
-  type RelatedRecordPathManifest,
   type MessagingProviderManifest,
-  type EventManifest,
   type FieldManifest,
-  type FrontComponentManifest,
-  type InboxChannelManifest,
-  type IndexManifest,
-  type ValidationRuleManifest,
-  type LogicFunctionManifest,
   type Manifest,
-  type NavigationMenuItemManifest,
-  type ObjectManifest,
-  type PageLayoutManifest,
-  type PageLayoutTabManifest,
-  type PermissionFlagManifest,
-  type PermissionsApprovalLogicFunctionApplicationManifest,
-  type PostInstallLogicFunctionApplicationManifest,
-  type PreInstallLogicFunctionApplicationManifest,
-  type UninstallLogicFunctionApplicationManifest,
   type HealthCheckLogicFunctionApplicationManifest,
-  type LegacyCompliantRoleManifest,
-  type SkillManifest,
-  type StandalonePageLayoutWidgetManifest,
-  type StandaloneViewFieldManifest,
-  type SettingsMenuItemManifest,
-  type TimelineActivityTypeManifest,
-  type ViewManifest,
-  type WorkflowManifest,
   withDeprecatedConnectionProviderReferences,
   withDeprecatedMcpServerReferences,
   withDeprecatedMessagingProviderReferences,
 } from 'twenty-shared/application';
-import { assertUnreachable, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
-const loadSources = (appPath: string): Promise<string[]> =>
-  listApplicationSourceFiles(appPath);
+type SourceFile = {
+  filePath: string;
+  fileContent: string;
+  targetFunctionName: TargetFunction | undefined;
+};
+
+type ManifestEntities = Required<
+  Omit<Manifest, 'application' | 'sourceFiles' | 'translations'>
+>;
+
+const SINGLE_APPLICATION_ENTITY_LABELS = {
+  postInstallLogicFunction: 'post install logic function',
+  preInstallLogicFunction: 'pre install logic function',
+  uninstallLogicFunction: 'uninstall logic function',
+  permissionsApprovalLogicFunction: 'permissions approval logic function',
+  healthCheckLogicFunction: 'health check',
+  settingsFrontComponent: 'settings front component',
+} as const satisfies Partial<Record<keyof ApplicationManifest, string>>;
+
+type SingleApplicationEntityKey = keyof typeof SINGLE_APPLICATION_ENTITY_LABELS;
+
+type SingleApplicationEntities = Partial<
+  Pick<ApplicationManifest, SingleApplicationEntityKey>
+>;
+
+const loadSources = async (appPath: string): Promise<SourceFile[]> => {
+  const filePaths = await listApplicationSourceFiles(appPath);
+
+  return Promise.all(
+    filePaths.map(async (filePath) => {
+      const fileContent = await readFile(filePath, 'utf-8');
+
+      return {
+        filePath,
+        fileContent,
+        targetFunctionName: extractDefineEntity({ fileContent, filePath }),
+      };
+    }),
+  );
+};
 
 const loadAssets = async (appPath: string) => {
   const assetPaths = await glob([`${ASSETS_DIR}/**/*`], {
@@ -109,7 +115,7 @@ export const buildManifest = async (
   errors: string[];
   warnings: string[];
 }> => {
-  const filePaths = await loadSources(appPath);
+  const sourceFiles = await loadSources(appPath);
   const readmeContent = await loadReadme(appPath);
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -117,336 +123,198 @@ export const buildManifest = async (
   let applicationConfig: ApplicationConfig | undefined;
   const objectConfigs: ObjectConfig[] = [];
   const roleConfigs: RoleConfig[] = [];
-  const objects: ObjectManifest[] = [];
-  const fields: FieldManifest[] = [];
-  const indexes: IndexManifest[] = [];
-  const validationRules: ValidationRuleManifest[] = [];
-  const permissionFlags: PermissionFlagManifest[] = [];
-  const roles: LegacyCompliantRoleManifest[] = [];
-  const skills: SkillManifest[] = [];
-  const agents: AgentManifest[] = [];
-  const workflows: WorkflowManifest[] = [];
-  const connectionProviders: ConnectionProviderManifest[] = [];
-  const messagingProviders: MessagingProviderManifest[] = [];
-  const mcpServers: McpServerManifest[] = [];
-  const relatedRecordPaths: RelatedRecordPathManifest[] = [];
-  const inboxChannels: InboxChannelManifest[] = [];
-  const events: EventManifest[] = [];
-  const logicFunctions: LogicFunctionManifest[] = [];
-  const frontComponents: FrontComponentManifest[] = [];
-  const publicAssets: AssetManifest[] = [];
-  const views: ViewManifest[] = [];
-  const viewFields: StandaloneViewFieldManifest[] = [];
-  const navigationMenuItems: NavigationMenuItemManifest[] = [];
-  const pageLayouts: PageLayoutManifest[] = [];
-  const pageLayoutTabs: PageLayoutTabManifest[] = [];
-  const pageLayoutWidgets: StandalonePageLayoutWidgetManifest[] = [];
-  const commandMenuItems: CommandMenuItemManifest[] = [];
-  const timelineActivityTypes: TimelineActivityTypeManifest[] = [];
-  const settingsMenuItems: SettingsMenuItemManifest[] = [];
-  const postInstallLogicFunctions: PostInstallLogicFunctionApplicationManifest[] =
-    [];
-  const preInstallLogicFunctions: PreInstallLogicFunctionApplicationManifest[] =
-    [];
-  const uninstallLogicFunctions: UninstallLogicFunctionApplicationManifest[] =
-    [];
-  const permissionsApprovalLogicFunctions: PermissionsApprovalLogicFunctionApplicationManifest[] =
-    [];
-  const healthCheckLogicFunctions: HealthCheckLogicFunctionApplicationManifest[] =
-    [];
-  const settingsFrontComponentUniversalIdentifiers: string[] = [];
   const applicationRoleUniversalIdentifiers: string[] = [];
-  const applicationFilePaths: string[] = [];
-  const objectsFilePaths: string[] = [];
-  const fieldsFilePaths: string[] = [];
-  const indexesFilePaths: string[] = [];
-  const validationRulesFilePaths: string[] = [];
-  const permissionFlagsFilePaths: string[] = [];
-  const rolesFilePaths: string[] = [];
-  const skillsFilePaths: string[] = [];
-  const agentsFilePaths: string[] = [];
-  const workflowsFilePaths: string[] = [];
-  const connectionProvidersFilePaths: string[] = [];
-  const messagingProvidersFilePaths: string[] = [];
-  const mcpServersFilePaths: string[] = [];
-  const relatedRecordPathsFilePaths: string[] = [];
-  const inboxChannelsFilePaths: string[] = [];
-  const eventsFilePaths: string[] = [];
-  const logicFunctionsFilePaths: string[] = [];
-  const frontComponentsFilePaths: string[] = [];
-  const publicAssetsFilePaths: string[] = [];
-  const viewsFilePaths: string[] = [];
-  const viewFieldsFilePaths: string[] = [];
-  const navigationMenuItemsFilePaths: string[] = [];
-  const pageLayoutsFilePaths: string[] = [];
-  const pageLayoutTabsFilePaths: string[] = [];
-  const pageLayoutWidgetsFilePaths: string[] = [];
-  const commandMenuItemsFilePaths: string[] = [];
-  const timelineActivityTypesFilePaths: string[] = [];
-  const settingsMenuItemsFilePaths: string[] = [];
+  const singleApplicationEntities: SingleApplicationEntities = {};
+  const repeatedSingleApplicationEntityKeys =
+    new Set<SingleApplicationEntityKey>();
+  const entities: ManifestEntities = {
+    objects: [],
+    fields: [],
+    indexes: [],
+    permissionFlags: [],
+    roles: [],
+    skills: [],
+    agents: [],
+    workflows: [],
+    connectionProviders: [],
+    messagingProviders: [],
+    mcpServers: [],
+    events: [],
+    logicFunctions: [],
+    frontComponents: [],
+    publicAssets: [],
+    views: [],
+    viewFields: [],
+    navigationMenuItems: [],
+    pageLayouts: [],
+    pageLayoutTabs: [],
+    pageLayoutWidgets: [],
+    commandMenuItems: [],
+    timelineActivityTypes: [],
+    settingsMenuItems: [],
+    validationRules: [],
+    relatedRecordPaths: [],
+    inboxChannels: [],
+  };
+  const entityFilePaths: EntityFilePaths = {
+    application: [],
+    objects: [],
+    fields: [],
+    indexes: [],
+    permissionFlags: [],
+    roles: [],
+    skills: [],
+    agents: [],
+    workflows: [],
+    connectionProviders: [],
+    messagingProviders: [],
+    mcpServers: [],
+    events: [],
+    logicFunctions: [],
+    frontComponents: [],
+    publicAssets: [],
+    views: [],
+    viewFields: [],
+    navigationMenuItems: [],
+    pageLayouts: [],
+    pageLayoutTabs: [],
+    pageLayoutWidgets: [],
+    commandMenuItems: [],
+    timelineActivityTypes: [],
+    settingsMenuItems: [],
+    validationRules: [],
+    relatedRecordPaths: [],
+    inboxChannels: [],
+  };
 
-  const definitionFilePaths: string[] = [];
-
-  for (const filePath of filePaths) {
-    const fileContent = await readFile(filePath, 'utf-8');
-
-    if (isDefined(extractDefineEntity({ fileContent, filePath }))) {
-      definitionFilePaths.push(filePath);
+  const setSingleApplicationEntity = <TKey extends SingleApplicationEntityKey>(
+    key: TKey,
+    entity: SingleApplicationEntities[TKey],
+  ) => {
+    if (isDefined(singleApplicationEntities[key])) {
+      repeatedSingleApplicationEntityKeys.add(key);
+      return;
     }
-  }
+
+    singleApplicationEntities[key] = entity;
+  };
 
   const bundledDefinitions = await bundleDefinitions({
     appPath,
-    filePaths: definitionFilePaths,
+    filePaths: sourceFiles
+      .filter(({ targetFunctionName }) => isDefined(targetFunctionName))
+      .map(({ filePath }) => filePath),
   });
 
-  for (const filePath of filePaths) {
-    const fileContent = await readFile(filePath, 'utf-8');
+  for (const { filePath, fileContent, targetFunctionName } of sourceFiles) {
     const relativePath = relative(appPath, filePath);
 
     errors.push(
       ...validateConditionalAvailabilityUsage(fileContent, relativePath),
     );
 
-    const targetFunctionName = extractDefineEntity({
-      fileContent: fileContent,
-      filePath: filePath,
-    });
-
-    if (!targetFunctionName) {
+    if (!isDefined(targetFunctionName)) {
       continue;
     }
 
-    const entity = DEFINE_ENTITY_KEYS[targetFunctionName];
+    const extractConfig = async <TConfig>(): Promise<TConfig> => {
+      const extract = await extractManifestFromFile<TConfig>({
+        appPath,
+        filePath,
+        bundledDefinitions,
+      });
 
-    switch (entity) {
-      case 'application': {
-        const extract = await extractManifestFromFile<ApplicationConfig>({
-          appPath,
-          filePath,
-          bundledDefinitions,
-        });
+      errors.push(...extract.errors);
+      warnings.push(...(extract.warnings ?? []));
 
-        applicationConfig = extract.config;
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        applicationFilePaths.push(relativePath);
-        break;
-      }
-      case 'objects': {
-        const extract = await extractManifestFromFile<ObjectConfig>({
-          appPath,
-          filePath,
-          bundledDefinitions,
-        });
+      return extract.config;
+    };
 
-        objectConfigs.push(extract.config);
+    const entityKey: ManifestEntityKey = DEFINE_ENTITY_KEYS[targetFunctionName];
 
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        objectsFilePaths.push(relativePath);
+    entityFilePaths[entityKey].push(relativePath);
+
+    switch (entityKey) {
+      case 'application':
+        applicationConfig = await extractConfig<ApplicationConfig>();
         break;
-      }
-      case 'fields': {
-        const extract = await extractManifestFromFile<FieldManifest>({
-          appPath,
-          filePath,
-          bundledDefinitions,
-        });
-        const fieldConfig = addMissingFieldOptionIds(extract.config);
-        fields.push(fieldConfig);
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        fieldsFilePaths.push(relativePath);
+      case 'objects':
+        objectConfigs.push(await extractConfig<ObjectConfig>());
         break;
-      }
-      case 'permissionFlags': {
-        const extract = await extractManifestFromFile<PermissionFlagManifest>({
-          appPath,
-          filePath,
-          bundledDefinitions,
-        });
-        permissionFlags.push(extract.config);
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        permissionFlagsFilePaths.push(relativePath);
+      case 'fields':
+        entities.fields.push(
+          addMissingFieldOptionIds(await extractConfig<FieldManifest>()),
+        );
         break;
-      }
       case 'roles': {
-        const extract = await extractManifestFromFile<RoleConfig>({
-          appPath,
-          filePath,
-          bundledDefinitions,
-        });
-        roleConfigs.push(extract.config);
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        rolesFilePaths.push(relativePath);
+        const roleConfig = await extractConfig<RoleConfig>();
+
+        roleConfigs.push(roleConfig);
 
         if (targetFunctionName === 'defineApplicationRole') {
           applicationRoleUniversalIdentifiers.push(
-            extract.config.universalIdentifier,
+            roleConfig.universalIdentifier,
           );
         }
 
         break;
       }
-      case 'skills': {
-        const extract = await extractManifestFromFile<SkillManifest>({
-          appPath,
-          filePath,
-          bundledDefinitions,
-        });
-        skills.push(extract.config);
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        skillsFilePaths.push(relativePath);
-        break;
-      }
-      case 'agents': {
-        const extract = await extractManifestFromFile<AgentManifest>({
-          appPath,
-          filePath,
-          bundledDefinitions,
-        });
-        agents.push(extract.config);
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        agentsFilePaths.push(relativePath);
-        break;
-      }
-      case 'workflows': {
-        const extract = await extractManifestFromFile<WorkflowManifest>({
-          appPath,
-          filePath,
-          bundledDefinitions,
-        });
-        workflows.push(extract.config);
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        workflowsFilePaths.push(relativePath);
-        break;
-      }
-      case 'connectionProviders': {
-        const extract =
-          await extractManifestFromFile<ConnectionProviderManifest>({
-            appPath,
-            filePath,
-            bundledDefinitions,
-          });
-        connectionProviders.push(
-          withDeprecatedConnectionProviderReferences(extract.config),
+      case 'connectionProviders':
+        entities.connectionProviders.push(
+          withDeprecatedConnectionProviderReferences(
+            await extractConfig<ConnectionProviderManifest>(),
+          ),
         );
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        connectionProvidersFilePaths.push(relativePath);
         break;
-      }
-      case 'messagingProviders': {
-        const extract =
-          await extractManifestFromFile<MessagingProviderManifest>({
-            appPath,
-            filePath,
-            bundledDefinitions,
-          });
-        messagingProviders.push(
-          withDeprecatedMessagingProviderReferences(extract.config),
+      case 'messagingProviders':
+        entities.messagingProviders.push(
+          withDeprecatedMessagingProviderReferences(
+            await extractConfig<MessagingProviderManifest>(),
+          ),
         );
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        messagingProvidersFilePaths.push(relativePath);
         break;
-      }
-      case 'mcpServers': {
-        const extract = await extractManifestFromFile<McpServerManifest>({
-          appPath,
-          filePath,
-          bundledDefinitions,
-        });
-        mcpServers.push(withDeprecatedMcpServerReferences(extract.config));
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        mcpServersFilePaths.push(relativePath);
+      case 'mcpServers':
+        entities.mcpServers.push(
+          withDeprecatedMcpServerReferences(
+            await extractConfig<McpServerManifest>(),
+          ),
+        );
         break;
-      }
-      case 'relatedRecordPaths': {
-        const extract =
-          await extractManifestFromFile<RelatedRecordPathManifest>({
-            appPath,
-            filePath,
-            bundledDefinitions,
-          });
-        relatedRecordPaths.push(extract.config);
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        relatedRecordPathsFilePaths.push(relativePath);
-        break;
-      }
-      case 'inboxChannels': {
-        const extract = await extractManifestFromFile<InboxChannelManifest>({
-          appPath,
-          filePath,
-          bundledDefinitions,
-        });
-        inboxChannels.push(extract.config);
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        inboxChannelsFilePaths.push(relativePath);
-        break;
-      }
-      case 'events': {
-        const extract = await extractManifestFromFile<EventManifest>({
-          appPath,
-          filePath,
-          bundledDefinitions,
-        });
-        events.push(extract.config);
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        eventsFilePaths.push(relativePath);
-        break;
-      }
       case 'logicFunctions': {
-        const extract = await extractManifestFromFile<
+        const config = await extractConfig<
           LogicFunctionConfig &
             Pick<
               HealthCheckLogicFunctionApplicationManifest,
               'runOnUserPreferences'
             >
-        >({
-          appPath,
-          filePath,
-          bundledDefinitions,
-        });
-
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
+        >();
 
         if (
           targetFunctionName === 'definePreInstallLogicFunction' &&
-          isDefined(extract.config.serverRouteTriggerSettings)
+          isDefined(config.serverRouteTriggerSettings)
         ) {
           errors.push(
             `${relativePath}: pre-install logic functions cannot define serverRouteTriggerSettings.`,
           );
         }
 
-        const { runOnUserPreferences, ...logicFunctionConfig } = extract.config;
-        const config = await fromLogicFunctionConfigToLogicFunctionManifest({
-          logicFunctionConfig,
-          sourceCode: fileContent,
-          sourcePath: relativePath,
-        });
+        const { runOnUserPreferences, ...logicFunctionConfig } = config;
+        const { universalIdentifier } = config;
 
-        logicFunctions.push(config);
-        logicFunctionsFilePaths.push(relativePath);
+        entities.logicFunctions.push(
+          await fromLogicFunctionConfigToLogicFunctionManifest({
+            logicFunctionConfig,
+            sourceCode: fileContent,
+            sourcePath: relativePath,
+          }),
+        );
 
         if (targetFunctionName === 'definePostInstallLogicFunction') {
           const postInstallHookConfig =
-            extract.config as PostInstallLogicFunctionConfig;
+            config as PostInstallLogicFunctionConfig;
 
-          postInstallLogicFunctions.push({
-            universalIdentifier: extract.config.universalIdentifier,
+          setSingleApplicationEntity('postInstallLogicFunction', {
+            universalIdentifier,
             shouldRunOnVersionUpgrade:
               postInstallHookConfig.shouldRunOnVersionUpgrade ?? false,
             shouldRunSynchronously:
@@ -455,31 +323,30 @@ export const buildManifest = async (
         }
 
         if (targetFunctionName === 'definePreInstallLogicFunction') {
-          const preInstallHookConfig =
-            extract.config as PreInstallLogicFunctionConfig;
+          const preInstallHookConfig = config as PreInstallLogicFunctionConfig;
 
-          preInstallLogicFunctions.push({
-            universalIdentifier: extract.config.universalIdentifier,
+          setSingleApplicationEntity('preInstallLogicFunction', {
+            universalIdentifier,
             shouldRunOnVersionUpgrade:
               preInstallHookConfig.shouldRunOnVersionUpgrade ?? false,
           });
         }
 
         if (targetFunctionName === 'defineUninstallLogicFunction') {
-          uninstallLogicFunctions.push({
-            universalIdentifier: extract.config.universalIdentifier,
+          setSingleApplicationEntity('uninstallLogicFunction', {
+            universalIdentifier,
           });
         }
 
         if (targetFunctionName === 'definePermissionsApprovalLogicFunction') {
-          permissionsApprovalLogicFunctions.push({
-            universalIdentifier: extract.config.universalIdentifier,
+          setSingleApplicationEntity('permissionsApprovalLogicFunction', {
+            universalIdentifier,
           });
         }
 
         if (targetFunctionName === 'defineHealthCheck') {
-          healthCheckLogicFunctions.push({
-            universalIdentifier: extract.config.universalIdentifier,
+          setSingleApplicationEntity('healthCheckLogicFunction', {
+            universalIdentifier,
             ...(isDefined(runOnUserPreferences)
               ? { runOnUserPreferences }
               : {}),
@@ -489,277 +356,82 @@ export const buildManifest = async (
         break;
       }
       case 'frontComponents': {
-        const extract = await extractManifestFromFile<FrontComponentConfig>({
-          appPath,
-          filePath,
-          bundledDefinitions,
-        });
+        const frontComponentConfig =
+          await extractConfig<FrontComponentConfig>();
 
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-
-        const config = fromFrontComponentConfigToFrontComponentManifest({
-          frontComponentConfig: extract.config,
-          sourcePath: relativePath,
-        });
-
-        frontComponents.push(config);
-        frontComponentsFilePaths.push(relativePath);
+        entities.frontComponents.push(
+          fromFrontComponentConfigToFrontComponentManifest({
+            frontComponentConfig,
+            sourcePath: relativePath,
+          }),
+        );
 
         if (targetFunctionName === 'defineSettingsFrontComponent') {
-          settingsFrontComponentUniversalIdentifiers.push(
-            extract.config.universalIdentifier,
-          );
+          setSingleApplicationEntity('settingsFrontComponent', {
+            universalIdentifier: frontComponentConfig.universalIdentifier,
+          });
         }
 
         break;
       }
-      case 'views': {
-        const extract = await extractManifestFromFile<ViewConfig>({
-          appPath,
-          filePath,
-          bundledDefinitions,
-        });
-
-        const viewManifest: ViewManifest = {
-          ...extract.config,
-        };
-
-        views.push(viewManifest);
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        viewsFilePaths.push(relativePath);
-        break;
-      }
-      case 'viewFields': {
-        const extract =
-          await extractManifestFromFile<StandaloneViewFieldManifest>({
-            appPath,
-            filePath,
-            bundledDefinitions,
-          });
-
-        viewFields.push(extract.config);
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        viewFieldsFilePaths.push(relativePath);
-        break;
-      }
-      case 'navigationMenuItems': {
-        const extract =
-          await extractManifestFromFile<NavigationMenuItemManifest>({
-            appPath,
-            filePath,
-            bundledDefinitions,
-          });
-        navigationMenuItems.push(extract.config);
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        navigationMenuItemsFilePaths.push(relativePath);
-        break;
-      }
-      case 'pageLayouts': {
-        const extract = await extractManifestFromFile<PageLayoutConfig>({
-          appPath,
-          filePath,
-          bundledDefinitions,
-        });
-
-        const pageLayoutManifest: PageLayoutManifest = {
-          ...extract.config,
-        };
-
-        pageLayouts.push(pageLayoutManifest);
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        pageLayoutsFilePaths.push(relativePath);
-        break;
-      }
-      case 'indexes': {
-        const extract = await extractManifestFromFile<IndexConfig>({
-          appPath,
-          filePath,
-          bundledDefinitions,
-        });
-
-        const indexManifest: IndexManifest = {
-          ...extract.config,
-        };
-
-        indexes.push(indexManifest);
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        indexesFilePaths.push(relativePath);
-        break;
-      }
-      case 'validationRules': {
-        const extract = await extractManifestFromFile<ValidationRuleManifest>({
-          appPath,
-          filePath,
-          bundledDefinitions,
-        });
-
-        validationRules.push(extract.config);
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        validationRulesFilePaths.push(relativePath);
-        break;
-      }
-      case 'pageLayoutTabs': {
-        const extract = await extractManifestFromFile<PageLayoutTabConfig>({
-          appPath,
-          filePath,
-          bundledDefinitions,
-        });
-
-        const pageLayoutTabManifest: PageLayoutTabManifest = {
-          ...extract.config,
-        };
-
-        pageLayoutTabs.push(pageLayoutTabManifest);
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        pageLayoutTabsFilePaths.push(relativePath);
-        break;
-      }
-      case 'pageLayoutWidgets': {
-        const extract =
-          await extractManifestFromFile<StandalonePageLayoutWidgetManifest>({
-            appPath,
-            filePath,
-            bundledDefinitions,
-          });
-
-        pageLayoutWidgets.push(extract.config);
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        pageLayoutWidgetsFilePaths.push(relativePath);
-        break;
-      }
-      case 'commandMenuItems': {
-        const extract = await extractManifestFromFile<CommandMenuItemConfig>({
-          appPath,
-          filePath,
-          bundledDefinitions,
-        });
-
-        commandMenuItems.push(
-          extract.config as unknown as CommandMenuItemManifest,
-        );
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        commandMenuItemsFilePaths.push(relativePath);
-        break;
-      }
-      case 'timelineActivityTypes': {
-        const extract =
-          await extractManifestFromFile<TimelineActivityTypeConfig>({
-            appPath,
-            filePath,
-            bundledDefinitions,
-          });
-
-        timelineActivityTypes.push(extract.config);
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        timelineActivityTypesFilePaths.push(relativePath);
-        break;
-      }
-      case 'settingsMenuItems': {
-        const extract = await extractManifestFromFile<SettingsMenuItemConfig>({
-          appPath,
-          filePath,
-          bundledDefinitions,
-        });
-
-        settingsMenuItems.push(extract.config);
-        errors.push(...extract.errors);
-        warnings.push(...(extract.warnings ?? []));
-        settingsMenuItemsFilePaths.push(relativePath);
-        break;
-      }
+      // The other definitions are written to the manifest as they are
       default: {
-        assertUnreachable(entity);
+        const definedEntities: object[] = entities[entityKey];
+
+        definedEntities.push(await extractConfig<object>());
       }
     }
   }
 
-  const assetFiles = await loadAssets(appPath);
-
-  for (const assetFile of assetFiles) {
+  for (const assetFile of await loadAssets(appPath)) {
     const relativePath = relative(appPath, assetFile);
-    publicAssets.push({
+    entities.publicAssets.push({
       filePath: relativePath,
       fileName: basename(assetFile),
       fileType: extname(assetFile).replace(/^\./, ''),
       checksum: null,
     });
-    publicAssetsFilePaths.push(relativePath);
+    entityFilePaths.publicAssets.push(relativePath);
   }
 
   if (!applicationConfig) {
     errors.push(
       'Cannot build application, please export default defineApplication() to define an application',
     );
-  }
+  } else {
+    const applicationUniversalIdentifier =
+      applicationConfig.universalIdentifier;
 
-  if (applicationConfig) {
     for (const objectConfig of objectConfigs) {
       const { objectManifest, errors: objectErrors } =
         fromObjectConfigToObjectManifest({
           objectConfig,
-          applicationUniversalIdentifier: applicationConfig.universalIdentifier,
+          applicationUniversalIdentifier,
         });
 
       errors.push(...objectErrors);
 
-      if (!objectManifest) {
-        continue;
+      if (isDefined(objectManifest)) {
+        entities.objects.push(objectManifest);
       }
-
-      objects.push(objectManifest);
     }
 
-    for (const roleConfig of roleConfigs) {
-      roles.push(
+    entities.roles.push(
+      ...roleConfigs.map((roleConfig) =>
         fromRoleConfigToRoleManifest({
           roleConfig,
-          applicationUniversalIdentifier: applicationConfig.universalIdentifier,
+          applicationUniversalIdentifier,
         }),
-      );
+      ),
+    );
+  }
+
+  for (const [key, label] of Object.entries(SINGLE_APPLICATION_ENTITY_LABELS)) {
+    if (
+      repeatedSingleApplicationEntityKeys.has(key as SingleApplicationEntityKey)
+    ) {
+      errors.push(`Only one ${label} is allowed per application`);
     }
-  }
-
-  if (postInstallLogicFunctions.length > 1) {
-    errors.push(
-      'Only one post install logic function is allowed per application',
-    );
-  }
-
-  if (preInstallLogicFunctions.length > 1) {
-    errors.push(
-      'Only one pre install logic function is allowed per application',
-    );
-  }
-
-  if (uninstallLogicFunctions.length > 1) {
-    errors.push('Only one uninstall logic function is allowed per application');
-  }
-
-  if (permissionsApprovalLogicFunctions.length > 1) {
-    errors.push(
-      'Only one permissions approval logic function is allowed per application',
-    );
-  }
-
-  if (healthCheckLogicFunctions.length > 1) {
-    errors.push('Only one health check is allowed per application');
-  }
-
-  const [healthCheckLogicFunction] = healthCheckLogicFunctions;
-
-  if (settingsFrontComponentUniversalIdentifiers.length > 1) {
-    errors.push('Only one settings front component is allowed per application');
   }
 
   if (applicationRoleUniversalIdentifiers.length > 1) {
@@ -771,168 +443,86 @@ export const buildManifest = async (
 
   errors.push(...sharedDependenciesErrors);
 
-  const resolvedDefaultRoleUniversalIdentifier =
+  const defaultRoleUniversalIdentifier =
     applicationConfig?.defaultRoleUniversalIdentifier ??
     (applicationRoleUniversalIdentifiers.length === 1
       ? applicationRoleUniversalIdentifiers[0]
       : undefined);
 
-  if (applicationConfig && !resolvedDefaultRoleUniversalIdentifier) {
+  if (applicationConfig && !defaultRoleUniversalIdentifier) {
     errors.push(
       'Application must declare a default role: either pass `defaultRoleUniversalIdentifier` to defineApplication() or mark a role file with defineApplicationRole()',
     );
   }
 
+  const { objects, fields, views, agents, roles, permissionFlags } = entities;
+
+  errors.push(...validateViewFilterOperands({ views, objects, fields }));
+
+  if (!applicationConfig || !defaultRoleUniversalIdentifier) {
+    return { manifest: null, filePaths: entityFilePaths, errors, warnings };
+  }
+
   errors.push(
-    ...validateViewFilterOperands({
-      views,
+    ...validateAgentRolesWithinApplicationRole({
+      applicationUniversalIdentifier: applicationConfig.universalIdentifier,
+      agents,
+      roles,
       objects,
-      fields,
+      permissionFlags,
+      defaultRoleUniversalIdentifier,
+      systemPermissionFlag: resolveAppSystemPermissionFlag(appPath),
     }),
   );
 
-  if (
-    isDefined(applicationConfig) &&
-    isDefined(resolvedDefaultRoleUniversalIdentifier)
-  ) {
-    errors.push(
-      ...validateAgentRolesWithinApplicationRole({
-        applicationUniversalIdentifier: applicationConfig.universalIdentifier,
-        agents,
-        roles,
-        objects,
-        permissionFlags,
-        defaultRoleUniversalIdentifier: resolvedDefaultRoleUniversalIdentifier,
-        systemPermissionFlag: resolveAppSystemPermissionFlag(appPath),
-      }),
+  const {
+    logoUrl: _logoUrl,
+    screenshots: _screenshots,
+    ...applicationConfigRest
+  } = applicationConfig;
+
+  // A fixed key order keeps the manifest hash independent of source file names
+  const orderedSingleApplicationEntities: SingleApplicationEntities =
+    Object.fromEntries(
+      Object.keys(SINGLE_APPLICATION_ENTITY_LABELS)
+        .filter((key) => key in singleApplicationEntities)
+        .map((key) => [
+          key,
+          singleApplicationEntities[key as SingleApplicationEntityKey],
+        ]),
+    );
+
+  const application: ApplicationManifest = {
+    ...applicationConfigRest,
+    logo: applicationConfig.logo,
+    galleryImages: applicationConfig.galleryImages ?? [],
+    defaultRoleUniversalIdentifier,
+    aboutDescription: readmeContent,
+    yarnLockChecksum: null,
+    packageJsonChecksum: '',
+    requiredServerVersionRange: getEngineVersionRange(appPath),
+    ...orderedSingleApplicationEntities,
+    ...(isDefined(sharedDependencies)
+      ? { frontComponentSharedDependencies: sharedDependencies }
+      : {}),
+  };
+
+  const { publicAssets, ...identifiedEntities } = entities;
+
+  publicAssets.sort((a, b) => a.filePath.localeCompare(b.filePath));
+
+  for (const definedEntities of Object.values<
+    { universalIdentifier: string }[]
+  >(identifiedEntities)) {
+    definedEntities.sort((a, b) =>
+      a.universalIdentifier.localeCompare(b.universalIdentifier),
     );
   }
 
-  const application: ApplicationManifest | undefined =
-    applicationConfig && resolvedDefaultRoleUniversalIdentifier
-      ? (() => {
-          const {
-            logoUrl: _logoUrl,
-            screenshots: _screenshots,
-            ...applicationConfigRest
-          } = applicationConfig;
-
-          return {
-            ...applicationConfigRest,
-            logo: applicationConfig.logo,
-            galleryImages: applicationConfig.galleryImages ?? [],
-            defaultRoleUniversalIdentifier:
-              resolvedDefaultRoleUniversalIdentifier,
-            aboutDescription: readmeContent,
-            yarnLockChecksum: null,
-            packageJsonChecksum: '',
-            requiredServerVersionRange: getEngineVersionRange(appPath),
-            ...(postInstallLogicFunctions.length >= 1
-              ? { postInstallLogicFunction: postInstallLogicFunctions[0] }
-              : {}),
-            ...(preInstallLogicFunctions.length >= 1
-              ? { preInstallLogicFunction: preInstallLogicFunctions[0] }
-              : {}),
-            ...(uninstallLogicFunctions.length >= 1
-              ? { uninstallLogicFunction: uninstallLogicFunctions[0] }
-              : {}),
-            ...(permissionsApprovalLogicFunctions.length >= 1
-              ? {
-                  permissionsApprovalLogicFunction:
-                    permissionsApprovalLogicFunctions[0],
-                }
-              : {}),
-            ...(isDefined(healthCheckLogicFunction)
-              ? { healthCheckLogicFunction }
-              : {}),
-            ...(settingsFrontComponentUniversalIdentifiers.length >= 1
-              ? {
-                  settingsFrontComponent: {
-                    universalIdentifier:
-                      settingsFrontComponentUniversalIdentifiers[0],
-                  },
-                }
-              : {}),
-            ...(isDefined(sharedDependencies)
-              ? { frontComponentSharedDependencies: sharedDependencies }
-              : {}),
-          };
-        })()
-      : undefined;
-
-  const byId = <TEntity extends { universalIdentifier: string }>(
-    a: TEntity,
-    b: TEntity,
-  ) => a.universalIdentifier.localeCompare(b.universalIdentifier);
-
-  const byPath = <TEntity extends { filePath: string }>(
-    a: TEntity,
-    b: TEntity,
-  ) => a.filePath.localeCompare(b.filePath);
-
-  const manifest: Manifest | null = !application
-    ? null
-    : {
-        application,
-        objects: objects.sort(byId),
-        fields: fields.sort(byId),
-        indexes: indexes.sort(byId),
-        permissionFlags: permissionFlags.sort(byId),
-        roles: roles.sort(byId),
-        skills: skills.sort(byId),
-        agents: agents.sort(byId),
-        workflows: workflows.sort(byId),
-        connectionProviders: connectionProviders.sort(byId),
-        messagingProviders: messagingProviders.sort(byId),
-        mcpServers: mcpServers.sort(byId),
-        events: events.sort(byId),
-        logicFunctions: logicFunctions.sort(byId),
-        frontComponents: frontComponents.sort(byId),
-        publicAssets: publicAssets.sort(byPath),
-        views: views.sort(byId),
-        viewFields: viewFields.sort(byId),
-        navigationMenuItems: navigationMenuItems.sort(byId),
-        pageLayouts: pageLayouts.sort(byId),
-        pageLayoutTabs: pageLayoutTabs.sort(byId),
-        pageLayoutWidgets: pageLayoutWidgets.sort(byId),
-        commandMenuItems: commandMenuItems.sort(byId),
-        timelineActivityTypes: timelineActivityTypes.sort(byId),
-        settingsMenuItems: settingsMenuItems.sort(byId),
-        validationRules: validationRules.sort(byId),
-        relatedRecordPaths: relatedRecordPaths.sort(byId),
-        inboxChannels: inboxChannels.sort(byId),
-      };
-
-  const entityFilePaths: EntityFilePaths = {
-    application: applicationFilePaths,
-    objects: objectsFilePaths,
-    fields: fieldsFilePaths,
-    indexes: indexesFilePaths,
-    validationRules: validationRulesFilePaths,
-    permissionFlags: permissionFlagsFilePaths,
-    roles: rolesFilePaths,
-    skills: skillsFilePaths,
-    agents: agentsFilePaths,
-    workflows: workflowsFilePaths,
-    connectionProviders: connectionProvidersFilePaths,
-    messagingProviders: messagingProvidersFilePaths,
-    mcpServers: mcpServersFilePaths,
-    relatedRecordPaths: relatedRecordPathsFilePaths,
-    inboxChannels: inboxChannelsFilePaths,
-    events: eventsFilePaths,
-    logicFunctions: logicFunctionsFilePaths,
-    frontComponents: frontComponentsFilePaths,
-    publicAssets: publicAssetsFilePaths,
-    views: viewsFilePaths,
-    viewFields: viewFieldsFilePaths,
-    navigationMenuItems: navigationMenuItemsFilePaths,
-    pageLayouts: pageLayoutsFilePaths,
-    pageLayoutTabs: pageLayoutTabsFilePaths,
-    pageLayoutWidgets: pageLayoutWidgetsFilePaths,
-    commandMenuItems: commandMenuItemsFilePaths,
-    timelineActivityTypes: timelineActivityTypesFilePaths,
-    settingsMenuItems: settingsMenuItemsFilePaths,
+  return {
+    manifest: { application, ...entities },
+    filePaths: entityFilePaths,
+    errors,
+    warnings,
   };
-
-  return { manifest, filePaths: entityFilePaths, errors, warnings };
 };

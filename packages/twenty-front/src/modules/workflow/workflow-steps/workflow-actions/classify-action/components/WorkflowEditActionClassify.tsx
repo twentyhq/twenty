@@ -1,3 +1,4 @@
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
 import { aiEvaluationModelsState } from '@/client-config/states/aiEvaluationModelsState';
 import { FormTextFieldInput } from '@/object-record/record-field/ui/form-types/components/FormTextFieldInput';
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
@@ -47,16 +48,6 @@ const StyledGrowingField = styled.div`
   min-width: 0;
 `;
 
-type WorkflowEditActionClassifyProps = {
-  action: WorkflowClassifyAction;
-  actionOptions:
-    | { readonly: true }
-    | {
-        readonly?: false;
-        onActionUpdate: (action: WorkflowClassifyAction) => void;
-      };
-};
-
 const buildEmptyQuestion = (): WorkflowClassifyQuestion => ({
   id: v4(),
   name: '',
@@ -65,19 +56,18 @@ const buildEmptyQuestion = (): WorkflowClassifyQuestion => ({
   criteria: [],
 });
 
+type WorkflowEditActionClassifyProps =
+  WorkflowActionEditorProps<WorkflowClassifyAction>;
+
 export const WorkflowEditActionClassify = ({
   action,
   actionOptions,
 }: WorkflowEditActionClassifyProps) => {
   const { t } = useLingui();
 
-  const readonly = actionOptions.readonly ?? false;
-  const { input, updateInput } = useClassifyForm({
+  const { input, updateInput, readonly } = useClassifyForm({
     action,
-    onActionUpdate: actionOptions.readonly
-      ? undefined
-      : actionOptions.onActionUpdate,
-    readonly,
+    actionOptions,
   });
   const questions = input.questions;
 

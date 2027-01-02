@@ -1,3 +1,4 @@
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
 import { useIsThirdPartyApplication } from '@/applications/hooks/useIsThirdPartyApplication';
 import { LogicFunctionExecutionResult } from '@/logic-functions/components/LogicFunctionExecutionResult';
 import { LogicFunctionLogs } from '@/logic-functions/components/LogicFunctionLogs';
@@ -68,17 +69,8 @@ type WorkflowLogicFunctionActionSettingsEdits = Partial<
   logicFunctionInput?: FunctionInput;
 };
 
-type WorkflowEditActionLogicFunctionProps = {
-  action: WorkflowLogicFunctionAction;
-  actionOptions:
-    | {
-        readonly: true;
-      }
-    | {
-        readonly?: false;
-        onActionUpdate: (action: WorkflowLogicFunctionAction) => void;
-      };
-};
+type WorkflowEditActionLogicFunctionProps =
+  WorkflowActionEditorProps<WorkflowLogicFunctionAction>;
 
 export const WorkflowEditActionLogicFunction = ({
   action,

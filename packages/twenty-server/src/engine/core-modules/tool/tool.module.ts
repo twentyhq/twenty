@@ -31,6 +31,24 @@ import { CalendarEventCreationManagerModule } from 'src/modules/calendar/calenda
 import { MessagingSendManagerModule } from 'src/modules/messaging/message-outbound-manager/messaging-send-manager.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
+
+const TOOL_SERVICES = [
+  HttpTool,
+  SendEmailTool,
+  DraftEmailTool,
+  ListConnectedAccountsTool,
+  CreateCalendarEventTool,
+  EmailComposerService,
+  SearchHelpCenterTool,
+  CreateFileUploadTool,
+  CompleteFileUploadTool,
+  CodeInterpreterTool,
+  ExtractJsonPathsTool,
+  SearchOutputTool,
+  ReadFileTool,
+  ToolOutputSpillService,
+];
+
 @Module({
   imports: [
     MessagingSendManagerModule,
@@ -48,38 +66,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     UsageLimitModule,
     WorkspaceCacheModule,
   ],
-  providers: [
-    HttpTool,
-    SendEmailTool,
-    DraftEmailTool,
-    ListConnectedAccountsTool,
-    CreateCalendarEventTool,
-    EmailComposerService,
-    SearchHelpCenterTool,
-    CreateFileUploadTool,
-    CompleteFileUploadTool,
-    CodeInterpreterTool,
-    ExtractJsonPathsTool,
-    SearchOutputTool,
-    ReadFileTool,
-    ToolOutputSpillService,
-    provideWorkspaceScopedRepository(FileEntity),
-  ],
-  exports: [
-    HttpTool,
-    SendEmailTool,
-    DraftEmailTool,
-    ListConnectedAccountsTool,
-    CreateCalendarEventTool,
-    EmailComposerService,
-    SearchHelpCenterTool,
-    CreateFileUploadTool,
-    CompleteFileUploadTool,
-    CodeInterpreterTool,
-    ExtractJsonPathsTool,
-    SearchOutputTool,
-    ReadFileTool,
-    ToolOutputSpillService,
-  ],
+  providers: [...TOOL_SERVICES, provideWorkspaceScopedRepository(FileEntity)],
+  exports: TOOL_SERVICES,
 })
 export class ToolModule {}

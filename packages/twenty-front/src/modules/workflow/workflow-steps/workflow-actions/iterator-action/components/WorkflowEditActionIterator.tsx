@@ -1,3 +1,4 @@
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
 import { FormArrayFieldInput } from '@/object-record/record-field/ui/form-types/components/FormArrayFieldInput';
 import { FormBooleanFieldSwitchInput } from '@/object-record/record-field/ui/form-types/components/FormBooleanFieldSwitchInput';
 import { type FieldArrayValue } from '@/object-record/record-field/ui/types/FieldMetadata';
@@ -12,18 +13,6 @@ import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { useDebouncedCallback } from 'use-debounce';
 
-type WorkflowEditActionIteratorProps = {
-  action: WorkflowIteratorAction;
-  actionOptions:
-    | {
-        readonly: true;
-      }
-    | {
-        readonly?: false;
-        onActionUpdate: (action: WorkflowIteratorAction) => void;
-      };
-};
-
 const stringifyArrayItems = (array: FieldArrayValue) => {
   return array.map((item) => {
     if (!isDefined(item)) {
@@ -37,6 +26,9 @@ const stringifyArrayItems = (array: FieldArrayValue) => {
     return JSON.stringify(item);
   });
 };
+
+type WorkflowEditActionIteratorProps =
+  WorkflowActionEditorProps<WorkflowIteratorAction>;
 
 export const WorkflowEditActionIterator = ({
   action,

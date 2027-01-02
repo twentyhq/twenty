@@ -1,10 +1,11 @@
 import { SidePanelCommandMenuItemDisplayPage } from '@/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage';
 import { SidePanelCommandMenuItemEditPage } from '@/command-menu-item/edit/components/SidePanelCommandMenuItemEditPage';
-import { SidePanelCoreAgentFiltersPage } from '@/object-core/agents/components/SidePanelCoreAgentFiltersPage';
+import { CORE_AGENT_FILTERS } from '@/object-core/agents/constants/CoreAgentFilters';
+import { SidePanelCoreObjectFiltersPage } from '@/object-core/filters/components/SidePanelCoreObjectFiltersPage';
 import { SidePanelCoreAgentTestPage } from '@/object-core/agents/components/SidePanelCoreAgentTestPage';
 import { SidePanelCoreAgentPermissionsPage } from '@/object-core/agents/components/SidePanelCoreAgentPermissionsPage';
-import { SidePanelCoreLogicFunctionFiltersPage } from '@/object-core/logic-functions/components/SidePanelCoreLogicFunctionFiltersPage';
-import { SidePanelCoreWebhookFiltersPage } from '@/object-core/webhooks/components/SidePanelCoreWebhookFiltersPage';
+import { CORE_LOGIC_FUNCTION_FILTERS } from '@/object-core/logic-functions/constants/CoreLogicFunctionFilters';
+import { CORE_WEBHOOK_FILTERS } from '@/object-core/webhooks/constants/CoreWebhookFilters';
 import { SidePanelCoreLogicFunctionTestPage } from '@/object-core/logic-functions/components/SidePanelCoreLogicFunctionTestPage';
 import { SidePanelShareAgentPage } from '@/object-core/agents/components/SidePanelShareAgentPage';
 import { SidePanelShareInboxChannelPage } from '@/inbox/sharing/components/SidePanelShareInboxChannelPage';
@@ -13,7 +14,7 @@ import { SidePanelShareWorkflowPage } from '@/object-core/workflows/components/S
 import { SidePanelCoreWorkflowSettingsPage } from '@/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage';
 import { SidePanelTriggerPage } from '@/triggers/components/SidePanelTriggerPage';
 import { SidePanelTriggerTypePage } from '@/triggers/components/SidePanelTriggerTypePage';
-import { SidePanelCoreWorkflowFiltersPage } from '@/object-core/workflows/components/SidePanelCoreWorkflowFiltersPage';
+import { CORE_WORKFLOW_FILTERS } from '@/object-core/workflows/constants/CoreWorkflowFilters';
 import { SidePanelCoreWorkflowVersionPage } from '@/object-core/workflows/versions/components/SidePanelCoreWorkflowVersionPage';
 import { SidePanelCoreWorkflowVersionsPage } from '@/object-core/workflows/versions/components/SidePanelCoreWorkflowVersionsPage';
 import { SidePanelRoutedPage } from '@/side-panel/routing/components/SidePanelRoutedPage';
@@ -145,22 +146,31 @@ export const SIDE_PANEL_PAGES_CONFIG = new Map<
   [SidePanelPages.EmailBlockStyle, <SidePanelEmailBlockSettingsPage />],
   [SidePanelPages.EmailPageStyle, <SidePanelEmailPageStylePage />],
   [SidePanelPages.RoutedPage, <SidePanelRoutedPage />],
-  [SidePanelPages.WorkflowCoreFilters, <SidePanelCoreWorkflowFiltersPage />],
-  [SidePanelPages.AgentCoreFilters, <SidePanelCoreAgentFiltersPage />],
+  [
+    SidePanelPages.WorkflowCoreFilters,
+    <SidePanelCoreObjectFiltersPage filters={CORE_WORKFLOW_FILTERS} />,
+  ],
+  [
+    SidePanelPages.AgentCoreFilters,
+    <SidePanelCoreObjectFiltersPage filters={CORE_AGENT_FILTERS} />,
+  ],
+  [
+    SidePanelPages.LogicFunctionCoreFilters,
+    <SidePanelCoreObjectFiltersPage filters={CORE_LOGIC_FUNCTION_FILTERS} />,
+  ],
+  [
+    SidePanelPages.WebhookCoreFilters,
+    <SidePanelCoreObjectFiltersPage filters={CORE_WEBHOOK_FILTERS} />,
+  ],
   [SidePanelPages.TriggerType, <SidePanelTriggerTypePage />],
   [SidePanelPages.Trigger, <SidePanelTriggerPage />],
   [SidePanelPages.AgentCoreDataAccess, <SidePanelCoreAgentPermissionsPage />],
   [SidePanelPages.AgentCoreTest, <SidePanelCoreAgentTestPage />],
   [SidePanelPages.WorkflowSettings, <SidePanelCoreWorkflowSettingsPage />],
   [
-    SidePanelPages.LogicFunctionCoreFilters,
-    <SidePanelCoreLogicFunctionFiltersPage />,
-  ],
-  [
     SidePanelPages.LogicFunctionCoreTest,
     <SidePanelCoreLogicFunctionTestPage />,
   ],
-  [SidePanelPages.WebhookCoreFilters, <SidePanelCoreWebhookFiltersPage />],
   [SidePanelPages.WorkflowVersions, <SidePanelCoreWorkflowVersionsPage />],
   [SidePanelPages.WorkflowVersion, <SidePanelCoreWorkflowVersionPage />],
   [SidePanelPages.ShareRecord, <SidePanelShareRecordPage />],

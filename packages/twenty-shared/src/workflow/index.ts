@@ -156,6 +156,32 @@ export type { StepFilterConversionFailureReason } from './types/StepFilterConver
 export type { StepFilterConversionMode } from './types/StepFilterConversionMode';
 export type { StepFiltersToExpressionNodeConversion } from './types/StepFiltersToExpressionNodeConversion';
 export type { StepIfElseBranch } from './types/StepIfElseBranch';
+export type {
+  WorkflowAction,
+  WorkflowCodeAction,
+  WorkflowLogicFunctionAction,
+  WorkflowMcpToolAction,
+  WorkflowSendEmailAction,
+  WorkflowDraftEmailAction,
+  WorkflowSendChatMessageAction,
+  WorkflowCreateCalendarEventAction,
+  WorkflowCreateRecordAction,
+  WorkflowUpdateRecordAction,
+  WorkflowDeleteRecordAction,
+  WorkflowUpsertRecordAction,
+  WorkflowFindRecordsAction,
+  WorkflowPickRecordAction,
+  WorkflowFormAction,
+  WorkflowFilterAction,
+  WorkflowIfElseAction,
+  WorkflowHttpRequestAction,
+  WorkflowAiAgentAction,
+  WorkflowClassifyAction,
+  WorkflowIteratorAction,
+  WorkflowEmptyAction,
+  WorkflowDelayAction,
+  WorkflowWaitForEventAction,
+} from './types/WorkflowAction';
 export { WorkflowActionType } from './types/WorkflowActionType';
 export type { WorkflowAttachment } from './types/WorkflowAttachment';
 export type {
@@ -278,10 +304,7 @@ export {
   resolveVariablePathInOutputSchema,
   collectOutputSchemaVariablePaths,
 } from './workflow-schema/utils/resolve-variable-path-in-output-schema';
-export {
-  searchRecordOutputSchema,
-  searchVariableInOutputSchema,
-} from './workflow-schema/utils/search-variable-in-output-schema';
+export { searchVariableInOutputSchema } from './workflow-schema/utils/search-variable-in-output-schema';
 export type {
   GlobalAvailability,
   SingleRecordAvailability,

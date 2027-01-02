@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { type ComponentType, useContext } from 'react';
 
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
 import { FieldFocusContextProvider } from '@/object-record/record-field/ui/contexts/FieldFocusContextProvider';
@@ -17,11 +17,13 @@ import {
 type RecordInlineCellProps = {
   loading?: boolean;
   instanceIdPrefix?: string;
+  CellContainer?: ComponentType;
 };
 
 export const RecordInlineCell = ({
   loading,
   instanceIdPrefix,
+  CellContainer = RecordInlineCellContainer,
 }: RecordInlineCellProps) => {
   const {
     fieldDefinition,
@@ -79,7 +81,7 @@ export const RecordInlineCell = ({
   return (
     <FieldFocusContextProvider>
       <RecordInlineCellContext.Provider value={RecordInlineCellContextValue}>
-        <RecordInlineCellContainer />
+        <CellContainer />
       </RecordInlineCellContext.Provider>
     </FieldFocusContextProvider>
   );

@@ -1,3 +1,4 @@
+import { type WorkflowTriggerEditorProps } from '@/workflow/workflow-trigger/types/WorkflowTriggerEditorProps';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { FormRawJsonFieldInput } from '@/object-record/record-field/ui/form-types/components/FormRawJsonFieldInput';
 import { TriggerHttpMethodSelect } from '@/triggers/components/TriggerHttpMethodSelect';
@@ -22,25 +23,12 @@ import { useLingui } from '@lingui/react/macro';
 
 import { REACT_APP_SERVER_BASE_URL } from '~/config';
 
-type WorkflowEditTriggerWebhookFormProps = {
-  trigger: WorkflowWebhookTrigger;
-  triggerOptions:
-    | {
-        readonly: true;
-        onTriggerUpdate?: undefined;
-      }
-    | {
-        readonly?: false;
-        onTriggerUpdate: (
-          trigger: WorkflowWebhookTrigger,
-          options?: { computeOutputSchema: boolean },
-        ) => void;
-      };
-};
-
 type FormErrorMessages = {
   expectedBody?: string | undefined;
 };
+
+type WorkflowEditTriggerWebhookFormProps =
+  WorkflowTriggerEditorProps<WorkflowWebhookTrigger>;
 
 export const WorkflowEditTriggerWebhookForm = ({
   trigger,
@@ -73,13 +61,10 @@ export const WorkflowEditTriggerWebhookForm = ({
           availableMethods={WEBHOOK_TRIGGER_HTTP_METHODS}
           httpMethods={[trigger.settings.httpMethod]}
           onHttpMethodChange={(httpMethod) =>
-            triggerOptions.onTriggerUpdate?.(
-              {
-                ...trigger,
-                settings: getWebhookTriggerDefaultSettings(httpMethod),
-              },
-              { computeOutputSchema: false },
-            )
+            triggerOptions.onTriggerUpdate?.({
+              ...trigger,
+              settings: getWebhookTriggerDefaultSettings(httpMethod),
+            })
           }
           isReadOnly={triggerOptions.readonly ?? false}
         />
@@ -123,19 +108,16 @@ export const WorkflowEditTriggerWebhookForm = ({
 
               const outputSchema = getOutputSchemaFromValue(parsingResult.data);
 
-              triggerOptions.onTriggerUpdate(
-                {
-                  ...trigger,
-                  settings: {
-                    ...trigger.settings,
-                    httpMethod: 'POST',
-                    expectedBody: parsingResult.data,
-                    expectedOutputSchema: parsingResult.data,
-                    outputSchema,
-                  } satisfies WorkflowWebhookTrigger['settings'],
-                },
-                { computeOutputSchema: false },
-              );
+              triggerOptions.onTriggerUpdate({
+                ...trigger,
+                settings: {
+                  ...trigger.settings,
+                  httpMethod: 'POST',
+                  expectedBody: parsingResult.data,
+                  expectedOutputSchema: parsingResult.data,
+                  outputSchema,
+                } satisfies WorkflowWebhookTrigger['settings'],
+              });
             }}
           />
         )}

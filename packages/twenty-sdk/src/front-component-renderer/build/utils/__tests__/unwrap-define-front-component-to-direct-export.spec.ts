@@ -1,7 +1,7 @@
 import { transformSync } from 'esbuild';
 import { vi } from 'vitest';
 
-import { unwrapDefineFrontComponentToDirectExport } from '@/front-component-renderer/build/utils/unwrap-define-front-component-to-direct-export';
+import { unwrapDefineFrontComponentToDirectExport } from 'twenty-shared/front-component-build';
 
 const INLINE_EXPRESSION_COMPONENT_SOURCE = `import { defineFrontComponent } from 'twenty-sdk/define';
 

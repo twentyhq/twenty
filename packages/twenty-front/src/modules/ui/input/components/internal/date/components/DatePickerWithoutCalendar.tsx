@@ -20,7 +20,6 @@ type DatePickerWithoutCalendarProps = {
   onChange?: (date: string | null) => void;
   onEnter?: (date: string | null) => void;
   onEscape?: (date: string | null) => void;
-  keyboardEventsDisabled?: boolean;
 };
 
 export const DatePickerWithoutCalendar = ({

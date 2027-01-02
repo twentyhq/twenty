@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { TRIGGER_DATABASE_EVENT_ACTIONS } from '@/application/constants/TriggerDatabaseEventActions';
+import { TRIGGER_DATABASE_EVENT_ACTIONS_WITH_WATCHED_FIELDS } from '@/application/constants/TriggerDatabaseEventActionsWithWatchedFields';
 import {
   workflowManifestPositionSchema,
   workflowStepFilterManifestSchema,
@@ -11,8 +13,6 @@ import { workflowAppEventTriggerSchema } from '@/workflow/schemas/app-event-trig
 import { workflowCronTriggerSchema } from '@/workflow/schemas/cron-trigger-schema';
 import { stepFilterGroupSchema } from '@/workflow/schemas/step-filter-group-schema';
 import { workflowWebhookTriggerSchema } from '@/workflow/schemas/webhook-trigger-schema';
-
-const DATABASE_EVENT_ACTIONS_WITH_WATCHED_FIELDS = ['updated', 'upserted'];
 
 const workflowTriggerFilterManifestSchema = z.strictObject({
   stepFilterGroups: z.array(stepFilterGroupSchema),
@@ -205,26 +205,21 @@ const workflowTriggerManifestOptions = [
     settings: z
       .strictObject({
         objectUniversalIdentifier: z.uuid(),
-        action: z.enum([
-          'created',
-          'updated',
-          'deleted',
-          'destroyed',
-          'restored',
-          'upserted',
-        ]),
+        action: z.enum(TRIGGER_DATABASE_EVENT_ACTIONS),
         fieldUniversalIdentifiers: z.array(z.uuid()).optional(),
         filter: workflowTriggerFilterManifestSchema.optional(),
       })
       .superRefine((settings, context) => {
         if (
           isNonEmptyArray(settings.fieldUniversalIdentifiers) &&
-          !DATABASE_EVENT_ACTIONS_WITH_WATCHED_FIELDS.includes(settings.action)
+          !TRIGGER_DATABASE_EVENT_ACTIONS_WITH_WATCHED_FIELDS.includes(
+            settings.action,
+          )
         ) {
           context.addIssue({
             code: 'custom',
             path: ['fieldUniversalIdentifiers'],
-            message: `Watched fields only apply to ${DATABASE_EVENT_ACTIONS_WITH_WATCHED_FIELDS.join(' and ')} events`,
+            message: `Watched fields only apply to ${TRIGGER_DATABASE_EVENT_ACTIONS_WITH_WATCHED_FIELDS.join(' and ')} events`,
           });
         }
 

@@ -116,20 +116,12 @@ export class AiBillingService {
     operationType: UsageOperationType;
     spenders: UsageSpenders;
   }): Promise<void> {
-    const costInDollars = this.calculateCost(modelId, billingInput);
-    const creditsUsedMicro = convertDollarsToCreditsMicro(costInDollars);
-
-    const totalTokens =
-      (billingInput.usage.inputTokens ?? 0) +
-      (billingInput.usage.outputTokens ?? 0);
-
     await this.usageLimitQuotaService.charge({
       workspaceId,
       events: [
-        this.buildAiTokenUsageEvent({
-          creditsUsedMicro,
-          totalTokens,
+        this.buildTurnUsageEvent({
           modelId,
+          billingInput,
           operationType,
           spenders,
         }),
@@ -150,20 +142,12 @@ export class AiBillingService {
     operationType: UsageOperationType;
     spenders: UsageSpenders;
   }): Promise<StepDebitResult> {
-    const costInDollars = this.calculateCost(modelId, billingInput);
-    const creditsUsedMicro = convertDollarsToCreditsMicro(costInDollars);
-
-    const totalTokens =
-      (billingInput.usage.inputTokens ?? 0) +
-      (billingInput.usage.outputTokens ?? 0);
-
     return this.toStepDebitResult(
       await this.usageLimitQuotaService.debitAheadOfRecord({
         workspaceId,
-        event: this.buildAiTokenUsageEvent({
-          creditsUsedMicro,
-          totalTokens,
+        event: this.buildTurnUsageEvent({
           modelId,
+          billingInput,
           operationType,
           spenders,
         }),
@@ -280,6 +264,30 @@ export class AiBillingService {
       stopReason: exhaustedKind === 'limit' ? null : exhaustedKind,
       ...userAllowanceDebit,
     };
+  }
+
+  private buildTurnUsageEvent({
+    modelId,
+    billingInput,
+    operationType,
+    spenders,
+  }: {
+    modelId: ModelId;
+    billingInput: BillingUsageInput;
+    operationType: UsageOperationType;
+    spenders: UsageSpenders;
+  }): RecordUsageInput {
+    const { inputTokens, outputTokens } = billingInput.usage;
+
+    return this.buildAiTokenUsageEvent({
+      creditsUsedMicro: convertDollarsToCreditsMicro(
+        this.calculateCost(modelId, billingInput),
+      ),
+      totalTokens: (inputTokens ?? 0) + (outputTokens ?? 0),
+      modelId,
+      operationType,
+      spenders,
+    });
   }
 
   private buildAiTokenUsageEvent({

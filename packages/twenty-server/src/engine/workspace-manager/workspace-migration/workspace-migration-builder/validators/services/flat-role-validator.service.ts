@@ -38,7 +38,7 @@ const ROLE_WIDE_RECORD_PERMISSION_KEYS: string[] = [
 
 @Injectable()
 export class FlatRoleValidatorService {
-  public validateFlatRoleCreation({
+  public validateCreation({
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatRoleMaps: optimisticFlatRoleMaps,
@@ -103,7 +103,7 @@ export class FlatRoleValidatorService {
     return validationResult;
   }
 
-  public validateFlatRoleDeletion({
+  public validateDeletion({
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatRoleMaps: optimisticFlatRoleMaps,
@@ -166,7 +166,7 @@ export class FlatRoleValidatorService {
     return validationResult;
   }
 
-  public validateFlatRoleUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {

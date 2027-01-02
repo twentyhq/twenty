@@ -12,7 +12,8 @@ import {
 import { buildLogicFunctionRecordEventJobData } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/database-event/utils/build-logic-function-record-event-job-data.util';
 import { buildApplicationJobMemoryLimitLogEntry } from 'src/engine/core-modules/logic-function/logic-function-trigger/utils/build-application-job-memory-limit-log-entry.util';
 import { buildApplicationJobThrottledLogEntry } from 'src/engine/core-modules/logic-function/logic-function-trigger/utils/build-application-job-throttled-log-entry.util';
-import { findDispatchableLogicFunctionTriggers } from 'src/engine/core-modules/logic-function/logic-function-trigger/utils/find-dispatchable-logic-function-triggers.util';
+import { findDispatchableTriggers } from 'src/engine/core-modules/trigger/utils/find-dispatchable-triggers.util';
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { type QueueJobToAdd } from 'src/engine/core-modules/message-queue/drivers/interfaces/message-queue-driver.interface';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
@@ -64,9 +65,23 @@ export class LogicFunctionTriggerTargetService implements LogicFunctionTriggerTa
           'flatLogicFunctionMaps',
         ]);
 
-      return findDispatchableLogicFunctionTriggers({
+      return findDispatchableTriggers({
         flatTriggerMaps,
-        flatLogicFunctionMaps,
+        findTarget: ({ logicFunctionId }) => {
+          const flatLogicFunction = findFlatEntityByIdInFlatEntityMaps({
+            flatEntityId: logicFunctionId ?? undefined,
+            flatEntityMaps: flatLogicFunctionMaps,
+          });
+
+          return isDefined(flatLogicFunction) &&
+            !isDefined(flatLogicFunction.deletedAt)
+            ? {
+                type: 'LOGIC_FUNCTION' as const,
+                logicFunctionId: flatLogicFunction.id,
+                retryLimit: flatLogicFunction.retryLimit,
+              }
+            : undefined;
+        },
       });
     };
 

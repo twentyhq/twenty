@@ -17,29 +17,21 @@ import { getDestroyManyRecordsMutationResponseField } from '@/object-record/util
 import { capitalize, isDefined } from 'twenty-shared/utils';
 import { sleep } from '~/utils/sleep';
 
-const DEFAULT_DELAY_BETWEEN_MUTATIONS_MS = 50;
+const DELAY_BETWEEN_MUTATIONS_MS = 50;
 
 type UseIncrementalDestroyManyRecordsParams<T> = Omit<
   UseFindManyRecordsParams<T>,
   'skip'
 > & {
   objectNameSingular: string;
-  pageSize?: number;
-  delayInMsBetweenMutations?: number;
-  skipOptimisticEffect?: boolean;
 };
 
 export const useIncrementalDestroyManyRecords = <T>({
   objectNameSingular,
   filter,
   orderBy,
-  pageSize = DEFAULT_QUERY_PAGE_SIZE,
-  delayInMsBetweenMutations = DEFAULT_DELAY_BETWEEN_MUTATIONS_MS,
-  skipOptimisticEffect = false,
 }: UseIncrementalDestroyManyRecordsParams<T>) => {
   const { upsertRecordsInStore } = useUpsertRecordsInStore();
-
-  const mutationPageSize = pageSize;
 
   const apolloCoreClient = useApolloCoreClient();
 
@@ -66,7 +58,7 @@ export const useIncrementalDestroyManyRecords = <T>({
       objectNameSingular,
       filter,
       orderBy,
-      limit: pageSize,
+      limit: DEFAULT_QUERY_PAGE_SIZE,
       recordGqlFields: { id: true },
     });
 
@@ -74,79 +66,59 @@ export const useIncrementalDestroyManyRecords = <T>({
     recordIdsToDestroy: string[],
     abortSignal: AbortSignal,
   ) => {
-    const numberOfBatches = Math.ceil(
-      recordIdsToDestroy.length / mutationPageSize,
-    );
+    const cachedRecords = recordIdsToDestroy
+      .map((recordId) => getRecordFromCache(recordId, apolloCoreClient.cache))
+      .filter(isDefined);
 
-    for (let batchIndex = 0; batchIndex < numberOfBatches; batchIndex++) {
-      const batchedIdsToDestroy = recordIdsToDestroy.slice(
-        batchIndex * mutationPageSize,
-        (batchIndex + 1) * mutationPageSize,
-      );
-
-      const cachedRecords = batchedIdsToDestroy
-        .map((recordId) => getRecordFromCache(recordId, apolloCoreClient.cache))
-        .filter(isDefined);
-
-      await apolloCoreClient
-        .mutate<Record<string, ObjectRecord[]>>({
-          mutation: destroyManyRecordsMutation,
-          variables: {
-            filter: { id: { in: batchedIdsToDestroy } },
+    await apolloCoreClient
+      .mutate<Record<string, ObjectRecord[]>>({
+        mutation: destroyManyRecordsMutation,
+        variables: {
+          filter: { id: { in: recordIdsToDestroy } },
+        },
+        context: {
+          fetchOptions: {
+            signal: abortSignal,
           },
-          context: {
-            fetchOptions: {
-              signal: abortSignal,
-            },
-          },
-          optimisticResponse: skipOptimisticEffect
-            ? undefined
-            : {
-                [mutationResponseField]: batchedIdsToDestroy.map(
-                  (idToDestroy) => ({
-                    __typename: capitalize(objectNameSingular),
-                    id: idToDestroy,
-                  }),
-                ),
-              },
-          update: (cache, { data }) => {
-            if (skipOptimisticEffect) {
-              return;
-            }
-            const records = data?.[mutationResponseField];
+        },
+        optimisticResponse: {
+          [mutationResponseField]: recordIdsToDestroy.map((idToDestroy) => ({
+            __typename: capitalize(objectNameSingular),
+            id: idToDestroy,
+          })),
+        },
+        update: (cache, { data }) => {
+          const records = data?.[mutationResponseField];
 
-            if (!isDefined(records) || records.length === 0) {
-              return;
-            }
-
-            triggerDestroyRecordsOptimisticEffect({
-              cache,
-              objectMetadataItem,
-              recordsToDestroy: cachedRecords,
-              objectMetadataItems,
-              upsertRecordsInStore,
-              objectPermissionsByObjectMetadataId,
-            });
-          },
-        })
-        .catch((error: Error) => {
-          if (cachedRecords.length > 0 && !skipOptimisticEffect) {
-            triggerCreateRecordsOptimisticEffect({
-              cache: apolloCoreClient.cache,
-              objectMetadataItem,
-              recordsToCreate: cachedRecords,
-              objectMetadataItems,
-              objectPermissionsByObjectMetadataId,
-              upsertRecordsInStore,
-            });
+          if (!isDefined(records) || records.length === 0) {
+            return;
           }
-          throw error;
-        });
 
-      if (delayInMsBetweenMutations > 0) {
-        await sleep(delayInMsBetweenMutations);
-      }
-    }
+          triggerDestroyRecordsOptimisticEffect({
+            cache,
+            objectMetadataItem,
+            recordsToDestroy: cachedRecords,
+            objectMetadataItems,
+            upsertRecordsInStore,
+            objectPermissionsByObjectMetadataId,
+          });
+        },
+      })
+      .catch((error: Error) => {
+        if (cachedRecords.length > 0) {
+          triggerCreateRecordsOptimisticEffect({
+            cache: apolloCoreClient.cache,
+            objectMetadataItem,
+            recordsToCreate: cachedRecords,
+            objectMetadataItems,
+            objectPermissionsByObjectMetadataId,
+            upsertRecordsInStore,
+          });
+        }
+        throw error;
+      });
+
+    await sleep(DELAY_BETWEEN_MUTATIONS_MS);
   };
 
   const incrementalDestroyManyRecords = async () => {

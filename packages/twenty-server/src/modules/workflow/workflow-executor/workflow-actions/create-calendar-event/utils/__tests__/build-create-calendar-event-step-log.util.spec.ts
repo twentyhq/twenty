@@ -1,8 +1,8 @@
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { type WorkflowCreateCalendarEventActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/create-calendar-event/types/workflow-create-calendar-event-action-input.type';
 import { buildCreateCalendarEventStepLog } from 'src/modules/workflow/workflow-executor/workflow-actions/create-calendar-event/utils/build-create-calendar-event-step-log.util';
+import { type WorkflowCreateCalendarEventAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
-const input: WorkflowCreateCalendarEventActionInput = {
+const input: WorkflowCreateCalendarEventAction['settings']['input'] = {
   connectedAccountId: 'account-1',
   title: 'Sync',
   startsAt: '2026-07-01T14:00:00Z',

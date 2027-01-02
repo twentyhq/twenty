@@ -4,17 +4,14 @@ import { type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 import { IconChevronRight } from 'twenty-ui/icon';
-import { Badge } from 'twenty-ui/primitives/data-display';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { type ThemeColor, useTheme, themeCssVariables } from 'twenty-ui/theme';
-import { useLingui } from '@lingui/react/macro';
 
 import { SettingsCardIllustration } from '@/settings/components/SettingsCardIllustration';
 
 type SettingsCardProps = {
   description?: string;
   disabled?: boolean;
-  soon?: boolean;
   Icon?: ReactNode;
   iconColor?: string;
   illustrationColor?: ThemeColor;
@@ -22,7 +19,6 @@ type SettingsCardProps = {
   to?: string;
   href?: string;
   title: string;
-  className?: string;
   Status?: ReactNode;
 };
 
@@ -110,8 +106,7 @@ const StyledIconContainer = styled.span<{
 
 export const SettingsCard = ({
   description,
-  soon,
-  disabled = soon,
+  disabled,
   Icon,
   iconColor,
   illustrationColor,
@@ -119,10 +114,8 @@ export const SettingsCard = ({
   to,
   href,
   title,
-  className,
   Status,
 }: SettingsCardProps) => {
-  const { t } = useLingui();
   const theme = useTheme();
 
   const getContentOwner = () => {
@@ -147,11 +140,8 @@ export const SettingsCard = ({
 
   const titleAndActions = (
     <>
-      <StyledTitle disabled={disabled}>
-        {title}
-        {soon && <Badge>{t`Soon`}</Badge>}
-      </StyledTitle>
-      {isDefined(Status) && Status}
+      <StyledTitle disabled={disabled}>{title}</StyledTitle>
+      {Status}
       <StyledIconChevronRightContainer>
         <IconChevronRight size={theme.icon.size.sm} />
       </StyledIconChevronRightContainer>
@@ -160,7 +150,7 @@ export const SettingsCard = ({
 
   if (isDefined(illustrationColor)) {
     return (
-      <StyledCardWrapper disabled={disabled} className={className}>
+      <StyledCardWrapper disabled={disabled}>
         <Card.Root fullWidth>
           <Card.Content render={getContentOwner()}>
             <StyledIllustratedLayout>
@@ -183,7 +173,7 @@ export const SettingsCard = ({
   }
 
   return (
-    <StyledCardWrapper disabled={disabled} className={className}>
+    <StyledCardWrapper disabled={disabled}>
       <Card.Root fullWidth>
         <StyledCardContent render={getContentOwner()}>
           <StyledHeader>

@@ -477,14 +477,6 @@ const SettingsApplicationContent = lazy(() =>
   ),
 );
 
-const SettingsAvailableApplicationResources = lazy(() =>
-  import('~/pages/settings/applications/SettingsAvailableApplicationResources').then(
-    (module) => ({
-      default: module.SettingsAvailableApplicationResources,
-    }),
-  ),
-);
-
 const SettingsApplicationContentTypeDetail = lazy(() =>
   import('~/pages/settings/applications/SettingsApplicationContentTypeDetail').then(
     (module) => ({
@@ -1381,7 +1373,7 @@ const createSettingsRouteElements = ({
       />
       <Route
         path={SettingsPath.AvailableApplicationResources}
-        element={<SettingsAvailableApplicationResources />}
+        element={<SettingsApplicationContent isSummary />}
       />
       <Route
         path={SettingsPath.AvailableApplicationContent}

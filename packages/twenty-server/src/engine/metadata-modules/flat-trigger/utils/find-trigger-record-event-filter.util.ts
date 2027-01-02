@@ -4,7 +4,7 @@ import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/
 import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
 import { findTriggerRecordEventName } from 'src/engine/metadata-modules/flat-trigger/utils/find-trigger-record-event-name.util';
 import { isFlatTriggerOfType } from 'src/engine/metadata-modules/flat-trigger/utils/is-flat-trigger-of-type.util';
-import { printDatabaseEventTriggerSettings } from 'src/engine/workspace-event-emitter/utils/print-database-event-trigger-settings.util';
+import { printTriggerCondition } from 'src/engine/metadata-modules/trigger/utils/print-trigger-condition.util';
 
 export const findTriggerRecordEventFilter = ({
   flatTrigger,
@@ -16,19 +16,16 @@ export const findTriggerRecordEventFilter = ({
   AllFlatEntityMaps,
   'flatObjectMetadataMaps' | 'flatFieldMetadataMaps'
 >): { updatedFields?: string[]; condition?: string } => {
-  const eventName = findTriggerRecordEventName({
-    flatTrigger,
-    flatObjectMetadataMaps,
-  });
-
   if (
     !isFlatTriggerOfType(flatTrigger, 'DATABASE_EVENT') ||
-    !isDefined(eventName)
+    !isDefined(
+      findTriggerRecordEventName({ flatTrigger, flatObjectMetadataMaps }),
+    )
   ) {
     return {};
   }
 
-  const { watchedFieldMetadataUniversalIdentifiers, conditionTree } =
+  const { watchedFieldMetadataUniversalIdentifiers } =
     flatTrigger.universalSettings;
 
   return {
@@ -40,10 +37,10 @@ export const findTriggerRecordEventFilter = ({
             ?.name,
       )
       .filter(isDefined),
-    condition: printDatabaseEventTriggerSettings({
-      settings: { eventName, conditionTree },
+    condition: printTriggerCondition({
+      settings: flatTrigger.settings,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
-    }).condition,
+    }),
   };
 };

@@ -53,11 +53,8 @@ export const SettingsCustomDomain = () => {
   return (
     <SettingsPageLayout
       title={t`Custom Domain`}
+      section="workspace"
       links={[
-        {
-          children: <Trans>Workspace</Trans>,
-          href: getSettingsPath(SettingsPath.General),
-        },
         {
           children: t(SETTINGS_GENERAL_PAGE.label),
           href: getSettingsPath(SettingsPath.General),

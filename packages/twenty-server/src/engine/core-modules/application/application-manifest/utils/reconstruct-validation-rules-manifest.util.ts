@@ -4,14 +4,15 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { type ValidationRuleManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
+import {
+  exportFlatEntities,
+  type ManifestConversion,
+} from 'src/engine/core-modules/application/application-manifest/utils/export-flat-entities.util';
 import { fromFlatValidationRuleToValidationRuleManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-validation-rule-to-validation-rule-manifest.util';
 import { fromValidationRuleManifestToUniversalFlatValidationRule } from 'src/engine/core-modules/application/application-manifest/converters/from-validation-rule-manifest-to-universal-flat-validation-rule.util';
 import { type ApplicationExportCoverageEntry } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
-import { buildExportedCoverageEntry } from 'src/engine/core-modules/application/application-manifest/utils/build-exported-coverage-entry.util';
 import { getUnresolvableReferenceReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unresolvable-reference-reason.util';
 import { getUnreproducedPropertiesReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unreproduced-properties-reason.util';
-import { sortFlatEntitiesByUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/sort-flat-entities-by-universal-identifier.util';
-import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatValidationRule } from 'src/engine/metadata-modules/flat-validation-rule/types/flat-validation-rule.type';
 import { listValidationRuleReadFieldUniversalIdentifiers } from 'src/engine/metadata-modules/validation-rule/utils/list-validation-rule-read-field-universal-identifiers.util';
@@ -26,7 +27,7 @@ const convertFlatValidationRule = ({
     AllFlatEntityMaps,
     'flatObjectMetadataMaps' | 'flatFieldMetadataMaps'
   >;
-}): { manifest: ValidationRuleManifest } | { reason: string } => {
+}): ManifestConversion<ValidationRuleManifest> => {
   const expression = printFlatValidationRuleExpression({
     flatValidationRule,
     flatObjectMetadataMaps: allFlatEntityMaps.flatObjectMetadataMaps,
@@ -98,58 +99,40 @@ export const reconstructValidationRulesManifest = ({
   validationRules: ValidationRuleManifest[];
   coverage: ApplicationExportCoverageEntry[];
 } => {
-  const validationRules: ValidationRuleManifest[] = [];
-  const coverage: ApplicationExportCoverageEntry[] = [];
-
-  for (const flatValidationRule of sortFlatEntitiesByUniversalIdentifier(
-    applicationAllFlatEntityMaps.flatValidationRuleMaps,
-  )) {
-    const conversion = convertFlatValidationRule({
-      flatValidationRule,
-      allFlatEntityMaps,
-    });
-    const reason =
-      getUnresolvableReferenceReason({
-        metadataName: 'validationRule',
-        referenceMetadataName: 'objectMetadata',
-        referenceUniversalIdentifier:
-          flatValidationRule.objectMetadataUniversalIdentifier,
-        applicationAllFlatEntityMaps,
+  const { manifests: validationRules, coverage } = exportFlatEntities({
+    metadataName: 'validationRule',
+    flatEntityMaps: applicationAllFlatEntityMaps.flatValidationRuleMaps,
+    convert: (flatValidationRule) => {
+      const conversion = convertFlatValidationRule({
+        flatValidationRule,
         allFlatEntityMaps,
-        resolvableReferenceUniversalIdentifiers:
-          exportedObjectUniversalIdentifiers,
-      }) ??
-      getUnresolvableReferenceReason({
-        metadataName: 'validationRule',
-        referenceMetadataName: 'fieldMetadata',
-        referenceUniversalIdentifier:
-          flatValidationRule.errorFieldMetadataUniversalIdentifier,
-        applicationAllFlatEntityMaps,
-        allFlatEntityMaps,
-        resolvableReferenceUniversalIdentifiers:
-          resolvableFieldUniversalIdentifiers,
-      }) ??
-      getDeletedReadFieldReason({ flatValidationRule, allFlatEntityMaps }) ??
-      ('reason' in conversion ? conversion.reason : undefined);
-
-    if (isDefined(reason) || 'reason' in conversion) {
-      coverage.push({
-        metadataName: 'validationRule',
-        universalIdentifier: flatValidationRule.universalIdentifier,
-        status: ApplicationExportCoverageStatus.UNSUPPORTED,
-        reason,
       });
-      continue;
-    }
+      const reason =
+        getUnresolvableReferenceReason({
+          metadataName: 'validationRule',
+          referenceMetadataName: 'objectMetadata',
+          referenceUniversalIdentifier:
+            flatValidationRule.objectMetadataUniversalIdentifier,
+          applicationAllFlatEntityMaps,
+          allFlatEntityMaps,
+          resolvableReferenceUniversalIdentifiers:
+            exportedObjectUniversalIdentifiers,
+        }) ??
+        getUnresolvableReferenceReason({
+          metadataName: 'validationRule',
+          referenceMetadataName: 'fieldMetadata',
+          referenceUniversalIdentifier:
+            flatValidationRule.errorFieldMetadataUniversalIdentifier,
+          applicationAllFlatEntityMaps,
+          allFlatEntityMaps,
+          resolvableReferenceUniversalIdentifiers:
+            resolvableFieldUniversalIdentifiers,
+        }) ??
+        getDeletedReadFieldReason({ flatValidationRule, allFlatEntityMaps });
 
-    coverage.push(
-      buildExportedCoverageEntry({
-        metadataName: 'validationRule',
-        flatEntity: flatValidationRule,
-      }),
-    );
-    validationRules.push(conversion.manifest);
-  }
+      return isDefined(reason) ? { reason } : conversion;
+    },
+  });
 
   return { validationRules, coverage };
 };

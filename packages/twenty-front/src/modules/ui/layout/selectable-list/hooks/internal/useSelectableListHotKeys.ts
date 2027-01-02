@@ -8,8 +8,6 @@ import { selectableItemIdsComponentState } from '@/ui/layout/selectable-list/sta
 import { selectedItemIdComponentState } from '@/ui/layout/selectable-list/states/selectedItemIdComponentState';
 import { useHotkeysOnFocusedElement } from '@/ui/utilities/hotkey/hooks/useHotkeysOnFocusedElement';
 
-type Direction = 'up' | 'down' | 'left' | 'right';
-
 export const useSelectableListHotKeys = ({
   instanceId,
   focusId,
@@ -23,24 +21,8 @@ export const useSelectableListHotKeys = ({
 }) => {
   const store = useStore();
 
-  const findPosition = (
-    selectableItemIds: string[][],
-    selectedItemId?: string | null,
-  ) => {
-    if (!selectedItemId) {
-      return;
-    }
-
-    for (let row = 0; row < selectableItemIds.length; row++) {
-      const col = selectableItemIds[row].indexOf(selectedItemId);
-      if (col !== -1) {
-        return { row, col };
-      }
-    }
-  };
-
   const handleSelect = useCallback(
-    (direction: Direction) => {
+    (offset: -1 | 0 | 1) => {
       const selectedItemId = store.get(
         selectedItemIdComponentState.atomFamily({
           instanceId: instanceId,
@@ -52,63 +34,18 @@ export const useSelectableListHotKeys = ({
         }),
       );
 
-      const currentPosition = findPosition(selectableItemIds, selectedItemId);
-
-      const computeNextId = (direction: Direction) => {
-        if (
-          selectableItemIds.length === 0 ||
-          selectableItemIds[0]?.length === 0
-        ) {
-          return;
-        }
-
-        if (!selectedItemId || !currentPosition) {
-          return selectableItemIds[0][0];
-        }
-
-        const { row: currentRow, col: currentCol } = currentPosition;
-
-        const isSingleRow = selectableItemIds.length === 1;
-
-        let nextRow: number;
-        let nextCol: number;
-
-        switch (direction) {
-          case 'up':
-            nextRow = isSingleRow ? currentRow : Math.max(0, currentRow - 1);
-            nextCol = isSingleRow ? Math.max(0, currentCol - 1) : currentCol;
-            break;
-          case 'down':
-            nextRow = isSingleRow
-              ? currentRow
-              : Math.min(selectableItemIds.length - 1, currentRow + 1);
-            nextCol = isSingleRow
-              ? Math.min(
-                  selectableItemIds[currentRow].length - 1,
-                  currentCol + 1,
-                )
-              : currentCol;
-            break;
-          case 'left':
-            nextRow = currentRow;
-            nextCol = Math.max(0, currentCol - 1);
-            break;
-          case 'right':
-            nextRow = currentRow;
-            nextCol = Math.min(
-              selectableItemIds[currentRow].length - 1,
-              currentCol + 1,
-            );
-            break;
-          default:
-            nextRow = currentRow;
-            nextCol = currentCol;
-        }
-
-        return selectableItemIds[nextRow][nextCol];
-      };
-
-      const nextId = computeNextId(direction);
+      const currentIndex = isNonEmptyString(selectedItemId)
+        ? selectableItemIds.indexOf(selectedItemId)
+        : -1;
+      const nextId =
+        currentIndex === -1
+          ? selectableItemIds.at(0)
+          : selectableItemIds[
+              Math.min(
+                Math.max(0, currentIndex + offset),
+                selectableItemIds.length - 1,
+              )
+            ];
 
       if (isNonEmptyString(nextId)) {
         onNavigate?.(nextId);
@@ -149,7 +86,7 @@ export const useSelectableListHotKeys = ({
   useHotkeysOnFocusedElement({
     keys: Key.ArrowUp,
     callback: () => {
-      handleSelect('up');
+      handleSelect(-1);
     },
     focusId,
     dependencies: [handleSelect],
@@ -158,7 +95,7 @@ export const useSelectableListHotKeys = ({
   useHotkeysOnFocusedElement({
     keys: Key.ArrowDown,
     callback: () => {
-      handleSelect('down');
+      handleSelect(1);
     },
     focusId,
     dependencies: [handleSelect],
@@ -166,7 +103,7 @@ export const useSelectableListHotKeys = ({
 
   useHotkeysOnFocusedElement({
     keys: Key.ArrowLeft,
-    callback: () => handleSelect('left'),
+    callback: () => handleSelect(0),
     focusId,
     dependencies: [handleSelect],
     options: { enableOnFormTags: false },
@@ -174,7 +111,7 @@ export const useSelectableListHotKeys = ({
 
   useHotkeysOnFocusedElement({
     keys: Key.ArrowRight,
-    callback: () => handleSelect('right'),
+    callback: () => handleSelect(0),
     focusId,
     dependencies: [handleSelect],
     options: { enableOnFormTags: false },

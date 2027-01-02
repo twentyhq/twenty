@@ -16,17 +16,11 @@ import { Dropdown } from 'twenty-ui/components/navigation';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { useIsMobile } from 'twenty-ui/utilities';
 
-const StyledTrigger = styled.div<{ shouldHideLabel: boolean }>`
-  width: ${({ shouldHideLabel }) => (shouldHideLabel ? 'auto' : '100%')};
+const StyledTrigger = styled.div`
+  width: 100%;
 `;
 
-type MultiWorkspaceDropdownButtonProps = {
-  shouldHideLabel?: boolean;
-};
-
-export const MultiWorkspaceDropdownButton = ({
-  shouldHideLabel = false,
-}: MultiWorkspaceDropdownButtonProps) => {
+export const MultiWorkspaceDropdownButton = () => {
   const { t } = useLingui();
   const isMobile = useIsMobile();
   const isLayoutCustomizationModeEnabled = useAtomStateValue(
@@ -45,19 +39,18 @@ export const MultiWorkspaceDropdownButton = ({
         <Dropdown.Trigger
           nativeButton={false}
           disabled={isLayoutCustomizationModeEnabled}
-          render={<StyledTrigger shouldHideLabel={shouldHideLabel} />}
+          render={<StyledTrigger />}
         >
           <MultiWorkspaceDropdownClickableComponent
             disabled={isLayoutCustomizationModeEnabled}
-            shouldHideLabel={shouldHideLabel}
           />
         </Dropdown.Trigger>
       </Tooltip>
       <DropdownContent
         side="bottom"
         align="start"
-        sideOffset={shouldHideLabel ? 4 : -31}
-        alignOffset={shouldHideLabel ? 0 : -5}
+        sideOffset={-31}
+        alignOffset={-5}
         collisionPadding={
           isMobile ? MULTI_WORKSPACE_DROPDOWN_MOBILE_BOUNDARY_PADDING : 0
         }

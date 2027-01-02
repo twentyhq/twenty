@@ -1,19 +1,12 @@
-import { CommandMenuItemDropdownTrigger } from '@/command-menu/components/CommandMenuItemDropdownTrigger';
+import { type View } from '@/views/types/View';
+import { SidePanelDropdownItem } from '@/side-panel/components/SidePanelDropdownItem';
 import { CommandMenuItemSwitch } from '@/command-menu/components/CommandMenuItemSwitch';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { useRecordTableWidgetLayoutCallbacks } from '@/page-layout/widgets/record-table/hooks/useRecordTableWidgetLayoutCallbacks';
-import { useRecordTableWidgetViewForDisplay } from '@/page-layout/widgets/record-table/hooks/useRecordTableWidgetViewForDisplay';
-import {
-  getRecordTableWidgetLayoutViewType,
-  RECORD_TABLE_WIDGET_LAYOUT_OPTIONS,
-} from '@/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType';
+import { getRecordTableWidgetLayoutViewType } from '@/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType';
 import { RecordTableCalendarFieldDropdownContent } from '@/side-panel/pages/page-layout/components/record-table-settings/RecordTableCalendarFieldDropdownContent';
 import { RecordTableCalendarLayoutDropdownContent } from '@/side-panel/pages/page-layout/components/record-table-settings/RecordTableCalendarLayoutDropdownContent';
 import { RecordTableGroupByDropdownContent } from '@/side-panel/pages/page-layout/components/record-table-settings/RecordTableGroupByDropdownContent';
-import { RecordTableLayoutDropdownContent } from '@/side-panel/pages/page-layout/components/record-table-settings/RecordTableLayoutDropdownContent';
-import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
-import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
-import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
@@ -29,19 +22,16 @@ type WidgetViewLayoutSettingsRowsProps = {
   pageLayoutId: string;
   widgetId: string;
   objectMetadataId: string;
-  viewId: string;
-  isLayoutRowHidden?: boolean;
+  view: View | undefined;
 };
 
 export const WidgetViewLayoutSettingsRows = ({
   pageLayoutId,
   widgetId,
   objectMetadataId,
-  viewId,
-  isLayoutRowHidden = false,
+  view,
 }: WidgetViewLayoutSettingsRowsProps) => {
   const { t } = useLingui();
-  const { openDropdown } = useOpenDropdown();
 
   const { handleShouldHideEmptyGroupsChange } =
     useRecordTableWidgetLayoutCallbacks({
@@ -49,29 +39,17 @@ export const WidgetViewLayoutSettingsRows = ({
       widgetId,
     });
 
-  const { view: widgetView } = useRecordTableWidgetViewForDisplay({
-    viewId,
-    widgetId,
-    pageLayoutId,
-  });
+  const mainGroupByFieldMetadataId = view?.mainGroupByFieldMetadataId ?? null;
+  const shouldHideEmptyGroups = view?.shouldHideEmptyGroups ?? false;
 
-  const mainGroupByFieldMetadataId =
-    widgetView?.mainGroupByFieldMetadataId ?? null;
-  const shouldHideEmptyGroups = widgetView?.shouldHideEmptyGroups ?? false;
-
-  const currentLayoutViewType = getRecordTableWidgetLayoutViewType(
-    widgetView?.type,
-  );
+  const currentLayoutViewType = getRecordTableWidgetLayoutViewType(view?.type);
   const isKanbanLayout = currentLayoutViewType === ViewType.KANBAN_WIDGET;
   const isCalendarLayout = currentLayoutViewType === ViewType.CALENDAR_WIDGET;
 
-  const { Icon: CurrentLayoutIcon, label: currentLayoutLabel } =
-    RECORD_TABLE_WIDGET_LAYOUT_OPTIONS[currentLayoutViewType];
-
-  const calendarFieldMetadataId = widgetView?.calendarFieldMetadataId ?? null;
+  const calendarFieldMetadataId = view?.calendarFieldMetadataId ?? null;
 
   const currentCalendarLayout =
-    widgetView?.calendarLayout ?? ViewCalendarLayout.MONTH;
+    view?.calendarLayout ?? ViewCalendarLayout.MONTH;
 
   const calendarLayoutLabel =
     currentCalendarLayout === ViewCalendarLayout.DAY
@@ -103,135 +81,50 @@ export const WidgetViewLayoutSettingsRows = ({
 
   return (
     <>
-      {!isLayoutRowHidden && (
-        <SelectableListItem
-          itemId="object-view-layout"
-          onEnter={() =>
-            openDropdown({
-              dropdownComponentInstanceIdFromProps: 'object-view-layout',
-            })
-          }
+      {isCalendarLayout && (
+        <SidePanelDropdownItem
+          id="record-table-calendar-field"
+          Icon={IconCalendarEvent}
+          label={t`Date field`}
+          description={calendarFieldLabel}
         >
-          <DropdownRoot dropdownId="object-view-layout" type="picker">
-            <CommandMenuItemDropdownTrigger
-              Icon={CurrentLayoutIcon}
-              label={t`Layout`}
-              id="object-view-layout"
-              description={t(currentLayoutLabel)}
-              contextualTextPosition="right"
-            />
-            <DropdownContent
-              side="bottom"
-              align="end"
-              collisionPadding={{ left: 0, right: 0 }}
-            >
-              <RecordTableLayoutDropdownContent
-                pageLayoutId={pageLayoutId}
-                widgetId={widgetId}
-                objectMetadataId={objectMetadataId}
-                currentLayoutViewType={currentLayoutViewType}
-              />
-            </DropdownContent>
-          </DropdownRoot>
-        </SelectableListItem>
+          <RecordTableCalendarFieldDropdownContent
+            pageLayoutId={pageLayoutId}
+            widgetId={widgetId}
+            objectMetadataId={objectMetadataId}
+            currentCalendarFieldMetadataId={calendarFieldMetadataId}
+          />
+        </SidePanelDropdownItem>
       )}
       {isCalendarLayout && (
-        <SelectableListItem
-          itemId="record-table-calendar-field"
-          onEnter={() =>
-            openDropdown({
-              dropdownComponentInstanceIdFromProps:
-                'record-table-calendar-field',
-            })
-          }
+        <SidePanelDropdownItem
+          id="record-table-calendar-layout"
+          Icon={IconCalendar}
+          label={t`Calendar view`}
+          description={calendarLayoutLabel}
         >
-          <DropdownRoot dropdownId="record-table-calendar-field" type="picker">
-            <CommandMenuItemDropdownTrigger
-              Icon={IconCalendarEvent}
-              label={t`Date field`}
-              id="record-table-calendar-field"
-              description={calendarFieldLabel}
-              contextualTextPosition="right"
-            />
-            <DropdownContent
-              side="bottom"
-              align="end"
-              collisionPadding={{ left: 0, right: 0 }}
-            >
-              <RecordTableCalendarFieldDropdownContent
-                pageLayoutId={pageLayoutId}
-                widgetId={widgetId}
-                objectMetadataId={objectMetadataId}
-                currentCalendarFieldMetadataId={calendarFieldMetadataId}
-              />
-            </DropdownContent>
-          </DropdownRoot>
-        </SelectableListItem>
-      )}
-      {isCalendarLayout && (
-        <SelectableListItem
-          itemId="record-table-calendar-layout"
-          onEnter={() =>
-            openDropdown({
-              dropdownComponentInstanceIdFromProps:
-                'record-table-calendar-layout',
-            })
-          }
-        >
-          <DropdownRoot dropdownId="record-table-calendar-layout" type="picker">
-            <CommandMenuItemDropdownTrigger
-              Icon={IconCalendar}
-              label={t`Calendar view`}
-              id="record-table-calendar-layout"
-              description={calendarLayoutLabel}
-              contextualTextPosition="right"
-            />
-            <DropdownContent
-              side="bottom"
-              align="end"
-              collisionPadding={{ left: 0, right: 0 }}
-            >
-              <RecordTableCalendarLayoutDropdownContent
-                pageLayoutId={pageLayoutId}
-                widgetId={widgetId}
-                currentCalendarLayout={currentCalendarLayout}
-              />
-            </DropdownContent>
-          </DropdownRoot>
-        </SelectableListItem>
+          <RecordTableCalendarLayoutDropdownContent
+            pageLayoutId={pageLayoutId}
+            widgetId={widgetId}
+            currentCalendarLayout={currentCalendarLayout}
+          />
+        </SidePanelDropdownItem>
       )}
       {!isCalendarLayout && (
-        <SelectableListItem
-          itemId="record-table-group-by"
-          onEnter={() =>
-            openDropdown({
-              dropdownComponentInstanceIdFromProps: 'record-table-group-by',
-            })
-          }
+        <SidePanelDropdownItem
+          id="record-table-group-by"
+          Icon={IconLayoutList}
+          label={t`Group by`}
+          description={mainGroupByFieldLabel}
         >
-          <DropdownRoot dropdownId="record-table-group-by" type="picker">
-            <CommandMenuItemDropdownTrigger
-              Icon={IconLayoutList}
-              label={t`Group by`}
-              id="record-table-group-by"
-              description={mainGroupByFieldLabel}
-              contextualTextPosition="right"
-            />
-            <DropdownContent
-              side="bottom"
-              align="end"
-              collisionPadding={{ left: 0, right: 0 }}
-            >
-              <RecordTableGroupByDropdownContent
-                pageLayoutId={pageLayoutId}
-                widgetId={widgetId}
-                objectMetadataId={objectMetadataId}
-                currentMainGroupByFieldMetadataId={mainGroupByFieldMetadataId}
-                isClearable={!isKanbanLayout}
-              />
-            </DropdownContent>
-          </DropdownRoot>
-        </SelectableListItem>
+          <RecordTableGroupByDropdownContent
+            pageLayoutId={pageLayoutId}
+            widgetId={widgetId}
+            objectMetadataId={objectMetadataId}
+            currentMainGroupByFieldMetadataId={mainGroupByFieldMetadataId}
+            isClearable={!isKanbanLayout}
+          />
+        </SidePanelDropdownItem>
       )}
       {!isCalendarLayout && hasGroupBy && (
         <SelectableListItem itemId="record-table-hide-empty-groups">

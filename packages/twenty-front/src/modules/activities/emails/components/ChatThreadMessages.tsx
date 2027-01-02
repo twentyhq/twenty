@@ -4,7 +4,6 @@ import { Fragment } from 'react';
 
 import { EmailLoader } from '@/activities/emails/components/EmailLoader';
 import { ChatThreadMessageGroup } from '@/activities/emails/components/ChatThreadMessageGroup';
-import { type ChatMessageReaction } from '@/activities/emails/types/ChatMessageReaction';
 import { type EmailThreadMessageWithSender } from '@/activities/emails/types/EmailThreadMessageWithSender';
 import { getOutgoingMessageIds } from '@/activities/emails/utils/getOutgoingMessageIds';
 import { groupChatMessagesBySender } from '@/activities/emails/utils/groupChatMessagesBySender';
@@ -26,15 +25,9 @@ const StyledContainer = styled.div`
 
 type ChatThreadMessagesProps = {
   messages: EmailThreadMessageWithSender[];
-  reactionsByMessageId?: Record<string, ChatMessageReaction[]>;
-  onReactionToggle?: (messageId: string, emoji: string) => void;
 };
 
-export const ChatThreadMessages = ({
-  messages,
-  reactionsByMessageId,
-  onReactionToggle,
-}: ChatThreadMessagesProps) => {
+export const ChatThreadMessages = ({ messages }: ChatThreadMessagesProps) => {
   const { t } = useLingui();
   const { channels, hasLoaded, loading } = useMyMessageChannels();
   const { timeZone } = useDateTimeFormat();
@@ -68,8 +61,6 @@ export const ChatThreadMessages = ({
             <ChatThreadMessageGroup
               group={group}
               isFollowedByRun={isDefined(nextGroup) && !nextGroup.isFirstOfDay}
-              reactionsByMessageId={reactionsByMessageId}
-              onReactionToggle={onReactionToggle}
             />
           </Fragment>
         );

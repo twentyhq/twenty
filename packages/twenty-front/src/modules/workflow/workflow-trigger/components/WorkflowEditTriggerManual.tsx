@@ -1,3 +1,4 @@
+import { type WorkflowTriggerEditorProps } from '@/workflow/workflow-trigger/types/WorkflowTriggerEditorProps';
 import { ConditionalAvailabilityVisibilitySettings } from '@/conditional-availability/filter-builder/components/ConditionalAvailabilityVisibilitySettings';
 import { useConditionalAvailabilityFilterFields } from '@/conditional-availability/filter-builder/hooks/useConditionalAvailabilityFilterFields';
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
@@ -23,19 +24,6 @@ import { type SelectOption } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
-type WorkflowEditTriggerManualProps = {
-  trigger: WorkflowManualTrigger;
-  triggerOptions:
-    | {
-        readonly: true;
-        onTriggerUpdate?: undefined;
-      }
-    | {
-        readonly?: false;
-        onTriggerUpdate: (trigger: WorkflowManualTrigger) => void;
-      };
-};
-
 const StyledLabel = styled.span`
   color: ${themeCssVariables.font.color.light};
   font-size: ${themeCssVariables.font.size.xs};
@@ -59,6 +47,9 @@ const StyledFieldContainer = styled.div`
 const StyledVisibilitySettingsContainer = styled.div`
   margin: calc(-1 * ${themeCssVariables.spacing[3]});
 `;
+
+type WorkflowEditTriggerManualProps =
+  WorkflowTriggerEditorProps<WorkflowManualTrigger>;
 
 export const WorkflowEditTriggerManual = ({
   trigger,

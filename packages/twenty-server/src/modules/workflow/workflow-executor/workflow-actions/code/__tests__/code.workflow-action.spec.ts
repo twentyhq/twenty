@@ -9,7 +9,6 @@ import { LogicFunctionFromSourceService } from 'src/engine/metadata-modules/logi
 import { WorkflowExecutionContextService } from 'src/modules/workflow/workflow-executor/services/workflow-execution-context.service';
 import { CodeWorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/code/code.workflow-action';
 import { CodeStepRunnerService } from 'src/modules/workflow/workflow-executor/workflow-actions/code/services/code-step-runner.service';
-import { type WorkflowCodeActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/code/types/workflow-code-action-input.type';
 import { type WorkflowCodeAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { WorkflowRunStepLogWorkspaceService } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run-step-log.workspace-service';
 
@@ -25,7 +24,9 @@ const EXECUTE_RESULT = {
 
 const LIMITS = [{ type: 'agent', agentId: 'agent-id' }];
 
-const buildCodeStep = (input: WorkflowCodeActionInput): WorkflowCodeAction => ({
+const buildCodeStep = (
+  input: WorkflowCodeAction['settings']['input'],
+): WorkflowCodeAction => ({
   id: 'code-step-id',
   name: 'Code',
   type: WorkflowActionType.CODE,
@@ -113,8 +114,8 @@ const runStep = ({
   step: WorkflowCodeAction;
 }) =>
   action.execute({
-    currentStepId: step.id,
-    steps: [step],
+    step: step,
+    steps: [],
     context: { trigger: { a: 1, b: 2 } },
     runInfo: { workflowRunId: 'workflow-run-id', workspaceId: 'workspace-id' },
   });

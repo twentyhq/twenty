@@ -4,8 +4,7 @@ import { useTheme } from 'twenty-ui/theme';
 const styles = {
   animatedPath: css`
     & {
-      animation: animated-checkmark-draw-checkmark
-        var(--animated-checkmark-duration, 0.5s) ease forwards;
+      animation: animated-checkmark-draw-checkmark 0.5s ease forwards;
     }
 
     @keyframes animated-checkmark-draw-checkmark {
@@ -22,15 +21,11 @@ const styles = {
 export type AnimatedCheckmarkProps = {
   isAnimating?: boolean;
   color?: string;
-  duration?: number;
-  size?: number;
 };
 
 export const AnimatedCheckmark = ({
   isAnimating = false,
   color,
-  duration = 0.5,
-  size = 28,
 }: AnimatedCheckmarkProps) => {
   const theme = useTheme();
 
@@ -38,8 +33,8 @@ export const AnimatedCheckmark = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 52 52"
-      width={size}
-      height={size}
+      width={28}
+      height={28}
     >
       <path
         className={isAnimating ? styles.animatedPath : undefined}
@@ -50,11 +45,6 @@ export const AnimatedCheckmark = ({
         pathLength="1"
         strokeDasharray="1"
         strokeDashoffset={isAnimating ? 0 : 1}
-        style={
-          {
-            '--animated-checkmark-duration': `${duration}s`,
-          } as React.CSSProperties
-        }
       />
     </svg>
   );

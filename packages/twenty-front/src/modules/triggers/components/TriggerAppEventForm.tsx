@@ -8,7 +8,7 @@ import { useAppEvents } from '@/triggers/hooks/useAppEvents';
 import { type TriggerAppEventSettings } from '@/triggers/types/TriggerSettings';
 import { buildAppEventConditionEditorFields } from '@/triggers/utils/buildAppEventConditionEditorFields';
 import { compileAppEventTriggerCondition } from '@/triggers/utils/compileAppEventTriggerCondition';
-import { APP_EVENT_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/AppEventTrigger';
+import { OTHER_TRIGGER_TYPES } from '@/workflow/workflow-trigger/constants/OtherTriggerTypes';
 
 type TriggerAppEventFormProps = {
   triggerId: string;
@@ -37,7 +37,7 @@ export const TriggerAppEventForm = ({
       <TriggerAppEventFields
         dropdownId={`trigger-app-event-${triggerId}`}
         eventUniversalIdentifier={settings.eventUniversalIdentifier}
-        savedEventLabel={APP_EVENT_TRIGGER.defaultLabel}
+        savedEventLabel={OTHER_TRIGGER_TYPES.APP_EVENT.defaultLabel}
         emittingApplicationId={applicationId}
         noAccountLabel={t`All accounts`}
         connectedAccountId={settings.connectedAccountId ?? undefined}

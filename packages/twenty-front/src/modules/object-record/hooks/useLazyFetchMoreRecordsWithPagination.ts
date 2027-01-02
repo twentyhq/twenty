@@ -1,67 +1,30 @@
 import {
-  type ApolloClient,
-  type ErrorLike,
-  type ObservableQuery,
-  type OperationVariables,
-  type WatchQueryFetchPolicy,
-} from '@apollo/client';
-import { isNonEmptyString } from '@sniptt/guards';
+  fetchNextRecordsPage,
+  type FetchMoreRecords,
+} from '@/object-record/utils/fetchNextRecordsPage';
+import { type UseFindManyRecordsParams } from '@/object-record/hooks/useFetchMoreRecordsWithPagination';
+import { type ErrorLike } from '@apollo/client';
 import { useCallback } from 'react';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { type ObjectMetadataItemIdentifier } from '@/object-metadata/types/ObjectMetadataItemIdentifier';
 import { isAggregationEnabled } from '@/object-metadata/utils/isAggregationEnabled';
 import { getRecordsFromRecordConnection } from '@/object-record/cache/utils/getRecordsFromRecordConnection';
-import { type RecordGqlEdge } from '@/object-record/graphql/types/RecordGqlEdge';
 import { type RecordGqlOperationFindManyResult } from '@/object-record/graphql/types/RecordGqlOperationFindManyResult';
 import { useHandleFindManyRecordsError } from '@/object-record/hooks/useHandleFindManyRecordsError';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
-import { type OnFindManyRecordsCompleted } from '@/object-record/types/OnFindManyRecordsCompleted';
-import { filterUniqueRecordEdgesByCursor } from '@/object-record/utils/filterUniqueRecordEdgesByCursor';
 import { getQueryIdentifier } from '@/object-record/utils/getQueryIdentifier';
-import {
-  type RecordGqlFields,
-  type RecordGqlOperationVariables,
-} from 'twenty-shared/types';
 
 import { DEFAULT_SEARCH_REQUEST_LIMIT } from '@/object-record/constants/DefaultSearchRequestLimit';
-import { cursorFamilyState } from '@/object-record/states/cursorFamilyState';
 import { hasNextPageFamilyState } from '@/object-record/states/hasNextPageFamilyState';
 import { useStore } from 'jotai';
-import {
-  getConnectionTypename,
-  isDefined,
-  isNonEmptyArray,
-} from 'twenty-shared/utils';
 
-export type UseFindManyRecordsParams<T> = ObjectMetadataItemIdentifier &
-  RecordGqlOperationVariables & {
-    onCompleted?: OnFindManyRecordsCompleted<T>;
-    skip?: boolean;
-    recordGqlFields?: RecordGqlFields;
-    fetchPolicy?: WatchQueryFetchPolicy;
-  };
-
-type UseFindManyRecordsStateParams<
-  T,
-  TData = RecordGqlOperationFindManyResult,
-> = Omit<
+type UseFindManyRecordsStateParams<T> = Omit<
   UseFindManyRecordsParams<T>,
   'skip' | 'recordGqlFields' | 'fetchPolicy' | 'onCompleted'
 > & {
   data: RecordGqlOperationFindManyResult | undefined;
   error: ErrorLike | undefined;
-  fetchMore<
-    TFetchData = TData,
-    TFetchVars extends OperationVariables = OperationVariables,
-  >(
-    fetchMoreOptions: ObservableQuery.FetchMoreOptions<
-      TData,
-      OperationVariables,
-      TFetchData,
-      TFetchVars
-    >,
-  ): Promise<ApolloClient.QueryResult<TFetchData>>;
+  fetchMore: FetchMoreRecords;
   objectMetadataItem: EnrichedObjectMetadataItem;
   shouldToastOnError?: boolean;
 };
@@ -90,16 +53,10 @@ export const useLazyFetchMoreRecordsWithPagination = <
     objectMetadataItem,
   });
 
-  // TODO: put this into a util inspired from https://github.com/apollographql/apollo-client/blob/master/src/utilities/policies/pagination.ts
-  // This function is equivalent to merge function + read function in field policy
   const fetchMoreRecordsLazy = useCallback(
     async (limit = DEFAULT_SEARCH_REQUEST_LIMIT) => {
       const hasNextPageLocal = store.get(
         hasNextPageFamilyState.atomFamily(queryIdentifier),
-      );
-
-      const lastCursorLocal = store.get(
-        cursorFamilyState.atomFamily(queryIdentifier),
       );
 
       // Remote objects does not support hasNextPage. We cannot rely on it to fetch more records.
@@ -108,72 +65,21 @@ export const useLazyFetchMoreRecordsWithPagination = <
         (!isAggregationEnabled(objectMetadataItem) && !error)
       ) {
         try {
-          const { data: fetchMoreDataResult } = await fetchMore({
-            variables: {
-              limit,
-              filter,
-              orderBy,
-              lastCursor: isNonEmptyString(lastCursorLocal)
-                ? lastCursorLocal
-                : undefined,
-            },
-            updateQuery: (prev, { fetchMoreResult }) => {
-              const previousEdges =
-                prev?.[objectMetadataItem.namePlural]?.edges;
-              const nextEdges =
-                fetchMoreResult?.[objectMetadataItem.namePlural]?.edges;
-
-              let newEdges: RecordGqlEdge[] = previousEdges ?? [];
-
-              if (isNonEmptyArray(nextEdges)) {
-                newEdges = filterUniqueRecordEdgesByCursor([
-                  ...newEdges,
-                  ...(fetchMoreResult?.[objectMetadataItem.namePlural]?.edges ??
-                    []),
-                ]);
-              }
-
-              const pageInfo =
-                fetchMoreResult?.[objectMetadataItem.namePlural]?.pageInfo;
-
-              if (isDefined(pageInfo)) {
-                store.set(
-                  cursorFamilyState.atomFamily(queryIdentifier),
-                  pageInfo.endCursor ?? '',
-                );
-                store.set(
-                  hasNextPageFamilyState.atomFamily(queryIdentifier),
-                  pageInfo.hasNextPage ?? false,
-                );
-              }
-
-              return Object.assign({}, prev, {
-                [objectMetadataItem.namePlural]: {
-                  __typename: getConnectionTypename(
-                    objectMetadataItem.nameSingular,
-                  ),
-                  edges: newEdges,
-                  pageInfo:
-                    fetchMoreResult?.[objectMetadataItem.namePlural].pageInfo,
-                  totalCount:
-                    fetchMoreResult?.[objectMetadataItem.namePlural].totalCount,
-                },
-              } as RecordGqlOperationFindManyResult);
-            },
+          const page = await fetchNextRecordsPage({
+            store,
+            queryIdentifier,
+            objectMetadataItem,
+            fetchMore,
+            variables: { limit, filter, orderBy },
           });
 
           return {
-            data: fetchMoreDataResult?.[objectMetadataItem.namePlural],
-            totalCount:
-              fetchMoreDataResult?.[objectMetadataItem.namePlural]?.totalCount,
+            data: page,
+            totalCount: page?.totalCount,
             records: getRecordsFromRecordConnection({
               recordConnection: {
-                edges:
-                  fetchMoreDataResult?.[objectMetadataItem.namePlural]?.edges ??
-                  [],
-                pageInfo:
-                  fetchMoreDataResult?.[objectMetadataItem.namePlural]
-                    ?.pageInfo,
+                edges: page?.edges ?? [],
+                pageInfo: page?.pageInfo,
               },
             }) as T[],
           };

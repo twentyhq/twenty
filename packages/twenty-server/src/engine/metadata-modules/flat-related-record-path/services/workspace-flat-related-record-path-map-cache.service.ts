@@ -4,13 +4,10 @@ import { Injectable } from '@nestjs/common';
 
 import { MetadataFlatEntityMapsCacheProvider } from 'src/engine/workspace-cache/interfaces/metadata-flat-entity-maps-cache-provider.service';
 
-import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatRelatedRecordPathMaps } from 'src/engine/metadata-modules/flat-related-record-path/types/flat-related-record-path-maps.type';
-import { fromRelatedRecordPathEntityToFlatRelatedRecordPath } from 'src/engine/metadata-modules/flat-related-record-path/utils/from-related-record-path-entity-to-flat-related-record-path.util';
+import { computeFlatEntityMapsFromRows } from 'src/engine/metadata-modules/flat-entity/utils/compute-flat-entity-maps-from-rows.util';
 import { WorkspaceCache } from 'src/engine/workspace-cache/decorators/workspace-cache.decorator';
 import { type WorkspaceCacheProviderContext } from 'src/engine/workspace-cache/types/workspace-cache-provider-context.type';
-import { createIdToUniversalIdentifierMap } from 'src/engine/workspace-cache/utils/create-id-to-universal-identifier-map.util';
-import { addFlatEntityToFlatEntityMapsThroughMutationOrThrow } from 'src/engine/workspace-manager/workspace-migration/utils/add-flat-entity-to-flat-entity-maps-through-mutation-or-throw.util';
 
 const FLAT_RELATED_RECORD_PATH_ROWS_REQUIREMENT = {
   relatedRecordPath: true,
@@ -29,37 +26,9 @@ export class WorkspaceFlatRelatedRecordPathMapCacheService extends MetadataFlatE
   }: WorkspaceCacheProviderContext<
     typeof FLAT_RELATED_RECORD_PATH_ROWS_REQUIREMENT
   >): FlatRelatedRecordPathMaps {
-    const {
-      relatedRecordPath: relatedRecordPaths,
-      application: applications,
-      objectMetadata: objectMetadatas,
-      fieldMetadata: fieldMetadatas,
-    } = rows;
-
-    const applicationIdToUniversalIdentifierMap =
-      createIdToUniversalIdentifierMap(applications);
-    const objectMetadataIdToUniversalIdentifierMap =
-      createIdToUniversalIdentifierMap(objectMetadatas);
-    const fieldMetadataIdToUniversalIdentifierMap =
-      createIdToUniversalIdentifierMap(fieldMetadatas);
-
-    const flatRelatedRecordPathMaps = createEmptyFlatEntityMaps();
-
-    for (const relatedRecordPathEntity of relatedRecordPaths) {
-      const flatRelatedRecordPath =
-        fromRelatedRecordPathEntityToFlatRelatedRecordPath({
-          entity: relatedRecordPathEntity,
-          applicationIdToUniversalIdentifierMap,
-          objectMetadataIdToUniversalIdentifierMap,
-          fieldMetadataIdToUniversalIdentifierMap,
-        });
-
-      addFlatEntityToFlatEntityMapsThroughMutationOrThrow({
-        flatEntity: flatRelatedRecordPath,
-        flatEntityMapsToMutate: flatRelatedRecordPathMaps,
-      });
-    }
-
-    return flatRelatedRecordPathMaps;
+    return computeFlatEntityMapsFromRows({
+      metadataName: 'relatedRecordPath',
+      rows,
+    });
   }
 }

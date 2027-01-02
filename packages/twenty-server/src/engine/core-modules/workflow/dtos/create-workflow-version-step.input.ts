@@ -5,8 +5,8 @@ import graphqlTypeJson from 'graphql-type-json';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { WorkflowStepPositionInput } from 'src/engine/core-modules/workflow/dtos/update-workflow-step-position.input';
 import { type WorkflowStepConnectionOptions } from 'src/modules/workflow/workflow-builder/workflow-version-step/types/workflow-step-connection-options.type';
-import { WorkflowActionSettings } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action-settings.type';
 import { WorkflowActionType } from 'twenty-shared/workflow';
+import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 @InputType()
 export class CreateWorkflowVersionStepInput {
@@ -57,5 +57,5 @@ export class CreateWorkflowVersionStepInput {
     description: 'Default settings for the step',
     nullable: true,
   })
-  defaultSettings?: WorkflowActionSettings;
+  defaultSettings?: WorkflowAction['settings'];
 }

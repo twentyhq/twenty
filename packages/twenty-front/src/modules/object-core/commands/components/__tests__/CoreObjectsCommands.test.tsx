@@ -4,9 +4,13 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { AppPath } from 'twenty-shared/types';
+import { AppPath, ContextStorePageType } from 'twenty-shared/types';
 
+import { EMPTY_COMMAND_MENU_CONTEXT_API } from '@/command-menu-item/constants/EmptyCommandMenuContextApi';
+import { CommandMenuContext } from '@/command-menu-item/contexts/CommandMenuContext';
+import { CommandMenuItemContainerType } from '@/command-menu-item/types/CommandMenuItemContainerType';
 import { CoreObjectsCommands } from '@/object-core/commands/components/CoreObjectsCommands';
+import { useCoreWorkflowsCommands } from '@/object-core/commands/hooks/useCoreWorkflowsCommands';
 import { SelectableList } from '@/ui/layout/selectable-list/components/SelectableList';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
 
@@ -15,17 +19,6 @@ const mockCloseSidePanelMenu = jest.fn();
 const mockNavigate = jest.fn();
 let mockSelectedCoreWorkflowIds: string[] = [];
 let mockIsOnCoreWorkflowShowPage = false;
-
-jest.mock('@/object-core/commands/hooks/useCoreObjectsCommands', () => ({
-  useCoreObjectsCommands: () => ({
-    coreWorkflowFiltersCommandLabel: 'Filter workflows',
-    shouldDisplayCoreWorkflowFiltersCommand: false,
-    coreWorkflowsDeleteCommandLabel: 'Delete Workflows',
-    shouldDisplayCoreWorkflowsDeleteCommand: true,
-    selectedCoreWorkflowIds: mockSelectedCoreWorkflowIds,
-    isOnCoreWorkflowShowPage: mockIsOnCoreWorkflowShowPage,
-  }),
-}));
 
 jest.mock('~/hooks/useNavigateApp', () => ({
   useNavigateApp: () => mockNavigate,
@@ -36,6 +29,7 @@ jest.mock(
   () => ({
     useDeleteSelectedCoreWorkflows: () => ({
       deleteSelectedCoreWorkflows: mockDeleteSelectedCoreWorkflows,
+      selectedCoreWorkflowIds: mockSelectedCoreWorkflowIds,
     }),
   }),
 );
@@ -53,10 +47,20 @@ jest.mock('@/side-panel/hooks/useSidePanelMenu', () => ({
   useSidePanelMenu: () => ({ closeSidePanelMenu: mockCloseSidePanelMenu }),
 }));
 
+jest.mock('@/settings/roles/hooks/useHasPermissionFlag', () => ({
+  useHasPermissionFlag: () => true,
+}));
+
+const WorkflowSelectionCommands = () => (
+  <CoreObjectsCommands
+    commands={useCoreWorkflowsCommands().selectionCommands}
+  />
+);
+
 const renderSelectionCommands = () => {
   const Wrapper = getJestMetadataAndApolloMocksWrapper({ apolloMocks: [] });
 
-  return render(<CoreObjectsCommands section="SELECTION" />, {
+  return render(<WorkflowSelectionCommands />, {
     wrapper: ({ children }: { children: ReactNode }) => (
       <Wrapper>
         <I18nProvider i18n={i18n}>
@@ -66,7 +70,26 @@ const renderSelectionCommands = () => {
               selectableItemIdArray={[]}
               focusId="core-objects-commands-test"
             >
-              {children}
+              <CommandMenuContext.Provider
+                value={{
+                  displayType: 'listItem',
+                  containerType: CommandMenuItemContainerType.CommandMenuList,
+                  isInPreviewMode: false,
+                  commandMenuItems: [],
+                  commandMenuContextApi: {
+                    ...EMPTY_COMMAND_MENU_CONTEXT_API,
+                    nativePageKey: 'workflows',
+                    ...(mockIsOnCoreWorkflowShowPage
+                      ? {
+                          pageType: ContextStorePageType.Record,
+                          selectedRecords: [{ id: 'workflow-1' }],
+                        }
+                      : {}),
+                  },
+                }}
+              >
+                {children}
+              </CommandMenuContext.Provider>
             </SelectableList>
           </MemoryRouter>
         </I18nProvider>
@@ -85,7 +108,7 @@ beforeEach(() => {
 it('asks for confirmation before deleting the selected workflow', async () => {
   renderSelectionCommands();
 
-  await userEvent.click(screen.getByText('Delete Workflows'));
+  await userEvent.click(screen.getByText('Delete Workflow'));
 
   expect(await screen.findByText('Delete workflow?')).toBeInTheDocument();
   expect(
@@ -121,7 +144,7 @@ it('shows the selected workflow count when several workflows are selected', asyn
 it('deletes nothing and keeps the side panel open when cancelled', async () => {
   renderSelectionCommands();
 
-  await userEvent.click(screen.getByText('Delete Workflows'));
+  await userEvent.click(screen.getByText('Delete Workflow'));
   await userEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
 
   await waitFor(() =>
@@ -152,10 +175,11 @@ it('closes the side panel and deletes the selection once confirmed', async () =>
 
 it('goes back to the workflows list after deleting from the workflow page', async () => {
   mockIsOnCoreWorkflowShowPage = true;
+  mockSelectedCoreWorkflowIds = [];
 
   renderSelectionCommands();
 
-  await userEvent.click(screen.getByText('Delete Workflows'));
+  await userEvent.click(screen.getByText('Delete Workflow'));
   await userEvent.click(
     await screen.findByRole('button', { name: 'Delete workflow' }),
   );
@@ -169,12 +193,12 @@ it('goes back to the workflows list after deleting from the workflow page', asyn
 it('does not reopen the confirmation when the side panel closes while it is open', async () => {
   const { rerender } = renderSelectionCommands();
 
-  await userEvent.click(screen.getByText('Delete Workflows'));
+  await userEvent.click(screen.getByText('Delete Workflow'));
   expect(await screen.findByText('Delete workflow?')).toBeInTheDocument();
 
   rerender(<></>);
-  rerender(<CoreObjectsCommands section="SELECTION" />);
+  rerender(<WorkflowSelectionCommands />);
 
-  expect(await screen.findByText('Delete Workflows')).toBeInTheDocument();
+  expect(await screen.findByText('Delete Workflow')).toBeInTheDocument();
   expect(screen.queryByText('Delete workflow?')).not.toBeInTheDocument();
 });

@@ -14,6 +14,7 @@ import { type ToolExecutionContext } from 'src/engine/core-modules/tool/types/to
 import { type ToolInput } from 'src/engine/core-modules/tool/types/tool-input.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { type Tool } from 'src/engine/core-modules/tool/types/tool.type';
+import { buildInvalidToolInputOutput } from 'src/engine/core-modules/tool/utils/build-invalid-tool-input-output.util';
 import { isDefined } from 'twenty-shared/utils';
 
 @Injectable()
@@ -36,15 +37,10 @@ export class SearchOutputTool implements Tool {
     const parseResult = SearchOutputInputZodSchema.safeParse(parameters);
 
     if (!parseResult.success) {
-      return {
-        success: false,
-        message: 'Invalid input for search output',
-        error: parseResult.error.issues
-          .map(
-            (issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`,
-          )
-          .join('; '),
-      };
+      return buildInvalidToolInputOutput({
+        toolLabel: 'search output',
+        error: parseResult.error,
+      });
     }
 
     const { fileId, pattern, maxMatches, offset, contextChars } =

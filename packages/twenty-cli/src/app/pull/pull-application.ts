@@ -1,3 +1,4 @@
+import { createFailedToolingResult } from '@/app/create-failed-tooling-result';
 import { planApplicationSourceWrites } from '@/app/pull/plan-application-source-writes';
 import { planPublicAssetWrites } from '@/app/pull/plan-public-asset-writes';
 import { FileFolder } from 'twenty-shared/types';
@@ -5,7 +6,6 @@ import { planSourceDefinitionWrites } from '@/app/pull/plan-source-definition-wr
 import { join } from 'node:path';
 import { isDefined } from 'twenty-shared/utils';
 
-import { getToolingErrorContext } from '@/app/get-tooling-error-context';
 import { assertPullPaths } from '@/app/pull/assert-pull-paths';
 import { collectIdentifiers } from '@/app/pull/collect-identifiers';
 import { getOverwrittenLocalChanges } from '@/app/pull/get-overwritten-local-changes';
@@ -24,7 +24,6 @@ import { resolveAppSystemPermissionFlag } from '@/app/project/resolve-app-system
 import { buildDerivedUniversalIdentifierCalls } from '@/app/pull/build-derived-universal-identifier-calls';
 import { type PullAppOptions, type PullAppResult } from '@/app/pull/types';
 import { type ToolingResult } from '@/app/types/tooling-result.type';
-import { CliError } from '@/output/cli-error';
 import { toPullManifest } from '@/app/pull/to-pull-manifest';
 import { assertPullSdkExports } from '@/app/pull/assert-pull-sdk-exports';
 import { applyPullWrites } from '@/app/pull/apply-pull-writes';
@@ -327,23 +326,18 @@ export const pullApplication = async (
       diagnostics: [],
     };
   } catch (error) {
+    const failure = createFailedToolingResult({
+      error,
+      fallbackCode: 'PULL_FAILED',
+      isCancelled: signal?.aborted && Object.is(error, signal.reason),
+    });
+
     return {
-      success: false,
+      ...failure,
       error: {
-        code:
-          signal?.aborted && Object.is(error, signal.reason)
-            ? 'CANCELLED'
-            : error instanceof CliError
-              ? error.code
-              : 'PULL_FAILED',
-        message: error instanceof Error ? error.message : String(error),
-        ...getToolingErrorContext(error),
-        details: {
-          outcome: 'unchanged',
-          ...(error instanceof CliError ? error.details : {}),
-        },
+        ...failure.error,
+        details: { outcome: 'unchanged', ...failure.error.details },
       },
-      diagnostics: [],
     };
   }
 };

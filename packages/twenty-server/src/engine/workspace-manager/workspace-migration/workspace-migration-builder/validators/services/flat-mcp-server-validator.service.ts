@@ -22,7 +22,7 @@ import { getMcpServerConnectionProviderBindingUpdateErrors } from 'src/engine/wo
 
 @Injectable()
 export class FlatMcpServerValidatorService {
-  public validateFlatMcpServerCreation({
+  public validateCreation({
     flatEntityToValidate: flatMcpServer,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatMcpServerMaps: optimisticFlatMcpServerMaps,
@@ -64,7 +64,7 @@ export class FlatMcpServerValidatorService {
     return validationResult;
   }
 
-  public validateFlatMcpServerDeletion({
+  public validateDeletion({
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatMcpServerMaps: optimisticFlatMcpServerMaps,
@@ -93,7 +93,7 @@ export class FlatMcpServerValidatorService {
     return validationResult;
   }
 
-  public validateFlatMcpServerUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {

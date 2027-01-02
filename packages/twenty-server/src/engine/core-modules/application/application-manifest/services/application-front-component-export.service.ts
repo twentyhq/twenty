@@ -13,13 +13,10 @@ import { FileFolder } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { fromFlatFrontComponentToFrontComponentManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-front-component-to-front-component-manifest.util';
-import {
-  type ApplicationExportCoverageEntry,
-  type ApplicationExportFile,
-} from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
+import { type ApplicationExportFile } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
 import { getUnsupportedFrontComponentSourceReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unsupported-front-component-source-reason.util';
 import { sortFlatEntitiesByUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/sort-flat-entities-by-universal-identifier.util';
-import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
+import { createExportCoverage } from 'src/engine/core-modules/application/application-manifest/utils/create-export-coverage.util';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { streamToBuffer } from 'src/utils/stream-to-buffer';
@@ -48,34 +45,31 @@ export class ApplicationFrontComponentExportService {
   }) {
     const frontComponents: FrontComponentManifest[] = [];
     const files: ApplicationExportFile[] = [];
-    const coverage: ApplicationExportCoverageEntry[] = [];
+    const coverage = createExportCoverage();
     if (!shouldIncludeSourceFiles) {
-      return { frontComponents, files, coverage };
+      return { frontComponents, files, coverage: coverage.entries };
     }
     for (const component of sortFlatEntitiesByUniversalIdentifier(
       applicationAllFlatEntityMaps.flatFrontComponentMaps,
     )) {
-      const unsupportedCoverage: ApplicationExportCoverageEntry = {
-        metadataName: 'frontComponent',
-        universalIdentifier: component.universalIdentifier,
-        status: ApplicationExportCoverageStatus.UNSUPPORTED,
-      };
+      const { universalIdentifier } = component;
+      const addUnsupported = (reason: string) =>
+        coverage.addUnsupported(
+          'frontComponent',
+          { universalIdentifier },
+          reason,
+        );
       const manifest =
         fromFlatFrontComponentToFrontComponentManifest(component);
       if (!isDefined(manifest)) {
-        coverage.push({
-          ...unsupportedCoverage,
-          reason:
-            'widget availability cannot be expressed by a front component definition',
-        });
+        addUnsupported(
+          'widget availability cannot be expressed by a front component definition',
+        );
         continue;
       }
       const path = component.sourceComponentPath;
       if (!isRestorableFrontComponentSourcePath(path)) {
-        coverage.push({
-          ...unsupportedCoverage,
-          reason: 'source path cannot be restored inside an application',
-        });
+        addUnsupported('source path cannot be restored inside an application');
         continue;
       }
       try {
@@ -97,11 +91,9 @@ export class ApplicationFrontComponentExportService {
           resourcePath: path,
         };
         if (!(await this.fileStorageService.checkFileExists(location))) {
-          coverage.push({
-            ...unsupportedCoverage,
-            reason:
-              'source file is missing; apply or publish the application again to store it',
-          });
+          addUnsupported(
+            'source file is missing; apply or publish the application again to store it',
+          );
           continue;
         }
         const content =
@@ -120,7 +112,7 @@ export class ApplicationFrontComponentExportService {
           componentName: component.componentName,
         });
         if (isDefined(reason)) {
-          coverage.push({ ...unsupportedCoverage, reason });
+          addUnsupported(reason);
           continue;
         }
         const componentFiles = inventory?.files ?? [
@@ -131,11 +123,9 @@ export class ApplicationFrontComponentExportService {
         );
         const encodedBytes = Buffer.byteLength(JSON.stringify(newFiles));
         if (encodedBytes > fileBudget.remainingBytes) {
-          coverage.push({
-            ...unsupportedCoverage,
-            reason:
-              'Front component sources exceed the remaining shared file export budget.',
-          });
+          addUnsupported(
+            'Front component sources exceed the remaining shared file export budget.',
+          );
           continue;
         }
         fileBudget.remainingBytes -= encodedBytes;
@@ -144,10 +134,7 @@ export class ApplicationFrontComponentExportService {
             ? { ...manifest, sourceFiles: inventory.sourceFiles }
             : manifest,
         );
-        coverage.push({
-          ...unsupportedCoverage,
-          status: ApplicationExportCoverageStatus.EXPORTED,
-        });
+        coverage.addExported('frontComponent', { universalIdentifier });
         files.push(...newFiles);
       } catch (error) {
         if (
@@ -156,16 +143,14 @@ export class ApplicationFrontComponentExportService {
         ) {
           throw error;
         }
-        coverage.push({
-          ...unsupportedCoverage,
-          reason:
-            error instanceof Error
-              ? error.message
-              : 'Unable to restore front component sources',
-        });
+        addUnsupported(
+          error instanceof Error
+            ? error.message
+            : 'Unable to restore front component sources',
+        );
         continue;
       }
     }
-    return { frontComponents, files, coverage };
+    return { frontComponents, files, coverage: coverage.entries };
   }
 }

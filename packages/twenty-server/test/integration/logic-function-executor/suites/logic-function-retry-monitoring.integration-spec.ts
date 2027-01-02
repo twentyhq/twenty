@@ -227,7 +227,6 @@ describe('Logic function retry monitoring (integration)', () => {
         retryLimit: 3,
         attemptsMade: 3,
         persistRetryCount,
-        enqueueJobFailureHandler: jest.fn(),
       }),
     ).resolves.toBeUndefined();
 

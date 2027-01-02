@@ -1,5 +1,4 @@
 import { styled } from '@linaria/react';
-import { type ComponentProps, type MouseEvent } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -14,21 +13,15 @@ const StyledHeader = styled.li`
   );
   box-sizing: content-box;
   color: ${themeCssVariables.font.color.primary};
-  cursor: ${({ onClick }) => (onClick ? 'pointer' : 'default')};
+  cursor: default;
   display: flex;
   flex-shrink: 0;
-  font-size: ${({ onClick }) =>
-    onClick ? themeCssVariables.font.size.sm : themeCssVariables.font.size.md};
+  font-size: ${themeCssVariables.font.size.md};
   font-weight: ${themeCssVariables.font.weight.medium};
 
   height: ${themeCssVariables.spacing[6]};
 
   padding: ${themeCssVariables.spacing[1]};
-
-  &:hover {
-    background: ${({ onClick }) =>
-      onClick ? themeCssVariables.background.transparent.light : 'none'};
-  }
 
   user-select: none;
 `;
@@ -40,22 +33,17 @@ const StyledChildrenWrapper = styled.span`
   white-space: nowrap;
 `;
 
-type DropdownMenuHeaderProps = ComponentProps<'li'> & {
-  onClick?: (event: MouseEvent<HTMLLIElement>) => void;
-  testId?: string;
-  className?: string;
+type DropdownMenuHeaderProps = {
+  children?: React.ReactNode;
   StartComponent?: React.ReactNode;
 };
 
 export const DropdownMenuHeader = ({
   children,
   StartComponent,
-  onClick,
-  testId,
-  className,
 }: DropdownMenuHeaderProps) => {
   return (
-    <StyledHeader data-testid={testId} className={className} onClick={onClick}>
+    <StyledHeader>
       {isDefined(StartComponent) && StartComponent}
       <StyledChildrenWrapper>{children}</StyledChildrenWrapper>
     </StyledHeader>

@@ -1,12 +1,12 @@
+import { SettingsFormTextInput } from '@/settings/components/SettingsFormTextInput';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useEffect } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { Key } from 'ts-key-enum';
 import { z } from 'zod';
 
-import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyArray, isValidHostname } from 'twenty-shared/utils';
 import { Button } from 'twenty-ui/primitives/input';
@@ -122,20 +122,12 @@ export const SettingsAccountsBlocklistInput = ({
     <form onSubmit={submit}>
       <StyledContainer>
         <StyledLinkContainer>
-          <Controller
+          <SettingsFormTextInput
             name="emailOrDomain"
             control={control}
-            render={({ field: { value, onChange }, fieldState: { error } }) => (
-              <SettingsTextInput
-                instanceId="settings-accounts-blocklist-input"
-                placeholder={t`eddy@gmail.com, @apple.com`}
-                value={value}
-                onChange={onChange}
-                error={error?.message}
-                onKeyDown={handleKeyDown}
-                fullWidth
-              />
-            )}
+            instanceId="settings-accounts-blocklist-input"
+            placeholder={t`eddy@gmail.com, @apple.com`}
+            onKeyDown={handleKeyDown}
           />
         </StyledLinkContainer>
         <Button type="submit">{t`Add to blocklist`}</Button>

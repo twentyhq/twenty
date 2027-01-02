@@ -16,7 +16,7 @@ import { validateConnectionProviderScope } from 'src/engine/workspace-manager/wo
 
 @Injectable()
 export class FlatConnectionProviderValidatorService {
-  public validateFlatConnectionProviderCreation({
+  public validateCreation({
     flatEntityToValidate: flatConnectionProvider,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatConnectionProviderMaps: optimisticFlatConnectionProviderMaps,
@@ -137,7 +137,7 @@ export class FlatConnectionProviderValidatorService {
     return validationResult;
   }
 
-  public validateFlatConnectionProviderDeletion({
+  public validateDeletion({
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatConnectionProviderMaps: optimisticFlatConnectionProviderMaps,
@@ -172,7 +172,7 @@ export class FlatConnectionProviderValidatorService {
     return validationResult;
   }
 
-  public validateFlatConnectionProviderUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {

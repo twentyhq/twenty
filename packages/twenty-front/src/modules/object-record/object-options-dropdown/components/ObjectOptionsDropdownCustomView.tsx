@@ -20,7 +20,8 @@ import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSe
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { viewsFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/viewsFromObjectMetadataItemFamilySelector';
 import { useCanShareView } from '@/views/sharing/hooks/useCanShareView';
-import { useOpenShareViewSidePanel } from '@/views/sharing/hooks/useOpenShareViewSidePanel';
+import { useOpenShareItemSidePanel } from '@/side-panel/hooks/useOpenShareItemSidePanel';
+import { SidePanelPages } from 'twenty-shared/types';
 import { ViewKey } from '@/views/types/ViewKey';
 import {
   ViewType,
@@ -61,7 +62,9 @@ export const ObjectOptionsDropdownCustomView = ({
 
   const { currentView } = useGetCurrentViewOnly();
   const canShareView = useCanShareView(currentView);
-  const { openShareViewSidePanel } = useOpenShareViewSidePanel();
+  const { openShareItemSidePanel } = useOpenShareItemSidePanel(
+    SidePanelPages.ShareView,
+  );
 
   const customViewData = currentView
     ? {
@@ -124,7 +127,7 @@ export const ObjectOptionsDropdownCustomView = ({
     if (!isDefined(currentView)) {
       return;
     }
-    openShareViewSidePanel(currentView.id);
+    openShareItemSidePanel(currentView.id);
     closeDropdown();
   };
 

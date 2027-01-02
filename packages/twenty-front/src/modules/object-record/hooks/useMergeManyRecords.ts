@@ -10,7 +10,6 @@ import { useMergeManyRecordsMutation } from '@/object-record/hooks/useMergeManyR
 import { useRefetchAggregateQueries } from '@/object-record/hooks/useRefetchAggregateQueries';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { getMergeManyRecordsMutationResponseField } from '@/object-record/utils/getMergeManyRecordsMutationResponseField';
-import { type RecordGqlFields } from 'twenty-shared/types';
 import { getOperationName } from '~/utils/getOperationName';
 
 export type MergeManySettings = {
@@ -19,14 +18,12 @@ export type MergeManySettings = {
 
 export type UseMergeManyRecordsProps = {
   objectNameSingular: string;
-  recordGqlFields?: RecordGqlFields;
 };
 
 export const useMergeManyRecords = <
   MergedObjectRecord extends ObjectRecord = ObjectRecord,
 >({
   objectNameSingular,
-  recordGqlFields,
 }: UseMergeManyRecordsProps) => {
   const apolloCoreClient = useApolloCoreClient();
   const [loading, setLoading] = useState(false);
@@ -35,24 +32,21 @@ export const useMergeManyRecords = <
     objectNameSingular,
   });
 
-  const { recordGqlFields: depthOneRecordGqlFields } =
-    useGenerateDepthRecordGqlFieldsFromObject({
-      objectNameSingular,
-      depth: 1,
-    });
-
-  const computedRecordGqlFields = recordGqlFields ?? depthOneRecordGqlFields;
+  const { recordGqlFields } = useGenerateDepthRecordGqlFieldsFromObject({
+    objectNameSingular,
+    depth: 1,
+  });
 
   const { mergeManyRecordsMutation } = useMergeManyRecordsMutation({
     objectNameSingular,
-    recordGqlFields: computedRecordGqlFields,
+    recordGqlFields,
   });
 
   const { refetchAggregateQueries } = useRefetchAggregateQueries();
 
   const { findOneRecordQuery } = useFindOneRecordQuery({
     objectNameSingular,
-    recordGqlFields: computedRecordGqlFields,
+    recordGqlFields,
   });
 
   const { findDuplicateRecordsQuery } = useFindDuplicateRecordsQuery({

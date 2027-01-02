@@ -41,7 +41,6 @@ type SettingsListCardProps<ListItem extends { id: string }> = {
   getItemDescription?: (item: ListItem) => string;
   hasFooter?: boolean;
   isLoading?: boolean;
-  onRowClick?: (item: ListItem) => void;
   RowIcon?: IconComponent;
   RowIconFn?: (item: ListItem) => IconComponent | undefined;
   RowIconColor?: string;
@@ -62,7 +61,6 @@ export const SettingsListCard = <
   getItemDescription,
   hasFooter,
   isLoading,
-  onRowClick,
   RowIcon,
   RowIconFn,
   RowIconColor,
@@ -94,7 +92,6 @@ export const SettingsListCard = <
           description={getItemDescription?.(item)}
           rightComponent={<RowRightComponent item={item} />}
           divider={index < items.length - 1}
-          onClick={onRowClick ? () => onRowClick?.(item) : undefined}
           to={to?.(item)}
         />
       ))}

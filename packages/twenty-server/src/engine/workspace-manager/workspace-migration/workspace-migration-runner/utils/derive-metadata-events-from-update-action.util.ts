@@ -1,5 +1,4 @@
 import { type AllMetadataName } from 'twenty-shared/metadata';
-import { assertUnreachable } from 'twenty-shared/utils';
 
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type MetadataFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity.type';
@@ -110,55 +109,7 @@ const deriveAllMetadataEventsFromUpdateAction = ({
 
       return [deleteIndexMetadataEvent, createIndexMetadataEvent];
     }
-    case 'applicationVariable': {
-      return [];
-    }
-    case 'fieldMetadata':
-    case 'objectMetadata':
-    case 'view':
-    case 'viewField':
-    case 'viewGroup':
-    case 'viewFieldGroup':
-    case 'rowLevelPermissionPredicate':
-    case 'rowLevelPermissionPredicateGroup':
-    case 'rowLevelPermissionRule':
-    case 'viewFilterGroup':
-    case 'logicFunction':
-    case 'viewFilter':
-    case 'role':
-    case 'roleTarget':
-    case 'agent':
-    case 'skill':
-    case 'pageLayout':
-    case 'pageLayoutWidget':
-    case 'pageLayoutTab':
-    case 'pageLayoutFilter':
-    case 'pageLayoutFilterBinding':
-    case 'commandMenuItem':
-    case 'frontComponent':
-    case 'navigationMenuItem':
-    case 'rolePermissionFlag':
-    case 'roleApplication':
-    case 'permissionFlag':
-    case 'objectPermission':
-    case 'fieldPermission':
-    case 'viewSort':
-    case 'webhook':
-    case 'mcpServer':
-    case 'workflow':
-    case 'workflowVersion':
-    case 'connectionProvider':
-    case 'messagingProvider':
-    case 'eventMetadata':
-    case 'trigger':
-    case 'timelineActivityType':
-    case 'agentChatChannel':
-    case 'agentChatChannelRole':
-    case 'settingsMenuItem':
-    case 'fieldMetadataOption':
-    case 'relatedRecordPath':
-    case 'validationRule':
-    case 'searchFieldMetadata': {
+    default: {
       const flatEntityMapsKey = getMetadataFlatEntityMapsKey(
         flatAction.metadataName,
       );
@@ -189,9 +140,6 @@ const deriveAllMetadataEventsFromUpdateAction = ({
           updatedFields,
         }),
       ];
-    }
-    default: {
-      assertUnreachable(flatAction);
     }
   }
 };

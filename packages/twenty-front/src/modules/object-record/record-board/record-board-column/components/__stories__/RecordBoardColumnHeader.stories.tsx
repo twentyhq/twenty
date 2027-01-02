@@ -1,4 +1,3 @@
-import { getDefaultObjectPermissions } from '@/object-metadata/utils/getDefaultObjectPermissions';
 import { RecordBoardContext } from '@/object-record/record-board/contexts/RecordBoardContext';
 import { RecordBoardColumnHeader } from '@/object-record/record-board/record-board-column/components/RecordBoardColumnHeader';
 import { RecordBoardColumnContext } from '@/object-record/record-board/record-board-column/contexts/RecordBoardColumnContext';
@@ -62,11 +61,8 @@ const BoardHeaderExample = () => (
       value={{
         objectMetadataItem: company,
         selectFieldMetadataItem: field,
-        createOneRecord: () => {},
         updateOneRecord: async () => {},
-        deleteOneRecord: async () => {},
         recordBoardId: BOARD_ID,
-        objectPermissions: getDefaultObjectPermissions(),
       }}
     >
       <RecordBoardColumnContext.Provider

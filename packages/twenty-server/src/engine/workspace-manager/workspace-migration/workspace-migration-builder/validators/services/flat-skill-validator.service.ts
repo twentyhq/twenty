@@ -24,7 +24,7 @@ import {
 
 @Injectable()
 export class FlatSkillValidatorService {
-  public validateFlatSkillCreation({
+  public validateCreation({
     flatEntityToValidate: flatSkill,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatSkillMaps: optimisticFlatSkillMaps,
@@ -61,7 +61,7 @@ export class FlatSkillValidatorService {
     return validationResult;
   }
 
-  public validateFlatSkillDeletion({
+  public validateDeletion({
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatSkillMaps: optimisticFlatSkillMaps,
@@ -112,7 +112,7 @@ export class FlatSkillValidatorService {
     return validationResult;
   }
 
-  public validateFlatSkillUpdate({
+  public validateUpdate({
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {

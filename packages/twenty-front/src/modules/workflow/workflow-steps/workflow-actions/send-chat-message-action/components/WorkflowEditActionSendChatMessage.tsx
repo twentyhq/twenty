@@ -1,3 +1,5 @@
+import { useDebouncedActionSettingsSave } from '@/workflow/workflow-steps/workflow-actions/hooks/useDebouncedActionSettingsSave';
+import { type WorkflowActionEditorProps } from '@/workflow/workflow-steps/workflow-actions/types/WorkflowActionEditorProps';
 import { useGetToolIndex } from '@/ai/hooks/useGetToolIndex';
 import { FormSingleRecordPicker } from '@/object-record/record-field/ui/form-types/components/FormSingleRecordPicker';
 import { FormTextFieldInput } from '@/object-record/record-field/ui/form-types/components/FormTextFieldInput';
@@ -9,12 +11,11 @@ import { WorkflowStepFooter } from '@/workflow/workflow-steps/components/Workflo
 import { WorkflowConversationFields } from '@/workflow/workflow-steps/workflow-actions/components/WorkflowConversationFields';
 import { WorkflowSendChatMessageToolArguments } from '@/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowSendChatMessageToolArguments';
 import { WorkflowVariablePicker } from '@/workflow/workflow-variables/components/WorkflowVariablePicker';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { type WorkflowConversation } from 'twenty-shared/workflow';
-import { useDebouncedCallback } from 'use-debounce';
 import { useLingui } from '@lingui/react/macro';
 
 type SendChatMessageFormData =
@@ -22,17 +23,8 @@ type SendChatMessageFormData =
 
 type SendChatMessageToolCall = NonNullable<SendChatMessageFormData['toolCall']>;
 
-type WorkflowEditActionSendChatMessageProps = {
-  action: WorkflowSendChatMessageAction;
-  actionOptions:
-    | {
-        readonly: true;
-      }
-    | {
-        readonly?: false;
-        onActionUpdate: (action: WorkflowSendChatMessageAction) => void;
-      };
-};
+type WorkflowEditActionSendChatMessageProps =
+  WorkflowActionEditorProps<WorkflowSendChatMessageAction>;
 
 export const WorkflowEditActionSendChatMessage = ({
   action,
@@ -44,32 +36,14 @@ export const WorkflowEditActionSendChatMessage = ({
     action.settings.input,
   );
 
-  const saveAction = useDebouncedCallback(
-    (nextFormData: SendChatMessageFormData) => {
-      if (actionOptions.readonly) {
-        return;
-      }
-
-      actionOptions.onActionUpdate({
-        ...action,
-        settings: {
-          ...action.settings,
-          input: nextFormData,
-        },
-      });
-    },
-    1_000,
-  );
-
-  useEffect(() => {
-    return () => {
-      saveAction.flush();
-    };
-  }, [saveAction]);
+  const saveSettings = useDebouncedActionSettingsSave({
+    action,
+    actionOptions,
+  });
 
   const updateFormData = (nextFormData: SendChatMessageFormData) => {
     setFormData(nextFormData);
-    saveAction(nextFormData);
+    saveSettings({ input: nextFormData });
   };
 
   const handleFieldChange = (

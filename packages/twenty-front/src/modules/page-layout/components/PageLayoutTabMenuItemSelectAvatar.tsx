@@ -15,7 +15,6 @@ type PageLayoutTabMenuItemSelectAvatarProps = {
   disabled?: boolean;
   showEditButton?: boolean;
   onEditClick?: (tabId: string) => void;
-  testId?: string;
 };
 
 export const PageLayoutTabMenuItemSelectAvatar = ({
@@ -26,7 +25,6 @@ export const PageLayoutTabMenuItemSelectAvatar = ({
   disabled,
   showEditButton = false,
   onEditClick,
-  testId,
 }: PageLayoutTabMenuItemSelectAvatarProps) => {
   const { t } = useLingui();
   const handleRef = useContext(DragDropItemSortableHandleRefContext);
@@ -38,7 +36,6 @@ export const PageLayoutTabMenuItemSelectAvatar = ({
       onSelect={onSelect}
       closeOnSelect={closeOnSelect}
       disabled={disabled}
-      data-testid={testId}
       startIcon={<TabAvatar tab={tab} />}
       selected={selected}
       actionsVisibility="hover"

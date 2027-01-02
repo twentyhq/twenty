@@ -39,7 +39,4 @@ export type {
   RecordOutputSchemaV2,
   VariableSearchResult,
 } from './types/OutputSchema';
-export {
-  searchRecordOutputSchema,
-  searchVariableInOutputSchema,
-} from './utils/search-variable-in-output-schema';
+export { searchVariableInOutputSchema } from './utils/search-variable-in-output-schema';

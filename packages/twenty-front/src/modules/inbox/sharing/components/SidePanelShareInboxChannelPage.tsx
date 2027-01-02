@@ -3,7 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { INBOX_CHANNEL_ACCESS_LEVELS } from '@/inbox/sharing/constants/InboxChannelAccessLevels';
 import { useInboxChannelSharing } from '@/inbox/sharing/hooks/useInboxChannelSharing';
-import { sharedInboxChannelIdComponentState } from '@/inbox/sharing/states/sharedInboxChannelIdComponentState';
+import { sharedItemIdComponentState } from '@/side-panel/pages/share-record/states/sharedItemIdComponentState';
 import { SidePanelShareRecordContent } from '@/side-panel/pages/share-record/components/SidePanelShareRecordContent';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 
@@ -33,14 +33,12 @@ const SidePanelShareInboxChannelPageContent = ({
 };
 
 export const SidePanelShareInboxChannelPage = () => {
-  const sharedInboxChannelId = useAtomComponentStateValue(
-    sharedInboxChannelIdComponentState,
-  );
+  const sharedItemId = useAtomComponentStateValue(sharedItemIdComponentState);
 
-  return isDefined(sharedInboxChannelId) ? (
+  return isDefined(sharedItemId) ? (
     <SidePanelShareInboxChannelPageContent
-      key={sharedInboxChannelId}
-      channelId={sharedInboxChannelId}
+      key={sharedItemId}
+      channelId={sharedItemId}
     />
   ) : null;
 };

@@ -57,7 +57,6 @@ describe('useActivities', () => {
       const activities = useActivities({
         objectNameSingular: StandardObjectNameSingular.Task,
         targetableObjects: [{ targetObjectNameSingular: 'company', id: '123' }],
-        skip: false,
         limit: 10,
         activityTargetsOrderByVariables: [{}],
       });

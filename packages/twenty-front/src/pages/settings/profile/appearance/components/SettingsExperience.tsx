@@ -6,9 +6,7 @@ import { useSettingsActiveTabId } from '@/settings/components/layout/useSettings
 import { SettingsExperienceNotificationsTab } from '@/settings/experience/components/SettingsExperienceNotificationsTab';
 import { SETTINGS_EXPERIENCE_PAGE } from '@/settings/experience/constants/SettingsExperiencePage';
 import { SETTINGS_EXPERIENCE_TABS } from '@/settings/experience/constants/SettingsExperienceTabs';
-import { Trans, useLingui } from '@lingui/react/macro';
-import { SettingsPath } from 'twenty-shared/types';
-import { getSettingsPath } from 'twenty-shared/utils';
+import { useLingui } from '@lingui/react/macro';
 import { IconBell } from 'twenty-ui/icon';
 import { SettingsExperienceGeneralTab } from '~/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab';
 
@@ -42,13 +40,8 @@ export const SettingsExperience = () => {
   return (
     <SettingsPageLayout
       title={pageLabel}
-      links={[
-        {
-          children: <Trans>User</Trans>,
-          href: getSettingsPath(SettingsPath.ProfilePage),
-        },
-        { children: pageLabel },
-      ]}
+      section="user"
+      links={[{ children: pageLabel }]}
       secondaryBar={
         tabs.length > 1 ? (
           <SettingsTabBar

@@ -23,12 +23,7 @@ import { MessageQueueService } from 'src/engine/core-modules/message-queue/servi
 import { DISPATCH_WORKSPACE_CRON_TRIGGERS_JOB_NAME } from 'src/engine/core-modules/trigger/constants/dispatch-workspace-cron-triggers-job-name.constant';
 import { type DispatchWorkspaceCronTriggersJobData } from 'src/engine/core-modules/trigger/types/dispatch-workspace-cron-triggers-job-data.type';
 import { LogicFunctionTriggerTargetService } from 'src/engine/core-modules/logic-function/logic-function-trigger/logic-function-trigger-target.service';
-import {
-  type DispatchableAppEventTrigger,
-  type DispatchableCronTrigger,
-  type DispatchableDatabaseEventTrigger,
-  type DispatchableTrigger,
-} from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
+import { type DispatchableTrigger } from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
 import {
   type TriggerActingMember,
   type TriggerRecordEventMatch,
@@ -304,7 +299,7 @@ export class TriggerDispatchWorkspaceService {
     application,
     workspaceId,
     now,
-  }: TriggerWithApplication<DispatchableCronTrigger<TTarget>> & {
+  }: TriggerWithApplication<DispatchableTrigger<TTarget, 'CRON'>> & {
     targetService: TriggerTargetService<TTarget>;
     workspaceId: string;
     now: Date;
@@ -378,7 +373,7 @@ export class TriggerDispatchWorkspaceService {
   }: {
     targetService: TriggerTargetService<TTarget>;
     triggers: TriggerWithApplication<
-      DispatchableDatabaseEventTrigger<TTarget>
+      DispatchableTrigger<TTarget, 'DATABASE_EVENT'>
     >[];
     workspaceEventBatch: WorkspaceEventBatch<ObjectRecordEvent>;
   }): Promise<TriggerRecordEventMatch<TTarget>[]> {
@@ -524,7 +519,7 @@ export class TriggerDispatchWorkspaceService {
     workspaceId,
   }: {
     trigger: Pick<
-      DispatchableAppEventTrigger,
+      DispatchableTrigger<TriggerTarget, 'APP_EVENT'>,
       'settings' | 'universalIdentifier'
     >;
     occurrence: EventOccurrence;

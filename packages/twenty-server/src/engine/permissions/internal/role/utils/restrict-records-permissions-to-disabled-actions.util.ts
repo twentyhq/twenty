@@ -1,78 +1,59 @@
+import { type FieldPermissionAction } from 'twenty-shared/application';
 import {
-  type DisableableObjectPermissionAction,
-  type FieldPermissionAction,
-} from 'twenty-shared/application';
-import { type ObjectRecordsPermissions } from 'twenty-shared/types';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+  type ObjectRecordsOperationType,
+  type ObjectRecordsPermissions,
+} from 'twenty-shared/types';
+import {
+  canAccessThroughAllRecordsPermission,
+  canRlsRuleAccessOperation,
+  isDefined,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
 
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { buildAllRecordsOperations } from 'src/engine/permissions/internal/role/utils/build-all-records-operations.util';
+import { buildRowLevelRuleOperations } from 'src/engine/permissions/internal/role/utils/build-row-level-rule-operations.util';
 import { getFlatFieldMetadatasWithDisabledActionsByObjectId } from 'src/engine/permissions/internal/role/utils/get-flat-field-metadatas-with-disabled-actions-by-object-id.util';
+import { isObjectOperationDisabled } from 'src/engine/permissions/internal/role/utils/is-object-operation-disabled.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
 const restrictObjectRecordsPermissionsToDisabledActions = ({
   objectRecordsPermissions,
-  disabledObjectPermissionActions,
+  flatObjectMetadata,
 }: {
   objectRecordsPermissions: ObjectRecordsPermissions;
-  disabledObjectPermissionActions: DisableableObjectPermissionAction[];
+  flatObjectMetadata: FlatObjectMetadata;
 }): ObjectRecordsPermissions => {
-  const isEnabled = (action: DisableableObjectPermissionAction) =>
-    !disabledObjectPermissionActions.includes(action);
+  const isEnabled = (operationType: ObjectRecordsOperationType) =>
+    !isObjectOperationDisabled({
+      objectMetadata: flatObjectMetadata,
+      operationType,
+    });
   const { rowLevelRecordsPermissions } = objectRecordsPermissions;
 
   return {
     ...objectRecordsPermissions,
-    canCreateAllRecords:
-      objectRecordsPermissions.canCreateAllRecords &&
-      isEnabled('canCreateObjectRecords'),
-    canReadAllRecords:
-      objectRecordsPermissions.canReadAllRecords &&
-      isEnabled('canReadObjectRecords'),
-    canUpdateAllRecords:
-      objectRecordsPermissions.canUpdateAllRecords &&
-      isEnabled('canUpdateObjectRecords'),
-    canSoftDeleteAllRecords:
-      objectRecordsPermissions.canSoftDeleteAllRecords &&
-      isEnabled('canSoftDeleteObjectRecords'),
-    canDestroyAllRecords:
-      objectRecordsPermissions.canDestroyAllRecords &&
-      isEnabled('canDestroyObjectRecords'),
+    ...buildAllRecordsOperations(
+      (operationType) =>
+        canAccessThroughAllRecordsPermission({
+          objectRecordsPermissions,
+          operationType,
+        }) && isEnabled(operationType),
+    ),
     ...(isDefined(rowLevelRecordsPermissions) && {
       rowLevelRecordsPermissions: rowLevelRecordsPermissions.map((rule) => ({
         ...rule,
-        canCreateRecords:
-          rule.canCreateRecords && isEnabled('canCreateObjectRecords'),
-        canReadRecords:
-          rule.canReadRecords && isEnabled('canReadObjectRecords'),
-        canUpdateRecords:
-          rule.canUpdateRecords && isEnabled('canUpdateObjectRecords'),
-        canSoftDeleteRecords:
-          rule.canSoftDeleteRecords && isEnabled('canSoftDeleteObjectRecords'),
-        canDestroyRecords:
-          rule.canDestroyRecords && isEnabled('canDestroyObjectRecords'),
+        ...buildRowLevelRuleOperations(
+          (operationType) =>
+            canRlsRuleAccessOperation({ rule, operationType }) &&
+            isEnabled(operationType),
+        ),
       })),
     }),
   };
-};
-
-const getDisabledObjectPermissionActions = ({
-  flatObjectMetadata,
-  actingApplicationId,
-}: {
-  flatObjectMetadata: Pick<
-    FlatObjectMetadata,
-    'applicationId' | 'disabledObjectPermissionActions'
-  >;
-  actingApplicationId: string | undefined;
-}) => {
-  if (flatObjectMetadata.applicationId === actingApplicationId) {
-    return [];
-  }
-
-  return flatObjectMetadata.disabledObjectPermissionActions ?? [];
 };
 
 // Like saved field permissions, the label identifier always stays readable
@@ -159,10 +140,8 @@ export const restrictRecordsPermissionsToDisabledActions = ({
       continue;
     }
 
-    const disabledObjectPermissionActions = getDisabledObjectPermissionActions({
-      flatObjectMetadata,
-      actingApplicationId,
-    });
+    const isOwnedByActingApplication =
+      flatObjectMetadata.applicationId === actingApplicationId;
     const fieldsWithDisabledActions = (
       fieldsWithDisabledActionsByObjectId.get(objectMetadataId) ?? []
     ).filter(
@@ -171,7 +150,8 @@ export const restrictRecordsPermissionsToDisabledActions = ({
     );
 
     if (
-      !isNonEmptyArray(disabledObjectPermissionActions) &&
+      (isOwnedByActingApplication ||
+        !isNonEmptyArray(flatObjectMetadata.disabledObjectPermissionActions)) &&
       !isNonEmptyArray(fieldsWithDisabledActions)
     ) {
       continue;
@@ -179,10 +159,12 @@ export const restrictRecordsPermissionsToDisabledActions = ({
 
     restrictedObjects ??= { ...recordsPermissions.objects };
     restrictedObjects[objectMetadataId] = {
-      ...restrictObjectRecordsPermissionsToDisabledActions({
-        objectRecordsPermissions,
-        disabledObjectPermissionActions,
-      }),
+      ...(isOwnedByActingApplication
+        ? objectRecordsPermissions
+        : restrictObjectRecordsPermissionsToDisabledActions({
+            objectRecordsPermissions,
+            flatObjectMetadata,
+          })),
       ...restrictFieldsToDisabledActions({
         objectRecordsPermissions,
         fieldsWithDisabledActions,

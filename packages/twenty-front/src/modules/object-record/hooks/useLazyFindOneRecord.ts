@@ -1,4 +1,3 @@
-import { type WatchQueryFetchPolicy } from '@apollo/client';
 import { useLazyQuery } from '@apollo/client/react';
 
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
@@ -12,8 +11,6 @@ import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 
 type UseLazyFindOneRecordParams = ObjectMetadataItemIdentifier & {
   recordGqlFields?: RecordGqlFields;
-  withSoftDeleted?: boolean;
-  fetchPolicy?: WatchQueryFetchPolicy;
 };
 
 type FindOneRecordParams<T extends ObjectRecord> = {
@@ -24,8 +21,6 @@ type FindOneRecordParams<T extends ObjectRecord> = {
 export const useLazyFindOneRecord = <T extends ObjectRecord = ObjectRecord>({
   objectNameSingular,
   recordGqlFields,
-  withSoftDeleted = false,
-  fetchPolicy = 'cache-first',
 }: UseLazyFindOneRecordParams) => {
   const apolloCoreClient = useApolloCoreClient();
 
@@ -38,14 +33,13 @@ export const useLazyFindOneRecord = <T extends ObjectRecord = ObjectRecord>({
   const { findOneRecordQuery } = useFindOneRecordQuery({
     objectNameSingular,
     recordGqlFields: recordGqlFields ?? depthOneRecordGqlFields,
-    withSoftDeleted,
   });
 
   const [findOneRecord, { loading, error, data, called }] = useLazyQuery(
     findOneRecordQuery,
     {
       client: apolloCoreClient,
-      fetchPolicy,
+      fetchPolicy: 'cache-first',
     },
   );
 

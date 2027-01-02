@@ -147,26 +147,6 @@ describe('deriveUniversalTriggerDatabaseEventSettings', () => {
     });
   });
 
-  it('compiles a text condition stored without a tree', () => {
-    expect(
-      derive({ eventName: 'company.updated', condition: 'employees > 100' }),
-    ).toEqual({
-      objectMetadataUniversalIdentifier: COMPANY,
-      action: 'updated',
-      conditionTree: CONDITION_TREE,
-    });
-  });
-
-  it('prefers the stored tree over the text it came from', () => {
-    expect(
-      derive({
-        eventName: 'company.updated',
-        condition: 'this text is not an expression',
-        conditionTree: CONDITION_TREE,
-      })?.conditionTree,
-    ).toEqual(CONDITION_TREE);
-  });
-
   it('produces nothing for a stored tree that cannot be read', () => {
     expect(
       derive({
@@ -191,15 +171,6 @@ describe('deriveUniversalTriggerDatabaseEventSettings', () => {
   });
 
   it('produces nothing rather than lose a condition', () => {
-    expect(
-      derive({ eventName: 'company.updated', condition: 'deletedField > 1' }),
-    ).toBeUndefined();
-    expect(
-      derive({ eventName: 'renamedObject.updated', condition: 'name == "a"' }),
-    ).toBeUndefined();
-    expect(
-      derive({ eventName: '*.updated', condition: 'name == "a"' }),
-    ).toBeUndefined();
     expect(
       derive({ eventName: '*.updated', conditionTree: CONDITION_TREE }),
     ).toBeUndefined();
