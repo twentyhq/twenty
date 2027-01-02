@@ -128,6 +128,17 @@ describe('Field metadata translation', () => {
     );
   });
 
+  // "Note" is also a source label, which Italian translates to "Nota"
+  it('does not translate a label that is already translated', async () => {
+    const field = await findStoredField('company', 'noteTargets');
+    const presentedFields = await findFieldThroughEveryQuery(field.id, 'it-IT');
+
+    expect(field.label).toBe('Notes');
+    expect(presentedFields.map(({ label }) => label)).toEqual(
+      Array(4).fill('Note'),
+    );
+  });
+
   it('translates both ends of a relation', async () => {
     const source = await findStoredField('person', 'company');
     const target = await findStoredField('company', 'people');
