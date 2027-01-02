@@ -2,7 +2,7 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { AIRCALL_CONNECTION_PROVIDER_NAME } from 'src/constants/aircall-connection-provider-name.constant';
 
-type FakeJob = { payload: object; jobId: string };
+type FakeJob = { payload: object; jobId?: string };
 
 type AuthFailureReport = { connectionId: string; reason?: string };
 
@@ -81,7 +81,12 @@ export const fakeLogicFunctionSdk = {
         ? [...accessTokens.keys()].map((id) => ({ id }))
         : [],
     enqueueJobs: async (input: { jobs: FakeJob[] }) => {
-      jobs.push(...input.jobs);
+      jobs.push(
+        ...input.jobs.filter(
+          ({ jobId }) =>
+            !isDefined(jobId) || !jobs.some((job) => job.jobId === jobId),
+        ),
+      );
     },
     reportConnectionAuthFailure: async (report: AuthFailureReport) => {
       authFailureReports.push(report);
