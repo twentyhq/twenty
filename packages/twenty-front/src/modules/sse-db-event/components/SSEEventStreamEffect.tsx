@@ -4,17 +4,20 @@ import { isMinimalMetadataReadyState } from '@/metadata-store/states/isMinimalMe
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { useTriggerEventStreamCreation } from '@/sse-db-event/hooks/useTriggerEventStreamCreation';
 import { useTriggerEventStreamDestroy } from '@/sse-db-event/hooks/useTriggerEventStreamDestroy';
+import { eventStreamBackoffState } from '@/sse-db-event/states/eventStreamBackoffState';
 import { isCreatingSseEventStreamState } from '@/sse-db-event/states/isCreatingSseEventStreamState';
 import { isDestroyingEventStreamState } from '@/sse-db-event/states/isDestroyingEventStreamState';
 import { shouldDestroyEventStreamState } from '@/sse-db-event/states/shouldDestroyEventStreamState';
 import { sseEventStreamIdState } from '@/sse-db-event/states/sseEventStreamIdState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isNonEmptyString } from '@sniptt/guards';
+import { useStore } from 'jotai';
 import { useEffect } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { OnboardingStatus } from '~/generated-metadata/graphql';
 
 export const SSEEventStreamEffect = () => {
+  const store = useStore();
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
   const isMinimalMetadataReady = useAtomStateValue(isMinimalMetadataReadyState);
 
@@ -56,9 +59,27 @@ export const SSEEventStreamEffect = () => {
 
     if (willDestroyEventStream) {
       triggerEventStreamDestroy();
-    } else if (willCreateEventStream) {
-      triggerEventStreamCreation();
+
+      return;
     }
+
+    if (!willCreateEventStream) {
+      return;
+    }
+
+    const remainingDelayInMs =
+      store.get(eventStreamBackoffState.atom).nextCreationAllowedAt -
+      Date.now();
+
+    if (remainingDelayInMs <= 0) {
+      triggerEventStreamCreation();
+
+      return;
+    }
+
+    const timeout = setTimeout(triggerEventStreamCreation, remainingDelayInMs);
+
+    return () => clearTimeout(timeout);
   }, [
     isCreatingSseEventStream,
     triggerEventStreamCreation,
@@ -70,6 +91,7 @@ export const SSEEventStreamEffect = () => {
     sseEventStreamId,
     objectMetadataItems,
     isMinimalMetadataReady,
+    store,
   ]);
 
   return null;
