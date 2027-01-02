@@ -21,7 +21,7 @@ export default defineConfig(() => {
       emptyOutDir: false,
       outDir: 'dist',
       lib: { entry: 'src/metadata/index.ts', name: 'twenty-client-sdk' },
-      rollupOptions: {
+      rolldownOptions: {
         external: isExternal,
         output: [
           {

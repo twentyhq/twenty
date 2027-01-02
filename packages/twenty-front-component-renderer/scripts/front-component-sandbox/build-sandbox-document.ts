@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { build, type Rollup } from 'vite';
+import { build, type Rolldown } from 'vite';
 
 import { createDomutilsStubPlugin } from '../worker/createDomutilsStubPlugin';
 
@@ -58,7 +58,7 @@ const buildSandboxDocument = async (): Promise<void> => {
         name: 'frontComponentSandboxBootstrap',
         fileName: () => 'sandbox-bootstrap.js',
       },
-      rollupOptions: {
+      rolldownOptions: {
         plugins: [
           {
             name: 'define-process-env',
@@ -72,11 +72,11 @@ const buildSandboxDocument = async (): Promise<void> => {
 
   const rollupOutputs = (
     Array.isArray(buildResult) ? buildResult : [buildResult]
-  ).filter((item): item is Rollup.RollupOutput => 'output' in item);
+  ).filter((item): item is Rolldown.RolldownOutput => 'output' in item);
 
   const sandboxBootstrapChunk = rollupOutputs
     .flatMap((result) => result.output)
-    .find((item): item is Rollup.OutputChunk => item.type === 'chunk');
+    .find((item): item is Rolldown.OutputChunk => item.type === 'chunk');
 
   if (sandboxBootstrapChunk === undefined) {
     throw new Error(

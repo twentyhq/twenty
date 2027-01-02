@@ -21,15 +21,15 @@ export default defineConfig(() => {
         entry: ['src/front-component-renderer/index.ts'],
         name: 'twenty-sdk',
       },
-      rollupOptions: {
-        onwarn: (warning, warn) => {
+      rolldownOptions: {
+        onLog: (level, log, defaultHandler) => {
           if (
-            warning.code === 'MODULE_LEVEL_DIRECTIVE' &&
-            warning.message.includes('"use client"')
+            log.code === 'MODULE_LEVEL_DIRECTIVE' &&
+            log.message.includes('"use client"')
           ) {
             return;
           }
-          warn(warning);
+          defaultHandler(level, log);
         },
         external: (id: string) => {
           const deps = Object.keys(

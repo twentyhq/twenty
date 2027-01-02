@@ -80,7 +80,6 @@ export default defineConfig(({ command }) => {
       },
       preprocessorOptions: {
         scss: {
-          api: 'modern-compiler',
           loadPaths: [path.resolve(__dirname, 'src/styles')],
           additionalData: [
             `@use 'abstracts/functions' as *;`,
@@ -133,23 +132,19 @@ export default defineConfig(({ command }) => {
     ],
     build: {
       cssCodeSplit: false,
-      minify: 'esbuild',
+      // Linaria ignores scope when it drops unused imports, so reused short names keep them all
+      minify: false,
+      cssMinify: true,
       sourcemap: false,
       emptyOutDir: false,
       outDir: './dist',
       reportCompressedSize: true,
-      commonjsOptions: {
-        transformMixedEsModules: true,
-        interopDefault: true,
-        defaultIsModuleExports: true,
-        requireReturnsDefault: 'auto',
-      },
       lib: {
         entry: entries,
         name: 'twenty-ui',
         cssFileName: 'style',
       },
-      rollupOptions: {
+      rolldownOptions: {
         external: (id: string) =>
           id !== 'react-datepicker/dist/react-datepicker.css' &&
           externalDeps.some((dep) => id === dep || id.startsWith(dep + '/')),

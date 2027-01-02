@@ -24,7 +24,7 @@ export default defineConfig(() => {
         formats: ['es', 'cjs'],
         fileName: (format) => `index.${format === 'es' ? 'mjs' : 'cjs'}`,
       },
-      rollupOptions: {
+      rolldownOptions: {
         external: (id: string) => {
           if (/^node:/.test(id)) {
             return true;

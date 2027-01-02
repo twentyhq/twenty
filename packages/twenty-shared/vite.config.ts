@@ -1,5 +1,5 @@
 import path from 'path';
-import { defineConfig } from 'vite';
+import { defineConfig, type Rolldown } from 'vite';
 import packageJson from './package.json';
 import { createBundledSourcePlugin } from './vite.bundled-source-plugin';
 
@@ -16,13 +16,13 @@ const entries = Object.fromEntries(
   ]),
 );
 
-// Tooling skips dist/node_modules, and Node reads `?source` as a URL query.
+// Tooling skips dist/node_modules, and Rolldown drops the `?source` query from `name`.
 const getOutputFileName =
   (extension: 'cjs' | 'mjs') =>
-  ({ name }: { name: string }) =>
-    `${name
-      .replace(/^(?:.*\/)?node_modules\//, 'vendor/')
-      .replace(/\.tsx?\?source$/, '.source')}.${extension}`;
+  ({ name, facadeModuleId }: Rolldown.PreRenderedChunk) =>
+    `${name.replace(/^(?:.*\/)?node_modules\//, 'vendor/')}${
+      facadeModuleId?.endsWith('?source') ? '.source' : ''
+    }.${extension}`;
 
 export default defineConfig(() => {
   return {
@@ -39,7 +39,7 @@ export default defineConfig(() => {
       emptyOutDir: false,
       outDir: 'dist',
       lib: { entry: entries, name: 'twenty-shared' },
-      rollupOptions: {
+      rolldownOptions: {
         external: [
           ...Object.keys((packageJson as any).dependencies || {}),
           'typescript',

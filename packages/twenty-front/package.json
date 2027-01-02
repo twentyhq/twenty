@@ -198,7 +198,6 @@
     "@vitest/coverage-istanbul": "^4.1.0",
     "@wyw-in-js/vite": "^1.1.0",
     "dotenv-cli": "^7.4.4",
-    "esbuild": "^0.28.1",
     "jest": "30.5.2",
     "jest-environment-jsdom": "30.5.2",
     "jest-fetch-mock": "^3.0.3",
@@ -217,7 +216,7 @@
     "storybook-addon-mock-date": "4.0.0",
     "storybook-addon-pseudo-states": "^11.0.5",
     "ts-jest": "^29.4.16",
-    "vite": "^8.1.7",
+    "vite": "^8.4.6",
     "vite-plugin-svgr": "^4.3.0"
   }
 }

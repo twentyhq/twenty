@@ -29,7 +29,7 @@
     "@vitejs/plugin-react-swc": "^4.3.1",
     "react-email": "^6.11.23",
     "tsc-alias": "^1.8.16",
-    "vite": "^8.1.7"
+    "vite": "^8.4.6"
   },
   "exports": {
     ".": {

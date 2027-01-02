@@ -55,7 +55,6 @@ export default defineConfig(() => {
       },
       preprocessorOptions: {
         scss: {
-          api: 'modern-compiler',
           loadPaths: [path.resolve(__dirname, 'src/styles')],
           additionalData: [
             `@use 'abstracts/functions' as *;`,
@@ -72,21 +71,14 @@ export default defineConfig(() => {
     plugins: [react(), svgr()],
     build: {
       cssCodeSplit: false,
-      minify: 'esbuild',
       sourcemap: true,
       outDir: './dist/individual',
       emptyOutDir: true,
-      commonjsOptions: {
-        transformMixedEsModules: true,
-        interopDefault: true,
-        defaultIsModuleExports: true,
-        requireReturnsDefault: 'auto',
-      },
       lib: {
         entry: entries,
         formats: ['es'],
       },
-      rollupOptions: {
+      rolldownOptions: {
         external: isExternal,
         output: {
           preserveModules: true,
