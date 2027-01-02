@@ -1,54 +1,30 @@
-import { getCloudflareContext } from '@opennextjs/cloudflare';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyString } from 'twenty-shared/utils';
 
-type TwentyConnectBinding = {
-  fetch: (request: Request) => Promise<Response>;
-};
+import { getTwentyConnectUrl } from './get-twenty-connect-url';
 
-const isTwentyConnectBinding = (
-  value: unknown,
-): value is TwentyConnectBinding =>
-  isDefined(value) &&
-  typeof value === 'object' &&
-  'fetch' in value &&
-  typeof value.fetch === 'function';
+const ORIGIN_SECRET_HEADER = 'x-twenty-connect-origin-secret';
 
 export const forwardToTwentyConnect = async (
   request: Request,
 ): Promise<Response | null> => {
-  if (process.env.TWENTY_CONNECT_FORWARDING_ENABLED !== 'true') {
+  const connectUrl = getTwentyConnectUrl(request);
+
+  if (!isDefined(connectUrl)) {
     return null;
   }
 
-  let binding: unknown;
+  const connectRequest = new Request(connectUrl, request);
+  const originSecret = process.env.TWENTY_CONNECT_ORIGIN_SECRET;
 
-  try {
-    const { env } = await getCloudflareContext({ async: true });
-
-    binding = 'TWENTY_CONNECT' in env ? env.TWENTY_CONNECT : undefined;
-  } catch (error) {
+  // Twenty Connect's load balancer only answers requests carrying this secret; a local Twenty Connect has none.
+  if (isNonEmptyString(originSecret)) {
+    connectRequest.headers.set(ORIGIN_SECRET_HEADER, originSecret);
+  } else {
     console.error(
-      '[enterprise] Cloudflare context is unavailable; answering locally',
-      error,
+      '[enterprise] TWENTY_CONNECT_ORIGIN_SECRET is missing; forwarding without it',
     );
-
-    return null;
   }
 
-  if (!isTwentyConnectBinding(binding)) {
-    console.error(
-      '[enterprise] TWENTY_CONNECT_FORWARDING_ENABLED is set but the TWENTY_CONNECT binding is missing; answering locally',
-    );
-
-    return null;
-  }
-
-  const connectUrl = new URL(request.url);
-
-  connectUrl.pathname = connectUrl.pathname.replace(
-    /^\/api\/enterprise\//,
-    '/v1/enterprise/',
-  );
-
-  return binding.fetch(new Request(connectUrl, request));
+  // Twenty Connect's redirects are for the caller to follow, as when it answered through a service binding.
+  return fetch(connectRequest, { redirect: 'manual' });
 };
