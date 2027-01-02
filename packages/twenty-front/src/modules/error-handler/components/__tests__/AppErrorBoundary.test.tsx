@@ -94,6 +94,16 @@ describe('AppErrorBoundary', () => {
     expect(reloadWindow).toHaveBeenCalledTimes(1);
   });
 
+  it('should still reload when the Sentry flush fails', async () => {
+    flush.mockRejectedValueOnce(new Error('Flush failed'));
+
+    renderWithBoundary(new Error(STALE_CHUNK_ERROR_MESSAGE));
+
+    await waitFor(() => {
+      expect(reloadWindow).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('should not reload on a stale chunk error within the reload cooldown', async () => {
     window.sessionStorage.setItem(
       STALE_CHUNK_RELOAD_TIMESTAMP_KEY,

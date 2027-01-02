@@ -49,5 +49,8 @@ export const handleAppError = ({
     return;
   }
 
-  void flushSentry(SENTRY_FLUSH_TIMEOUT_BEFORE_RELOAD_MS).finally(reloadWindow);
+  void flushSentry(SENTRY_FLUSH_TIMEOUT_BEFORE_RELOAD_MS).then(
+    reloadWindow,
+    reloadWindow,
+  );
 };

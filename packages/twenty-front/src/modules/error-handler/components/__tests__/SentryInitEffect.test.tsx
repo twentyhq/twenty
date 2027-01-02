@@ -46,8 +46,13 @@ describe('SentryInitEffect', () => {
     expect(init).toHaveBeenCalledTimes(1);
     expect(addIntegration).not.toHaveBeenCalled();
 
+    act(() => store.set(currentUserState.atom, mockedUserData));
+
+    expect(setUser).toHaveBeenLastCalledWith(
+      expect.objectContaining({ id: mockedUserData.id }),
+    );
+
     act(() => {
-      store.set(currentUserState.atom, mockedUserData);
       store.set(currentWorkspaceState.atom, mockCurrentWorkspace);
       store.set(isCurrentUserLoadedState.atom, true);
     });

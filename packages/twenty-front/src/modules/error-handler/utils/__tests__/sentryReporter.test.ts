@@ -21,13 +21,13 @@ const SENTRY_CONFIG = { dsn: 'https://key@sentry.test/1' };
 const FLUSH_TIMEOUT_IN_MS = 2_000;
 
 const importFreshSentryReporter = () => {
-  let sentryReporter: typeof SentryReporter | undefined;
+  let sentryReporter!: typeof SentryReporter;
 
   jest.isolateModules(() => {
     sentryReporter = jest.requireActual('@/error-handler/utils/sentryReporter');
   });
 
-  return sentryReporter as typeof SentryReporter;
+  return sentryReporter;
 };
 
 const dispatchUncaughtError = (error: Error) =>

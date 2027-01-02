@@ -24,7 +24,6 @@ export const SentryInitEffect = () => {
   const isCurrentUserLoaded = useAtomStateValue(isCurrentUserLoadedState);
 
   const [sentrySdk, setSentrySdk] = useState<SentrySdk | null>(null);
-  const [isSentryUserDefined, setIsSentryUserDefined] = useState(false);
 
   useEffect(() => {
     if (isDefined(sentryConfig)) {
@@ -33,22 +32,16 @@ export const SentryInitEffect = () => {
   }, [sentryConfig]);
 
   useEffect(() => {
-    if (!isDefined(currentUser)) {
-      setSentryUser(null);
-    } else if (!isSentryUserDefined) {
-      setSentryUser({
-        id: currentUser.id,
-        workspaceId: currentWorkspace?.id,
-        workspaceMemberId: currentWorkspaceMember?.id,
-      });
-      setIsSentryUserDefined(true);
-    }
-  }, [
-    currentUser,
-    currentWorkspace,
-    currentWorkspaceMember,
-    isSentryUserDefined,
-  ]);
+    setSentryUser(
+      isDefined(currentUser)
+        ? {
+            id: currentUser.id,
+            workspaceId: currentWorkspace?.id,
+            workspaceMemberId: currentWorkspaceMember?.id,
+          }
+        : null,
+    );
+  }, [currentUser, currentWorkspace, currentWorkspaceMember]);
 
   useEffect(() => {
     const syncSessionReplayWithSharing = async () => {
