@@ -234,6 +234,7 @@ export const PasswordReset = () => {
                       <TextInput
                         autoFocus
                         value={email}
+                        autoComplete="username"
                         placeholder={t`Email`}
                         fullWidth
                         disabled
@@ -263,6 +264,7 @@ export const PasswordReset = () => {
                             autoFocus
                             value={value}
                             type="password"
+                            autoComplete="new-password"
                             placeholder={t`New Password`}
                             onBlur={onBlur}
                             onChange={onChange}

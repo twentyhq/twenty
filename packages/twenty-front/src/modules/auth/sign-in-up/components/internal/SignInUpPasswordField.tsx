@@ -24,6 +24,7 @@ export const SignInUpPasswordField = ({
 }) => {
   const { t } = useLingui();
   const form = useFormContext<Form>();
+  const isSignUp = signInUpMode === SignInUpMode.SignUp;
 
   return (
     <StyledFullWidthMotionDiv
@@ -48,19 +49,12 @@ export const SignInUpPasswordField = ({
               autoFocus
               value={value}
               type="password"
-              placeholder={
-                signInUpMode === SignInUpMode.SignUp
-                  ? t`Create a password`
-                  : t`Password`
-              }
+              autoComplete={isSignUp ? 'new-password' : 'current-password'}
+              placeholder={isSignUp ? t`Create a password` : t`Password`}
               onBlur={onBlur}
               onChange={onChange}
               error={showErrors ? error?.message : undefined}
-              hint={
-                signInUpMode === SignInUpMode.SignUp
-                  ? t`At least 8 characters long.`
-                  : undefined
-              }
+              hint={isSignUp ? t`At least 8 characters long.` : undefined}
               fullWidth
             />
           </StyledInputContainer>
