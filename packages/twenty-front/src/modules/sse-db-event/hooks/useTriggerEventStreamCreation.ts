@@ -1,3 +1,7 @@
+import { isSessionSupersededGraphQLError } from '@/apollo/utils/isSessionSupersededGraphQLError';
+import { isUnauthenticatedGraphQLError } from '@/apollo/utils/isUnauthenticatedGraphQLError';
+import { useHandleUnauthenticatedSession } from '@/auth/hooks/useHandleUnauthenticatedSession';
+import { getSessionGeneration } from '@/auth/utils/getSessionGeneration';
 import { dispatchBrowserEvent } from '@/browser-event/utils/dispatchBrowserEvent';
 import { dispatchQueueJobEventsFromSseToBrowserEvents } from '@/sse-db-event/utils/dispatchQueueJobEventsFromSseToBrowserEvents';
 import { SSE_CLIENT_RECONNECTED_EVENT_NAME } from '@/sse-db-event/constants/SseClientReconnectedEventName';
@@ -11,6 +15,7 @@ import { isDestroyingEventStreamState } from '@/sse-db-event/states/isDestroying
 import { lastSseEventReceivedTimestampState } from '@/sse-db-event/states/lastSseEventReceivedTimestampState';
 import { shouldDestroyEventStreamState } from '@/sse-db-event/states/shouldDestroyEventStreamState';
 import { sseClientState } from '@/sse-db-event/states/sseClientState';
+import { sseEventStreamCreatedAtState } from '@/sse-db-event/states/sseEventStreamCreatedAtState';
 import { sseEventStreamIdState } from '@/sse-db-event/states/sseEventStreamIdState';
 import { sseEventStreamReadyState } from '@/sse-db-event/states/sseEventStreamReadyState';
 import { isCurrentEventStream } from '@/sse-db-event/utils/isCurrentEventStream';
@@ -43,6 +48,8 @@ export const useTriggerEventStreamCreation = () => {
   const { triggerOptimisticEffectFromSseEvents } =
     useTriggerOptimisticEffectFromSseEvents();
 
+  const { handleUnauthenticatedSession } = useHandleUnauthenticatedSession();
+
   const triggerEventStreamCreation = useCallback(() => {
     const sseClient = store.get(sseClientState.atom);
 
@@ -69,12 +76,15 @@ export const useTriggerEventStreamCreation = () => {
 
     const newSseEventStreamId = v4();
 
+    store.set(sseEventStreamCreatedAtState.atom, Date.now());
     store.set(sseEventStreamIdState.atom, newSseEventStreamId);
     store.set(sseEventStreamReadyState.atom, false);
 
     const isRecreatedEventStream = isDefined(
       store.get(lastSseEventReceivedTimestampState.atom),
     );
+
+    const sessionGeneration = getSessionGeneration();
 
     let hasReceivedFirstEvent = false;
 
@@ -107,6 +117,15 @@ export const useTriggerEventStreamCreation = () => {
           store.set(lastSseEventReceivedTimestampState.atom, Date.now());
 
           if (isDefined(value?.errors) && Array.isArray(value.errors)) {
+            if (
+              !isCurrentEventStream({
+                store,
+                eventStreamId: newSseEventStreamId,
+              })
+            ) {
+              return;
+            }
+
             const extensions = getGraphqlErrorExtensionsFromError(
               value.errors[0],
             );
@@ -127,6 +146,14 @@ export const useTriggerEventStreamCreation = () => {
             }
 
             store.set(shouldDestroyEventStreamState.atom, true);
+
+            if (
+              value.errors.some(isUnauthenticatedGraphQLError) &&
+              !value.errors.some(isSessionSupersededGraphQLError) &&
+              sessionGeneration === getSessionGeneration()
+            ) {
+              handleUnauthenticatedSession();
+            }
 
             return;
           }
@@ -189,6 +216,7 @@ export const useTriggerEventStreamCreation = () => {
   }, [
     dispatchMetadataEventsFromSseToBrowserEvents,
     dispatchObjectRecordEventsFromSseToBrowserEvents,
+    handleUnauthenticatedSession,
     setIsCreatingSseEventStream,
     triggerOptimisticEffectFromSseEvents,
     store,

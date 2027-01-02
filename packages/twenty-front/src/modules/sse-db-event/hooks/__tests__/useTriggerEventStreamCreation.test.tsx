@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { type Client } from 'graphql-sse';
 import { createStore, Provider } from 'jotai';
 import { createElement, type ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 
 import { useTriggerEventStreamCreation } from '@/sse-db-event/hooks/useTriggerEventStreamCreation';
 import { useTriggerEventStreamDestroy } from '@/sse-db-event/hooks/useTriggerEventStreamDestroy';
@@ -63,7 +64,11 @@ const setup = () => {
   store.set(sseClientState.atom, sseClient);
 
   const wrapper = ({ children }: { children: ReactNode }) =>
-    createElement(Provider, { store }, children);
+    createElement(
+      Provider,
+      { store },
+      createElement(MemoryRouter, null, children),
+    );
 
   const { result } = renderHook(
     () => ({

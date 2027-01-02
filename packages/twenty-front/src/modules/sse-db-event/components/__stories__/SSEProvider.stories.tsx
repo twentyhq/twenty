@@ -19,6 +19,7 @@ import { expect, userEvent, within } from 'storybook/test';
 import { Button } from 'twenty-ui/primitives/input';
 import { CatalogDecorator } from 'twenty-ui/testing';
 import { REACT_APP_SERVER_BASE_URL } from '~/config';
+import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 import {
   mockCurrentWorkspace,
   mockedUserData,
@@ -61,6 +62,7 @@ const meta: Meta<typeof SSEProvider> = {
   component: SSEProvider,
   decorators: [
     CatalogDecorator,
+    MemoryRouterDecorator,
     (Story) => (
       <>
         <IsMinimalMetadataReadyEffect />
