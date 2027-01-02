@@ -60,6 +60,7 @@ export const useLoadStaleMetadataEntities = () => {
               replaceDraft('objectMetadataItems', flatObjects);
               replaceDraft('fieldMetadataItems', flatFields);
               replaceDraft('indexMetadataItems', flatIndexes);
+              applyChanges();
             }),
         );
       }
@@ -92,6 +93,7 @@ export const useLoadStaleMetadataEntities = () => {
             replaceDraft('pageLayouts', flatPageLayouts);
             replaceDraft('pageLayoutTabs', flatPageLayoutTabs);
             replaceDraft('pageLayoutWidgets', flatPageLayoutWidgets);
+            applyChanges();
           }),
         );
       }
@@ -112,6 +114,7 @@ export const useLoadStaleMetadataEntities = () => {
                 'logicFunctions',
                 result.data.findManyLogicFunctions,
               );
+              applyChanges();
             }),
         );
       }
@@ -132,6 +135,7 @@ export const useLoadStaleMetadataEntities = () => {
                 'navigationMenuItems',
                 result.data.navigationMenuItems,
               );
+              applyChanges();
             }),
         );
       }
@@ -149,6 +153,7 @@ export const useLoadStaleMetadataEntities = () => {
               }
 
               replaceDraft('commandMenuItems', result.data.commandMenuItems);
+              applyChanges();
             }),
         );
       }
@@ -166,13 +171,12 @@ export const useLoadStaleMetadataEntities = () => {
               }
 
               replaceDraft('frontComponents', result.data.frontComponents);
+              applyChanges();
             }),
         );
       }
 
       const settledFetches = await Promise.allSettled(fetchPromises);
-
-      applyChanges();
 
       const firstRejectedFetch = settledFetches.find(
         (settledFetch) => settledFetch.status === 'rejected',
