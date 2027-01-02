@@ -1,31 +1,31 @@
 import { act, renderHook } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { type ReactNode } from 'react';
-import { RelationType } from 'twenty-shared/types';
 
+import { formatFieldMetadataItemAsFieldDefinition } from '@/object-metadata/utils/formatFieldMetadataItemAsFieldDefinition';
 import { useOpenMorphRelationManyToOneFieldInput } from '@/object-record/record-field/ui/meta-types/input/hooks/useOpenMorphRelationManyToOneFieldInput';
-import { type FieldDefinition } from '@/object-record/record-field/ui/types/FieldDefinition';
-import { type FieldMorphRelationMetadata } from '@/object-record/record-field/ui/types/FieldMetadata';
+import { isFieldMorphRelationManyToOne } from '@/object-record/record-field/ui/types/guards/isFieldMorphRelationManyToOne';
 import { singleRecordPickerSelectedIdComponentState } from '@/object-record/record-picker/single-record-picker/states/singleRecordPickerSelectedIdComponentState';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { getRecordFieldInputInstanceId } from '@/object-record/utils/getRecordFieldInputId';
+import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
+import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
 const recordId = 'note-target-id';
 const fieldName = 'target';
-const fieldDefinition = {
-  metadata: {
+const noteTargetObjectMetadataItem =
+  getMockObjectMetadataItemOrThrow('noteTarget');
+const fieldDefinition = formatFieldMetadataItemAsFieldDefinition({
+  field: getMockFieldMetadataItemOrThrow({
+    objectMetadataItem: noteTargetObjectMetadataItem,
     fieldName,
-    relationType: RelationType.MANY_TO_ONE,
-    morphRelations: [
-      {
-        targetObjectMetadata: {
-          nameSingular: 'company',
-          namePlural: 'companies',
-        },
-      },
-    ],
-  },
-} as FieldDefinition<FieldMorphRelationMetadata>;
+  }),
+  objectMetadataItem: noteTargetObjectMetadataItem,
+});
+
+if (!isFieldMorphRelationManyToOne(fieldDefinition)) {
+  throw new Error('Expected the note target field to be a morph relation');
+}
 
 it('selects the current related record each time the field opens', () => {
   const store = createStore();

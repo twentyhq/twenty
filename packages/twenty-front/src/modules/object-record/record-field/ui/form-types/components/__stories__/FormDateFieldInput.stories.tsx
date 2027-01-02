@@ -32,6 +32,62 @@ export const WithDefaultValue: Story = {
   },
 };
 
+const openPickerAndExpect =
+  ({
+    inputValue,
+    selectedDay,
+  }: {
+    inputValue: string;
+    selectedDay: RegExp;
+  }): Story['play'] =>
+  async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const input = await canvas.findByRole('textbox');
+
+    await expect(input).toHaveValue(inputValue);
+    await userEvent.click(input);
+    await expect(
+      await body.findByRole('gridcell', { name: selectedDay, selected: true }),
+    ).toBeVisible();
+  };
+
+export const WithEmptyStringValue: Story = {
+  args: {
+    label: 'Date',
+    defaultValue: '',
+    onChange: fn(),
+  },
+  play: openPickerAndExpect({
+    inputValue: '__/__/____',
+    selectedDay: /.+/,
+  }),
+};
+
+export const WithNullTextValue: Story = {
+  args: {
+    label: 'Date',
+    defaultValue: 'null',
+    onChange: fn(),
+  },
+  play: openPickerAndExpect({
+    inputValue: '__/__/____',
+    selectedDay: /.+/,
+  }),
+};
+
+export const WithTimestampValue: Story = {
+  args: {
+    label: 'Date',
+    defaultValue: '2024-06-15T12:00:00.000Z',
+    onChange: fn(),
+  },
+  play: openPickerAndExpect({
+    inputValue: '06/15/2024',
+    selectedDay: /June 15th, 2024/,
+  }),
+};
+
 export const Disabled: Story = {
   args: {
     label: 'Date',
