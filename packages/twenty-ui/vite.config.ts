@@ -132,6 +132,9 @@ export default defineConfig(({ command }) => {
     ],
     build: {
       cssCodeSplit: false,
+      // Linaria ignores scope when it drops unused imports, so reused short names keep them all
+      minify: false,
+      cssMinify: true,
       sourcemap: false,
       emptyOutDir: false,
       outDir: './dist',
