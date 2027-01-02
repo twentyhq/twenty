@@ -7,6 +7,9 @@ import { lazyWithPreload } from '~/utils/lazyWithPreload';
 const PRELOAD_ERROR_MESSAGE =
   'Unable to preload CSS for /assets/SyncEmails-DKxn4rm-.css';
 
+const SCRIPT_LOAD_ERROR_MESSAGE =
+  'Failed to fetch dynamically imported module: /assets/SyncEmails-DKxn4rm-.js';
+
 const PageContent = () => <div>page content</div>;
 
 type ErrorFallbackProps = FallbackProps;
@@ -78,7 +81,7 @@ describe('lazyWithPreload', () => {
     expect(onUnhandledRejection).not.toHaveBeenCalled();
   });
 
-  it('should not retry the loader once the preload has failed', async () => {
+  it('should not retry the loader once the preload of a stylesheet has failed', async () => {
     const { loader, rejectModule } = createDeferredLoader();
     const Component = lazyWithPreload(loader);
 
@@ -156,7 +159,7 @@ describe('lazyWithPreload', () => {
     expect(await screen.findByText('page content')).toBeInTheDocument();
   });
 
-  it('should throw the load error to the error boundary when rendered after a failed preload', async () => {
+  it('should throw the load error to the error boundary when rendered after a failed stylesheet preload', async () => {
     const { loader, rejectModule } = createDeferredLoader();
     const Component = lazyWithPreload(loader);
 
@@ -193,5 +196,85 @@ describe('lazyWithPreload', () => {
 
     expect(await screen.findByText(PRELOAD_ERROR_MESSAGE)).toBeInTheDocument();
     expect(screen.queryByText('loading')).not.toBeInTheDocument();
+  });
+
+  it('should resolve the preload with whether the component is loaded', async () => {
+    const loader = jest
+      .fn<Promise<{ default: ComponentType }>, []>()
+      .mockRejectedValueOnce(new Error(SCRIPT_LOAD_ERROR_MESSAGE))
+      .mockResolvedValueOnce({ default: PageContent });
+    const Component = lazyWithPreload(loader);
+
+    expect(await Component.preload()).toBe(false);
+    expect(await Component.preload()).toBe(true);
+  });
+
+  it('should load again when rendered after a failed script preload', async () => {
+    const loader = jest
+      .fn<Promise<{ default: ComponentType }>, []>()
+      .mockRejectedValueOnce(new Error(SCRIPT_LOAD_ERROR_MESSAGE))
+      .mockResolvedValueOnce({ default: PageContent });
+    const Component = lazyWithPreload(loader);
+
+    await Component.preload();
+
+    render(
+      <ErrorBoundary FallbackComponent={ErrorFallback}>
+        <Suspense fallback={<div>loading</div>}>
+          <Component />
+        </Suspense>
+      </ErrorBoundary>,
+    );
+
+    expect(await screen.findByText('page content')).toBeInTheDocument();
+  });
+
+  it('should load again when the preload fails while the component is suspended on it', async () => {
+    let rejectPreload!: (error: Error) => void;
+    const loader = jest
+      .fn<Promise<{ default: ComponentType }>, []>()
+      .mockReturnValueOnce(
+        new Promise((_resolve, reject) => {
+          rejectPreload = reject;
+        }),
+      )
+      .mockResolvedValueOnce({ default: PageContent });
+    const Component = lazyWithPreload(loader);
+
+    void Component.preload();
+
+    render(
+      <ErrorBoundary FallbackComponent={ErrorFallback}>
+        <Suspense fallback={<div>loading</div>}>
+          <Component />
+        </Suspense>
+      </ErrorBoundary>,
+    );
+
+    rejectPreload(new Error(SCRIPT_LOAD_ERROR_MESSAGE));
+
+    expect(await screen.findByText('page content')).toBeInTheDocument();
+  });
+
+  it('should stop retrying and throw to the error boundary once the load fails again on render', async () => {
+    const loader = jest
+      .fn<Promise<{ default: ComponentType }>, []>()
+      .mockRejectedValue(new Error(SCRIPT_LOAD_ERROR_MESSAGE));
+    const Component = lazyWithPreload(loader);
+
+    await Component.preload();
+
+    render(
+      <ErrorBoundary FallbackComponent={ErrorFallback}>
+        <Suspense fallback={<div>loading</div>}>
+          <Component />
+        </Suspense>
+      </ErrorBoundary>,
+    );
+
+    expect(
+      await screen.findByText(SCRIPT_LOAD_ERROR_MESSAGE),
+    ).toBeInTheDocument();
+    expect(loader).toHaveBeenCalledTimes(2);
   });
 });

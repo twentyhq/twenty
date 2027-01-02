@@ -2,9 +2,10 @@ import { SIDE_PANEL_SUB_PAGES_CONFIG } from '@/side-panel/constants/SidePanelSub
 import { useSidePanelSubPageHistory } from '@/side-panel/hooks/useSidePanelSubPageHistory';
 import { SidePanelSubPageNavigationHeader } from '@/side-panel/pages/common/components/SidePanelSubPageNavigationHeader';
 import { styled } from '@linaria/react';
-import React, { type ReactNode } from 'react';
+import { type ReactNode, Suspense } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
+import { SidePanelSkeletonLoader } from '~/loading/components/SidePanelSkeletonLoader';
 
 const StyledSubPageContainer = styled.div`
   display: flex;
@@ -26,11 +27,11 @@ export const SidePanelSubPageRouter = ({
     return <>{children}</>;
   }
 
-  const subPageComponent = SIDE_PANEL_SUB_PAGES_CONFIG.get(
+  const SidePanelSubPageComponent = SIDE_PANEL_SUB_PAGES_CONFIG.get(
     currentSidePanelSubPage.subPage,
   );
 
-  if (!isDefined(subPageComponent)) {
+  if (!isDefined(SidePanelSubPageComponent)) {
     throw new Error(
       doNotTranslate(
         `Missing side panel sub-page config for "${currentSidePanelSubPage.subPage}". `,
@@ -38,19 +39,18 @@ export const SidePanelSubPageRouter = ({
     );
   }
 
-  const keyedSubPageComponent = React.isValidElement(subPageComponent)
-    ? React.cloneElement(subPageComponent, {
-        key: currentSidePanelSubPage.id,
-      })
-    : subPageComponent;
-
   return (
     <StyledSubPageContainer>
       <SidePanelSubPageNavigationHeader
         title={currentSidePanelSubPage.title}
         onBackClick={goBackFromSidePanelSubPage}
       />
-      {keyedSubPageComponent}
+      <Suspense
+        key={currentSidePanelSubPage.id}
+        fallback={<SidePanelSkeletonLoader />}
+      >
+        <SidePanelSubPageComponent />
+      </Suspense>
     </StyledSubPageContainer>
   );
 };

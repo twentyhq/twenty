@@ -13,10 +13,11 @@ import { WorkspaceSurfaceHeaderPortalContext } from '@/ui/layout/contexts/Worksp
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { styled } from '@linaria/react';
 import { motion } from 'framer-motion';
-import React, { useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import { SidePanelPages } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { useTheme } from 'twenty-ui/theme';
+import { SidePanelSkeletonLoader } from '~/loading/components/SidePanelSkeletonLoader';
 
 const StyledSidePanelContent = styled.div`
   flex: 1;
@@ -38,14 +39,7 @@ export const SidePanelRouter = () => {
   const pageLayoutSidePanelTarget =
     currentNavigationItem?.pageLayoutSidePanelTarget ?? null;
 
-  const rawPageComponent = SIDE_PANEL_PAGES_CONFIG.get(sidePanelPage);
-
-  const sidePanelPageComponent =
-    isDefined(rawPageComponent) && React.isValidElement(rawPageComponent)
-      ? React.cloneElement(rawPageComponent, {
-          key: sidePanelPageInstanceId,
-        })
-      : rawPageComponent;
+  const SidePanelPageComponent = SIDE_PANEL_PAGES_CONFIG.get(sidePanelPage);
 
   const theme = useTheme();
 
@@ -108,7 +102,14 @@ export const SidePanelRouter = () => {
                   sourcePanePosition={focusedPanePosition}
                 >
                   <SidePanelSubPageRouter>
-                    {sidePanelPageComponent}
+                    {isDefined(SidePanelPageComponent) && (
+                      <Suspense
+                        key={sidePanelPageInstanceId}
+                        fallback={<SidePanelSkeletonLoader />}
+                      >
+                        <SidePanelPageComponent />
+                      </Suspense>
+                    )}
                   </SidePanelSubPageRouter>
                 </CommandMenuContextProvider>
               </StyledSidePanelContent>

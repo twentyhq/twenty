@@ -3,6 +3,7 @@ import { CommandMenuHotkeysEffect } from '@/command-menu/components/CommandMenuH
 import { LogConsole } from '@/log-console/components/LogConsole';
 import { Panes } from '@/pane-page/components/Panes';
 import { SidePanelForDesktop } from '@/side-panel/components/SidePanelForDesktop';
+import { SidePanelPagesPreloadEffect } from '@/side-panel/components/SidePanelPagesPreloadEffect';
 import { SidePanelPathUrlSyncEffect } from '@/side-panel/routing/components/SidePanelPathUrlSyncEffect';
 import { useIsMobile } from 'twenty-ui/utilities';
 import { styled } from '@linaria/react';
@@ -47,6 +48,7 @@ export const MainAppLayoutWithSidePanel = () => {
   return (
     <StyledRow>
       <SidePanelPathUrlSyncEffect />
+      <SidePanelPagesPreloadEffect />
       <StyledMainColumn>
         <Panes />
         <LogConsole />

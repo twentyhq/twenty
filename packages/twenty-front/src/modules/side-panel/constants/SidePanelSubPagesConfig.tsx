@@ -1,37 +1,69 @@
-import { SidePanelChartFilterSubPage } from '@/side-panel/pages/page-layout/components/SidePanelChartFilterSubPage';
-import { SidePanelFieldVisibilitySubPage } from '@/side-panel/pages/page-layout/components/SidePanelFieldVisibilitySubPage';
-import { SidePanelFieldRelationTableFieldsSubPage } from '@/side-panel/pages/page-layout/components/SidePanelFieldRelationTableFieldsSubPage';
-import { SidePanelFieldsLayoutSubPage } from '@/side-panel/pages/page-layout/components/SidePanelFieldsLayoutSubPage';
-import { SidePanelWidgetVisibilitySubPage } from '@/side-panel/pages/page-layout/components/SidePanelWidgetVisibilitySubPage';
-import { SidePanelRecordTableFilterSubPage } from '@/side-panel/pages/page-layout/components/record-table-settings/SidePanelRecordTableFilterSubPage';
-import { SidePanelRecordTableSortSubPage } from '@/side-panel/pages/page-layout/components/record-table-settings/SidePanelRecordTableSortSubPage';
 import { SidePanelSubPages } from '@/side-panel/types/SidePanelSubPages';
-import React from 'react';
+import {
+  lazyWithPreload,
+  type PreloadableComponent,
+} from '~/utils/lazyWithPreload';
 
 export const SIDE_PANEL_SUB_PAGES_CONFIG = new Map<
   SidePanelSubPages,
-  React.ReactNode
+  PreloadableComponent
 >([
-  [SidePanelSubPages.PageLayoutGraphFilter, <SidePanelChartFilterSubPage />],
-  [SidePanelSubPages.PageLayoutFieldsLayout, <SidePanelFieldsLayoutSubPage />],
+  [
+    SidePanelSubPages.PageLayoutGraphFilter,
+    lazyWithPreload(() =>
+      import('@/side-panel/pages/page-layout/components/SidePanelChartFilterSubPage').then(
+        (module) => ({ default: module.SidePanelChartFilterSubPage }),
+      ),
+    ),
+  ],
+  [
+    SidePanelSubPages.PageLayoutFieldsLayout,
+    lazyWithPreload(() =>
+      import('@/side-panel/pages/page-layout/components/SidePanelFieldsLayoutSubPage').then(
+        (module) => ({ default: module.SidePanelFieldsLayoutSubPage }),
+      ),
+    ),
+  ],
   [
     SidePanelSubPages.PageLayoutRecordTableFilter,
-    <SidePanelRecordTableFilterSubPage />,
+    lazyWithPreload(() =>
+      import('@/side-panel/pages/page-layout/components/record-table-settings/SidePanelRecordTableFilterSubPage').then(
+        (module) => ({ default: module.SidePanelRecordTableFilterSubPage }),
+      ),
+    ),
   ],
   [
     SidePanelSubPages.PageLayoutRecordTableSort,
-    <SidePanelRecordTableSortSubPage />,
+    lazyWithPreload(() =>
+      import('@/side-panel/pages/page-layout/components/record-table-settings/SidePanelRecordTableSortSubPage').then(
+        (module) => ({ default: module.SidePanelRecordTableSortSubPage }),
+      ),
+    ),
   ],
   [
     SidePanelSubPages.PageLayoutFieldRelationTableFields,
-    <SidePanelFieldRelationTableFieldsSubPage />,
+    lazyWithPreload(() =>
+      import('@/side-panel/pages/page-layout/components/SidePanelFieldRelationTableFieldsSubPage').then(
+        (module) => ({
+          default: module.SidePanelFieldRelationTableFieldsSubPage,
+        }),
+      ),
+    ),
   ],
   [
     SidePanelSubPages.PageLayoutWidgetVisibility,
-    <SidePanelWidgetVisibilitySubPage />,
+    lazyWithPreload(() =>
+      import('@/side-panel/pages/page-layout/components/SidePanelWidgetVisibilitySubPage').then(
+        (module) => ({ default: module.SidePanelWidgetVisibilitySubPage }),
+      ),
+    ),
   ],
   [
     SidePanelSubPages.PageLayoutFieldVisibility,
-    <SidePanelFieldVisibilitySubPage />,
+    lazyWithPreload(() =>
+      import('@/side-panel/pages/page-layout/components/SidePanelFieldVisibilitySubPage').then(
+        (module) => ({ default: module.SidePanelFieldVisibilitySubPage }),
+      ),
+    ),
   ],
 ]);

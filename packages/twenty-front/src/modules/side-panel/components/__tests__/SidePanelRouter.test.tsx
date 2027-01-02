@@ -1,10 +1,11 @@
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { type getDefaultStore } from 'jotai';
+import { type ComponentType } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { SidePanelPages } from 'twenty-shared/types';
-import { IconTable } from 'twenty-ui/icon';
+import { IconMail, IconTable } from 'twenty-ui/icon';
 
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
@@ -29,18 +30,23 @@ import {
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
+const mockLoadPage = jest.fn();
+
 jest.mock('@/side-panel/constants/SidePanelPagesConfig', () => {
   const { SidePanelPages: Pages } = jest.requireActual('twenty-shared/types');
   const { SidePanelDashboardRecordTableSettings } = jest.requireActual(
     '@/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings',
   );
 
+  const { lazyWithPreload } = jest.requireActual('~/utils/lazyWithPreload');
+
   return {
     SIDE_PANEL_PAGES_CONFIG: new Map([
       [
         Pages.DashboardRecordTableSettings,
-        <SidePanelDashboardRecordTableSettings />,
+        SidePanelDashboardRecordTableSettings,
       ],
+      [Pages.ComposeEmail, lazyWithPreload(() => mockLoadPage())],
     ]),
   };
 });
@@ -141,24 +147,57 @@ describe('SidePanelRouter', () => {
     expect(screen.getByText('Source')).toBeInTheDocument();
   });
 
-  it('should keep showing a page layout sub page once the page behind it no longer targets its record', () => {
-    renderSidePanelRouter((store) => {
-      initializeStoreAfterLeavingDashboard(store);
-      store.set(
-        sidePanelSubPageStackComponentState.atomFamily({
-          instanceId: SIDE_PANEL_PAGE_ID,
-        }),
-        [
-          {
-            id: 'filter-sub-page-id',
-            subPage: SidePanelSubPages.PageLayoutRecordTableFilter,
-            title: 'Filters',
-          },
-        ],
-      );
-    });
+  it('should keep showing a page layout sub page once the page behind it no longer targets its record', async () => {
+    await act(async () =>
+      renderSidePanelRouter((store) => {
+        initializeStoreAfterLeavingDashboard(store);
+        store.set(
+          sidePanelSubPageStackComponentState.atomFamily({
+            instanceId: SIDE_PANEL_PAGE_ID,
+          }),
+          [
+            {
+              id: 'filter-sub-page-id',
+              subPage: SidePanelSubPages.PageLayoutRecordTableFilter,
+              title: 'Filters',
+            },
+          ],
+        );
+      }),
+    );
 
     expect(screen.getByText('Open deals')).toBeInTheDocument();
     expect(screen.getByText('Filters')).toBeInTheDocument();
+  });
+
+  it('should keep the top bar mounted while the page is loading', async () => {
+    let resolvePage!: (loadedModule: { default: ComponentType }) => void;
+    mockLoadPage.mockReturnValue(
+      new Promise((resolve) => {
+        resolvePage = resolve;
+      }),
+    );
+
+    renderSidePanelRouter((store) => {
+      store.set(sidePanelNavigationStackState.atom, [
+        {
+          page: SidePanelPages.ComposeEmail,
+          pageTitle: 'New email',
+          pageIcon: IconMail,
+          pageId: 'compose-email-page-id',
+        },
+      ]);
+    });
+
+    const pageTitle = screen.getByText('New email');
+
+    expect(screen.queryByText('Loaded page content')).not.toBeInTheDocument();
+
+    await act(async () =>
+      resolvePage({ default: () => <div>Loaded page content</div> }),
+    );
+
+    expect(screen.getByText('Loaded page content')).toBeInTheDocument();
+    expect(screen.getByText('New email')).toBe(pageTitle);
   });
 });

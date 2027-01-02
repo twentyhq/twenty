@@ -1,14 +1,17 @@
 import { type ComponentType, createElement } from 'react';
 
+import { checkIfItsAViteStylesheetPreloadError } from '@/error-handler/utils/checkIfItsAViteStylesheetPreloadError';
+
 type LoadState<TProps extends object> =
   | { status: 'idle' }
   | { status: 'pending'; promise: Promise<void> }
   | { status: 'loaded'; component: ComponentType<TProps> }
   | { status: 'failed'; error: unknown };
 
-type PreloadableComponent<TProps extends object> = ComponentType<TProps> & {
-  preload: () => void;
-};
+export type PreloadableComponent<TProps extends object = object> =
+  ComponentType<TProps> & {
+    preload: () => Promise<boolean>;
+  };
 
 type LazyWithPreload = {
   (
@@ -24,7 +27,9 @@ export const lazyWithPreload: LazyWithPreload = <TProps extends object>(
 ): PreloadableComponent<TProps> => {
   let loadState: LoadState<TProps> = { status: 'idle' };
 
-  const startLoading = (): Promise<void> => {
+  const startLoading = (
+    getFailedLoadState: (error: unknown) => LoadState<TProps>,
+  ): Promise<void> => {
     if (loadState.status === 'pending') {
       return loadState.promise;
     }
@@ -39,7 +44,7 @@ export const lazyWithPreload: LazyWithPreload = <TProps extends object>(
           loadState = { status: 'loaded', component: loadedModule.default };
         },
         (error) => {
-          loadState = { status: 'failed', error };
+          loadState = getFailedLoadState(error);
         },
       );
 
@@ -47,14 +52,23 @@ export const lazyWithPreload: LazyWithPreload = <TProps extends object>(
 
       return promise;
     } catch (error) {
-      loadState = { status: 'failed', error };
+      loadState = getFailedLoadState(error);
 
       return Promise.resolve();
     }
   };
 
-  const preload = () => {
-    startLoading();
+  const preload = async () => {
+    // A failed preload goes back to idle so that rendering loads it again,
+    // while a failed render load is kept and thrown, which ends the retries.
+    // Vite never requests a failed stylesheet twice: retrying renders unstyled
+    await startLoading((error) =>
+      checkIfItsAViteStylesheetPreloadError(error)
+        ? { status: 'failed', error }
+        : { status: 'idle' },
+    );
+
+    return loadState.status === 'loaded';
   };
 
   const PreloadableComponent: ComponentType<TProps> = (props) => {
@@ -66,7 +80,7 @@ export const lazyWithPreload: LazyWithPreload = <TProps extends object>(
       return createElement(loadState.component, props);
     }
 
-    throw startLoading();
+    throw startLoading((error) => ({ status: 'failed', error }));
   };
 
   return Object.assign(PreloadableComponent, { preload });
